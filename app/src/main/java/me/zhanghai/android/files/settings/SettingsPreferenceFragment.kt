@@ -151,7 +151,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         musicFoldersDialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.settings_music_extra_folders_title)
             .setView(scroll)
-            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok, null)
             .create().also { dialog ->
                 dialog.setOnDismissListener { if (musicFoldersDialog === dialog) musicFoldersDialog = null }
                 dialog.show()

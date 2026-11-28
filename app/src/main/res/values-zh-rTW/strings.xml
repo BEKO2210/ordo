@@ -661,6 +661,8 @@
     <string name="documents_root_summary">你的書籤</string>
     <string name="documents_recent_summary">最近在 Ordo 中使用</string>
     <string name="home_recent_empty">沒有最近的檔案</string>
+    <string name="home_recent_file_actions">%1$s 的檔案操作</string>
+    <string name="home_recent_move">移動</string>
     <string name="home_categories">分類</string>
     <string name="home_storage">儲存空間</string>
     <string name="home_quick_access">快速存取</string>

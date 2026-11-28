@@ -194,4 +194,10 @@
     <string name="settings_feedback_body">发生了什么，或者你希望增加什么？\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
     <string name="rate_hint_text">喜欢 Ordo 吗？评分能帮助更多人发现它。</string>
     <string name="rate_hint_action">评分</string>
+    <string name="settings_music_extra_folders_title">附加音乐文件夹</string>
+    <string name="settings_music_extra_folders_none">无附加文件夹</string>
+    <string name="settings_music_extra_folders_add">添加文件夹</string>
+    <string name="settings_music_extra_folders_remove">移除</string>
+    <string name="settings_music_extra_folders_remove_named">移除 %1$s</string>
+    <string name="settings_music_extra_folders_local_only">请选择此设备或已连接存储设备上的文件夹</string>
 </resources>
