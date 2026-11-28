@@ -15,7 +15,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v0.19.2"><img alt="release 0.19.2" src="https://img.shields.io/badge/release-0.19.2-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v0.19.3"><img alt="release 0.19.3" src="https://img.shields.io/badge/release-0.19.3-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -33,21 +33,18 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 0.19.1**
+> **New in 0.19.2**
+> - Files from Recent open again; long-press for Show in folder, share, copy, move, rename, delete
+> - Show in folder also in the video and music libraries
+> - Music library finds audiobooks and podcasts; add your own extra music folders
+> - Complete Simplified and Traditional Chinese
 > - Image viewer no longer crashes when you come back to it later
-> - Back from a quick-access folder goes up one level
-> - Edited music tags show up in the library right away
-> - Video player closes cleanly, less memory in use
-> - Video titles from other apps appear in the notification
-> - "/sdcard" paths open without root; safer root checks
-> - Backups never include themselves
-> - Selection bar stays visible on phones in landscape
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 0.19.2 · [release v0.19.2](https://github.com/BEKO2210/ordo/releases/tag/v0.19.2) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 0.19.3 · [release v0.19.3](https://github.com/BEKO2210/ordo/releases/tag/v0.19.3) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo is in development. A closed test runs on Google Play; test builds are also published as
@@ -514,7 +511,7 @@ Run the unit tests with:
 ```
 
 <!-- AUTO:tests -->
-Device tests: 55 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 16 read-only (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 39 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`). Unit tests: 169 test classes in `app/src/test`.
+Device tests: 55 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 16 read-only (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 39 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`). Unit tests: 171 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Roadmap

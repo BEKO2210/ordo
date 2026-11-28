@@ -1,6 +1,7 @@
 Release-Kandidat für Ordo 1.0:
-• Dateien aus „Zuletzt“ öffnen wieder; lange drücken für Im Ordner zeigen, Teilen, Kopieren, Verschieben, Umbenennen, Löschen
-• „Im Ordner zeigen“ auch in Video- und Musik-Bibliothek
-• Musik-Bibliothek findet Hörbücher und Podcasts; eigene Zusatzordner wählbar
+• Bildbetrachter prüft Pfade im Hintergrund, kein Hängen bei langsamem Speicher
+• Lange-Drücken-Menü in „Zuletzt“ wirkt immer auf die gedrückte Datei
+• Umbenennen und Zusatz-Musikordner reagieren zuverlässiger
+• Dateien aus „Zuletzt“ öffnen wieder; lange drücken für Im Ordner zeigen u. a.
+• Musik-Bibliothek findet Hörbücher und Podcasts; Zusatzordner
 • Vollständiges Chinesisch (vereinfacht und traditionell)
-• Bildbetrachter stürzt beim Zurückkehren nicht mehr ab
