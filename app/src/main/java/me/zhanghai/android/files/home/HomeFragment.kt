@@ -123,7 +123,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         if (transferPath != null) {
             pendingTransfer = state.getBoolean(STATE_TRANSFER_COPY) to Paths.get(URI.create(transferPath))
         }
-        pendingRenameParent = state?.getString(STATE_RENAME_PARENT)?.let { Paths.get(URI.create(it)) }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -132,7 +131,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             outState.putBoolean(STATE_TRANSFER_COPY, copy)
             outState.putString(STATE_TRANSFER_PATH, path.toUri().toString())
         }
-        outState.putString(STATE_RENAME_PARENT, pendingRenameParent?.toUri()?.toString())
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
@@ -280,6 +278,9 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 runCatching { recent.path.loadFileItem() }.getOrNull()
             }
             if (!isAdded || !ViewCompat.isAttachedToWindow(anchor)) return@launch
+            val position = binding.recentList.getChildAdapterPosition(anchor)
+            val boundPath = recentAdapter.items.getOrNull(position)?.path
+            if (!recentAnchorMatches(recent.path, boundPath)) return@launch
             if (file == null) return@launch showToast(R.string.file_open_unavailable)
             PopupMenu(requireContext(), anchor, Gravity.END).apply {
                 inflate(R.menu.home_recent_file)
@@ -308,7 +309,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 transferTargetLauncher.launch(file.path.parent)
             }
             R.id.action_rename -> {
-                pendingRenameParent = file.path.parent
                 RenameFileDialogFragment.show(file, this)
             }
             R.id.action_delete -> ConfirmDeleteFilesDialogFragment.show(fileItemSetOf(file), this)
@@ -326,16 +326,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         FileJobService.delete(files.map { it.path }, requireContext(), permanently)
     }
 
-    override fun hasFileWithName(name: String): Boolean {
-        val parent = pendingRenameParent ?: return false
-        return java.io.File(parent.resolve(name).toString()).exists()
-    }
-
-    private var pendingRenameParent: Path? = null
+    // FileJobService resolves rename conflicts off the main thread.
+    override fun hasFileWithName(name: String): Boolean = false
 
     override fun renameFile(file: FileItem, newName: String) {
         FileJobService.rename(file.path, newName, requireContext())
-        pendingRenameParent = null
     }
 
     private var replayBars = false
@@ -653,7 +648,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         private const val HEADER_POSITION_BOTTOM = "bottom"
         private const val STATE_TRANSFER_COPY = "recentTransferCopy"
         private const val STATE_TRANSFER_PATH = "recentTransferPath"
-        private const val STATE_RENAME_PARENT = "recentRenameParent"
         // Finger travel before letting go refreshes; the stock 64 dp fired by accident while scrolling.
         private const val PULL_TRIGGER_DP = 120
     }

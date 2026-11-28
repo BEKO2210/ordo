@@ -15,7 +15,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v0.19.2"><img alt="release 0.19.2" src="https://img.shields.io/badge/release-0.19.2-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v0.19.3"><img alt="release 0.19.3" src="https://img.shields.io/badge/release-0.19.3-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -44,7 +44,7 @@
 ## Status
 
 <!-- AUTO:status -->
-Current version 0.19.2 · [release v0.19.2](https://github.com/BEKO2210/ordo/releases/tag/v0.19.2) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 0.19.3 · [release v0.19.3](https://github.com/BEKO2210/ordo/releases/tag/v0.19.3) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo is in development. A closed test runs on Google Play; test builds are also published as
@@ -55,7 +55,7 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
 
 ### Find anything, tidy up everything
 
-- Home screen with recent files that open directly (and say when a file is gone); long-press a file for Show in folder, Open with, share, copy, move, rename, delete and properties
+- Home screen with recent files that open directly (and say when a file is gone); long-press a file for Show in folder, Open with, share, copy, move, rename, delete and properties. The menu is discarded if that card changes while it loads; rename conflicts are handled by the background file job.
 - List or grid in three sizes; search by name or by text inside files
 - Deleted files wait in the trash for 30 days
 

@@ -23,6 +23,9 @@ data class RecentFile(
     val attributes: BasicFileAttributes?
 )
 
+internal fun recentAnchorMatches(expectedPath: Path, boundPath: Path?): Boolean =
+    boundPath == expectedPath
+
 /** MediaStore may omit a MIME type for otherwise valid files, so use the same extension fallback as the file list. */
 internal fun recentMimeType(path: Path, mediaStoreMimeType: String?): MimeType =
     mediaStoreMimeType?.asMimeTypeOrNull()
