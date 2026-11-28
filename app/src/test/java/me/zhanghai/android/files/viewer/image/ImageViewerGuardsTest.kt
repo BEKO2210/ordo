@@ -213,4 +213,14 @@ class ImageViewerGuardsTest {
         val savedAfterDelete = afterDelete.takeIf { shouldKeepImageViewerState(opened, afterDelete) }
         assertEquals(afterDelete, restoredImageViewerPaths(savedAfterDelete, opened))
     }
+
+    @Test
+    fun pendingExternalValidationSurvivesRecreationWithoutReplacingARestoredViewer() {
+        assertTrue(shouldSaveExternalValidation(pending = true, acceptedAwaitingResume = false))
+        assertTrue(shouldSaveExternalValidation(pending = false, acceptedAwaitingResume = true))
+        assertFalse(shouldSaveExternalValidation(pending = false, acceptedAwaitingResume = false))
+        assertTrue(shouldResumeExternalValidation(savedPending = true, hasRestoredFragment = false))
+        assertFalse(shouldResumeExternalValidation(savedPending = true, hasRestoredFragment = true))
+        assertFalse(shouldResumeExternalValidation(savedPending = false, hasRestoredFragment = false))
+    }
 }
