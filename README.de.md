@@ -9,7 +9,7 @@
 <h3 align="center">Der Dateimanager, der für dich aufräumt – mit einer KI, die dein Handy nie verlässt.</h3>
 
 <p align="center">
-  Kostenlos und Open Source. Dateien, Musik, Speicheranalyse, Tresor und Sicherung in einer App.<br>
+  Kostenlos und Open Source. Dateien, Musik, Videos, Speicheranalyse, Tresor und Sicherung in einer App.<br>
   Keine Werbung, kein Tracking, nichts verlässt dein Gerät.
 </p>
 
@@ -50,7 +50,7 @@ Aktuelle Version 0.19.3 · [Release v0.19.3](https://github.com/BEKO2210/ordo/re
 
 Ordo ist in Entwicklung. Bei Google Play läuft ein geschlossener Test; Testversionen erscheinen auch als
 [Pre-Releases](https://github.com/BEKO2210/ordo/releases); du kannst Ordo auch [selbst bauen](#bauen).
-Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): Jedes Ziel hat einen Prüfbefehl und schließt sich selbst. Die Recherche hinter dem Musik-Player und dem geplanten Video-Player, PDF-Leser und den Editoren steht in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md).
+Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): Jedes Ziel hat einen Prüfbefehl und schließt sich selbst. Die Recherche hinter Musik- und Video-Player und dem geplanten PDF-Leser und den Editoren steht in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md).
 
 ## Ein Rundgang durch Ordo
 
@@ -124,11 +124,25 @@ Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): 
   <img src="docs/media/clips/de-sound.webp" width="32%" alt="Clip: die Equalizer-Kurve wechselt zwischen Voreinstellungen">
 </p>
 
+### Ordo Video – ein eigener Video-Player
+
+- Filme und Serien vom internen Speicher, von SD-Karte, USB und aus dem Netzwerk (SMB, SFTP, WebDAV, FTP), mit größerem Puffer für große Dateien übers Netz, damit weniger stockt
+- Weiterschauen, wo du warst; Serienfolgen erkennt Ordo an Datei- und Ordnernamen, dazu „Gesehen“, Suche und Auswahl
+- Untertitel aus Dateien neben dem Film oder aus seinen Spuren, mit Verzögerung und Zeichenkodierung; Tonspuren, Kapitel, Einzelbild, A-B-Schleife, Tempo und Schlaf-Timer
+- Dieselbe Klang-Technik wie Ordo Musik (Equalizer, Balance, Lautstärkeangleich), auf Wunsch klarere Dialoge, und Ton in AC3, E-AC3, DTS und TrueHD auch auf Handys ohne diese Decoder
+- Bild-in-Bild und „Nur Ton“ im Hintergrund; Videos aus dem Tresor spielen direkt aus der verschlüsselten Datei
+- „Auf Fernseher abspielen“ schickt den Film an Chromecast und Google TV
+- Auf Wunsch ein eigenes Symbol „Ordo Video“ auf dem Startbildschirm
+
+<p align="center">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/04_video.jpg" width="24%" alt="Ordo Video: der Player mit einem Film">
+</p>
+
 ### Nach deinem Geschmack
 
 - Ordos eigene Farben in fünf Akzenten oder die Farben deines Hintergrundbilds (ab Android 12)
 - Hell, dunkel und echtes Schwarz; Animationen voll, dezent oder aus
-- Acht Icon-Farben für Ordos App-Symbol und für Ordo Musik, mit Live-Vorschau
+- Acht Icon-Farben für Ordos App-Symbol, Ordo Musik und Ordo Video, mit Live-Vorschau
 
 <p align="center">
   <img src="docs/screenshots/de/settings.png" width="24%" alt="Einstellungen nach Kategorien">
@@ -379,7 +393,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
   Aussehen › Animationen (Voll – alle Effekte, Dezent – nur Übergänge oder Aus) steuert alles, und Androids
   Systemeinstellung „Animationen entfernen“ hat immer Vorrang
 - Die Suchleiste der Startseite oben oder unten, mit dem Daumen erreichbar
-- Acht Icon-Farben für Ordos App-Symbol und Ordo Musik, unter Einstellungen › Eingebaute Apps › Icon-Farben
+- Acht Icon-Farben für Ordos App-Symbol, Ordo Musik und Ordo Video, unter Einstellungen › Eingebaute Apps › Icon-Farben
 - Bei ausgewählten Dateien liegen die Aktionen in einer Leiste unten; ihr „Mehr“-Menü öffnet direkt darüber, beim Daumen
 
 </details>
