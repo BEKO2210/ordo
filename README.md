@@ -9,7 +9,7 @@
 <h3 align="center">The file manager that tidies up for you – with an AI that never leaves your phone.</h3>
 
 <p align="center">
-  Free and open source. Files, music, storage analysis, vault and backup in one app.<br>
+  Free and open source. Files, music, video, storage analysis, vault and backup in one app.<br>
   No ads, no tracking, nothing leaves your device.
 </p>
 
@@ -50,7 +50,7 @@ Current version 0.19.3 · [release v0.19.3](https://github.com/BEKO2210/ordo/rel
 
 Ordo is in development. A closed test runs on Google Play; test builds are also published as
 [pre-releases](https://github.com/BEKO2210/ordo/releases); you can also [build it from source](#build).
-What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has a check command and closes itself. The research behind the music player and the planned video player, PDF reader and editors is in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md) (German).
+What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has a check command and closes itself. The research behind the music and video players and the planned PDF reader and editors is in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md) (German).
 
 ## A tour through Ordo
 
@@ -124,11 +124,25 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
   <img src="docs/media/clips/en-sound.webp" width="32%" alt="Clip: the equalizer curve morphs between presets">
 </p>
 
+### Ordo Video – a video player of its own
+
+- Films and series from internal storage, SD card, USB and network shares (SMB, SFTP, WebDAV, FTP), with a larger buffer for big files over the network so they stutter less
+- Picks up where you left off; series episodes are recognised from file and folder names, with “watched” marks, search and selection
+- Subtitles from files beside the film or from its tracks, with delay and encoding; audio tracks, chapters, frame step, A-B loop, speed and a sleep timer
+- The same sound engine as Ordo Music (equalizer, balance, normalisation), clearer dialogue on request, and AC3, E-AC3, DTS and TrueHD sound even on phones without those decoders
+- Picture in picture and sound only in the background; videos from the vault play straight from the encrypted file
+- “Play on TV” sends the film to Chromecast and Google TV
+- Optionally its own “Ordo Video” icon on the home screen
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04_video.jpg" width="24%" alt="Ordo Video: the player with a film">
+</p>
+
 ### Make it yours
 
 - Ordo's own colours in five accents, or your wallpaper's colours (Android 12 and later)
 - Light, dark and true black; motion full, subtle or off
-- Eight icon colours for Ordo's app icon and for Ordo Music, with a live preview
+- Eight icon colours for Ordo's app icon, Ordo Music and Ordo Video, with a live preview
 
 <p align="center">
   <img src="docs/screenshots/en/settings.png" width="24%" alt="Settings sorted into categories">
@@ -380,7 +394,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
   (Full – all effects, Subtle – transitions only or Off) controls all of it, and Android's Remove animations switch
   always takes priority
 - The home search bar at the top or at the bottom, within thumb reach
-- Eight icon colours for Ordo's own app icon and Ordo Music, under Settings › Built-in apps › Icon colours
+- Eight icon colours for Ordo's own app icon, Ordo Music and Ordo Video, under Settings › Built-in apps › Icon colours
 - With files selected, the actions sit in a bar at the bottom; its "More" menu opens right above it, next to the thumb
 
 </details>
