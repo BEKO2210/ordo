@@ -398,7 +398,7 @@ p { margin: 0; text-wrap: pretty; }
 .grid2 h3 { font-size: 1.125rem; font-weight: 500; }
 .grid2 p { color: var(--muted); margin-top: 4px; }
 @media (min-width: 760px) { .grid2 { grid-template-columns: 1fr 1fr; column-gap: 48px; } }
-@media (min-width: 1100px) { .grid2 { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1100px) { .grid2 { grid-template-columns: repeat(4, 1fr); column-gap: 36px; } }
 .open { padding: 72px 0 96px; }
 .open .wrap { display: grid; gap: 32px; }
 .open p { color: var(--muted); font-size: 1.125rem; max-width: 56ch; }
@@ -426,3 +426,20 @@ footer.foot nav a { color: var(--muted); padding: 10px 0; display: inline-block;
 footer.foot nav a:hover { color: var(--text); }
 footer.foot p { padding: 10px 0; }
 .vault .trashrow { margin-top: 2cqw; }
+
+/* ---- Video chapter and gallery: a landscape screen ---- */
+.film { margin: 0; width: min(100%, 620px); border-radius: 22px; overflow: hidden; background: #000; border: 1px solid var(--line); box-shadow: 0 30px 80px -30px rgb(103 232 249 / 0.25); }
+.film img { display: block; width: 100%; height: auto; }
+.strip .film-shot .shot { aspect-ratio: 19 / 9; }
+
+/* ---- FAQ ---- */
+.faq { padding: 72px 0 96px; }
+.faq h2 { font-size: clamp(2rem, 6.4vw, 3.75rem); line-height: 1.04; letter-spacing: -0.03em; }
+.qa { margin-top: 40px; border-top: 1px solid var(--line); max-width: 860px; }
+.qa details { border-bottom: 1px solid var(--line); }
+.qa summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 14px 0; font-size: 1.125rem; font-weight: 500; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 6px; border-right: 2px solid var(--cyan); border-bottom: 2px solid var(--cyan); transform: rotate(45deg); transition: transform 180ms; }
+.qa details[open] summary::after { transform: rotate(-135deg); }
+.qa p { color: var(--muted); padding: 0 0 22px; max-width: 62ch; }
+@media (prefers-reduced-motion: reduce) { .qa summary::after { transition: none; } }
