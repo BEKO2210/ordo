@@ -188,6 +188,16 @@ cell "Icon-Farbe für Ordo und jede eingebaute App selbst wählen" \
 cell "Ordo als Ort in Androids Dateiauswahl (DocumentsProvider)" \
     "test -s docs/DOKUMENTEN-ANBIETER.md && grep -q 'OrdoDocumentsProvider' app/src/main/AndroidManifest.xml && grep -q 'fun noIdReachesOutsideTheFavourites' $TESTS/documents/OrdoDocumentIdsTest.kt && test -x e2e/documents-provider.sh" \
     "Öffnet eine andere App die System-Dateiauswahl, steht Ordo bei den Orten: erst die Lesezeichen nur zum Lesen, nie private Ordner oder der Tresor ohne ausdrückliche Einstellung; Ids kanonisch geprüft, kein Pfad-Ausbruch."
+cell "Zuletzt verwendet: öffnen und lange drücken" \
+    "grep -q 'setOnLongClickListener' app/src/main/java/me/zhanghai/android/files/home/HomeAdapters.kt && grep -q 'Show in folder' e2e/music-library.sh" \
+    "Ein Tipp auf eine Datei unter „Zuletzt verwendet“ öffnet sie; lange drücken zeigt ein Menü (Im Ordner zeigen, Teilen, Umbenennen …), das immer auf die gedrückte Datei wirkt, auch nach dem Drehen (Issues #169, #206)."
+cell "Ordo Musik: Zusatzordner, Hörbücher und Podcasts" \
+    "grep -q 'fun additionalFoldersStopAtLimit' $TESTS/viewer/audio/MusicStoreTest.kt && grep -q 'IS_AUDIOBOOK' app/src/main/java/me/zhanghai/android/files/viewer/audio/MusicStore.kt" \
+    "Eigene Ordner zusätzlich zur Mediathek durchsuchen, abbrechbar und begrenzt (16 Ebenen, 50.000 Einträge je Ordner, 4.096 Titel); Hörbücher und Podcasts erscheinen in der Sammlung (Issue #209)." \
+    "Ordo Musik: eigene Musiksammlung mit Titeln, Alben, Interpreten und Ordnern"
+cell "Chinesisch vollständig (vereinfacht und traditionell)" \
+    "[ \"\$(cat app/src/main/res/values-zh-rCN/*strings*.xml | grep -c '<string ')\" -ge 800 ] && [ \"\$(cat app/src/main/res/values-zh-rTW/*strings*.xml | grep -c '<string ')\" -ge 800 ]" \
+    "Alle Texte von Ordo in zh-CN und zh-TW, von Hand gegengelesen."
 cell "Goldener Schnitt als Maßsystem in ganz Ordo" \
     "test -s docs/DESIGN-SYSTEM.md && ! grep -rqE 'android:(padding|layout_margin)[A-Za-z]*=\"(4|6|12|16|20|24|28|32)dp\"' app/src/main/res/layout/" \
     "Alle eigenen Abstände, Größen, Proportionen und Rundungen folgen φ (Fibonacci-Reihe 3/5/8/13/21/34/55/89 dp, dimens_phi.xml); Bildschirm für Bildschirm umgestellt und auf Telefon und Tablet gemessen. Schriftgrößen bleiben Material 3."
