@@ -1,7 +1,7 @@
 Release candidate for Ordo 1.0:
+• Pictures, Videos and other categories keep their own view and sorting ("This folder only")
 • Image viewer checks file paths in the background, no more stalls on slow storage
 • Long-press menu in Recent always acts on the file you pressed
-• Rename and extra music folders react more reliably
 • Files from Recent open again; long-press for Show in folder and more
 • Music library finds audiobooks and podcasts; extra music folders
 • Complete Simplified and Traditional Chinese
