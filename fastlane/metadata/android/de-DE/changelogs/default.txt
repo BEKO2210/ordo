@@ -1,7 +1,7 @@
 Release-Kandidat für Ordo 1.0:
+• Bilder, Videos und andere Kategorien behalten eigene Ansicht und Sortierung („Nur für diesen Ordner“)
 • Bildbetrachter prüft Pfade im Hintergrund, kein Hängen bei langsamem Speicher
 • Lange-Drücken-Menü in „Zuletzt“ wirkt immer auf die gedrückte Datei
-• Umbenennen und Zusatz-Musikordner reagieren zuverlässiger
 • Dateien aus „Zuletzt“ öffnen wieder; lange drücken für Im Ordner zeigen u. a.
 • Musik-Bibliothek findet Hörbücher und Podcasts; Zusatzordner
 • Vollständiges Chinesisch (vereinfacht und traditionell)

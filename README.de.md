@@ -15,7 +15,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v0.19.3"><img alt="Version 0.19.3" src="https://img.shields.io/badge/Version-0.19.3-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v0.19.4"><img alt="Version 0.19.4" src="https://img.shields.io/badge/Version-0.19.4-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -33,7 +33,7 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 0.19.3**
+> **Neu in 0.19.4**
 > - Bildbetrachter prüft Pfade im Hintergrund, kein Hängen bei langsamem Speicher
 > - Lange-Drücken-Menü in „Zuletzt“ wirkt immer auf die gedrückte Datei
 > - Umbenennen und Zusatz-Musikordner reagieren zuverlässiger
@@ -45,7 +45,7 @@
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 0.19.3 · [Release v0.19.3](https://github.com/BEKO2210/ordo/releases/tag/v0.19.3) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 0.19.4 · [Release v0.19.4](https://github.com/BEKO2210/ordo/releases/tag/v0.19.4) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo ist in Entwicklung. Bei Google Play läuft ein geschlossener Test; Testversionen erscheinen auch als

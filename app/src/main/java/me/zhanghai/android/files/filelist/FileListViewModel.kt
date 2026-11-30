@@ -114,7 +114,10 @@ class FileListViewModel(
     val canNavigateUpBreadcrumb: Boolean
         get() = breadcrumbLiveData.valueCompat.selectedIndex > 0
 
-    private val _viewTypeLiveData = FileViewTypeLiveData(currentPathLiveData)
+    // A category or an AI result list keeps its view and sorting apart from the folder whose path it sits on.
+    private val virtualListName = homeCategory?.name ?: showRequest?.let { "show" }
+
+    private val _viewTypeLiveData = FileViewTypeLiveData(currentPathLiveData, virtualListName)
     val viewTypeLiveData: LiveData<FileViewType> = _viewTypeLiveData
     var viewType: FileViewType
         get() = _viewTypeLiveData.valueCompat
@@ -122,7 +125,7 @@ class FileListViewModel(
             _viewTypeLiveData.putValue(value)
         }
 
-    private val _sortOptionsLiveData = FileSortOptionsLiveData(currentPathLiveData)
+    private val _sortOptionsLiveData = FileSortOptionsLiveData(currentPathLiveData, virtualListName)
     val sortOptionsLiveData: LiveData<FileSortOptions> = _sortOptionsLiveData
     val sortOptions: FileSortOptions
         get() = _sortOptionsLiveData.valueCompat
@@ -135,7 +138,7 @@ class FileListViewModel(
         _sortOptionsLiveData.putIsDirectoriesFirst(isDirectoriesFirst)
 
     private val _viewSortPathSpecificLiveData =
-        FileViewSortPathSpecificLiveData(currentPathLiveData)
+        FileViewSortPathSpecificLiveData(currentPathLiveData, virtualListName)
     val viewSortPathSpecificLiveData: LiveData<Boolean>
         get() = _viewSortPathSpecificLiveData
     var isViewSortPathSpecific: Boolean

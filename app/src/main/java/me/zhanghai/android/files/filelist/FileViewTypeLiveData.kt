@@ -13,7 +13,10 @@ import me.zhanghai.android.files.settings.SettingLiveData
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 
-class FileViewTypeLiveData(pathLiveData: LiveData<Path>) : MediatorLiveData<FileViewType>() {
+class FileViewTypeLiveData(
+    pathLiveData: LiveData<Path>,
+    private val virtualListName: String? = null
+) : MediatorLiveData<FileViewType>() {
     private lateinit var pathViewTypeLiveData: SettingLiveData<FileViewType?>
 
     private fun loadValue() {
@@ -41,7 +44,7 @@ class FileViewTypeLiveData(pathLiveData: LiveData<Path>) : MediatorLiveData<File
             if (this::pathViewTypeLiveData.isInitialized) {
                 removeSource(pathViewTypeLiveData)
             }
-            pathViewTypeLiveData = PathSettings.getFileListViewType(path)
+            pathViewTypeLiveData = PathSettings.getFileListViewType(PathSettings.keyFor(path, virtualListName))
             addSource(pathViewTypeLiveData) { loadValue() }
         }
     }
