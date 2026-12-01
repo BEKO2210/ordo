@@ -21,7 +21,7 @@
 <!-- /AUTO:badges -->
   <img alt="No ads, no tracking" src="https://img.shields.io/badge/ads%20%26%20tracking-none-2563EB">
   <img alt="On-device AI" src="https://img.shields.io/badge/AI-on--device-0E7490">
-  <img alt="Google Play: closed test" src="https://img.shields.io/badge/Google%20Play-closed%20test-414141">
+  <a href="https://play.google.com/store/apps/details?id=com.beko2210.ordo"><img alt="Google Play: available" src="https://img.shields.io/badge/Google%20Play-available-34A853"></a>
   <a href="https://beko2210.github.io/ordo/privacy.html"><img alt="Privacy policy" src="https://img.shields.io/badge/privacy-policy-555"></a>
 </p>
 
@@ -48,8 +48,8 @@
 Current version 0.19.4 · [release v0.19.4](https://github.com/BEKO2210/ordo/releases/tag/v0.19.4) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
-Ordo is in development. A closed test runs on Google Play; test builds are also published as
-[pre-releases](https://github.com/BEKO2210/ordo/releases); you can also [build it from source](#build).
+Ordo is available on [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo). The APK is also published under
+[releases](https://github.com/BEKO2210/ordo/releases); you can also [build it from source](#build).
 What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has a check command and closes itself. The research behind the music and video players and the planned PDF reader and editors is in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md) (German).
 
 ## A tour through Ordo
