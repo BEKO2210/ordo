@@ -15,7 +15,10 @@ import me.zhanghai.android.files.settings.SettingLiveData
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 
-class FileSortOptionsLiveData(pathLiveData: LiveData<Path>) : MediatorLiveData<FileSortOptions>() {
+class FileSortOptionsLiveData(
+    pathLiveData: LiveData<Path>,
+    private val virtualListName: String? = null
+) : MediatorLiveData<FileSortOptions>() {
     private lateinit var pathSortOptionsLiveData: SettingLiveData<FileSortOptions?>
 
     private fun loadValue() {
@@ -55,7 +58,7 @@ class FileSortOptionsLiveData(pathLiveData: LiveData<Path>) : MediatorLiveData<F
             if (this::pathSortOptionsLiveData.isInitialized) {
                 removeSource(pathSortOptionsLiveData)
             }
-            pathSortOptionsLiveData = PathSettings.getFileListSortOptions(path)
+            pathSortOptionsLiveData = PathSettings.getFileListSortOptions(PathSettings.keyFor(path, virtualListName))
             addSource(pathSortOptionsLiveData) { loadValue() }
         }
     }

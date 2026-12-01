@@ -101,6 +101,9 @@ cell "Einstellungen bildlich: Symbol an jedem Eintrag, Auswahl mit Bildern" \
 cell "Bewegung aus einem Guss: Menüs, Dialoge, Piktogramme" \
     "grep -q 'ThemeOverlay.Ordo.Material3.NoMotion' app/src/main/res/values/styles.xml && ls app/src/main/res/drawable/settings_pictogram_*.xml >/dev/null 2>&1" \
     "Menüs, Dialoge und Seitenmenü öffnen und schließen einheitlich; Piktogramme der Einstellungen bewegen sich ruhig. Alles folgt Einstellungen > Aussehen > Animationen und dem Systemschalter."
+cell "Dateien aus Zuletzt und Medienbibliotheken im Ordner zeigen" \
+    "test -f $TESTS/filelist/FileListFocusTest.kt && grep -q action_show_in_folder app/src/main/res/menu/home_recent_file.xml && grep -q actionShowInFolderSelection app/src/main/res/menu/video_library_selection.xml" \
+    "Zuletzt bietet per langem Drücken die vorhandenen Dateiaktionen; Musik und Video können eine Datei im Elternordner öffnen, dorthin scrollen und sie auswählen. TalkBack erreicht das Menü als benannte Aktion."
 
 # ---- Everything opens and can be edited inside Ordo, one building block at a time --------------------------------
 cell "Stand der Technik für Medien belegt" \
@@ -122,6 +125,10 @@ cell "Ordo Musik: eigene Musiksammlung mit Titeln, Alben, Interpreten und Ordner
     "test -s app/src/main/java/me/zhanghai/android/files/viewer/audio/MusicLibrary.kt && test -s $TESTS/viewer/audio/MusicLibraryTest.kt && test -x e2e/music-library.sh && grep -q music-library e2e/run.sh" \
     "Ordo Musik zeigt immer die Sammlung statt in den Player zu springen: Titel, Alben (Raster), Interpreten und Ordner aus MediaStore, Suche, „Alle zufällig“, Albumseiten in Titelreihenfolge, Mini-Player unten. Aussehen nach dem Vorbild Samsung Music (großer Titel, Reiter), Goldener Schnitt, hell und dunkel, Telefon und Tablet; e2e/music-library.sh auf dem Emulator und dem Tab bestanden." \
     "Musik-Player als eigenes App-Symbol zum Einschalten"
+cell "Ordo Musik: zusätzliche Ordner in die Bibliothek aufnehmen" \
+    "grep -q 'MUSIC_EXTRA_FOLDERS' app/src/main/java/me/zhanghai/android/files/settings/Settings.kt && grep -q 'fun additionalFoldersKeepOnlyPlayableAudioAndRemoveAllPathDuplicates' $TESTS/viewer/audio/MusicStoreTest.kt" \
+    "In Ordo Musiks Einstellungen lokale Ordner hinzufügen und einzeln entfernen; spielbare Audiodateien rekursiv und im Hintergrund aufnehmen, auch unter .nomedia, ohne Duplikate zu MediaStore oder überlappenden Ordnern." \
+    "Ordo Musik: eigene Musiksammlung mit Titeln, Alben, Interpreten und Ordnern"
 cell "Ordo Musik: Infos bearbeiten (Tag-Editor)" \
     "test -s app/src/main/java/me/zhanghai/android/files/viewer/audio/SongTags.kt && test -s $TESTS/viewer/audio/SongTagsTest.kt && grep -q 'net.jthink:jaudiotagger' app/build.gradle && grep -q 'edit_title' e2e/music-library.sh" \
     "Titel, Interpret, Album, Album-Interpret, Nummern, Jahr, Genre, Songtext und Cover für MP3, FLAC, Ogg Vorbis und M4A ändern, einzeln oder für ein ganzes Album; Vorschau, Schreiben über eine geprüfte Kopie, Rückgängig; MediaStore und Player zeigen es sofort, die Datei spielt danach weiter. Auf Tab, S21 und Pixel geprüft." \
@@ -181,6 +188,16 @@ cell "Icon-Farbe für Ordo und jede eingebaute App selbst wählen" \
 cell "Ordo als Ort in Androids Dateiauswahl (DocumentsProvider)" \
     "test -s docs/DOKUMENTEN-ANBIETER.md && grep -q 'OrdoDocumentsProvider' app/src/main/AndroidManifest.xml && grep -q 'fun noIdReachesOutsideTheFavourites' $TESTS/documents/OrdoDocumentIdsTest.kt && test -x e2e/documents-provider.sh" \
     "Öffnet eine andere App die System-Dateiauswahl, steht Ordo bei den Orten: erst die Lesezeichen nur zum Lesen, nie private Ordner oder der Tresor ohne ausdrückliche Einstellung; Ids kanonisch geprüft, kein Pfad-Ausbruch."
+cell "Zuletzt verwendet: öffnen und lange drücken" \
+    "grep -q 'setOnLongClickListener' app/src/main/java/me/zhanghai/android/files/home/HomeAdapters.kt && grep -q 'Show in folder' e2e/music-library.sh" \
+    "Ein Tipp auf eine Datei unter „Zuletzt verwendet“ öffnet sie; lange drücken zeigt ein Menü (Im Ordner zeigen, Teilen, Umbenennen …), das immer auf die gedrückte Datei wirkt, auch nach dem Drehen (Issues #169, #206)."
+cell "Ordo Musik: Zusatzordner, Hörbücher und Podcasts" \
+    "grep -q 'fun additionalFoldersStopAtLimit' $TESTS/viewer/audio/MusicStoreTest.kt && grep -q 'IS_AUDIOBOOK' app/src/main/java/me/zhanghai/android/files/viewer/audio/MusicStore.kt" \
+    "Eigene Ordner zusätzlich zur Mediathek durchsuchen, abbrechbar und begrenzt (16 Ebenen, 50.000 Einträge je Ordner, 4.096 Titel); Hörbücher und Podcasts erscheinen in der Sammlung (Issue #209)." \
+    "Ordo Musik: eigene Musiksammlung mit Titeln, Alben, Interpreten und Ordnern"
+cell "Chinesisch vollständig (vereinfacht und traditionell)" \
+    "[ \"\$(cat app/src/main/res/values-zh-rCN/*strings*.xml | grep -c '<string ')\" -ge 800 ] && [ \"\$(cat app/src/main/res/values-zh-rTW/*strings*.xml | grep -c '<string ')\" -ge 800 ]" \
+    "Alle Texte von Ordo in zh-CN und zh-TW, von Hand gegengelesen."
 cell "Goldener Schnitt als Maßsystem in ganz Ordo" \
     "test -s docs/DESIGN-SYSTEM.md && ! grep -rqE 'android:(padding|layout_margin)[A-Za-z]*=\"(4|6|12|16|20|24|28|32)dp\"' app/src/main/res/layout/" \
     "Alle eigenen Abstände, Größen, Proportionen und Rundungen folgen φ (Fibonacci-Reihe 3/5/8/13/21/34/55/89 dp, dimens_phi.xml); Bildschirm für Bildschirm umgestellt und auf Telefon und Tablet gemessen. Schriftgrößen bleiben Material 3."

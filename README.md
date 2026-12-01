@@ -9,13 +9,13 @@
 <h3 align="center">The file manager that tidies up for you – with an AI that never leaves your phone.</h3>
 
 <p align="center">
-  Free and open source. Files, music, storage analysis, vault and backup in one app.<br>
+  Free and open source. Files, music, video, storage analysis, vault and backup in one app.<br>
   No ads, no tracking, nothing leaves your device.
 </p>
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v0.18.2"><img alt="release 0.18.2" src="https://img.shields.io/badge/release-0.18.2-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.0"><img alt="release 1.0.0" src="https://img.shields.io/badge/release-1.0.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -33,30 +33,30 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 0.18.1**
-> - Fixed a crash when tapping the video notification
-> - Safer file handling: mixed selections go to the trash, undo works again
-> - Vault and image viewer protected against opening internal files
-> - FTP server now starts with a password and no anonymous access
-> - Network shares stay connected while idle
-> - Music and Cast: more reliable playback and sleep timer
+> **New in 1.0.0**
+> - File manager, music player and video player in one app
+> - Free, no ads, no tracking, open source
+> - Pictures, Videos and other categories keep their own view and sorting
+> - Image viewer no longer stalls on slow storage
+> - Music library finds audiobooks and podcasts
+> - English, German, Simplified and Traditional Chinese
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 0.18.2 · [release v0.18.2](https://github.com/BEKO2210/ordo/releases/tag/v0.18.2) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.0.0 · [release v1.0.0](https://github.com/BEKO2210/ordo/releases/tag/v1.0.0) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo is in development. A closed test runs on Google Play; test builds are also published as
 [pre-releases](https://github.com/BEKO2210/ordo/releases); you can also [build it from source](#build).
-What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has a check command and closes itself. The research behind the music player and the planned video player, PDF reader and editors is in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md) (German).
+What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has a check command and closes itself. The research behind the music and video players and the planned PDF reader and editors is in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md) (German).
 
 ## A tour through Ordo
 
 ### Find anything, tidy up everything
 
-- Home screen with recent files, categories, apps, trash, vault, backup and your storage at a glance
+- Home screen with recent files that open directly (and say when a file is gone); long-press a file for Show in folder, Open with, share, copy, move, rename, delete and properties. The menu is discarded if that card changes while it loads; rename conflicts are handled by the background file job.
 - List or grid in three sizes; search by name or by text inside files
 - Deleted files wait in the trash for 30 days
 
@@ -101,7 +101,7 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
 
 ### Ordo Music – a music app of its own
 
-- Songs, Albums, Artists, Playlists, Favorites and Folders with search, “Shuffle all” and a mini player
+- Music, audiobooks and podcasts in Songs, Albums, Artists, Playlists, Favorites and Folders, with search, “Shuffle all” and a mini player; additional folders can be included from Ordo Music’s settings even when Android does not classify their playable files as music
 - A player that takes its colour from the cover, over a softly moving backdrop made from it, with a wavy seek bar that moves only when you hold it, queue and background controls
 - Synced lyrics from a .lrc beside the song or embedded in it, swipe the cover to change songs, a queue you can reorder, and Ordo Music settings with “Colours from the cover”
 - Sound: a 10-band EQ you shape on the curve, presets, device effects, ReplayGain/R128, a fading sleep timer
@@ -124,11 +124,25 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
   <img src="docs/media/clips/en-sound.webp" width="32%" alt="Clip: the equalizer curve morphs between presets">
 </p>
 
+### Ordo Video – a video player of its own
+
+- Films and series from internal storage, SD card, USB and network shares (SMB, SFTP, WebDAV, FTP), with a larger buffer for big files over the network so they stutter less
+- Picks up where you left off; series episodes are recognised from file and folder names, with “watched” marks, search and selection
+- Subtitles from files beside the film or from its tracks, with delay and encoding; audio tracks, chapters, frame step, A-B loop, speed and a sleep timer
+- The same sound engine as Ordo Music (equalizer, balance, normalisation), clearer dialogue on request, and AC3, E-AC3, DTS and TrueHD sound even on phones without those decoders
+- Picture in picture and sound only in the background; videos from the vault play straight from the encrypted file
+- “Play on TV” sends the film to Chromecast and Google TV
+- Optionally its own “Ordo Video” icon on the home screen
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04_video.jpg" width="24%" alt="Ordo Video: the player with a film">
+</p>
+
 ### Make it yours
 
 - Ordo's own colours in five accents, or your wallpaper's colours (Android 12 and later)
 - Light, dark and true black; motion full, subtle or off
-- Eight icon colours for Ordo's app icon and for Ordo Music, with a live preview
+- Eight icon colours for Ordo's app icon, Ordo Music and Ordo Video, with a live preview
 
 <p align="center">
   <img src="docs/screenshots/en/settings.png" width="24%" alt="Settings sorted into categories">
@@ -257,7 +271,6 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 - Vault: files are encrypted with AES-256-GCM and opened with your screen lock
 - Backup: folders and the vault as a ZIP file to a USB drive or any storage your phone offers, with an optional password
 - Restore without replacing the files you already have
-- A file cannot replace a folder of the same name
 
 **For power users**
 
@@ -288,7 +301,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 - In the file list the bar with side menu, search, sorting and options stays in place while the list scrolls
 - Search by name or by text inside files, with regular expressions if you need them
 - List or grid in three sizes, for all folders or just one
-- Quick access to bookmarks and common folders as tiles
+- Quick access to bookmarks and common folders as tiles; back inside a folder opened from there walks up to that folder, then returns to where you came from
 
 **Tidy up**
 
@@ -344,8 +357,9 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
   big cover and the songs in track order with Play and Shuffle, round artist pictures and folder tiles made of album
   covers (a calm colour with initials where a cover is missing), a mini player with play/pause and next at the
   bottom, and Ordo’s side menu with Library, Recently played, Most played (counted on the device only), Sound, Sleep
-  timer, Settings and a way back to the file manager. Songs come from Android’s media library (only what the player
-  plays; hidden folders only when you show hidden files) Edit a song’s info (title, artist, album, numbers, year,
+  timer, Settings and a way back to the file manager. Songs come from Android’s media library plus any additional
+  folders selected in Ordo Music’s settings (only formats the player plays; hidden folders only when you show hidden
+  files). Edit a song’s info (title, artist, album, numbers, year,
   genre, lyrics, cover) for MP3, FLAC, Ogg Vorbis and M4A, one song or a whole album at once, with a preview before
   saving and undo afterwards; the file is only replaced once the new info reads back right. Hold a song to select
   several, then play them next, queue them, put them on a playlist or into your favorites. Playlists and favorites
@@ -358,7 +372,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 - Vault: files are encrypted with AES-256-GCM and opened with your screen lock
 - Backup: folders and the vault as a ZIP to a USB drive or any place your phone offers, such as Google Drive, with an
-  optional password (AES-256), plus safe restore of normal files without replacing existing files; cancelling restore keeps files already written and shows the counts; folders you added can be removed from the list again; a file that fails halfway stops the backup instead of ending up cut short in it; app data in `Android/data` and `Android/obb` is left out, because Android does not let it be restored
+  optional password (AES-256), plus safe restore of normal files without replacing existing files; cancelling restore keeps files already written and shows the counts; folders you added can be removed from the list again; a file that fails halfway stops the backup instead of ending up cut short in it; app data in `Android/data` and `Android/obb` is left out, because Android does not let it be restored; a backup saved into a folder it backs up leaves its own ZIP out; a file that already holds data (an older backup chosen again) is never overwritten: Ordo asks for a new name and the older backup stays as it was
 
 **Ask in your own words** – see [AI commands](#ai-commands)
 
@@ -380,7 +394,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
   (Full – all effects, Subtle – transitions only or Off) controls all of it, and Android's Remove animations switch
   always takes priority
 - The home search bar at the top or at the bottom, within thumb reach
-- Eight icon colours for Ordo's own app icon and Ordo Music, under Settings › Built-in apps › Icon colours
+- Eight icon colours for Ordo's own app icon, Ordo Music and Ordo Video, under Settings › Built-in apps › Icon colours
 - With files selected, the actions sit in a bar at the bottom; its "More" menu opens right above it, next to the thumb
 
 </details>
@@ -512,7 +526,7 @@ Run the unit tests with:
 ```
 
 <!-- AUTO:tests -->
-Device tests: 54 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 16 read-only (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 38 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`). Unit tests: 159 test classes in `app/src/test`.
+Device tests: 55 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 16 read-only (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 39 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`). Unit tests: 173 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Roadmap
@@ -525,8 +539,8 @@ and cloud storage. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md) (Germa
 Bug reports and pull requests are welcome. Please keep changes small, follow the code around them, and add a unit
 test for new logic. Report security problems as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
-Ordo is fully translated into English and German. Other languages come from Material Files and do not cover the
-newer screens yet.
+Ordo is fully translated into English, German, Simplified Chinese and Traditional Chinese (Taiwan). Other languages
+come from Material Files and do not cover the newer screens yet.
 
 ## Credits
 

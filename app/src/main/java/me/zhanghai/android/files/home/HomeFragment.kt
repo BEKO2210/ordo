@@ -33,22 +33,34 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.LinearSnapHelper
+import java.net.URI
 import java8.nio.file.Path
+import java8.nio.file.Paths
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ai.CommandSheetFragment
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.apps.AppsActivity
 import me.zhanghai.android.files.backup.BackupActivity
 import me.zhanghai.android.files.databinding.HomeFragmentBinding
-import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
-import me.zhanghai.android.files.file.asMimeTypeOrNull
+import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filelist.ConfirmDeleteFilesDialogFragment
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.filelist.RenameFileDialogFragment
+import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.filelist.OpenFileActivity
+import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
 import me.zhanghai.android.files.legal.LegalActivity
@@ -59,12 +71,16 @@ import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.createIntent
+import me.zhanghai.android.files.util.createSendStreamIntent
+import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.ui.setGlassAmount
 import me.zhanghai.android.files.ui.setUpGlass
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
+import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
@@ -72,7 +88,8 @@ import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.util.viewModels
 
 class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
-    ShowRequestStoragePermissionRationaleDialogFragment.Listener, NavigationFragment.Listener {
+    ShowRequestStoragePermissionRationaleDialogFragment.Listener, NavigationFragment.Listener,
+    ConfirmDeleteFilesDialogFragment.Listener, RenameFileDialogFragment.Listener {
     private lateinit var recentAdapter: RecentFileAdapter
     private lateinit var tileAdapter: TileAdapter
     private lateinit var storageAdapter: StorageAdapter
@@ -82,6 +99,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     private var _binding: HomeFragmentBinding? = null
     private val binding get() = _binding!!
     private lateinit var menu: Menu
+    private var pendingTransfer: Pair<Boolean, Path>? = null
 
     private val allFilesAccessLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -89,6 +107,31 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     private val storagePermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { onStorageAccessResult() }
+    private val transferTargetLauncher = registerForActivityResult(
+        FileListActivity.OpenDirectoryContract()
+    ) { target ->
+        val (copy, path) = pendingTransfer ?: return@registerForActivityResult
+        pendingTransfer = null
+        target ?: return@registerForActivityResult
+        if (copy) FileJobService.copy(listOf(path), target, requireContext())
+        else FileJobService.move(listOf(path), target, requireContext())
+    }
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        val transferPath = state?.getString(STATE_TRANSFER_PATH)
+        if (transferPath != null) {
+            pendingTransfer = state.getBoolean(STATE_TRANSFER_COPY) to Paths.get(URI.create(transferPath))
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pendingTransfer?.let { (copy, path) ->
+            outState.putBoolean(STATE_TRANSFER_COPY, copy)
+            outState.putString(STATE_TRANSFER_PATH, path.toUri().toString())
+        }
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         _binding = HomeFragmentBinding.inflate(inflater, container, false)
@@ -96,13 +139,14 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
-        recentAdapter = RecentFileAdapter { file ->
-            startActivitySafe(
-                OpenFileActivity.createIntent(
-                    file.path, file.mimeType?.asMimeTypeOrNull() ?: MimeType.ANY
+        recentAdapter = RecentFileAdapter(
+            onClick = { file ->
+                startActivitySafe(
+                    OpenFileActivity.createIntent(file.path, recentMimeType(file.path, file.mimeType))
                 )
-            )
-        }
+            },
+            onLongClick = ::showRecentFileMenu
+        )
         binding.recentList.apply {
             adapter = recentAdapter
             isNestedScrollingEnabled = false
@@ -228,8 +272,68 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
     }
 
+    private fun showRecentFileMenu(anchor: View, recent: RecentFile) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val file = withContext(Dispatchers.IO) {
+                runCatching { recent.path.loadFileItem() }.getOrNull()
+            }
+            if (!isAdded || !ViewCompat.isAttachedToWindow(anchor)) return@launch
+            val position = binding.recentList.getChildAdapterPosition(anchor)
+            val boundPath = recentAdapter.items.getOrNull(position)?.path
+            if (!recentAnchorMatches(recent.path, boundPath)) return@launch
+            if (file == null) return@launch showToast(R.string.file_open_unavailable)
+            PopupMenu(requireContext(), anchor, Gravity.END).apply {
+                inflate(R.menu.home_recent_file)
+                menu.findItem(R.id.action_move_to).isVisible = !file.path.fileSystem.isReadOnly
+                menu.findItem(R.id.action_rename).isVisible = !file.path.fileSystem.isReadOnly
+                menu.findItem(R.id.action_delete).isVisible = !file.path.fileSystem.isReadOnly
+                setOnMenuItemClickListener { item -> onRecentFileAction(item.itemId, file) }
+                show()
+            }
+        }
+    }
+
+    private fun onRecentFileAction(action: Int, file: FileItem): Boolean {
+        when (action) {
+            R.id.action_show_in_folder -> showInFolder(file.path)
+            R.id.action_open_with -> startActivitySafe(
+                file.path.fileProviderUri.createViewIntent(file.mimeType)
+                    .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                    .withChooser()
+            )
+            R.id.action_share -> startActivitySafe(
+                listOf(file.path.fileProviderUri).createSendStreamIntent(listOf(file.mimeType)).withChooser()
+            )
+            R.id.action_copy_to, R.id.action_move_to -> {
+                pendingTransfer = (action == R.id.action_copy_to) to file.path
+                transferTargetLauncher.launch(file.path.parent)
+            }
+            R.id.action_rename -> {
+                RenameFileDialogFragment.show(file, this)
+            }
+            R.id.action_delete -> ConfirmDeleteFilesDialogFragment.show(fileItemSetOf(file), this)
+            R.id.action_properties -> FilePropertiesDialogFragment.show(file, this)
+            else -> return false
+        }
+        return true
+    }
+
+    private fun showInFolder(path: Path) {
+        startActivitySafe(FileListActivity.createShowInFolderIntent(path))
+    }
+
+    override fun deleteFiles(files: me.zhanghai.android.files.filelist.FileItemSet, permanently: Boolean) {
+        FileJobService.delete(files.map { it.path }, requireContext(), permanently)
+    }
+
+    // FileJobService resolves rename conflicts off the main thread.
+    override fun hasFileWithName(name: String): Boolean = false
+
+    override fun renameFile(file: FileItem, newName: String) {
+        FileJobService.rename(file.path, newName, requireContext())
+    }
+
     private var replayBars = false
-    private var resumedBefore = false
     private var stoppedBefore = false
     private var reloadedOnStart = false
 
@@ -275,27 +379,29 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         binding.scrollView.getChildAt(0).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateGlass() }
         val scrollPaddingBottom = binding.scrollView.paddingBottom
         val refreshDistance = binding.swipeRefreshLayout.progressViewEndOffset
-        ViewCompat.setOnApplyWindowInsetsListener(binding.content) { root, windowInsets ->
+        lastInsets = null
+        applyInsets = { windowInsets ->
             val insets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            root.updatePadding(left = insets.left, right = insets.right)
+            binding.content.updatePadding(left = insets.left, right = insets.right)
             val searchLayoutParams = binding.searchCard.layoutParams as ViewGroup.MarginLayoutParams
             val barHeight = searchLayoutParams.height + searchLayoutParams.topMargin + searchLayoutParams.bottomMargin
-            val top: Int
             if (headerAtBottom) {
                 // Above the navigation bar, and above the keyboard should one ever open on this screen.
                 val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
                 binding.toolbarBlur.updatePadding(top = 0, bottom = maxOf(insets.bottom, ime))
                 binding.statusScrim.updateLayoutParams { height = insets.top }
-                top = insets.top
-                binding.scrollView.updatePadding(top = top, bottom = scrollPaddingBottom + insets.bottom + barHeight)
             } else {
                 binding.toolbarBlur.updatePadding(top = insets.top, bottom = 0)
-                top = insets.top + barHeight
-                binding.scrollView.updatePadding(top = top, bottom = scrollPaddingBottom + insets.bottom)
             }
+            val (top, bottom) = homeScrollPadding(headerAtBottom, insets.top, insets.bottom, barHeight, scrollPaddingBottom)
+            binding.scrollView.updatePadding(top = top, bottom = bottom)
             binding.swipeRefreshLayout.setProgressViewOffset(true, top, top + refreshDistance)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.content) { _, windowInsets ->
+            lastInsets = windowInsets
+            applyInsets(windowInsets)
             windowInsets
         }
         Settings.HOME_HEADER_POSITION.observe(viewLifecycleOwner) {
@@ -305,6 +411,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     private var headerAtBottom = false
     private var updateGlass: () -> Unit = {}
+    private var applyInsets: (WindowInsetsCompat) -> Unit = {}
+    private var lastInsets: WindowInsetsCompat? = null
 
     // Applied right away when the setting changes, also on the way back from the settings: no restart.
     private fun applyHeaderPosition(atBottom: Boolean, barColor: Int) {
@@ -332,6 +440,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         binding.toolbarBlur.requestLayout()
         binding.toolbarEdge.requestLayout()
+        // Padding follows the new side at once, not only with the next inset dispatch.
+        lastInsets?.let(applyInsets)
         ViewCompat.requestApplyInsets(binding.content)
         binding.scrollView.post { if (_binding != null) updateGlass() }
     }
@@ -448,6 +558,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         viewModel.watchChanges(false)
         stoppedBefore = true
         reloadedOnStart = false
+        // In the view model: a landscape phone sent home turns portrait, so the screen is rebuilt while away.
+        if (!requireActivity().isChangingConfigurations) viewModel.hidden = true
     }
 
     override fun onResume() {
@@ -460,12 +572,12 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         // The first resume needs no reload: the view model loads when it is created, and twice in parallel would
         // fight over MediaStore and FUSE. A permission just granted reloads in onStorageAccessResult().
         // A pane that already reloaded in onStart (split screen, Android 7 to 9) and now gets the focus has it.
-        if (resumedBefore && hasStorageAccess() && !reloadedOnStart) {
+        if (viewModel.hidden && hasStorageAccess() && !reloadedOnStart) {
             holdStorageBars()
             replayBars = true
             viewModel.reload()
         }
-        resumedBefore = true
+        viewModel.hidden = false
         reloadedOnStart = false
     }
 
@@ -534,6 +646,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         private const val RECENT_VIEW_ROW = "row"
         private const val RECENT_VIEW_HIDDEN = "hidden"
         private const val HEADER_POSITION_BOTTOM = "bottom"
+        private const val STATE_TRANSFER_COPY = "recentTransferCopy"
+        private const val STATE_TRANSFER_PATH = "recentTransferPath"
         // Finger travel before letting go refreshes; the stock 64 dp fired by accident while scrolling.
         private const val PULL_TRIGGER_DP = 120
     }

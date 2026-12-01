@@ -10,7 +10,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.map
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.home.CategoryFileListLiveData
@@ -43,9 +42,9 @@ class FileListViewModel(
 
     fun navigateUp(): Boolean = trailLiveData.navigateUp()
 
-    val currentPathLiveData = trailLiveData.map { it.currentPath }
+    val currentPathLiveData = trailLiveData.currentPathLiveData
     val currentPath: Path
-        get() = currentPathLiveData.valueCompat
+        get() = trailLiveData.currentPath
 
     private val _searchStateLiveData = MutableLiveData(SearchState(false, ""))
     val searchStateLiveData: LiveData<SearchState> = _searchStateLiveData
@@ -115,7 +114,10 @@ class FileListViewModel(
     val canNavigateUpBreadcrumb: Boolean
         get() = breadcrumbLiveData.valueCompat.selectedIndex > 0
 
-    private val _viewTypeLiveData = FileViewTypeLiveData(currentPathLiveData)
+    // A category or an AI result list keeps its view and sorting apart from the folder whose path it sits on.
+    private val virtualListName = homeCategory?.name ?: showRequest?.let { "show" }
+
+    private val _viewTypeLiveData = FileViewTypeLiveData(currentPathLiveData, virtualListName)
     val viewTypeLiveData: LiveData<FileViewType> = _viewTypeLiveData
     var viewType: FileViewType
         get() = _viewTypeLiveData.valueCompat
@@ -123,7 +125,7 @@ class FileListViewModel(
             _viewTypeLiveData.putValue(value)
         }
 
-    private val _sortOptionsLiveData = FileSortOptionsLiveData(currentPathLiveData)
+    private val _sortOptionsLiveData = FileSortOptionsLiveData(currentPathLiveData, virtualListName)
     val sortOptionsLiveData: LiveData<FileSortOptions> = _sortOptionsLiveData
     val sortOptions: FileSortOptions
         get() = _sortOptionsLiveData.valueCompat
@@ -136,7 +138,7 @@ class FileListViewModel(
         _sortOptionsLiveData.putIsDirectoriesFirst(isDirectoriesFirst)
 
     private val _viewSortPathSpecificLiveData =
-        FileViewSortPathSpecificLiveData(currentPathLiveData)
+        FileViewSortPathSpecificLiveData(currentPathLiveData, virtualListName)
     val viewSortPathSpecificLiveData: LiveData<Boolean>
         get() = _viewSortPathSpecificLiveData
     var isViewSortPathSpecific: Boolean

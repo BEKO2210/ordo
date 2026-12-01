@@ -57,7 +57,7 @@ import me.zhanghai.android.files.viewer.audio.MusicCatalog
 import me.zhanghai.android.files.viewer.audio.MusicFilter
 import me.zhanghai.android.files.viewer.audio.MusicLibrary
 import me.zhanghai.android.files.viewer.audio.MusicSelection
-import me.zhanghai.android.files.viewer.audio.queryMusic
+import me.zhanghai.android.files.viewer.audio.queryMusicBlocking
 import me.zhanghai.android.files.viewer.video.sound.VideoSpatial
 
 @UnstableApi
@@ -65,7 +65,8 @@ class AudioPlaybackService : MediaSessionService() {
     private lateinit var player: ExoPlayer
     private lateinit var mediaSession: MediaSession
     private lateinit var stateStore: PlaybackStateStore
-    private lateinit var playHistory: PlayHistoryStore
+    // Opened on first use, which is on the I/O executor.
+    private val playHistory: PlayHistoryStore by lazy { PlayHistoryStore(applicationContext) }
     // The song last counted in the play history; a pause and resume of the same song is not a new play.
     private var lastCountedMediaId: String? = null
     private lateinit var soundEffects: SoundEffectController
@@ -90,7 +91,7 @@ class AudioPlaybackService : MediaSessionService() {
     private var persistedIndices = IntArray(0)
     private var soundSettings = AudioSettings()
     private var replayGain: ReplayGainInfo? = null
-    private lateinit var loudness: LoudnessAnalysis
+    private val loudness: LoudnessAnalysis by lazy { LoudnessAnalysis(applicationContext) }
     // The item whose loudness is being measured, so a late result for an earlier song is dropped.
     private var measuring: String? = null
     private var measurement: java.util.concurrent.Future<*>? = null
@@ -259,9 +260,9 @@ class AudioPlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
-        stateStore = PlaybackStateStore(this)
-        loudness = LoudnessAnalysis(this)
-        playHistory = PlayHistoryStore(this)
+        // The application context already resolved its preferences folder; the service's own would check it on the
+        // main thread again.
+        stateStore = PlaybackStateStore(applicationContext)
         soundSettings = AudioSettingsStore.read()
         // A platform effect is only ever switched in silence, or inside a short dip while music plays.
         soundEffects = SoundEffectController(handler) { action ->
@@ -484,18 +485,10 @@ class AudioPlaybackService : MediaSessionService() {
         if (!soundSettings.normalizationEnabled || replayGain != null || path == null) return
         if (measuring == path) return
         val file = java.io.File(path)
-        when (val cached = loudness.cached(file)) {
-            is LoudnessAnalysis.Cached.Measured -> {
-                replayGain = cached.info
-                applyEffects()
-                return
-            }
-            LoudnessAnalysis.Cached.Failed -> return
-            null -> Unit
-        }
         measuring = path
+        // The cache lookup stats the file, so it runs here too, off the main thread.
         measurement = loudnessExecutor.submit(Runnable {
-            val result = loudness.measure(file)
+            val result = loudness.cachedOrMeasure(file)
             handler.post {
                 if (measuring != path) return@post
                 measuring = null
@@ -720,7 +713,9 @@ class AudioPlaybackService : MediaSessionService() {
 
         // Nothing found fails the request, so the caller says so instead of silence.
         private fun searchResults(query: String): List<MediaItem> {
-            val songs = MusicLibrary(queryMusic(this@AudioPlaybackService), false, java.text.Collator.getInstance()).songs
+            val songs = MusicLibrary(
+                queryMusicBlocking(this@AudioPlaybackService), false, java.text.Collator.getInstance()
+            ).songs
             // "Play music" without a name: everything, shuffled.
             val found = if (query.isBlank()) MusicLibrary.shuffled(songs)
             else MusicSelection.select(MusicCatalog(songs), MusicFilter(query = query))
@@ -789,8 +784,9 @@ class AudioPlaybackService : MediaSessionService() {
             )
             .build()
 
-        fun mediaItem(pathUri: String): MediaItem {
-            val title = try {
+        /** [knownTitle] skips looking the name up (a query for a content:// item: not on the main thread). */
+        fun mediaItem(pathUri: String, knownTitle: String? = null): MediaItem {
+            val title = knownTitle ?: try {
                 Paths.get(URI.create(pathUri)).fileName?.toString()
             } catch (_: Exception) {
                 Uri.parse(pathUri).lastPathSegment

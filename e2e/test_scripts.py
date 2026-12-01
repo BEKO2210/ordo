@@ -13,6 +13,7 @@ import importlib
 
 a11y = importlib.import_module("a11y-scan")
 import logcheck
+import ui_dump
 
 PKG = "com.beko2210.ordo"
 
@@ -61,7 +62,7 @@ class A11yScan(unittest.TestCase):
         self.assertNotEqual(0, r.returncode)
 
 
-STRICT = ("11-23 12:00:00.000  100  100 W StrictMode: StrictMode policy violation; ~duration=5 ms: "
+STRICT = ("11-23 12:00:00.000  100  100 W StrictMode: StrictMode policy violation; ~duration=150 ms: "
           "android.os.strictmode.DiskReadViolation\n"
           "11-23 12:00:00.000  100  100 W StrictMode: \tat me.zhanghai.android.files.Foo.bar(Foo.kt:1)\n")
 
@@ -114,6 +115,68 @@ class LogCheck(unittest.TestCase):
 
     def test_empty_log_is_quiet(self):
         self.assertEqual([], logcheck.findings(""))
+
+    def test_short_disk_read_or_write_is_info_only(self):
+        for kind in ("DiskRead", "DiskWrite"):
+            short = STRICT.replace("~duration=150 ms", "~duration=99 ms").replace("DiskRead", kind)
+            self.assertEqual([], logcheck.findings(short), kind)
+            self.assertEqual(1, sum(f.startswith("INFO ") for f in logcheck.report(short)), kind)
+
+    def test_disk_read_from_100_ms_fails(self):
+        self.assertEqual(1, len(logcheck.findings(STRICT.replace("~duration=150 ms", "~duration=100 ms"))))
+
+    def test_other_violation_fails_however_short(self):
+        other = STRICT.replace("~duration=150 ms", "~duration=1 ms").replace("DiskRead", "UnbufferedIo")
+        self.assertEqual(1, len(logcheck.findings(other)))
+        self.assertEqual(1, len(logcheck.findings(other.replace("; ~duration=1 ms:", ":"))))
+
+    def test_finding_names_the_first_ordo_frame(self):
+        self.assertIn("Foo.bar(Foo.kt:1)", logcheck.findings(STRICT)[0])
+
+
+class UiDump(unittest.TestCase):
+    def test_scrollable_bounds_uses_nested_container_around_anchor(self):
+        xml = ('<hierarchy><node scrollable="true" bounds="[0,0][1000,700]">'
+               '<node scrollable="true" bounds="[300,100][900,650]">'
+               '<node resource-id="com.beko2210.ordo:id/choice_root" text="One" bounds="[320,120][880,180]"/>'
+               '</node></node></hierarchy>')
+        self.assertEqual((300, 100, 900, 650), ui_dump.scrollable_bounds(xml, "choice_root"))
+
+    def test_scrollable_bounds_ignores_horizontal_strip(self):
+        xml = ('<hierarchy><node scrollable="true" bounds="[0,0][1000,60]"/>'
+               '<node scrollable="true" bounds="[0,80][1000,700]"/></hierarchy>')
+        self.assertEqual((0, 80, 1000, 700), ui_dump.scrollable_bounds(xml))
+
+    def test_scrollable_bounds_skips_horizontal_scroll_view(self):
+        xml = ('<hierarchy><node class="androidx.core.widget.NestedScrollView" scrollable="true" '
+               'bounds="[0,0][1000,2000]"><node class="android.widget.HorizontalScrollView" scrollable="true" '
+               'bounds="[0,1500][1000,1626]"/></node></hierarchy>')
+        self.assertEqual((0, 0, 1000, 2000), ui_dump.scrollable_bounds(xml))
+
+    def test_scrollable_bounds_skips_slider(self):
+        xml = ('<hierarchy><node class="androidx.core.widget.NestedScrollView" scrollable="true" '
+               'bounds="[0,0][1000,2000]"><node class="android.widget.SeekBar" scrollable="true" '
+               'bounds="[100,500][226,626]"/></node></hierarchy>')
+        self.assertEqual((0, 0, 1000, 2000), ui_dump.scrollable_bounds(xml))
+
+    def test_scrollable_bounds_requires_anchor_in_container(self):
+        xml = ('<hierarchy><node scrollable="true" bounds="[0,0][1000,700]">'
+               '<node text="Other" bounds="[0,0][20,20]"/></node></hierarchy>')
+        self.assertIsNone(ui_dump.scrollable_bounds(xml, "choice_root"))
+
+
+class CrashFilter(unittest.TestCase):
+    def test_only_ordo_crash_is_reported(self):
+        lib = os.path.join(HERE, "lib.sh")
+        foreign = "E AndroidRuntime: FATAL EXCEPTION: main\nE AndroidRuntime: Process: com.other, PID: 1\nforeign\n"
+        ordo = f"E AndroidRuntime: FATAL EXCEPTION: main\nE AndroidRuntime: Process: {PKG}, PID: 2\nordo stack\n"
+        script = (f'PKG={PKG}; a() {{ printf "%s" "$LOG"; }}; '
+                  f'eval "$(sed -n \'/^crash_report()/,/^}}/p\' {lib})"; crash_report')
+        result = subprocess.run(["bash", "-c", script], capture_output=True, text=True,
+                                env={**os.environ, "LOG": foreign + ordo})
+        self.assertEqual(0, result.returncode)
+        self.assertNotIn("foreign", result.stdout)
+        self.assertIn("ordo stack", result.stdout)
 
 
 if __name__ == "__main__":

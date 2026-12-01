@@ -56,6 +56,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -65,6 +66,10 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java.net.URI
 import kotlin.math.roundToInt
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.RateOrdo
@@ -195,6 +200,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private val args by args<Args>()
     private val argsPath by lazy { args.intent.extraPath }
+    private val focusPath: Path? by lazy {
+        args.intent.getStringExtra(FileListActivity.EXTRA_FOCUS_PATH)
+            ?.let { runCatching { Paths.get(URI.create(it)) }.getOrNull() }
+    }
+    private var focusHandled = false
 
     // Only internal launches (no action) may open a category; the activity is exported.
     private val homeCategory by lazy {
@@ -259,6 +269,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             pendingTransfer = savedInstanceState.getBoolean(STATE_TRANSFER_COPY) to
                 uris.map { Paths.get(URI.create(it)) }
         }
+        // A rotation must not scroll back to and reselect the file the user already moved on from.
+        focusHandled = savedInstanceState?.getBoolean(STATE_FOCUS_HANDLED) ?: false
     }
 
     private var backStopPath: Path? = null
@@ -267,6 +279,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         super.onSaveInstanceState(outState)
 
         outState.putString(STATE_BACK_STOP_PATH, backStopPath?.toUri()?.toString())
+        outState.putBoolean(STATE_FOCUS_HANDLED, focusHandled)
         pendingTransfer?.let { (copy, paths) ->
             outState.putBoolean(STATE_TRANSFER_COPY, copy)
             outState.putStringArrayList(STATE_TRANSFER_PATHS, ArrayList(paths.map { it.toUri().toString() }))
@@ -314,6 +327,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val activity = requireActivity() as AppCompatActivity
         activity.title = showRequest?.title ?: getString(homeCategory?.titleRes ?: R.string.file_list_title)
         activity.setSupportActionBar(binding.toolbar)
+        binding.toolbar.isBackInvokedCallbackEnabled = false // searchBackCallback
         overlayActionMode = OverlayToolbarActionMode(binding.overlayToolbar, binding.toolbar)
         bottomActionMode = PersistentBarLayoutToolbarActionMode(
             binding.persistentBarLayout, binding.bottomBarLayout, binding.bottomToolbar
@@ -413,11 +427,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                         if (backStopPath == null && argsPath != null && args.intent.action == Intent.ACTION_VIEW) {
                             backStopPath = viewModel.currentPath
                         }
-                        callback.isEnabled =
-                            viewModel.canNavigateUpBreadcrumb && viewModel.currentPath != backStopPath
+                        callback.isEnabled = shouldBackNavigateUp(
+                            viewModel.canNavigateUpBreadcrumb, viewModel.currentPath, backStopPath
+                        )
                     }
                 }
         )
+        addOnBackPressedCallback(searchBackCallback)
         addOnBackPressedCallback(overlayActionMode.onBackPressedCallback)
         addOnBackPressedCallback(SpeedDialViewOnBackPressedCallback(binding.speedDialView))
         binding.drawerLayout?.let {
@@ -528,14 +544,28 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         maybeShowRateHint()
     }
 
+    private var rateHintChecking = false
+
     // Once ever, and never on top of a dialog or sheet (players are their own activities, so this is not resumed).
     private fun maybeShowRateHint() {
         val dialogOpen = (parentFragmentManager.fragments + childFragmentManager.fragments)
             .any { it is androidx.fragment.app.DialogFragment && it.isAdded }
-        if (dialogOpen || !RateOrdo.takeIfDue(requireContext())) return
-        Snackbar.make(binding.contentLayout, R.string.rate_hint_text, Snackbar.LENGTH_LONG)
-            .setAction(R.string.rate_hint_action) { RateOrdo.openStore(requireContext()) }
-            .show()
+        if (dialogOpen) return
+        val appContext = requireContext().applicationContext
+        if (rateHintChecking) return
+        rateHintChecking = true
+        // The preferences are read off the main thread. The hint counts as shown only once it is on screen.
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                if (!withContext(Dispatchers.IO) { RateOrdo.isDueNow(appContext) }) return@launch
+                Snackbar.make(binding.contentLayout, R.string.rate_hint_text, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.rate_hint_action) { RateOrdo.openStore(requireContext()) }
+                    .show()
+                withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { RateOrdo.markShown(appContext) }
+            } finally {
+                rateHintChecking = false
+            }
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -545,6 +575,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         menuBinding = MenuBinding.inflate(menu, inflater)
         menuBinding.viewSortItem.subMenu!!.setGroupDividerEnabledCompat(true)
         setUpSearchView()
+    }
+
+    // Back closes the search here, not in the toolbar: the toolbar's own callback (PRIORITY_OVERLAY) outranked the
+    // keyboard's, so a back press meant to hide the keyboard closed the search too (A15, Android 16).
+    private val searchBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            collapseSearchView()
+        }
     }
 
     private fun setUpSearchView() {
@@ -558,9 +596,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         // SearchView.OnCloseListener.onClose() is not always called.
         menuBinding.searchItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
-            override fun onMenuItemActionExpand(item: MenuItem): Boolean = true
+            override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                searchBackCallback.isEnabled = true
+                return true
+            }
 
             override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                searchBackCallback.isEnabled = false
                 viewModel.isSearchViewExpanded = false
                 viewModel.stopSearching()
                 return true
@@ -803,6 +845,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         if (stateful is Success) {
             viewModel.pendingState?.let { layoutManager.onRestoreInstanceState(it) }
+            focusPath?.takeUnless { focusHandled }?.let { path ->
+                val index = focusedFileIndex(adapter.list, path)
+                if (index >= 0) {
+                    val file = adapter.getItem(index)
+                    focusHandled = true
+                    layoutManager.scrollToPositionWithOffset(index, 0)
+                    viewModel.selectFile(file, true)
+                }
+            }
         }
     }
 
@@ -1114,6 +1165,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateSelectionBar(if (pickOptions == null) overlayActionMode.menu else null)
         if (!overlayActionMode.isActive) {
             binding.appBarLayout.setExpanded(true)
+            pinToolbar(true)
             binding.appBarLayout.addOnOffsetChangedListener(
                 AppBarLayoutExpandHackListener(binding.recyclerView)
             )
@@ -1254,7 +1306,17 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
 
     private fun onOverlayActionModeFinished() {
+        pinToolbar(false)
         viewModel.clearSelectedFiles()
+    }
+
+    // A landscape phone scrolls the toolbar away (values-land); during a selection it holds the count and Close, so
+    // it stays (A15 landscape, rc1b: "2 selected" was scrolled off screen).
+    private fun pinToolbar(pinned: Boolean) {
+        val bar = binding.toolbar.parent as View
+        val params = bar.layoutParams as AppBarLayout.LayoutParams
+        params.scrollFlags = if (pinned) 0 else resources.getInteger(R.integer.file_list_toolbar_scroll_flags)
+        bar.layoutParams = params
     }
 
     private fun confirmReplaceFile(file: FileItem, setFileName: Boolean = true) {
@@ -2029,6 +2091,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     companion object {
         private const val STATE_BACK_STOP_PATH = "back_stop_path"
         private const val STATE_TRANSFER_COPY = "transfer_copy"
+        private const val STATE_FOCUS_HANDLED = "focus_handled"
         private const val STATE_TRANSFER_PATHS = "transfer_paths"
         private val SELECTION_BAR_ACTIONS = listOf(
             R.id.selectionMoveButton to R.id.action_cut,
