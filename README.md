@@ -15,7 +15,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v0.19.4"><img alt="release 0.19.4" src="https://img.shields.io/badge/release-0.19.4-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.0"><img alt="release 1.0.0" src="https://img.shields.io/badge/release-1.0.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -33,19 +33,19 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 0.19.4**
-> - Pictures, Videos and other categories keep their own view and sorting ("This folder only")
-> - Image viewer checks file paths in the background, no more stalls on slow storage
-> - Long-press menu in Recent always acts on the file you pressed
-> - Files from Recent open again; long-press for Show in folder and more
-> - Music library finds audiobooks and podcasts; extra music folders
-> - Complete Simplified and Traditional Chinese
+> **New in 1.0.0**
+> - File manager, music player and video player in one app
+> - Free, no ads, no tracking, open source
+> - Pictures, Videos and other categories keep their own view and sorting
+> - Image viewer no longer stalls on slow storage
+> - Music library finds audiobooks and podcasts
+> - English, German, Simplified and Traditional Chinese
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 0.19.4 · [release v0.19.4](https://github.com/BEKO2210/ordo/releases/tag/v0.19.4) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.0.0 · [release v1.0.0](https://github.com/BEKO2210/ordo/releases/tag/v1.0.0) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo is available on [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo). The APK is also published under

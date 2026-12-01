@@ -15,7 +15,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v0.19.4"><img alt="Version 0.19.4" src="https://img.shields.io/badge/Version-0.19.4-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.0"><img alt="Version 1.0.0" src="https://img.shields.io/badge/Version-1.0.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -33,19 +33,19 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 0.19.4**
-> - Bilder, Videos und andere Kategorien behalten eigene Ansicht und Sortierung („Nur für diesen Ordner“)
-> - Bildbetrachter prüft Pfade im Hintergrund, kein Hängen bei langsamem Speicher
-> - Lange-Drücken-Menü in „Zuletzt“ wirkt immer auf die gedrückte Datei
-> - Dateien aus „Zuletzt“ öffnen wieder; lange drücken für Im Ordner zeigen u. a.
-> - Musik-Bibliothek findet Hörbücher und Podcasts; Zusatzordner
-> - Vollständiges Chinesisch (vereinfacht und traditionell)
+> **Neu in 1.0.0**
+> - Dateimanager, Musik-Player und Video-Player in einer App
+> - Kostenlos, ohne Werbung, ohne Tracking, quelloffen
+> - Bilder, Videos und andere Kategorien behalten eigene Ansicht und Sortierung
+> - Bildbetrachter hängt nicht mehr bei langsamem Speicher
+> - Musik-Bibliothek findet Hörbücher und Podcasts
+> - Deutsch, Englisch, Chinesisch (vereinfacht und traditionell)
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 0.19.4 · [Release v0.19.4](https://github.com/BEKO2210/ordo/releases/tag/v0.19.4) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.0.0 · [Release v1.0.0](https://github.com/BEKO2210/ordo/releases/tag/v1.0.0) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo gibt es bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo). Die APK erscheint auch unter

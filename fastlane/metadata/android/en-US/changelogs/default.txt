@@ -1,7 +1,7 @@
-Release candidate for Ordo 1.0:
-• Pictures, Videos and other categories keep their own view and sorting ("This folder only")
-• Image viewer checks file paths in the background, no more stalls on slow storage
-• Long-press menu in Recent always acts on the file you pressed
-• Files from Recent open again; long-press for Show in folder and more
-• Music library finds audiobooks and podcasts; extra music folders
-• Complete Simplified and Traditional Chinese
+Ordo 1.0 – the first public release:
+• File manager, music player and video player in one app
+• Free, no ads, no tracking, open source
+• Pictures, Videos and other categories keep their own view and sorting
+• Image viewer no longer stalls on slow storage
+• Music library finds audiobooks and podcasts
+• English, German, Simplified and Traditional Chinese
