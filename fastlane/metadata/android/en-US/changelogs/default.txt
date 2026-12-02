@@ -1,7 +1,7 @@
-Ordo 1.0 – the first public release:
-• File manager, music player and video player in one app
-• Free, no ads, no tracking, open source
-• Pictures, Videos and other categories keep their own view and sorting
-• Image viewer no longer stalls on slow storage
-• Music library finds audiobooks and podcasts
-• English, German, Simplified and Traditional Chinese
+Ordo 1.0.1:
+• Categories and large folders open three to four times faster
+• A deleted file leaves the list at once
+• Image viewer: choose between trash and permanent delete
+• Video and music player: delete the file you are playing
+• App list: search by name
+• Faster start
