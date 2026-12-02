@@ -95,6 +95,19 @@ class PathAttributesFetcher(
                     )
                 }
             }
+            if (path.isLinuxPath) {
+                val mimeType = AndroidFileTypeDetector.getMimeType(path, attributes)
+                val thumbnail = runWithCancellationSignal { signal ->
+                    MediaStoreThumbnail.load(
+                        options.context, path, attributes, mimeType, width.px, height.px, signal
+                    )
+                }
+                if (thumbnail != null) {
+                    return DrawableResult(
+                        thumbnail.toDrawable(options.context.resources), true, path.dataSource
+                    )
+                }
+            }
             if (path.isRemotePath) {
                 // FTP doesn't support random access and requires one connection per parallel read.
                 val shouldReadRemotePath = !path.isFtpPath
