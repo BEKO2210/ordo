@@ -8,7 +8,6 @@ package me.zhanghai.android.files.settings
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.text.Layout
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
@@ -18,7 +17,6 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.RadioButton
-import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -138,13 +136,6 @@ class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
         hexEdit = ViewCompat.requireViewById(view, R.id.hexEdit)
         preview = ViewCompat.requireViewById(view, R.id.preview)
         addSwatches(ViewCompat.requireViewById(view, R.id.pairs))
-        // No last line of one word (house rule): the helper and error lines of the field break evenly, like the
-        // two texts of the layout.
-        for (id in listOf(
-            com.google.android.material.R.id.textinput_helper_text, com.google.android.material.R.id.textinput_error
-        )) {
-            view.findViewById<TextView>(id)?.breakStrategy = Layout.BREAK_STRATEGY_BALANCED
-        }
         hexEdit.setText(preference.hex)
         hexEdit.doAfterTextChanged { update() }
     }

@@ -2,8 +2,8 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- The user's own accent colour: a miniature in the resulting colour, the hex code, and a grid of colour pairs
      (filled in code: one row per hue family, four 48 dp high touch targets per row). No sliders: they move by
-     accident on phones. All texts may wrap; none sits beside another, and they break evenly (no last line of one
-     word). -->
+     accident on phones. All texts may wrap; none sits beside another, and no last line is a single word
+     (non-breaking space before the last word, in the strings). -->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -38,7 +38,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_item"
-                android:breakStrategy="balanced"
                 android:hyphenationFrequency="none"
                 android:text="@string/settings_accent_custom_note"
                 android:textAppearance="?textAppearanceCaption"
@@ -77,7 +76,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_item"
-                android:breakStrategy="balanced"
                 android:hyphenationFrequency="none"
                 android:text="@string/settings_accent_custom_source"
                 android:textAppearance="?textAppearanceCaption"

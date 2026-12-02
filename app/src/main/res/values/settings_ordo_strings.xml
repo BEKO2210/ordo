@@ -30,14 +30,14 @@
         <item>Orange</item>
     </string-array>
     <string name="settings_accent_custom_title">Custom colour</string>
-    <string name="settings_accent_custom_summary">Choose any colour as accent</string>
-    <string name="settings_accent_custom_note">Ordo adjusts the brightness so that text stays readable.</string>
+    <string name="settings_accent_custom_summary">Choose any colour as\u00A0accent</string>
+    <string name="settings_accent_custom_note">Ordo adjusts the brightness so that text stays\u00A0readable.</string>
     <string name="settings_accent_custom_hex">Hex code</string>
-    <string name="settings_accent_custom_hex_helper">Six characters, for example #1D4ED8</string>
-    <string name="settings_accent_custom_hex_error">Enter six characters (0–9, A–F)</string>
+    <string name="settings_accent_custom_hex_helper">Six characters, for example\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Enter six characters (0–9,\u00A0A–F)</string>
     <string name="settings_accent_custom_apply">Use colour</string>
     <string name="settings_accent_custom_swatch">%1$s, pair %2$d of %3$d</string>
-    <string name="settings_accent_custom_source">Colour pairs from Combo Studio</string>
+    <string name="settings_accent_custom_source">Colour pairs from Combo\u00A0Studio</string>
     <string-array name="settings_accent_custom_hues">
         <item>Red</item>
         <item>Orange</item>
