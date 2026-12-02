@@ -14,7 +14,10 @@ das Video aus dem Instanzzustand. Verknüpfungen (`OpenFileActivity`) öffnen ei
 Videos in Archiven gehen wie bisher über `FileJobService.open` an andere Apps; „Öffnen mit“ bietet weiter alle Apps an.
 
 Die Activity ist für `video/*` exportiert. Von anderen Apps spielt sie nur eine `content://`-URI mit Lese-Grant, nie
-eine von Ordos eigenen Providern; `file://` und Pfad-Extras werden abgelehnt (Hinweis und Schließen).
+eine von Ordos eigenen Providern; `file://` und Pfad-Extras werden abgelehnt (Hinweis und Schließen). Ein `content://`-Video startet
+mit dem letzten Teil der URI als Titel; den echten Dateinamen fragt Ordo danach im Hintergrund bei der fremden App ab
+(nie auf dem Haupt-Thread, das laufende Video zuerst, Schluss mit dem Bildschirm) und setzt ihn ins `MediaItem`, also in
+Titelzeile, Video-Infos, Benachrichtigung und Warteschlange.
 
 ## Wiedergabe
 
@@ -156,7 +159,8 @@ zusammen mit Ordos Token wirksam). Logik ohne Android in `VideoLibrary`, geteste
 - **Auswahl:** Langes Drücken wählt aus (TalkBack-Aktion „Auswählen“), danach wählt jeder Tipp. Oben: Abspielen (die
   Auswahl als Warteschlange), Teilen, In den Papierkorb (mit Rückfrage; ist der Papierkorb aus: „Löschen“ mit
   Hinweis), Als gesehen/ungesehen markieren, In den Tresor (Rückfrage wie in der Dateiliste), Videoinfos (bei
-  einem). Zurück beendet erst die Auswahl, dann die Suche, dann die Serienseite.
+  einem) und „Im Ordner zeigen“ (bei einem; Dateiliste im Elternordner, zur Datei gescrollt und ausgewählt). Zurück
+  beendet erst die Auswahl, dann die Suche, dann die Serienseite.
 
 ## Tresor-Videos
 

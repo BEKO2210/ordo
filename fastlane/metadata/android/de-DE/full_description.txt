@@ -1,4 +1,4 @@
-Ordo vereint die Apps, die du jeden Tag nutzt, in einer privaten App: Dateimanager, Musik-Player und Video-Player. Alles läuft auf deinem Handy, auch offline. Ordo ist komplett kostenlos: ohne Werbung, ohne Tracking, ohne In-App-Käufe. Ordo ist Open Source (GNU GPL 3.0, auf Basis von Material Files). Weitere Apps für die Suite sind in Arbeit.
+Ordo ist Dateimanager, Musik-Player und Video-Player in einer privaten App. Alles läuft auf deinem Handy, auch offline. Ordo ist komplett kostenlos: ohne Werbung, ohne Tracking, ohne In-App-Käufe. Ordo ist Open Source (GNU GPL 3.0, auf Basis von Material Files). Weitere Apps für die Suite sind in Arbeit.
 
 Dateien
 • Startseite mit zuletzt verwendeten Dateien, Kategorien und Speicher auf einen Blick
@@ -54,4 +54,4 @@ Ein Dateimanager muss die Dateien lesen und ändern können, die du mit ihm öff
 Open Source
 Ordo ist freie Software unter der GNU GPL 3.0 und baut auf Material Files von Hai Zhang auf. Quellcode: https://github.com/BEKO2210/ordo
 
-Auf Deutsch und Englisch. Ab Android 7.0.
+Auf Deutsch, Englisch und Chinesisch (vereinfacht und traditionell). Ab Android 7.0.

@@ -9,19 +9,19 @@
 <h3 align="center">Der Dateimanager, der für dich aufräumt – mit einer KI, die dein Handy nie verlässt.</h3>
 
 <p align="center">
-  Kostenlos und Open Source. Dateien, Musik, Speicheranalyse, Tresor und Sicherung in einer App.<br>
+  Kostenlos und Open Source. Dateien, Musik, Videos, Speicheranalyse, Tresor und Sicherung in einer App.<br>
   Keine Werbung, kein Tracking, nichts verlässt dein Gerät.
 </p>
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v0.18.2"><img alt="Version 0.18.2" src="https://img.shields.io/badge/Version-0.18.2-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.0"><img alt="Version 1.0.0" src="https://img.shields.io/badge/Version-1.0.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
   <img alt="Keine Werbung, kein Tracking" src="https://img.shields.io/badge/Werbung%20%26%20Tracking-keine-2563EB">
   <img alt="KI auf dem Gerät" src="https://img.shields.io/badge/KI-auf%20dem%20Ger%C3%A4t-0E7490">
-  <img alt="Google Play: geschlossener Test" src="https://img.shields.io/badge/Google%20Play-geschlossener%20Test-414141">
+  <a href="https://play.google.com/store/apps/details?id=com.beko2210.ordo"><img alt="Google Play: verfügbar" src="https://img.shields.io/badge/Google%20Play-verf%C3%BCgbar-34A853"></a>
   <a href="https://beko2210.github.io/ordo/datenschutz.html"><img alt="Datenschutz" src="https://img.shields.io/badge/Datenschutz-Erkl%C3%A4rung-555"></a>
 </p>
 
@@ -33,31 +33,30 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 0.18.2**
-> - Sicheres Kopieren und Wiederherstellen: keine verlorenen Dateien bei Konflikten
-> - KI-Befehle: „nie“, „nicht“ und Ähnliches fragen vor dem Löschen immer nach
-> - FTP-Server weist auf unverschlüsselte Übertragung hin
-> - Knöpfe brechen bei großem Bildschirmzoom nicht mehr mitten im Wort um
-> - Handy quer: Menüs und Listen passen und bleiben erreichbar
-> - Video, Musik und Cast: zuverlässigeres Fortsetzen und Rückgängig
-> - Netzwerkfreigaben: kein endloses Hängen mehr
+> **Neu in 1.0.0**
+> - Dateimanager, Musik-Player und Video-Player in einer App
+> - Kostenlos, ohne Werbung, ohne Tracking, quelloffen
+> - Bilder, Videos und andere Kategorien behalten eigene Ansicht und Sortierung
+> - Bildbetrachter hängt nicht mehr bei langsamem Speicher
+> - Musik-Bibliothek findet Hörbücher und Podcasts
+> - Deutsch, Englisch, Chinesisch (vereinfacht und traditionell)
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 0.18.2 · [Release v0.18.2](https://github.com/BEKO2210/ordo/releases/tag/v0.18.2) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.0.0 · [Release v1.0.0](https://github.com/BEKO2210/ordo/releases/tag/v1.0.0) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
-Ordo ist in Entwicklung. Bei Google Play läuft ein geschlossener Test; Testversionen erscheinen auch als
-[Pre-Releases](https://github.com/BEKO2210/ordo/releases); du kannst Ordo auch [selbst bauen](#bauen).
-Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): Jedes Ziel hat einen Prüfbefehl und schließt sich selbst. Die Recherche hinter dem Musik-Player und dem geplanten Video-Player, PDF-Leser und den Editoren steht in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md).
+Ordo gibt es bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo). Die APK erscheint auch unter
+[Releases](https://github.com/BEKO2210/ordo/releases); du kannst Ordo auch [selbst bauen](#bauen).
+Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): Jedes Ziel hat einen Prüfbefehl und schließt sich selbst. Die Recherche hinter Musik- und Video-Player und dem geplanten PDF-Leser und den Editoren steht in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md).
 
 ## Ein Rundgang durch Ordo
 
 ### Alles finden, alles aufräumen
 
-- Startseite mit zuletzt verwendeten Dateien, Kategorien, Apps, Papierkorb, Tresor, Sicherung und Speicher auf einen Blick
+- Startseite mit direkt öffnenden zuletzt verwendeten Dateien (und Hinweis, wenn eine fehlt); langes Drücken bietet Im Ordner zeigen, Öffnen mit, Teilen, Kopieren, Verschieben, Umbenennen, Löschen und Eigenschaften
 - Liste oder Raster in drei Größen; Suche nach Namen oder nach Text in Dateien
 - Gelöschtes wartet 30 Tage im Papierkorb
 
@@ -102,7 +101,7 @@ Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): 
 
 ### Ordo Musik – eine eigene Musik-App
 
-- Titel, Alben, Interpreten, Wiedergabelisten, Favoriten und Ordner mit Suche, „Alle zufällig“ und Mini-Player
+- Musik, Hörbücher und Podcasts in Titel, Alben, Interpreten, Wiedergabelisten, Favoriten und Ordnern, mit Suche, „Alle zufällig“ und Mini-Player; zusätzliche Ordner mit abspielbaren Dateien lassen sich in den Einstellungen von Ordo Musik aufnehmen, auch wenn Android sie nicht als Musik einstuft
 - Ein Player, der seine Farbe vom Cover nimmt, vor einem sanft bewegten Hintergrund aus dem Cover, mit einer Wellen-Zeitleiste, die sich nur nach Festhalten bewegt, Warteschlange und Steuerung im Hintergrund
 - Synchrone Liedtexte aus einer .lrc neben dem Lied oder eingebettet, Cover wischen wechselt das Lied, eine sortierbare Warteschlange und eigene Einstellungen für Ordo Musik mit „Farben aus dem Cover“
 - Klang: 10-Band-Equalizer, direkt an der Kurve geformt, Voreinstellungen, Geräteeffekte, ReplayGain/R128 und ein ausblendender Einschlaf-Timer
@@ -125,11 +124,25 @@ Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): 
   <img src="docs/media/clips/de-sound.webp" width="32%" alt="Clip: die Equalizer-Kurve wechselt zwischen Voreinstellungen">
 </p>
 
+### Ordo Video – ein eigener Video-Player
+
+- Filme und Serien vom internen Speicher, von SD-Karte, USB und aus dem Netzwerk (SMB, SFTP, WebDAV, FTP), mit größerem Puffer für große Dateien übers Netz, damit weniger stockt
+- Weiterschauen, wo du warst; Serienfolgen erkennt Ordo an Datei- und Ordnernamen, dazu „Gesehen“, Suche und Auswahl
+- Untertitel aus Dateien neben dem Film oder aus seinen Spuren, mit Verzögerung und Zeichenkodierung; Tonspuren, Kapitel, Einzelbild, A-B-Schleife, Tempo und Schlaf-Timer
+- Dieselbe Klang-Technik wie Ordo Musik (Equalizer, Balance, Lautstärkeangleich), auf Wunsch klarere Dialoge, und Ton in AC3, E-AC3, DTS und TrueHD auch auf Handys ohne diese Decoder
+- Bild-in-Bild und „Nur Ton“ im Hintergrund; Videos aus dem Tresor spielen direkt aus der verschlüsselten Datei
+- „Auf Fernseher abspielen“ schickt den Film an Chromecast und Google TV
+- Auf Wunsch ein eigenes Symbol „Ordo Video“ auf dem Startbildschirm
+
+<p align="center">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/04_video.jpg" width="24%" alt="Ordo Video: der Player mit einem Film">
+</p>
+
 ### Nach deinem Geschmack
 
 - Ordos eigene Farben in fünf Akzenten oder die Farben deines Hintergrundbilds (ab Android 12)
 - Hell, dunkel und echtes Schwarz; Animationen voll, dezent oder aus
-- Acht Icon-Farben für Ordos App-Symbol und für Ordo Musik, mit Live-Vorschau
+- Acht Icon-Farben für Ordos App-Symbol, Ordo Musik und Ordo Video, mit Live-Vorschau
 
 <p align="center">
   <img src="docs/screenshots/de/settings.png" width="24%" alt="Einstellungen nach Kategorien">
@@ -283,7 +296,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 - In der Dateiliste bleibt die Leiste mit Seitenmenü, Suche, Sortierung und Optionen stehen, während die Liste scrollt
 - Suche nach Namen oder nach Text in Dateien, auf Wunsch mit regulären Ausdrücken
 - Liste oder Raster in drei Größen, für alle Ordner oder nur einen
-- Schnellzugriff auf Lesezeichen und häufige Ordner als Kacheln
+- Schnellzugriff auf Lesezeichen und häufige Ordner als Kacheln; Zurück in einem von dort geöffneten Ordner geht bis zu diesem Ordner hoch und dann zurück dorthin, wo du herkamst
 
 **Aufräumen**
 
@@ -357,7 +370,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 - Tresor: Dateien werden mit AES-256-GCM verschlüsselt und mit deiner Bildschirmsperre geöffnet
 - Sicherung: Ordner und Tresor als ZIP auf einen USB-Stick oder an jeden Ort, den dein Handy anbietet, etwa Google
-  Drive – auf Wunsch mit Passwort (AES-256), dazu sichere Wiederherstellung normaler Dateien ohne vorhandene zu ersetzen; ein Abbruch der Wiederherstellung behält fertige Dateien und zeigt die Zähler; selbst hinzugefügte Ordner lassen sich wieder aus der Liste nehmen; eine Datei, die mittendrin nicht mehr lesbar ist, bricht die Sicherung ab, statt gekürzt darin zu landen; App-Daten in `Android/data` und `Android/obb` bleiben draußen, weil Android sie nicht wiederherstellen lässt
+  Drive – auf Wunsch mit Passwort (AES-256), dazu sichere Wiederherstellung normaler Dateien ohne vorhandene zu ersetzen; ein Abbruch der Wiederherstellung behält fertige Dateien und zeigt die Zähler; selbst hinzugefügte Ordner lassen sich wieder aus der Liste nehmen; eine Datei, die mittendrin nicht mehr lesbar ist, bricht die Sicherung ab, statt gekürzt darin zu landen; App-Daten in `Android/data` und `Android/obb` bleiben draußen, weil Android sie nicht wiederherstellen lässt; eine Sicherung, die in einen mitgesicherten Ordner gespeichert wird, lässt ihre eigene ZIP aus; eine Datei, die schon Daten enthält (etwa eine ältere Sicherung, erneut gewählt), wird nie überschrieben: Ordo bittet um einen neuen Namen, die ältere Sicherung bleibt unverändert
 
 **In deinen eigenen Worten** – siehe [KI-Befehle](#ki-befehle)
 
@@ -380,7 +393,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
   Aussehen › Animationen (Voll – alle Effekte, Dezent – nur Übergänge oder Aus) steuert alles, und Androids
   Systemeinstellung „Animationen entfernen“ hat immer Vorrang
 - Die Suchleiste der Startseite oben oder unten, mit dem Daumen erreichbar
-- Acht Icon-Farben für Ordos App-Symbol und Ordo Musik, unter Einstellungen › Eingebaute Apps › Icon-Farben
+- Acht Icon-Farben für Ordos App-Symbol, Ordo Musik und Ordo Video, unter Einstellungen › Eingebaute Apps › Icon-Farben
 - Bei ausgewählten Dateien liegen die Aktionen in einer Leiste unten; ihr „Mehr“-Menü öffnet direkt darüber, beim Daumen
 
 </details>
@@ -515,7 +528,7 @@ Unit-Tests:
 ```
 
 <!-- AUTO:tests -->
-Gerätetests: 53 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 15 nur lesend (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`) und 38 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`). Unit-Tests: 159 Testklassen in `app/src/test`.
+Gerätetests: 55 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 16 nur lesend (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 39 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`). Unit-Tests: 174 Testklassen in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Ausblick
@@ -529,8 +542,8 @@ Fehlerberichte und Pull Requests sind willkommen. Bitte Änderungen klein halten
 Logik mit einem Unit-Test absichern. Sicherheitsprobleme bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden,
 nicht in einem öffentlichen Issue.
 
-Ordo ist vollständig auf Englisch und Deutsch übersetzt. Andere Sprachen stammen aus Material Files und decken die
-neueren Bildschirme noch nicht ab.
+Ordo ist vollständig auf Englisch, Deutsch, Chinesisch (vereinfacht) und Chinesisch (traditionell, Taiwan)
+übersetzt. Andere Sprachen stammen aus Material Files und decken die neueren Bildschirme noch nicht ab.
 
 ## Danksagung
 

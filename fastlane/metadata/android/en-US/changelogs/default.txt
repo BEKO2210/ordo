@@ -1,8 +1,7 @@
-Reliability update:
-• Safer copy, move and restore: no lost or overwritten files on conflicts
-• AI commands: "never", "don't" and similar always ask before deleting
-• FTP server warns that transfers are unencrypted
-• Buttons no longer break words with large display zoom
-• Phones in landscape: menus and lists fit and stay reachable
-• Video, music and Cast: more reliable resume and undo
-• Network shares: no more endless hangs
+Ordo 1.0 – the first public release:
+• File manager, music player and video player in one app
+• Free, no ads, no tracking, open source
+• Pictures, Videos and other categories keep their own view and sorting
+• Image viewer no longer stalls on slow storage
+• Music library finds audiobooks and podcasts
+• English, German, Simplified and Traditional Chinese

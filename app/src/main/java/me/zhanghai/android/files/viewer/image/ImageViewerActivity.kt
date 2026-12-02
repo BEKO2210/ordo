@@ -9,16 +9,23 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
-import androidx.fragment.app.commit
+import androidx.fragment.app.commitNow
+import androidx.lifecycle.lifecycleScope
 import java8.nio.file.Path
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.util.extraPathList
 import me.zhanghai.android.files.util.putArgs
 
 class ImageViewerActivity : AppActivity() {
+    private var externalValidationPending = false
+    private var externalValidationAccepted = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -29,11 +36,15 @@ class ImageViewerActivity : AppActivity() {
         if (savedInstanceState == null && !ImageViewerLaunches.acceptsPathExtras(intent)) {
             intent.removeExtra(EXTRA_PATH_URI)
             intent.removeExtra(EXTRA_PATH_URI_LIST)
-            val packages = listOf(packageName, BuildConfig.APPLICATION_ID).distinct()
-            if (externalImageUriRejected(intent.dataString, privateRoots(), packages)) {
-                finish()
-                return
-            }
+            externalValidationPending = true
+        } else if (shouldResumeExternalValidation(
+                savedInstanceState?.getBoolean(STATE_EXTERNAL_VALIDATION_PENDING) == true,
+                supportFragmentManager.fragments.isNotEmpty()
+            )) {
+            // ActivityRecord may restore the original Intent rather than our mutated instance.
+            intent.removeExtra(EXTRA_PATH_URI)
+            intent.removeExtra(EXTRA_PATH_URI_LIST)
+            externalValidationPending = true
         }
         // Same as VaultActivity: screenshots and the recent-apps preview stay empty outside debug
         // builds. Debug builds leave the flag off so the screen can be checked over adb.
@@ -43,12 +54,58 @@ class ImageViewerActivity : AppActivity() {
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
         if (savedInstanceState == null) {
-            val intent = intent
-            val position = intent.getIntExtra(EXTRA_POSITION, 0)
-            val fragment = ImageViewerFragment()
-                .putArgs(ImageViewerFragment.Args(intent, position))
-            supportFragmentManager.commit { add(android.R.id.content, fragment) }
+            if (externalValidationPending) validateExternalLaunch() else addViewerFragment()
+        } else if (externalValidationPending) {
+            validateExternalLaunch()
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(
+            STATE_EXTERNAL_VALIDATION_PENDING,
+            shouldSaveExternalValidation(externalValidationPending, externalValidationAccepted)
+        )
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        if (externalValidationAccepted) addViewerFragment()
+    }
+
+    private fun validateExternalLaunch() {
+        val uri = intent.dataString
+        val roots = privateRoots()
+        val packages = listOf(packageName, BuildConfig.APPLICATION_ID).distinct()
+        lifecycleScope.launch {
+            val rejected = withContext(Dispatchers.IO) {
+                runCatching { externalImageUriRejected(uri, roots, packages) }.getOrDefault(true)
+            }
+            externalValidationPending = false
+            if (rejected) {
+                finish()
+                return@launch
+            }
+            externalValidationAccepted = true
+            if (!supportFragmentManager.isStateSaved) addViewerFragment()
+        }
+    }
+
+    private fun addViewerFragment() {
+        if (isFinishing || isDestroyed) {
+            externalValidationAccepted = false
+            return
+        }
+        if (supportFragmentManager.fragments.isNotEmpty()) {
+            externalValidationAccepted = false
+            return
+        }
+        val position = intent.getIntExtra(EXTRA_POSITION, 0)
+        val fragment = ImageViewerFragment()
+            .putArgs(ImageViewerFragment.Args(intent, position))
+        // Synchronous so a process death after validation cannot save neither fragment nor pending state.
+        supportFragmentManager.commitNow { add(android.R.id.content, fragment) }
+        externalValidationAccepted = false
     }
 
     override fun onDestroy() {
@@ -58,8 +115,11 @@ class ImageViewerActivity : AppActivity() {
     }
 
     private fun privateRoots(): List<String> {
-        val roots = mutableListOf(dataDir.path, filesDir.path)
-        createDeviceProtectedStorageContext().dataDir?.path?.let { roots.add(it) }
+        // Paths from ApplicationInfo only: dataDir/filesDir/createDeviceProtectedStorageContext() touch the disk
+        // on the main thread (StrictMode, ~200 ms on a cold Galaxy Tab S9 Ultra).
+        val dataDir = applicationInfo.dataDir
+        val roots = mutableListOf(dataDir, "$dataDir/files")
+        applicationInfo.deviceProtectedDataDir?.let { roots.add(it) }
         // /data/data/<pkg> and /data/user/0/<pkg> are the same directory under different names.
         roots.add("/data/data/$packageName")
         roots.add("/data/user/0/$packageName")
@@ -73,6 +133,7 @@ class ImageViewerActivity : AppActivity() {
 
     companion object {
         private val EXTRA_POSITION = "${ImageViewerActivity::class.java.name}.extra.POSITION"
+        private const val STATE_EXTERNAL_VALIDATION_PENDING = "externalValidationPending"
 
         fun putExtras(intent: Intent, paths: List<Path>, position: Int) {
             // All extra put here must be framework classes, or we may crash the resolver activity.
@@ -129,6 +190,12 @@ internal object ImageViewerLaunches {
 
 /** Long enough for startActivity to reach [ImageViewerActivity.onCreate], not until process death. */
 internal const val IMAGE_VIEWER_LAUNCH_TOKEN_TTL_MILLIS = 30_000L
+
+internal fun shouldResumeExternalValidation(savedPending: Boolean, hasRestoredFragment: Boolean): Boolean =
+    savedPending && !hasRestoredFragment
+
+internal fun shouldSaveExternalValidation(pending: Boolean, acceptedAwaitingResume: Boolean): Boolean =
+    pending || acceptedAwaitingResume
 
 internal fun launchTokenValid(expiresAtMillis: Long?, nowMillis: Long): Boolean =
     expiresAtMillis != null && nowMillis <= expiresAtMillis

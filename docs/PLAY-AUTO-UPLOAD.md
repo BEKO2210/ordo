@@ -149,3 +149,16 @@ und Überschriften nach `shots.json`: Reihenfolge, Ausschnitt, Überschrift je S
 | `APK specifies a version code that has already been used` | Lauf wiederholt (gleiche Laufnummer); einen neuen Lauf starten statt *Re-run* |
 | `The Android App Bundle was signed with the wrong key` | Falscher Keystore im Secret; es muss der in der Play Console hinterlegte Upload-Schlüssel sein |
 | `16 KB: FAIL` | Eine native Bibliothek ist nicht auf 16-KB-Seiten ausgerichtet; Upload findet nicht statt |
+
+## APK on GitHub releases
+
+Publishing a GitHub release starts the workflow **Release APK** (`.github/workflows/release-apk.yml`). It builds the
+optimized APK from the release tag, signs it and attaches `ordo-<version>.apk` with its SHA-256. For an existing
+release: Actions → Release APK → Run workflow → tag.
+
+- The APK is always signed with the same key (alias `ordo-github`), so each release installs over the one before.
+  It is a different key than Google Play uses; switching between the Play version and the GitHub APK needs an uninstall.
+- The key is in the repository secrets `ORDO_GITHUB_KEYSTORE_BASE64` and `ORDO_GITHUB_KEY_PASSWORD`. The backup is in
+  the private vault under `ORDO_GITHUB_KEYSTORE_B64` and `ORDO_GITHUB_KEY_PASSWORD`. If the key is lost, users of the
+  GitHub APK have to uninstall once.
+- The workflow refuses an APK that is debuggable, contains LeakCanary or carries another certificate.

@@ -13,7 +13,10 @@ import me.zhanghai.android.files.settings.SettingLiveData
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 
-class FileViewSortPathSpecificLiveData(pathLiveData: LiveData<Path>) : MediatorLiveData<Boolean>() {
+class FileViewSortPathSpecificLiveData(
+    pathLiveData: LiveData<Path>,
+    private val virtualListName: String? = null
+) : MediatorLiveData<Boolean>() {
     private lateinit var pathViewTypeLiveData: SettingLiveData<FileViewType?>
     private lateinit var pathSortOptionsLiveData: SettingLiveData<FileSortOptions?>
 
@@ -50,8 +53,8 @@ class FileViewSortPathSpecificLiveData(pathLiveData: LiveData<Path>) : MediatorL
             if (this::pathSortOptionsLiveData.isInitialized) {
                 removeSource(pathSortOptionsLiveData)
             }
-            pathViewTypeLiveData = PathSettings.getFileListViewType(path)
-            pathSortOptionsLiveData = PathSettings.getFileListSortOptions(path)
+            pathViewTypeLiveData = PathSettings.getFileListViewType(PathSettings.keyFor(path, virtualListName))
+            pathSortOptionsLiveData = PathSettings.getFileListSortOptions(PathSettings.keyFor(path, virtualListName))
             addSource(pathViewTypeLiveData) { loadValue() }
             addSource(pathSortOptionsLiveData) { loadValue() }
         }

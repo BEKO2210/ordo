@@ -1,8 +1,7 @@
-Zuverlässigkeits-Update:
-• Sicheres Kopieren und Wiederherstellen: keine verlorenen Dateien bei Konflikten
-• KI-Befehle: „nie“, „nicht“ und Ähnliches fragen vor dem Löschen immer nach
-• FTP-Server weist auf unverschlüsselte Übertragung hin
-• Knöpfe brechen bei großem Bildschirmzoom nicht mehr mitten im Wort um
-• Handy quer: Menüs und Listen passen und bleiben erreichbar
-• Video, Musik und Cast: zuverlässigeres Fortsetzen und Rückgängig
-• Netzwerkfreigaben: kein endloses Hängen mehr
+Ordo 1.0 – die erste öffentliche Version:
+• Dateimanager, Musik-Player und Video-Player in einer App
+• Kostenlos, ohne Werbung, ohne Tracking, quelloffen
+• Bilder, Videos und andere Kategorien behalten eigene Ansicht und Sortierung
+• Bildbetrachter hängt nicht mehr bei langsamem Speicher
+• Musik-Bibliothek findet Hörbücher und Podcasts
+• Deutsch, Englisch, Chinesisch (vereinfacht und traditionell)
