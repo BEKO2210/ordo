@@ -8,16 +8,18 @@ package me.zhanghai.android.files.settings
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.text.Layout
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.RadioButton
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -27,6 +29,7 @@ import androidx.preference.Preference
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputLayout
 import com.takisoft.preferencex.PreferenceFragmentCompat
 import me.zhanghai.android.files.R
@@ -117,13 +120,31 @@ class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
     private lateinit var hexEdit: EditText
     private lateinit var preview: ColorPreviewView
     private val swatches = mutableListOf<Triple<Int, View, AccentSwatchView>>()
+    private lateinit var scroll: View
+    private var buttonsWatched = false
+
+    // A tall dialog: Material's 80 dp above and below it would leave the grid two rows on a small phone and next
+    // to nothing in landscape.
+    override fun onPrepareDialogBuilder(builder: AlertDialog.Builder) {
+        super.onPrepareDialogBuilder(builder)
+        val inset = (DIALOG_INSET_DP * resources.displayMetrics.density).toInt()
+        (builder as? MaterialAlertDialogBuilder)?.setBackgroundInsetTop(inset)?.setBackgroundInsetBottom(inset)
+    }
 
     override fun onBindDialogView(view: View) {
         super.onBindDialogView(view)
+        scroll = ViewCompat.requireViewById(view, R.id.scroll)
         hexLayout = ViewCompat.requireViewById(view, R.id.hexLayout)
         hexEdit = ViewCompat.requireViewById(view, R.id.hexEdit)
         preview = ViewCompat.requireViewById(view, R.id.preview)
         addSwatches(ViewCompat.requireViewById(view, R.id.pairs))
+        // No last line of one word (house rule): the helper and error lines of the field break evenly, like the
+        // two texts of the layout.
+        for (id in listOf(
+            com.google.android.material.R.id.textinput_helper_text, com.google.android.material.R.id.textinput_error
+        )) {
+            view.findViewById<TextView>(id)?.breakStrategy = Layout.BREAK_STRATEGY_BALANCED
+        }
         hexEdit.setText(preference.hex)
         hexEdit.doAfterTextChanged { update() }
     }
@@ -132,23 +153,60 @@ class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
         super.onStart()
         // The buttons exist only now, and a rotation has put the text back by now.
         update()
+        keepButtonsWhole()
+    }
+
+    /**
+     * Where the two buttons do not fit side by side (German at 320 dp, large fonts) AppCompat stacks them, and next to
+     * content taller than the dialog it then shows only the first and a sliver of the second, in a scrolling strip.
+     * Both must be whole: the content, which scrolls anyway, gives up the height the buttons lack.
+     */
+    private fun keepButtonsWhole() {
+        if (buttonsWatched) return
+        val panel = dialog?.findViewById<ViewGroup>(androidx.appcompat.R.id.buttonPanel) ?: return
+        buttonsWatched = true
+        panel.viewTreeObserver.addOnPreDrawListener {
+            val missing = (panel.getChildAt(0)?.height ?: 0) - panel.height
+            if (missing > 0 && scroll.height > missing) {
+                scroll.layoutParams = scroll.layoutParams.apply { height = scroll.height - missing }
+                // Not this frame: the next one has the buttons whole.
+                false
+            } else {
+                true
+            }
+        }
     }
 
     private fun addSwatches(grid: LinearLayout) {
         val context = grid.context
         val density = context.resources.displayMetrics.density
         val cell = (48 * density).toInt()
+        val maxRowWidth = (MAX_CELL_WIDTH_DP * density).toInt() * CustomAccent.COMBOS.first().size
         val surface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurface, Color.WHITE)
         val onSurface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
         val hues = context.resources.getStringArray(R.array.settings_accent_custom_hues)
         swatches.clear()
         CustomAccent.COMBOS.forEachIndexed { rowIndex, combos ->
-            val row = LinearLayout(context).apply { clipChildren = false }
+            // On a wide dialog (tablet, unfolded foldable) the four fields stay together in the middle instead of
+            // spreading over the whole width.
+            val row = object : LinearLayout(context) {
+                override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                    val width = MeasureSpec.getSize(widthMeasureSpec).coerceAtMost(maxRowWidth)
+                    super.onMeasure(
+                        MeasureSpec.makeMeasureSpec(width, MeasureSpec.getMode(widthMeasureSpec)), heightMeasureSpec
+                    )
+                }
+            }.apply {
+                clipChildren = false
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { gravity = Gravity.CENTER_HORIZONTAL }
+            }
             combos.forEachIndexed { index, combo ->
                 val color = combo.accent
-                // A thin edge for a swatch that would melt into the dialog.
-                val outline = onSurface.takeIf { ColorUtils.calculateContrast(color, surface) < 1.5 }
-                val swatch = AccentSwatchView(context, color, onSurface, 15f, outline).apply {
+                // No edge on any of them: on a few light ones it read as a second selection. All 48 are vivid enough
+                // to stand on the dialog's surface by themselves.
+                val swatch = AccentSwatchView(context, color, onSurface, 15f).apply {
                     layoutParams = FrameLayout.LayoutParams(cell, cell)
                 }
                 // The pair's second colour as a dot on the swatch's lower end corner, edged in the dialog's colour.
@@ -225,5 +283,11 @@ class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
     override fun onDialogClosed(positiveResult: Boolean) {
         if (!positiveResult) return
         CustomAccent.parseHex(hexEdit.text.toString())?.let { preference.choose(it) }
+    }
+
+    companion object {
+        // A field as wide as on a 412 dp phone, where the grid looks right.
+        private const val MAX_CELL_WIDTH_DP = 72
+        private const val DIALOG_INSET_DP = 24
     }
 }
