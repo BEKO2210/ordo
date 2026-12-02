@@ -21,4 +21,9 @@ class FtpServerActivity : AppActivity() {
             supportFragmentManager.commit { add<FtpServerFragment>(android.R.id.content) }
         }
     }
+
+    companion object {
+        /** The row a hit of the settings search asks this page to scroll to and mark. */
+        const val EXTRA_HIGHLIGHT = "highlight"
+    }
 }

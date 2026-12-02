@@ -209,4 +209,10 @@
     <string name="settings_feedback_body">What happened, or what would you like?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
     <string name="rate_hint_text">Enjoying Ordo? A rating helps others find it.</string>
     <string name="rate_hint_action">Rate</string>
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_search_empty">No settings found</string>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d setting found</item>
+        <item quantity="other">%d settings found</item>
+    </plurals>
 </resources>

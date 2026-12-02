@@ -200,4 +200,9 @@
     <string name="settings_music_extra_folders_remove">移除</string>
     <string name="settings_music_extra_folders_remove_named">移除 %1$s</string>
     <string name="settings_music_extra_folders_local_only">請選擇此裝置或已連接儲存裝置上的資料夾</string>
+    <string name="settings_search_hint">搜尋設定</string>
+    <string name="settings_search_empty">未找到設定</string>
+    <plurals name="settings_search_results">
+        <item quantity="other">找到 %d 項設定</item>
+    </plurals>
 </resources>

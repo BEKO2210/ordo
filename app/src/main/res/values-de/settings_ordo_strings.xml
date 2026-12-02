@@ -208,4 +208,10 @@
     <string name="settings_feedback_body">Was ist passiert oder was wünschst du dir?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
     <string name="rate_hint_text">Gefällt dir Ordo? Eine Bewertung hilft anderen, die App zu finden.</string>
     <string name="rate_hint_action">Bewerten</string>
+    <string name="settings_search_hint">Einstellungen suchen</string>
+    <string name="settings_search_empty">Keine Einstellungen gefunden</string>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d Einstellung gefunden</item>
+        <item quantity="other">%d Einstellungen gefunden</item>
+    </plurals>
 </resources>
