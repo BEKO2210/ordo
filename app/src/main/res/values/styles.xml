@@ -7,8 +7,15 @@
 
 <resources xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- The library's styles for switch and list rows keep the title on one line and cut it off ("Farben vom
+         Hintergr…" at 320 dp); its plain rows wrap. Every settings title wraps. -->
     <style name="Preference.MaterialFiles.SwitchPreferenceCompat" parent="Preference.SwitchPreferenceCompat.Material">
         <item name="android:widgetLayout">@layout/switch_preference_compat_widget</item>
+        <item name="singleLineTitle">false</item>
+    </style>
+
+    <style name="Preference.MaterialFiles.DialogPreference" parent="Preference.DialogPreference.Material">
+        <item name="singleLineTitle">false</item>
     </style>
 
     <style name="ShapeAppearance.MaterialFiles.MediumComponent" parent="ShapeAppearance.MaterialComponents.MediumComponent">
