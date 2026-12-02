@@ -12,7 +12,7 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.FileItem
-import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.file.loadFileItems
 import me.zhanghai.android.files.util.CloseableLiveData
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
@@ -60,12 +60,11 @@ class CategoryFileListLiveData(
         value = Loading(value?.value)
         future = executor.submit<Unit> {
             val result = try {
-                val files = HomeRepository(application).loadCategoryPaths(category, query).mapNotNull {
-                    // A newer load replaced this one: stop instead of finishing work nobody will see.
-                    if (Thread.currentThread().isInterrupted) return@submit
-                    try { it.loadFileItem() } catch (_: Exception) { null }
-                }
+                val files = HomeRepository(application).loadCategoryPaths(category, query).loadFileItems()
                 Success(files)
+            } catch (_: InterruptedException) {
+                // A newer load replaced this one: nobody will see this result.
+                return@submit
             } catch (exception: Exception) {
                 Failure(valueCompat.value, exception)
             }

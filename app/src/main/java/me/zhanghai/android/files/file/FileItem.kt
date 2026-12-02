@@ -18,10 +18,13 @@ import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.isHidden
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.common.readSymbolicLinkByteString
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.ParcelableParceler
 import java.io.IOException
 import java.text.CollationKey
 import java.text.Collator
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
 
 @Parcelize
 data class FileItem(
@@ -45,8 +48,8 @@ data class FileItem(
 
 @WorkerThread
 @Throws(IOException::class)
-fun Path.loadFileItem(): FileItem {
-    val nameCollationKey = Collator.getInstance().getCollationKeyForFileName(name)
+fun Path.loadFileItem(collator: Collator = Collator.getInstance()): FileItem {
+    val nameCollationKey = collator.getCollationKeyForFileName(name)
     val attributes = readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
     val isHidden = isHidden
     if (!attributes.isSymbolicLink) {
@@ -67,4 +70,59 @@ fun Path.loadFileItem(): FileItem {
         this, nameCollationKey, attributes, symbolicLinkTarget, symbolicLinkTargetAttributes,
         isHidden, mimeType
     )
+}
+
+private val loadExecutor = Executors.newFixedThreadPool(
+    Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
+) { runnable -> Thread(runnable, "FileItemLoader").apply { isDaemon = true } }
+
+private const val LOAD_CHUNK_SIZE = 64
+
+/**
+ * Loads the files on several threads and keeps their order. Reading a file's attributes is a handful of system calls,
+ * which is what makes a folder or category with thousands of files slow to open on one thread. A file that cannot be
+ * read is passed to [onError] and left out.
+ *
+ * @throws InterruptedException if the calling thread is interrupted; the remaining work is cancelled.
+ */
+@WorkerThread
+@Throws(InterruptedException::class)
+fun List<Path>.loadFileItems(onError: (Path, Exception) -> Unit = { _, _ -> }): List<FileItem> {
+    // Only local files: a server connection or an archive is not meant to be read from several threads at once.
+    if (size <= LOAD_CHUNK_SIZE || !first().isLinuxPath) {
+        return mapNotNull { path ->
+            if (Thread.currentThread().isInterrupted) throw InterruptedException()
+            try { path.loadFileItem() } catch (e: Exception) { onError(path, e); null }
+        }
+    }
+    val futures = chunked(LOAD_CHUNK_SIZE).map { chunk ->
+        loadExecutor.submit<List<Any>> {
+            // A Collator is not safe to share between threads, and getting one copies it: one per chunk.
+            val collator = Collator.getInstance()
+            chunk.map { path ->
+                if (Thread.currentThread().isInterrupted) throw InterruptedException()
+                try { path.loadFileItem(collator) } catch (e: Exception) { path to e }
+            }
+        }
+    }
+    try {
+        val files = ArrayList<FileItem>(size)
+        for (future in futures) {
+            for (result in future.get()) {
+                if (result is FileItem) {
+                    files += result
+                } else {
+                    @Suppress("UNCHECKED_CAST")
+                    (result as Pair<Path, Exception>).let { onError(it.first, it.second) }
+                }
+            }
+        }
+        return files
+    } catch (e: ExecutionException) {
+        futures.forEach { it.cancel(true) }
+        throw (e.cause as? InterruptedException) ?: e
+    } catch (e: InterruptedException) {
+        futures.forEach { it.cancel(true) }
+        throw e
+    }
 }

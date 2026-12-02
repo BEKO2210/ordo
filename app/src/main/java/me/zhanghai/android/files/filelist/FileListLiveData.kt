@@ -9,7 +9,7 @@ import android.os.AsyncTask
 import java8.nio.file.DirectoryIteratorException
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.FileItem
-import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.file.loadFileItems
 import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.util.CloseableLiveData
 import me.zhanghai.android.files.util.Failure
@@ -39,21 +39,23 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
         value = Loading(value?.value)
         future = (AsyncTask.THREAD_POOL_EXECUTOR as ExecutorService).submit<Unit> {
             val value = try {
-                path.newDirectoryStream().use { directoryStream ->
-                    val fileList = mutableListOf<FileItem>()
-                    for (path in directoryStream) {
-                        try {
-                            fileList.add(path.loadFileItem())
-                        } catch (e: DirectoryIteratorException) {
-                            // TODO: Ignoring such a file can be misleading and we need to support
-                            //  files without information.
-                            e.printStackTrace()
-                        } catch (e: IOException) {
-                            e.printStackTrace()
+                val paths = path.newDirectoryStream().use { directoryStream ->
+                    val paths = mutableListOf<Path>()
+                    try {
+                        for (path in directoryStream) {
+                            paths.add(path)
                         }
+                    } catch (e: DirectoryIteratorException) {
+                        // TODO: Ignoring such a file can be misleading and we need to support
+                        //  files without information.
+                        e.printStackTrace()
                     }
-                    Success(fileList as List<FileItem>)
+                    paths
                 }
+                Success(paths.loadFileItems { _, e -> e.printStackTrace() })
+            } catch (e: InterruptedException) {
+                // A newer load replaced this one.
+                return@submit
             } catch (e: Exception) {
                 Failure(valueCompat.value, e)
             }
