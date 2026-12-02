@@ -36,7 +36,7 @@ internal class PartFileJournal(private val file: File) {
         }
         live += path
         try {
-            write(read() + path, true)
+            write(read() + path)
         } catch (e: IOException) {
             e.printStackTrace()
         }
@@ -49,7 +49,7 @@ internal class PartFileJournal(private val file: File) {
             return
         }
         try {
-            write(read() - path, false)
+            write(read() - path)
         } catch (e: IOException) {
             e.printStackTrace()
         }
@@ -79,7 +79,7 @@ internal class PartFileJournal(private val file: File) {
                     if (exists) {
                         delete(path)
                     }
-                    write(read() - path, false)
+                    write(read() - path)
                 } catch (e: IOException) {
                     e.printStackTrace()
                 }
@@ -94,15 +94,14 @@ internal class PartFileJournal(private val file: File) {
             emptySet()
         }
 
-    // Written whole and renamed, so a kill in between cannot leave half a path as a record.
+    // Written whole and renamed, so a kill in between cannot leave half a path as a record. No fsync: a killed
+    // process loses nothing the system already holds, and after a power cut the worst case is one part file that
+    // stays, which is cheaper than a disk flush for every replaced file of a large copy.
     @Throws(IOException::class)
-    private fun write(paths: Set<String>, sync: Boolean) {
+    private fun write(paths: Set<String>) {
         val temp = File(file.path + ".new")
         FileOutputStream(temp).use {
             it.write(paths.joinToString("") { path -> "$path\n" }.toByteArray())
-            if (sync) {
-                it.fd.sync()
-            }
         }
         if (!temp.renameTo(file)) {
             throw IOException("Cannot rename $temp to $file")
