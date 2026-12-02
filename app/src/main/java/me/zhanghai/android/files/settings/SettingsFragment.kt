@@ -196,7 +196,9 @@ class SettingsFragment : Fragment() {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val hit = hits[position]
             val binding = holder.binding
-            binding.pageText.setText(SettingsActivity.titleRes(hit.section))
+            // The way to the setting: its page and, where the page has headings, the one it stands under.
+            binding.pageText.text =
+                listOfNotNull(getString(SettingsActivity.titleRes(hit.section)), hit.group).joinToString(" › ")
             binding.titleText.text = hit.title
             binding.titleText.isVisible = hit.title != null
             // Only for a row that is nothing but its text: many summaries in the XML are placeholders that the

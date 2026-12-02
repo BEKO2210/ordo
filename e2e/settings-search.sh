@@ -2,7 +2,8 @@
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # The search in the settings (1.0.1, issue #245): a word without a hit shows the empty text, a setting of another page
 # is found from the overview, a tap opens that page with the setting on it, Back returns to the hits, closes the search
-# and only then leaves the settings. Read-only.
+# and only then leaves the settings; a row a page builds in code (the icon colour of an app) is found by its heading.
+# Read-only.
 . "$(dirname "$0")/lib.sh" "$@"
 export E2E_FAST=0
 
@@ -40,5 +41,17 @@ back
 ui has "$AI" || back
 check "Back closes the search before the settings" ui see "$AI"
 check "still in the settings" on "$SETTINGS"
+
+# A row that is not in the preference XML: the icon colour rows, found by the heading they stand under.
+ui tap action_search >/dev/null
+if ui has "Aussehen"; then a shell input text Icon-Farben; else a shell input text "Icon%scolours"; fi
+sleep 1
+check "a row built in code is found by its heading" ui see "Ordo" titleText
+ui tap "Ordo" titleText >/dev/null
+check "the hit opens the page with the icon colours" ui see "Icon-Farben|Icon colours"
+guard
+back; back
+ui has "$AI" || back
+check "back in the overview" ui see "$AI"
 back
 finish

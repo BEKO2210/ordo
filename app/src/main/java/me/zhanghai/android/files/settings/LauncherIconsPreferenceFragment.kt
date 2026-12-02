@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.settings
 
+import android.content.Context
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
@@ -42,17 +43,15 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
         }
         preferenceScreen.addPreference(category)
         colorRows.clear()
-        (listOf(IconAliases.HOME to getString(R.string.app_name)) +
-            BuiltInApp.available.map { it.aliasPrefix!! to getString(it.labelRes) })
-            .forEach { (prefix, label) ->
-                val row = IconColorPreference(context, prefix) { onColorChosen(prefix, label, it) }.apply {
-                    key = "$KEY_COLOR_PREFIX${prefix.substringAfterLast('.').lowercase()}"
-                    title = label
-                }
-                category.addPreference(row)
-                colorRows += row
+        colorApps(context).forEach { (prefix, label) ->
+            val row = IconColorPreference(context, prefix) { onColorChosen(prefix, label, it) }.apply {
+                key = colorKey(prefix)
+                title = label
             }
-        val soon = BuiltInApp.entries.filter { !it.isAvailable }
+            category.addPreference(row)
+            colorRows += row
+        }
+        val soon = soonApps
         if (soon.isNotEmpty()) {
             preferenceScreen.addPreference(SoonAppsPreference(context, soon).apply { key = KEY_SOON })
         }
@@ -163,5 +162,31 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
         private const val KEY_SOON = "launcher_soon"
         private const val KEY_COLOR_PREFIX = "launcher_color_"
         private const val MESSAGE_DURATION_MS = 6_000
+
+        /** The apps that get an icon colour row, each with its alias prefix and its name. */
+        private fun colorApps(context: Context): List<Pair<String, String>> =
+            listOf(IconAliases.HOME to context.getString(R.string.app_name)) +
+                BuiltInApp.available.map { it.aliasPrefix!! to context.getString(it.labelRes) }
+
+        private fun colorKey(prefix: String): String =
+            "$KEY_COLOR_PREFIX${prefix.substringAfterLast('.').lowercase()}"
+
+        private val soonApps: List<BuiltInApp>
+            get() = BuiltInApp.entries.filter { !it.isAvailable }
+
+        /** The rows this page adds in code, for the settings search: from the same lists the page builds them from. */
+        fun searchNodes(context: Context): List<SettingsSearchNode> {
+            fun row(key: String, title: String, summary: String? = null) =
+                SettingsSearchNode(false, true, key, title, listOfNotNull(summary), emptyList())
+            val colors = SettingsSearchNode(
+                true, true, KEY_COLORS, context.getString(R.string.launcher_colors_title), emptyList(),
+                colorApps(context).map { (prefix, label) -> row(colorKey(prefix), label) }
+            )
+            val soon = row(
+                KEY_SOON, context.getString(R.string.launcher_soon_title),
+                context.getString(R.string.launcher_coming_soon)
+            ).takeIf { soonApps.isNotEmpty() }
+            return listOfNotNull(colors, soon)
+        }
     }
 }

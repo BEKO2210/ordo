@@ -35,12 +35,16 @@ class SettingsSearchNode(
     val children: List<SettingsSearchNode>
 )
 
-/** A setting the search can find. [section] is the page that holds it, null for the overview. */
+/**
+ * A setting the search can find. [section] is the page that holds it, null for the overview; [group] the heading it
+ * stands under on that page, if any.
+ */
 data class SettingsSearchEntry(
     val section: String?,
     val key: String?,
     val title: String?,
-    val summaries: List<String>
+    val summaries: List<String>,
+    val group: String? = null
 ) {
     /** How the page finds the row again: by key, and for rows without one by their text. */
     val target: String
@@ -49,32 +53,36 @@ data class SettingsSearchEntry(
 
 /**
  * Search over all settings pages. The index is read from the pages' own preference XML ([SettingsActivity.xmlRes]),
- * so a new setting or page is found without touching this file.
- * shortcut: rows a page adds in code (the icon colours on the "Built-in apps" page, the standard folders) and
- * summaries filled in code are not in the XML and so not found; index the inflated pages instead if such rows grow
- * in number.
+ * so a new setting or page is found without touching this file. The rows two pages build in code come from the
+ * pages themselves, out of what they build their rows from ([LauncherIconsPreferenceFragment.searchNodes],
+ * [StandardDirectoryListPreferenceFragment.searchNodes]).
+ * shortcut: summaries a page fills in code (the chosen colour, a path, a state) are not in the index, only the
+ * texts of the XML; index the inflated pages instead if those have to be found.
  */
 object SettingsSearch {
     /** The settings of one page: rows with a text, without anything hidden on this device. */
-    fun entries(section: String?, node: SettingsSearchNode): List<SettingsSearchEntry> =
+    fun entries(section: String?, node: SettingsSearchNode, group: String? = null): List<SettingsSearchEntry> =
         when {
             !node.isVisible -> emptyList()
-            node.isGroup -> node.children.flatMap { entries(section, it) }
+            node.isGroup -> node.children.flatMap { entries(section, it, node.title ?: group) }
             node.title == null && node.summaries.isEmpty() -> emptyList()
-            else -> listOf(SettingsSearchEntry(section, node.key, node.title, node.summaries))
+            else -> listOf(SettingsSearchEntry(section, node.key, node.title, node.summaries, group))
         }
 
     /** A setting shown on several pages (same key) is listed once, for the page that comes first. */
     fun distinct(entries: List<SettingsSearchEntry>): List<SettingsSearchEntry> = entries.distinctBy { it.key ?: it }
 
-    /** Every word of [query] has to occur in the title or a summary; hits in the title come first. */
+    /**
+     * Every word of [query] has to occur in the title, a summary or the heading the setting stands under (so
+     * "icon colours" finds the row of each app); hits in the title come first.
+     */
     fun search(entries: List<SettingsSearchEntry>, query: String): List<SettingsSearchEntry> {
         val words = normalize(query).split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (words.isEmpty()) return emptyList()
         return entries
             .mapNotNull { entry ->
                 val title = normalize(entry.title.orEmpty())
-                val text = title + "\n" + normalize(entry.summaries.joinToString("\n"))
+                val text = title + "\n" + normalize((entry.summaries + entry.group.orEmpty()).joinToString("\n"))
                 if (words.all { it in text }) entry to words.all { it in title } else null
             }
             .sortedByDescending { it.second }
@@ -88,20 +96,25 @@ object SettingsSearch {
     /** All pages, [current] first so that a setting it shares with another page is found on this one. */
     fun index(context: Context, current: String?): List<SettingsSearchEntry> {
         val sections = listOf(current) + (listOf(null) + SettingsActivity.SEARCH_PAGES - current)
-        return distinct(sections.flatMap { section ->
-            context.resources.getXml(SettingsActivity.xmlRes(section)).use { parser ->
-                var event = parser.eventType
-                while (event != XmlPullParser.START_TAG && event != XmlPullParser.END_DOCUMENT) {
-                    event = parser.next()
-                }
-                if (event == XmlPullParser.START_TAG) {
-                    entries(section, parser.readNode(context.resources))
-                } else {
-                    emptyList()
-                }
-            }
-        })
+        return distinct(sections.flatMap { section -> nodes(context, section).flatMap { entries(section, it) } })
     }
+
+    private fun nodes(context: Context, section: String?): List<SettingsSearchNode> =
+        when (section) {
+            SettingsActivity.PAGE_STANDARD_DIRECTORIES -> StandardDirectoryListPreferenceFragment.searchNodes(context)
+            SettingsActivity.SECTION_LAUNCHER_ICONS ->
+                xmlNodes(context, section) + LauncherIconsPreferenceFragment.searchNodes(context)
+            else -> xmlNodes(context, section)
+        }
+
+    private fun xmlNodes(context: Context, section: String?): List<SettingsSearchNode> =
+        context.resources.getXml(SettingsActivity.xmlRes(section)).use { parser ->
+            var event = parser.eventType
+            while (event != XmlPullParser.START_TAG && event != XmlPullParser.END_DOCUMENT) {
+                event = parser.next()
+            }
+            if (event == XmlPullParser.START_TAG) listOf(parser.readNode(context.resources)) else emptyList()
+        }
 
     private fun XmlResourceParser.readNode(resources: Resources): SettingsSearchNode {
         // The attributes belong to the current tag, so they are read before the children.

@@ -17,11 +17,16 @@ class SettingsSearchTest {
         visible: Boolean = true
     ) = SettingsSearchNode(false, visible, key, title, listOfNotNull(summary), emptyList())
 
-    private fun group(vararg children: SettingsSearchNode, visible: Boolean = true) =
-        SettingsSearchNode(true, visible, null, "Group", emptyList(), children.toList())
+    private fun group(vararg children: SettingsSearchNode, visible: Boolean = true, title: String? = null) =
+        SettingsSearchNode(true, visible, null, title, emptyList(), children.toList())
 
-    private fun entry(title: String?, summary: String? = null, key: String? = null, section: String? = "a") =
-        SettingsSearchEntry(section, key, title, listOfNotNull(summary))
+    private fun entry(
+        title: String?,
+        summary: String? = null,
+        key: String? = null,
+        section: String? = "a",
+        group: String? = null
+    ) = SettingsSearchEntry(section, key, title, listOfNotNull(summary), group)
 
     private fun titles(entries: List<SettingsSearchEntry>) = entries.map { it.title }
 
@@ -80,6 +85,38 @@ class SettingsSearchTest {
             entry("Storage", section = "other")
         )
         assertEquals(listOf("music", "storage", "other"), SettingsSearch.distinct(entries).map { it.section })
+    }
+
+    // Rows a page builds in code reach the index as nodes too: the icon colour row of each app under its heading.
+    @Test
+    fun rowsCarryTheHeadingTheyStandUnderAndAreFoundByIt() {
+        val screen = group(
+            row("Ordo Music", key = "launcher_music"),
+            group(row("Ordo", key = "launcher_color_home"), row("Ordo Music", key = "launcher_color_music"),
+                title = "Icon colours")
+        )
+        val entries = SettingsSearch.entries("launcher_icons", screen)
+        assertEquals(listOf(null, "Icon colours", "Icon colours"), entries.map { it.group })
+        assertEquals(
+            listOf("launcher_color_home", "launcher_color_music"),
+            SettingsSearch.search(entries, "icon colours").map { it.key }
+        )
+        assertEquals(
+            listOf("launcher_music", "launcher_color_music"), SettingsSearch.search(entries, "music").map { it.key }
+        )
+        assertEquals(listOf("launcher_color_music"), SettingsSearch.search(entries, "colours music").map { it.key })
+    }
+
+    @Test
+    fun aHeadingInsideAHeadingWinsAndAnUntitledGroupKeepsTheOuterOne() {
+        val screen = group(group(row("Deep"), title = null), row("Flat"), title = "Outer")
+        assertEquals(listOf("Outer", "Outer"), SettingsSearch.entries("a", screen).map { it.group })
+    }
+
+    @Test
+    fun aRowFoundOnlyByItsHeadingComesAfterTitleHits() {
+        val entries = listOf(entry("Seek", group = "Gestures"), entry("Gestures help"))
+        assertEquals(listOf("Gestures help", "Seek"), titles(SettingsSearch.search(entries, "gestures")))
     }
 
     @Test

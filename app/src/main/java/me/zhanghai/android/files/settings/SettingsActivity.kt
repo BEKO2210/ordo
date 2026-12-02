@@ -145,19 +145,26 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
         val ALL_SECTIONS = SECTIONS + SECTION_MUSIC + SECTION_VIDEO
         /** The FTP server's page is an activity of its own ([FtpServerActivity]); the search covers it as well. */
         const val PAGE_FTP_SERVER = "ftp_server"
+        /** The standard folders' page, likewise an activity of its own ([StandardDirectoryListActivity]). */
+        const val PAGE_STANDARD_DIRECTORIES = "standard_directories"
         /** Every page of preferences the search reads, after the overview. */
-        val SEARCH_PAGES = ALL_SECTIONS + PAGE_FTP_SERVER
+        val SEARCH_PAGES = ALL_SECTIONS + PAGE_FTP_SERVER + PAGE_STANDARD_DIRECTORIES
 
         private var restartState: Bundle? = null
 
         fun createIntent(section: String?, highlight: String? = null) =
-            if (section == PAGE_FTP_SERVER) {
-                FtpServerActivity::class.createIntent().putExtra(FtpServerActivity.EXTRA_HIGHLIGHT, highlight)
-            } else {
-                SettingsActivity::class.createIntent().putArgs(Args(section, highlight))
+            when (section) {
+                PAGE_FTP_SERVER ->
+                    FtpServerActivity::class.createIntent().putExtra(FtpServerActivity.EXTRA_HIGHLIGHT, highlight)
+                PAGE_STANDARD_DIRECTORIES -> StandardDirectoryListActivity::class.createIntent()
+                    .putExtra(StandardDirectoryListActivity.EXTRA_HIGHLIGHT, highlight)
+                else -> SettingsActivity::class.createIntent().putArgs(Args(section, highlight))
             }
 
-        /** The preferences of a page; the overview for null. The search reads its index from these. */
+        /**
+         * The preferences of a page; the overview for null. The search reads its index from these. Not for
+         * [PAGE_STANDARD_DIRECTORIES], which has no XML.
+         */
         @XmlRes
         fun xmlRes(section: String?): Int =
             when (section) {
@@ -185,6 +192,7 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
                 SECTION_MUSIC -> R.string.settings_music_title
                 SECTION_VIDEO -> R.string.settings_video_title
                 PAGE_FTP_SERVER -> R.string.ftp_server_title
+                PAGE_STANDARD_DIRECTORIES -> R.string.settings_standard_directories_title
                 else -> R.string.settings_title
             }
     }

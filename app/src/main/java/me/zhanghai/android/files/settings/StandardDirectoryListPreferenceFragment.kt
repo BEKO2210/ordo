@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.settings
 
+import android.content.Context
 import android.os.Bundle
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
@@ -24,9 +25,15 @@ class StandardDirectoryListPreferenceFragment : PreferenceFragmentCompat(),
         rootKey: String?
     ) {}
 
+    // The row of a search hit, until the rows exist. Only on the way in, not again after a rotation.
+    private var pendingHighlight: String? = null
+
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
 
+        if (savedInstanceState == null) {
+            pendingHighlight = requireActivity().intent.getStringExtra(StandardDirectoryListActivity.EXTRA_HIGHLIGHT)
+        }
         StandardDirectoriesLiveData.observe(viewLifecycleOwner) { onStandardDirectoriesChanged(it) }
     }
 
@@ -68,6 +75,11 @@ class StandardDirectoryListPreferenceFragment : PreferenceFragmentCompat(),
             }
             preferenceScreen.addPreference(preference)
         }
+        pendingHighlight?.let { target ->
+            pendingHighlight = null
+            // Posted: the list takes over the new rows in a message of its own.
+            listView.post { if (view != null) highlightPreference(target) }
+        }
     }
 
     override fun onPreferenceClick(preference: Preference): Boolean {
@@ -84,5 +96,19 @@ class StandardDirectoryListPreferenceFragment : PreferenceFragmentCompat(),
         }
         Settings.STANDARD_DIRECTORY_SETTINGS.putValue(settingsList)
         return true
+    }
+
+    companion object {
+        /**
+         * The rows of this page for the settings search, from what the page itself is built from (the folders are
+         * held in memory, nothing is read from storage here).
+         */
+        fun searchNodes(context: Context): List<SettingsSearchNode> =
+            StandardDirectoriesLiveData.valueCompat.map {
+                SettingsSearchNode(
+                    false, true, it.key, it.getTitle(context),
+                    listOf(getExternalStorageDirectory(it.relativePath)), emptyList()
+                )
+            }
     }
 }
