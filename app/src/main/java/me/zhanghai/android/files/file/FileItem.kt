@@ -19,6 +19,7 @@ import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.isHidden
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.common.readSymbolicLinkByteString
+import me.zhanghai.android.files.provider.linux.RootCheckMemo
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.ParcelableParceler
 import java.io.IOException
@@ -114,18 +115,22 @@ private const val LOAD_CHUNK_SIZE = 64
 fun List<Path>.loadFileItems(onError: (Path, Exception) -> Unit = { _, _ -> }): List<FileItem> {
     // Only local files: a server connection or an archive is not meant to be read from several threads at once.
     if (size <= LOAD_CHUNK_SIZE || !first().isLinuxPath) {
-        return mapNotNull { path ->
-            if (Thread.currentThread().isInterrupted) throw InterruptedException()
-            try { path.loadFileItem() } catch (e: Exception) { onError(path, e); null }
+        return RootCheckMemo.use {
+            mapNotNull { path ->
+                if (Thread.currentThread().isInterrupted) throw InterruptedException()
+                try { path.loadFileItem() } catch (e: Exception) { onError(path, e); null }
+            }
         }
     }
     val futures = chunked(LOAD_CHUNK_SIZE).map { chunk ->
         loadExecutor.submit<List<Any>> {
             // A Collator is not safe to share between threads, and getting one copies it: one per chunk.
             val collator = Collator.getInstance()
-            chunk.map { path ->
-                if (Thread.currentThread().isInterrupted) throw InterruptedException()
-                try { path.loadFileItem(collator) } catch (e: Exception) { path to e }
+            RootCheckMemo.use {
+                chunk.map { path ->
+                    if (Thread.currentThread().isInterrupted) throw InterruptedException()
+                    try { path.loadFileItem(collator) } catch (e: Exception) { path to e }
+                }
             }
         }
     }
