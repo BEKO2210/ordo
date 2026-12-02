@@ -878,7 +878,7 @@
     <string name="file_job_trash_error_title">Fehler beim Verschieben in den Papierkorb</string>
     <string name="file_job_restore_trash_error_title">Fehler beim Wiederherstellen</string>
     <string name="settings_trash_title">Papierkorb</string>
-    <string name="settings_trash_enabled_title">Gelöschte Dateien in den Papierkorb</string>
+    <string name="settings_trash_enabled_title">Gelöschtes in den Papierkorb</string>
     <string name="settings_trash_enabled_summary">Dateien im internen Speicher und auf SD-Karten lassen sich wiederherstellen</string>
     <string name="settings_trash_offer_permanent_title">„Endgültig löschen“ anbieten</string>
     <string name="settings_trash_offer_permanent_summary">Zusätzliche Schaltfläche zum Löschen ohne Papierkorb</string>
