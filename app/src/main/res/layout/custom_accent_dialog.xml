@@ -19,9 +19,13 @@
         android:scrollbars="vertical"
         android:scrollIndicators="top|bottom">
 
+        <!-- Takes the first focus, so the hex field does not open the keyboard with the dialog, and takes it back
+             when the keyboard's Done key is pressed. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
             android:paddingStart="?dialogPreferredPadding"
             android:paddingEnd="?dialogPreferredPadding"
             android:paddingTop="@dimen/space_item"
@@ -62,7 +66,8 @@
                     android:importantForAutofill="no"
                     android:inputType="textNoSuggestions|textCapCharacters"
                     android:maxLength="7"
-                    android:maxLines="1" />
+                    android:maxLines="1"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <LinearLayout

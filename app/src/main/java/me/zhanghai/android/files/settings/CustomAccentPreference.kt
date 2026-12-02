@@ -10,9 +10,12 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -136,6 +139,17 @@ class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
         hexEdit = ViewCompat.requireViewById(view, R.id.hexEdit)
         preview = ViewCompat.requireViewById(view, R.id.preview)
         addSwatches(ViewCompat.requireViewById(view, R.id.pairs))
+        // Done on the keyboard puts it away, so the buttons it covered are back; it does not apply the colour.
+        hexEdit.setOnEditorActionListener { field, actionId, event ->
+            if (actionId == EditorInfo.IME_ACTION_DONE || event?.keyCode == KeyEvent.KEYCODE_ENTER) {
+                field.context.getSystemService(InputMethodManager::class.java)
+                    ?.hideSoftInputFromWindow(field.windowToken, 0)
+                field.clearFocus()
+                true
+            } else {
+                false
+            }
+        }
         hexEdit.setText(preference.hex)
         hexEdit.doAfterTextChanged { update() }
     }
