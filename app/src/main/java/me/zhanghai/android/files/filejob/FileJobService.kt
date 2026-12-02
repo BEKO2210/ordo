@@ -99,7 +99,11 @@ class FileJobService : Service() {
         // Synchronize on runningJobs to prevent a job from removing itself before being added.
         synchronized(runningJobs) {
             val future = executorService.submit {
-                job.runOn(this)
+                try {
+                    job.runOn(this)
+                } finally {
+                    PendingDeletes.finish(job)
+                }
                 synchronized(runningJobs) {
                     runningJobs.remove(job)
                     updateWakeWifiLockLocked()
@@ -112,7 +116,11 @@ class FileJobService : Service() {
 
     private fun cancelJob(id: Int) {
         synchronized(runningJobs) {
-            runningJobs.removeFirst { it.key.id == id }?.value?.cancel(true)
+            // A job cancelled before it started never reaches its own finally.
+            runningJobs.removeFirst { it.key.id == id }?.let {
+                it.value.cancel(true)
+                PendingDeletes.finish(it.key)
+            }
             updateWakeWifiLockLocked()
         }
     }
@@ -124,7 +132,10 @@ class FileJobService : Service() {
 
         synchronized(runningJobs) {
             while (runningJobs.isNotEmpty()) {
-                runningJobs.removeFirst().value.cancel(true)
+                runningJobs.removeFirst().let {
+                    it.value.cancel(true)
+                    PendingDeletes.finish(it.key)
+                }
             }
             updateWakeWifiLockLocked()
         }
@@ -176,7 +187,9 @@ class FileJobService : Service() {
         }
 
         fun delete(paths: List<Path>, context: Context, permanently: Boolean = false) {
-            startJob(DeleteFileJob(paths, permanently), context)
+            val job = DeleteFileJob(paths, permanently)
+            startJob(job, context)
+            PendingDeletes.start(job, paths)
         }
 
         fun restoreFromTrash(entries: List<TrashEntry>, context: Context) {

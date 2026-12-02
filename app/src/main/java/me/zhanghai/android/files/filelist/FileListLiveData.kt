@@ -10,6 +10,8 @@ import java8.nio.file.DirectoryIteratorException
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItems
+import me.zhanghai.android.files.filejob.PendingDeletes
+import me.zhanghai.android.files.filejob.withoutPendingDeletes
 import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.util.CloseableLiveData
 import me.zhanghai.android.files.util.Failure
@@ -29,14 +31,32 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
     @Volatile
     private var isChangedWhileInactive = false
 
+    // A confirmed delete leaves the list at once; when the job is done, the folder on disk decides what shows.
+    private val pendingDeletesListener = PendingDeletes.Listener { finished ->
+        if (finished) {
+            loadValue(quiet = true)
+        } else {
+            val files = value?.value?.withoutPendingDeletes { it.path } ?: return@Listener
+            value = when (val stateful = value!!) {
+                is Loading -> Loading(files)
+                is Failure -> Failure(files, stateful.throwable)
+                is Success -> Success(files)
+            }
+        }
+    }
+
     init {
         loadValue()
         observer = PathObserver(path) { onChangeObserved() }
+        PendingDeletes.addListener(pendingDeletesListener)
     }
 
-    fun loadValue() {
+    /** [quiet]: reload behind the list that is showing, without a loading state: nobody asked for this reload. */
+    fun loadValue(quiet: Boolean = false) {
         future?.cancel(true)
-        value = Loading(value?.value)
+        if (!(quiet && value is Success)) {
+            value = Loading(value?.value)
+        }
         future = (AsyncTask.THREAD_POOL_EXECUTOR as ExecutorService).submit<Unit> {
             val value = try {
                 val paths = path.newDirectoryStream().use { directoryStream ->
@@ -52,7 +72,7 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
                     }
                     paths
                 }
-                Success(paths.loadFileItems { _, e -> e.printStackTrace() })
+                Success(paths.loadFileItems { _, e -> e.printStackTrace() }.withoutPendingDeletes { it.path })
             } catch (e: InterruptedException) {
                 // A newer load replaced this one.
                 return@submit
@@ -65,7 +85,7 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
 
     private fun onChangeObserved() {
         if (hasActiveObservers()) {
-            loadValue()
+            loadValue(quiet = true)
         } else {
             isChangedWhileInactive = true
         }
@@ -73,13 +93,14 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
 
     override fun onActive() {
         if (isChangedWhileInactive) {
-            loadValue()
+            loadValue(quiet = true)
             isChangedWhileInactive = false
         }
     }
 
     override fun close() {
         observer.close()
+        PendingDeletes.removeListener(pendingDeletesListener)
         future?.cancel(true)
     }
 }
