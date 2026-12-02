@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/de/home.png" width="24%" alt="Startseite mit zuletzt verwendeten Dateien, Kategorien, Tresor und Sicherung">
+  <img src="docs/screenshots/de/home.png" width="24%" alt="Startseite mit zuletzt verwendeten Dateien, Kategorien, Tresor und Cloud-Apps">
   <img src="docs/screenshots/de/ai.png" width="24%" alt="KI-Befehl mit Vorschau: 9 Fotos verschieben, dunkel">
   <img src="docs/screenshots/de/library-albums-dark.png" width="24%" alt="Ordo Musik: Alben als Raster aus Covern, dunkel">
   <img src="docs/screenshots/de/player-dark.png" width="24%" alt="Musik-Player mit Cover und Steuerung, dunkel">
@@ -294,6 +294,9 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
   aktualisiert, dreht sich beim Laden und endet mit einem Haken; „Aktualisieren“ im Menü geht auch ohne Geste
 - Eine schlanke Glas-Leiste: Seitenmenü, Suche, KI-Befehl und Optionen in einer Zeile, oben oder unten
 - Dasselbe Seitenmenü auf der Startseite und in der Dateiliste: Speicher, Ordner, Lesezeichen und alle Werkzeuge
+- Eine Cloud-Kachel auf der Startseite zeigt die auf dem Gerät installierten Cloud-Apps (Google Drive, OneDrive,
+  Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton Drive, Box) und öffnet die angetippte. Ordo startet nur die
+  App und hat selbst keinen Cloud-Zugriff. Die Sicherung öffnest du über das Seitenmenü oder die Einstellungen
 - In der Dateiliste bleibt die Leiste mit Seitenmenü, Suche, Sortierung und Optionen stehen, während die Liste scrollt
 - Suche nach Namen oder nach Text in Dateien, auf Wunsch mit regulären Ausdrücken
 - Liste oder Raster in drei Größen, für alle Ordner oder nur einen
@@ -529,7 +532,7 @@ Unit-Tests:
 ```
 
 <!-- AUTO:tests -->
-Gerätetests: 56 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 16 nur lesend (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 40 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`). Unit-Tests: 176 Testklassen in `app/src/test`.
+Gerätetests: 56 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 16 nur lesend (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 40 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`). Unit-Tests: 177 Testklassen in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Ausblick

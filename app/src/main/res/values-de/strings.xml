@@ -740,7 +740,11 @@
     <string name="file_job_vault_error_title">Fehler beim Verschieben in den Tresor</string>
     <string name="file_job_vault_error_message_format">Bei „%1$s“ ist ein Fehler aufgetreten.\n%2$s</string>
     <string name="home_vault_summary_short">Verschlüsselt</string>
-    <string name="home_backup_summary_short">USB oder Cloud</string>
+    <string name="home_cloud">Cloud</string>
+    <string name="home_cloud_summary_short">Apps öffnen</string>
+    <string name="home_cloud_title">Cloud-Apps</string>
+    <string name="home_cloud_note">Ordo öffnet nur die App. Deine Dateien in der Cloud sieht Ordo nicht.</string>
+    <string name="home_cloud_empty">Ordo hat auf diesem Gerät keine Cloud-App gefunden. Ordo kennt Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive und Box. Sobald du eine davon installierst, erscheint sie hier.</string>
     <string name="home_vault_summary">Mit deiner Bildschirmsperre geschützt</string>
 
     <!-- Ordo: backup -->

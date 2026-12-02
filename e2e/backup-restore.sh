@@ -61,7 +61,7 @@ zip=$sd/Ordo-Sicherung-$(date +%Y-%m-%d).zip
 a shell "rm -f '$zip'"
 
 launch
-ui tap Sicherung >/dev/null
+open_backup >/dev/null
 check "the backup screen opens" wait_on backup.BackupActivity 4; guard
 # Only the test folder: remember what was ticked and give it back at the end.
 mapfile -t ticked < <(ui texts | awk -F'|' '$2 == "titleText" { print $1 }' | while read -r t; do
@@ -85,7 +85,7 @@ sleep 1 # deliberate: the rotation back
 check "the backup is done" ui see "Sicherung fertig|Backup done" statusTitle; guard
 check "the backup ZIP is on the SD card" a shell "test -s '$zip'"
 st   # "done" closes the screen
-ui tap Sicherung >/dev/null; wait_on backup.BackupActivity 5; guard
+open_backup >/dev/null; wait_on backup.BackupActivity 5; guard
 
 a shell "rm $DIR/a.txt $DIR/sub/c.bin; echo geaendert-laenger > $DIR/b.txt"
 restore() {   # restore PASSWORD
@@ -110,7 +110,7 @@ check "the changed file is never replaced" test "$(a shell "cat $DIR/b.txt" | tr
 check "its backed up version comes back beside it" \
     test "$(a shell "md5sum '$DIR/b (restored).txt'" | awk '{print $1}')" = "$b_sum"
 st
-ui tap Sicherung >/dev/null; wait_on backup.BackupActivity 5; guard
+open_backup >/dev/null; wait_on backup.BackupActivity 5; guard
 restore $PW
 # Without this the next check passed even when the second restore never ran (W90, 20.11.2026).
 check "the second restore shows the preview" ui see "Bereit zum Wiederherstellen|Ready to restore" statusTitle
@@ -120,7 +120,7 @@ st
 
 # GB-10: an older backup chosen as the target must stay as it is; Ordo asks for a new file name.
 zip_sum=$(a shell "md5sum '$zip'" | awk '{print $1}')
-ui tap Sicherung >/dev/null; sleep 2.5; guard
+open_backup >/dev/null; sleep 2.5; guard
 form_to ordo-e2e-restore titleText; ui checked ordo-e2e-restore || form_tap ordo-e2e-restore titleText
 form_tap sdRow; sleep 0.5
 form_tap startButton; sleep 3; picker
@@ -134,7 +134,7 @@ check "the old backup ZIP is left as it was" \
 st; sleep 2
 
 # The ticks as they were; the test folder goes, so its entry leaves the list by itself.
-ui tap Sicherung >/dev/null; guard
+open_backup >/dev/null; guard
 form_top; form_tap ordo-e2e-restore titleText
 for t in "${ticked[@]}"; do form_tap "$t" titleText; done
 all_ticked() { local t; for t in "${ticked[@]}"; do ui checked "$t" || return 1; done; }

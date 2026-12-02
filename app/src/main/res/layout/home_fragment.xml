@@ -88,7 +88,7 @@
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="@dimen/home_list_padding" />
 
-                <!-- Vault and backup side by side as one row of tools: icon left, text beside it. -->
+                <!-- Vault and cloud apps side by side as one row of tools: icon left, text beside it. -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -151,7 +151,7 @@
                     </com.google.android.material.card.MaterialCardView>
 
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/backupCard"
+                        android:id="@+id/cloudCard"
                         style="@style/Widget.Ordo.HomeCard"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -172,7 +172,7 @@
                             android:padding="@dimen/phi_8">
 
                             <ImageView
-                                android:id="@+id/backupIcon"
+                                android:id="@+id/cloudIcon"
                                 android:layout_width="@dimen/phi_34"
                                 android:layout_height="@dimen/phi_34"
                                 android:background="@drawable/home_icon_circle"
@@ -190,7 +190,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:hyphenationFrequency="none"
-                                    android:text="@string/navigation_backup"
+                                    android:text="@string/home_cloud"
                                     android:textAppearance="?textAppearanceSubtitle2" />
 
                                 <TextView
@@ -198,7 +198,7 @@
                                     android:layout_height="wrap_content"
                                     android:hyphenationFrequency="none"
                                     android:maxLines="2"
-                                    android:text="@string/home_backup_summary_short"
+                                    android:text="@string/home_cloud_summary_short"
                                     android:textAppearance="?textAppearanceCaption"
                                     android:textColor="?android:textColorSecondary" />
                             </LinearLayout>

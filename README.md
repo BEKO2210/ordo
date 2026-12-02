@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/en/home.png" width="24%" alt="Home screen with recent files, categories, vault and backup">
+  <img src="docs/screenshots/en/home.png" width="24%" alt="Home screen with recent files, categories, vault and cloud apps">
   <img src="docs/screenshots/en/ai.png" width="24%" alt="AI command with preview: move 9 photos, dark">
   <img src="docs/screenshots/en/library-albums-dark.png" width="24%" alt="Ordo Music: albums as a grid of covers, dark">
   <img src="docs/screenshots/en/player-dark.png" width="24%" alt="Music player with cover art and controls, dark">
@@ -299,6 +299,9 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
   while loading and ends with a check; "Refresh" in the menu does the same without the gesture
 - One slim glass bar: side menu, search, AI command and options in a single row, at the top or at the bottom
 - The same side menu on the home screen and in the file list: storage, folders, bookmarks and all tools
+- A Cloud tile on the home screen lists the cloud apps installed on the device (Google Drive, OneDrive, Dropbox,
+  Nextcloud, ownCloud, MEGA, pCloud, Proton Drive, Box) and opens the one you tap. Ordo only starts the app: it
+  has no cloud access of its own. Backup is opened from the side menu or the settings
 - In the file list the bar with side menu, search, sorting and options stays in place while the list scrolls
 - Search by name or by text inside files, with regular expressions if you need them
 - List or grid in three sizes, for all folders or just one
@@ -527,7 +530,7 @@ Run the unit tests with:
 ```
 
 <!-- AUTO:tests -->
-Device tests: 56 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 16 read-only (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 40 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`). Unit tests: 176 test classes in `app/src/test`.
+Device tests: 56 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 16 read-only (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 40 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`). Unit tests: 177 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Roadmap

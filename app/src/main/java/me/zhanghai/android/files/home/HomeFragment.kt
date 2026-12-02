@@ -48,7 +48,6 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ai.CommandSheetFragment
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.apps.AppsActivity
-import me.zhanghai.android.files.backup.BackupActivity
 import me.zhanghai.android.files.databinding.HomeFragmentBinding
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.FileItem
@@ -161,11 +160,12 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         binding.vaultCard.setOnClickListener {
             startActivity(Intent(requireContext(), VaultActivity::class.java))
         }
-        binding.backupIcon.setTintedCircleIcon(
-            R.drawable.backup_icon_white_24dp, R.color.home_backup
-        )
-        binding.backupCard.setOnClickListener {
-            startActivity(Intent(requireContext(), BackupActivity::class.java))
+        // Backup moved to the settings and stays in the side menu (#245); the tile keeps its blue.
+        binding.cloudIcon.setTintedCircleIcon(R.drawable.cloud_icon_white_24dp, R.color.home_backup)
+        binding.cloudCard.setOnClickListener {
+            if (childFragmentManager.findFragmentByTag(CloudAppsSheet.TAG) == null) {
+                CloudAppsSheet().show(childFragmentManager, CloudAppsSheet.TAG)
+            }
         }
         storageAdapter = StorageAdapter(
             { startActivity(AnalysisActivity.createIntent(requireContext(), it.path.toString())) }

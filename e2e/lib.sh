@@ -269,6 +269,19 @@ finish() {
     exit 1
 }
 
+# open_backup: the backup screen through the side menu of the home page. The home page has no backup tile any more
+# (#245: a cloud tile took its place); only titles of the menu count, and the menu's last entries need scrolling.
+open_backup() {
+    local W H _
+    read -r W H < <(screen_size)
+    ui tap menuButton >/dev/null 2>&1; sleep 1
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        ui tap "Sicherung|Backup" titleText >/dev/null 2>&1 && { wait_on backup.BackupActivity 5; guard; return 0; }
+        a shell input swipe $((W / 6)) $((H * 65 / 100)) $((W / 6)) $((H * 50 / 100)) 400; sleep 1
+    done
+    return 1
+}
+
 # Swipe only inside the accessibility hierarchy's real scrollable container. This keeps a low landscape sheet from
 # leaking a gesture into the player behind it, and also works when a pane is not centred on a tablet.
 scroll_in() {
