@@ -862,6 +862,7 @@
     <string name="navigation_apps">應用程式</string>
     <string name="apps_title">應用程式</string>
     <string name="apps_empty">未找到應用程式</string>
+    <string name="apps_search_hint">搜尋應用程式</string>
     <string name="apps_show_system">顯示系統應用程式</string>
     <string name="apps_item_description_format">%1$s\n%2$s</string>
     <string name="apps_open">開啟</string>

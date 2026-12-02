@@ -16,7 +16,9 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -28,6 +30,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.TrashFragmentBinding
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 
@@ -38,6 +41,15 @@ class AppsFragment : Fragment() {
     private lateinit var binding: TrashFragmentBinding
 
     private val adapter = Adapter()
+
+    private var searchItem: MenuItem? = null
+
+    // Back closes the search first.
+    private val closeSearchOnBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            searchItem?.collapseActionView()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +74,7 @@ class AppsFragment : Fragment() {
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         activity.setTitle(R.string.apps_title)
+        activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeSearchOnBack)
         binding.emptyView.setText(R.string.apps_empty)
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
         binding.recyclerView.adapter = adapter
@@ -84,6 +97,44 @@ class AppsFragment : Fragment() {
     @Deprecated("Deprecated in Java")
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.apps, menu)
+        val item = menu.findItem(R.id.action_search)
+        searchItem = item
+        val searchView = item.actionView as FixQueryChangeSearchView
+        searchView.queryHint = getString(R.string.apps_search_hint)
+        searchView.maxWidth = Int.MAX_VALUE
+        item.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                closeSearchOnBack.isEnabled = true
+                return true
+            }
+
+            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                closeSearchOnBack.isEnabled = false
+                viewModel.query = ""
+                return true
+            }
+        })
+        // After a rotation (or a rebuilt menu) the search comes back with its text.
+        val restored = viewModel.query
+        if (restored.isNotEmpty()) {
+            item.expandActionView()
+            searchView.setQuery(restored, false)
+            searchView.clearFocus()
+        }
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(text: String): Boolean {
+                searchView.clearFocus()
+                return true
+            }
+
+            override fun onQueryTextChange(text: String): Boolean {
+                // The view clears its text while it expands or collapses; that is not the user typing.
+                if (!searchView.shouldIgnoreQueryChange && text != viewModel.query) {
+                    viewModel.query = text
+                }
+                return true
+            }
+        })
     }
 
     @Deprecated("Deprecated in Java")

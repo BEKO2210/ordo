@@ -316,7 +316,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
   count as safe to free. Empty folders are worth a look; hidden ones, those in `Android` and standard folders such
   as Music are never listed. Nothing is deleted without your tap, and deleting goes to the trash. Tablets use the
   full width: two columns of cards, rows side by side
-- App manager: see installed apps, save their APK, uninstall
+- App manager: see installed apps, search them by name or package name, save their APK, uninstall
 
 **Work with files**
 

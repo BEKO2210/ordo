@@ -6,6 +6,8 @@
 package me.zhanghai.android.files.apps
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppsViewModelTest {
@@ -17,5 +19,22 @@ class AppsViewModelTest {
         assertEquals("app", AppsViewModel.backupFileName(" ", ""))
         assertEquals("app", AppsViewModel.backupFileName("..", null))
         assertEquals("hidden", AppsViewModel.backupFileName(".hidden", null))
+    }
+
+    @Test
+    fun matchesQuery() {
+        fun matches(query: String) = AppsViewModel.matchesQuery("Über Eats", "com.Ubercab.eats", query)
+        assertTrue(matches(""))
+        assertTrue(matches("  "))
+        assertTrue(matches("eats"))
+        assertTrue(matches("ÜBER e"))
+        assertTrue(matches("uber"))
+        assertTrue(matches("über"))
+        assertTrue(matches(" Eats "))
+        assertTrue(matches("ubercab"))
+        assertTrue(matches("COM.UBER"))
+        assertTrue(AppsViewModel.matchesQuery("Cafe", "a.b", "café"))
+        assertFalse(matches("maps"))
+        assertFalse(AppsViewModel.matchesQuery("Maps", "com.example.maps", "über"))
     }
 }

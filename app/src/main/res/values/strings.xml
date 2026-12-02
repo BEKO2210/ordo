@@ -1056,6 +1056,7 @@
     <string name="navigation_apps">Apps</string>
     <string name="apps_title">Apps</string>
     <string name="apps_empty">No apps found</string>
+    <string name="apps_search_hint">Search apps</string>
     <string name="apps_show_system">Show system apps</string>
     <string name="apps_item_description_format">%1$s\n%2$s</string>
     <string name="apps_open">Open</string>
