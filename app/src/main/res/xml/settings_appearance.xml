@@ -27,7 +27,7 @@
 
     <me.zhanghai.android.files.settings.CustomAccentPreference
         android:key="@string/pref_key_accent_custom_color"
-        android:icon="@drawable/palette_icon_white_24dp"
+        android:icon="@drawable/settings_colorize_icon_white_24dp"
         android:title="@string/settings_accent_custom_title"
         android:defaultValue="@string/pref_default_value_accent_custom_color"
         android:dependency="@string/pref_key_wallpaper_colors" />

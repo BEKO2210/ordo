@@ -187,6 +187,7 @@ ICONS = {
     "settings_video_slow_motion_icon_white_24dp": "slow_motion_video",
     "settings_video_upscaler_icon_white_24dp": "hd",
     "settings_wallpaper_icon_white_24dp": "wallpaper",
+    "settings_colorize_icon_white_24dp": "colorize",
     "settings_header_position_icon_white_24dp": "search",
     "settings_motion_icon_white_24dp": "animation",
     "settings_list_motion_icon_white_24dp": "format_list_bulleted",
