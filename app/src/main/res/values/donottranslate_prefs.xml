@@ -89,6 +89,8 @@
     <!-- Ordo: trash -->
     <string name="pref_key_trash_enabled">key_trash_enabled</string>
     <bool name="pref_default_value_trash_enabled">true</bool>
+    <string name="pref_key_trash_offer_permanent">key_trash_offer_permanent</string>
+    <bool name="pref_default_value_trash_offer_permanent">true</bool>
     <string name="pref_key_trash_retention_days">key_trash_retention_days</string>
     <string name="pref_default_value_trash_retention_days">30</string>
     <string-array name="pref_entry_values_trash_retention_days">

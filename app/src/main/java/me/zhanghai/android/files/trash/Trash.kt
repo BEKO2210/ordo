@@ -41,6 +41,19 @@ class TrashEntry(
         get() = originalPath.substringAfterLast('/')
 }
 
+/** What a delete question offers. */
+enum class DeleteOffer { TRASH, TRASH_OR_PERMANENT, PERMANENT }
+
+/**
+ * The one decision behind every delete question that can use the trash (file list, viewers). What can't go to the
+ * trash is always deleted permanently, whatever the setting says: otherwise it could not be deleted at all.
+ */
+fun deleteOffer(trashEnabled: Boolean, canTrash: Boolean, offerPermanent: Boolean): DeleteOffer = when {
+    !trashEnabled || !canTrash -> DeleteOffer.PERMANENT
+    offerPermanent -> DeleteOffer.TRASH_OR_PERMANENT
+    else -> DeleteOffer.TRASH
+}
+
 object Trash {
     const val DIRECTORY_NAME = ".OrdoTrash"
     const val INFO_SUFFIX = ".info"
@@ -100,6 +113,9 @@ object Trash {
     }
 
     fun canTrash(path: Path): Boolean = path.isLinuxPath && rootOf(realPath(path).toString()) != null
+
+    fun deleteOffer(paths: Iterable<Path>): DeleteOffer =
+        deleteOffer(isEnabled, isEnabled && paths.all(::canTrash), Settings.TRASH_OFFER_PERMANENT.valueCompat)
 
     fun filesDir(root: String): File = File(root, "$DIRECTORY_NAME/files")
 

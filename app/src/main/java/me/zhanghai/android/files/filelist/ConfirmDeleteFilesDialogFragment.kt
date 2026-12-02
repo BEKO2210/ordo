@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
@@ -27,23 +28,25 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val files = args.files
-        val toTrash = Trash.isEnabled && files.all { Trash.canTrash(it.path) }
-        if (toTrash) {
+        val offer = Trash.deleteOffer(files.map { it.path })
+        if (offer != DeleteOffer.PERMANENT) {
             val message = if (files.size == 1) {
                 getString(R.string.trash_move_message_one_format, files.single().name)
             } else {
                 getQuantityString(R.plurals.trash_move_message_multiple_format, files.size, files.size)
             }
-            return MaterialAlertDialogBuilder(requireContext(), theme)
+            val builder = MaterialAlertDialogBuilder(requireContext(), theme)
                 .setMessage(message)
                 .setPositiveButton(R.string.trash_move_action) { _, _ ->
                     listener.deleteFiles(files, false)
                 }
                 .setNegativeButton(android.R.string.cancel, null)
-                .setNeutralButton(R.string.trash_delete_permanently_action) { _, _ ->
+            if (offer == DeleteOffer.TRASH_OR_PERMANENT) {
+                builder.setNeutralButton(R.string.trash_delete_permanently_action) { _, _ ->
                     listener.deleteFiles(files, true)
                 }
-                .create()
+            }
+            return builder.create()
         }
         var message = if (files.size == 1) {
             val file = files.single()

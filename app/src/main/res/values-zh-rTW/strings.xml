@@ -830,6 +830,8 @@
     <string name="settings_trash_title">資源回收筒</string>
     <string name="settings_trash_enabled_title">將刪除的檔案移至資源回收筒</string>
     <string name="settings_trash_enabled_summary">內部儲存空間和 SD 卡上的檔案可以還原</string>
+    <string name="settings_trash_offer_permanent_title">提供「永久刪除」</string>
+    <string name="settings_trash_offer_permanent_summary">額外顯示不經資源回收筒直接刪除的按鈕</string>
     <string name="settings_trash_retention_title">自動清空資源回收筒</string>
     <string-array name="settings_trash_retention_entries">
         <item>7 天後</item>
