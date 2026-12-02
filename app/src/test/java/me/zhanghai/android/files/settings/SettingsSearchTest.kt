@@ -119,6 +119,15 @@ class SettingsSearchTest {
         assertEquals(listOf("Gestures help", "Seek"), titles(SettingsSearch.search(entries, "gestures")))
     }
 
+    // The standard folders reach the index with their title only: their path (/storage/…/Download) is no search text.
+    @Test
+    fun aRowWithoutSummaryIsFoundByItsTitleOnly() {
+        val entries = SettingsSearch.entries("standard_directories", group(row("Downloads", key = "Download")))
+        assertEquals(listOf("Download"), SettingsSearch.search(entries, "downloads").map { it.target })
+        assertTrue(SettingsSearch.search(entries, "storage").isEmpty())
+        assertTrue(entries.single().summaries.isEmpty())
+    }
+
     @Test
     fun targetIsTheKeyThenTheTitle() {
         assertEquals("night", entry("Night mode", key = "night").target)

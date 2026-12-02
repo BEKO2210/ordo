@@ -101,14 +101,12 @@ class StandardDirectoryListPreferenceFragment : PreferenceFragmentCompat(),
     companion object {
         /**
          * The rows of this page for the settings search, from what the page itself is built from (the folders are
-         * held in memory, nothing is read from storage here).
+         * held in memory, nothing is read from storage here). Without the path the page shows as summary: every
+         * path starts with the storage's own, so "storage" would find every folder.
          */
         fun searchNodes(context: Context): List<SettingsSearchNode> =
             StandardDirectoriesLiveData.valueCompat.map {
-                SettingsSearchNode(
-                    false, true, it.key, it.getTitle(context),
-                    listOf(getExternalStorageDirectory(it.relativePath)), emptyList()
-                )
+                SettingsSearchNode(false, true, it.key, it.getTitle(context), emptyList(), emptyList())
             }
     }
 }
