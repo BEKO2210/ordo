@@ -312,7 +312,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
   lohnen einen Blick; versteckte, solche in `Android` und Standardordner wie Music stehen nie in der Liste. Gelöscht
   wird nur auf deinen Tipp, und zwar in den Papierkorb. Tablets nutzen die ganze Breite: zwei Spalten mit Karten,
   Zeilen nebeneinander
-- App-Verwaltung: installierte Apps ansehen, APK sichern, deinstallieren
+- App-Verwaltung: installierte Apps ansehen, nach Name oder Paketname durchsuchen, APK sichern, deinstallieren
 
 **Mit Dateien arbeiten**
 

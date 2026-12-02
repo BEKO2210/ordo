@@ -923,6 +923,7 @@
     <string name="navigation_apps">Apps</string>
     <string name="apps_title">Apps</string>
     <string name="apps_empty">Keine Apps gefunden</string>
+    <string name="apps_search_hint">Apps durchsuchen</string>
     <string name="apps_show_system">Systemapps anzeigen</string>
     <string name="apps_item_description_format">%1$s\n%2$s</string>
     <string name="apps_open">Öffnen</string>
