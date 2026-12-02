@@ -141,7 +141,7 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
 
 ### Make it yours
 
-- Ordo's own colours in five accents, or a colour of your own or your wallpaper's colours (both Android 12 and later)
+- Ordo's own colours in six accents, or a colour of your own or your wallpaper's colours (both Android 12 and later)
 - Light, dark and true black; motion full, subtle or off
 - Eight icon colours for Ordo's app icon, Ordo Music and Ordo Video, with a live preview
 
@@ -388,7 +388,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 **Make it yours** – in Settings › Appearance
 
-- Ordo's own colours on every phone, in five accents, or a colour of your own or your wallpaper's colours (both Android 12 and later)
+- Ordo's own colours on every phone, in six accents, or a colour of your own or your wallpaper's colours (both Android 12 and later)
 - Light, dark and true black; motion full, subtle or off
 - Night mode, Motion and Home search bar use visual choice panels with a preview pictogram instead of plain radio lists
 - Menus, dialogs, colour choices and the nine settings pictograms move together; Settings › Appearance › Motion

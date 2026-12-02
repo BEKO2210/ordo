@@ -69,7 +69,11 @@ object CustomThemeHelper {
             AppAccent.own(
                 setting.valueCompat,
                 activity.resources.getStringArray(R.array.pref_entry_values_accent).toList() +
-                    if (CustomAccent.isAvailable) listOf(CustomAccent.VALUE) else emptyList()
+                    listOfNotNull(
+                        CustomAccent.VALUE.takeIf {
+                            CustomAccent.resolve(setting.valueCompat, Settings.customColorOf(setting).valueCompat) != null
+                        }
+                    )
             )
         }
 
@@ -102,14 +106,15 @@ object CustomThemeHelper {
             "mint" -> R.style.ThemeOverlay_Ordo_Accent_Mint
             "violet" -> R.style.ThemeOverlay_Ordo_Accent_Violet
             "amber" -> R.style.ThemeOverlay_Ordo_Accent_Amber
+            "orange" -> R.style.ThemeOverlay_Ordo_Accent_Orange
             else -> R.style.ThemeOverlay_Ordo_Accent_Aurora
         }
         activity.theme.applyStyle(accent, true)
     }
 
-    /** False where Material cannot recolour at run time (before Android 12): the caller falls back to Aurora. */
+    /** False where "custom" does not apply (CustomAccent.resolve): the caller falls back to Aurora. */
     private fun applyCustomAccent(activity: Activity): Boolean {
-        val color = CustomAccent.parseHex(customColor(activity).valueCompat) ?: return false
+        val color = CustomAccent.resolve(CustomAccent.VALUE, customColor(activity).valueCompat) ?: return false
         var applied = false
         DynamicColors.applyToActivityIfAvailable(
             activity,

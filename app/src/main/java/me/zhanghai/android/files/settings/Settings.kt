@@ -172,7 +172,7 @@ object Settings {
     val WALLPAPER_COLORS: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_wallpaper_colors, R.bool.pref_default_value_wallpaper_colors)
 
-    /** aurora, blue, mint, violet or amber (accent_overlays.xml), or CustomAccent.VALUE with ACCENT_CUSTOM_COLOR. */
+    /** aurora, blue, mint, violet, amber or orange (accent_overlays.xml), or CustomAccent.VALUE with ACCENT_CUSTOM_COLOR. */
     val ACCENT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_accent, R.string.pref_default_value_accent)
 

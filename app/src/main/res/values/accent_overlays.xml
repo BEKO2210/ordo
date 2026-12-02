@@ -45,6 +45,14 @@
         <item name="colorAccent">@color/accent_amber_primary</item>
         <item name="colorPrimaryInverse">@color/accent_amber_inverse</item>
     </style>
+    <style name="ThemeOverlay.Ordo.Accent.Orange" parent="">
+        <item name="colorPrimary">@color/accent_orange_primary</item>
+        <item name="colorOnPrimary">@color/accent_orange_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_orange_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_orange_on_container</item>
+        <item name="colorAccent">@color/accent_orange_primary</item>
+        <item name="colorPrimaryInverse">@color/accent_orange_inverse</item>
+    </style>
     <!-- The user's own colour (CustomAccent): Material fills its material_personalized_color_* resources from that
          colour at run time (CustomThemeHelper, Android 12+); only the accent roles are taken, the rest stays Ordo's. -->
     <style name="ThemeOverlay.Ordo.CustomAccent" parent="">

@@ -17,7 +17,7 @@ import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * The five accents must be readable in light and dark: WCAG 2.2 contrast ratios, computed from the colour values
+ * The six accents must be readable in light and dark: WCAG 2.2 contrast ratios, computed from the colour values
  * the accent overlays really use (read from the resource XML of the repository, @color references followed,
  * values-night on top of values for dark). docs/BARRIEREFREIHEIT.md lists what this covers and what it does not.
  *
@@ -36,7 +36,7 @@ class AccentContrastTest {
         )
     }
 
-    private val accents = listOf("Aurora", "Blue", "Mint", "Violet", "Amber")
+    private val accents = listOf("Aurora", "Blue", "Mint", "Violet", "Amber", "Orange")
 
     @Test
     fun accentsMeetWcagContrastInLightAndDark() {
@@ -51,7 +51,7 @@ class AccentContrastTest {
 
     /**
      * A colour of the user's own: Material's content scheme makes the roles (the same call DynamicColors makes for
-     * CustomThemeHelper), here measured against Ordo's backgrounds like the five presets: for awkward colours and for
+     * CustomThemeHelper), here measured against Ordo's backgrounds like the presets: for awkward colours and for
      * every bundled Combo Studio pair. A pair passing 3:1 between its two colours says nothing about these roles.
      */
     @Test

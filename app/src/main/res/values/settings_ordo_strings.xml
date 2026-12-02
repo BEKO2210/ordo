@@ -27,6 +27,7 @@
         <item>Mint</item>
         <item>Violet</item>
         <item>Amber</item>
+        <item>Orange</item>
     </string-array>
     <string name="settings_accent_custom_title">Custom colour</string>
     <string name="settings_accent_custom_summary">Choose any colour as accent</string>

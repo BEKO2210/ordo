@@ -66,5 +66,17 @@ object CustomAccent {
         return digits.toInt(16) or 0xFF000000.toInt()
     }
 
+    /**
+     * The colour a stored accent really shows, or null: the accent is not "custom", its colour is unreadable (a
+     * damaged or cut-off backup), or this device cannot recolour a theme. Theme and settings both ask here, so the
+     * settings never name a custom colour that is not on screen.
+     */
+    fun resolve(accent: String?, hex: String?, available: Boolean = isAvailable): Int? =
+        if (accent == VALUE && available) hex?.let { parseHex(it) } else null
+
+    /** A complete entry that is no colour. A shorter one is still being typed and no error yet. */
+    fun isCompleteButInvalid(text: String): Boolean =
+        parseHex(text) == null && text.trim().removePrefix("#").length >= 6
+
     fun toHex(color: Int): String = String.format(Locale.ROOT, "#%06X", color and 0xFFFFFF)
 }

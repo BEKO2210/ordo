@@ -11,6 +11,7 @@ import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -22,6 +23,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.preference.DialogPreference
+import androidx.preference.Preference
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
 import com.google.android.material.color.MaterialColors
@@ -33,7 +35,7 @@ import me.zhanghai.android.files.theme.custom.CustomAccent
 import me.zhanghai.android.files.ui.MaterialPreferenceDialogFragmentCompat
 
 /**
- * An accent colour of the user's own beside Ordo's five (AccentPreference): the row opens a dialog with colour pairs
+ * An accent colour of the user's own beside Ordo's presets (AccentPreference): the row opens a dialog with colour pairs
  * and a hex field. Only where Material can recolour a theme at run time ([CustomAccent.isAvailable]); hidden
  * elsewhere, like the wallpaper colours. Its key is the accent's key plus "_custom_color", for Ordo, Ordo Musik and
  * Ordo Video alike.
@@ -48,7 +50,7 @@ class CustomAccentPreference @JvmOverloads constructor(
         setPositiveButtonText(R.string.settings_accent_custom_apply)
         setNegativeButtonText(android.R.string.cancel)
         summaryProvider = SummaryProvider<CustomAccentPreference> {
-            if (sharedPreferences?.getString(accentKey, null) == CustomAccent.VALUE) {
+            if (customAccentSeed(this, accentKey) != null) {
                 hex
             } else {
                 context.getString(R.string.settings_accent_custom_summary)
@@ -59,8 +61,12 @@ class CustomAccentPreference @JvmOverloads constructor(
     private val accentKey: String
         get() = key.removeSuffix("_custom_color")
 
+    /** The stored colour; the default for an unreadable one, so the dialog never opens on a broken value. */
     val hex: String
-        get() = getPersistedString(context.getString(R.string.pref_default_value_accent_custom_color))
+        get() {
+            val default = context.getString(R.string.pref_default_value_accent_custom_color)
+            return getPersistedString(default).takeIf { CustomAccent.parseHex(it) != null } ?: default
+        }
 
     fun choose(color: Int) {
         // The colour first: with the accent still a preset this changes nothing on screen, so the screens are
@@ -79,6 +85,29 @@ class CustomAccentPreference @JvmOverloads constructor(
     }
 }
 
+/**
+ * The colour the accent stored under [accentKey] really shows (CustomAccent.resolve), read from the preferences
+ * [preference] sits in; null when that accent is not a usable custom colour.
+ */
+internal fun customAccentSeed(preference: Preference, accentKey: String): Int? {
+    val preferences = preference.sharedPreferences ?: return null
+    return CustomAccent.resolve(
+        preferences.getString(accentKey, null),
+        preferences.getString(
+            accentKey + "_custom_color",
+            preference.context.getString(R.string.pref_default_value_accent_custom_color)
+        )
+    )
+}
+
+/** The accent Ordo really shows for [seed] in [context]'s light or dark theme: Material adjusts its brightness. */
+internal fun resultingAccent(context: Context, seed: Int): Int {
+    val recoloured = DynamicColors.wrapContextIfAvailable(
+        context, DynamicColorsOptions.Builder().setContentBasedSource(seed).build()
+    )
+    return MaterialColors.getColor(recoloured, androidx.appcompat.R.attr.colorPrimary, seed)
+}
+
 /** The hex field is the state: swatches write into it, and it survives rotation by itself. */
 class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
     override val preference: CustomAccentPreference
@@ -94,7 +123,7 @@ class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
         hexLayout = ViewCompat.requireViewById(view, R.id.hexLayout)
         hexEdit = ViewCompat.requireViewById(view, R.id.hexEdit)
         preview = ViewCompat.requireViewById(view, R.id.preview)
-        addSwatches(ViewCompat.requireViewById(view, R.id.swatches))
+        addSwatches(ViewCompat.requireViewById(view, R.id.pairs))
         hexEdit.setText(preference.hex)
         hexEdit.doAfterTextChanged { update() }
     }
@@ -173,8 +202,8 @@ class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
     private fun update() {
         val text = hexEdit.text.toString()
         val color = CustomAccent.parseHex(text)
-        // Still typing is not an error; a full-length entry that is no colour is.
-        hexLayout.error = if (color == null && text.length >= 6) {
+        // Still typing ("#12345") is not an error; a complete entry that is no colour is.
+        hexLayout.error = if (CustomAccent.isCompleteButInvalid(text)) {
             getString(R.string.settings_accent_custom_hex_error)
         } else {
             null
@@ -185,17 +214,12 @@ class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
             if (target.isSelected != chosen) {
                 target.isSelected = chosen
                 swatch.setSelectedImmediately(chosen)
+                // "Checked" is this node's own state (the delegate above): tell TalkBack it changed, or the
+                // focused swatch keeps announcing the old one.
+                target.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
             }
         }
-        if (color != null) preview.setAccent(resultingAccent(color))
-    }
-
-    /** The accent Ordo will really show for [color] in this light or dark theme: Material adjusts its brightness. */
-    private fun resultingAccent(color: Int): Int {
-        val context = DynamicColors.wrapContextIfAvailable(
-            requireContext(), DynamicColorsOptions.Builder().setContentBasedSource(color).build()
-        )
-        return MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, color)
+        if (color != null) preview.setAccent(resultingAccent(requireContext(), color))
     }
 
     override fun onDialogClosed(positiveResult: Boolean) {

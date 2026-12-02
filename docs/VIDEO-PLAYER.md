@@ -189,7 +189,7 @@ Alle Bildschirme von Ordo Musik und Ordo Video (Player, Sammlung, Tag-Editor, Kl
 nehmen die Akzentfarbe aus dem Theme (`colorPrimary`/`colorOnPrimary` der Akzent-Overlays, deren Kontraste
 `accent_colors.xml` hell und dunkel festlegt); fest eingebaut ist dort keine Akzentfarbe. Jede der beiden Apps hat in
 ihren Einstellungen eine eigene Wahl „Farbe“: „Wie Ordo“ (Standard; folgt Ordos Akzent und, wenn eingeschaltet, den
-Farben des Hintergrundbilds) oder einer von Ordos fünf Akzenten (`AccentPreference`, als `AppAccentPreference` mit
+Farben des Hintergrundbilds) oder einer von Ordos sechs Akzenten (`AccentPreference`, als `AppAccentPreference` mit
 „Wie Ordo“ vorn) oder, ab Android 12, eine eigene Farbe (`CustomAccentPreference`, Zeile „Eigene Farbe“ darunter:
 Farbpaare aus Combo Studio oder ein Hex-Code). Eine eigene Wahl gilt auch bei eingeschalteten Hintergrundbild-Farben,
 denn sie ist ausdrücklich.

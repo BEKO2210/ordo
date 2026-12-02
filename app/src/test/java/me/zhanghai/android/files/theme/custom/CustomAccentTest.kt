@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.theme.custom
 
+import me.zhanghai.android.files.settings.SwatchRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -32,6 +33,31 @@ class CustomAccentTest {
         }
     }
 
+    /** Theme and settings both ask this: "custom" counts only with a readable colour on a device that can show it. */
+    @Test
+    fun customAppliesOnlyWithAReadableColourOnACapableDevice() {
+        assertEquals(0xFF1D4ED8.toInt(), CustomAccent.resolve("custom", "#1D4ED8", available = true))
+        // A damaged or cut-off backup.
+        for (hex in listOf(null, "", "#1D4E", "#1D4ED8FF", "blue", "#GGGGGG")) {
+            assertNull("$hex", CustomAccent.resolve("custom", hex, available = true))
+        }
+        assertNull(CustomAccent.resolve("custom", "#1D4ED8", available = false))
+        for (accent in listOf(null, "aurora", "orange", "ordo", "Custom")) {
+            assertNull("$accent", CustomAccent.resolve(accent, "#1D4ED8", available = true))
+        }
+    }
+
+    @Test
+    fun anEntryStillBeingTypedIsNoErrorYet() {
+        for (text in listOf("", "#", "#1", "#12345", "12345", " #1234 ")) {
+            assertTrue(text, !CustomAccent.isCompleteButInvalid(text))
+        }
+        for (text in listOf("#1D4ED8", "1d4ed8")) assertTrue(text, !CustomAccent.isCompleteButInvalid(text))
+        for (text in listOf("12#456", "#12#456", "1234567", "#12345G")) {
+            assertTrue(text, CustomAccent.isCompleteButInvalid(text))
+        }
+    }
+
     @Test
     fun aColourSurvivesBeingStored() {
         for (color in CustomAccent.COMBOS.flatten().map { it.accent } + listOf(0xFF000000.toInt(), 0xFFFFFFFF.toInt(), 0xFF00000A.toInt())) {
@@ -53,7 +79,8 @@ class CustomAccentTest {
     fun thePresetsStayAsTheyWere() {
         val presets = Regex("""<string-array name="pref_entry_values_accent">(.*?)</string-array>""", RegexOption.DOT_MATCHES_ALL)
             .find(prefs)!!.groupValues[1].let { Regex("<item>(.*?)</item>").findAll(it).map { m -> m.groupValues[1] }.toList() }
-        assertEquals(listOf("aurora", "blue", "mint", "violet", "amber"), presets)
+        // Orange came sixth, after the five that existing users may have stored.
+        assertEquals(listOf("aurora", "blue", "mint", "violet", "amber", "orange"), presets)
         assertTrue(prefs.contains("""<string name="pref_default_value_accent">aurora</string>"""))
         // Ordo Musik's or Ordo Video's "custom" on a device that cannot show it (CustomThemeHelper leaves it out of
         // the list there) follows Ordo; where it can be shown it is the app's own accent.
@@ -73,6 +100,17 @@ class CustomAccentTest {
         for (combo in all) {
             assertTrue("combo ${combo.id}", contrast(combo.accent, combo.partner) >= 3.0)
         }
+    }
+
+    /** The swatch row: 55 dp fields on the width left of a 320, 360 and 412 dp wide phone (minus 77.5 dp). */
+    @Test
+    fun swatchesSplitIntoEqualLinesInsteadOfLeavingOneAlone() {
+        for ((width, six, seven) in listOf(Triple(242, 3, 4), Triple(282, 3, 4), Triple(334, 6, 4), Triple(700, 6, 7))) {
+            assertEquals("6 on $width", six, SwatchRows.perLine(6, width, 55))
+            assertEquals("7 on $width", seven, SwatchRows.perLine(7, width, 55))
+        }
+        assertEquals(1, SwatchRows.perLine(6, 40, 55))
+        assertEquals(6, SwatchRows.perLine(6, 0, 55))
     }
 
     /**

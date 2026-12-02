@@ -24,6 +24,7 @@
         <item>薄荷綠</item>
         <item>紫羅蘭</item>
         <item>琥珀色</item>
+        <item>橙色</item>
     </string-array>
     <string name="settings_accent_custom_title">自訂顏色</string>
     <string name="settings_accent_custom_summary">選擇任意顏色作為強調色</string>

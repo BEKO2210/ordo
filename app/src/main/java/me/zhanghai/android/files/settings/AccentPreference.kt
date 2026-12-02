@@ -20,10 +20,10 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
-import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.TextView
 import androidx.annotation.ColorInt
@@ -47,7 +47,7 @@ import me.zhanghai.android.files.util.ParcelableState
 import me.zhanghai.android.files.util.getColorByAttr
 
 /**
- * Ordo's accent colours as five round swatches with a live miniature of the resulting theme. [AppAccentPreference]
+ * Ordo's accent colours as six round swatches with a live miniature of the resulting theme. [AppAccentPreference]
  * adds "Same as Ordo" in front, for Ordo Musik's and Ordo Video's own choice.
  */
 open class AccentPreference @JvmOverloads constructor(
@@ -60,18 +60,18 @@ open class AccentPreference @JvmOverloads constructor(
     private val ordoValues = context.resources.getStringArray(R.array.pref_entry_values_accent).toList()
     private val ordoColors = listOf(
         R.color.accent_aurora_primary, R.color.accent_blue_primary, R.color.accent_mint_primary,
-        R.color.accent_violet_primary, R.color.accent_amber_primary
+        R.color.accent_violet_primary, R.color.accent_amber_primary, R.color.accent_orange_primary
     ).map { ContextCompat.getColor(context, it) }
     private val values: List<String> =
         (if (followsOrdo) listOf(AppAccent.FOLLOW) else emptyList()) + ordoValues
     private val names: List<String> =
         (if (followsOrdo) listOf(context.getString(R.string.settings_accent_same_as_ordo)) else emptyList()) +
             context.resources.getStringArray(R.array.settings_accent_entries)
-    // "Same as Ordo" shows the colour Ordo has now.
+    // "Same as Ordo" shows the colour Ordo has now; for a colour of the user's own, the accent Ordo makes of it.
     private val colors: List<Int> =
         (if (followsOrdo) listOf(
-            CustomAccent.parseHex(Settings.ACCENT_CUSTOM_COLOR.valueCompat)
-                ?.takeIf { Settings.ACCENT.valueCompat == CustomAccent.VALUE && CustomAccent.isAvailable }
+            CustomAccent.resolve(Settings.ACCENT.valueCompat, Settings.ACCENT_CUSTOM_COLOR.valueCompat)
+                ?.let { resultingAccent(context, it) }
                 ?: ordoColors[ordoValues.indexOf(Settings.ACCENT.valueCompat).coerceAtLeast(0)]
         ) else emptyList()) + ordoColors
     private val boundSwatches = mutableListOf<BoundSwatch>()
@@ -100,8 +100,10 @@ open class AccentPreference @JvmOverloads constructor(
             val default = context.getString(
                 if (followsOrdo) R.string.pref_default_value_app_accent else R.string.pref_default_value_accent
             )
-            // A colour of the user's own (CustomAccentPreference) restored on a device that cannot show it is Aurora.
-            return getPersistedString(default).takeIf { it != CustomAccent.VALUE || CustomAccent.isAvailable } ?: default
+            // "custom" (CustomAccentPreference) that does not apply here, on a device that cannot show it or with an
+            // unreadable colour, is what the theme shows instead: the default.
+            return getPersistedString(default)
+                .takeIf { it != CustomAccent.VALUE || customAccentSeed(this, key) != null } ?: default
         }
 
     override fun onAttached() {
@@ -135,16 +137,16 @@ open class AccentPreference @JvmOverloads constructor(
             colorForValue(visualValue)
         } else {
             // The active theme already contains the wallpaper-derived accent or the user's own colour. Ordo Musik's
-            // and Ordo Video's own colour (CustomAccentPreference) is not in this page's theme: shown as chosen.
-            sharedPreferences?.getString(key + "_custom_color", null)?.let { CustomAccent.parseHex(it) }
-                ?.takeIf { followsOrdo && isEnabled }
+            // and Ordo Video's own colour (CustomAccentPreference) is not in this page's theme: worked out here, as
+            // the accent the app will really show, not the colour as entered.
+            customAccentSeed(this, key)?.takeIf { followsOrdo && isEnabled }?.let { resultingAccent(context, it) }
                 ?: context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         }
         preview.setAccent(previewColor, false)
         preview.alpha = if (isEnabled) 1f else DISABLED_ALPHA
         preview.revealStorage(!storageRevealPlayed) { storageRevealPlayed = true }
 
-        val row = holder.findViewById(R.id.swatches) as LinearLayout
+        val row = holder.findViewById(R.id.swatches) as SwatchRowsLayout
         row.removeAllViews()
         val cell = context.resources.getDimensionPixelSize(R.dimen.phi_55)
         val ringColor = MaterialColors.getColor(
@@ -158,7 +160,7 @@ open class AccentPreference @JvmOverloads constructor(
                 setSelectedImmediately(chosen)
             }
             val touchTarget = FrameLayout(context).apply {
-                layoutParams = LinearLayout.LayoutParams(cell, cell)
+                layoutParams = ViewGroup.LayoutParams(cell, cell)
                 addView(swatch)
                 // "Same as Ordo" is not a colour of its own: a link badge sets it apart from the accent it currently
                 // equals (Aurora beside Aurora looked like one swatch twice).
@@ -450,6 +452,53 @@ internal class AccentSwatchView(
 
         private fun lerp(start: Float, end: Float, fraction: Float): Float =
             start + (end - start) * fraction
+    }
+}
+
+/**
+ * The swatches in as many equal lines as the width needs: all in one line where they fit, otherwise split evenly
+ * (six as 3 + 3, seven as 4 + 3) instead of leaving one swatch alone on a second line. Fields keep their size.
+ */
+internal class SwatchRowsLayout @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null
+) : ViewGroup(context, attrs) {
+    private var perLine = 1
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (childCount == 0) {
+            setMeasuredDimension(0, 0)
+            return
+        }
+        measureChildren(widthMeasureSpec, heightMeasureSpec)
+        val cell = getChildAt(0)
+        perLine = SwatchRows.perLine(childCount, MeasureSpec.getSize(widthMeasureSpec), cell.measuredWidth)
+        val lines = (childCount + perLine - 1) / perLine
+        setMeasuredDimension(
+            resolveSize(perLine * cell.measuredWidth, widthMeasureSpec),
+            resolveSize(lines * cell.measuredHeight, heightMeasureSpec)
+        )
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        for (index in 0 until childCount) {
+            val child = getChildAt(index)
+            val start = index % perLine * child.measuredWidth
+            val x = if (rtl) width - start - child.measuredWidth else start
+            val y = index / perLine * child.measuredHeight
+            child.layout(x, y, x + child.measuredWidth, y + child.measuredHeight)
+        }
+    }
+}
+
+/** How many of [count] equal fields of [cell] px go on a line of [width] px (0 = not limited). Unit-tested. */
+object SwatchRows {
+    fun perLine(count: Int, width: Int, cell: Int): Int {
+        if (count <= 0 || cell <= 0) return 1
+        val fit = if (width <= 0) count else (width / cell).coerceIn(1, count)
+        val lines = (count + fit - 1) / fit
+        return (count + lines - 1) / lines
     }
 }
 

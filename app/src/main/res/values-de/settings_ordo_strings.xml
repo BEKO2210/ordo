@@ -27,6 +27,7 @@
         <item>Minze</item>
         <item>Violett</item>
         <item>Bernstein</item>
+        <item>Orange</item>
     </string-array>
     <string name="settings_accent_custom_title">Eigene Farbe</string>
     <string name="settings_accent_custom_summary">Beliebige Farbe als Akzent wählen</string>
