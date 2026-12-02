@@ -10,9 +10,9 @@
 # (.ordo-e2e-filejob-<seed>-<time>-<pid>), FILEJOB_SEED must be digits only (else abort), each stop waits for proof on the
 # device that the job is mid-run (else FAIL), the run aborts if it exists, holds a marker file with the run id, is deleted only
 # if the marker matches, and only trash entries with a file name this run created are removed.
-# The path is the volume's real one: Ordo has no trash for a path spelled /sdcard/… (Trash.rootOf) and deletes there
-# for good. Every dialog is read before it is answered: one that is not the expected question (above all "will be
-# deleted permanently" where the trash was meant) is closed with Back, fails and ends the run.
+# The path is the volume's real one (a path spelled /sdcard/… has its own test, trash-alias.sh). Every dialog is
+# read before it is answered: one that is not the expected question (above all "will be deleted permanently" where
+# the trash was meant) is closed with Back, fails and ends the run.
 . "$(dirname "$0")/lib.sh" "$@"
 [ "${FARM_NIGHT:-}" = 1 ] || [ "${E2E_FILEJOB:-}" = 1 ] || { echo "SKIP filejob-safety (night only: FARM_NIGHT=1 or E2E_FILEJOB=1)"; exit 0; }
 
@@ -134,7 +134,7 @@ pick() {
     sleep 1
 }
 # paste_offered copy|move N: the paste bar (it replaces the selection bar after Copy or Move and stays while another
-# folder is opened) offers exactly that for N files. Its button is action_paste; its label comes in capitals.
+# folder is opened) offers exactly that for N files. Its button is action_paste.
 paste_offered() {
     local t label="copy here|hierher kopieren"; [ "$1" = copy ] || label="move here|hierher verschieben"
     ui wait action_paste 5 >/dev/null 2>&1; t=$(ui texts)
