@@ -6,12 +6,14 @@
 package me.zhanghai.android.files.settings
 
 import java8.nio.file.Paths
+import me.zhanghai.android.files.player.installTestFileSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class PathSettingsKeyTest {
-    private val storage = Paths.get("/storage/emulated/0")
+    // Paths need the app's file system, which no other test may have installed yet when this one runs alone.
+    private val storage = installTestFileSystem().let { Paths.get("/storage/emulated/0") }
 
     @Test fun folderKeepsItsPathAsKey() {
         // Existing "this folder only" choices are stored under the path and must stay valid.
