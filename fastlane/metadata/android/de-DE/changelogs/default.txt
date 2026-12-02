@@ -5,3 +5,4 @@ Ordo 1.0.1:
 • Video- und Musik-Player: die laufende Datei löschen
 • App-Liste: Suche nach Namen
 • Schnellerer Start
+• Fragt nur noch einmal nach Benachrichtigungen

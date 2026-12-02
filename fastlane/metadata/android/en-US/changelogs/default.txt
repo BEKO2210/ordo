@@ -5,3 +5,4 @@ Ordo 1.0.1:
 • Video and music player: delete the file you are playing
 • App list: search by name
 • Faster start
+• Asks for notifications only once
