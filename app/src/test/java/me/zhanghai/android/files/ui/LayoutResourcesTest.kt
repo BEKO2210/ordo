@@ -79,4 +79,19 @@ class LayoutResourcesTest {
         // The storage scan is not among them: it has its own picture, ScanProgressView, which ends as a chart.
         assertEquals(10, loadingIndicators)
     }
+
+    // Code casts a view by its id; a size variant (layout-w600dp, layout-land) that keeps the old view class under
+    // that id crashes only on the devices that load it.
+    @Test
+    fun aViewIdHasTheSameClassInEveryVariantOfALayout() {
+        for ((name, variants) in layouts.groupBy { it.name }.filterValues { it.size > 1 }) {
+            val classes = variants.flatMap { file ->
+                elements(file).filter { it.hasAttribute("android:id") }
+                    .map { it.getAttribute("android:id") to it.tagName }
+            }.groupBy({ it.first }, { it.second })
+            for ((id, tags) in classes) {
+                assertEquals("$name: $id", 1, tags.toSet().size)
+            }
+        }
+    }
 }

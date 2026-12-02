@@ -71,13 +71,12 @@
         android:orientation="horizontal">
 
         <!-- Filled in code: one 55 dp round touch target per accent. -->
-        <LinearLayout
+        <me.zhanghai.android.files.settings.SwatchRowsLayout
             android:id="@+id/swatches"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clipChildren="false"
-            android:clipToPadding="false"
-            android:orientation="horizontal" />
+            android:clipToPadding="false" />
 
         <me.zhanghai.android.files.colorpicker.ColorPreviewView
             android:id="@+id/accent_preview"
