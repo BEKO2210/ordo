@@ -79,6 +79,10 @@
       const my = ++token, c = chips[i], d = c.dataset;
       idx = i;
       chips.forEach(b => b.setAttribute('aria-pressed', String(b === c)));
+      // phones show the chips as one swipeable row: keep the active one in view without moving the page
+      const li = c.parentElement, row = li.parentElement;
+      if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: li.offsetLeft - (row.clientWidth - li.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
+      if (byUser) ai.closest('.phone').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
       const plan = $('[data-plan]');
       plan.className = 'plan ' + d.kind;
       $('[data-icon]').setAttribute('href', icons[d.kind]);

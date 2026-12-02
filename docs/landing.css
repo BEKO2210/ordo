@@ -95,6 +95,21 @@ p { margin: 0; text-wrap: pretty; }
 .btn-ghost:hover { border-color: rgb(230 237 245 / 0.4); text-decoration: none; }
 .btn small { display: block; font-size: 0.75rem; font-weight: 400; opacity: 0.8; }
 .btn-stack { flex-direction: row; text-align: left; }
+/* the one download button: full width on phones, a light sweep and a soft glow to draw the eye */
+.ctas .btn-primary { position: relative; overflow: hidden; isolation: isolate; box-shadow: 0 10px 32px -10px rgb(34 211 238 / 0.55); }
+.ctas .btn-primary::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.6) 50%, transparent 65%);
+}
+@media (max-width: 639px) { .ctas .btn-primary { width: 100%; min-height: 64px; font-size: 1.125rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ctas .btn-primary { animation: cta-glow 3.6s ease-in-out infinite; }
+  .ctas .btn-primary::after { animation: cta-sweep 3.6s var(--ease) infinite; }
+  .ctas .btn-primary .ico { animation: cta-nudge 3.6s var(--ease) infinite; }
+}
+@keyframes cta-glow { 50% { box-shadow: 0 12px 44px -8px rgb(34 211 238 / 0.85); } }
+@keyframes cta-sweep { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@keyframes cta-nudge { 0%, 55%, 85%, 100% { transform: none; } 70% { transform: translateX(4px); } }
 
 /* ---------- Hero ---------- */
 .hero { padding: 56px 0 32px; }
@@ -233,6 +248,16 @@ p { margin: 0; text-wrap: pretty; }
   .chapter .copy > * { order: 2; }
   .chapter .copy > h2, .chapter .copy > h2 + p { order: 0; }
   .chapter .stage { order: 1; margin: 44px 0 8px; }
+  /* command chips: one swipeable row right above the phone, so the answer is in view when you tap one */
+  .chapter .copy > .cmds {
+    order: 0; flex-wrap: nowrap; position: relative; overflow-x: auto; overscroll-behavior-x: contain;
+    margin: 28px calc(var(--gutter) * -1) 0; padding: 4px var(--gutter); scroll-padding: 0 var(--gutter);
+    scroll-snap-type: x proximity; scrollbar-width: none;
+    mask-image: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - 40px), transparent);
+  }
+  .cmds::-webkit-scrollbar { display: none; }
+  .cmds li { flex: none; display: flex; max-width: min(74vw, 320px); scroll-snap-align: start; }
+  .chapter .copy:has(.cmds) ~ .stage { margin-top: 24px; }
 }
 .note { font-size: 0.8125rem; color: var(--muted); text-align: center; max-width: 30ch; }
 @media (min-width: 960px) {
@@ -322,7 +347,7 @@ p { margin: 0; text-wrap: pretty; }
 .cmds { margin: 32px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .cmds button {
   font: inherit; font-size: 0.9375rem; text-align: left; color: var(--text); cursor: pointer;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; min-height: 44px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; min-height: 48px;
   transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
 }
 .cmds button:hover { border-color: rgb(103 232 249 / 0.5); }
