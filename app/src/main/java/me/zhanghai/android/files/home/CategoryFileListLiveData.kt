@@ -13,6 +13,7 @@ import android.provider.MediaStore
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItems
+import me.zhanghai.android.files.file.showsSameAs
 import me.zhanghai.android.files.filejob.PendingDeletes
 import me.zhanghai.android.files.filejob.withoutPendingDeletes
 import me.zhanghai.android.files.util.CloseableLiveData
@@ -58,16 +59,24 @@ class CategoryFileListLiveData(
     private val pendingDeletesListener = PendingDeletes.Listener { finished ->
         val loaded = loaded
         if (finished) {
-            // Not the loaded list again: it still holds the deleted files and would flash them back in.
+            // Not the loaded list again: it still holds the deleted files and would flash them back in. The reload
+            // must reach the list even if it finds nothing new: a file whose delete failed is hidden until then.
+            mustPostNextLoad = true
             loadValue(quiet = true)
         } else if (loaded != null && loaded.withoutPendingDeletes { it.path }.value?.size != value?.value?.size) {
             value = loaded
         }
     }
 
+    @Volatile
+    private var mustPostNextLoad = false
+
     // Every value passes here on the main thread, also a load that finished just before a delete was confirmed.
     override fun setValue(value: Stateful<List<FileItem>>?) {
         loaded = value
+        if (value is Success) {
+            mustPostNextLoad = false
+        }
         super.setValue(value?.withoutPendingDeletes { it.path })
     }
 
@@ -94,6 +103,12 @@ class CategoryFileListLiveData(
                 return@submit
             } catch (exception: Exception) {
                 Failure(loaded?.value, exception)
+            }
+            // Most reloads find what is already showing (MediaStore and folders report changes that change no item):
+            // then there is nothing to sort, compare and draw again.
+            val showing = loaded
+            if (result is Success && showing is Success && !mustPostNextLoad && result.value.showsSameAs(showing.value)) {
+                return@submit
             }
             postValue(result)
         }

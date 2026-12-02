@@ -21,7 +21,6 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
 import java8.nio.file.Path
-import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.AppIconPackageName
@@ -498,23 +497,9 @@ class FileListAdapter(
             override fun areItemsTheSame(oldItem: FileItem, newItem: FileItem): Boolean =
                 oldItem.path == newItem.path
 
-            // Not ==: file attributes have no equals(), so every reload would report every file as changed and
-            // rebind it, thumbnail included. Compare what a list item shows.
+            // Not ==: that is never true after a reload and would rebind every file, thumbnail included.
             override fun areContentsTheSame(oldItem: FileItem, newItem: FileItem): Boolean =
-                oldItem === newItem || (
-                    oldItem.mimeType == newItem.mimeType &&
-                        oldItem.isHidden == newItem.isHidden &&
-                        oldItem.symbolicLinkTarget == newItem.symbolicLinkTarget &&
-                        oldItem.attributesNoFollowLinks.isSameAs(newItem.attributesNoFollowLinks) &&
-                        oldItem.attributes.isSameAs(newItem.attributes)
-                    )
-
-            private fun BasicFileAttributes.isSameAs(other: BasicFileAttributes): Boolean =
-                this === other || (
-                    size() == other.size() && lastModifiedTime() == other.lastModifiedTime() &&
-                        isDirectory == other.isDirectory && isSymbolicLink == other.isSymbolicLink &&
-                        fileKey() == other.fileKey()
-                    )
+                oldItem.showsSameAs(newItem)
         }
     }
 

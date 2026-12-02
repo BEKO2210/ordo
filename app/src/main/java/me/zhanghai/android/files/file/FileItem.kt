@@ -10,6 +10,7 @@ import androidx.annotation.WorkerThread
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
+import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.filelist.getCollationKeyForFileName
@@ -38,6 +39,29 @@ data class FileItem(
 ) : Parcelable {
     val attributes: BasicFileAttributes
         get() = symbolicLinkTargetAttributes ?: attributesNoFollowLinks
+
+    /** Names starting with "." or "#" sort after the others. Kept here because sorting asks for it on every comparison. */
+    @IgnoredOnParcel
+    val isNameUnimportant: Boolean = name.let { it.startsWith(".") || it.startsWith("#") }
+
+    /**
+     * Whether a list item for [other] looks the same as one for this file. Not [equals]: attributes have none, so
+     * two reads of an unchanged file are never equal.
+     */
+    fun showsSameAs(other: FileItem): Boolean =
+        this === other || (
+            path == other.path && mimeType == other.mimeType && isHidden == other.isHidden &&
+                symbolicLinkTarget == other.symbolicLinkTarget &&
+                attributesNoFollowLinks.showSameAs(other.attributesNoFollowLinks) &&
+                attributes.showSameAs(other.attributes)
+            )
+
+    private fun BasicFileAttributes.showSameAs(other: BasicFileAttributes): Boolean =
+        this === other || (
+            size() == other.size() && lastModifiedTime() == other.lastModifiedTime() &&
+                isDirectory == other.isDirectory && isSymbolicLink == other.isSymbolicLink &&
+                fileKey() == other.fileKey()
+            )
 
     val isSymbolicLinkBroken: Boolean
         get() {
@@ -126,3 +150,7 @@ fun List<Path>.loadFileItems(onError: (Path, Exception) -> Unit = { _, _ -> }): 
         throw e
     }
 }
+
+/** Whether both lists would show the same items in the same order. */
+fun List<FileItem>.showsSameAs(other: List<FileItem>): Boolean =
+    size == other.size && indices.all { this[it].showsSameAs(other[it]) }

@@ -17,9 +17,8 @@ data class FileSortOptions(
     val isDirectoriesFirst: Boolean
 ) : Parcelable {
     fun createComparator(): Comparator<FileItem> {
-        var comparator = compareBy<FileItem> {
-            NAME_UNIMPORTANT_PREFIXES.any { prefix -> it.name.startsWith(prefix) }
-        }.thenBy { it.nameCollationKey }
+        // Same behavior as Nautilus: names starting with "." or "#" come last.
+        var comparator = compareBy<FileItem> { it.isNameUnimportant }.thenBy { it.nameCollationKey }
         when (by) {
             // Nothing to do.
             By.NAME -> {}
@@ -42,11 +41,6 @@ data class FileSortOptions(
             comparator = isDirectoryComparator.then(comparator)
         }
         return comparator
-    }
-
-    companion object {
-        // Same behavior as Nautilus.
-        private val NAME_UNIMPORTANT_PREFIXES = listOf(".", "#")
     }
 
     enum class By {
