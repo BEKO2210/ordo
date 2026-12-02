@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.Context
 import android.text.TextUtils
+import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
@@ -482,6 +483,7 @@ class FileListAdapter(
     // depends on the day (on the minute for today), so the files of one day share it.
     private val dateTexts = HashMap<Long, String>()
     private var dateTextsToday = 0L
+    private var dateTextsStyle: Pair<String, Boolean>? = null
 
     private fun formatDate(instant: Instant, context: Context): String {
         val timeZone = TimeZone.getDefault()
@@ -489,10 +491,13 @@ class FileListAdapter(
         val now = System.currentTimeMillis()
         val day = Math.floorDiv(time + timeZone.getOffset(time), DAY_MILLIS)
         val today = Math.floorDiv(now + timeZone.getOffset(now), DAY_MILLIS)
-        // Other days read differently once today is another day or year, and the cache must not grow without end.
-        if (today != dateTextsToday || dateTexts.size > 2000) {
+        // Other days read differently once today is another day or year, times once the time zone or the 12/24-hour
+        // setting changes (neither recreates the screen), and the cache must not grow without end.
+        val style = timeZone.id to DateFormat.is24HourFormat(context)
+        if (today != dateTextsToday || style != dateTextsStyle || dateTexts.size > 2000) {
             dateTexts.clear()
             dateTextsToday = today
+            dateTextsStyle = style
         }
         // Today shows the time; minutes get keys below every day number.
         val key = if (day == today) Long.MIN_VALUE + Math.floorDiv(time, 60_000L) else day
