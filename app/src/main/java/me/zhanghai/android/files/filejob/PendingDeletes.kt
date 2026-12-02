@@ -9,6 +9,10 @@ import android.os.Handler
 import android.os.Looper
 import androidx.annotation.MainThread
 import java8.nio.file.Path
+import me.zhanghai.android.files.util.Failure
+import me.zhanghai.android.files.util.Loading
+import me.zhanghai.android.files.util.Stateful
+import me.zhanghai.android.files.util.Success
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
@@ -18,7 +22,8 @@ import java.util.concurrent.CopyOnWriteArraySet
  * is on disk and shows again.
  */
 object PendingDeletes {
-    private val handler = Handler(Looper.getMainLooper())
+    // Tests run without a main looper and replace this.
+    internal var postToMain: (Runnable) -> Unit = { runnable -> Handler(Looper.getMainLooper()).post(runnable) }
     private val jobs = HashMap<Any, Set<Path>>()
     private val listeners = CopyOnWriteArraySet<Listener>()
 
@@ -36,7 +41,7 @@ object PendingDeletes {
 
     /** May be called from any thread and more than once for a job. */
     internal fun finish(job: Any) {
-        handler.post {
+        postToMain {
             if (jobs.remove(job) != null) {
                 update()
                 listeners.forEach { it.onPendingDeletesChanged(finished = true) }
@@ -62,8 +67,22 @@ object PendingDeletes {
     }
 }
 
-/** This list without the files a delete job is removing. */
+/** This list without the files a delete job is removing; the same list if none of them is in it. */
 fun <T> List<T>.withoutPendingDeletes(path: (T) -> Path): List<T> {
     val pending = PendingDeletes.paths
-    return if (pending.isEmpty()) this else filterNot { path(it) in pending }
+    if (pending.isEmpty()) return this
+    val kept = filterNot { path(it) in pending }
+    return if (kept.size == size) this else kept
+}
+
+/** The same state without the files a delete job is removing; the same object if none of them is in it. */
+fun <T> Stateful<List<T>>.withoutPendingDeletes(path: (T) -> Path): Stateful<List<T>> {
+    val list = value ?: return this
+    val kept = list.withoutPendingDeletes(path)
+    return when {
+        kept === list -> this
+        this is Loading -> Loading(kept)
+        this is Failure -> Failure(kept, throwable)
+        else -> Success(kept)
+    }
 }

@@ -20,7 +20,6 @@ import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
-import me.zhanghai.android.files.util.valueCompat
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -50,18 +49,26 @@ class CategoryFileListLiveData(
         }
     }
 
-    // A confirmed delete leaves the list at once; when the job is done, the folder on disk decides what shows.
+    // What was loaded, before the files of running delete jobs are left out. Kept so that a file whose delete failed
+    // can show again even if the reload after the job fails too.
+    @Volatile
+    private var loaded: Stateful<List<FileItem>>? = null
+
+    // A confirmed delete leaves the list at once; when the job is done, the files on disk decide what shows.
     private val pendingDeletesListener = PendingDeletes.Listener { finished ->
+        val loaded = loaded
         if (finished) {
+            // Not the loaded list again: it still holds the deleted files and would flash them back in.
             loadValue(quiet = true)
-        } else {
-            val files = value?.value?.withoutPendingDeletes { it.path } ?: return@Listener
-            value = when (val stateful = value!!) {
-                is Loading -> Loading(files)
-                is Failure -> Failure(files, stateful.throwable)
-                is Success -> Success(files)
-            }
+        } else if (loaded != null && loaded.withoutPendingDeletes { it.path }.value?.size != value?.value?.size) {
+            value = loaded
         }
+    }
+
+    // Every value passes here on the main thread, also a load that finished just before a delete was confirmed.
+    override fun setValue(value: Stateful<List<FileItem>>?) {
+        loaded = value
+        super.setValue(value?.withoutPendingDeletes { it.path })
     }
 
     init {
@@ -76,18 +83,17 @@ class CategoryFileListLiveData(
     fun loadValue(quiet: Boolean = false) {
         future?.cancel(true)
         if (!(quiet && value is Success)) {
-            value = Loading(value?.value)
+            value = Loading(loaded?.value)
         }
         future = executor.submit<Unit> {
             val result = try {
                 val files = HomeRepository(application).loadCategoryPaths(category, query).loadFileItems()
-                    .withoutPendingDeletes { it.path }
                 Success(files)
             } catch (_: InterruptedException) {
                 // A newer load replaced this one: nobody will see this result.
                 return@submit
             } catch (exception: Exception) {
-                Failure(valueCompat.value, exception)
+                Failure(loaded?.value, exception)
             }
             postValue(result)
         }
