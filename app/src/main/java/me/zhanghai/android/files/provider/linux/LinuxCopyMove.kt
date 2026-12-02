@@ -406,6 +406,11 @@ internal object LinuxCopyMove {
             Syscall.rename(temp, target)
             return
         } catch (e: SyscallException) {
+            // The part file is gone (or the folder is): there is nothing to put in the target's place, so the
+            // target must not be removed below to make room for it.
+            if (e.errno == OsConstants.ENOENT) {
+                throw e.toFileSystemException(temp.toString(), target.toString())
+            }
             if (!replaceExisting) {
                 try {
                     Syscall.remove(temp)

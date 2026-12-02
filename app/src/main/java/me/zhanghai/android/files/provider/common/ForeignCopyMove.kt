@@ -179,7 +179,7 @@ internal object ForeignCopyMove {
                 else -> uniquePartFile(target)
             }
             // The part file's record; null when writing the target itself.
-            val journalPath = if (copyOptions.replaceExisting) dest.toUri().toString() else null
+            val journalPath = if (copyOptions.replaceExisting) dest.toJournalString() else null
             if (journalPath != null) {
                 // A name that is taken is not this copy's part file: it must never get a record, or
                 // a kill right after would let the cleanup delete a file Ordo did not create.

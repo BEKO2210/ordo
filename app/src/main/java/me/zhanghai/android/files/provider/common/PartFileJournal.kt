@@ -11,7 +11,10 @@ import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
+import android.os.Process
+import android.os.SystemClock
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.root.isRunningAsRoot
 import java.io.File
 import java.io.FileOutputStream
@@ -30,8 +33,9 @@ internal class PartFileJournal(private val file: File) {
     /** Call before the part file is created. */
     @Synchronized
     fun record(path: String) {
-        // A line break would split the record into two other paths: such a part file is not cleaned up.
-        if ('\n' in path) {
+        // A line break would split the record into two other paths, and a name that is not valid text comes back
+        // from the record as another name: such a part file gets no record and is not cleaned up.
+        if ('\n' in path || '\r' in path || '\uFFFD' in path) {
             return
         }
         live += path
@@ -59,10 +63,16 @@ internal class PartFileJournal(private val file: File) {
      * Deletes the recorded part files that no copy of this process is writing. [exists] returns null
      * when it cannot tell now (storage not mounted, server unreachable): that record stays for a later
      * run, as does one whose [delete] fails. Nothing is deleted unless [fileName] is a part file name.
+     *
+     * [lastModified] guards what [live] cannot see: the same file under another spelling (/sdcard/…, a file: URI)
+     * and copies of the root process. A file changed since this process started ([startedAt]) is being written by
+     * someone, not left behind by a killed process: it stays, and so does its record.
      */
     fun cleanUp(
+        startedAt: Long,
         fileName: (String) -> String?,
         exists: (String) -> Boolean?,
+        lastModified: (String) -> Long?,
         delete: (String) -> Unit
     ) {
         for (path in synchronized(this) { read() - live }) {
@@ -77,6 +87,11 @@ internal class PartFileJournal(private val file: File) {
                 }
                 try {
                     if (exists) {
+                        // Two seconds: file systems such as FAT keep times that coarse.
+                        val modified = lastModified(path)
+                        if (modified == null || modified > startedAt - 2000) {
+                            return@synchronized
+                        }
                         delete(path)
                     }
                     write(read() - path)
@@ -118,6 +133,16 @@ internal val partFileJournal: PartFileJournal? by lazy {
     }
 }
 
+/**
+ * How a part file is recorded: a local file always by its plain path, so the copies that reach it through
+ * different code record the same text.
+ */
+internal fun Path.toJournalString(): String = if (isLinuxPath) toString() else toUri().toString()
+
+// When this process started, as a wall-clock time: what a file's modification time is compared with.
+private val processStartedAt: Long
+    get() = System.currentTimeMillis() - (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime())
+
 private fun String.toJournalPath(): Path =
     if (startsWith("/")) Paths.get(this) else Paths.get(URI.create(this))
 
@@ -133,6 +158,7 @@ private fun Path.isThere(): Boolean =
 /** Deletes the part files that copies of an earlier, killed process left behind. May block on I/O. */
 internal fun cleanUpLeftOverPartFiles() {
     partFileJournal?.cleanUp(
+        processStartedAt,
         // shortcut: a record that cannot be resolved (server removed for good) is kept and retried
         // on every start; add an expiry if such records ever pile up.
         { runCatching { it.toJournalPath().fileName?.toString() }.getOrNull() ?: "" },
@@ -145,6 +171,14 @@ internal fun cleanUpLeftOverPartFiles() {
                     path.parent?.isThere() == true -> false
                     else -> null
                 }
+            } catch (e: Exception) {
+                null
+            }
+        },
+        {
+            try {
+                Files.readAttributes(it.toJournalPath(), BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+                    .lastModifiedTime().toMillis()
             } catch (e: Exception) {
                 null
             }

@@ -26,10 +26,15 @@ class PartFileJournalTest {
     /** A journal as the next process sees it: same file, nothing live. */
     private fun afterKill() = PartFileJournal(journalFile)
 
-    private fun PartFileJournal.cleanUpFiles(unreachable: Set<String> = emptySet()) =
+    // "This process" started a minute from now: every file the tests write counts as left over from before.
+    private val later = System.currentTimeMillis() + 60_000
+
+    private fun PartFileJournal.cleanUpFiles(unreachable: Set<String> = emptySet(), startedAt: Long = later) =
         cleanUp(
+            startedAt,
             { File(it).name },
             { if (it in unreachable) null else File(it).exists() },
+            { File(it).lastModified() },
             { if (!File(it).delete()) throw IOException("Cannot delete $it") }
         )
 
@@ -99,7 +104,7 @@ class PartFileJournalTest {
     fun cleanUpKeepsTheRecordWhenDeletingFails() {
         val part = part()
         journalFile.writeText("${part.path}\n")
-        afterKill().cleanUp({ File(it).name }, { true }, { throw IOException("read-only") })
+        afterKill().cleanUp(later, { File(it).name }, { true }, { 0L }, { throw IOException("read-only") })
         assertEquals(listOf(part.path), records())
     }
 
@@ -119,7 +124,7 @@ class PartFileJournalTest {
         val part = part().apply { writeText("left over") }
         journalFile.writeText("${part.path}\n")
         // The new copy records the same name while the cleanup is still looking at the old file.
-        journal.cleanUp({ File(it).name }, { journal.record(it); true }, { File(it).delete() })
+        journal.cleanUp(later, { File(it).name }, { journal.record(it); true }, { 0L }, { File(it).delete() })
         assertTrue(part.exists())
         assertEquals(listOf(part.path), records())
     }
@@ -140,6 +145,33 @@ class PartFileJournalTest {
     @Test
     fun aPathWithALineBreakIsNotRecorded() {
         PartFileJournal(journalFile).record("/a/b\n/c/.x.ordo-part")
+        assertEquals(emptyList<String>(), records())
+    }
+
+    @Test
+    fun aFileChangedSinceThisProcessStartedIsSomeonesCopyAndStays() {
+        // Not in "live": the same file recorded under another spelling, or a copy of the root process.
+        val part = part().apply { writeText("being written right now") }
+        journalFile.writeText("${part.path}\n")
+        afterKill().cleanUpFiles(startedAt = part.lastModified() - 10_000)
+        assertTrue(part.exists())
+        assertEquals(listOf(part.path), records())
+    }
+
+    @Test
+    fun aFileWhoseTimeCannotBeReadStays() {
+        val part = part().apply { writeText("left over") }
+        journalFile.writeText("${part.path}\n")
+        afterKill().cleanUp(later, { File(it).name }, { true }, { null }, { File(it).delete() })
+        assertTrue(part.exists())
+        assertEquals(listOf(part.path), records())
+    }
+
+    @Test
+    fun namesThatDoNotSurviveTheRecordGetNone() {
+        val journal = PartFileJournal(journalFile)
+        journal.record("/a\r/b/.t.ordo-part")
+        journal.record("/a/.t\uFFFD.ordo-part")
         assertEquals(emptyList<String>(), records())
     }
 }
