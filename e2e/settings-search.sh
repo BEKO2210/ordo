@@ -12,6 +12,8 @@ NIGHT_TITLE="Nachtmodus|Night mode"
 MOTION_TITLE="Animationen|Motion"
 AI="KI-Assistent|AI assistant"
 
+# A run that stopped inside a page or with the search open leaves that state in the task: start from the overview.
+a shell am force-stop "$PKG"
 a shell am start -W -n "$PKG/me.zhanghai.android.files.$SETTINGS" >/dev/null
 sleep 2
 guard
