@@ -114,7 +114,7 @@
                             android:layout_height="wrap_content"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:padding="@dimen/phi_8">
+                            android:padding="@dimen/home_tool_card_space">
 
                             <ImageView
                                 android:id="@+id/vaultIcon"
@@ -127,7 +127,7 @@
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/phi_8"
+                                android:layout_marginStart="@dimen/home_tool_card_space"
                                 android:layout_weight="1"
                                 android:orientation="vertical">
 
@@ -169,7 +169,7 @@
                             android:layout_height="wrap_content"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:padding="@dimen/phi_8">
+                            android:padding="@dimen/home_tool_card_space">
 
                             <ImageView
                                 android:id="@+id/cloudIcon"
@@ -182,7 +182,7 @@
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/phi_8"
+                                android:layout_marginStart="@dimen/home_tool_card_space"
                                 android:layout_weight="1"
                                 android:orientation="vertical">
 
