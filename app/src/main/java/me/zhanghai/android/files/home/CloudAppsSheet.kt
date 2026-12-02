@@ -7,13 +7,19 @@ package me.zhanghai.android.files.home
 
 import android.content.ActivityNotFoundException
 import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CloudAppRowBinding
 import me.zhanghai.android.files.databinding.CloudAppsSheetBinding
@@ -45,24 +51,41 @@ class CloudAppsSheet : BottomSheetDialogFragment() {
         super.onDestroyView()
     }
 
+    private class App(val packageName: String, val label: CharSequence, val icon: Drawable)
+
+    private var loadJob: Job? = null
+
+    // Asking the package manager and loading labels and icons can take a moment: off the main thread, as in the
+    // app manager. Until the answer is there the sheet keeps what it showed (at first only its title), so the
+    // "no cloud app" text never flashes up on a device that has one.
     private fun render() {
-        val packageManager = requireContext().packageManager
-        // An app counts only when it can be started: a disabled one has no launch intent.
-        val apps = offeredCloudApps(
-            CLOUD_APP_PACKAGES.filterTo(mutableSetOf()) { packageManager.getLaunchIntentForPackage(it) != null }
-        )
-        binding.message.setText(if (apps.isEmpty()) R.string.home_cloud_empty else R.string.home_cloud_note)
-        binding.apps.removeAllViews()
-        for (packageName in apps) {
-            val info = try {
-                packageManager.getApplicationInfo(packageName, 0)
-            } catch (e: PackageManager.NameNotFoundException) {
-                continue
+        val packageManager = requireContext().applicationContext.packageManager
+        loadJob?.cancel()
+        loadJob = viewLifecycleOwner.lifecycleScope.launch {
+            val apps = withContext(Dispatchers.IO) {
+                // An app counts only when it can be started: a disabled one has no launch intent.
+                offeredCloudApps(
+                    CLOUD_APP_PACKAGES.filterTo(mutableSetOf()) {
+                        packageManager.getLaunchIntentForPackage(it) != null
+                    }
+                ).mapNotNull { packageName ->
+                    try {
+                        val info = packageManager.getApplicationInfo(packageName, 0)
+                        App(packageName, info.loadLabel(packageManager), info.loadIcon(packageManager))
+                    } catch (e: PackageManager.NameNotFoundException) {
+                        null
+                    }
+                }
             }
-            val row = CloudAppRowBinding.inflate(layoutInflater, binding.apps, true)
-            row.icon.setImageDrawable(info.loadIcon(packageManager))
-            row.name.text = info.loadLabel(packageManager)
-            row.root.setOnClickListener { open(packageName) }
+            val binding = _binding ?: return@launch
+            binding.message.setText(if (apps.isEmpty()) R.string.home_cloud_empty else R.string.home_cloud_note)
+            binding.apps.removeAllViews()
+            for (app in apps) {
+                val row = CloudAppRowBinding.inflate(layoutInflater, binding.apps, true)
+                row.icon.setImageDrawable(app.icon)
+                row.name.text = app.label
+                row.root.setOnClickListener { open(app.packageName) }
+            }
         }
     }
 
