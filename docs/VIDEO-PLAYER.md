@@ -41,7 +41,8 @@ Knopf nicht.
 - Oben Zurück, Dateiname, Streamen, Untertitel und ⋮. ⋮ öffnet das Blatt „Mehr“ (`VideoMoreSheet`): Klang-Karten wie im
   Musik-Player, gruppiert nach „Bild und Ton“ (Klang, Tonspur, Untertitel, Bild anpassen, Bildverbesserung mit Schalter,
   Signalweg), „Wiedergabe“ (Wiedergabetempo, Kapitel, Einzelbild, A-B-Schleife, Schlaf-Timer, Bild-in-Bild) und „Datei“
-  (Videoinfos, Standbild speichern, „Mit anderer App öffnen“); auf breiten Blättern (Tablet) stehen die Karten in zwei
+  (Videoinfos, Standbild speichern, „Mit anderer App öffnen“, „Löschen“ für eigene Dateien, mit derselben Frage wie in
+  der Dateiliste: Papierkorb oder endgültig); auf breiten Blättern (Tablet) stehen die Karten in zwei
   Spalten (`MasonryLayout`, ab 320 dp je Karte). Was es nicht gibt (keine Kapitel, kein Bild-in-Bild, Tresor-Video),
   fehlt auch dort. Alle Blätter des Players nutzen dasselbe Gerüst `KlangSheet` (Griff, Kopfzeile mit Akzent-Symbol
   und Schließen, Karten, gleich breite Auswahlknöpfe in ausgewogenen Reihen, keine Fensteranimation ohne Bewegung);
