@@ -21,7 +21,8 @@ fi
 pass "the settings toolbar has a search"
 
 a shell input text zzordoe2e; sleep 1
-check "a word without a hit shows the empty text" ui see "Keine Einstellungen gefunden|No settings found"
+# The last two words are joined by a no-break space (U+00A0), so that no word stands alone on a second line.
+check "a word without a hit shows the empty text" ui see "Keine Einstellungen gefunden|No settings found"
 ui tap search_close_btn >/dev/null
 
 # The overview is still behind the open, empty search: its language picks the word to type.

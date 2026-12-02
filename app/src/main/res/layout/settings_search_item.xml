@@ -26,7 +26,6 @@
         android:id="@+id/titleText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:breakStrategy="balanced"
         android:ellipsize="end"
         android:hyphenationFrequency="none"
         android:maxLines="2"

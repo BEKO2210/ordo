@@ -54,7 +54,6 @@
             android:layout_gravity="center"
             android:padding="@dimen/screen_edge_margin"
             android:accessibilityLiveRegion="polite"
-            android:breakStrategy="balanced"
             android:hyphenationFrequency="none"
             android:drawablePadding="16dp"
             android:gravity="center"

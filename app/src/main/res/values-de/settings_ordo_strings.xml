@@ -209,7 +209,7 @@
     <string name="rate_hint_text">Gefällt dir Ordo? Eine Bewertung hilft anderen, die App zu finden.</string>
     <string name="rate_hint_action">Bewerten</string>
     <string name="settings_search_hint">Einstellungen suchen</string>
-    <string name="settings_search_empty">Keine Einstellungen gefunden</string>
+    <string name="settings_search_empty">Keine Einstellungen\u00A0gefunden</string>
     <plurals name="settings_search_results">
         <item quantity="one">%d Einstellung gefunden</item>
         <item quantity="other">%d Einstellungen gefunden</item>
