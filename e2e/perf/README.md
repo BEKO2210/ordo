@@ -63,6 +63,7 @@ milliseconds, minimum and maximum in brackets.
 | Delete one picture in Images: list settled | 2542 (2452-2599) | 362 (345-477) |
 | Thumbnail of a 3 MB photo, Android's thumbnail exists | 37-44 | 9-10 |
 | Thumbnail of a 3 MB photo, first time ever | 37-44 | about 80 |
+| Home screen: read and check all 20,000 files (5 cold starts) | 773 (752-862) | 390 (365-560) |
 | Binding one list row | 1.07 | 0.92 |
 | Memory (PSS) after scrolling 240 large photos | 90.7 MB | 87.0 MB |
 
