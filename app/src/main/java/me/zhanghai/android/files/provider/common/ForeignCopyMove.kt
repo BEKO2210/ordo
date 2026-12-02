@@ -178,6 +178,17 @@ internal object ForeignCopyMove {
                 attempt == 0 -> partFile(target)
                 else -> uniquePartFile(target)
             }
+            // The part file's record; null when writing the target itself.
+            val journalPath = if (copyOptions.replaceExisting) dest.toJournalString() else null
+            if (journalPath != null) {
+                // A name that is taken is not this copy's part file: it must never get a record, or
+                // a kill right after would let the cleanup delete a file Ordo did not create.
+                if (dest.exists(LinkOption.NOFOLLOW_LINKS)) {
+                    lastExists = FileAlreadyExistsException(dest.toString())
+                    return@repeat
+                }
+                partFileJournal?.record(journalPath)
+            }
             var created = false
             var copied = false
             try {
@@ -212,6 +223,9 @@ internal object ForeignCopyMove {
             } finally {
                 if (created && !copied) {
                     deleteQuietly(dest)
+                }
+                if (journalPath != null) {
+                    partFileJournal?.forget(journalPath)
                 }
             }
         }

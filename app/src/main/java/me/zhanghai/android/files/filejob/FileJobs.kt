@@ -112,6 +112,8 @@ import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.open
+import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.common.resolveForeign
 import me.zhanghai.android.files.provider.common.restoreSeLinuxContext
@@ -2747,13 +2749,14 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                 target.parent?.createDirectories()
                 // A kill during the copy must not leave a half file under the real name.
                 val part = target.resolveSibling(".${target.fileName}.ordo-part")
+                val journalPath = part.toJournalString()
                 Vault.store.open(entry).use { input ->
-                    val channel = part.newByteChannel(
-                        StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING,
-                        StandardOpenOption.WRITE
-                    )
+                    partFileJournal?.record(journalPath)
                     try {
-                        channel.use {
+                        part.newByteChannel(
+                            StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING,
+                            StandardOpenOption.WRITE
+                        ).use {
                             input.copyInterruptiblyTo(Channels.newOutputStream(it))
                             // The vault copy is deleted next, so the restored file must be on disk.
                             (it as? FileChannel)?.force(true)
@@ -2762,6 +2765,8 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                     } catch (e: IOException) {
                         part.deleteIfExists()
                         throw e
+                    } finally {
+                        partFileJournal?.forget(journalPath)
                     }
                 }
                 Vault.store.delete(entry)

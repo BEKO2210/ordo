@@ -25,6 +25,7 @@ import me.zhanghai.android.files.home.HomeActivity
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
+import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.util.ForegroundNotificationManager
@@ -50,6 +51,10 @@ class FileJobService : Service() {
         wakeWifiLock = WakeWifiLock(FileJobService::class.java.simpleName)
         notificationManager = ForegroundNotificationManager(this)
         instance = this
+
+        // On a worker thread: a part file on a network share may take a timeout to reach. Safe next
+        // to the jobs started below, as the journal never deletes what this process is writing.
+        executorService.submit { cleanUpLeftOverPartFiles() }
 
         while (pendingJobs.isNotEmpty()) {
             startJob(pendingJobs.removeFirstCompat())
