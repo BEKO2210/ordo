@@ -56,6 +56,7 @@ import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.createSendStreamIntent
 import me.zhanghai.android.files.util.getQuantityString
@@ -643,7 +644,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             )
             toolbar.menu.findItem(R.id.actionInfoSelection)?.isVisible = videos.size == 1
             toolbar.menu.findItem(R.id.actionTrashSelection)?.setTitle(
-                if (Trash.isEnabled) R.string.video_library_trash else R.string.video_library_delete
+                if (goesToTrash(videos)) R.string.video_library_trash else R.string.video_library_delete
             )
         } else {
             toolbar.menu.findItem(R.id.actionUnwatchedOnly)?.isChecked = unwatchedOnly
@@ -737,12 +738,19 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                 )
                 endSelection()
             }
-            R.id.actionTrashSelection -> confirm(
-                if (Trash.isEnabled) R.plurals.video_library_trash_title_format
-                else R.plurals.video_library_delete_title_format,
-                if (Trash.isEnabled) R.string.video_library_trash_message else R.string.video_library_delete_message,
-                if (Trash.isEnabled) R.string.video_library_trash else R.string.video_library_delete, videos
-            ) { FileJobService.delete(it, this) }
+            R.id.actionTrashSelection -> {
+                val toTrash = goesToTrash(videos)
+                confirm(
+                    if (toTrash) R.plurals.video_library_trash_title_format
+                    else R.plurals.video_library_delete_title_format,
+                    when {
+                        toTrash -> R.string.video_library_trash_message
+                        Trash.isEnabled -> R.string.trash_not_supported_message
+                        else -> R.string.video_library_delete_message
+                    },
+                    if (toTrash) R.string.video_library_trash else R.string.video_library_delete, videos
+                ) { FileJobService.delete(it, this, !toTrash) }
+            }
             R.id.actionVaultSelection -> confirm(
                 null, null, R.string.vault_move_confirm_action, videos
             ) { FileJobService.moveToVault(it, this) }
@@ -758,6 +766,11 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         }
         return true
     }
+
+    /** Whether deleting exactly these videos moves them to the trash; as in the file list, one that can't go
+     *  there makes it a permanent delete of all of them, and the question says so. */
+    private fun goesToTrash(videos: List<VideoItem>): Boolean =
+        Trash.deleteOffer(videos.map { Paths.get(it.path) }) != DeleteOffer.PERMANENT
 
     /** Asks before [action] takes the videos out of the library (trash, delete, vault); null texts: the vault's. */
     private fun confirm(

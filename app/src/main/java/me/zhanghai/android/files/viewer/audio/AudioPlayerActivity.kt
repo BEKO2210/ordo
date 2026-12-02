@@ -90,6 +90,7 @@ import me.zhanghai.android.files.viewer.audio.lyrics.LyricsRepository
 import me.zhanghai.android.files.viewer.confirmDeleteDialog
 import me.zhanghai.android.files.viewer.deletablePath
 import me.zhanghai.android.files.viewer.deleteViewerFile
+import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.util.startActivitySafe
 
 /**
@@ -579,29 +580,37 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         val mediaId = controller?.currentMediaItem?.mediaId ?: return
         val path = deletablePath(mediaId) ?: return
         controller?.pause()
-        confirmDeleteDialog(this, path) { permanently ->
-            val player = controller?.takeIf { it.currentMediaItem?.mediaId == mediaId } ?: return@confirmDeleteDialog
-            val index = player.currentMediaItemIndex
-            val position = player.currentPosition
-            val hasNext = player.hasNextMediaItem()
-            player.removeMediaItem(index)
-            lifecycleScope.launch {
-                try {
-                    deleteViewerFile(path, permanently)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    Toast.makeText(this@AudioPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
-                    controller?.let {
-                        it.addMediaItem(index, AudioPlaybackService.mediaItem(mediaId))
-                        it.seekTo(index, position)
-                    }
-                    return@launch
+        confirmDeleteDialog(this, path) { permanently -> deleteCurrent(mediaId, path, permanently) }.show()
+    }
+
+    private fun deleteCurrent(mediaId: String, path: Path, permanently: Boolean) {
+        val player = controller?.takeIf { it.currentMediaItem?.mediaId == mediaId } ?: return
+        val index = player.currentMediaItemIndex
+        val position = player.currentPosition
+        val hasNext = player.hasNextMediaItem()
+        player.removeMediaItem(index)
+        lifecycleScope.launch {
+            try {
+                deleteViewerFile(path, permanently)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
+                controller?.let {
+                    it.addMediaItem(index, AudioPlaybackService.mediaItem(mediaId))
+                    it.seekTo(index, position)
                 }
-                if (hasNext) controller?.play() else finish()
+                if (permanently) {
+                    Toast.makeText(this@AudioPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
+                } else {
+                    trashFailedDialog(this@AudioPlayerActivity, path, e.toString()) {
+                        deleteCurrent(mediaId, path, true)
+                    }.show()
+                }
+                return@launch
             }
-        }.show()
+            if (hasNext) controller?.play() else finish()
+        }
     }
 
     private fun showFavorite() {

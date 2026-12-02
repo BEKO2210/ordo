@@ -56,6 +56,25 @@ internal fun confirmDeleteDialog(
     return builder.create()
 }
 
+/**
+ * After a failed move to the trash: why, and "Delete permanently" as the way out. Shown whatever the setting says: it
+ * may hide the choice up front, but a file that can't reach the trash (full volume) must stay deletable.
+ */
+internal fun trashFailedDialog(
+    context: Context,
+    path: Path,
+    error: String,
+    onDeletePermanently: () -> Unit
+): AlertDialog =
+    MaterialAlertDialogBuilder(context)
+        .setTitle(R.string.file_job_trash_error_title)
+        .setMessage(
+            context.getString(R.string.file_job_delete_error_message_format, path.fileName.toString(), error)
+        )
+        .setPositiveButton(R.string.trash_delete_permanently_action) { _, _ -> onDeletePermanently() }
+        .setNegativeButton(android.R.string.cancel, null)
+        .create()
+
 /** Off the main thread, and not cut short by a rotation once it has begun; throws what the file system throws. */
 internal suspend fun deleteViewerFile(path: Path, permanently: Boolean) {
     withContext(NonCancellable + Dispatchers.IO) {

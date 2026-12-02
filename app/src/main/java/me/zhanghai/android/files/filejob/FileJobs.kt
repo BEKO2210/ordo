@@ -1119,14 +1119,17 @@ class DeleteFileJob(
 ) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
-        val (trashPaths, deletePaths) = if (!permanently && Trash.isEnabled) {
+        val (trashPaths, permanentPaths) = if (!permanently && Trash.isEnabled) {
             paths.partition { Trash.canTrash(it) }
         } else {
             emptyList<Path>() to paths
         }
         val actionAllInfo = ActionAllInfo()
+        val deletePaths = permanentPaths.toMutableList()
         for (path in trashPaths) {
-            moveToTrash(path, actionAllInfo)
+            if (!moveToTrash(path, actionAllInfo)) {
+                deletePaths.add(path)
+            }
             throwIfInterrupted()
         }
         if (deletePaths.isEmpty()) {
@@ -1140,18 +1143,23 @@ class DeleteFileJob(
         }
     }
 
+    /**
+     * False when the move failed and the user chose "Delete permanently" instead. That way out is offered whatever
+     * the setting says: it may hide the choice up front, but a file that can't reach the trash (full volume) must
+     * stay deletable. It takes the place of "Retry"; "for all" only ever applies to "Skip".
+     */
     @Throws(IOException::class)
-    private fun moveToTrash(path: Path, actionAllInfo: ActionAllInfo) {
+    private fun moveToTrash(path: Path, actionAllInfo: ActionAllInfo): Boolean {
         while (true) {
             try {
                 Trash.moveToTrash(path)
-                return
+                return true
             } catch (e: InterruptedIOException) {
                 throw e
             } catch (e: IOException) {
                 e.printStackTrace()
                 if (actionAllInfo.skipDeleteError) {
-                    return
+                    return true
                 }
                 val result = showErrorDialog(
                     getString(R.string.file_job_trash_error_title),
@@ -1161,19 +1169,19 @@ class DeleteFileJob(
                     ),
                     getReadOnlyFileStore(path, e),
                     true,
-                    getString(R.string.retry),
+                    getString(R.string.trash_delete_permanently_action),
                     getString(R.string.skip),
                     getString(android.R.string.cancel)
                 )
                 when (result.action) {
-                    FileJobErrorAction.POSITIVE -> continue
+                    FileJobErrorAction.POSITIVE -> return false
                     FileJobErrorAction.NEGATIVE -> {
                         if (result.isAll) {
                             actionAllInfo.skipDeleteError = true
                         }
-                        return
+                        return true
                     }
-                    FileJobErrorAction.CANCELED -> return
+                    FileJobErrorAction.CANCELED -> return true
                     FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
                     else -> throw AssertionError(result.action)
                 }

@@ -28,8 +28,11 @@ class ImageViewerPathsViewModel : ViewModel() {
     private val _paths = MutableStateFlow<List<Path>?>(null)
     val paths: StateFlow<List<Path>?> = _paths
 
-    private val _deleteError = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val deleteError: SharedFlow<String> = _deleteError
+    /** [trashMove]: the move to the trash failed, so the permanent delete is still open as the way out. */
+    class DeleteError(val path: Path, val message: String, val trashMove: Boolean)
+
+    private val _deleteError = MutableSharedFlow<DeleteError>(extraBufferCapacity = 1)
+    val deleteError: SharedFlow<DeleteError> = _deleteError
 
     fun ensure(initial: List<Path>) {
         if (_paths.value == null) _paths.value = initial
@@ -37,11 +40,13 @@ class ImageViewerPathsViewModel : ViewModel() {
 
     fun delete(path: Path, permanently: Boolean) {
         viewModelScope.launch {
+            var trashMove = false
             try {
                 // NonCancellable: a rotation used to cancel withContext after the file was already
                 // gone, and the list update never ran.
                 withContext(NonCancellable + Dispatchers.IO) {
-                    if (!permanently && Trash.isEnabled && Trash.canTrash(path)) {
+                    trashMove = !permanently && Trash.isEnabled && Trash.canTrash(path)
+                    if (trashMove) {
                         Trash.moveToTrash(path)
                     } else {
                         path.delete()
@@ -51,7 +56,7 @@ class ImageViewerPathsViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                _deleteError.tryEmit(e.toString())
+                _deleteError.tryEmit(DeleteError(path, e.toString(), trashMove))
                 return@launch
             }
             withContext(NonCancellable) {
