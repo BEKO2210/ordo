@@ -11,6 +11,7 @@ import java8.nio.file.FileSystemException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.linux.syscall.Constants
 import me.zhanghai.android.files.provider.linux.syscall.StructTimespec
@@ -126,6 +127,9 @@ internal object LinuxCopyMove {
                         if (!successful) {
                             try {
                                 Syscall.remove(dest)
+                                if (copyOptions.replaceExisting) {
+                                    partFileJournal?.forget(dest.toString())
+                                }
                             } catch (e: SyscallException) {
                                 e.printStackTrace()
                             }
@@ -133,7 +137,11 @@ internal object LinuxCopyMove {
                     }
                 }
                 if (copyOptions.replaceExisting) {
-                    renamePartOverTarget(dest, target, true)
+                    try {
+                        renamePartOverTarget(dest, target, true)
+                    } finally {
+                        partFileJournal?.forget(dest.toString())
+                    }
                 }
             } finally {
                 try {
@@ -361,12 +369,22 @@ internal object LinuxCopyMove {
         var last: SyscallException? = null
         for (attempt in 0 until 8) {
             val dest = if (attempt == 0) partFile(target) else uniquePartFile(target)
+            // A name that is taken is not this copy's part file: it must never get a record, or a
+            // kill right after would let the cleanup delete a file Ordo did not create.
+            try {
+                Syscall.lstat(dest)
+                continue
+            } catch (e: SyscallException) {
+                // Free; any other error fails the open below the same way.
+            }
+            partFileJournal?.record(dest.toString())
             try {
                 val fd = Syscall.open(
                     dest, OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL, mode
                 )
                 return dest to fd
             } catch (e: SyscallException) {
+                partFileJournal?.forget(dest.toString())
                 if (e.errno == OsConstants.EEXIST) {
                     last = e
                     continue
