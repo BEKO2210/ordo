@@ -5,14 +5,17 @@
 
 package me.zhanghai.android.files.settings
 
+import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -132,6 +135,19 @@ class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
         (builder as? MaterialAlertDialogBuilder)?.setBackgroundInsetTop(inset)?.setBackgroundInsetBottom(inset)
     }
 
+    // The hex field is the first thing that can take the focus; the keyboard must wait until it is tapped. Said to
+    // the window, not by a focusable container in front of the field: that one was painted with the focus highlight
+    // and stood in the way of keyboard and TalkBack navigation.
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
+        super.onCreateDialog(savedInstanceState).apply {
+            window?.let {
+                it.setSoftInputMode(
+                    (it.attributes.softInputMode and WindowManager.LayoutParams.SOFT_INPUT_MASK_STATE.inv()) or
+                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+                )
+            }
+        }
+
     override fun onBindDialogView(view: View) {
         super.onBindDialogView(view)
         scroll = ViewCompat.requireViewById(view, R.id.scroll)
@@ -144,7 +160,6 @@ class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
             if (actionId == EditorInfo.IME_ACTION_DONE || event?.keyCode == KeyEvent.KEYCODE_ENTER) {
                 field.context.getSystemService(InputMethodManager::class.java)
                     ?.hideSoftInputFromWindow(field.windowToken, 0)
-                field.clearFocus()
                 true
             } else {
                 false
