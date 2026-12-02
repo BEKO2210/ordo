@@ -35,13 +35,13 @@ class ImageViewerPathsViewModel : ViewModel() {
         if (_paths.value == null) _paths.value = initial
     }
 
-    fun delete(path: Path) {
+    fun delete(path: Path, permanently: Boolean) {
         viewModelScope.launch {
             try {
                 // NonCancellable: a rotation used to cancel withContext after the file was already
                 // gone, and the list update never ran.
                 withContext(NonCancellable + Dispatchers.IO) {
-                    if (Trash.isEnabled && Trash.canTrash(path)) {
+                    if (!permanently && Trash.isEnabled && Trash.canTrash(path)) {
                         Trash.moveToTrash(path)
                     } else {
                         path.delete()
