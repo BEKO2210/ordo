@@ -5,6 +5,10 @@
 
 package me.zhanghai.android.files.theme
 
+import com.google.android.material.color.utilities.Hct
+import com.google.android.material.color.utilities.MaterialDynamicColors
+import com.google.android.material.color.utilities.SchemeContent
+import me.zhanghai.android.files.theme.custom.CustomAccent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -41,6 +45,55 @@ class AccentContrastTest {
         println(checks.joinToString("\n"))
         assertTrue(
             "${failed.size} of ${checks.size} accent colour pairs miss WCAG 2.2:\n" + checks.joinToString("\n"),
+            failed.isEmpty()
+        )
+    }
+
+    /**
+     * A colour of the user's own: Material's content scheme makes the roles (the same call DynamicColors makes for
+     * CustomThemeHelper), here measured against Ordo's backgrounds like the five presets: for awkward colours and for
+     * every bundled Combo Studio pair. A pair passing 3:1 between its two colours says nothing about these roles.
+     */
+    @Test
+    fun customAccentMeetsWcagContrastInLightDarkAndBlack() {
+        val awkward =
+            listOf("#FFFF00", "#FEFEFE", "#FFFFFF", "#010101", "#000000", "#0000FF", "#FF0000", "#00FF00", "#808080")
+        val seeds = awkward.map { parse(it) } + CustomAccent.COMBOS.flatten().map { it.accent }
+        val roles = MaterialDynamicColors()
+        val checks = mutableListOf<Check>()
+        for (night in listOf(false, true)) {
+            val colors = colors(night)
+            val theme = if (night) "dark" else "light"
+            val backgrounds = backgrounds(colors, night)
+            for (seed in seeds) {
+                val scheme = SchemeContent(Hct.fromInt(seed), night, 0.0)
+                val accent = CustomAccent.toHex(seed)
+                val primary = roles.primary().getArgb(scheme)
+                for ((name, background) in backgrounds) {
+                    checks += Check(theme, accent, "text: accent on $name", contrast(primary, background), 4.5)
+                }
+                checks += Check(
+                    theme, accent, "onPrimary on primary", contrast(roles.onPrimary().getArgb(scheme), primary), 4.5
+                )
+                checks += Check(
+                    theme, accent, "onPrimaryContainer on primaryContainer",
+                    contrast(roles.onPrimaryContainer().getArgb(scheme), roles.primaryContainer().getArgb(scheme)), 4.5
+                )
+                checks += Check(
+                    theme, accent, "snackbar action: primaryInverse on inverse surface",
+                    contrast(
+                        roles.inversePrimary().getArgb(scheme), parse(colors.resolve("@color/ordo_surface_inverse"))
+                    ),
+                    4.5
+                )
+            }
+        }
+        // The closest calls, for docs/BARRIEREFREIHEIT.md.
+        println(checks.groupBy { it.theme to it.what.substringBefore(" on ") }.values
+            .joinToString("\n") { group -> group.minByOrNull { it.ratio }.toString() })
+        val failed = checks.filter { !it.ok }
+        assertTrue(
+            "${failed.size} of ${checks.size} custom accent colour pairs miss WCAG 2.2:\n" + failed.joinToString("\n"),
             failed.isEmpty()
         )
     }

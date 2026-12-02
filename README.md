@@ -141,7 +141,7 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
 
 ### Make it yours
 
-- Ordo's own colours in five accents, or your wallpaper's colours (Android 12 and later)
+- Ordo's own colours in five accents, or a colour of your own or your wallpaper's colours (both Android 12 and later)
 - Light, dark and true black; motion full, subtle or off
 - Eight icon colours for Ordo's app icon, Ordo Music and Ordo Video, with a live preview
 
@@ -388,7 +388,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 **Make it yours** – in Settings › Appearance
 
-- Ordo's own colours on every phone, in five accents, or your wallpaper's colours (Android 12 and later)
+- Ordo's own colours on every phone, in five accents, or a colour of your own or your wallpaper's colours (both Android 12 and later)
 - Light, dark and true black; motion full, subtle or off
 - Night mode, Motion and Home search bar use visual choice panels with a preview pictogram instead of plain radio lists
 - Menus, dialogs, colour choices and the nine settings pictograms move together; Settings › Appearance › Motion
@@ -527,7 +527,7 @@ Run the unit tests with:
 ```
 
 <!-- AUTO:tests -->
-Device tests: 56 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 16 read-only (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 40 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`). Unit tests: 176 test classes in `app/src/test`.
+Device tests: 56 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 16 read-only (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 40 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`). Unit tests: 177 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Roadmap

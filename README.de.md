@@ -141,7 +141,7 @@ Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): 
 
 ### Nach deinem Geschmack
 
-- Ordos eigene Farben in fünf Akzenten oder die Farben deines Hintergrundbilds (ab Android 12)
+- Ordos eigene Farben in fünf Akzenten, oder eine eigene Farbe oder die Farben deines Hintergrundbilds (beides ab Android 12)
 - Hell, dunkel und echtes Schwarz; Animationen voll, dezent oder aus
 - Acht Icon-Farben für Ordos App-Symbol, Ordo Musik und Ordo Video, mit Live-Vorschau
 
@@ -386,7 +386,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 **Nach deinem Geschmack** – unter Einstellungen › Aussehen
 
-- Ordos eigene Farben auf jedem Handy, in fünf Akzenten, oder die Farben deines Hintergrundbilds (ab Android 12)
+- Ordos eigene Farben auf jedem Handy, in fünf Akzenten, oder eine eigene Farbe oder die Farben deines Hintergrundbilds (beides ab Android 12)
 - Hell, dunkel und echtes Schwarz; Animationen voll, dezent oder aus
 - Nachtmodus, Animationen und Suchleiste der Startseite haben visuelle Auswahlfenster mit Vorschau-Piktogramm statt
   einfacher Optionslisten
@@ -529,7 +529,7 @@ Unit-Tests:
 ```
 
 <!-- AUTO:tests -->
-Gerätetests: 56 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 16 nur lesend (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 40 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`). Unit-Tests: 176 Testklassen in `app/src/test`.
+Gerätetests: 56 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 16 nur lesend (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 40 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`). Unit-Tests: 177 Testklassen in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Ausblick

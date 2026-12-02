@@ -47,6 +47,25 @@ Vorher unter dem Grenzwert: im hellen Design Aurora, Mint und Bernstein als Text
 Material-3-Prinzip: hell eine dunklere Stufe des Farbtons (um Tonwert 40) mit weißem `onPrimary`, dunkel eine
 hellere (um Tonwert 80) mit dunklem `onPrimary`, Container bei 90 und 30. Blau und Violett lagen schon darüber.
 
+## Eigene Farbe (ab Android 12)
+
+Neben den fünf Akzenten kann der Nutzer eine eigene Farbe wählen („Eigene Farbe“: 48 Farbpaare aus Combo Studio oder
+ein Hex-Code; auch für Ordo Musik und Ordo Video). Ordo übernimmt die Farbe nicht roh: Material Components berechnet
+daraus die Rollen (`SchemeContent`, derselbe Aufruf wie in `DynamicColors`), `CustomThemeHelper` nimmt davon nur die
+Akzentrollen, Flächen und Schwarz-Modus bleiben die von Ordo. `AccentContrastTest` rechnet diese Rollen für alle 48
+Paare und für schwierige Farben (reines Gelb, Weiß, Fast-Weiß, Schwarz, Fast-Schwarz, reines Blau, Rot, Grün,
+Mittelgrau) gegen dieselben Hintergründe und Grenzwerte wie oben. Die knappsten Werte (gerechnet am 02.12.2026 mit
+Material Components 1.14.0, nicht auf einem Gerät gemessen):
+
+| Design | Akzent als Text / ungünstigster Hintergrund | onPrimary / Primär | onContainer / Container | Snackbar-Aktion |
+| --- | --- | --- | --- | --- |
+| hell | 5,21 (`#FEFEFE`) | 6,43 (`#FEFEFE`) | 4,52 (`#FF0000`) | 8,55 (`#C1C41D`) |
+| dunkel, auch Schwarz-Modus | 8,77 (`#000000`) | 7,69 (`#C80D84`) | 4,51 (`#1BFEED`) | 5,45 (`#0775DE`) |
+
+Die Farbe wird dafür in der Helligkeit angepasst: ein reines Gelb oder Orange wird im hellen Design dunkler (Richtung
+Ocker oder Braun), im dunklen bleibt es leuchtend. Die Vorschau im Dialog zeigt die Farbe, die Ordo wirklich nimmt.
+Vor Android 12 kann Material ein Theme nicht zur Laufzeit umfärben; dort gibt es die Zeile nicht.
+
 ## Was nicht automatisch geprüft wird
 
 - **Tippflächen:** im Code sind interaktive Elemente 48 dp hoch; ein Test dafür gibt es nicht.

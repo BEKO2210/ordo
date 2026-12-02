@@ -25,6 +25,29 @@
         <item>紫罗兰</item>
         <item>琥珀色</item>
     </string-array>
+    <string name="settings_accent_custom_title">自定义颜色</string>
+    <string name="settings_accent_custom_summary">选择任意颜色作为强调色</string>
+    <string name="settings_accent_custom_note">Ordo 会调整亮度，确保文字清晰可读。</string>
+    <string name="settings_accent_custom_hex">十六进制代码</string>
+    <string name="settings_accent_custom_hex_helper">六个字符，例如 #1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">请输入六个字符（0–9、A–F）</string>
+    <string name="settings_accent_custom_apply">使用此颜色</string>
+    <string name="settings_accent_custom_swatch">%1$s，第 %2$d 组，共 %3$d 组</string>
+    <string name="settings_accent_custom_source">配色来自 Combo Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>红色</item>
+        <item>橙色</item>
+        <item>黄色</item>
+        <item>黄绿色</item>
+        <item>绿色</item>
+        <item>蓝绿色</item>
+        <item>青色</item>
+        <item>蓝色</item>
+        <item>靛蓝色</item>
+        <item>紫罗兰色</item>
+        <item>洋红色</item>
+        <item>粉色</item>
+    </string-array>
     <string name="settings_home_header_position_title">主页搜索栏</string>
     <string-array name="settings_home_header_position_entries">
         <item>顶部</item>

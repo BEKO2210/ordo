@@ -39,6 +39,7 @@ import com.google.android.material.color.MaterialColors
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.theme.custom.AppAccent
+import me.zhanghai.android.files.theme.custom.CustomAccent
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.colorpicker.ColorPreviewView
 import me.zhanghai.android.files.ui.Motion
@@ -60,7 +61,7 @@ open class AccentPreference @JvmOverloads constructor(
     private val ordoColors = listOf(
         R.color.accent_aurora_primary, R.color.accent_blue_primary, R.color.accent_mint_primary,
         R.color.accent_violet_primary, R.color.accent_amber_primary
-    )
+    ).map { ContextCompat.getColor(context, it) }
     private val values: List<String> =
         (if (followsOrdo) listOf(AppAccent.FOLLOW) else emptyList()) + ordoValues
     private val names: List<String> =
@@ -68,8 +69,11 @@ open class AccentPreference @JvmOverloads constructor(
             context.resources.getStringArray(R.array.settings_accent_entries)
     // "Same as Ordo" shows the colour Ordo has now.
     private val colors: List<Int> =
-        (if (followsOrdo) listOf(ordoColors[ordoValues.indexOf(Settings.ACCENT.valueCompat).coerceAtLeast(0)])
-        else emptyList()) + ordoColors
+        (if (followsOrdo) listOf(
+            CustomAccent.parseHex(Settings.ACCENT_CUSTOM_COLOR.valueCompat)
+                ?.takeIf { Settings.ACCENT.valueCompat == CustomAccent.VALUE && CustomAccent.isAvailable }
+                ?: ordoColors[ordoValues.indexOf(Settings.ACCENT.valueCompat).coerceAtLeast(0)]
+        ) else emptyList()) + ordoColors
     private val boundSwatches = mutableListOf<BoundSwatch>()
     private var boundRoot: View? = null
     private var boundPreview: ColorPreviewView? = null
@@ -92,16 +96,22 @@ open class AccentPreference @JvmOverloads constructor(
     }
 
     private val selected: String
-        get() = getPersistedString(
-            context.getString(
+        get() {
+            val default = context.getString(
                 if (followsOrdo) R.string.pref_default_value_app_accent else R.string.pref_default_value_accent
             )
-        )
+            // A colour of the user's own (CustomAccentPreference) restored on a device that cannot show it is Aurora.
+            return getPersistedString(default).takeIf { it != CustomAccent.VALUE || CustomAccent.isAvailable } ?: default
+        }
 
     override fun onAttached() {
         super.onAttached()
         summaryProvider = SummaryProvider<AccentPreference> {
-            names[values.indexOf(selected).coerceAtLeast(0)]
+            if (selected == CustomAccent.VALUE) {
+                context.getString(R.string.settings_accent_custom_title)
+            } else {
+                names[values.indexOf(selected).coerceAtLeast(0)]
+            }
         }
     }
 
@@ -121,11 +131,14 @@ open class AccentPreference @JvmOverloads constructor(
         val visualValue = pendingValue ?: selected
         val preview = holder.findViewById(R.id.accent_preview) as ColorPreviewView
         boundPreview = preview
-        val previewColor = if (isEnabled) {
+        val previewColor = if (isEnabled && visualValue != CustomAccent.VALUE) {
             colorForValue(visualValue)
         } else {
-            // The active theme already contains the wallpaper-derived accent.
-            context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+            // The active theme already contains the wallpaper-derived accent or the user's own colour. Ordo Musik's
+            // and Ordo Video's own colour (CustomAccentPreference) is not in this page's theme: shown as chosen.
+            sharedPreferences?.getString(key + "_custom_color", null)?.let { CustomAccent.parseHex(it) }
+                ?.takeIf { followsOrdo && isEnabled }
+                ?: context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         }
         preview.setAccent(previewColor, false)
         preview.alpha = if (isEnabled) 1f else DISABLED_ALPHA
@@ -139,7 +152,7 @@ open class AccentPreference @JvmOverloads constructor(
         )
         values.forEachIndexed { index, value ->
             val chosen = value == visualValue
-            val swatch = AccentSwatchView(context, ContextCompat.getColor(context, colors[index]), ringColor).apply {
+            val swatch = AccentSwatchView(context, colors[index], ringColor).apply {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 layoutParams = FrameLayout.LayoutParams(cell, cell, Gravity.CENTER)
                 setSelectedImmediately(chosen)
@@ -266,7 +279,7 @@ open class AccentPreference @JvmOverloads constructor(
     @ColorInt
     private fun colorForValue(value: String): Int {
         val index = values.indexOf(value).coerceAtLeast(0)
-        return ContextCompat.getColor(context, colors[index])
+        return colors[index]
     }
 
     override fun onSaveInstanceState(): Parcelable? {
