@@ -48,8 +48,7 @@
 Aktuelle Version 1.0.0 · [Release v1.0.0](https://github.com/BEKO2210/ordo/releases/tag/v1.0.0) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
-Ordo gibt es bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo). Die APK erscheint auch unter
-[Releases](https://github.com/BEKO2210/ordo/releases); du kannst Ordo auch [selbst bauen](#bauen).
+Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
 Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): Jedes Ziel hat einen Prüfbefehl und schließt sich selbst. Die Recherche hinter Musik- und Video-Player und dem geplanten PDF-Leser und den Editoren steht in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md).
 
 ## Ein Rundgang durch Ordo
