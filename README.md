@@ -14,6 +14,10 @@
 </p>
 
 <p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.beko2210.ordo"><img alt="Available on Google Play" height="44" src="https://img.shields.io/badge/Available%20on-Google%20Play-34A853?style=for-the-badge&logo=googleplay&logoColor=white"></a>
+</p>
+
+<p align="center">
 <!-- AUTO:badges -->
   <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.0"><img alt="release 1.0.0" src="https://img.shields.io/badge/release-1.0.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
