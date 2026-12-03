@@ -23,4 +23,9 @@ class StandardDirectoryListActivity : AppActivity() {
             }
         }
     }
+
+    companion object {
+        /** The row a hit of the settings search asks this page to scroll to and mark. */
+        const val EXTRA_HIGHLIGHT = "highlight"
+    }
 }

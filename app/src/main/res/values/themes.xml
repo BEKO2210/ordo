@@ -40,6 +40,7 @@
         <item name="buttonBarButtonStyle">@style/Widget.MaterialComponents.Button.TextButton.Dialog</item>
         <item name="materialCardViewStyle">@style/Widget.MaterialFiles.CardView</item>
         <item name="navigationViewStyle">@style/Widget.MaterialFiles.NavigationView</item>
+        <item name="dialogPreferenceStyle">@style/Preference.MaterialFiles.DialogPreference</item>
         <item name="switchPreferenceCompatStyle">@style/Preference.MaterialFiles.SwitchPreferenceCompat</item>
         <item name="textInputStyle">?textInputOutlinedStyle</item>
         <item name="minTouchTargetSize">0dp</item>
@@ -101,6 +102,7 @@
         <item name="buttonBarButtonStyle">@style/Widget.MaterialComponents.Button.TextButton.Dialog</item>
         <item name="materialCardViewStyle">@style/Widget.MaterialFiles.CardView</item>
         <item name="navigationViewStyle">@style/Widget.MaterialFiles.NavigationView</item>
+        <item name="dialogPreferenceStyle">@style/Preference.MaterialFiles.DialogPreference</item>
         <item name="switchPreferenceCompatStyle">@style/Preference.MaterialFiles.SwitchPreferenceCompat</item>
         <item name="textInputStyle">?textInputOutlinedStyle</item>
         <item name="minTouchTargetSize">0dp</item>
