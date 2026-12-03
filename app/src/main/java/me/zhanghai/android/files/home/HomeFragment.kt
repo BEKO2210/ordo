@@ -400,6 +400,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             }
             val (top, bottom) = homeScrollPadding(headerAtBottom, insets.top, insets.bottom, barHeight, scrollPaddingBottom)
             binding.scrollView.updatePadding(top = top, bottom = bottom + miniSpace)
+            clipScrollAboveMini()
             // Above the navigation bar and, with the search bar at the bottom, above that too.
             val miniParams = binding.miniPlayer.root.layoutParams as FrameLayout.LayoutParams
             val gutter = resources.getDimensionPixelSize(R.dimen.space_gutter)
@@ -433,6 +434,16 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         miniPlayer = MiniPlayer(requireContext(), viewLifecycleOwner.lifecycleScope, binding.miniPlayer, closable = true,
             onChanged = { updateMiniSpace() })
         mini.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateMiniSpace() }
+        binding.scrollView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> clipScrollAboveMini() }
+    }
+
+    // With the bar showing, the content ends above it: nothing peeks out between the bar and the screen edge. The top
+    // stays unclipped, the glass toolbar needs the content behind it.
+    private fun clipScrollAboveMini() {
+        val scroll = _binding?.scrollView ?: return
+        scroll.clipBounds = if (miniSpace > 0 && scroll.height > 0) {
+            android.graphics.Rect(0, 0, scroll.width, scroll.height - scroll.paddingBottom)
+        } else null
     }
 
     private fun updateMiniSpace() {
