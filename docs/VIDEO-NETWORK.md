@@ -48,7 +48,7 @@ wiederverwendet wird).
   höchstens 8 und je 4 MiB. SRT wird beim Senden zu WebVTT (Komma → Punkt, Stunden zweistellig, Positionsangaben und
   ASS-Tags wie `{\an8}` entfernt), Zeichensatz wie im Player (`TextCharset`: BOM, UTF-8, sonst die Codepage zur Sprache der Datei). Die erste Spur ist eingeschaltet.
 - **Fernbedienung:** Solange der Film auf dem Fernseher läuft, deckt eine Fläche den Player ab (TalkBack liest nur sie):
-  Gerät, Titel, Zustand, Zeit mit `PlayerSeekSlider` (erst halten, dann ziehen), −/+ Sprung (Weite und Symbol wie im
+  Gerät, Titel, Zustand, Zeit mit `PlayerSeekSlider` (Tippen springt, sonst erst halten, dann ziehen), −/+ Sprung (Weite und Symbol wie im
   Player), Abspielen/Pause, Leiser/Lauter in 20 Stufen (keine Regler) mit „Lautstärke 40 %“, die Lautstärketasten
   ebenso, und „Auf diesem Handy weiterschauen“. Im Querformat scrollt sie.
 - **Übergabe:** Handy → Fernseher an der aktuellen Stelle, das Handy pausiert. Fernseher → Handy an der Stelle des
