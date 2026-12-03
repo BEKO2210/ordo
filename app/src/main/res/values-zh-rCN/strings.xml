@@ -704,7 +704,11 @@
     <string name="file_job_vault_error_title">移至保险库时出错</string>
     <string name="file_job_vault_error_message_format">“%1$s”出现错误。\n%2$s</string>
     <string name="home_vault_summary_short">已加密</string>
-    <string name="home_backup_summary_short">USB 或云端</string>
+    <string name="home_cloud">云盘</string>
+    <string name="home_cloud_summary_short">打开应用</string>
+    <string name="home_cloud_title">云盘应用</string>
+    <string name="home_cloud_note">Ordo 只负责打开应用，无法查看你存在云端的文件。</string>
+    <string name="home_cloud_empty">Ordo 在此设备上没有找到云盘应用。Ordo 能识别 Google\u00A0Drive、OneDrive、Dropbox、Nextcloud、ownCloud、MEGA、pCloud、Proton\u00A0Drive 和 Box。安装其中任何一个后，它就会显示在这里。</string>
     <string name="home_vault_summary">受屏幕锁定保护</string>
     <string name="navigation_backup">备份</string>
     <string name="backup_title">备份</string>
