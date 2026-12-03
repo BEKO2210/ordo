@@ -1,10 +1,8 @@
-Ordo 1.0.1:
-• Suche in den Einstellungen
-• Eigene Akzentfarbe und neues Orange
-• Cloud-Kachel auf der Startseite öffnet deine Cloud-Apps
-• Schalter: „Endgültig löschen“ anbieten oder nur den Papierkorb
-• Kategorien und große Ordner öffnen drei- bis viermal schneller
-• Betrachter und Player: Datei direkt löschen
-• App-Liste mit Suche, schnellerer Start
+Ordo 1.0.2:
+• Musik und Video: Tippen auf die Zeitleiste springt an die Stelle
+• Mini-Player auf der Startseite und in der Dateiliste, mit Knopf zum Beenden
+• Video-Vorschaubilder bleiben beim Zurückscrollen stehen und sind nach dem ersten Laden sofort da
 
-Bisher, 1.0.0: Dateimanager, Musik- und Video-Player, Speicheranalyse, Papierkorb und Sicherung in einer App.
+Bisher:
+1.0.1: Suche in den Einstellungen, eigene Akzentfarbe, Cloud-Kachel, schnellere Listen.
+1.0.0: Dateimanager, Musik- und Video-Player, Speicheranalyse, Papierkorb und Sicherung in einer App.
