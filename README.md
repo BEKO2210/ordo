@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.0"><img alt="release 1.0.0" src="https://img.shields.io/badge/release-1.0.0-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.1"><img alt="release 1.0.1" src="https://img.shields.io/badge/release-1.0.1-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -30,26 +30,27 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/en/home.png" width="24%" alt="Home screen with recent files, categories, vault and backup">
+  <img src="docs/screenshots/en/home.png" width="24%" alt="Home screen with recent files, categories, vault and cloud apps">
   <img src="docs/screenshots/en/ai.png" width="24%" alt="AI command with preview: move 9 photos, dark">
   <img src="docs/screenshots/en/library-albums-dark.png" width="24%" alt="Ordo Music: albums as a grid of covers, dark">
   <img src="docs/screenshots/en/player-dark.png" width="24%" alt="Music player with cover art and controls, dark">
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.0.0**
-> - File manager, music player and video player in one app
-> - Free, no ads, no tracking, open source
-> - Pictures, Videos and other categories keep their own view and sorting
-> - Image viewer no longer stalls on slow storage
-> - Music library finds audiobooks and podcasts
-> - English, German, Simplified and Traditional Chinese
+> **New in 1.0.1**
+> - Search in the settings
+> - Your own accent color, plus a new orange
+> - Cloud tile on the home screen opens your cloud apps
+> - Switch: offer “Delete permanently” or the trash only
+> - Categories and large folders open three to four times faster
+> - Viewer and players: delete the file directly
+> - App list with search, faster start
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.0.0 · [release v1.0.0](https://github.com/BEKO2210/ordo/releases/tag/v1.0.0) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.0.1 · [release v1.0.1](https://github.com/BEKO2210/ordo/releases/tag/v1.0.1) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
@@ -143,7 +144,7 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
 
 ### Make it yours
 
-- Ordo's own colours in five accents, or your wallpaper's colours (Android 12 and later)
+- Ordo's own colours in six accents, or a colour of your own or your wallpaper's colours (both Android 12 and later)
 - Light, dark and true black; motion full, subtle or off
 - Eight icon colours for Ordo's app icon, Ordo Music and Ordo Video, with a live preview
 
@@ -282,7 +283,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 **Make it yours**
 
-- Five accent colors or your wallpaper’s colors; light, dark and true black
+- Six accent colors, your own color or your wallpaper’s colors; light, dark and true black
 - Optional own “Ordo Music” and “Ordo Video” icons on your home screen
 <!-- /AUTO:features -->
 
@@ -301,6 +302,9 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
   while loading and ends with a check; "Refresh" in the menu does the same without the gesture
 - One slim glass bar: side menu, search, AI command and options in a single row, at the top or at the bottom
 - The same side menu on the home screen and in the file list: storage, folders, bookmarks and all tools
+- A Cloud tile on the home screen lists the cloud apps installed on the device (Google Drive, OneDrive, Dropbox,
+  Nextcloud, ownCloud, MEGA, pCloud, Proton Drive, Box) and opens the one you tap. Ordo only starts the app: it
+  has no cloud access of its own. Backup is opened from the side menu or the settings
 - In the file list the bar with side menu, search, sorting and options stays in place while the list scrolls
 - Search by name or by text inside files, with regular expressions if you need them
 - List or grid in three sizes, for all folders or just one
@@ -308,7 +312,9 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 **Tidy up**
 
-- Trash: deleted files can be restored for 30 days
+- Trash: deleted files can be restored for 30 days. The delete question offers “Move to trash” and “Delete
+  permanently”; a switch in the settings hides the permanent choice. If a file can’t be moved to the trash, you
+  can still delete it permanently
 - Storage analysis for internal storage, SD cards and USB drives. While it scans, a ring fills with the file types
   it finds and the numbers count up; at the end the ring becomes the chart of the overview. The overview shows your
   files, system and free space, your files by type as a ring you can tap, what is safe to free, suggestions you can
@@ -319,7 +325,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
   count as safe to free. Empty folders are worth a look; hidden ones, those in `Android` and standard folders such
   as Music are never listed. Nothing is deleted without your tap, and deleting goes to the trash. Tablets use the
   full width: two columns of cards, rows side by side
-- App manager: see installed apps, save their APK, uninstall
+- App manager: see installed apps, search them by name or package name, save their APK, uninstall
 
 **Work with files**
 
@@ -390,13 +396,15 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 **Make it yours** – in Settings › Appearance
 
-- Ordo's own colours on every phone, in five accents, or your wallpaper's colours (Android 12 and later)
+- Ordo's own colours on every phone, in six accents, or a colour of your own or your wallpaper's colours (both Android 12 and later)
 - Light, dark and true black; motion full, subtle or off
 - Night mode, Motion and Home search bar use visual choice panels with a preview pictogram instead of plain radio lists
 - Menus, dialogs, colour choices and the nine settings pictograms move together; Settings › Appearance › Motion
   (Full – all effects, Subtle – transitions only or Off) controls all of it, and Android's Remove animations switch
   always takes priority
 - The home search bar at the top or at the bottom, within thumb reach
+- A search in the settings finds a setting by its title or description on every settings page, and a tap opens that
+  page with the setting marked
 - Eight icon colours for Ordo's own app icon, Ordo Music and Ordo Video, under Settings › Built-in apps › Icon colours
 - With files selected, the actions sit in a bar at the bottom; its "More" menu opens right above it, next to the thumb
 
@@ -529,7 +537,7 @@ Run the unit tests with:
 ```
 
 <!-- AUTO:tests -->
-Device tests: 55 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 16 read-only (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 39 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`). Unit tests: 173 test classes in `app/src/test`.
+Device tests: 58 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 17 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 41 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`). Unit tests: 180 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Roadmap

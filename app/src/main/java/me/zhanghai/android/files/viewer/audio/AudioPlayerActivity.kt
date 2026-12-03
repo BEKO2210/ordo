@@ -65,6 +65,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.common.util.concurrent.ListenableFuture
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -86,6 +87,10 @@ import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.audio.lyrics.Lyrics
 import me.zhanghai.android.files.viewer.audio.lyrics.LyricsRepository
+import me.zhanghai.android.files.viewer.confirmDeleteDialog
+import me.zhanghai.android.files.viewer.deletablePath
+import me.zhanghai.android.files.viewer.deleteViewerFile
+import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.util.startActivitySafe
 
 /**
@@ -263,6 +268,9 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 currentFilePath()?.let {
                     editTagsLauncher.launch(MusicTagEditorActivity.createIntent(this, listOf(it)))
                 }
+                true
+            } else if (item.itemId == R.id.actionDelete) {
+                confirmDelete()
                 true
             } else if (item.itemId == R.id.actionOutput) {
                 // Android 6–10 has no system output picker; connecting a Bluetooth speaker is the next best thing.
@@ -563,6 +571,48 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             ?.let { runCatching { java.net.URI.create(it) }.getOrNull() }
             ?.takeIf { it.scheme == "file" }?.path
 
+    /**
+     * "Delete": the file list's question. The song leaves the queue first, so the service lets go of the file; then
+     * the next song plays, or the player closes after the last one. A failed delete shows why and puts the song back,
+     * paused where it was.
+     */
+    private fun confirmDelete() {
+        val mediaId = controller?.currentMediaItem?.mediaId ?: return
+        val path = deletablePath(mediaId) ?: return
+        controller?.pause()
+        confirmDeleteDialog(this, path) { permanently -> deleteCurrent(mediaId, path, permanently) }.show()
+    }
+
+    private fun deleteCurrent(mediaId: String, path: Path, permanently: Boolean) {
+        val player = controller?.takeIf { it.currentMediaItem?.mediaId == mediaId } ?: return
+        val index = player.currentMediaItemIndex
+        val position = player.currentPosition
+        val hasNext = player.hasNextMediaItem()
+        player.removeMediaItem(index)
+        lifecycleScope.launch {
+            try {
+                deleteViewerFile(path, permanently)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
+                controller?.let {
+                    it.addMediaItem(index, AudioPlaybackService.mediaItem(mediaId))
+                    it.seekTo(index, position)
+                }
+                if (permanently) {
+                    Toast.makeText(this@AudioPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
+                } else {
+                    trashFailedDialog(this@AudioPlayerActivity, path, e.toString()) {
+                        deleteCurrent(mediaId, path, true)
+                    }.show()
+                }
+                return@launch
+            }
+            if (hasNext) controller?.play() else finish()
+        }
+    }
+
     private fun showFavorite() {
         binding.toolbar.menu.findItem(R.id.actionFavorite)?.apply {
             isVisible = favoritePath != null
@@ -574,6 +624,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     private fun updateUi(player: Player) {
         val filePath = currentFilePath()
         binding.toolbar.menu.findItem(R.id.actionEditTags)?.isVisible = filePath != null
+        binding.toolbar.menu.findItem(R.id.actionDelete)?.isVisible =
+            deletablePath(player.currentMediaItem?.mediaId) != null
         if (filePath != favoritePath) {
             favoritePath = filePath
             favorite = false

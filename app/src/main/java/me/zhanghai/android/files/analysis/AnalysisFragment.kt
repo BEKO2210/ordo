@@ -54,6 +54,7 @@ import me.zhanghai.android.files.file.isPdf
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.OpenFileActivity
+import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.getColorByAttr
@@ -439,8 +440,12 @@ class AnalysisFragment : Fragment() {
         val emptyPaths = files.filter { it in emptyFolders }.map { it.path }.toSet()
         val filePaths = files.map { it.path }.filter { it !in emptyPaths }
         val paths = filePaths.map { Paths.get(it) }
-        // Empty folders are removed outright (nothing to restore); the files beside them still go to the trash.
-        val toTrash = paths.isNotEmpty() && Trash.isEnabled && paths.all { Trash.canTrash(it) }
+        // Empty folders alone are removed outright (nothing to restore). Beside files that go to the trash they go
+        // there too: the question says "Move to trash", so nothing in the selection may be deleted for good.
+        val emptyFolderPaths = emptyPaths.map { Paths.get(it) }
+        val toTrash = paths.isNotEmpty() &&
+            Trash.deleteOffer(paths + emptyFolderPaths) != DeleteOffer.PERMANENT
+        val jobPaths = if (toTrash) paths + emptyFolderPaths else paths
         // Empty folders have no size to tell; the message names them as folders.
         val folders = files.all { it in emptyFolders }
         MaterialAlertDialogBuilder(context)
@@ -458,10 +463,10 @@ class AnalysisFragment : Fragment() {
                 if (toTrash) R.string.trash_move_action else R.string.trash_delete_permanently_action
             ) { _, _ ->
                 viewLifecycleOwner.lifecycleScope.launch {
-                    val deletedEmpty = withContext(Dispatchers.IO) {
+                    val deletedEmpty = if (toTrash) emptyPaths else withContext(Dispatchers.IO) {
                         emptyPaths.filterTo(mutableSetOf(), StorageAnalysis::deleteIfStillEmpty)
                     }
-                    if (paths.isNotEmpty()) FileJobService.delete(paths, context)
+                    if (jobPaths.isNotEmpty()) FileJobService.delete(jobPaths, context)
                     viewModel.removeDeleted(deletedEmpty + filePaths)
                     // The lists follow once the view model has updated them; the selection bar goes at once.
                     updateSelection()

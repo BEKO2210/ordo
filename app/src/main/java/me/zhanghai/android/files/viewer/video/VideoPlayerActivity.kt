@@ -77,6 +77,7 @@ import java.util.UUID
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -96,6 +97,10 @@ import me.zhanghai.android.files.viewer.video.cast.VideoCastSession
 import me.zhanghai.android.files.viewer.video.network.VideoNetworkPlayback
 import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
+import me.zhanghai.android.files.viewer.confirmDeleteDialog
+import me.zhanghai.android.files.viewer.deletablePath
+import me.zhanghai.android.files.viewer.deleteViewerFile
+import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.ui.Motion
@@ -817,6 +822,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             R.id.actionMore -> VideoMoreSheet.show(this, moreMenu)
             R.id.actionOpenWith -> openWithOtherApp()
             R.id.actionFileInfo -> showFileInfo()
+            R.id.actionDelete -> confirmDelete()
             R.id.actionCast -> showCastChooser()
             R.id.actionSound -> VideoSoundSheet.show(this)
             R.id.actionAudioTrack -> player?.let { VideoAudioTrackSheet.show(this, it, videoSound) }
@@ -1046,6 +1052,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             ?.let { name -> name.substringBeforeLast('.').ifEmpty { name } }
         binding.toolbar.title = title
         binding.playerView.contentDescription = title
+        moreMenu.findItem(R.id.actionDelete)?.isVisible = deletablePath(player.currentMediaItem?.mediaId) != null
         binding.playerView.keepScreenOn = player.isPlaying && Settings.VIDEO_KEEP_SCREEN_ON.valueCompat
         handler.removeCallbacks(progressUpdater)
         updateProgress()
@@ -1388,6 +1395,51 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         startActivitySafe(Intent.createChooser(view, null).putExtra(
             Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, VideoPlayerActivity::class.java))
         ))
+    }
+
+    /**
+     * "Delete": the file list's question. The player lets go of the file first; then the next video plays, or the
+     * player closes after the last one. A failed delete shows why and leaves the video paused where it was.
+     */
+    private fun confirmDelete() {
+        val mediaId = player?.currentMediaItem?.mediaId
+        val path = deletablePath(mediaId) ?: return
+        player?.pause()
+        confirmDeleteDialog(this, path) { permanently -> deleteCurrent(mediaId, path, permanently) }.show()
+    }
+
+    private fun deleteCurrent(mediaId: String?, path: Path, permanently: Boolean) {
+        val player = player?.takeIf { it.currentMediaItem?.mediaId == mediaId } ?: return
+        val index = player.currentMediaItemIndex
+        val hasNext = player.hasNextMediaItem()
+        player.stop()
+        lifecycleScope.launch {
+            try {
+                deleteViewerFile(path, permanently)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
+                player.prepare()
+                if (permanently) {
+                    Toast.makeText(this@VideoPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
+                } else {
+                    trashFailedDialog(this@VideoPlayerActivity, path, e.toString()) {
+                        deleteCurrent(mediaId, path, true)
+                    }.show()
+                }
+                return@launch
+            }
+            // No place is remembered for a file that is gone.
+            startTracking(null)
+            if (!hasNext) {
+                finish()
+                return@launch
+            }
+            player.removeMediaItem(index)
+            player.prepare()
+            player.play()
+        }
     }
 
     /**

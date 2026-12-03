@@ -13,6 +13,7 @@
     android:fitsSystemWindows="true">
 
     <me.zhanghai.android.files.ui.CoordinatorAppBarLayout
+        android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?colorAppBarSurface"
@@ -35,5 +36,31 @@
             android:id="@+id/preferenceContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/searchResults"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingTop="@dimen/list_vertical_padding"
+            android:paddingBottom="@dimen/list_vertical_padding"
+            android:scrollbars="vertical"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/searchEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:padding="@dimen/screen_edge_margin"
+            android:accessibilityLiveRegion="polite"
+            android:hyphenationFrequency="none"
+            android:drawablePadding="16dp"
+            android:gravity="center"
+            android:text="@string/settings_search_empty"
+            android:textAppearance="?textAppearanceListItem"
+            android:visibility="gone"
+            app:drawableTopCompat="@drawable/search_icon_control_normal_24dp"
+            app:drawableTint="?colorControlNormal" />
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

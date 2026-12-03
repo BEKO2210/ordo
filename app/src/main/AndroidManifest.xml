@@ -45,6 +45,22 @@
     <uses-sdk tools:overrideLibrary="rikka.shizuku.aidl,rikka.shizuku.api,rikka.shizuku.shared" />
 
     <!--
+      ~ The cloud storage apps the home page's Cloud tile can open (home/CloudApps.kt lists the same ones). Named
+      ~ here so the tile works by itself and does not lean on QUERY_ALL_PACKAGES, which is there for the app manager.
+      -->
+    <queries>
+        <package android:name="com.google.android.apps.docs" />
+        <package android:name="com.microsoft.skydrive" />
+        <package android:name="com.dropbox.android" />
+        <package android:name="com.nextcloud.client" />
+        <package android:name="com.owncloud.android" />
+        <package android:name="mega.privacy.android.app" />
+        <package android:name="com.pcloud.pcloud" />
+        <package android:name="me.proton.android.drive" />
+        <package android:name="com.box.android" />
+    </queries>
+
+    <!--
       ~ Samsung DeX requires explicitly setting android:resizeableActivity="true" for the app to be
       ~ resizable.
       ~ TODO: Remove this attribute once Samsung respects the default value for it.

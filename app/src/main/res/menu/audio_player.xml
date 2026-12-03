@@ -47,4 +47,12 @@
         app:iconTint="?colorControlNormal"
         android:visible="false"
         app:showAsAction="never" />
+    <!-- Only for Ordo's own files on a writable file system (deletablePath). -->
+    <item
+        android:id="@+id/actionDelete"
+        android:icon="@drawable/delete_icon_white_24dp"
+        android:title="@string/delete"
+        app:iconTint="?colorControlNormal"
+        android:visible="false"
+        app:showAsAction="never" />
 </menu>

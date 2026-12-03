@@ -704,7 +704,11 @@
     <string name="file_job_vault_error_title">移至保险库时出错</string>
     <string name="file_job_vault_error_message_format">“%1$s”出现错误。\n%2$s</string>
     <string name="home_vault_summary_short">已加密</string>
-    <string name="home_backup_summary_short">USB 或云端</string>
+    <string name="home_cloud">云盘</string>
+    <string name="home_cloud_summary_short">打开应用</string>
+    <string name="home_cloud_title">云盘应用</string>
+    <string name="home_cloud_note">Ordo 只负责打开应用，无法查看你存在云端的文件。</string>
+    <string name="home_cloud_empty">Ordo 在此设备上没有找到云盘应用。Ordo 能识别 Google\u00A0Drive、OneDrive、Dropbox、Nextcloud、ownCloud、MEGA、pCloud、Proton\u00A0Drive 和 Box。安装其中任何一个后，它就会显示在这里。</string>
     <string name="home_vault_summary">受屏幕锁定保护</string>
     <string name="navigation_backup">备份</string>
     <string name="backup_title">备份</string>
@@ -830,6 +834,8 @@
     <string name="settings_trash_title">回收站</string>
     <string name="settings_trash_enabled_title">将删除的文件移至回收站</string>
     <string name="settings_trash_enabled_summary">内部存储空间和 SD 卡上的文件可以恢复</string>
+    <string name="settings_trash_offer_permanent_title">提供“永久删除”</string>
+    <string name="settings_trash_offer_permanent_summary">额外显示不经回收站直接删除的按钮</string>
     <string name="settings_trash_retention_title">自动清空回收站</string>
     <string-array name="settings_trash_retention_entries">
         <item>7 天后</item>
@@ -862,6 +868,7 @@
     <string name="navigation_apps">应用</string>
     <string name="apps_title">应用</string>
     <string name="apps_empty">未找到应用</string>
+    <string name="apps_search_hint">搜索应用</string>
     <string name="apps_show_system">显示系统应用</string>
     <string name="apps_item_description_format">%1$s\n%2$s</string>
     <string name="apps_open">打开</string>

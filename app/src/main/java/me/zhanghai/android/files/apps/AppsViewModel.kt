@@ -15,6 +15,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import java.io.File
 import java.text.Collator
+import java.text.Normalizer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -43,6 +44,15 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
     var showSystemApps = false
         private set
 
+    // Null until the first load ends, so that a query set before it does not show the empty state.
+    private var loadedApps: List<AppEntry>? = null
+
+    var query = ""
+        set(value) {
+            field = value
+            publish()
+        }
+
     private var loadJob: Job? = null
 
     init {
@@ -54,12 +64,17 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
         reload()
     }
 
+    private fun publish() {
+        val apps = loadedApps ?: return
+        _apps.value = apps.filter { matchesQuery(it.label, it.packageName, query) }
+    }
+
     fun reload() {
         val packageManager = getApplication<Application>().packageManager
         val showSystemApps = showSystemApps
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            _apps.value = withContext(Dispatchers.IO) {
+            loadedApps = withContext(Dispatchers.IO) {
                 val collator = Collator.getInstance()
                 @Suppress("DEPRECATION")
                 packageManager.getInstalledApplications(0)
@@ -79,6 +94,7 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
                     }
                     .sortedWith { a, b -> collator.compare(a.label, b.label) }
             }
+            publish()
         }
     }
 
@@ -112,6 +128,17 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         const val BACKUP_DIRECTORY_NAME = "Ordo APKs"
+
+        private val MARKS = Regex("\\p{Mn}+")
+
+        private fun fold(text: String): String =
+            MARKS.replace(Normalizer.normalize(text, Normalizer.Form.NFD), "").lowercase()
+
+        // The label matches without case and accents ("uber" finds "Über"), the package name without case.
+        fun matchesQuery(label: String, packageName: String, query: String): Boolean {
+            val text = query.trim()
+            return text.isEmpty() || fold(text) in fold(label) || packageName.contains(text, true)
+        }
 
         fun backupFileName(label: String, versionName: String?): String {
             val name = if (versionName.isNullOrBlank()) label else "$label $versionName"

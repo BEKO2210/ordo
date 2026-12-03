@@ -124,7 +124,8 @@ abstract class RootableFileSystemProvider(
         callRootable(path, path2, true, true, isAttributeAccess = true) { isSameFile(path, path2) }
 
     @Throws(IOException::class)
-    override fun isHidden(path: Path): Boolean = callRootable(path, true) { isHidden(path) }
+    // Hidden is a question about the name, the file is never touched: nothing to decide between local and root.
+    override fun isHidden(path: Path): Boolean = localProvider.isHidden(path)
 
     @Throws(IOException::class)
     override fun getFileStore(path: Path): FileStore = localProvider.getFileStore(path)

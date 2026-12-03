@@ -1,7 +1,10 @@
-Ordo 1.0 – die erste öffentliche Version:
-• Dateimanager, Musik-Player und Video-Player in einer App
-• Kostenlos, ohne Werbung, ohne Tracking, quelloffen
-• Bilder, Videos und andere Kategorien behalten eigene Ansicht und Sortierung
-• Bildbetrachter hängt nicht mehr bei langsamem Speicher
-• Musik-Bibliothek findet Hörbücher und Podcasts
-• Deutsch, Englisch, Chinesisch (vereinfacht und traditionell)
+Ordo 1.0.1:
+• Suche in den Einstellungen
+• Eigene Akzentfarbe und neues Orange
+• Cloud-Kachel auf der Startseite öffnet deine Cloud-Apps
+• Schalter: „Endgültig löschen“ anbieten oder nur den Papierkorb
+• Kategorien und große Ordner öffnen drei- bis viermal schneller
+• Betrachter und Player: Datei direkt löschen
+• App-Liste mit Suche, schnellerer Start
+
+Bisher, 1.0.0: Dateimanager, Musik- und Video-Player, Speicheranalyse, Papierkorb und Sicherung in einer App.

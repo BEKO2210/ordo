@@ -80,7 +80,6 @@ form_to() { local _; above_bar "$@" && return 0; for _ in 1 2 3 4 5 6 7 8; do fo
 form_top() { local _; for _ in 1 2 3 4 5 6 7 8; do above_bar restoreRow && return 0; form_swipe down || return 1; done; }
 ADD="Ordner hinzufügen|Add folder"
 
-open_backup() { scroll_to backupCard 4 scrollView >/dev/null; ui tap backupCard >/dev/null; sleep 2.5; guard; }
 
 launch
 open_backup

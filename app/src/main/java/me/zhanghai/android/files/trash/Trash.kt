@@ -41,6 +41,19 @@ class TrashEntry(
         get() = originalPath.substringAfterLast('/')
 }
 
+/** What a delete question offers. */
+enum class DeleteOffer { TRASH, TRASH_OR_PERMANENT, PERMANENT }
+
+/**
+ * The one decision behind every delete question that can use the trash (file list, viewers). What can't go to the
+ * trash is always deleted permanently, whatever the setting says: otherwise it could not be deleted at all.
+ */
+fun deleteOffer(trashEnabled: Boolean, canTrash: Boolean, offerPermanent: Boolean): DeleteOffer = when {
+    !trashEnabled || !canTrash -> DeleteOffer.PERMANENT
+    offerPermanent -> DeleteOffer.TRASH_OR_PERMANENT
+    else -> DeleteOffer.TRASH
+}
+
 object Trash {
     const val DIRECTORY_NAME = ".OrdoTrash"
     const val INFO_SUFFIX = ".info"
@@ -51,6 +64,8 @@ object Trash {
     private val ROOT_REGEX = Regex(
         "^(/storage/emulated/\\d+|/storage/(?!emulated/|self/)[^/]+)/.+", RegexOption.DOT_MATCHES_ALL
     )
+
+    private val PRIMARY_ALIASES = listOf("/sdcard", "/mnt/sdcard", "/storage/self/primary")
 
     val isEnabled: Boolean
         get() = Settings.TRASH_ENABLED.valueCompat
@@ -72,7 +87,35 @@ object Trash {
         path.split('/').drop(1).none { it.isEmpty() || it == "." || it == ".." } &&
             rootOf(path) == root
 
-    fun canTrash(path: Path): Boolean = path.isLinuxPath && rootOf(path.toString()) != null
+    /** "/sdcard/a" as "<primaryRoot>/a". Only these fixed names are resolved, never a symlink inside a volume. */
+    fun resolveAlias(path: String, primaryRoot: String): String {
+        val alias = PRIMARY_ALIASES.firstOrNull { path.startsWith("$it/") } ?: return path
+        return primaryRoot + path.substring(alias.length)
+    }
+
+    // A file reached through an alias of the primary volume is trashed and recorded under its real path, so
+    // restoring puts it back there. An alias that does not lead to that volume on this device stays as it is.
+    @Suppress("DEPRECATION")
+    private fun realPath(path: Path): Path {
+        val pathString = path.toString()
+        val primaryRoot = Environment.getExternalStorageDirectory().path
+        val resolved = resolveAlias(pathString, primaryRoot)
+        if (!path.isLinuxPath || resolved == pathString) {
+            return path
+        }
+        val alias = pathString.substring(0, pathString.length - (resolved.length - primaryRoot.length))
+        val isPrimary = try {
+            File(alias).canonicalPath == File(primaryRoot).canonicalPath
+        } catch (e: IOException) {
+            false
+        }
+        return if (isPrimary) path.fileSystem.getPath(resolved) else path
+    }
+
+    fun canTrash(path: Path): Boolean = path.isLinuxPath && rootOf(realPath(path).toString()) != null
+
+    fun deleteOffer(paths: Iterable<Path>): DeleteOffer =
+        deleteOffer(isEnabled, isEnabled && paths.all(::canTrash), Settings.TRASH_OFFER_PERMANENT.valueCompat)
 
     fun filesDir(root: String): File = File(root, "$DIRECTORY_NAME/files")
 
@@ -99,6 +142,7 @@ object Trash {
     /** Returns where the file now lives in the trash; its file name is the entry id. */
     @Throws(IOException::class)
     fun moveToTrash(path: Path): Path {
+        val path = realPath(path)
         val trashPath = prepare(path)
         try {
             path.moveTo(trashPath, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
