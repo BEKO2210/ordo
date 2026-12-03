@@ -158,7 +158,11 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.databinding.MusicMiniPlayerBinding
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
+import me.zhanghai.android.files.viewer.audio.MiniPlayer
+import me.zhanghai.android.files.viewer.audio.miniPlayerLift
+import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 
@@ -346,6 +350,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             view.updatePadding(left = insets.left, right = insets.right, bottom = insets.bottom)
             windowInsets
         }
+        setUpMiniPlayer(selectionBar)
         val contentLayoutInitialPaddingBottom = binding.contentLayout.paddingBottom
         binding.appBarLayout.addOnOffsetChangedListener { _, verticalOffset ->
             binding.contentLayout.updatePaddingRelative(
@@ -395,9 +400,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
         )
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
-        binding.recyclerView.setOnApplyWindowInsetsListener(
-            ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)
-        )
+        val scrollingInsetsListener = ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)
+        listPaddingBottom = binding.recyclerView.paddingBottom
+        binding.recyclerView.setOnApplyWindowInsetsListener { view, insets ->
+            scrollingInsetsListener.onApplyWindowInsets(view, insets).also {
+                listPaddingBottom = view.paddingBottom
+                view.updatePadding(bottom = listPaddingBottom + miniListExtra)
+            }
+        }
         binding.speedDialView.inflate(R.menu.file_list_speed_dial)
         binding.speedDialView.setOnActionSelectedListener {
             when (it.id) {
@@ -532,6 +542,80 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        miniPlayer?.start()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        miniPlayer?.stop()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        miniPlayer = null
+        miniBinding = null
+    }
+
+    // What plays now: the bar above the system bar, the selection bar and the speed dial's button, with room for it
+    // under the list's last row.
+    private var miniPlayer: MiniPlayer? = null
+    private var miniBinding: MusicMiniPlayerBinding? = null
+    private var miniInsets = androidx.core.graphics.Insets.NONE
+    private var miniBaseBottom = 0
+    private var miniBaseSide = 0
+    private var listPaddingBottom = 0
+    private var miniListExtra = 0
+
+    private fun setUpMiniPlayer(selectionBar: View) {
+        val mini = MusicMiniPlayerBinding.bind(requireView().findViewById(R.id.miniPlayer))
+        miniBinding = mini
+        val params = mini.root.layoutParams as ViewGroup.MarginLayoutParams
+        miniBaseBottom = params.bottomMargin
+        miniBaseSide = resources.getDimensionPixelSize(R.dimen.screen_edge_margin)
+        miniPlayer = MiniPlayer(requireContext(), viewLifecycleOwner.lifecycleScope, mini, closable = true,
+            onChanged = { updateMiniPlacement() })
+        ViewCompat.setOnApplyWindowInsetsListener(mini.root) { _, windowInsets ->
+            miniInsets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            updateMiniPlacement()
+            windowInsets
+        }
+        val onLayout = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateMiniPlacement() }
+        mini.root.addOnLayoutChangeListener(onLayout)
+        selectionBar.addOnLayoutChangeListener(onLayout)
+        binding.speedDialView.addOnLayoutChangeListener(onLayout)
+    }
+
+    private fun updateMiniPlacement() {
+        val mini = miniBinding?.root ?: return
+        val selectionBar = view?.findViewById<View>(R.id.selectionBar) ?: return
+        val params = mini.layoutParams as ViewGroup.MarginLayoutParams
+        val lift = miniPlayerLift(miniInsets.bottom, selectionBar.height, selectionBar.isVisible)
+        // The speed dial's button sits at the end edge; the bar ends before it.
+        val speedDial = binding.speedDialView
+        val fabSpace = if (speedDial.isVisible && speedDial.width > 0) {
+            speedDial.width + (speedDial.layoutParams as ViewGroup.MarginLayoutParams).marginEnd
+        } else 0
+        val start = miniBaseSide + miniInsets.left
+        val end = miniBaseSide + miniInsets.right + fabSpace
+        val bottom = miniBaseBottom + lift
+        if (params.bottomMargin != bottom || params.marginStart != start || params.marginEnd != end) {
+            params.bottomMargin = bottom
+            params.marginStart = start
+            params.marginEnd = end
+            mini.layoutParams = params
+        }
+        val space = miniPlayerSpace(mini.isVisible, mini.height, params.topMargin, miniBaseBottom)
+        val extra = if (space > 0) space + lift - miniInsets.bottom else 0
+        if (extra != miniListExtra) {
+            miniListExtra = extra
+            binding.recyclerView.updatePadding(bottom = listPaddingBottom + extra)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
 
@@ -560,6 +644,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             try {
                 if (!withContext(Dispatchers.IO) { RateOrdo.isDueNow(appContext) }) return@launch
                 Snackbar.make(binding.contentLayout, R.string.rate_hint_text, Snackbar.LENGTH_LONG)
+                    .apply { miniBinding?.root?.takeIf { it.isVisible }?.let { anchorView = it } }
                     .setAction(R.string.rate_hint_action) { RateOrdo.openStore(requireContext()) }
                     .show()
                 withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { RateOrdo.markShown(appContext) }
@@ -1195,6 +1280,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         selectionBar.isVisible = menu != null
         binding.speedDialView.isVisible = menu == null && !isVirtualList
+        updateMiniPlacement()
         if (menu == null) {
             return
         }

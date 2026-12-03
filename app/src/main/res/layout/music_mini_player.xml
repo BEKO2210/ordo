@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- What plays now: cover, title, artist, play/pause, next and a thin progress line. Tapping it opens the player.
-     On wide screens the code caps its width and centres it. -->
+     On wide screens the code caps its width and centres it. Home and the file list show it with a close button. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -81,6 +81,17 @@
                 android:background="?selectableItemBackgroundBorderless"
                 android:contentDescription="@string/audio_player_next"
                 android:src="@drawable/skip_next_icon_24dp"
+                app:tint="?colorOnSurface" />
+
+            <!-- Only on home and in the file list (the code shows it there instead of Next): stops playback. -->
+            <ImageButton
+                android:id="@+id/close"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?selectableItemBackgroundBorderless"
+                android:contentDescription="@string/music_mini_player_close"
+                android:src="@drawable/close_icon_white_24dp"
+                android:visibility="gone"
                 app:tint="?colorOnSurface" />
         </LinearLayout>
 

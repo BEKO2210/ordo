@@ -260,6 +260,7 @@ class AudioPlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         // The application context already resolved its preferences folder; the service's own would check it on the
         // main thread again.
         stateStore = PlaybackStateStore(applicationContext)
@@ -380,6 +381,7 @@ class AudioPlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        isRunning = false
         // Ends casting first, so the session holds the local player again when it is released.
         CastManager.detach()
         if (::hiRes.isInitialized) hiRes.onChanged = null
@@ -761,6 +763,11 @@ class AudioPlaybackService : MediaSessionService() {
     }
 
     companion object {
+        /** True from onCreate to onDestroy: lets a screen ask whether a session exists without starting the service. */
+        @Volatile
+        var isRunning = false
+            private set
+
         private const val POSITION_SAVE_INTERVAL_MS = 5_000L
         private const val SLEEP_UPDATE_INTERVAL_MS = 250L
 
