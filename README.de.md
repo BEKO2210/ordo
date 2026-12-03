@@ -34,13 +34,13 @@
 
 <!-- AUTO:new -->
 > **Neu in 1.0.1**
+> - Suche in den Einstellungen
+> - Eigene Akzentfarbe und neues Orange
+> - Cloud-Kachel auf der Startseite öffnet deine Cloud-Apps
+> - Schalter: „Endgültig löschen“ anbieten oder nur den Papierkorb
 > - Kategorien und große Ordner öffnen drei- bis viermal schneller
-> - Gelöschte Dateien verschwinden sofort aus der Liste
-> - Bildbetrachter: Papierkorb oder endgültig löschen
-> - Video- und Musik-Player: die laufende Datei löschen
-> - App-Liste: Suche nach Namen
-> - Schnellerer Start
-> - Fragt nur noch einmal nach Benachrichtigungen
+> - Betrachter und Player: Datei direkt löschen
+> - App-Liste mit Suche, schnellerer Start
 <!-- /AUTO:new -->
 
 ## Stand

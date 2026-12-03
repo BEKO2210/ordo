@@ -34,13 +34,13 @@
 
 <!-- AUTO:new -->
 > **New in 1.0.1**
+> - Search in the settings
+> - Your own accent color, plus a new orange
+> - Cloud tile on the home screen opens your cloud apps
+> - Switch: offer “Delete permanently” or the trash only
 > - Categories and large folders open three to four times faster
-> - A deleted file leaves the list at once
-> - Image viewer: choose between trash and permanent delete
-> - Video and music player: delete the file you are playing
-> - App list: search by name
-> - Faster start
-> - Asks for notifications only once
+> - Viewer and players: delete the file directly
+> - App list with search, faster start
 <!-- /AUTO:new -->
 
 ## Status
@@ -280,7 +280,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 **Make it yours**
 
-- Five accent colors or your wallpaper’s colors; light, dark and true black
+- Six accent colors, your own color or your wallpaper’s colors; light, dark and true black
 - Optional own “Ordo Music” and “Ordo Video” icons on your home screen
 <!-- /AUTO:features -->
 
