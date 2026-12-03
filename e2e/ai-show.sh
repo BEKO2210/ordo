@@ -23,9 +23,12 @@ wake
 a logcat -b crash -c
 a shell am force-stop "$PKG"
 # A release build has no DebugAiActivity: then there is nothing to test here.
-if a shell am start -W -n "$PKG/$DEBUG" --ez show_design false 2>&1 | grep -q "does not exist"; then
+# Asked from the package flags before anything is started: on the beta build the "does not exist" answer of "am start"
+# was not recognised, the suite aborted and the farm took the device out (1.0.1, 03.12.2026).
+if ! a shell dumpsys package "$PKG" | grep -qE "pkgFlags=\[.* DEBUGGABLE "; then
     echo "SKIP: not a debug build (no DebugAiActivity)"; exit 0
 fi
+a shell am start -W -n "$PKG/$DEBUG" --ez show_design false >/dev/null 2>&1
 a shell "rm -rf $DIR; mkdir -p $DIR && dd if=/dev/zero of=$DIR/big_ordoe2e.mp4 bs=1024 count=2048 2>/dev/null &&
     dd if=/dev/zero of=$DIR/small_ordoe2e.mp4 bs=1024 count=10 2>/dev/null && echo note > $DIR/keep_ordoe2e.txt"
 

@@ -1,10 +1,8 @@
-Ordo 1.0.1:
-• Search in the settings
-• Your own accent color, plus a new orange
-• Cloud tile on the home screen opens your cloud apps
-• Switch: offer “Delete permanently” or the trash only
-• Categories and large folders open three to four times faster
-• Viewer and players: delete the file directly
-• App list with search, faster start
+Ordo 1.0.2:
+• Music and video: tap the seek bar to jump to that position
+• Mini player on the home screen and in the file list, with a button to stop
+• Video thumbnails stay in place when you scroll back and appear at once after the first load
 
-So far, 1.0.0: file manager, music and video player, storage analysis, trash and backup in one app.
+So far:
+1.0.1: search in settings, your own accent color, cloud tile, faster lists.
+1.0.0: file manager, music and video player, storage analysis, trash and backup in one app.

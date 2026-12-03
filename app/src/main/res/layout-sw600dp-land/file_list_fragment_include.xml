@@ -43,6 +43,8 @@
 
                     <include layout="@layout/file_list_fragment_content_include" />
 
+                    <include layout="@layout/file_list_fragment_mini_player_include" />
+
                     <include layout="@layout/file_list_fragment_selection_bar_include" />
                 </FrameLayout>
             </me.zhanghai.android.files.ui.PersistentDrawerLayout>

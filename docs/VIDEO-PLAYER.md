@@ -47,7 +47,7 @@ Knopf nicht.
   fehlt auch dort. Alle Blätter des Players nutzen dasselbe Gerüst `KlangSheet` (Griff, Kopfzeile mit Akzent-Symbol
   und Schließen, Karten, gleich breite Auswahlknöpfe in ausgewogenen Reihen, keine Fensteranimation ohne Bewegung);
   Tempo und Schlaf-Timer zeigen die Bilder des Musik-Klangblatts (Pendel, Mondbogen). Mitte −10 s · Abspielen/Pause · +10 s. Unten Zeit (Tippen wechselt zur Restzeit) · `PlayerSeekSlider`
-  (erst 150 ms still halten greift) · Dauer, darunter Tempo, Bildformat, Sperre, Drehen (Handy), vorheriges und
+  (Tippen springt an die Stelle, Wischen nicht; 150 ms still halten greift zum Ziehen) · Dauer, darunter Tempo, Bildformat, Sperre, Drehen (Handy), vorheriges und
   nächstes Video.
 - Größen kommen aus den Musik-Player-Maßen (`audio_player_*`), die auf Tablets schon wachsen (Play 88 dp, sonst
   56–64 dp); jede Taste hat mindestens 48 × 48 dp. Eine eigene `layout-sw600dp`-Datei braucht es dafür nicht.

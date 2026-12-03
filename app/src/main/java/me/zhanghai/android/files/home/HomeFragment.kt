@@ -34,6 +34,8 @@ import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import me.zhanghai.android.files.viewer.audio.MiniPlayer
+import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -180,6 +182,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         binding.assistantButton.setOnClickListener {
             CommandSheetFragment().show(childFragmentManager, CommandSheetFragment.TAG)
         }
+        setUpMiniPlayer()
         setUpGlassToolbar()
         // The same side menu as in the file list; its storages and folders open there.
         val navigationFragment = childFragmentManager.findFragmentById(R.id.navigationFragment)
@@ -396,7 +399,18 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 binding.toolbarBlur.updatePadding(top = insets.top, bottom = 0)
             }
             val (top, bottom) = homeScrollPadding(headerAtBottom, insets.top, insets.bottom, barHeight, scrollPaddingBottom)
-            binding.scrollView.updatePadding(top = top, bottom = bottom)
+            binding.scrollView.updatePadding(top = top, bottom = bottom + miniSpace)
+            clipScrollAboveMini()
+            // Above the navigation bar and, with the search bar at the bottom, above that too.
+            val miniParams = binding.miniPlayer.root.layoutParams as FrameLayout.LayoutParams
+            val gutter = resources.getDimensionPixelSize(R.dimen.space_gutter)
+            val lift = miniBaseBottom + insets.bottom + if (headerAtBottom) barHeight else 0
+            if (miniParams.bottomMargin != lift || miniParams.marginStart != gutter) {
+                miniParams.bottomMargin = lift
+                miniParams.marginStart = gutter
+                miniParams.marginEnd = gutter
+                binding.miniPlayer.root.layoutParams = miniParams
+            }
             binding.swipeRefreshLayout.setProgressViewOffset(true, top, top + refreshDistance)
         }
         ViewCompat.setOnApplyWindowInsetsListener(binding.content) { _, windowInsets ->
@@ -407,6 +421,38 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         Settings.HOME_HEADER_POSITION.observe(viewLifecycleOwner) {
             applyHeaderPosition(it == HEADER_POSITION_BOTTOM, barColor)
         }
+    }
+
+    // What plays now: the bar below the content, and the room it takes there.
+    private var miniPlayer: MiniPlayer? = null
+    private var miniBaseBottom = 0
+    private var miniSpace = 0
+
+    private fun setUpMiniPlayer() {
+        val mini = binding.miniPlayer.root
+        miniBaseBottom = (mini.layoutParams as FrameLayout.LayoutParams).bottomMargin
+        miniPlayer = MiniPlayer(requireContext(), viewLifecycleOwner.lifecycleScope, binding.miniPlayer, closable = true,
+            onChanged = { updateMiniSpace() })
+        mini.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateMiniSpace() }
+        binding.scrollView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> clipScrollAboveMini() }
+    }
+
+    // With the bar showing, the content ends above it: nothing peeks out between the bar and the screen edge. The top
+    // stays unclipped, the glass toolbar needs the content behind it.
+    private fun clipScrollAboveMini() {
+        val scroll = _binding?.scrollView ?: return
+        scroll.clipBounds = if (miniSpace > 0 && scroll.height > 0) {
+            android.graphics.Rect(0, 0, scroll.width, scroll.height - scroll.paddingBottom)
+        } else null
+    }
+
+    private fun updateMiniSpace() {
+        val mini = _binding?.miniPlayer?.root ?: return
+        val params = mini.layoutParams as ViewGroup.MarginLayoutParams
+        val space = miniPlayerSpace(mini.isVisible, mini.height, params.topMargin, miniBaseBottom)
+        if (space == miniSpace) return
+        miniSpace = space
+        lastInsets?.let(applyInsets)
     }
 
     private var headerAtBottom = false
@@ -543,6 +589,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     override fun onStart() {
         super.onStart()
+        miniPlayer?.start()
         viewModel.watchChanges(hasStorageAccess())
         // Android 7 to 9 in split screen: the pane without focus is started but not resumed, so the reload in
         // onResume would wait for a tap and changes made while it was stopped (e.g. screen off) would not show.
@@ -555,6 +602,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     override fun onStop() {
         super.onStop()
+        miniPlayer?.stop()
         viewModel.watchChanges(false)
         stoppedBefore = true
         reloadedOnStart = false
@@ -637,6 +685,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     override fun onDestroyView() {
         super.onDestroyView()
+        miniPlayer = null
         _binding = null
     }
 

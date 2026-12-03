@@ -3,8 +3,8 @@
 # Video player, phase 1, WRITES: creates /storage/emulated/0/ordo-e2e-video with files made by ffmpeg on the host (two
 # 30-s H.264/AAC 1080p clips with the time burnt in, a 0-byte .mp4, AVIs with Xvid and DivX 3, HEVC 10-bit MKV, MPEG-2 TS
 # and a WMV) and removes it again.
-# A tap in the file list opens Ordo's player and it plays (dumpsys media_session); a tap, a quick swipe and a scroll on
-# the seek bar never move it, 400 ms held and dragged to 3/4 does; a double tap in the left 28 % jumps 10 s back, three
+# A tap in the file list opens Ordo's player and it plays (dumpsys media_session); a tap on the seek bar seeks to 3/4,
+# a quick swipe and a scroll on it never move it, 400 ms held and dragged to 3/4 does; a double tap in the left 28 % jumps 10 s back, three
 # quick taps 20 s, the right 28 % ahead; the lock stops taps until its button is held; closing at 0:12 and opening again
 # offers "Resume at 0:12", a tap goes there; "Next video" at the end opens the next of the folder; the 0-byte file and
 # the WMV show the message with "Open with another app" instead of crashing; Xvid, DivX 3, HEVC 10-bit and MPEG-2
@@ -109,7 +109,8 @@ read -r x2 _ _ _ < <(ui bounds duration | head -1)
 y=$(((y1 + y2) / 2)); w=$((x2 - x1)); xa=$((x1 + w / 4)); xb=$((x1 + w * 3 / 4))
 moved_less() { [ $(($2 - $1)) -lt 2000 ] && [ $(($1 - $2)) -lt 2000 ]; }
 p0=$(pos); a shell input tap $xb $y; sleep 1.5; p1=$(pos) # deliberate: the gesture has to take effect before the value is read (no event to wait for)
-check "a tap on the bar does not seek ($p0 -> $p1 ms)" moved_less "$p0" "$p1"
+# 3/4 of 30 s is 22.5 s; the slider's track inset leaves a little either way.
+check "a tap on the bar seeks to three quarters ($p0 -> $p1 ms)" within "${p1:-0}" 19000 26000
 a shell input swipe $xa $y $xb $y 120; sleep 1.5; p2=$(pos)
 check "a quick swipe along the bar does not seek ($p1 -> $p2 ms)" moved_less "$p1" "$p2"
 a shell input swipe $xb $((y - 200)) $xb $((y + 200)) 200; sleep 1.5; p3=$(pos)

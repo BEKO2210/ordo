@@ -16,7 +16,7 @@ import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
 
 /**
- * The thumbnail Android keeps for a photo. Decoding a 12-megapixel JPEG for a list icon reads the whole file every
+ * The thumbnail Android keeps for a photo or video. Decoding a 12-megapixel JPEG for a list icon reads the whole file every
  * time it scrolls into view; Android's thumbnail is a small file, made once and kept on disk.
  *
  * Measured on an emulator (Android 16, 3 MB photos of 4080 x 3060): about 10 ms per photo instead of 35 to 55 ms once
@@ -43,15 +43,38 @@ object MediaStoreThumbnail {
         ) {
             return null
         }
+        return loadIndexed(context, path, attributes, false, width, height, signal)
+    }
+
+    fun loadVideo(
+        context: Context, path: Path, attributes: BasicFileAttributes, width: Int, height: Int,
+        signal: CancellationSignal
+    ): Bitmap? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        return loadIndexed(context, path, attributes, true, width, height, signal)
+    }
+
+    private fun loadIndexed(
+        context: Context, path: Path, attributes: BasicFileAttributes, video: Boolean, width: Int, height: Int,
+        signal: CancellationSignal
+    ): Bitmap? {
         return try {
             val resolver = context.contentResolver
-            val uri = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+            val uri = if (video) MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+                else MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
             val id = resolver.query(
-                uri, arrayOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.DATE_MODIFIED),
+                uri, arrayOf(
+                    MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATE_MODIFIED, MediaStore.MediaColumns.SIZE
+                ),
                 "${MediaStore.Images.Media.DATA} = ?", arrayOf(path.toString()), null, signal
             )?.use { cursor ->
                 // An index older than the file would give the picture the file had before.
-                if (cursor.moveToFirst() && cursor.getLong(1) == attributes.lastModifiedTime().toMillis() / 1000) {
+                if (cursor.moveToFirst() &&
+                    cursor.getLong(1) == attributes.lastModifiedTime().toMillis() / 1000 &&
+                    (!video || isCurrentVideoThumbnail(
+                        cursor.getLong(2), cursor.getLong(1), attributes.size(), attributes.lastModifiedTime().toMillis()
+                    ))
+                ) {
                     cursor.getLong(0)
                 } else {
                     null
@@ -59,7 +82,8 @@ object MediaStoreThumbnail {
             } ?: return null
             resolver.loadThumbnail(ContentUris.withAppendedId(uri, id), Size(width, height), signal)
         } catch (e: Exception) {
-            // Cancelled, no permission, file gone, a provider that fails: nothing the list has to tell.
+            if (video) signal.throwIfCanceled()
+            // No permission, file gone, a provider that fails: decode the file instead.
             null
         }
     }

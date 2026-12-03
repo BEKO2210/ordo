@@ -346,8 +346,6 @@ class FileListAdapter(
             }
         }
         holder.thumbnailImage.apply {
-            dispose()
-            setImageDrawable(null)
             val shouldLoadThumbnail = supportsThumbnail && !shouldLoadThumbnailIcon
             isVisible = shouldLoadThumbnail
             if (shouldLoadThumbnail) {
@@ -357,6 +355,9 @@ class FileListAdapter(
                         iconImage.isVisible = false
                     }
                 }
+            } else {
+                dispose()
+                setImageDrawable(null)
             }
         }
         holder.appIconBadgeImage.apply {

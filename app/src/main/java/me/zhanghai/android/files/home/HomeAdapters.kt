@@ -95,10 +95,13 @@ class RecentFileAdapter(
         fun bind(item: RecentFile) {
             val iconRes = (item.mimeType?.asMimeTypeOrNull() ?: MimeType.GENERIC).iconRes
             binding.thumbnailImage.apply {
-                dispose()
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
-                setImageResource(iconRes)
-                val attributes = item.attributes ?: return@apply
+                val attributes = item.attributes
+                if (attributes == null) {
+                    dispose()
+                    setImageResource(iconRes)
+                    return@apply
+                }
                 load(item.path to attributes) {
                     placeholder(iconRes)
                     error(iconRes)

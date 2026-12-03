@@ -105,7 +105,7 @@ seek_three_quarters() {
     t=$(ui bounds "artist|lyricsChip|queueChip" | awk '$4 > m { m = $4 } END { print m }')
     read -r l b _ _ < <(ui bounds elapsed | head -1) || return 1
     read -r _ _ r _ < <(ui bounds remaining | head -1) || return 1
-    # A tap never seeks (house rule, PlayerSeekSlider): hold 400 ms, then drag to 3/4, like player-seek.sh.
+    # Hold 400 ms, then drag to 3/4, like player-seek.sh. A bare tap seeks too; this checks the hold.
     local y=$(((t + b) / 2)) xa=$((l + (r - l) / 4)) xb=$((l + (r - l) * 3 / 4))
     a shell "input motionevent DOWN $xa $y; sleep 0.4; input motionevent MOVE $(((xa + xb) / 2)) $y; \
         input motionevent MOVE $xb $y; sleep 0.3; input motionevent UP $xb $y"; sleep 1

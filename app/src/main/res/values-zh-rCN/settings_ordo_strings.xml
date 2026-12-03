@@ -191,6 +191,7 @@
     </plurals>
     <string name="music_selection_close">结束选择</string>
     <string name="music_now_playing">正在播放：%1$s，%2$s。打开播放器</string>
+    <string name="music_mini_player_close">停止播放并关闭播放栏</string>
     <string name="settings_music_title">Ordo Music</string>
     <string name="settings_video_title">Ordo Video</string>
     <string name="settings_accent_same_as_ordo">与 Ordo 相同</string>

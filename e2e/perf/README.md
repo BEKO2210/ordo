@@ -72,3 +72,50 @@ reload. Small categories gain as much as large ones because the time went into c
 not the files of the category.
 
 Not measured here: any real device, scrolling smoothness, and a failed delete (covered by unit tests only).
+
+## Video thumbnails, issue #259
+
+`video-thumbnails.sh <package> [--runs 2] [--screens 3] [--tile Videos]` measures from the device log marker just
+before the category tap until a draw pass containing **all currently visible video thumbnails**. It then scrolls
+down, waits for thumbnails, and returns to the opening viewport. Each result includes the visible count and how
+many completed requests came from `MEMORY_CACHE`. A missing/failed thumbnail times out rather than being counted
+as drawn. The opening and return file sets must match. This targets the Videos category's list/grid; it does not
+exercise Ordo Video's separate library or seek previews.
+
+Lead-operated procedure (no benchmark has been run for this change):
+
+1. Use a test device with at least several screens of playable local videos. Keep the same files, category view
+   size, sorting, orientation, font/display size and system animation settings for both builds. Complete onboarding
+   and grant storage access. Use English or pass the exact category label with `--tile`.
+2. Apply **only** `git apply e2e/perf/video-thumbnails.patch` in the tree to be benchmarked, then build/install it
+   through the normal build/device workflow. The patch adds temporary draw instrumentation; do not ship or commit
+   the applied changes. On a baseline tree where a hunk differs, port the bind/success/error hooks unchanged.
+   Do not combine it with `instrumentation.patch`'s adapter instrumentation.
+3. Run (substitute the actual device serial and installed package):
+   ```sh
+   SERIAL=<serial> PERF_OUT=/tmp/ordo-perf e2e/perf/video-thumbnails.sh com.beko2210.ordo --runs 2 --screens 3
+   ```
+   The script force-stops only the selected app between runs, opens Home, locates Videos before timing, and uses
+   screen-relative swipes. It does not erase app data, files or caches. Save its stdout next to the raw log path it
+   prints, with the build SHA, date, device model/API, file count and total bytes. `ADB` selects the adb executable.
+4. First compare a process-cold run with an existing disk cache (second run). To compare without **Ordo's video
+   cache**, the lead can force-stop a debuggable test build and remove only `cache/video_thumbnails` using `run-as`,
+   then repeat. Android's MediaStore cache is separate and may already be warm; record that rather than claiming
+   a completely cold storage test. Never clear a real user's app data.
+5. Reverse the temporary instrumentation: `git apply -R e2e/perf/video-thumbnails.patch`.
+
+`open` includes category enumeration/layout and thumbnail work. `down`/`back` include the scripted gestures and
+pauses; `back` ends at the final matching viewport's draw record. Two extra upward swipes clamp to the top. The
+one-second settling wait is excluded from reported time. Device `logcat -v epoch` timestamps keep start/end on
+one clock; shell input dispatch and logging add small overhead. An OnDraw callback proves a draw traversal, not
+physical display presentation; capture a screen recording separately if investigating flashes. A retained-memory
+return should report `all_memory=True`; the bounded cache cannot promise this after arbitrary scrolling or a
+system memory trim. Increase `--screens` to deliberately test eviction and compare disk-cache recovery instead.
+If the category opens at a remembered scroll position, return to its top once before starting the benchmark.
+
+Host-only checks (no device access):
+```sh
+bash -n e2e/perf/video-thumbnails.sh
+python3 -B -m unittest discover -s e2e/perf -p 'test_video_thumbnails.py'
+git apply --check e2e/perf/video-thumbnails.patch
+```

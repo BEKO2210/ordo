@@ -294,6 +294,16 @@
         android:alpha="0"
         android:importantForAccessibility="no" />
 
+    <!-- What plays now, with a close button: stays while music plays after going back. The code lifts it above the
+         navigation bar and the search bar (at the bottom) and makes room for it under the content. -->
+    <include
+        android:id="@+id/miniPlayer"
+        layout="@layout/music_mini_player"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:visibility="gone" />
+
     <!-- With the search bar at the bottom: keeps the status bar readable once the page scrolls under it. -->
     <View
         android:id="@+id/statusScrim"

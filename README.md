@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.1"><img alt="release 1.0.1" src="https://img.shields.io/badge/release-1.0.1-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.2"><img alt="release 1.0.2" src="https://img.shields.io/badge/release-1.0.2-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,20 +37,16 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.0.1**
-> - Search in the settings
-> - Your own accent color, plus a new orange
-> - Cloud tile on the home screen opens your cloud apps
-> - Switch: offer “Delete permanently” or the trash only
-> - Categories and large folders open three to four times faster
-> - Viewer and players: delete the file directly
-> - App list with search, faster start
+> **New in 1.0.2**
+> - Music and video: tap the seek bar to jump to that position
+> - Mini player on the home screen and in the file list, with a button to stop
+> - Video thumbnails stay in place when you scroll back and appear at once after the first load
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.0.1 · [release v1.0.1](https://github.com/BEKO2210/ordo/releases/tag/v1.0.1) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.0.2 · [release v1.0.2](https://github.com/BEKO2210/ordo/releases/tag/v1.0.2) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
@@ -105,8 +101,8 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
 
 ### Ordo Music – a music app of its own
 
-- Music, audiobooks and podcasts in Songs, Albums, Artists, Playlists, Favorites and Folders, with search, “Shuffle all” and a mini player; additional folders can be included from Ordo Music’s settings even when Android does not classify their playable files as music
-- A player that takes its colour from the cover, over a softly moving backdrop made from it, with a wavy seek bar that moves only when you hold it, queue and background controls
+- Music, audiobooks and podcasts in Songs, Albums, Artists, Playlists, Favorites and Folders, with search, “Shuffle all” and a mini player (the same bar shows on the home screen and in the file list while a song plays or is paused, with a close button that stops playback); additional folders can be included from Ordo Music’s settings even when Android does not classify their playable files as music
+- A player that takes its colour from the cover, over a softly moving backdrop made from it, with a wavy seek bar that seeks when you tap it or hold and drag it, queue and background controls
 - Synced lyrics from a .lrc beside the song or embedded in it, swipe the cover to change songs, a queue you can reorder, and Ordo Music settings with “Colours from the cover”
 - Sound: a 10-band EQ you shape on the curve, presets, device effects, ReplayGain/R128, a fading sleep timer
 - “Play on…” sends the music to Bluetooth, wired and cast devices through Android's output picker (Android 11 and later)
@@ -537,7 +533,7 @@ Run the unit tests with:
 ```
 
 <!-- AUTO:tests -->
-Device tests: 58 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 17 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 41 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`). Unit tests: 180 test classes in `app/src/test`.
+Device tests: 59 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 17 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 42 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`). Unit tests: 184 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Roadmap
@@ -590,3 +586,9 @@ This software uses code of [FFmpeg](https://ffmpeg.org) licensed under the
 [here](https://ffmpeg.org/releases/ffmpeg-6.0.1.tar.xz) (a few audio and video decoders, built by `utils/ffmpeg-audio/build.sh`).
 The software video renderer (`ffmpeg/src/main/jni/ffvideo.cc`, `FfmpegVideoDecoder`, `DrainingDecoder`) comes from
 [nextlib](https://github.com/anilbeesetti/nextlib) (GPL-3.0).
+
+Video thumbnails in the file list and Ordo Video share a memory cache. Ordinary public local videos also keep
+rendered thumbnails in a bounded app-private cache across app starts; Safe folder content and decrypted private
+files are excluded. Disk caching is restricted to the current user's public storage volumes. Local videos and
+provider/remote sources have separate decode limits; a thumbnail request gives up after 10 seconds. Small frames
+are never enlarged. See [video thumbnail caching](docs/VIDEO-THUMBNAILS.md) for the policy and device benchmark.
