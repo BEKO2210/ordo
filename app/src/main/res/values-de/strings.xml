@@ -740,7 +740,11 @@
     <string name="file_job_vault_error_title">Fehler beim Verschieben in den Tresor</string>
     <string name="file_job_vault_error_message_format">Bei „%1$s“ ist ein Fehler aufgetreten.\n%2$s</string>
     <string name="home_vault_summary_short">Verschlüsselt</string>
-    <string name="home_backup_summary_short">USB oder Cloud</string>
+    <string name="home_cloud">Cloud</string>
+    <string name="home_cloud_summary_short">Apps öffnen</string>
+    <string name="home_cloud_title">Cloud-Apps</string>
+    <string name="home_cloud_note">Ordo öffnet nur die App. Deine Dateien in der Cloud sieht Ordo\u00A0nicht.</string>
+    <string name="home_cloud_empty">Ordo hat auf diesem Gerät keine Cloud-App gefunden. Ordo kennt Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive und Box. Sobald du eine davon installierst, erscheint sie\u00A0hier.</string>
     <string name="home_vault_summary">Mit deiner Bildschirmsperre geschützt</string>
 
     <!-- Ordo: backup -->
@@ -878,8 +882,10 @@
     <string name="file_job_trash_error_title">Fehler beim Verschieben in den Papierkorb</string>
     <string name="file_job_restore_trash_error_title">Fehler beim Wiederherstellen</string>
     <string name="settings_trash_title">Papierkorb</string>
-    <string name="settings_trash_enabled_title">Gelöschte Dateien in den Papierkorb</string>
+    <string name="settings_trash_enabled_title">Gelöschtes in den Papierkorb</string>
     <string name="settings_trash_enabled_summary">Dateien im internen Speicher und auf SD-Karten lassen sich wiederherstellen</string>
+    <string name="settings_trash_offer_permanent_title">„Endgültig löschen“ anbieten</string>
+    <string name="settings_trash_offer_permanent_summary">Zusätzliche Schaltfläche zum Löschen ohne Papierkorb</string>
     <string name="settings_trash_retention_title">Papierkorb automatisch leeren</string>
     <string-array name="settings_trash_retention_entries">
         <item>Nach 7 Tagen</item>
@@ -923,6 +929,7 @@
     <string name="navigation_apps">Apps</string>
     <string name="apps_title">Apps</string>
     <string name="apps_empty">Keine Apps gefunden</string>
+    <string name="apps_search_hint">Apps durchsuchen</string>
     <string name="apps_show_system">Systemapps anzeigen</string>
     <string name="apps_item_description_format">%1$s\n%2$s</string>
     <string name="apps_open">Öffnen</string>

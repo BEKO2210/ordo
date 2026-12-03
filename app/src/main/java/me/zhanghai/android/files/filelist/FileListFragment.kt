@@ -53,6 +53,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.lifecycle.LifecycleOwner
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -2026,6 +2027,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
                 PackageManager.PERMISSION_GRANTED) {
+                // Asked once per installation. The flag used to live in the ViewModel only, so every folder opened
+                // from the home screen asked again, and after "Don't allow" each of them showed a dialog.
+                val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                if (preferences.getBoolean(KEY_NOTIFICATION_PERMISSION_ASKED, false)) {
+                    return
+                }
+                preferences.edit().putBoolean(KEY_NOTIFICATION_PERMISSION_ASKED, true).apply()
                 if (shouldShowRequestPermissionRationale(
                         android.Manifest.permission.POST_NOTIFICATIONS
                     )) {
@@ -2054,14 +2062,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun onRequestNotificationPermissionResult(isGranted: Boolean) {
+        // "Don't allow" is an answer: no second question and no pointer to the settings after it. Jobs still run
+        // without the permission, only their progress notification stays hidden.
         if (isGranted) {
             viewModel.isNotificationPermissionRequested = false
-        } else if (shouldShowRequestPermissionRationale(
-            android.Manifest.permission.POST_NOTIFICATIONS
-        )) {
-            ShowRequestNotificationPermissionRationaleDialogFragment.show(this)
-        } else {
-            ShowRequestNotificationPermissionInSettingsRationaleDialogFragment.show(this)
         }
     }
 
@@ -2090,6 +2094,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     companion object {
         private const val STATE_BACK_STOP_PATH = "back_stop_path"
+        private const val KEY_NOTIFICATION_PERMISSION_ASKED = "notification_permission_asked"
         private const val STATE_TRANSFER_COPY = "transfer_copy"
         private const val STATE_FOCUS_HANDLED = "focus_handled"
         private const val STATE_TRANSFER_PATHS = "transfer_paths"

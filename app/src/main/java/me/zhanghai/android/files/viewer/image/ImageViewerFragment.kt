@@ -45,6 +45,7 @@ import me.zhanghai.android.files.util.getStateOrNull
 import me.zhanghai.android.files.util.mediumAnimTime
 import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.showToast
+import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VaultProvider
@@ -144,7 +145,15 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            pathsModel.deleteError.collect { message -> showToast(message) }
+            pathsModel.deleteError.collect { error ->
+                if (error.trashMove) {
+                    trashFailedDialog(requireContext(), error.path, error.message) {
+                        pathsModel.delete(error.path, true)
+                    }.show()
+                } else {
+                    showToast(error.message)
+                }
+            }
         }
     }
 
@@ -253,11 +262,11 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         ConfirmDeleteDialogFragment.show(currentPath, this)
     }
 
-    override fun delete(path: Path) {
+    override fun delete(path: Path, permanently: Boolean) {
         // A network file deleted on the main thread throws NetworkOnMainThreadException, which is
         // not an IOException, and the viewer died. The model deletes off the main thread and keeps
         // the list across a rotation that would cancel this view.
-        pathsModel.delete(path)
+        pathsModel.delete(path, permanently)
     }
 
     private fun onPathsChanged(updated: List<Path>) {

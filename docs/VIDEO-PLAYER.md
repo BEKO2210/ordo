@@ -41,7 +41,8 @@ Knopf nicht.
 - Oben Zurück, Dateiname, Streamen, Untertitel und ⋮. ⋮ öffnet das Blatt „Mehr“ (`VideoMoreSheet`): Klang-Karten wie im
   Musik-Player, gruppiert nach „Bild und Ton“ (Klang, Tonspur, Untertitel, Bild anpassen, Bildverbesserung mit Schalter,
   Signalweg), „Wiedergabe“ (Wiedergabetempo, Kapitel, Einzelbild, A-B-Schleife, Schlaf-Timer, Bild-in-Bild) und „Datei“
-  (Videoinfos, Standbild speichern, „Mit anderer App öffnen“); auf breiten Blättern (Tablet) stehen die Karten in zwei
+  (Videoinfos, Standbild speichern, „Mit anderer App öffnen“, „Löschen“ für eigene Dateien, mit derselben Frage wie in
+  der Dateiliste: Papierkorb oder endgültig); auf breiten Blättern (Tablet) stehen die Karten in zwei
   Spalten (`MasonryLayout`, ab 320 dp je Karte). Was es nicht gibt (keine Kapitel, kein Bild-in-Bild, Tresor-Video),
   fehlt auch dort. Alle Blätter des Players nutzen dasselbe Gerüst `KlangSheet` (Griff, Kopfzeile mit Akzent-Symbol
   und Schließen, Karten, gleich breite Auswahlknöpfe in ausgewogenen Reihen, keine Fensteranimation ohne Bewegung);
@@ -157,7 +158,8 @@ zusammen mit Ordos Token wirksam). Logik ohne Android in `VideoLibrary`, geteste
 - **Suche** (Lupe): jedes Wort muss in Titel, Ordnername oder Serienname stehen, Groß-/Kleinschreibung und Akzente
   egal („lowenzahn“ findet „Löwenzahn“).
 - **Auswahl:** Langes Drücken wählt aus (TalkBack-Aktion „Auswählen“), danach wählt jeder Tipp. Oben: Abspielen (die
-  Auswahl als Warteschlange), Teilen, In den Papierkorb (mit Rückfrage; ist der Papierkorb aus: „Löschen“ mit
+  Auswahl als Warteschlange), Teilen, In den Papierkorb (mit Rückfrage; ist der Papierkorb aus oder kann ein gewähltes
+  Video nicht dorthin: „Löschen“ mit
   Hinweis), Als gesehen/ungesehen markieren, In den Tresor (Rückfrage wie in der Dateiliste), Videoinfos (bei
   einem) und „Im Ordner zeigen“ (bei einem; Dateiliste im Elternordner, zur Datei gescrollt und ausgewählt). Zurück
   beendet erst die Auswahl, dann die Suche, dann die Serienseite.
@@ -188,8 +190,10 @@ Alle Bildschirme von Ordo Musik und Ordo Video (Player, Sammlung, Tag-Editor, Kl
 nehmen die Akzentfarbe aus dem Theme (`colorPrimary`/`colorOnPrimary` der Akzent-Overlays, deren Kontraste
 `accent_colors.xml` hell und dunkel festlegt); fest eingebaut ist dort keine Akzentfarbe. Jede der beiden Apps hat in
 ihren Einstellungen eine eigene Wahl „Farbe“: „Wie Ordo“ (Standard; folgt Ordos Akzent und, wenn eingeschaltet, den
-Farben des Hintergrundbilds) oder einer von Ordos fünf Akzenten (`AccentPreference`, als `AppAccentPreference` mit
-„Wie Ordo“ vorn). Eine eigene Wahl gilt auch bei eingeschalteten Hintergrundbild-Farben, denn sie ist ausdrücklich.
+Farben des Hintergrundbilds) oder einer von Ordos sechs Akzenten (`AccentPreference`, als `AppAccentPreference` mit
+„Wie Ordo“ vorn) oder, ab Android 12, eine eigene Farbe (`CustomAccentPreference`, Zeile „Eigene Farbe“ darunter:
+Farbpaare aus Combo Studio oder ein Hex-Code). Eine eigene Wahl gilt auch bei eingeschalteten Hintergrundbild-Farben,
+denn sie ist ausdrücklich.
 `CustomThemeHelper` legt das Overlay je Activity an (`AppAccentActivity`), Änderungen bauen die offenen Bildschirme
 der App sofort neu auf. Die Auflösung (App-Wahl → wirksamer Akzent) ist in `AppAccentTest` getestet. Bewusst nicht
 umgefärbt: die Cover-Farben des Musik-Players (Schalter „Farben aus dem Cover“), die Platzhalter-Cover, die neutralen

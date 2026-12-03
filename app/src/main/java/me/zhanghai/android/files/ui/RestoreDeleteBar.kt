@@ -45,11 +45,13 @@ fun View.showRestoreDeleteBar(show: Boolean, list: RecyclerView) {
             .start()
     }
     isVisible = show
-    // Keeps the last rows reachable above the bar.
-    val listPadding = resources.getDimensionPixelSize(R.dimen.list_vertical_padding)
+    // Keeps the last rows reachable above the bar. The list's own bottom padding is set to the navigation bar's
+    // height by CoordinatorScrollingFrameLayout on every measure, so the bar's height goes to the list's parent;
+    // the bar's own padding is that same navigation bar height, which the list already keeps free.
+    val listParent = list.parent as View
     if (show) {
-        doOnLayout { list.updatePadding(bottom = listPadding + height) }
+        doOnLayout { listParent.updatePadding(bottom = height - paddingBottom) }
     } else {
-        list.updatePadding(bottom = listPadding)
+        listParent.updatePadding(bottom = 0)
     }
 }

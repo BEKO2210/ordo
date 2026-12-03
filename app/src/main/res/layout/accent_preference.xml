@@ -60,16 +60,16 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Filled in code: one 55 dp round touch target per accent. -->
-    <LinearLayout
+    <!-- Filled in code: one 55 dp round touch target per accent; a second, equally long line where the width
+         does not hold them all (SwatchRowsLayout). -->
+    <me.zhanghai.android.files.settings.SwatchRowsLayout
         android:id="@+id/swatches"
         android:layout_marginStart="45.5dp"
         android:layout_marginTop="@dimen/space_item"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clipChildren="false"
-        android:clipToPadding="false"
-        android:orientation="horizontal" />
+        android:clipToPadding="false" />
 
     <me.zhanghai.android.files.colorpicker.ColorPreviewView
         android:id="@+id/accent_preview"

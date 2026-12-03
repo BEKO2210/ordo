@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.theme.custom
 
 import com.google.android.material.color.DynamicColors
+import com.google.android.material.color.DynamicColorsOptions
 
 import android.app.Activity
 import android.app.Application
@@ -18,6 +19,7 @@ import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.compat.recreateCompat
 import me.zhanghai.android.files.compat.setThemeCompat
 import me.zhanghai.android.files.compat.themeResIdCompat
+import me.zhanghai.android.files.settings.SettingLiveData
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.ui.Motion
@@ -65,12 +67,29 @@ object CustomThemeHelper {
     private fun ownAccent(activity: Activity): String? =
         (activity as? AppAccentActivity)?.appAccent?.let { setting ->
             AppAccent.own(
-                setting.valueCompat, activity.resources.getStringArray(R.array.pref_entry_values_accent).toList()
+                setting.valueCompat,
+                activity.resources.getStringArray(R.array.pref_entry_values_accent).toList() +
+                    listOfNotNull(
+                        CustomAccent.VALUE.takeIf {
+                            CustomAccent.resolve(setting.valueCompat, Settings.customColorOf(setting).valueCompat) != null
+                        }
+                    )
             )
         }
 
     private fun overlaySignature(activity: Activity): String =
-        "${Settings.ACCENT.valueCompat}/${Settings.WALLPAPER_COLORS.valueCompat}/${ownAccent(activity)}"
+        "${Settings.ACCENT.valueCompat}/${Settings.WALLPAPER_COLORS.valueCompat}/${ownAccent(activity)}" +
+            if ((ownAccent(activity) ?: Settings.ACCENT.valueCompat) == CustomAccent.VALUE) {
+                "/${customColor(activity).valueCompat}"
+            } else {
+                ""
+            }
+
+    /** Where the colour of this activity's "custom" accent is stored: the app's own, or Ordo's. */
+    private fun customColor(activity: Activity): SettingLiveData<String> =
+        Settings.customColorOf(
+            (activity as? AppAccentActivity)?.appAccent?.takeIf { ownAccent(activity) != null } ?: Settings.ACCENT
+        )
 
     private fun applyOverlays(activity: Activity) {
         activityOverlays[activity] = overlaySignature(activity)
@@ -80,14 +99,33 @@ object CustomThemeHelper {
             DynamicColors.applyToActivityIfAvailable(activity)
             return
         }
-        val accent = when (own ?: Settings.ACCENT.valueCompat) {
+        val value = own ?: Settings.ACCENT.valueCompat
+        if (value == CustomAccent.VALUE && applyCustomAccent(activity)) return
+        val accent = when (value) {
             "blue" -> R.style.ThemeOverlay_Ordo_Accent_Blue
             "mint" -> R.style.ThemeOverlay_Ordo_Accent_Mint
             "violet" -> R.style.ThemeOverlay_Ordo_Accent_Violet
             "amber" -> R.style.ThemeOverlay_Ordo_Accent_Amber
+            "orange" -> R.style.ThemeOverlay_Ordo_Accent_Orange
             else -> R.style.ThemeOverlay_Ordo_Accent_Aurora
         }
         activity.theme.applyStyle(accent, true)
+    }
+
+    /** False where "custom" does not apply (CustomAccent.resolve): the caller falls back to Aurora. */
+    private fun applyCustomAccent(activity: Activity): Boolean {
+        val color = CustomAccent.resolve(CustomAccent.VALUE, customColor(activity).valueCompat) ?: return false
+        var applied = false
+        DynamicColors.applyToActivityIfAvailable(
+            activity,
+            DynamicColorsOptions.Builder().setContentBasedSource(color).setOnAppliedCallback { applied = true }.build()
+        )
+        if (!applied) return false
+        // Material has recoloured the whole theme from the colour. Ordo keeps its own surfaces (and the black night
+        // mode): put its theme back on top, then take only the accent roles from Material's colours.
+        activity.theme.applyStyle(activity.themeResIdCompat, true)
+        activity.theme.applyStyle(R.style.ThemeOverlay_Ordo_CustomAccent, true)
+        return true
     }
 
     fun sync() {

@@ -36,6 +36,34 @@ class TrashTest {
     }
 
     @Test
+    fun resolveAlias_primaryStorageAliases() {
+        val root = "/storage/emulated/0"
+        for (alias in listOf("/sdcard", "/mnt/sdcard", "/storage/self/primary")) {
+            val resolved = Trash.resolveAlias("$alias/Download/a.txt", root)
+            assertEquals("/storage/emulated/0/Download/a.txt", resolved)
+            assertEquals(root, Trash.rootOf(resolved))
+        }
+        assertEquals("/storage/emulated/10/a", Trash.resolveAlias("/sdcard/a", "/storage/emulated/10"))
+        // App-private folders stay out of the trash through the alias too.
+        assertNull(Trash.rootOf(Trash.resolveAlias("/sdcard/Android/data/com.example/a", root)))
+        assertNull(Trash.rootOf(Trash.resolveAlias("/sdcard/.OrdoTrash/files/1-a", root)))
+    }
+
+    @Test
+    fun resolveAlias_leavesOtherPathsAlone() {
+        val root = "/storage/emulated/0"
+        for (path in listOf(
+            "/sdcard2/x", "/sdcardx", "/sdcard", "/mnt/sdcard2/x", "/storage/self/primary2/x",
+            "/storage/self/other/x", "/data/sdcard/x", "/data/local/tmp/a", "/storage/emulated/0/sdcard/x"
+        )) {
+            assertEquals(path, Trash.resolveAlias(path, root))
+        }
+        for (path in listOf("/sdcard2/x", "/sdcardx", "/sdcard", "/data/local/tmp/a")) {
+            assertNull(path, Trash.rootOf(Trash.resolveAlias(path, root)))
+        }
+    }
+
+    @Test
     fun parseInfo_rejectsForgedPaths() {
         val root = "/storage/emulated/0"
         for (path in listOf(

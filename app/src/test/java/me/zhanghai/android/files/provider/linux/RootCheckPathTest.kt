@@ -149,4 +149,70 @@ class RootCheckPathTest {
         // lstat or delete of /sdcard itself acts on the link in /, which is not the volume.
         assertTrue(root(sdcard, true))
     }
+
+    @Test
+    fun theMemoOfAListingGivesTheSameAnswers() {
+        // Every kind of link from the tests above, and under each a file, a missing name and odd spellings.
+        val planted = link(File(volume, "planted"), secret)
+        link(File(secret, "hop"), planted)
+        link(File(base, "sdcard"), volume)
+        link(File(secret, "toMusic"), music)
+        link(File(volume, "gone"), File(secret, "deleted"))
+        link(File(secret, "a"), File(secret, "b"))
+        link(File(secret, "b"), File(secret, "a"))
+        File(music, "song.mp3").writeText("x")
+        File(secret, "file").writeText("x")
+        val directories = base.walkTopDown().onEnter { !Files.isSymbolicLink(it.toPath()) }.toList() +
+            listOf(File(volume, "planted"), File(secret, "hop"), File(base, "sdcard"), File(secret, "toMusic"),
+                File(volume, "gone"), File(secret, "a"), File(volume, "Music/../Music"), File(volume, "../.."))
+        val paths = directories.flatMap { directory ->
+            listOf(directory, File(directory, "song.mp3"), File(directory, "missing"), File(directory, "file"),
+                File(directory, "."), File(directory, ".."))
+        }
+        var plainReads = 0
+        var memoReads = 0
+        for (noFollowLinks in listOf(true, false)) {
+            val plain = paths.map {
+                rootCheck(it, noFollowLinks, { file -> !file.startsWith(volume) }, { file -> plainReads++; readlink(file) })
+            }
+            val memoized = RootCheckMemo.use {
+                paths.map {
+                    rootCheckMemoized(
+                        it, noFollowLinks, "test", { file -> !file.startsWith(volume) },
+                        { file -> memoReads++; readlink(file) }
+                    )
+                }
+            }
+            assertEquals(paths.zip(plain).toString(), paths.zip(memoized).toString())
+        }
+        assertTrue("$memoReads < $plainReads", memoReads < plainReads)
+        assertEquals(null, RootCheckMemo.current)
+    }
+
+    @Test
+    fun theMemoKeepsAFailureAsRoot() {
+        val failing: (File) -> String? = { throw IOException() }
+        val answers = RootCheckMemo.use {
+            listOf("a", "b").map {
+                rootCheckMemoized(File(music, it), true, "test", { file -> !file.startsWith(volume) }, failing)
+            }
+        }
+        assertEquals(listOf(RootCheck.ROOT, RootCheck.ROOT), answers)
+    }
+
+    @Test
+    fun withoutAKeyOrOutsideAListingNothingIsRemembered() {
+        var reads = 0
+        val counting: (File) -> String? = { reads++; readlink(it) }
+        val file = File(music, "song.mp3")
+        rootCheckMemoized(file, true, "test", { !it.startsWith(volume) }, counting)
+        val once = reads
+        rootCheckMemoized(file, true, "test", { !it.startsWith(volume) }, counting)
+        assertEquals(2 * once, reads)
+        RootCheckMemo.use {
+            rootCheck(file, true, { !it.startsWith(volume) }, counting)
+            rootCheck(file, true, { !it.startsWith(volume) }, counting)
+        }
+        assertEquals(4 * once, reads)
+    }
 }

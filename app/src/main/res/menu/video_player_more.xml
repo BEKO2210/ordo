@@ -65,5 +65,10 @@
             android:icon="@drawable/open_as_icon"
             android:orderInCategory="62"
             android:title="@string/video_player_open_with" />
+        <item
+            android:id="@+id/actionDelete"
+            android:icon="@drawable/delete_icon_white_24dp"
+            android:orderInCategory="63"
+            android:title="@string/delete" />
     </group>
 </menu>

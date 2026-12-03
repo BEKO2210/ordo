@@ -14,8 +14,12 @@
 </p>
 
 <p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.beko2210.ordo"><img alt="Jetzt bei Google Play" height="44" src="https://img.shields.io/badge/Jetzt%20bei-Google%20Play-34A853?style=for-the-badge&logo=googleplay&logoColor=white"></a>
+</p>
+
+<p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.0"><img alt="Version 1.0.0" src="https://img.shields.io/badge/Version-1.0.0-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.1"><img alt="Version 1.0.1" src="https://img.shields.io/badge/Version-1.0.1-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -26,30 +30,30 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/de/home.png" width="24%" alt="Startseite mit zuletzt verwendeten Dateien, Kategorien, Tresor und Sicherung">
+  <img src="docs/screenshots/de/home.png" width="24%" alt="Startseite mit zuletzt verwendeten Dateien, Kategorien, Tresor und Cloud-Apps">
   <img src="docs/screenshots/de/ai.png" width="24%" alt="KI-Befehl mit Vorschau: 9 Fotos verschieben, dunkel">
   <img src="docs/screenshots/de/library-albums-dark.png" width="24%" alt="Ordo Musik: Alben als Raster aus Covern, dunkel">
   <img src="docs/screenshots/de/player-dark.png" width="24%" alt="Musik-Player mit Cover und Steuerung, dunkel">
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.0.0**
-> - Dateimanager, Musik-Player und Video-Player in einer App
-> - Kostenlos, ohne Werbung, ohne Tracking, quelloffen
-> - Bilder, Videos und andere Kategorien behalten eigene Ansicht und Sortierung
-> - Bildbetrachter hängt nicht mehr bei langsamem Speicher
-> - Musik-Bibliothek findet Hörbücher und Podcasts
-> - Deutsch, Englisch, Chinesisch (vereinfacht und traditionell)
+> **Neu in 1.0.1**
+> - Suche in den Einstellungen
+> - Eigene Akzentfarbe und neues Orange
+> - Cloud-Kachel auf der Startseite öffnet deine Cloud-Apps
+> - Schalter: „Endgültig löschen“ anbieten oder nur den Papierkorb
+> - Kategorien und große Ordner öffnen drei- bis viermal schneller
+> - Betrachter und Player: Datei direkt löschen
+> - App-Liste mit Suche, schnellerer Start
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.0.0 · [Release v1.0.0](https://github.com/BEKO2210/ordo/releases/tag/v1.0.0) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.0.1 · [Release v1.0.1](https://github.com/BEKO2210/ordo/releases/tag/v1.0.1) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
-Ordo gibt es bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo). Die APK erscheint auch unter
-[Releases](https://github.com/BEKO2210/ordo/releases); du kannst Ordo auch [selbst bauen](#bauen).
+Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
 Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): Jedes Ziel hat einen Prüfbefehl und schließt sich selbst. Die Recherche hinter Musik- und Video-Player und dem geplanten PDF-Leser und den Editoren steht in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md).
 
 ## Ein Rundgang durch Ordo
@@ -140,7 +144,7 @@ Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): 
 
 ### Nach deinem Geschmack
 
-- Ordos eigene Farben in fünf Akzenten oder die Farben deines Hintergrundbilds (ab Android 12)
+- Ordos eigene Farben in sechs Akzenten, oder eine eigene Farbe oder die Farben deines Hintergrundbilds (beides ab Android 12)
 - Hell, dunkel und echtes Schwarz; Animationen voll, dezent oder aus
 - Acht Icon-Farben für Ordos App-Symbol, Ordo Musik und Ordo Video, mit Live-Vorschau
 
@@ -293,6 +297,9 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
   aktualisiert, dreht sich beim Laden und endet mit einem Haken; „Aktualisieren“ im Menü geht auch ohne Geste
 - Eine schlanke Glas-Leiste: Seitenmenü, Suche, KI-Befehl und Optionen in einer Zeile, oben oder unten
 - Dasselbe Seitenmenü auf der Startseite und in der Dateiliste: Speicher, Ordner, Lesezeichen und alle Werkzeuge
+- Eine Cloud-Kachel auf der Startseite zeigt die auf dem Gerät installierten Cloud-Apps (Google Drive, OneDrive,
+  Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton Drive, Box) und öffnet die angetippte. Ordo startet nur die
+  App und hat selbst keinen Cloud-Zugriff. Die Sicherung öffnest du über das Seitenmenü oder die Einstellungen
 - In der Dateiliste bleibt die Leiste mit Seitenmenü, Suche, Sortierung und Optionen stehen, während die Liste scrollt
 - Suche nach Namen oder nach Text in Dateien, auf Wunsch mit regulären Ausdrücken
 - Liste oder Raster in drei Größen, für alle Ordner oder nur einen
@@ -300,7 +307,9 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 **Aufräumen**
 
-- Papierkorb: Gelöschtes lässt sich 30 Tage lang wiederherstellen
+- Papierkorb: Gelöschtes lässt sich 30 Tage lang wiederherstellen. Die Löschfrage bietet „In den Papierkorb“ und
+  „Endgültig löschen“; ein Schalter in den Einstellungen blendet das endgültige Löschen aus. Lässt sich eine Datei
+  nicht in den Papierkorb verschieben, kannst du sie trotzdem endgültig löschen
 - Speicheranalyse für internen Speicher, SD-Karte und USB-Stick. Während sie läuft, füllt sich ein Ring mit den
   gefundenen Dateiarten und die Zahlen zählen hoch; am Ende wird der Ring zum Diagramm der Übersicht. Die Übersicht
   zeigt deine Dateien, System und freien Platz, deine Dateien nach Art als antippbaren Ring, was sich sicher frei
@@ -312,7 +321,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
   lohnen einen Blick; versteckte, solche in `Android` und Standardordner wie Music stehen nie in der Liste. Gelöscht
   wird nur auf deinen Tipp, und zwar in den Papierkorb. Tablets nutzen die ganze Breite: zwei Spalten mit Karten,
   Zeilen nebeneinander
-- App-Verwaltung: installierte Apps ansehen, APK sichern, deinstallieren
+- App-Verwaltung: installierte Apps ansehen, nach Name oder Paketname durchsuchen, APK sichern, deinstallieren
 
 **Mit Dateien arbeiten**
 
@@ -385,7 +394,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 **Nach deinem Geschmack** – unter Einstellungen › Aussehen
 
-- Ordos eigene Farben auf jedem Handy, in fünf Akzenten, oder die Farben deines Hintergrundbilds (ab Android 12)
+- Ordos eigene Farben auf jedem Handy, in sechs Akzenten, oder eine eigene Farbe oder die Farben deines Hintergrundbilds (beides ab Android 12)
 - Hell, dunkel und echtes Schwarz; Animationen voll, dezent oder aus
 - Nachtmodus, Animationen und Suchleiste der Startseite haben visuelle Auswahlfenster mit Vorschau-Piktogramm statt
   einfacher Optionslisten
@@ -393,6 +402,8 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
   Aussehen › Animationen (Voll – alle Effekte, Dezent – nur Übergänge oder Aus) steuert alles, und Androids
   Systemeinstellung „Animationen entfernen“ hat immer Vorrang
 - Die Suchleiste der Startseite oben oder unten, mit dem Daumen erreichbar
+- Eine Suche in den Einstellungen findet eine Einstellung über Titel oder Beschreibung auf allen Einstellungsseiten;
+  ein Tipp öffnet die Seite mit markierter Einstellung
 - Acht Icon-Farben für Ordos App-Symbol, Ordo Musik und Ordo Video, unter Einstellungen › Eingebaute Apps › Icon-Farben
 - Bei ausgewählten Dateien liegen die Aktionen in einer Leiste unten; ihr „Mehr“-Menü öffnet direkt darüber, beim Daumen
 
@@ -528,7 +539,7 @@ Unit-Tests:
 ```
 
 <!-- AUTO:tests -->
-Gerätetests: 55 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 16 nur lesend (`first-run`, `smoke`, `settings-visual`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 39 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`). Unit-Tests: 174 Testklassen in `app/src/test`.
+Gerätetests: 58 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 17 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 41 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`). Unit-Tests: 181 Testklassen in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Ausblick

@@ -296,7 +296,7 @@ basics() { # home, storage, files, analysis, backup, vault: light
     view_mode "Liste|List"
     home; swipe_up; ui tap analyzeButton >/dev/null; ui wait "Deine Dateien|Your files" 120 >/dev/null; shot analysis 3
     swipe_up; swipe_up; shot cleanup 1
-    home; ui tap backupCard >/dev/null; shot backup 2
+    home; open_backup >/dev/null; shot backup 2
     vault
 }
 

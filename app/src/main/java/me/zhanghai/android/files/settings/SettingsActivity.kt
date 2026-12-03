@@ -10,14 +10,18 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import androidx.annotation.StringRes
 import androidx.annotation.StyleRes
+import androidx.annotation.XmlRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.add
 import androidx.lifecycle.Lifecycle
 import androidx.fragment.app.commit
 import kotlinx.parcelize.Parcelize
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper.OnThemeChangedListener
 import me.zhanghai.android.files.theme.night.NightModeHelper.OnNightModeChangedListener
@@ -40,9 +44,15 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
 
     /** Null for the overview; otherwise one of [SECTIONS]. */
     val section: String?
+        get() = args?.section?.takeIf { it in ALL_SECTIONS }
+
+    /** The row a search hit asks this page to scroll to and mark ([SettingsSearchEntry.target]). */
+    val highlight: String?
+        get() = args?.highlight
+
+    private val args: Args?
         // An intent from an older version or another app may not unparcel as these Args: then show the overview.
-        get() = runCatching { intent.extras?.getArgsOrNull<Args>()?.section }.getOrNull()
-            ?.takeIf { it in SECTIONS || it == SECTION_MUSIC || it == SECTION_VIDEO }
+        get() = runCatching { intent.extras?.getArgsOrNull<Args>() }.getOrNull()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // The state carried over by restart() stays in this process: this activity is exported, and a saved state
@@ -116,7 +126,7 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
     }
 
     @Parcelize
-    class Args(val section: String? = null) : ParcelableArgs
+    class Args(val section: String? = null, val highlight: String? = null) : ParcelableArgs
 
     companion object {
         const val SECTION_APPEARANCE = "appearance"
@@ -132,9 +142,58 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
         val SECTIONS = listOf(
             SECTION_APPEARANCE, SECTION_AI, SECTION_LAUNCHER_ICONS, SECTION_FILES, SECTION_STORAGE, SECTION_TRASH
         )
+        val ALL_SECTIONS = SECTIONS + SECTION_MUSIC + SECTION_VIDEO
+        /** The FTP server's page is an activity of its own ([FtpServerActivity]); the search covers it as well. */
+        const val PAGE_FTP_SERVER = "ftp_server"
+        /** The standard folders' page, likewise an activity of its own ([StandardDirectoryListActivity]). */
+        const val PAGE_STANDARD_DIRECTORIES = "standard_directories"
+        /** Every page of preferences the search reads, after the overview. */
+        val SEARCH_PAGES = ALL_SECTIONS + PAGE_FTP_SERVER + PAGE_STANDARD_DIRECTORIES
 
         private var restartState: Bundle? = null
 
-        fun createIntent(section: String) = SettingsActivity::class.createIntent().putArgs(Args(section))
+        fun createIntent(section: String?, highlight: String? = null) =
+            when (section) {
+                PAGE_FTP_SERVER ->
+                    FtpServerActivity::class.createIntent().putExtra(FtpServerActivity.EXTRA_HIGHLIGHT, highlight)
+                PAGE_STANDARD_DIRECTORIES -> StandardDirectoryListActivity::class.createIntent()
+                    .putExtra(StandardDirectoryListActivity.EXTRA_HIGHLIGHT, highlight)
+                else -> SettingsActivity::class.createIntent().putArgs(Args(section, highlight))
+            }
+
+        /**
+         * The preferences of a page; the overview for null. The search reads its index from these. Not for
+         * [PAGE_STANDARD_DIRECTORIES], which has no XML.
+         */
+        @XmlRes
+        fun xmlRes(section: String?): Int =
+            when (section) {
+                SECTION_APPEARANCE -> R.xml.settings_appearance
+                SECTION_AI -> R.xml.settings_ai
+                SECTION_FILES -> R.xml.settings_files
+                SECTION_STORAGE -> R.xml.settings_storage
+                SECTION_TRASH -> R.xml.settings_trash
+                SECTION_LAUNCHER_ICONS -> R.xml.settings_launcher_icons
+                SECTION_MUSIC -> R.xml.settings_music
+                SECTION_VIDEO -> R.xml.settings_video
+                PAGE_FTP_SERVER -> R.xml.ftp_server
+                else -> R.xml.settings
+            }
+
+        @StringRes
+        fun titleRes(section: String?): Int =
+            when (section) {
+                SECTION_APPEARANCE -> R.string.settings_section_appearance
+                SECTION_AI -> R.string.settings_section_ai
+                SECTION_FILES -> R.string.settings_section_files
+                SECTION_STORAGE -> R.string.settings_section_storage
+                SECTION_TRASH -> R.string.settings_trash_title
+                SECTION_LAUNCHER_ICONS -> R.string.settings_section_launcher_icons
+                SECTION_MUSIC -> R.string.settings_music_title
+                SECTION_VIDEO -> R.string.settings_video_title
+                PAGE_FTP_SERVER -> R.string.ftp_server_title
+                PAGE_STANDARD_DIRECTORIES -> R.string.settings_standard_directories_title
+                else -> R.string.settings_title
+            }
     }
 }

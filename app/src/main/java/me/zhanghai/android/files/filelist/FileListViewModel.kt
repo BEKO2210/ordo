@@ -269,7 +269,16 @@ class FileListViewModel(
 
         init {
             addSource(pathLiveData) { updateSource() }
-            addSource(searchStateLiveData) { updateSource() }
+            // Each source reports its current value when this becomes active. The path's report has already built the
+            // list from both values, so the search state's first report would only load the same list a second time.
+            var isFirstSearchState = true
+            addSource(searchStateLiveData) {
+                val isRepeat = isFirstSearchState && liveData != null
+                isFirstSearchState = false
+                if (!isRepeat) {
+                    updateSource()
+                }
+            }
         }
 
         private fun updateSource() {

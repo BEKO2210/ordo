@@ -90,7 +90,8 @@ internal class LinuxPath : ByteStringListPath<LinuxPath>, RootablePath {
     // Ordo: judged by where the path leads (see rootCheck), so /sdcard (a symlink to the primary volume) needs no root,
     // and no "..", or symlink a user can write into a volume, makes root reach for something else.
     override fun isRootRequired(isAttributeAccess: Boolean, noFollowLinks: Boolean): Boolean =
-        rootCheck(toFile(), noFollowLinks, { isRootRequired(it, isAttributeAccess) }) == RootCheck.ROOT
+        rootCheckMemoized(toFile(), noFollowLinks, isAttributeAccess, { isRootRequired(it, isAttributeAccess) }) ==
+            RootCheck.ROOT
 
     override fun followsSharedSymlink(noFollowLinks: Boolean): Boolean =
         rootCheck(toFile(), noFollowLinks, { isRootRequired(it, false) }) == RootCheck.SHARED_SYMLINK
@@ -220,35 +221,112 @@ internal fun rootCheck(
     noFollowLinks: Boolean,
     rootOnly: (File) -> Boolean,
     readlink: (File) -> String? = ::lstatReadlink
+): RootCheck = rootCheck(file, noFollowLinks, rootOnly, readlink, null)
+
+/**
+ * [rootCheck] that, inside [RootCheckMemo.use], walks to a file's directory once for all files in it. [memoKey]
+ * stands for [rootOnly]: checks that judge directories differently must not share what they remember.
+ */
+internal fun rootCheckMemoized(
+    file: File,
+    noFollowLinks: Boolean,
+    memoKey: Any,
+    rootOnly: (File) -> Boolean,
+    readlink: (File) -> String? = ::lstatReadlink
+): RootCheck = rootCheck(file, noFollowLinks, rootOnly, readlink, memoKey)
+
+private fun rootCheck(
+    file: File,
+    noFollowLinks: Boolean,
+    rootOnly: (File) -> Boolean,
+    readlink: (File) -> String?,
+    memoKey: Any?
 ): RootCheck =
     try {
-        // Pairs of a name and whether it is the path's own last component.
-        val names = ArrayDeque(file.absolutePath.split('/').filter { it.isNotEmpty() }.map { it to false })
-        if (names.isNotEmpty()) names[names.lastIndex] = names.last().first to true
-        var current = File("/")
-        var hops = 0
-        while (names.isNotEmpty()) {
-            val (name, isLast) = names.removeFirst()
-            if (name == ".") continue
-            if (name == "..") {
-                current = current.parentFile ?: current
-                continue
-            }
-            val next = File(current, name)
-            val target = if (isLast && noFollowLinks) null else readlink(next)
-            if (target == null) {
-                current = next
-                continue
-            }
-            if (!rootOnly(current)) return RootCheck.SHARED_SYMLINK
-            if (++hops > 40) return RootCheck.ROOT
-            if (target.startsWith('/')) current = File("/")
-            target.split('/').filter { it.isNotEmpty() }.asReversed().forEach { names.addFirst(it to false) }
+        when (val end = walkEnd(file, noFollowLinks, rootOnly, readlink, memoKey)) {
+            is RootCheck -> end
+            else -> if (rootOnly(end as File)) RootCheck.ROOT else RootCheck.LOCAL
         }
-        if (rootOnly(current)) RootCheck.ROOT else RootCheck.LOCAL
     } catch (e: IOException) {
         RootCheck.ROOT
     }
+
+/**
+ * Where [file] leads (a [File]), or the [RootCheck] that ended the walk early.
+ *
+ * Inside [RootCheckMemo.use] and with a [memoKey], the walk to a file's directory is done once for all files in it:
+ * a listing asks about thousands of siblings, and every answer starts with the same walk. Only for [noFollowLinks],
+ * where the file's own name is not followed and so adds nothing to the walk.
+ */
+@Throws(IOException::class)
+private fun walkEnd(
+    file: File,
+    noFollowLinks: Boolean,
+    rootOnly: (File) -> Boolean,
+    readlink: (File) -> String?,
+    memoKey: Any?
+): Any {
+    val memo = if (memoKey != null && noFollowLinks) RootCheckMemo.current else null
+    if (memo != null) {
+        val absolute = file.absoluteFile
+        val parent = absolute.parentFile
+        val name = absolute.name
+        if (parent != null && name.isNotEmpty() && name != "." && name != "..") {
+            val parentEnd = memo.getOrPut(parent to memoKey) {
+                // A failure is remembered as its outcome, root, like one that happens without the memo.
+                try { walkEnd(parent, false, rootOnly, readlink, null) } catch (e: IOException) { RootCheck.ROOT }
+            }
+            return if (parentEnd is File) File(parentEnd, name) else parentEnd
+        }
+    }
+    // Pairs of a name and whether it is the path's own last component.
+    val names = ArrayDeque(file.absolutePath.split('/').filter { it.isNotEmpty() }.map { it to false })
+    if (names.isNotEmpty()) names[names.lastIndex] = names.last().first to true
+    var current = File("/")
+    var hops = 0
+    while (names.isNotEmpty()) {
+        val (name, isLast) = names.removeFirst()
+        if (name == ".") continue
+        if (name == "..") {
+            current = current.parentFile ?: current
+            continue
+        }
+        val next = File(current, name)
+        val target = if (isLast && noFollowLinks) null else readlink(next)
+        if (target == null) {
+            current = next
+            continue
+        }
+        if (!rootOnly(current)) return RootCheck.SHARED_SYMLINK
+        if (++hops > 40) return RootCheck.ROOT
+        if (target.startsWith('/')) current = File("/")
+        target.split('/').filter { it.isNotEmpty() }.asReversed().forEach { names.addFirst(it to false) }
+    }
+    return current
+}
+
+/**
+ * Lets [rootCheck] reuse, on this thread and only while [use] runs, where a directory's path leads. Meant for the
+ * moment a listing reads its files: short enough that the answers are as true as asking again for each file, since a
+ * link swapped in between check and use is a race the unbatched check has as well.
+ */
+internal object RootCheckMemo {
+    @PublishedApi
+    internal val memo = ThreadLocal<HashMap<Any, Any>>()
+
+    val current: HashMap<Any, Any>?
+        get() = memo.get()
+
+    inline fun <R> use(block: () -> R): R {
+        if (memo.get() != null) return block()
+        memo.set(HashMap())
+        try {
+            return block()
+        } finally {
+            memo.remove()
+        }
+    }
+}
 
 /** [SHARED_SYMLINK]: through a symlink anyone could have planted; no root for it, the kernel judges. */
 internal enum class RootCheck { LOCAL, ROOT, SHARED_SYMLINK }

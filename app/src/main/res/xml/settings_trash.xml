@@ -14,7 +14,17 @@
         android:icon="@drawable/delete_icon_white_24dp"
         android:title="@string/settings_trash_enabled_title"
         android:summary="@string/settings_trash_enabled_summary"
-        android:defaultValue="@bool/pref_default_value_trash_enabled" />
+        android:defaultValue="@bool/pref_default_value_trash_enabled"
+        app:singleLineTitle="false" />
+
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_trash_offer_permanent"
+        android:icon="@drawable/settings_delete_forever_icon_white_24dp"
+        android:title="@string/settings_trash_offer_permanent_title"
+        android:summary="@string/settings_trash_offer_permanent_summary"
+        android:defaultValue="@bool/pref_default_value_trash_offer_permanent"
+        android:dependency="@string/pref_key_trash_enabled"
+        app:singleLineTitle="false" />
 
     <me.zhanghai.android.files.settings.VisualListPreference
         android:key="@string/pref_key_trash_retention_days"

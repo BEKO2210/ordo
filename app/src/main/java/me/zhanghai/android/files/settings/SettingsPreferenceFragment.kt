@@ -62,19 +62,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         get() = (requireActivity() as SettingsActivity).section
 
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
-        addPreferencesFromResource(
-            when (section) {
-                SettingsActivity.SECTION_APPEARANCE -> R.xml.settings_appearance
-                SettingsActivity.SECTION_AI -> R.xml.settings_ai
-                SettingsActivity.SECTION_FILES -> R.xml.settings_files
-                SettingsActivity.SECTION_STORAGE -> R.xml.settings_storage
-                SettingsActivity.SECTION_TRASH -> R.xml.settings_trash
-                SettingsActivity.SECTION_LAUNCHER_ICONS -> R.xml.settings_launcher_icons
-                SettingsActivity.SECTION_MUSIC -> R.xml.settings_music
-                SettingsActivity.SECTION_VIDEO -> R.xml.settings_video
-                else -> R.xml.settings
-            }
-        )
+        addPreferencesFromResource(SettingsActivity.xmlRes(section))
 
         localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
@@ -177,6 +165,15 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         musicFoldersDialog?.dismiss()
         musicFoldersDialog = null
         super.onDestroyView()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        // Only on the way in from a search hit, not again after a rotation.
+        if (savedInstanceState == null) {
+            (requireActivity() as SettingsActivity).highlight?.let { highlightPreference(it) }
+        }
     }
 
     private fun reserveIconSpace(group: PreferenceGroup) {
@@ -364,6 +361,9 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         Settings.NIGHT_MODE.observe(viewLifecycleOwner, this::onNightModeChanged)
         Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner, this::onBlackNightModeChanged)
         Settings.ACCENT.observe(viewLifecycleOwner, this::onAccentChanged)
+        Settings.ACCENT_CUSTOM_COLOR.observe(viewLifecycleOwner, this::onAccentChanged)
+        Settings.MUSIC_ACCENT_CUSTOM_COLOR.observe(viewLifecycleOwner, this::onAccentChanged)
+        Settings.VIDEO_ACCENT_CUSTOM_COLOR.observe(viewLifecycleOwner, this::onAccentChanged)
         Settings.WALLPAPER_COLORS.observe(viewLifecycleOwner, this::onWallpaperColorsChanged)
         Settings.MUSIC_ACCENT.observe(viewLifecycleOwner, this::onAccentChanged)
         Settings.VIDEO_ACCENT.observe(viewLifecycleOwner, this::onAccentChanged)
@@ -377,6 +377,8 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun onAccentChanged(accent: String) {
         CustomThemeHelper.sync()
+        // The swatch row and the "Custom colour" row below it describe one choice: redraw both.
+        listView?.adapter?.notifyDataSetChanged()
     }
 
     private fun onWallpaperColorsChanged(wallpaperColors: Boolean) {

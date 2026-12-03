@@ -23,7 +23,12 @@ HEADER_TOP="Oben|Top"
 HEADER_BOTTOM="Unten – mit dem Daumen erreichbar|Bottom – within thumb reach"
 ACCENT_TITLE="Akzentfarbe|Accent colour"
 WALLPAPER="Farben vom Hintergrundbild|Wallpaper colours"
-ACCENTS=("Aurora" "Blau|Blue" "Minze|Mint" "Violett|Violet" "Bernstein|Amber")
+ACCENTS=("Aurora" "Blau|Blue" "Minze|Mint" "Violett|Violet" "Bernstein|Amber" "Orange")
+CUSTOM_TITLE="Eigene Farbe|Custom colour"
+CUSTOM_APPLY="Farbe verwenden|Use colour"
+# First pair of the dialog's first row (CustomAccent.COMBOS): visible without scrolling the dialog.
+CUSTOM_PAIR="Rot, Paar 1 von 4|Red, pair 1 of 4"
+CUSTOM_PAIR_HEX="#EB0220"
 
 scroll_to() {
     local target=$1
@@ -155,10 +160,35 @@ check "accent colour shows its swatch row" ui has swatches
 for accent in "${ACCENTS[@]}"; do
     check "accent colour offers $accent" ui has "$accent"
 done
-accent_before=$(selected_entry "${ACCENTS[@]}") || {
-    fail "accent colour has a selected swatch"
-    accent_before=${ACCENTS[0]}
+# A device left on a colour of the user's own (Android 12+) has no preset swatch selected: that is right, not a
+# failure. Its colour is put back at the end through the dialog, which opens on the stored colour.
+custom_active() { ui summary "$ACCENT_TITLE" "$CUSTOM_TITLE"; }
+no_preset_selected() { ! selected_entry "${ACCENTS[@]}" >/dev/null; }
+# Opens "Custom colour", picks the pair named in $1 (none: keeps the stored colour) and applies it.
+apply_custom() {
+    scroll_to "$CUSTOM_TITLE" || return 1
+    ui tap "$CUSTOM_TITLE" title >/dev/null
+    ui wait hexEdit 8 >/dev/null || return 1
+    if [ -n "${1:-}" ]; then
+        ui tap "$1" >/dev/null || return 1
+        # The tapped pair must be the chosen one before it is applied.
+        ui checked "$1" || return 1
+    fi
+    ui tap "$CUSTOM_APPLY" >/dev/null || return 1
+    ui waitgone hexEdit 8 >/dev/null
+    ui wait swatches 8 >/dev/null
 }
+was_custom=0
+if custom_active; then
+    was_custom=1
+    accent_before=
+    check "custom accent leaves every preset swatch unselected" no_preset_selected
+else
+    accent_before=$(selected_entry "${ACCENTS[@]}") || {
+        fail "accent colour has a selected swatch"
+        accent_before=${ACCENTS[0]}
+    }
+fi
 # The accent is saved after its short check animation and the screen is then recreated: poll instead of reading once.
 checked_soon() { local end=$((SECONDS + 4)); until ui checked "$1" >/dev/null 2>&1; do [ $SECONDS -ge "$end" ] && return 1; sleep 0.4; done; }
 accent_other=${ACCENTS[0]}
@@ -167,10 +197,32 @@ ui tap "$accent_other" >/dev/null
 ui wait swatches 8 >/dev/null
 check "accent row reflects the new colour" checked_soon "$accent_other"
 check "accent row names the new colour" ui summary "$ACCENT_TITLE" "$accent_other"
-ui tap "$accent_before" >/dev/null
-ui wait swatches 8 >/dev/null
-check "accent colour is restored" checked_soon "$accent_before"
-check "accent row names the restored colour" ui summary "$ACCENT_TITLE" "$accent_before"
+if [ "$was_custom" = 0 ]; then
+    ui tap "$accent_before" >/dev/null
+    ui wait swatches 8 >/dev/null
+    check "accent colour is restored" checked_soon "$accent_before"
+    check "accent row names the restored colour" ui summary "$ACCENT_TITLE" "$accent_before"
+fi
+
+# A colour of the user's own: the row exists only where the device can recolour a theme (Android 12+).
+if scroll_to "$CUSTOM_TITLE" && ui has "$CUSTOM_TITLE" title; then
+    if [ "$was_custom" = 1 ]; then
+        check "custom colour dialog applies the stored colour" apply_custom
+        check "custom accent is restored" eventually 4 custom_active
+    else
+        check "custom colour dialog applies a pair" apply_custom "$CUSTOM_PAIR"
+        check "accent row names the custom colour" eventually 4 custom_active
+        check "custom colour row shows the chosen colour" ui summary "$CUSTOM_TITLE" "$CUSTOM_PAIR_HEX"
+        check "custom accent leaves every preset swatch unselected" no_preset_selected
+        scroll_to "$accent_before"
+        ui tap "$accent_before" >/dev/null
+        ui wait swatches 8 >/dev/null
+        check "accent colour is restored after the custom colour" checked_soon "$accent_before"
+        check "accent row names the restored colour after the custom colour" ui summary "$ACCENT_TITLE" "$accent_before"
+    fi
+else
+    echo "SKIP custom colour (row not offered: Android below 12, or a device Material cannot recolour)"
+fi
 if [ "$wallpaper_was_on" = 1 ]; then
     ui tap "$WALLPAPER" >/dev/null
     ui wait "$ACCENT_TITLE" 8 >/dev/null
