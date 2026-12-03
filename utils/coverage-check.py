@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
+"""Lower bounds for the JVM line coverage of the packages where a silent bug costs users data.
+
+    ./gradlew :app:koverXmlReportDebug && python3 utils/coverage-check.py
+
+Each bound is the measured value (docs/TEST-ABDECKUNG.md) minus two percentage points, rounded down. A package counts
+with its subpackages. Exit 1 when a package falls below its bound or is missing from the report.
+"""
+import math
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = "me/zhanghai/android/files/"
+# package (with subpackages) -> minimum line coverage in percent; measured 03.12.2026 on main after 1.0.1
+BOUNDS = {
+    "ai": 54, "player": 48, "launcher": 26, "trash": 22, "viewer": 18, "vault": 17, "documents": 16,
+    "backup": 12, "provider/common": 12,
+}
+
+
+def measure(report):
+    lines = {}
+    for package in ET.parse(report).getroot().findall("package"):
+        name = package.get("name")
+        for key in BOUNDS or [name[len(ROOT):].split("/")[0]]:
+            if name == ROOT + key or name.startswith(ROOT + key + "/"):
+                for counter in package.findall("counter"):
+                    if counter.get("type") == "LINE":
+                        covered, missed = lines.get(key, (0, 0))
+                        lines[key] = (covered + int(counter.get("covered")), missed + int(counter.get("missed")))
+    return {key: 100 * covered / (covered + missed) for key, (covered, missed) in lines.items() if covered + missed}
+
+
+def main():
+    report = sys.argv[1] if len(sys.argv) > 1 else "app/build/reports/kover/debug/report.xml"
+    measured = measure(report)
+    failed = False
+    for key in sorted(BOUNDS or measured):
+        value, bound = measured.get(key), BOUNDS.get(key)
+        if bound is None:
+            print(f"{key:20} {value:6.2f} %   (bound would be {max(0, math.floor(value) - 2)})")
+        elif value is None or value < bound:
+            failed = True
+            print(f"{key:20} {'missing' if value is None else f'{value:6.2f} %'}   BELOW the bound of {bound} %")
+        else:
+            print(f"{key:20} {value:6.2f} %   bound {bound} %")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

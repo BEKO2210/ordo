@@ -1,30 +1,33 @@
 # Testabdeckung
 
-Kover misst die JVM-Zeilendeckung der lokalen Debug-Unit-Tests. Der Android-CI-Workflow führt im `test`-Job
-`:app:koverVerifyDebug` aus; unterschreitet ein Paket seine Untergrenze, schlägt der Job fehl. Geräte- und
+Kover misst die JVM-Zeilendeckung der lokalen Debug-Unit-Tests (`./gradlew :app:koverXmlReportDebug`). Der
+Android-CI-Workflow prüft danach im `test`-Job mit `python3 utils/coverage-check.py` die Untergrenzen je Paket
+(Unterpakete zählen mit); unterschreitet ein Paket seine Untergrenze, schlägt der Job fehl. Geräte- und
 End-to-End-Tests fließen nicht in diese Messung ein.
 
-Die Kover-Instrumentierung schließt `org.apache.ftpserver.*` und `org.apache.mina.*` aus: Instrumentierte
-Versionen dieser Bibliotheksklassen verändern das Verhalten des echten, prozessinternen FTP-Testservers.
-Außerdem ausgenommen: `me.zhanghai.android.files.ftpserver.*`, `provider.root.*` und `provider.linux.*`. Instrumentiert ändert sich die Klassen-Initialisierung, und `ProviderFtpFileTest` erreicht dann Root-/Linux-Provider, die Android- bzw. nativen Code brauchen. FTP deckt der Gerätetest ab, deshalb gibt es für `ftpserver` keine Untergrenze.
+Die Untergrenzen stehen im Skript und nicht als Kover-Regeln: Kover 0.9.11 kennt je Berichtsvariante nur einen
+Filter, Paketfilter in mehreren Regeln überschreiben einander (der Bericht enthielt dann nur das letzte Paket).
 
-Kover 0.9.11 ordnet den Bericht explizit der Android-Variante `debug` und deren Produktions-Source-Sets
-`main` und `debug` zu. Instrumentierung und Bericht sind auf `me.zhanghai.android.files` begrenzt; Paketfilter
-schließen Unterpakete ein. Eine neue Messung erfolgt mit OpenJDK 21 und
-`./gradlew :app:koverXmlReportDebug`. Danach ist die Untergrenze jeweils
-`max(0, floor(gemessene Zeilenabdeckung) - 2)`.
+Von der Instrumentierung ausgenommen sind `org.apache.ftpserver.*`, `org.apache.mina.*`,
+`me.zhanghai.android.files.ftpserver.*`, `provider.root.*` und `provider.linux.*` (Begründung in `app/build.gradle`).
 
-| Paketfilter | Zeilenabdeckung | Verify-Untergrenze |
+Messung vom 03.12.2026 (main nach 1.0.1, OpenJDK 21). Untergrenze = `floor(Messwert) - 2`.
+
+| Paket | Zeilenabdeckung | Untergrenze |
 | --- | ---: | ---: |
-| `ai` | ausstehend | ausstehend |
-| `filejob` | ausstehend | ausstehend |
-| `vault` | ausstehend | ausstehend |
-| `backup` | ausstehend | ausstehend |
-| `provider.common` | ausstehend | ausstehend |
+| `ai` | 56,91 % | 54 % |
+| `player` | 50,69 % | 48 % |
+| `launcher` | 28,04 % | 26 % |
+| `trash` | 24,48 % | 22 % |
+| `viewer` | 20,13 % | 18 % |
+| `vault` | 19,81 % | 17 % |
+| `documents` | 18,83 % | 16 % |
+| `backup` | 14,27 % | 12 % |
+| `provider.common` | 14,77 % | 12 % |
 
-Die Verify-Regeln für `ai`, `filejob`, `vault`, `backup` und `provider.common` sind angelegt, enthalten aber bis
-zur vollständigen Messung keine Untergrenzen. `ftpserver` bleibt wie oben beschrieben von der Instrumentierung
-ausgeschlossen und besitzt deshalb keine Verify-Regel.
+Ohne Untergrenze: `filejob` (1,98 %) – die Abläufe hängen an Android und werden auf Geräten geprüft
+(`e2e/filejob-safety.sh` und weitere); eine Schranke von 0 % wäre Schein. Alle übrigen Pakete liegen unter 15 %
+und sind überwiegend Oberfläche.
 
 ## Bekannte Lücken
 

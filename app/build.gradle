@@ -118,7 +118,8 @@ repositories {
     }
 }
 
-// JVM line coverage for the debug variant. Each bound is the measured package value minus two percentage points.
+// JVM line coverage for the debug variant. The per-package lower bounds are checked by utils/coverage-check.py
+// (Kover 0.9 has one filter per report variant, so rules per package are not possible here).
 kover {
     currentProject {
         providedVariant('debug') {
@@ -149,24 +150,6 @@ kover {
             }
             xml {
                 xmlFile = layout.buildDirectory.file('reports/kover/debug/report.xml')
-            }
-            verify {
-                // TODO: Add minBound values after measuring the complete debug report.
-                rule {
-                    filters { includes { packages('me.zhanghai.android.files.ai') } }
-                }
-                rule {
-                    filters { includes { packages('me.zhanghai.android.files.vault') } }
-                }
-                rule {
-                    filters { includes { packages('me.zhanghai.android.files.backup') } }
-                }
-                rule {
-                    filters { includes { packages('me.zhanghai.android.files.filejob') } }
-                }
-                rule {
-                    filters { includes { packages('me.zhanghai.android.files.provider.common') } }
-                }
             }
         }
     }
