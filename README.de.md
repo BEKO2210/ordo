@@ -588,4 +588,7 @@ Der Software-Video-Renderer (`ffmpeg/src/main/jni/ffvideo.cc`, `FfmpegVideoDecod
 Video-Vorschaubilder in der Dateiliste und Ordo Video verwenden denselben Speicher-Cache. Für gewöhnliche lokale
 Videos im öffentlichen Speicher bleiben die Vorschaubilder außerdem in einem begrenzten, app-internen Cache über
 App-Neustarts erhalten. Inhalte des sicheren Ordners und entschlüsselte private Dateien sind ausgeschlossen.
+Der Festplatten-Cache ist auf öffentliche Speichervolumes des aktuellen Benutzers beschränkt. Lokale Videos und
+Provider-/Netzwerkquellen haben getrennte Dekodierlimits; eine Vorschaubild-Anfrage endet nach 10 Sekunden.
+Kleine Einzelbilder werden nicht vergrößert.
 [Cache-Regeln und Gerätemessung](docs/VIDEO-THUMBNAILS.md).
