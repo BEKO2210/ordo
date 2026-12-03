@@ -7,11 +7,12 @@ package me.zhanghai.android.files.viewer.video
 
 import android.content.ContentUris
 import android.content.Context
-import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
-import java.io.File
 import java.net.URI
+import java8.nio.file.Paths
+import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.provider.common.readAttributes
 
 /** One video as MediaStore lists it; [size] is the file's own, so it matches the player's resume key. */
 data class VideoItem(
@@ -21,7 +22,9 @@ data class VideoItem(
     val size: Long,
     val dateAddedMs: Long,
     /** MediaStore's row, for its cached thumbnail; null in tests. */
-    val contentUri: String? = null
+    val contentUri: String? = null,
+    /** File revision read on IO, shared with the file list's Coil request/key. */
+    val thumbnailAttributes: BasicFileAttributes? = null
 ) {
     val folder: String
         get() = path.substringBeforeLast('/', "")
@@ -137,18 +140,20 @@ fun queryVideos(context: Context): List<VideoItem> {
                 buildList {
                     while (cursor.moveToNext()) {
                         val path = cursor.getString(1) ?: continue
-                        val file = File(path)
-                        if (!file.exists()) continue
+                        val attributes = runCatching {
+                            Paths.get(path).readAttributes(BasicFileAttributes::class.java)
+                        }.getOrNull() ?: continue
                         val name = cursor.getString(2)?.takeIf { it.isNotBlank() } ?: path.substringAfterLast('/')
                         add(
                             VideoItem(
                                 path = path,
                                 title = name.substringBeforeLast('.').ifEmpty { name },
                                 durationMs = cursor.getLong(3),
-                                size = file.length(),
+                                size = attributes.size(),
                                 // MediaStore counts in seconds.
                                 dateAddedMs = cursor.getLong(4) * 1000,
-                                contentUri = ContentUris.withAppendedId(base, cursor.getLong(0)).toString()
+                                contentUri = ContentUris.withAppendedId(base, cursor.getLong(0)).toString(),
+                                thumbnailAttributes = attributes
                             )
                         )
                     }
@@ -160,17 +165,3 @@ fun queryVideos(context: Context): List<VideoItem> {
         }
     }
 }
-
-/** The video's thumbnail from the platform: MediaStore's cached one (API 29+), else a frame of the file. */
-@Suppress("DEPRECATION")
-fun loadVideoThumbnail(context: Context, video: VideoItem, width: Int, height: Int): android.graphics.Bitmap? =
-    try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && video.contentUri != null) {
-            context.contentResolver.loadThumbnail(Uri.parse(video.contentUri), android.util.Size(width, height), null)
-        } else {
-            android.media.ThumbnailUtils.createVideoThumbnail(video.path, MediaStore.Video.Thumbnails.MINI_KIND)
-        }
-    } catch (e: Exception) {
-        e.printStackTrace()
-        null
-    }

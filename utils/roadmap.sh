@@ -85,6 +85,9 @@ cell "Version 1.0.0 im Play Store" \
     "Geschlossener Test bei Google Play bestanden" "Name endgültig"
 
 # ---- Quality after the first release ----------------------------------------------------------------------------
+cell "Video-Vorschaubilder: Cache, Invalidierung und Tresor-Ausschluss" \
+    "python3 -c \"import xml.etree.ElementTree as E; r=E.parse('app/build/test-results/testDebugUnitTest/TEST-me.zhanghai.android.files.coil.VideoThumbnailCacheTest.xml').getroot(); assert int(r.attrib['tests']) >= 7 and int(r.attrib['failures']) == 0 and int(r.attrib['errors']) == 0\" && bash -n e2e/perf/video-thumbnails.sh" \
+    "Issue #259: gemeinsamer Speicher-Cache, begrenzter Datei-Cache nur für öffentliche Videos, stabile Revisionsschlüssel und abbrechbare Warteschlange; Zeiten auf dem Gerät mit e2e/perf/video-thumbnails.sh messen."
 cell "KI: neue Befehle als Vorschau zum Einschalten" \
     "grep -q 'AI_PREVIEW' app/src/main/java/me/zhanghai/android/files/settings/Settings.kt" \
     "Das neue Befehlsverständnis (Zeigen, Suchen, Rückfragen) als Schalter in den Einstellungen, standardmäßig aus."

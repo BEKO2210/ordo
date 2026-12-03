@@ -584,3 +584,8 @@ Diese Software nutzt Code von [FFmpeg](https://ffmpeg.org) unter der
 [hier](https://ffmpeg.org/releases/ffmpeg-6.0.1.tar.xz) herunterladen (einige Ton- und Video-Decoder, gebaut von `utils/ffmpeg-audio/build.sh`).
 Der Software-Video-Renderer (`ffmpeg/src/main/jni/ffvideo.cc`, `FfmpegVideoDecoder`, `DrainingDecoder`) stammt aus
 [nextlib](https://github.com/anilbeesetti/nextlib) (GPL-3.0).
+
+Video-Vorschaubilder in der Dateiliste und Ordo Video verwenden denselben Speicher-Cache. Für gewöhnliche lokale
+Videos im öffentlichen Speicher bleiben die Vorschaubilder außerdem in einem begrenzten, app-internen Cache über
+App-Neustarts erhalten. Inhalte des sicheren Ordners und entschlüsselte private Dateien sind ausgeschlossen.
+[Cache-Regeln und Gerätemessung](docs/VIDEO-THUMBNAILS.md).
