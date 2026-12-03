@@ -16,9 +16,12 @@ import com.google.android.material.slider.WavySlider
 import kotlin.math.hypot
 
 /**
- * The player's wavy seek bar, with Ordo's house rule against sliders that move by accident: a tap or a scroll never
- * seeks. Only a finger held still for [HOLD_MS] grabs it (haptic tick, the time bubble appears at the finger), and from
- * then on it drags until the finger lifts. Accessibility actions and keys still step it as usual.
+ * The player's wavy seek bar. A quick tap (finger down and up inside the touch slop, before [HOLD_MS]) seeks to where
+ * it lifted: the slider hears that press and that lift, so it reports them as a drag (start, a change from the user,
+ * stop) and the player commits the seek once. The x is this view's own, which the slider mirrors in a right-to-left
+ * layout. A scroll or a swipe that starts on the bar never seeks. Only a finger held still for [HOLD_MS] grabs it
+ * (haptic tick, the thumb widens, the time bubble appears at the finger), and from then on it drags until the finger
+ * lifts. Accessibility actions and keys still step it as usual.
  */
 class PlayerSeekSlider @JvmOverloads constructor(
     context: Context,
@@ -70,11 +73,25 @@ class PlayerSeekSlider @JvmOverloads constructor(
                 lastY = event.y
                 if (grabbed) return super.onTouchEvent(event)
                 // Moving before the hold is over is a scroll or a swipe, never a seek.
-                if (waiting && hypot(event.x - downX, event.y - downY) > touchSlop) cancelHold()
+                if (waiting && movedPastSlop(hypot(event.x - downX, event.y - downY), touchSlop)) cancelHold()
                 return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val tap = isCleanTap(
+                    event.actionMasked, waiting, hypot(event.x - downX, event.y - downY), touchSlop
+                )
                 cancelHold()
+                if (tap) {
+                    // Same report as a drag, and over before the next draw: a preview opened on the change is closed
+                    // on the stop, and the player seeks once from the stop. Both events sit on the lift, so a finger
+                    // that wandered inside the slop still lands where it came up.
+                    val down = MotionEvent.obtain(
+                        event.downTime, event.downTime, MotionEvent.ACTION_DOWN, event.x, event.y, event.metaState
+                    )
+                    super.onTouchEvent(down)
+                    down.recycle()
+                    return super.onTouchEvent(event)
+                }
                 if (!grabbed) return true
                 grabbed = false
                 thumbWidth = restWidth
@@ -110,3 +127,12 @@ class PlayerSeekSlider @JvmOverloads constructor(
         private const val GRABBED_WIDTH_FACTOR = 2
     }
 }
+
+/** A move before the hold is a scroll or a swipe once it leaves the touch slop. The same edge as the view uses. */
+internal fun movedPastSlop(distancePx: Float, touchSlopPx: Int): Boolean = distancePx > touchSlopPx
+
+/**
+ * A clean tap: the hold has not fired, the finger is still inside the slop, and it lifted (a cancel is never a seek).
+ */
+internal fun isCleanTap(action: Int, waitingForHold: Boolean, distancePx: Float, touchSlopPx: Int): Boolean =
+    action == MotionEvent.ACTION_UP && waitingForHold && !movedPastSlop(distancePx, touchSlopPx)
