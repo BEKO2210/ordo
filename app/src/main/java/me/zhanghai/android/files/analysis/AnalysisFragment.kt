@@ -585,16 +585,17 @@ class AnalysisFragment : Fragment() {
 
     // The real picture for photos, videos, music covers, APKs and PDFs, as in the file list; the type icon otherwise.
     private fun ImageView.showThumbnail(file: ScannedFile, mimeType: MimeType) {
-        dispose()
         scaleType = ImageView.ScaleType.CENTER
         imageTintList = null
-        setImageResource(mimeType.iconRes)
         if (mimeType.isImage || mimeType.isMedia || mimeType.isApk || mimeType.isPdf) {
             load(Paths.get(file.path) to ScannedAttributes(file)) {
                 placeholder(mimeType.iconRes)
                 error(mimeType.iconRes)
                 listener(onSuccess = { _, _ -> scaleType = ImageView.ScaleType.CENTER_CROP })
             }
+        } else {
+            dispose()
+            setImageResource(mimeType.iconRes)
         }
     }
 

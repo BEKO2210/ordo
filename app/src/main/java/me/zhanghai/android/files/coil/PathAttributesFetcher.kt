@@ -52,12 +52,14 @@ import okio.buffer
 import okio.source
 import java.io.Closeable
 import java.io.IOException
-import me.zhanghai.android.files.util.setDataSource as appSetDataSource
 
 class PathAttributesKeyer : Keyer<Pair<Path, BasicFileAttributes>> {
     override fun key(data: Pair<Path, BasicFileAttributes>, options: Options): String {
         val (path, attributes) = data
-        return "$path:${attributes.lastModifiedInstant.toEpochMilli()}"
+        return thumbnailKey(
+            path.toUri().toString(), attributes.size(), attributes.lastModifiedInstant.toEpochMilli(),
+            "${options.size}:${options.scale}"
+        )
     }
 }
 
@@ -66,11 +68,14 @@ class PathAttributesFetcher(
     private val options: Options,
     private val imageLoader: ImageLoader,
     private val appIconFetcherFactory: AppIconFetcher.Factory<Path>,
-    private val videoFrameFetcherFactory: VideoFrameFetcher.Factory<Path>,
     private val pdfPageFetcherFactory: PdfPageFetcher.Factory<Path>
 ) : Fetcher {
     override suspend fun fetch(): FetchResult? {
         val (path, attributes) = data
+        val mimeType = AndroidFileTypeDetector.getMimeType(path, attributes).asMimeType()
+        if (mimeType.isVideo) {
+            return VideoThumbnailFetcher(data, options).fetch()
+        }
         val (width, height) = options.size
         // @see android.provider.MediaStore.ThumbnailConstants.MINI_SIZE
         val isThumbnail = width is Dimension.Pixels && width.px <= 512
@@ -117,7 +122,6 @@ class PathAttributesFetcher(
                 }
             }
         }
-        val mimeType = AndroidFileTypeDetector.getMimeType(data.first, data.second).asMimeType()
         when {
             mimeType.isApk && path.isGetPackageArchiveInfoCompatible -> {
                 try {
@@ -150,13 +154,6 @@ class PathAttributesFetcher(
                         ), null, path.dataSource
                     )
                 }
-                if (mimeType.isVideo) {
-                    try {
-                        return videoFrameFetcherFactory.create(path, options, imageLoader).fetch()
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                }
             }
             mimeType.isPdf && (path.isLinuxPath || path.isDocumentPath) -> {
                 try {
@@ -186,12 +183,6 @@ class PathAttributesFetcher(
             }
         }
 
-        private val videoFrameFetcherFactory = object : VideoFrameFetcher.Factory<Path>() {
-            override fun MediaMetadataRetriever.setDataSource(data: Path) {
-                appSetDataSource(data)
-            }
-        }
-
         private val pdfPageFetcherFactory = object : PdfPageFetcher.Factory<Path>() {
             override fun openParcelFileDescriptor(data: Path): ParcelFileDescriptor =
                 when {
@@ -209,8 +200,7 @@ class PathAttributesFetcher(
             imageLoader: ImageLoader
         ): Fetcher =
             PathAttributesFetcher(
-                data, options, imageLoader, appIconFetcherFactory, videoFrameFetcherFactory,
-                pdfPageFetcherFactory
+                data, options, imageLoader, appIconFetcherFactory, pdfPageFetcherFactory
             )
     }
 }

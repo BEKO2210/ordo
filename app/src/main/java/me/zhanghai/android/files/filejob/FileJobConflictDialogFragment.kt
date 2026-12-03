@@ -180,14 +180,15 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
         }
         val attributes = file.attributes
         thumbnailImage.apply {
-            dispose()
-            setImageDrawable(null)
             val supportsThumbnail = file.supportsThumbnail
             isVisible = supportsThumbnail
             if (supportsThumbnail) {
                 load(path to attributes) {
                     listener { _, _ -> iconImage.isVisible = false }
                 }
+            } else {
+                dispose()
+                setImageDrawable(null)
             }
         }
         appIconBadgeImage.apply {

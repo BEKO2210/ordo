@@ -590,3 +590,7 @@ This software uses code of [FFmpeg](https://ffmpeg.org) licensed under the
 [here](https://ffmpeg.org/releases/ffmpeg-6.0.1.tar.xz) (a few audio and video decoders, built by `utils/ffmpeg-audio/build.sh`).
 The software video renderer (`ffmpeg/src/main/jni/ffvideo.cc`, `FfmpegVideoDecoder`, `DrainingDecoder`) comes from
 [nextlib](https://github.com/anilbeesetti/nextlib) (GPL-3.0).
+
+Video thumbnails in the file list and Ordo Video share a memory cache. Ordinary public local videos also keep
+rendered thumbnails in a bounded app-private cache across app starts; Safe folder content and decrypted private
+files are excluded. See [video thumbnail caching](docs/VIDEO-THUMBNAILS.md) for the policy and device benchmark.

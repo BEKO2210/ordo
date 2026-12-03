@@ -10,12 +10,10 @@ import me.zhanghai.android.files.settings.SettingLiveData
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Bundle
 import android.os.Environment
 import android.text.format.DateUtils
-import android.util.LruCache
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -29,13 +27,14 @@ import androidx.media3.common.util.Util
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
+import coil.size.Scale
 import com.google.android.material.chip.Chip
 import java.text.Collator
 import java.util.Formatter
 import java.net.URI
 import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
@@ -99,10 +98,6 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     private var columns = 2
     private var listMode = false
     private var side = 0
-    // A few screens of 16:9 thumbnails; the platform caches them on disk anyway (MediaStore).
-    private val thumbnails = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 16).toInt()) {
-        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
-    }
     private val accessLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { load() }
     private val permissionLauncher =
@@ -803,35 +798,30 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     }
 
     private fun loadThumbnail(view: android.widget.ImageView, video: VideoItem) {
-        (view.getTag(R.id.thumbnail) as? Job)?.cancel()
-        val key = video.contentUri ?: video.path
-        val cached = thumbnails.get(key)
-        showThumbnail(view, cached)
-        if (cached != null) return
-        val context = applicationContext
-        val (width, height) = THUMBNAIL_WIDTH to THUMBNAIL_WIDTH * 9 / 16
-        view.setTag(R.id.thumbnail, lifecycleScope.launch {
-            val bitmap = withContext(Dispatchers.IO) { loadVideoThumbnail(context, video, width, height) }
-                ?: return@launch
-            thumbnails.put(key, bitmap)
-            showThumbnail(view, bitmap)
-        })
-    }
-
-    /** The picture, or until there is one (or for a file without any) a calm video glyph in the middle. */
-    private fun showThumbnail(view: android.widget.ImageView, bitmap: Bitmap?) {
-        if (bitmap != null) {
-            view.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-            view.imageTintList = null
-            view.setImageBitmap(bitmap)
-        } else {
+        fun showPlaceholder() {
             view.scaleType = android.widget.ImageView.ScaleType.CENTER
             view.imageTintList = android.content.res.ColorStateList.valueOf(
                 com.google.android.material.color.MaterialColors.getColor(
                     view, com.google.android.material.R.attr.colorOnSurfaceVariant
                 )
             )
-            view.setImageResource(R.drawable.video_icon_white_24dp)
+        }
+        showPlaceholder()
+        val attributes = video.thumbnailAttributes
+        view.load(attributes?.let { Paths.get(video.path) to it }) {
+            size(THUMBNAIL_WIDTH, THUMBNAIL_WIDTH * 9 / 16)
+            scale(Scale.FILL)
+            allowHardware(false)
+            placeholder(R.drawable.video_icon_white_24dp)
+            error(R.drawable.video_icon_white_24dp)
+            fallback(R.drawable.video_icon_white_24dp)
+            listener(
+                onStart = { showPlaceholder() },
+                onSuccess = { _, _ ->
+                    view.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                    view.imageTintList = null
+                }
+            )
         }
     }
 
