@@ -197,7 +197,7 @@
     </plurals>
     <string name="music_selection_close">End selection</string>
     <string name="music_now_playing">Now playing: %1$s, %2$s. Opens the player</string>
-    <string name="music_mini_player_close">Stop playback and close the player bar</string>
+    <string name="music_mini_player_close">Stop playback</string>
     <string name="settings_music_title">Ordo Music</string>
     <string name="pref_key_music_extra_folders" translatable="false">music_extra_folders</string>
     <string name="settings_music_library_category">Library</string>
