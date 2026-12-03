@@ -38,8 +38,11 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
 import java.net.URI
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutorService
@@ -191,6 +194,7 @@ class AudioPlaybackService : MediaSessionService() {
 
         override fun onEvents(player: Player, events: Player.Events) {
             if (events.contains(Player.EVENT_TIMELINE_CHANGED)) {
+                hasItemData.value = player.mediaItemCount > 0
                 persistQueue()
             }
             if (events.containsAny(
@@ -260,7 +264,6 @@ class AudioPlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
-        isRunning = true
         // The application context already resolved its preferences folder; the service's own would check it on the
         // main thread again.
         stateStore = PlaybackStateStore(applicationContext)
@@ -381,7 +384,7 @@ class AudioPlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
-        isRunning = false
+        hasItemData.value = false
         // Ends casting first, so the session holds the local player again when it is released.
         CastManager.detach()
         if (::hiRes.isInitialized) hiRes.onChanged = null
@@ -623,6 +626,7 @@ class AudioPlaybackService : MediaSessionService() {
                         .add(AudioPlayerCommands.APPLY_SETTINGS)
                         .add(AudioPlayerCommands.GET_SOUND_STATUS)
                         .add(AudioPlayerCommands.SLEEP_TIMER)
+                        .add(AudioPlayerCommands.CLOSE)
                         .build()
                 )
             }
@@ -687,8 +691,24 @@ class AudioPlaybackService : MediaSessionService() {
                     )
                     Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                 }
+                AudioPlayerCommands.ACTION_CLOSE -> closePlayback()
                 else -> Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_NOT_SUPPORTED))
             }
+        }
+
+        // After the fade-out the session is emptied and the service ends, so the notification goes with it. The saved
+        // queue stays, as after a stop from the notification.
+        private fun closePlayback(): ListenableFuture<SessionResult> {
+            val result = SettableFuture.create<SessionResult>()
+            val close = {
+                player.stop()
+                player.clearMediaItems()
+                cancelSleepTimer()
+                result.set(SessionResult(SessionResult.RESULT_SUCCESS))
+                stopSelf()
+            }
+            if (player.isPlaying) fader.fadeOutThen(close) else fader.immediate(close)
+            return result
         }
 
         override fun onAddMediaItems(
@@ -763,10 +783,13 @@ class AudioPlaybackService : MediaSessionService() {
     }
 
     companion object {
-        /** True from onCreate to onDestroy: lets a screen ask whether a session exists without starting the service. */
-        @Volatile
-        var isRunning = false
-            private set
+        private val hasItemData = MutableLiveData(false)
+
+        /**
+         * Whether the session holds an item right now, set on the main thread; false once the service is gone. Lets a
+         * screen follow playback without starting the service.
+         */
+        val hasItem: LiveData<Boolean> get() = hasItemData
 
         private const val POSITION_SAVE_INTERVAL_MS = 5_000L
         private const val SLEEP_UPDATE_INTERVAL_MS = 250L

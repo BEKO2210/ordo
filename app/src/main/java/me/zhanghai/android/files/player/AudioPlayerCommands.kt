@@ -12,6 +12,8 @@ object AudioPlayerCommands {
     const val ACTION_APPLY_SETTINGS = "me.zhanghai.android.files.player.APPLY_SETTINGS"
     const val ACTION_GET_SOUND_STATUS = "me.zhanghai.android.files.player.GET_SOUND_STATUS"
     const val ACTION_SLEEP_TIMER = "me.zhanghai.android.files.player.SLEEP_TIMER"
+    /** Ends playback: fades out, empties the session and stops the service. */
+    const val ACTION_CLOSE = "me.zhanghai.android.files.player.CLOSE"
     const val EXTRA_SLEEP_MINUTES = "sleepMinutes"
     const val EXTRA_END_OF_TRACK = "endOfTrack"
     const val EXTRA_EQ_AVAILABLE = "equalizerAvailable"
@@ -34,4 +36,5 @@ object AudioPlayerCommands {
     val APPLY_SETTINGS = SessionCommand(ACTION_APPLY_SETTINGS, bundleOf())
     val GET_SOUND_STATUS = SessionCommand(ACTION_GET_SOUND_STATUS, bundleOf())
     val SLEEP_TIMER = SessionCommand(ACTION_SLEEP_TIMER, bundleOf())
+    val CLOSE = SessionCommand(ACTION_CLOSE, bundleOf())
 }

@@ -28,6 +28,7 @@ bar() { eventually 5 ui visible miniPlayer; }
 bar_gone() { eventually 5 eval '! ui visible miniPlayer'; }
 bar_names_song() { ui texts | grep -Eq "\|miniPlayer\|(Läuft gerade|Now playing): .*mini-song"; }
 close_x() { ui tap "Wiedergabe beenden|Stop playback"; }
+service_gone() { ! a shell dumpsys activity services "$PKG" | grep -q AudioPlaybackService; }
 notification_shown() { a shell dumpsys notification --noredact | grep -q "pkg=$PKG.*MediaStyle\|pkg=$PKG.*Ordo.*mini-song"; }
 
 # Plays the song from the folder page, then leaves the player with Back.
@@ -65,6 +66,7 @@ check "the close button is in the bar" ui has "Wiedergabe beenden|Stop playback"
 check "X closes the bar" eval 'close_x && bar_gone'
 check "X ended the playback" ended
 check "no media notification is left" eval '! notification_shown'
+check "the playback service is gone" eventually 8 service_gone
 
 # The same in the file list.
 check_or_abort "the song plays again" start_song
@@ -79,6 +81,7 @@ back 2
 check_or_abort "back returns to the folder page" wait_on filelist.FileListActivity 6
 check "X closes the file list bar" eval 'close_x && bar_gone'
 check "X ended the playback (file list)" ended
+check "the playback service is gone (file list)" eventually 8 service_gone
 check "the last row is still reachable and the list intact" ui has mini-song.wav
 a shell am force-stop "$PKG"
 finish
