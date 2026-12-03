@@ -34,13 +34,13 @@
 
 <!-- AUTO:new -->
 > **Neu in 1.0.1**
+> - Suche in den Einstellungen
+> - Eigene Akzentfarbe und neues Orange
+> - Cloud-Kachel auf der Startseite öffnet deine Cloud-Apps
+> - Schalter: „Endgültig löschen“ anbieten oder nur den Papierkorb
 > - Kategorien und große Ordner öffnen drei- bis viermal schneller
-> - Gelöschte Dateien verschwinden sofort aus der Liste
-> - Bildbetrachter: Papierkorb oder endgültig löschen
-> - Video- und Musik-Player: die laufende Datei löschen
-> - App-Liste: Suche nach Namen
-> - Schnellerer Start
-> - Fragt nur noch einmal nach Benachrichtigungen
+> - Betrachter und Player: Datei direkt löschen
+> - App-Liste mit Suche, schnellerer Start
 <!-- /AUTO:new -->
 
 ## Stand
@@ -141,7 +141,7 @@ Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): 
 
 ### Nach deinem Geschmack
 
-- Ordos eigene Farben in fünf Akzenten oder die Farben deines Hintergrundbilds (ab Android 12)
+- Ordos eigene Farben in sechs Akzenten oder einer selbst gemischten Farbe, oder die Farben deines Hintergrundbilds (ab Android 12)
 - Hell, dunkel und echtes Schwarz; Animationen voll, dezent oder aus
 - Acht Icon-Farben für Ordos App-Symbol, Ordo Musik und Ordo Video, mit Live-Vorschau
 
@@ -386,7 +386,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 **Nach deinem Geschmack** – unter Einstellungen › Aussehen
 
-- Ordos eigene Farben auf jedem Handy, in fünf Akzenten, oder die Farben deines Hintergrundbilds (ab Android 12)
+- Ordos eigene Farben auf jedem Handy, in sechs Akzenten oder einer selbst gemischten Farbe, oder die Farben deines Hintergrundbilds (ab Android 12)
 - Hell, dunkel und echtes Schwarz; Animationen voll, dezent oder aus
 - Nachtmodus, Animationen und Suchleiste der Startseite haben visuelle Auswahlfenster mit Vorschau-Piktogramm statt
   einfacher Optionslisten

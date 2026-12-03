@@ -46,7 +46,7 @@ For power users
 • Root and Shizuku access, Linux permissions, symbolic links and SELinux context
 
 Make it yours
-• Five accent colors or your wallpaper’s colors; light, dark and true black
+• Six accent colors, your own color or your wallpaper’s colors; light, dark and true black
 • Optional own “Ordo Music” and “Ordo Video” icons on your home screen
 
 Your privacy
