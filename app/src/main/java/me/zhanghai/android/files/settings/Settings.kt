@@ -177,11 +177,33 @@ object Settings {
     val WALLPAPER_COLORS: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_wallpaper_colors, R.bool.pref_default_value_wallpaper_colors)
 
-    /** aurora, blue, mint, violet or amber: see accent_overlays.xml. */
+    /** aurora, blue, mint, violet, amber or orange (accent_overlays.xml), or CustomAccent.VALUE with ACCENT_CUSTOM_COLOR. */
     val ACCENT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_accent, R.string.pref_default_value_accent)
 
-    /** Ordo Musik's and Ordo Video's own accent: "ordo" (same as Ordo, the default) or one of ACCENT's values. */
+    /** The colour behind ACCENT == CustomAccent.VALUE, as "#RRGGBB". */
+    val ACCENT_CUSTOM_COLOR: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_accent_custom_color, R.string.pref_default_value_accent_custom_color)
+
+    val MUSIC_ACCENT_CUSTOM_COLOR: SettingLiveData<String> = StringSettingLiveData(
+        R.string.pref_key_music_accent_custom_color, R.string.pref_default_value_accent_custom_color
+    )
+
+    val VIDEO_ACCENT_CUSTOM_COLOR: SettingLiveData<String> = StringSettingLiveData(
+        R.string.pref_key_video_accent_custom_color, R.string.pref_default_value_accent_custom_color
+    )
+
+    /** The colour setting that belongs to ACCENT, MUSIC_ACCENT or VIDEO_ACCENT. */
+    fun customColorOf(accent: SettingLiveData<String>): SettingLiveData<String> = when (accent) {
+        MUSIC_ACCENT -> MUSIC_ACCENT_CUSTOM_COLOR
+        VIDEO_ACCENT -> VIDEO_ACCENT_CUSTOM_COLOR
+        else -> ACCENT_CUSTOM_COLOR
+    }
+
+    /**
+     * Ordo Musik's and Ordo Video's own accent: "ordo" (same as Ordo, the default), one of ACCENT's presets, or
+     * CustomAccent.VALUE with the app's own colour.
+     */
     val MUSIC_ACCENT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_music_accent, R.string.pref_default_value_app_accent)
 

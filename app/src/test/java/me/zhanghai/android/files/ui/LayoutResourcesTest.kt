@@ -80,6 +80,21 @@ class LayoutResourcesTest {
         assertEquals(10, loadingIndicators)
     }
 
+    // Code casts a view by its id; a size variant (layout-w600dp, layout-land) that keeps the old view class under
+    // that id crashes only on the devices that load it.
+    @Test
+    fun aViewIdHasTheSameClassInEveryVariantOfALayout() {
+        for ((name, variants) in layouts.groupBy { it.name }.filterValues { it.size > 1 }) {
+            val classes = variants.flatMap { file ->
+                elements(file).filter { it.hasAttribute("android:id") }
+                    .map { it.getAttribute("android:id") to it.tagName }
+            }.groupBy({ it.first }, { it.second })
+            for ((id, tags) in classes) {
+                assertEquals("$name: $id", 1, tags.toSet().size)
+            }
+        }
+    }
+
     // Settings titles wrap instead of being cut off (German at 320 dp: "Farben vom Hintergr…"). The library's styles
     // for switch and list rows keep the title on one line; Ordo's styles for them do not, and every theme that names
     // a style for the one names Ordo's for the other too.

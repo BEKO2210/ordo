@@ -24,6 +24,30 @@
         <item>薄荷綠</item>
         <item>紫羅蘭</item>
         <item>琥珀色</item>
+        <item>橙色</item>
+    </string-array>
+    <string name="settings_accent_custom_title">自訂顏色</string>
+    <string name="settings_accent_custom_summary">選擇任意顏色作為強調色</string>
+    <string name="settings_accent_custom_note">Ordo 會調整亮度，確保文字清晰易讀。</string>
+    <string name="settings_accent_custom_hex">十六進位色碼</string>
+    <string name="settings_accent_custom_hex_helper">六個字元，例如 #1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">請輸入六個字元（0–9、A–F）</string>
+    <string name="settings_accent_custom_apply">使用此顏色</string>
+    <string name="settings_accent_custom_swatch">%1$s，第 %2$d 組，共 %3$d 組</string>
+    <string name="settings_accent_custom_source">配色來自 Combo Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>紅色</item>
+        <item>橙色</item>
+        <item>黃色</item>
+        <item>黃綠色</item>
+        <item>綠色</item>
+        <item>藍綠色</item>
+        <item>青色</item>
+        <item>藍色</item>
+        <item>靛藍色</item>
+        <item>紫羅蘭色</item>
+        <item>洋紅色</item>
+        <item>粉紅色</item>
     </string-array>
     <string name="settings_home_header_position_title">首頁搜尋欄</string>
     <string-array name="settings_home_header_position_entries">

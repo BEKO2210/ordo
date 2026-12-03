@@ -361,6 +361,9 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         Settings.NIGHT_MODE.observe(viewLifecycleOwner, this::onNightModeChanged)
         Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner, this::onBlackNightModeChanged)
         Settings.ACCENT.observe(viewLifecycleOwner, this::onAccentChanged)
+        Settings.ACCENT_CUSTOM_COLOR.observe(viewLifecycleOwner, this::onAccentChanged)
+        Settings.MUSIC_ACCENT_CUSTOM_COLOR.observe(viewLifecycleOwner, this::onAccentChanged)
+        Settings.VIDEO_ACCENT_CUSTOM_COLOR.observe(viewLifecycleOwner, this::onAccentChanged)
         Settings.WALLPAPER_COLORS.observe(viewLifecycleOwner, this::onWallpaperColorsChanged)
         Settings.MUSIC_ACCENT.observe(viewLifecycleOwner, this::onAccentChanged)
         Settings.VIDEO_ACCENT.observe(viewLifecycleOwner, this::onAccentChanged)
@@ -374,6 +377,8 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun onAccentChanged(accent: String) {
         CustomThemeHelper.sync()
+        // The swatch row and the "Custom colour" row below it describe one choice: redraw both.
+        listView?.adapter?.notifyDataSetChanged()
     }
 
     private fun onWallpaperColorsChanged(wallpaperColors: Boolean) {

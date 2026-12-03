@@ -26,6 +26,10 @@
     <color name="accent_amber_on_primary">#FFFFFF</color>
     <color name="accent_amber_container">#FEF3C7</color>
     <color name="accent_amber_on_container">#451A03</color>
+    <color name="accent_orange_primary">#B83800</color>
+    <color name="accent_orange_on_primary">#FFFFFF</color>
+    <color name="accent_orange_container">#FFEDD5</color>
+    <color name="accent_orange_on_container">#431407</color>
     <!-- Primary on the inverse surface (snackbar actions): the other mode's primary. -->
     <color name="accent_aurora_inverse">#67E8F9</color>
     <color name="accent_aurora_on_inverse">#083344</color>
@@ -37,4 +41,6 @@
     <color name="accent_violet_on_inverse">#2E1065</color>
     <color name="accent_amber_inverse">#FCD34D</color>
     <color name="accent_amber_on_inverse">#451A03</color>
+    <color name="accent_orange_inverse">#FB923C</color>
+    <color name="accent_orange_on_inverse">#431407</color>
 </resources>
