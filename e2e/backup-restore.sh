@@ -75,7 +75,7 @@ form_tap sdRow
 form_tap encryptRow
 form_tap passwordEdit; a shell input text $PW
 form_tap passwordRepeatEdit; a shell input text $PW; hide_keyboard
-form_tap startButton; wait_picker
+ui tap startButton >/dev/null; wait_picker   # the button stands in the bar, never behind it
 # Turned while the picker is open: the backup screen is made anew behind it and must still start the backup.
 rotation=$(a shell settings get system user_rotation | tr -d '\r'); auto=$(a shell settings get system accelerometer_rotation | tr -d '\r')
 a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation 1; sleep 3; picker # deliberate: the rotation, with the picker rebuilt
@@ -123,12 +123,13 @@ zip_sum=$(a shell "md5sum '$zip'" | awk '{print $1}')
 ui tap Sicherung >/dev/null; sleep 2.5; guard
 form_to ordo-e2e-restore titleText; ui checked ordo-e2e-restore || form_tap ordo-e2e-restore titleText
 form_tap sdRow; sleep 0.5
-form_tap startButton; sleep 3; picker
+ui tap startButton >/dev/null; sleep 3; picker
 scroll_to "$(basename "$zip")" 4 >/dev/null; pui tap "$(basename "$zip")" title >/dev/null; sleep 2
-pui tap button1 >/dev/null; sleep 6   # the picker's "replace this file?" question
+pui tap button1 >/dev/null; sleep 2   # the picker's "replace this file?" question, or "save" first where the row only fills the name in
+[[ $(top) == *documentsui/* ]] && pui tap button1 >/dev/null; sleep 6
 close_picker; guard
 check "an old backup as target is refused with a hint" \
-    ui has "neuen Dateinamen|new file name" statusMessage
+    eval 'ui texts | grep -qE "(neuen Dateinamen|new file name).*\|statusMessage\|"'   # ui matches whole texts only
 check "the old backup ZIP is left as it was" \
     test "$(a shell "md5sum '$zip'" | awk '{print $1}')" = "$zip_sum"
 st; sleep 2
