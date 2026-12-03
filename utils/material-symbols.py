@@ -200,6 +200,7 @@ ICONS = {
     "settings_storage_icon_white_24dp": "storage",
     "settings_bookmark_icon_white_24dp": "bookmark",
     "settings_auto_delete_icon_white_24dp": "auto_delete",
+    "settings_delete_forever_icon_white_24dp": "delete_forever",
     "settings_link_icon_white_24dp": "link",
     "settings_tile_icon_white_24dp": "dashboard_customize",
     "settings_anonymous_icon_white_24dp": "person_off",

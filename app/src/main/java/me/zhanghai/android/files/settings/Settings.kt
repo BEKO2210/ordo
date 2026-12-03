@@ -106,6 +106,11 @@ object Settings {
             R.string.pref_key_trash_enabled, R.bool.pref_default_value_trash_enabled
         )
 
+    val TRASH_OFFER_PERMANENT: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_trash_offer_permanent, R.bool.pref_default_value_trash_offer_permanent
+        )
+
     val TRASH_RETENTION_DAYS: SettingLiveData<String> =
         StringSettingLiveData(
             R.string.pref_key_trash_retention_days,

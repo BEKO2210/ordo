@@ -834,6 +834,8 @@
     <string name="settings_trash_title">回收站</string>
     <string name="settings_trash_enabled_title">将删除的文件移至回收站</string>
     <string name="settings_trash_enabled_summary">内部存储空间和 SD 卡上的文件可以恢复</string>
+    <string name="settings_trash_offer_permanent_title">提供“永久删除”</string>
+    <string name="settings_trash_offer_permanent_summary">额外显示不经回收站直接删除的按钮</string>
     <string name="settings_trash_retention_title">自动清空回收站</string>
     <string-array name="settings_trash_retention_entries">
         <item>7 天后</item>

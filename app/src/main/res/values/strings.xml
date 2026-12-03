@@ -1016,6 +1016,8 @@
     <string name="settings_trash_title">Trash</string>
     <string name="settings_trash_enabled_title">Move deleted files to trash</string>
     <string name="settings_trash_enabled_summary">Files on internal storage and SD cards can be restored</string>
+    <string name="settings_trash_offer_permanent_title">Offer “Delete permanently”</string>
+    <string name="settings_trash_offer_permanent_summary">Show a button for deleting without the trash</string>
     <string name="settings_trash_retention_title">Empty trash automatically</string>
     <string-array name="settings_trash_retention_entries">
         <item>After 7 days</item>

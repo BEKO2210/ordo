@@ -100,6 +100,7 @@ import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 import me.zhanghai.android.files.viewer.confirmDeleteDialog
 import me.zhanghai.android.files.viewer.deletablePath
 import me.zhanghai.android.files.viewer.deleteViewerFile
+import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.ui.Motion
@@ -1404,33 +1405,41 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         val mediaId = player?.currentMediaItem?.mediaId
         val path = deletablePath(mediaId) ?: return
         player?.pause()
-        confirmDeleteDialog(this, path) { permanently ->
-            val player = player?.takeIf { it.currentMediaItem?.mediaId == mediaId } ?: return@confirmDeleteDialog
-            val index = player.currentMediaItemIndex
-            val hasNext = player.hasNextMediaItem()
-            player.stop()
-            lifecycleScope.launch {
-                try {
-                    deleteViewerFile(path, permanently)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    Toast.makeText(this@VideoPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
-                    player.prepare()
-                    return@launch
-                }
-                // No place is remembered for a file that is gone.
-                startTracking(null)
-                if (!hasNext) {
-                    finish()
-                    return@launch
-                }
-                player.removeMediaItem(index)
+        confirmDeleteDialog(this, path) { permanently -> deleteCurrent(mediaId, path, permanently) }.show()
+    }
+
+    private fun deleteCurrent(mediaId: String?, path: Path, permanently: Boolean) {
+        val player = player?.takeIf { it.currentMediaItem?.mediaId == mediaId } ?: return
+        val index = player.currentMediaItemIndex
+        val hasNext = player.hasNextMediaItem()
+        player.stop()
+        lifecycleScope.launch {
+            try {
+                deleteViewerFile(path, permanently)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
                 player.prepare()
-                player.play()
+                if (permanently) {
+                    Toast.makeText(this@VideoPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
+                } else {
+                    trashFailedDialog(this@VideoPlayerActivity, path, e.toString()) {
+                        deleteCurrent(mediaId, path, true)
+                    }.show()
+                }
+                return@launch
             }
-        }.show()
+            // No place is remembered for a file that is gone.
+            startTracking(null)
+            if (!hasNext) {
+                finish()
+                return@launch
+            }
+            player.removeMediaItem(index)
+            player.prepare()
+            player.play()
+        }
     }
 
     /**

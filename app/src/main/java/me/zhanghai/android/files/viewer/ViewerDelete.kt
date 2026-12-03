@@ -16,10 +16,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.common.delete
+import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
-
-/** Whether the delete question offers the trash; otherwise only the permanent delete, as in the file list. */
-internal fun offersTrash(trashEnabled: Boolean, canTrash: Boolean): Boolean = trashEnabled && canTrash
 
 /**
  * A player's item as a file it may delete: one of Ordo's own paths on a writable file system. Null for a content://
@@ -32,7 +30,8 @@ internal fun deletablePath(mediaId: String?): Path? =
 
 /**
  * The file list's delete question (ConfirmDeleteFilesDialogFragment) for the one file a viewer shows: "Move to trash"
- * and "Delete permanently" when it can go to the trash, else only the permanent delete.
+ * and, unless switched off in the settings, "Delete permanently" when it can go to the trash, else only the permanent
+ * delete.
  */
 internal fun confirmDeleteDialog(
     context: Context,
@@ -42,10 +41,13 @@ internal fun confirmDeleteDialog(
 ): AlertDialog {
     val name = path.fileName.toString()
     val builder = MaterialAlertDialogBuilder(context, theme).setNegativeButton(android.R.string.cancel, null)
-    if (offersTrash(Trash.isEnabled, Trash.canTrash(path))) {
+    val offer = Trash.deleteOffer(listOf(path))
+    if (offer != DeleteOffer.PERMANENT) {
         builder.setMessage(context.getString(R.string.trash_move_message_one_format, name))
             .setPositiveButton(R.string.trash_move_action) { _, _ -> onDelete(false) }
-            .setNeutralButton(R.string.trash_delete_permanently_action) { _, _ -> onDelete(true) }
+        if (offer == DeleteOffer.TRASH_OR_PERMANENT) {
+            builder.setNeutralButton(R.string.trash_delete_permanently_action) { _, _ -> onDelete(true) }
+        }
     } else {
         var message = context.getString(R.string.file_delete_message_file_format, name)
         if (Trash.isEnabled) message += "\n\n" + context.getString(R.string.trash_not_supported_message)
@@ -53,6 +55,25 @@ internal fun confirmDeleteDialog(
     }
     return builder.create()
 }
+
+/**
+ * After a failed move to the trash: why, and "Delete permanently" as the way out. Shown whatever the setting says: it
+ * may hide the choice up front, but a file that can't reach the trash (full volume) must stay deletable.
+ */
+internal fun trashFailedDialog(
+    context: Context,
+    path: Path,
+    error: String,
+    onDeletePermanently: () -> Unit
+): AlertDialog =
+    MaterialAlertDialogBuilder(context)
+        .setTitle(R.string.file_job_trash_error_title)
+        .setMessage(
+            context.getString(R.string.file_job_delete_error_message_format, path.fileName.toString(), error)
+        )
+        .setPositiveButton(R.string.trash_delete_permanently_action) { _, _ -> onDeletePermanently() }
+        .setNegativeButton(android.R.string.cancel, null)
+        .create()
 
 /** Off the main thread, and not cut short by a rotation once it has begun; throws what the file system throws. */
 internal suspend fun deleteViewerFile(path: Path, permanently: Boolean) {

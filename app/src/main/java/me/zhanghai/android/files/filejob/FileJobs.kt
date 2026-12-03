@@ -1119,14 +1119,17 @@ class DeleteFileJob(
 ) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
-        val (trashPaths, deletePaths) = if (!permanently && Trash.isEnabled) {
+        val (trashPaths, permanentPaths) = if (!permanently && Trash.isEnabled) {
             paths.partition { Trash.canTrash(it) }
         } else {
             emptyList<Path>() to paths
         }
         val actionAllInfo = ActionAllInfo()
+        val deletePaths = permanentPaths.toMutableList()
         for (path in trashPaths) {
-            moveToTrash(path, actionAllInfo)
+            if (!moveToTrash(path, actionAllInfo)) {
+                deletePaths.add(path)
+            }
             throwIfInterrupted()
         }
         if (deletePaths.isEmpty()) {
@@ -1140,43 +1143,46 @@ class DeleteFileJob(
         }
     }
 
+    /**
+     * False when the move failed and the user chose "Delete permanently" instead. That way out is offered whatever
+     * the setting says: it may hide the choice up front, but a file that can't reach the trash (full volume) must
+     * stay deletable. It is the neutral button, never the prominent one, and only ever for this one file: "Skip"
+     * is the positive button and the only one "for all" applies to; Back skips too.
+     */
     @Throws(IOException::class)
-    private fun moveToTrash(path: Path, actionAllInfo: ActionAllInfo) {
-        while (true) {
-            try {
-                Trash.moveToTrash(path)
-                return
-            } catch (e: InterruptedIOException) {
-                throw e
-            } catch (e: IOException) {
-                e.printStackTrace()
-                if (actionAllInfo.skipDeleteError) {
-                    return
-                }
-                val result = showErrorDialog(
-                    getString(R.string.file_job_trash_error_title),
-                    getString(
-                        R.string.file_job_delete_error_message_format, getFileName(path),
-                        e.toString()
-                    ),
-                    getReadOnlyFileStore(path, e),
-                    true,
-                    getString(R.string.retry),
-                    getString(R.string.skip),
-                    getString(android.R.string.cancel)
-                )
-                when (result.action) {
-                    FileJobErrorAction.POSITIVE -> continue
-                    FileJobErrorAction.NEGATIVE -> {
-                        if (result.isAll) {
-                            actionAllInfo.skipDeleteError = true
-                        }
-                        return
+    private fun moveToTrash(path: Path, actionAllInfo: ActionAllInfo): Boolean {
+        try {
+            Trash.moveToTrash(path)
+            return true
+        } catch (e: InterruptedIOException) {
+            throw e
+        } catch (e: IOException) {
+            e.printStackTrace()
+            if (actionAllInfo.skipDeleteError) {
+                return true
+            }
+            val result = showErrorDialog(
+                getString(R.string.file_job_trash_error_title),
+                getString(
+                    R.string.file_job_delete_error_message_format, getFileName(path),
+                    e.toString()
+                ),
+                getReadOnlyFileStore(path, e),
+                true,
+                getString(R.string.skip),
+                getString(android.R.string.cancel),
+                getString(R.string.trash_delete_permanently_action)
+            )
+            return when (result.action) {
+                FileJobErrorAction.POSITIVE -> {
+                    if (result.isAll) {
+                        actionAllInfo.skipDeleteError = true
                     }
-                    FileJobErrorAction.CANCELED -> return
-                    FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
-                    else -> throw AssertionError(result.action)
+                    true
                 }
+                FileJobErrorAction.NEGATIVE -> throw InterruptedIOException()
+                FileJobErrorAction.NEUTRAL -> false
+                FileJobErrorAction.CANCELED -> true
             }
         }
     }

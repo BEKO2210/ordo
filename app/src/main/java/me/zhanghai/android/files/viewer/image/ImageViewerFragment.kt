@@ -45,6 +45,7 @@ import me.zhanghai.android.files.util.getStateOrNull
 import me.zhanghai.android.files.util.mediumAnimTime
 import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.showToast
+import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VaultProvider
@@ -144,7 +145,15 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            pathsModel.deleteError.collect { message -> showToast(message) }
+            pathsModel.deleteError.collect { error ->
+                if (error.trashMove) {
+                    trashFailedDialog(requireContext(), error.path, error.message) {
+                        pathsModel.delete(error.path, true)
+                    }.show()
+                } else {
+                    showToast(error.message)
+                }
+            }
         }
     }
 
