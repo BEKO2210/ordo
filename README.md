@@ -593,4 +593,6 @@ The software video renderer (`ffmpeg/src/main/jni/ffvideo.cc`, `FfmpegVideoDecod
 
 Video thumbnails in the file list and Ordo Video share a memory cache. Ordinary public local videos also keep
 rendered thumbnails in a bounded app-private cache across app starts; Safe folder content and decrypted private
-files are excluded. See [video thumbnail caching](docs/VIDEO-THUMBNAILS.md) for the policy and device benchmark.
+files are excluded. Disk caching is restricted to the current user's public storage volumes. Local videos and
+provider/remote sources have separate decode limits; a thumbnail request gives up after 10 seconds. Small frames
+are never enlarged. See [video thumbnail caching](docs/VIDEO-THUMBNAILS.md) for the policy and device benchmark.

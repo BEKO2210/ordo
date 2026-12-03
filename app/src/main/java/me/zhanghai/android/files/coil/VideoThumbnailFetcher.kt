@@ -7,9 +7,7 @@ package me.zhanghai.android.files.coil
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.media.ThumbnailUtils
 import android.os.CancellationSignal
-import android.os.Environment
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.graphics.drawable.toDrawable
 import coil.decode.DataSource
@@ -26,6 +24,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filelist.isRemotePath
+import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.document.documentSupportsThumbnail
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.document.resolver.DocumentResolver
@@ -38,6 +37,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -46,14 +46,14 @@ internal class VideoThumbnailFetcher(
     private val data: Pair<Path, BasicFileAttributes>,
     private val options: Options
 ) : Fetcher {
-    override suspend fun fetch(): FetchResult = work.run {
+    override suspend fun fetch(): FetchResult = work.run(local = data.first.isLinuxPath) {
         val (path, attributes) = data
         check(!path.isFtpPath && (!path.isRemotePath || Settings.READ_REMOTE_FILES_FOR_THUMBNAIL.valueCompat))
         val key = PathAttributesKeyer().key(data, options)
         // Fail closed: no content URI (including VaultProvider), archive, network or app-private file is persisted.
         val allowed = canPersistVideoThumbnail(
             if (path.isLinuxPath) path.toFile() else null,
-            listOf(Environment.getExternalStorageDirectory(), File("/storage"), File("/mnt/media_rw"))
+            videoThumbnailRoots(options.context.getExternalFilesDirs(null).toList())
         )
         if (allowed && options.diskCachePolicy.readEnabled) {
             cache.read(key, true)?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }?.let {
@@ -76,25 +76,33 @@ internal class VideoThumbnailFetcher(
             }
         }
         currentCoroutineContext().ensureActive()
-        val decoded = platform ?: (VideoFrameFetcher(options.copy(config = options.config.toSoftware())) {
+        // These are fresh provider/retriever results, never bitmaps borrowed from Coil's memory cache.
+        val decoded = platform ?: (VideoFrameFetcher(options.copy(
+            config = options.config.toSoftware(), allowInexactSize = true
+        )) {
             setDataSource(path)
         }.fetch() as DrawableResult).drawable.toBitmap()
         currentCoroutineContext().ensureActive()
         val frame = if (decoded.config?.isHardware == true) {
-            checkNotNull(decoded.copy(Bitmap.Config.ARGB_8888, false)).also { decoded.recycle() }
+            checkNotNull(decoded.copy(Bitmap.Config.ARGB_8888, false)).also {
+                if (it !== decoded) decoded.recycle()
+            }
         } else {
             decoded
         }
+        val (scaledWidth, scaledHeight) = videoThumbnailSize(frame.width, frame.height, width, height, options.scale)
+        val scaled = Bitmap.createScaledBitmap(frame, scaledWidth, scaledHeight, true)
+        if (scaled !== frame) frame.recycle()
         val bitmap = if (options.scale == Scale.FILL) {
-            ThumbnailUtils.extractThumbnail(frame, width, height)
-        } else {
-            val scale = min(width.toDouble() / frame.width, height.toDouble() / frame.height)
-            Bitmap.createScaledBitmap(
-                frame, (frame.width * scale).roundToInt().coerceAtLeast(1),
-                (frame.height * scale).roundToInt().coerceAtLeast(1), true
+            val cropWidth = min(width, scaled.width)
+            val cropHeight = min(height, scaled.height)
+            Bitmap.createBitmap(
+                scaled, (scaled.width - cropWidth) / 2, (scaled.height - cropHeight) / 2, cropWidth, cropHeight
             )
+        } else {
+            scaled
         }
-        if (bitmap !== frame) frame.recycle()
+        if (bitmap !== scaled) scaled.recycle()
         currentCoroutineContext().ensureActive()
         if (allowed && options.diskCachePolicy.writeEnabled) {
             val bytes = ByteArrayOutputStream().use {
@@ -103,13 +111,12 @@ internal class VideoThumbnailFetcher(
             }
             currentCoroutineContext().ensureActive()
             // A file replaced while decoding must not populate the old revision's cache entry.
-            val file = path.toFile()
-            if (file.length() == attributes.size() && file.lastModified() == attributes.lastModifiedTime().toMillis()) {
+            if (isVideoThumbnailSourceCurrent(attributes) { path.readAttributes(BasicFileAttributes::class.java) }) {
                 cache.write(key, true, bytes)
             }
         }
         result(bitmap)
-    }
+    } ?: error("Video thumbnail timed out")
 
     private fun result(bitmap: Bitmap) =
         DrawableResult(bitmap.toDrawable(options.context.resources), true, DataSource.DISK)
@@ -120,7 +127,16 @@ internal class VideoThumbnailFetcher(
     }
 }
 
-/** Runs on Coil's IO dispatcher, without a detached worker that could outlive the decode permit. */
+internal fun videoThumbnailSize(frameWidth: Int, frameHeight: Int, width: Int, height: Int, scale: Scale): Pair<Int, Int> {
+    val widthScale = width.toDouble() / frameWidth
+    val heightScale = height.toDouble() / frameHeight
+    val multiplier = (if (scale == Scale.FILL) max(widthScale, heightScale) else min(widthScale, heightScale))
+        .coerceAtMost(1.0)
+    return (frameWidth * multiplier).roundToInt().coerceAtLeast(1) to
+        (frameHeight * multiplier).roundToInt().coerceAtLeast(1)
+}
+
+/** Runs inside the worker, which retains its decode permit until the blocking call returns. */
 private suspend fun <T> withSignal(block: (CancellationSignal) -> T): T =
     suspendCancellableCoroutine { continuation ->
         val signal = CancellationSignal()
