@@ -171,13 +171,13 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     // The song in the session (by path) and whether it plays: its row shows the moving bars.
     private var playingPath: String? = null
     private var currentPlaying = false
-    private var miniAccent: Int? = null
-    private var miniCoverColors = true
-    private var miniColorAnimator: android.animation.ValueAnimator? = null
     private var saved: PlaybackStateStore.State? = null
-    private var controllerFuture: ListenableFuture<MediaController>? = null
-    private var controller: MediaController? = null
-    private var miniArtKey: Any? = null
+    private val miniPlayer by lazy {
+        MiniPlayer(this, lifecycleScope, binding.content.miniPlayer, lookup = ::songAt, savedState = { saved },
+            onChanged = ::onMiniPlayerChanged)
+    }
+    private val controller: MediaController?
+        get() = miniPlayer.controller
     private val handler = Handler(Looper.getMainLooper())
     private var loadJob: Job? = null
     // MediaStore changed (a tag edit's scan, songs added or removed): the library loads again. The tag editor waits at
@@ -188,15 +188,6 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             handler.removeCallbacks(reload)
             handler.postDelayed(reload, RELOAD_DELAY_MS)
         }
-    }
-    private val progressUpdater = object : Runnable {
-        override fun run() {
-            updateMiniProgress()
-            if (controller?.isPlaying == true) handler.postDelayed(this, PROGRESS_UPDATE_INTERVAL_MS)
-        }
-    }
-    private val playerListener = object : Player.Listener {
-        override fun onEvents(player: Player, events: Player.Events) = updateMiniPlayer()
     }
     // Back closes the search first, then an open album, artist or folder; a toolbar outside the action bar does
     // not collapse its search on its own.
@@ -288,14 +279,6 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         setUpNavigation()
         binding.content.toolbar.setOnMenuItemClickListener { item -> onToolbarItem(item.itemId) }
         binding.content.accessButton.setOnClickListener { requestAccess() }
-        binding.content.miniPlayer.root.setOnClickListener {
-            startActivitySafe(AudioPlayerActivity.createResumeIntent(this))
-        }
-        binding.content.miniPlayer.playPause.setOnClickListener {
-            // With nothing in the session, play() makes the service resume the saved queue.
-            controller?.let { Util.handlePlayPauseButtonAction(it) }
-        }
-        binding.content.miniPlayer.next.setOnClickListener { controller?.seekToNextMediaItem() }
     }
 
     private fun setUpTabs() {
@@ -351,19 +334,13 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         (searchItem.actionView as SearchView).clearFocus()
         load()
         contentResolver.registerContentObserver(MediaStore.Audio.Media.getContentUri("external"), true, mediaObserver)
-        connectController()
-        // Back from Ordo Musik's settings with "Colours from the cover" switched: the mini player follows.
-        if (miniCoverColors != Settings.MUSIC_COVER_COLORS.valueCompat) miniArtKey = null
+        miniPlayer.start()
     }
 
     override fun onStop() {
         contentResolver.unregisterContentObserver(mediaObserver)
         handler.removeCallbacks(reload)
-        handler.removeCallbacks(progressUpdater)
-        controller?.removeListener(playerListener)
-        controller = null
-        controllerFuture?.let { MediaController.releaseFuture(it) }
-        controllerFuture = null
+        miniPlayer.stop()
         super.onStop()
     }
 
@@ -455,7 +432,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             saved = savedState
             render()
             if (hadSelection && selection.isEmpty()) binding.root.post { restoreSearch() }
-            updateMiniPlayer()
+            miniPlayer.update()
         }
     }
 
@@ -1318,187 +1295,20 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         })
     }
 
-    private fun connectController() {
-        val future = MediaController.Builder(
-            this, SessionToken(this, ComponentName(this, AudioPlaybackService::class.java))
-        ).buildAsync()
-        controllerFuture = future
-        future.addListener({
-            if (controllerFuture !== future || isFinishing) return@addListener
-            val newController = try {
-                future.get()
-            } catch (e: Exception) {
-                e.printStackTrace()
-                return@addListener
-            }
-            controller = newController
-            newController.addListener(playerListener)
-            updateMiniPlayer()
-        }, ContextCompat.getMainExecutor(this))
-    }
-
     private fun songAt(pathUri: String?): MusicSong? =
         pathUri?.let { runCatching { URI.create(it).path }.getOrNull() }?.let { songsByPath[it] }
 
-    private fun updateMiniPlayer() {
-        val mini = binding.content.miniPlayer
-        val player = controller
-        val item = player?.currentMediaItem
-        val savedState = saved
-        val title: CharSequence
-        val artist: CharSequence?
-        val art: Any?
-        val album: String?
-        val showPlay: Boolean
+    // What the session plays now: the song rows show the moving bars and the side menu its header.
+    private fun onMiniPlayerChanged(now: MiniPlayer.Now?) {
+        val item = controller?.currentMediaItem
         val path = item?.mediaId?.let { runCatching { URI.create(it).path }.getOrNull() }
-        val isPlaying = player?.isPlaying == true
+        val isPlaying = controller?.isPlaying == true
         if (path != playingPath || isPlaying != currentPlaying) {
             playingPath = path
             currentPlaying = isPlaying
             adapter.notifyItemRangeChanged(0, adapter.itemCount)
         }
-        if (item != null) {
-            val metadata = player.mediaMetadata
-            val song = songAt(item.mediaId)
-            title = metadata.title?.takeIf { it.isNotBlank() } ?: song?.title ?: metadata.displayTitle
-                ?: getString(R.string.audio_player_unknown_title)
-            artist = metadata.artist?.takeIf { it.isNotBlank() } ?: song?.artist
-            art = metadata.artworkData ?: song?.let { me.zhanghai.android.files.coil.SongCover(it.path, it.artUri, it.dateModifiedMs, it.sizeBytes) }
-            album = song?.album ?: metadata.albumTitle?.toString()
-            showPlay = Util.shouldShowPlayButton(player)
-        } else if (savedState != null && player != null) {
-            val pathUri = savedState.paths[savedState.currentIndex]
-            val song = songAt(pathUri)
-            title = song?.title ?: pathUri.substringAfterLast('/')
-            artist = song?.artist
-            art = song?.let { me.zhanghai.android.files.coil.SongCover(it.path, it.artUri, it.dateModifiedMs, it.sizeBytes) }
-            album = song?.album
-            showPlay = true
-        } else {
-            mini.root.isVisible = false
-            handler.removeCallbacks(progressUpdater)
-            updateNavigationHeader(null)
-            return
-        }
-        mini.miniTitle.text = title
-        mini.miniArtist.text = artist ?: getString(R.string.audio_player_unknown_artist)
-        updateNavigationHeader(listOf(title, mini.miniArtist.text, art, album))
-        mini.root.contentDescription = getString(R.string.music_now_playing, title, mini.miniArtist.text)
-        mini.playPause.setImageResource(if (showPlay) R.drawable.play_icon_24dp else R.drawable.pause_icon_24dp)
-        mini.playPause.contentDescription =
-            getString(if (showPlay) R.string.audio_player_play else R.string.audio_player_pause)
-        val hasNext = item != null && player.hasNextMediaItem()
-        mini.next.isEnabled = hasNext
-        mini.next.alpha = if (hasNext) 1f else DISABLED_ALPHA
-        val artKey = (art as? ByteArray)?.contentHashCode() ?: art
-        if (artKey != miniArtKey || !mini.root.isVisible) {
-            miniArtKey = artKey
-            mini.art.collage.isVisible = false
-            mini.art.cover.loadCover(art, placeholder(album, R.drawable.audio_icon_white_24dp)) {
-                tintMiniPlayer(it, artKey)
-            }
-            if (art == null) tintMiniPlayer(null, artKey)
-        }
-        // A quiet, still wave while music plays, flat when paused. It does not flow: MDC moves it every display frame,
-        // which cost about 9 % of a core on the Galaxy Tab S9 Ultra (18.11.2026) for a 2 dp line.
-        mini.progress.waveAmplitude =
-            if (isPlaying) resources.getDimensionPixelSize(R.dimen.music_mini_wave_amplitude) else 0
-        if (!mini.root.isVisible) {
-            mini.root.isVisible = true
-            if (Motion.any) {
-                mini.root.alpha = 0f
-                mini.root.animate().alpha(1f).setDuration(MINI_PLAYER_FADE_MS).start()
-            }
-        }
-        handler.removeCallbacks(progressUpdater)
-        progressUpdater.run()
-    }
-
-    private fun updateMiniProgress() {
-        val player = controller ?: return
-        val (position, duration) = if (player.currentMediaItem != null) {
-            player.currentPosition to player.duration
-        } else {
-            val savedState = saved ?: return
-            savedState.positionMs to (songAt(savedState.paths[savedState.currentIndex])?.durationMs ?: 0L)
-        }
-        val progress = if (duration > 0 && duration != C.TIME_UNSET) {
-            (position.coerceIn(0L, duration) * PROGRESS_MAX / duration).toInt()
-        } else 0
-        binding.content.miniPlayer.progress.setProgressCompat(progress, false)
-    }
-
-    private fun ImageView.loadCover(data: Any?, placeholder: Drawable?, onLoaded: ((Drawable?) -> Unit)? = null) {
-        if (data == null) {
-            dispose()
-            setImageDrawable(placeholder)
-            return
-        }
-        load(data) {
-            placeholder(placeholder)
-            error(placeholder)
-            crossfade(Motion.any)
-            if (onLoaded != null) {
-                // The tint reads the cover's pixels, which a hardware bitmap does not allow.
-                allowHardware(false)
-                listener(onSuccess = { _, result -> onLoaded(result.drawable) }, onError = { _, _ -> onLoaded(null) })
-            }
-        }
-    }
-
-    /**
-     * The mini player takes on the playing cover's colour like the player: the card tinted towards it, the wave in its
-     * accent, both WCAG-checked by [AudioPlayerColorWash.scheme] and computed off the main thread; no cover or a failed
-     * check keeps the theme's colours.
-     */
-    private fun tintMiniPlayer(drawable: Drawable?, key: Any?) {
-        val mini = binding.content.miniPlayer
-        val surface = MaterialColors.getColor(mini.root, com.google.android.material.R.attr.colorSurfaceVariant)
-        val onSurface = MaterialColors.getColor(mini.root, com.google.android.material.R.attr.colorOnSurface)
-        val primary = MaterialColors.getColor(mini.root, androidx.appcompat.R.attr.colorPrimary)
-        miniCoverColors = Settings.MUSIC_COVER_COLORS.valueCompat
-        // "Colours from the cover" off (Ordo Musik › Settings): the chosen accent.
-        val bitmap = (drawable as? BitmapDrawable)?.bitmap?.takeIf { miniCoverColors }
-        if (bitmap == null) {
-            applyMiniColors(surface, primary)
-            return
-        }
-        val isLight = androidx.core.graphics.ColorUtils.calculateLuminance(surface) > 0.5
-        lifecycleScope.launch {
-            val scheme = withContext(Dispatchers.Default) {
-                val small = Bitmap.createScaledBitmap(bitmap, MINI_TINT_SAMPLE, MINI_TINT_SAMPLE, true)
-                val pixels = IntArray(MINI_TINT_SAMPLE * MINI_TINT_SAMPLE)
-                small.getPixels(pixels, 0, MINI_TINT_SAMPLE, 0, 0, MINI_TINT_SAMPLE, MINI_TINT_SAMPLE)
-                if (small !== bitmap) small.recycle()
-                AudioPlayerColorWash.seed(pixels)?.let { AudioPlayerColorWash.scheme(it, surface, onSurface, isLight) }
-            }
-            if (key != miniArtKey) return@launch
-            applyMiniColors(scheme?.tint ?: surface, scheme?.accent ?: primary)
-        }
-    }
-
-    private fun applyMiniColors(card: Int, accent: Int) {
-        val mini = binding.content.miniPlayer
-        val from = mini.root.cardBackgroundColor.defaultColor
-        val fromAccent = miniAccent ?: accent
-        miniAccent = accent
-        miniColorAnimator?.cancel()
-        val evaluator = android.animation.ArgbEvaluator()
-        fun apply(f: Float) {
-            mini.root.setCardBackgroundColor(evaluator.evaluate(f, from, card) as Int)
-            val a = evaluator.evaluate(f, fromAccent, accent) as Int
-            mini.progress.setIndicatorColor(a)
-            mini.progress.trackColor = androidx.core.graphics.ColorUtils.setAlphaComponent(a, MINI_TRACK_ALPHA)
-        }
-        if (!Motion.any || !mini.root.isShown) {
-            apply(1f)
-            return
-        }
-        miniColorAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = MINI_TINT_FADE_MS
-            addUpdateListener { apply(it.animatedFraction) }
-            start()
-        }
+        updateNavigationHeader(now?.let { listOf(it.title, it.artist, it.art, it.album) })
     }
 
     private sealed class Row {
@@ -1778,16 +1588,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         private const val TYPE_ACTIONS = 0
         private const val TYPE_ROW = 1
         private const val TYPE_ALBUM = 2
-        private const val PROGRESS_MAX = 1_000
-        // Once a second, like the player: a screen that redraws more often never goes idle for accessibility tools.
-        private const val PROGRESS_UPDATE_INTERVAL_MS = 1_000L
-        private const val MINI_PLAYER_FADE_MS = 200L
-        private const val MINI_TINT_SAMPLE = 24
         private const val HERO_PARALLAX = 0.4f
         private const val HERO_FADE = 0.6f
-        private const val MINI_TINT_FADE_MS = 300L
-        private const val MINI_TRACK_ALPHA = 0x3d
-        private const val DISABLED_ALPHA = 0.38f
         private const val TWO_PANE_MIN_WIDTH_DP = 600
         private const val TABS_INLINE_MIN_WIDTH_DP = 760
     }
