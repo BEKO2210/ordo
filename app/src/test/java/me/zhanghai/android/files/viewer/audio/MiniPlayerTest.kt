@@ -25,6 +25,22 @@ class MiniPlayerTest {
     }
 
     @Test
+    fun listAddsOnlyWhatItsPaddingDoesNotHold() {
+        assertEquals(0, miniPlayerListExtra(0, 48, 136))
+        // The padding already holds the speed dial's band: a bar of 79 over a lift of 48 needs 127, below 136.
+        assertEquals(0, miniPlayerListExtra(79, 48, 136))
+        assertEquals(40, miniPlayerListExtra(79, 300, 339))
+        assertEquals(79 + 300 - 100, miniPlayerListExtra(79, 300, 100))
+    }
+
+    @Test
+    fun sideInsetsSwapInRightToLeft() {
+        assertEquals(24 to 0, miniPlayerSideInsets(24, 0, false))
+        assertEquals(0 to 24, miniPlayerSideInsets(24, 0, true))
+        assertEquals(10 to 20, miniPlayerSideInsets(20, 10, true))
+    }
+
+    @Test
     fun onlyLocalFilesGetTheirCoverReadFromThePath() {
         assertEquals("/storage/emulated/0/Music/a b.mp3", filePath("file:///storage/emulated/0/Music/a%20b.mp3"))
         assertNull(filePath("content://media/external/audio/media/1"))

@@ -162,6 +162,8 @@ import me.zhanghai.android.files.databinding.MusicMiniPlayerBinding
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.audio.MiniPlayer
 import me.zhanghai.android.files.viewer.audio.miniPlayerLift
+import me.zhanghai.android.files.viewer.audio.miniPlayerListExtra
+import me.zhanghai.android.files.viewer.audio.miniPlayerSideInsets
 import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
@@ -400,12 +402,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
         )
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
+        miniFastScroller = fastScroller
         val scrollingInsetsListener = ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)
         listPaddingBottom = binding.recyclerView.paddingBottom
         binding.recyclerView.setOnApplyWindowInsetsListener { view, insets ->
             scrollingInsetsListener.onApplyWindowInsets(view, insets).also {
                 listPaddingBottom = view.paddingBottom
-                view.updatePadding(bottom = listPaddingBottom + miniListExtra)
+                listInsetBottom = insets.systemWindowInsetBottom
+                updateMiniPlacement()
+                applyMiniListExtra()
             }
         }
         binding.speedDialView.inflate(R.menu.file_list_speed_dial)
@@ -556,6 +561,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         super.onDestroyView()
         miniPlayer = null
         miniBinding = null
+        miniFastScroller = null
     }
 
     // What plays now: the bar above the system bar, the selection bar and the speed dial's button, with room for it
@@ -567,6 +573,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private var miniBaseSide = 0
     private var listPaddingBottom = 0
     private var miniListExtra = 0
+    private var listInsetBottom = 0
+    private var miniFastScroller: me.zhanghai.android.fastscroll.FastScroller? = null
 
     private fun setUpMiniPlayer(selectionBar: View) {
         val mini = MusicMiniPlayerBinding.bind(requireView().findViewById(R.id.miniPlayer))
@@ -599,8 +607,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val fabSpace = if (speedDial.isVisible && speedDial.width > 0) {
             speedDial.width + (speedDial.layoutParams as ViewGroup.MarginLayoutParams).marginEnd
         } else 0
-        val start = miniBaseSide + miniInsets.left
-        val end = miniBaseSide + miniInsets.right + fabSpace
+        val (startInset, endInset) = miniPlayerSideInsets(
+            miniInsets.left, miniInsets.right, mini.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        )
+        val start = miniBaseSide + startInset
+        val end = miniBaseSide + endInset + fabSpace
         val bottom = miniBaseBottom + lift
         if (params.bottomMargin != bottom || params.marginStart != start || params.marginEnd != end) {
             params.bottomMargin = bottom
@@ -609,11 +620,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             mini.layoutParams = params
         }
         val space = miniPlayerSpace(mini.isVisible, mini.height, params.topMargin, miniBaseBottom)
-        val extra = if (space > 0) space + lift - miniInsets.bottom else 0
+        val extra = miniPlayerListExtra(space, lift, listPaddingBottom)
         if (extra != miniListExtra) {
             miniListExtra = extra
-            binding.recyclerView.updatePadding(bottom = listPaddingBottom + extra)
+            applyMiniListExtra()
         }
+    }
+
+    private fun applyMiniListExtra() {
+        binding.recyclerView.updatePadding(bottom = listPaddingBottom + miniListExtra)
+        miniFastScroller?.setPadding(0, 0, 0, listInsetBottom + miniListExtra)
     }
 
     override fun onResume() {
