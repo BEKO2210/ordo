@@ -8,16 +8,17 @@ package me.zhanghai.android.files.viewer.extract
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.util.concurrent.ConcurrentHashMap
+import java.util.UUID
 
 internal sealed class CopyResult {
     class Done(val bytes: Long) : CopyResult()
     object Cancelled : CopyResult()
     object NoSpace : CopyResult()
+    object Incomplete : CopyResult()
 }
 
 internal object ExtractCache {
-    const val DIRECTORY = "extract_open"
+    const val DIRECTORY = "extract"
     private const val BUFFER = 64 * 1024
     private const val UNKNOWN_MARGIN = 1024 * 1024
 
@@ -69,6 +70,8 @@ internal object ExtractCache {
                     copied += n
                     onProgress(copied, total)
                 }
+                if (isCancelled()) return CopyResult.Cancelled
+                if (bytes != null && copied != bytes) return CopyResult.Incomplete
                 return CopyResult.Done(copied)
             }
         } catch (e: IOException) {
@@ -84,27 +87,50 @@ internal object ExtractCache {
         if (!keep) ExtractCopies.drop(file)
         return keep
     }
+
+    fun isComplete(file: File, bytes: Long): Boolean =
+        bytes > 0L && file.isFile && file.canRead() && file.length() == bytes
 }
 
-/** Cache files a running copy or extract job still needs. Anything else is stale at the next start. */
 internal object ExtractCopies {
-    private val inUse = ConcurrentHashMap.newKeySet<String>()
+    const val MAX_AGE_MILLIS = 24 * 60 * 60 * 1000L
+    private val inUse = mutableSetOf<String>()
 
-    fun hold(file: File) {
-        inUse.add(file.absolutePath)
+    fun create(directory: File, name: String): File {
+        val session = File(directory, UUID.randomUUID().toString())
+        val file = File(session, ExtractOpen.cacheFileName(name))
+        hold(file)
+        try {
+            if (!session.mkdirs()) throw IOException("Cannot create extraction session")
+            return file
+        } catch (e: Exception) {
+            drop(file)
+            throw e
+        }
     }
 
-    fun drop(file: File) {
-        inUse.remove(file.absolutePath)
+    fun hold(file: File) = synchronized(inUse) {
+        inUse.add(file.parentFile!!.absolutePath)
+    }
+
+    fun drop(file: File) = synchronized(inUse) {
         file.delete()
+        file.parentFile!!.delete()
+        inUse.remove(file.parentFile!!.absolutePath)
     }
 
-    fun heldNames(): Set<String> = inUse.mapTo(mutableSetOf()) { File(it).name }
+    fun dropAsync(file: File) {
+        Thread({ drop(file) }, "extract-cache").start()
+    }
 
-    fun deleteStale(directory: File) {
-        val keep = heldNames()
+    fun deleteStale(directory: File, now: Long = System.currentTimeMillis()) {
         directory.listFiles()?.forEach { child ->
-            if (child.name !in keep) child.delete()
+            synchronized(inUse) {
+                // Registration and deletion share a lock so a live session cannot lose its copy.
+                if (child.absolutePath !in inUse && child.lastModified() < now - MAX_AGE_MILLIS) {
+                    child.deleteRecursively()
+                }
+            }
         }
     }
 }

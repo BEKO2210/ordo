@@ -8,57 +8,53 @@ package me.zhanghai.android.files.viewer.extract
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.CancellationSignal
 import android.os.SystemClock
+import android.provider.OpenableColumns
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.File
-import java.io.InputStream
-import java.util.concurrent.atomic.AtomicReference
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.isSupportedArchive
-import me.zhanghai.android.files.provider.content.resolver.Resolver
 
-/**
- * Checks the archive and, for a content URI, copies it into the app cache. The copy runs while
- * [ExtractActivity] is still in the history, which is what keeps the other app's read grant alive.
- */
 class ExtractViewModel : ViewModel() {
     sealed class Phase {
         data object Idle : Phase()
+        data object Checking : Phase()
         class Copying(val name: String, val copied: Long, val total: Long?) : Phase()
         class Pick(val name: String) : Phase()
+        class Ready(val directory: Path) : Phase()
         class Failed(val noSpace: Boolean) : Phase()
         data object Cancelled : Phase()
     }
 
     private val _phase = MutableLiveData<Phase>(Phase.Idle)
     val phase: LiveData<Phase> = _phase
-
+    private val signal = CancellationSignal()
+    private val cancellation = ExtractCancellation(signal::cancel)
     private var work: Job? = null
     private var started = false
-    private var closed = false
-    private var handedOff = false
+    private var resultReceived = false
     var pickerLaunched = false
         private set
 
     @Volatile private var archive: Path? = null
     @Volatile private var cacheFile: File? = null
+    @Volatile var completedBytes = -1L
+        private set
     @Volatile var displayName: String = "archive"
         private set
-
-    private val openStream = AtomicReference<InputStream?>(null)
     private var lastProgress = 0L
 
     val archivePath: Path?
@@ -72,31 +68,27 @@ class ExtractViewModel : ViewModel() {
         val app = context.applicationContext
         val uri = intent.data
         val mime = intent.type
-        work = viewModelScope.launch {
-            val outcome = try {
-                prepare(app, uri, mime)
-            } catch (e: CancellationException) {
-                dropCache()
-                Phase.Cancelled
-            }
-            publish(outcome)
-            if (outcome is Phase.Cancelled) throw CancellationException()
-        }
+        displayName = ExtractOpen.displayName(uri?.lastPathSegment)
+        _phase.value = Phase.Copying(displayName, 0, null)
+        launchWork { prepare(app, uri, mime) }
     }
 
-    /** After a process death the copy is already in the cache and the picker may still be up. */
-    fun restore(archivePath: String, cachePath: String?, name: String?, picker: Boolean) {
+    fun restore(archivePath: String, cachePath: String?, name: String?, picker: Boolean, bytes: Long) {
         if (started) return
         started = true
-        archive = Paths.get(archivePath)
         displayName = ExtractOpen.displayName(name)
         pickerLaunched = picker
-        cachePath?.let {
-            val file = File(it)
-            cacheFile = file
-            ExtractCopies.hold(file)
+        completedBytes = bytes
+        _phase.value = Phase.Checking
+        launchWork {
+            withContext(Dispatchers.IO) {
+                archive = Paths.get(archivePath)
+                cachePath?.let {
+                    cacheFile = File(it).also { file -> ExtractCopies.hold(file) }
+                }
+                if (isReadable()) Phase.Pick(displayName) else Phase.Failed(false)
+            }
         }
-        publish(Phase.Pick(displayName))
     }
 
     fun markPickerLaunched() {
@@ -104,133 +96,164 @@ class ExtractViewModel : ViewModel() {
     }
 
     fun cancel() {
+        _phase.value = Phase.Cancelled
+        cancellation.cancel()
         work?.cancel()
-        try {
-            openStream.getAndSet(null)?.close()
-        } catch (e: Exception) {
-            // Closing unblocks the copy.
+    }
+
+    fun selectDirectory(directory: Path?) {
+        if (directory == null) {
+            cancel()
+            return
+        }
+        if (resultReceived || cancellation.isCancelled) return
+        resultReceived = true
+        val preparation = work
+        launchWork {
+            // Restored results can arrive before the background validation finishes.
+            preparation?.join()
+            if (_phase.value !is Phase.Pick) return@launchWork Phase.Failed(false)
+            val readable = withContext(Dispatchers.IO) { isReadable() }
+            if (readable) Phase.Ready(directory) else Phase.Failed(false)
         }
     }
 
-    /** The extract job deletes the copy when it ends. Until then a later start must leave it. */
     fun handOff(): File? {
-        handedOff = true
+        _phase.value = Phase.Idle
         return cacheFile.also { cacheFile = null }
     }
 
-    fun discard() {
-        val file = cacheFile ?: return
-        cacheFile = null
-        Thread({ ExtractCopies.drop(file) }, "extract-cache").start()
+    override fun onCleared() {
+        cancellation.cancel()
+        work?.cancel()
+        val job = work
+        Thread({
+            runBlocking { job?.join() }
+            cacheFile?.let { ExtractCopies.drop(it) }
+            cacheFile = null
+        }, "extract-cache").start()
+        super.onCleared()
     }
 
-    override fun onCleared() {
-        cancel()
-        val job = work
-        val file = if (handedOff) null else cacheFile.also { cacheFile = null }
-        if (file != null) {
-            Thread({
-                runBlocking { job?.join() }
-                ExtractCopies.drop(file)
-            }, "extract-cache").start()
+    private fun launchWork(block: suspend () -> Phase) {
+        work = viewModelScope.launch {
+            try {
+                val outcome = block()
+                if (cancellation.isCancelled) throw CancellationException()
+                if (outcome !is Phase.Pick && outcome !is Phase.Ready) dropCache()
+                _phase.value = outcome
+            } catch (e: CancellationException) {
+                dropCache()
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
+                dropCache()
+                if (!cancellation.isCancelled) _phase.value = Phase.Failed(false)
+            }
         }
-        super.onCleared()
+    }
+
+    private fun isReadable(): Boolean {
+        val path = archive?.toString() ?: return false
+        val file = cacheFile
+        return if (file != null) {
+            path == file.absolutePath && ExtractCache.isComplete(file, completedBytes)
+        } else {
+            ExtractOpen.acceptedFile(path) == path
+        }
     }
 
     private suspend fun prepare(app: Context, uri: Uri?, mime: String?): Phase {
         if (uri == null || mime?.asMimeTypeOrNull()?.isSupportedArchive != true) {
             return Phase.Failed(false)
         }
-        return when (ExtractOpen.kind(uri.scheme)) {
-            ExtractKind.FILE -> prepareFile(app, uri.path)
-            ExtractKind.CONTENT -> prepareContent(app, uri)
-            ExtractKind.REJECT -> Phase.Failed(false)
+        return withContext(Dispatchers.IO) {
+            when (ExtractOpen.kind(uri.scheme)) {
+                ExtractKind.FILE -> {
+                    val canonical = ExtractOpen.acceptedFile(uri.path)
+                        ?: return@withContext Phase.Failed(false)
+                    displayName = ExtractOpen.displayName(File(canonical).name)
+                    archive = Paths.get(canonical)
+                    Phase.Pick(displayName)
+                }
+                ExtractKind.CONTENT -> prepareContent(app, uri)
+                ExtractKind.REJECT -> Phase.Failed(false)
+            }
         }
     }
 
-    private suspend fun prepareFile(app: Context, path: String?): Phase {
-        withContext(Dispatchers.IO) { ExtractCopies.deleteStale(cacheDir(app)) }
-        val canonical = withContext(Dispatchers.IO) { ExtractOpen.acceptedFile(path) }
-            ?: return Phase.Failed(false)
-        displayName = ExtractOpen.displayName(File(canonical).name)
-        archive = Paths.get(canonical)
-        return Phase.Pick(displayName)
-    }
-
-    private suspend fun prepareContent(app: Context, uri: Uri): Phase {
-        displayName = ExtractOpen.displayName(uri.lastPathSegment)
-        publish(Phase.Copying(displayName, 0, null))
-        return withContext(Dispatchers.IO) {
-            ExtractCopies.deleteStale(cacheDir(app))
-            val resolved = runCatching { Resolver.getDisplayName(uri) }.getOrNull()
-            val size = runCatching { Resolver.getSize(uri) }.getOrNull()?.takeIf { it > 0L }
-            if (!resolved.isNullOrEmpty()) displayName = ExtractOpen.displayName(resolved)
-            publish(Phase.Copying(displayName, 0, size))
-            val input = try {
-                app.contentResolver.openInputStream(uri)
-            } catch (e: Exception) {
-                null
-            } ?: return@withContext Phase.Failed(false)
-            openStream.set(input)
-            val file = File(cacheDir(app), ExtractOpen.cacheFileName(displayName))
-            // Held before the file exists, so a second extract's stale sweep cannot delete it.
-            ExtractCopies.hold(file)
-            cacheFile = file
-            val copying = this
-            try {
-                input.use {
-                    val parent = file.parentFile
-                    if (parent?.isDirectory != true && parent?.mkdirs() != true) {
-                        cacheFile = null
-                        ExtractCopies.drop(file)
-                        return@withContext Phase.Failed(false)
+    private fun prepareContent(app: Context, uri: Uri): Phase {
+        val resolver = app.contentResolver
+        var size: Long? = null
+        runCatching {
+            resolver.query(
+                uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+                null, null, null, signal
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (nameIndex >= 0 && !cursor.isNull(nameIndex)) {
+                        displayName = ExtractOpen.displayName(cursor.getString(nameIndex))
                     }
-                    val result = ExtractCache.copy(
-                        it, file, size,
-                        spaceLeft = { file.parentFile?.usableSpace ?: 0L },
-                        onProgress = { copied, total -> report(copied, total) },
-                        isCancelled = { !copying.isActive }
-                    )
-                    if (!ExtractCache.retain(result, file)) {
-                        cacheFile = null
-                        return@withContext when (result) {
-                            is CopyResult.NoSpace -> Phase.Failed(true)
-                            is CopyResult.Cancelled -> Phase.Cancelled
-                            is CopyResult.Done -> Phase.Failed(false)
-                        }
+                    val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) {
+                        size = cursor.getLong(sizeIndex).takeIf { it >= 0L }
                     }
-                    archive = Paths.get(file.absolutePath)
-                    Phase.Pick(displayName)
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                e.printStackTrace()
-                cacheFile?.let { ExtractCopies.drop(it) }
-                cacheFile = null
-                Phase.Failed(false)
-            } finally {
-                openStream.compareAndSet(input, null)
             }
+        }
+        if (cancellation.isCancelled) throw CancellationException()
+        report(0, size)
+        val descriptor = resolver.openAssetFileDescriptor(uri, "r", signal)
+            ?: return Phase.Failed(false)
+        if (!cancellation.register(descriptor)) throw CancellationException()
+        try {
+            descriptor.use {
+                val input = descriptor.createInputStream()
+                if (!cancellation.register(input)) throw CancellationException()
+                try {
+                    input.use {
+                        if (cancellation.isCancelled) throw CancellationException()
+                        val file = ExtractCopies.create(
+                            File(app.cacheDir, ExtractCache.DIRECTORY), displayName
+                        )
+                        cacheFile = file
+                        val result = ExtractCache.copy(
+                            input, file, size,
+                            spaceLeft = { file.parentFile?.usableSpace ?: 0L },
+                            onProgress = { copied, total -> report(copied, total) },
+                            isCancelled = { cancellation.isCancelled }
+                        )
+                        if (!ExtractCache.retain(result, file)) {
+                            cacheFile = null
+                            return when (result) {
+                                is CopyResult.NoSpace -> Phase.Failed(true)
+                                is CopyResult.Cancelled -> throw CancellationException()
+                                else -> Phase.Failed(false)
+                            }
+                        }
+                        completedBytes = (result as CopyResult.Done).bytes
+                        archive = Paths.get(file.absolutePath)
+                        return Phase.Pick(displayName)
+                    }
+                } finally {
+                    cancellation.unregister(input)
+                }
+            }
+        } finally {
+            cancellation.unregister(descriptor)
         }
     }
 
     private fun report(copied: Long, total: Long?) {
         val now = SystemClock.elapsedRealtime()
-        if (copied != total && now - lastProgress < 100L) return
+        if (copied != 0L && copied != total && now - lastProgress < 100L) return
         lastProgress = now
         val name = displayName
         viewModelScope.launch(Dispatchers.Main.immediate) {
-            if (!closed) _phase.value = Phase.Copying(name, copied, total)
-        }
-    }
-
-    private fun publish(phase: Phase) {
-        // Progress is reported from the copy thread. A late Copying must not cover Pick or Failed.
-        viewModelScope.launch(Dispatchers.Main.immediate) {
-            if (phase !is Phase.Copying) closed = true
-            if (closed && phase is Phase.Copying) return@launch
-            _phase.value = phase
+            if (_phase.value is Phase.Copying && !cancellation.isCancelled) {
+                _phase.value = Phase.Copying(name, copied, total)
+            }
         }
     }
 
@@ -239,7 +262,4 @@ class ExtractViewModel : ViewModel() {
         cacheFile = null
         withContext(NonCancellable + Dispatchers.IO) { ExtractCopies.drop(file) }
     }
-
-    /** Internal cache. The external cache dir is readable by other apps. */
-    private fun cacheDir(context: Context): File = File(context.cacheDir, ExtractCache.DIRECTORY)
 }

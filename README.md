@@ -327,7 +327,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 - Copy, move, rename, share, with speed and time remaining
 - Rename many files at once using a pattern
-- Create and extract ZIP, TAR and 7z archives; when another app opens an archive, "Extract" is offered next to the archive viewer: the folder picker names the archive (Download first) and the archive is extracted there into a folder of its name. A content link is copied into the app first; an archive outside shared storage is refused
+- Create and extract ZIP, TAR and 7z archives; when another app opens an archive, "Extract" is offered next to the archive viewer: the folder picker names the archive (Download first) and the archive is extracted there into a folder of its name. A content link is copied into a separate cache session under its archive name, so extracting again meets the same destination folder. Cancel closes preparation immediately. Copies left after process death expire after 24 hours at app startup; restored copies are checked before extraction. An archive outside shared storage is refused
 - Built-in viewers for images, PDF and text
 - Ordo in Android's own file picker: when another app asks for a file (a browser upload, for example), "Ordo"
   is one of the places and shows your bookmarks and the files recently used in Ordo, read-only, with thumbnails. Only with all-files access; app-private folders and
