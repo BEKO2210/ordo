@@ -271,16 +271,26 @@ class ExtractCacheTest {
     }
 
     @Test
-    fun copy_doesNotAcceptEarlyEofOrAnIncorrectProviderSize() {
-        listOf(2L, 10L).forEach { expected ->
+    fun copy_doesNotAcceptEarlyEof() {
+        val file = File(folder.newFolder(), "photos.zip")
+        val result = ExtractCache.copy(
+            "short".byteInputStream(), file, 10L,
+            spaceLeft = { 10_000L }, onProgress = { _, _ -> }, isCancelled = { false }
+        )
+        assertTrue(result is CopyResult.Incomplete)
+        assertFalse(ExtractCache.retain(result, file))
+        assertFalse(file.parentFile!!.exists())
+    }
+
+    @Test
+    fun copy_keepsTheDataWhenTheProviderReportsNoSizeOrTooSmallASize() {
+        listOf(0L, 2L).forEach { reported ->
             val file = File(folder.newFolder(), "photos.zip")
             val result = ExtractCache.copy(
-                "short".byteInputStream(), file, expected,
+                "short".byteInputStream(), file, reported,
                 spaceLeft = { 10_000L }, onProgress = { _, _ -> }, isCancelled = { false }
             )
-            assertTrue(result is CopyResult.Incomplete)
-            assertFalse(ExtractCache.retain(result, file))
-            assertFalse(file.parentFile!!.exists())
+            assertTrue(result is CopyResult.Done && result.bytes == 5L)
         }
     }
 
