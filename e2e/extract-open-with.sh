@@ -69,7 +69,16 @@ if [ -n "$id" ]; then
     check_or_abort "a content URI opens the folder picker" eventually 12 eval 'ui has "Ordner wählen|Select a folder"'
     check "the content picker names the archive" eventually 8 eval 'ui has "ordo-e2e-open.zip"'
     ui tap action_open >/dev/null
-    check "a content URI extracts hello.txt" eventually 20 eval '[ "$(a shell "cat $OUT/hello.txt" | tr -d "\r")" = "ordo-e2e-extract hello" ]'
+    check "a content URI extracts into Download/ordo-e2e-open/hello.txt" eventually 20 eval '[ "$(a shell "cat $OUT/hello.txt" | tr -d "\r")" = "ordo-e2e-extract hello" ]'
+    check "the content URI keeps the nested file under the archive name" eventually 5 eval '[ "$(a shell "cat $OUT/sub/deep.txt" | tr -d "\r")" = "ordo-e2e-extract deep" ]'
+    check "the content URI keeps the ../ entry inside the target" eval '! a shell "test -e $EVIL"'
+    a shell am start -W -a android.intent.action.VIEW -t application/zip \
+        -d "content://media/external/file/$id" --grant-read-uri-permission -n "$COMP" >/dev/null
+    check_or_abort "a second content extraction opens the picker" eventually 12 eval 'ui has "Ordner wählen|Select a folder"'
+    ui tap action_open >/dev/null
+    check_or_abort "a second extraction meets the same archive folder" eventually 20 eval 'ui has "Merge folder.*ordo-e2e-open|Ordner.*ordo-e2e-open.*zusammenführen" alertTitle'
+    ui tap "Überspringen|Skip" button2 >/dev/null
+    check "skipping preserves the existing extraction" eval '[ "$(a shell "cat $OUT/hello.txt" | tr -d "\r")" = "ordo-e2e-extract hello" ]'
     a shell am force-stop "$PKG"
 else
     echo "SKIP content:// intent (MediaStore has not indexed the zip)"

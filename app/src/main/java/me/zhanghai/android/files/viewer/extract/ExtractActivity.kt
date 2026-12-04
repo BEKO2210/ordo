@@ -15,7 +15,6 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import java.io.File
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
@@ -49,7 +48,8 @@ class ExtractActivity : AppActivity() {
                 savedArchive,
                 savedInstanceState.getString(STATE_CACHE),
                 savedInstanceState.getString(STATE_NAME),
-                savedInstanceState.getBoolean(STATE_PICKER)
+                savedInstanceState.getBoolean(STATE_PICKER),
+                savedInstanceState.getLong(STATE_BYTES, -1L)
             )
         } else {
             viewModel.start(applicationContext, intent)
@@ -62,6 +62,7 @@ class ExtractActivity : AppActivity() {
         viewModel.cachePath()?.let { outState.putString(STATE_CACHE, it) }
         outState.putString(STATE_NAME, viewModel.displayName)
         outState.putBoolean(STATE_PICKER, viewModel.pickerLaunched)
+        outState.putLong(STATE_BYTES, viewModel.completedBytes)
     }
 
     override fun onDestroy() {
@@ -79,6 +80,7 @@ class ExtractActivity : AppActivity() {
                     openDirectoryLauncher.launch(downloads() to phase.name)
                 }
             }
+            is ExtractViewModel.Phase.Ready -> if (!isFinishing) extract(phase.directory)
             is ExtractViewModel.Phase.Failed -> {
                 dismissCopy()
                 if (!isFinishing) {
@@ -93,7 +95,7 @@ class ExtractActivity : AppActivity() {
                 dismissCopy()
                 if (!isFinishing) finish()
             }
-            ExtractViewModel.Phase.Idle -> Unit
+            ExtractViewModel.Phase.Idle, ExtractViewModel.Phase.Checking -> Unit
         }
     }
 
@@ -137,24 +139,26 @@ class ExtractActivity : AppActivity() {
     }
 
     private fun onOpenDirectoryResult(result: Path?) {
-        val archive = viewModel.archivePath
-        if (result != null && archive != null) {
-            val cache = viewModel.handOff()
-            try {
-                FileJobService.copy(
-                    listOf(archive.createArchiveRootPath()), result, this,
-                    cache?.let { file -> { ExtractCopies.drop(file) } }
-                )
-            } catch (e: RuntimeException) {
-                cache?.let { ExtractCopies.drop(it) }
-                throw e
-            }
-            startActivity(
-                FileListActivity.createViewIntent(result).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        viewModel.selectDirectory(result)
+    }
+
+    private fun extract(directory: Path) {
+        val archive = viewModel.archivePath ?: return
+        val cache = viewModel.handOff()
+        try {
+            FileJobService.copy(
+                listOf(archive.createArchiveRootPath()), directory, this,
+                cache?.let { file -> { ExtractCopies.dropAsync(file) } }
             )
-        } else {
-            viewModel.discard()
+        } catch (e: RuntimeException) {
+            cache?.let { ExtractCopies.dropAsync(it) }
+            showToast(R.string.extract_open_with_error)
+            finish()
+            return
         }
+        startActivity(
+            FileListActivity.createViewIntent(directory).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
         finish()
     }
 
@@ -179,5 +183,6 @@ class ExtractActivity : AppActivity() {
         private const val STATE_CACHE = "extract_cache"
         private const val STATE_NAME = "extract_name"
         private const val STATE_PICKER = "extract_picker"
+        private const val STATE_BYTES = "extract_bytes"
     }
 }

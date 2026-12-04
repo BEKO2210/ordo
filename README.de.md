@@ -324,7 +324,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 - Kopieren, verschieben, umbenennen, teilen – mit Tempo und Restzeit
 - Viele Dateien auf einmal nach Muster umbenennen
-- ZIP-, TAR- und 7z-Archive erstellen und entpacken; öffnet eine andere App ein Archiv, wird „Entpacken“ neben dem Archivbetrachter angeboten: die Auswahl nennt den Archivnamen (zuerst Download), und es wird dort in einen Ordner mit seinem Namen entpackt. Ein Link aus einer anderen App wird zuerst in die App kopiert; ein Archiv außerhalb des gemeinsamen Speichers wird abgelehnt
+- ZIP-, TAR- und 7z-Archive erstellen und entpacken; öffnet eine andere App ein Archiv, wird „Entpacken“ neben dem Archivbetrachter angeboten: die Auswahl nennt den Archivnamen (zuerst Download), und es wird dort in einen Ordner mit seinem Namen entpackt. Ein Link aus einer anderen App wird unter seinem Archivnamen in einen eigenen Cache-Ordner kopiert; erneutes Entpacken trifft damit denselben Zielordner. Abbrechen schließt die Vorbereitung sofort. Nach einem Prozessende verbliebene Kopien werden beim App-Start gelöscht, wenn sie älter als 24 Stunden sind; wiederhergestellte Kopien werden vor dem Entpacken geprüft. Ein Archiv außerhalb des gemeinsamen Speichers wird abgelehnt
 - Eingebaute Ansicht für Bilder, PDF und Text
 - Ordo in Androids eigener Dateiauswahl: Fragt eine andere App nach einer Datei (etwa ein Upload im Browser),
   steht „Ordo“ bei den Orten und zeigt deine Lesezeichen und die zuletzt in Ordo verwendeten Dateien, nur zum Lesen,

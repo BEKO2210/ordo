@@ -32,6 +32,7 @@ import java.io.File
 import java.util.Properties
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.viewer.extract.cleanUpExtractCopies
 import me.zhanghai.android.files.provider.ftp.client.Client as FtpClient
 import me.zhanghai.android.files.launcher.LauncherIcons
 import me.zhanghai.android.files.launcher.LauncherShortcuts
@@ -52,6 +53,7 @@ val appInitializers = listOf(
     ::createNotificationChannels,
     ::purgeExpiredTrash,
     ::cleanUpVault,
+    ::cleanUpExtractCopies,
     ::reconcileLauncherIcon
 )
 
