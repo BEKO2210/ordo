@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.filejob
 
+import me.zhanghai.android.files.settings.FolderColors
+
 import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
@@ -1225,12 +1227,17 @@ class DeleteFileJob(
 }
 
 @Throws(IOException::class)
-private fun FileJob.delete(path: Path, transferInfo: TransferInfo?, actionAllInfo: ActionAllInfo) {
+private fun FileJob.delete(
+    path: Path, transferInfo: TransferInfo?, actionAllInfo: ActionAllInfo, movedTo: Path? = null
+) {
     var retry: Boolean
     do {
         retry = false
         try {
-            path.delete()
+            FolderColors.duringFileOperation {
+                path.delete()
+                if (movedTo != null) FolderColors.move(path, movedTo, descendants = false) else FolderColors.delete(path)
+            }
             if (transferInfo != null) {
                 transferInfo.incrementTransferredFileCount()
                 postDeleteNotification(transferInfo, path)
@@ -1384,7 +1391,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 if (exception != null) {
                     throw exception
                 }
-                delete(directory, null, actionAllInfo)
+                delete(directory, null, actionAllInfo, target.resolveForeign(source.relativize(directory)))
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -1402,7 +1409,10 @@ private fun FileJob.copyForMove(
 
 @Throws(IOException::class)
 private fun FileJob.moveAtomically(source: Path, target: Path) {
-    source.moveTo(target, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+    FolderColors.duringFileOperation {
+        source.moveTo(target, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+        FolderColors.move(source, target)
+    }
 }
 
 @Throws(IOException::class)
@@ -1529,7 +1539,10 @@ private fun FileJob.copyOrMove(
             if (useCopy) {
                 source.copyTo(target, *options)
             } else {
-                source.moveTo(target, *options)
+                FolderColors.duringFileOperation {
+                    source.moveTo(target, *options)
+                    FolderColors.move(source, target)
+                }
             }
             transferInfo.incrementTransferredFileCount()
             postCopyMoveNotification(transferInfo, source, type)

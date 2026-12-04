@@ -31,6 +31,10 @@ cell() {
 VERSION="sed -n \"s/.*versionName '\\\\(.*\\\\)'/\\\\1/p\" app/build.gradle"
 TESTS=app/src/test/java/me/zhanghai/android/files
 
+cell "Ordnerfarben: Standard und eigene Farbe je lokalem Ordner" \
+    "test -f $TESTS/file/FolderColorTest.kt && test -f $TESTS/settings/FolderColorMapTest.kt && test -x e2e/folder-color.sh && test -s app/build/test-results/testDebugUnitTest/TEST-me.zhanghai.android.files.file.FolderColorTest.xml && ! grep -Eq 'failures=\"[1-9]|errors=\"[1-9]' app/build/test-results/testDebugUnitTest/TEST-me.zhanghai.android.files.{file.FolderColorTest,settings.FolderColorMapTest}.xml" \
+    "Acht Farben, zugängliche gemeinsame Auswahl, Pfadzuordnung ohne Lesen beim Binden; Umbenennen, Verschieben, Papierkorb und Löschen halten die Zuordnung aktuell. Vor Freigabe e2e/folder-color.sh auf Geräten ausführen."
+
 # ---- Goals on the way to 1.0.0 ----------------------------------------------------------------------------------
 cell "Analyse neu: Belegung, Rangliste, Seiten statt Reiter" \
     "$TAG 'refs/tags/v0.4.*' | grep -q ." \

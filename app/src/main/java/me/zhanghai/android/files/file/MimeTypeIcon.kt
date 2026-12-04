@@ -5,6 +5,13 @@
 
 package me.zhanghai.android.files.file
 
+import android.content.Context
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import java8.nio.file.Path
+import me.zhanghai.android.files.settings.FolderColors
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.R
 
 enum class MimeTypeIcon(val resourceId: Int) {
@@ -233,3 +240,13 @@ private val suffixToIconMap = mapOf(
 
 val MimeType.iconRes: Int
     get() = icon.resourceId
+
+/** Only directory icons call this; the default preserves even null and stateful legacy tints. */
+fun Context.folderIconTint(
+    themeTint: ColorStateList? = null,
+    value: String = Settings.FOLDER_COLOR.valueCompat,
+    path: Path? = null
+): ColorStateList? = folderIconColor(
+    if (path != null) FolderColors.get(path) else null, value,
+    resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+)?.let { ColorStateList.valueOf(it) } ?: themeTint

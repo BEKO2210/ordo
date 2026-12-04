@@ -43,6 +43,10 @@
 > - Video thumbnails stay in place when you scroll back and appear at once after the first load
 <!-- /AUTO:new -->
 
+## In development
+
+Folder colour: choose a default in Settings → Appearance, or give local folders their own colour from the folder or selection menu. Eight colours and a reset to the default; no custom picker. See [folder colours](docs/FOLDER-COLOURS.md).
+
 ## Status
 
 <!-- AUTO:status -->

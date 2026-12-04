@@ -399,6 +399,9 @@ private class BookmarkDirectoryItem(
     override val id: Long
         get() = bookmarkDirectory.id
 
+    override val folderIconPath: Path
+        get() = path
+
     @DrawableRes
     override val iconRes: Int = R.drawable.directory_icon_white_24dp
 

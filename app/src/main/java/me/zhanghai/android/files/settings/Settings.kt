@@ -181,6 +181,9 @@ object Settings {
     val ACCENT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_accent, R.string.pref_default_value_accent)
 
+    val FOLDER_COLOR: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_folder_color, R.string.pref_default_value_folder_color)
+
     /** The colour behind ACCENT == CustomAccent.VALUE, as "#RRGGBB". */
     val ACCENT_CUSTOM_COLOR: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_accent_custom_color, R.string.pref_default_value_accent_custom_color)

@@ -43,6 +43,10 @@
 > - Video-Vorschaubilder bleiben beim Zurückscrollen stehen und sind nach dem ersten Laden sofort da
 <!-- /AUTO:new -->
 
+## In Entwicklung
+
+Ordnerfarbe: Unter Einstellungen → Aussehen eine Standardfarbe wählen oder lokalen Ordnern über das Ordner- oder Auswahlmenü eine eigene Farbe geben. Acht Farben und Zurücksetzen auf den Standard, ohne freien Farbwähler. Siehe [Ordnerfarben](docs/FOLDER-COLOURS.md).
+
 ## Stand
 
 <!-- AUTO:status -->

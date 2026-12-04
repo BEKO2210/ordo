@@ -19,6 +19,7 @@ import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.util.valueCompat
 
 class TrashEntry(
@@ -145,7 +146,10 @@ object Trash {
         val path = realPath(path)
         val trashPath = prepare(path)
         try {
-            path.moveTo(trashPath, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+            FolderColors.duringFileOperation {
+                path.moveTo(trashPath, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+                FolderColors.move(path, trashPath)
+            }
             return trashPath
         } catch (e: IOException) {
             File(infoDir(rootOf(path.toString())!!), trashPath.fileName.toString() + INFO_SUFFIX)
@@ -259,6 +263,7 @@ object Trash {
         for (entry in entries()) {
             if (isExpired(entry, retentionDays, now)) {
                 if (entry.file.deleteRecursively()) {
+                    FolderColors.delete(Paths.get(entry.file.path))
                     entry.infoFile.delete()
                 }
             }
