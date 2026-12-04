@@ -592,6 +592,8 @@
     <string name="archive_viewer_title">Archivbetrachter</string>
     <string name="extract_open_with_title">Entpacken</string>
     <string name="extract_open_with_error">Dieses Archiv kann nicht gelesen werden</string>
+    <string name="extract_open_with_copying">Archiv wird kopiert</string>
+    <string name="extract_open_with_no_space">Zu wenig freier Speicher, um dieses Archiv zu entpacken</string>
     <string name="image_viewer_title">Bildbetrachter</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">Speichern als</string>
