@@ -1232,6 +1232,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val menu = overlayActionMode.menu
             // The selection bar hid these last time; start from visible, the rules below decide.
             SELECTION_BAR_ACTIONS.forEach { (_, itemId) -> menu.findItem(itemId).isVisible = true }
+            menu.findItem(R.id.action_folder_color).isVisible = files.all { it.canSetFolderColor }
             val isAnyFileReadOnly = files.any { it.path.fileSystem.isReadOnly }
             menu.findItem(R.id.action_cut).isVisible = !isAnyFileReadOnly
             val areAllFilesArchivePaths = files.all { it.path.isArchivePath }
@@ -1360,6 +1361,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_copy -> {
                 copyFiles(viewModel.selectedFiles)
+                true
+            }
+            R.id.action_folder_color -> {
+                showFolderColorDialog(viewModel.selectedFiles)
                 true
             }
             R.id.action_rename -> {
@@ -1688,6 +1693,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun onFileNameEllipsizeChanged(fileNameEllipsize: TextUtils.TruncateAt) {
         adapter.nameEllipsize = fileNameEllipsize
+    }
+
+    override fun showFolderColorDialog(files: Collection<FileItem>) {
+        FolderColorDialogFragment.show(files, this)
     }
 
     override fun clearSelectedFiles() {

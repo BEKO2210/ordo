@@ -81,6 +81,7 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
                     }
                     paths
                 }
+                me.zhanghai.android.files.settings.FolderColors.prune(path)
                 Success(paths.loadFileItems { _, e -> e.printStackTrace() })
             } catch (e: InterruptedException) {
                 // A newer load replaced this one.

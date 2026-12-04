@@ -32,6 +32,12 @@
         android:defaultValue="@string/pref_default_value_accent_custom_color"
         android:dependency="@string/pref_key_wallpaper_colors" />
 
+    <me.zhanghai.android.files.settings.FolderColorPreference
+        android:key="@string/pref_key_folder_color"
+        android:icon="@drawable/directory_icon_white_24dp"
+        android:title="@string/settings_folder_color_title"
+        android:defaultValue="@string/pref_default_value_folder_color" />
+
     <me.zhanghai.android.files.settings.VisualListPreference
         android:key="@string/pref_key_night_mode"
         android:title="@string/settings_night_mode_title"

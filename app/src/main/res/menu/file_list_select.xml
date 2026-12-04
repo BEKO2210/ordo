@@ -83,4 +83,8 @@
         android:orderInCategory="100"
         android:title="@string/select_all"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_folder_color"
+        android:title="@string/settings_folder_color_title"
+        app:showAsAction="never" />
 </menu>

@@ -47,6 +47,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.iconRes
+import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isMedia
@@ -514,7 +515,7 @@ class AnalysisFragment : Fragment() {
             val mimeType = MimeType.guessFromPath(file.path)
             // The empty folders page lists folders: a folder icon, and a tap opens it in the file list.
             val isFolder = page == AnalysisPage.Cleanup(StorageInsights.EMPTY_FOLDERS)
-            if (isFolder) binding.iconImage.showFolderIcon() else binding.iconImage.showThumbnail(file, mimeType)
+            if (isFolder) binding.iconImage.showFolderIcon(file.path) else binding.iconImage.showThumbnail(file, mimeType)
             binding.nameText.text = file.name
             binding.sizeText.text = file.size.asFileSize().formatHumanReadable(context)
             val modified = DateUtils.formatDateTime(context, file.lastModified, DateUtils.FORMAT_SHOW_DATE)
@@ -556,7 +557,7 @@ class AnalysisFragment : Fragment() {
         private fun bindFolder(holder: FileHolder, folder: FolderSize, whole: Long) {
             val binding = holder.binding
             val context = binding.root.context
-            binding.iconImage.showFolderIcon()
+            binding.iconImage.showFolderIcon(folder.path)
             val name = folder.path.substringAfterLast('/')
             binding.nameText.text = AnalysisDashboard.folderLabel(context, name)
             binding.sizeText.text = folder.size.asFileSize().formatHumanReadable(context)
@@ -576,17 +577,17 @@ class AnalysisFragment : Fragment() {
         }
     }
 
-    private fun ImageView.showFolderIcon() {
+    private fun ImageView.showFolderIcon(path: String) {
         dispose()
         scaleType = ImageView.ScaleType.CENTER
         setImageResource(R.drawable.directory_icon_white_24dp)
-        imageTintList = android.content.res.ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary))
+        bindFolderIcon(Paths.get(path), themeTint = android.content.res.ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)))
     }
 
     // The real picture for photos, videos, music covers, APKs and PDFs, as in the file list; the type icon otherwise.
     private fun ImageView.showThumbnail(file: ScannedFile, mimeType: MimeType) {
         scaleType = ImageView.ScaleType.CENTER
-        imageTintList = null
+        bindFolderIcon(null, false)
         if (mimeType.isImage || mimeType.isMedia || mimeType.isApk || mimeType.isPdf) {
             load(Paths.get(file.path) to ScannedAttributes(file)) {
                 placeholder(mimeType.iconRes)

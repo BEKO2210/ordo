@@ -1108,4 +1108,16 @@
     <string name="audio_sound_quiet">Leise hören mit vollem Klang</string>
     <string name="audio_sound_quiet_summary">Hebt bei leiser Wiedergabe sanft Bass und Höhen an</string>
     <string name="audio_sound_quiet_value">bis +%1$d dB Bass bei dieser Lautstärke</string>
+    <string name="settings_folder_color_title">Ordnerfarbe</string>
+    <string name="folder_color_theme">Designfarbe</string>
+    <string name="folder_color_yellow">Gelb</string>
+    <string name="folder_color_orange">Orange</string>
+    <string name="folder_color_red">Rot</string>
+    <string name="folder_color_pink">Rosa</string>
+    <string name="folder_color_purple">Violett</string>
+    <string name="folder_color_blue">Blau</string>
+    <string name="folder_color_teal">Türkis</string>
+    <string name="folder_color_green">Grün</string>
+    <string name="folder_color_description">Ordnerfarbe: %1$s</string>
+    <string name="folder_color_default">Standard</string>
 </resources>

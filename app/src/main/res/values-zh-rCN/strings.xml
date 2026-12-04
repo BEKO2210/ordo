@@ -1044,4 +1044,16 @@
     <string name="audio_sound_quiet">低音量时保持饱满音质</string>
     <string name="audio_sound_quiet_summary">低音量时，轻微提升低音和高音</string>
     <string name="audio_sound_quiet_value">在当前音量下最多提升 +%1$d dB 低音</string>
+    <string name="settings_folder_color_title">文件夹颜色</string>
+    <string name="folder_color_theme">主题颜色</string>
+    <string name="folder_color_yellow">黄色</string>
+    <string name="folder_color_orange">橙色</string>
+    <string name="folder_color_red">红色</string>
+    <string name="folder_color_pink">粉色</string>
+    <string name="folder_color_purple">紫色</string>
+    <string name="folder_color_blue">蓝色</string>
+    <string name="folder_color_teal">青色</string>
+    <string name="folder_color_green">绿色</string>
+    <string name="folder_color_description">文件夹颜色：%1$s</string>
+    <string name="folder_color_default">默认</string>
 </resources>

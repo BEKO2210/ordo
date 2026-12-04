@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.navigation
 
+import me.zhanghai.android.files.file.bindFolderIcon
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
@@ -227,7 +229,10 @@ class NavigationListAdapter(
                 }
                 binding.itemLayout.setOnClickListener { item.onClick(listener) }
                 binding.itemLayout.setOnLongClickListener { item.onLongClick(listener) }
-                binding.iconImage.imageTintList = if (item.tintsIcon) viewAttributes.itemIconTint else null
+                binding.iconImage.bindFolderIcon(
+                    item.folderIconPath, item.folderIconPath != null,
+                    if (item.tintsIcon) viewAttributes.itemIconTint else null
+                )
                 binding.iconImage.setImageDrawable(item.getIcon(binding.iconImage.context))
                 binding.titleText.text = item.getTitle(binding.titleText.context)
                 binding.subtitleText.text = item.getSubtitle(binding.subtitleText.context)
