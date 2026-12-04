@@ -56,7 +56,7 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
 
 ### Find anything, tidy up everything
 
-- Home screen with recent files that open directly (and say when a file is gone); long-press a file for Show in folder, Open with, share, copy, move, rename, delete and properties. The menu is discarded if that card changes while it loads; rename conflicts are handled by the background file job.
+- Home screen with recent files that open directly (and say when a file is gone); long-press a file for Show in folder, Open with, share, copy, move, rename, delete and properties. A confirmed delete removes that card at once, and the card comes back if the delete fails or is cancelled. The menu is discarded if that card changes while it loads; rename conflicts are handled by the background file job.
 - List or grid in three sizes; search by name or by text inside files
 - Deleted files wait in the trash for 30 days
 
