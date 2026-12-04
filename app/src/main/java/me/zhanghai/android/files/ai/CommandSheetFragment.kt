@@ -517,6 +517,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     // ---- Command -----------------------------------------------------------------------------
 
     private fun submit() {
+        // Enter can arrive before the design has loaded; `design` is unset until then.
+        if (!designBound) {
+            return
+        }
         text = binding.commandEdit.text.toString().trim()
         if (text.isEmpty()) {
             return
