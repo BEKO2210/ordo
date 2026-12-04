@@ -78,7 +78,8 @@ if [ -n "$id" ]; then
         -d "content://media/external/file/$id" --grant-read-uri-permission -n "$COMP" >/dev/null
     check_or_abort "a second content extraction opens the picker" eventually 12 eval 'ui has "Ordner wählen|Select a folder"'
     ui tap action_open >/dev/null
-    check_or_abort "a second extraction meets the same archive folder" eventually 20 eval 'ui has "Merge folder.*ordo-e2e-open|Ordner.*ordo-e2e-open.*zusammenführen" alertTitle'
+    # By its buttons: in landscape on a phone the merge question's title is scrolled out of the dialog (A15).
+    check_or_abort "a second extraction meets the same archive folder" eventually 20 eval 'ui has "Zusammenführen|Merge" button1 && ui has "Überspringen|Skip" button2'
     ui tap "Überspringen|Skip" button2 >/dev/null
     check "skipping preserves the existing extraction" eval '[ "$(a shell "cat $OUT/hello.txt" | tr -d "\r")" = "ordo-e2e-extract hello" ]'
     a shell am force-stop "$PKG"
