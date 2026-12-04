@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.2"><img alt="Version 1.0.2" src="https://img.shields.io/badge/Version-1.0.2-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.3"><img alt="Version 1.0.3" src="https://img.shields.io/badge/Version-1.0.3-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,16 +37,17 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.0.2**
-> - Musik und Video: Tippen auf die Zeitleiste springt an die Stelle
-> - Mini-Player auf der Startseite und in der Dateiliste, mit Knopf zum Beenden
-> - Video-Vorschaubilder bleiben beim Zurückscrollen stehen und sind nach dem ersten Laden sofort da
+> **Neu in 1.0.3**
+> - Ordnerfarben: eine Standardfarbe wählen oder einzelnen Ordnern eine eigene geben
+> - ZIP und andere Archive aus einer anderen App: „Entpacken“ in der Liste „Öffnen mit“
+> - Eine gelöschte Datei verschwindet sofort aus „Zuletzt verwendet“ auf der Startseite
+> - Schnellerer Start
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.0.2 · [Release v1.0.2](https://github.com/BEKO2210/ordo/releases/tag/v1.0.2) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.0.3 · [Release v1.0.3](https://github.com/BEKO2210/ordo/releases/tag/v1.0.3) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
@@ -56,7 +57,7 @@ Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): 
 
 ### Alles finden, alles aufräumen
 
-- Startseite mit direkt öffnenden zuletzt verwendeten Dateien (und Hinweis, wenn eine fehlt); langes Drücken bietet Im Ordner zeigen, Öffnen mit, Teilen, Kopieren, Verschieben, Umbenennen, Löschen und Eigenschaften
+- Startseite mit direkt öffnenden zuletzt verwendeten Dateien (und Hinweis, wenn eine fehlt); langes Drücken bietet Im Ordner zeigen, Öffnen mit, Teilen, Kopieren, Verschieben, Umbenennen, Löschen und Eigenschaften. Bestätigtes Löschen nimmt die Karte sofort weg; schlägt es fehl oder wird es abgebrochen, ist sie wieder da, ebenso wenn ein späterer Datei-Auftrag sie zurücklegt, etwa das Wiederherstellen aus dem Papierkorb.
 - Liste oder Raster in drei Größen; Suche nach Namen oder nach Text in Dateien
 - Gelöschtes wartet 30 Tage im Papierkorb
 
@@ -323,7 +324,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 - Kopieren, verschieben, umbenennen, teilen – mit Tempo und Restzeit
 - Viele Dateien auf einmal nach Muster umbenennen
-- ZIP-, TAR- und 7z-Archive erstellen und entpacken
+- ZIP-, TAR- und 7z-Archive erstellen und entpacken; öffnet eine andere App ein Archiv, wird „Entpacken“ neben dem Archivbetrachter angeboten: die Auswahl nennt den Archivnamen (zuerst Download), und es wird dort in einen Ordner mit seinem Namen entpackt. Ein Link aus einer anderen App wird unter seinem Archivnamen in einen eigenen Cache-Ordner kopiert; erneutes Entpacken trifft damit denselben Zielordner. Abbrechen schließt die Vorbereitung sofort. Nach einem Prozessende verbliebene Kopien werden beim App-Start gelöscht, wenn sie älter als 24 Stunden sind; wiederhergestellte Kopien werden vor dem Entpacken geprüft. Ein Archiv außerhalb des gemeinsamen Speichers wird abgelehnt
 - Eingebaute Ansicht für Bilder, PDF und Text
 - Ordo in Androids eigener Dateiauswahl: Fragt eine andere App nach einer Datei (etwa ein Upload im Browser),
   steht „Ordo“ bei den Orten und zeigt deine Lesezeichen und die zuletzt in Ordo verwendeten Dateien, nur zum Lesen,
@@ -535,7 +536,7 @@ Unit-Tests:
 ```
 
 <!-- AUTO:tests -->
-Gerätetests: 59 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 17 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 42 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`). Unit-Tests: 184 Testklassen in `app/src/test`.
+Gerätetests: 62 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 17 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 45 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `extract-open-with`, `folder-color`). Unit-Tests: 194 Testklassen in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Ausblick

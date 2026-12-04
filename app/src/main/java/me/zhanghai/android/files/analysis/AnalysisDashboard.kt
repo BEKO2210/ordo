@@ -46,6 +46,7 @@ import me.zhanghai.android.files.databinding.AnalysisOverviewBinding
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.home.setTintedCircleIcon
+import me.zhanghai.android.files.file.bindFolderIcon
 import java.text.DateFormatSymbols
 import java.util.Locale
 
@@ -285,7 +286,7 @@ class AnalysisDashboard(
      * Name, size and share with a thin bar of that share below: the bar is exactly as long as the percentage says,
      * so small parts stay small and nothing is scaled up to look bigger.
      */
-    private fun meterRow(@DrawableRes icon: Int, @ColorRes tint: Int, name: String, bytes: Long, whole: Long): LinearLayout {
+    private fun meterRow(@DrawableRes icon: Int, @ColorRes tint: Int, name: String, bytes: Long, whole: Long, folderPath: String? = null): LinearLayout {
         val share = StorageInsights.share(bytes, whole)
         return LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -297,6 +298,9 @@ class AnalysisDashboard(
                 setBackgroundResource(R.drawable.home_icon_circle)
                 setPadding(dp(5), dp(5), dp(5), dp(5))
                 setTintedCircleIcon(icon, tint)
+                if (icon == R.drawable.directory_icon_white_24dp) {
+                    bindFolderIcon(folderPath?.let { java8.nio.file.Paths.get(it) }, themeTint = imageTintList)
+                }
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(13) })
             addView(LinearLayout(context).apply {
@@ -547,7 +551,7 @@ class AnalysisDashboard(
             val name = folder.path.removePrefix("$root/")
             val kind = StorageInsights.folderKind(name)
             val row = meterRow(if (kind == "apps") R.drawable.android_icon_white_24dp else R.drawable.directory_icon_white_24dp,
-                if (kind == "hidden") R.color.chart_system else R.color.home_analysis, folderLabel(context, name), folder.size, own)
+                if (kind == "hidden") R.color.chart_system else R.color.home_analysis, folderLabel(context, name), folder.size, own, folder.path)
             binding.folderList.addView(row)
             row.clickable { onOpen(AnalysisPage.Folder(folder.path)) }
             row.rise(200L + 40L * i)

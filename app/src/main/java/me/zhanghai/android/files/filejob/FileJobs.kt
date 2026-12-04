@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.filejob
 
+import me.zhanghai.android.files.settings.FolderColors
+
 import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
@@ -1225,12 +1227,19 @@ class DeleteFileJob(
 }
 
 @Throws(IOException::class)
-private fun FileJob.delete(path: Path, transferInfo: TransferInfo?, actionAllInfo: ActionAllInfo) {
+private fun FileJob.delete(
+    path: Path, transferInfo: TransferInfo?, actionAllInfo: ActionAllInfo, movedTo: Path? = null,
+    targetCreated: Boolean = false
+) {
     var retry: Boolean
     do {
         retry = false
         try {
-            path.delete()
+            FolderColors.duringFileOperation {
+                path.delete()
+                if (movedTo != null) FolderColors.finishDirectoryMove(path, movedTo, targetCreated)
+                else FolderColors.delete(path)
+            }
             if (transferInfo != null) {
                 transferInfo.incrementTransferredFileCount()
                 postDeleteNotification(transferInfo, path)
@@ -1332,6 +1341,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
         transferInfo: TransferInfo,
         actionAllInfo: ActionAllInfo
     ) {
+        val createdDirectories = mutableSetOf<String>()
         Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
@@ -1348,7 +1358,10 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 } catch (e: IOException) {
                     e.printStackTrace()
                 }
+                // False when the target directory already existed: the walk then merges and must not take its colour.
+                val creating = !directoryInTarget.exists(LinkOption.NOFOLLOW_LINKS)
                 val copied = copyForMove(directory, directoryInTarget, transferInfo, actionAllInfo)
+                if (copied && creating) createdDirectories += directory.toString()
                 throwIfInterrupted()
                 return if (copied) FileVisitResult.CONTINUE else FileVisitResult.SKIP_SUBTREE
             }
@@ -1384,7 +1397,11 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 if (exception != null) {
                     throw exception
                 }
-                delete(directory, null, actionAllInfo)
+                val directoryInTarget = target.resolveForeign(source.relativize(directory))
+                delete(
+                    directory, null, actionAllInfo, directoryInTarget,
+                    targetCreated = directory.toString() in createdDirectories
+                )
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -1402,7 +1419,10 @@ private fun FileJob.copyForMove(
 
 @Throws(IOException::class)
 private fun FileJob.moveAtomically(source: Path, target: Path) {
-    source.moveTo(target, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+    FolderColors.duringFileOperation {
+        source.moveTo(target, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+        FolderColors.move(source, target)
+    }
 }
 
 @Throws(IOException::class)
@@ -1529,7 +1549,10 @@ private fun FileJob.copyOrMove(
             if (useCopy) {
                 source.copyTo(target, *options)
             } else {
-                source.moveTo(target, *options)
+                FolderColors.duringFileOperation {
+                    source.moveTo(target, *options)
+                    FolderColors.move(source, target)
+                }
             }
             transferInfo.incrementTransferredFileCount()
             postCopyMoveNotification(transferInfo, source, type)

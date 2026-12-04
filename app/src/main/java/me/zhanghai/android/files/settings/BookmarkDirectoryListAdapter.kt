@@ -13,6 +13,7 @@ import me.zhanghai.android.files.compat.foregroundCompat
 import me.zhanghai.android.files.compat.isTransformedTouchPointInViewCompat
 import me.zhanghai.android.files.databinding.BookmarkDirectoryItemBinding
 import me.zhanghai.android.files.filelist.toUserFriendlyString
+import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.ui.SimpleAdapter
 import me.zhanghai.android.files.util.layoutInflater
@@ -37,6 +38,7 @@ class BookmarkDirectoryListAdapter(
         // Need to remove the ripple before it's drawn onto the bitmap for dragging.
         binding.root.foregroundCompat!!.mutate().setVisible(!holder.dragState.isActive, false)
         binding.root.setOnClickListener { listener.editBookmarkDirectory(bookmarkDirectory) }
+        binding.iconImage.bindFolderIcon(bookmarkDirectory.path, themeTint = holder.themeTint)
         binding.nameText.text = bookmarkDirectory.name
         binding.pathText.text = bookmarkDirectory.path.toUserFriendlyString()
     }
@@ -68,7 +70,9 @@ class BookmarkDirectoryListAdapter(
 
     class ViewHolder(val binding: BookmarkDirectoryItemBinding) : AbstractDraggableItemViewHolder(
         binding.root
-    )
+    ) {
+        val themeTint = binding.iconImage.imageTintList
+    }
 
     interface Listener {
         fun editBookmarkDirectory(bookmarkDirectory: BookmarkDirectory)

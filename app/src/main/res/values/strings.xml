@@ -711,6 +711,10 @@
     <string name="navigation_about" translatable="false">@string/about_title</string>
 
     <string name="archive_viewer_title">Archive viewer</string>
+    <string name="extract_open_with_title">Extract</string>
+    <string name="extract_open_with_error">This archive cannot be read</string>
+    <string name="extract_open_with_copying">Copying archive</string>
+    <string name="extract_open_with_no_space">Not enough free space to extract this archive</string>
     <string name="image_viewer_title">Image viewer</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">Save as</string>
@@ -1240,4 +1244,16 @@
     <string name="audio_sound_quiet">Full sound when quiet</string>
     <string name="audio_sound_quiet_summary">At low volume, gently lifts bass and treble</string>
     <string name="audio_sound_quiet_value">up to +%1$d dB bass at this volume</string>
+    <string name="settings_folder_color_title">Folder colour</string>
+    <string name="folder_color_theme">Theme colour</string>
+    <string name="folder_color_yellow">Yellow</string>
+    <string name="folder_color_orange">Orange</string>
+    <string name="folder_color_red">Red</string>
+    <string name="folder_color_pink">Pink</string>
+    <string name="folder_color_purple">Purple</string>
+    <string name="folder_color_blue">Blue</string>
+    <string name="folder_color_teal">Teal</string>
+    <string name="folder_color_green">Green</string>
+    <string name="folder_color_description">Folder colour: %1$s</string>
+    <string name="folder_color_default">Default</string>
 </resources>

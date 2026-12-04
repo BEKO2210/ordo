@@ -9,12 +9,31 @@ import me.zhanghai.android.files.util.showToast
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.Random
+import java.util.concurrent.atomic.AtomicBoolean
 
 abstract class FileJob {
     val id = Random().nextInt()
 
+    /**
+     * Runs once, after [run] returns or after a cancel that happens before the task starts.
+     * [FileJobService] lets only the [claimCleanup] winner call it, so a cache file is not
+     * deleted while the job is still reading it.
+     */
+    internal var onFinished: (() -> Unit)? = null
+
+    private val cleanupClaimed = AtomicBoolean()
+    private val finishedNotified = AtomicBoolean()
+
     internal lateinit var service: FileJobService
         private set
+
+    /** First caller wins. A cancel and the job itself both try. */
+    internal fun claimCleanup(): Boolean = cleanupClaimed.compareAndSet(false, true)
+
+    internal fun notifyFinished() {
+        if (!finishedNotified.compareAndSet(false, true)) return
+        onFinished?.invoke()
+    }
 
     fun runOn(service: FileJobService) {
         this.service = service

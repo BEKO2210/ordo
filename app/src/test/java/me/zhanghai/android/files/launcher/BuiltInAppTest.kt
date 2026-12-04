@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.launcher
 
 import android.content.pm.PackageManager
+import me.zhanghai.android.files.R
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
@@ -77,6 +78,18 @@ class BuiltInAppTest {
             activity.children("category").any { it.attr("name") == "android.intent.category.LAUNCHER" }
         }
         assertEquals(emptyList<String>(), launcherActivities.map { it.attr("name") })
+    }
+
+    @Test
+    fun previewsUseExactlyTheManifestResourceForEveryAliasIncludingDisabledOnes() {
+        val aliases = manifest.children("activity-alias").associateBy { it.attr("name") }
+        for (prefix in prefixes) {
+            for (color in IconColor.entries) {
+                val resource = aliases.getValue(IconAliases.name(prefix, color)).attr("icon").removePrefix("@mipmap/")
+                assertEquals(resource, R.mipmap::class.java.getField(resource).getInt(null), LauncherIcons.iconRes(prefix, color))
+            }
+        }
+        assertEquals(null, LauncherIcons.iconRes("missing", IconColor.BLUE))
     }
 
     @Test

@@ -46,7 +46,13 @@ menu() { video_menu "$1"; }
 # The sheet scrolls by a quick screen-wide swipe (swipe_up), not scroll_to: in the curve each band is a scrollable
 # (SeekBar) node, the deepest one wins in scroll_to, and its slow short swipe drags that band instead (31 Hz +12 dB, A15).
 sheet_to() { local i; for i in $(seq 1 "${2:-6}"); do ui has "$1" && return 0; swipe_up; done; ui has "$1"; }
-switch_on() { sheet_to "$1"; ui tap "$1" >/dev/null; sleep 1.5; }
+switch_set() {
+    sheet_to "$1" || return 1
+    local checked=0; ui checked "$1" && checked=1
+    if [ "$checked" != "$2" ]; then ui tap "$1" >/dev/null; sleep 1.5; fi
+}
+switch_on() { switch_set "$1" 1; }
+switch_off() { switch_set "$1" 0; }
 # part REGEX: a text, id or description on screen contains it (notes and track lines are longer than their key words).
 part() { ui texts | grep -E -- "$1" >/dev/null; }
 
@@ -55,12 +61,25 @@ open_clip 01-surround.mp4
 check "the surround clip plays" wait_playing
 menu "Klang|Sound"
 check "the sound sheet opens with its own settings" part "^(Nur für Videos|Only for videos)"
-# A device with its own spatializer (Tab S9) gets the 5.1 unchanged and says so; any other is mixed by Ordo.
+# Before changing effects, their saved state may already hold back the system's spatializer.
+# Full English/German resource texts only; once Clear dialogue is on, system pass-through is not valid.
+surround_note() {
+    local mix='Ordo mix: 5\.1 sound is mixed for two speakers, with voices kept clear|Ordo-Abmischung: 5\.1-Ton wird für zwei Lautsprecher gemischt, Stimmen bleiben klar'
+    local held="Ordo mix: 5\.1 sound is mixed by Ordo while clear dialogue, night mode or mono is on, instead of the system's spatial audio|Ordo-Abmischung: Solange Dialog-Verstärker, Nachtmodus oder Mono an sind, mischt Ordo den 5\.1-Ton statt des Raumklangs vom System"
+    local system='System spatial audio: 5\.1 sound goes to Android unchanged|Raumklang vom System: 5\.1-Ton geht unverändert an Android'
+    local virtual='Virtual surround: 5\.1 sound plays as speakers around you|Virtueller Raumklang: 5\.1-Ton spielt wie Lautsprecher um dich herum'
+    local valid="$mix|$held|$virtual"
+    [ "$1" = saved ] && valid="$valid|$system"
+    part "^($valid)\|surroundNote\|$"
+}
 sheet_to surroundNote # below the curve and the presets on a landscape phone (A15, qa8)
-check "a 5.1 track says how it is played (Ordo mix or the system's surround)" \
-    part "(5.1-Ton wird|5.1 sound is mixed|5.1-Ton geht unverändert|5.1 sound goes to Android).*\|surroundNote\|"
+check "a 5.1 track says how it is played (Ordo mix, virtual or system surround)" surround_note saved
 switch_on "Dialog-Verstärker|Clear dialogue"
 check "with Clear dialogue on it plays on" wait_playing
+# The note is above the switches: reopen at the top instead of scrolling further down looking for it.
+back; menu "Klang|Sound"
+sheet_to surroundNote
+check "Clear dialogue keeps the 5.1 mix in Ordo" surround_note effects
 sheet_to dialogStrong; ui tap dialogStrong >/dev/null; sleep 1.5  # "Strong" alone is also the bass boost's
 check "with Clear dialogue strong it plays on" wait_playing
 switch_on "Nachtmodus|Night mode"
@@ -104,9 +123,9 @@ check "the surround clip plays again" wait_playing
 
 # 3. Everything off again, so the next run and the owner start clean.
 menu "Klang|Sound"
-switch_on "Dialog-Verstärker|Clear dialogue"
-switch_on "Nachtmodus|Night mode"
-switch_on "Mono-Audio|Mono audio"
+switch_off "Dialog-Verstärker|Clear dialogue"
+switch_off "Nachtmodus|Night mode"
+switch_off "Mono-Audio|Mono audio"
 ui tap "Mehr rechts|More right" >/dev/null 2>&1; sleep 1 # deliberate: the choice is taken over before the next step leaves the screen
 back; back 2
 

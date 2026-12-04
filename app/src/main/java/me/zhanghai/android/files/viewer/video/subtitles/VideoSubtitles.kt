@@ -114,8 +114,10 @@ class VideoSubtitles(
     /** Closes an open sheet: it belongs to one film and to this screen. */
     var dismissSheet: (() -> Unit)? = null
 
-    private val picker = activity.registerForActivityResult(PickSubtitleContract()) { path ->
-        path?.let(::loadPicked)
+    // By key, not by lifecycle: the player is built after the screen has started (#261), and the lifecycle form
+    // throws then. Posted, because a result kept over a restart arrives while this object is still being built.
+    private val picker = activity.activityResultRegistry.register(PICKER_KEY, PickSubtitleContract()) { path ->
+        handler.post { path?.let(::loadPicked) }
     }
 
     private val ticker = object : Runnable {
@@ -175,6 +177,7 @@ class VideoSubtitles(
 
     fun release() {
         dismissSheet?.invoke()
+        picker.unregister()
         handler.removeCallbacksAndMessages(null)
         player.removeListener(listener)
         lead?.leadUs = 0
@@ -610,6 +613,7 @@ class VideoSubtitles(
 
     companion object {
         private const val TICK_MS = 50L
+        private const val PICKER_KEY = "video-subtitle-picker"
         private const val MAX_LIFT = 0.5f
         /** Air between the lines and the controls' bar, as a fraction of the picture's height. */
         private const val BAR_GAP = 0.03f

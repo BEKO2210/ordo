@@ -13,6 +13,7 @@ import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
+import java.util.WeakHashMap
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
@@ -25,7 +26,10 @@ object PendingDeletes {
     // Tests run without a main looper and replace this.
     internal var postToMain: (Runnable) -> Unit = { runnable -> Handler(Looper.getMainLooper()).post(runnable) }
     private val jobs = HashMap<Any, Set<Path>>()
+    // Cancellation and the worker's finally share a job; weak keys avoid retaining completed jobs.
+    private val finishedJobs = WeakHashMap<Any, Boolean>()
     private val listeners = CopyOnWriteArraySet<Listener>()
+    private val finishListeners = CopyOnWriteArraySet<FinishListener>()
 
     /** Safe to read from any thread. */
     @Volatile
@@ -39,13 +43,16 @@ object PendingDeletes {
         listeners.forEach { it.onPendingDeletesChanged(finished = false) }
     }
 
-    /** May be called from any thread and more than once for a job. */
     internal fun finish(job: Any) {
         postToMain {
+            if (finishedJobs.put(job, true) != null) return@postToMain
             if (jobs.remove(job) != null) {
                 update()
                 listeners.forEach { it.onPendingDeletesChanged(finished = true) }
             }
+            // Opening uses a private cache, and previewing an archive only reads it; unknown jobs must refresh.
+            val mayChangeRecentFiles = job !is OpenFileJob && job !is RestorePreviewJob
+            finishListeners.forEach { it.onFileJobFinished(mayChangeRecentFiles) }
         }
     }
 
@@ -61,9 +68,21 @@ object PendingDeletes {
         listeners -= listener
     }
 
+    fun addFinishListener(listener: FinishListener) {
+        finishListeners += listener
+    }
+
+    fun removeFinishListener(listener: FinishListener) {
+        finishListeners -= listener
+    }
+
     fun interface Listener {
-        /** On the main thread. [finished]: a job ended, so the list on disk is the truth again. */
+        /** On the main thread. [finished]: a delete job ended, so the list on disk is the truth again. */
         fun onPendingDeletesChanged(finished: Boolean)
+    }
+
+    fun interface FinishListener {
+        fun onFileJobFinished(mayChangeRecentFiles: Boolean)
     }
 }
 

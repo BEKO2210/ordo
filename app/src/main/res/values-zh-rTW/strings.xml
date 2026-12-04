@@ -549,6 +549,10 @@
     <string name="navigation_edit_bookmark_directory_path">路徑</string>
 
     <string name="archive_viewer_title">封存檔檢視器</string>
+    <string name="extract_open_with_title">解壓縮</string>
+    <string name="extract_open_with_error">無法讀取此封存檔</string>
+    <string name="extract_open_with_copying">正在複製封存檔</string>
+    <string name="extract_open_with_no_space">可用空間不足，無法解壓縮此封存檔</string>
     <string name="image_viewer_title">圖片檢視器</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">另存為</string>
@@ -1042,4 +1046,16 @@
     <string name="audio_sound_quiet">低音量時保持飽滿音質</string>
     <string name="audio_sound_quiet_summary">低音量時，輕微提升低音和高音</string>
     <string name="audio_sound_quiet_value">在目前音量下最多提升 +%1$d dB 低音</string>
+    <string name="settings_folder_color_title">資料夾顏色</string>
+    <string name="folder_color_theme">主題顏色</string>
+    <string name="folder_color_yellow">黃色</string>
+    <string name="folder_color_orange">橙色</string>
+    <string name="folder_color_red">紅色</string>
+    <string name="folder_color_pink">粉紅色</string>
+    <string name="folder_color_purple">紫色</string>
+    <string name="folder_color_blue">藍色</string>
+    <string name="folder_color_teal">青色</string>
+    <string name="folder_color_green">綠色</string>
+    <string name="folder_color_description">資料夾顏色：%1$s</string>
+    <string name="folder_color_default">預設</string>
 </resources>

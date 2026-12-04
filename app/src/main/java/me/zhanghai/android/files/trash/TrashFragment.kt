@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.trash
 
+import me.zhanghai.android.files.file.bindFolderIcon
+
 import android.os.Bundle
 import android.os.Environment
 import android.text.format.DateUtils
@@ -181,6 +183,9 @@ class TrashFragment : Fragment() {
                     R.drawable.file_icon_white_24dp
                 }
             )
+            holder.binding.iconImage.bindFolderIcon(
+                Paths.get(entry.file.path), item.isDirectory, holder.themeTint
+            )
             holder.binding.nameText.text = entry.name
             val deletedAt = DateUtils.formatDateTime(
                 context, entry.deletedAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NUMERIC_DATE
@@ -203,6 +208,8 @@ class TrashFragment : Fragment() {
         }
 
         inner class ViewHolder(val binding: CheckableFileItemBinding) :
-            RecyclerView.ViewHolder(binding.root)
+            RecyclerView.ViewHolder(binding.root) {
+            val themeTint = binding.iconImage.imageTintList
+        }
     }
 }

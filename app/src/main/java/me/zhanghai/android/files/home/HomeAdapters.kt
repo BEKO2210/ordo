@@ -28,6 +28,7 @@ import coil.load
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.iconRes
+import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.HomeCategoryItemBinding
 import me.zhanghai.android.files.databinding.HomeRecentItemBinding
@@ -94,6 +95,7 @@ class RecentFileAdapter(
         RecyclerView.ViewHolder(binding.root) {
         fun bind(item: RecentFile) {
             val iconRes = (item.mimeType?.asMimeTypeOrNull() ?: MimeType.GENERIC).iconRes
+            binding.thumbnailImage.bindFolderIcon(item.path, iconRes == R.drawable.file_directory_icon)
             binding.thumbnailImage.apply {
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
                 val attributes = item.attributes
@@ -232,6 +234,9 @@ class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
     inner class ViewHolder(private val binding: HomeQuickAccessItemBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: QuickAccessItem) {
             binding.iconImage.setTintedCircleIcon(item.iconRes, quickAccessColor(item.iconRes))
+            binding.iconImage.bindFolderIcon(
+                item.path, item.iconRes == R.drawable.directory_icon_white_24dp, binding.iconImage.imageTintList
+            )
             binding.nameText.text = item.name
             binding.root.setOnClickListener { onClick(item) }
         }

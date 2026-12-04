@@ -12,6 +12,7 @@ import android.graphics.drawable.Drawable
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -132,17 +133,44 @@ object LauncherIcons {
     /** Icons whose new colour is applied once Ordo is in the background; see [setColor]. */
     private val pending = mutableSetOf<String>()
 
-    /** The icon exactly as the launcher gets it, read from the alias itself (also while it is disabled). */
+    /** The same resources as the aliases, without PackageManager loading our APK again for each preview. */
     fun icon(context: Context, prefix: String, color: IconColor): Drawable? =
-        try {
-            @Suppress("DEPRECATION")
-            context.packageManager.getActivityInfo(
-                component(context, IconAliases.name(prefix, color)), PackageManager.MATCH_DISABLED_COMPONENTS
-            ).loadIcon(context.packageManager)
-        } catch (e: PackageManager.NameNotFoundException) {
-            e.printStackTrace()
-            null
+        iconRes(prefix, color)?.let { ContextCompat.getDrawable(context, it) }
+
+    @DrawableRes
+    internal fun iconRes(prefix: String, color: IconColor): Int? = when (prefix) {
+        IconAliases.HOME -> when (color) {
+            IconColor.BLUE -> R.mipmap.launcher_icon
+            IconColor.TEAL -> R.mipmap.launcher_icon_teal
+            IconColor.GREEN -> R.mipmap.launcher_icon_green
+            IconColor.AMBER -> R.mipmap.launcher_icon_amber
+            IconColor.RED -> R.mipmap.launcher_icon_red
+            IconColor.PINK -> R.mipmap.launcher_icon_pink
+            IconColor.VIOLET -> R.mipmap.launcher_icon_violet
+            IconColor.GRAPHITE -> R.mipmap.launcher_icon_graphite
         }
+        "me.zhanghai.android.files.launcher.Music" -> when (color) {
+            IconColor.BLUE -> R.mipmap.ic_launcher_music
+            IconColor.TEAL -> R.mipmap.ic_launcher_music_teal
+            IconColor.GREEN -> R.mipmap.ic_launcher_music_green
+            IconColor.AMBER -> R.mipmap.ic_launcher_music_amber
+            IconColor.RED -> R.mipmap.ic_launcher_music_red
+            IconColor.PINK -> R.mipmap.ic_launcher_music_pink
+            IconColor.VIOLET -> R.mipmap.ic_launcher_music_violet
+            IconColor.GRAPHITE -> R.mipmap.ic_launcher_music_graphite
+        }
+        "me.zhanghai.android.files.launcher.Video" -> when (color) {
+            IconColor.BLUE -> R.mipmap.ic_launcher_video
+            IconColor.TEAL -> R.mipmap.ic_launcher_video_teal
+            IconColor.GREEN -> R.mipmap.ic_launcher_video_green
+            IconColor.AMBER -> R.mipmap.ic_launcher_video_amber
+            IconColor.RED -> R.mipmap.ic_launcher_video_red
+            IconColor.PINK -> R.mipmap.ic_launcher_video_pink
+            IconColor.VIOLET -> R.mipmap.ic_launcher_video_violet
+            IconColor.GRAPHITE -> R.mipmap.ic_launcher_video_graphite
+        }
+        else -> null
+    }
 
     /**
      * Remembers [color] for the icon with [prefix] and, while the icon is on (Ordo's always is), switches to it.

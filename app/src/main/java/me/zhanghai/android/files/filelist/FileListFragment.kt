@@ -491,8 +491,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 }
                 Intent.ACTION_OPEN_DOCUMENT_TREE -> {
                     val localOnly = intent.getBooleanExtra(Intent.EXTRA_LOCAL_ONLY, false)
+                    // The activity is exported, so the title extra is not trusted as-is.
+                    val label = intent.getStringExtra(Intent.EXTRA_TITLE)
+                        ?.filter { it >= ' ' && it != '\u007f' }
+                        ?.trim()
+                        ?.take(120)
+                        ?.ifEmpty { null }
                     pickOptions = PickOptions(
-                        PickOptions.Mode.OPEN_DIRECTORY, null, false, emptyList(), localOnly, false
+                        PickOptions.Mode.OPEN_DIRECTORY, null, false, emptyList(), localOnly, false,
+                        label
                     )
                 }
                 ACTION_VIEW_DOWNLOADS ->
@@ -915,7 +922,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun onFileListChanged(stateful: Stateful<List<FileItem>>) {
         val files = stateful.value
         val isSearching = viewModel.searchState.isSearching
+        // A directory pick opened for one archive keeps that name. The count, and the
+        // loading and error lines, must not replace it.
+        val label = viewModel.pickOptions?.label
         when {
+            label != null -> binding.toolbar.subtitle = label
             stateful is Failure -> binding.toolbar.setSubtitle(R.string.error)
             // A search inside a category starts loading without a list yet (files == null).
             stateful is Loading && (!isSearching || files == null) ->
@@ -1152,6 +1163,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
         }
         requireActivity().title = title
+        pickOptions?.label?.let { binding.toolbar.subtitle = it }
         updateSelectAllMenuItem()
         updateOverlayToolbar()
         updateBottomToolbar()
@@ -1232,6 +1244,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val menu = overlayActionMode.menu
             // The selection bar hid these last time; start from visible, the rules below decide.
             SELECTION_BAR_ACTIONS.forEach { (_, itemId) -> menu.findItem(itemId).isVisible = true }
+            menu.findItem(R.id.action_folder_color).isVisible = files.all { it.canSetFolderColor }
             val isAnyFileReadOnly = files.any { it.path.fileSystem.isReadOnly }
             menu.findItem(R.id.action_cut).isVisible = !isAnyFileReadOnly
             val areAllFilesArchivePaths = files.all { it.path.isArchivePath }
@@ -1360,6 +1373,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_copy -> {
                 copyFiles(viewModel.selectedFiles)
+                true
+            }
+            R.id.action_folder_color -> {
+                showFolderColorDialog(viewModel.selectedFiles)
                 true
             }
             R.id.action_rename -> {
@@ -1688,6 +1705,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun onFileNameEllipsizeChanged(fileNameEllipsize: TextUtils.TruncateAt) {
         adapter.nameEllipsize = fileNameEllipsize
+    }
+
+    override fun showFolderColorDialog(files: Collection<FileItem>) {
+        FolderColorDialogFragment.show(files, this)
     }
 
     override fun clearSelectedFiles() {

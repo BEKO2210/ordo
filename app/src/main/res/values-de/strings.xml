@@ -590,6 +590,10 @@
     <string name="navigation_edit_bookmark_directory_name">Name</string>
     <string name="navigation_edit_bookmark_directory_path">Pfad</string>
     <string name="archive_viewer_title">Archivbetrachter</string>
+    <string name="extract_open_with_title">Entpacken</string>
+    <string name="extract_open_with_error">Dieses Archiv kann nicht gelesen werden</string>
+    <string name="extract_open_with_copying">Archiv wird kopiert</string>
+    <string name="extract_open_with_no_space">Zu wenig freier Speicher, um dieses Archiv zu entpacken</string>
     <string name="image_viewer_title">Bildbetrachter</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">Speichern als</string>
@@ -1106,4 +1110,16 @@
     <string name="audio_sound_quiet">Leise hören mit vollem Klang</string>
     <string name="audio_sound_quiet_summary">Hebt bei leiser Wiedergabe sanft Bass und Höhen an</string>
     <string name="audio_sound_quiet_value">bis +%1$d dB Bass bei dieser Lautstärke</string>
+    <string name="settings_folder_color_title">Ordnerfarbe</string>
+    <string name="folder_color_theme">Designfarbe</string>
+    <string name="folder_color_yellow">Gelb</string>
+    <string name="folder_color_orange">Orange</string>
+    <string name="folder_color_red">Rot</string>
+    <string name="folder_color_pink">Rosa</string>
+    <string name="folder_color_purple">Violett</string>
+    <string name="folder_color_blue">Blau</string>
+    <string name="folder_color_teal">Türkis</string>
+    <string name="folder_color_green">Grün</string>
+    <string name="folder_color_description">Ordnerfarbe: %1$s</string>
+    <string name="folder_color_default">Standard</string>
 </resources>

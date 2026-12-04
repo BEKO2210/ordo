@@ -35,6 +35,7 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.iconRes
+import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.isEncrypted
@@ -286,6 +287,7 @@ class FileListAdapter(
         val path = file.path
         val hasPickOptions = pickOptions != null
         val isReadOnly = path.fileSystem.isReadOnly
+        menu.findItem(R.id.action_folder_color).isVisible = file.canSetFolderColor
         menu.findItem(R.id.action_cut).isVisible = !hasPickOptions && !isReadOnly
         menu.findItem(R.id.action_copy).isVisible = !hasPickOptions
         menu.findItem(R.id.action_move_to).isVisible =
@@ -331,6 +333,10 @@ class FileListAdapter(
             isVisible = true
             setImageResource(iconRes)
         }
+        holder.iconImage.bindFolderIcon(path, isDirectory) { description ->
+            holder.nameText.contentDescription = description?.let { "${file.name}, $it" }
+        }
+        holder.directoryThumbnailImage?.bindFolderIcon(path, isDirectory)
         holder.directoryThumbnailImage?.isVisible = isDirectory
         holder.thumbnailOutlineView?.isVisible = !isDirectory
         val supportsThumbnail = file.supportsThumbnail
@@ -441,6 +447,10 @@ class FileListAdapter(
                 }
                 R.id.action_delete -> {
                     listener.confirmDeleteFile(file)
+                    true
+                }
+                R.id.action_folder_color -> {
+                    listener.showFolderColorDialog(listOf(file))
                     true
                 }
                 R.id.action_rename -> {
@@ -594,6 +604,7 @@ class FileListAdapter(
         fun copyFile(file: FileItem)
         fun transferFileTo(file: FileItem, copy: Boolean)
         fun confirmDeleteFile(file: FileItem)
+        fun showFolderColorDialog(files: Collection<FileItem>)
         fun showRenameFileDialog(file: FileItem)
         fun extractFile(file: FileItem)
         fun showCreateArchiveDialog(file: FileItem)

@@ -178,4 +178,6 @@
         <item>eco</item>
     </string-array>
     <bool name="pref_visible_wallpaper_colors">false</bool>
+    <string name="pref_key_folder_color">key_folder_color</string>
+    <string name="pref_default_value_folder_color">theme</string>
 </resources>

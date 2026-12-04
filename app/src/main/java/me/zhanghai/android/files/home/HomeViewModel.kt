@@ -15,6 +15,7 @@ import android.util.Log
 import androidx.core.content.edit
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.BuildConfig
+import me.zhanghai.android.files.filejob.PendingDeletes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -33,7 +34,34 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     // Declared before init: its reload() uses it.
     private val auto = AutoReload(viewModelScope, QUIET_MS, MAX_WAIT_MS, MIN_PAUSE_MS, SystemClock::elapsedRealtime) { load() }
 
-    init { reload() }
+    // The folder list drops a confirmed delete at once (PendingDeletes). Recent files used to wait for MediaStore
+    // and the quiet time below, about half a second. This is the same hand-off for the home row and the grid.
+    private val recentDeletes = RecentDeleteFilter<RecentFile> { it.path }
+    private val reloadGate = RecentReloadGate()
+
+    private val pendingDeletesListener = PendingDeletes.Listener { finished ->
+        val pending = PendingDeletes.paths
+        val recent = if (finished) recentDeletes.onFinished(pending) else recentDeletes.onPending(pending)
+        showRecent(recent)
+    }
+
+    // Restores and failed deletes may not produce a MediaStore notification.
+    private val jobFinishedListener = PendingDeletes.FinishListener { mayChangeRecentFiles ->
+        if (mayChangeRecentFiles) {
+            recentDeletes.noteJobFinished()
+            if (reloadGate.onJobFinished()) reload()
+        }
+    }
+
+    init {
+        _state.value?.let { state ->
+            val recent = recentDeletes.onLoaded(state.recentFiles, PendingDeletes.paths)
+            if (recent != null && recent !== state.recentFiles) _state.value = state.copy(recentFiles = recent)
+        }
+        PendingDeletes.addListener(pendingDeletesListener)
+        PendingDeletes.addFinishListener(jobFinishedListener)
+        reload()
+    }
 
     /** Stopped since the last resume, not just rotated: coming back reloads (HomeFragment.onResume). */
     var hidden = false
@@ -49,15 +77,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             if (!own) auto.signal()
         }
     }
-    private var watching = false
-
     /**
      * Follows MediaStore while the home screen is visible: new, changed or deleted files reload it on their own.
      * Off while hidden, so nothing runs in the background; coming back reloads anyway (HomeFragment.onResume).
+     * A job that ended during a rotation is read here: hidden is still false, so the resume reload does not run.
      */
     fun watchChanges(watch: Boolean) {
-        if (watch == watching) return
-        watching = watch
+        val (changed, readNow) = reloadGate.setWatching(watch, hidden)
+        if (!changed) return
         val resolver = getApplication<Application>().contentResolver
         if (watch) {
             resolver.registerContentObserver(MediaStore.Files.getContentUri("external"), true, mediaObserver)
@@ -65,16 +92,28 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             resolver.unregisterContentObserver(mediaObserver)
             auto.stop()
         }
+        if (readNow) reload()
     }
 
     override fun onCleared() {
+        PendingDeletes.removeListener(pendingDeletesListener)
+        PendingDeletes.removeFinishListener(jobFinishedListener)
         watchChanges(false)
     }
 
-    /** Loads now and replaces a load still running, so an older result can never overwrite a newer one. */
+    /** Puts [recent] on screen. A shorter list is the confirmed delete leaving; device tests time that log line. */
+    private fun showRecent(recent: List<RecentFile>) {
+        val state = _state.value ?: return
+        if (recent == state.recentFiles) return
+        val dropped = recent.size < state.recentFiles.size
+        _state.value = state.copy(recentFiles = recent)
+        if (BuildConfig.DEBUG && dropped) Log.d(TAG, "recent drop")
+    }
+
     fun reload() = auto.reloadNow()
 
     private suspend fun load() {
+        val generation = recentDeletes.generation
         // Device tests count reloads in the log; release builds stay quiet.
         if (BuildConfig.DEBUG) Log.d(TAG, "reload")
         _state.value = _state.value?.copy(isLoading = true)
@@ -84,9 +123,19 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         // Later reloads keep the old card until the sections arrive, so held bars grow in together (HomeFragment.onResume).
         if (_state.value?.storages.isNullOrEmpty()) _state.value = _state.value?.copy(storages = storages)
         val partial = withContext(Dispatchers.IO) { repository.load(quickAccess, storages) }
-        _state.value = _state.value?.withSections(partial)
+        val sections = _state.value?.withSections(partial) ?: return
+        val recent = recentDeletes.onLoaded(partial.recentFiles, PendingDeletes.paths, generation)
+        if (recent == null) {
+            // A stale read must leave the delete hold intact until the pending refresh finishes.
+            val state = _state.value
+            if (state != null && state.isLoading) _state.value = state.copy(isLoading = false)
+            return
+        }
+        reloadGate.markReloaded()
+        _state.value = if (recent === sections.recentFiles) sections else sections.copy(recentFiles = recent)
         if (BuildConfig.DEBUG) Log.d(TAG, "reload sections")
         val counts = withContext(Dispatchers.IO) { repository.loadCounts(partial) }
+        if (generation != recentDeletes.generation) return
         _state.value = _state.value?.withCounts(counts)
         _state.value?.let { done -> defaultSharedPreferences.edit { putString(NUMBERS_KEY, HomeNumbersCache.format(done)) } }
         if (BuildConfig.DEBUG) Log.d(TAG, "reload done")

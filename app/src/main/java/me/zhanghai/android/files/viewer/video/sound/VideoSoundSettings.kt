@@ -6,9 +6,11 @@
 package me.zhanghai.android.files.viewer.video.sound
 
 import android.content.Context
+import android.content.SharedPreferences
 import me.zhanghai.android.files.player.AudioSettings
 import me.zhanghai.android.files.player.AudioSettingsCodec
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
+import me.zhanghai.android.files.util.loadPreferences
 import org.json.JSONObject
 
 /**
@@ -67,8 +69,7 @@ internal object VideoSoundStore {
  * The A/V delay per output device ([VideoDeviceDelay.key]). At most [VideoResumeStore.MAX_ENTRIES], the oldest go
  * first; 0 ms removes the entry.
  */
-internal class VideoDelayStore(context: Context) {
-    private val preferences = context.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+internal class VideoDelayStore private constructor(private val preferences: SharedPreferences) {
 
     fun read(key: String): Int? = decode(preferences.getString(key, null))?.first
 
@@ -90,6 +91,13 @@ internal class VideoDelayStore(context: Context) {
 
     companion object {
         private const val NAME = "video_av_delay_device"
+
+        suspend fun load(context: Context): VideoDelayStore =
+            load { context.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE) }
+
+        internal suspend fun load(open: () -> SharedPreferences): VideoDelayStore =
+            VideoDelayStore(loadPreferences(open))
+
         // 0.17.0 kept the delay per film, keyed by the film's path; never read again, so deleted once.
         private const val LEGACY_NAME = "video_av_delay"
         private const val LEGACY_DROPPED = "legacy_av_delay_dropped"
