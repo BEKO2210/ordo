@@ -58,7 +58,6 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
 
 - Home screen with recent files that open directly (and say when a file is gone); long-press a file for Show in folder, Open with, share, copy, move, rename, delete and properties. A confirmed delete removes that card at once, and the card comes back if the delete fails or is cancelled, or when a later file job puts the file back, such as restoring it from the trash. The menu is discarded if that card changes while it loads; rename conflicts are handled by the background file job.
 - List or grid in three sizes; search by name or by text inside files
-- Home scans run one at a time; file jobs finishing during a scan share one following refresh, including cancelled jobs ([details](docs/HOME-RECENT-DELETE.md)).
 - Deleted files wait in the trash for 30 days
 
 <p align="center">
