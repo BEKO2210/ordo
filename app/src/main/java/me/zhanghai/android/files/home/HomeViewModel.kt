@@ -21,9 +21,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.coroutineContext
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = HomeRepository(application)
@@ -47,12 +45,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         showRecent(recent)
     }
 
-    // Any file job, not only a delete: a restore does not go through PendingDeletes, and MediaStore may never
-    // announce it. The read is immediate while the screen is visible. Between onStop and onStart (a rotation,
-    // hidden still false) it is remembered and done when watching resumes. Hidden, the resume reload does it.
-    private val jobFinishedListener = PendingDeletes.FinishListener {
-        recentDeletes.noteJobFinished()
-        if (reloadGate.onJobFinished()) reload()
+    // Restores and failed deletes may not produce a MediaStore notification.
+    private val jobFinishedListener = PendingDeletes.FinishListener { mayChangeRecentFiles ->
+        if (mayChangeRecentFiles) {
+            recentDeletes.noteJobFinished()
+            if (reloadGate.onJobFinished()) reload()
+        }
     }
 
     init {
@@ -112,11 +110,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         if (BuildConfig.DEBUG && dropped) Log.d(TAG, "recent drop")
     }
 
-    /** Loads now and replaces a load still running, so an older result can never overwrite a newer one. */
-    fun reload() {
-        reloadGate.markReloaded()
-        auto.reloadNow()
-    }
+    fun reload() = auto.reloadNow()
 
     private suspend fun load() {
         val generation = recentDeletes.generation
@@ -132,16 +126,16 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val sections = _state.value?.withSections(partial) ?: return
         val recent = recentDeletes.onLoaded(partial.recentFiles, PendingDeletes.paths, generation)
         if (recent == null) {
-            // A job ended after this read started. A replaced load must not look finished; one that is still the
-            // current read stops the spinner and leaves the row as the filter last showed it.
-            coroutineContext.ensureActive()
+            // A stale read must leave the delete hold intact until the pending refresh finishes.
             val state = _state.value
             if (state != null && state.isLoading) _state.value = state.copy(isLoading = false)
             return
         }
+        reloadGate.markReloaded()
         _state.value = if (recent === sections.recentFiles) sections else sections.copy(recentFiles = recent)
         if (BuildConfig.DEBUG) Log.d(TAG, "reload sections")
         val counts = withContext(Dispatchers.IO) { repository.loadCounts(partial) }
+        if (generation != recentDeletes.generation) return
         _state.value = _state.value?.withCounts(counts)
         _state.value?.let { done -> defaultSharedPreferences.edit { putString(NUMBERS_KEY, HomeNumbersCache.format(done)) } }
         if (BuildConfig.DEBUG) Log.d(TAG, "reload done")

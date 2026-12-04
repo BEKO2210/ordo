@@ -113,8 +113,8 @@ other=1
 [ "${OLD_ROT:-0}" = 1 ] && other=0
 a shell settings put system accelerometer_rotation 0
 a shell settings put system user_rotation "$other"
-sleep 3 # deliberate: the rotation animation, the home screen is rebuilt behind the error
-ui tap "Abbrechen|Cancel" >/dev/null
+# A fresh UI lookup waits for the rotated dialog without an additional fixed delay.
+E2E_FAST=0 ui tap "Abbrechen|Cancel" >/dev/null
 a shell settings put system user_rotation "${OLD_ROT:-0}"
 a shell settings put system accelerometer_rotation "${OLD_AUTO:-1}"
 sleep 2 # deliberate: rotation back, then the card has to be read again

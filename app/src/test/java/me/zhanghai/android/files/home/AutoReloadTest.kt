@@ -6,8 +6,10 @@
 package me.zhanghai.android.files.home
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -20,12 +22,18 @@ class AutoReloadTest {
     private class Loads(scope: TestScope, loadMs: Long) {
         var started = 0
         var finished = 0
+        var active = 0
+        var maxActive = 0
         val starts = mutableListOf<Long>()
         val ends = mutableListOf<Long>()
         val auto = AutoReload(scope, 800, 3000, 3000, { scope.testScheduler.currentTime }) {
             started++
+            active++
+            maxActive = maxOf(maxActive, active)
             starts += scope.testScheduler.currentTime
-            delay(loadMs)
+            // Synchronous repository scans keep working even if their coroutine is cancelled.
+            withContext(NonCancellable) { delay(loadMs) }
+            active--
             finished++
             ends += scope.testScheduler.currentTime
         }
@@ -123,14 +131,53 @@ class AutoReloadTest {
     }
 
     @Test
-    fun anExplicitReloadReplacesTheRunningOne() = runTest {
+    fun anExplicitReloadWaitsForTheRunningScan() = runTest {
         val loads = Loads(this, 1000)
         loads.auto.reloadNow()
         testScheduler.advanceTimeBy(500)
         loads.auto.reloadNow()
         advanceUntilIdle()
         assertEquals(2, loads.started)
+        assertEquals(2, loads.finished)
+        assertEquals(listOf(0L, 1000L), loads.starts)
+        assertEquals(1, loads.maxActive)
+    }
+
+    @Test
+    fun manyFinishedJobsDuringAScanCauseExactlyOneFollowingScan() = runTest {
+        val loads = Loads(this, 5000)
+        val gate = RecentReloadGate()
+        gate.setWatching(true, hidden = false)
+        loads.auto.reloadNow()
+        testScheduler.advanceTimeBy(100)
+        repeat(50) {
+            if (gate.onJobFinished()) loads.auto.reloadNow()
+            testScheduler.advanceTimeBy(90)
+        }
+        loads.auto.signal()
+        advanceUntilIdle()
+        assertEquals(listOf(0L, 5000L), loads.starts)
+        assertEquals(2, loads.finished)
+        assertEquals(1, loads.maxActive)
+    }
+
+    @Test
+    fun stoppingDropsTheQueuedFinishRefreshUntilWatchingResumes() = runTest {
+        val loads = Loads(this, 1000)
+        val gate = RecentReloadGate()
+        gate.setWatching(true, hidden = false)
+        loads.auto.reloadNow()
+        testScheduler.advanceTimeBy(100)
+        if (gate.onJobFinished()) loads.auto.reloadNow()
+        gate.setWatching(false, hidden = false)
+        loads.auto.stop()
+        advanceUntilIdle()
         assertEquals(1, loads.finished)
+        val (_, read) = gate.setWatching(true, hidden = false)
+        if (read) loads.auto.reloadNow()
+        advanceUntilIdle()
+        assertEquals(2, loads.finished)
+        assertEquals(1, loads.maxActive)
     }
 
     @Test
