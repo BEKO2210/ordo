@@ -551,6 +551,8 @@
     <string name="archive_viewer_title">归档文件查看器</string>
     <string name="extract_open_with_title">解压</string>
     <string name="extract_open_with_error">无法读取此压缩文件</string>
+    <string name="extract_open_with_copying">正在复制压缩文件</string>
+    <string name="extract_open_with_no_space">可用空间不足，无法解压此压缩文件</string>
     <string name="image_viewer_title">图片查看器</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">另存为</string>

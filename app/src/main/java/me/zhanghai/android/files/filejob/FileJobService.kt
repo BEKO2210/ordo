@@ -104,14 +104,24 @@ class FileJobService : Service() {
         // Synchronize on runningJobs to prevent a job from removing itself before being added.
         synchronized(runningJobs) {
             val future = executorService.submit {
+                // cancel(true) before the task starts never enters this runnable, so cancelJob
+                // runs the listener itself. Once this claims it, only the finally below may:
+                // deleting a cache file here while run() is still in the archive would break it.
+                val run = job.onFinished == null || job.claimCleanup()
                 try {
-                    job.runOn(this)
+                    if (run) {
+                        try {
+                            job.runOn(this)
+                        } finally {
+                            PendingDeletes.finish(job)
+                            if (job.onFinished != null) job.notifyFinished()
+                        }
+                    }
                 } finally {
-                    PendingDeletes.finish(job)
-                }
-                synchronized(runningJobs) {
-                    runningJobs.remove(job)
-                    updateWakeWifiLockLocked()
+                    synchronized(runningJobs) {
+                        runningJobs.remove(job)
+                        updateWakeWifiLockLocked()
+                    }
                 }
             }
             runningJobs[job] = future
@@ -121,13 +131,16 @@ class FileJobService : Service() {
 
     private fun cancelJob(id: Int) {
         synchronized(runningJobs) {
-            // A job cancelled before it started never reaches its own finally.
-            runningJobs.removeFirst { it.key.id == id }?.let {
-                it.value.cancel(true)
-                PendingDeletes.finish(it.key)
-            }
+            runningJobs.removeFirst { it.key.id == id }?.let { stopJobLocked(it.key, it.value) }
             updateWakeWifiLockLocked()
         }
+    }
+
+    /** A task that never starts never reaches its finally, so the claim winner runs the listener. */
+    private fun stopJobLocked(job: FileJob, future: Future<*>) {
+        future.cancel(true)
+        PendingDeletes.finish(job)
+        if (job.onFinished != null && job.claimCleanup()) job.notifyFinished()
     }
 
     override fun onDestroy() {
@@ -137,10 +150,7 @@ class FileJobService : Service() {
 
         synchronized(runningJobs) {
             while (runningJobs.isNotEmpty()) {
-                runningJobs.removeFirst().let {
-                    it.value.cancel(true)
-                    PendingDeletes.finish(it.key)
-                }
+                runningJobs.removeFirst().let { stopJobLocked(it.key, it.value) }
             }
             updateWakeWifiLockLocked()
         }
@@ -183,8 +193,15 @@ class FileJobService : Service() {
             startJob(ArchiveFileJob(sources, archiveFile, format, filter, password), context)
         }
 
-        fun copy(sources: List<Path>, targetDirectory: Path, context: Context) {
-            startJob(CopyFileJob(sources, targetDirectory), context)
+        fun copy(
+            sources: List<Path>,
+            targetDirectory: Path,
+            context: Context,
+            finished: (() -> Unit)? = null
+        ) {
+            val job = CopyFileJob(sources, targetDirectory)
+            job.onFinished = finished
+            startJob(job, context)
         }
 
         fun create(path: Path, createDirectory: Boolean, context: Context) {

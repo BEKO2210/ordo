@@ -13,7 +13,8 @@ class PickOptions(
     val readOnly: Boolean,
     val mimeTypes: List<MimeType>,
     val localOnly: Boolean,
-    val allowMultiple: Boolean
+    val allowMultiple: Boolean,
+    val label: String? = null
 ) {
     enum class Mode {
         OPEN_FILE,
