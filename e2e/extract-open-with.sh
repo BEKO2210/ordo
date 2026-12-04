@@ -16,15 +16,17 @@ COMP="$PKG/me.zhanghai.android.files.viewer.extract.ExtractActivity"
 trap 'a shell "rm -rf $DIR $OUT $EVIL"; a shell settings put system accelerometer_rotation 1 >/dev/null 2>&1' EXIT
 wake; grant
 a shell "rm -rf $DIR $OUT $EVIL; mkdir -p $DIR"
-python3 - <<'PY' | a shell "cat > $DIR/ordo-e2e-open.zip"
-import io, sys, zipfile
-buf = io.BytesIO()
-with zipfile.ZipFile(buf, "w") as z:
+# Built here and pushed: a() gives adb no stdin, a zip piped into "a shell cat" arrived with 0 bytes.
+zip=$(mktemp --suffix=.zip)
+python3 - "$zip" <<'PY'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1], "w") as z:
     z.writestr("hello.txt", "ordo-e2e-extract hello\n")
     z.writestr("sub/deep.txt", "ordo-e2e-extract deep\n")
     z.writestr("../ordo-e2e-evil.txt", "must not be written\n")
-sys.stdout.buffer.write(buf.getvalue())
 PY
+a push "$zip" "$DIR/ordo-e2e-open.zip" >/dev/null; rm -f "$zip"
+[ "$(a shell "wc -c < $DIR/ordo-e2e-open.zip" | tr -d '\r')" -gt 100 ] || { echo "ABORT: the test zip did not arrive"; exit 1; }
 view() { a shell am start -W -a android.intent.action.VIEW -t "$1" -d "file://$DIR/$2" -n "$COMP" >/dev/null; }
 launch
 a logcat -c

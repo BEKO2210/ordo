@@ -151,6 +151,8 @@ ui tap "Umbenennen|Rename" >/dev/null
 check_or_abort "Ordo rename dialog opened" ui see nameEdit
 # The existing rename dialog selects the complete folder name.
 a shell input text renamed-a
+# In landscape on a phone the keyboard lies over the dialog's buttons: the tap on OK typed a letter instead (A15).
+a shell dumpsys input_method | grep -q "mInputShown=true" && a shell input keyevent 111; sleep 0.5
 ui tap button1 >/dev/null
 check_or_abort "renamed folder appears" ui see renamed-a nameText
 check "red follows the rename" row_color renamed-a Rot Red
