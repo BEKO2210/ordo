@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import java8.nio.file.Path
+import me.zhanghai.android.files.file.MimeType
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -13,6 +14,7 @@ import org.junit.Test
 import java.lang.reflect.Proxy
 
 class PendingDeletesTest {
+    private val originalPostToMain = PendingDeletes.postToMain
     private val events = mutableListOf<Boolean>()
     private val listener = PendingDeletes.Listener { finished -> events += finished }
 
@@ -40,6 +42,7 @@ class PendingDeletesTest {
     @After
     fun tearDown() {
         PendingDeletes.removeListener(listener)
+        PendingDeletes.postToMain = originalPostToMain
     }
 
     @Test
@@ -74,9 +77,9 @@ class PendingDeletesTest {
     }
 
     @Test
-    fun `finishing twice or without a start reports nothing`() {
+    fun `finishing twice or without a delete start does not repeat delete events`() {
         val job = Any()
-        PendingDeletes.finish(job)
+        PendingDeletes.finish(Any())
         PendingDeletes.start(job, listOf(a))
         PendingDeletes.finish(job)
         PendingDeletes.finish(job)
@@ -102,6 +105,51 @@ class PendingDeletesTest {
         } finally {
             PendingDeletes.removeFinishListener(finishListener)
             PendingDeletes.removeListener(deleteListener)
+        }
+    }
+
+    @Test
+    fun `cancellation and worker finally notify once for delete and other jobs`() {
+        val posted = mutableListOf<Runnable>()
+        PendingDeletes.postToMain = { posted += it }
+        val finished = mutableListOf<Boolean>()
+        val finishListener = PendingDeletes.FinishListener { finished += it }
+        PendingDeletes.addFinishListener(finishListener)
+        try {
+            val delete = Any()
+            val other = Any()
+            PendingDeletes.start(delete, listOf(a))
+            for (job in listOf(delete, other)) {
+                PendingDeletes.finish(job)
+                PendingDeletes.finish(job)
+            }
+            assertEquals(emptyList<Boolean>(), finished)
+            posted.toList().forEach { it.run() }
+            posted.clear()
+            assertEquals(listOf(true, true), finished)
+            assertEquals(listOf(false, true), events)
+            assertEquals(emptySet<Path>(), PendingDeletes.paths)
+            PendingDeletes.finish(delete)
+            PendingDeletes.finish(other)
+            posted.forEach { it.run() }
+            assertEquals(listOf(true, true), finished)
+        } finally {
+            PendingDeletes.removeFinishListener(finishListener)
+        }
+    }
+
+    @Test
+    fun `opening a file reports completion once without requesting a recent refresh`() {
+        val finished = mutableListOf<Boolean>()
+        val finishListener = PendingDeletes.FinishListener { finished += it }
+        PendingDeletes.addFinishListener(finishListener)
+        try {
+            val job = OpenFileJob(a, MimeType.ANY, false)
+            PendingDeletes.finish(job)
+            PendingDeletes.finish(job)
+            assertEquals(listOf(false), finished)
+        } finally {
+            PendingDeletes.removeFinishListener(finishListener)
         }
     }
 }

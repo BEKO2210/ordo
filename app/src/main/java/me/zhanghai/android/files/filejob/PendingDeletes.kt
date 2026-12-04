@@ -13,6 +13,7 @@ import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
+import java.util.WeakHashMap
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
@@ -25,6 +26,8 @@ object PendingDeletes {
     // Tests run without a main looper and replace this.
     internal var postToMain: (Runnable) -> Unit = { runnable -> Handler(Looper.getMainLooper()).post(runnable) }
     private val jobs = HashMap<Any, Set<Path>>()
+    // Cancellation and the worker's finally share a job; weak keys avoid retaining completed jobs.
+    private val finishedJobs = WeakHashMap<Any, Boolean>()
     private val listeners = CopyOnWriteArraySet<Listener>()
     private val finishListeners = CopyOnWriteArraySet<FinishListener>()
 
@@ -40,17 +43,16 @@ object PendingDeletes {
         listeners.forEach { it.onPendingDeletesChanged(finished = false) }
     }
 
-    /**
-     * May be called from any thread and more than once for a job. Delete listeners run only when this job was
-     * removing files. [FinishListener]s run for every file job, so a restore (which is not a delete) can put a row back.
-     */
     internal fun finish(job: Any) {
         postToMain {
+            if (finishedJobs.put(job, true) != null) return@postToMain
             if (jobs.remove(job) != null) {
                 update()
                 listeners.forEach { it.onPendingDeletesChanged(finished = true) }
             }
-            finishListeners.forEach { it.onFileJobFinished() }
+            // Opening uses a private cache, and previewing an archive only reads it; unknown jobs must refresh.
+            val mayChangeRecentFiles = job !is OpenFileJob && job !is RestorePreviewJob
+            finishListeners.forEach { it.onFileJobFinished(mayChangeRecentFiles) }
         }
     }
 
@@ -80,8 +82,7 @@ object PendingDeletes {
     }
 
     fun interface FinishListener {
-        /** On the main thread. Any file job ended, whether or not it was a delete. */
-        fun onFileJobFinished()
+        fun onFileJobFinished(mayChangeRecentFiles: Boolean)
     }
 }
 

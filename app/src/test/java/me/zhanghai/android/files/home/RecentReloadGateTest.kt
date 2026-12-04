@@ -44,4 +44,17 @@ class RecentReloadGateTest {
         val (_, readAgain) = gate.setWatching(true, hidden = false)
         assertFalse(readAgain)
     }
+
+    @Test
+    fun aRequestedRefreshSurvivesAnotherStopUntilAFreshReadCompletes() {
+        gate.setWatching(true, hidden = false)
+        assertTrue(gate.onJobFinished())
+        repeat(2) {
+            gate.setWatching(false, hidden = false)
+            assertTrue(gate.setWatching(true, hidden = false).second)
+        }
+        gate.markReloaded()
+        gate.setWatching(false, hidden = false)
+        assertFalse(gate.setWatching(true, hidden = false).second)
+    }
 }

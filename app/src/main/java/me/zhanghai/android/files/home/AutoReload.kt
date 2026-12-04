@@ -11,13 +11,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/**
- * Runs [load] for the home screen. An explicit reload (pull, menu, coming back) replaces the one running, so an older
- * result never overwrites a newer one. Changes on disk only [signal]: a burst becomes one load ([ReloadDebounce]),
- * and a load already running is never cancelled for them – it finishes and runs once more, so during a long copy
- * the numbers still arrive. An automatic load waits until [minPauseMs] after the end of the last load, so a long copy
- * does not keep the disk busy with loads back to back; explicit reloads never wait.
- */
+// Repository reads cannot be cancelled reliably, so every reload shares one running load and one pending refresh.
 class AutoReload(
     private val scope: CoroutineScope,
     quietMs: Long,
@@ -30,14 +24,20 @@ class AutoReload(
     private var pending: Job? = null
     private var running: Job? = null
     private var dirty = false
+    private var immediate = false
     private var nextAuto = 0L
     private var pausing: Job? = null
 
     fun reloadNow() {
         pending?.cancel()
         debounce.reset()
+        if (running?.isActive == true) {
+            dirty = true
+            immediate = true
+            return
+        }
         dirty = false
-        running?.cancel()
+        immediate = false
         start()
     }
 
@@ -58,6 +58,7 @@ class AutoReload(
         pending?.cancel()
         debounce.reset()
         dirty = false
+        immediate = false
     }
 
     private fun start() {
@@ -66,10 +67,12 @@ class AutoReload(
             nextAuto = now() + minPauseMs
             if (dirty) {
                 dirty = false
-                // In pending, so stop() drops it like any other automatic load still waiting; it covers a change
-                // still in its quiet time, which would otherwise start a second load beside it.
+                val readNow = immediate
+                immediate = false
+                // This refresh also covers changes still waiting for their quiet time.
                 pending?.cancel()
-                pending = scope.launch { startAfterPause() }
+                debounce.reset()
+                pending = scope.launch { if (readNow) start() else startAfterPause() }
             }
         }
     }
