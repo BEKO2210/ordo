@@ -327,7 +327,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 - Copy, move, rename, share, with speed and time remaining
 - Rename many files at once using a pattern
-- Create and extract ZIP, TAR and 7z archives
+- Create and extract ZIP, TAR and 7z archives; when another app opens an archive, "Extract" is offered next to the archive viewer: pick a folder (Download first) and the archive is extracted there into a folder of its name
 - Built-in viewers for images, PDF and text
 - Ordo in Android's own file picker: when another app asks for a file (a browser upload, for example), "Ordo"
   is one of the places and shows your bookmarks and the files recently used in Ordo, read-only, with thumbnails. Only with all-files access; app-private folders and

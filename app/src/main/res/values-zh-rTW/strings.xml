@@ -549,6 +549,8 @@
     <string name="navigation_edit_bookmark_directory_path">路徑</string>
 
     <string name="archive_viewer_title">封存檔檢視器</string>
+    <string name="extract_open_with_title">解壓縮</string>
+    <string name="extract_open_with_error">無法讀取此封存檔</string>
     <string name="image_viewer_title">圖片檢視器</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">另存為</string>
