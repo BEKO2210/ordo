@@ -8,6 +8,9 @@ package me.zhanghai.android.files.home
 import java8.nio.file.Paths
 import me.zhanghai.android.files.player.installTestFileSystem
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RecentDeleteFilterTest {
@@ -61,5 +64,52 @@ class RecentDeleteFilterTest {
         filter.onPending(setOf(a, b))
         assertEquals(listOf(c), filter.onFinished(setOf(b)))
         assertEquals(listOf(a, c), filter.onLoaded(listOf(a, b, c), setOf(b)))
+    }
+
+    @Test
+    fun aReadThatStartedBeforeTheJobEndedCannotBringTheFileBack() {
+        filter.onLoaded(listOf(a, b), emptySet())
+        filter.onPending(setOf(a))
+        val started = filter.generation
+        filter.onFinished(emptySet())
+        filter.noteJobFinished()
+        assertNull(filter.onLoaded(listOf(a, b), emptySet(), started))
+        // The stale read did not clear the hold.
+        assertEquals(listOf(b), filter.onPending(emptySet()))
+        assertEquals(listOf(a, b), filter.onLoaded(listOf(a, b), emptySet(), filter.generation))
+    }
+
+    @Test
+    fun aLaterJobReadsTheFileBackAfterTheDeleteHadHeldIt() {
+        val gate = RecentReloadGate()
+        assertTrue(gate.setWatching(true, hidden = false).first)
+        filter.onLoaded(listOf(a, b), emptySet())
+        filter.onPending(setOf(a))
+        filter.onFinished(emptySet())
+        filter.noteJobFinished()
+        assertTrue(gate.onJobFinished())
+        assertEquals(listOf(b), filter.onLoaded(listOf(b), emptySet(), filter.generation))
+        // Restore is not a delete: nothing new is held, but the job ending reads the disk again.
+        filter.noteJobFinished()
+        assertTrue(gate.onJobFinished())
+        assertEquals(listOf(a, b), filter.onLoaded(listOf(a, b), emptySet(), filter.generation))
+    }
+
+    @Test
+    fun aJobThatEndsDuringRotationIsReadWhenWatchingResumes() {
+        val gate = RecentReloadGate()
+        gate.setWatching(true, hidden = false)
+        filter.onLoaded(listOf(a, b), emptySet())
+        filter.onPending(setOf(a))
+        assertTrue(gate.setWatching(false, hidden = false).first)
+        val started = filter.generation
+        filter.onFinished(emptySet())
+        filter.noteJobFinished()
+        assertFalse(gate.onJobFinished())
+        assertNull(filter.onLoaded(listOf(a, b), emptySet(), started))
+        val (changed, read) = gate.setWatching(true, hidden = false)
+        assertTrue(changed)
+        assertTrue(read)
+        assertEquals(listOf(a, b), filter.onLoaded(listOf(a, b), emptySet(), filter.generation))
     }
 }
