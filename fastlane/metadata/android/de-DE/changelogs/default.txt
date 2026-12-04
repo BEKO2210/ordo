@@ -1,8 +1,9 @@
-Ordo 1.0.2:
-• Musik und Video: Tippen auf die Zeitleiste springt an die Stelle
-• Mini-Player auf der Startseite und in der Dateiliste, mit Knopf zum Beenden
-• Video-Vorschaubilder bleiben beim Zurückscrollen stehen und sind nach dem ersten Laden sofort da
+Ordo 1.0.3:
+• Ordnerfarben: eine Standardfarbe wählen oder einzelnen Ordnern eine eigene geben
+• ZIP und andere Archive aus einer anderen App: „Entpacken“ in der Liste „Öffnen mit“
+• Eine gelöschte Datei verschwindet sofort aus „Zuletzt verwendet“ auf der Startseite
+• Schnellerer Start
 
 Bisher:
+1.0.2: Tippen auf die Zeitleiste springt, Mini-Player, ruhigere Video-Vorschaubilder.
 1.0.1: Suche in den Einstellungen, eigene Akzentfarbe, Cloud-Kachel, schnellere Listen.
-1.0.0: Dateimanager, Musik- und Video-Player, Speicheranalyse, Papierkorb und Sicherung in einer App.

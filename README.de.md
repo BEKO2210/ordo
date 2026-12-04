@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.2"><img alt="Version 1.0.2" src="https://img.shields.io/badge/Version-1.0.2-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.3"><img alt="Version 1.0.3" src="https://img.shields.io/badge/Version-1.0.3-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,20 +37,17 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.0.2**
-> - Musik und Video: Tippen auf die Zeitleiste springt an die Stelle
-> - Mini-Player auf der Startseite und in der Dateiliste, mit Knopf zum Beenden
-> - Video-Vorschaubilder bleiben beim Zurückscrollen stehen und sind nach dem ersten Laden sofort da
+> **Neu in 1.0.3**
+> - Ordnerfarben: eine Standardfarbe wählen oder einzelnen Ordnern eine eigene geben
+> - ZIP und andere Archive aus einer anderen App: „Entpacken“ in der Liste „Öffnen mit“
+> - Eine gelöschte Datei verschwindet sofort aus „Zuletzt verwendet“ auf der Startseite
+> - Schnellerer Start
 <!-- /AUTO:new -->
-
-## In Entwicklung
-
-Ordnerfarbe: Unter Einstellungen → Aussehen eine Standardfarbe wählen oder lokalen Ordnern über das Ordner- oder Auswahlmenü eine eigene Farbe geben. Acht Farben und Zurücksetzen auf den Standard, ohne freien Farbwähler. Siehe [Ordnerfarben](docs/FOLDER-COLOURS.md).
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.0.2 · [Release v1.0.2](https://github.com/BEKO2210/ordo/releases/tag/v1.0.2) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.0.3 · [Release v1.0.3](https://github.com/BEKO2210/ordo/releases/tag/v1.0.3) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
@@ -539,9 +536,7 @@ Unit-Tests:
 ```
 
 <!-- AUTO:tests -->
-Die Startpräferenzen für Einführung, KI-Debug-Auswahl und Video-Tonversatz werden vor ihrer Nutzung auf IO geladen. Die Startseite wartet auf das Ende der Einführung; Symbolvorschauen nutzen die Ressourcen der Launcher-Aliase. Umsetzung und noch offene Geräteprüfungen stehen in [Start-Wartung](docs/STARTUP-MAINTENANCE.md).
-
-Gerätetests: 59 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 17 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 42 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`). Unit-Tests: 185 Testklassen in `app/src/test`.
+Gerätetests: 62 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 17 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 45 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `extract-open-with`, `folder-color`). Unit-Tests: 190 Testklassen in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Ausblick

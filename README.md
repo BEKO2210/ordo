@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.2"><img alt="release 1.0.2" src="https://img.shields.io/badge/release-1.0.2-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.3"><img alt="release 1.0.3" src="https://img.shields.io/badge/release-1.0.3-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,20 +37,17 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.0.2**
-> - Music and video: tap the seek bar to jump to that position
-> - Mini player on the home screen and in the file list, with a button to stop
-> - Video thumbnails stay in place when you scroll back and appear at once after the first load
+> **New in 1.0.3**
+> - Folder colors: choose a default color, or give single folders their own
+> - ZIP and other archives from another app: "Extract" in the "Open with" list
+> - A deleted file leaves the recent files on the home screen at once
+> - Faster start
 <!-- /AUTO:new -->
-
-## In development
-
-Folder colour: choose a default in Settings → Appearance, or give local folders their own colour from the folder or selection menu. Eight colours and a reset to the default; no custom picker. See [folder colours](docs/FOLDER-COLOURS.md).
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.0.2 · [release v1.0.2](https://github.com/BEKO2210/ordo/releases/tag/v1.0.2) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.0.3 · [release v1.0.3](https://github.com/BEKO2210/ordo/releases/tag/v1.0.3) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
@@ -537,9 +534,7 @@ Run the unit tests with:
 ```
 
 <!-- AUTO:tests -->
-Startup preferences for onboarding, AI debug overrides and video output delays are loaded on IO before use. Home content waits until onboarding finishes; launcher previews use the aliases' own icon resources. See [startup maintenance](docs/STARTUP-MAINTENANCE.md) for the implementation and pending device checks.
-
-Device tests: 59 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 17 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 42 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`). Unit tests: 185 test classes in `app/src/test`.
+Device tests: 62 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 17 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 45 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `extract-open-with`, `folder-color`). Unit tests: 190 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Roadmap
