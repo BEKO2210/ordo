@@ -35,6 +35,8 @@ open_card() {
 # No card, or an unmount the shell refuses: skip, and say how to do the same steps by hand.
 prepare_absent_volume() {
     local line gone _
+    # Ejecting a card disturbs everything else on a farm device: only on request.
+    [ "${E2E_EJECT_CARD:-0}" = 1 ] || { echo "SKIP absent volume (set E2E_EJECT_CARD=1 to let the test eject the card)"; return 0; }
     line=$(a shell sm list-volumes public 2>/dev/null | tr -d '\r' |
         awk '$2 == "mounted" && $3 ~ /^[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}$/ { print $1, $3; exit }')
     if [ -z "$line" ]; then
