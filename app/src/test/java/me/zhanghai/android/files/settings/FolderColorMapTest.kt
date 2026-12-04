@@ -84,6 +84,59 @@ class FolderColorMapTest {
         assertEquals(mapOf("/parent/present/child" to "red", "/elsewhere" to "green"), map.snapshot())
     }
 
+    @Test fun aBusyWorkerDefersAndAnUnmountedOrUnreadableParentDoesNotDelete() {
+        assertEquals(PruneWake.Defer, pruneWake(1, arrayOf("kept"), mounted = true))
+        assertEquals(PruneWake.Defer, pruneWake(1, emptyArray(), mounted = false))
+        assertEquals(PruneWake.Skip, pruneWake(0, null, mounted = true))
+        assertEquals(PruneWake.Skip, pruneWake(0, emptyArray(), mounted = false))
+        assertEquals(PruneWake.Skip, pruneWake(0, null, mounted = false))
+        // An empty listing of a mounted folder is real: absence may then remove colours.
+        assertEquals(PruneWake.Apply, pruneWake(0, emptyArray(), mounted = true))
+        assertEquals(PruneWake.Apply, pruneWake(0, arrayOf("kept"), mounted = true))
+    }
+
+    @Test fun storageRootsNeverDropAColourBecauseAVolumeIsAbsent() {
+        val map = FolderColorMap()
+        map.set("/storage/AAAA-BBBB/Photos", "red")
+        map.set("/storage/emulated/0/Download", "blue")
+        map.set("/mnt/media_rw/AAAA-BBBB/DCIM", "green")
+        map.set("/storage/emulated/0/gone", "yellow")
+        map.prune("/storage") { false }
+        map.prune("/storage/") { false }
+        map.prune("/mnt/media_rw") { false }
+        assertEquals("red", map.snapshot()["/storage/AAAA-BBBB/Photos"])
+        assertEquals("blue", map.snapshot()["/storage/emulated/0/Download"])
+        assertEquals("green", map.snapshot()["/mnt/media_rw/AAAA-BBBB/DCIM"])
+        assertEquals("yellow", map.snapshot()["/storage/emulated/0/gone"])
+        // A folder on a mounted volume still loses a child that is really gone.
+        map.prune("/storage/emulated/0") { it == "/storage/emulated/0/Download" }
+        assertNull(map.snapshot()["/storage/emulated/0/gone"])
+        assertEquals("blue", map.snapshot()["/storage/emulated/0/Download"])
+        assertEquals("red", map.snapshot()["/storage/AAAA-BBBB/Photos"])
+        assertFalse(FolderColorMap.retainsAbsentVolumeChildren("/storage/emulated/0"))
+        assertFalse(FolderColorMap.retainsAbsentVolumeChildren("/mnt/media_rw/AAAA-BBBB"))
+    }
+
+    @Test fun mergeKeepsTheSurvivingDirectoryColourAndACreatedDirectoryTakesTheSource() {
+        val map = FolderColorMap()
+        map.set("/Photos", "blue")
+        map.set("/Camera", "red")
+        map.set("/Camera/child", "green")
+        map.move("/Camera/child", "/Photos/child")
+        map.finishDirectoryMove("/Camera", "/Photos", targetCreated = false)
+        assertEquals("blue", map.snapshot()["/Photos"])
+        assertEquals("green", map.snapshot()["/Photos/child"])
+        assertNull(map.snapshot()["/Camera"])
+        assertNull(map.snapshot()["/Camera/child"])
+
+        val created = FolderColorMap()
+        created.set("/Camera", "red")
+        created.set("/Camera/child", "green")
+        created.move("/Camera/child", "/New/child")
+        created.finishDirectoryMove("/Camera", "/New", targetCreated = true)
+        assertEquals(mapOf("/New" to "red", "/New/child" to "green"), created.snapshot())
+    }
+
     @Test fun publicStorageAliasesHaveTheSameKeyWithoutRealpathIo() {
         for (path in listOf("/sdcard/a/", "/storage/self/primary/a", "/storage/emulated/0/a")) {
             assertEquals("/storage/emulated/0/a", FolderColorMap.normalizePath(path, "/storage/emulated/0"))

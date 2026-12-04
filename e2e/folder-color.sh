@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
-# --write: global default, one-folder override, persistence and rename; resets colours and removes its own folders.
+# --write: global default, one-folder override, persistence, rename and the /storage prune window; resets colours and removes its own folders.
 . "$(dirname "$0")/lib.sh" "$@"
 export E2E_FAST=0
 DIR=/sdcard/ordo-e2e-foldercolor
@@ -12,11 +12,67 @@ THEME="Ordnerfarbe: Designfarbe|Folder colour: Theme colour"
 DEFAULT="Ordnerfarbe: Standard|Folder colour: Default"
 created=0
 changed=0
+vol_id=
+vol_uuid=
+card=
 
 open_list() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$DIR" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     ui see b nameText
+}
+open_storage() {
+    a shell am start -W -a android.intent.action.VIEW -d "file:///storage" -t inode/directory \
+        -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
+    ui see nameText
+}
+open_card() {
+    a shell am start -W -a android.intent.action.VIEW -d "file:///storage/$vol_uuid" -t inode/directory \
+        -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
+    scroll_to ordo-e2e-foldercolor-card
+}
+# Colour one folder on a mounted public card and eject it. The caller then lists /storage and waits out the prune.
+# No card, or an unmount the shell refuses: skip, and say how to do the same steps by hand.
+prepare_absent_volume() {
+    local line gone _
+    line=$(a shell sm list-volumes public 2>/dev/null | tr -d '\r' |
+        awk '$2 == "mounted" && $3 ~ /^[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}$/ { print $1, $3; exit }')
+    if [ -z "$line" ]; then
+        echo "SKIP absent volume (no mounted public card). By hand: colour a folder on the card, eject it, open /storage, wait 30 seconds, insert the card; the colour is still there."
+        return 0
+    fi
+    read -r vol_id vol_uuid <<<"$line"
+    card=/storage/$vol_uuid/ordo-e2e-foldercolor-card
+    if a shell "test -e '$card'"; then
+        echo "SKIP absent volume ($card already exists)"
+        vol_id=; vol_uuid=; card=
+        return 0
+    fi
+    if ! a shell "mkdir -p '$card'"; then
+        echo "SKIP absent volume (cannot create $card)"
+        vol_id=; vol_uuid=; card=
+        return 0
+    fi
+    if ! open_card >/dev/null 2>&1 || ! folder_menu ordo-e2e-foldercolor-card >/dev/null 2>&1 || ! ui tap "$RED" >/dev/null 2>&1; then
+        echo "SKIP absent volume (card folder could not be coloured)"
+        a shell "rm -rf '$card'" >/dev/null 2>&1 || true
+        vol_id=; vol_uuid=; card=
+        return 0
+    fi
+    check "card folder reports red before eject" row_color ordo-e2e-foldercolor-card Rot Red
+    if ! a shell sm unmount "$vol_id" >/dev/null 2>&1; then
+        echo "SKIP eject (sm unmount refused). By hand: colour a folder on the card, eject it, open /storage, wait 30 seconds, insert the card; the colour is still there."
+        a shell "rm -rf '$card'" >/dev/null 2>&1 || true
+        vol_id=; vol_uuid=; card=
+        return 0
+    fi
+    gone=0
+    for _ in $(seq 1 15); do a shell "test ! -d '/storage/$vol_uuid'" && gone=1 && break; sleep 1; done
+    if [ "$gone" != 1 ]; then
+        echo "SKIP eject (volume stayed mounted). By hand: colour a folder on the card, eject it, open /storage, wait 30 seconds, insert the card; the colour is still there."
+        a shell "rm -rf '$card'" >/dev/null 2>&1 || true
+        vol_id=; vol_uuid=; card=
+    fi
 }
 open_appearance() {
     a shell am start -W -n "$PKG/$SETTINGS" >/dev/null
@@ -34,6 +90,17 @@ folder_menu() {
 }
 row_color() { ui see "$1, Ordnerfarbe: $2|$1, Folder colour: $3" nameText; }
 cleanup() {
+    if [ -n "$vol_id" ]; then
+        a shell sm mount "$vol_id" >/dev/null 2>&1 || true
+        local _
+        for _ in $(seq 1 15); do
+            [ -z "$vol_uuid" ] || a shell "test -d '/storage/$vol_uuid'" && break
+            sleep 1
+        done
+    fi
+    if [ -n "$card" ]; then a shell "rm -rf '$card'" >/dev/null 2>&1 || true; fi
+    vol_id=
+    card=
     # Only the directory this run created; refuse to remove someone else's pre-existing folder.
     if [ "$created" = 1 ]; then
         open_list >/dev/null 2>&1
@@ -92,6 +159,34 @@ launch
 check_or_abort "folder list reopens after process restart" open_list
 check "own red survives process restart" row_color renamed-a Rot Red
 check "default blue survives process restart" row_color b Blau Blue
+# Listing /storage must not drop a colour. With a public card, the volume is out for this whole window.
+prepare_absent_volume
+check_or_abort "storage root opens" open_storage
+# deliberate: FolderColors.prune runs 30s after this listing; a shorter wait would finish before it can delete anything
+sleep 35
+check_or_abort "test folder reopens after the prune window" open_list
+check "red survives listing /storage" row_color renamed-a Rot Red
+if [ -n "$vol_id" ]; then
+    if a shell sm mount "$vol_id" >/dev/null 2>&1; then
+        back_ok=0
+        for _ in $(seq 1 20); do a shell "test -d '/storage/$vol_uuid'" && back_ok=1 && break; sleep 1; done
+        if [ "$back_ok" != 1 ]; then
+            fail "card came back mounted"
+        elif ! open_card >/dev/null 2>&1; then
+            fail "card folder reopens after mount"
+        else
+            check "red on the card survives eject and a listing of /storage" row_color ordo-e2e-foldercolor-card Rot Red
+        fi
+        # Still unmounted: leave vol_id so the exit trap mounts the card again.
+        if [ "$back_ok" = 1 ]; then
+            a shell "rm -rf '$card'" >/dev/null 2>&1 || true
+            vol_id=
+            card=
+        fi
+    else
+        fail "card remount"
+    fi
+fi
 check_or_abort "renamed folder can be reset" folder_menu renamed-a
 ui tap "$DEFAULT" >/dev/null
 check "reset folder follows global blue" row_color renamed-a Blau Blue
