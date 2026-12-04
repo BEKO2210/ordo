@@ -71,7 +71,8 @@ internal object ExtractCache {
                     onProgress(copied, total)
                 }
                 if (isCancelled()) return CopyResult.Cancelled
-                if (bytes != null && copied != bytes) return CopyResult.Incomplete
+                // Providers report 0 or a wrong size for real data: only a stream that ended early counts.
+                if (total != null && copied < total) return CopyResult.Incomplete
                 return CopyResult.Done(copied)
             }
         } catch (e: IOException) {
