@@ -1228,7 +1228,8 @@ class DeleteFileJob(
 
 @Throws(IOException::class)
 private fun FileJob.delete(
-    path: Path, transferInfo: TransferInfo?, actionAllInfo: ActionAllInfo, movedTo: Path? = null
+    path: Path, transferInfo: TransferInfo?, actionAllInfo: ActionAllInfo, movedTo: Path? = null,
+    targetCreated: Boolean = false
 ) {
     var retry: Boolean
     do {
@@ -1236,7 +1237,8 @@ private fun FileJob.delete(
         try {
             FolderColors.duringFileOperation {
                 path.delete()
-                if (movedTo != null) FolderColors.move(path, movedTo, descendants = false) else FolderColors.delete(path)
+                if (movedTo != null) FolderColors.finishDirectoryMove(path, movedTo, targetCreated)
+                else FolderColors.delete(path)
             }
             if (transferInfo != null) {
                 transferInfo.incrementTransferredFileCount()
@@ -1339,6 +1341,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
         transferInfo: TransferInfo,
         actionAllInfo: ActionAllInfo
     ) {
+        val createdDirectories = mutableSetOf<String>()
         Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
@@ -1355,7 +1358,10 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 } catch (e: IOException) {
                     e.printStackTrace()
                 }
+                // False when the target directory already existed: the walk then merges and must not take its colour.
+                val creating = !directoryInTarget.exists(LinkOption.NOFOLLOW_LINKS)
                 val copied = copyForMove(directory, directoryInTarget, transferInfo, actionAllInfo)
+                if (copied && creating) createdDirectories += directory.toString()
                 throwIfInterrupted()
                 return if (copied) FileVisitResult.CONTINUE else FileVisitResult.SKIP_SUBTREE
             }
@@ -1391,7 +1397,11 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 if (exception != null) {
                     throw exception
                 }
-                delete(directory, null, actionAllInfo, target.resolveForeign(source.relativize(directory)))
+                val directoryInTarget = target.resolveForeign(source.relativize(directory))
+                delete(
+                    directory, null, actionAllInfo, directoryInTarget,
+                    targetCreated = directory.toString() in createdDirectories
+                )
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }

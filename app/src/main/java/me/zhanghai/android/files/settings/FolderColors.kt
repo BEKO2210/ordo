@@ -64,6 +64,15 @@ object FolderColors {
         update { if (to != null) colors.move(from, to, descendants) else colors.delete(from) }
     }
 
+    /** [targetCreated] is false when the target directory already existed and the move merged into it. */
+    fun finishDirectoryMove(source: Path, target: Path, targetCreated: Boolean) {
+        val from = key(source) ?: return
+        val to = key(target)
+        update {
+            if (targetCreated && to != null) colors.finishDirectoryMove(from, to, true) else colors.delete(from)
+        }
+    }
+
     fun delete(path: Path) {
         val key = key(path) ?: return
         update { colors.delete(key) }
@@ -84,16 +93,40 @@ object FolderColors {
         val key = key(parent) ?: return
         worker.execute {
             if (pendingPrunes.size >= 500 || !pendingPrunes.add(key)) return@execute
-            worker.schedule({
-                pendingPrunes.remove(key)
-                if (activeOperations.get() != 0) return@schedule
-                // An unmounted/unreadable parent is not evidence that its children vanished.
-                val children = File(key).list() ?: return@schedule
-                val present = children.toHashSet()
-                updateNow { colors.prune(key) { it.substringAfterLast('/') in present } }
-            }, 30, TimeUnit.SECONDS)
+            schedulePrune(key)
         }
     }
+
+    private fun schedulePrune(key: String) {
+        worker.schedule({ runScheduledPrune(key) }, 30, TimeUnit.SECONDS)
+    }
+
+    private fun runScheduledPrune(key: String) {
+        // The map update for a rename is queued behind this worker, so the counter is still raised after list().
+        if (activeOperations.get() != 0) {
+            schedulePrune(key)
+            return
+        }
+        val mounted = storageMounted(key)
+        val children = if (mounted) File(key).list() else null
+        when (pruneWake(activeOperations.get(), children, storageMounted(key))) {
+            // Keep the pending key: dropping it here would lose the parent until the next listing.
+            PruneWake.Defer -> schedulePrune(key)
+            PruneWake.Skip -> pendingPrunes.remove(key)
+            PruneWake.Apply -> {
+                if (children == null) {
+                    pendingPrunes.remove(key)
+                    return
+                }
+                val present = children.toHashSet()
+                pendingPrunes.remove(key)
+                updateNow { colors.prune(key) { it.substringAfterLast('/') in present } }
+            }
+        }
+    }
+
+    private fun storageMounted(path: String): Boolean =
+        android.os.Environment.getExternalStorageState(File(path)) == android.os.Environment.MEDIA_MOUNTED
 
     private fun update(action: () -> Unit) { worker.execute { updateNow(action) } }
     private fun updateNow(action: () -> Unit) {
