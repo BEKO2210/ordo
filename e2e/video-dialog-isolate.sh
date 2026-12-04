@@ -8,6 +8,7 @@
 # playing; no crash. The model stays afterwards (8 MB in the app's files).
 # Whether it sounds better needs ears: SKIP, by hand (~/ordo-team/df3-hoertest).
 . "$(dirname "$0")/lib.sh" "$@"
+is_debuggable || { echo "SKIP: needs a debug build"; exit 0; }
 DIR=/storage/emulated/0/ordo-e2e-isolate
 tmp=$(mktemp -d); trap 'a shell "rm -rf $DIR"; rm -rf "$tmp"' EXIT
 command -v ffmpeg >/dev/null || { echo "SKIP dialog isolation (no ffmpeg on the host)"; exit 0; }

@@ -8,6 +8,7 @@ package me.zhanghai.android.files.home
 import android.Manifest
 import android.animation.ValueAnimator
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -37,6 +38,7 @@ import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.OnboardingActivityBinding
+import me.zhanghai.android.files.util.loadPreferences
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import kotlin.math.abs
@@ -255,9 +257,11 @@ class OnboardingActivity : AppActivity() {
         private const val KEY_DONE = "done"
         private const val STATE_PAGE = "page"
 
-        // The application context: its file lookup is cached by the preload in AppInitializers, an activity's is not.
-        fun isDone(context: Context): Boolean =
-            context.applicationContext.getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_DONE, false)
+        suspend fun isDone(context: Context): Boolean =
+            isDone { context.applicationContext.getSharedPreferences(PREFS, MODE_PRIVATE) }
+
+        internal suspend fun isDone(open: () -> SharedPreferences): Boolean =
+            loadPreferences(open).getBoolean(KEY_DONE, false)
 
         fun hasStorageAccess(context: Context): Boolean =
             if (Environment::class.supportsExternalStorageManager()) {

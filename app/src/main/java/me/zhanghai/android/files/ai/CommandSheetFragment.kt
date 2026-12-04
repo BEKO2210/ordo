@@ -28,6 +28,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
@@ -85,6 +86,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     // Size and time of [files] when the preview was made: the runner skips a file that changed since.
     private var seen: Map<String, Pair<Long, Long>> = emptyMap()
     private lateinit var design: CommandDesign
+    private var pendingDesignState: Bundle? = null
+    private var designBound = false
     // What the net left out or doubts about the current plan, said in the preview or under the list (net designs).
     private var netNote: String? = null
 
@@ -94,7 +97,21 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
-        design = CommandDesign.current(requireContext())
+        // No controls can submit a command until its saved design has loaded.
+        binding.contentLayout.isInvisible = true
+        pendingDesignState = state
+        designBound = false
+        val context = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            design = CommandDesign.current(context)
+            bindDesign(state)
+            designBound = true
+            pendingDesignState = null
+            binding.contentLayout.isInvisible = false
+        }
+    }
+
+    private fun bindDesign(state: Bundle?) {
         binding.loadingText.setFactory {
             TextView(requireContext()).apply {
                 gravity = Gravity.CENTER
@@ -187,6 +204,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        if (!designBound) {
+            pendingDesignState?.let { outState.putAll(it) }
+            return
+        }
         _binding?.let {
             outState.putString(STATE_TEXT, it.commandEdit.text.toString())
             outState.putBoolean(STATE_PENDING, ready != null || it.loadingLayout.isVisible)

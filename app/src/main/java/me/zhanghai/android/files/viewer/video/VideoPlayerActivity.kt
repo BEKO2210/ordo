@@ -47,6 +47,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.marginTop
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -61,6 +62,7 @@ import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import me.zhanghai.android.files.viewer.video.sound.VideoAudioTrackSheet
+import me.zhanghai.android.files.viewer.video.sound.VideoDelayStore
 import me.zhanghai.android.files.viewer.video.sound.VideoSoundEngine
 import me.zhanghai.android.files.viewer.video.sound.VideoSoundHost
 import me.zhanghai.android.files.viewer.video.sound.VideoSoundSheet
@@ -137,6 +139,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     private lateinit var binding: VideoPlayerActivityBinding
     private var player: ExoPlayer? = null
+    private var pendingPlayerState: Bundle? = null
     override var videoSound: VideoSoundEngine? = null
         private set
     // Frame rate matching, picture enhancement and the signal path (viewer/video/picture).
@@ -314,7 +317,27 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         userOrientation = savedInstanceState?.getBoolean(STATE_USER_ORIENTATION) == true
         val network = VideoNetworkPlayback.forUri(queue.items.getOrNull(queue.startIndex)?.mediaId)
         this.network = network
-        val sound = VideoSoundEngine(this).also { videoSound = it }
+        pendingPlayerState = Bundle(savedInstanceState ?: Bundle()).apply {
+            putString(STATE_MEDIA_ID, queue.items[queue.startIndex].mediaId)
+            putInt(STATE_INDEX, queue.startIndex)
+            putLong(STATE_POSITION, queue.positionMs)
+            putInt(STATE_RESIZE_MODE, resizeMode)
+            putBoolean(STATE_USER_ORIENTATION, userOrientation)
+        }
+        lifecycleScope.launch {
+            val delayStore = VideoDelayStore.load(applicationContext)
+            // A stopped screen must not begin playback when its preferences finish loading.
+            lifecycle.withStarted {
+                createPlayer(queue, savedInstanceState, network, delayStore)
+                pendingPlayerState = null
+            }
+        }
+    }
+
+    private fun createPlayer(
+        queue: LaunchQueue, savedInstanceState: Bundle?, network: VideoNetworkPlayback, delayStore: VideoDelayStore
+    ) {
+        val sound = VideoSoundEngine(this, delayStore).also { videoSound = it }
         val subtitleLead = SubtitleLead()
         val hdrGraph = me.zhanghai.android.files.viewer.video.picture.HdrGraph()
         // Klang chain + FFmpeg extension (AudioRenderersFactory sets EXTENSION_RENDERER_MODE_ON).
@@ -406,7 +429,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        val player = player ?: return
+        val player = player ?: run {
+            pendingPlayerState?.let { outState.putAll(it) }
+            return
+        }
         outState.putString(STATE_MEDIA_ID, player.currentMediaItem?.mediaId)
         outState.putInt(STATE_INDEX, player.currentMediaItemIndex)
         outState.putLong(STATE_POSITION, player.currentPosition)

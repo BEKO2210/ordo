@@ -101,6 +101,13 @@ and the resource paths are Ordo's), `farm.sh` with `farm-devices.conf` (it knows
 list in `run.sh`; the device lock is any command with the contract `<lock> <device> <cmd...>` that exports
 `ORDO_SERIAL`, as `geraete/device-lock.sh` there does), and from `lib.sh`/`ui.py` the waits below.
 
+`ai-show.sh` and `video-dialog-isolate.sh` use `is_debuggable` from `lib.sh` to read the package flag.
+The isolation suite exits with `SKIP: needs a debug build` on beta/release before creating test files or using
+`run-as`. `video-sound.sh` checks full English/German surround notes, including the Ordo mix while effects hold
+back system spatial audio and virtual surround on headphones; with Clear dialogue on it rejects the system pass-through note. Switches are set to
+the requested state even after a previous run left them on. `first-run.sh` waits for the asynchronous onboarding
+choice before checking the welcome activity.
+
 ## Waiting
 
 A fixed `sleep` is the slowest way to wait and still too short on a slow device. Use the waits that return as soon

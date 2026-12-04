@@ -6,8 +6,10 @@
 package me.zhanghai.android.files.ai
 
 import android.content.Context
+import android.content.SharedPreferences
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.loadPreferences
 import me.zhanghai.android.files.util.valueCompat
 import java.time.LocalDateTime
 
@@ -101,11 +103,15 @@ interface CommandDesign {
          * The design for the next command: [Guarded] when the user turned on the preview (Settings › AI assistant,
          * off by default), else [Today]. Debug builds may override it through DebugAiActivity.
          */
-        fun current(context: Context): CommandDesign {
-            val preview = Settings.AI_PREVIEW.valueCompat
-            // BuildConfig.DEBUG is a constant: in a release build the debug override is compiled out.
-            if (!BuildConfig.DEBUG) return select(preview, null, false)
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        suspend fun current(context: Context): CommandDesign =
+            current(Settings.AI_PREVIEW.valueCompat, BuildConfig.DEBUG) {
+                context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            }
+
+        internal suspend fun current(preview: Boolean, debug: Boolean, open: () -> SharedPreferences): CommandDesign {
+            // No debug preferences are opened in a release build.
+            if (!debug) return select(preview, null, false)
+            val prefs = loadPreferences(open)
             val base = select(preview, prefs.getString(KEY_DESIGN, null), prefs.getBoolean(KEY_SHOW, false))
             return prefs.getString(KEY_ADAPTER, null)?.let { parseAdapter(it) }?.let { WithAdapter(base, it) } ?: base
         }
