@@ -224,6 +224,14 @@ cell "Offline-Chatbot, verbunden mit allen eingebauten Apps" \
     "Ein Chat auf dem Gerät ohne Internet, der alle Teile von Ordo bedienen kann: öffnen, suchen, Musik oder Videos abspielen, PDF schreiben und bearbeiten, Dateien ordnen. Jede Aktion als geprüftes Werkzeug mit Vorschau und Bestätigung; Löschen und Überschreiben nie ohne ausdrückliches Ja. Kommt am Ende, wenn Video, PDF und Dokumente stehen." \
     "KI: Musik per Satz abspielen (Datei-Manager und Ordo Musik)" "Video-Player: Filme direkt in Ordo ansehen" "PDF bearbeiten: markieren, kommentieren, Formulare, Seiten ordnen"
 
+cell "Startpräferenzen ohne Warten auf dem Hauptthread (#261)" \
+    "./gradlew :app:testDebugUnitTest --tests me.zhanghai.android.files.util.StartupPreferencesTest --tests me.zhanghai.android.files.launcher.BuiltInAppTest" \
+    "Präferenzen vollständig auf IO laden, Einführung vor Home, gespeicherten Tonversatz vor Playerbau lesen und alle Launcher-Ressourcen gegen das Manifest prüfen. StrictMode-Kaltstart bleibt auf Geräten zu prüfen."
+
+cell "Video-Gerätetests erkennen Beta und vollständige Raumklangtexte (#262)" \
+    "python3 -m unittest e2e.test_scripts.BuildAndSurroundChecks" \
+    "Paketflag-Prüfung teilen, Isolation ohne Debug sauber überspringen, vollständige gültige deutsche und englische Notiztexte prüfen. Die Hosttests benutzen nur nachgebildete Ausgaben, keine Geräte."
+
 # ---- The release cycle: opens again after every release, for ever -----------------------------------------------
 LAST=$($TAG 'refs/tags/v[0-9]*' | sed -n 's|.*refs/tags/v\([0-9.]*\)$|\1|p' | sort -V | tail -1)
 if [ -n "$LAST" ]; then

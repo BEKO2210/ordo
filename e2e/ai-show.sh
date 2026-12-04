@@ -25,7 +25,7 @@ a shell am force-stop "$PKG"
 # A release build has no DebugAiActivity: then there is nothing to test here.
 # Asked from the package flags before anything is started: on the beta build the "does not exist" answer of "am start"
 # was not recognised, the suite aborted and the farm took the device out (1.0.1, 03.12.2026).
-if ! a shell dumpsys package "$PKG" | grep -qE "pkgFlags=\[.* DEBUGGABLE "; then
+if ! is_debuggable; then
     echo "SKIP: not a debug build (no DebugAiActivity)"; exit 0
 fi
 a shell am start -W -n "$PKG/$DEBUG" --ez show_design false >/dev/null 2>&1

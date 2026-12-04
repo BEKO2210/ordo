@@ -9,7 +9,7 @@ is_emulator || { echo "SKIP first-run: clears Ordo's data, runs only on an emula
 a shell pm clear "$PKG" >/dev/null
 open_app
 guard
-check "a fresh start shows the welcome pages" on home.OnboardingActivity
+check "a fresh start shows the welcome pages" wait_on home.OnboardingActivity 10
 check "the welcome pages can be skipped" ui has "Überspringen|Skip"
 skip_onboarding
 guard

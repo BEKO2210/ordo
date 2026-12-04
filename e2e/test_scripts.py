@@ -179,5 +179,66 @@ class CrashFilter(unittest.TestCase):
         self.assertIn("ordo stack", result.stdout)
 
 
+class BuildAndSurroundChecks(unittest.TestCase):
+    def test_debuggable_package_flag_with_pipefail(self):
+        from pathlib import Path
+        helper = next(line for line in Path(HERE, "lib.sh").read_text().splitlines()
+                      if line.startswith("is_debuggable()"))
+        for flags, expected in [("SYSTEM DEBUGGABLE HAS_CODE", 0), ("HAS_CODE", 1),
+                                ("PROFILEABLE_BY_SHELL HAS_CODE", 1)]:
+            # Enough output after the match to catch grep -q closing dumpsys's pipe under pipefail.
+            output = "pkgFlags=[ " + flags + " ]\n" + "other package information\n" * 10000
+            result = subprocess.run(["bash", "-c", "set -o pipefail; PKG=test; a() { cat; }; " +
+                                     helper + "; is_debuggable"], input=output, capture_output=True, text=True)
+            self.assertEqual(expected, result.returncode, flags)
+
+    def test_surround_texts_match_resources_and_the_effect_state(self):
+        import re
+        from pathlib import Path
+        import xml.etree.ElementTree as ET
+        script = Path(HERE, "video-sound.sh").read_text()
+        helper = re.search(r"^surround_note\(\) \{.*?^\}", script, re.M | re.S).group()
+        prefix = 'part() { printf "%s\n" "$NOTE" | grep -E -- "$1" >/dev/null; }; '
+        for locale in ["values", "values-de"]:
+            resources = {}
+            for file in ["video_sound_strings.xml", "headphones_strings.xml"]:
+                resources.update({item.attrib["name"]: item.text for item in
+                                  ET.parse(Path(HERE).parent / "app/src/main/res" / locale / file).getroot()})
+            for key in ["video_sound_surround_format", "video_sound_spatial_held_back_format",
+                        "video_sound_spatial_format", "headphones_virtual_surround_format"]:
+                value = resources[key].replace("%1$s", "5.1").replace("\\'", "'")
+                for state in ["saved", "effects"]:
+                    expected = 1 if state == "effects" and key == "video_sound_spatial_format" else 0
+                    for note, code in [(value + "|surroundNote|", expected),
+                                       (value + " extra|surroundNote|", 1),
+                                       (value + "|wrongNote|", 1),
+                                       (value.replace("5.1", "7.1") + "|surroundNote|", 1)]:
+                        result = subprocess.run(["bash", "-c", prefix + helper + "; surround_note " + state],
+                                                env={**os.environ, "NOTE": note}, capture_output=True, text=True)
+                        self.assertEqual(code, result.returncode, (locale, key, state, note))
+
+    def test_sound_switches_set_instead_of_toggle_saved_state(self):
+        import re
+        from pathlib import Path
+        helper = re.search(r"^switch_set\(\) \{.*?^\}", Path(HERE, "video-sound.sh").read_text(), re.M | re.S).group()
+        stubs = ('sheet_to() { return 0; }; sleep() { :; }; '
+                 'ui() { case "$1" in checked) [ "$CHECKED" = 1 ];; tap) echo tap >&2;; esac; }; ')
+        for checked in ["0", "1"]:
+            for wanted in ["0", "1"]:
+                result = subprocess.run(["bash", "-c", stubs + helper + '; switch_set label ' + wanted],
+                                        env={**os.environ, "CHECKED": checked}, capture_output=True, text=True)
+                self.assertEqual(0, result.returncode)
+                self.assertEqual("tap\n" if checked != wanted else "", result.stderr)
+
+    def test_isolation_skips_before_creating_files_on_beta(self):
+        from pathlib import Path
+        script = Path(HERE, "video-dialog-isolate.sh").read_text()
+        gate = script.split('lib.sh" "$@"\n', 1)[1].split("\nDIR=", 1)[0]
+        result = subprocess.run(["bash", "-c", "is_debuggable() { return 1; }; " + gate +
+                                 '\necho "FAIL reached file creation"'], capture_output=True, text=True)
+        self.assertEqual(0, result.returncode)
+        self.assertEqual("SKIP: needs a debug build\n", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

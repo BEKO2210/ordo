@@ -55,9 +55,9 @@ val appInitializers = listOf(
     ::reconcileLauncherIcon
 )
 
-// Activities and services read their preferences files first in onCreate (onboarding flag, playback queue, the video
-// player's stores): loading them here keeps those disk reads off the main thread. They are read through the
-// application context, whose file lookup this caches.
+// Best-effort warming for activities and services (onboarding flag, playback queue, the video player's stores).
+// This can race onCreate: readers that must wait for a loaded file use loadPreferences on IO. The application
+// context also caches its file lookup.
 // shortcut: loads every preferences file (each a few KB on 25.11.2026); skips one above 64 KB should a cache grow.
 private fun preloadStartPreferences() {
     Thread({

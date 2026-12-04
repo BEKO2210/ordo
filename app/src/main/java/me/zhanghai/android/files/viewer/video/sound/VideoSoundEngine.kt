@@ -55,7 +55,7 @@ import java.util.concurrent.atomic.AtomicReference
  * [settings], [update] and [setDelay] are the public way in, for the sheets today and for anything that wants to set
  * the sound later (no AI in the player itself). [onChanged] tells a visible sheet that something it shows changed.
  */
-class VideoSoundEngine(private val context: Context) {
+class VideoSoundEngine internal constructor(private val context: Context, delayStore: VideoDelayStore) {
     private val handler = Handler(Looper.getMainLooper())
     // Small, quick jobs (dropping 0.17.0's per-film delays); the loudness of a whole film has its own thread and never holds them up.
     private val worker = Executors.newSingleThreadExecutor()
@@ -88,7 +88,6 @@ class VideoSoundEngine(private val context: Context) {
         applyPassThrough()
         notifyChanged()
     }
-    private val delayStore = VideoDelayStore(context)
     // Written on the main thread like it is read: SharedPreferences keeps it in memory at once, so no read is stale.
     private val deviceDelay = VideoDeviceDelay(delayStore::read) { key, value -> delayStore.write(key, value) }
 
