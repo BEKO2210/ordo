@@ -380,10 +380,15 @@
             android:autoRemoveFromRecents="true"
             android:theme="@style/Theme.MaterialFiles.Translucent" />
 
-        <!-- Extract entry of the chooser; same types as the archive viewer filter in FileListActivity. -->
+        <!--
+          ~ Extract entry of the chooser; same types as the archive viewer filter in FileListActivity.
+          ~ Its own task per open (as OpenFileActivity): otherwise opening the same archive again only brought
+          ~ the task of the first extraction to the front and no picker came.
+          -->
         <activity
             android:name="me.zhanghai.android.files.viewer.extract.ExtractActivity"
             android:autoRemoveFromRecents="true"
+            android:documentLaunchMode="always"
             android:exported="true"
             android:theme="@style/Theme.MaterialFiles.Translucent">
             <intent-filter
