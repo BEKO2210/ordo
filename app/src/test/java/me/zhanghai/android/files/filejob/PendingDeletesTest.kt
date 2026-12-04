@@ -82,4 +82,26 @@ class PendingDeletesTest {
         PendingDeletes.finish(job)
         assertEquals(listOf(false, true), events)
     }
+
+    @Test
+    fun `a job that was not a delete still reports that it finished`() {
+        val finished = mutableListOf<String>()
+        val finishListener = PendingDeletes.FinishListener { finished += "any" }
+        val deleteListener = PendingDeletes.Listener { done -> finished += "delete:$done" }
+        PendingDeletes.addFinishListener(finishListener)
+        PendingDeletes.addListener(deleteListener)
+        try {
+            val restore = Any()
+            PendingDeletes.finish(restore)
+            assertEquals(listOf("any"), finished)
+            val delete = Any()
+            PendingDeletes.start(delete, listOf(a))
+            finished.clear()
+            PendingDeletes.finish(delete)
+            assertEquals(listOf("delete:true", "any"), finished)
+        } finally {
+            PendingDeletes.removeFinishListener(finishListener)
+            PendingDeletes.removeListener(deleteListener)
+        }
+    }
 }

@@ -56,7 +56,7 @@ Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): 
 
 ### Alles finden, alles aufräumen
 
-- Startseite mit direkt öffnenden zuletzt verwendeten Dateien (und Hinweis, wenn eine fehlt); langes Drücken bietet Im Ordner zeigen, Öffnen mit, Teilen, Kopieren, Verschieben, Umbenennen, Löschen und Eigenschaften. Bestätigtes Löschen nimmt die Karte sofort weg; schlägt es fehl oder wird es abgebrochen, ist sie wieder da.
+- Startseite mit direkt öffnenden zuletzt verwendeten Dateien (und Hinweis, wenn eine fehlt); langes Drücken bietet Im Ordner zeigen, Öffnen mit, Teilen, Kopieren, Verschieben, Umbenennen, Löschen und Eigenschaften. Bestätigtes Löschen nimmt die Karte sofort weg; schlägt es fehl oder wird es abgebrochen, ist sie wieder da, ebenso wenn ein späterer Datei-Auftrag sie zurücklegt, etwa das Wiederherstellen aus dem Papierkorb.
 - Liste oder Raster in drei Größen; Suche nach Namen oder nach Text in Dateien
 - Gelöschtes wartet 30 Tage im Papierkorb
 

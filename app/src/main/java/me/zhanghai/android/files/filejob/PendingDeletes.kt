@@ -26,6 +26,7 @@ object PendingDeletes {
     internal var postToMain: (Runnable) -> Unit = { runnable -> Handler(Looper.getMainLooper()).post(runnable) }
     private val jobs = HashMap<Any, Set<Path>>()
     private val listeners = CopyOnWriteArraySet<Listener>()
+    private val finishListeners = CopyOnWriteArraySet<FinishListener>()
 
     /** Safe to read from any thread. */
     @Volatile
@@ -39,13 +40,17 @@ object PendingDeletes {
         listeners.forEach { it.onPendingDeletesChanged(finished = false) }
     }
 
-    /** May be called from any thread and more than once for a job. */
+    /**
+     * May be called from any thread and more than once for a job. Delete listeners run only when this job was
+     * removing files. [FinishListener]s run for every file job, so a restore (which is not a delete) can put a row back.
+     */
     internal fun finish(job: Any) {
         postToMain {
             if (jobs.remove(job) != null) {
                 update()
                 listeners.forEach { it.onPendingDeletesChanged(finished = true) }
             }
+            finishListeners.forEach { it.onFileJobFinished() }
         }
     }
 
@@ -61,9 +66,22 @@ object PendingDeletes {
         listeners -= listener
     }
 
+    fun addFinishListener(listener: FinishListener) {
+        finishListeners += listener
+    }
+
+    fun removeFinishListener(listener: FinishListener) {
+        finishListeners -= listener
+    }
+
     fun interface Listener {
-        /** On the main thread. [finished]: a job ended, so the list on disk is the truth again. */
+        /** On the main thread. [finished]: a delete job ended, so the list on disk is the truth again. */
         fun onPendingDeletesChanged(finished: Boolean)
+    }
+
+    fun interface FinishListener {
+        /** On the main thread. Any file job ended, whether or not it was a delete. */
+        fun onFileJobFinished()
     }
 }
 
