@@ -165,11 +165,16 @@ check "own red survives process restart" row_color renamed-a Rot Red
 check "default blue survives process restart" row_color b Blau Blue
 # Listing /storage must not drop a colour. With a public card, the volume is out for this whole window.
 prepare_absent_volume
-check_or_abort "storage root opens" open_storage
-# deliberate: FolderColors.prune runs 30s after this listing; a shorter wait would finish before it can delete anything
-sleep 35
-check_or_abort "test folder reopens after the prune window" open_list
-check "red survives listing /storage" row_color renamed-a Rot Red
+if open_storage; then
+    # deliberate: FolderColors.prune runs 30s after this listing; a shorter wait would finish before it can delete anything
+    sleep 35
+    check_or_abort "test folder reopens after the prune window" open_list
+    check "red survives listing /storage" row_color renamed-a Rot Red
+else
+    # A phone without root cannot list /storage (A15: "Root isn't available"): nothing is listed, nothing is pruned.
+    echo "SKIP listing /storage (this device cannot read it)"
+    check_or_abort "test folder reopens" open_list
+fi
 if [ -n "$vol_id" ]; then
     if a shell sm mount "$vol_id" >/dev/null 2>&1; then
         back_ok=0
