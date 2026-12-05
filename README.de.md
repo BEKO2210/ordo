@@ -231,10 +231,11 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 
 - Startseite mit zuletzt verwendeten Dateien, Kategorien und Speicher auf einen Blick
 - Suche nach Namen oder nach Text in Dateien
+- Ordner in eigenen Farben
 - Kopieren, verschieben, umbenennen und teilen; viele Dateien auf einmal umbenennen
 - ZIP-, TAR- und 7z-Archive erstellen und entpacken; eingebaute Ansicht für Bilder, PDF und Text
 - Speicheranalyse: große Dateien, Duplikate, alte APKs, lange nicht genutzte Dateien
-- Papierkorb: Gelöschtes lässt sich 30 Tage lang wiederherstellen
+- Papierkorb: Gelöschtes lässt sich 30 Tage wiederherstellen
 - App-Verwaltung: APK sichern, deinstallieren
 
 **Ordo Musik**
@@ -243,7 +244,7 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 - Ein Player, der seine Farben vom Cover nimmt, mit Warteschlange und Steuerung auf dem Sperrbildschirm
 - Songtexte im Takt aus .lrc-Dateien oder aus dem Song selbst
 - Klang: 10-Band-Equalizer auf der Kurve, Voreinstellungen, ReplayGain, Raumklang für Kopfhörer, Hall, Einschlaf-Timer
-- Kopfhörer-Korrektur für 500 Modelle und virtueller Raumklang
+- Kopfhörer-Korrektur für 500 Modelle
 - Hi-Res-Ausgabe an einen USB-DAC (ab Android 14)
 - Songinfos und Cover bearbeiten; abspielen auf Bluetooth, Cast-Geräten oder dem Fernseher
 

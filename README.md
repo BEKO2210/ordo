@@ -282,6 +282,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 **Make it yours**
 
 - Six accent colors, your own color or your wallpaper’s colors; light, dark and true black
+- Folder colors: one default for all folders, or their own for single folders
 - Optional own “Ordo Music” and “Ordo Video” icons on your home screen
 <!-- /AUTO:features -->
 
