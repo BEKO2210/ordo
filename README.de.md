@@ -144,6 +144,7 @@ Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): 
 - Ordos eigene Farben in sechs Akzenten, oder eine eigene Farbe oder die Farben deines Hintergrundbilds (beides ab Android 12)
 - Hell, dunkel und echtes Schwarz; Animationen voll, dezent oder aus
 - Acht Icon-Farben für Ordos App-Symbol, Ordo Musik und Ordo Video, mit Live-Vorschau
+- Ordnerfarben: eine Standardfarbe für alle Ordner, und für einzelne Ordner eine eigene
 
 <p align="center">
   <img src="docs/screenshots/de/settings.png" width="24%" alt="Einstellungen nach Kategorien">
@@ -393,6 +394,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 - Ordos eigene Farben auf jedem Handy, in sechs Akzenten, oder eine eigene Farbe oder die Farben deines Hintergrundbilds (beides ab Android 12)
 - Hell, dunkel und echtes Schwarz; Animationen voll, dezent oder aus
+- Ordnerfarben: Einstellungen › Aussehen › Ordnerfarbe legt den Standard fest (die Designfarbe oder eine von acht Farben); im Menü eines Ordners bekommt er eine eigene
 - Nachtmodus, Animationen und Suchleiste der Startseite haben visuelle Auswahlfenster mit Vorschau-Piktogramm statt
   einfacher Optionslisten
 - Menüs, Dialoge, Farbauswahl und die neun Piktogramme der Einstellungen bewegen sich gemeinsam; Einstellungen ›

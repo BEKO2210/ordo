@@ -1,4 +1,4 @@
-# Folder colours (in development, after 1.0.2)
+# Folder colours (since 1.0.3)
 
 Settings → Appearance → Folder colour chooses the default: Theme colour (the existing appearance), yellow, orange, red, pink, purple, blue, teal or green. Each explicit colour has a light and dark value. Wallpaper colours and black mode still choose the surrounding theme.
 

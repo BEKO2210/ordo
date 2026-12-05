@@ -144,6 +144,7 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
 - Ordo's own colours in six accents, or a colour of your own or your wallpaper's colours (both Android 12 and later)
 - Light, dark and true black; motion full, subtle or off
 - Eight icon colours for Ordo's app icon, Ordo Music and Ordo Video, with a live preview
+- Folder colours: one default for all folders, and a colour of their own for single folders
 
 <p align="center">
   <img src="docs/screenshots/en/settings.png" width="24%" alt="Settings sorted into categories">
@@ -395,6 +396,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 - Ordo's own colours on every phone, in six accents, or a colour of your own or your wallpaper's colours (both Android 12 and later)
 - Light, dark and true black; motion full, subtle or off
+- Folder colours: Settings › Appearance › Folder colour sets the default (the theme colour or one of eight colours); a folder's menu gives single folders their own
 - Night mode, Motion and Home search bar use visual choice panels with a preview pictogram instead of plain radio lists
 - Menus, dialogs, colour choices and the nine settings pictograms move together; Settings › Appearance › Motion
   (Full – all effects, Subtle – transitions only or Off) controls all of it, and Android's Remove animations switch
