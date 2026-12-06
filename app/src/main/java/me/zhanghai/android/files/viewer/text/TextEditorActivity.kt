@@ -5,36 +5,42 @@
 
 package me.zhanghai.android.files.viewer.text
 
+import android.app.Dialog
+import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
-import android.provider.DocumentsContract
+import android.os.SystemClock
+import android.os.storage.StorageManager
 import android.view.View
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
+import java.io.IOException
+import java.net.URI
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.compat.DocumentsContractCompat
+import me.zhanghai.android.files.compat.directoryCompat
+import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.file.intentType
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.startActivitySafe
-import me.zhanghai.android.files.viewer.image.contentUriHost
-import me.zhanghai.android.files.viewer.image.fileProviderEmbeddedUri
-import me.zhanghai.android.files.viewer.image.fileUriPath
 
 class TextEditorActivity : AppActivity() {
     private lateinit var fragment: TextEditorFragment
     private var internalLaunch = false
     private var validationAccepted = false
+    private var validatedArgs: TextEditorFragment.Args? = null
+    private var refusedDialog: Dialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,12 +51,12 @@ class TextEditorActivity : AppActivity() {
             internalLaunch = TextEditorLaunches.accepts(intent)
             validateLaunch()
         } else {
+            internalLaunch = savedInstanceState.getBoolean(STATE_INTERNAL_LAUNCH)
             val restored = supportFragmentManager.findFragmentById(android.R.id.content)
                 as? TextEditorFragment
             if (restored != null) {
                 fragment = restored
             } else {
-                internalLaunch = savedInstanceState.getBoolean(STATE_INTERNAL_LAUNCH)
                 validateLaunch()
             }
         }
@@ -66,6 +72,12 @@ class TextEditorActivity : AppActivity() {
         if (validationAccepted) addEditorFragment()
     }
 
+    override fun onDestroy() {
+        refusedDialog?.dismiss()
+        refusedDialog = null
+        super.onDestroy()
+    }
+
     override fun onSupportNavigateUp(): Boolean {
         if (this::fragment.isInitialized && fragment.onSupportNavigateUp()) {
             return true
@@ -74,63 +86,96 @@ class TextEditorActivity : AppActivity() {
     }
 
     private fun validateLaunch() {
-        val origin = if (internalLaunch) {
-            TextEditorOrigin.INTERNAL
-        } else {
-            intent.removeExtra(EXTRA_PATH_URI)
-            intent.removeExtra(DocumentsContract.EXTRA_INITIAL_URI)
-            intent.removeExtra(EXTRA_ABSOLUTE_PATH)
-            TextEditorOrigin.EXTERNAL
-        }
-        val path = intent.extraPath
-        lifecycleScope.launch {
-            val allowed = path != null && withContext(Dispatchers.IO) {
-                isTextEditorPathAllowed(
-                    path.toString(), origin, privateRoots(), ownFileProviderAuthorities(),
-                    ownVaultAuthorities()
-                )
+        if (internalLaunch) {
+            val path = intent.extraPath
+            if (path == null) {
+                showRefusedDialog()
+            } else {
+                validatedArgs = TextEditorFragment.Args(path, null)
+                validationAccepted = true
+                addEditorFragment()
             }
-            if (!allowed) {
-                MaterialAlertDialogBuilder(this@TextEditorActivity)
-                    .setMessage(R.string.text_editor_external_refused)
-                    .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
-                    .setOnCancelListener { finish() }
-                    .show()
+            return
+        }
+        intent.removeExtra(EXTRA_PATH_URI)
+        intent.removeExtra(DocumentsContractCompat.EXTRA_INITIAL_URI)
+        intent.removeExtra(EXTRA_ABSOLUTE_PATH)
+        val uri = intent.dataString
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                val roots = try {
+                    storageRoots()
+                } catch (_: Exception) {
+                    emptyList()
+                }
+                val target = uri?.let {
+                    allowExternalTextEditorTarget(
+                        it, roots, ownProviderAuthorities(), ::canonicalPath
+                    )
+                }
+                target?.let { it to roots }
+            }
+            if (result == null) {
+                showRefusedDialog()
                 return@launch
             }
+            val (target, roots) = result
+            val path = try {
+                Paths.get(URI(target.uri))
+            } catch (_: Exception) {
+                showRefusedDialog()
+                return@launch
+            }
+            validatedArgs = TextEditorFragment.Args(
+                path, if (target.canonicalPath != null) roots else null
+            )
             validationAccepted = true
             addEditorFragment()
         }
     }
+
+    private fun showRefusedDialog() {
+        if (isFinishing || isDestroyed) return
+        refusedDialog = MaterialAlertDialogBuilder(this)
+            .setMessage(R.string.text_editor_external_refused)
+            .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
+            .setOnCancelListener { finish() }
+            .show()
+    }
+
+    private fun storageRoots(): List<String> {
+        val storageManager = getSystemService(Context.STORAGE_SERVICE) as StorageManager
+        return storageManager.storageVolumesCompat.mapNotNull { volume ->
+            val directory = volume.directoryCompat ?: return@mapNotNull null
+            canonicalPath(directory.path)
+        }.distinct()
+    }
+
+    private fun ownProviderAuthorities(): Set<String> =
+        listOf(packageName, BuildConfig.APPLICATION_ID).flatMap { name ->
+            listOf(
+                "$name.app_provider", "$name.documents", "$name.file_provider", "$name.vault",
+                "$name.firebaseinitprovider", "$name.shizuku", "$name.midword_watch",
+                "$name.strictmode"
+            )
+        }.toSet()
+
+    private fun canonicalPath(path: String): String? =
+        try {
+            File(path).canonicalPath
+        } catch (_: IOException) {
+            null
+        }
 
     private fun addEditorFragment() {
         if (!validationAccepted || isFinishing || isDestroyed ||
             supportFragmentManager.isStateSaved || supportFragmentManager.fragments.isNotEmpty()) {
             return
         }
-        fragment = TextEditorFragment().putArgs(TextEditorFragment.Args(intent))
+        fragment = TextEditorFragment().putArgs(validatedArgs ?: return)
         supportFragmentManager.commit { add(android.R.id.content, fragment) }
         validationAccepted = false
     }
-
-    private fun privateRoots(): List<File> = buildList {
-        add(File(applicationInfo.dataDir))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            applicationInfo.deviceProtectedDataDir?.let { add(File(it)) }
-        }
-        add(File("/data/data/$packageName"))
-        add(File("/data/user/0/$packageName"))
-        getExternalFilesDirs(null).mapNotNullTo(this) { it?.parentFile }
-        externalCacheDirs.mapNotNullTo(this) { it?.parentFile }
-        obbDirs.mapNotNullTo(this) { it }
-        externalMediaDirs.mapNotNullTo(this) { it }
-    }
-
-    private fun ownFileProviderAuthorities(): Set<String> =
-        setOf("$packageName.file_provider", "${BuildConfig.APPLICATION_ID}.file_provider")
-
-    private fun ownVaultAuthorities(): Set<String> =
-        setOf("$packageName.vault", "${BuildConfig.APPLICATION_ID}.vault")
 
     companion object {
         private const val STATE_INTERNAL_LAUNCH = "internalLaunch"
@@ -158,49 +203,12 @@ class TextEditorInternalActivity : AppActivity() {
 private const val EXTRA_PATH_URI = "${BuildConfig.APPLICATION_ID}.extra.PATH_URI"
 private const val EXTRA_ABSOLUTE_PATH = "org.openintents.extra.ABSOLUTE_PATH"
 
-internal enum class TextEditorOrigin { INTERNAL, EXTERNAL }
-
-/** External content stays URI-backed; external filesystem paths may not enter Ordo's own storage. */
-internal fun isTextEditorPathAllowed(
-    path: String,
-    origin: TextEditorOrigin,
-    privateRoots: List<File>,
-    ownFileProviderAuthorities: Set<String>,
-    ownVaultAuthorities: Set<String>
-): Boolean {
-    if (origin == TextEditorOrigin.INTERNAL) return true
-    val value = path
-    if (value.startsWith("content:", ignoreCase = true)) {
-        val authority = contentUriHost(value) ?: return false
-        if (ownVaultAuthorities.any { authority.equals(it, ignoreCase = true) }) return false
-        if (ownFileProviderAuthorities.none { authority.equals(it, ignoreCase = true) }) return true
-        val embedded = fileProviderEmbeddedUri(value) ?: return false
-        val embeddedPath = fileUriPath(embedded)
-            ?: embedded.takeIf { it.startsWith('/') && !it.contains(':') }
-            ?: return true
-        return !pathIsInsideRoots(embeddedPath, privateRoots)
-    }
-    val filePath = fileUriPath(value) ?: value.takeIf { it.startsWith('/') } ?: return false
-    return !pathIsInsideRoots(filePath, privateRoots)
-}
-
-private fun pathIsInsideRoots(path: String, roots: List<File>): Boolean {
-    val canonical = canonicalPath(File(path)) ?: return true
-    return roots.any {
-        val root = canonicalPath(it) ?: return@any true
-        canonical == root || canonical.startsWith("$root/")
-    }
-}
-
-private fun canonicalPath(file: File): String? =
-    try {
-        file.canonicalPath
-    } catch (_: Exception) {
-        null
-    }
-
 internal fun MimeType.isTextEditorType(): Boolean =
-    intentType.startsWith("text/") || value == "application/xml"
+    value == "text/plain" || value in setOf(
+        "application/ecmascript", "application/javascript", "application/json",
+        "application/typescript", "application/x-sh", "application/x-shellscript",
+        "application/xml", "application/yaml"
+    )
 
 private object TextEditorLaunches {
     private const val EXTRA_INTERNAL_TOKEN =
@@ -208,15 +216,16 @@ private object TextEditorLaunches {
     private const val TOKEN_TTL_MILLIS = 30_000L
     private val tokens = ConcurrentHashMap<String, Long>()
 
-    fun register(intent: Intent, nowMillis: Long = System.currentTimeMillis()) {
+    fun register(intent: Intent, nowMillis: Long = SystemClock.elapsedRealtime()) {
         tokens.filterValues { it < nowMillis }.keys.forEach(tokens::remove)
         val token = UUID.randomUUID().toString()
         tokens[token] = nowMillis + TOKEN_TTL_MILLIS
         intent.putExtra(EXTRA_INTERNAL_TOKEN, token)
     }
 
-    fun accepts(intent: Intent, nowMillis: Long = System.currentTimeMillis()): Boolean {
+    fun accepts(intent: Intent, nowMillis: Long = SystemClock.elapsedRealtime()): Boolean {
         val token = intent.getStringExtra(EXTRA_INTERNAL_TOKEN) ?: return false
+        intent.removeExtra(EXTRA_INTERNAL_TOKEN)
         val expiresAt = tokens.remove(token) ?: return false
         return nowMillis <= expiresAt
     }

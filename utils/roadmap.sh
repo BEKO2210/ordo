@@ -89,6 +89,9 @@ cell "Version 1.0.0 im Play Store" \
     "Geschlossener Test bei Google Play bestanden" "Name endgültig"
 
 # ---- Quality after the first release ----------------------------------------------------------------------------
+cell "Texteditor: externe Pfade bleiben im gemeinsamen Speicher" \
+    "test -s app/build/test-results/testDebugUnitTest/TEST-me.zhanghai.android.files.viewer.text.TextEditorPathGuardTest.xml && ! grep -Eq 'failures=\"[1-9]|errors=\"[1-9]' app/build/test-results/testDebugUnitTest/TEST-me.zhanghai.android.files.viewer.text.TextEditorPathGuardTest.xml && test -x e2e/text-editor-foreign-path.sh" \
+    "Externe Starts erlauben nur fremde Content-URIs oder kanonische Dateien auf eingebundenen gemeinsamen Volumes; Ordo-Anbieter, private Android-Ordner und andere Dateisysteme bleiben abgelehnt. Vor Freigabe e2e/text-editor-foreign-path.sh auf einem Gerät ausführen."
 cell "Video-Vorschaubilder: Cache, Invalidierung und Tresor-Ausschluss" \
     "python3 -c \"import xml.etree.ElementTree as E; r=E.parse('app/build/test-results/testDebugUnitTest/TEST-me.zhanghai.android.files.coil.VideoThumbnailCacheTest.xml').getroot(); assert int(r.attrib['tests']) >= 7 and int(r.attrib['failures']) == 0 and int(r.attrib['errors']) == 0\" && bash -n e2e/perf/video-thumbnails.sh" \
     "Issue #259: gemeinsamer Speicher-Cache, begrenzter Datei-Cache nur für öffentliche Videos, stabile Revisionsschlüssel und abbrechbare Warteschlange; Zeiten auf dem Gerät mit e2e/perf/video-thumbnails.sh messen."

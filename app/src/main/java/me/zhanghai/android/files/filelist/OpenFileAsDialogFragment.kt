@@ -26,6 +26,8 @@ import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.finish
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
+import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
+import me.zhanghai.android.files.viewer.text.isTextEditorType
 
 class OpenFileAsDialogFragment : AppCompatDialogFragment() {
     private val args by args<Args>()
@@ -43,7 +45,13 @@ class OpenFileAsDialogFragment : AppCompatDialogFragment() {
         val intent = args.path.fileProviderUri.createViewIntent(mimeType)
             .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             .apply { extraPath = args.path }
-            .withChooser()
+            .let {
+                if (mimeType.isTextEditorType()) {
+                    it.setClass(requireContext(), TextEditorInternalActivity::class.java)
+                } else {
+                    it.withChooser()
+                }
+            }
         startActivitySafe(intent)
         finish()
     }

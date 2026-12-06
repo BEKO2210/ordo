@@ -492,8 +492,9 @@ jederzeit wieder entfernen; unter Einstellungen › KI-Assistent siehst du, ob e
   eines erzeugt. Die Übertragung ist unverschlüsselt; der Bildschirm weist darauf hin, den Server nur in
   vertrauenswürdigen Netzen zu nutzen und nach Gebrauch auszuschalten.
 - Beim Entpacken landet nichts außerhalb des gewählten Ordners, auch nicht über Links im Archiv.
-- Andere Apps können Ordo unterstützte Dateien im geteilten Speicher oder über eine freigegebene Inhalts-URI öffnen lassen.
-  Die Textbearbeitung schreibt erst, wenn der Nutzer auf Speichern tippt, und nur in diese Datei oder URI; externe Anfragen für Ordos privaten Speicher werden abgelehnt.
+- Andere Apps können Ordo unterstützte Dateien im gemeinsamen Speicher oder über eine von einer anderen App freigegebene
+  Inhalts-URI öffnen lassen. Die Textbearbeitung schreibt erst nach einem Tipp auf Speichern und nur in die kanonische Datei
+  oder genau diese URI. Ordos eigene Anbieter sowie `Android/data`, `Android/obb` und `Android/media` werden extern abgelehnt.
 - Testversionen nutzen die Release-Einstellungen (R8, nicht debugbar, Screenshots im Tresor gesperrt).
 
 Sicherheitslücken bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.

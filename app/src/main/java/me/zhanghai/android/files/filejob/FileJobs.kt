@@ -12,6 +12,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import android.provider.DocumentsContract
 import android.system.ErrnoException
@@ -144,6 +145,8 @@ import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.vault.copyInterruptiblyTo
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
+import me.zhanghai.android.files.viewer.text.allowExternalTextEditorTarget
+import me.zhanghai.android.files.viewer.text.fileUri
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.libarchive.ArchiveException
@@ -2539,13 +2542,14 @@ private fun FileJob.postSetSeLinuxContextNotification(
 class WriteFileJob(
     private val file: Path,
     private val content: ByteArray,
-    private val listener: ((Boolean) -> Unit)?
+    private val listener: ((Boolean) -> Unit)?,
+    private val externalFileStorageRoots: List<String>? = null
 ) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
         var successful = false
         try {
-            successful = write(file, content)
+            successful = write(file, content, externalFileStorageRoots)
         } finally {
             listener?.let { mainExecutor.execute { it(successful) } }
         }
@@ -2572,22 +2576,32 @@ internal fun writeReplacing(writeTemp: () -> Unit, commit: () -> Unit, cleanup: 
 }
 
 @Throws(IOException::class)
-private fun FileJob.write(file: Path, content: ByteArray): Boolean {
+private fun FileJob.write(
+    file: Path,
+    content: ByteArray,
+    externalFileStorageRoots: List<String>?
+): Boolean {
     val scanInfo = ScanInfo().apply {
         incrementFileCount()
         addToSize(content.size.toLong())
-    }
-    // Other file systems cannot move atomically, so they are written in place as before.
-    val temp = if (file.isLinuxPath) {
-        file.resolveSibling(".${file.fileName}.ordo-tmp")
-    } else {
-        null
     }
     var retry: Boolean
     do {
         retry = false
         val transferInfo = TransferInfo(scanInfo, file)
         try {
+            // External names are unpredictable and created exclusively; a caller cannot preplant a
+            // sibling symlink. Other file systems cannot move atomically and stay in-place.
+            val temp = if (file.isLinuxPath) {
+                if (externalFileStorageRoots != null) {
+                    validateExternalTextFile(file, externalFileStorageRoots)
+                    Files.createTempFile(file.parent, ".${file.fileName}.ordo-", ".tmp")
+                } else {
+                    file.resolveSibling(".${file.fileName}.ordo-tmp")
+                }
+            } else {
+                null
+            }
             val writeTo = { path: Path ->
                 path.newOutputStream().use { outputStream ->
                     ByteArrayInputStream(content).copyTo(outputStream, PROGRESS_INTERVAL_MILLIS) {
@@ -2601,6 +2615,9 @@ private fun FileJob.write(file: Path, content: ByteArray): Boolean {
                 writeReplacing(
                     { writeTo(temp) },
                     {
+                        if (externalFileStorageRoots != null) {
+                            validateExternalTextFile(file, externalFileStorageRoots)
+                        }
                         temp.moveTo(
                             file, StandardCopyOption.ATOMIC_MOVE,
                             StandardCopyOption.REPLACE_EXISTING
@@ -2644,6 +2661,22 @@ private fun FileJob.write(file: Path, content: ByteArray): Boolean {
         }
     } while (retry)
     return true
+}
+
+private fun validateExternalTextFile(file: Path, storageRoots: List<String>) {
+    val descriptor = ParcelFileDescriptor.open(
+        File(file.toString()), ParcelFileDescriptor.MODE_READ_ONLY
+    )
+    descriptor.use {
+        val target = try {
+            File("/proc/self/fd/${descriptor.fd}").canonicalPath
+        } catch (e: IOException) {
+            throw IOException("Cannot resolve opened text file", e)
+        }
+        if (allowExternalTextEditorTarget(fileUri(target), storageRoots, emptySet()) { it } == null) {
+            throw IOException("Opened text file left shared storage")
+        }
+    }
 }
 
 private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {

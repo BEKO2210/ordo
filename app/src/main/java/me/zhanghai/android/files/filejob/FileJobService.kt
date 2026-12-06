@@ -321,6 +321,16 @@ class FileJobService : Service() {
             startJob(WriteFileJob(file, content, listener), context)
         }
 
+        fun writeExternalText(
+            file: Path,
+            content: ByteArray,
+            storageRoots: List<String>,
+            context: Context,
+            listener: ((Boolean) -> Unit)?
+        ) {
+            startJob(WriteFileJob(file, content, listener, storageRoots), context)
+        }
+
         @MainThread
         fun cancelJob(id: Int) {
             pendingJobs.removeFirst { it.id == id }

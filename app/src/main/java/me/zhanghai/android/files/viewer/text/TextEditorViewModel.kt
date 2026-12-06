@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.text
 
 import android.content.Context
+import android.os.ParcelFileDescriptor
 import android.os.Parcelable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -33,9 +34,13 @@ import me.zhanghai.android.files.util.isReady
 import me.zhanghai.android.files.util.toError
 import me.zhanghai.android.files.util.toLoading
 import java.io.IOException
+import java.io.File
 import java.nio.charset.StandardCharsets
 
-class TextEditorViewModel(file: Path) : ViewModel() {
+class TextEditorViewModel(
+    file: Path,
+    private val externalFileStorageRoots: List<String>?
+) : ViewModel() {
     private val _file = MutableStateFlow(file)
     val file = _file.asStateFlow()
 
@@ -76,11 +81,15 @@ class TextEditorViewModel(file: Path) : ViewModel() {
         _bytesState.value = _bytesState.value.toLoading()
         try {
             val bytes = runInterruptible(Dispatchers.IO) {
-                val size = file.size()
-                if (size > MAX_FILE_SIZE) {
-                    throw IOException("File size $size is too large")
+                if (externalFileStorageRoots != null) {
+                    readExternalFile(file, externalFileStorageRoots)
+                } else {
+                    val size = file.size()
+                    if (size > MAX_FILE_SIZE) {
+                        throw IOException("File size $size is too large")
+                    }
+                    file.readAllBytes()
                 }
-                file.readAllBytes()
             }
             currentCoroutineContext().ensureActive()
             _bytesState.value = DataState.Success(bytes)
@@ -137,7 +146,7 @@ class TextEditorViewModel(file: Path) : ViewModel() {
             val bytes = withContext(Dispatchers.Default) {
                 text.toByteArray(encoding.value)
             }
-            FileJobService.write(path, bytes, context) { successful ->
+            val listener = { successful: Boolean ->
                 if (successful) {
                     loadJob?.cancel()?.also { loadJob = null }
                     reloadJob?.cancel()?.also { reloadJob = null }
@@ -150,6 +159,13 @@ class TextEditorViewModel(file: Path) : ViewModel() {
                     // need a non-null value here.
                     ActionState.Error(argument, Throwable())
                 }
+            }
+            if (externalFileStorageRoots != null) {
+                FileJobService.writeExternalText(
+                    path, bytes, externalFileStorageRoots, context, listener
+                )
+            } else {
+                FileJobService.write(path, bytes, context, listener)
             }
         }
     }
@@ -175,5 +191,28 @@ class TextEditorViewModel(file: Path) : ViewModel() {
 
     companion object {
         private const val MAX_FILE_SIZE = 1024 * 1024.toLong()
+    }
+
+    private fun readExternalFile(file: Path, storageRoots: List<String>): ByteArray {
+        val descriptor = ParcelFileDescriptor.open(
+            File(file.toString()), ParcelFileDescriptor.MODE_READ_ONLY
+        )
+        descriptor.use {
+            val target = try {
+                File("/proc/self/fd/${descriptor.fd}").canonicalPath
+            } catch (e: IOException) {
+                throw IOException("Cannot resolve opened text file", e)
+            }
+            if (allowExternalTextEditorTarget(
+                    fileUri(target), storageRoots, emptySet()
+                ) { it } == null) {
+                throw SecurityException("Opened text file left shared storage")
+            }
+            val size = descriptor.statSize
+            if (size < 0 || size > MAX_FILE_SIZE) {
+                throw IOException("File size $size is too large")
+            }
+            return ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { it.readBytes() }
+        }
     }
 }

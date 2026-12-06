@@ -61,10 +61,7 @@ internal object AppPrivateStorage {
     /** Paths from ApplicationInfo only: the Context accessors may create directories. */
     fun dataRoots(context: Context): List<String> {
         val info = context.applicationInfo
-        val name = context.packageName
-        return listOfNotNull(
-            info.dataDir, info.deviceProtectedDataDir, "/data/data/$name", "/data/user/0/$name"
-        ).distinct()
+        return listOfNotNull(info.dataDir, info.deviceProtectedDataDir).distinct()
     }
 
     fun shareable(context: Context): List<String> {

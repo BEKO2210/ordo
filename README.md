@@ -491,8 +491,9 @@ ready.
   folder. Anonymous login and writing stay off until you switch them on. If no password is set, one is generated.
   Transfers are unencrypted; the server screen says to use it only in trusted networks and to turn it off after use.
 - Extracting archives never writes outside the chosen folder, also not through links inside the archive.
-- Other apps can ask Ordo to open supported files on shared storage or a shared content URI. The text editor writes
-  only after the user taps Save, back to that shared file or caller-provided URI; external requests for Ordo's private storage are refused.
+- Other apps can ask Ordo to open supported files on shared storage or a content URI shared by another app. The text editor
+  writes only after the user taps Save, back to that canonical shared-storage file or exact caller-provided URI. Ordo's own
+  providers and shared-storage `Android/data`, `Android/obb`, and `Android/media` folders are refused to external launches.
 - Test builds use the release configuration (R8, not debuggable, screenshots blocked in the vault).
 
 Report vulnerabilities as described in [SECURITY.md](SECURITY.md).

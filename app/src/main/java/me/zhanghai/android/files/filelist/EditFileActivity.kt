@@ -16,7 +16,10 @@ import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.createEditIntent
+import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
+import me.zhanghai.android.files.viewer.text.isTextEditorType
 
 // Use a trampoline activity so that we can have a proper icon and title.
 class EditFileActivity : AppActivity() {
@@ -25,7 +28,12 @@ class EditFileActivity : AppActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        startActivitySafe(args.path.fileProviderUri.createEditIntent(args.mimeType))
+        val intent = args.path.fileProviderUri.createEditIntent(args.mimeType)
+        if (args.mimeType.isTextEditorType()) {
+            intent.extraPath = args.path
+            intent.setClass(this, TextEditorInternalActivity::class.java)
+        }
+        startActivitySafe(intent)
         finish()
     }
 

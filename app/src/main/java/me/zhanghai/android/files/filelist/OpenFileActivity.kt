@@ -6,12 +6,14 @@
 package me.zhanghai.android.files.filelist
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import java.io.IOException
 import java8.nio.file.Path
+import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,7 +43,7 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
-import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
+import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 
@@ -60,13 +62,13 @@ class OpenFileActivity : AppActivity() {
             // another app names would choose which app gets the file (and whether the installer opens).
             val (isFile, mimeType) = withContext(Dispatchers.IO) {
                 val isFile = File(path.toString()).isFile
-                val allowed = isFile && isSharedFile(path)
-                isFile to if (allowed) openFileMimeType(path.toString()) else null
+                val sharedFile = if (isFile) sharedFile(path) else null
+                sharedFile to sharedFile?.let { openFileMimeType(it.toString()) }
             }
-            if (!isFile) {
+            if (isFile == null) {
                 showToast(R.string.file_open_unavailable)
             } else if (mimeType != null) {
-                openFile(path, mimeType)
+                openFile(isFile, mimeType)
             }
             if (!isFinishing && !isApkDialogVisible) finish()
         }
@@ -74,16 +76,16 @@ class OpenFileActivity : AppActivity() {
 
     // This activity is exported for home-screen shortcuts, so any app can call it: only files on shared
     // storage (never Ordo's own data, Android/data or the trash).
-    private fun isSharedFile(path: Path): Boolean {
-        if (path.isArchivePath || !path.isLinuxPath) {
-            return false
+    private fun sharedFile(path: Path): Path? {
+        if (path.isArchivePath || !path.isLinuxPath || !path.isAbsolute) {
+            return null
         }
         val canonical = try {
             File(path.toString()).canonicalPath
         } catch (e: IOException) {
-            return false
+            return null
         }
-        return Trash.rootOf(canonical) != null
+        return canonical.takeIf { Trash.rootOf(it) != null }?.let { Paths.get(it) }
     }
 
     private fun openFile(path: Path, mimeType: MimeType) {
@@ -91,14 +93,15 @@ class OpenFileActivity : AppActivity() {
             openApk(path)
             return
         }
-        val intent = path.fileProviderUri.createViewIntent(mimeType)
-            .apply {
+        val intent = if (mimeType.isTextEditorType()) {
+            Uri.fromFile(File(path.toString())).createViewIntent(mimeType)
+                .setClass(this, TextEditorActivity::class.java)
+        } else {
+            path.fileProviderUri.createViewIntent(mimeType).apply {
                 extraPath = path
                 if (mimeType.isImage) {
                     setClass(this@OpenFileActivity, ImageViewerActivity::class.java)
                     ImageViewerActivity.putExtras(this, listOf(path), 0)
-                } else if (mimeType.isTextEditorType()) {
-                    setClass(this@OpenFileActivity, TextEditorInternalActivity::class.java)
                 } else if (mimeType == MimeType.PDF) {
                     setClass(this@OpenFileActivity, PdfViewerActivity::class.java)
                 } else if (mimeType.isPlayableAudio) {
@@ -109,6 +112,7 @@ class OpenFileActivity : AppActivity() {
                     VideoPlayerActivity.putExtras(this, listOf(path), 0)
                 }
             }
+        }
         startActivitySafe(intent)
     }
 
