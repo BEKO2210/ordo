@@ -15,11 +15,13 @@
 
     <ImageView
         android:id="@+id/handle"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:contentDescription="@null"
         android:importantForAccessibility="no"
-        android:padding="12dp"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
+        android:padding="@dimen/phi_13"
         android:src="@drawable/drag_handle_icon_white_24dp"
         android:tint="?android:textColorSecondary" />
 

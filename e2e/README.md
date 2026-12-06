@@ -74,7 +74,22 @@ went from 822 s to 145 s, `music-formats` from 1111 s to 574 s, `backup-restore`
 device was not reachable that night, so two devices at once and a whole landscape pass through the farm are not
 measured yet; what a screen read costs (2.3 s for one `uiautomator dump`) is the floor of a single device.
 
-**Adding a suite:** put its name into the list in `run.sh`, make the file executable, and if it needs something
+**Not in the runner:** every suite is in the default list of `run.sh`, in its `--write` list, or in the `not_in_runner` list at
+the top of `run.sh`; `selftest.sh` fails for a suite in none of them. Not in the runner: `ai-guarded.sh` and `ai-real.sh`
+(need the pinned 4B model pushed from the host with `MODEL=` on an emulator with a debug build, minutes of CPU per
+answer), `monkey.sh` and `filejob-safety.sh` (only through `FARM_NIGHT=1 e2e/farm.sh` or `E2E_FILEJOB=1`; see Night above).
+
+**Switches that are off unless set:**
+
+- `E2E_EJECT_CARD=1`: `folder-color.sh` may eject a mounted public SD card (and mount it again) to check that a colour survives a
+  volume that is absent from `/storage`. Without it that part prints `SKIP absent volume`.
+- `E2E_FILEJOB=1`: runs `filejob-safety.sh` outside the night farm (it force-stops the app in the middle of file jobs);
+  without it and without `FARM_NIGHT=1` the suite prints `SKIP filejob-safety`.
+- `E2E_ALLOW_VOLUME=1`: a suite may change the media volume. Without it `swipe_up`/`swipe_down` in `lib.sh` mute again after
+  a swipe that raised the volume and fail the run. `video-network.sh` casts to `CAST_TV=<name>` only with it, because the TV plays the clip's sound
+  out loud; with `CAST_TV` alone it prints `SKIP casting` and checks the button and the sheet. The farm never sets it.
+
+**Adding a suite:** put its name into one of the lists in `run.sh` (or into `not_in_runner` with a one-line reason), make the file executable, and if it needs something
 special add one comment line to it:
 
 ```bash
@@ -141,7 +156,7 @@ scroll position). A control that moves on a fixed screen (e.g. below a message o
 | Test | What it proves | Since |
 |---|---|---|
 | `first-run.sh` | a fresh start shows the welcome pages, Skip closes them, home then shows categories and the storage card, the next start goes straight home. Clears Ordo's data, so only on an emulator; a real device prints SKIP | after 0.9.0 |
-| `folder-color.sh` | global default and local folder override, accessible checked swatches and row colour labels, rename and process-restart persistence, a listing of `/storage` held across the 30-second prune (a mounted public card is ejected for that window and mounted again), reset and cleanup; writes only its own test folders | after 1.0.2 |
+| `folder-color.sh` | global default and local folder override, accessible checked swatches and row colour labels, rename and process-restart persistence, a listing of `/storage` held across the 30-second prune (with `E2E_EJECT_CARD=1` and a mounted public card, the card is ejected for that window and mounted again; otherwise that part prints `SKIP absent volume`), reset and cleanup; writes only its own test folders | after 1.0.2 |
 | `smoke.sh` | start, home screen, every settings section and its way back | 0.4.2 |
 | `settings-visual.sh` | all nine settings rows; visual night-mode, motion and home-header choices round-trip and restore; the inline accent swatches change and restore | 0.12.0 |
 | `settings-search.sh` | the search in the settings: a word without a hit shows the empty text, a setting of another page is found from the overview and a tap opens that page with it, Back returns to the hits, then closes the search, then leaves; an icon colour row (built in code) is found by its heading and opens "Built-in apps". Written for 1.0.1 without a device at hand, first run still to come | 1.0.1 |

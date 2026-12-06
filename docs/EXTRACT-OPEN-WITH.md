@@ -14,8 +14,8 @@ Names longer than 255 UTF-8 bytes are shortened at code-point boundaries while p
 including compound extensions recognized by the normal file-name helper. An extension that leaves no room
 for a basename is rejected with the existing cannot-read message.
 
-A successful copy records its byte count in the activity's saved state. A known provider size must match
-the bytes copied. After process restoration, the copy must exist, be readable and have exactly the recorded
+A successful copy records its byte count in the activity's saved state. A copy that ends before a known
+provider size is incomplete; a longer copy is kept, because providers report 0 or a too-small size for real data. After process restoration, the copy must exist, be readable and have exactly the recorded
 positive length. The picker result waits for restoration and checks the copy again before handing it to
 the job. A missing, truncated or unrecorded copy produces the existing cannot-read message and closes the
 activity. This is a completeness check, not an archive integrity scan; the extraction job handles corrupt
