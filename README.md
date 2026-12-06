@@ -10,7 +10,7 @@
 
 <p align="center">
   Free and open source. Files, music, video, storage analysis, vault and backup in one app.<br>
-  No ads, no tracking, nothing leaves your device.
+  No ads, no tracking. Your files stay on your device, unless you play one on a TV, send it to a server you added, or leave the built-in FTP server on.
 </p>
 
 <p align="center">
@@ -177,7 +177,7 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
 
 ### Private by design
 
-- No ads, no trackers, no analytics; the network only for servers you add and the one-time AI model download
+- No ads, no trackers, no analytics. The app uses the network only for servers you add, for the built-in FTP server, for the search for computers on your Wi-Fi, for Play on a TV, once for the AI model, once if you load the optional speech model for Dialogue isolation plus, and when you tap Show address on a photo or video that has a location
 - Open source under GPL-3.0, built on [Material Files](https://github.com/zhanghai/MaterialFiles)
 
 All pictures above come from `utils/readme-shots.sh` on the Android 16 emulator with sample data only.
@@ -354,10 +354,12 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
   AutoEq, see [docs/KOPFHOERER.md](docs/KOPFHOERER.md). Every card of the
   lower Sound sheet shows a small live picture of what it does; it holds still when Ordo’s animations are off
 - “Play on…” in the player opens Android’s output picker: Bluetooth headphones and speakers, wired and cast devices,
-  without Google services (Android 11 and later; Android 6–10 opens the Bluetooth settings)
+  without Google services (Android 11 and later; Android 7–10 opens the Bluetooth settings)
 - “Play on a TV” casts your music to a Chromecast or Google TV on the same Wi-Fi, with Ordo's own sender and no Google
-  services: the notification, the lock screen and the volume keys then control the TV. Ordo shares only the song that
-  is playing, under a random address, only with that TV and only while it plays; sound effects stay on the phone. See
+  services: the notification, the lock screen and the volume keys then control the TV. Ordo sends that TV the song,
+  its cover when there is one, and the title (the file name if there is none), plus artist, album and track number
+  when the file has them, under a random address, only to that TV and only while it plays. No other files. Sound
+  effects stay on the phone. See
   [docs/AUDIO-PLAYER.md](docs/AUDIO-PLAYER.md#streaming-an-chromecast-und-google-tv) (German). TVs and receivers via
   DLNA are planned, see [docs/STREAMING-RECHERCHE.md](docs/STREAMING-RECHERCHE.md) (German)
 - Ordo Music, a music app of its own with its own card in Recents: all your music in the tabs Songs, Albums, Artists
@@ -498,8 +500,14 @@ Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## Privacy
 
-Ordo collects no data. There are no ads, no trackers and no analytics. The app only connects to the network when
-you add a server yourself, and once to download the AI model if you set up AI commands.
+Ordo has no ads, no trackers and no analytics, and it does not send your files to the developer. Your files stay
+on your device, unless you play one on a TV, send it to a server you added, or leave the built-in FTP server on.
+The app connects to the network only when you ask it to: you add a server; you leave the FTP server on; you look
+for computers on your Wi-Fi (Ordo asks each address on your home network); you open Play on a TV (Ordo looks for a
+TV, and only the one you pick receives the song or video, its cover or subtitles, and the title); you set up AI
+commands (one download of the language model); you tap Load for Dialogue isolation plus (one download of a small
+speech model; Android adds the Android version and the phone model to that request); or you tap Show address on a
+photo or video that has a location.
 
 - [Privacy policy](https://beko2210.github.io/ordo/privacy.html) ([Deutsch](https://beko2210.github.io/ordo/datenschutz.html))
 - [Legal notice](https://beko2210.github.io/ordo/imprint.html) ([Impressum](https://beko2210.github.io/ordo/impressum.html))
@@ -513,8 +521,9 @@ The same texts are in the app under **Menu → Legal notice & privacy**.
 | All files access | A file manager has to read and change the files you open with it |
 | Installed apps | App manager |
 | Install and delete packages | Install APK files and uninstall apps when you ask for it |
-| Network | Only for servers you add (FTP, SFTP, SMB, WebDAV), the FTP server and the one-time AI model download |
-| Notifications, foreground service | Progress of copy, move and backup jobs. From Android 15, Android stops a job after 6 hours a day in the background and Ordo shows a notification; opening Ordo resets the clock |
+| Network | Servers you add (FTP, SFTP, SMB, WebDAV), the FTP server, the search for computers on your Wi-Fi, Play on a TV, the one-time AI model download, and the optional speech model for Dialogue isolation plus |
+| Audio settings | So music can go unchanged to a USB sound device |
+| Notifications, foreground service | Progress of copy, move and backup jobs, music playback, a video’s sound when you leave it playing, and the FTP server. From Android 15, Android stops a job after 6 hours a day in the background and Ordo shows a notification; opening Ordo resets the clock |
 
 ## Build
 

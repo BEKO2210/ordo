@@ -7,7 +7,7 @@
     <string name="video_network_error_missing">Dieses Video liegt nicht mehr auf dem Server.</string>
     <string name="video_library_network">Netzwerk</string>
     <string name="video_library_network_empty">Keine Videos in deinen Server-Lesezeichen.</string>
-    <string name="video_cast_privacy">Ordo teilt nur dieses Video und seine Untertitel, nur mit diesem Fernseher und nur, solange es läuft. Nichts verlässt dein WLAN.</string>
+    <string name="video_cast_privacy">Ordo schickt diesem Fernseher dieses Video, die Untertitel, wenn welche da sind, und den Titel. Nur dieser Fernseher, und nur solange es läuft.</string>
     <string name="video_cast_no_screen">%1$s hat keinen Bildschirm. Wähle einen Fernseher.</string>
     <string name="video_cast_format_unsupported">Fernseher können %1$s-Videos nicht abspielen. MP4, WebM und MKV gehen.</string>
     <string name="video_cast_error_format">Der Fernseher kann dieses Video nicht abspielen. Versuch ein anderes Format oder schau es hier.</string>

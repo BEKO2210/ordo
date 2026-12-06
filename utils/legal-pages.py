@@ -10,10 +10,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / 'app/src/main/res'
-# (values directory, language, imprint page, privacy page, other language, back label)
+# (values directory, language, imprint page, privacy page, other language, home label, home href)
 LOCALES = [
-    ('values-de', 'de', 'impressum.html', 'datenschutz.html', 'English', 'Startseite'),
-    ('values', 'en', 'imprint.html', 'privacy.html', 'Deutsch', 'Home'),
+    ('values-de', 'de', 'impressum.html', 'datenschutz.html', 'English', 'Startseite', './'),
+    ('values', 'en', 'imprint.html', 'privacy.html', 'Deutsch', 'Home', 'en/'),
 ]
 LINK = re.compile(r'(https?://[^\s<]+|[\w.+-]+@[\w-]+\.[\w.-]+)')
 
@@ -52,6 +52,7 @@ def page(language, title, sections, nav):
     content = '\n'.join(f'<section>\n<h2>{html.escape(heading)}</h2>\n{body(text)}\n</section>'
                         for heading, text in sections)
     links = ' '.join(f'<a href="{href}">{html.escape(label)}</a>' for href, label in nav)
+    home_href = nav[0][0]
     return f'''<!doctype html>
 <html lang="{language}">
 <head>
@@ -63,7 +64,7 @@ def page(language, title, sections, nav):
 </head>
 <body>
 <header>
-<a class="brand" href="./"><img src="icon/play-store-icon.png" alt="" width="40" height="40">Ordo</a>
+<a class="brand" href="{home_href}"><img src="icon/play-store-icon.png" alt="" width="40" height="40">Ordo</a>
 <nav>{links}</nav>
 </header>
 <main>
@@ -77,10 +78,10 @@ def page(language, title, sections, nav):
 
 def main():
     pages = {}
-    for directory, language, imprint, privacy, _, _ in LOCALES:
+    for directory, language, imprint, privacy, _, _, _ in LOCALES:
         strings, arrays = read(directory)
         pages[language] = (strings, arrays, imprint, privacy)
-    for index, (directory, language, imprint, privacy, other_label, home) in enumerate(LOCALES):
+    for index, (directory, language, imprint, privacy, other_label, home, home_href) in enumerate(LOCALES):
         strings, arrays, _, _ = pages[language]
         _, _, other_imprint, other_privacy = pages[LOCALES[1 - index][1]]
         for kind, file, other in (('imprint', imprint, other_imprint),
@@ -88,7 +89,7 @@ def main():
             titles = arrays[f'legal_{kind}_titles']
             texts = arrays[f'legal_{kind}_texts']
             assert len(titles) == len(texts), (directory, kind)
-            nav = [('./', home), (imprint, strings['legal_imprint_title']),
+            nav = [(home_href, home), (imprint, strings['legal_imprint_title']),
                    (privacy, strings['legal_privacy_title']), (other, other_label)]
             (ROOT / 'docs' / file).write_text(
                 page(language, strings[f'legal_{kind}_title'], zip(titles, texts), nav),

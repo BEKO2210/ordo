@@ -10,7 +10,7 @@
 
 <p align="center">
   Kostenlos und Open Source. Dateien, Musik, Videos, Speicheranalyse, Tresor und Sicherung in einer App.<br>
-  Keine Werbung, kein Tracking, nichts verlässt dein Gerät.
+  Keine Werbung, kein Tracking. Deine Dateien bleiben auf dem Gerät, außer du spielst eine auf dem Fernseher, schickst sie an einen Server, den du selbst eingetragen hast, oder lässt den eingebauten FTP-Server eingeschaltet.
 </p>
 
 <p align="center">
@@ -177,7 +177,7 @@ Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): 
 
 ### Privat von Grund auf
 
-- Keine Werbung, keine Tracker, keine Analyse; ins Netz nur für Server, die du hinzufügst, und einmal für das KI-Modell
+- Keine Werbung, keine Tracker, keine Analyse. Ins Netz nur für Server, die du hinzufügst, für den eingebauten FTP-Server, für die Suche nach Computern im WLAN, für „Auf Fernseher abspielen“, einmal für das KI-Modell, einmal, wenn du das optionale Stimmmodell für „Dialog freistellen plus“ lädst, und wenn du bei einem Foto oder Video auf „Adresse anzeigen“ tippst
 - Open Source unter GPL-3.0, aufgebaut auf [Material Files](https://github.com/zhanghai/MaterialFiles)
 
 Alle Bilder oben stammen aus `utils/readme-shots.sh`, aufgenommen im Android-16-Emulator, nur mit Beispieldaten.
@@ -351,11 +351,13 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
   Kopfhörer-Korrektur für 500 Modelle aus AutoEq, siehe [docs/KOPFHOERER.md](docs/KOPFHOERER.md). Jede Karte im unteren Klang-Blatt
   zeigt ein kleines lebendiges Bild davon, was sie tut; es steht still, wenn Ordos Animationen aus sind
 - „Abspielen auf …“ im Player öffnet die Ausgabe-Auswahl von Android: Bluetooth-Kopfhörer und -Lautsprecher, Kabel und
-  Cast-Geräte, ohne Google-Dienste (ab Android 11; auf Android 6–10 öffnen sich die Bluetooth-Einstellungen)
+  Cast-Geräte, ohne Google-Dienste (ab Android 11; auf Android 7–10 öffnen sich die Bluetooth-Einstellungen)
 - „Auf Fernseher abspielen“ streamt deine Musik an einen Chromecast oder Google TV im selben WLAN, mit Ordos eigenem
   Sender und ohne Google-Dienste: Benachrichtigung, Sperrbildschirm und Lautstärketasten steuern dann den Fernseher.
-  Ordo gibt nur den laufenden Titel frei, unter einer Zufallsadresse, nur für diesen Fernseher und nur solange er
-  läuft; Klangeffekte bleiben auf dem Handy. Siehe [docs/AUDIO-PLAYER.md](docs/AUDIO-PLAYER.md#streaming-an-chromecast-und-google-tv).
+  Ordo schickt diesem Fernseher das Lied, das Cover, wenn eines da ist, und den Titel (den Dateinamen, wenn die Datei
+  keinen hat), dazu Interpret, Album und Titelnummer, wenn die Datei sie hat, unter einer Zufallsadresse, nur an
+  diesen Fernseher und nur solange er läuft. Keine weiteren Dateien. Klangeffekte bleiben auf dem Handy. Siehe
+  [docs/AUDIO-PLAYER.md](docs/AUDIO-PLAYER.md#streaming-an-chromecast-und-google-tv).
   Fernseher und Receiver per DLNA sind geplant, siehe [docs/STREAMING-RECHERCHE.md](docs/STREAMING-RECHERCHE.md)
 - Ordo Musik als eigene Musik-App mit eigener Karte in den Letzten Apps: deine ganze Musik in den Reitern Titel,
   Alben, Interpreten und Ordner, mit großem Titel, der beim Scrollen in die Leiste wandert, Suche, „Alle zufällig“,
@@ -499,9 +501,15 @@ Sicherheitslücken bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.
 
 ## Datenschutz
 
-Ordo sammelt keine Daten. Keine Werbung, keine Tracker, keine Analyse. Die App verbindet sich nur mit dem Netz,
-wenn du selbst einen Server einrichtest, und einmalig für den Download des KI-Modells, wenn du KI-Befehle
-einrichtest.
+Ordo zeigt keine Werbung, keine Tracker und keine Analyse und schickt deine Dateien nicht an den Entwickler.
+Deine Dateien bleiben auf dem Gerät, außer du spielst eine auf dem Fernseher, schickst sie an einen Server, den
+du eingetragen hast, oder lässt den eingebauten FTP-Server eingeschaltet. Die App verbindet sich nur mit dem Netz,
+wenn du es selbst auslöst: Du trägst einen Server ein, du lässt den FTP-Server an, du suchst nach Computern im
+WLAN (Ordo fragt jede Adresse im Heimnetz), du öffnest „Auf Fernseher abspielen“ (Ordo sucht einen Fernseher, und
+nur der ausgewählte bekommt Titel oder Video, Cover oder Untertitel und den Titel), du richtest KI-Befehle ein
+(einmal der Download des Sprachmodells), du tippst im Videoplayer bei „Dialog freistellen plus“ auf „Laden“
+(einmal der Download eines kleinen Stimmmodells; Android hängt die Android-Version und das Modell des Handys an
+diese Anfrage), oder du tippst bei einem Foto oder Video auf „Adresse anzeigen“.
 
 - [Datenschutzerklärung](https://beko2210.github.io/ordo/datenschutz.html) ([English](https://beko2210.github.io/ordo/privacy.html))
 - [Impressum](https://beko2210.github.io/ordo/impressum.html) ([Legal notice](https://beko2210.github.io/ordo/imprint.html))
@@ -515,8 +523,9 @@ Dieselben Texte stehen in der App unter **Menü → Impressum & Datenschutz**.
 | Zugriff auf alle Dateien | Ein Dateimanager muss die Dateien lesen und ändern können, die du mit ihm öffnest |
 | Installierte Apps | App-Verwaltung |
 | Pakete installieren und löschen | APK-Dateien installieren und Apps deinstallieren, wenn du es willst |
-| Netzwerk | Nur für Server, die du hinzufügst (FTP, SFTP, SMB, WebDAV), den FTP-Server und den einmaligen Download des KI-Modells |
-| Benachrichtigungen, Vordergrunddienst | Fortschritt beim Kopieren, Verschieben und Sichern. Ab Android 15 stoppt Android einen Auftrag nach 6 Stunden pro Tag im Hintergrund, Ordo meldet das per Benachrichtigung; Ordo öffnen setzt die Zeit zurück |
+| Netzwerk | Server, die du hinzufügst (FTP, SFTP, SMB, WebDAV), der FTP-Server, die Suche nach Computern im WLAN, „Auf Fernseher abspielen“, der einmalige Download des KI-Modells und das optionale Stimmmodell für „Dialog freistellen plus“ |
+| Audioeinstellungen | Damit die Musik unverändert an ein USB-Gerät gehen kann |
+| Benachrichtigungen, Vordergrunddienst | Fortschritt beim Kopieren, Verschieben und Sichern, Musikwiedergabe, der Ton eines Videos, das du weiterlaufen lässt, und der FTP-Server. Ab Android 15 stoppt Android einen Auftrag nach 6 Stunden pro Tag im Hintergrund, Ordo meldet das per Benachrichtigung; Ordo öffnen setzt die Zeit zurück |
 
 ## Bauen
 

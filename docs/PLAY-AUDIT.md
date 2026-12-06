@@ -120,7 +120,7 @@ Video: Menü → FTP-Server → Einschalten → Benachrichtigung mit Adresse und
 - `INSTALL_SHORTCUT`: Ordner-Verknüpfung auf dem Startbildschirm. Nötig für Android 7 (`minSdk 24`), ab Android 8
   ersetzt `ShortcutManagerCompat` sie.
 - `POST_NOTIFICATIONS`: ab Android 13 zur Laufzeit erfragt, mit Begründungsdialog (`FileListFragment`).
-- `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `WAKE_LOCK`: eigene Server, FTP-Server, KI-Modell-Download.
+- `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `WAKE_LOCK`: eigene Server, FTP-Server, SMB-Suche, „Auf Fernseher abspielen“, KI-Modell, Stimmmodell. Der Stand der Formularfragen steht in [PLAY-DATENSICHERHEIT.md](PLAY-DATENSICHERHEIT.md).
 - `WRITE_EXTERNAL_STORAGE`: nur bis Android 12L (`maxSdkVersion 32`).
 
 ## F. Datensicherheit (Data safety)
@@ -129,25 +129,10 @@ Ort: Play Console → App-Inhalte → Datensicherheit. Antworten:
 
 | Frage | Antwort |
 | --- | --- |
-| Erhebt oder teilt die App erforderliche Nutzerdaten? | **Nein** |
-| Link zur Datenschutzerklärung | `https://beko2210.github.io/ordo/datenschutz.html` (am 15.11.2026 erreichbar, HTTP 200) |
+| Erhebt oder teilt die App erforderliche Nutzerdaten? | **Offen.** Nicht hier entscheiden. Was das Gerät verlässt, und welche Formularfragen der Inhaber selbst gegen die FAQ prüft, steht in [PLAY-DATENSICHERHEIT.md](PLAY-DATENSICHERHEIT.md) |
+| Link zur Datenschutzerklärung | `https://beko2210.github.io/ordo/datenschutz.html`. Ob die veröffentlichte Seite denselben Stand wie `legal.xml` hat, ist hier nicht erneut geöffnet worden |
 
-Begründung, an den Definitionen von [Google](https://support.google.com/googleplay/android-developer/answer/10787469)
-gemessen (gelesen am 15.11.2026):
-
-- Kein eigener Server, kein Analyse-, Absturz- oder Werbe-SDK (`app/build.gradle`), kein Konto. Der Firebase-Startdienst
-  ist im Manifest entfernt.
-- Dateien, App-Liste, Einstellungen und Server-Zugänge werden nur auf dem Gerät verarbeitet. Das zählt nicht als Erhebung.
-- Kopieren auf eigene Server, Teilen mit anderen Apps und das Backup über die Dateiauswahl startet der Nutzer selbst und
-  rechnet damit. Google nimmt solche Übertragungen ausdrücklich aus.
-- KI-Modell: Ordo lädt eine feste Datei von Hugging Face, erst wenn der Nutzer die KI einrichtet. Ordo sendet dabei keine
-  Nutzerdaten und wertet die IP-Adresse nicht aus. Google verlangt eine IP-Angabe nur, wenn die App sie selbst erhebt,
-  etwa für den Standort.
-
-Englischer Kurztext, falls die Konsole eine Erklärung erlaubt:
-```
-Ordo has no server, no account, no ads and no analytics. Files, the app list and settings are processed only on the device. Transfers happen only when the user copies files to their own server or shares them with another app.
-```
+Die frühere Antwort „Nein“ und der Satz, der Modell-Download enthalte keine Nutzerdaten, gelten nicht mehr. Der Download öffnet eine Verbindung; die IP-Adresse sieht der antwortende Rechner, und `DialogModel` setzt keinen eigenen `User-Agent`. Ob das Formular das zählt, ist die offene Frage in `PLAY-DATENSICHERHEIT.md`. Maßstab bleibt [10787469](https://support.google.com/googleplay/android-developer/answer/10787469), gelesen am 15.11.2026; der Antworttext der IP-Frage war im abgerufenen Inhalt nicht enthalten.
 
 ## G. Datenschutzerklärung: ok
 
@@ -196,4 +181,4 @@ Formulare A und B. Die Texte und Bilder von Material Files sind entfernt. Datens
 - Das zusammengeführte Manifest des Release-Bundles (geprüft wurde der Beta-Build mit gleichem Quellstand).
 - Welche Daten der Android-Geocoder genau an Google sendet.
 - Die Adressabfrage auf einem Gerät: nur Build und Unit-Tests, kein Gerätelauf.
-- Die Antwort-Schalter der Data-safety-Seite nach „Nein“. Geprüft ist nur die Regel.
+- Die Antwort-Schalter der Data-safety-Seite. Die Frage, ob die App Daten erhebt, ist offen, siehe [PLAY-DATENSICHERHEIT.md](PLAY-DATENSICHERHEIT.md).

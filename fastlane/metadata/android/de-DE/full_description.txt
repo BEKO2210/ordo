@@ -47,10 +47,10 @@ Für Profis
 • Root- und Shizuku-Zugriff, Linux-Rechte, symbolische Links und SELinux-Kontext
 
 Deine Daten
-Ordo sammelt keine Daten. Keine Werbung, keine Tracker, keine Analyse. Die App geht nur online, wenn du dich mit einem selbst eingerichteten Server verbindest, auf einen Fernseher streamst oder ein optionales KI-Modell lädst.
+Keine Werbung, keine Tracker, keine Analyse. Dateien bleiben auf dem Gerät, außer Fernseher, dein Server oder der FTP-Server. Ins Netz nur auf deine Anforderung: auch Computersuche, KI-Modell, Stimmmodell und Adresssuche.
 
 Warum Ordo Zugriff auf alle Dateien braucht
-Ein Dateimanager muss die Dateien lesen und ändern können, die du mit ihm öffnest. Ordo schickt deine Dateien nirgendwohin – außer du kopierst sie selbst auf einen Server oder teilst sie.
+Ein Dateimanager muss die Dateien lesen und ändern können, die du mit ihm öffnest. An den Entwickler gehen sie nicht. Weg gehen sie bei Server, FTP-Server, Teilen und Fernseher.
 
 Open Source
 Ordo ist freie Software unter der GNU GPL 3.0 und baut auf Material Files von Hai Zhang auf. Quellcode: https://github.com/BEKO2210/ordo
