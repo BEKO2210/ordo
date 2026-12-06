@@ -243,7 +243,7 @@ if [ -n "$LAST" ]; then
         "[ \"\$($VERSION)\" != \"$LAST\" ]" \
         "versionName und versionCode in app/build.gradle hochzählen (Fix x.y.Z, Funktionen x.Y.0)."
     cell "Nach v$LAST: beide READMEs nennen die neue Version" \
-        "v=\$($VERSION); [ \"\$v\" != \"$LAST\" ] && grep -q \"(version \$v)\" README.md && grep -q \"(Version \$v)\" README.de.md" \
+        "v=\$($VERSION); [ \"\$v\" != \"$LAST\" ] && grep -Fq \"Current version \$v \" README.md && grep -Fq \"Aktuelle Version \$v \" README.de.md" \
         "README.md und README.de.md mitziehen; DocsConsistencyTest prüft es beim Bauen." \
         "Nach v$LAST: nächste Version hat eine eigene Nummer"
     cell "Nach v$LAST: neue Version veröffentlicht" \

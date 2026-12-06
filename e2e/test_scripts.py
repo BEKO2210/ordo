@@ -240,5 +240,51 @@ class BuildAndSurroundChecks(unittest.TestCase):
         self.assertEqual("SKIP: needs a debug build\n", result.stdout)
 
 
+def run_sh_lists(text):
+    """The three lists of run.sh: (default, write, not_in_runner), each a list of names."""
+    import re
+    text = "\n".join(re.sub(r"(^|\s)#.*", "", line) for line in text.replace("\\\n", " ").split("\n"))
+    default = re.findall(r'^tests="([^"]*)"', text, re.M)
+    write = re.findall(r'^\[ "\$write" = 1 \] && tests="\$tests ([^"]*)"', text, re.M)
+    skipped = re.findall(r'^not_in_runner="([^"]*)"', text, re.M)
+    return [" ".join(found).split() for found in (default, write, skipped)]
+
+
+def suites_of(directory):
+    return {
+        f[:-3] for f in os.listdir(directory)
+        if f.endswith(".sh") and os.path.isfile(os.path.join(directory, f)) and os.access(os.path.join(directory, f), os.X_OK)
+    } - {"lib", "preflight", "selftest", "run", "farm"}
+
+
+class RunnerLists(unittest.TestCase):
+    def test_every_suite_is_in_one_list_of_run_sh(self):
+        lists = run_sh_lists(open(os.path.join(HERE, "run.sh")).read())
+        listed = [name for names in lists for name in names]
+        suites = suites_of(HERE)
+        self.assertEqual([], sorted(suites - set(listed)), "suite in none of the lists of run.sh")
+        self.assertEqual([], sorted(set(listed) - suites), "run.sh lists a suite that does not exist")
+        self.assertEqual([], sorted({n for n in listed if listed.count(n) > 1}), "suite in more than one list")
+
+    def test_reader_handles_comments_continuations_and_several_statements(self):
+        text = (
+            '# tests="$tests commented"\n'
+            'tests="a b"  # trailing\n'
+            '[ "$write" = 1 ] && tests="$tests c \\\n d"\n'
+            '[ "$write" = 1 ] && tests="$tests e"\n'
+            'not_in_runner="f"\n'
+        )
+        self.assertEqual([["a", "b"], ["c", "d", "e"], ["f"]], run_sh_lists(text))
+
+    def test_only_executable_regular_sh_files_are_suites(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, mode in (("a.sh", 0o755), ("helper.sh", 0o644), ("lib.sh", 0o755)):
+                with open(os.path.join(d, name), "w") as out:
+                    out.write("#!/bin/bash\n")
+                os.chmod(os.path.join(d, name), mode)
+            os.mkdir(os.path.join(d, "dir.sh"))
+            self.assertEqual({"a"}, suites_of(d))
+
+
 if __name__ == "__main__":
     unittest.main()

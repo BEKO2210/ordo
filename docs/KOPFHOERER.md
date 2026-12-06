@@ -1,6 +1,6 @@
 # Kopfhörer-Paket (Ordo Musik und Ordo Video)
 
-Stand 20.11.2026, Branch `feat/headphones`. Drei Stufen ohne KI/ML in der gemeinsamen Klang-Kette, Code in
+Stand 20.11.2026, auf main. Drei Stufen ohne KI/ML in der gemeinsamen Klang-Kette, Code in
 `player/headphones/`, Bedienung im Blatt **Kopfhörer** (Klang › Kopfhörer, in Musik und Video gleich). Keine
 Schieberegler: Schalter, drei gleich breite Segmente, eine Suchliste mit 48-dp-Zeilen. Alle Stufen sind ab Werk aus.
 
@@ -61,7 +61,7 @@ Schieberegler: Schalter, drei gleich breite Segmente, eine Suchliste mit 48-dp-Z
   (`autoeq_presets.json`, gzip 32 897), gebaut mit `tools/headphones/pick.py`, `fetch.py`, `build_autoeq.py`.
 - **Anwendung:** Vorverstärkung plus 10 RBJ-Biquads (doppelte Genauigkeit) als letzte Stufe vor dem Limiter
   (`HeadphoneEqStage`), nur mit Kopfhörer. Gemessen: Pegel bei 1 kHz = Vorverstärkung + Summe der Filtergänge ±0,1 dB.
-  Ein Modellwechsel blendet in 30 ms aus, tauscht die Filter und blendet wieder ein.
+  Ein Modellwechsel lässt altes und neues Modell nebeneinander laufen und blendet in 30 ms von dem einen auf das andere über, ohne Einbruch dazwischen.
 - **Suche:** ohne Groß/Klein, Akzente und Satzzeichen, jedes Wort muss vorkommen, auch zusammengeschrieben („hd650“
   findet „Sennheiser HD 650“); höchstens 30 Treffer werden gezeigt.
 
@@ -97,8 +97,10 @@ Spatializer-Weiche mit Raumklang-Handys, CPU auf schwachem ARM (W90). Kein Gerä
   hätte „aus = bitgleich wie vorher“ gebrochen.
 - Ein Modellwechsel der Korrektur und der erste Raumklang-Puffer eines Formats legen ihre Filter auf dem Audio-Thread
   an (einmal je Wechsel, < 1 ms, nicht gemessen auf ARM).
-- „Kopfhörer verbunden“ heißt wie beim Crossfeed: ein Kopfhörer ist angeschlossen, nicht der tatsächlich geroutete
-  Ausgang. Die Spatializer-Weiche fragt auch für Musik mit Film-Attributen.
+- „Kopfhörer verbunden“ fragt ab Android 13 nach dem Gerät, auf das Medien geleitet werden; ein angeschlossener, aber
+  nicht benutzter Kopfhörer zählt nicht. Unter Android 13 oder bei unbekannter Route zählt
+  irgendein angeschlossener Kopfhörer, nicht der tatsächlich geroutete Ausgang. Dieselbe Abfrage (`HeadphoneOutput.headphones`)
+  gilt für den Crossfeed und alle Kopfhörer-Stufen. Die Spatializer-Weiche fragt auch für Musik mit Film-Attributen.
 
 ## Quellen
 

@@ -7,8 +7,13 @@
 cd "$(dirname "$0")" || exit 1
 write=0; [ "${1:-}" = "--write" ] && { write=1; shift; }
 serial=${1:?usage: e2e/run.sh [--write] <adb serial>}
-tests="first-run smoke settings-visual settings-search category-search back-navigation bars-replay home-header header-position home-pull drawer selection-more tablet-landscape analysis ai-show-guard documents-provider a11y-scan"
-[ "$write" = 1 ] && tests="$tests stress-delete backup-restore copy-unreadable home-auto-refresh recent-delete audio-player cast klang klang-landscape klang-stress music-formats music-library mini-player-home launcher-icons icon-colors ai-show pick-file no-midword-breaks player-seek player-stage2 video-player video-network video-sound video-dialog-isolate video-subtitles video-background video-library video-seek video-picture video-picture-adjust video-detailplus video-menus sheets-polish copy-replace ftp-server-fd video-notification ftp-server-defaults backup-self-include vault-secure-flag text-editor-atomic-save back-from-quick-access trash-alias delete-permanent-setting extract-open-with folder-color"
+tests="first-run smoke settings-visual settings-search category-search back-navigation bars-replay home-header header-position home-pull drawer selection-more tablet-landscape analysis ai-show-guard ai-sheet-handle documents-provider a11y-scan"
+[ "$write" = 1 ] && tests="$tests stress-delete backup-restore copy-unreadable home-auto-refresh recent-delete audio-player cast klang klang-landscape klang-stress music-formats music-library mini-player-home launcher-icons icon-colors ai-show pick-file no-midword-breaks player-seek player-stage2 video-player video-network video-sound video-dialog-isolate video-subtitles video-background video-library video-seek video-picture video-picture-adjust video-detailplus video-menus sheets-polish copy-replace ftp-server-fd video-notification ftp-server-defaults backup-self-include vault-secure-flag text-editor-atomic-save back-from-quick-access trash-alias delete-permanent-setting extract-open-with folder-color ai-preview-setting image-viewer vault-no-plaintext video-crawl"
+# Not in the runner (selftest.sh fails for a suite in none of the three lists):
+#   ai-guarded, ai-real  need the pinned 4B model pushed from the host (MODEL=) on an emulator with a debug build; minutes of CPU per answer
+#   monkey               twenty minutes of random input; only through FARM_NIGHT=1 e2e/farm.sh
+#   filejob-safety       force-stops the app in the middle of file jobs; only through FARM_NIGHT=1 (or E2E_FILEJOB=1 alone)
+not_in_runner="ai-guarded ai-real monkey filejob-safety"
 failed=0
 for t in $tests; do
     echo "== $t"

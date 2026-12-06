@@ -1,5 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
+# farm: orient=once timeout=1800
 # Ordo Video crawler (owner, 20.11.2026: "press every button, also rotate, plug in"), WRITES: creates
 # /storage/emulated/0/ordo-e2e-crawl with a 10-min clip and a subtitle file made by ffmpeg and removes it again.
 # Runs video-crawl.py in portrait and in landscape: every clickable and long-clickable control of the library, its
