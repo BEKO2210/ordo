@@ -6,7 +6,7 @@
 package me.zhanghai.android.files.filelist
 
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.util.asFileNameOrNull
+import me.zhanghai.android.files.util.isValidNewFileName
 
 abstract class FileNameDialogFragment : NameDialogFragment() {
     override val listener: Listener
@@ -20,7 +20,7 @@ abstract class FileNameDialogFragment : NameDialogFragment() {
             binding.nameLayout.error = getString(R.string.file_name_error_empty)
             return false
         }
-        if (name.asFileNameOrNull() == null) {
+        if (!name.isValidNewFileName) {
             binding.nameLayout.error = getString(R.string.file_name_error_invalid)
             return false
         }

@@ -21,7 +21,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CreateArchiveDialogBinding
 import me.zhanghai.android.files.databinding.NameDialogNameIncludeBinding
 import me.zhanghai.android.files.util.ParcelableArgs
-import me.zhanghai.android.files.util.asFileNameOrNull
+import me.zhanghai.android.files.util.isValidNewFileName
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.setTextWithSelection
@@ -78,7 +78,7 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
             binding.nameLayout.error = getString(R.string.file_name_error_empty)
             return false
         }
-        if (name.asFileNameOrNull() == null) {
+        if (!name.isValidNewFileName) {
             binding.nameLayout.error = getString(R.string.file_name_error_invalid)
             return false
         }

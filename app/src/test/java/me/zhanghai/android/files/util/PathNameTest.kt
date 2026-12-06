@@ -5,16 +5,19 @@
 
 package me.zhanghai.android.files.util
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PathNameTest {
     @Test
-    fun fileNameIsLimitedTo255Utf8Bytes() {
-        assertNotNull("a".repeat(255).asFileNameOrNull())
-        assertNull("a".repeat(256).asFileNameOrNull())
-        assertNotNull(("ä".repeat(127) + "a").asFileNameOrNull())
-        assertNull("ä".repeat(128).asFileNameOrNull())
+    fun newFileNameIsLimitedTo255Utf8Bytes() {
+        assertTrue("a".repeat(255).isValidNewFileName)
+        assertFalse("a".repeat(256).isValidNewFileName)
+        // Existing long names elsewhere (e.g. on a server) still parse.
+        assertNotNull("a".repeat(256).asFileNameOrNull())
+        assertTrue(("ä".repeat(127) + "a").isValidNewFileName)
+        assertFalse("ä".repeat(128).isValidNewFileName)
     }
 }

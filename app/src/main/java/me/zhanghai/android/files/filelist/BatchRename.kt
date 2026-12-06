@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.filelist
 
-import me.zhanghai.android.files.util.asFileNameOrNull
+import me.zhanghai.android.files.util.isValidNewFileName
 
 object BatchRename {
     enum class Conflict { INVALID, EXISTS }
@@ -14,7 +14,7 @@ object BatchRename {
     // in the folder (even as another selected file) would fail halfway or move the file elsewhere.
     fun conflict(renames: List<Pair<String, String>>, exists: (String) -> Boolean): Conflict? {
         for ((old, new) in renames) {
-            if (new.asFileNameOrNull() == null) return Conflict.INVALID
+            if (!new.isValidNewFileName) return Conflict.INVALID
             if (new != old && exists(new)) return Conflict.EXISTS
         }
         return null
