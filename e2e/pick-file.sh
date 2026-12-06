@@ -6,14 +6,17 @@
 DIR=/storage/emulated/0/ordo-e2e-pick
 wake; grant
 a shell "rm -rf $DIR; mkdir -p $DIR"
-python3 - "$DIR" <<'PY' | a shell "cat > $DIR/upload-test.wav"
+wav=$(mktemp --suffix=.wav)
+python3 - "$wav" <<'PY'
 import struct, sys, io, wave
 buf = io.BytesIO()
 with wave.open(buf, "wb") as out:
     out.setnchannels(2); out.setsampwidth(2); out.setframerate(44100)
     out.writeframes(struct.pack("<hh", 0, 0) * 4410)
-sys.stdout.buffer.write(buf.getvalue())
+open(sys.argv[1], "wb").write(buf.getvalue())
 PY
+push_checked "$wav" "$DIR/upload-test.wav"; rc=$?; rm -f "$wav"
+[ $rc = 0 ] || exit 1
 # Revoked for the check below and given back at the end, whatever kind of device: a suite that came after this one
 # met the notification question on a real device (21.11.2026).
 had=$(a shell dumpsys package "$PKG" | grep -m1 -o "POST_NOTIFICATIONS: granted=true")

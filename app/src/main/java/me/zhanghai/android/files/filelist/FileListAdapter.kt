@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filelist
 
 import android.content.Context
+import android.os.Build
 import android.text.TextUtils
 import android.text.format.DateFormat
 import android.util.TypedValue
@@ -39,6 +40,7 @@ import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.isEncrypted
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.AnimatedListAdapter
 import me.zhanghai.android.files.ui.WordBreaks
@@ -288,6 +290,8 @@ class FileListAdapter(
         val hasPickOptions = pickOptions != null
         val isReadOnly = path.fileSystem.isReadOnly
         menu.findItem(R.id.action_folder_color).isVisible = file.canSetFolderColor
+        menu.findItem(R.id.action_create_shortcut).isVisible =
+            folderShortcutAvailable(path.isLinuxPath, isDirectory, Build.VERSION.SDK_INT)
         menu.findItem(R.id.action_cut).isVisible = !hasPickOptions && !isReadOnly
         menu.findItem(R.id.action_copy).isVisible = !hasPickOptions
         menu.findItem(R.id.action_move_to).isVisible =

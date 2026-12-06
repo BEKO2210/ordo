@@ -8,6 +8,7 @@
     ui.py SERIAL see TARGET [ID]   like has, but waits up to E2E_SEE seconds (default 5) for the node: the check right
                                    after an action, instead of a fixed sleep before `has`. Never negate it.
     ui.py SERIAL checked TEXT      exit 0 if the check box after the node with that text is ticked
+    ui.py SERIAL disabled TEXT     exit 0 if the node with that text is disabled
     ui.py SERIAL summary TITLE TEXT exit 0 if a preference row has that summary
     ui.py SERIAL visible ID        exit 0 if that view of the front activity's window is shown (fast; no popups/dialogs)
     ui.py SERIAL wait TARGET [S]   wait up to S seconds (default 10) for a node
@@ -244,6 +245,18 @@ elif command == "checked":
         (tag for tag in tags[start + 1:] if 'checkable="true"' in tag), ""
     )
     sys.exit(0 if 'checked="true"' in box else 1)
+elif command == "disabled":
+    nodes(fresh=True)
+    with open(DUMP) as f:
+        tags = re.findall(r"<node [^>]*>", f.read())
+    wanted = sys.argv[3].split("|")
+    matches = [tag for tag in tags if any(
+        value in wanted for value in (
+            html.unescape(re.search(r'text="([^"]*)"', tag).group(1)),
+            html.unescape(re.search(r'content-desc="([^"]*)"', tag).group(1))
+        )
+    )]
+    sys.exit(0 if matches and all('enabled="false"' in tag for tag in matches) else 1)
 elif command == "summary":
     # Preference title and summary are separate accessibility nodes. Keep the assertion tied to its row instead of
     # accepting an identical value (notably "Off") from another preference elsewhere on the screen.

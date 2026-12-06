@@ -143,7 +143,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         recentAdapter = RecentFileAdapter(
             onClick = { file ->
                 startActivitySafe(
-                    OpenFileActivity.createIntent(file.path, recentMimeType(file.path, file.mimeType))
+                    OpenFileActivity.createOwnIntent(file.path, recentMimeType(file.path, file.mimeType))
                 )
             },
             onLongClick = ::showRecentFileMenu

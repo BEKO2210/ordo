@@ -7,6 +7,10 @@
     </string-array>
     <string name="video_settings_pip">画中画</string>
     <string name="video_settings_pip_summary">播放视频时返回主屏幕，视频会在小窗口中继续播放</string>
+    <string name="video_settings_back_pip">返回时在小窗口中继续播放</string>
+    <string name="video_settings_back_pip_summary">返回时若视频正在播放，视频会在小窗口中继续播放</string>
+    <string name="video_settings_back_pip_unsupported">不可用：此设备不支持画中画</string>
+    <string name="video_settings_back_pip_denied">不可用：已在系统设置中为 Ordo 关闭画中画</string>
     <string name="video_background_channel">视频播放</string>
     <string name="video_player_pip">画中画</string>
     <string name="video_player_sleep_timer">睡眠定时器</string>

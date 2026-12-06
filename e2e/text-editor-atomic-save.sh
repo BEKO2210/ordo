@@ -39,8 +39,12 @@ free_kb() { a shell df -k /storage/emulated/0 | tail -1 | awk '{ print $4 }' | t
 
 wake; grant; a logcat -b crash -c
 a shell am force-stop "$PKG"
-a shell am start -W -a android.intent.action.VIEW -d "file://$FILE" -t text/plain \
-    -n "$PKG/me.zhanghai.android.files.viewer.text.TextEditorActivity" >/dev/null
+# A foreign file:// VIEW opens read-only, so the file is opened from Ordo's own list (the writable path).
+a shell am start -W -a android.intent.action.VIEW -t inode/directory \
+    -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" \
+    --es "$PKG.extra.PATH_URI" "file://$DIR" >/dev/null
+ui wait "ordo-e2e-note.txt" 10 >/dev/null
+ui tap "ordo-e2e-note.txt" >/dev/null
 check "the text editor opens" wait_on viewer.text.TextEditorActivity 8
 guard
 ui wait "textEdit" 10 >/dev/null

@@ -212,6 +212,8 @@
     <string name="file_install_apk_from_background_text">輕觸即可安裝</string>
     <string name="file_open_from_background_title_format">「%1$s」已可供開啟</string>
     <string name="file_open_from_background_text">輕觸即可開啟</string>
+    <string name="file_share_from_background_title_format">「%1$s」已可供分享</string>
+    <string name="file_share_from_background_text">輕觸即可分享</string>
     <string name="file_name_error_empty">檔案名稱不能為空</string>
     <string name="file_name_error_invalid">無效的檔案名稱</string>
     <string name="file_name_error_already_exists">已存在同名的檔案</string>
@@ -557,10 +559,12 @@
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">另存為</string>
     <string name="save_as_error">儲存時發生錯誤</string>
+    <string name="file_list_pick_private">Ordo 的私有檔案無法提供給其他應用程式</string>
     <string name="save_as_success_format">已將「%1$s」儲存到「%2$s」</string>
     <string name="text_editor_title">文字編輯器</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
+    <string name="text_editor_external_refused">Ordo 只會為其他應用程式開啟共用儲存空間中的檔案或由其他應用程式分享的內容。</string>
     <string name="text_editor_save_success">已儲存</string>
     <string name="text_editor_reload_message">你確定要重新載入嗎？對此文件未儲存的變更將遺失。</string>
     <string name="text_editor_encoding">編碼</string>
@@ -933,6 +937,8 @@
     <string name="audio_player_external_refused">Ordo 只播放其他應用程式共享的音訊。</string>
     <string name="audio_player_error">無法播放這首歌曲。</string>
     <string name="audio_player_connection_error">無法開啟播放器。</string>
+    <string name="music_resume_notice">從 %1$s 繼續播放</string>
+    <string name="music_resume_from_start">從頭開始</string>
     <string name="audio_sound_title">聲音</string>
     <string name="audio_sound_checking">正在檢查音效…</string>
     <string name="audio_sound_equalizer">均衡器</string>

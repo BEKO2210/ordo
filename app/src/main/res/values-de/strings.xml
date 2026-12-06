@@ -50,6 +50,7 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Keine passende Anwendung gefunden</string>
     <string name="file_open_unavailable">Diese Datei ist nicht mehr vorhanden</string>
+    <string name="file_list_pick_private">Private Dateien von Ordo lassen sich nicht an andere Apps weitergeben</string>
     <string name="open_settings">Einstellungen öffnen</string>
     <string name="shortcut_created">Verknüpfung erstellt</string>
 
@@ -238,6 +239,8 @@
     <string name="file_install_apk_from_background_text">Tippe zum Installieren</string>
     <string name="file_open_from_background_title_format">\"%1$s\" ist bereit zum Öffnen</string>
     <string name="file_open_from_background_text">Tippe zum Öffnen</string>
+    <string name="file_share_from_background_title_format">\"%1$s\" ist bereit zum Teilen</string>
+    <string name="file_share_from_background_text">Tippe zum Teilen</string>
     <string name="file_name_error_empty">Dateiname darf nicht leer sein</string>
     <string name="file_name_error_invalid">Ungültiger Dateiname</string>
     <string name="file_name_error_already_exists">Eine Datei mit diesem Namen existiert bereits</string>
@@ -602,6 +605,7 @@
     <string name="text_editor_title">Textbearbeitung</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
+    <string name="text_editor_external_refused">Ordo öffnet für andere Apps nur Dateien im gemeinsamen Speicher oder von einer anderen App freigegebene Inhalte.</string>
     <string name="text_editor_save_success">Gespeichert</string>
     <string name="text_editor_reload_message">Soll wirklich neu geladen werden? Alle nicht gespeicherten Änderungen gehen verloren.</string>
     <string name="text_editor_encoding">Kodierung</string>
@@ -997,6 +1001,8 @@
     <string name="audio_player_external_refused">Ordo spielt von anderen Apps nur freigegebene Audiodateien ab.</string>
     <string name="audio_player_error">Dieser Titel lässt sich nicht abspielen.</string>
     <string name="audio_player_connection_error">Der Player ließ sich nicht öffnen.</string>
+    <string name="music_resume_notice">Weiter bei %1$s</string>
+    <string name="music_resume_from_start">Von vorn</string>
     <string name="audio_sound_title">Klang</string>
     <string name="audio_sound_checking">Klangeffekte werden geprüft…</string>
     <string name="audio_sound_equalizer">Equalizer</string>

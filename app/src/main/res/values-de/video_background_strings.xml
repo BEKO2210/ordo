@@ -8,6 +8,10 @@
     </string-array>
     <string name="video_settings_pip">Bild-in-Bild</string>
     <string name="video_settings_pip_summary">Wechselst du zum Startbildschirm, läuft das Video in einem kleinen Fenster weiter</string>
+    <string name="video_settings_back_pip">Bei Zurück im kleinen Fenster weiterspielen</string>
+    <string name="video_settings_back_pip_summary">Gehst du zurück, während ein Video läuft, spielt es in einem kleinen Fenster weiter</string>
+    <string name="video_settings_back_pip_unsupported">Nicht verfügbar: Dieses Gerät unterstützt kein Bild-in-Bild</string>
+    <string name="video_settings_back_pip_denied">Nicht verfügbar: Bild-in-Bild ist für Ordo in den Systemeinstellungen ausgeschaltet</string>
     <string name="video_background_channel">Videowiedergabe</string>
     <string name="video_player_pip">Bild-in-Bild</string>
     <string name="video_player_sleep_timer">Schlaf-Timer</string>

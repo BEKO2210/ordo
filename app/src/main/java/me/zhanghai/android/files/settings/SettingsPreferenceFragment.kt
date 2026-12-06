@@ -50,6 +50,8 @@ import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.viewer.video.background.VideoBackground
+import me.zhanghai.android.files.viewer.video.background.VideoBackgroundRules.PipAvailability
 
 open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private var localePreference: LocalePreference? = null
@@ -431,6 +433,22 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             localePreference?.notifyChanged()
         }
         if (section == SettingsActivity.SECTION_AI) bindAiModel()
+        if (section == SettingsActivity.SECTION_VIDEO) bindVideoBackPip()
+    }
+
+    /** The "on Back" switch needs picture-in-picture; the user may switch it off for Ordo in the system settings. */
+    private fun bindVideoBackPip() {
+        val preference = preferenceScreen.findPreference<Preference>(getString(R.string.pref_key_video_back_pip))
+            ?: return
+        val availability = VideoBackground.pipAvailability(requireContext())
+        preference.isEnabled = availability == PipAvailability.AVAILABLE
+        preference.setSummary(
+            when (availability) {
+                PipAvailability.AVAILABLE -> R.string.video_settings_back_pip_summary
+                PipAvailability.UNSUPPORTED -> R.string.video_settings_back_pip_unsupported
+                PipAvailability.DISABLED_FOR_APP -> R.string.video_settings_back_pip_denied
+            }
+        )
     }
 
     companion object {

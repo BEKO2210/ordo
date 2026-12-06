@@ -2,6 +2,7 @@
 # Tests of the farm's own checks, against the real scripts (run: python3 -m unittest e2e/test_scripts.py, or
 # e2e/selftest.sh): the a11y scanner on dumps with planted defects, and logcheck.py on logcat with planted violations.
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -238,6 +239,85 @@ class BuildAndSurroundChecks(unittest.TestCase):
                                  '\necho "FAIL reached file creation"'], capture_output=True, text=True)
         self.assertEqual(0, result.returncode)
         self.assertEqual("SKIP: needs a debug build\n", result.stdout)
+
+
+# a() runs adb with < /dev/null, so anything piped or redirected into "a ..." never reaches the device (#266).
+STDIN_INTO_A = re.compile(r"(?:^\s*|[;&|{]\s*|\$\(\s*)a\s[^|;&]*<(?!\s*/dev/null)|(?<!\|)\|\s*a\s")
+
+
+def stdin_into_a(script):
+    """Lines of a script that feed input into a(); quoted text and comments are not looked at."""
+    hits = []
+    for number, line in enumerate(script.splitlines(), 1):
+        code = re.sub(r"'[^']*'|\"(?:[^\"\\\\]|\\\\.)*\"", "", line)
+        if not code.lstrip().startswith("#") and STDIN_INTO_A.search(code):
+            hits.append(number)
+    return hits
+
+
+class NoStdinIntoAdb(unittest.TestCase):
+    def test_every_script_is_free_of_input_into_a(self):
+        from pathlib import Path
+        found = [f"{p.name}:{n}" for p in sorted(Path(HERE).glob("*.sh")) for n in stdin_into_a(p.read_text())]
+        self.assertEqual([], found)
+
+    def test_the_forms_that_lost_data_are_found(self):
+        for line in ['a shell "run-as $PKG sh -c \'cat > $P\'" < "$tmp/p.xml"',
+                     'python3 - <<\'PY\' | a shell "cat > $DIR/x.wav"',
+                     'cat f | a shell "cat > x"', '    a shell "cat > x" < f', 'a shell cat <<< "x"', '[ -s f ] && a shell "cat > x" < f']:
+            self.assertEqual([1], stdin_into_a(line), line)
+
+    def test_harmless_forms_are_not_found(self):
+        for line in ['a shell "wc -c < $f" | tr -d "\\r"', 'x=$(a shell cat f) < /dev/null', 'read -r W H < <(screen_size)',
+                     'a() { "$ADB" -s "$S" "$@" < /dev/null; }', 'a exec-out screencap -p > "$1"', '# a shell x < y',
+                     'a shell dumpsys | grep -q x', 'read -r l t r b <<<"$x"; a shell input tap 1 2']:
+            self.assertEqual([], stdin_into_a(line), line)
+
+
+def run_sh_lists(text):
+    """The three lists of run.sh: (default, write, not_in_runner), each a list of names."""
+    import re
+    text = "\n".join(re.sub(r"(^|\s)#.*", "", line) for line in text.replace("\\\n", " ").split("\n"))
+    default = re.findall(r'^tests="([^"]*)"', text, re.M)
+    write = re.findall(r'^\[ "\$write" = 1 \] && tests="\$tests ([^"]*)"', text, re.M)
+    skipped = re.findall(r'^not_in_runner="([^"]*)"', text, re.M)
+    return [" ".join(found).split() for found in (default, write, skipped)]
+
+
+def suites_of(directory):
+    return {
+        f[:-3] for f in os.listdir(directory)
+        if f.endswith(".sh") and os.path.isfile(os.path.join(directory, f)) and os.access(os.path.join(directory, f), os.X_OK)
+    } - {"lib", "preflight", "selftest", "run", "farm"}
+
+
+class RunnerLists(unittest.TestCase):
+    def test_every_suite_is_in_one_list_of_run_sh(self):
+        lists = run_sh_lists(open(os.path.join(HERE, "run.sh")).read())
+        listed = [name for names in lists for name in names]
+        suites = suites_of(HERE)
+        self.assertEqual([], sorted(suites - set(listed)), "suite in none of the lists of run.sh")
+        self.assertEqual([], sorted(set(listed) - suites), "run.sh lists a suite that does not exist")
+        self.assertEqual([], sorted({n for n in listed if listed.count(n) > 1}), "suite in more than one list")
+
+    def test_reader_handles_comments_continuations_and_several_statements(self):
+        text = (
+            '# tests="$tests commented"\n'
+            'tests="a b"  # trailing\n'
+            '[ "$write" = 1 ] && tests="$tests c \\\n d"\n'
+            '[ "$write" = 1 ] && tests="$tests e"\n'
+            'not_in_runner="f"\n'
+        )
+        self.assertEqual([["a", "b"], ["c", "d", "e"], ["f"]], run_sh_lists(text))
+
+    def test_only_executable_regular_sh_files_are_suites(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, mode in (("a.sh", 0o755), ("helper.sh", 0o644), ("lib.sh", 0o755)):
+                with open(os.path.join(d, name), "w") as out:
+                    out.write("#!/bin/bash\n")
+                os.chmod(os.path.join(d, name), mode)
+            os.mkdir(os.path.join(d, "dir.sh"))
+            self.assertEqual({"a"}, suites_of(d))
 
 
 if __name__ == "__main__":

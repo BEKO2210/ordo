@@ -12,13 +12,15 @@ ROOTS="Stammverzeichnisse anzeigen|Show roots|Navigationsleiste öffnen|Open nav
 launch
 check "the provider is registered for the system picker" \
     bash -c "'$ADB' -s '$SERIAL' shell dumpsys package '$PKG' | grep -q '$AUTHORITY'"
-a shell am start -a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t '*/*' >/dev/null
+a shell am start -a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t "'*/*'" >/dev/null
 sleep 3
 E2E_TAP_ANY=1 ui tap "$ROOTS" >/dev/null 2>&1; sleep 1.5 # the system picker, opened by this test
 if ui has "Ordo|Ordo Dev"; then
     pass "the system picker lists Ordo as a place"
     E2E_TAP_ANY=1 ui tap "Ordo|Ordo Dev" >/dev/null
-    check "Ordo shows the bookmarks there" ui see "Screenshots|Bildschirmfotos"
+    # DocumentsUI opens a root that supports recents with its recent files ("Files from Ordo / Recent in Ordo").
+    check "Ordo's place opens in the picker" eventually 5 eval 'ui texts | grep -qE "^Ordo( Dev)?\|breadcrumb_text\|"'
+    check "it lists files" eventually 5 eval 'ui texts | grep -q "|title|"'
 else
     echo "SKIP the system picker lists Ordo (no all-files access or no existing bookmark folder on this device)"
 fi

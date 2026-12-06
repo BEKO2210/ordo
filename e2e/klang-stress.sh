@@ -13,7 +13,7 @@ RATE=${STRESS_RATE:-48000}
 tmp=$(mktemp -d)
 restore_prefs() {
     a shell am force-stop "$PKG"
-    [ -s "$tmp/prefs.xml" ] && a shell "run-as $PKG sh -c 'cat > $PREFS'" < "$tmp/prefs.xml"
+    [ -s "$tmp/prefs.xml" ] && { push_to_app "$tmp/prefs.xml" "$PREFS" || echo "FAIL the preferences could not be put back"; }
 }
 trap 'restore_prefs; a shell "rm -rf $DIR"; rm -rf "$tmp"' EXIT
 command -v ffmpeg >/dev/null || { echo "SKIP Klang stress (no ffmpeg on the host)"; exit 0; }
@@ -38,7 +38,7 @@ print(xml.replace("</map>", '    <string name="audio_player_sound_settings">' + 
                   + "</string>\n</map>", 1), end="")
 PY
 a shell "run-as $PKG mkdir -p shared_prefs"
-a shell "run-as $PKG sh -c 'cat > $PREFS'" < "$tmp/prefs-on.xml"
+push_to_app "$tmp/prefs-on.xml" "$PREFS" || { echo "ABORT: the preferences with every effect on did not arrive"; exit 1; }
 
 session_state() { a shell dumpsys media_session | grep -A25 "package=$PKG" | grep -m1 'state=PlaybackState' | grep -oE 'state=[A-Z_]+\(' | tr -d '(' | sed 's/state=//'; }
 wait_state() { local i; for i in 1 2 3 4 5 6 7 8 9 10; do [ "$(session_state)" = "$1" ] && return 0; sleep 0.5; done; return 1; }

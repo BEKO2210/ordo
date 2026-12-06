@@ -19,6 +19,9 @@ object VideoBackgroundPrefs {
         StringSettingLiveData(R.string.pref_key_video_background, R.string.pref_default_value_video_background)
     val PIP: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_video_pip, R.bool.pref_default_value_true)
+    /** "Keep playing in a small window on Back": Back in the player enters picture-in-picture (off by default). */
+    val BACK_PIP: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_video_back_pip, R.bool.pref_default_value_false)
 }
 
 /** When the video keeps going without its screen, and the picture-in-picture window's shape. Unit-tested. */
@@ -29,7 +32,7 @@ object VideoBackgroundRules {
 
     /**
      * On leaving the screen: only "Sound only" keeps a playing video going. Closing it, or closing its
-     * picture-in-picture window, always pauses. A Tresor video never outlives its screen.
+     * picture-in-picture window, always ends it. A Tresor video never outlives its screen.
      */
     fun keepsPlaying(
         setting: String, playing: Boolean, wasInPip: Boolean, finishing: Boolean, vault: Boolean = false
@@ -37,6 +40,26 @@ object VideoBackgroundRules {
 
     /** Home while playing goes to picture-in-picture when the device can and the setting is on. */
     fun entersPip(enabled: Boolean, supported: Boolean, playing: Boolean): Boolean = enabled && supported && playing
+
+    /** A window that was in picture-in-picture and is no longer there was dismissed. */
+    fun dismissedPip(wasInPip: Boolean, inPip: Boolean): Boolean = wasInPip && !inPip
+
+    /** Why picture-in-picture cannot be used on this device, for the "on Back" switch. */
+    enum class PipAvailability { AVAILABLE, UNSUPPORTED, DISABLED_FOR_APP }
+
+    fun pipAvailability(sdk: Int, hasFeature: Boolean, allowedForApp: Boolean): PipAvailability = when {
+        sdk < 26 || !hasFeature -> PipAvailability.UNSUPPORTED
+        !allowedForApp -> PipAvailability.DISABLED_FOR_APP
+        else -> PipAvailability.AVAILABLE
+    }
+
+    /**
+     * Back (after every other Back consumer passed) goes to picture-in-picture instead of closing, only while the
+     * video plays, the switch is on, the device and the user allow it and the screen is not in multi-window mode.
+     */
+    fun backEntersPip(
+        enabled: Boolean, availability: PipAvailability, playing: Boolean, multiWindow: Boolean
+    ): Boolean = enabled && availability == PipAvailability.AVAILABLE && playing && !multiWindow
 
     /**
      * Width and height of the window's aspect ratio, from the video's size and pixel shape, clamped to what Android

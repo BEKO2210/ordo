@@ -10,7 +10,7 @@
 
 <p align="center">
   Free and open source. Files, music, video, storage analysis, vault and backup in one app.<br>
-  No ads, no tracking, nothing leaves your device.
+  No ads, no tracking. Your files stay on your device, unless you play one on a TV, send it to a server you added, or leave the built-in FTP server on.
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.3"><img alt="release 1.0.3" src="https://img.shields.io/badge/release-1.0.3-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.4"><img alt="release 1.0.4" src="https://img.shields.io/badge/release-1.0.4-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,17 +37,17 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.0.3**
-> - Folder colors: choose a default color, or give single folders their own
-> - ZIP and other archives from another app: "Extract" in the "Open with" list
-> - A deleted file leaves the recent files on the home screen at once
-> - Faster start
+> **New in 1.0.4**
+> - Audiobooks and podcasts remember where you stopped, each file on its own, also after a restart
+> - Video: if you like, it keeps playing in a small window when you go back (Settings › Ordo Video)
+> - More protection: other apps can no longer reach Ordo's own data
+> - The privacy policy now says exactly when Ordo sends something
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.0.3 · [release v1.0.3](https://github.com/BEKO2210/ordo/releases/tag/v1.0.3) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.0.4 · [release v1.0.4](https://github.com/BEKO2210/ordo/releases/tag/v1.0.4) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
@@ -103,6 +103,7 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
 ### Ordo Music – a music app of its own
 
 - Music, audiobooks and podcasts in Songs, Albums, Artists, Playlists, Favorites and Folders, with search, “Shuffle all” and a mini player (the same bar shows on the home screen and in the file list while a song plays or is paused, with a close button that stops playback); additional folders can be included from Ordo Music’s settings even when Android does not classify their playable files as music
+- Audiobooks and podcasts keep their own position: every file that Android marks as an audiobook or podcast, or that is 20 minutes or longer, goes on where it stopped, also after other playback, a restart and a reboot, with a short “Continues at 1:23:45” and “From the beginning” when the resumed file is on screen; songs always start at the beginning; when the queue moves on by itself the next file starts at the beginning, and “Play” on the album or folder page of a book continues at the file saved last (the next one when that was finished)
 - A player that takes its colour from the cover, over a softly moving backdrop made from it, with a wavy seek bar that seeks when you tap it or hold and drag it, queue and background controls
 - Synced lyrics from a .lrc beside the song or embedded in it, swipe the cover to change songs, a queue you can reorder, and Ordo Music settings with “Colours from the cover”
 - Sound: a 10-band EQ you shape on the curve, presets, device effects, ReplayGain/R128, a fading sleep timer
@@ -177,7 +178,7 @@ What comes next is in the [living roadmap](docs/ROADMAP-LIVE.md): every goal has
 
 ### Private by design
 
-- No ads, no trackers, no analytics; the network only for servers you add and the one-time AI model download
+- No ads, no trackers, no analytics. The app uses the network only for servers you add, for the built-in FTP server, for the search for computers on your Wi-Fi, for Play on a TV, once for the AI model, once if you load the optional speech model for Dialogue isolation plus, and when you tap Show address on a photo or video that has a location
 - Open source under GPL-3.0, built on [Material Files](https://github.com/zhanghai/MaterialFiles)
 
 All pictures above come from `utils/readme-shots.sh` on the Android 16 emulator with sample data only.
@@ -354,10 +355,12 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
   AutoEq, see [docs/KOPFHOERER.md](docs/KOPFHOERER.md). Every card of the
   lower Sound sheet shows a small live picture of what it does; it holds still when Ordo’s animations are off
 - “Play on…” in the player opens Android’s output picker: Bluetooth headphones and speakers, wired and cast devices,
-  without Google services (Android 11 and later; Android 6–10 opens the Bluetooth settings)
+  without Google services (Android 11 and later; Android 7–10 opens the Bluetooth settings)
 - “Play on a TV” casts your music to a Chromecast or Google TV on the same Wi-Fi, with Ordo's own sender and no Google
-  services: the notification, the lock screen and the volume keys then control the TV. Ordo shares only the song that
-  is playing, under a random address, only with that TV and only while it plays; sound effects stay on the phone. See
+  services: the notification, the lock screen and the volume keys then control the TV. Ordo sends that TV the song,
+  its cover when there is one, and the title (the file name if there is none), plus artist, album and track number
+  when the file has them, under a random address, only to that TV and only while it plays. No other files. Sound
+  effects stay on the phone. See
   [docs/AUDIO-PLAYER.md](docs/AUDIO-PLAYER.md#streaming-an-chromecast-und-google-tv) (German). TVs and receivers via
   DLNA are planned, see [docs/STREAMING-RECHERCHE.md](docs/STREAMING-RECHERCHE.md) (German)
 - Ordo Music, a music app of its own with its own card in Recents: all your music in the tabs Songs, Albums, Artists
@@ -491,15 +494,23 @@ ready.
   folder. Anonymous login and writing stay off until you switch them on. If no password is set, one is generated.
   Transfers are unencrypted; the server screen says to use it only in trusted networks and to turn it off after use.
 - Extracting archives never writes outside the chosen folder, also not through links inside the archive.
-- Other apps can only ask Ordo to open files on shared storage, and only for reading.
+- Other apps can ask Ordo to open supported files on shared storage or a content URI shared by another app. The text editor
+  writes only after the user taps Save, back to that canonical shared-storage file or exact caller-provided URI. Ordo's own
+  providers and shared-storage `Android/data`, `Android/obb`, and `Android/media` folders are refused to external launches.
 - Test builds use the release configuration (R8, not debuggable, screenshots blocked in the vault).
 
 Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## Privacy
 
-Ordo collects no data. There are no ads, no trackers and no analytics. The app only connects to the network when
-you add a server yourself, and once to download the AI model if you set up AI commands.
+Ordo has no ads, no trackers and no analytics, and it does not send your files to the developer. Your files stay
+on your device, unless you play one on a TV, send it to a server you added, or leave the built-in FTP server on.
+The app connects to the network only when you ask it to: you add a server; you leave the FTP server on; you look
+for computers on your Wi-Fi (Ordo asks each address on your home network); you open Play on a TV (Ordo looks for a
+TV, and only the one you pick receives the song or video, its cover or subtitles, and the title); you set up AI
+commands (one download of the language model); you tap Load for Dialogue isolation plus (one download of a small
+speech model; Android adds the Android version and the phone model to that request); or you tap Show address on a
+photo or video that has a location.
 
 - [Privacy policy](https://beko2210.github.io/ordo/privacy.html) ([Deutsch](https://beko2210.github.io/ordo/datenschutz.html))
 - [Legal notice](https://beko2210.github.io/ordo/imprint.html) ([Impressum](https://beko2210.github.io/ordo/impressum.html))
@@ -513,8 +524,9 @@ The same texts are in the app under **Menu → Legal notice & privacy**.
 | All files access | A file manager has to read and change the files you open with it |
 | Installed apps | App manager |
 | Install and delete packages | Install APK files and uninstall apps when you ask for it |
-| Network | Only for servers you add (FTP, SFTP, SMB, WebDAV), the FTP server and the one-time AI model download |
-| Notifications, foreground service | Progress of copy, move and backup jobs. From Android 15, Android stops a job after 6 hours a day in the background and Ordo shows a notification; opening Ordo resets the clock |
+| Network | Servers you add (FTP, SFTP, SMB, WebDAV), the FTP server, the search for computers on your Wi-Fi, Play on a TV, the one-time AI model download, and the optional speech model for Dialogue isolation plus |
+| Audio settings | So music can go unchanged to a USB sound device |
+| Notifications, foreground service | Progress of copy, move and backup jobs, music playback, a video’s sound when you leave it playing, and the FTP server. From Android 15, Android stops a job after 6 hours a day in the background and Ordo shows a notification; opening Ordo resets the clock |
 
 ## Build
 
@@ -537,7 +549,7 @@ Run the unit tests with:
 ```
 
 <!-- AUTO:tests -->
-Device tests: 62 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 17 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 45 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `extract-open-with`, `folder-color`). Unit tests: 194 test classes in `app/src/test`.
+Device tests: 71 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 53 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `extract-open-with`, `folder-color`, `ai-preview-setting`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `text-editor-foreign-path`, `provider-confinement`). Unit tests: 201 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Roadmap

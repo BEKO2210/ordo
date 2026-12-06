@@ -25,6 +25,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.file.appPrivateUriRejected
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.isSupportedArchive
 
@@ -70,7 +71,8 @@ class ExtractViewModel : ViewModel() {
         val mime = intent.type
         displayName = ExtractOpen.displayName(uri?.lastPathSegment)
         _phase.value = Phase.Copying(displayName, 0, null)
-        launchWork { prepare(app, uri, mime) }
+        val granted = ExtractOpen.contentGranted(intent.flags)
+        launchWork { prepare(app, uri, mime, granted) }
     }
 
     fun restore(archivePath: String, cachePath: String?, name: String?, picker: Boolean, bytes: Long) {
@@ -163,7 +165,7 @@ class ExtractViewModel : ViewModel() {
         }
     }
 
-    private suspend fun prepare(app: Context, uri: Uri?, mime: String?): Phase {
+    private suspend fun prepare(app: Context, uri: Uri?, mime: String?, granted: Boolean): Phase {
         if (uri == null || mime?.asMimeTypeOrNull()?.isSupportedArchive != true) {
             return Phase.Failed(false)
         }
@@ -176,13 +178,15 @@ class ExtractViewModel : ViewModel() {
                     archive = Paths.get(canonical)
                     Phase.Pick(displayName)
                 }
-                ExtractKind.CONTENT -> prepareContent(app, uri)
+                ExtractKind.CONTENT ->
+                    if (granted) prepareContent(app, uri) else Phase.Failed(false)
                 ExtractKind.REJECT -> Phase.Failed(false)
             }
         }
     }
 
     private fun prepareContent(app: Context, uri: Uri): Phase {
+        if (app.appPrivateUriRejected(uri.toString(), allowOpenCache = true)) return Phase.Failed(false)
         val resolver = app.contentResolver
         var size: Long? = null
         runCatching {
