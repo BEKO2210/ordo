@@ -2808,7 +2808,8 @@ private fun validateExternalTextDescriptor(
     }
     val validationTarget = if (directory) "$target/.ordo-validation" else target
     if (allowExternalTextEditorTarget(
-            fileUri(validationTarget), storageRoots, emptySet(), canonicalize = { it }
+            fileUri(validationTarget), storageRoots, emptySet(), isTrash = { Trash.rootOf(it) == null },
+            canonicalize = { it }
         ) == null) {
         throw IOException("Opened external text $description left shared storage")
     }

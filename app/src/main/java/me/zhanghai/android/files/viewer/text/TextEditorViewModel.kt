@@ -27,6 +27,7 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.provider.common.readAllBytes
 import me.zhanghai.android.files.provider.common.size
+import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
 import me.zhanghai.android.files.util.isFinished
@@ -204,7 +205,7 @@ class TextEditorViewModel(
                 throw IOException("Cannot resolve opened text file", e)
             }
             if (allowExternalTextEditorTarget(
-                    fileUri(target), storageRoots, emptySet()
+                    fileUri(target), storageRoots, emptySet(), isTrash = { Trash.rootOf(it) == null }
                 ) { it } == null) {
                 throw SecurityException("Opened text file left shared storage")
             }
