@@ -25,6 +25,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.file.appPrivateUriRejected
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.isSupportedArchive
 
@@ -183,6 +184,7 @@ class ExtractViewModel : ViewModel() {
     }
 
     private fun prepareContent(app: Context, uri: Uri): Phase {
+        if (app.appPrivateUriRejected(uri.toString())) return Phase.Failed(false)
         val resolver = app.contentResolver
         var size: Long? = null
         runCatching {

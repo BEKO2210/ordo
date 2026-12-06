@@ -1,0 +1,84 @@
+#!/bin/bash
+# Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
+# Ordo's entry points for other apps stay away from Ordo's own private folder, and a normal file still works:
+#   - "Save as" refuses a source in Ordo's data folder and offers the picker for a file on shared storage;
+#   - a file picker started with a start folder in Ordo's data folder opens the default folder instead, while a
+#     start folder on shared storage is honoured;
+#   - "open file" takes the type from the file, not from the caller (a picture named as an Android package still
+#     opens as a picture, no install question).
+# The file provider is not exported, so the adb shell cannot call it: its checks (one encoded segment, no `.` or `..`,
+# no private folder for another app) are unit-tested (FileProviderConfinementTest, AppPrivateStorageTest).
+# Usage: e2e/provider-confinement.sh <serial>
+. "$(dirname "$0")/lib.sh" "$1"
+DIR=/storage/emulated/0/ordo-e2e-provider
+PRIVATE=/data/data/$PKG
+LOCAL=$(mktemp -d)
+clean_up() { a shell "rm -rf $DIR"; rm -rf "$LOCAL"; }
+trap clean_up EXIT
+wake; grant
+python3 - "$LOCAL/pick-me.png" <<'PY'
+import struct, sys, zlib
+def chunk(kind, data):
+    body = kind + data
+    return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+row = b"\x00" + b"\x20\x40\x80" * 64
+png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 64, 64, 8, 2, 0, 0, 0))
+       + chunk(b"IDAT", zlib.compress(row * 64)) + chunk(b"IEND", b""))
+open(sys.argv[1], "wb").write(png)
+PY
+echo "note" > "$LOCAL/note.txt"
+a shell "rm -rf $DIR; mkdir -p $DIR"
+a push "$LOCAL/pick-me.png" "$DIR/pick-me.png" >/dev/null
+a push "$LOCAL/note.txt" "$DIR/note.txt" >/dev/null
+a shell am force-stop "$PKG"
+
+SAVE_AS=$PKG/me.zhanghai.android.files.viewer.saveas.SaveAsActivity
+save_as() {
+    a shell am start -W -n "$SAVE_AS" -a android.intent.action.SEND -t '*/*' --eu android.intent.extra.STREAM "$1" >/dev/null 2>&1
+}
+settled_away() { sleep 4; ! on filelist.FileListActivity && ! on viewer.saveas.SaveAsActivity; }
+
+save_as "file://$PRIVATE/files/ordo-e2e-secret"
+check "Save as refuses a file in Ordo's data folder" settled_away
+a shell am force-stop "$PKG"
+save_as "file://$PRIVATE/shared_prefs/ordo-e2e-secret"
+check "Save as refuses another file in Ordo's data folder" settled_away
+a shell am force-stop "$PKG"
+save_as "file://$PRIVATE/../../../data/data/$PKG/files/ordo-e2e-secret"
+check "Save as refuses a path that steps back into Ordo's data folder" settled_away
+a shell am force-stop "$PKG"
+save_as "file://$DIR/note.txt"
+check "Save as still offers the picker for a file on shared storage" eventually 8 on filelist.FileListActivity
+back; sleep 1
+a shell am force-stop "$PKG"
+
+pick_at() {
+    a shell am start -W -a android.intent.action.GET_CONTENT -c android.intent.category.OPENABLE -t "*/*" \
+        -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" \
+        --es "$PKG.extra.PATH_URI" "file://$1" >/dev/null 2>&1
+}
+picker_open() { wait_on filelist.FileListActivity 6 && ui see "Datei wählen|Select a file" >/dev/null 2>&1; }
+pick_at "$DIR"
+check_or_abort "the picker opens on a start folder on shared storage" picker_open
+check "the start folder on shared storage is shown" ui see pick-me.png
+a shell am force-stop "$PKG"
+pick_at "$PRIVATE"
+check_or_abort "the picker opens when the start folder is Ordo's data folder" picker_open
+sleep 1
+not_private() { ! ui has shared_prefs && ! ui has "code_cache"; }
+check "the picker does not start inside Ordo's data folder" not_private
+a shell am force-stop "$PKG"
+
+open_file() {
+    a shell am start -W -n "$PKG/me.zhanghai.android.files.filelist.OpenFileActivity" \
+        -a me.zhanghai.android.files.intent.action.OPEN_FILE -t "$2" --es "$PKG.extra.PATH_URI" "file://$1" >/dev/null 2>&1
+}
+open_file "$DIR/pick-me.png" image/png
+check "a picture on shared storage opens in the picture viewer" eventually 8 on viewer.image.ImageViewerActivity
+a shell am force-stop "$PKG"
+open_file "$DIR/pick-me.png" application/vnd.android.package-archive
+check "a picture named as an Android package still opens in the picture viewer" eventually 8 on viewer.image.ImageViewerActivity
+no_install_question() { ! ui has "APK-Datei|Android package"; }
+check "no install question is asked for it" no_install_question
+a shell am force-stop "$PKG"
+finish

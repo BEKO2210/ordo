@@ -54,7 +54,6 @@ import me.zhanghai.android.files.util.withoutPenaltyDeathOnNetwork
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InterruptedIOException
-import java.net.URI
 import java.nio.ByteBuffer
 import java.nio.channels.ClosedByInterruptException
 
@@ -93,7 +92,7 @@ class FileProvider : ContentProvider() {
     ): Cursor? {
         // ContentProvider has already checked granted permissions
         val projectionColumns = projection ?: getDefaultProjection()
-        val path = uri.fileProviderPath
+        val path = requestedPath(uri) ?: return null
         val columns = mutableListOf<String>()
         val values = mutableListOf<Any?>()
         loop@ for (column in projectionColumns) {
@@ -159,8 +158,24 @@ class FileProvider : ContentProvider() {
         }
 
     override fun getType(uri: Uri): String? {
-        val path = uri.fileProviderPath
+        val path = requestedPath(uri) ?: return null
         return MimeType.guessFromPath(path.toString()).value
+    }
+
+    // One decision for every entry point: the request must be the exact form fileProviderUri creates, and for
+    // another app it must not resolve (symlinks included) into Ordo's private storage.
+    private fun requestedPath(uri: Uri): Path? {
+        val fileUri = FileProviderConfinement.embeddedUri(uri.path) ?: return null
+        val path = try {
+            Paths.get(fileUri)
+        } catch (e: RuntimeException) {
+            return null
+        }
+        if (Binder.getCallingUid() != Process.myUid() &&
+            context!!.isAppPrivatePath(path, allowShared = true)) {
+            return null
+        }
+        return path
     }
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? {
@@ -187,7 +202,7 @@ class FileProvider : ContentProvider() {
     @Throws(FileNotFoundException::class)
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
         // ContentProvider has already checked granted permissions
-        val path = uri.fileProviderPath
+        val path = requestedPath(uri) ?: throw FileNotFoundException("Unsupported uri")
         val modeBits = ParcelFileDescriptor.parseMode(mode)
         if (path.canOpenDirectly(modeBits)) {
             return ParcelFileDescriptor.open(path.toFile(), modeBits)
@@ -396,13 +411,4 @@ val Path.fileProviderUri: Uri
             .authority(BuildConfig.FILE_PROVIDIER_AUTHORITY)
             .path(uriPath)
             .build()
-    }
-
-private val Uri.fileProviderPath: Path
-    get() {
-        // Strip the prepended slash. A slash is always prepended because our Uri path starts with
-        // our URI scheme, which can never start with a slash; but our Uri has an authority so its
-        // path must start with a slash.
-        val uriPath = Uri.decode(path).substring(1)
-        return Paths.get(URI.create(uriPath))
     }

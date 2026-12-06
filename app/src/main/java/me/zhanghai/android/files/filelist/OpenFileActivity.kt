@@ -19,8 +19,10 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.file.asMimeTypeOrNull
+import me.zhanghai.android.files.file.MpegTsSniffer
+import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
@@ -47,19 +49,21 @@ class OpenFileActivity : AppActivity() {
 
         val intent = intent
         val path = intent.extraPath
-        val mimeType = intent.type?.asMimeTypeOrNull()
-        if (path == null || mimeType == null) {
+        if (path == null) {
             finish()
             return
         }
         lifecycleScope.launch {
-            val (isFile, isAllowedSharedFile) = withContext(Dispatchers.IO) {
+            // The type comes from the file, never from the intent: this activity is exported, and a type
+            // another app names would choose which app gets the file (and whether the installer opens).
+            val (isFile, mimeType) = withContext(Dispatchers.IO) {
                 val isFile = File(path.toString()).isFile
-                isFile to (isFile && isSharedFile(path))
+                val allowed = isFile && isSharedFile(path)
+                isFile to if (allowed) openFileMimeType(path.toString()) else null
             }
             if (!isFile) {
                 showToast(R.string.file_open_unavailable)
-            } else if (isAllowedSharedFile) {
+            } else if (mimeType != null) {
                 openFile(path, mimeType)
             }
             if (!isFinishing && !isApkDialogVisible) finish()
@@ -129,6 +133,16 @@ class OpenFileActivity : AppActivity() {
 
     private fun viewApk(path: Path) {
         startActivitySafe(FileListActivity.createViewIntent(path.createArchiveRootPath()))
+    }
+
+    private fun openFileMimeType(path: String): MimeType {
+        val guessed = MimeType.guessFromPath(path)
+        // Same rule as the file list: a ".ts" file that holds an MPEG transport stream is video.
+        return if (guessed.value == "application/typescript" && MpegTsSniffer.isMpegTs(path)) {
+            MpegTsSniffer.MIME_TYPE.asMimeType()
+        } else {
+            guessed
+        }
     }
 
     companion object {

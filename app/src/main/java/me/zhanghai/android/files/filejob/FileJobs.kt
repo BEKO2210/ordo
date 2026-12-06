@@ -71,6 +71,7 @@ import me.zhanghai.android.files.backup.uniqueEntryName
 import me.zhanghai.android.files.backup.backupTargetPaths
 import me.zhanghai.android.files.backup.withoutNestedFolders
 import me.zhanghai.android.files.compat.mainExecutorCompat
+import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
@@ -1798,7 +1799,7 @@ private fun FileJob.open(
             R.plurals.file_job_copy_scan_notification_title_format
         }
     )
-    val openCache = File(cacheDirectory, "open_cache")
+    val openCache = File(cacheDirectory, AppPrivateStorage.OPEN_CACHE_DIRECTORY)
     deleteStaleCacheEntries(openCache, System.currentTimeMillis(), OPEN_CACHE_MAX_AGE_MILLIS)
     val cacheDirectory = Paths.get(openCache.path)
     cacheDirectory.createDirectories()

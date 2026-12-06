@@ -63,6 +63,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.util.createSendStreamIntent
@@ -1230,7 +1231,7 @@ class VideoPicture(
 
     /** The rows so far as a CSV file in the cache, handed to the share sheet. */
     private fun shareCsv() {
-        val file = java.io.File(activity.cacheDir, "ordo-messwerte.csv")
+        val file = java.io.File(activity.cacheDir, AppPrivateStorage.SHARED_CSV_FILE)
         file.writeText(meter.csv())
         val intent = java8.nio.file.Paths.get(file.absolutePath).fileProviderUri
             .createSendStreamIntent("text/csv".asMimeType())
