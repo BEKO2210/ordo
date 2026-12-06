@@ -208,6 +208,11 @@ class FileProvider : ContentProvider() {
         if (path.canOpenDirectly(modeBits)) {
             return openLocal(path.toFile().path, modeBits)
         }
+        // The channel below cannot check what it really opened: a local name only root or Shizuku reaches is served
+        // read-only, never for writing or truncating.
+        if (path.isLinuxPath && modeBits and ParcelFileDescriptor.MODE_READ_ONLY != modeBits) {
+            throw FileNotFoundException("Unsupported mode for this file")
+        }
         val options = modeBits.toOpenOptions().let {
             // Same rule as openLocal: a local name is never created here.
             if (path.isLinuxPath) it - StandardOpenOption.CREATE else it
