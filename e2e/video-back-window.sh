@@ -111,6 +111,10 @@ x=$(((l + r) / 2)); y=$(((t + b) / 2))
 # Two quick taps are not a double tap for every launcher (Galaxy A15, Android 16): the first tap opens the window's
 # menu, whose middle button is "expand" (AOSP and One UI alike), the second one hits it.
 a shell input tap $x $y; sleep 1.2
+# What the window's menu offers on this device (diagnosis until expanding is reliable everywhere).
+a shell uiautomator dump /sdcard/ordo-e2e-pip.xml >/dev/null 2>&1
+echo "INFO pip menu: $(a shell cat /sdcard/ordo-e2e-pip.xml | grep -oE '(content-desc|text|resource-id)="[^"]+"' | sort -u | tr '\n' ' ' | cut -c1-900)"
+a shell rm -f /sdcard/ordo-e2e-pip.xml
 a shell input tap $x $y; sleep 2
 check "expand: the full player is in front" wait_on $PLAYER 6
 after=$(pos)
