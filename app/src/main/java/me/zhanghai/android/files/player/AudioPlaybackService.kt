@@ -73,8 +73,10 @@ class AudioPlaybackService : MediaSessionService() {
     private val playHistory: PlayHistoryStore by lazy { PlayHistoryStore(applicationContext) }
     // The song last counted in the play history; a pause and resume of the same song is not a new play.
     private var lastCountedMediaId: String? = null
-    // Where audiobooks and podcasts stopped (opened on first use, which may be the main thread: a small file).
-    private val longForm: LongFormPositionStore by lazy { LongFormPositionStore(applicationContext) }
+    // The store is opened and used only on the I/O executor; player callbacks decide from this main-thread copy.
+    private var longForm: LongFormPositionStore? = null
+    private var longFormEntries: List<LongFormPositionStore.Entry>? = null
+    private val longFormReady = mutableListOf<() -> Unit>()
     // What MediaStore says about a file (audiobook or podcast), asked once per file on the I/O executor.
     private val markedLongForm = HashMap<String, Boolean>()
     private val markedLookups = HashSet<String>()
@@ -280,7 +282,11 @@ class AudioPlaybackService : MediaSessionService() {
             // handled in onSetMediaItems and a restored one has its own position; when the queue moves on by itself
             // (AUTO) the next file starts at 0 and nothing is seeked.
             if (mediaItem != null && reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) {
-                resumeFromStore(mediaItem.mediaId, player.currentPosition)?.let { player.seekTo(it) }
+                resumeFromStoreAfterFileCheck(mediaItem.mediaId, player.currentPosition) { position ->
+                    if (position != null && player.currentMediaItem?.mediaId == mediaItem.mediaId) {
+                        player.seekTo(position)
+                    }
+                }
             }
             if (mediaItem?.mediaId != resumedMediaId) {
                 resumedMediaId = null
@@ -309,6 +315,16 @@ class AudioPlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        ioExecutor.execute {
+            val store = LongFormPositionStore(applicationContext)
+            val entries = store.read()
+            handler.post {
+                if (destroyed) return@post
+                longForm = store
+                longFormEntries = entries
+                longFormReady.toList().also { longFormReady.clear() }.forEach { it() }
+            }
+        }
         // The application context already resolved its preferences folder; the service's own would check it on the
         // main thread again.
         stateStore = PlaybackStateStore(applicationContext)
@@ -679,7 +695,10 @@ class AudioPlaybackService : MediaSessionService() {
         }
         if (!LongFormPositionStore.isLongForm(marked == true, durationMs)) return
         pendingLongForm.remove(mediaId)
-        longForm.save(mediaId, positionMs, durationMs, System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        val entries = longFormEntries ?: return
+        longFormEntries = LongFormPositionStore.update(entries, mediaId, positionMs, durationMs, now)
+        ioExecutor.execute { longForm?.save(mediaId, positionMs, durationMs, now) }
     }
 
     // The answer comes later: save the latest position seen for that item, not the first or whatever plays by then.
@@ -699,7 +718,7 @@ class AudioPlaybackService : MediaSessionService() {
                 val pending = pendingLongForm.take(mediaId)
                 if (!marked || pending == null) return@post
                 if (mediaId == player.currentMediaItem?.mediaId) persistLongFormPosition()
-                else longForm.save(mediaId, pending.positionMs, pending.durationMs, System.currentTimeMillis())
+                else saveLongForm(mediaId, pending.positionMs, pending.durationMs)
             }
         }
     }
@@ -714,7 +733,8 @@ class AudioPlaybackService : MediaSessionService() {
         slackMs: Long = LongFormPositionStore.FROM_START_SLACK_MS
     ): Long? {
         if (!isOwnMediaId(mediaId)) return null
-        val position = LongFormPositionStore.resumeStart(longForm.find(mediaId, ::localFileExists), startMs, slackMs)
+        val entry = longFormEntries?.find { it.pathUri == mediaId }
+        val position = LongFormPositionStore.resumeStart(entry, startMs, slackMs)
             ?: return null
         resumingMediaId = mediaId
         resumedMediaId = mediaId
@@ -732,8 +752,39 @@ class AudioPlaybackService : MediaSessionService() {
         resumedAtMs = 0L
         publishExtras()
         pendingLongForm.remove(mediaId)
-        longForm.forget(mediaId)
+        forgetLongForm(mediaId)
         player.seekTo(0L)
+    }
+
+    private fun forgetLongForm(mediaId: String) {
+        longFormEntries = longFormEntries?.filter { it.pathUri != mediaId }
+        ioExecutor.execute { longForm?.forget(mediaId) }
+    }
+
+    private fun whenLongFormReady(action: () -> Unit) {
+        if (longFormEntries != null) action() else longFormReady += action
+    }
+
+    private fun resumeFromStoreAfterFileCheck(
+        mediaId: String,
+        startMs: Long,
+        slackMs: Long = LongFormPositionStore.FROM_START_SLACK_MS,
+        result: (Long?) -> Unit
+    ) {
+        if (mediaId.isEmpty() || !isOwnMediaId(mediaId)) {
+            result(null)
+            return
+        }
+        whenLongFormReady {
+            ioExecutor.execute {
+                val exists = localFileExists(mediaId)
+                handler.post {
+                    if (destroyed) return@post
+                    if (!exists) forgetLongForm(mediaId)
+                    result(if (exists) resumeFromStore(mediaId, startMs, slackMs) else null)
+                }
+            }
+        }
     }
 
     /** Drops queue entries whose file is gone and moves the start to the next one that is left. */
@@ -910,14 +961,18 @@ class AudioPlaybackService : MediaSessionService() {
             if (isOwnController(mediaSession, controller)) {
                 // A long-form track started from its beginning continues at its stored position from the first
                 // sample; an explicit start (a restored queue) stays as it is.
-                val first = mediaItems.getOrNull(if (startIndex == C.INDEX_UNSET) 0 else startIndex)
-                val start = first?.let { resumeFromStore(it.mediaId, startPositionMs, 0L) } ?: startPositionMs
-                val index = if (startIndex == C.INDEX_UNSET) 0 else startIndex
-                Futures.immediateFuture(
-                    MediaSession.MediaItemsWithStartPosition(
-                        mediaItems, if (start != startPositionMs) index else startIndex, start
-                    )
-                )
+                SettableFuture.create<MediaSession.MediaItemsWithStartPosition>().also { result ->
+                    val first = mediaItems.getOrNull(if (startIndex == C.INDEX_UNSET) 0 else startIndex)
+                    resumeFromStoreAfterFileCheck(first?.mediaId.orEmpty(), startPositionMs, 0L) { resumed ->
+                        val start = resumed ?: startPositionMs
+                        val index = if (startIndex == C.INDEX_UNSET) 0 else startIndex
+                        result.set(
+                            MediaSession.MediaItemsWithStartPosition(
+                                mediaItems, if (start != startPositionMs) index else startIndex, start
+                            )
+                        )
+                    }
+                }
             } else {
                 val query = searchQuery(controller, mediaItems)
                     ?: return Futures.immediateFailedFuture(SecurityException("Controller may not change the queue"))

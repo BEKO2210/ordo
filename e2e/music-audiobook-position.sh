@@ -42,7 +42,7 @@ near() {
 }
 # Opens the folder in Ordo's file list and taps the file: audio opens in the player and plays; then pauses at once.
 open_file() {
-    a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
+    a shell am start -W --activity-clear-task -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     sleep 2; guard
     ui tap "$2" >/dev/null; wait_on viewer.audio.AudioPlayerActivity 8
@@ -84,13 +84,15 @@ check "after other playback the book goes on where it stopped ($stored -> $now m
 sleep 3
 a shell am force-stop "$PKG"
 open_file "$BOOK_DIR" book.wav
-check "the notice offers from the beginning" eventually 6 ui has "Von vorn|From the beginning"
 media_wait PLAY 6
 again=$(pos)
 check "after the app was killed the book goes on at the stored position ($again ms)" \
     near "$again" "$now"
 # From the beginning: the snackbar's action seeks to 0 and playback goes on from there.
-ui tap "Von vorn|From the beginning" >/dev/null; sleep 1.5
+check_or_abort "the notice offers from the beginning and its action is tapped" \
+    ui tap "Von vorn|From the beginning"
+check_or_abort "the tapped resume notice closes" ui waitgone "Von vorn|From the beginning" 3
+sleep 1.5
 zero=$(pos)
 check "from the beginning goes to 0 (${zero:-?} ms)" between "$zero" -1 15000
 sleep 3
