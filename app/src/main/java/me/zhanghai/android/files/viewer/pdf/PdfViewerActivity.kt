@@ -15,7 +15,11 @@ import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
@@ -62,6 +66,19 @@ class PdfViewerActivity : AppActivity() {
 
         binding = PdfViewerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        val toolbarHeight = binding.toolbar.layoutParams.height
+        val toolbarPaddingTop = binding.toolbar.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+            val bars = windowInsets.getInsets(
+                WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            binding.toolbar.updatePadding(
+                left = bars.left, top = toolbarPaddingTop + bars.top, right = bars.right
+            )
+            binding.toolbar.updateLayoutParams { height = toolbarHeight + bars.top }
+            windowInsets
+        }
+        ViewCompat.requestApplyInsets(binding.root)
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.toolbar.title = intent.data?.let { displayName(it) }
         val renderer = try {

@@ -39,6 +39,10 @@ direkt darunter, höchstens zwei Zeilen, nie unter einem Bedienelement. Silbentr
 
 - Fremde Bausteine (Android-Systemdialoge, Material-Standardzeilen der Einstellungen) behalten ihre Maße, solange sie
   nicht durch eigene ersetzt werden.
+- Edge-to-edge: Kopfzeilen wachsen um den oberen Statusleisten-/Ausschnitt-Inset. Scrollende Inhalte behalten ihren
+  vorhandenen unteren Innenabstand und addieren den Navigationsleisten-Inset bei `clipToPadding=false`; schwebende
+  Aktionen addieren denselben Inset zu ihrem vorhandenen unteren Rand. Flächige Inhalte wie PDF-Seiten bleiben an
+  den seitlichen Bildschirmkanten und bekommen dort keinen pauschalen Root-Inset.
 - Tippflächen bleiben mindestens 48 dp, auch wenn das sichtbare Element auf der Reihe 34 dp groß ist. `TouchTargetTest`
   prüft jedes Layout: Taste, Schalter, Häkchen, Chip oder klickbare Ansicht unter 48 dp braucht `minWidth`/`minHeight`
   von 48 dp (0 dp mit Gewicht ausgenommen).
