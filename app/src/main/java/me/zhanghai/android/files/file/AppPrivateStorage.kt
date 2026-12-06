@@ -128,9 +128,20 @@ internal fun ownContentAuthorityRejected(
 internal fun Context.appPrivateUriRejected(uri: String?): Boolean {
     val names = listOf(packageName, BuildConfig.APPLICATION_ID).distinct()
     val roots = AppPrivateStorage.dataRoots(this)
+    val authority = uri?.takeIf { contentUriHost(it) != null }?.let { Uri.parse(it).authority }
     return externalImageUriRejected(uri, roots, names) ||
-        ownContentAuthorityRejected(
-            uri?.takeIf { contentUriHost(it) != null }?.let { Uri.parse(it).authority },
-            names, BuildConfig.FILE_PROVIDIER_AUTHORITY
-        )
+        ownContentAuthorityRejected(authority, names, BuildConfig.FILE_PROVIDIER_AUTHORITY) ||
+        // The file provider's own URIs pass the line above (Ordo shares them), but Ordo opens them with its own uid,
+        // which the provider trusts: resolve the file exactly as the provider does and refuse a private one here.
+        (authority == BuildConfig.FILE_PROVIDIER_AUTHORITY && fileProviderTargetRejected(uri))
+}
+
+private fun Context.fileProviderTargetRejected(uri: String): Boolean {
+    val embedded = FileProviderConfinement.embeddedUri(Uri.parse(uri).path) ?: return true
+    val path = try {
+        java8.nio.file.Paths.get(embedded)
+    } catch (e: RuntimeException) {
+        return true
+    }
+    return isAppPrivatePath(path, allowShared = true)
 }
