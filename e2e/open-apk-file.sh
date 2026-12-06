@@ -7,7 +7,6 @@ REL=ordo-e2e-apkopen
 DIR=/storage/emulated/0/$REL
 APK=ordoe2e-base.apk
 LIST=me.zhanghai.android.files.filelist.FileListActivity
-MSG="Diese Datei ist eine APK-Datei|This file is an Android package"
 VIEW="Anzeigen|View"
 INSTALL="Installieren|Install"
 CANCEL="Abbrechen|Cancel"
@@ -30,8 +29,10 @@ open_dir() {
     ui wait "$APK" 8 >/dev/null
 }
 
+# The message is a full sentence ("Diese Datei ist eine APK-Datei. Möchten Sie …"): the dialog is known by the message
+# view and its buttons, not by the exact words.
 apk_dialog() {
-    ui has "$MSG" message && ui has "$VIEW" button2
+    ui has message message && ui has "$VIEW" button2 && ui has "$INSTALL" button1 && ui has "$CANCEL" button3
 }
 
 cancel_installer() {

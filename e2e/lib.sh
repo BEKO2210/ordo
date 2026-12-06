@@ -393,9 +393,16 @@ media_wait() {
 }
 
 # --- Names and sorting (rename-file, rename-batch, create-new, sort-view) ---
-# The keyboard away (Escape), only while it shows: without it Escape counts as Back. On a landscape phone the keyboard
-# covers the dialog's own buttons.
-ime_off() { a shell dumpsys input_method | grep -q "mInputShown=true" && a shell input keyevent 111; sleep 0.5; return 0; }
+# The keyboard away, only while it shows. Back, not Escape: the Samsung keyboard does not consume Escape, so it
+# cancelled the dialog behind it (Tab S9 Ultra, 6.12.2026). Back on a shown keyboard only closes the keyboard; the dialog's
+# own button must still be there afterwards, else the dialog is gone and that is said on stderr. Where the OK button is
+# visible above the keyboard (a tablet), tapping it straight away needs no ime_off at all.
+ime_off() {
+    a shell dumpsys input_method | grep -q "mInputShown=true" || return 0
+    a shell input keyevent KEYCODE_BACK; sleep 0.7
+    ui has "button1|button2" || echo "ime_off: no dialog button after Back; the dialog is gone" >&2
+    return 0
+}
 # open_dir PATH: Ordo cold, straight into that folder (a dialog or selection left by an earlier step is gone too).
 open_dir() {
     a shell am force-stop "$PKG"
@@ -423,6 +430,33 @@ list_order() {
 edit_text() { ui texts | awk -F'|' -v id="$1" '$2 == id { print $1; exit }'; }
 # type_text TEXT: typed where the cursor is ("%s" is a space). A text field replaces its selection.
 type_text() { a shell input text "'$1'"; }
+# type_name TEXT [ID]: TEXT typed into the field ID (default nameEdit), then read back. The Samsung keyboard adds a
+# space after a "." ("entered. txt"): such a space is deleted again, and the call fails when the field still differs.
+type_name() {
+    local want=${1//%s/ } got i k keys
+    type_text "$1"; sleep 0.5
+    got=$(edit_text "${2:-nameEdit}")
+    for k in 1 2 3 4 5 6; do
+        [ "$got" = "$want" ] && return 0
+        for ((i = 0; i < ${#got}; i++)); do [ "${got:i:1}" = "${want:i:1}" ] || break; done
+        [ "${got:i:1}" = " " ] || return 1
+        keys=$(printf 'KEYCODE_DPAD_RIGHT %.0s' $(seq 1 $((i + 1))))
+        a shell "input keyevent KEYCODE_MOVE_HOME $keys KEYCODE_DEL KEYCODE_MOVE_END"
+        got=${got:0:i}${got:i+1}
+    done
+    [ "$got" = "$want" ]
+}
+# shows_number N: the screen holds the number N, however the locale groups it ("16.527", "16,527", "16 527" with a
+# space or a narrow no-break space).
+shows_number() {
+    ui texts | python3 -c '
+import re, sys
+want = sys.argv[1]
+for m in re.finditer(r"\d{1,3}(?:[.,\u00a0\u202f ]\d{3})+|\d+", sys.stdin.read()):
+    if re.sub(r"\D", "", m.group()) == want:
+        sys.exit(0)
+sys.exit(1)' "$1"
+}
 # clear_field: everything in the focused text field away.
 clear_field() { a shell input keycombination KEYCODE_CTRL_LEFT KEYCODE_A; a shell input keyevent KEYCODE_DEL; }
 # job_error: a file job's error dialog is showing ("Error while creating", "Error while renaming “x”", …).
@@ -558,11 +592,9 @@ mv_sd() {
     local sd; sd=$(a shell "ls -d /storage/*-*" 2>/dev/null | head -1 | tr -d '\r')
     [ -n "$sd" ] && [ "$(a shell "touch '$sd/.ordo-e2e-w' 2>/dev/null && rm -f '$sd/.ordo-e2e-w' && echo y" | tr -d '\r')" = y ] && echo "$sd"
 }
-# mv_ime_hide: closes the keyboard only when it is shown (Back is the only way, and Back on no keyboard would leave the dialog).
-mv_ime_hide() {
-    a shell dumpsys input_method 2>/dev/null | grep -q 'mInputShown=true' && { a shell input keyevent 111 >/dev/null; sleep 1; }
-    return 0
-}
+# mv_ime_hide: closes the keyboard only when it is shown (Back on no keyboard would leave the dialog; Escape does not
+# close the Samsung keyboard, it cancels the dialog).
+mv_ime_hide() { ime_off; }
 # mv_keep_both: in the open name clash dialog, expands the name field and gives the new file the name "keep-<old>",
 # then the dialog's own first button (now Rename) is the one to tap.
 mv_keep_both() {

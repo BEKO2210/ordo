@@ -70,14 +70,14 @@ check "the new folder is empty" test -z "$(a shell "ls -A '$DIR/newdir'" | tr -d
 check "the list shows the new folder" ui see newdir nameText
 check_or_abort "File opens the name dialog" open_new "$FILE"
 check "the dialog starts empty" test -z "$(edit_text nameEdit)"
-type_text newfile.txt; ok_tap
+type_name newfile.txt; ok_tap
 check "the new file exists and is a file" eventually 10 f_isfile newfile.txt
 check "the new file is empty" f_empty newfile.txt
 check "the list shows the new file" ui see newfile.txt nameText
 
 # --- Enter on the keyboard confirms ---
 check_or_abort "File opens the name dialog (Enter)" open_new "$FILE"
-type_text entered.txt; a shell input keyevent KEYCODE_ENTER
+type_name entered.txt; a shell input keyevent KEYCODE_ENTER
 check "Enter on the keyboard creates the file" eventually 10 f_isfile entered.txt
 check "the dialog is closed" ui waitgone nameEdit 5
 
@@ -92,11 +92,11 @@ for kind in "$FILE" "$FOLDER"; do
     clear_field; type_text 'a/b'; ok_tap
     check "$kind: a name with a slash is refused" refused "$INVALID_ERR"
     check "$kind: the slash made no folder" f_gone a
-    clear_field; type_text '..'; ok_tap
+    clear_field; type_name '..'; ok_tap
     check "$kind: \"..\" is refused" refused "$INVALID_ERR"
-    clear_field; type_text '.'; ok_tap
+    clear_field; type_name '.'; ok_tap
     check "$kind: \".\" is refused" refused "$INVALID_ERR"
-    clear_field; type_text 'exists.txt'; ok_tap
+    clear_field; type_name 'exists.txt'; ok_tap
     check "$kind: the name of an existing file is refused" refused "$EXISTS_ERR"
     check "$kind: the existing file kept its content" f_is exists.txt exists-content
     clear_field; type_text 'existsdir'; ok_tap
@@ -121,7 +121,7 @@ check "Back created nothing" test "$(snap)" = "$before"
 
 # --- spaces around the name are cut ---
 check_or_abort "File opens the name dialog (spaces)" open_new "$FILE"
-type_text '%s%sspaced.txt%s%s'; ok_tap
+type_name '%s%sspaced.txt%s%s'; ok_tap
 check "spaces around a name are cut" eventually 10 f_isfile spaced.txt
 
 # --- the typed name survives a rotation ---

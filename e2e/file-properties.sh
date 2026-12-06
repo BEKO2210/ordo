@@ -101,7 +101,7 @@ check_file() {
     check "basic tab opens for $name" props_tab "$TAB_BASIC"
     ui texts | grep -q "$name" || fail "basic tab shows the name $name"
   if [ "$want_md5" = 1 ]; then
-      ui texts | grep -q "$bytes" || fail "basic tab shows the size $bytes for $name"
+      shows_number "$bytes" || fail "basic tab shows the size $bytes for $name"
   fi
     rotate_dialog
     perm_dialogs_cancel "$path"
@@ -146,7 +146,7 @@ for tab in "$TAB_BASIC" "$TAB_APK" "$TAB_SUM"; do
     rotate_dialog
 done
 ui tap "$TAB_APK" >/dev/null; sleep 2
-check "APK tab package matches dumpsys" ui texts | grep -q "$apk_pkg"
+check "APK tab package matches dumpsys" eval 'ui texts | grep -qF "$apk_pkg"'
 perm_dialogs_cancel "$DIR/prop-sample.apk"
 checksums_match "$DIR/prop-sample.apk"
 props_ok
@@ -157,7 +157,7 @@ a shell "rm -f '$DIR/prop-gone.txt'"
 sleep 1
 props_tab "$TAB_BASIC" >/dev/null
 check "properties after delete show an error or stale state safely" eval \
-    'ui has errorText || ui texts | grep -qi "NoSuchFile|not found|existiert nicht"'
+    'ui has errorText || ui texts | grep -qiE "NoSuchFile|not found|existiert nicht"'
 props_ok
 
 finish

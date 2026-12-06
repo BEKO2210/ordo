@@ -43,7 +43,9 @@ check_or_abort "$A is selected" mv_select $A
 mv_more "Verschieben nach…|Move to…"
 check_or_abort "Move to… opens the destination picker" ui wait action_open 8
 ui tap $TB >/dev/null; sleep 1 # one folder deep: back out from there
-for _ in 1 2 3; do back; sleep 1; guard; mv_in_picker || break; done # Back may first leave the folder, then the picker
+# Back in the picker goes up one folder at a time: the close button first, else Back until the list is in front.
+if ui has "Schließen|Close"; then ui tap "Schließen|Close" >/dev/null; sleep 1; fi
+for _ in 1 2 3 4 5 6 7 8; do mv_in_picker || break; back; sleep 1; guard; done
 check "backing out of the picker returns to the list" eventually 5 eval '! ui has action_open'
 check "backing out moved nothing" test "$(is_sum $W/$A "$SA" && echo y)" = y -a "$(count $W/$TB)" = 0
 mv_open "$W"

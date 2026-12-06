@@ -32,7 +32,8 @@ trap cleanup EXIT
 dmd5() { a shell "md5sum $1" 2>/dev/null | tr -d '\r' | cut -d' ' -f1; }
 magic() { a shell "head -c $2 $1 | od -An -tx1" | tr -d ' \r\n'; }
 listing() { a shell "ls -A $SRC" | tr -d '\r' | sort; }
-hide_ime() { a shell dumpsys input_method | grep -q mInputShown=true && a shell input keyevent 111; sleep 0.5; return 0; }
+# Back, never Escape: the Samsung keyboard does not consume Escape, so it cancelled the dialog (ime_off in lib.sh).
+hide_ime() { ime_off; }
 clear_field() { a shell input keyevent 123 $(printf '67 %.0s' $(seq 40)); }
 open_dir() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
@@ -46,7 +47,15 @@ open_dialog() {
     ui tap "Komprimieren|Compress" >/dev/null
     ui see nameEdit
 }
-type_name() { ui tap nameEdit >/dev/null; clear_field; a shell input text "$1"; }
+# The name field is prefilled with the parent folder's name: always cleared first. "%s" is a space ("input text" refuses
+# a text of only blanks).
+type_name() { ui tap nameEdit >/dev/null; clear_field; [ -z "$1" ] || a shell input text "$1"; }
+# fresh_dialog: the open dialog closed with Cancel and a new one opened, so each refusal starts from a clean dialog.
+fresh_dialog() {
+    hide_ime; ui tap button2 >/dev/null; eventually 6 dialog_gone || return 1
+    ui has selectionMoreButton >/dev/null || select_sources >/dev/null
+    open_dialog && ui tap zipRadio >/dev/null
+}
 dialog_gone() { ! ui has nameEdit; }
 # make_archive RADIO NAME [PASSWORD]: selection, dialog, type, password, name, Enter. The password field has no Enter
 # action of its own, so it is typed first and the name last.
@@ -160,19 +169,23 @@ check_or_abort "the three sources are selected and the archive dialog opens" eva
 guard
 ui tap zipRadio >/dev/null
 before=$(listing)
-a shell input keyevent KEYCODE_ENTER
+type_name ""; a shell input keyevent KEYCODE_ENTER
 check "an empty name is refused: the dialog stays and says so" eval 'ui see "Dateiname darf nicht leer sein|File name cannot be empty" && ui has nameEdit'
 check "an empty name makes no hidden .zip (CreateArchiveDialogFragment adds the extension before the empty check)" \
     eval '[ "$(listing)" = "$before" ]'
-type_name "   "; a shell input keyevent KEYCODE_ENTER
+check_or_abort "a fresh dialog opens (spaces)" fresh_dialog
+type_name "%s%s%s"; a shell input keyevent KEYCODE_ENTER
 check "spaces only are refused the same way" eval 'ui see "Dateiname darf nicht leer sein|File name cannot be empty" && ui has nameEdit'
 check "spaces only make no file" eval '[ "$(listing)" = "$before" ]'
+check_or_abort "a fresh dialog opens (slash)" fresh_dialog
 type_name "a/b"; a shell input keyevent KEYCODE_ENTER
 check "a name with a slash is refused" eval 'ui see "Ungültiger Dateiname|Invalid file name" && ui has nameEdit'
 check "a name with a slash makes no file or folder" eval '[ "$(listing)" = "$before" ]'
+check_or_abort "a fresh dialog opens (existing name)" fresh_dialog
 type_name "ordo-dup"; a shell input keyevent KEYCODE_ENTER
 check "a name that exists is refused" eval 'ui see "Eine Datei mit diesem Namen existiert bereits|A file with this name already exists" && ui has nameEdit'
 check "the existing ordo-dup.zip is untouched" eval '[ "$(dmd5 $SRC/ordo-dup.zip)" = "$mdup" ]'
+check_or_abort "a fresh dialog opens (cancel)" fresh_dialog
 type_name "ordo-never"; hide_ime
 ui tap button2 >/dev/null
 check "Cancel closes the dialog" eventually 6 dialog_gone

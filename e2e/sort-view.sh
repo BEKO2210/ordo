@@ -78,14 +78,15 @@ files_are() {
 }
 sorted_as() { eventually 10 order_is "$2" && pass "$1" || fail "$1 (saw: $(list_order | tr '\n' ' '))"; }
 # shape: "rows-in-first-row row-height" of the open folder.
+# The columns are the distinct left edges (x1) of the itemLayout nodes in the first row, not nameText nodes with the
+# same y1: names of one and two lines start at different heights in a grid.
 shape() {
-    local b y1 first=0 n=0 h=0 line x1 y2 x2 miny=999999
-    b=$(ui bounds nameText)
-    while read -r x1 y1 x2 y2; do [ -n "${y1:-}" ] && [ "$y1" -lt "$miny" ] && miny=$y1; done <<<"$b"
-    while read -r x1 y1 x2 y2; do [ -n "${y1:-}" ] && [ "$y1" -eq "$miny" ] && n=$((n + 1)); done <<<"$b"
-    read -r x1 y1 x2 y2 < <(ui bounds itemLayout | head -1)
-    h=$((y2 - y1))
-    echo "$n $h"
+    ui bounds itemLayout | awk '
+        NF >= 4 { y[NR] = $2; x[NR] = $1; h[NR] = $4 - $2; if (min == "" || $2 < min) min = $2 }
+        END {
+            for (i in y) if (y[i] - min < 10 && !(x[i] in seen)) { seen[x[i]] = 1; n++; if (hh == "") hh = h[i] }
+            print n + 0, hh + 0
+        }'
 }
 dens=$(a shell wm density | grep -oE '[0-9]+' | tail -1)
 

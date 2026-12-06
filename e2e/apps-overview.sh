@@ -33,30 +33,59 @@ open_apps_drawer() {
     return 1
 }
 
+# search_apps TEXT: the toolbar search opened and TEXT typed in as it is (dots too), read back from the field.
+search_apps() {
+    ui has search_src_text || { ui tap "Suchen|Search" >/dev/null; ui wait search_src_text 5 >/dev/null || return 1; }
+    type_name "$1" search_src_text
+}
+# close_search: Back hides the keyboard first, then closes the search; never more Backs than needed (one more leaves the list).
+close_search() {
+    local _
+    for _ in 1 2 3; do ui has search_src_text || return 0; back; done
+    ! ui has search_src_text
+}
+# A row is found through the search, not by scrolling: a swipe on the long list can pass the row.
 tap_app_row() {
-    scroll_to "$PKG" 12 >/dev/null || return 1
+    search_apps "$PKG" || return 1
+    ui see "$PKG" descriptionText || return 1
     ui tap "$PKG" descriptionText >/dev/null
 }
+sys_row() { ui see com.android.settings descriptionText; }
+# The typed query itself stands in the search field: only a descriptionText is a row.
+sys_row_gone() { eventually 5 eval '! ui has com.android.settings descriptionText'; }
 
 launch
 check_or_abort "the apps screen opens from the side menu" open_apps_drawer; guard
 
 before_apks=$(a shell "ls -1 $DOWN/*.apk 2>/dev/null" | tr -d '\r' | sort)
-n0=$(ui texts | awk -F'|' '$2 == "descriptionText" { print $1 }' | wc -l)
-ui tap "Suchen|Search" >/dev/null; sleep 0.5
-# deliberate: the toolbar search field takes the focus for the typed query
-a shell input text "$(echo "$PKG" | tr -d '.')" >/dev/null
-check "search filters to this package" ui see "$PKG" descriptionText
-a shell input keyevent 111 >/dev/null 2>&1; sleep 0.5
-back; sleep 0.5
-check "back closes search on the apps list" on apps.AppsActivity
+check "search filters to this package, typed with its dots" eval 'search_apps "$PKG" && ui see "$PKG" descriptionText'
+check "the search field holds exactly the package name" test "$(edit_text search_src_text)" = "$PKG"
+close_search
+check "back closes search on the apps list" eval 'on apps.AppsActivity && ! ui has search_src_text'
 
+# A system package is found by search only while "show system apps" is on; whichever state the list starts in, the
+# toggle must flip it and the second toggle must put it back.
+search_apps com.android.settings >/dev/null; sleep 1
+if sys_row; then sys0=on; else sys0=off; fi
+close_search
 ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.5
 ui tap "$SHOW_SYS" >/dev/null; sleep 2
-n1=$(ui texts | awk -F'|' '$2 == "descriptionText" { print $1 }' | wc -l)
-check "show system apps adds rows" test "${n1:-0}" -gt "${n0:-0}"
+search_apps com.android.settings >/dev/null
+if [ "$sys0" = off ]; then
+    check "show system apps: a system package (com.android.settings) now appears in the search" sys_row
+else
+    check "show system apps off: a system package (com.android.settings) is gone from the search" sys_row_gone
+fi
+close_search
 ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.5
 ui tap "$SHOW_SYS" >/dev/null; sleep 1
+search_apps com.android.settings >/dev/null; sleep 1
+if [ "$sys0" = off ]; then
+    check "the second toggle hides the system package again" sys_row_gone
+else
+    check "the second toggle shows the system package again" sys_row
+fi
+close_search
 
 check_or_abort "the test app row opens its menu" tap_app_row; guard
 check_or_abort "the row menu offers open" ui see "$OPEN"

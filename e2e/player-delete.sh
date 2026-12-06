@@ -50,7 +50,10 @@ delete_menu() {
     fi
     ui see "In den Papierkorb|Move to trash" button1
 }
-title_shown() { ui has "$1"; }
+# The title now playing comes from Ordo's media session (metadata description): while the waveform animates the
+# screen dump stays empty (Tab S9 Ultra, 6.12.2026).
+session_title() { a shell dumpsys media_session | grep -A30 "package=$PKG" | grep -m1 -o 'description=.*' | tr -d '\r'; }
+title_is() { session_title | grep -qF -- "$1"; }
 playing_soon() { eventually 12 session_playing; }
 
 run_player() {
@@ -58,7 +61,6 @@ run_player() {
     act=$kind
     local d=$ROOT/$kind
     local m1 m2 m3; m1=$(dmd5 "$d/$n1.$ext"); m2=$(dmd5 "$d/$n2.$ext"); m3=$(dmd5 "$d/$n3.$ext")
-    local t2="$n2.$ext|$n2" t3="$n3.$ext|$n3" t1="$n1.$ext|$n1"
 
     open_folder "$kind" "$n2.$ext" || { fail "$kind: the folder opens"; return; }
     ui tap "$n2.$ext" >/dev/null
@@ -70,7 +72,7 @@ run_player() {
     check_or_abort "$kind: Delete asks first" delete_menu "$kind"
     ui tap button2 >/dev/null; sleep 1
     check "$kind: Cancel keeps the file" eval '[ "$(dmd5 $d/$n2.$ext)" = "$m2" ]'
-    check "$kind: Cancel keeps the player open on the same title" eval 'in_player $kind && ui has "$t2"'
+    check "$kind: Cancel keeps the player open on the same title" eval 'in_player $kind && title_is "$n2"'
     media_key PAUSE >/dev/null
     check_or_abort "$kind: Delete asks again" delete_menu "$kind"
     back 1.5
@@ -85,7 +87,7 @@ run_player() {
     check "$kind: the file is off the disk" eventually 15 eval '! a shell "test -e $d/$n2.$ext"'
     check "$kind: it is in the trash" eventually 10 eval '[ "$(trash_count $REL/$kind)" = 1 ]'
     check "$kind: the trashed bytes are the original's" eval '[ "$(trashed_md5 $kind $n2.$ext)" = "$m2" ]'
-    check "$kind: the player is still open and shows the next title" eventually 15 eval 'in_player $kind && ui has "$t3"'
+    check "$kind: the player is still open and shows the next title" eventually 15 eval 'in_player $kind && title_is "$n3"'
     check "$kind: the next title plays" playing_soon
     check "$kind: the others are untouched" eval '[ "$(dmd5 $d/$n1.$ext)" = "$m1" ] && [ "$(dmd5 $d/$n3.$ext)" = "$m3" ]'
     guard
@@ -96,7 +98,7 @@ run_player() {
     ui tap button1 >/dev/null
     check "$kind: the last file is off the disk" eventually 15 eval '! a shell "test -e $d/$n3.$ext"'
     check "$kind: it is in the trash with its bytes" eventually 10 eval '[ "$(trashed_md5 $kind $n3.$ext)" = "$m3" ]'
-    check "$kind: the player closes or moves back to the first title" eventually 15 eval '! in_player $kind || ui has "$t1"'
+    check "$kind: the player closes or moves back to the first title" eventually 15 eval '! in_player $kind || title_is "$n1"'
     guard
     check "$kind: the first file is untouched" eval '[ "$(dmd5 $d/$n1.$ext)" = "$m1" ]'
 
