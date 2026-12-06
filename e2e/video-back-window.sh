@@ -106,11 +106,15 @@ before=$(pos)
 pip_bounds() { a shell dumpsys activity activities | grep -A40 '\* Hist.*VideoPlayerActivity' |
     grep -m1 -oE 'mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)' | grep -oE '[0-9]+' | tr '\n' ' '; }
 read -r l t r b < <(pip_bounds)
+echo "INFO bounds from activities: $l $t $r $b"
+echo "INFO pinned in activities: $(a shell dumpsys activity activities | grep -m3 -iE 'pinned' | tr -s ' ' | cut -c1-300 | tr '\n' '|')"
+echo "INFO pinned in window: $(a shell dumpsys window | grep -iE -m6 'pinned|PipMenu|pip' | tr -s ' ' | cut -c1-200 | tr '\n' '|')"
 check_or_abort "the window's bounds are readable" test -n "${l:-}"
 x=$(((l + r) / 2)); y=$(((t + b) / 2))
 # Two quick taps are not a double tap for every launcher (Galaxy A15, Android 16): the first tap opens the window's
 # menu, whose middle button is "expand" (AOSP and One UI alike), the second one hits it.
 a shell input tap $x $y; sleep 1.2
+[ -n "${E2E_FAILDUMP:-}" ] && a exec-out screencap -p > "$E2E_FAILDUMP/pip-after-first-tap.png"
 # What the window's menu offers on this device (diagnosis until expanding is reliable everywhere).
 a shell uiautomator dump /sdcard/ordo-e2e-pip.xml >/dev/null 2>&1
 echo "INFO pip menu: $(a shell cat /sdcard/ordo-e2e-pip.xml | grep -oE '(content-desc|text|resource-id)="[^"]+"' | sort -u | tr '\n' ' ' | cut -c1-900)"
