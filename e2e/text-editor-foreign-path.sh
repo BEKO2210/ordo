@@ -18,10 +18,13 @@ refused() {
     local uri=$1 name=$2
     a shell am start -W -a android.intent.action.VIEW -d "$uri" -t text/plain \
         -n "$PKG/me.zhanghai.android.files.viewer.text.TextEditorActivity" >/dev/null
-    check "$name is refused with an explanation" \
-        ui wait "shared storage|gemeinsamen Speicher|共享存储|共用儲存空間" 4
+    check "$name is refused with an explanation" eventually 6 refusal_shown
     check "$name does not show the editor" editor_hidden
     a shell am force-stop "$PKG"
+}
+# ui matches whole texts only: the dialog's message (resource id "message") is matched as a substring, in all four languages.
+refusal_shown() {
+    ui texts | grep -qE "(shared storage|gemeinsamen Speicher|共享存储|共用儲存空間).*\|message\|"
 }
 editor_hidden() { ! ui has textEdit; }
 
@@ -34,7 +37,9 @@ a shell am start -W -a android.intent.action.VIEW -d "file://$FILE" -t text/plai
 check_or_abort "a foreign shared path opens in the text editor" wait_on viewer.text.TextEditorActivity 8
 guard
 check_or_abort "the editor shows its text field" ui wait textEdit 8
-check "the shared file text is shown" ui has "$MARKER"
+# The field's text ends in a newline: join the lines, then match the marker as a substring of the textEdit node.
+marker_shown() { ui texts | tr '\n' ' ' | grep -qE "$MARKER[^|]*\|textEdit\|"; }
+check "the shared file text is shown" marker_shown
 no_save() { ! ui has action_save; }
 check "a foreign file:// opens read-only, without a save action" no_save
 

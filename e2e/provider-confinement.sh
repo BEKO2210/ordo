@@ -1,7 +1,8 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # Ordo's entry points for other apps stay away from Ordo's own private folder, and a normal file still works:
-#   - "Save as" refuses a source in Ordo's data folder and offers the picker for a file on shared storage;
+#   - "Save as" refuses a source in Ordo's data folder and every file:// URI from another app (it takes only content://
+#     URIs with a read grant; share-open-with.sh covers the granted case);
 #   - a file picker started with a start folder in Ordo's data folder opens the default folder instead, while a
 #     start folder on shared storage is honoured;
 #   - "open file" takes the type from the file, not from the caller (a picture named as an Android package still
@@ -68,9 +69,11 @@ a shell am force-stop "$PKG"
 save_as "content://$PKG.vault/anything"
 check "Save as refuses Ordo's vault provider" settled_away
 a shell am force-stop "$PKG"
+# From another app Save as takes only a content:// URI with a read grant (SaveAsActivity); a file:// is refused, also
+# on shared storage. The shell cannot grant a content URI, so the positive case (picker offered for a granted content
+# URI) is not testable here; the share-open-with.sh suite covers it with the real system share sheet.
 save_as "file://$DIR/note.txt"
-check "Save as still offers the picker for a file on shared storage" eventually 8 on filelist.FileListActivity
-back; sleep 1
+check "Save as refuses a file:// URI from another app, also on shared storage" settled_away
 a shell am force-stop "$PKG"
 
 pick_at() {
@@ -78,7 +81,13 @@ pick_at() {
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" \
         --es "$PKG.extra.PATH_URI" "file://$1" >/dev/null 2>&1
 }
-picker_open() { wait_on filelist.FileListActivity 6 && ui see "Datei wählen|Select a file" >/dev/null 2>&1; }
+picker_open() {
+    wait_on filelist.FileListActivity 6 && ui see "Datei wählen|Select a file" >/dev/null 2>&1 && return 0
+    # Evidence for a failure: where the app is and whether it crashed (nothing in the app closes a picker that was
+    # started without a result).
+    echo "    top: $(top); crash log: $(a shell logcat -d -b crash -t 20 2>/dev/null | grep -m3 -E 'FATAL|Exception' | tr '\n' ' ')" >&2
+    return 1
+}
 pick_at "$DIR"
 check_or_abort "the picker opens on a start folder on shared storage" picker_open
 check "the start folder on shared storage is shown" ui see pick-me.png
