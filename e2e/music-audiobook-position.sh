@@ -23,6 +23,9 @@ a shell "rm -rf $BOOK_DIR $SONG_DIR; mkdir -p $BOOK_DIR $SONG_DIR"
 a push "$tmp/book.wav" "$BOOK_DIR/" >/dev/null
 a push "$tmp/song.wav" "$SONG_DIR/" >/dev/null
 a push "$tmp/a-intro.wav" "$BOOK_DIR/" >/dev/null
+# The file names are the same in every run, so an earlier run's positions would still apply: start from none.
+a shell am force-stop "$PKG"
+is_debuggable && a shell "run-as $PKG rm -f shared_prefs/audio_long_form_positions.xml"
 wake; grant; a logcat -b crash -c
 pos() { a shell dumpsys media_session | grep -A25 "package=$PKG" | grep -m1 "position=" | grep -o "position=[0-9]*" \
     | head -1 | cut -d= -f2; }

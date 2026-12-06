@@ -108,7 +108,10 @@ pip_bounds() { a shell dumpsys activity activities | grep -A40 '\* Hist.*VideoPl
 read -r l t r b < <(pip_bounds)
 check_or_abort "the window's bounds are readable" test -n "${l:-}"
 x=$(((l + r) / 2)); y=$(((t + b) / 2))
-a shell "input tap $x $y; input tap $x $y"; sleep 2
+# Two quick taps are not a double tap for every launcher (Galaxy A15, Android 16): the first tap opens the window's
+# menu, whose middle button is "expand" (AOSP and One UI alike), the second one hits it.
+a shell input tap $x $y; sleep 1.2
+a shell input tap $x $y; sleep 2
 check "expand: the full player is in front" wait_on $PLAYER 6
 after=$(pos)
 case "$before:$after" in
