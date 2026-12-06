@@ -534,7 +534,7 @@ class AnalysisFragment : Fragment() {
                     toggle(file, holder)
                 } else {
                     startActivitySafe(if (isFolder) FileListActivity.createViewIntent(Paths.get(file.path))
-                    else OpenFileActivity.createIntent(Paths.get(file.path), mimeType))
+                    else OpenFileActivity.createOwnIntent(Paths.get(file.path), mimeType))
                 }
             }
             binding.root.setOnLongClickListener {

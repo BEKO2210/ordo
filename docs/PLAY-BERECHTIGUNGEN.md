@@ -4,11 +4,11 @@
 > (Dateimanager sind erlaubter Kernzweck, Formular nötig) und Vordergrunddienste (Beschreibung und Video je Typ;
 > Google ordnet Datenübertragung `dataSync` zu). Alle übrigen Angaben vor dem Einreichen noch einmal an der Quelle prüfen.
 
-Stand: 15. November 2026. Gelesen an diesem Tag. Paket `com.beko2210.ordo`, `versionName` 0.3.2, `versionCode` 5 (`app/build.gradle`). Branch `docs/play-permissions`. Kein Commit, kein Code geändert.
+Stand: 6. Dezember 2026. Paket `com.beko2210.ordo`, `versionName` 1.0.3, `versionCode` 49 (`app/build.gradle`). Die Google-Seiten unten sind am 15. November 2026 gelesen; die Manifest-Angaben sind am 6. Dezember 2026 gegen den Code und gegen das zusammengeführte Debug-Manifest gehalten.
 
 Quellen nur aus dem Quelltext dieses Worktrees und aus Seiten unter `support.google.com/googleplay/android-developer` oder `developer.android.com`. Wo eine Angabe fehlt, steht **nicht geprüft**.
 
-`llm/src/main/AndroidManifest.xml` ist nicht vorhanden. `llm` ist ein Android-Library-Modul ohne eigenes Manifest (`llm/build.gradle`). Es wurde kein Build ausgeführt. Berechtigungen, die erst im zusammengeführten Manifest aus AARs landen, sind **nicht geprüft**. Im App-Manifest wird `com.google.firebase.provider.FirebaseInitProvider` mit `tools:node="remove"` entfernt.
+`llm/src/main/AndroidManifest.xml` ist nicht vorhanden. `llm` und `ffmpeg` sind Android-Library-Module ohne eigenes Manifest (`llm/build.gradle`, `ffmpeg/build.gradle`, `settings.gradle`). Berechtigungen und Komponenten, die erst im zusammengeführten Manifest aus AARs landen, stehen unten in Abschnitt 1; Quelle ist das Debug-Manifest `merged-manifest-debug.xml` vom 6. Dezember 2026 (aktueller Code). Ein Release-Build unterscheidet sich davon durch Bibliotheken, die nur im Debug hängen, vor allem LeakCanary (`debugImplementation` in `app/build.gradle`) und durch `app/src/debug/AndroidManifest.xml`. Im App-Manifest wird `com.google.firebase.provider.FirebaseInitProvider` mit `tools:node="remove"` entfernt.
 
 Play Console zeigt Installationsberechtigungen aus dem Manifest. Das Data-safety-Formular fragt getrennt, was die App erhebt und weitergibt. Beides steht unten.
 
@@ -28,6 +28,7 @@ Zeichenlimits der Formularfelder: **nicht geprüft**.
 | `FOREGROUND_SERVICE_SPECIAL_USE` | — |
 | `INTERNET` | — |
 | `MANAGE_EXTERNAL_STORAGE` | `tools:ignore="AllFilesAccessPolicy,ScopedStorage"` |
+| `MODIFY_AUDIO_SETTINGS` | Kommentar im Manifest: `setPreferredMixerAttributes` für bitgenaue USB-Ausgabe (`player/output/HiResOutput.kt`). Normale Berechtigung, keine Abfrage |
 | `POST_NOTIFICATIONS` | — |
 | `QUERY_ALL_PACKAGES` | `tools:ignore="PackageVisibilityPolicy,QueryAllPackagesPermission"` |
 | `REQUEST_INSTALL_PACKAGES` | `tools:ignore="RequestInstallPackagesPolicy"` |
@@ -36,7 +37,21 @@ Zeichenlimits der Formularfelder: **nicht geprüft**.
 | `WRITE_EXTERNAL_STORAGE` | `android:maxSdkVersion="32"` |
 | `com.android.launcher.permission.INSTALL_SHORTCUT` | — |
 
-Nicht im Manifest: Standort (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`), Fotos/Videos (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`), `READ_EXTERNAL_STORAGE`, USB-Berechtigung, Bluetooth, Kamera, Mikrofon, SMS, Kontakte, `USE_FULL_SCREEN_INTENT`, `SCHEDULE_EXACT_ALARM`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Eine Local-Network-Berechtigung ist ebenfalls nicht deklariert. In `app/build.gradle` steht der Kommentar, `ACCESS_LOCAL_NETWORK` werde noch nicht unterstützt, und `targetSdk` bleibt 36.
+Nicht im App-Manifest: Standort (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`), Fotos/Videos (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`), `READ_EXTERNAL_STORAGE` (nur der Debug-Build, siehe Bibliotheken), USB-Berechtigung, Bluetooth, Kamera, Mikrofon, SMS, Kontakte, `USE_FULL_SCREEN_INTENT`, `SCHEDULE_EXACT_ALARM`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Eine Local-Network-Berechtigung ist ebenfalls nicht deklariert. In `app/build.gradle` steht der Kommentar, `ACCESS_LOCAL_NETWORK` werde noch nicht unterstützt, und `targetSdk` bleibt 36.
+
+### Berechtigungen aus Bibliotheken
+
+Im zusammengeführten Debug-Manifest zusätzlich, nicht in `app/src/main/AndroidManifest.xml`:
+
+| Berechtigung | Woher | Wofür |
+| --- | --- | --- |
+| `USE_BIOMETRIC` | `androidx.biometric:biometric:1.1.0` (`app/build.gradle`) | Tresor und verschlüsselte Sicherung: Android prüft Fingerabdruck oder Bildschirmsperre (`vault/VaultFragment.kt`, `backup/BackupFragment.kt`). Ordo erfährt nur das Ergebnis |
+| `USE_FINGERPRINT` | dieselbe Bibliothek | Dieselbe Prüfung auf älteren Geräten |
+| `com.beko2210.ordo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | `androidx.core:core-ktx:1.19.1`, Schutzstufe `signature` | Nur nicht exportierte Empfänger derselben App. Eine fremde App kann sie nicht nutzen |
+| `moe.shizuku.manager.permission.API_V23` | `dev.rikka.shizuku:provider:13.1.5` | Die Shizuku-Anbindung. Ordo fordert sie nicht selbst beim Nutzer an |
+| `READ_EXTERNAL_STORAGE` | `leakcanary-android-core:2.14`, nur Debug | Kommentar der Bibliothek: Heap-Dumps speichern. Im Release nicht enthalten, LeakCanary ist `debugImplementation`. Das App-Manifest deklariert sie nicht. `documents/OrdoDocumentsProvider.kt` prüft sie vor Android 11 zur Laufzeit |
+
+LeakCanary deklariert außerdem `WRITE_EXTERNAL_STORAGE` und `POST_NOTIFICATIONS`. Die stehen schon im App-Manifest, der Release-Build bekommt sie nicht von LeakCanary.
 
 `uses-feature`, alle `android:required="false"`: `android.hardware.touchscreen`, `android.hardware.wifi`, `android.software.leanback`.
 
@@ -60,27 +75,47 @@ Nicht im Manifest: Standort (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `
 | Komponente | Filter |
 | --- | --- |
 | `home.HomeActivity` | `MAIN` / `LEANBACK_LAUNCHER` |
-| `launcher.Home*`, `launcher.Music*`, `launcher.Video*` (`activity-alias`, je Icon-Farbe eines) | `MAIN` / `LAUNCHER`; nur das gewählte ist eingeschaltet, im Manifest nur `launcher.HomeAlias` |
+| `launcher.HomeAlias`, `launcher.MusicAlias`, `launcher.VideoAlias` und je Farbe `HomeTeal`, `MusicTeal`, `VideoTeal`, `HomeGreen`, `MusicGreen`, `VideoGreen`, `HomeAmber`, `MusicAmber`, `VideoAmber`, `HomeRed`, `MusicRed`, `VideoRed`, `HomePink`, `MusicPink`, `VideoPink`, `HomeViolet`, `MusicViolet`, `VideoViolet`, `HomeGraphite`, `MusicGraphite`, `VideoGraphite` (`activity-alias`) | `MAIN` / `LAUNCHER`. Eingeschaltet ist nur die gewählte Farbe. Im Manifest ist `HomeAlias` an, die übrigen Aliase stehen mit `android:enabled="false"` |
 | `filelist.FileListActivity` | `VIEW` für Ordner-MIME-Typen und Archive, `GET_CONTENT`, `OPEN_DOCUMENT`, `CREATE_DOCUMENT`, `me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS`. Zusätzlich `android:visibleToInstantApps="true"` |
 | `filelist.OpenFileActivity` | `me.zhanghai.android.files.intent.action.OPEN_FILE` |
 | `ftpserver.FtpServerActivity` | `me.zhanghai.android.files.intent.action.MANAGE_FTP_SERVER`, `android.service.quicksettings.action.QS_TILE_PREFERENCES` |
 | `settings.SettingsActivity` | `APPLICATION_PREFERENCES` |
-| `documents.OrdoDocumentsProvider` (Provider, `${applicationId}.documents`) | `android.content.action.DOCUMENTS_PROVIDER`; `android:permission="android.permission.MANAGE_DOCUMENTS"`, also nur die System-Dateiauswahl. Nur lesen: Lesezeichen-Ordner im geteilten Speicher, kanonische Pfade, nie `/data` oder `Android/data|obb|media`, nie der Tresor |
+| `documents.OrdoDocumentsProvider` (Provider, `${applicationId}.documents`) | `android.content.action.DOCUMENTS_PROVIDER`; `android:permission="android.permission.MANAGE_DOCUMENTS"`, also nur die System-Dateiauswahl. Nur lesen: Lesezeichen-Ordner im geteilten Speicher und, als zweiter Ort, bis zu 50 zuletzt verwendete Dateien von überall auf dem geteilten Speicher (`documents/OrdoDocumentsProvider.kt`, `documents/OrdoDocumentIds.kt`). Kanonische Pfade, nie `/data` oder `Android/data|obb|media`, nie der Tresor |
 | `viewer.saveas.SaveAsActivity` | `VIEW` mit `content`-Schema, `SEND` |
-| `viewer.text.TextEditorActivity` | `VIEW` für Text- und verwandte MIME-Typen |
+| `viewer.text.TextEditorActivity` | `VIEW` für Text- und verwandte MIME-Typen. Fremde `content://`-URIs bleiben URI-basiert; fremde Dateipfade werden nach kanonischer Auflösung abgelehnt, wenn sie in Ordos interne oder externe app-spezifische Verzeichnisse führen. Speichern schreibt nur nach der Nutzeraktion in dasselbe Ziel |
+| `viewer.extract.ExtractActivity` | `VIEW` für dieselben 21 Archiv-MIME-Typen wie die Archiv-Filter von `FileListActivity` |
 | `viewer.image.ImageViewerActivity` | `VIEW` `image/*` |
+| `viewer.audio.AudioPlayerActivity` | `VIEW` `audio/*` |
+| `viewer.audio.MusicLauncherActivity` | kein Filter. Ziel der Musik-Aliase; Ordo Musik als eigener Eintrag |
+| `viewer.video.VideoLauncherActivity` | kein Filter. Ziel der Video-Aliase; Ordo Video als eigener Eintrag |
+| `player.AudioPlaybackService` | `androidx.media3.session.MediaSessionService`, Typ `mediaPlayback` |
+| `player.OrdoMediaButtonReceiver` | `MEDIA_BUTTON`, damit Headset- und Medientasten den Player erreichen |
 | `viewer.pdf.PdfViewerActivity` | `VIEW` `application/pdf` |
 | `viewer.video.VideoPlayerActivity` | `VIEW` `video/*` (nur `content://` mit Lese-Grant) |
-| `ftpserver.FtpServerTileService` | `android.service.quicksettings.action.QS_TILE` |
+| `ftpserver.FtpServerTileService` | `android.service.quicksettings.action.QS_TILE`, dazu `android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"` |
 | `rikka.shizuku.ShizukuProvider` | kein Filter. `android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"`. Ordo fordert diese Berechtigung nicht selbst an |
 
-`exported="false"`: `home.OnboardingActivity`, `AppLocalesMetadataHolderService`, `app.AppProvider`, `file.FileProvider` (`grantUriPermissions="true"`), `vault.VaultProvider` (`${applicationId}.vault`, `grantUriPermissions="true"`; liefert nur vom entsperrten Tresor freigegebene Einträge, beim Lesen im Speicher entschlüsselt).
+`exported="false"`: `home.OnboardingActivity`, `viewer.text.TextEditorInternalActivity`, `viewer.audio.MusicTagEditorActivity` (nur Pfade aus Ordos eigenen Bildschirmen), `viewer.video.background.VideoPlaybackService`, `viewer.video.background.VideoSessionActivity` (die Medienbenachrichtigung holt die Player-Aufgabe zurück), `AppLocalesMetadataHolderService`, `app.AppProvider`, `file.FileProvider` (`grantUriPermissions="true"`; nimmt nur genau die Adressform an, die Ordo selbst erzeugt, und gibt nichts aus Ordos eigenen privaten Ordnern oder aus `/proc` heraus, auch nicht an Ordo selbst über eine Adresse einer fremden App), `vault.VaultProvider` (`${applicationId}.vault`, `grantUriPermissions="true"`; liefert nur vom entsperrten Tresor freigegebene Einträge, beim Lesen im Speicher entschlüsselt).
 
-Viele weitere Activities sowie `filejob.FileJobReceiver` und `ftpserver.FtpServerReceiver` setzen `exported` nicht und haben keinen `intent-filter`. Der Plattform-Default dafür ist **nicht geprüft** (die Manifest-Seite zum Default wurde nicht einzeln gelesen).
+Viele weitere Activities sowie `filejob.FileJobService`, `filejob.FileJobReceiver`, `ftpserver.FtpServerService` und `ftpserver.FtpServerReceiver` setzen `exported` nicht und haben keinen `intent-filter`. Der Plattform-Default dafür ist **nicht geprüft** (die Manifest-Seite zum Default wurde nicht einzeln gelesen).
+
+Exportiert aus Bibliotheken, im zusammengeführten Manifest, nicht im App-Manifest. Im Release enthalten, soweit nicht als nur Debug genannt:
+
+| Komponente | Filter und Schutz |
+| --- | --- |
+| `androidx.media3.session.BluetoothValidationActivity` | `VIEW` für `content://media/internal/audio/media/` und `audio/*`, geschützt mit `BLUETOOTH_PRIVILEGED`. Aus `media3-session:1.11.1`. Ordo fordert `BLUETOOTH_PRIVILEGED` nicht an, gewöhnliche Apps können sie nicht starten. Kommentar der Bibliothek: Übergang, bis `minSdk` 38 ist, damit Bluetooth auf API 36 und 37 die App als Audio-App erkennt |
+| `androidx.profileinstaller.ProfileInstallReceiver` | `INSTALL_PROFILE`, `SKIP_FILE`, `SAVE_PROFILE`, `BENCHMARK_OPERATION`, geschützt mit `DUMP`. Aus `androidx.profileinstaller` (über AndroidX Startup). Nur Shell oder System haben `DUMP` |
+
+Nicht exportiert, im zusammengeführten Debug-Manifest vom 6. Dezember 2026 (`merged-manifest-debug.xml`), nicht im App-Manifest: `androidx.startup.InitializationProvider` (`exported="false"`, Authority `com.beko2210.ordo.androidx-startup`). Initializer darin: EmojiCompat, ProcessLifecycle, ProfileInstaller, `okhttp3` PlatformInitializer. Die Bibliotheken sind Release-Abhängigkeiten, nicht LeakCanary. Ein Release-Manifest wurde hier nicht erzeugt.
+
+Nur im Debug-Build:
+
+- `ai.DebugAiActivity`, exportiert, geschützt mit `DUMP` (`app/src/debug/AndroidManifest.xml`). Für `e2e/ai-show.sh`, nur adb. Dazu nicht exportiert: `ui.MidwordWatchProvider`, `app.StrictModeProvider`.
+- LeakCanary: `leakcanary.internal.activity.LeakActivity` und der Alias `LeakLauncherActivity` sind exportiert. `RequestPermissionActivity` und `NotificationReceiver` setzen `exported` nicht. Die Provider `LeakCanaryFileProvider`, `MainProcessAppWatcherInstaller` und `PlumberInstaller` sind nicht exportiert. Im Release fehlt das alles.
 
 ### `<queries>`
 
-Kein `<queries>`-Element im App-Manifest.
+Das App-Manifest hat ein `<queries>` mit neun Paketen: `com.google.android.apps.docs`, `com.microsoft.skydrive`, `com.dropbox.android`, `com.nextcloud.client`, `com.owncloud.android`, `mega.privacy.android.app`, `com.pcloud.pcloud`, `me.proton.android.drive`, `com.box.android`. Die Kachel „Cloud“ auf der Startseite öffnet damit genau diese Apps (`home/CloudAppsSheet.kt`). Die App-Liste nutzt weiter `QUERY_ALL_PACKAGES`, siehe Abschnitt 5.
 
 ### Weitere Attribute
 
@@ -92,7 +127,7 @@ Kein `<queries>`-Element im App-Manifest.
 
 ## 2. Target-API
 
-`minSdk` 23, `targetSdk` 36, `compileSdk` 37 (`app/build.gradle`). `llm` hat `compileSdk` 37 und `minSdk` 23, kein eigenes `targetSdk` im gelesenen `llm/build.gradle`.
+`minSdk` 24, `targetSdk` 36, `compileSdk` 37 (`app/build.gradle`). `llm` hat `compileSdk` 37 und `minSdk` 24, kein eigenes `targetSdk` im gelesenen `llm/build.gradle`. `ffmpeg` hat `minSdk` 24 (`ffmpeg/build.gradle`).
 
 Gelesen am 15. November 2026: [Meet Google Play's target API level requirement](https://developer.android.com/google/play/requirements/target-sdk). Ab 31. August 2026 müssen neue Apps und Updates für Telefon/Tablet Android 16 (API 36) oder höher angeben. Wear OS und Android Automotive: API 35. Android TV und Android XR: API 34. Eine Verlängerung bis 1. November 2026 war vorgesehen. Dieselbe Frist steht in [Target API level requirements for Google Play apps](https://support.google.com/googleplay/android-developer/answer/11926878). Ob die Verlängerung am 15. November 2026 noch offen ist, sagt diese Seite nicht mehr eindeutig. Der hochgeladene Stand nennt bereits API 36.
 
@@ -102,15 +137,15 @@ Das Manifest hat `LEANBACK_LAUNCHER` und `android:banner`. Ob die App in der Pla
 
 Gelesen am 15. November 2026: [Support 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes). Apps mit Target Android 15 (API 35) oder höher müssen auf 64-Bit-Geräten 16-KB-Seiten unterstützen. Ab 1. Februar 2027 lassen sich Updates ohne diese Unterstützung nicht veröffentlichen. NDK r28 und höher erzeugt 16-KB-ELF-Alignment standardmäßig. Vorgefertigte Bibliotheken müssen einzeln passen. `useLegacyPackaging true` packt native Bibliotheken komprimiert. Das ist auf der Seite die Alternative, wenn Zip-Alignment der unkomprimierten `.so` nicht stimmt. AGP 8.5.1 oder höher richtet unkomprimierte Bibliotheken an 16 KB aus.
 
-Im Repo: AGP `com.android.tools.build:gradle:9.4.1` (`build.gradle`). NDK `30.0.16248370` in `app/build.gradle` und `llm/build.gradle`. `packagingOptions.jniLibs.useLegacyPackaging true` in `app/build.gradle`. Eigene Bibliotheken: `app/CMakeLists.txt` (`hiddenapi`, `syscall`), `llm/src/main/cpp/CMakeLists.txt` (llama.cpp, nur `arm64-v8a` und `x86_64`). `llm/src/main/cpp/CMakeLists.txt` setzt für `libordo_llm.so` fest `-Wl,-z,max-page-size=16384`; NDK 30 tut das ohnehin, der Flag hält es auch bei einem anderen NDK. Abhängigkeiten mit nativem Code, im Gradle sichtbar, nicht inspiziert: `me.zhanghai.android.libarchive:library:1.1.7`, `me.zhanghai.android.libselinux:library:2.1.1`.
+Im Repo: AGP `com.android.tools.build:gradle:9.4.1` (`build.gradle`). Module: `app`, `llm`, `ffmpeg` (`settings.gradle`). NDK `30.0.16248370` in `app/build.gradle` und `llm/build.gradle`. `packagingOptions.jniLibs.useLegacyPackaging true` in `app/build.gradle`. Eigene Bibliotheken: `app/CMakeLists.txt` (`hiddenapi`, `syscall`), `llm/src/main/cpp/CMakeLists.txt` (llama.cpp, nur `arm64-v8a` und `x86_64`), `ffmpegJNI` (`ffmpeg`, geladen in `ffmpeg/src/main/java/androidx/media3/decoder/ffmpeg/FfmpegLibrary.java`) und `libordo_df.so` (DeepFilterNet, `app/build.gradle`, geladen in `viewer/video/sound/DialogIsolation.kt`, nur `arm64-v8a` und `x86_64`). `llm/src/main/cpp/CMakeLists.txt` setzt für `libordo_llm.so` fest `-Wl,-z,max-page-size=16384`; NDK 30 tut das ohnehin, der Flag hält es auch bei einem anderen NDK. Abhängigkeiten mit nativem Code, im Gradle sichtbar, nicht inspiziert: `me.zhanghai.android.libarchive:library:1.1.7`, `me.zhanghai.android.libselinux:library:2.1.1`.
 
-Prüfung am gebauten Paket: `utils/check-16k.sh <apk|aab>` (braucht NDK und Build-Tools, z. B. auf pop-os). Es prüft jede `lib/arm64-v8a/*.so` mit `llvm-readelf -l` (jedes `LOAD`-Segment mindestens `0x4000`) und beim APK das Zip-Alignment mit `zipalign -c -P 16 -v 4`. Gemessen am 15. November 2026 auf pop-os, `app-beta.apk` aus Branch `build/16k-pages`: alle fünf Bibliotheken (`libarchive-jni`, `libhiddenapi`, `libordo_llm`, `libselinux-jni`, `libsyscall`) haben `LOAD align 0x4000`, alle komprimiert gepackt, Ergebnis `16 KB: OK`. Gegenprobe: eine mit `max-page-size=4096` gelinkte Test-`.so` meldet das Skript als `FAIL`. Ein AAB (`bundleRelease`) ist **nicht geprüft**; die Release-Signatur aus `docs/ROADMAP.md`, P3.4, bleibt offen.
+Prüfung am gebauten Paket: `utils/check-16k.sh <apk|aab>` (braucht NDK und Build-Tools, z. B. auf pop-os). Es prüft jede `lib/arm64-v8a/*.so` mit `llvm-readelf -l` (jedes `LOAD`-Segment mindestens `0x4000`) und beim APK das Zip-Alignment mit `zipalign -c -P 16 -v 4`. Gemessen am 15. November 2026 auf pop-os, `app-beta.apk` aus Branch `build/16k-pages`: fünf Bibliotheken (`libarchive-jni`, `libhiddenapi`, `libordo_llm`, `libselinux-jni`, `libsyscall`) haben `LOAD align 0x4000`, alle komprimiert gepackt, Ergebnis `16 KB: OK`. Diese Messung liegt vor `ffmpegJNI` und `libordo_df.so`; die beiden sind darin nicht enthalten und hier nicht nachgemessen. Gegenprobe: eine mit `max-page-size=4096` gelinkte Test-`.so` meldet das Skript als `FAIL`. Ein AAB (`bundleRelease`) ist **nicht geprüft**; die Release-Signatur aus `docs/ROADMAP.md`, P3.4, bleibt offen.
 
 ## 4. `MANAGE_EXTERNAL_STORAGE` (All files access)
 
 **(a)** Gelesen am 15. November 2026: [Use of All files access](https://support.google.com/googleplay/android-developer/answer/10467955) und [Permissions and APIs that Access Sensitive Information](https://support.google.com/googleplay/android-developer/answer/16558241). Für Apps mit Target ab API 30 ist `MANAGE_EXTERNAL_STORAGE` nur zulässig, wenn Storage Access Framework oder MediaStore die Kernfunktion nicht tragen. Dateimanager sind ein genannter zulässiger Zweck: Zugriff, Bearbeiten und Verwalten von Dateien und Ordnern außerhalb des app-eigenen Speichers. Die Kernfunktion muss in der Store-Beschreibung stehen. Ohne genehmigtes Formular in der Play Console kann die App entfernt werden. Die App muss den Nutzer zur Systemseite „All files access“ schicken. Dieselbe Pflicht steht in der Sensitive-Information-Seite.
 
-**(b)** Die Berechtigung steht im Manifest. `Environment.isExternalStorageManager()` wird in `home/OnboardingActivity.kt`, `home/HomeFragment.kt` und `filelist/FileListFragment.kt` geprüft. Die Systemseite öffnet `util/EnvironmentExtensions.kt` über `Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION`. `provider/linux/LinuxPath.kt` beschreibt, dass `MANAGE_EXTERNAL_STORAGE` den Zugriff auf die Volumes freigibt. `storage/DocumentTree.kt` kommentiert, dass damit alle Volumes genutzt werden, wenn die Plattform das hergibt. `WRITE_EXTERNAL_STORAGE` gilt nur bis API 32.
+**(b)** Die Berechtigung steht im Manifest. `Environment.isExternalStorageManager()` wird in `home/OnboardingActivity.kt`, `home/HomeFragment.kt`, `filelist/FileListFragment.kt`, `viewer/audio/MusicLauncherActivity.kt`, `viewer/video/VideoLauncherActivity.kt` und `documents/OrdoDocumentsProvider.kt` geprüft. Die Systemseite öffnet `util/EnvironmentExtensions.kt` über `Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION`. `provider/linux/LinuxPath.kt` beschreibt, dass `MANAGE_EXTERNAL_STORAGE` den Zugriff auf die Volumes freigibt. `storage/DocumentTree.kt` kommentiert, dass damit alle Volumes genutzt werden, wenn die Plattform das hergibt. `WRITE_EXTERNAL_STORAGE` gilt nur bis API 32.
 
 **(c)** Paste-Text:
 
@@ -124,7 +159,7 @@ Ordo is a file manager. Its core function is to list, open, copy, move, rename, 
 
 **(a)** Gelesen am 15. November 2026: [Use of the broad package (App) visibility permission](https://support.google.com/googleplay/android-developer/answer/10158779) und die Package-Visibility-Abschnitt in [16558241](https://support.google.com/googleplay/android-developer/answer/16558241). Die Liste installierter Apps gilt als personenbezogene Daten. `QUERY_ALL_PACKAGES` wirkt ab Target API 30 auf Android 11 und ist nur zulässig, wenn die Kernfunktion jede installierte App sehen muss. Genannte Zwecke: Gerätesuche, Virenschutz, Dateimanager, Browser. Eine engere `<queries>`-Abfrage ist zu nehmen, wenn sie reicht. Die Liste darf nicht verkauft und nicht für Werbung oder Analytics weitergegeben werden. Deklaration in der Play Console.
 
-**(b)** Kein `<queries>`. Aufrufe von `getInstalledApplications(0)`:
+**(b)** `<queries>` nennt nur die neun Cloud-Apps aus Abschnitt 1. Das zeigt nicht jede später installierte App. Aufrufe von `getInstalledApplications(0)`:
 
 - `apps/AppsViewModel.kt`: Liste der Apps, Name, Version, APK-Pfade, optional System-Apps, Kopieren der APKs nach `Download/Ordo APKs`
 - `home/HomeRepository.kt`: Zähler der Nicht-System-Apps auf der Startseite
@@ -144,12 +179,12 @@ Ordo is a file manager. It lists installed apps on the device so the user can se
 
 **(a)** Gelesen am 15. November 2026, Abschnitt „Request Install Packages Permission“ in [16558241](https://support.google.com/googleplay/android-developer/answer/16558241). Die Berechtigung ist auf die Kernfunktion beschränkt: Pakete senden oder empfangen und eine vom Nutzer angestoßene Installation ermöglichen. Dateifreigabe, -transfer oder -verwaltung ist ein genannter zulässiger Zweck. Selbst-Updates, stille Installation und mitgelieferte APKs sind unzulässig, außer Geräteverwaltung. Ab Android 8 braucht `Intent.ACTION_INSTALL_PACKAGE` diese Berechtigung. Jede Installation muss vom Nutzer ausgehen. Deklaration in der Play Console. Eine eigene Help-Seite nur für diese Berechtigung wurde nicht abgerufen.
 
-**(b)** `util/IntentExtensions.kt` baut `ACTION_INSTALL_PACKAGE` für den MIME-Typ APK. `filelist/FileListFragment.kt` (`installApk`) startet das, wenn der Nutzer eine APK öffnet. Liegt die Datei in einem Archiv, übernimmt `filejob/FileJobs.kt` (`InstallApkJob`) und öffnet denselben Intent, nachdem die Datei herauskopiert wurde. Der Intent geht an den System-Installer. Zusätzlich prüft `provider/linux/LinuxPath.kt` die App-Op `REQUEST_INSTALL_PACKAGES`: nur mit dieser Freigabe gilt der Zugriff auf `Android/obb` anderer Pakete als erlaubt. Das ist Plattformverhalten, das der Code kommentiert, keine zweite Installation.
+**(b)** `util/IntentExtensions.kt` baut `ACTION_INSTALL_PACKAGE` für den MIME-Typ APK. `filelist/FileListFragment.kt` (`installApk`) startet das, wenn der Nutzer eine APK öffnet. Liegt die Datei in einem Archiv, übernimmt `filejob/FileJobs.kt` (`InstallApkJob`) und öffnet denselben Intent, nachdem die Datei herauskopiert wurde. Dieselbe Funktion startet die exportierte `filelist.OpenFileActivity` (`filelist/OpenFileActivity.kt`): für Verknüpfungen auf dem Startbildschirm und für jede App, die den Intent schickt. Die Datei muss auf dem geteilten Speicher liegen. Steht die Einstellung auf „Installieren“, fragt Ordo nicht noch einmal selbst; der System-Installer fragt weiter. Der Intent geht an den System-Installer. Zusätzlich prüft `provider/linux/LinuxPath.kt` die App-Op `REQUEST_INSTALL_PACKAGES`: nur mit dieser Freigabe gilt der Zugriff auf `Android/obb` anderer Pakete als erlaubt. Das ist Plattformverhalten, das der Code kommentiert, keine zweite Installation.
 
 **(c)** Paste-Text:
 
 ```
-Ordo is a file manager. When the user opens an APK in the file list, Ordo hands that file to the system package installer with ACTION_INSTALL_PACKAGE. Ordo does not install, update, or bundle packages by itself. On Android 11 and later the same user grant is what lets a file manager read Android/obb directories other than its own. Installation still requires the user to confirm in the system installer.
+Ordo is a file manager. When the user opens an APK in the file list, or opens an APK shortcut, Ordo hands that file to the system package installer with ACTION_INSTALL_PACKAGE. The same screen also answers the open-file intent from another app, and only for a file on shared storage. If the user set the default to install, Ordo does not ask again itself. Ordo does not install, update, or bundle packages by itself. On Android 11 and later the same user grant is what lets a file manager read Android/obb directories other than its own. Installation still requires the user to confirm in the system installer.
 ```
 
 **(d)** Ablehnungsrisiko: mittel. Wenn Google die Installation nicht als Teil des Dateimanagers akzeptiert, die Berechtigung und `createInstallPackageIntent` entfernen. APKs lassen sich dann nicht mehr aus Ordo heraus installieren. `LinuxPath` erlaubt `Android/obb` fremder Apps dann nicht mehr über diese App-Op. Nur das eigene OBB-Verzeichnis bliebe über den Pfadvergleich übrig.
@@ -246,7 +281,7 @@ Das Formular verlangt ein Video pro Typ. Die Aufnahme macht Belkis. Inhalt laut 
 
 ## 9. Standort, Medien, USB, Netz
 
-**Standort.** Keine Standortberechtigung im Manifest. Die Sensitive-Information-Seite beschreibt Standort-Deklarationen erst für Target API 37 und für `ACCESS_FINE_LOCATION`. Ordo hat Target 36 und fordert die Berechtigung nicht an. Nichts einzutragen, solange das Manifest so bleibt.
+**Standort.** Keine Standortberechtigung im Manifest. Die Sensitive-Information-Seite beschreibt Standort-Deklarationen erst für Target API 37 und für `ACCESS_FINE_LOCATION`. Ordo hat Target 36 und fordert die Berechtigung nicht an. Für diese Berechtigungsdeklaration ist nichts einzutragen, solange das Manifest so bleibt. Die Adresssuche ist eine andere Frage, siehe Abschnitt 12.
 
 **Fotos und Videos.** Dieselbe Seite: `READ_MEDIA_IMAGES` und `READ_MEDIA_VIDEO` ab Target API 33 nur mit Deklaration, wenn der Photo Picker nicht reicht. Ordo deklariert diese Berechtigungen nicht. Bilder öffnet `ImageViewerActivity` über `VIEW` `image/*`.
 
@@ -256,10 +291,11 @@ Das Formular verlangt ein Video pro Typ. Die Aufnahme macht Belkis. Inhalt laut 
 
 **Netz-Berechtigungen, die im Manifest stehen.**
 
-- `INTERNET`: normale Berechtigung. Genutzt für den FTP-Server, FTP/SFTP/SMB/WebDAV-Clients (OkHttp in `provider/webdav`, SSHJ, SMBJ, commons-net, jCIFS im `app/build.gradle`) und den optionalen Modell-Download. Keine eigene Play-Deklaration auf den gelesenen Seiten.
-- `ACCESS_NETWORK_STATE`: `ftpserver/FtpServerUrl.kt` beobachtet `ConnectivityManager`, um die angezeigte FTP-Adresse zu aktualisieren.
-- `ACCESS_WIFI_STATE`: `util/InetAddressExtensions.kt` liest `wifiManager.connectionInfo.ipAddress` und baut daraus die lokale IPv4-Adresse für die FTP-URL. Es wird nicht die SSID und nicht die MAC-Adresse gelesen. `util/WakeWifiLock.kt` erzeugt einen Wifi-Lock (`WIFI_MODE_FULL_HIGH_PERF`) für `FtpServerService`.
-- `WAKE_LOCK`: der Wifi-Lock. Keine Deklarationspflicht auf den gelesenen Seiten.
+- `INTERNET`: normale Berechtigung. Genutzt für den FTP-Server, FTP/SFTP/SMB/WebDAV-Clients (OkHttp in `provider/webdav`, SSHJ, SMBJ, commons-net, jCIFS im `app/build.gradle`), die SMB-Suche im eigenen Subnetz (`storage/LanSmbServerListLiveData.kt`), „Auf Fernseher abspielen“ (`player/cast/`), den optionalen KI-Modell-Download (`ai/CommandModel.kt`) und den optionalen Download des Stimmmodells für „Dialog freistellen plus“ (`viewer/video/sound/DialogModel.kt`). Bewerten und Rückmeldung öffnen Play und GitHub über eine andere App (`about/RateOrdo.kt`), Ordo selbst verbindet sich dort nicht. Keine eigene Play-Deklaration auf den gelesenen Seiten.
+- `ACCESS_NETWORK_STATE`: `ftpserver/FtpServerUrl.kt` beobachtet `ConnectivityManager`, um die angezeigte FTP-Adresse zu aktualisieren. `viewer/video/network/VideoNetworkPlayback.kt` registriert denselben Callback, um bei einem Netzwerkfilm die Verbindung neu aufzunehmen.
+- `ACCESS_WIFI_STATE`: `util/InetAddressExtensions.kt` liest `wifiManager.connectionInfo.ipAddress` und baut daraus die lokale IPv4-Adresse. Die braucht die FTP-URL und die SMB-Suche im Subnetz. Es wird nicht die SSID und nicht die MAC-Adresse gelesen. Einen Wifi-Lock (`WIFI_MODE_FULL_HIGH_PERF`) halten `util/WakeWifiLock.kt` für `FtpServerService` und `filejob/FileJobService.kt`, Media3 über `setWakeMode` in `player/AudioPlaybackService.kt` und `viewer/video/VideoPlayerActivity.kt`, sowie `player/cast/CastManager.kt` und `viewer/video/cast/VideoCastSession.kt`.
+- `WAKE_LOCK`: die partiellen Wake-Locks an denselben Stellen, nicht nur der Wifi-Lock des FTP-Servers. Keine Deklarationspflicht auf den gelesenen Seiten.
+- `MODIFY_AUDIO_SETTINGS`: normale Berechtigung, keine Abfrage. `player/output/HiResOutput.kt` ruft `AudioManager.setPreferredMixerAttributes` auf, damit die Musik bitgenau an ein USB-Gerät gehen kann. Keine eigene Play-Deklaration auf den gelesenen Seiten.
 
 `android:usesCleartextTraffic="true"` erlaubt unverschlüsseltes FTP und HTTP. Das ist für Data safety relevant, wenn dort Transfers als erhoben gelten (Abschnitt 12). Es ist keine Berechtigungsdeklaration.
 
@@ -289,7 +325,7 @@ Konto-Löschung: [Understanding Google Play’s app account deletion requirement
 
 ### Was der Code tut
 
-Keine Treffer in `*.kt`, `*.java` und `*.gradle` für `Firebase`, `Crashlytics`, `AccountManager`, `GoogleSignIn`, `signIn`, `createUser`. Keine Gradle-Abhängigkeit mit `analytics`, `crashlytics`, `sentry`, `bugsnag` oder `mixpanel`. Der Firebase-Init-Provider wird entfernt. Es gibt keine eigene Telemetrie-URL im App-Code. Die einzigen festen `https`-Ziele im ausführbaren Code, die gefunden wurden, sind der Modell-Download. Lizenz-URLs in `res/raw/licenses.xml` und der Rechtstext in `res/values/legal.xml` sind Texte, keine Aufrufe.
+Keine Treffer in `*.kt`, `*.java` und `*.gradle` für `Firebase`, `Crashlytics`, `AccountManager`, `GoogleSignIn`, `signIn`, `createUser`. Keine Gradle-Abhängigkeit mit `analytics`, `crashlytics`, `sentry`, `bugsnag` oder `mixpanel`. Der Firebase-Init-Provider wird entfernt. Es gibt keine eigene Telemetrie-URL im App-Code. Feste `https`-Ziele im ausführbaren Code: der KI-Modell-Download, der Download für „Dialog freistellen plus“, die Play-Seite und das GitHub-Issue in `about/RateOrdo.kt`, die GitHub-Links in `about/AboutFragment.kt`. Lizenz-URLs stehen als Links im lokal erzeugten HTML der Lizenzanzeige (`ui/LicensesDialogExtensions.kt`, `loadDataWithBaseURL(null, …)`, `target="_blank"`). Ein Tipp öffnet eine andere App (`onCreateWindow` gibt `false` zurück, `startActivitySafe` mit `ACTION_VIEW`). Die WebView lädt die fremde Seite nicht. `res/raw/licenses.xml` enthält kein `href`. Die Lizenztexte kommen als Klartext (`License.getSummaryText`). `app/SystemServices.kt` legt `okHttpClient` an; benutzt wird er vom WebDAV-Client (`provider/webdav/client/Client.kt`), nicht von der Lizenzanzeige. Der Rechtstext in `res/values/legal.xml` ist Text, kein Aufruf. „Auf Fernseher abspielen“ hat kein festes `https`-Ziel: die Suche im WLAN startet, wenn der Nutzer die Auswahl öffnet; TLS und die Datei über HTTP auf dem Handy erst, nachdem er einen Fernseher gewählt hat.
 
 | Vorgang | Wohin | Im Code |
 | --- | --- | --- |
@@ -301,12 +337,16 @@ Keine Treffer in `*.kt`, `*.java` und `*.gradle` für `Firebase`, `Crashlytics`,
 | Teilen / Öffnen mit | andere App auf dem Gerät | `ACTION_SEND` und `ACTION_VIEW` |
 | Backup auf USB oder in eine Cloud-App | Ziel, das der Nutzer im System-Picker wählt | `backup/BackupFragment.kt`. Die fremde App überträgt |
 | Modell-Download | `https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_0.gguf` | `ai/CommandModel.kt`, nur nach `startDownload`. `DownloadManager`, Datei unter dem app-eigenen External-Files-Ordner `models`. SHA-256-Prüfung lokal. Größe im Code: 2 583 221 408 Bytes. Der anschließende Lauf nutzt `llm` (`LlamaEngine`) auf dem Gerät |
+| Dialog freistellen plus | `https://github.com/Rikorose/DeepFilterNet/raw/7b14b895fe7fc42cab72b4a4c1e49c982bd6404b/models/DeepFilterNet3_onnx.tar.gz` | `viewer/video/sound/DialogModel.kt`, nur nach „Laden“ und der Bestätigung (`VideoSoundSheet.confirmDownload` → `VideoSoundEngine.downloadIsolationModel`, einziger Aufrufer von `DialogModel.download`). `HttpURLConnection`, Datei unter `filesDir/models`. SHA-256-Prüfung lokal. Größe im Code: 7 983 136 Bytes |
+| Auf Fernseher abspielen | Fernseher im eigenen WLAN, kein Entwickler-Server | Zwei Schritte, Text unten. Suche: Nutzer öffnet „Auf Fernseher abspielen“, `CastChooserSheet.onStart` ruft `CastDiscovery.start()` auf (einziger Aufrufer), mDNS `_googlecast._tcp`. TLS Port 8009 und der lokale HTTP-Server erst nach der Auswahl, nur für die IP dieses Fernsehers. Musik: Datei und Cover, dazu Titel, Interpret, Album und Titelnummer. Video: Datei und Untertitel, dazu Titel. Lautstärke, wenn der Nutzer sie ändert. Keine weiteren Dateien |
+| SMB-Suche | Adressen im eigenen Subnetz | `storage/LanSmbServerListLiveData.kt`, wenn der Nutzer die Suche öffnet. Keine Dateiinhalte |
+| Bewerten, Teilen, Rückmeldung | Play, Teilen-Dialog, `https://github.com/BEKO2210/ordo/issues/new` | `about/RateOrdo.kt`. Die Issue-Adresse enthält Version, Hersteller, Modell und Android-Version. Der Browser oder die Store-App überträgt |
 | Android-Backup | ausgenommen | `backup_rules.xml`, `data_extraction_rules.xml` |
 | Play-eigene Absturzberichte und Installationszahlen | nicht im App-Code | `legal.xml` behauptet, Google liefere zusammengefasste Zahlen, wenn der Nutzer das in Android erlaubt. Ein SDK dafür ist nicht eingebunden. Ob das Formular Play-Vitals verlangt, ist **nicht geprüft** |
 
-`res/values/legal.xml` und `res/values-de/legal.xml` sagen, die KI-Befehle seien aus, bis der Nutzer sie einrichtet, und Hugging Face sehe dabei die IP-Adresse. Das ist der In-App-Text, keine Messung des HTTP-Verkehrs von `DownloadManager`. Welche Header `DownloadManager` sendet, ist **nicht geprüft**. `CommandModel.startDownload` setzt Titel, Netzart und Zielpfad, keinen Account und keine Werbe-ID.
+`res/values/legal.xml`, `res/values-de/legal.xml`, `res/values-zh-rCN/legal.xml` und `res/values-zh-rTW/legal.xml` sagen dasselbe: die KI-Befehle sind aus, bis der Nutzer sie einrichtet, und Hugging Face sieht dabei die IP-Adresse. Dieselben Texte nennen „Auf Fernseher abspielen“ in zwei Schritten, den GitHub-Download für „Dialog freistellen plus“ erst nach „Laden“ und Bestätigung, und die Angaben in der Rückmeldung. Das ist der In-App-Text, keine Messung des HTTP-Verkehrs. Welche Header `DownloadManager` sendet, ist **nicht geprüft**. `CommandModel.startDownload` setzt den Titel „Ordo KI“, die Netzart und den Zielpfad, keinen Account, keine Werbe-ID und keinen `User-Agent`. `DialogModel.fetch` setzt die feste URL, die Timeouts und die SHA-256-Prüfung. Es setzt keinen `User-Agent` und schaltet Weiterleitungen nicht ab. Android hängt an `HttpURLConnection` den Standard-`User-Agent` aus `http.agent` (AOSP `RuntimeInit.getDefaultUserAgent`, hier nicht auf einem Gerät mitgelesen: Android-Version, auf Release-Geräten das Modell). Die IP-Adresse sieht der Rechner, der antwortet. Wohin GitHub die `/raw/`-Adresse weiterleitet, ist nicht gemessen.
 
-Cleartext ist app-weit erlaubt (Abschnitt 1). Wenn im Formular irgendeine Erhebung angegeben wird, darf „alle Daten auf dem Transportweg verschlüsselt“ nicht angekreuzt werden. FTP kann unverschlüsselt sein. Der Modell-Download nutzt `https`.
+Cleartext ist app-weit erlaubt (`android:usesCleartextTraffic="true"`, Abschnitt 1). FTP, WebDAV über `http` (`dav` in `provider/webdav/client/Protocol.kt`, Port 80), SMB (Ordo schaltet an `SmbConfig` keine Verschlüsselung ein, `provider/smb/client/Client.kt` setzt nur Timeout und Socket-Factory) und der lokale HTTP-Server zum Fernseher können unverschlüsselt laufen. Beide Modell-Downloads nutzen `https`. Wenn im Formular irgendeine Erhebung angegeben wird, darf „alle Daten auf dem Transportweg verschlüsselt“ nicht angekreuzt werden.
 
 Ein Entwickler-Konto legt der Code nicht an. Suche wie oben: keine Konto-API.
 
@@ -316,22 +356,25 @@ Im Repo steht als Datenschutzerklärungs-URL `https://beko2210.github.io/ordo/da
 
 Das ist keine Freigabe durch Google.
 
-- Dateien, App-Liste, WLAN-IP, Tresor, Server-Passwörter in den Einstellungen: auf dem Gerät verarbeitet. Nach der Definition „nur auf dem Gerät“ nicht als Erhebung angeben.
-- Kopieren auf einen vom Nutzer eingetragenen Server, Teilen an eine andere App, Backup über den System-Picker: die gelesene Ausnahme „vom Nutzer ausgelöst, und der Nutzer rechnet damit“ bzw. die Drive-FAQ sprechen dagegen, das als Erhebung oder Weitergabe durch Ordo anzugeben. Der Entwickler bekommt die Dateien nicht.
-- Modell-Download: die App stößt einen GET auf Hugging Face an. Ob das eine Erhebung der IP-Adresse ist, hängt an der nicht mitgelieferten FAQ-Antwort. Bis dahin im Formular nicht als geklärt behandeln. Sachverhalt zum Eintragen, falls die Konsole nach dem Download fragt: optional, nur wenn der Nutzer die KI einrichtet, Zweck App-Funktion, Empfänger Hugging Face, Inc., keine Dateinamen und keine Befehle in diesem Request (der Request enthält nur die feste Modell-URL).
+- Dateien, App-Liste, WLAN-IP, Tresor, Server-Passwörter in den Einstellungen: auf dem Gerät verarbeitet. Nach der gelesenen Definition „nur auf dem Gerät“ nicht als Erhebung angeben. Das ist die gelesene Regel, kein gesetzter Console-Haken.
+- Kopieren auf einen vom Nutzer eingetragenen Server, der eingebaute FTP-Server, Teilen an eine andere App, Backup über den System-Picker: der Nutzer löst es aus. Ob das Formular das als Erhebung oder Weitergabe zählt, ist **offen** ([10787469](https://support.google.com/googleplay/android-developer/answer/10787469)). Der Entwickler bekommt die Dateien nicht.
+- Modell-Downloads: die App stößt einen GET auf Hugging Face an (`DownloadManager`) und, nur nach „Laden“ und Bestätigung, einen zweiten auf GitHub (`HttpURLConnection`). Ob die IP-Adresse oder die Verbindungsangaben eine Erhebung sind, entscheidet dieser Text nicht. Der Antworttext der IP-Frage war im abgerufenen FAQ-Inhalt nicht enthalten. Sachverhalt, falls die Konsole danach fragt: beides optional, Zweck App-Funktion, Empfänger Hugging Face, Inc. bzw. GitHub, Inc. Ordo fügt keine Dateinamen, keine Befehle und kein Konto hinzu. Welche Header `DownloadManager` setzt, ist nicht geprüft. Beim GitHub-Abruf setzt Ordo keinen `User-Agent`; Android schickt den Standard-`User-Agent`, und der antwortende Rechner sieht die IP. Wohin die `/raw/`-Adresse weiterleitet, ist nicht gemessen.
+- Auf Fernseher abspielen: Suche im WLAN, sobald der Nutzer die Auswahl öffnet; Datei, Cover oder Untertitel und die genannten Angaben erst an den gewählten Fernseher, unverschlüsselt. SMB-Suche: Namensanfragen an jede Adresse im eigenen Subnetz, keine Dateiinhalte. FTP-Server: Dateien an Geräte, die der Nutzer anspricht, unverschlüsselt. Nichts davon geht an den Entwickler. Ob das Formular das als Erhebung zählt, ist **offen** (dieselbe Hilfe-Seite). Kein Haken bei „alles auf dem Transportweg verschlüsselt“, sobald irgendein Transfer als erhoben gilt.
+- Rückmeldung: der Nutzer öffnet ein GitHub-Issue, die Adresse enthält Version, Hersteller, Modell und Android-Version. Ordo öffnet die Verbindung nicht selbst; der Browser oder die Store-App überträgt. Ob die Konsole das als Geräte-ID wertet, ist an derselben offenen FAQ **nicht geprüft**.
+- Adresse zu Foto-Koordinaten: nur nach dem Tipp auf „Adresse anzeigen“ (`fileproperties/FilePropertiesTabFragment.kt`). Den Versand übernimmt der System-Geocoder, meist an Google. Ordo speichert die Adresse nicht. Ob das Formular das als Standort zählt, ist **offen** (dieselbe Hilfe-Seite).
 - Keine Analytics, keine Werbung, keine Crash-SDK-Daten, keine Konten.
 - Löschanfrage für Entwickler-Daten: der Code löscht das Modell lokal (`CommandModel.remove`). Ein Konto beim Entwickler gibt es im Code nicht. Die Web-Lösch-URL für Konten ist dann nach der gelesenen Konto-Seite nicht erforderlich. Die einzelnen Ja/Nein-Schalter des Formulars sind **nicht geprüft**, nur die Regel.
 
 ## 13. Was Belkis in der Play Console von Hand macht
 
 1. App-Inhalt: Datenschutzerklärung verlinken. Kandidat aus `docs/ROADMAP.md`: `https://beko2210.github.io/ordo/datenschutz.html`. Vorher den Seiteninhalt mit `legal.xml` abgleichen. Die Seite wurde hier nicht geöffnet.
-2. Data safety ausfüllen, auch bei „nichts erhoben“. Abschnitt 12. Die IP-Frage zum Hugging-Face-Download selbst gegen die FAQ auf [10787469](https://support.google.com/googleplay/android-developer/answer/10787469) entscheiden. Keine Konten ankreuzen. Kein Haken bei „alles verschlüsselt auf dem Transportweg“, solange Cleartext erlaubt ist und irgendein Transfer als erhoben gilt.
+2. Data safety ausfüllen. Abschnitt 12. Ob die App Nutzerdaten erhebt oder teilt, ist **offen**: IP-Adresse und Verbindungsangaben bei Hugging Face und GitHub, Geräteangaben in der Rückmeldung, Koordinaten über den Adressdienst, Datei und Angaben an den Fernseher im eigenen Netz, FTP-, SMB- und WebDAV-Verkehr. Entscheiden gegen die FAQ auf [10787469](https://support.google.com/googleplay/android-developer/answer/10787469). Keine Konten ankreuzen. Kein Haken bei „alles verschlüsselt auf dem Transportweg“, sobald irgendein Transfer als erhoben gilt: FTP, WebDAV über `http`, SMB und die Datei an den Fernseher können unverschlüsselt sein. Beide Modell-Downloads nutzen `https`.
 3. Berechtigungsformular: `MANAGE_EXTERNAL_STORAGE`, `QUERY_ALL_PACKAGES`, `REQUEST_INSTALL_PACKAGES`. Texte aus den Abschnitten 4 bis 6. Store-Beschreibung muss den Dateimanager als Kernfunktion nennen (All-files-Seite und Package-Visibility-Seite).
-4. App-Inhalt, Vordergrunddienste: `dataSync` für `FileJobService`, `specialUse` für `FtpServerService`. Texte aus Abschnitt 7. Zwei Videos aufnehmen: Dateiauftrag starten, FTP-Server starten. Kein Full-Screen-Intent.
+4. App-Inhalt, Vordergrunddienste: `dataSync` für `FileJobService`, `mediaPlayback` für `AudioPlaybackService` und `VideoPlaybackService`, `specialUse` für `FtpServerService`. Texte aus Abschnitt 7. Drei Videos, eines je Typ: Dateiauftrag starten, Musik starten, FTP-Server starten. Kein Full-Screen-Intent.
 5. Nichts eintragen für Standort, Fotos, Videos, USB, SMS, Full-Screen-Intent. Local Network erst, wenn `targetSdk` auf 37 geht.
 6. Hochgeladenes AAB: `targetSdk` 36 prüfen. Das steht so im Gradle. Ob das Bundle, das in der Console liegt, dieses Gradle ist, ist **nicht geprüft**.
-7. Vor dem 1. Februar 2027 das Release-AAB auf 16-KB-ELF der eigenen und der vorgefertigten `.so` prüfen (`libarchive`, `libselinux`, llama.cpp). Hier nicht gebaut.
-8. Nach dem ersten Bundle das zusammengeführte Manifest in der Console oder per `processReleaseManifest` gegen Abschnitt 1 halten. Bibliotheks-Berechtigungen sind hier **nicht geprüft**.
+7. Vor dem 1. Februar 2027 das Release-AAB auf 16-KB-ELF der eigenen und der vorgefertigten `.so` prüfen (`libarchive`, `libselinux`, llama.cpp, `ffmpegJNI`, `libordo_df`). Die Messung vom 15. November 2026 enthält die beiden letzten nicht.
+8. Das zusammengeführte Debug-Manifest ist am 6. Dezember 2026 gegen Abschnitt 1 gehalten (Quelle `merged-manifest-debug.xml`). Ein Release-Manifest wurde hier nicht erzeugt; es fehlt dort LeakCanary und das Debug-Manifest, der Rest aus Abschnitt 1 bleibt.
 9. Geschlossener Test steht in `docs/ROADMAP.md` (P3.5) als 12 Tester und 14 Tage. Diese Zahlen wurden nicht an einer Play-Seite gegengeprüft.
 
-Nicht gelesen oder nicht ausgeführt: zusammengeführtes Manifest, gebaute `.so`, die Live-Seite der Datenschutzerklärung, der Antworttext der IP-FAQ, ein Laufzeitcheck von `startForeground` ohne Typ-Argument und von `onTimeout`, die Plattformpflicht für lokales Netz auf API 36. Risiko: `specialUse` für den FTP-Server kann abgelehnt werden, dann bleibt `dataSync` mit Sechs-Stunden-Limit. Vorgefertigte native Bibliotheken können an 16 KB scheitern, obwohl das NDK r30 ist.
+Nicht ausgeführt: ein Release-Manifest (`processReleaseManifest`), gebaute `.so`, die Live-Seite der Datenschutzerklärung, der Antworttext der IP-FAQ, ein Laufzeitcheck von `startForeground` ohne Typ-Argument und von `onTimeout`, die Plattformpflicht für lokales Netz auf API 36. Das Debug-Manifest ist gelesen. Risiko: `specialUse` für den FTP-Server kann abgelehnt werden, dann bleibt `dataSync` mit Sechs-Stunden-Limit. Vorgefertigte native Bibliotheken können an 16 KB scheitern, obwohl das NDK r30 ist. `ffmpegJNI` und `libordo_df.so` sind in der Messung vom 15. November 2026 nicht enthalten.

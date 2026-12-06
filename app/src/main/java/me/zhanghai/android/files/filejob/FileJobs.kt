@@ -12,6 +12,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import android.provider.DocumentsContract
 import android.system.ErrnoException
@@ -25,6 +26,7 @@ import androidx.annotation.StringRes
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.util.UUID
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
@@ -71,10 +73,12 @@ import me.zhanghai.android.files.backup.uniqueEntryName
 import me.zhanghai.android.files.backup.backupTargetPaths
 import me.zhanghai.android.files.backup.withoutNestedFolders
 import me.zhanghai.android.files.compat.mainExecutorCompat
+import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
@@ -131,6 +135,7 @@ import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
+import me.zhanghai.android.files.util.createSendStreamIntent
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.getQuantityString
@@ -142,6 +147,11 @@ import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.vault.copyInterruptiblyTo
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
+import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
+import me.zhanghai.android.files.viewer.text.allowExternalTextEditorTarget
+import me.zhanghai.android.files.viewer.text.fileUri
+import me.zhanghai.android.files.viewer.text.isTextEditorType
+import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
 import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.libarchive.ArchiveException
 
@@ -1722,7 +1732,7 @@ private fun FileJob.postCopyMoveNotification(
 class InstallApkJob(private val file: Path) : FileJob() {
     override fun run() {
         open(
-            file, R.string.file_install_apk_from_background_title_format,
+            file, "install", R.string.file_install_apk_from_background_title_format,
             R.string.file_install_apk_from_background_text
         ) { file ->
             val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -1743,7 +1753,7 @@ class OpenFileJob(
 ) : FileJob() {
     override fun run() {
         open(
-            file, R.string.file_open_from_background_title_format,
+            file, "open", R.string.file_open_from_background_title_format,
             R.string.file_open_from_background_text
         ) { file ->
             file.fileProviderUri.createViewIntent(mimeType)
@@ -1753,14 +1763,21 @@ class OpenFileJob(
                     if (!withChooser && mimeType.isPlayableAudio) {
                         setClass(service, AudioPlayerActivity::class.java)
                         AudioPlayerActivity.putExtras(this, listOf(file), 0)
+                    } else if (!withChooser && mimeType.isTextEditorType()) {
+                        setClass(service, TextEditorInternalActivity::class.java)
                     }
                 }
                 .let {
                     if (withChooser) {
-                        it.withChooser(
+                        val initialIntents = mutableListOf(
                             OpenFileAsDialogActivity::class.createIntent()
                                 .putArgs(OpenFileAsDialogFragment.Args(file))
                         )
+                        if (mimeType.isTextEditorType()) {
+                            initialIntents += Intent(it)
+                                .setClass(service, TextEditorInternalActivity::class.java)
+                        }
+                        it.withChooser(*initialIntents.toTypedArray()).withoutExportedTextEditor(service)
                     } else {
                         it
                     }
@@ -1773,7 +1790,7 @@ class OpenFileJob(
 private val FileJob.cacheDirectory: File
     get() = service.cacheDir
 
-private const val OPEN_CACHE_MAX_AGE_MILLIS = 60 * 60 * 1000L
+internal const val OPEN_CACHE_MAX_AGE_MILLIS = 60 * 60 * 1000L
 
 internal fun deleteStaleCacheEntries(directory: File, now: Long, maxAgeMillis: Long) {
     directory.listFiles()?.forEach {
@@ -1786,10 +1803,32 @@ internal fun deleteStaleCacheEntries(directory: File, now: Long, maxAgeMillis: L
 @Throws(IOException::class)
 private fun FileJob.open(
     file: Path,
+    cacheKind: String,
     @StringRes notificationTitleFormatRes: Int,
     @StringRes notificationTextRes: Int,
     intentCreator: (Path) -> Intent
 ) {
+    val targetFile = copyToOpenCache(file, newOpenCacheFolder(cacheKind)) ?: return
+    BackgroundActivityStarter.startActivity(
+        intentCreator(targetFile), getString(notificationTitleFormatRes, getTargetFileName(file)),
+        getString(notificationTextRes), service
+    )
+}
+
+/**
+ * A folder of its own in the open cache for one job: what the job hands to another app has a name nobody can guess,
+ * cannot overwrite what an earlier job handed out, and ages on its own. The stale ones are swept once, here.
+ */
+@Throws(IOException::class)
+private fun FileJob.newOpenCacheFolder(kind: String): Path {
+    val openCache = File(cacheDirectory, AppPrivateStorage.OPEN_CACHE_DIRECTORY)
+    deleteStaleCacheEntries(openCache, System.currentTimeMillis(), OPEN_CACHE_MAX_AGE_MILLIS)
+    return Paths.get(File(openCache, "$kind-${UUID.randomUUID()}").path).also { it.createDirectories() }
+}
+
+/** Copies [file] into [cacheDirectory] (inside the open cache) and returns the copy, or null if cancelled. */
+@Throws(IOException::class)
+private fun FileJob.copyToOpenCache(file: Path, cacheDirectory: Path): Path? {
     val isExtract = file.isArchivePath
     val scanInfo = scan(
         file, if (isExtract) {
@@ -1798,22 +1837,38 @@ private fun FileJob.open(
             R.plurals.file_job_copy_scan_notification_title_format
         }
     )
-    val openCache = File(cacheDirectory, "open_cache")
-    deleteStaleCacheEntries(openCache, System.currentTimeMillis(), OPEN_CACHE_MAX_AGE_MILLIS)
-    val cacheDirectory = Paths.get(openCache.path)
     cacheDirectory.createDirectories()
     val targetFileName = getTargetFileName(file)
     val targetFile = cacheDirectory.resolveForeign(targetFileName)
     val transferInfo = TransferInfo(scanInfo, cacheDirectory)
     val actionAllInfo = ActionAllInfo(replace = true)
     val copied = copy(file, targetFile, isExtract, transferInfo, actionAllInfo)
-    if (!copied) {
-        return
+    return if (copied) targetFile else null
+}
+
+/**
+ * Shares files. The provider refuses archive entries, so those are copied to the open cache first and the copy is
+ * shared. Each file gets its own sub folder there: entries from different archives can have the same name.
+ */
+class ShareFileJob(
+    private val files: List<Path>,
+    private val mimeTypes: List<MimeType>
+) : FileJob() {
+    override fun run() {
+        val folder by lazy { newOpenCacheFolder("share") }
+        val shared = files.mapIndexed { index, file ->
+            if (file.isArchivePath) {
+                copyToOpenCache(file, folder.resolve(index.toString())) ?: return
+            } else {
+                file
+            }
+        }
+        val intent = shared.map { it.fileProviderUri }.createSendStreamIntent(mimeTypes).withChooser()
+        BackgroundActivityStarter.startActivity(
+            intent, getString(R.string.file_share_from_background_title_format, getTargetFileName(files.first())),
+            getString(R.string.file_share_from_background_text), service
+        )
     }
-    BackgroundActivityStarter.startActivity(
-        intentCreator(targetFile), getString(notificationTitleFormatRes, targetFileName),
-        getString(notificationTextRes), service
-    )
 }
 
 class RenameFileJob(private val path: Path, private val newName: String) : FileJob() {
@@ -1991,7 +2046,12 @@ private fun FileJob.postRestoreSeLinuxContextNotification(
 }
 
 class SaveFileJob(private val source: Path, private val target: Path) : FileJob() {
+    @Throws(IOException::class)
     override fun run() {
+        // The source comes from another app's intent; look once more right before the copy.
+        if (service.isAppPrivatePath(source)) {
+            throw java8.nio.file.AccessDeniedException(source.toString())
+        }
         save(source, target)
     }
 }
@@ -2534,13 +2594,14 @@ private fun FileJob.postSetSeLinuxContextNotification(
 class WriteFileJob(
     private val file: Path,
     private val content: ByteArray,
-    private val listener: ((Boolean) -> Unit)?
+    private val listener: ((Boolean) -> Unit)?,
+    private val externalFileStorageRoots: List<String>? = null
 ) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
         var successful = false
         try {
-            successful = write(file, content)
+            successful = write(file, content, externalFileStorageRoots)
         } finally {
             listener?.let { mainExecutor.execute { it(successful) } }
         }
@@ -2567,16 +2628,14 @@ internal fun writeReplacing(writeTemp: () -> Unit, commit: () -> Unit, cleanup: 
 }
 
 @Throws(IOException::class)
-private fun FileJob.write(file: Path, content: ByteArray): Boolean {
+private fun FileJob.write(
+    file: Path,
+    content: ByteArray,
+    externalFileStorageRoots: List<String>?
+): Boolean {
     val scanInfo = ScanInfo().apply {
         incrementFileCount()
         addToSize(content.size.toLong())
-    }
-    // Other file systems cannot move atomically, so they are written in place as before.
-    val temp = if (file.isLinuxPath) {
-        file.resolveSibling(".${file.fileName}.ordo-tmp")
-    } else {
-        null
     }
     var retry: Boolean
     do {
@@ -2592,7 +2651,10 @@ private fun FileJob.write(file: Path, content: ByteArray): Boolean {
                     postWriteNotification(transferInfo)
                 }
             }
-            if (temp != null) {
+            if (externalFileStorageRoots != null) {
+                writeExternalTextFile(file, content, externalFileStorageRoots, transferInfo)
+            } else if (file.isLinuxPath) {
+                val temp = file.resolveSibling(".${file.fileName}.ordo-tmp")
                 writeReplacing(
                     { writeTo(temp) },
                     {
@@ -2639,6 +2701,118 @@ private fun FileJob.write(file: Path, content: ByteArray): Boolean {
         }
     } while (retry)
     return true
+}
+
+private fun FileJob.writeExternalTextFile(
+    file: Path,
+    content: ByteArray,
+    storageRoots: List<String>,
+    transferInfo: TransferInfo
+) {
+    val parent = file.parent ?: throw IOException("External text file has no parent")
+    val fileName = file.fileName.toString()
+    if (fileName.isEmpty() || fileName == "." || fileName == ".." || '/' in fileName ||
+        '\u0000' in fileName) throw IOException("Invalid external text file name")
+    // Every later path goes through this one validated directory descriptor, never through the
+    // original path again.
+    // OsConstants has no O_DIRECTORY (its value differs per architecture): open without following a link, then
+    // require a directory.
+    val directory = openExternalTextDescriptor(
+        parent.toString(), OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW, 0
+    )
+    directory.use {
+        if (!OsConstants.S_ISDIR(Os.fstat(directory.fileDescriptor).st_mode)) {
+            throw IOException("External text file's parent is not a directory")
+        }
+        validateExternalTextDescriptor(directory, storageRoots, "directory", true)
+        val directoryPath = "/proc/self/fd/${directory.fd}"
+        val tempPath = "$directoryPath/.ordo-${UUID.randomUUID()}.tmp"
+        val temp = openExternalTextDescriptor(
+            tempPath,
+            OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_WRONLY or
+                OsConstants.O_NOFOLLOW,
+            OsConstants.S_IRUSR or OsConstants.S_IWUSR or OsConstants.S_IRGRP or
+                OsConstants.S_IWGRP
+        )
+        var renamed = false
+        try {
+            temp.use {
+                validateExternalTextDescriptor(temp, storageRoots, "temporary file")
+                FileOutputStream(temp.fileDescriptor).use { outputStream ->
+                    ByteArrayInputStream(content).copyTo(
+                        outputStream, PROGRESS_INTERVAL_MILLIS
+                    ) {
+                        transferInfo.addToTransferredSize(it)
+                        postWriteNotification(transferInfo)
+                    }
+                    outputStream.flush()
+                    try {
+                        Os.fsync(temp.fileDescriptor)
+                    } catch (e: ErrnoException) {
+                        throw IOException("Cannot sync external text file", e)
+                    }
+                }
+            }
+            try {
+                Os.rename(tempPath, "$directoryPath/$fileName")
+            } catch (e: ErrnoException) {
+                throw IOException("Cannot replace external text file", e)
+            }
+            renamed = true
+            openExternalTextDescriptor(
+                "$directoryPath/$fileName", OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW, 0
+            ).use { validateExternalTextDescriptor(it, storageRoots, "saved file") }
+            try {
+                Os.fsync(directory.fileDescriptor)
+            } catch (e: ErrnoException) {
+                if (e.errno != OsConstants.EINVAL) throw IOException("Cannot sync directory", e)
+            }
+            postWriteNotification(transferInfo)
+        } finally {
+            if (!renamed) {
+                try {
+                    Os.remove(tempPath)
+                } catch (_: ErrnoException) {
+                }
+            }
+        }
+    }
+}
+
+private fun openExternalTextDescriptor(path: String, flags: Int, mode: Int): ParcelFileDescriptor {
+    val descriptor = try {
+        Os.open(path, flags, mode)
+    } catch (e: ErrnoException) {
+        throw IOException("Cannot open external text path", e)
+    }
+    return try {
+        ParcelFileDescriptor.dup(descriptor)
+    } finally {
+        try {
+            Os.close(descriptor)
+        } catch (_: ErrnoException) {
+        }
+    }
+}
+
+private fun validateExternalTextDescriptor(
+    descriptor: ParcelFileDescriptor,
+    storageRoots: List<String>,
+    description: String,
+    directory: Boolean = false
+) {
+    val target = try {
+        File("/proc/self/fd/${descriptor.fd}").canonicalPath
+    } catch (e: IOException) {
+        throw IOException("Cannot resolve opened external text $description", e)
+    }
+    val validationTarget = if (directory) "$target/.ordo-validation" else target
+    if (allowExternalTextEditorTarget(
+            fileUri(validationTarget), storageRoots, emptySet(), isTrash = { Trash.rootOf(it) == null },
+            canonicalize = { it }
+        ) == null) {
+        throw IOException("Opened external text $description left shared storage")
+    }
 }
 
 private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {

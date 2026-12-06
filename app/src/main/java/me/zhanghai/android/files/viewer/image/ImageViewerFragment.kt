@@ -32,7 +32,10 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
+import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.ui.DepthPageTransformer
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableListParceler
@@ -303,6 +306,10 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
 
     private fun share() {
         val path = currentPath
+        if (path.isArchivePath) {
+            FileJobService.share(listOf(path), listOf(MimeType.IMAGE_ANY), requireContext())
+            return
+        }
         val intent = path.fileProviderUri.createSendImageIntent().withChooser()
         startActivitySafe(intent)
     }

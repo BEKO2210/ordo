@@ -601,7 +601,7 @@ class VideoSubtitles(
 
     private class PickSubtitleContract : ActivityResultContract<Path?, Path?>() {
         override fun createIntent(context: Context, input: Path?): Intent =
-            FileListActivity::class.createIntent()
+            FileListActivity.own(FileListActivity::class.createIntent())
                 .setAction(Intent.ACTION_OPEN_DOCUMENT)
                 .setType(MimeType.ANY.value)
                 .addCategory(Intent.CATEGORY_OPENABLE)
