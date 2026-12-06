@@ -172,6 +172,10 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
 
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
+            // The service's extras arrive before the item they are about: the notice waits for it.
+            if (events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_TIMELINE_CHANGED)) {
+                controller?.let { resumeNotice.show(it, it.sessionExtras) }
+            }
             if (events.containsAny(
                     Player.EVENT_MEDIA_METADATA_CHANGED,
                     Player.EVENT_MEDIA_ITEM_TRANSITION,

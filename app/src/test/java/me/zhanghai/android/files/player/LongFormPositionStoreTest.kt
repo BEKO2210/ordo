@@ -163,4 +163,11 @@ class LongFormPositionStoreTest {
         assertFalse(LongFormPositionStore.shouldAnnounce("a", "a", 1_000, 0, 20_000))
         assertFalse(LongFormPositionStore.shouldAnnounce("a", "a", 0, 0, 5_000))
     }
+
+    @Test
+    fun aNoticeThatArrivedBeforeItsItemIsAnnouncedWhenTheItemIsCurrent() {
+        // The extras reach the controller while it still shows the old item (device walk-through, 6.12.2026).
+        assertFalse(LongFormPositionStore.shouldAnnounce("book", "song", 1_000, 0, 1_100))
+        assertTrue(LongFormPositionStore.shouldAnnounce("book", "book", 1_000, 0, 1_300))
+    }
 }
