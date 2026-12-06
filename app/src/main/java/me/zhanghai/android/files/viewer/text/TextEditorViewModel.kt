@@ -212,7 +212,19 @@ class TextEditorViewModel(
             if (size < 0 || size > MAX_FILE_SIZE) {
                 throw IOException("File size $size is too large")
             }
-            return ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { it.readBytes() }
+            return ParcelFileDescriptor.AutoCloseInputStream(descriptor).use {
+                val bytes = ByteArray((MAX_FILE_SIZE + 1).toInt())
+                var sizeRead = 0
+                while (sizeRead < bytes.size) {
+                    val count = it.read(bytes, sizeRead, bytes.size - sizeRead)
+                    if (count < 0) break
+                    sizeRead += count
+                }
+                if (sizeRead > MAX_FILE_SIZE) {
+                    throw IOException("File grew beyond $MAX_FILE_SIZE bytes while reading")
+                }
+                bytes.copyOf(sizeRead)
+            }
         }
     }
 }

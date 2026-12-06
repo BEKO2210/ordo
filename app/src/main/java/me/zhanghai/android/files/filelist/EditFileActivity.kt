@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.filelist
 
+import android.content.Intent
 import android.os.Bundle
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
@@ -18,6 +19,7 @@ import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.createEditIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 
@@ -28,10 +30,15 @@ class EditFileActivity : AppActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val intent = args.path.fileProviderUri.createEditIntent(args.mimeType)
-        if (args.mimeType.isTextEditorType()) {
-            intent.extraPath = args.path
-            intent.setClass(this, TextEditorInternalActivity::class.java)
+        val intent = args.path.fileProviderUri.createEditIntent(args.mimeType).let {
+            if (args.mimeType.isTextEditorType()) {
+                it.withChooser(
+                    Intent(it).apply { extraPath = args.path }
+                        .setClass(this, TextEditorInternalActivity::class.java)
+                )
+            } else {
+                it
+            }
         }
         startActivitySafe(intent)
         finish()

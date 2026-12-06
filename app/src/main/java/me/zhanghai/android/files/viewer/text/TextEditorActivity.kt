@@ -8,7 +8,10 @@ package me.zhanghai.android.files.viewer.text
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.os.SystemClock
 import android.os.storage.StorageManager
 import android.view.View
@@ -100,7 +103,7 @@ class TextEditorActivity : AppActivity() {
         intent.removeExtra(EXTRA_PATH_URI)
         intent.removeExtra(DocumentsContractCompat.EXTRA_INITIAL_URI)
         intent.removeExtra(EXTRA_ABSOLUTE_PATH)
-        val uri = intent.dataString
+        val uri = intent.data?.let(::normalizedUri)
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 val roots = try {
@@ -108,9 +111,19 @@ class TextEditorActivity : AppActivity() {
                 } catch (_: Exception) {
                     emptyList()
                 }
+                val ownAuthorities = ownProviderAuthorities() ?: return@withContext null
+                val persistedUris = try {
+                    contentResolver.persistedUriPermissions.map { it.uri.toString() }
+                } catch (_: SecurityException) {
+                    return@withContext null
+                }
                 val target = uri?.let {
                     allowExternalTextEditorTarget(
-                        it, roots, ownProviderAuthorities(), ::canonicalPath
+                        it, roots, ownAuthorities,
+                        setOf(packageName, BuildConfig.APPLICATION_ID),
+                        intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0,
+                        intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0,
+                        persistedUris, ::canonicalPath
                     )
                 }
                 target?.let { it to roots }
@@ -127,7 +140,7 @@ class TextEditorActivity : AppActivity() {
                 return@launch
             }
             validatedArgs = TextEditorFragment.Args(
-                path, if (target.canonicalPath != null) roots else null
+                path, if (target.canonicalPath != null) roots else null, !target.writable
             )
             validationAccepted = true
             addEditorFragment()
@@ -146,19 +159,52 @@ class TextEditorActivity : AppActivity() {
     private fun storageRoots(): List<String> {
         val storageManager = getSystemService(Context.STORAGE_SERVICE) as StorageManager
         return storageManager.storageVolumesCompat.mapNotNull { volume ->
+            if (volume.state != Environment.MEDIA_MOUNTED &&
+                volume.state != Environment.MEDIA_MOUNTED_READ_ONLY) return@mapNotNull null
             val directory = volume.directoryCompat ?: return@mapNotNull null
-            canonicalPath(directory.path)
+            canonicalPath(directory.path)?.takeIf(String::isNotEmpty)
         }.distinct()
     }
 
-    private fun ownProviderAuthorities(): Set<String> =
-        listOf(packageName, BuildConfig.APPLICATION_ID).flatMap { name ->
-            listOf(
-                "$name.app_provider", "$name.documents", "$name.file_provider", "$name.vault",
-                "$name.firebaseinitprovider", "$name.shizuku", "$name.midword_watch",
-                "$name.strictmode"
-            )
-        }.toSet()
+    @Suppress("DEPRECATION")
+    private fun ownProviderAuthorities(): Set<String>? =
+        try {
+            packageManager.getPackageInfo(packageName, PackageManager.GET_PROVIDERS).providers
+                .orEmpty().flatMap { it.authority.orEmpty().split(';') }.filter(String::isNotEmpty)
+                .toSet()
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
+
+    // A well-formed URI is passed on untouched, so encoded document IDs keep their form. Only
+    // unencoded spaces or brackets are quoted, and never in the authority.
+    private fun normalizedUri(uri: Uri): String? {
+        val value = uri.toString()
+        try {
+            URI(value)
+            return value
+        } catch (_: Exception) {
+        }
+        val authority = uri.encodedAuthority
+        return try {
+            when (uri.scheme) {
+                "content" -> {
+                    if (authority.isNullOrEmpty() || '%' in authority || ':' in authority ||
+                        authority.any(Char::isWhitespace)) return null
+                    URI("content", uri.authority, uri.path, uri.query, uri.fragment)
+                        .toASCIIString()
+                }
+                "file" -> {
+                    if (!authority.isNullOrEmpty() || uri.query != null ||
+                        uri.fragment != null) return null
+                    fileUri(uri.path ?: return null)
+                }
+                else -> null
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     private fun canonicalPath(path: String): String? =
         try {
@@ -204,7 +250,9 @@ private const val EXTRA_PATH_URI = "${BuildConfig.APPLICATION_ID}.extra.PATH_URI
 private const val EXTRA_ABSOLUTE_PATH = "org.openintents.extra.ABSOLUTE_PATH"
 
 internal fun MimeType.isTextEditorType(): Boolean =
-    value == "text/plain" || value in setOf(
+    value == "text/plain" || value == "text/xml" || value == "text/javascript" ||
+        value == "text/markdown" || value == "text/css" || value.startsWith("text/x-") ||
+        value in setOf(
         "application/ecmascript", "application/javascript", "application/json",
         "application/typescript", "application/x-sh", "application/x-shellscript",
         "application/xml", "application/yaml"

@@ -31,6 +31,7 @@ import java.io.InputStream
 import java.io.InterruptedIOException
 import java.nio.channels.Channels
 import java.nio.charset.StandardCharsets
+import java.util.UUID
 import java8.nio.channels.FileChannel
 import java8.nio.file.CopyOption
 import java8.nio.file.DirectoryIteratorException
@@ -1765,10 +1766,15 @@ class OpenFileJob(
                 }
                 .let {
                     if (withChooser) {
-                        it.withChooser(
+                        val initialIntents = mutableListOf(
                             OpenFileAsDialogActivity::class.createIntent()
                                 .putArgs(OpenFileAsDialogFragment.Args(file))
                         )
+                        if (mimeType.isTextEditorType()) {
+                            initialIntents += Intent(it)
+                                .setClass(service, TextEditorInternalActivity::class.java)
+                        }
+                        it.withChooser(*initialIntents.toTypedArray())
                     } else {
                         it
                     }
@@ -2590,18 +2596,6 @@ private fun FileJob.write(
         retry = false
         val transferInfo = TransferInfo(scanInfo, file)
         try {
-            // External names are unpredictable and created exclusively; a caller cannot preplant a
-            // sibling symlink. Other file systems cannot move atomically and stay in-place.
-            val temp = if (file.isLinuxPath) {
-                if (externalFileStorageRoots != null) {
-                    validateExternalTextFile(file, externalFileStorageRoots)
-                    Files.createTempFile(file.parent, ".${file.fileName}.ordo-", ".tmp")
-                } else {
-                    file.resolveSibling(".${file.fileName}.ordo-tmp")
-                }
-            } else {
-                null
-            }
             val writeTo = { path: Path ->
                 path.newOutputStream().use { outputStream ->
                     ByteArrayInputStream(content).copyTo(outputStream, PROGRESS_INTERVAL_MILLIS) {
@@ -2611,13 +2605,13 @@ private fun FileJob.write(
                     postWriteNotification(transferInfo)
                 }
             }
-            if (temp != null) {
+            if (externalFileStorageRoots != null) {
+                writeExternalTextFile(file, content, externalFileStorageRoots, transferInfo)
+            } else if (file.isLinuxPath) {
+                val temp = file.resolveSibling(".${file.fileName}.ordo-tmp")
                 writeReplacing(
                     { writeTo(temp) },
                     {
-                        if (externalFileStorageRoots != null) {
-                            validateExternalTextFile(file, externalFileStorageRoots)
-                        }
                         temp.moveTo(
                             file, StandardCopyOption.ATOMIC_MOVE,
                             StandardCopyOption.REPLACE_EXISTING
@@ -2663,19 +2657,114 @@ private fun FileJob.write(
     return true
 }
 
-private fun validateExternalTextFile(file: Path, storageRoots: List<String>) {
-    val descriptor = ParcelFileDescriptor.open(
-        File(file.toString()), ParcelFileDescriptor.MODE_READ_ONLY
+private fun FileJob.writeExternalTextFile(
+    file: Path,
+    content: ByteArray,
+    storageRoots: List<String>,
+    transferInfo: TransferInfo
+) {
+    val parent = file.parent ?: throw IOException("External text file has no parent")
+    val fileName = file.fileName.toString()
+    if (fileName.isEmpty() || fileName == "." || fileName == ".." || '/' in fileName ||
+        '\u0000' in fileName) throw IOException("Invalid external text file name")
+    // Every later path goes through this one validated directory descriptor, never through the
+    // original path again.
+    // OsConstants has no O_DIRECTORY (its value differs per architecture): open without following a link, then
+    // require a directory.
+    val directory = openExternalTextDescriptor(
+        parent.toString(), OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW, 0
     )
-    descriptor.use {
-        val target = try {
-            File("/proc/self/fd/${descriptor.fd}").canonicalPath
-        } catch (e: IOException) {
-            throw IOException("Cannot resolve opened text file", e)
+    directory.use {
+        if (!OsConstants.S_ISDIR(Os.fstat(directory.fileDescriptor).st_mode)) {
+            throw IOException("External text file's parent is not a directory")
         }
-        if (allowExternalTextEditorTarget(fileUri(target), storageRoots, emptySet()) { it } == null) {
-            throw IOException("Opened text file left shared storage")
+        validateExternalTextDescriptor(directory, storageRoots, "directory", true)
+        val directoryPath = "/proc/self/fd/${directory.fd}"
+        val tempPath = "$directoryPath/.ordo-${UUID.randomUUID()}.tmp"
+        val temp = openExternalTextDescriptor(
+            tempPath,
+            OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_WRONLY or
+                OsConstants.O_NOFOLLOW,
+            OsConstants.S_IRUSR or OsConstants.S_IWUSR or OsConstants.S_IRGRP or
+                OsConstants.S_IWGRP
+        )
+        var renamed = false
+        try {
+            temp.use {
+                validateExternalTextDescriptor(temp, storageRoots, "temporary file")
+                FileOutputStream(temp.fileDescriptor).use { outputStream ->
+                    ByteArrayInputStream(content).copyTo(
+                        outputStream, PROGRESS_INTERVAL_MILLIS
+                    ) {
+                        transferInfo.addToTransferredSize(it)
+                        postWriteNotification(transferInfo)
+                    }
+                    outputStream.flush()
+                    try {
+                        Os.fsync(temp.fileDescriptor)
+                    } catch (e: ErrnoException) {
+                        throw IOException("Cannot sync external text file", e)
+                    }
+                }
+            }
+            try {
+                Os.rename(tempPath, "$directoryPath/$fileName")
+            } catch (e: ErrnoException) {
+                throw IOException("Cannot replace external text file", e)
+            }
+            renamed = true
+            openExternalTextDescriptor(
+                "$directoryPath/$fileName", OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW, 0
+            ).use { validateExternalTextDescriptor(it, storageRoots, "saved file") }
+            try {
+                Os.fsync(directory.fileDescriptor)
+            } catch (e: ErrnoException) {
+                if (e.errno != OsConstants.EINVAL) throw IOException("Cannot sync directory", e)
+            }
+            postWriteNotification(transferInfo)
+        } finally {
+            if (!renamed) {
+                try {
+                    Os.remove(tempPath)
+                } catch (_: ErrnoException) {
+                }
+            }
         }
+    }
+}
+
+private fun openExternalTextDescriptor(path: String, flags: Int, mode: Int): ParcelFileDescriptor {
+    val descriptor = try {
+        Os.open(path, flags, mode)
+    } catch (e: ErrnoException) {
+        throw IOException("Cannot open external text path", e)
+    }
+    return try {
+        ParcelFileDescriptor.dup(descriptor)
+    } finally {
+        try {
+            Os.close(descriptor)
+        } catch (_: ErrnoException) {
+        }
+    }
+}
+
+private fun validateExternalTextDescriptor(
+    descriptor: ParcelFileDescriptor,
+    storageRoots: List<String>,
+    description: String,
+    directory: Boolean = false
+) {
+    val target = try {
+        File("/proc/self/fd/${descriptor.fd}").canonicalPath
+    } catch (e: IOException) {
+        throw IOException("Cannot resolve opened external text $description", e)
+    }
+    val validationTarget = if (directory) "$target/.ordo-validation" else target
+    if (allowExternalTextEditorTarget(
+            fileUri(validationTarget), storageRoots, emptySet(), canonicalize = { it }
+        ) == null) {
+        throw IOException("Opened external text $description left shared storage")
     }
 }
 

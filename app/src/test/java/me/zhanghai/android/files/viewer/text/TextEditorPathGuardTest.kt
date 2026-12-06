@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.text
 
 import java.io.File
+import java.net.URI
 import me.zhanghai.android.files.file.asMimeType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,6 +21,7 @@ class TextEditorPathGuardTest {
         "com.beko2210.ordo.documents",
         "com.beko2210.ordo.file_provider",
         "com.beko2210.ordo.vault",
+        "com.beko2210.ordo.firebaseinitprovider",
         "com.beko2210.ordo.shizuku",
         "com.beko2210.ordo.midword_watch",
         "com.beko2210.ordo.strictmode"
@@ -36,6 +38,114 @@ class TextEditorPathGuardTest {
         )
         for ((input, expected) in cases) {
             assertEquals(input, expected, accepted(input)?.uri)
+        }
+        assertNull(
+            allowExternalTextEditorTarget(
+                "content://other.app/document/42", roots, ownAuthorities, emptySet(),
+                canonicalize = { it }
+            )
+        )
+        assertFalse(accepted("content://other.app/document/42")!!.writable)
+        assertTrue(
+            accepted("content://other.app/document/42", contentWriteGranted = true)!!.writable
+        )
+    }
+
+    @Test
+    fun contentRulesRequireTheLaunchingGrantAndRejectOrdoOrPersistedAccess() {
+        data class Case(
+            val name: String,
+            val uri: String,
+            val readGranted: Boolean = true,
+            val persistedUris: List<String> = emptyList(),
+            val accepted: Boolean
+        )
+        val tree = "content://other.app/tree/primary%3ANotes"
+        val cases = listOf(
+            Case("launch read grant", "content://other.app/document/42", accepted = true),
+            Case(
+                "missing launch read grant", "content://other.app/document/42",
+                readGranted = false, accepted = false
+            ),
+            Case(
+                "exact persisted document", "content://other.app/document/42",
+                persistedUris = listOf("content://other.app/document/42"), accepted = false
+            ),
+            Case(
+                "persisted tree descendant",
+                "content://other.app/document/primary%3ANotes%2Fnote.txt",
+                persistedUris = listOf(tree), accepted = false
+            ),
+            Case(
+                "unrelated persisted tree", "content://other.app/document/primary%3AElsewhere%2Fn",
+                persistedUris = listOf(tree), accepted = true
+            ),
+            Case(
+                "persisted document is not a tree",
+                "content://other.app/document/primary%3ANotes%2Fnote.txt",
+                persistedUris = listOf("content://other.app/document/primary%3ANotes"),
+                accepted = true
+            ),
+            Case(
+                "persisted tree with a user id",
+                "content://other.app/document/primary%3ANotes%2Fnote.txt",
+                persistedUris = listOf("content://7@other.app/tree/primary%3ANotes"),
+                accepted = false
+            ),
+            Case(
+                "persisted tree and document form",
+                "content://other.app/tree/primary%3ANotes/document/primary%3ANotes%2Fa.txt",
+                persistedUris = listOf(tree), accepted = false
+            ),
+            Case(
+                "Ordo package prefix", "content://com.beko2210.ordo.future/document/42",
+                accepted = false
+            ),
+            Case(
+                "Ordo application id", "content://com.beko2210.ordo/document/42",
+                accepted = false
+            )
+        )
+        for (case in cases) {
+            val result = accepted(
+                case.uri, contentReadGranted = case.readGranted,
+                persistedUris = case.persistedUris
+            )
+            assertEquals(case.name, case.accepted, result != null)
+        }
+    }
+
+    @Test
+    fun externalStorageDocumentsNeverExposeAndroidPrivateMediaTrees() {
+        val base = "content://com.android.externalstorage.documents/document/primary%3A"
+        val cases = listOf(
+            "Download%2Fnote.txt" to true,
+            "Android%2Fdata%2Fother.app%2Fsecret" to false,
+            "android%2FOBB%2Fother.app%2Fsecret" to false,
+            "AnDrOiD%2FmEdIa%2Fother.app%2Fsecret" to false,
+            "Download%2F..%2FAndroid%2Fdata%2Fx" to false,
+            "Android%2Fdatabase%2Fnote.txt" to true
+        )
+        for ((documentId, expected) in cases) {
+            assertEquals(documentId, expected, accepted(base + documentId) != null)
+        }
+        val tree = "content://com.android.externalstorage.documents/tree/primary%3AAndroid%2Fdata"
+        assertNull(accepted(tree))
+    }
+
+    @Test
+    fun uriAndVolumeEdgeCasesStayStrictWhilePathsMayContainSpacesAndBrackets() {
+        val encoded = URI(
+            "content", "other.app", "/files/My Notes [1].txt", "q=a b", null
+        ).toASCIIString()
+        assertEquals(encoded, accepted(encoded)?.uri)
+        val cases = listOf(
+            "file:///storage/emulated/10//Android/data/secret" to roots,
+            "file:///storage/emulated/10/Download/a\u0000b.txt" to roots,
+            "file:///storage/emulated/10/Download/note.txt" to listOf("")
+        )
+        for ((uri, caseRoots) in cases) {
+            assertNull(uri, accepted(uri, storageRoots = caseRoots))
         }
     }
 
@@ -92,6 +202,11 @@ class TextEditorPathGuardTest {
         assertTrue("text/plain".asMimeType().isTextEditorType())
         assertTrue("application/json".asMimeType().isTextEditorType())
         assertTrue("application/xml".asMimeType().isTextEditorType())
+        assertTrue("text/xml".asMimeType().isTextEditorType())
+        assertTrue("text/javascript".asMimeType().isTextEditorType())
+        assertTrue("text/markdown".asMimeType().isTextEditorType())
+        assertTrue("text/css".asMimeType().isTextEditorType())
+        assertTrue("text/x-python".asMimeType().isTextEditorType())
         assertFalse("text/html".asMimeType().isTextEditorType())
         assertFalse("text/vcard".asMimeType().isTextEditorType())
         assertFalse("text/calendar".asMimeType().isTextEditorType())
@@ -100,7 +215,14 @@ class TextEditorPathGuardTest {
 
     private fun accepted(
         value: String,
-        canonicalize: (String) -> String? = { File(it).toPath().normalize().toString() }
+        canonicalize: (String) -> String? = { File(it).toPath().normalize().toString() },
+        storageRoots: List<String> = roots,
+        contentReadGranted: Boolean = true,
+        contentWriteGranted: Boolean = false,
+        persistedUris: List<String> = emptyList()
     ): ExternalTextEditorTarget? =
-        allowExternalTextEditorTarget(value, roots, ownAuthorities, canonicalize)
+        allowExternalTextEditorTarget(
+            value, storageRoots, ownAuthorities, setOf("com.beko2210.ordo"),
+            contentReadGranted, contentWriteGranted, persistedUris, canonicalize
+        )
 }

@@ -47,7 +47,11 @@ class OpenFileAsDialogFragment : AppCompatDialogFragment() {
             .apply { extraPath = args.path }
             .let {
                 if (mimeType.isTextEditorType()) {
-                    it.setClass(requireContext(), TextEditorInternalActivity::class.java)
+                    it.withChooser(
+                        Intent(it).setClass(
+                            requireContext(), TextEditorInternalActivity::class.java
+                        )
+                    )
                 } else {
                     it.withChooser()
                 }

@@ -6,7 +6,8 @@
 FILE=/storage/emulated/0/ordo-e2e-foreign-text.txt
 MARKER=ordoE2EforeignShared
 tmp=$(mktemp -d)
-trap 'a shell am force-stop "$PKG"; a shell "rm -f $FILE"; rm -rf "$tmp"' EXIT
+cleanup() { a shell am force-stop "$PKG"; a shell "rm -f $FILE"; rm -rf "$tmp"; }
+trap cleanup EXIT
 
 printf '%s\n' "$MARKER" > "$tmp/ordo-e2e-foreign-text.txt"
 a shell "rm -f $FILE"
@@ -32,7 +33,7 @@ a shell am start -W -a android.intent.action.VIEW -d "file://$FILE" -t text/plai
     -n "$PKG/me.zhanghai.android.files.viewer.text.TextEditorActivity" >/dev/null
 check_or_abort "a foreign shared path opens in the text editor" wait_on viewer.text.TextEditorActivity 8
 guard
-ui wait textEdit 8 >/dev/null
+check_or_abort "the editor shows its text field" ui wait textEdit 8
 check "the shared file text is shown" ui has "$MARKER"
 
 a shell am force-stop "$PKG"

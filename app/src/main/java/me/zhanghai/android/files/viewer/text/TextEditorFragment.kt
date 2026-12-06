@@ -136,6 +136,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onCreateOptionsMenu(menu, inflater)
 
         menuBinding = MenuBinding.inflate(menu, inflater)
+        menuBinding.saveItem.isVisible = !args.readOnly
     }
 
     override fun onPrepareOptionsMenu(menu: Menu) {
@@ -256,6 +257,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun save() {
+        if (args.readOnly) return
         val text = binding.textEdit.text.toString()
         viewModel.writeFile(argsFile, text, requireContext())
     }
@@ -286,7 +288,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     @Parcelize
     class Args(
         val file: @WriteWith<ParcelableParceler> Path,
-        val externalFileStorageRoots: List<String>?
+        val externalFileStorageRoots: List<String>?,
+        val readOnly: Boolean = false
     ) : ParcelableArgs
 
     private class MenuBinding private constructor(
