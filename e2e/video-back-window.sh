@@ -132,8 +132,15 @@ a shell input keyevent KEYCODE_BACK; sleep 3
 check "again: Back opens picture-in-picture" wait_pinned
 read -r l t r b < <(pip_bounds)
 check_or_abort "the window's bounds are readable" test -n "${l:-}"
-read -r W H < <(screen_size)
-a shell input swipe $(((l + r) / 2)) $(((t + b) / 2)) $((W / 2)) $((H - 5)) 800
+if [ "$(a shell getprop ro.product.manufacturer | tr -d '\r' | tr '[:upper:]' '[:lower:]')" = samsung ]; then
+    # One UI: the window's menu has its close button at the top right (right of expand); a drag to the bottom
+    # did not dismiss the window on the Galaxy Tab S9 Ultra.
+    a shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep 1.2
+    a shell input tap $((r - (r - l) * 46 / 1000)) $((t + (b - t) * 70 / 1000))
+else
+    read -r W H < <(screen_size)
+    a shell input swipe $(((l + r) / 2)) $(((t + b) / 2)) $((W / 2)) $((H - 5)) 800
+fi
 sleep 2
 check "close: the player is gone" player_gone
 check "close: playback has ended" not_playing
