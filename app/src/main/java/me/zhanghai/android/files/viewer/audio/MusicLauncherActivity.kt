@@ -1110,7 +1110,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     /** The stored positions by song path. */
     private fun readPositions(): Map<String, LongFormPositionStore.Entry> =
         LongFormPositionStore(applicationContext).read().mapNotNull { entry ->
-            runCatching { java.net.URI.create(entry.pathUri).path }.getOrNull()?.let { it to entry }
+            runCatching { java.net.URI.create(entry.pathUri) }.getOrNull()
+                ?.takeIf { it.scheme == "file" }?.path?.let { it to entry }
         }.toMap()
 
     private fun artistAndAlbum(song: MusicSong): String =

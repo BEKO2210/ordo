@@ -85,10 +85,16 @@ class LongFormPositionStore(context: Context) {
             nowMs: Long,
             maxEntries: Int = MAX_ENTRIES
         ): List<Entry> {
+            val existingDurationMs = entries.find { it.pathUri == pathUri }?.durationMs ?: 0L
             val others = entries.filter { it.pathUri != pathUri }
-            return (listOf(Entry(pathUri, positionMs, durationMs, nowMs)) + others)
+            val knownDurationMs = durationMs.takeIf { it > 0L } ?: existingDurationMs
+            return (listOf(Entry(pathUri, positionMs, knownDurationMs, nowMs)) + others)
                 .sortedByDescending { it.savedMs }.take(maxEntries)
         }
+
+        /** Whether a discontinuity left the old item, including replacement at the same queue index. */
+        internal fun leftMediaItem(oldMediaId: String, newMediaId: String?, oldIndex: Int, newIndex: Int): Boolean =
+            oldMediaId != newMediaId || oldIndex != newIndex
 
         /**
          * Where a track started from its beginning goes on: the stored position, or null to play from [startMs].
@@ -122,9 +128,12 @@ class LongFormPositionStore(context: Context) {
             else "%d:%02d".format(totalSeconds / 60L, totalSeconds % 60L)
         }
 
-        /** Whether a notice stamped [resumedAtMs] is new and still fresh enough to show at [nowMs]. */
-        internal fun shouldAnnounce(resumedAtMs: Long, lastShownMs: Long, nowMs: Long, maxAgeMs: Long = 10_000L): Boolean =
-            resumedAtMs > lastShownMs && nowMs - resumedAtMs in 0..maxAgeMs
+        /** Whether a notice for [resumedMediaId] is current, new and still fresh enough to show at [nowMs]. */
+        internal fun shouldAnnounce(
+            resumedMediaId: String, currentMediaId: String?, resumedAtMs: Long, lastShownMs: Long, nowMs: Long,
+            maxAgeMs: Long = 10_000L
+        ): Boolean = resumedMediaId == currentMediaId && resumedAtMs > lastShownMs &&
+            nowMs - resumedAtMs in 0..maxAgeMs
 
         internal fun encode(entries: List<Entry>): String =
             JSONArray(entries.map {
@@ -147,5 +156,22 @@ class LongFormPositionStore(context: Context) {
                 emptyList()
             }
         }
+    }
+}
+
+/** Latest position waiting for MediaStore to say whether its file is an audiobook or podcast. */
+internal class PendingLongFormPositions {
+    data class Position(val positionMs: Long, val durationMs: Long)
+
+    private val positions = mutableMapOf<String, Position>()
+
+    fun put(mediaId: String, positionMs: Long, durationMs: Long) {
+        positions[mediaId] = Position(positionMs, durationMs)
+    }
+
+    fun take(mediaId: String): Position? = positions.remove(mediaId)
+
+    fun remove(mediaId: String) {
+        positions.remove(mediaId)
     }
 }

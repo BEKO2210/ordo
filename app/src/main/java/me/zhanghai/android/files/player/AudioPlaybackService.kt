@@ -78,6 +78,7 @@ class AudioPlaybackService : MediaSessionService() {
     // What MediaStore says about a file (audiobook or podcast), asked once per file on the I/O executor.
     private val markedLongForm = HashMap<String, Boolean>()
     private val markedLookups = HashSet<String>()
+    private val pendingLongForm = PendingLongFormPositions()
     // The track that just continued at its stored position: its start is not saved over the stored one.
     private var resumingMediaId: String? = null
     private var resumedMediaId: String? = null
@@ -217,7 +218,9 @@ class AudioPlaybackService : MediaSessionService() {
                 // Heard to the end: stored as finished, it never resumes.
                 val end = duration.takeIf { it > 0 } ?: oldPosition.positionMs
                 saveLongForm(old, end, end)
-            } else if (oldPosition.mediaItemIndex != newPosition.mediaItemIndex) {
+            } else if (LongFormPositionStore.leftMediaItem(
+                    old, newPosition.mediaItem?.mediaId, oldPosition.mediaItemIndex, newPosition.mediaItemIndex
+                )) {
                 saveLongForm(old, oldPosition.positionMs, duration)
             }
         }
@@ -278,6 +281,11 @@ class AudioPlaybackService : MediaSessionService() {
             // (AUTO) the next file starts at 0 and nothing is seeked.
             if (mediaItem != null && reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) {
                 resumeFromStore(mediaItem.mediaId, player.currentPosition)?.let { player.seekTo(it) }
+            }
+            if (mediaItem?.mediaId != resumedMediaId) {
+                resumedMediaId = null
+                resumedAtMs = 0L
+                publishExtras()
             }
             // The Wi-Fi lock only for files on a server: with the screen off it keeps Wi-Fi out of power saving.
             player.setWakeMode(
@@ -665,17 +673,22 @@ class AudioPlaybackService : MediaSessionService() {
 
     private fun saveLongForm(mediaId: String, positionMs: Long, durationMs: Long) {
         val marked = markedLongForm[mediaId]
-        if (marked == null) lookUpMarked(mediaId, positionMs, durationMs)
+        if (marked == null) {
+            pendingLongForm.put(mediaId, positionMs, durationMs)
+            lookUpMarked(mediaId)
+        }
         if (!LongFormPositionStore.isLongForm(marked == true, durationMs)) return
+        pendingLongForm.remove(mediaId)
         longForm.save(mediaId, positionMs, durationMs, System.currentTimeMillis())
     }
 
-    // The answer comes later: it saves the item and position asked about, not whatever plays by then.
-    private fun lookUpMarked(mediaId: String, positionMs: Long, durationMs: Long) {
+    // The answer comes later: save the latest position seen for that item, not the first or whatever plays by then.
+    private fun lookUpMarked(mediaId: String) {
         if (!markedLookups.add(mediaId) || mediaId.startsWith("content:")) return
         val path = runCatching { URI.create(mediaId) }.getOrNull()?.takeIf { it.scheme == "file" }?.path
         if (path == null) {
             markedLongForm[mediaId] = false
+            pendingLongForm.remove(mediaId)
             return
         }
         ioExecutor.execute {
@@ -683,7 +696,10 @@ class AudioPlaybackService : MediaSessionService() {
             handler.post {
                 if (destroyed) return@post
                 markedLongForm[mediaId] = marked
-                if (marked) longForm.save(mediaId, positionMs, durationMs, System.currentTimeMillis())
+                val pending = pendingLongForm.take(mediaId)
+                if (!marked || pending == null) return@post
+                if (mediaId == player.currentMediaItem?.mediaId) persistLongFormPosition()
+                else longForm.save(mediaId, pending.positionMs, pending.durationMs, System.currentTimeMillis())
             }
         }
     }
@@ -712,6 +728,10 @@ class AudioPlaybackService : MediaSessionService() {
     private fun restartFromBeginning(mediaId: String) {
         if (player.currentMediaItem?.mediaId != mediaId) return
         resumingMediaId = null
+        resumedMediaId = null
+        resumedAtMs = 0L
+        publishExtras()
+        pendingLongForm.remove(mediaId)
         longForm.forget(mediaId)
         player.seekTo(0L)
     }
@@ -892,7 +912,12 @@ class AudioPlaybackService : MediaSessionService() {
                 // sample; an explicit start (a restored queue) stays as it is.
                 val first = mediaItems.getOrNull(if (startIndex == C.INDEX_UNSET) 0 else startIndex)
                 val start = first?.let { resumeFromStore(it.mediaId, startPositionMs, 0L) } ?: startPositionMs
-                Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(mediaItems, startIndex, start))
+                val index = if (startIndex == C.INDEX_UNSET) 0 else startIndex
+                Futures.immediateFuture(
+                    MediaSession.MediaItemsWithStartPosition(
+                        mediaItems, if (start != startPositionMs) index else startIndex, start
+                    )
+                )
             } else {
                 val query = searchQuery(controller, mediaItems)
                     ?: return Futures.immediateFailedFuture(SecurityException("Controller may not change the queue"))

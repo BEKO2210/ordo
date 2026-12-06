@@ -147,8 +147,8 @@ class MiniPlayer(
             }
             controller = newController
             newController.addListener(playerListener)
-            resumeNotice.show(newController, newController.sessionExtras)
             update()
+            resumeNotice.show(newController, newController.sessionExtras)
         }, ContextCompat.getMainExecutor(context))
     }
 
@@ -161,6 +161,7 @@ class MiniPlayer(
 
     private fun release() {
         closing = false
+        resumeNotice.dismiss()
         controller?.removeListener(playerListener)
         controller = null
         controllerFuture?.let { MediaController.releaseFuture(it) }

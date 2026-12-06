@@ -25,21 +25,31 @@ internal class ResumeNotice(
     private val anchor: () -> View? = { null }
 ) {
     private var lastShownMs = 0L
+    private var snackbar: Snackbar? = null
 
     fun show(controller: MediaController, extras: Bundle) {
         val at = extras.getLong(AudioPlayerCommands.EXTRA_RESUMED_AT)
         val mediaId = extras.getString(AudioPlayerCommands.EXTRA_RESUMED_MEDIA_ID) ?: return
-        if (!LongFormPositionStore.shouldAnnounce(at, lastShownMs, System.currentTimeMillis())) return
+        if (!LongFormPositionStore.shouldAnnounce(
+                mediaId, controller.currentMediaItem?.mediaId, at, lastShownMs, System.currentTimeMillis()
+            )) return
         lastShownMs = at
         val position = extras.getLong(AudioPlayerCommands.EXTRA_RESUMED_POSITION_MS)
-        Snackbar.make(
+        snackbar?.dismiss()
+        snackbar = Snackbar.make(
             view(), context.getString(R.string.music_resume_notice, LongFormPositionStore.clock(position)),
             NOTICE_MS
         ).setAction(R.string.music_resume_from_start) {
             controller.sendCustomCommand(
                 AudioPlayerCommands.RESTART_FROM_BEGINNING, bundleOf(AudioPlayerCommands.EXTRA_MEDIA_ID to mediaId)
             )
-        }.apply { anchor()?.let { anchorView = it } }.show()
+        }.apply { anchor()?.let { anchorView = it } }
+        snackbar?.show()
+    }
+
+    fun dismiss() {
+        snackbar?.dismiss()
+        snackbar = null
     }
 }
 
