@@ -45,5 +45,9 @@ class BatchRenameTest {
             BatchRename.conflict(listOf("a.mp3" to "AC/DC 01.mp3"), taken::contains)
         )
         assertEquals(BatchRename.Conflict.INVALID, BatchRename.conflict(listOf("a" to ""), taken::contains))
+        assertEquals(
+            BatchRename.Conflict.INVALID,
+            BatchRename.conflict(listOf("a" to "ä".repeat(128)), taken::contains)
+        )
     }
 }

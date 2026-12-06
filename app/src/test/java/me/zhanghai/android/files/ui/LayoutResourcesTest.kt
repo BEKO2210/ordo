@@ -46,6 +46,18 @@ class LayoutResourcesTest {
     }
 
     @Test
+    fun fileItemOverflowButtonsAreLabelled() {
+        for (name in listOf("file_item_list.xml", "file_item_grid.xml")) {
+            val button = elements(File("src/main/res/layout/$name"))
+                .single { it.getAttribute("android:id") == "@+id/menuButton" }
+            assertEquals(
+                name, "@string/abc_action_menu_overflow_description",
+                button.getAttribute("android:contentDescription")
+            )
+        }
+    }
+
+    @Test
     fun homeHasTheSideMenuOfTheFileList() {
         val root = elements(File("src/main/res/layout/home_fragment.xml")).first()
         assertEquals("androidx.drawerlayout.widget.DrawerLayout", root.tagName)
