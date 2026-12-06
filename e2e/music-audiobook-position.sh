@@ -39,9 +39,11 @@ between() {
     case "$1" in ''|*[!0-9]*) return 1;; esac
     test "$1" -gt "$2" -a "$1" -lt "$3"
 }
+# near POS EXPECTED [PLAYED_S]: POS lies at EXPECTED, give or take 2 s, plus at most PLAYED_S seconds the book may
+# have played on since it was opened (default 28 s).
 near() {
     case "$1:$2" in *[!0-9:]*|:|*:|*:) return 1;; esac
-    test "$1" -ge "$(($2 - 2000))" -a "$1" -lt "$(($2 + 30000))"
+    test "$1" -ge "$(($2 - 2000))" -a "$1" -lt "$(($2 + ${3:-28} * 1000 + 2000))"
 }
 # Opens the folder in Ordo's file list and taps the file: audio opens in the player and plays; then pauses at once.
 open_file() {
@@ -75,26 +77,28 @@ media_wait PLAY 6
 check "the 30-s file starts at the beginning" between "$(pos)" -1 15000
 media_key PAUSE 2
 back 2
+opened=$SECONDS
 open_file "$BOOK_DIR" book.wav
-# The position is read at once and the book paused before anything slow (uiautomator dumps) runs: the position
-# is the one the book was resumed at, not one it played on to. The notice (6 s) is read paused and shows the stored time.
-media_wait PLAY 6
-now=$(pos)
-media_key PAUSE 2
-check "after other playback the book goes on where it stopped ($stored -> $now ms)" \
-    near "$now" "$stored"
+# The notice shows for 6 s from the moment the book is current, so it is read first; the book plays on meanwhile,
+# and the position check allows exactly the seconds that passed since the book was opened.
 clock_of() { printf '%d:%02d' $(($1 / 60000)) $(($1 % 60000 / 1000)); }
 notice_at=$(clock_of "$stored")
 check "it says where it continues, at the stored time $notice_at" \
     eventually 6 on_screen "(Continues at|Weiter bei) $notice_at"
+media_wait PLAY 6
+now=$(pos)
+media_key PAUSE 2
+check "after other playback the book goes on where it stopped ($stored -> $now ms, $((SECONDS - opened)) s after opening)" \
+    near "$now" "$stored" "$((SECONDS - opened))"
 # The same after the app was killed.
 sleep 3
 a shell am force-stop "$PKG"
+opened=$SECONDS
 open_file "$BOOK_DIR" book.wav
-media_wait PLAY 6
+# Read at once and tap the notice within its 6 s; the position check allows the seconds since opening.
 again=$(pos)
 check "after the app was killed the book goes on at the stored position ($again ms)" \
-    near "$again" "$now"
+    near "$again" "$now" "$((SECONDS - opened))"
 # From the beginning: the snackbar's action seeks to 0 and playback goes on from there.
 check_or_abort "the notice offers from the beginning and its action is tapped" \
     ui tap "Von vorn|From the beginning"
