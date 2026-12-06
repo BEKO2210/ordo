@@ -399,3 +399,90 @@ media_volume() { a shell cmd media_session volume --stream 3 --get 2>/dev/null |
 [ "$(media_volume)" = 0 ] || a shell 'for i in $(seq 25); do input keyevent KEYCODE_VOLUME_DOWN; done'
 [ "$(media_volume)" = 0 ] || a shell cmd media_session volume --stream 3 --set 0 >/dev/null 2>&1
 [ "$(media_volume)" = 0 ] || { echo "ABORT: media volume is $(media_volume), not 0"; exit 2; }
+
+# ---- Move/copy walk-throughs (move-*.sh). The files are made and judged with adb; the screen only starts the jobs.
+# mv_open DIR: opens that folder in Ordo (a fresh task, so a picker or paste bar of a run before is gone).
+mv_open() {
+    a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
+        -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
+    sleep 2; guard
+}
+mv_sum() { a shell "md5sum '$1' 2>/dev/null" | tr -d '\r' | awk '{print $1}'; }
+# mv_tree DIR: every directory and every file below DIR, files with their MD5: the whole state of a tree.
+mv_tree() { a shell "cd '$1' 2>/dev/null && { find . -type d | sort; find . -type f | sort | xargs md5sum; }" | tr -d '\r'; }
+mv_exists() { [ "$(a shell "test -e '$1' && echo y" | tr -d '\r')" = y ]; }
+# mv_select NAME...: long-taps the first row, taps the others, and goes on only when the bar counts exactly them.
+mv_select() {
+    local n=$# first=$1; shift
+    ui longtap "$first" >/dev/null; sleep 1
+    for f in "$@"; do ui tap "$f" >/dev/null; done
+    sleep 1
+    ui see "$n ausgewählt|$n selected"
+}
+# mv_pick copy|move: the selection bar's own button, by id.
+mv_pick() {
+    if [ "$1" = copy ]; then ui tap "Kopieren|Copy" selectionCopyButton >/dev/null; else ui tap "Verschieben|Move" selectionMoveButton >/dev/null; fi
+    sleep 1
+}
+# mv_paste_bar copy|move N: the paste bar offers exactly that for N items.
+mv_paste_bar() {
+    local t label="copy here|hierher kopieren"; [ "$1" = copy ] || label="move here|hierher verschieben"
+    ui wait action_paste 5 >/dev/null 2>&1; t=$(ui texts)
+    grep -qiE "^($label)\|action_paste\|" <<<"$t" && grep -qE "^$2 (selected|ausgewählt)\|" <<<"$t"
+}
+# mv_more LABEL: the selection bar's overflow entry (Copy to…, Move to…, Select all).
+mv_more() { ui tap selectionMoreButton >/dev/null; sleep 0.5; ui tap "$1" >/dev/null; sleep 1.5; }
+# mv_row_menu NAME: opens the row menu (the ⋮ button) of the row named NAME. The button has no id of its own per
+# row: it is the menuButton whose vertical span holds the row's name.
+mv_row_menu() {
+    local _ y1 y2 cy bx1 by1 bx2 by2
+    read -r _ y1 _ y2 < <(ui bounds "$1" | head -1) || return 1
+    cy=$(((y1 + y2) / 2))
+    while read -r bx1 by1 bx2 by2; do
+        if [ "$by1" -le "$cy" ] && [ "$by2" -ge "$cy" ]; then
+            guard; a shell input tap $(((bx1 + bx2) / 2)) $(((by1 + by2) / 2)); sleep 1; return 0
+        fi
+    done < <(ui bounds menuButton)
+    return 1
+}
+# mv_in_picker: the destination picker (Ordo's own folder screen in pick mode) is in front.
+mv_in_picker() { ui has action_open; }
+# mv_dialog_title: title of the open dialog (empty when none).
+mv_dialog_title() { ui texts | awk -F'|' '$2 == "alertTitle" { print $1; exit }'; }
+# mv_conflict NAME: the name clash dialog for exactly this file or folder is open (Replace / Merge).
+mv_conflict() {
+    local t; ui wait targetNameText 6 >/dev/null 2>&1 || return 1
+    t=$(mv_dialog_title)
+    [ "$t" = "Replace file “$1”?" ] || [ "$t" = "Datei \"$1\" überschreiben?" ] ||
+        [ "$t" = "Merge folder “$1”?" ] || [ "$t" = "Ordner \"$1\" zusammenführen?" ]
+}
+# mv_no_dialog: nothing of a job's dialog is on screen.
+mv_no_dialog() { ! ui has alertTitle && ! ui has targetNameText; }
+# mv_rotate / mv_unrotate: other orientation and back. Save before, restore in the EXIT trap through mv_unrotate.
+mv_rotate() {
+    [ -n "${MV_OLD_ROT+x}" ] || { MV_OLD_ROT=$(a shell settings get system user_rotation | tr -d '\r'); MV_OLD_AUTO=$(a shell settings get system accelerometer_rotation | tr -d '\r'); }
+    local other=1; [ "${MV_OLD_ROT:-0}" = 0 ] || other=0
+    a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation "$other"; sleep 3
+}
+mv_unrotate() {
+    [ -n "${MV_OLD_ROT+x}" ] || return 0
+    a shell settings put system user_rotation "${MV_OLD_ROT:-0}" >/dev/null 2>&1
+    a shell settings put system accelerometer_rotation "${MV_OLD_AUTO:-1}" >/dev/null 2>&1; sleep 2
+}
+# mv_sd: a writable SD card (public volume) as /storage/XXXX-XXXX, empty when there is none.
+mv_sd() {
+    local sd; sd=$(a shell "ls -d /storage/*-*" 2>/dev/null | head -1 | tr -d '\r')
+    [ -n "$sd" ] && [ "$(a shell "touch '$sd/.ordo-e2e-w' 2>/dev/null && rm -f '$sd/.ordo-e2e-w' && echo y" | tr -d '\r')" = y ] && echo "$sd"
+}
+# mv_ime_hide: closes the keyboard only when it is shown (Back is the only way, and Back on no keyboard would leave the dialog).
+mv_ime_hide() {
+    a shell dumpsys input_method 2>/dev/null | grep -q 'mInputShown=true' && { a shell input keyevent 111 >/dev/null; sleep 1; }
+    return 0
+}
+# mv_keep_both: in the open name clash dialog, expands the name field and gives the new file the name "keep-<old>",
+# then the dialog's own first button (now Rename) is the one to tap.
+mv_keep_both() {
+    ui tap showNameLayout >/dev/null; sleep 1
+    ui tap nameEdit >/dev/null; a shell input keyevent KEYCODE_MOVE_HOME; a shell input text keep-; sleep 1
+    mv_ime_hide
+}
