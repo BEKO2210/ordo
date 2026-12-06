@@ -74,8 +74,7 @@ if [ "$HAS_PIP" = 0 ]; then
     set_switch off >/dev/null 2>&1
     check "no picture-in-picture: the summary says why the switch is off" ui has "Nicht verfügbar|Not available"
     a shell am force-stop "$PKG"
-    check "no crash" test "$(crashes)" = 0
-    exit $FAILS
+    finish
 fi
 
 # 2. Switch on: Back while playing goes to picture-in-picture, the folder is below.
@@ -121,5 +120,4 @@ back 2
 check "paused: Back closes the player, no window" player_gone
 check "paused: nothing is playing" not_playing
 
-check "no crash" test "$(crashes)" = 0
-exit $FAILS
+finish
