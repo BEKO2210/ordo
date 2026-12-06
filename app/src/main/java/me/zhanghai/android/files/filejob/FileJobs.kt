@@ -26,6 +26,7 @@ import androidx.annotation.StringRes
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.util.UUID
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
@@ -78,6 +79,7 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
@@ -134,6 +136,7 @@ import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
+import me.zhanghai.android.files.util.createSendStreamIntent
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.getQuantityString
@@ -1729,7 +1732,7 @@ private fun FileJob.postCopyMoveNotification(
 class InstallApkJob(private val file: Path) : FileJob() {
     override fun run() {
         open(
-            file, R.string.file_install_apk_from_background_title_format,
+            file, "install", R.string.file_install_apk_from_background_title_format,
             R.string.file_install_apk_from_background_text
         ) { file ->
             val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -1750,7 +1753,7 @@ class OpenFileJob(
 ) : FileJob() {
     override fun run() {
         open(
-            file, R.string.file_open_from_background_title_format,
+            file, "open", R.string.file_open_from_background_title_format,
             R.string.file_open_from_background_text
         ) { file ->
             file.fileProviderUri.createViewIntent(mimeType)
@@ -1787,7 +1790,7 @@ class OpenFileJob(
 private val FileJob.cacheDirectory: File
     get() = service.cacheDir
 
-private const val OPEN_CACHE_MAX_AGE_MILLIS = 60 * 60 * 1000L
+internal const val OPEN_CACHE_MAX_AGE_MILLIS = 60 * 60 * 1000L
 
 internal fun deleteStaleCacheEntries(directory: File, now: Long, maxAgeMillis: Long) {
     directory.listFiles()?.forEach {
@@ -1800,10 +1803,32 @@ internal fun deleteStaleCacheEntries(directory: File, now: Long, maxAgeMillis: L
 @Throws(IOException::class)
 private fun FileJob.open(
     file: Path,
+    cacheKind: String,
     @StringRes notificationTitleFormatRes: Int,
     @StringRes notificationTextRes: Int,
     intentCreator: (Path) -> Intent
 ) {
+    val targetFile = copyToOpenCache(file, newOpenCacheFolder(cacheKind)) ?: return
+    BackgroundActivityStarter.startActivity(
+        intentCreator(targetFile), getString(notificationTitleFormatRes, getTargetFileName(file)),
+        getString(notificationTextRes), service
+    )
+}
+
+/**
+ * A folder of its own in the open cache for one job: what the job hands to another app has a name nobody can guess,
+ * cannot overwrite what an earlier job handed out, and ages on its own. The stale ones are swept once, here.
+ */
+@Throws(IOException::class)
+private fun FileJob.newOpenCacheFolder(kind: String): Path {
+    val openCache = File(cacheDirectory, AppPrivateStorage.OPEN_CACHE_DIRECTORY)
+    deleteStaleCacheEntries(openCache, System.currentTimeMillis(), OPEN_CACHE_MAX_AGE_MILLIS)
+    return Paths.get(File(openCache, "$kind-${UUID.randomUUID()}").path).also { it.createDirectories() }
+}
+
+/** Copies [file] into [cacheDirectory] (inside the open cache) and returns the copy, or null if cancelled. */
+@Throws(IOException::class)
+private fun FileJob.copyToOpenCache(file: Path, cacheDirectory: Path): Path? {
     val isExtract = file.isArchivePath
     val scanInfo = scan(
         file, if (isExtract) {
@@ -1812,22 +1837,38 @@ private fun FileJob.open(
             R.plurals.file_job_copy_scan_notification_title_format
         }
     )
-    val openCache = File(cacheDirectory, AppPrivateStorage.OPEN_CACHE_DIRECTORY)
-    deleteStaleCacheEntries(openCache, System.currentTimeMillis(), OPEN_CACHE_MAX_AGE_MILLIS)
-    val cacheDirectory = Paths.get(openCache.path)
     cacheDirectory.createDirectories()
     val targetFileName = getTargetFileName(file)
     val targetFile = cacheDirectory.resolveForeign(targetFileName)
     val transferInfo = TransferInfo(scanInfo, cacheDirectory)
     val actionAllInfo = ActionAllInfo(replace = true)
     val copied = copy(file, targetFile, isExtract, transferInfo, actionAllInfo)
-    if (!copied) {
-        return
+    return if (copied) targetFile else null
+}
+
+/**
+ * Shares files. The provider refuses archive entries, so those are copied to the open cache first and the copy is
+ * shared. Each file gets its own sub folder there: entries from different archives can have the same name.
+ */
+class ShareFileJob(
+    private val files: List<Path>,
+    private val mimeTypes: List<MimeType>
+) : FileJob() {
+    override fun run() {
+        val folder by lazy { newOpenCacheFolder("share") }
+        val shared = files.mapIndexed { index, file ->
+            if (file.isArchivePath) {
+                copyToOpenCache(file, folder.resolve(index.toString())) ?: return
+            } else {
+                file
+            }
+        }
+        val intent = shared.map { it.fileProviderUri }.createSendStreamIntent(mimeTypes).withChooser()
+        BackgroundActivityStarter.startActivity(
+            intent, getString(R.string.file_share_from_background_title_format, getTargetFileName(files.first())),
+            getString(R.string.file_share_from_background_text), service
+        )
     }
-    BackgroundActivityStarter.startActivity(
-        intentCreator(targetFile), getString(notificationTitleFormatRes, targetFileName),
-        getString(notificationTextRes), service
-    )
 }
 
 class RenameFileJob(private val path: Path, private val newName: String) : FileJob() {
@@ -2005,7 +2046,12 @@ private fun FileJob.postRestoreSeLinuxContextNotification(
 }
 
 class SaveFileJob(private val source: Path, private val target: Path) : FileJob() {
+    @Throws(IOException::class)
     override fun run() {
+        // The source comes from another app's intent; look once more right before the copy.
+        if (service.isAppPrivatePath(source)) {
+            throw java8.nio.file.AccessDeniedException(source.toString())
+        }
         save(source, target)
     }
 }

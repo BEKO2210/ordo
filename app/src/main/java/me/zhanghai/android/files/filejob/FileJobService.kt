@@ -273,6 +273,10 @@ class FileJobService : Service() {
             startJob(OpenFileJob(file, mimeType, withChooser), context)
         }
 
+        fun share(files: List<Path>, mimeTypes: List<MimeType>, context: Context) {
+            startJob(ShareFileJob(files, mimeTypes), context)
+        }
+
         fun rename(path: Path, newName: String, context: Context) {
             startJob(RenameFileJob(path, newName), context)
         }

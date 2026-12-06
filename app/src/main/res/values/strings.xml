@@ -50,6 +50,7 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">No application found to handle this action</string>
     <string name="file_open_unavailable">This file is no longer available</string>
+    <string name="file_list_pick_private">Ordo\'s private files can\'t be shared with other apps</string>
     <string name="copied_to_clipboard_format" translatable="false">@string/preference_copied</string>
     <string name="open_settings">Open settings</string>
     <string name="shortcut_created">Shortcut created</string>
@@ -240,6 +241,8 @@
     <string name="file_install_apk_from_background_text">Tap to install</string>
     <string name="file_open_from_background_title_format">“%1$s” is ready to be opened</string>
     <string name="file_open_from_background_text">Tap to open</string>
+    <string name="file_share_from_background_title_format">“%1$s” is ready to be shared</string>
+    <string name="file_share_from_background_text">Tap to share</string>
     <string name="file_name_error_empty">File name cannot be empty</string>
     <string name="file_name_error_invalid">Invalid file name</string>
     <string name="file_name_error_already_exists">A file with this name already exists</string>

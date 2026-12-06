@@ -42,15 +42,10 @@ class SaveAsActivity : AppActivity() {
             finish()
             return
         }
-        // This activity is only ever started by other apps, so its source is never trusted as Ordo's own.
-        val uris = listOfNotNull(
-            intent.dataString, intent.getParcelableExtraSafe<Uri>(Intent.EXTRA_STREAM)?.toString()
-        )
+        // The picker's result reaches the recreated activity (rotation); a second picker must not open.
+        if (savedInstanceState != null) return
         lifecycleScope.launch {
-            val rejected = withContext(Dispatchers.IO) {
-                runCatching { uris.any { appPrivateUriRejected(it) } || isAppPrivatePath(path) }.getOrDefault(true)
-            }
-            if (rejected) {
+            if (sourceRejected()) {
                 showToast(R.string.save_as_error)
                 finish()
                 return@launch
@@ -64,12 +59,30 @@ class SaveAsActivity : AppActivity() {
         }
     }
 
+    // This activity is only ever started by other apps, so its source is never trusted as Ordo's own.
+    private suspend fun sourceRejected(): Boolean {
+        val path = intent.saveAsPath ?: return true
+        val uris = listOfNotNull(
+            intent.dataString, intent.getParcelableExtraSafe<Uri>(Intent.EXTRA_STREAM)?.toString()
+        )
+        return withContext(Dispatchers.IO) {
+            runCatching { uris.any { appPrivateUriRejected(it) } || isAppPrivatePath(path) }.getOrDefault(true)
+        }
+    }
+
     private fun onCreateFileResult(result: Path?) {
         if (result == null) {
             finish()
             return
         }
-        FileJobService.save(intent.saveAsPath!!, result, this)
-        finish()
+        // The picker was open for as long as the user took: look at the source again right before the copy.
+        lifecycleScope.launch {
+            if (sourceRejected()) {
+                showToast(R.string.save_as_error)
+            } else {
+                FileJobService.save(intent.saveAsPath!!, result, this@SaveAsActivity)
+            }
+            finish()
+        }
     }
 }

@@ -202,6 +202,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Target of folder shortcuts: not exported, it starts FileListActivity with a one-time stamp. -->
+        <activity
+            android:name="me.zhanghai.android.files.filelist.FileListLaunchActivity"
+            android:autoRemoveFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
         <activity
             android:name="me.zhanghai.android.files.filelist.EditFileActivity"
             android:autoRemoveFromRecents="true"

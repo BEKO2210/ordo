@@ -63,6 +63,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.leinardi.android.speeddial.SpeedDialView
 import eightbitlab.com.blurview.BlurView
+import java.io.IOException
+import java8.nio.file.Files
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java.net.URI
@@ -90,6 +92,7 @@ import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isApk
+import me.zhanghai.android.files.file.foreignStartPathRejected
 import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
@@ -216,9 +219,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
     private var focusHandled = false
 
-    // Only internal launches (no action) may open a category; the activity is exported.
+    // Whether Ordo itself started this list; the activity is exported and callingPackage can be forwarded.
+    private val isOwnStart get() = args.isOwnStart
+
+    // Only Ordo's own starts may open a category.
     private val homeCategory by lazy {
-        if (args.intent.action != null) {
+        if (!isOwnStart) {
             return@lazy null
         }
         args.intent.getStringExtra(FileListActivity.EXTRA_HOME_CATEGORY)
@@ -325,8 +331,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             navigationFragment = NavigationFragment()
             childFragmentManager.commit { add(R.id.navigationFragment, navigationFragment) }
             // Launched from the home screen's search field: start with the search open.
-            if (args.intent.action == null &&
-                args.intent.getBooleanExtra(FileListActivity.EXTRA_SEARCH, false)) {
+            if (isOwnStart && args.intent.getBooleanExtra(FileListActivity.EXTRA_SEARCH, false)) {
                 viewModel.isSearchViewExpanded = true
             }
         } else {
@@ -519,11 +524,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                         }
                     }
             }
-            // Ordo's own pickers use startActivityForResult, so the system names Ordo as the caller; another
-            // app can only name itself. A start folder that app names must not lie in Ordo's private storage.
-            if (path != null && pickOptions != null &&
-                requireActivity().callingPackage != requireContext().packageName &&
-                requireContext().isAppPrivatePath(path)) {
+            // A start folder that another app names (any action, or none) must not be private storage, /proc, or
+            // a saved server.
+            if (path != null && !isOwnStart && requireContext().foreignStartPathRejected(path)) {
                 path = null
             }
             if (path == null) {
@@ -1192,7 +1195,33 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         pickPaths(files.mapTo(linkedSetOf()) { it.path })
     }
 
+    // The provider never creates a file (see FileProvider.openLocal): another app gets the URI of a file that exists.
+    private fun createDocumentAndPick(path: Path) {
+        if (isOwnStart) {
+            pickPaths(linkedSetOf(path))
+            return
+        }
+        if (requireContext().isAppPrivatePath(path)) {
+            showToast(R.string.file_list_pick_private)
+            return
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) { Files.createFile(path) }
+            } catch (e: IOException) {
+                showToast(getString(R.string.file_job_create_error_message_format, path.fileName.toString(), e.toString()))
+                return@launch
+            }
+            pickPaths(linkedSetOf(path))
+        }
+    }
+
     private fun pickPaths(paths: LinkedHashSet<Path>) {
+        // The user can browse anywhere from a start folder: never hand private storage to another app.
+        if (!isOwnStart && paths.any { requireContext().isAppPrivatePath(it) }) {
+            showToast(R.string.file_list_pick_private)
+            return
+        }
         val intent = Intent().apply {
             val pickOptions = viewModel.pickOptions!!
             if (paths.size == 1) {
@@ -1674,7 +1703,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                         confirmReplaceFile(file, false)
                     } else {
                         val path = viewModel.currentPath.resolve(fileName)
-                        pickPaths(linkedSetOf(path))
+                        createDocumentAndPick(path)
                     }
                 }
                 true
@@ -1953,6 +1982,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun shareFiles(paths: List<Path>, mimeTypes: List<MimeType>) {
+        // The provider refuses archive entries: a job copies them to the open cache and shares the copy.
+        if (paths.any { it.isArchivePath }) {
+            FileJobService.share(paths, mimeTypes, requireContext())
+            return
+        }
         val uris = paths.map { it.fileProviderUri }
         val intent = uris.createSendStreamIntent(mimeTypes)
             .withChooser()
@@ -1991,7 +2025,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             .setShortLabel(path.name)
             .setIntent(
                 if (isDirectory) {
-                    FileListActivity.createViewIntent(path)
+                    // The shortcut leaves the process: it must not carry a stamp, see FileListOrigin and createLaunchIntent.
+                    FileListActivity.createLaunchIntent(path)
+                        .setAction(Intent.ACTION_VIEW)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 } else {
                     OpenFileActivity.createIntent(path, mimeType)
@@ -2268,7 +2304,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     @Parcelize
-    class Args(val intent: Intent) : ParcelableArgs
+    class Args(val intent: Intent, val isOwnStart: Boolean = false) : ParcelableArgs
 
     private class Binding private constructor(
         val root: View,

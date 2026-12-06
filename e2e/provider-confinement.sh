@@ -47,6 +47,27 @@ a shell am force-stop "$PKG"
 save_as "file://$PRIVATE/../../../data/data/$PKG/files/ordo-e2e-secret"
 check "Save as refuses a path that steps back into Ordo's data folder" settled_away
 a shell am force-stop "$PKG"
+save_as "file:///proc/self/maps"
+check "Save as refuses /proc/self/maps" settled_away
+a shell am force-stop "$PKG"
+# The form Ordo itself makes: the file URI, encoded once into one segment, which the URI then encodes again.
+enc() { python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(urllib.parse.quote(sys.argv[1], safe=""), safe=""))' "$1"; }
+save_as "content://$PKG.file_provider/$(enc "file://$PRIVATE/shared_prefs/ordo-e2e-secret")"
+check "Save as refuses Ordo's own provider URI for a private file" settled_away
+a shell am force-stop "$PKG"
+save_as "content://$PKG.file_provider/$(enc "sftp://user@example.invalid/secret.txt")"
+check "Save as refuses Ordo's own provider URI for a saved server" settled_away
+a shell am force-stop "$PKG"
+# Ordo's provider URIs are never a source from another app, not even for a file that is not private.
+save_as "content://$PKG.file_provider/$(enc "file://$DIR/note.txt")"
+check "Save as refuses Ordo's own provider URI for a file on shared storage" settled_away
+a shell am force-stop "$PKG"
+save_as "content://$PKG.file_provider/$(enc "file://$PRIVATE/cache/open_cache/ordo-e2e/a.txt")"
+check "Save as refuses Ordo's own provider URI for a file in the open cache" settled_away
+a shell am force-stop "$PKG"
+save_as "content://$PKG.vault/anything"
+check "Save as refuses Ordo's vault provider" settled_away
+a shell am force-stop "$PKG"
 save_as "file://$DIR/note.txt"
 check "Save as still offers the picker for a file on shared storage" eventually 8 on filelist.FileListActivity
 back; sleep 1
@@ -67,6 +88,53 @@ check_or_abort "the picker opens when the start folder is Ordo's data folder" pi
 sleep 1
 not_private() { ! ui has shared_prefs && ! ui has "code_cache"; }
 check "the picker does not start inside Ordo's data folder" not_private
+a shell am force-stop "$PKG"
+
+# Every other way another app can start the list: a view of a folder, and no action at all.
+view_at() {
+    a shell am start -W -a android.intent.action.VIEW -t inode/directory \
+        -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" \
+        --es "$PKG.extra.PATH_URI" "file://$1" >/dev/null 2>&1
+}
+bare_at() {
+    a shell am start -W -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" \
+        --es "$PKG.extra.PATH_URI" "file://$1" >/dev/null 2>&1
+}
+list_open() { wait_on filelist.FileListActivity 6; }
+for start in "$PRIVATE" /proc/self; do
+    view_at "$start"
+    check_or_abort "a view of $start opens the list" list_open
+    sleep 1
+    not_private_or_proc() { ! ui has shared_prefs && ! ui has "code_cache" && ! ui has cmdline; }
+    check "a view of $start does not open inside it" not_private_or_proc
+    a shell am force-stop "$PKG"
+    bare_at "$start"
+    check_or_abort "an intent without action for $start opens the list" list_open
+    sleep 1
+    check "an intent without action for $start does not open inside it" not_private_or_proc
+    a shell am force-stop "$PKG"
+done
+pick_at /proc/self
+check_or_abort "the picker opens when the start folder is /proc/self" picker_open
+sleep 1
+check "the picker does not start inside /proc/self" not_private_or_proc
+a shell am force-stop "$PKG"
+
+# A forged stamp does not make a start Ordo's own, and the shortcut trampoline is not reachable for the shell.
+forged_view_at() {
+    a shell am start -W -a android.intent.action.VIEW -t inode/directory \
+        -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" \
+        --es "$PKG.extra.PATH_URI" "file://$1" --es me.zhanghai.android.files.extra.OWN_START forged >/dev/null 2>&1
+}
+forged_view_at "$PRIVATE"
+check_or_abort "a view with a forged stamp opens the list" list_open
+sleep 1
+check "a view with a forged stamp does not open inside Ordo's data folder" not_private_or_proc
+a shell am force-stop "$PKG"
+launch_out=$(a shell am start -W -n "$PKG/me.zhanghai.android.files.filelist.FileListLaunchActivity" \
+    --es "$PKG.extra.PATH_URI" "file://$DIR" 2>&1)
+refused() { echo "$launch_out" | grep -qi "not exported\|Permission Denial"; }
+check "the shortcut trampoline refuses a start from the shell" refused
 a shell am force-stop "$PKG"
 
 open_file() {

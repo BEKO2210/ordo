@@ -60,32 +60,33 @@ class OpenFileActivity : AppActivity() {
         lifecycleScope.launch {
             // The type comes from the file, never from the intent: this activity is exported, and a type
             // another app names would choose which app gets the file (and whether the installer opens).
-            val (isFile, mimeType) = withContext(Dispatchers.IO) {
-                val isFile = File(path.toString()).isFile
-                val sharedFile = if (isFile) sharedFile(path) else null
-                sharedFile to sharedFile?.let { openFileMimeType(it.toString()) }
+            // Everything below works on the resolved name, so a symlink swapped in afterwards changes nothing, and a
+            // name outside shared storage looks the same whether it exists or not.
+            val shared = withContext(Dispatchers.IO) {
+                canonicalSharedFile(path)?.let { canonical ->
+                    val isFile = File(canonical).isFile
+                    Triple(isFile, Paths.get(canonical), if (isFile) openFileMimeType(canonical) else null)
+                }
             }
-            if (isFile == null) {
-                showToast(R.string.file_open_unavailable)
-            } else if (mimeType != null) {
-                openFile(isFile, mimeType)
+            if (shared != null) {
+                val (isFile, canonicalPath, mimeType) = shared
+                if (!isFile) {
+                    showToast(R.string.file_open_unavailable)
+                } else if (mimeType != null) {
+                    openFile(canonicalPath, mimeType)
+                }
             }
             if (!isFinishing && !isApkDialogVisible) finish()
         }
     }
 
     // This activity is exported for home-screen shortcuts, so any app can call it: only files on shared
-    // storage (never Ordo's own data, Android/data or the trash).
-    private fun sharedFile(path: Path): Path? {
-        if (path.isArchivePath || !path.isLinuxPath || !path.isAbsolute) {
+    // storage (never Ordo's own data, Android/data or the trash), and the viewer only gets to read.
+    private fun canonicalSharedFile(path: Path): String? {
+        if (path.isArchivePath || !path.isLinuxPath) {
             return null
         }
-        val canonical = try {
-            File(path.toString()).canonicalPath
-        } catch (e: IOException) {
-            return null
-        }
-        return canonical.takeIf { Trash.rootOf(it) != null }?.let { Paths.get(it) }
+        return sharedFileCanonical(path.toString()) { Trash.rootOf(it) != null }
     }
 
     private fun openFile(path: Path, mimeType: MimeType) {
@@ -162,4 +163,14 @@ class OpenFileActivity : AppActivity() {
                 .setType(mimeType.value)
                 .apply { extraPath = path }
     }
+}
+
+/** The resolved name of [path] when [isSharedStorage] accepts it; null otherwise or when it cannot be resolved. */
+internal fun sharedFileCanonical(path: String, isSharedStorage: (String) -> Boolean): String? {
+    val canonical = try {
+        File(path).canonicalPath
+    } catch (e: IOException) {
+        return null
+    }
+    return canonical.takeIf(isSharedStorage)
 }

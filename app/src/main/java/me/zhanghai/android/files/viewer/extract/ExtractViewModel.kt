@@ -184,7 +184,7 @@ class ExtractViewModel : ViewModel() {
     }
 
     private fun prepareContent(app: Context, uri: Uri): Phase {
-        if (app.appPrivateUriRejected(uri.toString())) return Phase.Failed(false)
+        if (app.appPrivateUriRejected(uri.toString(), allowOpenCache = true)) return Phase.Failed(false)
         val resolver = app.contentResolver
         var size: Long? = null
         runCatching {
