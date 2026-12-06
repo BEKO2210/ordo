@@ -17,12 +17,14 @@ import me.zhanghai.android.files.player.LongFormPositionStore
 
 /**
  * "Continues at 1:23:45" with "From the beginning", when the service has just continued an audiobook or a podcast at
- * its stored position. Each notice shows once, on [view] (above [anchor] when that is given).
+ * its stored position. Each notice shows once, on [view] (above [anchor] when that is given), and only while [active]:
+ * snackbars are shown one at a time app-wide, so a screen in the background would replace the one in front.
  */
 internal class ResumeNotice(
     private val context: Context,
     private val view: () -> View,
-    private val anchor: () -> View? = { null }
+    private val anchor: () -> View? = { null },
+    private val active: () -> Boolean = { true }
 ) {
     private var lastShownMs = 0L
     private var snackbar: Snackbar? = null
@@ -30,6 +32,7 @@ internal class ResumeNotice(
     fun show(controller: MediaController, extras: Bundle) {
         val at = extras.getLong(AudioPlayerCommands.EXTRA_RESUMED_AT)
         val mediaId = extras.getString(AudioPlayerCommands.EXTRA_RESUMED_MEDIA_ID) ?: return
+        if (!active()) return
         if (!LongFormPositionStore.shouldAnnounce(
                 mediaId, controller.currentMediaItem?.mediaId, at, lastShownMs, System.currentTimeMillis()
             )) return

@@ -19,6 +19,8 @@ import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.media3.common.C
 import androidx.media3.common.Player
@@ -83,7 +85,10 @@ class MiniPlayer(
     private var hiding = false
     private var closing = false
 
-    private val resumeNotice = ResumeNotice(context, { views.root }, { views.root.takeIf { it.isShown } })
+    private val resumeNotice = ResumeNotice(
+        context, { views.root }, { views.root.takeIf { it.isShown } },
+        { (context as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != false }
+    )
 
     private val progressUpdater = object : Runnable {
         override fun run() {
