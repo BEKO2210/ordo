@@ -53,6 +53,8 @@ open_file() {
     ui tap "$2" >/dev/null; wait_on viewer.audio.AudioPlayerActivity 8
 }
 seek_three_quarters() {
+    # The bar does not move while the screen stays the same; the second dump can come back empty during a transition.
+    [ -n "${xb:-}" ] && { a shell input tap $xb $y; sleep 1.5; return; }
     top=$(ui bounds "artist|lyricsChip|queueChip" | awk '$4 > m { m = $4 } END { print m }')
     read -r x1 bottom _ _ < <(ui bounds elapsed | head -1)
     read -r _ _ x2 _ < <(ui bounds remaining | head -1)
@@ -83,7 +85,8 @@ open_file "$BOOK_DIR" book.wav
 # The notice shows for 6 s from the moment the book is current, so it is read first; the book plays on meanwhile,
 # and the position check allows exactly the seconds that passed since the book was opened.
 clock_of() { printf '%d:%02d' $(($1 / 60000)) $(($1 % 60000 / 1000)); }
-notice_at=$(clock_of "$stored")
+# The notice shows the position the book was resumed at, which may round one second either side of the stored one.
+notice_at="($(clock_of $((stored - 1000)))|$(clock_of "$stored")|$(clock_of $((stored + 1000))))"
 check "it says where it continues, at the stored time $notice_at" \
     eventually 6 on_screen "(Continues at|Weiter bei) $notice_at"
 media_wait PLAY 6

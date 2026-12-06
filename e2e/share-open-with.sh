@@ -91,12 +91,14 @@ share_selected() {
     ui longtap "$1" >/dev/null; sleep 1.5; guard
     ui tap selectionShareButton >/dev/null
 }
-# Pick a target on the system sheet by its label; the sheet may have to be scrolled.
+# Pick a target on the system sheet by its label; the sheet may have to be scrolled. One UI's sheet lists a few
+# apps and puts the rest behind "More".
 sheet_pick() {
     local i
     read -r W H < <(screen_size)
     for i in $(seq 1 10); do
         pui tap "$1" >/dev/null 2>&1 && return 0
+        [ "$i" = 3 ] && { pui tap "Mehr|More" >/dev/null 2>&1; sleep 1.5; continue; }
         a shell input swipe $((W / 2)) $((H * 4 / 5)) $((W / 2)) $((H / 2)) 400; sleep 0.8
     done
     return 1
