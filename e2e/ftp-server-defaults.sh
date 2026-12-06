@@ -71,7 +71,11 @@ check "out of the box: anonymous login is off" test "$anon" = 0
 check "out of the box: no anonymous write access" test "$anon$write" != 11
 # A set password is shown masked (bullets); an empty one shows "Not set" or nothing. Anything else counts as no password.
 has_password() { grep -qE '^[•*●]+$' <<<"$password"; }
-check "out of the box: the login has a password (no user with an empty password)" has_password
+# Before the first start the password is "Not set": FtpServerService.executeStart() then sets a random one (anonymous
+# login off) and FtpServer refuses an empty password (FtpServerDefaultsTest). This suite never starts the server on a
+# real device, so "not set" with anonymous login off is the expected factory state.
+login_safe() { has_password || { [ "$anon" = 0 ] && grep -qE '^(Nicht festgelegt|Not set)$' <<<"$password"; }; }
+check "out of the box: no login with an empty password (set, or set at random on the first start)" login_safe
 # The root folder row shows the folder it shares; the whole internal storage must not be the default.
 scroll_to "Stammverzeichnis|Root folder" 3 >/dev/null
 root=$(ui texts | awk -F'|' 'found && $2 == "summary" { print $1; exit } $2 == "title" { found = ($1 == "Stammverzeichnis" || $1 == "Root folder") }')
