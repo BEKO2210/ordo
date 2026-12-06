@@ -18,7 +18,7 @@ Ressourcen in `app/src/main/res/values/dimens_phi.xml`; Layouts nutzen nur diese
 | `phi_34` / `space_section` | 34 | Abstand zwischen Abschnitten; Symbolfeld einer Zeile |
 | `phi_55` | 55 | Mindesthöhe einer Zeile, Kachelhöhe |
 | `phi_89` | 89 | Kachelbreite, Mindesthöhe einer Karte |
-| `phi_144` … `phi_610` | 144–610 | große Flächen; `phi_610` = Inhaltsbreite auf großen Bildschirmen (377 × φ) |
+| `phi_144` … `phi_987` | 144–987 | große Flächen; `phi_610` = Inhaltsbreite auf großen Bildschirmen (377 × φ), `phi_987` = größte Breite des Klang-Blatts auf Tablets |
 
 Rundungen: 8 · 13 · 21 · 34 dp (klein, mittel, groß, sehr groß).
 
@@ -134,10 +134,11 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 
 ### Musik-Player und Klang-Blatt (auf die gemeinsamen Ressourcen umgestellt)
 
-- Die `klang_*`-Maße verweisen jetzt auf `phi_*` aus `dimens_phi.xml` (21 Werte), statt eigene Zahlen zu führen.
+- Die `klang_*`-Maße verweisen jetzt auf `phi_*` aus `dimens_phi.xml` (26 von 41 Werten), statt eigene Zahlen zu führen.
 - Bewusst außerhalb der Reihe bleiben abgeleitete Werte: halbe und negative Rasterabstände (10,5 / −21 dp),
-  Symbole 24 dp (Material-Raster), Tippfläche 48 dp, Innenrand der −/+-Tasten 7 dp ((48 − 34) / 2) und die
-  Kurvenhöhe 160–300 dp, die der Code nach der Bühne φ : 1 begrenzt.
+  Symbole 24 dp (Material-Raster) und 20 dp (Symbol der −/+-Tasten), Tippfläche 48 dp, Innenrand der −/+-Tasten 7 dp
+  ((48 − 34) / 2), die Textkante 42 dp (34 dp Symbolspalte + 8 dp), der halbe Kartenabstand 17 dp (34 / 2), die
+  Mindestbreite einer Spalte 320 dp und die Kurvenhöhe 160–300 dp, die der Code nach der Bühne φ : 1 begrenzt.
 - Telefonbreite (S21 Ultra, 17.11.2026): Zeilentitel dürfen zwei Zeilen haben statt abgeschnitten zu werden
   („Vorverstärkung“, „Beim Verbinden von Kopfhörern fortsetzen“). Der Einschlaf-Timer steht in zwei gleich breiten
   Reihen zu je drei Knöpfen, damit „Titelende“ nie hinter dem Rand verschwindet.

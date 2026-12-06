@@ -5,10 +5,14 @@
 
 package me.zhanghai.android.files.viewer.image
 
+import android.content.Context
 import android.graphics.BitmapFactory
+import android.net.Uri
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
@@ -34,6 +38,9 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.filejob.OPEN_CACHE_MAX_AGE_MILLIS
+import me.zhanghai.android.files.filejob.deleteStaleCacheEntries
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.readAttributes
@@ -42,6 +49,8 @@ import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.shortAnimTime
+import java.io.File
+import java.util.UUID
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -49,6 +58,24 @@ class ImageViewerAdapter(
     private val lifecycleOwner: LifecycleOwner,
     private val listener: (View) -> Unit
 ) : SimpleAdapter<Path, ImageViewerAdapter.ViewHolder>() {
+    // Copies of archive entries made for this viewer (main thread only); all go when the viewer's view is destroyed.
+    private val viewerFolders = mutableSetOf<File>()
+
+    init {
+        lifecycleOwner.lifecycle.addObserver(LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_DESTROY) {
+                viewerFolders.forEach { it.deleteRecursively() }
+                viewerFolders.clear()
+            }
+        })
+    }
+
+    private fun discard(folder: File?) {
+        folder ?: return
+        viewerFolders -= folder
+        folder.deleteRecursively()
+    }
+
     override val hasStableIds: Boolean
         get() = true
 
@@ -61,6 +88,8 @@ class ImageViewerAdapter(
         val path = getItem(position)
         val binding = holder.binding
         holder.loadJob?.cancel()
+        discard(holder.cacheCopy)
+        holder.cacheCopy = null
         // The path the view is showing. A late read must not paint the previous file into this holder.
         binding.root.tag = path
         binding.image.setOnPhotoTapListener { view, _, _ -> listener(view) }
@@ -77,6 +106,8 @@ class ImageViewerAdapter(
         binding.root.tag = null
         binding.image.dispose()
         binding.largeImage.recycle()
+        discard(holder.cacheCopy)
+        holder.cacheCopy = null
     }
 
     private fun loadImage(holder: ViewHolder, path: Path) {
@@ -96,7 +127,7 @@ class ImageViewerAdapter(
                 return@launch
             }
             if (binding.root.tag != path) return@launch
-            loadImageWithInfo(binding, path, imageInfo)
+            loadImageWithInfo(holder, binding, path, imageInfo)
         }
     }
 
@@ -137,6 +168,7 @@ class ImageViewerAdapter(
     }
 
     private fun loadImageWithInfo(
+        holder: ViewHolder,
         binding: ImageViewerItemBinding,
         path: Path,
         imageInfo: ImageInfo
@@ -179,7 +211,31 @@ class ImageViewerAdapter(
                         showError(binding, e)
                     }
                 })
-                setImageRestoringSavedState(ImageSource.uri(path.fileProviderUri))
+                if (path.isArchivePath) {
+                    // The provider refuses archive entries: show a copy instead. It lives in a folder that is not
+                    // shareable and is deleted with the holder, on cancellation and when the viewer closes.
+                    holder.loadJob = lifecycleOwner.lifecycleScope.launch {
+                        val folder = newViewerFolder(context)
+                        viewerFolders += folder
+                        val copy = try {
+                            withContext(Dispatchers.IO) { path.copyTo(folder) }
+                        } catch (e: Exception) {
+                            discard(folder)
+                            if (e is CancellationException) throw e
+                            e.printStackTrace()
+                            if (binding.root.tag == path) showError(binding, e)
+                            return@launch
+                        }
+                        if (binding.root.tag != path) {
+                            discard(folder)
+                            return@launch
+                        }
+                        holder.cacheCopy = folder
+                        setImageRestoringSavedState(ImageSource.uri(Uri.fromFile(copy)))
+                    }
+                } else {
+                    setImageRestoringSavedState(ImageSource.uri(path.fileProviderUri))
+                }
             }
         }
     }
@@ -207,8 +263,29 @@ class ImageViewerAdapter(
         binding.largeImage.isVisible = false
     }
 
+    /** A new folder name in the viewer's own cache (not the open cache, which the file provider serves); stale ones are swept. */
+    private fun newViewerFolder(context: Context): File {
+        val cache = File(context.cacheDir, VIEWER_CACHE_DIRECTORY)
+        deleteStaleCacheEntries(cache, System.currentTimeMillis(), OPEN_CACHE_MAX_AGE_MILLIS)
+        return File(cache, UUID.randomUUID().toString())
+    }
+
+    private fun Path.copyTo(folder: File): File {
+        try {
+            folder.mkdirs()
+            val name = fileName.toString().replace('/', '_').ifEmpty { "image" }
+            val copy = File(folder, name)
+            copy.outputStream().use { output -> newInputStream().use { it.copyTo(output) } }
+            return copy
+        } catch (e: Exception) {
+            folder.deleteRecursively()
+            throw e
+        }
+    }
+
     class ViewHolder(val binding: ImageViewerItemBinding) : RecyclerView.ViewHolder(binding.root) {
         var loadJob: Job? = null
+        var cacheCopy: File? = null
     }
 
     private class ImageInfo(
@@ -249,3 +326,5 @@ internal fun coilEdgeCapPx(width: Int, height: Int, mimeType: String): Int? {
     }
     return if (width <= 0 || height <= 0) UNKNOWN_IMAGE_EDGE_CAP_PX else null
 }
+
+private const val VIEWER_CACHE_DIRECTORY = "image_viewer_cache"

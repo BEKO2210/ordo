@@ -7,6 +7,10 @@
     </string-array>
     <string name="video_settings_pip">子母畫面</string>
     <string name="video_settings_pip_summary">播放影片時返回主螢幕，影片會在小視窗中繼續播放</string>
+    <string name="video_settings_back_pip">返回時在小視窗中繼續播放</string>
+    <string name="video_settings_back_pip_summary">返回時若影片正在播放，影片會在小視窗中繼續播放</string>
+    <string name="video_settings_back_pip_unsupported">無法使用：此裝置不支援子母畫面</string>
+    <string name="video_settings_back_pip_denied">無法使用：已在系統設定中為 Ordo 關閉子母畫面</string>
     <string name="video_background_channel">影片播放</string>
     <string name="video_player_pip">子母畫面</string>
     <string name="video_player_sleep_timer">睡眠定時器</string>

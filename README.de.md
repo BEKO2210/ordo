@@ -10,7 +10,7 @@
 
 <p align="center">
   Kostenlos und Open Source. Dateien, Musik, Videos, Speicheranalyse, Tresor und Sicherung in einer App.<br>
-  Keine Werbung, kein Tracking, nichts verlässt dein Gerät.
+  Keine Werbung, kein Tracking. Deine Dateien bleiben auf dem Gerät, außer du spielst eine auf dem Fernseher, schickst sie an einen Server, den du selbst eingetragen hast, oder lässt den eingebauten FTP-Server eingeschaltet.
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.3"><img alt="Version 1.0.3" src="https://img.shields.io/badge/Version-1.0.3-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.4"><img alt="Version 1.0.4" src="https://img.shields.io/badge/Version-1.0.4-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,17 +37,17 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.0.3**
-> - Ordnerfarben: eine Standardfarbe wählen oder einzelnen Ordnern eine eigene geben
-> - ZIP und andere Archive aus einer anderen App: „Entpacken“ in der Liste „Öffnen mit“
-> - Eine gelöschte Datei verschwindet sofort aus „Zuletzt verwendet“ auf der Startseite
-> - Schnellerer Start
+> **Neu in 1.0.4**
+> - Hörbücher und Podcasts merken sich ihre Stelle, jede Datei für sich, auch nach einem Neustart
+> - Video: auf Wunsch läuft es bei „Zurück“ im kleinen Fenster weiter (Einstellungen › Ordo Video)
+> - Mehr Schutz: andere Apps kommen nicht mehr an Ordos eigene Daten
+> - Die Datenschutzerklärung nennt jetzt genau, wann Ordo etwas sendet
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.0.3 · [Release v1.0.3](https://github.com/BEKO2210/ordo/releases/tag/v1.0.3) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.0.4 · [Release v1.0.4](https://github.com/BEKO2210/ordo/releases/tag/v1.0.4) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
@@ -103,6 +103,7 @@ Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): 
 ### Ordo Musik – eine eigene Musik-App
 
 - Musik, Hörbücher und Podcasts in Titel, Alben, Interpreten, Wiedergabelisten, Favoriten und Ordnern, mit Suche, „Alle zufällig“ und Mini-Player (dieselbe Leiste erscheint auf der Startseite und in der Dateiliste, solange ein Titel läuft oder pausiert, mit Schließen-Knopf, der die Wiedergabe beendet); zusätzliche Ordner mit abspielbaren Dateien lassen sich in den Einstellungen von Ordo Musik aufnehmen, auch wenn Android sie nicht als Musik einstuft
+- Hörbücher und Podcasts merken sich ihre Position: Jede Datei, die Android als Hörbuch oder Podcast einstuft oder die mindestens 20 Minuten dauert, macht dort weiter, wo sie aufgehört hat, auch nach anderer Wiedergabe, einem Neustart der App und des Geräts, mit kurzem Hinweis „Weiter bei 1:23:45“ und „Von vorn“; Lieder beginnen immer vorn; rückt die Warteschlange von selbst weiter, beginnt die nächste Datei vorn, und „Abspielen“ auf der Album- oder Ordnerseite eines Buchs macht bei der zuletzt gespeicherten Datei weiter (bei der nächsten, wenn jene zu Ende gehört wurde)
 - Ein Player, der seine Farbe vom Cover nimmt, vor einem sanft bewegten Hintergrund aus dem Cover, mit einer Wellen-Zeitleiste, die auf Tippen und auf Festhalten und Ziehen springt, Warteschlange und Steuerung im Hintergrund
 - Synchrone Liedtexte aus einer .lrc neben dem Lied oder eingebettet, Cover wischen wechselt das Lied, eine sortierbare Warteschlange und eigene Einstellungen für Ordo Musik mit „Farben aus dem Cover“
 - Klang: 10-Band-Equalizer, direkt an der Kurve geformt, Voreinstellungen, Geräteeffekte, ReplayGain/R128 und ein ausblendender Einschlaf-Timer
@@ -177,7 +178,7 @@ Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): 
 
 ### Privat von Grund auf
 
-- Keine Werbung, keine Tracker, keine Analyse; ins Netz nur für Server, die du hinzufügst, und einmal für das KI-Modell
+- Keine Werbung, keine Tracker, keine Analyse. Ins Netz nur für Server, die du hinzufügst, für den eingebauten FTP-Server, für die Suche nach Computern im WLAN, für „Auf Fernseher abspielen“, einmal für das KI-Modell, einmal, wenn du das optionale Stimmmodell für „Dialog freistellen plus“ lädst, und wenn du bei einem Foto oder Video auf „Adresse anzeigen“ tippst
 - Open Source unter GPL-3.0, aufgebaut auf [Material Files](https://github.com/zhanghai/MaterialFiles)
 
 Alle Bilder oben stammen aus `utils/readme-shots.sh`, aufgenommen im Android-16-Emulator, nur mit Beispieldaten.
@@ -351,11 +352,13 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
   Kopfhörer-Korrektur für 500 Modelle aus AutoEq, siehe [docs/KOPFHOERER.md](docs/KOPFHOERER.md). Jede Karte im unteren Klang-Blatt
   zeigt ein kleines lebendiges Bild davon, was sie tut; es steht still, wenn Ordos Animationen aus sind
 - „Abspielen auf …“ im Player öffnet die Ausgabe-Auswahl von Android: Bluetooth-Kopfhörer und -Lautsprecher, Kabel und
-  Cast-Geräte, ohne Google-Dienste (ab Android 11; auf Android 6–10 öffnen sich die Bluetooth-Einstellungen)
+  Cast-Geräte, ohne Google-Dienste (ab Android 11; auf Android 7–10 öffnen sich die Bluetooth-Einstellungen)
 - „Auf Fernseher abspielen“ streamt deine Musik an einen Chromecast oder Google TV im selben WLAN, mit Ordos eigenem
   Sender und ohne Google-Dienste: Benachrichtigung, Sperrbildschirm und Lautstärketasten steuern dann den Fernseher.
-  Ordo gibt nur den laufenden Titel frei, unter einer Zufallsadresse, nur für diesen Fernseher und nur solange er
-  läuft; Klangeffekte bleiben auf dem Handy. Siehe [docs/AUDIO-PLAYER.md](docs/AUDIO-PLAYER.md#streaming-an-chromecast-und-google-tv).
+  Ordo schickt diesem Fernseher das Lied, das Cover, wenn eines da ist, und den Titel (den Dateinamen, wenn die Datei
+  keinen hat), dazu Interpret, Album und Titelnummer, wenn die Datei sie hat, unter einer Zufallsadresse, nur an
+  diesen Fernseher und nur solange er läuft. Keine weiteren Dateien. Klangeffekte bleiben auf dem Handy. Siehe
+  [docs/AUDIO-PLAYER.md](docs/AUDIO-PLAYER.md#streaming-an-chromecast-und-google-tv).
   Fernseher und Receiver per DLNA sind geplant, siehe [docs/STREAMING-RECHERCHE.md](docs/STREAMING-RECHERCHE.md)
 - Ordo Musik als eigene Musik-App mit eigener Karte in den Letzten Apps: deine ganze Musik in den Reitern Titel,
   Alben, Interpreten und Ordner, mit großem Titel, der beim Scrollen in die Leiste wandert, Suche, „Alle zufällig“,
@@ -492,16 +495,24 @@ jederzeit wieder entfernen; unter Einstellungen › KI-Assistent siehst du, ob e
   eines erzeugt. Die Übertragung ist unverschlüsselt; der Bildschirm weist darauf hin, den Server nur in
   vertrauenswürdigen Netzen zu nutzen und nach Gebrauch auszuschalten.
 - Beim Entpacken landet nichts außerhalb des gewählten Ordners, auch nicht über Links im Archiv.
-- Andere Apps können Ordo nur Dateien im geteilten Speicher öffnen lassen, und nur zum Lesen.
+- Andere Apps können Ordo unterstützte Dateien im gemeinsamen Speicher oder über eine von einer anderen App freigegebene
+  Inhalts-URI öffnen lassen. Die Textbearbeitung schreibt erst nach einem Tipp auf Speichern und nur in die kanonische Datei
+  oder genau diese URI. Ordos eigene Anbieter sowie `Android/data`, `Android/obb` und `Android/media` werden extern abgelehnt.
 - Testversionen nutzen die Release-Einstellungen (R8, nicht debugbar, Screenshots im Tresor gesperrt).
 
 Sicherheitslücken bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.
 
 ## Datenschutz
 
-Ordo sammelt keine Daten. Keine Werbung, keine Tracker, keine Analyse. Die App verbindet sich nur mit dem Netz,
-wenn du selbst einen Server einrichtest, und einmalig für den Download des KI-Modells, wenn du KI-Befehle
-einrichtest.
+Ordo zeigt keine Werbung, keine Tracker und keine Analyse und schickt deine Dateien nicht an den Entwickler.
+Deine Dateien bleiben auf dem Gerät, außer du spielst eine auf dem Fernseher, schickst sie an einen Server, den
+du eingetragen hast, oder lässt den eingebauten FTP-Server eingeschaltet. Die App verbindet sich nur mit dem Netz,
+wenn du es selbst auslöst: Du trägst einen Server ein, du lässt den FTP-Server an, du suchst nach Computern im
+WLAN (Ordo fragt jede Adresse im Heimnetz), du öffnest „Auf Fernseher abspielen“ (Ordo sucht einen Fernseher, und
+nur der ausgewählte bekommt Titel oder Video, Cover oder Untertitel und den Titel), du richtest KI-Befehle ein
+(einmal der Download des Sprachmodells), du tippst im Videoplayer bei „Dialog freistellen plus“ auf „Laden“
+(einmal der Download eines kleinen Stimmmodells; Android hängt die Android-Version und das Modell des Handys an
+diese Anfrage), oder du tippst bei einem Foto oder Video auf „Adresse anzeigen“.
 
 - [Datenschutzerklärung](https://beko2210.github.io/ordo/datenschutz.html) ([English](https://beko2210.github.io/ordo/privacy.html))
 - [Impressum](https://beko2210.github.io/ordo/impressum.html) ([Legal notice](https://beko2210.github.io/ordo/imprint.html))
@@ -515,8 +526,9 @@ Dieselben Texte stehen in der App unter **Menü → Impressum & Datenschutz**.
 | Zugriff auf alle Dateien | Ein Dateimanager muss die Dateien lesen und ändern können, die du mit ihm öffnest |
 | Installierte Apps | App-Verwaltung |
 | Pakete installieren und löschen | APK-Dateien installieren und Apps deinstallieren, wenn du es willst |
-| Netzwerk | Nur für Server, die du hinzufügst (FTP, SFTP, SMB, WebDAV), den FTP-Server und den einmaligen Download des KI-Modells |
-| Benachrichtigungen, Vordergrunddienst | Fortschritt beim Kopieren, Verschieben und Sichern. Ab Android 15 stoppt Android einen Auftrag nach 6 Stunden pro Tag im Hintergrund, Ordo meldet das per Benachrichtigung; Ordo öffnen setzt die Zeit zurück |
+| Netzwerk | Server, die du hinzufügst (FTP, SFTP, SMB, WebDAV), der FTP-Server, die Suche nach Computern im WLAN, „Auf Fernseher abspielen“, der einmalige Download des KI-Modells und das optionale Stimmmodell für „Dialog freistellen plus“ |
+| Audioeinstellungen | Damit die Musik unverändert an ein USB-Gerät gehen kann |
+| Benachrichtigungen, Vordergrunddienst | Fortschritt beim Kopieren, Verschieben und Sichern, Musikwiedergabe, der Ton eines Videos, das du weiterlaufen lässt, und der FTP-Server. Ab Android 15 stoppt Android einen Auftrag nach 6 Stunden pro Tag im Hintergrund, Ordo meldet das per Benachrichtigung; Ordo öffnen setzt die Zeit zurück |
 
 ## Bauen
 
@@ -539,7 +551,7 @@ Unit-Tests:
 ```
 
 <!-- AUTO:tests -->
-Gerätetests: 62 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 17 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 45 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `extract-open-with`, `folder-color`). Unit-Tests: 194 Testklassen in `app/src/test`.
+Gerätetests: 71 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 18 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) und 53 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `extract-open-with`, `folder-color`, `ai-preview-setting`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `text-editor-foreign-path`, `provider-confinement`). Unit-Tests: 201 Testklassen in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Ausblick

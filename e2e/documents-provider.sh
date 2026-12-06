@@ -12,7 +12,7 @@ ROOTS="Stammverzeichnisse anzeigen|Show roots|Navigationsleiste öffnen|Open nav
 launch
 check "the provider is registered for the system picker" \
     bash -c "'$ADB' -s '$SERIAL' shell dumpsys package '$PKG' | grep -q '$AUTHORITY'"
-a shell am start -a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t '*/*' >/dev/null
+a shell am start -a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t "'*/*'" >/dev/null
 sleep 3
 E2E_TAP_ANY=1 ui tap "$ROOTS" >/dev/null 2>&1; sleep 1.5 # the system picker, opened by this test
 if ui has "Ordo|Ordo Dev"; then

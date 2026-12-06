@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.viewer.text
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -23,15 +22,16 @@ import androidx.lifecycle.lifecycleScope
 import java8.nio.file.Path
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
+import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
 import me.zhanghai.android.files.util.ParcelableArgs
+import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.args
-import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.isReady
@@ -48,7 +48,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private lateinit var menuBinding: MenuBinding
 
-    private val viewModel by viewModels { { TextEditorViewModel(argsFile) } }
+    private val viewModel by viewModels {
+        {
+            TextEditorViewModel(argsFile, args.externalFileStorageRoots)
+        }
+    }
 
     private lateinit var onBackPressedCallback: OnBackPressedCallback
 
@@ -91,13 +95,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val argsFile = args.intent.extraPath
-        if (argsFile == null) {
-            // TODO: Show a toast.
-            finish()
-            return
-        }
-        this.argsFile = argsFile
+        argsFile = args.file
 
         val activity = requireActivity() as AppCompatActivity
         activity.lifecycleScope.launchWhenCreated {
@@ -138,6 +136,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onCreateOptionsMenu(menu, inflater)
 
         menuBinding = MenuBinding.inflate(menu, inflater)
+        menuBinding.saveItem.isVisible = !args.readOnly
     }
 
     override fun onPrepareOptionsMenu(menu: Menu) {
@@ -258,6 +257,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun save() {
+        if (args.readOnly) return
         val text = binding.textEdit.text.toString()
         viewModel.writeFile(argsFile, text, requireContext())
     }
@@ -286,7 +286,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     @Parcelize
-    class Args(val intent: Intent) : ParcelableArgs
+    class Args(
+        val file: @WriteWith<ParcelableParceler> Path,
+        val externalFileStorageRoots: List<String>?,
+        val readOnly: Boolean = false
+    ) : ParcelableArgs
 
     private class MenuBinding private constructor(
         val menu: Menu,

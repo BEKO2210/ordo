@@ -29,7 +29,9 @@ data class MusicSong(
     val year: Int = 0,
     val dateAddedMs: Long = 0,
     val dateModifiedMs: Long = 0,
-    val sizeBytes: Long = 0
+    val sizeBytes: Long = 0,
+    /** Android marks it as an audiobook or a podcast. */
+    val markedLongForm: Boolean = false
 ) {
     val folder: String
         get() = path.substringBeforeLast('/', "")

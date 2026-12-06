@@ -25,7 +25,9 @@ bleibt daneben bestehen.
   denselben Prüfungen; leer ist der Ort ausgeblendet.
 - **Vorschaubilder** für Bilder (unterabgetastet dekodiert, nie in voller Größe) und Musik (eingebettetes Cover),
   höchstens 512 px auf der längeren Seite; keine für Dateien über 64 MB oder Bilder über 50 Megapixel, und fehlt
-  Speicher, gibt es eben kein Vorschaubild.
+  Speicher, gibt es eben kein Vorschaubild. Jedes erzeugte Bild schreibt `openDocumentThumbnail` als JPEG in den
+  App-Cache, Ordner `document-thumbnails`, Dateiname aus dem Hash der Dokument-Id
+  (`documents/OrdoDocumentsProvider.kt`). Kein Code löscht Dateien aus diesem Ordner.
 - **Ordner-Freigaben nur für die Lesezeichen**: Der Ort „Lesezeichen“ erlaubt eine Freigabe als Ordner
   (ACTION_OPEN_DOCUMENT_TREE), denn sein Inhalt sind die Ordner, die du selbst gewählt hast. „Zuletzt verwendet“ erlaubt
   das nicht (kein `FLAG_SUPPORTS_IS_CHILD`, `isChildDocument` = falsch): Die Liste ändert sich von selbst, eine Freigabe
@@ -41,8 +43,11 @@ bleibt daneben bestehen.
   Provider nicht erreichbar; ihn freizugeben bräuchte eine eigene, ausdrückliche Einstellung und ist nicht Teil
   dieses Schritts.
 - **Sicherheit der Ids** (`OrdoDocumentIds`): Eine Dokument-Id ist `path:` plus kanonischer Pfad. Jede Id wird erneut
-  kanonisiert (löst `..` und Symlinks auf) und muss in einem der Lesezeichen-Ordner liegen; „Music2“ zählt nicht als in
-  „Music“. Abfragen darf nur das System (MANAGE_DOCUMENTS); andere Apps bekommen nur die Datei, die du auswählst.
+  kanonisiert (löst `..` und Symlinks auf). Sie gilt, wenn sie in einem der Lesezeichen-Ordner liegt („Music2“ zählt
+  nicht als in „Music“) oder wenn sie eine der zuletzt verwendeten Dateien nennt, auch außerhalb der Lesezeichen,
+  solange die Datei auf dem geteilten Speicher liegt. Private und versteckte Pfade lehnt die Prüfung für beide ab
+  (`fileOf` in `documents/OrdoDocumentIds.kt`, aufgerufen aus `documents/OrdoDocumentsProvider.kt`). Abfragen darf nur
+  das System (MANAGE_DOCUMENTS); andere Apps bekommen nur die Datei, die du auswählst.
 
 ## Tests
 

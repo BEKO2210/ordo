@@ -24,7 +24,7 @@ tmp=$(mktemp -d)
 fwd=""
 restore_prefs() {
     a shell am force-stop "$PKG" # also ends FtpServerService and with it the server
-    [ -s "$tmp/prefs.xml" ] && a shell "run-as $PKG sh -c 'cat > $PREFS'" < "$tmp/prefs.xml"
+    [ -s "$tmp/prefs.xml" ] && { push_to_app "$tmp/prefs.xml" "$PREFS" || echo "FAIL the preferences could not be put back"; }
 }
 if ! a shell run-as "$PKG" true 2>/dev/null; then
     echo "SKIP no debug build of $PKG (run-as refused): the factory defaults cannot be set and put back"
@@ -46,7 +46,7 @@ xml = re.sub(r'\s*<(\w+) name="key_ftp_server_[^"]*"[^>]*?>.*?</\1>', "", xml, f
 print(xml, end="")
 PY
 a shell "run-as $PKG mkdir -p shared_prefs"
-a shell "run-as $PKG sh -c 'cat > $PREFS'" < "$tmp/prefs-defaults.xml"
+push_to_app "$tmp/prefs-defaults.xml" "$PREFS" || { echo "ABORT: the factory-default preferences did not arrive"; exit 1; }
 check "the FTP settings are back to the factory defaults" \
     bash -c "! '$ADB' -s '$SERIAL' shell run-as '$PKG' cat '$PREFS' | grep -q key_ftp_server_"
 
@@ -71,7 +71,11 @@ check "out of the box: anonymous login is off" test "$anon" = 0
 check "out of the box: no anonymous write access" test "$anon$write" != 11
 # A set password is shown masked (bullets); an empty one shows "Not set" or nothing. Anything else counts as no password.
 has_password() { grep -qE '^[•*●]+$' <<<"$password"; }
-check "out of the box: the login has a password (no user with an empty password)" has_password
+# Before the first start the password is "Not set": FtpServerService.executeStart() then sets a random one (anonymous
+# login off) and FtpServer refuses an empty password (FtpServerDefaultsTest). This suite never starts the server on a
+# real device, so "not set" with anonymous login off is the expected factory state.
+login_safe() { has_password || { [ "$anon" = 0 ] && grep -qE '^(Nicht festgelegt|Not set)$' <<<"$password"; }; }
+check "out of the box: no login with an empty password (set, or set at random on the first start)" login_safe
 # The root folder row shows the folder it shares; the whole internal storage must not be the default.
 scroll_to "Stammverzeichnis|Root folder" 3 >/dev/null
 root=$(ui texts | awk -F'|' 'found && $2 == "summary" { print $1; exit } $2 == "title" { found = ($1 == "Stammverzeichnis" || $1 == "Root folder") }')

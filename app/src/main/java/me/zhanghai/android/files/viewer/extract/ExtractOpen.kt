@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.viewer.extract
 
+import android.content.Intent
 import java.io.File
 import java.io.IOException
 import me.zhanghai.android.files.trash.Trash
@@ -19,6 +20,10 @@ internal object ExtractOpen {
         "content" -> ExtractKind.CONTENT
         else -> ExtractKind.REJECT
     }
+
+    /** The system lets a caller attach the read grant only for a URI it may grant itself. */
+    fun contentGranted(intentFlags: Int): Boolean =
+        intentFlags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0
 
     /**
      * Shared storage only. [Trash.rootOf] is null for app-private paths, `Android/data|obb|media`

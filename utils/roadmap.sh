@@ -89,6 +89,9 @@ cell "Version 1.0.0 im Play Store" \
     "Geschlossener Test bei Google Play bestanden" "Name endgültig"
 
 # ---- Quality after the first release ----------------------------------------------------------------------------
+cell "Texteditor: externe Pfade bleiben im gemeinsamen Speicher" \
+    "test -s app/build/test-results/testDebugUnitTest/TEST-me.zhanghai.android.files.viewer.text.TextEditorPathGuardTest.xml && ! grep -Eq 'failures=\"[1-9]|errors=\"[1-9]' app/build/test-results/testDebugUnitTest/TEST-me.zhanghai.android.files.viewer.text.TextEditorPathGuardTest.xml && test -x e2e/text-editor-foreign-path.sh" \
+    "Externe Starts erlauben nur fremde Content-URIs oder kanonische Dateien auf eingebundenen gemeinsamen Volumes; Ordo-Anbieter, private Android-Ordner und andere Dateisysteme bleiben abgelehnt. Vor Freigabe e2e/text-editor-foreign-path.sh auf einem Gerät ausführen."
 cell "Video-Vorschaubilder: Cache, Invalidierung und Tresor-Ausschluss" \
     "python3 -c \"import xml.etree.ElementTree as E; r=E.parse('app/build/test-results/testDebugUnitTest/TEST-me.zhanghai.android.files.coil.VideoThumbnailCacheTest.xml').getroot(); assert int(r.attrib['tests']) >= 7 and int(r.attrib['failures']) == 0 and int(r.attrib['errors']) == 0\" && bash -n e2e/perf/video-thumbnails.sh" \
     "Issue #259: gemeinsamer Speicher-Cache, begrenzter Datei-Cache nur für öffentliche Videos, stabile Revisionsschlüssel und abbrechbare Warteschlange; Zeiten auf dem Gerät mit e2e/perf/video-thumbnails.sh messen."
@@ -236,6 +239,13 @@ cell "Video-Gerätetests erkennen Beta und vollständige Raumklangtexte (#262)" 
     "python3 -m unittest e2e.test_scripts.BuildAndSurroundChecks" \
     "Paketflag-Prüfung teilen, Isolation ohne Debug sauber überspringen, vollständige gültige deutsche und englische Notiztexte prüfen. Die Hosttests benutzen nur nachgebildete Ausgaben, keine Geräte."
 
+cell "Hörbücher und Podcasts behalten ihre Position je Datei (#271)" \
+    "test -f $TESTS/player/LongFormPositionStoreTest.kt && test -f e2e/music-audiobook-position.sh && grep -q LongFormPositionStore app/src/main/java/me/zhanghai/android/files/player/AudioPlaybackService.kt" \
+    "Jede Hörbuch- oder Podcast-Datei (von Android markiert oder ab 20 Minuten) macht nach anderer Wiedergabe, Neustart und Reboot dort weiter, wo sie stand, mit „Weiter bei …“ und „Von vorn“. Lieder beginnen vorn, das automatische Weiterrücken beginnt vorn, „Abspielen“ auf einem Buch macht bei der zuletzt gespielten Datei weiter. Gerätetest: e2e/music-audiobook-position.sh."
+cell "Video: Bei Zurück im kleinen Fenster weiterspielen (#270)" \
+    "grep -q backEntersPip $TESTS/viewer/video/background/VideoBackgroundRulesTest.kt && test -f e2e/video-back-window.sh && grep -q BACK_PIP app/src/main/java/me/zhanghai/android/files/viewer/video/background/VideoBackground.kt" \
+    "Neuer Schalter in Ordo Video (Standard aus): Zurück in einem laufenden Video geht in Bild-in-Bild statt zu schließen, sonst wie bisher. Die Entscheidung ist eine geprüfte Funktion; der Gerätelauf steht in e2e/video-back-window.sh."
+
 # ---- The release cycle: opens again after every release, for ever -----------------------------------------------
 LAST=$($TAG 'refs/tags/v[0-9]*' | sed -n 's|.*refs/tags/v\([0-9.]*\)$|\1|p' | sort -V | tail -1)
 if [ -n "$LAST" ]; then
@@ -243,7 +253,7 @@ if [ -n "$LAST" ]; then
         "[ \"\$($VERSION)\" != \"$LAST\" ]" \
         "versionName und versionCode in app/build.gradle hochzählen (Fix x.y.Z, Funktionen x.Y.0)."
     cell "Nach v$LAST: beide READMEs nennen die neue Version" \
-        "v=\$($VERSION); [ \"\$v\" != \"$LAST\" ] && grep -q \"(version \$v)\" README.md && grep -q \"(Version \$v)\" README.de.md" \
+        "v=\$($VERSION); [ \"\$v\" != \"$LAST\" ] && grep -Fq \"Current version \$v \" README.md && grep -Fq \"Aktuelle Version \$v \" README.de.md" \
         "README.md und README.de.md mitziehen; DocsConsistencyTest prüft es beim Bauen." \
         "Nach v$LAST: nächste Version hat eine eigene Nummer"
     cell "Nach v$LAST: neue Version veröffentlicht" \

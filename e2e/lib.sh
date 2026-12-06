@@ -15,6 +15,23 @@ LOG_START=$("$ADB" -s "$SERIAL" shell date +'%m-%d\ %H:%M:%S.000' < /dev/null 2>
 # Anything that acts on the screen drops ui.py's remembered screen read, so the next check reads it fresh.
 DUMP=~/.cache/ordo-e2e/${SERIAL//[^A-Za-z0-9]/_}.xml
 a() { case " $* " in *" input "*|*" am "*|*" monkey "*) rm -f "$DUMP" ;; esac; "$ADB" -s "$SERIAL" "$@" < /dev/null; }
+# push_checked FILE DEVICE_PATH: adb push, then the size on the device must equal the local one (and not be 0).
+push_checked() {
+    local want got; want=$(wc -c < "$1" | tr -d ' ')
+    a push "$1" "$2" >/dev/null || return 1
+    got=$(a shell "wc -c < '$2'" | tr -d '\r ')
+    [ "$want" -gt 0 ] && [ "$got" = "$want" ] || { echo "ABORT: $2 arrived with ${got:-?} bytes, expected $want" >&2; return 1; }
+}
+# push_to_app FILE PATH: FILE into the app's data directory (debug builds, run-as) via /data/local/tmp, size checked.
+push_to_app() {
+    local tmpdev=/data/local/tmp/ordo-e2e-$$.push got want; want=$(wc -c < "$1" | tr -d ' ')
+    push_checked "$1" "$tmpdev" && a shell "chmod 644 $tmpdev; run-as $PKG sh -c 'cat $tmpdev > $2'"
+    local rc=$?
+    # The redirect inside run-as's own shell: a "<" outside it is opened by adb's shell user, who cannot read app data.
+    got=$(a shell "run-as $PKG sh -c 'wc -c < $2'" | tr -d '\r ')
+    a shell "rm -f $tmpdev"
+    [ $rc = 0 ] && [ "$got" = "$want" ] || { echo "ABORT: $2 in the app's data has ${got:-?} bytes, expected $want" >&2; return 1; }
+}
 # Package flags work for beta/release too, without starting a missing debug activity or trying run-as.
 is_debuggable() { a shell dumpsys package "$PKG" | grep -E 'pkgFlags=\[.*[[:space:]]DEBUGGABLE[[:space:]]' >/dev/null; }
 # ui.py never taps while another app is in front (exit code 3): the test then stops as with guard().

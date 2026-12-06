@@ -1,9 +1,9 @@
-Ordo 1.0.3:
-• Folder colors: choose a default color, or give single folders their own
-• ZIP and other archives from another app: "Extract" in the "Open with" list
-• A deleted file leaves the recent files on the home screen at once
-• Faster start
+Ordo 1.0.4:
+• Audiobooks and podcasts remember where you stopped, each file on its own, also after a restart
+• Video: if you like, it keeps playing in a small window when you go back (Settings › Ordo Video)
+• More protection: other apps can no longer reach Ordo's own data
+• The privacy policy now says exactly when Ordo sends something
 
 So far:
-1.0.2: tap the seek bar to jump, mini player, steadier video thumbnails.
-1.0.1: search in settings, your own accent color, cloud tile, faster lists.
+1.0.3: folder colors, "Extract" from other apps, faster start.
+1.0.2: tap the seek bar to jump, mini player.

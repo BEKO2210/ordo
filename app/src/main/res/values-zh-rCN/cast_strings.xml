@@ -10,7 +10,7 @@
     <string name="cast_stop">停止投放</string>
     <string name="cast_chip">正在 %1$s 上播放</string>
     <string name="cast_chip_connecting">正在连接 %1$s…</string>
-    <string name="cast_privacy">Ordo 仅分享正在播放的歌曲，仅分享给此设备，且仅在播放期间分享。数据不会离开你的 Wi-Fi。</string>
+    <string name="cast_privacy">Ordo 会把正在播放的歌曲发给这台电视；有封面就一并发送，并发送标题（没有标题则发送文件名）；歌曲文件里已有的歌手、专辑和曲目号也会发送。仅发给这台电视，且仅在播放期间。</string>
     <string name="cast_effects_note">音效仅在这部手机上有效。</string>
     <string name="cast_error_connect">无法连接 %1$s。</string>
     <string name="cast_error_identity">%1$s 无法证明自己是正版 Cast 设备，因此 Ordo 未连接。</string>

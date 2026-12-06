@@ -93,6 +93,13 @@
             android:title="@string/video_settings_pip"
             android:summary="@string/video_settings_pip_summary"
             android:defaultValue="@bool/pref_default_value_true" />
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_video_back_pip"
+            android:icon="@drawable/video_pip_icon_24dp"
+            android:title="@string/video_settings_back_pip"
+            android:summary="@string/video_settings_back_pip_summary"
+            android:defaultValue="@bool/pref_default_value_false" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/video_settings_cat_picture">

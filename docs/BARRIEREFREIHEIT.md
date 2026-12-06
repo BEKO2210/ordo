@@ -73,8 +73,8 @@ Vor Android 12 kann Material ein Theme nicht zur Laufzeit umfärben; dort gibt e
 
 ## Was nicht automatisch geprüft wird
 
-- **Tippflächen:** im Code sind interaktive Elemente 48 dp hoch; ein Test dafür gibt es nicht.
-- **TalkBack:** Beschriftungen (`contentDescription`), Lesereihenfolge und Ansagen.
+- **Tippflächen:** `TouchTargetTest` lässt den Build scheitern, wenn eine tippbare Ansicht in einem Layout unter 48 dp bleibt. `e2e/a11y-scan.sh` prüft dasselbe auf einem Gerät.
+- **TalkBack:** dasselbe Skript scheitert, wenn ein klickbares Element weder Text noch `contentDescription` hat. Lesereihenfolge und Ansagen prüft weiterhin nichts automatisch.
 - **Schriftgröße:** Verhalten bei großer Systemschrift und Anzeigegröße. Die Stufenwahl der Tastenzeilen (Schrift
   verkleinern, Symbole ausblenden, untereinander stellen) ist per Unit-Test geprüft, das Aussehen nicht.
 - Kontrast von Text auf Fotos, Diagrammfarben der Dateitypen und der KI-Identität (feste Markenfarben).

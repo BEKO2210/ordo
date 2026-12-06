@@ -60,6 +60,7 @@ import me.zhanghai.android.files.viewer.audio.MusicCatalog
 import me.zhanghai.android.files.viewer.audio.MusicFilter
 import me.zhanghai.android.files.viewer.audio.MusicLibrary
 import me.zhanghai.android.files.viewer.audio.MusicSelection
+import me.zhanghai.android.files.viewer.audio.isMarkedLongFormBlocking
 import me.zhanghai.android.files.viewer.audio.queryMusicBlocking
 import me.zhanghai.android.files.viewer.video.sound.VideoSpatial
 
@@ -72,6 +73,22 @@ class AudioPlaybackService : MediaSessionService() {
     private val playHistory: PlayHistoryStore by lazy { PlayHistoryStore(applicationContext) }
     // The song last counted in the play history; a pause and resume of the same song is not a new play.
     private var lastCountedMediaId: String? = null
+    // The store is opened and used only on the I/O executor; player callbacks decide from this main-thread copy.
+    private var longForm: LongFormPositionStore? = null
+    private var longFormEntries: List<LongFormPositionStore.Entry>? = null
+    private val longFormReady = mutableListOf<() -> Unit>()
+    // What MediaStore says about a file (audiobook or podcast), asked once per file on the I/O executor.
+    private val markedLongForm = HashMap<String, Boolean>()
+    private val markedLookups = HashSet<String>()
+    private val pendingLongForm = PendingLongFormPositions()
+    // The track that just continued at its stored position: its start is not saved over the stored one.
+    private var resumingMediaId: String? = null
+    private var resumedMediaId: String? = null
+    private var resumedPositionMs = 0L
+    private var resumedAtMs = 0L
+    private var trackedMediaId: String? = null
+    private var trackedDurationMs = 0L
+    private var destroyed = false
     private lateinit var soundEffects: SoundEffectController
     private val klang = KlangProcessors()
     // Surround layouts the system's spatializer renders itself; Ordo's virtual surround leaves those alone.
@@ -192,6 +209,24 @@ class AudioPlaybackService : MediaSessionService() {
             else if (!player.playWhenReady || player.playbackState != Player.STATE_BUFFERING) hiRes.suspend()
         }
 
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int
+        ) {
+            val old = oldPosition.mediaItem?.mediaId?.takeIf { isOwnMediaId(it) } ?: return
+            val duration = if (old == trackedMediaId) trackedDurationMs else 0L
+            if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION) {
+                // Heard to the end: stored as finished, it never resumes.
+                val end = duration.takeIf { it > 0 } ?: oldPosition.positionMs
+                saveLongForm(old, end, end)
+            } else if (LongFormPositionStore.leftMediaItem(
+                    old, newPosition.mediaItem?.mediaId, oldPosition.mediaItemIndex, newPosition.mediaItemIndex
+                )) {
+                saveLongForm(old, oldPosition.positionMs, duration)
+            }
+        }
+
         override fun onEvents(player: Player, events: Player.Events) {
             if (events.contains(Player.EVENT_TIMELINE_CHANGED)) {
                 hasItemData.value = player.mediaItemCount > 0
@@ -201,7 +236,8 @@ class AudioPlaybackService : MediaSessionService() {
                     Player.EVENT_TIMELINE_CHANGED,
                     Player.EVENT_MEDIA_ITEM_TRANSITION,
                     Player.EVENT_POSITION_DISCONTINUITY,
-                    Player.EVENT_PLAY_WHEN_READY_CHANGED
+                    Player.EVENT_PLAY_WHEN_READY_CHANGED,
+                    Player.EVENT_PLAYBACK_STATE_CHANGED
                 )) {
                 persistPosition()
             }
@@ -242,6 +278,23 @@ class AudioPlaybackService : MediaSessionService() {
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            // The user jumped in the queue (next, previous, a tap): a book continues where it stopped. A new queue is
+            // handled in onSetMediaItems and a restored one has its own position; when the queue moves on by itself
+            // (AUTO) the next file starts at 0 and nothing is seeked.
+            if (mediaItem != null && reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) {
+                resumeFromStoreAfterFileCheck(mediaItem.mediaId, player.currentPosition) { position ->
+                    if (position != null && player.currentMediaItem?.mediaId == mediaItem.mediaId) {
+                        player.seekTo(position)
+                    }
+                }
+            }
+            if (mediaItem?.mediaId == resumedMediaId) {
+                publishResumeIfCurrent()
+            } else {
+                resumedMediaId = null
+                resumedAtMs = 0L
+                publishExtras()
+            }
             // The Wi-Fi lock only for files on a server: with the screen off it keeps Wi-Fi out of power saving.
             player.setWakeMode(
                 if (mediaItem?.localConfiguration?.uri?.scheme == "file") C.WAKE_MODE_LOCAL else C.WAKE_MODE_NETWORK
@@ -264,6 +317,16 @@ class AudioPlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        ioExecutor.execute {
+            val store = LongFormPositionStore(applicationContext)
+            val entries = store.read()
+            handler.post {
+                if (destroyed) return@post
+                longForm = store
+                longFormEntries = entries
+                longFormReady.toList().also { longFormReady.clear() }.forEach { it() }
+            }
+        }
         // The application context already resolved its preferences folder; the service's own would check it on the
         // main thread again.
         stateStore = PlaybackStateStore(applicationContext)
@@ -397,6 +460,7 @@ class AudioPlaybackService : MediaSessionService() {
         if (::soundEffects.isInitialized) soundEffects.release()
         if (::player.isInitialized) {
             persistPosition()
+            destroyed = true
             player.removeListener(playerListener)
         }
         if (::hiRes.isInitialized) hiRes.release()
@@ -472,7 +536,28 @@ class AudioPlaybackService : MediaSessionService() {
         }
         if (label == outputLabel) return
         outputLabel = label
-        mediaSession.setSessionExtras(bundleOf(AudioPlayerCommands.EXTRA_OUTPUT to label))
+        publishExtras()
+    }
+
+    private fun publishExtras() {
+        if (!::mediaSession.isInitialized) return
+        mediaSession.setSessionExtras(
+            bundleOf(
+                AudioPlayerCommands.EXTRA_OUTPUT to outputLabel,
+                AudioPlayerCommands.EXTRA_RESUMED_MEDIA_ID to resumedMediaId,
+                AudioPlayerCommands.EXTRA_RESUMED_POSITION_MS to resumedPositionMs,
+                AudioPlayerCommands.EXTRA_RESUMED_AT to resumedAtMs
+            )
+        )
+    }
+
+    /** Publishes a pending resume only once the player actually reports its item as current. */
+    private fun publishResumeIfCurrent() {
+        if (!LongFormPositionStore.shouldPublishResume(
+                resumedMediaId, player.currentMediaItem?.mediaId, resumedAtMs
+            )) return
+        resumedAtMs = System.currentTimeMillis()
+        publishExtras()
     }
 
     /**
@@ -582,9 +667,135 @@ class AudioPlaybackService : MediaSessionService() {
 
     private fun persistPosition() {
         if (!::player.isInitialized || player.mediaItemCount == 0) return
+        persistLongFormPosition()
         val index = persistedIndices.getOrNull(player.currentMediaItemIndex) ?: return
         if (index < 0) return
         stateStore.writePosition(index, player.currentPosition.coerceAtLeast(0L))
+    }
+
+    private fun isOwnMediaId(mediaId: String): Boolean = !mediaId.startsWith("content:")
+
+    private fun localFileExists(mediaId: String): Boolean =
+        try {
+            val uri = URI.create(mediaId)
+            uri.scheme != "file" || java.io.File(uri).exists()
+        } catch (_: Exception) {
+            true
+        }
+
+    /** Writes the position of the playing track when it is an audiobook, a podcast or 20 minutes long. */
+    private fun persistLongFormPosition() {
+        if (destroyed) return
+        val mediaId = player.currentMediaItem?.mediaId?.takeIf { isOwnMediaId(it) } ?: return
+        val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: 0L
+        trackedMediaId = mediaId
+        trackedDurationMs = duration
+        val position = player.currentPosition.coerceAtLeast(0L)
+        if (resumingMediaId == mediaId) {
+            if (position <= LongFormPositionStore.RESUME_MIN_MS) return
+            resumingMediaId = null
+        }
+        saveLongForm(mediaId, position, duration)
+    }
+
+    private fun saveLongForm(mediaId: String, positionMs: Long, durationMs: Long) {
+        val marked = markedLongForm[mediaId]
+        if (marked == null) {
+            pendingLongForm.put(mediaId, positionMs, durationMs)
+            lookUpMarked(mediaId)
+        }
+        if (!LongFormPositionStore.isLongForm(marked == true, durationMs)) return
+        pendingLongForm.remove(mediaId)
+        val now = System.currentTimeMillis()
+        val entries = longFormEntries ?: return
+        longFormEntries = LongFormPositionStore.update(entries, mediaId, positionMs, durationMs, now)
+        ioExecutor.execute { longForm?.save(mediaId, positionMs, durationMs, now) }
+    }
+
+    // The answer comes later: save the latest position seen for that item, not the first or whatever plays by then.
+    private fun lookUpMarked(mediaId: String) {
+        if (!markedLookups.add(mediaId) || mediaId.startsWith("content:")) return
+        val path = runCatching { URI.create(mediaId) }.getOrNull()?.takeIf { it.scheme == "file" }?.path
+        if (path == null) {
+            markedLongForm[mediaId] = false
+            pendingLongForm.remove(mediaId)
+            return
+        }
+        ioExecutor.execute {
+            val marked = isMarkedLongFormBlocking(applicationContext, path)
+            handler.post {
+                if (destroyed) return@post
+                markedLongForm[mediaId] = marked
+                val pending = pendingLongForm.take(mediaId)
+                if (!marked || pending == null) return@post
+                if (mediaId == player.currentMediaItem?.mediaId) persistLongFormPosition()
+                else saveLongForm(mediaId, pending.positionMs, pending.durationMs)
+            }
+        }
+    }
+
+    /**
+     * The position a long-form track started from [startMs] (its beginning) goes on at, or null. Tells the screens
+     * through the session extras so they can offer "From the beginning".
+     */
+    private fun resumeFromStore(
+        mediaId: String,
+        startMs: Long,
+        slackMs: Long = LongFormPositionStore.FROM_START_SLACK_MS
+    ): Long? {
+        if (!isOwnMediaId(mediaId)) return null
+        val entry = longFormEntries?.find { it.pathUri == mediaId }
+        val position = LongFormPositionStore.resumeStart(entry, startMs, slackMs)
+            ?: return null
+        resumingMediaId = mediaId
+        resumedMediaId = mediaId
+        resumedPositionMs = position
+        resumedAtMs = 0L
+        publishResumeIfCurrent()
+        return position
+    }
+
+    /** Drops the stored position of [mediaId] and plays it from 0 (the "From the beginning" action). */
+    private fun restartFromBeginning(mediaId: String) {
+        if (player.currentMediaItem?.mediaId != mediaId) return
+        resumingMediaId = null
+        resumedMediaId = null
+        resumedAtMs = 0L
+        publishExtras()
+        pendingLongForm.remove(mediaId)
+        forgetLongForm(mediaId)
+        player.seekTo(0L)
+    }
+
+    private fun forgetLongForm(mediaId: String) {
+        longFormEntries = longFormEntries?.filter { it.pathUri != mediaId }
+        ioExecutor.execute { longForm?.forget(mediaId) }
+    }
+
+    private fun whenLongFormReady(action: () -> Unit) {
+        if (longFormEntries != null) action() else longFormReady += action
+    }
+
+    private fun resumeFromStoreAfterFileCheck(
+        mediaId: String,
+        startMs: Long,
+        slackMs: Long = LongFormPositionStore.FROM_START_SLACK_MS,
+        result: (Long?) -> Unit
+    ) {
+        if (mediaId.isEmpty() || !isOwnMediaId(mediaId)) {
+            result(null)
+            return
+        }
+        whenLongFormReady {
+            ioExecutor.execute {
+                val exists = localFileExists(mediaId)
+                handler.post {
+                    if (destroyed) return@post
+                    if (!exists) forgetLongForm(mediaId)
+                    result(if (exists) resumeFromStore(mediaId, startMs, slackMs) else null)
+                }
+            }
+        }
     }
 
     /** Drops queue entries whose file is gone and moves the start to the next one that is left. */
@@ -627,6 +838,7 @@ class AudioPlaybackService : MediaSessionService() {
                         .add(AudioPlayerCommands.GET_SOUND_STATUS)
                         .add(AudioPlayerCommands.SLEEP_TIMER)
                         .add(AudioPlayerCommands.CLOSE)
+                        .add(AudioPlayerCommands.RESTART_FROM_BEGINNING)
                         .build()
                 )
             }
@@ -692,6 +904,10 @@ class AudioPlaybackService : MediaSessionService() {
                     Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                 }
                 AudioPlayerCommands.ACTION_CLOSE -> closePlayback()
+                AudioPlayerCommands.ACTION_RESTART_FROM_BEGINNING -> {
+                    args.getString(AudioPlayerCommands.EXTRA_MEDIA_ID)?.let(::restartFromBeginning)
+                    Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+                }
                 else -> Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_NOT_SUPPORTED))
             }
         }
@@ -701,6 +917,7 @@ class AudioPlaybackService : MediaSessionService() {
         private fun closePlayback(): ListenableFuture<SessionResult> {
             val result = SettableFuture.create<SessionResult>()
             val close = {
+                persistLongFormPosition()
                 player.stop()
                 player.clearMediaItems()
                 cancelSleepTimer()
@@ -753,9 +970,20 @@ class AudioPlaybackService : MediaSessionService() {
             startPositionMs: Long
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> =
             if (isOwnController(mediaSession, controller)) {
-                Futures.immediateFuture(
-                    MediaSession.MediaItemsWithStartPosition(mediaItems, startIndex, startPositionMs)
-                )
+                // A long-form track started from its beginning continues at its stored position from the first
+                // sample; an explicit start (a restored queue) stays as it is.
+                SettableFuture.create<MediaSession.MediaItemsWithStartPosition>().also { result ->
+                    val first = mediaItems.getOrNull(if (startIndex == C.INDEX_UNSET) 0 else startIndex)
+                    resumeFromStoreAfterFileCheck(first?.mediaId.orEmpty(), startPositionMs, 0L) { resumed ->
+                        val start = resumed ?: startPositionMs
+                        val index = if (startIndex == C.INDEX_UNSET) 0 else startIndex
+                        result.set(
+                            MediaSession.MediaItemsWithStartPosition(
+                                mediaItems, if (start != startPositionMs) index else startIndex, start
+                            )
+                        )
+                    }
+                }
             } else {
                 val query = searchQuery(controller, mediaItems)
                     ?: return Futures.immediateFailedFuture(SecurityException("Controller may not change the queue"))

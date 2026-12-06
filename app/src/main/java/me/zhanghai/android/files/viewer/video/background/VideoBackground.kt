@@ -7,6 +7,7 @@ package me.zhanghai.android.files.viewer.video.background
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.AppOpsManager
 import android.app.PendingIntent
 import android.app.PictureInPictureParams
 import android.app.RemoteAction
@@ -25,6 +26,7 @@ import android.util.Rational
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
@@ -65,6 +67,23 @@ import me.zhanghai.android.files.viewer.audio.KlangSheet
 
 /** The open video player's session, for [VideoPlaybackService] and the notification's way back to it. */
 object VideoBackground {
+    /** Picture-in-picture for this app on this device: feature, Android 8+ and the user's app-op in system settings. */
+    fun pipAvailability(context: Context): VideoBackgroundRules.PipAvailability {
+        val hasFeature = context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+        val allowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || runCatching {
+            val ops = context.getSystemService(AppOpsManager::class.java)
+            val uid = android.os.Process.myUid()
+            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_PICTURE_IN_PICTURE, uid, context.packageName)
+            } else {
+                @Suppress("DEPRECATION")
+                ops.checkOpNoThrow(AppOpsManager.OPSTR_PICTURE_IN_PICTURE, uid, context.packageName)
+            }
+            mode == AppOpsManager.MODE_ALLOWED
+        }.getOrDefault(true)
+        return VideoBackgroundRules.pipAvailability(Build.VERSION.SDK_INT, hasFeature, allowed)
+    }
+
     @Volatile
     var session: MediaSession? = null
         internal set
@@ -129,6 +148,30 @@ class VideoBackgroundController(
     private var pipUsed = false
     private var soundOnly = false
 
+    // Enabled only while Back would really enter picture-in-picture (see updateBackCallback), so without the switch
+    // it is never in the way and the system's predictive back stays. Registered before the screen's other Back
+    // callbacks (frame-step mode), so those come first.
+    private val backCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            if (backEntersPip() && enterPip()) return
+            isEnabled = false
+            activity.onBackPressedDispatcher.onBackPressed()
+            updateBackCallback()
+        }
+    }
+
+    private fun backEntersPip(): Boolean = VideoBackgroundRules.backEntersPip(
+        VideoBackgroundPrefs.BACK_PIP.valueCompat,
+        if (vault) VideoBackgroundRules.PipAvailability.UNSUPPORTED else VideoBackground.pipAvailability(activity),
+        player.isPlaying,
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+            (activity.isInMultiWindowMode || activity.isInPictureInPictureMode)
+    )
+
+    private fun updateBackCallback() {
+        backCallback.isEnabled = backEntersPip()
+    }
+
     val session: MediaSession = MediaSession.Builder(activity, player)
         .setId(sessionId)
         .setCallback(SessionCallback())
@@ -147,6 +190,7 @@ class VideoBackgroundController(
                     Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_PLAY_WHEN_READY_CHANGED,
                     Player.EVENT_PLAYBACK_STATE_CHANGED, Player.EVENT_VIDEO_SIZE_CHANGED
                 )) updatePip()
+            if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) updateBackCallback()
         }
     }
 
@@ -179,6 +223,9 @@ class VideoBackgroundController(
             VideoBackground.taskId = activity.taskId
         }
         player.addListener(playerListener)
+        activity.onBackPressedDispatcher.addCallback(activity, backCallback)
+        VideoBackgroundPrefs.BACK_PIP.observe(activity) { updateBackCallback() }
+        updateBackCallback()
         if (pipSupported) {
             ContextCompat.registerReceiver(
                 activity, pipReceiver, IntentFilter(ACTION_PIP), ContextCompat.RECEIVER_NOT_EXPORTED
@@ -209,6 +256,7 @@ class VideoBackgroundController(
 
             override fun onResume(owner: LifecycleOwner) {
                 pipUsed = false
+                updateBackCallback()
             }
         })
         updatePip()
@@ -216,6 +264,11 @@ class VideoBackgroundController(
 
     /** From the activity's onStop: true when the video keeps playing as sound only, false when it should pause. */
     fun onStop(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            VideoBackgroundRules.dismissedPip(pipUsed, activity.isInPictureInPictureMode)) {
+            player.stop()
+            activity.finish()
+        }
         val keep = VideoBackgroundRules.keepsPlaying(
             VideoBackgroundPrefs.BACKGROUND.valueCompat, player.isPlaying, pipUsed, activity.isFinishing, vault
         )
@@ -234,14 +287,17 @@ class VideoBackgroundController(
         }
     }
 
-    fun enterPip() {
-        if (!pipSupported || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+    fun onMultiWindowModeChanged() = updateBackCallback()
+
+    fun enterPip(): Boolean {
+        if (!pipSupported || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
         // The user may have switched picture-in-picture off for Ordo in the system settings.
-        runCatching { activity.enterPictureInPictureMode(pipParams()) }
+        return runCatching { activity.enterPictureInPictureMode(pipParams()) }.getOrDefault(false)
     }
 
     fun onPictureInPictureModeChanged(inPip: Boolean) {
         if (inPip) pipUsed = true
+        updateBackCallback()
         // The controls, hints and pills stay as they are but draw nothing in the small window; only the picture
         // (with its subtitles) is left. Their own show/hide logic keeps running and is right again afterwards.
         val root = binding.root
@@ -249,8 +305,11 @@ class VideoBackgroundController(
             val child = root.getChildAt(index)
             if (child !== binding.playerView) child.clipBounds = if (inPip) Rect() else null
         }
-        // The window was closed, not expanded: the video pauses (onStop may come before or after this).
-        if (!inPip && !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) player.pause()
+        // The window was closed, not expanded: end its activity (onStop may come before or after this).
+        if (!inPip && !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            player.stop()
+            activity.finish()
+        }
     }
 
     fun release() {

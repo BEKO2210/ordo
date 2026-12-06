@@ -63,8 +63,8 @@ codex: Review-Durchgang (7 Befunde, 6 umgesetzt; offen: `CastFileServer.close()`
 
 ## Offen / von Hand
 
-`e2e/video-network.sh` (`--write`, `CAST_TV=<Name>`) prüft Knopf, Sheet, Fernbedienung, Pause, Lautstärke und
-Rückgabe. Von Hand, weil die Testumgebung keinen SMB/SFTP-Server hat: großer Film per SMB/SFTP (Pille, Rückspringen
+`e2e/video-network.sh` (`--write`) prüft Knopf und Sheet; mit `CAST_TV=<Name>` und `E2E_ALLOW_VOLUME=1` (der Fernseher
+spielt den Ton laut) auch Fernbedienung, Pause, Lautstärke und Rückgabe, mit `CAST_TV` allein steht „SKIP casting“. Von Hand, weil die Testumgebung keinen SMB/SFTP-Server hat: großer Film per SMB/SFTP (Pille, Rückspringen
 ohne Neuladen, WLAN aus/an), der Chip „Netzwerk“, Untertitel auf dem Fernseher, ein MKV mit HEVC auf Chromecast mit
 Google TV. Nicht gebaut: Untertitel während des Castens wechseln, nächstes Video der Warteschlange auf dem Fernseher,
 Vorschaubilder für Netzvideos.
