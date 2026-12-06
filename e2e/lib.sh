@@ -392,6 +392,90 @@ media_wait() {
     done
 }
 
+# --- Names and sorting (rename-file, rename-batch, create-new, sort-view) ---
+# The keyboard away (Escape), only while it shows: without it Escape counts as Back. On a landscape phone the keyboard
+# covers the dialog's own buttons.
+ime_off() { a shell dumpsys input_method | grep -q "mInputShown=true" && a shell input keyevent 111; sleep 0.5; return 0; }
+# open_dir PATH: Ordo cold, straight into that folder (a dialog or selection left by an earlier step is gone too).
+open_dir() {
+    a shell am force-stop "$PKG"
+    a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
+        -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
+    guard
+}
+screen_names() { ui texts | awk -F'|' '$2 == "nameText" { print $1 }'; }
+# list_order: the names of the open folder in the order the user sees them, top to bottom (rows scrolled through).
+list_order() {
+    local all cur new i
+    all=$(screen_names)
+    while scroll_in down 2>/dev/null; do cur=$(screen_names); [ "$cur" = "$all" ] && break; all=$cur; done
+    all=$(screen_names)
+    for i in $(seq 1 40); do
+        scroll_in up 2>/dev/null || break
+        cur=$(screen_names)
+        new=$(grep -vxFf <(printf '%s\n' "$all") <<<"$cur")
+        [ -n "$new" ] || break
+        all+=$'\n'"$new"
+    done
+    printf '%s\n' "$all"
+}
+# edit_text ID: what the text field with that id holds.
+edit_text() { ui texts | awk -F'|' -v id="$1" '$2 == id { print $1; exit }'; }
+# type_text TEXT: typed where the cursor is ("%s" is a space). A text field replaces its selection.
+type_text() { a shell input text "'$1'"; }
+# clear_field: everything in the focused text field away.
+clear_field() { a shell input keycombination KEYCODE_CTRL_LEFT KEYCODE_A; a shell input keyevent KEYCODE_DEL; }
+# job_error: a file job's error dialog is showing ("Error while creating", "Error while renaming “x”", …).
+job_error() { ui texts | grep -qE '^(Fehler beim |Error while )'; }
+close_job_errors() { local i; for i in 1 2 3 4 5 6; do job_error || return 0; back; done; ! job_error; }
+# double_tap BUTTON_ID: two taps on that button at the same instant (two taps started at once, not one after the other).
+double_tap() {
+    local x1 y1 x2 y2
+    read -r x1 y1 x2 y2 < <(ui bounds "$1" | head -1)
+    [ -n "${y2:-}" ] || return 1
+    guard
+    a shell "input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) & input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) & wait"
+}
+# Rotation: rot_save once at the start, rot_restore in the EXIT trap (it does nothing when rot_save never ran).
+rot_save() {
+    ROT0=$(a shell settings get system user_rotation | tr -d '\r'); AUTO0=$(a shell settings get system accelerometer_rotation | tr -d '\r')
+    case $ROT0 in [0-3]) ;; *) ROT0=0 ;; esac
+    case $AUTO0 in [01]) ;; *) AUTO0=1 ;; esac
+}
+rotate_other() {
+    local other=1; [ "${ROT0:-0}" = 1 ] && other=0
+    a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation "$other"
+    rm -f "$DUMP"; sleep 2 # deliberate: the activity is recreated and the dialog is put back
+}
+rotate_back() { a shell settings put system user_rotation "${ROT0:-0}"; rm -f "$DUMP"; sleep 2; }
+rot_restore() {
+    [ -n "${ROT0:-}" ] || return 0
+    a shell settings put system user_rotation "$ROT0" >/dev/null 2>&1; a shell settings put system accelerometer_rotation "${AUTO0:-1}" >/dev/null 2>&1
+}
+# batch_expect PATTERN [FOLDERNAME...]: reads the old names (one per line, in list order) and prints "new<TAB>old" for each
+# (a folder as "new/<TAB>old"), sorted, the way BatchRename.newNames builds them: numbers from 1, at least two digits,
+# the extension kept (a folder has none; a double extension such as .tar.gz stays whole), "{n}" appended when missing.
+batch_expect() {
+    python3 -c '
+import sys
+pattern, dirs = sys.argv[1].strip(), set(sys.argv[2:])
+if "{n}" not in pattern:
+    pattern += " {n}"
+names = [l.rstrip("\n") for l in sys.stdin if l.strip()]
+width = max(2, len(str(len(names))))
+for i, name in enumerate(names, 1):
+    ext = ""
+    if name not in dirs and name.rfind(".") > 0:
+        last = name.rsplit(".", 1)[1]
+        ext = "." + last
+        if last.lower() in ("bz", "bz2", "gz", "sit", "xz", "z"):
+            second = name[: -len(ext)].rsplit(".", 1)
+            if len(second) == 2 and second[1]:
+                ext = "." + second[1] + ext
+    print(pattern.replace("{n}", str(i).zfill(width)) + ext + ("/" if name in dirs else "") + "\t" + name)
+' "$@" | LC_ALL=C sort
+}
+
 # Night rule (20.11.2026, a test device was heard): every suite starts with media at 0 or does not start at all.
 # Volume keys first (on the W90 and the Pixel `cmd media_session volume --set` was unreliable), then --set as a fallback.
 media_volume() { a shell cmd media_session volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+'; }
