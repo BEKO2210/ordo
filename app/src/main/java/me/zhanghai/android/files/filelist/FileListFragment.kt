@@ -90,6 +90,7 @@ import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isApk
+import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
@@ -517,6 +518,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                             path = path.createArchiveRootPath()
                         }
                     }
+            }
+            // Ordo's own pickers use startActivityForResult, so the system names Ordo as the caller; another
+            // app can only name itself. A start folder that app names must not lie in Ordo's private storage.
+            if (path != null && pickOptions != null &&
+                requireActivity().callingPackage != requireContext().packageName &&
+                requireContext().isAppPrivatePath(path)) {
+                path = null
             }
             if (path == null) {
                 path = Settings.FILE_LIST_DEFAULT_DIRECTORY.valueCompat
@@ -1202,9 +1210,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
             if (!pickOptions.readOnly) {
                 flags = flags or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            }
-            if (pickOptions.mode == PickOptions.Mode.OPEN_DIRECTORY) {
-                flags = flags or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
             }
             addFlags(flags)
         }

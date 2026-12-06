@@ -74,7 +74,7 @@ Nicht im Manifest: Standort (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `
 | `ftpserver.FtpServerTileService` | `android.service.quicksettings.action.QS_TILE` |
 | `rikka.shizuku.ShizukuProvider` | kein Filter. `android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"`. Ordo fordert diese Berechtigung nicht selbst an |
 
-`exported="false"`: `home.OnboardingActivity`, `viewer.text.TextEditorInternalActivity`, `AppLocalesMetadataHolderService`, `app.AppProvider`, `file.FileProvider` (`grantUriPermissions="true"`), `vault.VaultProvider` (`${applicationId}.vault`, `grantUriPermissions="true"`; liefert nur vom entsperrten Tresor freigegebene Einträge, beim Lesen im Speicher entschlüsselt).
+`exported="false"`: `home.OnboardingActivity`, `viewer.text.TextEditorInternalActivity`, `AppLocalesMetadataHolderService`, `app.AppProvider`, `file.FileProvider` (`grantUriPermissions="true"`; nimmt nur genau die Adressform an, die Ordo selbst erzeugt, und gibt anderen Apps nichts aus Ordos eigenen privaten Ordnern heraus), `vault.VaultProvider` (`${applicationId}.vault`, `grantUriPermissions="true"`; liefert nur vom entsperrten Tresor freigegebene Einträge, beim Lesen im Speicher entschlüsselt).
 
 Viele weitere Activities sowie `filejob.FileJobReceiver` und `ftpserver.FtpServerReceiver` setzen `exported` nicht und haben keinen `intent-filter`. Der Plattform-Default dafür ist **nicht geprüft** (die Manifest-Seite zum Default wurde nicht einzeln gelesen).
 
