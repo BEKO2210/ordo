@@ -6,7 +6,7 @@
 # /storage/emulated/0/ordo-e2e-share (a binary file, a ZIP with one binary entry, a text file, a picture) and the
 # saved copies Download/ordo-e2e-share-plain.dat and Download/ordo-e2e-share-entry.dat; on a debuggable build also
 # files/ordo-e2e-secret.txt in Ordo's data folder. Everything is removed on any exit.
-#   1. Share a file from the list (select, More, Share) to Ordo's own "Save as" as the receiving app, take the
+#   1. Share a file from the list (select, the selection bar's Share button) to Ordo's own "Save as" as the receiving app, take the
 #      picker's default (Download), compare the MD5 of the saved copy with the original.
 #   2. The same for an entry inside a ZIP (open the ZIP in the list, select the entry, Share): the saved copy must
 #      match the entry.
@@ -85,11 +85,11 @@ row_menu() {
     done < <(ui bounds menuButton)
     return 1
 }
-# Select one file, More, Share.
+# Select one file, then the selection bar's own Share button (More lists only Compress, Rename, Copy to, Move to,
+# Vault, Select all).
 share_selected() {
     ui longtap "$1" >/dev/null; sleep 1.5; guard
-    ui tap selectionMoreButton >/dev/null; sleep 1.2
-    ui tap "Teilen|Share" >/dev/null
+    ui tap selectionShareButton >/dev/null
 }
 # Pick a target on the system sheet by its label; the sheet may have to be scrolled.
 sheet_pick() {
