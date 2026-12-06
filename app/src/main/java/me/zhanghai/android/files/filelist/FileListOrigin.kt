@@ -11,17 +11,15 @@ import java.util.UUID
 /**
  * Tells the intents Ordo starts its own file list with from those of other apps (FileListActivity is exported).
  * An own start carries a one-time nonce made in this process; [admit] consumes it when the activity starts and the
- * fragment then sees the process token, which is only ever kept inside the process (the activity's arguments).
- * So no intent that leaves the process (launcher shortcut, PendingIntent) holds anything that works twice or
- * after a restart: those point at the not exported [FileListLaunchActivity], which makes the nonce when it runs.
+ * result goes into the fragment's arguments (`FileListFragment.Args.isOwnStart`), which the system keeps across a
+ * process death and which no other app can write. Nothing that leaves the process holds a stamp: the launcher
+ * shortcut points at the not exported [FileListLaunchActivity] (API 26+) or carries none (older).
  * `callingPackage` cannot tell: FLAG_ACTIVITY_FORWARD_RESULT lets another app pass on a result as if Ordo asked.
  */
 internal object FileListOrigin {
     const val EXTRA = "me.zhanghai.android.files.extra.OWN_START"
 
     private const val MAX_PENDING = 64
-
-    internal val token = UUID.randomUUID().toString()
 
     private val pending = LinkedHashSet<String>()
 
@@ -41,19 +39,9 @@ internal object FileListOrigin {
     internal fun consume(nonce: String?): Boolean =
         nonce != null && synchronized(pending) { pending.remove(nonce) }
 
-    /**
-     * What the activity hands its fragment: a copy that holds the process token if the intent's nonce was valid, and
-     * no stamp at all otherwise (including a forged token).
-     */
-    fun admit(intent: Intent): Intent {
+    /** The intent for the fragment, without the stamp, and whether the stamp was a valid nonce. */
+    fun admit(intent: Intent): Pair<Intent, Boolean> {
         val own = consume(intent.getStringExtra(EXTRA))
-        return Intent(intent).apply {
-            removeExtra(EXTRA)
-            if (own) putExtra(EXTRA, token)
-        }
+        return Intent(intent).apply { removeExtra(EXTRA) } to own
     }
-
-    fun isOwn(intent: Intent): Boolean = isOwn(intent.getStringExtra(EXTRA))
-
-    fun isOwn(value: String?): Boolean = value != null && value == token
 }

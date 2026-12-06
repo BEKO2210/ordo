@@ -25,6 +25,7 @@ import androidx.annotation.StringRes
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.util.UUID
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
@@ -1725,7 +1726,7 @@ private fun FileJob.postCopyMoveNotification(
 class InstallApkJob(private val file: Path) : FileJob() {
     override fun run() {
         open(
-            file, R.string.file_install_apk_from_background_title_format,
+            file, "install", R.string.file_install_apk_from_background_title_format,
             R.string.file_install_apk_from_background_text
         ) { file ->
             val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -1746,7 +1747,7 @@ class OpenFileJob(
 ) : FileJob() {
     override fun run() {
         open(
-            file, R.string.file_open_from_background_title_format,
+            file, "open", R.string.file_open_from_background_title_format,
             R.string.file_open_from_background_text
         ) { file ->
             file.fileProviderUri.createViewIntent(mimeType)
@@ -1789,20 +1790,32 @@ internal fun deleteStaleCacheEntries(directory: File, now: Long, maxAgeMillis: L
 @Throws(IOException::class)
 private fun FileJob.open(
     file: Path,
+    cacheKind: String,
     @StringRes notificationTitleFormatRes: Int,
     @StringRes notificationTextRes: Int,
     intentCreator: (Path) -> Intent
 ) {
-    val targetFile = copyToOpenCache(file, null) ?: return
+    val targetFile = copyToOpenCache(file, newOpenCacheFolder(cacheKind)) ?: return
     BackgroundActivityStarter.startActivity(
         intentCreator(targetFile), getString(notificationTitleFormatRes, getTargetFileName(file)),
         getString(notificationTextRes), service
     )
 }
 
-/** Copies [file] into the open cache (in [subDirectory] when given) and returns the copy, or null if cancelled. */
+/**
+ * A folder of its own in the open cache for one job: what the job hands to another app has a name nobody can guess,
+ * cannot overwrite what an earlier job handed out, and ages on its own. The stale ones are swept once, here.
+ */
 @Throws(IOException::class)
-private fun FileJob.copyToOpenCache(file: Path, subDirectory: String?): Path? {
+private fun FileJob.newOpenCacheFolder(kind: String): Path {
+    val openCache = File(cacheDirectory, AppPrivateStorage.OPEN_CACHE_DIRECTORY)
+    deleteStaleCacheEntries(openCache, System.currentTimeMillis(), OPEN_CACHE_MAX_AGE_MILLIS)
+    return Paths.get(File(openCache, "$kind-${UUID.randomUUID()}").path).also { it.createDirectories() }
+}
+
+/** Copies [file] into [cacheDirectory] (inside the open cache) and returns the copy, or null if cancelled. */
+@Throws(IOException::class)
+private fun FileJob.copyToOpenCache(file: Path, cacheDirectory: Path): Path? {
     val isExtract = file.isArchivePath
     val scanInfo = scan(
         file, if (isExtract) {
@@ -1811,9 +1824,6 @@ private fun FileJob.copyToOpenCache(file: Path, subDirectory: String?): Path? {
             R.plurals.file_job_copy_scan_notification_title_format
         }
     )
-    val openCache = File(cacheDirectory, AppPrivateStorage.OPEN_CACHE_DIRECTORY)
-    deleteStaleCacheEntries(openCache, System.currentTimeMillis(), OPEN_CACHE_MAX_AGE_MILLIS)
-    val cacheDirectory = Paths.get((subDirectory?.let { File(openCache, it) } ?: openCache).path)
     cacheDirectory.createDirectories()
     val targetFileName = getTargetFileName(file)
     val targetFile = cacheDirectory.resolveForeign(targetFileName)
@@ -1832,8 +1842,13 @@ class ShareFileJob(
     private val mimeTypes: List<MimeType>
 ) : FileJob() {
     override fun run() {
+        val folder by lazy { newOpenCacheFolder("share") }
         val shared = files.mapIndexed { index, file ->
-            if (file.isArchivePath) copyToOpenCache(file, index.toString()) ?: return else file
+            if (file.isArchivePath) {
+                copyToOpenCache(file, folder.resolve(index.toString())) ?: return
+            } else {
+                file
+            }
         }
         val intent = shared.map { it.fileProviderUri }.createSendStreamIntent(mimeTypes).withChooser()
         BackgroundActivityStarter.startActivity(

@@ -6,30 +6,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FileListOriginTest {
-    @Test fun onlyTheProcessTokenIsOwn() {
-        assertTrue(FileListOrigin.isOwn(FileListOrigin.token))
-    }
-
-    // A forwarded result names Ordo as the caller; the intent of another app still has no token.
-    @Test fun noTokenAForgedTokenAndAnEmptyOneAreForeign() {
-        assertFalse(FileListOrigin.isOwn(null as String?))
-        assertFalse(FileListOrigin.isOwn(""))
-        assertFalse(FileListOrigin.isOwn("com.beko2210.ordo"))
-        assertFalse(FileListOrigin.isOwn(FileListOrigin.token + "x"))
-    }
-
     @Test fun aNonceWorksOnce() {
         val nonce = FileListOrigin.newNonce()
         assertTrue(FileListOrigin.consume(nonce))
         assertFalse(FileListOrigin.consume(nonce))
     }
 
-    // The process token is what the fragment sees, never something an intent can bring in.
-    @Test fun forgedMissingAndTokenValuesAreNoNonce() {
+    // A forwarded result names Ordo as the caller; an intent of another app has no valid nonce.
+    @Test fun forgedAndMissingValuesAreNoNonce() {
         assertFalse(FileListOrigin.consume(null))
         assertFalse(FileListOrigin.consume(""))
         assertFalse(FileListOrigin.consume("not-made-here"))
-        assertFalse(FileListOrigin.consume(FileListOrigin.token))
+        assertFalse(FileListOrigin.consume("com.beko2210.ordo"))
     }
 
     @Test fun onlyTheNewestNoncesStayValid() {

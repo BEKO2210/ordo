@@ -87,4 +87,20 @@ class FileProviderConfinementTest {
         }
         assertNull(FileProviderConfinement.embeddedLocalUri(null))
     }
+
+    @Test fun remoteNamesRefuseBackslashQueryAndFragment() {
+        assertNull(accepted(ordoPath("smb://nas/share/..%5Cother/a")))
+        assertNull(accepted(ordoPath("smb://nas/share/%5c..%5ca")))
+        assertNull(accepted(ordoPath("sftp://u@host/a%5Cb")))
+        assertNull(accepted(ordoPath("smb://nas/share/a?x=1")))
+        assertNull(accepted(ordoPath("sftp://u@host/a?x=1")))
+        assertNull(accepted(ordoPath("smb://nas/share/a#x")))
+        assertNull(accepted(ordoPath("file:///sdcard/a.txt#x")))
+        // The FTP server's mode and encoding are the only query Ordo makes.
+        assertNotNull(accepted(ordoPath("ftp://h/a.zip?mode=passive&encoding=UTF-8")))
+        assertNull(accepted(ordoPath("ftp://h/a.zip?other=1")))
+        assertNull(accepted(ordoPath("ftp://h/a.zip?mode=passive&x=1")))
+        assertNull(accepted(ordoPath("ftp://h/a.zip?encoding=a%5Cb")))
+        assertNull(accepted(ordoPath("ftp://h/a.zip#x")))
+    }
 }

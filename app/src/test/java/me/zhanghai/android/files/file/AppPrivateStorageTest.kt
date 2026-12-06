@@ -69,7 +69,8 @@ class AppPrivateStorageTest {
 
     @Test fun ownProvidersAreRefusedForOtherAppsExceptTheFileProvider() {
         val fileProvider = "com.beko2210.ordo.file_provider"
-        fun rejected(authority: String?) = ownContentAuthorityRejected(authority, names, fileProvider)
+        val own = listOf(fileProvider, "com.beko2210.ordo.documents", "com.beko2210.ordo.vault", "com.beko2210.ordo.app_provider")
+        fun rejected(authority: String?) = ownContentAuthorityRejected(authority, own, fileProvider)
         assertFalse(rejected("com.beko2210.ordo.file_provider"))
         assertTrue(rejected("com.beko2210.ordo.documents"))
         assertTrue(rejected("com.beko2210.ordo.vault"))
@@ -80,6 +81,35 @@ class AppPrivateStorageTest {
         assertFalse(rejected("com.android.providers.downloads.documents"))
         assertFalse(rejected(null))
         assertFalse(rejected(""))
+    }
+
+    // Only the authorities the manifest declares are Ordo's; another name that starts like the package is not.
+    @Test fun anAuthorityIsOwnOnlyWhenTheManifestDeclaresIt() {
+        val own = listOf("com.beko2210.ordo.vault")
+        assertFalse(ownContentAuthorityRejected("com.beko2210.ordo.vault.example", own, ""))
+        assertFalse(ownContentAuthorityRejected("com.beko2210.ordo", own, ""))
+        assertTrue(ownContentAuthorityRejected("com.beko2210.ordo.vault", own, ""))
+    }
+
+    @Test fun anUnknownAuthorityListRefusesEveryAuthority() {
+        assertTrue(ownContentAuthorityRejected("com.android.providers.downloads.documents", null, ""))
+        assertFalse(ownContentAuthorityRejected(null, null, ""))
+    }
+
+    @Test fun onlyNamesInsideOpenCacheCountForTheExtractEntry() {
+        val cache = temp.newFolder("cache")
+        val openCache = File(cache, "open_cache").also { File(it, "open-1").mkdirs() }
+        val inside = File(openCache, "open-1/a.zip").also { it.writeText("x") }
+        val other = File(cache, "ordo-messwerte.csv").also { it.writeText("x") }
+        val link = File(openCache, "open-1/link")
+        Files.createSymbolicLink(link.toPath(), other.toPath())
+        assertTrue(AppPrivateStorage.isInsideOpenCache(inside.path, openCache.path))
+        assertFalse(AppPrivateStorage.isInsideOpenCache(other.path, openCache.path))
+        assertFalse(AppPrivateStorage.isInsideOpenCache(File(cache, "x").path, openCache.path))
+        assertFalse(AppPrivateStorage.isInsideOpenCache("${openCache.path}/../ordo-messwerte.csv", openCache.path))
+        assertFalse(AppPrivateStorage.isInsideOpenCache(link.path, openCache.path))
+        assertFalse(AppPrivateStorage.isInsideOpenCache("${openCache.path}/bad\uFFFD", openCache.path))
+        assertFalse(AppPrivateStorage.isInsideOpenCache("${openCache.path}/a\u0000b", openCache.path))
     }
 
     private fun isPrivatePath(path: String, roots: List<String> = listOf(data), shared: List<String> = shareable) =

@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
@@ -29,7 +30,8 @@ class FileListActivity : AppActivity() {
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
         if (savedInstanceState == null) {
-            fragment = FileListFragment().putArgs(FileListFragment.Args(FileListOrigin.admit(intent)))
+            val (admitted, isOwnStart) = FileListOrigin.admit(intent)
+            fragment = FileListFragment().putArgs(FileListFragment.Args(admitted, isOwnStart))
             supportFragmentManager.commit { add(android.R.id.content, fragment) }
         } else {
             fragment = supportFragmentManager.findFragmentById(android.R.id.content)
@@ -51,11 +53,17 @@ class FileListActivity : AppActivity() {
                 .apply { extraPath = path }
 
         /**
-         * For intents that leave the process (launcher shortcut, PendingIntent): the not exported
-         * [FileListLaunchActivity] makes the stamp when it runs, so nothing in the intent can be reused.
+         * For intents that leave the process (launcher shortcut, PendingIntent). From API 26 the system starts the not
+         * exported [FileListLaunchActivity] as Ordo, which makes the stamp when it runs. Before that the launcher
+         * starts the target itself, so it must be the exported [FileListActivity]: no stamp, a plain view of a folder
+         * (private folders are refused there, as for any foreign start).
          */
         fun createLaunchIntent(path: Path): Intent =
-            FileListLaunchActivity::class.createIntent().apply { extraPath = path }
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                FileListLaunchActivity::class.createIntent()
+            } else {
+                FileListActivity::class.createIntent()
+            }).apply { extraPath = path }
 
         /** Opens the containing folder and asks its normal file list to reveal and select [path]. */
         fun createShowInFolderIntent(path: Path): Intent =

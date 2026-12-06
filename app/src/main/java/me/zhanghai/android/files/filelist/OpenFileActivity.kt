@@ -12,6 +12,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import java.io.IOException
 import java8.nio.file.Path
+import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -56,15 +57,21 @@ class OpenFileActivity : AppActivity() {
         lifecycleScope.launch {
             // The type comes from the file, never from the intent: this activity is exported, and a type
             // another app names would choose which app gets the file (and whether the installer opens).
-            val (isFile, mimeType) = withContext(Dispatchers.IO) {
-                val isFile = File(path.toString()).isFile
-                val allowed = isFile && isSharedFile(path)
-                isFile to if (allowed) openFileMimeType(path.toString()) else null
+            // Everything below works on the resolved name, so a symlink swapped in afterwards changes nothing, and a
+            // name outside shared storage looks the same whether it exists or not.
+            val shared = withContext(Dispatchers.IO) {
+                canonicalSharedFile(path)?.let { canonical ->
+                    val isFile = File(canonical).isFile
+                    Triple(isFile, Paths.get(canonical), if (isFile) openFileMimeType(canonical) else null)
+                }
             }
-            if (!isFile) {
-                showToast(R.string.file_open_unavailable)
-            } else if (mimeType != null) {
-                openFile(path, mimeType)
+            if (shared != null) {
+                val (isFile, canonicalPath, mimeType) = shared
+                if (!isFile) {
+                    showToast(R.string.file_open_unavailable)
+                } else if (mimeType != null) {
+                    openFile(canonicalPath, mimeType)
+                }
             }
             if (!isFinishing && !isApkDialogVisible) finish()
         }
@@ -72,16 +79,11 @@ class OpenFileActivity : AppActivity() {
 
     // This activity is exported for home-screen shortcuts, so any app can call it: only files on shared
     // storage (never Ordo's own data, Android/data or the trash), and the viewer only gets to read.
-    private fun isSharedFile(path: Path): Boolean {
+    private fun canonicalSharedFile(path: Path): String? {
         if (path.isArchivePath || !path.isLinuxPath) {
-            return false
+            return null
         }
-        val canonical = try {
-            File(path.toString()).canonicalPath
-        } catch (e: IOException) {
-            return false
-        }
-        return Trash.rootOf(canonical) != null
+        return sharedFileCanonical(path.toString()) { Trash.rootOf(it) != null }
     }
 
     private fun openFile(path: Path, mimeType: MimeType) {
@@ -154,4 +156,14 @@ class OpenFileActivity : AppActivity() {
                 .setType(mimeType.value)
                 .apply { extraPath = path }
     }
+}
+
+/** The resolved name of [path] when [isSharedStorage] accepts it; null otherwise or when it cannot be resolved. */
+internal fun sharedFileCanonical(path: String, isSharedStorage: (String) -> Boolean): String? {
+    val canonical = try {
+        File(path).canonicalPath
+    } catch (e: IOException) {
+        return null
+    }
+    return canonical.takeIf(isSharedStorage)
 }

@@ -203,10 +203,15 @@ class FileProvider : ContentProvider() {
         // ContentProvider has already checked granted permissions
         val path = requestedPath(uri) ?: throw FileNotFoundException("Unsupported uri")
         val modeBits = ParcelFileDescriptor.parseMode(mode)
-        if (path.isLinuxPath) {
+        // A name only root or Shizuku can open is still served through the channel below; requestedPath has already
+        // refused private storage for it.
+        if (path.canOpenDirectly(modeBits)) {
             return openLocal(path.toFile().path, modeBits)
         }
-        val options = modeBits.toOpenOptions()
+        val options = modeBits.toOpenOptions().let {
+            // Same rule as openLocal: a local name is never created here.
+            if (path.isLinuxPath) it - StandardOpenOption.CREATE else it
+        }
         val channel = try {
             // Strict mode thread policy is passed through binder, but some apps (notably music
             // players) like to open file on their main thread.
@@ -228,11 +233,10 @@ class FileProvider : ContentProvider() {
     /**
      * The check in [requestedPath] ran on a name; another app that can change a directory may swap it for a symlink
      * before the open. So the open never follows a symlink in the last name when it can write, it never creates a file,
-     * it never truncates before the check (O_TRUNC is applied afterwards), and the file that was really opened is checked by the
-     * descriptor, which no swap can change.
+     * it never truncates before the check (O_TRUNC is applied afterwards), and the file that was really opened is
+     * checked by the descriptor, which no swap can change.
      */
     private fun openLocal(path: String, modeBits: Int): ParcelFileDescriptor {
-        require(!modeBits.hasBits(ParcelFileDescriptor.MODE_APPEND)) { "mode $modeBits" }
         val write = modeBits.hasBits(ParcelFileDescriptor.MODE_WRITE_ONLY) ||
             modeBits.hasBits(ParcelFileDescriptor.MODE_READ_WRITE)
         var flags = when {
@@ -240,10 +244,12 @@ class FileProvider : ContentProvider() {
             write -> OsConstants.O_WRONLY
             else -> OsConstants.O_RDONLY
         } or OsConstants.O_CLOEXEC
-        // Never O_CREAT: Ordo only shares files that exist, and a create in a directory swapped after the check
-        // would leave a file behind that the descriptor check can only refuse, not undo. parseMode() turns "w"
-        // and "rw" into create modes too, so they open the existing file or fail.
+        // Never O_CREAT: a create in a directory swapped after the check would leave a file behind that the
+        // descriptor check can only refuse, not undo. Every URI Ordo hands out names a file that exists: a document
+        // another app asked to create is created before its URI is returned (FileListFragment.pickPaths).
+        // parseMode() turns "w" and "rw" into create modes too, so they open the existing file or fail.
         if (write) flags = flags or OsConstants.O_NOFOLLOW
+        if (modeBits.hasBits(ParcelFileDescriptor.MODE_APPEND)) flags = flags or OsConstants.O_APPEND
         val descriptor = try {
             val fd = Os.open(path, flags, 0x180)
             try {
@@ -267,11 +273,23 @@ class FileProvider : ContentProvider() {
         } catch (e: ErrnoException) {
             descriptor.close()
             throw FileNotFoundException("$path: ${e.message}").apply { initCause(e) }
-        } catch (e: FileNotFoundException) {
+        } catch (t: Throwable) {
             descriptor.close()
-            throw e
+            throw t
         }
         return descriptor
+    }
+
+    private fun Path.canOpenDirectly(mode: Int): Boolean {
+        if (!isLinuxPath) {
+            return false
+        }
+        val file = toFile()
+        val needRead = mode.hasBits(ParcelFileDescriptor.MODE_READ_ONLY) ||
+            mode.hasBits(ParcelFileDescriptor.MODE_READ_WRITE)
+        val needWrite = mode.hasBits(ParcelFileDescriptor.MODE_WRITE_ONLY) ||
+            mode.hasBits(ParcelFileDescriptor.MODE_READ_WRITE)
+        return !((needRead && !file.canRead()) || (needWrite && !file.canWrite()))
     }
 
     private fun Int.toOpenOptions(): Set<OpenOption> =

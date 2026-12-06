@@ -58,6 +58,13 @@ a shell am force-stop "$PKG"
 save_as "content://$PKG.file_provider/$(enc "sftp://user@example.invalid/secret.txt")"
 check "Save as refuses Ordo's own provider URI for a saved server" settled_away
 a shell am force-stop "$PKG"
+# Ordo's provider URIs are never a source from another app, not even for a file that is not private.
+save_as "content://$PKG.file_provider/$(enc "file://$DIR/note.txt")"
+check "Save as refuses Ordo's own provider URI for a file on shared storage" settled_away
+a shell am force-stop "$PKG"
+save_as "content://$PKG.file_provider/$(enc "file://$PRIVATE/cache/open_cache/ordo-e2e/a.txt")"
+check "Save as refuses Ordo's own provider URI for a file in the open cache" settled_away
+a shell am force-stop "$PKG"
 save_as "content://$PKG.vault/anything"
 check "Save as refuses Ordo's vault provider" settled_away
 a shell am force-stop "$PKG"

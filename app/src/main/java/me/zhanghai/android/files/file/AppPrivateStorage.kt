@@ -6,7 +6,9 @@
 package me.zhanghai.android.files.file
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.StrictMode
 import java.io.File
 import java8.nio.file.Path
@@ -100,10 +102,26 @@ internal object AppPrivateStorage {
     fun dataRoots(context: Context): List<String> {
         val info = context.applicationInfo
         val name = context.packageName
-        return listOfNotNull(
-            info.dataDir, info.deviceProtectedDataDir, "/data/data/$name", "/data/user/0/$name"
-        ).distinct()
+        // deviceProtectedDataDir exists from API 24 only.
+        val deviceProtected = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) info.deviceProtectedDataDir else null
+        return listOfNotNull(info.dataDir, deviceProtected, "/data/data/$name", "/data/user/0/$name").distinct()
     }
+
+    /** Whether [path] resolves (symlinks included) to a name inside [openCache]; false when it cannot be resolved. */
+    fun isInsideOpenCache(path: String, openCache: String): Boolean {
+        if ('\uFFFD' in path) return false
+        val resolved = try {
+            File(path).canonicalPath
+        } catch (e: Exception) {
+            return false
+        }
+        if ('\uFFFD' in resolved) return false
+        val name = canonicalizeAbsolutePath(resolved)
+        return canonicalRoots(listOf(openCache)).any { isInside(name, it) }
+    }
+
+    fun openCache(context: Context): String =
+        File(File(context.applicationInfo.dataDir, "cache"), OPEN_CACHE_DIRECTORY).path
 
     fun shareable(context: Context): List<String> {
         val cache = File(context.applicationInfo.dataDir, "cache")
@@ -140,34 +158,47 @@ internal fun Context.isAppPrivateFile(path: String, allowShared: Boolean = false
 
 /**
  * Own providers read with Ordo's access, so a URI another app names must not point at one, except the file
- * provider for a path that is not private (Ordo's own "open with" hands those out).
+ * provider for a path that is not private (Ordo's own "open with" hands those out). [ownAuthorities] are the
+ * authorities Ordo's providers have in the manifest (null: not known, so every authority is refused).
  */
 internal fun ownContentAuthorityRejected(
     authority: String?,
-    ownNames: List<String>,
+    ownAuthorities: Collection<String>?,
     fileProviderAuthority: String
 ): Boolean {
     if (authority.isNullOrEmpty()) return false
+    if (ownAuthorities == null) return true
     // "userId@authority" names the same provider.
     val host = authority.substringAfterLast('@')
-    val own = ownNames.any { host.startsWith(it, ignoreCase = true) }
+    val own = ownAuthorities.any { host.equals(it, ignoreCase = true) }
     return own && !(host == authority && host.equals(fileProviderAuthority, ignoreCase = true))
+}
+
+/** The authorities of all providers Ordo declares, from the package manager; null when it cannot say. */
+internal fun Context.ownProviderAuthorities(): List<String>? = try {
+    @Suppress("DEPRECATION")
+    packageManager.getPackageInfo(packageName, PackageManager.GET_PROVIDERS).providers
+        ?.flatMap { it.authority?.split(';').orEmpty() }
+        ?.filter { it.isNotEmpty() }
+} catch (e: Exception) {
+    null
 }
 
 /**
  * [uri] is from an intent of another app. Ordo opens it with its own identity, so it is refused when it is a private
- * file, one of Ordo's own providers, or Ordo's file provider for anything but a plain local file outside private
- * storage (no saved server: a foreign app must not make Ordo read from one).
+ * file or one of Ordo's own providers. Ordo's file provider is refused as well, unless [allowOpenCache]: then only
+ * for a plain local file that is not private or is inside `open_cache` (the archive Ordo itself handed to the
+ * extract entry; no saved server, no other cache file).
  */
-internal fun Context.appPrivateUriRejected(uri: String?): Boolean {
+internal fun Context.appPrivateUriRejected(uri: String?, allowOpenCache: Boolean = false): Boolean {
     val names = listOf(packageName, BuildConfig.APPLICATION_ID).distinct()
     val roots = AppPrivateStorage.dataRoots(this)
     val parsed = uri?.let(Uri::parse)
     val authority = parsed?.takeIf { it.scheme.equals("content", ignoreCase = true) }?.authority
     return externalImageUriRejected(uri, roots, names) ||
-        ownContentAuthorityRejected(authority, names, BuildConfig.FILE_PROVIDIER_AUTHORITY) ||
+        ownContentAuthorityRejected(authority, ownProviderAuthorities(), BuildConfig.FILE_PROVIDIER_AUTHORITY) ||
         (authority != null && authority.equals(BuildConfig.FILE_PROVIDIER_AUTHORITY, ignoreCase = true) &&
-            fileProviderTargetRejected(parsed?.path))
+            (!allowOpenCache || fileProviderTargetRejected(parsed?.path)))
 }
 
 private fun Context.fileProviderTargetRejected(uriPath: String?): Boolean {
@@ -177,7 +208,8 @@ private fun Context.fileProviderTargetRejected(uriPath: String?): Boolean {
     } catch (e: RuntimeException) {
         return true
     }
-    return isAppPrivatePath(path, allowShared = true)
+    if (!isAppPrivatePath(path)) return false
+    return !path.isLinuxPath || !AppPrivateStorage.isInsideOpenCache(path.toString(), AppPrivateStorage.openCache(this))
 }
 
 /**
@@ -196,7 +228,6 @@ internal fun Context.foreignStartPathRejected(path: Path): Boolean {
     } catch (e: Exception) {
         return true
     }
-    val names = listOf(packageName, BuildConfig.APPLICATION_ID).distinct()
     // No exception for the file provider: it is never a folder.
-    return authority.isNullOrEmpty() || ownContentAuthorityRejected(authority, names, "")
+    return authority.isNullOrEmpty() || ownContentAuthorityRejected(authority, ownProviderAuthorities(), "")
 }

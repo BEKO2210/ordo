@@ -34,11 +34,12 @@ internal object FileProviderConfinement {
         }
         val scheme = uri.scheme?.lowercase() ?: return null
         if (uri.isOpaque) return null
+        if (uri.rawFragment != null) return null
         if (scheme == "file") {
-            if (!uri.rawAuthority.isNullOrEmpty() || uri.rawQuery != null || uri.rawFragment != null) {
-                return null
-            }
-        } else if (scheme !in REMOTE_SCHEMES) {
+            if (!uri.rawAuthority.isNullOrEmpty() || uri.rawQuery != null) return null
+        } else if (scheme in REMOTE_SCHEMES) {
+            if (!remoteQueryAccepted(scheme, uri.rawQuery)) return null
+        } else {
             return null
         }
         val rawPath = uri.rawPath
@@ -49,9 +50,23 @@ internal object FileProviderConfinement {
         // A byte that is no UTF-8 (%FF) became U+FFFD in the String, but a path keeps the byte: the name that is
         // checked would then not be the name that is opened.
         if (REPLACEMENT in path || REPLACEMENT in rawPath) return null
+        // A remote server may take a backslash as a separator, so "..\\x" would pass the dot-segment check below.
+        if (scheme != "file" && ('\\' in path || rawPath.contains("%5c", ignoreCase = true))) return null
         if (hasDotSegment(rawPath) || hasDotSegment(path)) return null
         return uri
     }
+
+    // Only FtpPath.toUri puts a query on a URI (the server's mode and encoding); no other scheme has one.
+    private fun remoteQueryAccepted(scheme: String, rawQuery: String?): Boolean {
+        if (rawQuery == null) return true
+        if (scheme !in FTP_SCHEMES) return false
+        return rawQuery.split('&').all { pair ->
+            pair.substringBefore('=') in FTP_QUERY_KEYS && '\\' !in pair && !pair.contains("%5c", ignoreCase = true)
+        }
+    }
+
+    private val FTP_SCHEMES = setOf("ftp", "ftps", "ftpes")
+    private val FTP_QUERY_KEYS = setOf("mode", "encoding")
 
     /** Like [embeddedUri], for a caller that must only reach a plain local file. */
     fun embeddedLocalUri(uriPath: String?): URI? =
