@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.3"><img alt="release 1.0.3" src="https://img.shields.io/badge/release-1.0.3-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.4"><img alt="release 1.0.4" src="https://img.shields.io/badge/release-1.0.4-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,17 +37,17 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.0.3**
-> - Folder colors: choose a default color, or give single folders their own
-> - ZIP and other archives from another app: "Extract" in the "Open with" list
-> - A deleted file leaves the recent files on the home screen at once
-> - Faster start
+> **New in 1.0.4**
+> - Audiobooks and podcasts remember where you stopped, each file on its own, also after a restart
+> - Video: if you like, it keeps playing in a small window when you go back (Settings › Ordo Video)
+> - More protection: other apps can no longer reach Ordo's own data
+> - The privacy policy now says exactly when Ordo sends something
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.0.3 · [release v1.0.3](https://github.com/BEKO2210/ordo/releases/tag/v1.0.3) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.0.4 · [release v1.0.4](https://github.com/BEKO2210/ordo/releases/tag/v1.0.4) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
@@ -256,7 +256,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 - Detail plus: sharper upscaling of low-resolution videos, where your device is fast enough
 - Dialogue isolation: makes voices clearer with an on-device AI model (optional download, 8 MB)
 - Subtitles from files or the video, with delay, reading aid and an easy-to-read style
-- Picture-in-picture (also on Back, optional), sleep timer, A-B repeat, playback speed
+- Picture-in-picture, sleep timer, A-B repeat, playback speed
 - Stream from your network shares or cast to a TV
 
 **Ask in your own words**
@@ -549,7 +549,7 @@ Run the unit tests with:
 ```
 
 <!-- AUTO:tests -->
-Device tests: 63 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 17 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) and 46 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `text-editor-foreign-path`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `extract-open-with`, `folder-color`). Unit tests: 195 test classes in `app/src/test`.
+Device tests: 71 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 53 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `extract-open-with`, `folder-color`, `ai-preview-setting`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `text-editor-foreign-path`, `provider-confinement`). Unit tests: 201 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Roadmap
