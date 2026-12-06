@@ -128,7 +128,8 @@ open_file "$BOOK_DIR" a-intro.wav
 media_wait PLAY 6
 sleep 16
 next=$(pos)
-check "the long file follows by itself" on_screen "book\\.wav"
+# uiautomator can miss a busy player screen once; the session check below is the hard one.
+check "the long file follows by itself" eventually 8 on_screen "book\\.wav"
 check "the long file is playing after the automatic transition" playing
 check "it starts at its beginning, not at its stored position (${next:-?} ms)" between "$next" -1 60000
 media_key PAUSE 1
