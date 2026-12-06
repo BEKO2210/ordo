@@ -997,6 +997,8 @@
     <string name="audio_player_external_refused">Ordo spielt von anderen Apps nur freigegebene Audiodateien ab.</string>
     <string name="audio_player_error">Dieser Titel lässt sich nicht abspielen.</string>
     <string name="audio_player_connection_error">Der Player ließ sich nicht öffnen.</string>
+    <string name="music_resume_notice">Weiter bei %1$s</string>
+    <string name="music_resume_from_start">Von vorn</string>
     <string name="audio_sound_title">Klang</string>
     <string name="audio_sound_checking">Klangeffekte werden geprüft…</string>
     <string name="audio_sound_equalizer">Equalizer</string>

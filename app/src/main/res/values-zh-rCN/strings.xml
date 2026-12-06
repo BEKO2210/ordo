@@ -933,6 +933,8 @@
     <string name="audio_player_external_refused">Ordo 只播放其他应用共享的音频。</string>
     <string name="audio_player_error">无法播放这首歌曲。</string>
     <string name="audio_player_connection_error">无法打开播放器。</string>
+    <string name="music_resume_notice">从 %1$s 继续播放</string>
+    <string name="music_resume_from_start">从头开始</string>
     <string name="audio_sound_title">声音</string>
     <string name="audio_sound_checking">正在检查音效…</string>
     <string name="audio_sound_equalizer">均衡器</string>

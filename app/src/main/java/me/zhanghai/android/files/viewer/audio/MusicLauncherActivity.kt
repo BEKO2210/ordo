@@ -82,6 +82,7 @@ import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.navigation.NavigationListAdapter
 import me.zhanghai.android.files.navigation.setUpOpenStagger
 import me.zhanghai.android.files.player.AudioPlaybackService
+import me.zhanghai.android.files.player.LongFormPositionStore
 import me.zhanghai.android.files.player.PlayHistoryStore
 import me.zhanghai.android.files.player.PlaybackStateStore
 import me.zhanghai.android.files.player.pathUriExists
@@ -143,6 +144,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private var keepQueryOnCollapse = false
     // Ordo's play history (PlayHistoryStore), as paths.
     private var history = emptyList<PlayHistoryStore.Entry>()
+    // Stored positions of audiobooks and podcasts by song path, for the rows' progress.
+    private var positions = emptyMap<String, LongFormPositionStore.Entry>()
     private lateinit var navigationAdapter: NavigationListAdapter
     private val navigationHeader = NavigationHeaderAdapter()
     // What the menu's header shows as playing: title, artist, cover data and album (for the placeholder).
@@ -415,6 +418,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             // Taken over at once (a cancelled load stops here), before the long query: a playlist changed meanwhile
             // is not overwritten by this older read.
             history = withContext(Dispatchers.IO) { PlayHistoryStore(context).read() }
+            positions = withContext(Dispatchers.IO) { readPositions() }
             playlistData = withContext(Dispatchers.IO) { readPlaylists() }
             val (loaded, savedState) = withContext(Dispatchers.IO) {
                 MusicLibrary(
@@ -668,7 +672,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         } else {
             getString(R.string.music_shuffle)
         }
-        actions.play.setOnClickListener { play(shownSongs, 0) }
+        actions.play.setOnClickListener { play(shownSongs, bookStartIndex()) }
         actions.shuffle.setOnClickListener { play(MusicLibrary.shuffled(shownSongs), 0) }
         if (!fit) return
         val icons = listOf(
@@ -1082,6 +1086,33 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             if (tab == TAB_ALBUMS) R.string.music_unknown_album else R.string.audio_player_unknown_artist
         )
 
+    /** A file with a stored position shows "1:23:45 of 5:02:11" before its usual line. */
+    private fun progressInfo(song: MusicSong, info: String?): String? {
+        val entry = positions[song.path]?.takeIf { LongFormPositionStore.resumeStart(it, 0L) != null } ?: return info
+        val progress = getString(
+            R.string.audio_player_progress_format, LongFormPositionStore.clock(entry.positionMs),
+            LongFormPositionStore.clock(song.durationMs.takeIf { it > 0 } ?: entry.durationMs)
+        )
+        return if (info == null) progress else getString(R.string.audio_player_artist_album_format, progress, info)
+    }
+
+    /**
+     * "Play" on an album or folder page of mostly audiobook or podcast files starts at the file played last (the
+     * next one when that was finished); anything else starts at the first file.
+     */
+    private fun bookStartIndex(): Int {
+        if (shownGroup == null || (tab != TAB_ALBUMS && tab != TAB_FOLDERS)) return 0
+        if (!LongFormPositionStore.isMostlyLongForm(shownSongs.map { it.markedLongForm to it.durationMs })) return 0
+        // Read now, not from the list's copy: the mini player may have moved on since this screen loaded.
+        return LongFormPositionStore.bookStartIndex(shownSongs.map { it.path }, readPositions())
+    }
+
+    /** The stored positions by song path. */
+    private fun readPositions(): Map<String, LongFormPositionStore.Entry> =
+        LongFormPositionStore(applicationContext).read().mapNotNull { entry ->
+            runCatching { java.net.URI.create(entry.pathUri).path }.getOrNull()?.let { it to entry }
+        }.toMap()
+
     private fun artistAndAlbum(song: MusicSong): String =
         getString(
             R.string.audio_player_artist_album_format,
@@ -1368,8 +1399,9 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                     val current = song.path == playingPath
                     title.text = song.title
                     title.setTextColor(if (current) accentColor else rowTitleColor)
-                    info.text = row.info
-                    info.isVisible = row.info != null
+                    val rowInfo = progressInfo(song, row.info)
+                    info.text = rowInfo
+                    info.isVisible = rowInfo != null
                     duration.isVisible = true
                     duration.text = formatDuration(song.durationMs)
                     numberSlot.isVisible = row.number != null

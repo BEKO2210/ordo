@@ -445,12 +445,17 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         }
     }
 
+    private val resumeNotice = ResumeNotice(this, { binding.root })
+
     private fun connectController() {
         val future = MediaController.Builder(
             this,
             SessionToken(this, ComponentName(this, AudioPlaybackService::class.java))
         ).setListener(object : MediaController.Listener {
-            override fun onExtrasChanged(controller: MediaController, extras: Bundle) = showOutput(extras)
+            override fun onExtrasChanged(controller: MediaController, extras: Bundle) {
+                showOutput(extras)
+                resumeNotice.show(controller, extras)
+            }
         }).buildAsync()
         controllerFuture = future
         future.addListener({
@@ -466,6 +471,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             controller = newController
             newController.addListener(playerListener)
             showOutput(newController.sessionExtras)
+            resumeNotice.show(newController, newController.sessionExtras)
             // A setting can be persisted while the asynchronous controller connection is still pending.
             applySoundSettings()
             (supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG)
@@ -560,7 +566,11 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 return@launch
             }
             if (controller !== player || player.mediaItemCount > 0) return@launch
-            player.setMediaItems(state.paths.map { AudioPlaybackService.mediaItem(it) }, state.currentIndex, state.positionMs)
+            // At least 1 ms: the saved queue has its own position and never takes a long-form track's stored one.
+            player.setMediaItems(
+                state.paths.map { AudioPlaybackService.mediaItem(it) }, state.currentIndex,
+                state.positionMs.coerceAtLeast(1L)
+            )
             player.prepare()
         }
     }

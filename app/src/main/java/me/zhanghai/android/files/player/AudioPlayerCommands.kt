@@ -14,6 +14,13 @@ object AudioPlayerCommands {
     const val ACTION_SLEEP_TIMER = "me.zhanghai.android.files.player.SLEEP_TIMER"
     /** Ends playback: fades out, empties the session and stops the service. */
     const val ACTION_CLOSE = "me.zhanghai.android.files.player.CLOSE"
+    /** Seeks the track that continued at its stored position back to 0 and drops that position. */
+    const val ACTION_RESTART_FROM_BEGINNING = "me.zhanghai.android.files.player.RESTART_FROM_BEGINNING"
+    const val EXTRA_MEDIA_ID = "mediaId"
+    /** Session extras: the long-form track that continued where it stopped, at what position, and when (wall clock). */
+    const val EXTRA_RESUMED_MEDIA_ID = "resumedMediaId"
+    const val EXTRA_RESUMED_POSITION_MS = "resumedPositionMs"
+    const val EXTRA_RESUMED_AT = "resumedAt"
     const val EXTRA_SLEEP_MINUTES = "sleepMinutes"
     const val EXTRA_END_OF_TRACK = "endOfTrack"
     const val EXTRA_EQ_AVAILABLE = "equalizerAvailable"
@@ -37,4 +44,5 @@ object AudioPlayerCommands {
     val GET_SOUND_STATUS = SessionCommand(ACTION_GET_SOUND_STATUS, bundleOf())
     val SLEEP_TIMER = SessionCommand(ACTION_SLEEP_TIMER, bundleOf())
     val CLOSE = SessionCommand(ACTION_CLOSE, bundleOf())
+    val RESTART_FROM_BEGINNING = SessionCommand(ACTION_RESTART_FROM_BEGINNING, bundleOf())
 }
