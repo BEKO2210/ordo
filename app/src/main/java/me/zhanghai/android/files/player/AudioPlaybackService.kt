@@ -288,7 +288,9 @@ class AudioPlaybackService : MediaSessionService() {
                     }
                 }
             }
-            if (mediaItem?.mediaId != resumedMediaId) {
+            if (mediaItem?.mediaId == resumedMediaId) {
+                publishResumeIfCurrent()
+            } else {
                 resumedMediaId = null
                 resumedAtMs = 0L
                 publishExtras()
@@ -549,6 +551,15 @@ class AudioPlaybackService : MediaSessionService() {
         )
     }
 
+    /** Publishes a pending resume only once the player actually reports its item as current. */
+    private fun publishResumeIfCurrent() {
+        if (!LongFormPositionStore.shouldPublishResume(
+                resumedMediaId, player.currentMediaItem?.mediaId, resumedAtMs
+            )) return
+        resumedAtMs = System.currentTimeMillis()
+        publishExtras()
+    }
+
     /**
      * Volume levelling without tags: a local file is measured once after ITU-R BS.1770 in the background
      * ([LoudnessAnalysis], cached); the gain then glides in like any other change.
@@ -739,8 +750,8 @@ class AudioPlaybackService : MediaSessionService() {
         resumingMediaId = mediaId
         resumedMediaId = mediaId
         resumedPositionMs = position
-        resumedAtMs = System.currentTimeMillis()
-        publishExtras()
+        resumedAtMs = 0L
+        publishResumeIfCurrent()
         return position
     }
 

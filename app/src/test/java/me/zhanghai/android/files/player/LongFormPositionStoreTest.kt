@@ -170,4 +170,12 @@ class LongFormPositionStoreTest {
         assertFalse(LongFormPositionStore.shouldAnnounce("book", "song", 1_000, 0, 1_100))
         assertTrue(LongFormPositionStore.shouldAnnounce("book", "book", 1_000, 0, 1_300))
     }
+
+    @Test
+    fun aPendingResumeIsPublishedOnlyOnceItsItemIsCurrent() {
+        assertFalse(LongFormPositionStore.shouldPublishResume("book", "song", 0))
+        assertTrue(LongFormPositionStore.shouldPublishResume("book", "book", 0))
+        assertFalse(LongFormPositionStore.shouldPublishResume("book", "book", 1_000))
+        assertFalse(LongFormPositionStore.shouldPublishResume(null, "book", 0))
+    }
 }

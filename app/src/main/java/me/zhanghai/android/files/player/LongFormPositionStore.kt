@@ -135,6 +135,11 @@ class LongFormPositionStore(context: Context) {
         ): Boolean = resumedMediaId == currentMediaId && resumedAtMs > lastShownMs &&
             nowMs - resumedAtMs in 0..maxAgeMs
 
+        /** Whether a pending resume is ready to publish now that its item is current. */
+        internal fun shouldPublishResume(
+            resumedMediaId: String?, currentMediaId: String?, resumedAtMs: Long
+        ): Boolean = resumedMediaId != null && resumedMediaId == currentMediaId && resumedAtMs == 0L
+
         internal fun encode(entries: List<Entry>): String =
             JSONArray(entries.map {
                 JSONObject().put("p", it.pathUri).put("o", it.positionMs).put("d", it.durationMs).put("t", it.savedMs)
