@@ -9,14 +9,17 @@ import android.content.Context
 import android.net.Uri
 import android.os.StrictMode
 import java.io.File
-import java.io.IOException
 import java8.nio.file.Path
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.provider.content.isContentPath
+import me.zhanghai.android.files.provider.document.documentTreeUri
+import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.viewer.image.canonicalizeAbsolutePath
-import me.zhanghai.android.files.viewer.image.contentUriHost
+import me.zhanghai.android.files.viewer.image.normalizeAbsolutePath
+import me.zhanghai.android.files.viewer.image.stripProcRoot
 import me.zhanghai.android.files.viewer.image.externalImageUriRejected
 
 /** Where Ordo keeps what belongs to Ordo alone, and the few files in it that Ordo hands to other apps. */
@@ -32,10 +35,45 @@ internal object AppPrivateStorage {
         packageNames: List<String>,
         shareable: List<String>
     ): Boolean {
+        if (isSystemPath(canonicalPath)) return true
         val inside = dataRoots.any { isInside(canonicalPath, it) } ||
             isExternalAppSpecific(canonicalPath, packageNames)
         return inside && shareable.none { isInside(canonicalPath, it) }
     }
+
+    /** Process memory, environment and descriptors (`/proc`), kernel and device nodes: never for another app. */
+    fun isSystemPath(path: String): Boolean = SYSTEM_ROOTS.any { isInside(path, it) }
+
+    private val SYSTEM_ROOTS = listOf("/proc", "/sys", "/dev")
+
+    /**
+     * Whether [path] (a name on the local disk, as the system opens it) lies in private storage or in a system
+     * directory. It looks at the name as written and at the name the kernel resolves it to, so `..`, symlinks and
+     * `/proc/self` cannot hide it. A name the check cannot resolve exactly counts as private: U+FFFD means a byte
+     * that is no UTF-8 was replaced, so the file the check sees may not be the file that is opened.
+     */
+    fun isPrivatePath(
+        path: String,
+        dataRoots: List<String>,
+        packageNames: List<String>,
+        shareable: List<String>
+    ): Boolean {
+        if ('\uFFFD' in path) return true
+        if (isSystemPath(stripProcRoot(normalizeAbsolutePath(path)))) return true
+        val resolved = try {
+            File(path).canonicalPath
+        } catch (e: Exception) {
+            return true
+        }
+        if ('\uFFFD' in resolved) return true
+        return isPrivate(
+            canonicalizeAbsolutePath(resolved), canonicalRoots(dataRoots), packageNames, canonicalRoots(shareable)
+        )
+    }
+
+    /** Each root as written and with its symlinks resolved: the checked path is always resolved. */
+    fun canonicalRoots(roots: List<String>): List<String> =
+        roots.flatMap { listOf(normalizeAbsolutePath(it), canonicalizeAbsolutePath(it)) }.distinct()
 
     fun isInside(path: String, directory: String): Boolean {
         val base = directory.trimEnd('/')
@@ -74,34 +112,26 @@ internal object AppPrivateStorage {
 }
 
 /**
- * Whether [path] lies in Ordo's own private storage, after `..` and symlinks are resolved. [allowShared] lets
- * the files Ordo makes for other apps through; the provider needs that, a path from an intent never does.
- * Archives count by the archive file; remote and document paths are not on this disk.
+ * Whether [path] lies in Ordo's own private storage (or `/proc`, `/sys`, `/dev`), after `..` and symlinks are
+ * resolved. [allowShared] lets the files Ordo makes for other apps through; the provider needs that, a path from an
+ * intent never does. Archives count by the archive file; remote and document paths are not on this disk.
  */
 internal fun Context.isAppPrivatePath(path: Path, allowShared: Boolean = false): Boolean {
     if (path.isArchivePath) return isAppPrivatePath(path.archiveFile, allowShared)
     if (!path.isLinuxPath) return false
+    return isAppPrivateFile(path.toString(), allowShared)
+}
+
+/** [isAppPrivatePath] for a name on the local disk, e.g. the target of a descriptor. */
+internal fun Context.isAppPrivateFile(path: String, allowShared: Boolean = false): Boolean {
     // A few lstat calls; this also runs on the main thread, where the debug build would log them.
     val oldPolicy = StrictMode.allowThreadDiskReads()
     try {
-        // The kernel's resolution first (a symlink before a `..`), then the same clean-up the image viewer uses.
-        val canonical = canonicalizeAbsolutePath(
-            try {
-                File(path.toString()).canonicalPath
-            } catch (e: IOException) {
-                path.toString()
-            }
-        )
-        val shareable = if (allowShared) {
-            AppPrivateStorage.shareable(this).map(::canonicalizeAbsolutePath)
-        } else {
-            emptyList()
-        }
-        return AppPrivateStorage.isPrivate(
-            canonical,
-            AppPrivateStorage.dataRoots(this).map(::canonicalizeAbsolutePath),
+        return AppPrivateStorage.isPrivatePath(
+            path,
+            AppPrivateStorage.dataRoots(this),
             listOf(packageName, BuildConfig.APPLICATION_ID).distinct(),
-            shareable
+            if (allowShared) AppPrivateStorage.shareable(this) else emptyList()
         )
     } finally {
         StrictMode.setThreadPolicy(oldPolicy)
@@ -124,24 +154,49 @@ internal fun ownContentAuthorityRejected(
     return own && !(host == authority && host.equals(fileProviderAuthority, ignoreCase = true))
 }
 
-/** [uri] is from an intent of another app: a private file, or one of Ordo's own providers that exposes one. */
+/**
+ * [uri] is from an intent of another app. Ordo opens it with its own identity, so it is refused when it is a private
+ * file, one of Ordo's own providers, or Ordo's file provider for anything but a plain local file outside private
+ * storage (no saved server: a foreign app must not make Ordo read from one).
+ */
 internal fun Context.appPrivateUriRejected(uri: String?): Boolean {
     val names = listOf(packageName, BuildConfig.APPLICATION_ID).distinct()
     val roots = AppPrivateStorage.dataRoots(this)
-    val authority = uri?.takeIf { contentUriHost(it) != null }?.let { Uri.parse(it).authority }
+    val parsed = uri?.let(Uri::parse)
+    val authority = parsed?.takeIf { it.scheme.equals("content", ignoreCase = true) }?.authority
     return externalImageUriRejected(uri, roots, names) ||
         ownContentAuthorityRejected(authority, names, BuildConfig.FILE_PROVIDIER_AUTHORITY) ||
-        // The file provider's own URIs pass the line above (Ordo shares them), but Ordo opens them with its own uid,
-        // which the provider trusts: resolve the file exactly as the provider does and refuse a private one here.
-        (authority == BuildConfig.FILE_PROVIDIER_AUTHORITY && fileProviderTargetRejected(uri))
+        (authority != null && authority.equals(BuildConfig.FILE_PROVIDIER_AUTHORITY, ignoreCase = true) &&
+            fileProviderTargetRejected(parsed?.path))
 }
 
-private fun Context.fileProviderTargetRejected(uri: String): Boolean {
-    val embedded = FileProviderConfinement.embeddedUri(Uri.parse(uri).path) ?: return true
+private fun Context.fileProviderTargetRejected(uriPath: String?): Boolean {
+    val embedded = FileProviderConfinement.embeddedLocalUri(uriPath) ?: return true
     val path = try {
         java8.nio.file.Paths.get(embedded)
     } catch (e: RuntimeException) {
         return true
     }
     return isAppPrivatePath(path, allowShared = true)
+}
+
+/**
+ * A start folder from another app's intent: the local disk outside private storage, or a document of another app.
+ * Not a saved server (smb, sftp, ftp, webdav), not Ordo's own providers.
+ */
+internal fun Context.foreignStartPathRejected(path: Path): Boolean {
+    val base = if (path.isArchivePath) path.archiveFile else path
+    if (base.isLinuxPath) return isAppPrivatePath(base)
+    val authority = try {
+        when {
+            base.isContentPath -> base.toUri().authority
+            base.isDocumentPath -> base.documentTreeUri.authority
+            else -> return true
+        }
+    } catch (e: Exception) {
+        return true
+    }
+    val names = listOf(packageName, BuildConfig.APPLICATION_ID).distinct()
+    // No exception for the file provider: it is never a folder.
+    return authority.isNullOrEmpty() || ownContentAuthorityRejected(authority, names, "")
 }

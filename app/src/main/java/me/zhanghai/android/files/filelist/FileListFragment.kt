@@ -90,6 +90,7 @@ import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isApk
+import me.zhanghai.android.files.file.foreignStartPathRejected
 import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
@@ -214,9 +215,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
     private var focusHandled = false
 
-    // Only internal launches (no action) may open a category; the activity is exported.
+    // Whether Ordo itself started this list; the activity is exported and callingPackage can be forwarded.
+    private val isOwnStart by lazy { FileListOrigin.isOwn(args.intent) }
+
+    // Only Ordo's own starts may open a category.
     private val homeCategory by lazy {
-        if (args.intent.action != null) {
+        if (!isOwnStart) {
             return@lazy null
         }
         args.intent.getStringExtra(FileListActivity.EXTRA_HOME_CATEGORY)
@@ -517,11 +521,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                         }
                     }
             }
-            // Ordo's own pickers use startActivityForResult, so the system names Ordo as the caller; another
-            // app can only name itself. A start folder that app names must not lie in Ordo's private storage.
-            if (path != null && pickOptions != null &&
-                requireActivity().callingPackage != requireContext().packageName &&
-                requireContext().isAppPrivatePath(path)) {
+            // A start folder that another app names (any action, or none) must not be private storage, /proc, or
+            // a saved server.
+            if (path != null && !isOwnStart && requireContext().foreignStartPathRejected(path)) {
                 path = null
             }
             if (path == null) {
@@ -1191,6 +1193,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun pickPaths(paths: LinkedHashSet<Path>) {
+        // The user can browse anywhere from a start folder: never hand private storage to another app.
+        if (!isOwnStart && paths.any { requireContext().isAppPrivatePath(it) }) {
+            showToast(R.string.file_list_pick_private)
+            return
+        }
         val intent = Intent().apply {
             val pickOptions = viewModel.pickOptions!!
             if (paths.size == 1) {

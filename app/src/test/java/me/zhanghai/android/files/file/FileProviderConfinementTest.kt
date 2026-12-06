@@ -71,4 +71,20 @@ class FileProviderConfinementTest {
         assertNull(accepted("/%"))
         assertNull(accepted("/file%3A%2F%2F%2Fa%ZZ"))
     }
+
+    @Test fun replacedBytesAreRejectedInEveryStep() {
+        assertNull(accepted("/file%3A%2F%2F%2Fdir%2Fbad%FFlink"))
+        assertNull(accepted("/file%3A%2F%2F%2Fdir%2Fbad%25FFlink"))
+        assertNull(accepted("/file%3A%2F%2F%2Fdir%2Fbad%25EF%25BF%25BDlink"))
+        assertNull(accepted("/file%3A%2F%2F%2Fdir%2Fbad\uFFFDlink"))
+    }
+
+    @Test fun anotherAppMayOnlyReachAPlainLocalFile() {
+        assertNotNull(FileProviderConfinement.embeddedLocalUri(ordoPath("file:///storage/emulated/0/a.zip")))
+        for (remote in listOf("smb://nas/share/a.zip", "sftp://u@host/a.zip", "ftp://h/a.zip", "ftps://h/a.zip", "ftpes://h/a.zip")) {
+            assertNotNull(remote, accepted(ordoPath(remote)))
+            assertNull(remote, FileProviderConfinement.embeddedLocalUri(ordoPath(remote)))
+        }
+        assertNull(FileProviderConfinement.embeddedLocalUri(null))
+    }
 }

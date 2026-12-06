@@ -26,6 +26,7 @@ internal object FileProviderConfinement {
         val segment = uriPath.substring(1)
         if ('/' in segment) return null
         val decoded = percentDecode(segment) ?: return null
+        if (REPLACEMENT in decoded) return null
         val uri = try {
             URI(decoded)
         } catch (e: Exception) {
@@ -45,9 +46,18 @@ internal object FileProviderConfinement {
         if (rawPath.isNullOrEmpty() || path.isNullOrEmpty() || !path.startsWith("/")) return null
         // An encoded slash or a NUL would split or end a name after the checks below.
         if (rawPath.contains("%2f", ignoreCase = true) || '\u0000' in path) return null
+        // A byte that is no UTF-8 (%FF) became U+FFFD in the String, but a path keeps the byte: the name that is
+        // checked would then not be the name that is opened.
+        if (REPLACEMENT in path || REPLACEMENT in rawPath) return null
         if (hasDotSegment(rawPath) || hasDotSegment(path)) return null
         return uri
     }
+
+    /** Like [embeddedUri], for a caller that must only reach a plain local file. */
+    fun embeddedLocalUri(uriPath: String?): URI? =
+        embeddedUri(uriPath)?.takeIf { it.scheme.equals("file", ignoreCase = true) }
+
+    private const val REPLACEMENT = '\uFFFD'
 
     private fun hasDotSegment(path: String): Boolean =
         path.split('/').any { it == "." || it == ".." }

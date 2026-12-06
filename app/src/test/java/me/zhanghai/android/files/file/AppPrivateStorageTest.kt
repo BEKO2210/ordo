@@ -4,6 +4,7 @@ package me.zhanghai.android.files.file
 import me.zhanghai.android.files.viewer.image.canonicalizeAbsolutePath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -79,5 +80,75 @@ class AppPrivateStorageTest {
         assertFalse(rejected("com.android.providers.downloads.documents"))
         assertFalse(rejected(null))
         assertFalse(rejected(""))
+    }
+
+    private fun isPrivatePath(path: String, roots: List<String> = listOf(data), shared: List<String> = shareable) =
+        AppPrivateStorage.isPrivatePath(path, roots, names, shared)
+
+    @Test fun procSysAndDevArePrivateForEveryCheck() {
+        for (path in listOf(
+            "/proc", "/proc/self/maps", "/proc/self/environ", "/proc/self/mem", "/proc/thread-self/fd/3",
+            "/proc/1234/mem", "/sys/kernel", "/dev/zero"
+        )) {
+            assertTrue(path, isPrivate(path))
+            assertTrue(path, isPrivatePath(path))
+        }
+        // Not resolved yet: only the name as written and the resolved name together see them.
+        for (path in listOf(
+            "/proc/self/root/proc/self/maps", "/data/../proc/self/maps", "/storage/emulated/0/../../../proc/self/cmdline"
+        )) {
+            assertTrue(path, isPrivatePath(path))
+        }
+        assertFalse(isPrivatePath("/procfs-not/x"))
+        assertFalse(isPrivatePath("/devices/x"))
+    }
+
+    @Test fun aNameWithAReplacedByteIsPrivateBecauseTheOpenedFileMayDiffer() {
+        assertTrue(isPrivatePath("/storage/emulated/0/bad\uFFFDlink/prefs.xml"))
+    }
+
+    @Test fun aNameThatCannotBeResolvedIsPrivate() {
+        assertTrue(isPrivatePath("/storage/emulated/0/a\u0000b"))
+    }
+
+    @Test fun aSymlinkAsTheLastNameIntoPrivateStorageIsPrivate() {
+        val secret = temp.newFolder("private").also { File(it, "prefs.xml").writeText("x") }
+        val link = File(temp.newFolder("shared"), "entry")
+        Files.createSymbolicLink(link.toPath(), File(secret, "prefs.xml").toPath())
+        assertTrue(isPrivatePath(link.path, roots = listOf(secret.path), shared = emptyList()))
+        assertTrue(isPrivatePath(File(link.parentFile, "../shared/entry").path, roots = listOf(secret.path), shared = emptyList()))
+    }
+
+    @Test fun aSymlinkedDataRootStillCoversThePrivateFilesAndTheSharedOnes() {
+        val real = temp.newFolder("real")
+        File(real, "files").mkdirs()
+        File(real, "cache/open_cache").mkdirs()
+        val link = File(temp.root, "data-link")
+        Files.createSymbolicLink(link.toPath(), real.toPath())
+        val roots = listOf(link.path)
+        val shared = listOf("${link.path}/cache/open_cache", "${link.path}/cache/ordo-messwerte.csv")
+        // The checked path resolves to the real folder; both ways to name the root must match.
+        assertTrue(isPrivatePath("${real.path}/files/x", roots, shared))
+        assertTrue(isPrivatePath("${link.path}/files/x", roots, shared))
+        assertTrue(isPrivatePath("${real.path}/cache/other", roots, shared))
+        assertFalse(isPrivatePath("${real.path}/cache/open_cache/report.pdf", roots, shared))
+        assertFalse(isPrivatePath("${link.path}/cache/open_cache/report.pdf", roots, shared))
+        // And the other way round: a root that is itself the real folder, reached through the link.
+        assertTrue(isPrivatePath("${link.path}/files/x", listOf(real.path), emptyList()))
+        assertFalse(isPrivatePath("${real.path}2/x", roots, shared))
+    }
+
+    @Test fun theReviewersEncodedUrisEndUpAtPrivateStorageOrAreRefused() {
+        // Triple encoded "d" of "data": Uri.getPath(), percentDecode and URI each decode once.
+        val triple = "/file%3A%2F%2F%2F%2564ata%2Fuser%2F0%2Fcom.beko2210.ordo%2Fshared_prefs%2Fprefs.xml"
+        val embedded = FileProviderConfinement.embeddedUri(triple)!!
+        assertEquals("$data/shared_prefs/prefs.xml", embedded.path)
+        assertTrue(isPrivatePath(embedded.path))
+        // A byte that is no UTF-8: the check and the open would see different names, so it never gets that far.
+        assertNull(FileProviderConfinement.embeddedUri("/file%3A%2F%2F%2Fdir%2Fbad%25FFlink%2Fprefs.xml"))
+        assertNull(FileProviderConfinement.embeddedUri("/file%3A%2F%2F%2Fdir%2Fbad%FFlink"))
+        // /proc/self/maps is not refused by the form, but is private.
+        val maps = FileProviderConfinement.embeddedUri("/file%3A%2F%2F%2Fproc%2Fself%2Fmaps")!!
+        assertTrue(isPrivatePath(maps.path))
     }
 }

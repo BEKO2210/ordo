@@ -76,6 +76,7 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
@@ -1992,7 +1993,12 @@ private fun FileJob.postRestoreSeLinuxContextNotification(
 }
 
 class SaveFileJob(private val source: Path, private val target: Path) : FileJob() {
+    @Throws(IOException::class)
     override fun run() {
+        // The source comes from another app's intent; look once more right before the copy.
+        if (service.isAppPrivatePath(source)) {
+            throw java8.nio.file.AccessDeniedException(source.toString())
+        }
         save(source, target)
     }
 }

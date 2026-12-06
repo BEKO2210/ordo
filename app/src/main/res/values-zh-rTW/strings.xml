@@ -557,6 +557,7 @@
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">另存為</string>
     <string name="save_as_error">儲存時發生錯誤</string>
+    <string name="file_list_pick_private">Ordo 的私有檔案無法提供給其他應用程式</string>
     <string name="save_as_success_format">已將「%1$s」儲存到「%2$s」</string>
     <string name="text_editor_title">文字編輯器</string>
     <string name="text_editor_title_format">%1$s</string>

@@ -167,7 +167,7 @@ class ExtractActivity : AppActivity() {
 
     private class OpenExtractDirectoryContract : ActivityResultContract<Pair<Path, String>, Path?>() {
         override fun createIntent(context: Context, input: Pair<Path, String>): Intent =
-            FileListActivity::class.createIntent()
+            FileListActivity.own(FileListActivity::class.createIntent())
                 .setAction(Intent.ACTION_OPEN_DOCUMENT_TREE)
                 .apply {
                     extraPath = input.first

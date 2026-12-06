@@ -24,6 +24,7 @@ import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.system.ErrnoException
+import android.system.Os
 import android.system.OsConstants
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.AccessDeniedException
@@ -162,8 +163,9 @@ class FileProvider : ContentProvider() {
         return MimeType.guessFromPath(path.toString()).value
     }
 
-    // One decision for every entry point: the request must be the exact form fileProviderUri creates, and for
-    // another app it must not resolve (symlinks included) into Ordo's private storage.
+    // One decision for every entry point: the request must be the exact form fileProviderUri creates and must not
+    // resolve (symlinks included) into Ordo's private storage. Nothing in Ordo reads its private files through this
+    // provider, so Ordo's own uid has no exemption: a URI from another app's intent that Ordo opens is refused too.
     private fun requestedPath(uri: Uri): Path? {
         val fileUri = FileProviderConfinement.embeddedUri(uri.path) ?: return null
         val path = try {
@@ -171,10 +173,7 @@ class FileProvider : ContentProvider() {
         } catch (e: RuntimeException) {
             return null
         }
-        if (Binder.getCallingUid() != Process.myUid() &&
-            context!!.isAppPrivatePath(path, allowShared = true)) {
-            return null
-        }
+        if (context!!.isAppPrivatePath(path, allowShared = true)) return null
         return path
     }
 
@@ -204,8 +203,8 @@ class FileProvider : ContentProvider() {
         // ContentProvider has already checked granted permissions
         val path = requestedPath(uri) ?: throw FileNotFoundException("Unsupported uri")
         val modeBits = ParcelFileDescriptor.parseMode(mode)
-        if (path.canOpenDirectly(modeBits)) {
-            return ParcelFileDescriptor.open(path.toFile(), modeBits)
+        if (path.isLinuxPath) {
+            return openLocal(path.toFile().path, modeBits)
         }
         val options = modeBits.toOpenOptions()
         val channel = try {
@@ -226,17 +225,52 @@ class FileProvider : ContentProvider() {
         }
     }
 
-    private fun Path.canOpenDirectly(mode: Int): Boolean {
-        if (!isLinuxPath) {
-            return false
+    /**
+     * The check in [requestedPath] ran on a name; another app that can change a directory may swap it for a symlink
+     * before the open. So the open never follows a symlink in the last name when it can write, it never truncates
+     * before the check (O_TRUNC is applied afterwards), and the file that was really opened is checked by the
+     * descriptor, which no swap can change.
+     */
+    private fun openLocal(path: String, modeBits: Int): ParcelFileDescriptor {
+        require(!modeBits.hasBits(ParcelFileDescriptor.MODE_APPEND)) { "mode $modeBits" }
+        val write = modeBits.hasBits(ParcelFileDescriptor.MODE_WRITE_ONLY) ||
+            modeBits.hasBits(ParcelFileDescriptor.MODE_READ_WRITE)
+        val create = modeBits.hasBits(ParcelFileDescriptor.MODE_CREATE)
+        var flags = when {
+            modeBits.hasBits(ParcelFileDescriptor.MODE_READ_WRITE) -> OsConstants.O_RDWR
+            write -> OsConstants.O_WRONLY
+            else -> OsConstants.O_RDONLY
+        } or OsConstants.O_CLOEXEC
+        if (create) flags = flags or OsConstants.O_CREAT
+        if (write || create) flags = flags or OsConstants.O_NOFOLLOW
+        val descriptor = try {
+            val fd = Os.open(path, flags, 0x180)
+            try {
+                ParcelFileDescriptor.dup(fd)
+            } finally {
+                Os.close(fd)
+            }
+        } catch (e: ErrnoException) {
+            throw FileNotFoundException("$path: ${e.message}").apply { initCause(e) }
+        } catch (e: IOException) {
+            throw e.toFileNotFoundException()
         }
-        val file = toFile()
-        val readOnly = mode.hasBits(ParcelFileDescriptor.MODE_READ_ONLY)
-        val writeOnly = mode.hasBits(ParcelFileDescriptor.MODE_WRITE_ONLY)
-        val readWrite = mode.hasBits(ParcelFileDescriptor.MODE_READ_WRITE)
-        val needRead = readOnly || readWrite
-        val needWrite = writeOnly || readWrite
-        return !((needRead && !file.canRead()) || (needWrite && !file.canWrite()))
+        try {
+            val target = Os.readlink("/proc/self/fd/${descriptor.fd}")
+            if (!target.startsWith("/") || context!!.isAppPrivateFile(target, allowShared = true)) {
+                throw FileNotFoundException("Unsupported uri")
+            }
+            if (write && modeBits.hasBits(ParcelFileDescriptor.MODE_TRUNCATE)) {
+                Os.ftruncate(descriptor.fileDescriptor, 0)
+            }
+        } catch (e: ErrnoException) {
+            descriptor.close()
+            throw FileNotFoundException("$path: ${e.message}").apply { initCause(e) }
+        } catch (e: FileNotFoundException) {
+            descriptor.close()
+            throw e
+        }
+        return descriptor
     }
 
     private fun Int.toOpenOptions(): Set<OpenOption> =
