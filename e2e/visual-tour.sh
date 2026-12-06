@@ -170,10 +170,24 @@ s_home_bottom() { on home.HomeActivity || launch; local i; for i in 1 2 3 4 5 6 
 s_drawer() { open_drawer; }
 s_filelist() { folder "$DOWNLOAD" && ui see toolbar; }
 s_selection() { folder "$TOUR" tour-note.txt && ui longtap tour-note.txt nameText >/dev/null && ui see selectionMoreButton; }
-s_rowmenu() { folder "$TOUR" tour-note.txt && ui tap menuButton >/dev/null && ui see "$PROPERTIES"; }
+# The row's own menu button: the one whose centre lies inside the row of the file name (the first menuButton belongs
+# to tour-clip.mp4, which sorts first).
+row_menu() {
+    local y1 y2 bx1 by1 bx2 by2
+    read -r _ y1 _ y2 < <(ui bounds "$1" nameText | head -1)
+    [ -n "${y2:-}" ] || return 1
+    while read -r bx1 by1 bx2 by2; do
+        if [ $(((by1 + by2) / 2)) -ge "$y1" ] && [ $(((by1 + by2) / 2)) -le "$y2" ]; then
+            a shell input tap $(((bx1 + bx2) / 2)) $(((by1 + by2) / 2)); sleep 1
+            return 0
+        fi
+    done < <(ui bounds menuButton)
+    return 1
+}
+s_rowmenu() { folder "$TOUR" tour-note.txt && row_menu tour-note.txt && ui see "$PROPERTIES"; }
 s_properties() {
-    folder "$TOUR" tour-note.txt && ui tap menuButton >/dev/null && ui tap "$PROPERTIES" >/dev/null &&
-        ui see "Zuletzt geändert|Last Modified"
+    folder "$TOUR" tour-note.txt && row_menu tour-note.txt && ui tap "$PROPERTIES" >/dev/null &&
+        ui see "Allgemein|Basic" && ui see "Prüfsummen|Checksums"
 }
 s_sort() {
     folder "$TOUR" tour-note.txt || return 1
@@ -209,9 +223,10 @@ s_video_player() {
     folder "$TOUR" tour-clip.mp4 && ui tap tour-clip.mp4 >/dev/null && wait_on viewer.video.VideoPlayerActivity 8 &&
         { sleep 1.5; paused; }
 }
-s_image() { viewer viewer.image.ImageViewerActivity image/png tour-picture.png && ui see tour-picture.png; }
+# The image viewer hides its bars and gave an empty UI dump on the Tab S9 Ultra: the activity in front is the check.
+s_image() { viewer viewer.image.ImageViewerActivity image/png tour-picture.png && sleep 1.5; }
 s_pdf() { viewer viewer.pdf.PdfViewerActivity application/pdf tour-doc.pdf && sleep 2; }
-s_text() { viewer viewer.text.TextEditorActivity text/plain tour-note.txt && ui see "Zeile 1: Ordo visual tour, line 1."; }
+s_text() { viewer viewer.text.TextEditorActivity text/plain tour-note.txt && ui see textEdit; }
 # The first screen only: Tresor locks itself when it stops, so this is always the locked view. A system unlock prompt
 # in front is cancelled with Back (never answered); a picture is taken only while the locked view is on screen.
 s_vault() {

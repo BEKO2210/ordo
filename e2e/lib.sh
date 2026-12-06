@@ -68,9 +68,10 @@ back() {
 ordo_front() {
     local s; s=$(a shell "dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity; dumpsys window 2>/dev/null | grep -m1 isKeyguardShowing; dumpsys window 2>/dev/null | grep -m1 mCurrentFocus")
     # The focused window too: Samsung's app drawer (opened from the taskbar) covers Ordo while Ordo stays the resumed
-    # activity (Tab A8, 20.11.2026: a drawer screenshot passed the check).
+    # activity (Tab A8, 20.11.2026: a drawer screenshot passed the check). A popup menu or sheet of Ordo itself holds the
+    # focus as "PopupWindow:<hash>" while Ordo is still the resumed activity (Tab S9 Ultra, 06.12.2026).
     grep -q "topResumedActivity=.* $PKG/" <<<"$s" && ! grep -q "isKeyguardShowing=true" <<<"$s" &&
-        grep -q "mCurrentFocus=.* $PKG/" <<<"$s"
+        grep -qE "mCurrentFocus=.* ($PKG/|PopupWindow:)" <<<"$s"
 }
 screenshot() { if ordo_front; then a exec-out screencap -p > "$1"; else echo "SKIP shot (not Ordo): $1"; return 1; fi; }
 raw_screenshot() { if ordo_front; then a exec-out screencap > "$1"; else echo "SKIP shot (not Ordo): $1"; return 1; fi; }
