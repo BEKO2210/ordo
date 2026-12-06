@@ -41,7 +41,7 @@ between() {
 }
 near() {
     case "$1:$2" in *[!0-9:]*|:|*:|*:) return 1;; esac
-    test "$1" -ge "$((2 - 2000))" -a "$1" -lt "$((2 + 30000))"
+    test "$1" -ge "$(($2 - 2000))" -a "$1" -lt "$(($2 + 30000))"
 }
 # Opens the folder in Ordo's file list and taps the file: audio opens in the player and plays; then pauses at once.
 open_file() {
@@ -76,13 +76,17 @@ check "the 30-s file starts at the beginning" between "$(pos)" -1 15000
 media_key PAUSE 2
 back 2
 open_file "$BOOK_DIR" book.wav
-# The notice lasts a few seconds: it is read first, and the position while the book plays on (a few seconds in).
-check "it says where it continues" eventually 6 on_screen "(Continues at|Weiter bei) 1[3-8]:[0-9][0-9]"
+# The position is read at once and the book paused before anything slow (uiautomator dumps) runs: the position
+# is the one the book was resumed at, not one it played on to. The notice (6 s) is read paused and shows the stored time.
 media_wait PLAY 6
 now=$(pos)
 media_key PAUSE 2
 check "after other playback the book goes on where it stopped ($stored -> $now ms)" \
     near "$now" "$stored"
+clock_of() { printf '%d:%02d' $(($1 / 60000)) $(($1 % 60000 / 1000)); }
+notice_at=$(clock_of "$stored")
+check "it says where it continues, at the stored time $notice_at" \
+    eventually 6 on_screen "(Continues at|Weiter bei) $notice_at"
 # The same after the app was killed.
 sleep 3
 a shell am force-stop "$PKG"
