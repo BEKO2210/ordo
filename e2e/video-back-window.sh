@@ -110,15 +110,13 @@ echo "INFO bounds from activities: $l $t $r $b"
 check_or_abort "the window's bounds are readable" test -n "${l:-}"
 x=$(((l + r) / 2)); y=$(((t + b) / 2))
 # The first tap opens the small window's menu (system UI, invisible to uiautomator). Its expand button lies in the
-# middle on AOSP; One UI (Galaxy Tab S9 Ultra, A15) draws it top right, next to the close button, and puts
-# play/pause in the middle (screenshot 06.12.2026). The second tap hits that button.
+# middle on AOSP and on the Galaxy A15; One UI on the Galaxy Tab S9 Ultra draws it top right, next to the close
+# button, and puts play/pause in the middle (screenshot 06.12.2026). So: middle first, then top right if needed.
 a shell input tap $x $y; sleep 1.2
-if [ "$(a shell getprop ro.product.manufacturer | tr -d '\r' | tr '[:upper:]' '[:lower:]')" = samsung ]; then
-    ex=$((r - (r - l) * 113 / 1000)); ey=$((t + (b - t) * 70 / 1000))
-else
-    ex=$x; ey=$y
+a shell input tap $x $y; sleep 2
+if ! on $PLAYER && pinned; then
+    a shell input tap $((r - (r - l) * 113 / 1000)) $((t + (b - t) * 70 / 1000)); sleep 2
 fi
-a shell input tap $ex $ey; sleep 2
 check "expand: the full player is in front" wait_on $PLAYER 6
 after=$(pos)
 case "$before:$after" in
@@ -136,20 +134,21 @@ if [ "$(a shell getprop ro.product.manufacturer | tr -d '\r' | tr '[:upper:]' '[
     # One UI: the window's menu has its close button at the top right (right of expand); a drag to the bottom
     # did not dismiss the window on the Galaxy Tab S9 Ultra.
     a shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep 1.2
-    a shell input tap $((r - (r - l) * 46 / 1000)) $((t + (b - t) * 70 / 1000))
+    a shell input tap $((r - (r - l) * 46 / 1000)) $((t + (b - t) * 70 / 1000)); sleep 2
+    player_alive && a shell input swipe $(((l + r) / 2)) $(((t + b) / 2)) $(((l + r) / 2)) $((b + 2000)) 800
 else
     read -r W H < <(screen_size)
     a shell input swipe $(((l + r) / 2)) $(((t + b) / 2)) $((W / 2)) $((H - 5)) 800
 fi
 sleep 2
-check "close: the player is gone" player_gone
+check "close: the player is gone" eventually 5 player_gone
 check "close: playback has ended" not_playing
 
 # 5. A paused video: Back closes as without the switch.
 check_or_abort "the clip opens for the paused check" open_clip; guard
 wait_playing; media_key PAUSE 1.5
 back 2
-check "paused: Back closes the player, no window" player_gone
+check "paused: Back closes the player, no window" eventually 5 player_gone
 check "paused: nothing is playing" not_playing
 
 finish
