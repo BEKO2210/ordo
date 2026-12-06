@@ -56,6 +56,8 @@ import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
+import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 
 class VaultFragment : Fragment() {
@@ -295,6 +297,8 @@ class VaultFragment : Fragment() {
                 ImageViewerActivity.putExtras(this, listOf(Paths.get(URI.create(uri.toString()))), 0)
             } else if (mimeType.isPdf) {
                 setClass(requireContext(), PdfViewerActivity::class.java)
+            } else if (mimeType.isTextEditorType()) {
+                setClass(requireContext(), TextEditorInternalActivity::class.java)
             }
         }
         startActivitySafe(intent)

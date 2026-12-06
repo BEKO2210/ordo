@@ -273,6 +273,10 @@ class FileJobService : Service() {
             startJob(OpenFileJob(file, mimeType, withChooser), context)
         }
 
+        fun share(files: List<Path>, mimeTypes: List<MimeType>, context: Context) {
+            startJob(ShareFileJob(files, mimeTypes), context)
+        }
+
         fun rename(path: Path, newName: String, context: Context) {
             startJob(RenameFileJob(path, newName), context)
         }
@@ -319,6 +323,16 @@ class FileJobService : Service() {
             listener: ((Boolean) -> Unit)?
         ) {
             startJob(WriteFileJob(file, content, listener), context)
+        }
+
+        fun writeExternalText(
+            file: Path,
+            content: ByteArray,
+            storageRoots: List<String>,
+            context: Context,
+            listener: ((Boolean) -> Unit)?
+        ) {
+            startJob(WriteFileJob(file, content, listener, storageRoots), context)
         }
 
         @MainThread

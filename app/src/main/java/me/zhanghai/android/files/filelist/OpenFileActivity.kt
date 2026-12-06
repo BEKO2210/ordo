@@ -6,12 +6,14 @@
 package me.zhanghai.android.files.filelist
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import java.io.IOException
 import java8.nio.file.Path
+import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -19,8 +21,10 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.file.asMimeTypeOrNull
+import me.zhanghai.android.files.file.MpegTsSniffer
+import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
@@ -39,28 +43,43 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.text.TextEditorActivity
+import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 
 class OpenFileActivity : AppActivity() {
+    private var isOwnStart = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val intent = intent
+        // Only Ordo's own screens may start the installer; a shortcut or another app only gets to see inside the APK.
+        isOwnStart = FileListOrigin.consume(intent.getStringExtra(FileListOrigin.EXTRA))
+        intent.removeExtra(FileListOrigin.EXTRA)
         val path = intent.extraPath
-        val mimeType = intent.type?.asMimeTypeOrNull()
-        if (path == null || mimeType == null) {
+        if (path == null) {
             finish()
             return
         }
         lifecycleScope.launch {
-            val (isFile, isAllowedSharedFile) = withContext(Dispatchers.IO) {
-                val isFile = File(path.toString()).isFile
-                isFile to (isFile && isSharedFile(path))
+            // The type comes from the file, never from the intent: this activity is exported, and a type
+            // another app names would choose which app gets the file (and whether the installer opens).
+            // Everything below works on the resolved name, so a symlink swapped in afterwards changes nothing, and a
+            // name outside shared storage looks the same whether it exists or not.
+            val shared = withContext(Dispatchers.IO) {
+                canonicalSharedFile(path)?.let { canonical ->
+                    val isFile = File(canonical).isFile
+                    Triple(isFile, Paths.get(canonical), if (isFile) openFileMimeType(canonical) else null)
+                }
             }
-            if (!isFile) {
-                showToast(R.string.file_open_unavailable)
-            } else if (isAllowedSharedFile) {
-                openFile(path, mimeType)
+            if (shared != null) {
+                val (isFile, canonicalPath, mimeType) = shared
+                if (!isFile) {
+                    showToast(R.string.file_open_unavailable)
+                } else if (mimeType != null) {
+                    openFile(canonicalPath, mimeType)
+                }
             }
             if (!isFinishing && !isApkDialogVisible) finish()
         }
@@ -68,16 +87,11 @@ class OpenFileActivity : AppActivity() {
 
     // This activity is exported for home-screen shortcuts, so any app can call it: only files on shared
     // storage (never Ordo's own data, Android/data or the trash), and the viewer only gets to read.
-    private fun isSharedFile(path: Path): Boolean {
+    private fun canonicalSharedFile(path: Path): String? {
         if (path.isArchivePath || !path.isLinuxPath) {
-            return false
+            return null
         }
-        val canonical = try {
-            File(path.toString()).canonicalPath
-        } catch (e: IOException) {
-            return false
-        }
-        return Trash.rootOf(canonical) != null
+        return sharedFileCanonical(path.toString()) { Trash.rootOf(it) != null }
     }
 
     private fun openFile(path: Path, mimeType: MimeType) {
@@ -85,8 +99,11 @@ class OpenFileActivity : AppActivity() {
             openApk(path)
             return
         }
-        val intent = path.fileProviderUri.createViewIntent(mimeType)
-            .apply {
+        val intent = if (mimeType.isTextEditorType()) {
+            Uri.fromFile(File(path.toString())).createViewIntent(mimeType)
+                .setClass(this, TextEditorActivity::class.java)
+        } else {
+            path.fileProviderUri.createViewIntent(mimeType).apply {
                 extraPath = path
                 if (mimeType.isImage) {
                     setClass(this@OpenFileActivity, ImageViewerActivity::class.java)
@@ -101,12 +118,17 @@ class OpenFileActivity : AppActivity() {
                     VideoPlayerActivity.putExtras(this, listOf(path), 0)
                 }
             }
+        }
         startActivitySafe(intent)
     }
 
     private var isApkDialogVisible = false
 
     private fun openApk(path: Path) {
+        if (!isOwnStart) {
+            viewApk(path)
+            return
+        }
         when (Settings.OPEN_APK_DEFAULT_ACTION.valueCompat) {
             OpenApkDefaultAction.INSTALL -> installApk(path)
             OpenApkDefaultAction.VIEW -> viewApk(path)
@@ -131,6 +153,16 @@ class OpenFileActivity : AppActivity() {
         startActivitySafe(FileListActivity.createViewIntent(path.createArchiveRootPath()))
     }
 
+    private fun openFileMimeType(path: String): MimeType {
+        val guessed = MimeType.guessFromPath(path)
+        // Same rule as the file list: a ".ts" file that holds an MPEG transport stream is video.
+        return if (guessed.value == "application/typescript" && MpegTsSniffer.isMpegTs(path)) {
+            MpegTsSniffer.MIME_TYPE.asMimeType()
+        } else {
+            guessed
+        }
+    }
+
     companion object {
         private const val ACTION_OPEN_FILE = "me.zhanghai.android.files.intent.action.OPEN_FILE"
 
@@ -139,5 +171,19 @@ class OpenFileActivity : AppActivity() {
                 .setAction(ACTION_OPEN_FILE)
                 .setType(mimeType.value)
                 .apply { extraPath = path }
+
+        /** For Ordo's own screens: stamped, so that an APK may be installed from it, see [FileListOrigin]. */
+        fun createOwnIntent(path: Path, mimeType: MimeType): Intent =
+            FileListOrigin.stamp(createIntent(path, mimeType))
     }
+}
+
+/** The resolved name of [path] when [isSharedStorage] accepts it; null otherwise or when it cannot be resolved. */
+internal fun sharedFileCanonical(path: String, isSharedStorage: (String) -> Boolean): String? {
+    val canonical = try {
+        File(path).canonicalPath
+    } catch (e: IOException) {
+        return null
+    }
+    return canonical.takeIf(isSharedStorage)
 }

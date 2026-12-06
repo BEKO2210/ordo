@@ -493,7 +493,9 @@ jederzeit wieder entfernen; unter Einstellungen › KI-Assistent siehst du, ob e
   eines erzeugt. Die Übertragung ist unverschlüsselt; der Bildschirm weist darauf hin, den Server nur in
   vertrauenswürdigen Netzen zu nutzen und nach Gebrauch auszuschalten.
 - Beim Entpacken landet nichts außerhalb des gewählten Ordners, auch nicht über Links im Archiv.
-- Andere Apps können Ordo nur Dateien im geteilten Speicher öffnen lassen, und nur zum Lesen.
+- Andere Apps können Ordo unterstützte Dateien im gemeinsamen Speicher oder über eine von einer anderen App freigegebene
+  Inhalts-URI öffnen lassen. Die Textbearbeitung schreibt erst nach einem Tipp auf Speichern und nur in die kanonische Datei
+  oder genau diese URI. Ordos eigene Anbieter sowie `Android/data`, `Android/obb` und `Android/media` werden extern abgelehnt.
 - Testversionen nutzen die Release-Einstellungen (R8, nicht debugbar, Screenshots im Tresor gesperrt).
 
 Sicherheitslücken bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.
@@ -540,7 +542,7 @@ Unit-Tests:
 ```
 
 <!-- AUTO:tests -->
-Gerätetests: 62 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 17 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 45 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `extract-open-with`, `folder-color`). Unit-Tests: 194 Testklassen in `app/src/test`.
+Gerätetests: 63 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 17 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `documents-provider`, `a11y-scan`) und 46 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `text-editor-foreign-path`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `extract-open-with`, `folder-color`). Unit-Tests: 195 Testklassen in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Ausblick

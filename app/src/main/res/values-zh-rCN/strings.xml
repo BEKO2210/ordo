@@ -212,6 +212,8 @@
     <string name="file_install_apk_from_background_text">点按即可安装</string>
     <string name="file_open_from_background_title_format">“%1$s”已可打开</string>
     <string name="file_open_from_background_text">点按即可打开</string>
+    <string name="file_share_from_background_title_format">“%1$s”已可分享</string>
+    <string name="file_share_from_background_text">点按即可分享</string>
     <string name="file_name_error_empty">文件名不能为空</string>
     <string name="file_name_error_invalid">无效文件名</string>
     <string name="file_name_error_already_exists">已存在同名的文件</string>
@@ -557,10 +559,12 @@
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">另存为</string>
     <string name="save_as_error">保存时发生错误</string>
+    <string name="file_list_pick_private">Ordo 的私有文件无法提供给其他应用</string>
     <string name="save_as_success_format">已将“%1$s”保存到“%2$s”</string>
     <string name="text_editor_title">文本编辑器</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
+    <string name="text_editor_external_refused">Ordo 只会为其他应用打开共享存储中的文件或由其他应用共享的内容。</string>
     <string name="text_editor_save_success">已保存</string>
     <string name="text_editor_reload_message">您确定要重新加载吗？对此文档未保存的变更将丢失。</string>
     <string name="text_editor_encoding">编码</string>
