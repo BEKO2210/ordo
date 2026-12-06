@@ -9,6 +9,13 @@ import android.content.Intent
 import java.util.UUID
 
 /**
+ * A folder shortcut of a server needs the not exported launch activity, which exists from API 26 only; older
+ * systems would start the exported list, which refuses a start folder that is not local.
+ */
+internal fun folderShortcutAvailable(isLocal: Boolean, isDirectory: Boolean, sdkInt: Int): Boolean =
+    isLocal || !isDirectory || sdkInt >= 26
+
+/**
  * Tells the intents Ordo starts its own file list with from those of other apps (FileListActivity is exported).
  * An own start carries a one-time nonce made in this process; [admit] consumes it when the activity starts and the
  * result goes into the fragment's arguments (`FileListFragment.Args.isOwnStart`), which the system keeps across a

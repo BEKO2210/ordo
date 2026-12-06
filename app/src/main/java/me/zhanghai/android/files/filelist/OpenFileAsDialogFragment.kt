@@ -28,6 +28,7 @@ import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.isTextEditorType
+import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
 
 class OpenFileAsDialogFragment : AppCompatDialogFragment() {
     private val args by args<Args>()
@@ -56,6 +57,7 @@ class OpenFileAsDialogFragment : AppCompatDialogFragment() {
                     it.withChooser()
                 }
             }
+            .withoutExportedTextEditor(requireContext())
         startActivitySafe(intent)
         finish()
     }

@@ -21,6 +21,8 @@ class FileProviderConfinementTest {
         assertEquals("/a/..b/%2e", accepted(ordoPath("file:///a/..b/%252e"))!!.path)
         assertNotNull(accepted(ordoPath("smb://nas/share/Movies/a.mkv")))
         assertNotNull(accepted(ordoPath("sftp://user@host:22/home/a.txt")))
+        assertNotNull(accepted(ordoPath("dav://nas/remote.php/dav/files/a.txt")))
+        assertNotNull(accepted(ordoPath("davs://nas:8443/dav/a%20b.txt")))
     }
 
     @Test fun parentSegmentIsRejectedHoweverItIsEncoded() {

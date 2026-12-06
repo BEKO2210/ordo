@@ -4,15 +4,15 @@
 launch accepts only one of these targets:
 
 - a `content://` URI of a provider that does not belong to Ordo, only when the launching intent
-  carries `FLAG_GRANT_READ_URI_PERMISSION` for it and Ordo holds no persisted URI permission
-  (document or tree) that covers it, so Ordo's own earlier grants cannot be used on behalf of
-  another app. The editor can save to it only when the intent also carries
+  carries `FLAG_GRANT_READ_URI_PERMISSION` for it (the system lets a caller attach that flag only
+  for a URI it may grant itself, so a persisted URI permission of Ordo is no reason to refuse). The editor can save to it only when the intent also carries
   `FLAG_GRANT_WRITE_URI_PERMISSION`; otherwise it opens read-only and shows no save action.
   Documents of `com.android.externalstorage.documents` below `Android/data`, `Android/obb` or
   `Android/media` are refused;
 - a canonical `file://` path below a currently mounted (`MEDIA_MOUNTED` or `MEDIA_MOUNTED_READ_ONLY`)
   `StorageManager` volume, except paths below `Android/data`, `Android/obb`, or `Android/media`
-  (case-insensitive). Paths with `//` or NUL are refused.
+  (case-insensitive) and the trash (`.OrdoTrash`). Paths with `//` or NUL are refused. Such a path
+  always opens read-only: the caller proved no access to it.
 
 The editor rejects every provider authority declared by Ordo's manifest (read from `PackageManager`
 at run time) and every authority equal to or starting with `<package>.`, every other URI scheme,

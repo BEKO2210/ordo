@@ -115,10 +115,26 @@ class AppPrivateStorageTest {
     private fun isPrivatePath(path: String, roots: List<String> = listOf(data), shared: List<String> = shareable) =
         AppPrivateStorage.isPrivatePath(path, roots, names, shared)
 
+    @Test fun startFoldersInTheTrashOrOtherAppsAndroidFoldersAreRefused() {
+        for (path in listOf(
+            "/storage/emulated/0/.OrdoTrash", "/storage/emulated/0/.ordotrash/files/a",
+            "/storage/1234-ABCD/.OrdoTrash/info", "/storage/emulated/0/Android/data/other.app/files",
+            "/storage/emulated/0/android/OBB/other.app", "/storage/emulated/0/Android/media/other.app/x"
+        )) {
+            assertTrue(path, AppPrivateStorage.isTrashOrAppSpecific(path))
+        }
+        for (path in listOf(
+            "/storage/emulated/0/Download", "/storage/emulated/0/Android", "/storage/emulated/0/Android/other",
+            "/storage/emulated/0/Download/.OrdoTrashNot", "/storage/emulated/0/Notes/Android"
+        )) {
+            assertFalse(path, AppPrivateStorage.isTrashOrAppSpecific(path))
+        }
+    }
+
     @Test fun procSysAndDevArePrivateForEveryCheck() {
         for (path in listOf(
             "/proc", "/proc/self/maps", "/proc/self/environ", "/proc/self/mem", "/proc/thread-self/fd/3",
-            "/proc/1234/mem", "/sys/kernel", "/dev/zero"
+            "/proc/1234/mem", "/sys/kernel", "/dev/zero", "/data_mirror/data_ce/null/0/com.beko2210.ordo/files/x"
         )) {
             assertTrue(path, isPrivate(path))
             assertTrue(path, isPrivatePath(path))

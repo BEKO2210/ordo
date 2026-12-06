@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.text
 
 import android.app.Dialog
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -34,6 +35,7 @@ import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.startActivitySafe
@@ -112,18 +114,13 @@ class TextEditorActivity : AppActivity() {
                     emptyList()
                 }
                 val ownAuthorities = ownProviderAuthorities() ?: return@withContext null
-                val persistedUris = try {
-                    contentResolver.persistedUriPermissions.map { it.uri.toString() }
-                } catch (_: SecurityException) {
-                    return@withContext null
-                }
                 val target = uri?.let {
                     allowExternalTextEditorTarget(
                         it, roots, ownAuthorities,
                         setOf(packageName, BuildConfig.APPLICATION_ID),
                         intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0,
                         intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0,
-                        persistedUris, ::canonicalPath
+                        { Trash.rootOf(it) == null }, ::canonicalPath
                     )
                 }
                 target?.let { it to roots }
@@ -191,8 +188,12 @@ class TextEditorActivity : AppActivity() {
                 "content" -> {
                     if (authority.isNullOrEmpty() || '%' in authority || ':' in authority ||
                         authority.any(Char::isWhitespace)) return null
-                    URI("content", uri.authority, uri.path, uri.query, uri.fragment)
-                        .toASCIIString()
+                    val query = uri.encodedQuery?.let { "?" + encodeIllegalUriCharacters(it) }.orEmpty()
+                    val fragment = uri.encodedFragment?.let { "#" + encodeIllegalUriCharacters(it) }.orEmpty()
+                    URI(
+                        "content://$authority" + encodeIllegalUriCharacters(uri.encodedPath.orEmpty()) + query +
+                            fragment
+                    ).toASCIIString()
                 }
                 "file" -> {
                     if (!authority.isNullOrEmpty() || uri.query != null ||
@@ -248,6 +249,12 @@ class TextEditorInternalActivity : AppActivity() {
 
 private const val EXTRA_PATH_URI = "${BuildConfig.APPLICATION_ID}.extra.PATH_URI"
 private const val EXTRA_ABSOLUTE_PATH = "org.openintents.extra.ABSOLUTE_PATH"
+
+/** Ordo's own choosers offer [TextEditorInternalActivity]; the exported editor would refuse their intent. */
+internal fun Intent.withoutExportedTextEditor(context: Context): Intent =
+    putExtra(
+        Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context, TextEditorActivity::class.java))
+    )
 
 internal fun MimeType.isTextEditorType(): Boolean =
     value == "text/plain" || value == "text/xml" || value == "text/javascript" ||

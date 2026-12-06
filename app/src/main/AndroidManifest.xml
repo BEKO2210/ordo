@@ -471,6 +471,8 @@
             android:name="me.zhanghai.android.files.viewer.text.TextEditorInternalActivity"
             android:autoRemoveFromRecents="true"
             android:exported="false"
+            android:icon="@mipmap/launcher_icon"
+            android:label="@string/text_editor_title"
             android:theme="@style/Theme.MaterialFiles.Translucent" />
 
         <activity

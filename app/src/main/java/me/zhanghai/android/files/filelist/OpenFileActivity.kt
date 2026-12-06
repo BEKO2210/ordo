@@ -48,10 +48,15 @@ import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 
 class OpenFileActivity : AppActivity() {
+    private var isOwnStart = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val intent = intent
+        // Only Ordo's own screens may start the installer; a shortcut or another app only gets to see inside the APK.
+        isOwnStart = FileListOrigin.consume(intent.getStringExtra(FileListOrigin.EXTRA))
+        intent.removeExtra(FileListOrigin.EXTRA)
         val path = intent.extraPath
         if (path == null) {
             finish()
@@ -120,6 +125,10 @@ class OpenFileActivity : AppActivity() {
     private var isApkDialogVisible = false
 
     private fun openApk(path: Path) {
+        if (!isOwnStart) {
+            viewApk(path)
+            return
+        }
         when (Settings.OPEN_APK_DEFAULT_ACTION.valueCompat) {
             OpenApkDefaultAction.INSTALL -> installApk(path)
             OpenApkDefaultAction.VIEW -> viewApk(path)
@@ -162,6 +171,10 @@ class OpenFileActivity : AppActivity() {
                 .setAction(ACTION_OPEN_FILE)
                 .setType(mimeType.value)
                 .apply { extraPath = path }
+
+        /** For Ordo's own screens: stamped, so that an APK may be installed from it, see [FileListOrigin]. */
+        fun createOwnIntent(path: Path, mimeType: MimeType): Intent =
+            FileListOrigin.stamp(createIntent(path, mimeType))
     }
 }
 

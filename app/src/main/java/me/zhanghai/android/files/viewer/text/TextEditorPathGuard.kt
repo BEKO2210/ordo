@@ -15,7 +15,8 @@ internal data class ExternalTextEditorTarget(
 )
 
 /**
- * Returns the exact foreign content URI, or a canonical shared-storage file URI. Everything else
+ * Returns the exact foreign content URI (the system lets a caller attach the read grant only for a URI it may
+ * grant), or a canonical shared-storage file URI outside the trash, read-only. Everything else
  * fails closed. [canonicalize] is supplied by the Android boundary so this decision stays pure.
  */
 internal fun allowExternalTextEditorTarget(
@@ -25,7 +26,8 @@ internal fun allowExternalTextEditorTarget(
     ownPackageNames: Set<String> = emptySet(),
     contentReadGranted: Boolean = false,
     contentWriteGranted: Boolean = false,
-    persistedUris: List<String> = emptyList(),
+    // True for what the shared trash keeps out: the trash itself and other apps' Android/data|obb|media.
+    isTrash: (String) -> Boolean,
     canonicalize: (String) -> String?
 ): ExternalTextEditorTarget? {
     val uri = try {
@@ -45,9 +47,8 @@ internal fun allowExternalTextEditorTarget(
                 } || ownPackageNames.any {
                     providerAuthority.equals(it, ignoreCase = true) ||
                         providerAuthority.startsWith("$it.", ignoreCase = true)
-                } || !contentReadGranted || persistedUris.any {
-                    persistedUriCovers(it, value)
-                } || isProtectedExternalStorageDocument(uri)) {
+                } || !contentReadGranted ||
+                isProtectedExternalStorageDocument(uri)) {
                 return null
             }
             ExternalTextEditorTarget(value, null, contentWriteGranted)
@@ -67,10 +68,11 @@ internal fun allowExternalTextEditorTarget(
             }
             val canonicalPath = canonicalize(path) ?: return null
             if (!canonicalPath.startsWith('/') ||
-                !isAllowedSharedStoragePath(canonicalPath, storageRoots)) {
+                !isAllowedSharedStoragePath(canonicalPath, storageRoots) || isTrash(canonicalPath)) {
                 return null
             }
-            ExternalTextEditorTarget(fileUri(canonicalPath), canonicalPath, true)
+            // A caller without storage access must not write what Ordo reaches with all-files access.
+            ExternalTextEditorTarget(fileUri(canonicalPath), canonicalPath, false)
         }
         else -> null
     }
@@ -94,29 +96,6 @@ private fun isAllowedSharedStoragePath(path: String, storageRoots: List<String>)
         return true
     }
     return false
-}
-
-private fun persistedUriCovers(persistedValue: String, targetValue: String): Boolean {
-    val persisted = try {
-        URI(persistedValue)
-    } catch (_: Exception) {
-        return false
-    }
-    val target = try {
-        URI(targetValue)
-    } catch (_: Exception) {
-        return false
-    }
-    if (!persisted.scheme.equals("content", ignoreCase = true) ||
-        !target.scheme.equals("content", ignoreCase = true) ||
-        !providerAuthority(persisted).equals(providerAuthority(target), ignoreCase = true)) {
-        return false
-    }
-    if (persisted == target) return true
-    val targetId = documentId(target, "document") ?: documentId(target, "tree") ?: return false
-    val treeId = documentId(persisted, "tree")
-    if (treeId != null) return targetId == treeId || targetId.startsWith("$treeId/")
-    return documentId(persisted, "document") == targetId
 }
 
 private fun providerAuthority(uri: URI): String =
@@ -148,3 +127,30 @@ private fun documentId(uri: URI, marker: String): String? {
 }
 
 internal fun fileUri(path: String): String = URI("file", "", path, null).toASCIIString()
+
+/**
+ * Percent-encodes what [java.net.URI] refuses in a raw (still encoded) path, query or fragment and leaves every
+ * existing escape such as `%2F` as it is.
+ */
+internal fun encodeIllegalUriCharacters(raw: String): String {
+    val result = StringBuilder(raw.length)
+    var index = 0
+    while (index < raw.length) {
+        val char = raw[index]
+        val isEscape = char == '%' && index + 2 < raw.length &&
+            Character.digit(raw[index + 1], 16) >= 0 && Character.digit(raw[index + 2], 16) >= 0
+        if (isEscape || char.code in 0x21..0x7E && char !in ILLEGAL_ASCII) {
+            result.append(char)
+            index++
+        } else {
+            val length = Character.charCount(raw.codePointAt(index))
+            raw.substring(index, index + length).toByteArray(Charsets.UTF_8).forEach {
+                result.append('%').append("%02X".format(it.toInt() and 0xFF))
+            }
+            index += length
+        }
+    }
+    return result.toString()
+}
+
+private const val ILLEGAL_ASCII = "\"<>\\^`{|}[]%#"

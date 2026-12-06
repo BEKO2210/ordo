@@ -65,6 +65,7 @@ class SaveAsActivity : AppActivity() {
         val uris = listOfNotNull(
             intent.dataString, intent.getParcelableExtraSafe<Uri>(Intent.EXTRA_STREAM)?.toString()
         )
+        if (!saveAsSourceAccepted(uris, intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)) return true
         return withContext(Dispatchers.IO) {
             runCatching { uris.any { appPrivateUriRejected(it) } || isAppPrivatePath(path) }.getOrDefault(true)
         }
@@ -86,3 +87,10 @@ class SaveAsActivity : AppActivity() {
         }
     }
 }
+
+/**
+ * Ordo copies the source with its own access, so another app gets to name only a content URI it granted the read of
+ * (file:// from other apps has been forbidden since Android 7).
+ */
+internal fun saveAsSourceAccepted(uris: List<String>, readGranted: Boolean): Boolean =
+    readGranted && uris.isNotEmpty() && uris.all { it.startsWith("content://", ignoreCase = true) }

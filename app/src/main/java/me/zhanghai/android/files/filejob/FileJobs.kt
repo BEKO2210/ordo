@@ -151,6 +151,7 @@ import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.allowExternalTextEditorTarget
 import me.zhanghai.android.files.viewer.text.fileUri
 import me.zhanghai.android.files.viewer.text.isTextEditorType
+import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
 import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.libarchive.ArchiveException
 
@@ -1776,7 +1777,7 @@ class OpenFileJob(
                             initialIntents += Intent(it)
                                 .setClass(service, TextEditorInternalActivity::class.java)
                         }
-                        it.withChooser(*initialIntents.toTypedArray())
+                        it.withChooser(*initialIntents.toTypedArray()).withoutExportedTextEditor(service)
                     } else {
                         it
                     }

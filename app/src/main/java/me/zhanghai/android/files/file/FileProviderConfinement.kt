@@ -15,7 +15,7 @@ import java.net.URI
  */
 internal object FileProviderConfinement {
     // Remote file systems that Ordo itself can share through the provider; they never touch the local disk.
-    private val REMOTE_SCHEMES = setOf("smb", "sftp", "ftp", "ftps", "ftpes")
+    private val REMOTE_SCHEMES = setOf("smb", "sftp", "ftp", "ftps", "ftpes", "dav", "davs")
 
     /**
      * [uriPath] is `Uri.getPath()` of the request (decoded once). Returns the embedded URI, or null when the

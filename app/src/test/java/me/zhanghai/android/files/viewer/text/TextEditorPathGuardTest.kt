@@ -42,7 +42,7 @@ class TextEditorPathGuardTest {
         assertNull(
             allowExternalTextEditorTarget(
                 "content://other.app/document/42", roots, ownAuthorities, emptySet(),
-                canonicalize = { it }
+                isTrash = { false }, canonicalize = { it }
             )
         )
         assertFalse(accepted("content://other.app/document/42")!!.writable)
@@ -52,50 +52,22 @@ class TextEditorPathGuardTest {
     }
 
     @Test
-    fun contentRulesRequireTheLaunchingGrantAndRejectOrdoOrPersistedAccess() {
+    fun contentRulesRequireTheLaunchingGrantAndRejectOrdo() {
         data class Case(
             val name: String,
             val uri: String,
             val readGranted: Boolean = true,
-            val persistedUris: List<String> = emptyList(),
             val accepted: Boolean
         )
-        val tree = "content://other.app/tree/primary%3ANotes"
         val cases = listOf(
             Case("launch read grant", "content://other.app/document/42", accepted = true),
             Case(
+                "a file in a folder Ordo holds a tree for",
+                "content://other.app/document/primary%3ANotes%2Fnote.txt", accepted = true
+            ),
+            Case(
                 "missing launch read grant", "content://other.app/document/42",
                 readGranted = false, accepted = false
-            ),
-            Case(
-                "exact persisted document", "content://other.app/document/42",
-                persistedUris = listOf("content://other.app/document/42"), accepted = false
-            ),
-            Case(
-                "persisted tree descendant",
-                "content://other.app/document/primary%3ANotes%2Fnote.txt",
-                persistedUris = listOf(tree), accepted = false
-            ),
-            Case(
-                "unrelated persisted tree", "content://other.app/document/primary%3AElsewhere%2Fn",
-                persistedUris = listOf(tree), accepted = true
-            ),
-            Case(
-                "persisted document is not a tree",
-                "content://other.app/document/primary%3ANotes%2Fnote.txt",
-                persistedUris = listOf("content://other.app/document/primary%3ANotes"),
-                accepted = true
-            ),
-            Case(
-                "persisted tree with a user id",
-                "content://other.app/document/primary%3ANotes%2Fnote.txt",
-                persistedUris = listOf("content://7@other.app/tree/primary%3ANotes"),
-                accepted = false
-            ),
-            Case(
-                "persisted tree and document form",
-                "content://other.app/tree/primary%3ANotes/document/primary%3ANotes%2Fa.txt",
-                persistedUris = listOf(tree), accepted = false
             ),
             Case(
                 "Ordo package prefix", "content://com.beko2210.ordo.future/document/42",
@@ -107,10 +79,7 @@ class TextEditorPathGuardTest {
             )
         )
         for (case in cases) {
-            val result = accepted(
-                case.uri, contentReadGranted = case.readGranted,
-                persistedUris = case.persistedUris
-            )
+            val result = accepted(case.uri, contentReadGranted = case.readGranted)
             assertEquals(case.name, case.accepted, result != null)
         }
     }
@@ -186,6 +155,24 @@ class TextEditorPathGuardTest {
     }
 
     @Test
+    fun externalFileTargetsAreReadOnlyAndNeverInTheTrash() {
+        val note = accepted("file:///storage/emulated/10/Download/note.txt")!!
+        assertFalse(note.writable)
+        assertNull(accepted("file:///storage/emulated/10/.OrdoTrash/files/note.txt"))
+    }
+
+    @Test
+    fun encodingKeepsEscapesAndQuotesOnlyIllegalCharacters() {
+        assertEquals(
+            "/document/primary%3ANotes%2FMy%20Notes%20%5B1%5D.txt",
+            encodeIllegalUriCharacters("/document/primary%3ANotes%2FMy Notes [1].txt")
+        )
+        assertEquals("a%2Fb%25zz%C3%A4", encodeIllegalUriCharacters("a%2Fb%zzä"))
+        assertEquals("q=a%20b&x=%7B", encodeIllegalUriCharacters("q=a b&x={"))
+        URI("content://other.app" + encodeIllegalUriCharacters("/d/a b%2Fc[1]"))
+    }
+
+    @Test
     fun canonicalPathMustRemainInsideAnAllowedVolume() {
         assertNull(accepted("file:///storage/emulated/10/link") { "/data/user/10/secret" })
         assertNull(accepted("file:///storage/emulated/10/link") { null })
@@ -219,11 +206,11 @@ class TextEditorPathGuardTest {
         storageRoots: List<String> = roots,
         contentReadGranted: Boolean = true,
         contentWriteGranted: Boolean = false,
-        persistedUris: List<String> = emptyList(),
+        isTrash: (String) -> Boolean = { "/.OrdoTrash/" in it },
         canonicalize: (String) -> String? = { File(it).toPath().normalize().toString() }
     ): ExternalTextEditorTarget? =
         allowExternalTextEditorTarget(
             value, storageRoots, ownAuthorities, setOf("com.beko2210.ordo"),
-            contentReadGranted, contentWriteGranted, persistedUris, canonicalize
+            contentReadGranted, contentWriteGranted, isTrash, canonicalize
         )
 }

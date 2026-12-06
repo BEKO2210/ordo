@@ -35,6 +35,8 @@ check_or_abort "a foreign shared path opens in the text editor" wait_on viewer.t
 guard
 check_or_abort "the editor shows its text field" ui wait textEdit 8
 check "the shared file text is shown" ui has "$MARKER"
+no_save() { ! ui has action_save; }
+check "a foreign file:// opens read-only, without a save action" no_save
 
 a shell am force-stop "$PKG"
 finish

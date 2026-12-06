@@ -19,6 +19,7 @@ import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.content.isContentPath
 import me.zhanghai.android.files.provider.document.documentTreeUri
 import me.zhanghai.android.files.provider.document.isDocumentPath
+import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.viewer.image.canonicalizeAbsolutePath
 import me.zhanghai.android.files.viewer.image.normalizeAbsolutePath
 import me.zhanghai.android.files.viewer.image.stripProcRoot
@@ -46,7 +47,7 @@ internal object AppPrivateStorage {
     /** Process memory, environment and descriptors (`/proc`), kernel and device nodes: never for another app. */
     fun isSystemPath(path: String): Boolean = SYSTEM_ROOTS.any { isInside(path, it) }
 
-    private val SYSTEM_ROOTS = listOf("/proc", "/sys", "/dev")
+    private val SYSTEM_ROOTS = listOf("/proc", "/sys", "/dev", "/data_mirror")
 
     /**
      * Whether [path] (a name on the local disk, as the system opens it) lies in private storage or in a system
@@ -97,6 +98,15 @@ internal object AppPrivateStorage {
     }
 
     private val EXTERNAL_KINDS = setOf("data", "obb", "media")
+
+    /** The trash folder, or any `Android/data|obb|media` folder: not for a start folder another app names. */
+    fun isTrashOrAppSpecific(path: String): Boolean {
+        val segments = path.split('/')
+        return segments.any { it.equals(Trash.DIRECTORY_NAME, ignoreCase = true) } ||
+            segments.dropLast(1).withIndex().any { (index, segment) ->
+                segment.equals("Android", ignoreCase = true) && segments[index + 1].lowercase() in EXTERNAL_KINDS
+            }
+    }
 
     /** Paths from ApplicationInfo only: the Context accessors may create directories. */
     fun dataRoots(context: Context): List<String> {
@@ -187,8 +197,8 @@ internal fun Context.ownProviderAuthorities(): List<String>? = try {
 /**
  * [uri] is from an intent of another app. Ordo opens it with its own identity, so it is refused when it is a private
  * file or one of Ordo's own providers. Ordo's file provider is refused as well, unless [allowOpenCache]: then only
- * for a plain local file that is not private or is inside `open_cache` (the archive Ordo itself handed to the
- * extract entry; no saved server, no other cache file).
+ * for a plain local file inside `open_cache` (the archive Ordo itself handed to the extract entry; no saved
+ * server, no other file).
  */
 internal fun Context.appPrivateUriRejected(uri: String?, allowOpenCache: Boolean = false): Boolean {
     val names = listOf(packageName, BuildConfig.APPLICATION_ID).distinct()
@@ -208,17 +218,29 @@ private fun Context.fileProviderTargetRejected(uriPath: String?): Boolean {
     } catch (e: RuntimeException) {
         return true
     }
-    if (!isAppPrivatePath(path)) return false
     return !path.isLinuxPath || !AppPrivateStorage.isInsideOpenCache(path.toString(), AppPrivateStorage.openCache(this))
 }
 
 /**
- * A start folder from another app's intent: the local disk outside private storage, or a document of another app.
+ * A start folder from another app's intent: the local disk outside private storage, the trash and other apps'
+ * `Android/data|obb|media`, or a document of another app.
  * Not a saved server (smb, sftp, ftp, webdav), not Ordo's own providers.
  */
 internal fun Context.foreignStartPathRejected(path: Path): Boolean {
     val base = if (path.isArchivePath) path.archiveFile else path
-    if (base.isLinuxPath) return isAppPrivatePath(base)
+    if (base.isLinuxPath) {
+        val name = base.toString()
+        val oldPolicy = StrictMode.allowThreadDiskReads()
+        val resolved = try {
+            File(name).canonicalPath
+        } catch (e: Exception) {
+            return true
+        } finally {
+            StrictMode.setThreadPolicy(oldPolicy)
+        }
+        return isAppPrivatePath(base) || AppPrivateStorage.isTrashOrAppSpecific(normalizeAbsolutePath(name)) ||
+            AppPrivateStorage.isTrashOrAppSpecific(resolved)
+    }
     val authority = try {
         when {
             base.isContentPath -> base.toUri().authority

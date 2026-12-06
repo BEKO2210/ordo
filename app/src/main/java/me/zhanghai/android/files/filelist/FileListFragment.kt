@@ -173,6 +173,7 @@ import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.isTextEditorType
+import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
 
 class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
     ConfirmReplaceFileDialogFragment.Listener, OpenApkDialogFragment.Listener,
@@ -763,6 +764,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateViewSortMenuItems()
         updateSelectAllMenuItem()
         updateShowHiddenFilesMenuItem()
+        menu.findItem(R.id.action_create_shortcut)?.isVisible =
+            folderShortcutAvailable(currentPath.isLinuxPath, true, Build.VERSION.SDK_INT)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -1859,12 +1862,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 }
                 .let {
                     if (withChooser) {
-                        it.withChooser(
+                        val initialIntents = mutableListOf(
                             EditFileActivity::class.createIntent()
                                 .putArgs(EditFileActivity.Args(path, mimeType)),
                             OpenFileAsDialogActivity::class.createIntent()
                                 .putArgs(OpenFileAsDialogFragment.Args(path))
                         )
+                        if (mimeType.isTextEditorType()) {
+                            initialIntents += Intent(it)
+                                .setClass(requireContext(), TextEditorInternalActivity::class.java)
+                        }
+                        it.withChooser(*initialIntents.toTypedArray())
+                            .withoutExportedTextEditor(requireContext())
                     } else {
                         it
                     }
