@@ -83,6 +83,8 @@ class MiniPlayer(
     private var hiding = false
     private var closing = false
 
+    private val resumeNotice = ResumeNotice(context, { views.root }, { views.root.takeIf { it.isShown } })
+
     private val progressUpdater = object : Runnable {
         override fun run() {
             updateProgress()
@@ -129,7 +131,10 @@ class MiniPlayer(
     private fun connect() {
         val future = MediaController.Builder(
             context, SessionToken(context, ComponentName(context, AudioPlaybackService::class.java))
-        ).buildAsync()
+        ).setListener(object : MediaController.Listener {
+            override fun onExtrasChanged(controller: MediaController, extras: Bundle) =
+                resumeNotice.show(controller, extras)
+        }).buildAsync()
         controllerFuture = future
         future.addListener({
             if (controllerFuture !== future) return@addListener
@@ -142,6 +147,7 @@ class MiniPlayer(
             }
             controller = newController
             newController.addListener(playerListener)
+            resumeNotice.show(newController, newController.sessionExtras)
             update()
         }, ContextCompat.getMainExecutor(context))
     }

@@ -236,6 +236,10 @@ cell "Video-Gerätetests erkennen Beta und vollständige Raumklangtexte (#262)" 
     "python3 -m unittest e2e.test_scripts.BuildAndSurroundChecks" \
     "Paketflag-Prüfung teilen, Isolation ohne Debug sauber überspringen, vollständige gültige deutsche und englische Notiztexte prüfen. Die Hosttests benutzen nur nachgebildete Ausgaben, keine Geräte."
 
+cell "Hörbücher und Podcasts behalten ihre Position je Datei (#271)" \
+    "test -f $TESTS/player/LongFormPositionStoreTest.kt && test -f e2e/music-audiobook-position.sh && grep -q LongFormPositionStore app/src/main/java/me/zhanghai/android/files/player/AudioPlaybackService.kt" \
+    "Jede Hörbuch- oder Podcast-Datei (von Android markiert oder ab 20 Minuten) macht nach anderer Wiedergabe, Neustart und Reboot dort weiter, wo sie stand, mit „Weiter bei …“ und „Von vorn“. Lieder beginnen vorn, das automatische Weiterrücken beginnt vorn, „Abspielen“ auf einem Buch macht bei der zuletzt gespielten Datei weiter. Gerätetest: e2e/music-audiobook-position.sh."
+
 # ---- The release cycle: opens again after every release, for ever -----------------------------------------------
 LAST=$($TAG 'refs/tags/v[0-9]*' | sed -n 's|.*refs/tags/v\([0-9.]*\)$|\1|p' | sort -V | tail -1)
 if [ -n "$LAST" ]; then

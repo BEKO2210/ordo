@@ -31,14 +31,18 @@ suspend fun queryMusic(context: Context): List<MusicSong> {
     return queryMusicBlocking(context) { coroutineContext.ensureActive() }
 }
 
-/** For executor callers that do not have a coroutine to cancel. */
-internal fun queryMusicBlocking(context: Context, ensureActive: () -> Unit = {}): List<MusicSong> {
-    ensureActive()
-    val volumes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+// SD cards have volume names of their own on Android 10+.
+private fun musicVolumes(context: Context): Set<String> =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         MediaStore.getExternalVolumeNames(context).ifEmpty { setOf(MediaStore.VOLUME_EXTERNAL) }
     } else {
         setOf("external")
     }
+
+/** For executor callers that do not have a coroutine to cancel. */
+internal fun queryMusicBlocking(context: Context, ensureActive: () -> Unit = {}): List<MusicSong> {
+    ensureActive()
+    val volumes = musicVolumes(context)
     val projection = arrayOf(
         MediaStore.Audio.Media.DATA,
         MediaStore.Audio.Media.TITLE,
@@ -53,6 +57,7 @@ internal fun queryMusicBlocking(context: Context, ensureActive: () -> Unit = {})
         MediaStore.Audio.Media.DATE_MODIFIED,
         MediaStore.Audio.Media.SIZE
     ) + if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) arrayOf(MediaStore.Audio.Media.GENRE) else emptyArray()
+    val flagColumns = longFormColumns(Build.VERSION.SDK_INT)
     val mediaStoreSongs = volumes.flatMap { volume ->
         // Coil loads an album's cover from its MediaStore album URI (API 29+) or the old albumart URI.
         val artBase = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -62,7 +67,7 @@ internal fun queryMusicBlocking(context: Context, ensureActive: () -> Unit = {})
         }
         try {
             context.contentResolver.query(
-                MediaStore.Audio.Media.getContentUri(volume), projection, musicSelection(Build.VERSION.SDK_INT),
+                MediaStore.Audio.Media.getContentUri(volume), projection + flagColumns, musicSelection(Build.VERSION.SDK_INT),
                 null, null
             )?.use { cursor ->
                 buildList {
@@ -87,7 +92,10 @@ internal fun queryMusicBlocking(context: Context, ensureActive: () -> Unit = {})
                                 // MediaStore counts both in seconds.
                                 dateAddedMs = cursor.getLong(9) * 1000,
                                 dateModifiedMs = cursor.getLong(10) * 1000,
-                                sizeBytes = cursor.getLong(11)
+                                sizeBytes = cursor.getLong(11),
+                                markedLongForm = flagColumns.any { column ->
+                                    cursor.getColumnIndex(column).let { it >= 0 && cursor.getInt(it) != 0 }
+                                }
                             )
                         )
                     }
@@ -238,6 +246,28 @@ internal fun musicSelection(sdkInt: Int): String {
     }
     return columns.joinToString(" OR ", prefix = "(", postfix = ")") { "$it != 0" }
 }
+
+/** The columns Android marks audiobooks and podcasts with. */
+internal fun longFormColumns(sdkInt: Int): Array<String> = buildList {
+    if (sdkInt >= Build.VERSION_CODES.Q) add(MediaStore.Audio.Media.IS_AUDIOBOOK)
+    add(MediaStore.Audio.Media.IS_PODCAST)
+}.toTypedArray()
+
+/** Whether MediaStore marks the file at [path] as an audiobook or a podcast; blocking, for an executor. */
+internal fun isMarkedLongFormBlocking(context: Context, path: String): Boolean =
+    try {
+        val columns = longFormColumns(Build.VERSION.SDK_INT)
+        musicVolumes(context).any { volume ->
+            context.contentResolver.query(
+                MediaStore.Audio.Media.getContentUri(volume), columns, "${MediaStore.Audio.Media.DATA} = ?",
+                arrayOf(path), null
+            )?.use { cursor ->
+                cursor.moveToFirst() && columns.indices.any { cursor.getInt(it) != 0 }
+            } ?: false
+        }
+    } catch (e: Exception) {
+        false
+    }
 
 // The file's own time has milliseconds; MediaStore's counts seconds, so two edits within one second stay apart.
 internal fun MusicSong.withFileTimes(fileModifiedMs: Long): MusicSong =

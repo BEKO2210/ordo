@@ -1129,6 +1129,8 @@
     <string name="audio_player_external_refused">Ordo plays only shared audio from other apps.</string>
     <string name="audio_player_error">This song couldn’t be played.</string>
     <string name="audio_player_connection_error">The player couldn’t be opened.</string>
+    <string name="music_resume_notice">Continues at %1$s</string>
+    <string name="music_resume_from_start">From the beginning</string>
     <string name="pref_key_audio_player_sound_settings" translatable="false">audio_player_sound_settings</string>
     <string name="pref_default_value_audio_player_sound_settings" translatable="false">{}</string>
     <string name="audio_sound_title">Sound</string>
