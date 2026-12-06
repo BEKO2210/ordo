@@ -127,9 +127,14 @@ class TrashFragment : Fragment() {
         if (entries.isEmpty()) {
             return
         }
+        var handled = false
         MaterialAlertDialogBuilder(requireContext())
             .setMessage(requireContext().getQuantityString(messageRes, entries.size, entries.size))
             .setPositiveButton(R.string.trash_delete_permanently_action) { _, _ ->
+                if (handled) {
+                    return@setPositiveButton
+                }
+                handled = true
                 val paths = entries.flatMap {
                     listOf(Paths.get(it.file.path), Paths.get(it.infoFile.path))
                 }

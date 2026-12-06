@@ -118,6 +118,7 @@
         android:layout_marginEnd="@dimen/space_item"
         android:padding="@dimen/touch_target_icon_padding"
         android:background="@null"
+        android:contentDescription="@string/abc_action_menu_overflow_description"
         android:foreground="@drawable/selectable_item_background_oval"
         android:src="@drawable/more_vertical_icon_white_24dp"
         app:tint="?colorControlNormal" />

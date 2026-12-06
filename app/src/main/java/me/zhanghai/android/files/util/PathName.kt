@@ -76,4 +76,6 @@ fun String.asFileNameOrNull(): FileName? = if (isValidFileName) FileName(this) e
 
 private val String.isValidFileName: Boolean
     get() = isNotEmpty() && this != "." && this != ".." && !contains('\u0000') &&
-        !contains(PathName.SEPARATOR)
+        !contains(PathName.SEPARATOR) && toByteArray(Charsets.UTF_8).size <= FILE_NAME_MAX_BYTES
+
+private const val FILE_NAME_MAX_BYTES = 255
