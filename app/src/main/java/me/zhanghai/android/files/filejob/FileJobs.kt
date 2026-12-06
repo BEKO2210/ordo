@@ -32,7 +32,6 @@ import java.io.InputStream
 import java.io.InterruptedIOException
 import java.nio.channels.Channels
 import java.nio.charset.StandardCharsets
-import java.util.UUID
 import java8.nio.channels.FileChannel
 import java8.nio.file.CopyOption
 import java8.nio.file.DirectoryIteratorException
