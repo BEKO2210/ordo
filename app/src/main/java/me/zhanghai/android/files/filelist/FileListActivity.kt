@@ -29,7 +29,7 @@ class FileListActivity : AppActivity() {
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
         if (savedInstanceState == null) {
-            fragment = FileListFragment().putArgs(FileListFragment.Args(intent))
+            fragment = FileListFragment().putArgs(FileListFragment.Args(FileListOrigin.admit(intent)))
             supportFragmentManager.commit { add(android.R.id.content, fragment) }
         } else {
             fragment = supportFragmentManager.findFragmentById(android.R.id.content)
@@ -49,6 +49,13 @@ class FileListActivity : AppActivity() {
             own(FileListActivity::class.createIntent())
                 .setAction(Intent.ACTION_VIEW)
                 .apply { extraPath = path }
+
+        /**
+         * For intents that leave the process (launcher shortcut, PendingIntent): the not exported
+         * [FileListLaunchActivity] makes the stamp when it runs, so nothing in the intent can be reused.
+         */
+        fun createLaunchIntent(path: Path): Intent =
+            FileListLaunchActivity::class.createIntent().apply { extraPath = path }
 
         /** Opens the containing folder and asks its normal file list to reveal and select [path]. */
         fun createShowInFolderIntent(path: Path): Intent =

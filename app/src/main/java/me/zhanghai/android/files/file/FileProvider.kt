@@ -227,22 +227,23 @@ class FileProvider : ContentProvider() {
 
     /**
      * The check in [requestedPath] ran on a name; another app that can change a directory may swap it for a symlink
-     * before the open. So the open never follows a symlink in the last name when it can write, it never truncates
-     * before the check (O_TRUNC is applied afterwards), and the file that was really opened is checked by the
+     * before the open. So the open never follows a symlink in the last name when it can write, it never creates a file,
+     * it never truncates before the check (O_TRUNC is applied afterwards), and the file that was really opened is checked by the
      * descriptor, which no swap can change.
      */
     private fun openLocal(path: String, modeBits: Int): ParcelFileDescriptor {
         require(!modeBits.hasBits(ParcelFileDescriptor.MODE_APPEND)) { "mode $modeBits" }
         val write = modeBits.hasBits(ParcelFileDescriptor.MODE_WRITE_ONLY) ||
             modeBits.hasBits(ParcelFileDescriptor.MODE_READ_WRITE)
-        val create = modeBits.hasBits(ParcelFileDescriptor.MODE_CREATE)
         var flags = when {
             modeBits.hasBits(ParcelFileDescriptor.MODE_READ_WRITE) -> OsConstants.O_RDWR
             write -> OsConstants.O_WRONLY
             else -> OsConstants.O_RDONLY
         } or OsConstants.O_CLOEXEC
-        if (create) flags = flags or OsConstants.O_CREAT
-        if (write || create) flags = flags or OsConstants.O_NOFOLLOW
+        // Never O_CREAT: Ordo only shares files that exist, and a create in a directory swapped after the check
+        // would leave a file behind that the descriptor check can only refuse, not undo. parseMode() turns "w"
+        // and "rw" into create modes too, so they open the existing file or fail.
+        if (write) flags = flags or OsConstants.O_NOFOLLOW
         val descriptor = try {
             val fd = Os.open(path, flags, 0x180)
             try {

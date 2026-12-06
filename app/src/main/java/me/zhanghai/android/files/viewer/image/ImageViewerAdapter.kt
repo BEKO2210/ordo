@@ -5,7 +5,9 @@
 
 package me.zhanghai.android.files.viewer.image
 
+import android.content.Context
 import android.graphics.BitmapFactory
+import android.net.Uri
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
@@ -30,10 +32,14 @@ import okio.buffer
 import okio.source
 import me.zhanghai.android.files.coil.fadeIn
 import me.zhanghai.android.files.databinding.ImageViewerItemBinding
+import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.filejob.OPEN_CACHE_MAX_AGE_MILLIS
+import me.zhanghai.android.files.filejob.deleteStaleCacheEntries
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.readAttributes
@@ -42,6 +48,8 @@ import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.shortAnimTime
+import java.io.File
+import java.util.UUID
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -61,6 +69,8 @@ class ImageViewerAdapter(
         val path = getItem(position)
         val binding = holder.binding
         holder.loadJob?.cancel()
+        holder.cacheCopy?.deleteRecursively()
+        holder.cacheCopy = null
         // The path the view is showing. A late read must not paint the previous file into this holder.
         binding.root.tag = path
         binding.image.setOnPhotoTapListener { view, _, _ -> listener(view) }
@@ -77,6 +87,8 @@ class ImageViewerAdapter(
         binding.root.tag = null
         binding.image.dispose()
         binding.largeImage.recycle()
+        holder.cacheCopy?.deleteRecursively()
+        holder.cacheCopy = null
     }
 
     private fun loadImage(holder: ViewHolder, path: Path) {
@@ -96,7 +108,7 @@ class ImageViewerAdapter(
                 return@launch
             }
             if (binding.root.tag != path) return@launch
-            loadImageWithInfo(binding, path, imageInfo)
+            loadImageWithInfo(holder, binding, path, imageInfo)
         }
     }
 
@@ -137,6 +149,7 @@ class ImageViewerAdapter(
     }
 
     private fun loadImageWithInfo(
+        holder: ViewHolder,
         binding: ImageViewerItemBinding,
         path: Path,
         imageInfo: ImageInfo
@@ -179,7 +192,28 @@ class ImageViewerAdapter(
                         showError(binding, e)
                     }
                 })
-                setImageRestoringSavedState(ImageSource.uri(path.fileProviderUri))
+                if (path.isArchivePath) {
+                    // The provider refuses archive entries: show a copy from the open cache instead.
+                    holder.loadJob = lifecycleOwner.lifecycleScope.launch {
+                        val copy = try {
+                            withContext(Dispatchers.IO) { path.copyToOpenCache(context) }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                            if (binding.root.tag == path) showError(binding, e)
+                            return@launch
+                        }
+                        if (binding.root.tag != path) {
+                            copy.parentFile?.deleteRecursively()
+                            return@launch
+                        }
+                        holder.cacheCopy = copy.parentFile
+                        setImageRestoringSavedState(ImageSource.uri(Uri.fromFile(copy)))
+                    }
+                } else {
+                    setImageRestoringSavedState(ImageSource.uri(path.fileProviderUri))
+                }
             }
         }
     }
@@ -207,8 +241,26 @@ class ImageViewerAdapter(
         binding.largeImage.isVisible = false
     }
 
+    /** Copies an archive entry into its own folder in the open cache (swept with it) and returns the copy. */
+    private fun Path.copyToOpenCache(context: Context): File {
+        val openCache = File(context.cacheDir, AppPrivateStorage.OPEN_CACHE_DIRECTORY)
+        deleteStaleCacheEntries(openCache, System.currentTimeMillis(), OPEN_CACHE_MAX_AGE_MILLIS)
+        val folder = File(openCache, "viewer-" + UUID.randomUUID())
+        try {
+            folder.mkdirs()
+            val name = fileName.toString().replace('/', '_').ifEmpty { "image" }
+            val copy = File(folder, name)
+            copy.outputStream().use { output -> newInputStream().use { it.copyTo(output) } }
+            return copy
+        } catch (e: Exception) {
+            folder.deleteRecursively()
+            throw e
+        }
+    }
+
     class ViewHolder(val binding: ImageViewerItemBinding) : RecyclerView.ViewHolder(binding.root) {
         var loadJob: Job? = null
+        var cacheCopy: File? = null
     }
 
     private class ImageInfo(

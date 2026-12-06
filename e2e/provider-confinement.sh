@@ -113,6 +113,23 @@ sleep 1
 check "the picker does not start inside /proc/self" not_private_or_proc
 a shell am force-stop "$PKG"
 
+# A forged stamp does not make a start Ordo's own, and the shortcut trampoline is not reachable for the shell.
+forged_view_at() {
+    a shell am start -W -a android.intent.action.VIEW -t inode/directory \
+        -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" \
+        --es "$PKG.extra.PATH_URI" "file://$1" --es me.zhanghai.android.files.extra.OWN_START forged >/dev/null 2>&1
+}
+forged_view_at "$PRIVATE"
+check_or_abort "a view with a forged stamp opens the list" list_open
+sleep 1
+check "a view with a forged stamp does not open inside Ordo's data folder" not_private_or_proc
+a shell am force-stop "$PKG"
+launch_out=$(a shell am start -W -n "$PKG/me.zhanghai.android.files.filelist.FileListLaunchActivity" \
+    --es "$PKG.extra.PATH_URI" "file://$DIR" 2>&1)
+refused() { echo "$launch_out" | grep -qi "not exported\|Permission Denial"; }
+check "the shortcut trampoline refuses a start from the shell" refused
+a shell am force-stop "$PKG"
+
 open_file() {
     a shell am start -W -n "$PKG/me.zhanghai.android.files.filelist.OpenFileActivity" \
         -a me.zhanghai.android.files.intent.action.OPEN_FILE -t "$2" --es "$PKG.extra.PATH_URI" "file://$1" >/dev/null 2>&1

@@ -133,6 +133,7 @@ import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
+import me.zhanghai.android.files.util.createSendStreamIntent
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.getQuantityString
@@ -1775,7 +1776,7 @@ class OpenFileJob(
 private val FileJob.cacheDirectory: File
     get() = service.cacheDir
 
-private const val OPEN_CACHE_MAX_AGE_MILLIS = 60 * 60 * 1000L
+internal const val OPEN_CACHE_MAX_AGE_MILLIS = 60 * 60 * 1000L
 
 internal fun deleteStaleCacheEntries(directory: File, now: Long, maxAgeMillis: Long) {
     directory.listFiles()?.forEach {
@@ -1792,6 +1793,16 @@ private fun FileJob.open(
     @StringRes notificationTextRes: Int,
     intentCreator: (Path) -> Intent
 ) {
+    val targetFile = copyToOpenCache(file, null) ?: return
+    BackgroundActivityStarter.startActivity(
+        intentCreator(targetFile), getString(notificationTitleFormatRes, getTargetFileName(file)),
+        getString(notificationTextRes), service
+    )
+}
+
+/** Copies [file] into the open cache (in [subDirectory] when given) and returns the copy, or null if cancelled. */
+@Throws(IOException::class)
+private fun FileJob.copyToOpenCache(file: Path, subDirectory: String?): Path? {
     val isExtract = file.isArchivePath
     val scanInfo = scan(
         file, if (isExtract) {
@@ -1802,20 +1813,34 @@ private fun FileJob.open(
     )
     val openCache = File(cacheDirectory, AppPrivateStorage.OPEN_CACHE_DIRECTORY)
     deleteStaleCacheEntries(openCache, System.currentTimeMillis(), OPEN_CACHE_MAX_AGE_MILLIS)
-    val cacheDirectory = Paths.get(openCache.path)
+    val cacheDirectory = Paths.get((subDirectory?.let { File(openCache, it) } ?: openCache).path)
     cacheDirectory.createDirectories()
     val targetFileName = getTargetFileName(file)
     val targetFile = cacheDirectory.resolveForeign(targetFileName)
     val transferInfo = TransferInfo(scanInfo, cacheDirectory)
     val actionAllInfo = ActionAllInfo(replace = true)
     val copied = copy(file, targetFile, isExtract, transferInfo, actionAllInfo)
-    if (!copied) {
-        return
+    return if (copied) targetFile else null
+}
+
+/**
+ * Shares files. The provider refuses archive entries, so those are copied to the open cache first and the copy is
+ * shared. Each file gets its own sub folder there: entries from different archives can have the same name.
+ */
+class ShareFileJob(
+    private val files: List<Path>,
+    private val mimeTypes: List<MimeType>
+) : FileJob() {
+    override fun run() {
+        val shared = files.mapIndexed { index, file ->
+            if (file.isArchivePath) copyToOpenCache(file, index.toString()) ?: return else file
+        }
+        val intent = shared.map { it.fileProviderUri }.createSendStreamIntent(mimeTypes).withChooser()
+        BackgroundActivityStarter.startActivity(
+            intent, getString(R.string.file_share_from_background_title_format, getTargetFileName(files.first())),
+            getString(R.string.file_share_from_background_text), service
+        )
     }
-    BackgroundActivityStarter.startActivity(
-        intentCreator(targetFile), getString(notificationTitleFormatRes, targetFileName),
-        getString(notificationTextRes), service
-    )
 }
 
 class RenameFileJob(private val path: Path, private val newName: String) : FileJob() {

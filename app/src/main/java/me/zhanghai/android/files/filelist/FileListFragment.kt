@@ -1955,6 +1955,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun shareFiles(paths: List<Path>, mimeTypes: List<MimeType>) {
+        // The provider refuses archive entries: a job copies them to the open cache and shares the copy.
+        if (paths.any { it.isArchivePath }) {
+            FileJobService.share(paths, mimeTypes, requireContext())
+            return
+        }
         val uris = paths.map { it.fileProviderUri }
         val intent = uris.createSendStreamIntent(mimeTypes)
             .withChooser()
@@ -1993,7 +1998,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             .setShortLabel(path.name)
             .setIntent(
                 if (isDirectory) {
-                    FileListActivity.createViewIntent(path)
+                    // The shortcut leaves the process: it must not carry a stamp, see FileListOrigin.
+                    FileListActivity.createLaunchIntent(path)
+                        .setAction(Intent.ACTION_VIEW)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 } else {
                     OpenFileActivity.createIntent(path, mimeType)
