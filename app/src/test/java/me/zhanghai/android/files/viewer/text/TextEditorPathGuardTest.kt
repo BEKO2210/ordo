@@ -213,13 +213,14 @@ class TextEditorPathGuardTest {
         assertFalse("text/csv".asMimeType().isTextEditorType())
     }
 
+    // canonicalize last, so a trailing lambda in the tests reaches it.
     private fun accepted(
         value: String,
-        canonicalize: (String) -> String? = { File(it).toPath().normalize().toString() },
         storageRoots: List<String> = roots,
         contentReadGranted: Boolean = true,
         contentWriteGranted: Boolean = false,
-        persistedUris: List<String> = emptyList()
+        persistedUris: List<String> = emptyList(),
+        canonicalize: (String) -> String? = { File(it).toPath().normalize().toString() }
     ): ExternalTextEditorTarget? =
         allowExternalTextEditorTarget(
             value, storageRoots, ownAuthorities, setOf("com.beko2210.ordo"),
