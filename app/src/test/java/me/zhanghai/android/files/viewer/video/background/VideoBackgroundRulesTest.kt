@@ -35,6 +35,13 @@ class VideoBackgroundRulesTest {
     }
 
     @Test
+    fun aPipWindowIsDismissedOnlyAfterItWasUsedAndIsGone() {
+        assertTrue(VideoBackgroundRules.dismissedPip(wasInPip = true, inPip = false))
+        assertFalse(VideoBackgroundRules.dismissedPip(wasInPip = true, inPip = true))
+        assertFalse(VideoBackgroundRules.dismissedPip(wasInPip = false, inPip = false))
+    }
+
+    @Test
     fun pipAspectFollowsTheVideoWithinAndroidsLimits() {
         assertEquals(1920 to 1080, VideoBackgroundRules.pipAspect(1920, 1080, 1f))
         assertEquals(1080 to 1920, VideoBackgroundRules.pipAspect(1080, 1920, 1f))

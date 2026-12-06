@@ -264,6 +264,11 @@ class VideoBackgroundController(
 
     /** From the activity's onStop: true when the video keeps playing as sound only, false when it should pause. */
     fun onStop(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            VideoBackgroundRules.dismissedPip(pipUsed, activity.isInPictureInPictureMode)) {
+            player.stop()
+            activity.finish()
+        }
         val keep = VideoBackgroundRules.keepsPlaying(
             VideoBackgroundPrefs.BACKGROUND.valueCompat, player.isPlaying, pipUsed, activity.isFinishing, vault
         )
@@ -282,6 +287,8 @@ class VideoBackgroundController(
         }
     }
 
+    fun onMultiWindowModeChanged() = updateBackCallback()
+
     fun enterPip(): Boolean {
         if (!pipSupported || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
         // The user may have switched picture-in-picture off for Ordo in the system settings.
@@ -298,8 +305,11 @@ class VideoBackgroundController(
             val child = root.getChildAt(index)
             if (child !== binding.playerView) child.clipBounds = if (inPip) Rect() else null
         }
-        // The window was closed, not expanded: the video pauses (onStop may come before or after this).
-        if (!inPip && !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) player.pause()
+        // The window was closed, not expanded: end its activity (onStop may come before or after this).
+        if (!inPip && !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            player.stop()
+            activity.finish()
+        }
     }
 
     fun release() {

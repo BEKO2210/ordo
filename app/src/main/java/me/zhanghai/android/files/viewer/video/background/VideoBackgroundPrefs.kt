@@ -32,7 +32,7 @@ object VideoBackgroundRules {
 
     /**
      * On leaving the screen: only "Sound only" keeps a playing video going. Closing it, or closing its
-     * picture-in-picture window, always pauses. A Tresor video never outlives its screen.
+     * picture-in-picture window, always ends it. A Tresor video never outlives its screen.
      */
     fun keepsPlaying(
         setting: String, playing: Boolean, wasInPip: Boolean, finishing: Boolean, vault: Boolean = false
@@ -40,6 +40,9 @@ object VideoBackgroundRules {
 
     /** Home while playing goes to picture-in-picture when the device can and the setting is on. */
     fun entersPip(enabled: Boolean, supported: Boolean, playing: Boolean): Boolean = enabled && supported && playing
+
+    /** A window that was in picture-in-picture and is no longer there was dismissed. */
+    fun dismissedPip(wasInPip: Boolean, inPip: Boolean): Boolean = wasInPip && !inPip
 
     /** Why picture-in-picture cannot be used on this device, for the "on Back" switch. */
     enum class PipAvailability { AVAILABLE, UNSUPPORTED, DISABLED_FOR_APP }

@@ -672,7 +672,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         } else {
             getString(R.string.music_shuffle)
         }
-        actions.play.setOnClickListener { play(shownSongs, bookStartIndex()) }
+        actions.play.setOnClickListener { playShownSongs() }
         actions.shuffle.setOnClickListener { play(MusicLibrary.shuffled(shownSongs), 0) }
         if (!fit) return
         val icons = listOf(
@@ -1100,17 +1100,24 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
      * "Play" on an album or folder page of mostly audiobook or podcast files starts at the file played last (the
      * next one when that was finished); anything else starts at the first file.
      */
-    private fun bookStartIndex(): Int {
+    private fun playShownSongs() {
+        val songs = shownSongs
+        lifecycleScope.launch { play(songs, bookStartIndex(songs)) }
+    }
+
+    private suspend fun bookStartIndex(songs: List<MusicSong>): Int {
         if (shownGroup == null || (tab != TAB_ALBUMS && tab != TAB_FOLDERS)) return 0
-        if (!LongFormPositionStore.isMostlyLongForm(shownSongs.map { it.markedLongForm to it.durationMs })) return 0
+        if (!LongFormPositionStore.isMostlyLongForm(songs.map { it.markedLongForm to it.durationMs })) return 0
         // Read now, not from the list's copy: the mini player may have moved on since this screen loaded.
-        return LongFormPositionStore.bookStartIndex(shownSongs.map { it.path }, readPositions())
+        val currentPositions = withContext(Dispatchers.IO) { readPositions() }
+        return LongFormPositionStore.bookStartIndex(songs.map { it.path }, currentPositions)
     }
 
     /** The stored positions by song path. */
     private fun readPositions(): Map<String, LongFormPositionStore.Entry> =
         LongFormPositionStore(applicationContext).read().mapNotNull { entry ->
-            runCatching { java.net.URI.create(entry.pathUri).path }.getOrNull()?.let { it to entry }
+            runCatching { java.net.URI.create(entry.pathUri) }.getOrNull()
+                ?.takeIf { it.scheme == "file" }?.path?.let { it to entry }
         }.toMap()
 
     private fun artistAndAlbum(song: MusicSong): String =

@@ -379,6 +379,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
 
     override fun onStop() {
         CastManager.removeListener(castListener)
+        resumeNotice.dismiss()
         handler.removeCallbacks(progressUpdater)
         handler.removeCallbacks(lyricsTicker)
         artworkJob?.cancel()

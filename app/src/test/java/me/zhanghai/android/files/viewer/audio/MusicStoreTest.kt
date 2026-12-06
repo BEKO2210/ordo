@@ -39,6 +39,14 @@ class MusicStoreTest {
     }
 
     @Test
+    fun aFailedVolumeDoesNotHideAResultFromTheNextVolume() {
+        assertTrue(anyVolume(listOf("unmounted", "internal")) {
+            if (it == "unmounted") throw IllegalStateException("gone")
+            true
+        })
+    }
+
+    @Test
     fun additionalFoldersKeepOnlyPlayableAudioAndRemoveAllPathDuplicates() {
         val candidates = sequenceOf(
             AdditionalMusicCandidate("/recordings/note.mp3", "audio/mpeg"),

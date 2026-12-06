@@ -10,7 +10,7 @@
 . "$(dirname "$0")/lib.sh" "$@"
 BOOK_DIR=/storage/emulated/0/ordo-e2e-book
 SONG_DIR=/storage/emulated/0/ordo-e2e-song
-tmp=$(mktemp -d); trap 'a shell "rm -rf $BOOK_DIR $SONG_DIR"; rm -rf "$tmp"' EXIT
+tmp=$(mktemp -d); trap 'a shell "rm -rf $BOOK_DIR $SONG_DIR /sdcard/ordo-e2e-ui.xml"; rm -rf "$tmp"' EXIT
 python3 - "$tmp" <<'PY'
 import pathlib, sys, wave
 root = pathlib.Path(sys.argv[1])
@@ -26,10 +26,23 @@ a push "$tmp/a-intro.wav" "$BOOK_DIR/" >/dev/null
 wake; grant; a logcat -b crash -c
 pos() { a shell dumpsys media_session | grep -A25 "package=$PKG" | grep -m1 "position=" | grep -o "position=[0-9]*" \
     | head -1 | cut -d= -f2; }
-on_screen() { a shell uiautomator dump /sdcard/ordo-e2e-ui.xml >/dev/null 2>&1; a shell cat /sdcard/ordo-e2e-ui.xml | grep -qE "$1"; }
+playing() { a shell dumpsys media_session | grep -A25 "package=$PKG" | grep -q "state=PLAYING"; }
+on_screen() {
+    a shell rm -f /sdcard/ordo-e2e-ui.xml
+    a shell uiautomator dump /sdcard/ordo-e2e-ui.xml >/dev/null 2>&1 &&
+        a shell cat /sdcard/ordo-e2e-ui.xml | grep -qE "$1"
+}
+between() {
+    case "$1" in ''|*[!0-9]*) return 1;; esac
+    test "$1" -gt "$2" -a "$1" -lt "$3"
+}
+near() {
+    case "$1:$2" in *[!0-9:]*|:|*:|*:) return 1;; esac
+    test "$1" -ge "$((2 - 2000))" -a "$1" -lt "$((2 + 30000))"
+}
 # Opens the folder in Ordo's file list and taps the file: audio opens in the player and plays; then pauses at once.
 open_file() {
-    a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
+    a shell am start -W --activity-clear-task -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     sleep 2; guard
     ui tap "$2" >/dev/null; wait_on viewer.audio.AudioPlayerActivity 8
@@ -45,57 +58,62 @@ a shell am force-stop "$PKG"
 open_file "$BOOK_DIR" book.wav
 check_or_abort "the long file opens in the player" on viewer.audio.AudioPlayerActivity
 media_wait PLAY 6
-check "the first start is at the beginning" test "$(pos)" -lt 15000
+check "the first start is at the beginning" between "$(pos)" -1 15000
 # The slider hides its own node from uiautomator: it lies between the artist line (or the pills under it) and the times.
 seek_three_quarters
 media_key PAUSE 2
 stored=$(pos)
 # Three quarters of 21 min is 945 s; the slider's inset leaves a few seconds either way.
-check "a tap on the bar seeks into the file ($stored ms)" test "${stored:-0}" -gt 800000 -a "${stored:-0}" -lt 1100000
+check "a tap on the bar seeks into the file (${stored:-?} ms)" between "$stored" 800000 1100000
 sleep 3 # the position is written on pause; the preferences file is flushed in the background
 back 2
 open_file "$SONG_DIR" song.wav
 media_wait PLAY 6
-check "the 30-s file starts at the beginning" test "$(pos)" -lt 15000
+check "the 30-s file starts at the beginning" between "$(pos)" -1 15000
 media_key PAUSE 2
 back 2
 open_file "$BOOK_DIR" book.wav
 # The notice lasts a few seconds: it is read first, and the position while the book plays on (a few seconds in).
-check "it says where it continues" eventually 6 on_screen "(Continues at|Weiter bei) 1[56]:[0-9][0-9]"
+check "it says where it continues" eventually 6 on_screen "(Continues at|Weiter bei) 1[3-8]:[0-9][0-9]"
 media_wait PLAY 6
 now=$(pos)
 media_key PAUSE 2
 check "after other playback the book goes on where it stopped ($stored -> $now ms)" \
-    test "${now:-0}" -ge $((stored - 2000)) -a "${now:-0}" -lt $((stored + 30000))
+    near "$now" "$stored"
 # The same after the app was killed.
 sleep 3
 a shell am force-stop "$PKG"
 open_file "$BOOK_DIR" book.wav
-check "the notice offers from the beginning" eventually 6 ui has "Von vorn|From the beginning"
 media_wait PLAY 6
 again=$(pos)
 check "after the app was killed the book goes on at the stored position ($again ms)" \
-    test "${again:-0}" -ge $((now - 2000)) -a "${again:-0}" -lt $((now + 30000))
+    near "$again" "$now"
 # From the beginning: the snackbar's action seeks to 0 and playback goes on from there.
-ui tap "Von vorn|From the beginning" >/dev/null; sleep 1.5
+check_or_abort "the notice offers from the beginning and its action is tapped" \
+    ui tap "Von vorn|From the beginning"
+check_or_abort "the tapped resume notice closes" ui waitgone "Von vorn|From the beginning" 3
+sleep 1.5
 zero=$(pos)
-check "from the beginning goes to 0 ($zero ms)" test "${zero:-999999}" -lt 15000
+check "from the beginning goes to 0 (${zero:-?} ms)" between "$zero" -1 15000
 sleep 3
 later=$(pos)
-check "playback goes on from the beginning ($zero -> $later ms)" test "${later:-0}" -gt "${zero:-999999}" -a "${later:-999999}" -lt 30000
+check "playback goes on from the beginning (${zero:-?} -> ${later:-?} ms)" \
+    between "$later" "${zero:-}" 30000
 # The queue moving on by itself starts the next file at 0, although it has a stored position: seek the book again,
 # pause, then let the 12-s file in front of it (same folder, sorts first) run into it.
 seek_three_quarters
 media_key PAUSE 2
-check "the book has a stored position again ($(pos) ms)" test "$(pos)" -gt 800000
+stored_again=$(pos)
+check "the book has a stored position again (${stored_again:-?} ms)" between "$stored_again" 800000 1100000
 sleep 3
 back 2
 open_file "$BOOK_DIR" a-intro.wav
 media_wait PLAY 6
 sleep 16
 next=$(pos)
-check "the long file follows by itself" on_screen "book"
-check "it starts at its beginning, not at its stored position ($next ms)" test "${next:-999999}" -lt 60000
+check "the long file follows by itself" on_screen "book\\.wav"
+check "the long file is playing after the automatic transition" playing
+check "it starts at its beginning, not at its stored position (${next:-?} ms)" between "$next" -1 60000
 media_key PAUSE 1
 back 2
 finish

@@ -253,11 +253,18 @@ internal fun longFormColumns(sdkInt: Int): Array<String> = buildList {
     add(MediaStore.Audio.Media.IS_PODCAST)
 }.toTypedArray()
 
+internal fun <T> anyVolume(volumes: Iterable<T>, query: (T) -> Boolean): Boolean = volumes.any { volume ->
+    try {
+        query(volume)
+    } catch (_: Exception) {
+        false
+    }
+}
+
 /** Whether MediaStore marks the file at [path] as an audiobook or a podcast; blocking, for an executor. */
 internal fun isMarkedLongFormBlocking(context: Context, path: String): Boolean =
-    try {
-        val columns = longFormColumns(Build.VERSION.SDK_INT)
-        musicVolumes(context).any { volume ->
+    longFormColumns(Build.VERSION.SDK_INT).let { columns ->
+        anyVolume(musicVolumes(context)) { volume ->
             context.contentResolver.query(
                 MediaStore.Audio.Media.getContentUri(volume), columns, "${MediaStore.Audio.Media.DATA} = ?",
                 arrayOf(path), null
@@ -265,8 +272,6 @@ internal fun isMarkedLongFormBlocking(context: Context, path: String): Boolean =
                 cursor.moveToFirst() && columns.indices.any { cursor.getInt(it) != 0 }
             } ?: false
         }
-    } catch (e: Exception) {
-        false
     }
 
 // The file's own time has milliseconds; MediaStore's counts seconds, so two edits within one second stay apart.

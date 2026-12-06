@@ -574,6 +574,11 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
     }
 
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+        background?.onMultiWindowModeChanged()
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (::controls.isInitialized) {
             when (event.actionMasked) {

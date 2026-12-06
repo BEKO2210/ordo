@@ -73,6 +73,32 @@ class LongFormPositionStoreTest {
     }
 
     @Test
+    fun anUnknownDurationKeepsThePreviousKnownDuration() {
+        val entries = listOf(Entry("a", 60_000, hour, 1))
+        assertEquals(Entry("a", 90_000, hour, 2),
+            LongFormPositionStore.update(entries, "a", 90_000, 0, 2).single())
+    }
+
+    @Test
+    fun leavingAnItemIncludesReplacementAtTheSameIndex() {
+        assertTrue(LongFormPositionStore.leftMediaItem("old", "new", 0, 0))
+        assertTrue(LongFormPositionStore.leftMediaItem("old", "old", 0, 1))
+        assertFalse(LongFormPositionStore.leftMediaItem("old", "old", 0, 0))
+    }
+
+    @Test
+    fun pendingMarkedLookupUsesOnlyTheLatestPositionAndCanBeCleared() {
+        val pending = PendingLongFormPositions()
+        pending.put("a", 0, 0)
+        pending.put("a", 90_000, hour)
+        assertEquals(PendingLongFormPositions.Position(90_000, hour), pending.take("a"))
+        assertNull(pending.take("a"))
+        pending.put("a", 120_000, hour)
+        pending.remove("a")
+        assertNull(pending.take("a"))
+    }
+
+    @Test
     fun longFormIsMarkedByAndroidOrTwentyMinutes() {
         assertTrue(LongFormPositionStore.isLongForm(true, 3 * 60_000))
         assertTrue(LongFormPositionStore.isLongForm(false, 20 * 60_000))
@@ -131,9 +157,10 @@ class LongFormPositionStoreTest {
     fun clockAndNoticeAge() {
         assertEquals("1:23:45", LongFormPositionStore.clock(5_025_000))
         assertEquals("5:02", LongFormPositionStore.clock(302_000))
-        assertTrue(LongFormPositionStore.shouldAnnounce(1_000, 0, 5_000))
-        assertFalse(LongFormPositionStore.shouldAnnounce(1_000, 1_000, 5_000))
-        assertFalse(LongFormPositionStore.shouldAnnounce(1_000, 0, 20_000))
-        assertFalse(LongFormPositionStore.shouldAnnounce(0, 0, 5_000))
+        assertTrue(LongFormPositionStore.shouldAnnounce("a", "a", 1_000, 0, 5_000))
+        assertFalse(LongFormPositionStore.shouldAnnounce("a", "b", 1_000, 0, 5_000))
+        assertFalse(LongFormPositionStore.shouldAnnounce("a", "a", 1_000, 1_000, 5_000))
+        assertFalse(LongFormPositionStore.shouldAnnounce("a", "a", 1_000, 0, 20_000))
+        assertFalse(LongFormPositionStore.shouldAnnounce("a", "a", 0, 0, 5_000))
     }
 }

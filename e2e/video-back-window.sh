@@ -12,22 +12,33 @@ DIR=/storage/emulated/0/ordo-e2e-video-backwin
 SWITCH="Bei Zurück im kleinen Fenster weiterspielen|Keep playing in a small window on Back"
 PLAYER=viewer.video.VideoPlayerActivity
 tmp=$(mktemp -d)
-set_switch() { # on|off
+HAS_PIP=0
+open_settings() {
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; sleep 2
     guard; ui tap actionSettings >/dev/null; sleep 2
     scroll_to "$SWITCH" || return 1
-    ui has "$SWITCH" || return 1
+    ui has "$SWITCH"
+}
+set_switch() { # on|off
+    open_settings || return 1
     if ui checked "$SWITCH"; then [ "$1" = on ] || ui tap "$SWITCH" >/dev/null
     else [ "$1" = off ] || ui tap "$SWITCH" >/dev/null; fi
     sleep 1
     if [ "$1" = on ]; then ui checked "$SWITCH"; else ! ui checked "$SWITCH"; fi
 }
 leave_settings() { back 1; back 1; }
-trap 'set_switch off >/dev/null 2>&1; a shell "rm -rf $DIR"; rm -rf "$tmp"' EXIT
+cleanup() {
+    local status=$?
+    a shell "rm -rf $DIR"
+    rm -rf "$tmp"
+    [ "$HAS_PIP" = 0 ] || (set_switch off >/dev/null 2>&1)
+    exit "$status"
+}
+trap cleanup EXIT
 command -v ffmpeg >/dev/null || { echo "SKIP video back window (no ffmpeg on the host)"; trap - EXIT; exit 0; }
 ffmpeg -v error -f lavfi -i "testsrc=size=1280x720:rate=30:duration=60" -f lavfi -i "sine=frequency=440:duration=60" \
     -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -b:a 128k -shortest "$tmp/clip.mp4" ||
-    echo "FAIL ffmpeg could not make clip.mp4"
+    { fail "ffmpeg could not make clip.mp4"; finish; }
 a shell "rm -rf $DIR; mkdir -p $DIR"
 a push "$tmp/." "$DIR/" >/dev/null
 
@@ -57,29 +68,33 @@ wait_pinned() { local i; for i in $(seq 1 12); do pinned && return 0; sleep 0.5;
 player_alive() { a shell dumpsys activity activities | grep -q 'Hist.*VideoPlayerActivity'; }
 player_gone() { ! player_alive; }
 folder_below() { on filelist.FileListActivity; }
-HAS_PIP=0
 a shell pm has-feature android.software.picture_in_picture | grep -q true && HAS_PIP=1
 # Switched off for Ordo in the system settings: the app-op says ignore/deny, then the "not available" branch runs.
 a shell appops get "$PKG" PICTURE_IN_PICTURE | grep -qE ': (ignore|deny|errored)' && HAS_PIP=0
 
-# 1. Switch off (the default): Back ends playback.
-check_or_abort "the switch turns off" set_switch off; leave_settings
-open_clip; guard
+# 1. Switch off (the default), or unavailable: Back ends playback.
+if [ "$HAS_PIP" = 0 ]; then
+    check_or_abort "video settings open at the unavailable switch" open_settings
+    check "no picture-in-picture: the switch is disabled" ui disabled "$SWITCH"
+    check "no picture-in-picture: the summary says why the switch is off" ui has "Nicht verfügbar|Not available"
+else
+    check_or_abort "the switch turns off" set_switch off
+fi
+leave_settings
+check_or_abort "the clip opens with the switch off" open_clip; guard
 check "off: the video plays" wait_playing
 a shell input keyevent KEYCODE_BACK; sleep 1
 check "off: Back closes the player at once" player_gone
 check "off: playback has ended" not_playing
 
 if [ "$HAS_PIP" = 0 ]; then
-    set_switch off >/dev/null 2>&1
-    check "no picture-in-picture: the summary says why the switch is off" ui has "Nicht verfügbar|Not available"
     a shell am force-stop "$PKG"
     finish
 fi
 
 # 2. Switch on: Back while playing goes to picture-in-picture, the folder is below.
 check_or_abort "the switch turns on" set_switch on; leave_settings
-open_clip; guard
+check_or_abort "the clip opens with the switch on" open_clip; guard
 check "on: the video plays" wait_playing
 a shell input keyevent KEYCODE_BACK; sleep 3
 check "on: Back opens picture-in-picture (windowingMode=pinned)" wait_pinned
@@ -88,16 +103,16 @@ check "on: the screen below is the folder the user came from" folder_below
 before=$(pos)
 
 # 3. Expand: the player is back at the same place.
-pip_bounds() { a shell dumpsys activity activities | grep -A40 'Hist.*VideoPlayerActivity' |
+pip_bounds() { a shell dumpsys activity activities | grep -A40 '\* Hist.*VideoPlayerActivity' |
     grep -m1 -oE 'mBounds=Rect\([0-9]+, [0-9]+ - [0-9]+, [0-9]+\)' | grep -oE '[0-9]+' | tr '\n' ' '; }
 read -r l t r b < <(pip_bounds)
 check_or_abort "the window's bounds are readable" test -n "${l:-}"
 x=$(((l + r) / 2)); y=$(((t + b) / 2))
-a shell input tap "$x" "$y"; a shell input tap "$x" "$y"; sleep 2
+a shell "input tap $x $y; input tap $x $y"; sleep 2
 check "expand: the full player is in front" wait_on $PLAYER 6
 after=$(pos)
-case "$before$after" in
-    ''|*[!0-9]*) fail "same position: both positions must be read as numbers (${before:-?} / ${after:-?})" ;;
+case "$before:$after" in
+    *[!0-9:]*|:|*:|*:) fail "same position: both positions must be read as numbers (${before:-?} / ${after:-?})" ;;
     *) check "expand: same position (${before} -> ${after} ms, never back at 0)" \
         test "$after" -ge "$before" -a "$((after - before))" -lt 8000 ;;
 esac
@@ -114,7 +129,7 @@ check "close: the player is gone" player_gone
 check "close: playback has ended" not_playing
 
 # 5. A paused video: Back closes as without the switch.
-open_clip; guard
+check_or_abort "the clip opens for the paused check" open_clip; guard
 wait_playing; media_key PAUSE 1.5
 back 2
 check "paused: Back closes the player, no window" player_gone
