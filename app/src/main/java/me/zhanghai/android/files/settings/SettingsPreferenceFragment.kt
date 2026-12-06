@@ -48,6 +48,7 @@ import me.zhanghai.android.files.theme.night.NightMode
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
+import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.viewer.video.background.VideoBackground
@@ -172,6 +173,9 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val list = view.findViewById<RecyclerView>(androidx.preference.R.id.recycler_view)
+        list.clipToPadding = false
+        list.setOnApplyWindowInsetsListener(ScrollingViewOnApplyWindowInsetsListener(list))
         // Only on the way in from a search hit, not again after a rotation.
         if (savedInstanceState == null) {
             (requireActivity() as SettingsActivity).highlight?.let { highlightPreference(it) }
