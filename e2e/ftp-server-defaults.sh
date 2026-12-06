@@ -24,7 +24,7 @@ tmp=$(mktemp -d)
 fwd=""
 restore_prefs() {
     a shell am force-stop "$PKG" # also ends FtpServerService and with it the server
-    [ -s "$tmp/prefs.xml" ] && a shell "run-as $PKG sh -c 'cat > $PREFS'" < "$tmp/prefs.xml"
+    [ -s "$tmp/prefs.xml" ] && { push_to_app "$tmp/prefs.xml" "$PREFS" || echo "FAIL the preferences could not be put back"; }
 }
 if ! a shell run-as "$PKG" true 2>/dev/null; then
     echo "SKIP no debug build of $PKG (run-as refused): the factory defaults cannot be set and put back"
@@ -46,7 +46,7 @@ xml = re.sub(r'\s*<(\w+) name="key_ftp_server_[^"]*"[^>]*?>.*?</\1>', "", xml, f
 print(xml, end="")
 PY
 a shell "run-as $PKG mkdir -p shared_prefs"
-a shell "run-as $PKG sh -c 'cat > $PREFS'" < "$tmp/prefs-defaults.xml"
+push_to_app "$tmp/prefs-defaults.xml" "$PREFS" || { echo "ABORT: the factory-default preferences did not arrive"; exit 1; }
 check "the FTP settings are back to the factory defaults" \
     bash -c "! '$ADB' -s '$SERIAL' shell run-as '$PKG' cat '$PREFS' | grep -q key_ftp_server_"
 
