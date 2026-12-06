@@ -239,6 +239,9 @@ cell "Video-Gerätetests erkennen Beta und vollständige Raumklangtexte (#262)" 
 cell "Hörbücher und Podcasts behalten ihre Position je Datei (#271)" \
     "test -f $TESTS/player/LongFormPositionStoreTest.kt && test -f e2e/music-audiobook-position.sh && grep -q LongFormPositionStore app/src/main/java/me/zhanghai/android/files/player/AudioPlaybackService.kt" \
     "Jede Hörbuch- oder Podcast-Datei (von Android markiert oder ab 20 Minuten) macht nach anderer Wiedergabe, Neustart und Reboot dort weiter, wo sie stand, mit „Weiter bei …“ und „Von vorn“. Lieder beginnen vorn, das automatische Weiterrücken beginnt vorn, „Abspielen“ auf einem Buch macht bei der zuletzt gespielten Datei weiter. Gerätetest: e2e/music-audiobook-position.sh."
+cell "Video: Bei Zurück im kleinen Fenster weiterspielen (#270)" \
+    "grep -q backEntersPip $TESTS/viewer/video/background/VideoBackgroundRulesTest.kt && test -f e2e/video-back-window.sh && grep -q BACK_PIP app/src/main/java/me/zhanghai/android/files/viewer/video/background/VideoBackground.kt" \
+    "Neuer Schalter in Ordo Video (Standard aus): Zurück in einem laufenden Video geht in Bild-in-Bild statt zu schließen, sonst wie bisher. Die Entscheidung ist eine geprüfte Funktion; der Gerätelauf steht in e2e/video-back-window.sh."
 
 # ---- The release cycle: opens again after every release, for ever -----------------------------------------------
 LAST=$($TAG 'refs/tags/v[0-9]*' | sed -n 's|.*refs/tags/v\([0-9.]*\)$|\1|p' | sort -V | tail -1)

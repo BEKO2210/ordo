@@ -509,6 +509,17 @@ Umbau, kein Controller-Umweg); der Dienst beherbergt nur ihre Session.
   −Sprung · Abspielen/Pause · +Sprung (Sprungweite aus den Einstellungen) über einen nicht exportierten Receiver.
   Im Fenster zeichnen Leiste, Hinweise und Pillen nichts (leere `clipBounds`, ihre Logik läuft unverändert weiter),
   Untertitel bleiben. Positionsspeicher läuft weiter (5-s-Takt). Fenster schließen pausiert.
+- **Zurück im kleinen Fenster** (Schalter „Bei Zurück im kleinen Fenster weiterspielen“, Standard aus,
+  `VideoBackgroundPrefs.BACK_PIP`, Issue #270): ein eigener `OnBackPressedCallback` im `VideoBackgroundController`
+  (vor dem Frame-Modus von `VideoSeekPro` registriert, der also zuerst drankommt; Blätter und Dialoge haben eigene
+  Fenster). Er ist nur eingeschaltet, solange Zurück wirklich in Bild-in-Bild ginge (`VideoBackgroundRules.backEntersPip`:
+  Schalter an, `pipAvailability` frei, also Android 8+, `FEATURE_PICTURE_IN_PICTURE` und App-Op
+  `OPSTR_PICTURE_IN_PICTURE` nicht ausgeschaltet; Video spielt gerade; kein Mehrfenstermodus, nicht schon im Fenster;
+  keine Tresor-Videos). Neu berechnet wird bei Start, Wiedergabewechsel, Schalter, Fortsetzen und Fenstermodus-Wechsel.
+  Ohne Schalter ist er nie eingeschaltet, Zurück läuft dann wie bisher über das System. Scheitert
+  `enterPictureInPictureMode` trotzdem, schließt Zurück wie bisher. Ohne Bild-in-Bild steht der Schalter ausgegraut
+  mit Grund in der Zusammenfassung. Home, „Nur Ton“ und Cast bleiben unverändert. Fenster schließen beendet den
+  Player wie bei Home. Gerätetest: `e2e/video-back-window.sh`.
 - **Schlaf-Timer** (⋮ › „Schlaf-Timer“, `VideoSleepTimer`): gleich breite Knöpfe Aus · 15 · 30 · 45 · 60 Min. · Ende des Videos;
   läuft er, nennt das Blatt die Restzeit. Die letzten 10 s blendet der Ton aus (`SleepTimerSchedule` der Musik), dann
   Pause. „Ende des Videos“ hält auch bei „Wiederholen“ oder „Automatisch weiter“ an.

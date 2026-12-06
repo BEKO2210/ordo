@@ -257,7 +257,7 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 - Detail plus: schärferes Hochskalieren kleiner Videos, wo dein Gerät schnell genug ist
 - Dialog freistellen: macht Stimmen deutlicher, mit einem KI-Modell auf dem Gerät (optionaler Download, 8 MB)
 - Untertitel aus Dateien oder aus dem Video, mit Verzögerung, Lese-Hilfe und gut lesbarem Stil
-- Bild-in-Bild, Einschlaf-Timer, A-B-Schleife, Wiedergabetempo
+- Bild-in-Bild (auf Wunsch auch bei Zurück), Einschlaf-Timer, A-B-Schleife, Wiedergabetempo
 - Filme aus deinen Netzwerkfreigaben streamen oder auf den Fernseher schicken
 
 **In deinen eigenen Worten**
