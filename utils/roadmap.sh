@@ -236,6 +236,10 @@ cell "Video-Gerätetests erkennen Beta und vollständige Raumklangtexte (#262)" 
     "python3 -m unittest e2e.test_scripts.BuildAndSurroundChecks" \
     "Paketflag-Prüfung teilen, Isolation ohne Debug sauber überspringen, vollständige gültige deutsche und englische Notiztexte prüfen. Die Hosttests benutzen nur nachgebildete Ausgaben, keine Geräte."
 
+cell "Video: Bei Zurück im kleinen Fenster weiterspielen (#270)" \
+    "./gradlew :app:testDebugUnitTest --tests me.zhanghai.android.files.viewer.video.background.VideoBackgroundRulesTest" \
+    "Neuer Schalter in Ordo Video (Standard aus): Zurück in einem laufenden Video geht in Bild-in-Bild statt zu schließen, sonst wie bisher. Die Entscheidung ist eine geprüfte Funktion; der Gerätelauf steht in e2e/video-back-window.sh."
+
 # ---- The release cycle: opens again after every release, for ever -----------------------------------------------
 LAST=$($TAG 'refs/tags/v[0-9]*' | sed -n 's|.*refs/tags/v\([0-9.]*\)$|\1|p' | sort -V | tail -1)
 if [ -n "$LAST" ]; then

@@ -255,7 +255,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 - Detail plus: sharper upscaling of low-resolution videos, where your device is fast enough
 - Dialogue isolation: makes voices clearer with an on-device AI model (optional download, 8 MB)
 - Subtitles from files or the video, with delay, reading aid and an easy-to-read style
-- Picture-in-picture, sleep timer, A-B repeat, playback speed
+- Picture-in-picture (also on Back, optional), sleep timer, A-B repeat, playback speed
 - Stream from your network shares or cast to a TV
 
 **Ask in your own words**
