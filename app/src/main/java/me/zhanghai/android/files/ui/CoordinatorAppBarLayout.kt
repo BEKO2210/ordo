@@ -8,17 +8,14 @@ package me.zhanghai.android.files.ui
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Build
 import android.util.AttributeSet
 import android.view.View
 import androidx.annotation.AttrRes
-import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.shape.MaterialShapeDrawable
-import me.zhanghai.android.files.util.activity
 
 class CoordinatorAppBarLayout : FitsSystemWindowsAppBarLayout {
     private val syncBackgroundColorViews = mutableListOf<View>()
@@ -37,16 +34,6 @@ class CoordinatorAppBarLayout : FitsSystemWindowsAppBarLayout {
     ) : super(context, attrs, defStyleAttr)
 
     init {
-        val defaultBackgroundColor = (background as? MaterialShapeDrawable)?.fillColor?.defaultColor
-        if (defaultBackgroundColor != null) {
-            val window = context.activity!!.window
-            val statusBarColor = window.statusBarColor
-            if (defaultBackgroundColor == statusBarColor
-                || defaultBackgroundColor == ColorUtils.setAlphaComponent(statusBarColor, 0xFF)) {
-                window.statusBarColor = Color.TRANSPARENT
-            }
-        }
-
         addLiftOnScrollListener { _, backgroundColor ->
             onBackgroundColorChanged(backgroundColor)
             invalidate()
