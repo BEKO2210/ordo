@@ -25,8 +25,8 @@ with zipfile.ZipFile(sys.argv[1], "w") as z:
     z.writestr("sub/deep.txt", "ordo-e2e-extract deep\n")
     z.writestr("../ordo-e2e-evil.txt", "must not be written\n")
 PY
-a push "$zip" "$DIR/ordo-e2e-open.zip" >/dev/null; rm -f "$zip"
-[ "$(a shell "wc -c < $DIR/ordo-e2e-open.zip" | tr -d '\r')" -gt 100 ] || { echo "ABORT: the test zip did not arrive"; exit 1; }
+push_checked "$zip" "$DIR/ordo-e2e-open.zip"; rc=$?; rm -f "$zip"
+[ $rc = 0 ] || { echo "ABORT: the test zip did not arrive"; exit 1; }
 view() { a shell am start -W -a android.intent.action.VIEW -t "$1" -d "file://$DIR/$2" -n "$COMP" >/dev/null; }
 launch
 a logcat -c

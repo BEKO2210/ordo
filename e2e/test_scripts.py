@@ -2,6 +2,7 @@
 # Tests of the farm's own checks, against the real scripts (run: python3 -m unittest e2e/test_scripts.py, or
 # e2e/selftest.sh): the a11y scanner on dumps with planted defects, and logcheck.py on logcat with planted violations.
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -238,6 +239,39 @@ class BuildAndSurroundChecks(unittest.TestCase):
                                  '\necho "FAIL reached file creation"'], capture_output=True, text=True)
         self.assertEqual(0, result.returncode)
         self.assertEqual("SKIP: needs a debug build\n", result.stdout)
+
+
+# a() runs adb with < /dev/null, so anything piped or redirected into "a ..." never reaches the device (#266).
+STDIN_INTO_A = re.compile(r"(?:^\s*|[;&|{]\s*|\$\(\s*)a\s[^|;&]*<(?!\s*/dev/null)|(?<!\|)\|\s*a\s")
+
+
+def stdin_into_a(script):
+    """Lines of a script that feed input into a(); quoted text and comments are not looked at."""
+    hits = []
+    for number, line in enumerate(script.splitlines(), 1):
+        code = re.sub(r"'[^']*'|\"(?:[^\"\\\\]|\\\\.)*\"", "", line)
+        if not code.lstrip().startswith("#") and STDIN_INTO_A.search(code):
+            hits.append(number)
+    return hits
+
+
+class NoStdinIntoAdb(unittest.TestCase):
+    def test_every_script_is_free_of_input_into_a(self):
+        from pathlib import Path
+        found = [f"{p.name}:{n}" for p in sorted(Path(HERE).glob("*.sh")) for n in stdin_into_a(p.read_text())]
+        self.assertEqual([], found)
+
+    def test_the_forms_that_lost_data_are_found(self):
+        for line in ['a shell "run-as $PKG sh -c \'cat > $P\'" < "$tmp/p.xml"',
+                     'python3 - <<\'PY\' | a shell "cat > $DIR/x.wav"',
+                     'cat f | a shell "cat > x"', '    a shell "cat > x" < f', 'a shell cat <<< "x"', '[ -s f ] && a shell "cat > x" < f']:
+            self.assertEqual([1], stdin_into_a(line), line)
+
+    def test_harmless_forms_are_not_found(self):
+        for line in ['a shell "wc -c < $f" | tr -d "\\r"', 'x=$(a shell cat f) < /dev/null', 'read -r W H < <(screen_size)',
+                     'a() { "$ADB" -s "$S" "$@" < /dev/null; }', 'a exec-out screencap -p > "$1"', '# a shell x < y',
+                     'a shell dumpsys | grep -q x', 'read -r l t r b <<<"$x"; a shell input tap 1 2']:
+            self.assertEqual([], stdin_into_a(line), line)
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ PREFS=shared_prefs/${PKG}_preferences.xml
 tmp=$(mktemp -d)
 restore_prefs() {
     a shell am force-stop "$PKG"
-    [ -s "$tmp/prefs.xml" ] && a shell "run-as $PKG sh -c 'cat > $PREFS'" < "$tmp/prefs.xml"
+    [ -s "$tmp/prefs.xml" ] && { push_to_app "$tmp/prefs.xml" "$PREFS" || echo "FAIL the preferences could not be put back"; }
 }
 trap 'restore_prefs; a shell "rm -rf $DIR"; rm -rf "$tmp"' EXIT
 command -v ffmpeg >/dev/null || { echo "SKIP format matrix (no ffmpeg on the host)"; exit 0; }
@@ -81,7 +81,7 @@ print(xml.replace("</map>", '    <string name="audio_player_sound_settings">'
                   + html.escape(sys.argv[2], quote=True) + "</string>\n</map>", 1), end="")
 PY
     a shell "run-as $PKG mkdir -p shared_prefs"
-    a shell "run-as $PKG sh -c 'cat > $PREFS'" < "$tmp/prefs-on.xml"
+    push_to_app "$tmp/prefs-on.xml" "$PREFS" || { echo "ABORT: the preferences with every effect on did not arrive"; exit 1; }
 }
 
 pause_playback() { a shell input keyevent KEYCODE_MEDIA_PAUSE >/dev/null; }
