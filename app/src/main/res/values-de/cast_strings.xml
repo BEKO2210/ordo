@@ -11,7 +11,7 @@
     <string name="cast_stop">Streaming beenden</string>
     <string name="cast_chip">Läuft auf %1$s</string>
     <string name="cast_chip_connecting">Verbinde mit %1$s …</string>
-    <string name="cast_privacy">Ordo gibt nur den laufenden Titel frei, nur für dieses Gerät und nur solange er läuft. Nichts verlässt dein WLAN.</string>
+    <string name="cast_privacy">Ordo schickt diesem Fernseher das laufende Lied, das Cover, wenn eines da ist, und den Titel (den Dateinamen, wenn die Datei keinen hat), dazu Interpret, Album und Titelnummer, wenn die Datei sie hat. Nur dieser Fernseher, und nur solange es läuft.</string>
     <string name="cast_effects_note">Klangeffekte wirken nur auf diesem Handy.</string>
     <string name="cast_error_connect">%1$s ist nicht erreichbar.</string>
     <string name="cast_error_identity">%1$s konnte sich nicht als echtes Cast-Gerät ausweisen. Ordo hat nicht verbunden.</string>

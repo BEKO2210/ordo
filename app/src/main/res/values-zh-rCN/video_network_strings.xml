@@ -6,7 +6,7 @@
     <string name="video_network_error_missing">此视频已不在服务器上。</string>
     <string name="video_library_network">网络</string>
     <string name="video_library_network_empty">已加书签的服务器文件夹中没有视频。</string>
-    <string name="video_cast_privacy">Ordo 仅分享此视频及其字幕，仅分享给这台电视，且仅在播放期间分享。数据不会离开你的 Wi-Fi。</string>
+    <string name="video_cast_privacy">Ordo 会把此视频发给这台电视；有字幕就一并发送，并发送标题。仅发给这台电视，且仅在播放期间。</string>
     <string name="video_cast_no_screen">%1$s 没有屏幕。请选择电视。</string>
     <string name="video_cast_format_unsupported">电视无法播放 %1$s 视频。支持 MP4、WebM 和 MKV。</string>
     <string name="video_cast_error_format">电视无法播放此视频。请尝试其他格式，或在本机观看。</string>

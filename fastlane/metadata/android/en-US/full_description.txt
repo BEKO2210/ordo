@@ -51,10 +51,10 @@ Make it yours
 • Optional own “Ordo Music” and “Ordo Video” icons on your home screen
 
 Your privacy
-Ordo collects no data. There are no ads, no trackers and no analytics. The app only goes online when you connect to a server you added, cast to a TV, or download an optional AI model.
+No ads, no trackers, no analytics. Files stay on the device except via a TV, your server or the FTP server. Online only when you ask: also computer search, the AI model, the speech model and Show address.
 
 Why Ordo asks for access to all files
-A file manager has to read and change the files you open with it. Ordo never sends your files anywhere unless you copy them to a server or share them yourself.
+A file manager has to read and change the files you open with it. They do not go to the developer. They leave for a server, FTP, sharing or a TV.
 
 Open source
 Ordo is free software under the GNU GPL 3.0 and builds on Material Files by Hai Zhang. Source code: https://github.com/BEKO2210/ordo

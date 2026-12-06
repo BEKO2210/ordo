@@ -8,7 +8,7 @@
     <string name="video_network_error_missing">This video is no longer on the server.</string>
     <string name="video_library_network">Network</string>
     <string name="video_library_network_empty">No videos in your bookmarked server folders.</string>
-    <string name="video_cast_privacy">Ordo shares only this video and its subtitles, only with this TV and only while it plays. Nothing leaves your Wi-Fi.</string>
+    <string name="video_cast_privacy">Ordo sends this TV this video, its subtitles when there are any, and the title. Only this TV, and only while it plays.</string>
     <string name="video_cast_no_screen">%1$s has no screen. Choose a TV.</string>
     <string name="video_cast_format_unsupported">TVs can\'t play %1$s videos. MP4, WebM and MKV work.</string>
     <string name="video_cast_error_format">The TV can\'t play this video. Try another format or watch it here.</string>
