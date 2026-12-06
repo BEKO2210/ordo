@@ -67,14 +67,14 @@ Nicht im Manifest: Standort (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `
 | `settings.SettingsActivity` | `APPLICATION_PREFERENCES` |
 | `documents.OrdoDocumentsProvider` (Provider, `${applicationId}.documents`) | `android.content.action.DOCUMENTS_PROVIDER`; `android:permission="android.permission.MANAGE_DOCUMENTS"`, also nur die System-Dateiauswahl. Nur lesen: Lesezeichen-Ordner im geteilten Speicher, kanonische Pfade, nie `/data` oder `Android/data|obb|media`, nie der Tresor |
 | `viewer.saveas.SaveAsActivity` | `VIEW` mit `content`-Schema, `SEND` |
-| `viewer.text.TextEditorActivity` | `VIEW` für Text- und verwandte MIME-Typen |
+| `viewer.text.TextEditorActivity` | `VIEW` für Text- und verwandte MIME-Typen. Fremde `content://`-URIs bleiben URI-basiert; fremde Dateipfade werden nach kanonischer Auflösung abgelehnt, wenn sie in Ordos interne oder externe app-spezifische Verzeichnisse führen. Speichern schreibt nur nach der Nutzeraktion in dasselbe Ziel |
 | `viewer.image.ImageViewerActivity` | `VIEW` `image/*` |
 | `viewer.pdf.PdfViewerActivity` | `VIEW` `application/pdf` |
 | `viewer.video.VideoPlayerActivity` | `VIEW` `video/*` (nur `content://` mit Lese-Grant) |
 | `ftpserver.FtpServerTileService` | `android.service.quicksettings.action.QS_TILE` |
 | `rikka.shizuku.ShizukuProvider` | kein Filter. `android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"`. Ordo fordert diese Berechtigung nicht selbst an |
 
-`exported="false"`: `home.OnboardingActivity`, `AppLocalesMetadataHolderService`, `app.AppProvider`, `file.FileProvider` (`grantUriPermissions="true"`), `vault.VaultProvider` (`${applicationId}.vault`, `grantUriPermissions="true"`; liefert nur vom entsperrten Tresor freigegebene Einträge, beim Lesen im Speicher entschlüsselt).
+`exported="false"`: `home.OnboardingActivity`, `viewer.text.TextEditorInternalActivity`, `AppLocalesMetadataHolderService`, `app.AppProvider`, `file.FileProvider` (`grantUriPermissions="true"`), `vault.VaultProvider` (`${applicationId}.vault`, `grantUriPermissions="true"`; liefert nur vom entsperrten Tresor freigegebene Einträge, beim Lesen im Speicher entschlüsselt).
 
 Viele weitere Activities sowie `filejob.FileJobReceiver` und `ftpserver.FtpServerReceiver` setzen `exported` nicht und haben keinen `intent-filter`. Der Plattform-Default dafür ist **nicht geprüft** (die Manifest-Seite zum Default wurde nicht einzeln gelesen).
 

@@ -142,6 +142,8 @@ import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.vault.copyInterruptiblyTo
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
+import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
+import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.libarchive.ArchiveException
 
@@ -1753,6 +1755,8 @@ class OpenFileJob(
                     if (!withChooser && mimeType.isPlayableAudio) {
                         setClass(service, AudioPlayerActivity::class.java)
                         AudioPlayerActivity.putExtras(this, listOf(file), 0)
+                    } else if (!withChooser && mimeType.isTextEditorType()) {
+                        setClass(service, TextEditorInternalActivity::class.java)
                     }
                 }
                 .let {

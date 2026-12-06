@@ -167,6 +167,8 @@ import me.zhanghai.android.files.viewer.audio.miniPlayerSideInsets
 import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
+import me.zhanghai.android.files.viewer.text.isTextEditorType
 
 class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
     ConfirmReplaceFileDialogFragment.Listener, OpenApkDialogFragment.Listener,
@@ -1805,6 +1807,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     // Token only after the intent is explicit. The chooser and other image apps must not see it.
                     if (!withChooser && mimeType.isImage) {
                         setClass(requireContext(), ImageViewerActivity::class.java)
+                    }
+                    if (!withChooser && mimeType.isTextEditorType()) {
+                        setClass(requireContext(), TextEditorInternalActivity::class.java)
                     }
                     maybeAddImageViewerActivityExtras(this, path, mimeType)
                     if (!withChooser) maybeAddAudioPlayerActivityExtras(this, path, mimeType)

@@ -39,6 +39,8 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
+import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 
 class OpenFileActivity : AppActivity() {
@@ -67,7 +69,7 @@ class OpenFileActivity : AppActivity() {
     }
 
     // This activity is exported for home-screen shortcuts, so any app can call it: only files on shared
-    // storage (never Ordo's own data, Android/data or the trash), and the viewer only gets to read.
+    // storage (never Ordo's own data, Android/data or the trash).
     private fun isSharedFile(path: Path): Boolean {
         if (path.isArchivePath || !path.isLinuxPath) {
             return false
@@ -91,6 +93,8 @@ class OpenFileActivity : AppActivity() {
                 if (mimeType.isImage) {
                     setClass(this@OpenFileActivity, ImageViewerActivity::class.java)
                     ImageViewerActivity.putExtras(this, listOf(path), 0)
+                } else if (mimeType.isTextEditorType()) {
+                    setClass(this@OpenFileActivity, TextEditorInternalActivity::class.java)
                 } else if (mimeType == MimeType.PDF) {
                     setClass(this@OpenFileActivity, PdfViewerActivity::class.java)
                 } else if (mimeType.isPlayableAudio) {

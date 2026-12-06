@@ -602,6 +602,7 @@
     <string name="text_editor_title">Textbearbeitung</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
+    <string name="text_editor_external_refused">Ordo bearbeitet für andere Apps keine Dateien in seinem privaten Speicher.</string>
     <string name="text_editor_save_success">Gespeichert</string>
     <string name="text_editor_reload_message">Soll wirklich neu geladen werden? Alle nicht gespeicherten Änderungen gehen verloren.</string>
     <string name="text_editor_encoding">Kodierung</string>

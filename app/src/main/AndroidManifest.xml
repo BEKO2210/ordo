@@ -461,6 +461,12 @@
         </activity>
 
         <activity
+            android:name="me.zhanghai.android.files.viewer.text.TextEditorInternalActivity"
+            android:autoRemoveFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
             android:name="me.zhanghai.android.files.viewer.image.ImageViewerActivity"
             android:exported="true"
             android:label="@string/image_viewer_title"
