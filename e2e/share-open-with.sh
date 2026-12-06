@@ -95,7 +95,7 @@ share_selected() {
 sheet_pick() {
     local i
     read -r W H < <(screen_size)
-    for i in 1 2 3; do
+    for i in $(seq 1 10); do
         pui tap "$1" >/dev/null 2>&1 && return 0
         a shell input swipe $((W / 2)) $((H * 4 / 5)) $((W / 2)) $((H / 2)) 400; sleep 0.8
     done

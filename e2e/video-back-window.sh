@@ -115,6 +115,9 @@ x=$(((l + r) / 2)); y=$(((t + b) / 2))
 a shell input tap $x $y; sleep 1.2
 a shell input tap $x $y; sleep 2
 if ! on $PLAYER && pinned; then
+    # The second tap paused the video and closed the menu: open it again, then its top-right expand button.
+    a shell input tap $x $y; sleep 1.2
+    [ -n "${E2E_FAILDUMP:-}" ] && a exec-out screencap -p > "$E2E_FAILDUMP/pip-menu.png"
     a shell input tap $((r - (r - l) * 113 / 1000)) $((t + (b - t) * 70 / 1000)); sleep 2
 fi
 check "expand: the full player is in front" wait_on $PLAYER 6

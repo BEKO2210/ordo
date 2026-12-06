@@ -35,7 +35,7 @@ a shell am force-stop "$PKG"
 
 SAVE_AS=$PKG/me.zhanghai.android.files.viewer.saveas.SaveAsActivity
 save_as() {
-    a shell am start -W -n "$SAVE_AS" -a android.intent.action.SEND -t '*/*' --eu android.intent.extra.STREAM "$1" >/dev/null 2>&1
+    a shell am start -W -n "$SAVE_AS" -a android.intent.action.SEND -t "'*/*'" --eu android.intent.extra.STREAM "$1" >/dev/null 2>&1
 }
 settled_away() { sleep 4; ! on filelist.FileListActivity && ! on viewer.saveas.SaveAsActivity; }
 
@@ -77,7 +77,7 @@ check "Save as refuses a file:// URI from another app, also on shared storage" s
 a shell am force-stop "$PKG"
 
 pick_at() {
-    a shell am start -W -a android.intent.action.GET_CONTENT -c android.intent.category.OPENABLE -t "*/*" \
+    a shell am start -W -a android.intent.action.GET_CONTENT -c android.intent.category.OPENABLE -t "'*/*'" \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" \
         --es "$PKG.extra.PATH_URI" "file://$1" >/dev/null 2>&1
 }

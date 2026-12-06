@@ -57,6 +57,7 @@ seek_three_quarters() {
     read -r x1 bottom _ _ < <(ui bounds elapsed | head -1)
     read -r _ _ x2 _ < <(ui bounds remaining | head -1)
     y=$(((top + bottom) / 2)); xb=$((x1 + (x2 - x1) * 3 / 4))
+    echo "INFO seek tap at $xb,$y (top $top, bar row $bottom, x $x1..$x2)"
     a shell input tap $xb $y; sleep 1.5
 }
 a shell am force-stop "$PKG"
@@ -95,7 +96,9 @@ sleep 3
 a shell am force-stop "$PKG"
 opened=$SECONDS
 open_file "$BOOK_DIR" book.wav
-# Read at once and tap the notice within its 6 s; the position check allows the seconds since opening.
+# Wait for playback (the session reports 0 until then) and tap the notice within its 6 s; the position check allows
+# the seconds since opening.
+media_wait PLAY 6
 again=$(pos)
 check "after the app was killed the book goes on at the stored position ($again ms)" \
     near "$again" "$now" "$((SECONDS - opened))"
