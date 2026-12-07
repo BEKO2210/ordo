@@ -124,7 +124,8 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             binding.appBarLayout.updatePadding(left = bars.left, top = bars.top, right = bars.right)
-            val visible = insets.isVisible(WindowInsetsCompat.Type.systemBars())
+            // The status bar alone: on API 24-29 systemBars() includes the caption bar, which never counts as visible.
+            val visible = insets.isVisible(WindowInsetsCompat.Type.statusBars())
             if (systemBarsVisible != visible) {
                 systemBarsVisible = visible
                 binding.appBarLayout.animate()
