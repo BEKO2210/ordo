@@ -56,7 +56,7 @@ sys_row_gone() { eventually 5 eval '! ui has com.android.settings descriptionTex
 launch
 check_or_abort "the apps screen opens from the side menu" open_apps_drawer; guard
 
-before_apks=$(a shell "ls -1 $DOWN/*.apk 2>/dev/null" | tr -d '\r' | sort)
+before_apks=$(a shell "ls -1 \"$DOWN\"/*.apk 2>/dev/null" | tr -d '\r' | sort)
 check "search filters to this package, typed with its dots" eval 'search_apps "$PKG" && ui see "$PKG" descriptionText'
 check "the search field holds exactly the package name" test "$(edit_text search_src_text)" = "$PKG"
 close_search
@@ -106,12 +106,12 @@ launch; open_apps_drawer; guard
 want=$(apk_bytes)
 check_or_abort "save APK starts from the row menu" tap_app_row && ui tap "$BACKUP" >/dev/null; guard
 check "the backed-up APK appears on disk with the expected size" eventually 45 eval '
-    f=$(a shell "ls -t '"$DOWN"'/*.apk 2>/dev/null | head -1" | tr -d "\r")
+    f=$(a shell "ls -t \"'"$DOWN"'\"/*.apk 2>/dev/null | head -1" | tr -d "\r")
     [ -n "$f" ] && [ "$(a shell "wc -c < \"$f\"" | tr -d "\r ")" = "'"$want"'" ]'
 while read -r f; do
     [ -z "$f" ] && continue
     grep -qxF "$f" <<<"$before_apks" || created_apks+=("$f")
-done < <(a shell "ls -1 $DOWN/*.apk 2>/dev/null" | tr -d '\r')
+done < <(a shell "ls -1 \"$DOWN\"/*.apk 2>/dev/null" | tr -d '\r')
 
 tap_app_row; ui tap "$BACKUP" >/dev/null; ui tap "$BACKUP" >/dev/null 2>&1; sleep 2
 check "a double tap on save APK still leaves the package installed" pkg_installed

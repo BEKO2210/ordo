@@ -184,9 +184,10 @@ row_menu() {
     done < <(ui bounds menuButton)
     return 1
 }
-s_rowmenu() { folder "$TOUR" tour-note.txt && row_menu tour-note.txt && ui see "$PROPERTIES"; }
+# A phone's row menu is taller than the screen: Rename is always in view, Properties may need a scroll.
+s_rowmenu() { folder "$TOUR" tour-note.txt && row_menu tour-note.txt && ui see "Umbenennen|Rename"; }
 s_properties() {
-    folder "$TOUR" tour-note.txt && row_menu tour-note.txt && ui tap "$PROPERTIES" >/dev/null &&
+    folder "$TOUR" tour-note.txt && row_menu tour-note.txt && scroll_to "$PROPERTIES" 6 >/dev/null && ui tap "$PROPERTIES" >/dev/null &&
         ui see "Allgemein|Basic" && ui see "Prüfsummen|Checksums"
 }
 s_sort() {
