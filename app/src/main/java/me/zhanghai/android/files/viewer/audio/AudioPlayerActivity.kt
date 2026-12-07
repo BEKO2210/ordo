@@ -624,7 +624,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 }
                 return@launch
             }
-            if (hasNext) controller?.play() else finish()
+            if (hasNext) {
+                controller?.play()
+            } else {
+                // Ends the service too: an empty session left active keeps the media buttons from the next player.
+                controller?.sendCustomCommand(AudioPlayerCommands.CLOSE, Bundle.EMPTY)
+                finish()
+            }
         }
     }
 
