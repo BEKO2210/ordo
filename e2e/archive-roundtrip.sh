@@ -45,7 +45,19 @@ open_dir() {
     if ui has action_paste; then ui tap "Schließen|Close" >/dev/null; sleep 0.5; fi
     ui has "${2:-ordo-sub}"
 }
-select_sources() { ui longtap ordo-a.txt >/dev/null; sleep 0.8; ui tap ordo-b.bin >/dev/null; ui tap ordo-sub >/dev/null; ui see selectionMoreButton; }
+# The list runs on under the selection bar: after a rotation a row's centre can sit on the bar, and a tap there hits
+# Copy. Rows are tapped only above the bar, the list is pushed up once when needed.
+above_bar() {
+    local top y
+    top=$(ui bounds selectionBar 2>/dev/null | awk '{print $2; exit}')
+    y=$(ui bounds "$1" nameText 2>/dev/null | awk '{print int(($2 + $4) / 2); exit}')
+    [ -n "$y" ] && [ "$y" -lt "${top:-99999}" ]
+}
+tap_row() { above_bar "$1" || { scroll_in up >/dev/null; sleep 0.5; above_bar "$1"; } && ui tap "$1" nameText >/dev/null; }
+select_sources() {
+    ui longtap ordo-a.txt nameText >/dev/null; sleep 0.8
+    tap_row ordo-b.bin && tap_row ordo-sub && ui see selectionMoreButton
+}
 open_dialog() {
     ui tap selectionMoreButton >/dev/null; sleep 1.2
     scroll_to "Komprimieren|Compress" 3 >/dev/null
@@ -81,7 +93,7 @@ extract_into() {
     ui tap selectionMoreButton >/dev/null; sleep 1.2
     scroll_to "Extrahieren|Extract" 3 >/dev/null
     ui tap "Extrahieren|Extract" >/dev/null; sleep 1
-    ui tap "$2" >/dev/null; sleep 1.2
+    tap_row "$2"; sleep 1.2
     ui see "Hier entpacken|Extract here" && ui tap "Hier entpacken|Extract here" >/dev/null
 }
 # Every source found once under OUT, byte for byte.
