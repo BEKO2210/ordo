@@ -143,7 +143,8 @@ open_app() {
     a logcat -b crash -c
     a shell am force-stop "$PKG"
     # The home screen by name: with the "Ordo Musik" icon switched on, a launcher pick (monkey) may open the music app.
-    a shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n "$PKG/me.zhanghai.android.files.home.HomeActivity" >/dev/null 2>&1
+    # CLEAR_TASK too: an installer an aborted test left in Ordo's task would come back to the front with it.
+    a shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10208000 -n "$PKG/me.zhanghai.android.files.home.HomeActivity" >/dev/null 2>&1
     # Up to the old fixed time (default 6 s) for a screen of Ordo, or the system question guard() names, to be in
     # front; the first screen read after it waits for an idle UI by itself.
     local end=$((SECONDS + ${1:-6}))
