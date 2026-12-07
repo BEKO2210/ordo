@@ -7,8 +7,10 @@ package me.zhanghai.android.files.viewer.video.picture
 
 import android.content.ContentResolver
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.loadPreferences
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
@@ -18,8 +20,7 @@ import me.zhanghai.android.files.viewer.video.vault.VaultVideos
  * another app's `content://` or anything while "Keine Stellen merken" is on. At most [MAX_ENTRIES], oldest first out;
  * "Clear Continue watching" forgets them too.
  */
-class PictureAdjustStore(context: Context) {
-    private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+class PictureAdjustStore private constructor(private val preferences: SharedPreferences) {
 
     fun read(mediaId: String): PictureAdjustments? =
         if (remembers(mediaId)) {
@@ -57,6 +58,13 @@ class PictureAdjustStore(context: Context) {
         private const val KEY_PREFIX = "film|"
         private const val FIELD = '\u001e'
         private const val MAX_ENTRIES = 300
+
+        suspend fun load(context: Context): PictureAdjustStore = load {
+            context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        }
+
+        internal suspend fun load(open: () -> SharedPreferences): PictureAdjustStore =
+            PictureAdjustStore(loadPreferences(open))
 
         fun remembers(mediaId: String?): Boolean =
             mediaId != null && !VaultVideos.isVault(mediaId) &&
