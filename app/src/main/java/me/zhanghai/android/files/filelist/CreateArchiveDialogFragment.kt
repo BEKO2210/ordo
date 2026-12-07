@@ -6,9 +6,12 @@
 package me.zhanghai.android.files.filelist
 
 import android.app.Dialog
+import android.content.DialogInterface
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.autofill.AutofillManager
 import android.widget.EditText
 import android.widget.RadioGroup
 import androidx.annotation.StringRes
@@ -108,7 +111,19 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
         } else {
             null
         }
+        cancelAutofill()
         listener.archive(args.files, "$name.$extension", format, filter, password)
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        cancelAutofill()
+        super.onDismiss(dialog)
+    }
+
+    private fun cancelAutofill() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            requireContext().getSystemService(AutofillManager::class.java)?.cancel()
+        }
     }
 
     companion object {

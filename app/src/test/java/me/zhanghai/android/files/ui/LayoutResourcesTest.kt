@@ -25,6 +25,12 @@ class LayoutResourcesTest {
         // Samsung Pass covered the archive dialogs; server and backup logins may still be saved by a password manager.
         val archiveDialogs = listOf("create_archive_dialog.xml", "archive_password_dialog.xml")
             .map { File("src/main/res/layout/$it") }
+        for (file in archiveDialogs) {
+            assertEquals(
+                file.name, "noExcludeDescendants",
+                elements(file).first().getAttribute("android:importantForAutofill")
+            )
+        }
         val passwordFields = archiveDialogs.flatMap { file ->
             elements(file).filter { it.getAttribute("android:inputType") == "textPassword" }
                 .map { file.name to it }
@@ -32,6 +38,23 @@ class LayoutResourcesTest {
         assertTrue("password fields not found", passwordFields.isNotEmpty())
         for ((fileName, field) in passwordFields) {
             assertEquals(fileName, "no", field.getAttribute("android:importantForAutofill"))
+        }
+    }
+
+    @Test
+    fun fileNameFieldsDoNotOfferSuggestions() {
+        val fields = mapOf(
+            "name_dialog_name_include.xml" to "@+id/nameEdit",
+            "batch_rename_dialog.xml" to "@+id/patternEdit",
+            "file_list_fragment_bottom_bar_include.xml" to "@+id/bottomCreateFileNameEdit",
+            "file_job_conflict_dialog_view.xml" to "@+id/nameEdit"
+        )
+        for ((fileName, id) in fields) {
+            val field = elements(File("src/main/res/layout/$fileName"))
+                .single { it.getAttribute("android:id") == id }
+            val inputTypes = field.getAttribute("android:inputType").split('|').toSet()
+            assertTrue(fileName, "text" in inputTypes)
+            assertTrue(fileName, "textNoSuggestions" in inputTypes)
         }
     }
 

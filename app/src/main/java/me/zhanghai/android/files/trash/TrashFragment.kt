@@ -22,7 +22,6 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TrashFragmentBinding
@@ -31,9 +30,8 @@ import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
-import me.zhanghai.android.files.util.getQuantityString
 
-class TrashFragment : Fragment() {
+class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listener {
     private val viewModel by viewModels<TrashViewModel>()
 
     private lateinit var binding: TrashFragmentBinding
@@ -127,22 +125,12 @@ class TrashFragment : Fragment() {
         if (entries.isEmpty()) {
             return
         }
-        var handled = false
-        MaterialAlertDialogBuilder(requireContext())
-            .setMessage(requireContext().getQuantityString(messageRes, entries.size, entries.size))
-            .setPositiveButton(R.string.trash_delete_permanently_action) { _, _ ->
-                if (handled) {
-                    return@setPositiveButton
-                }
-                handled = true
-                val paths = entries.flatMap {
-                    listOf(Paths.get(it.file.path), Paths.get(it.infoFile.path))
-                }
-                FileJobService.delete(paths, requireContext(), true)
-                clearSelectionAndReloadLater()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        ConfirmDeleteTrashEntriesDialogFragment.show(entries, messageRes, this)
+    }
+
+    override fun deleteTrashEntries(paths: List<String>) {
+        FileJobService.delete(paths.map { Paths.get(it) }, requireContext(), true)
+        clearSelectionAndReloadLater()
     }
 
     // shortcut: jobs run in FileJobService without a callback, so we reload after a short delay
