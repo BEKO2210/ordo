@@ -128,21 +128,26 @@ object OrdoWidgets {
     private fun musicViews(
         context: Context, size: WidgetSize, state: MusicState, cover: android.graphics.Bitmap?
     ): RemoteViews {
+        val empty = state.showPlay == null
+        if (empty && size == WidgetSize.WIDE) return emptyViews(context, R.drawable.widget_cover_music, state.title, null)
         val layout = when (size) {
             WidgetSize.SMALL -> R.layout.widget_music_small
             WidgetSize.ROW -> R.layout.widget_music_row
             WidgetSize.LARGE -> R.layout.widget_music_large
+            WidgetSize.WIDE -> R.layout.widget_music_wide
         }
         return RemoteViews(context.packageName, layout).apply {
             setTextViewText(R.id.widget_title, state.title)
             setTextViewText(R.id.widget_subtitle, state.artist)
-            bindCover(cover, R.drawable.audio_icon_white_24dp)
-            val open = if (state.showPlay == null) {
+            bindCover(cover, size == WidgetSize.WIDE, R.drawable.audio_icon_white_24dp, R.drawable.widget_cover_music)
+            val open = if (empty) {
                 Intent(context, MusicLauncherActivity::class.java)
             } else {
                 AudioPlayerActivity.createResumeIntent(context)
             }
             setOnClickPendingIntent(android.R.id.background, activity(context, REQUEST_OPEN_MUSIC, open))
+            // Nothing to control: the tall card centres its text instead of keeping an empty button row.
+            if (size == WidgetSize.LARGE) setViewVisibility(R.id.widget_controls, if (empty) View.GONE else View.VISIBLE)
             bindPlayButton(context, state.showPlay, state.live)
             if (size != WidgetSize.SMALL) {
                 // Previous restarts the song too, so it stays usable on the first song of the queue.
@@ -190,12 +195,23 @@ object OrdoWidgets {
         val positionMs = if (live) now!!.positionMs else entry?.positionMs ?: 0L
         val durationMs = (if (live) now!!.durationMs else 0L).takeIf { it > 0L } ?: entry?.durationMs ?: 0L
         val manager = AppWidgetManager.getInstance(context)
-        val build = { size: WidgetSize ->
-            val large = size == WidgetSize.LARGE
-            RemoteViews(
-                context.packageName, if (large) R.layout.widget_audiobook_large else R.layout.widget_audiobook_small
-            ).apply {
-                bindCover(cover, R.drawable.podcast_icon_white_24dp)
+        val build = build@{ size: WidgetSize ->
+            if (entry == null && size == WidgetSize.WIDE) {
+                return@build emptyViews(
+                    context, R.drawable.widget_cover_podcast, context.getString(R.string.widget_audiobook_empty),
+                    context.getString(R.string.widget_audiobook_empty_hint)
+                )
+            }
+            val layout = when (size) {
+                WidgetSize.WIDE -> R.layout.widget_audiobook_wide
+                WidgetSize.LARGE -> R.layout.widget_audiobook_large
+                else -> R.layout.widget_audiobook_small
+            }
+            RemoteViews(context.packageName, layout).apply {
+                bindCover(cover, size == WidgetSize.WIDE, R.drawable.podcast_icon_white_24dp, R.drawable.widget_cover_podcast)
+                if (size == WidgetSize.LARGE) {
+                    setViewVisibility(R.id.widget_controls, if (entry == null) View.GONE else View.VISIBLE)
+                }
                 if (entry == null) {
                     setTextViewText(R.id.widget_title, context.getString(R.string.widget_audiobook_empty))
                     setTextViewText(R.id.widget_subtitle, context.getString(R.string.widget_audiobook_empty_hint))
@@ -250,13 +266,31 @@ object OrdoWidgets {
 
     // Shared
 
-    private fun RemoteViews.bindCover(cover: android.graphics.Bitmap?, placeholder: Int) {
+    /** The wide and tall card with nothing to show: a large symbol, the state and a button that opens Ordo Music. */
+    private fun emptyViews(context: Context, symbol: Int, title: CharSequence, subtitle: CharSequence?): RemoteViews =
+        RemoteViews(context.packageName, R.layout.widget_music_empty).apply {
+            setImageViewResource(R.id.widget_cover, symbol)
+            setTextViewText(R.id.widget_title, title)
+            setViewVisibility(R.id.widget_subtitle, if (subtitle == null) View.GONE else View.VISIBLE)
+            subtitle?.let { setTextViewText(R.id.widget_subtitle, it) }
+            val open = activity(context, REQUEST_OPEN_MUSIC, Intent(context, MusicLauncherActivity::class.java))
+            setOnClickPendingIntent(android.R.id.background, open)
+            setOnClickPendingIntent(R.id.widget_action, open)
+        }
+
+    /** [square]: the wide layouts' one image view, sized by the widget's height; else a cover over a symbol. */
+    private fun RemoteViews.bindCover(cover: android.graphics.Bitmap?, square: Boolean, symbol: Int, squareSymbol: Int) {
+        if (square) {
+            if (cover != null) setImageViewBitmap(R.id.widget_cover, cover)
+            else setImageViewResource(R.id.widget_cover, squareSymbol)
+            return
+        }
         if (cover != null) {
             setImageViewBitmap(R.id.widget_cover, cover)
             setViewVisibility(R.id.widget_cover, View.VISIBLE)
             setViewVisibility(R.id.widget_cover_placeholder, View.GONE)
         } else {
-            setImageViewResource(R.id.widget_cover_placeholder, placeholder)
+            setImageViewResource(R.id.widget_cover_placeholder, symbol)
             setViewVisibility(R.id.widget_cover, View.GONE)
             setViewVisibility(R.id.widget_cover_placeholder, View.VISIBLE)
         }
@@ -266,18 +300,18 @@ object OrdoWidgets {
     internal fun sized(
         manager: AppWidgetManager,
         id: Int,
-        sizes: List<Pair<SizeF, WidgetSize>>,
+        sizes: List<SizeKey>,
         build: (WidgetSize) -> RemoteViews
     ): RemoteViews =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            RemoteViews(sizes.associate { it.first to build(it.second) })
+            RemoteViews(sizes.associate { SizeF(it.widthDp, it.heightDp) to build(it.size) })
         } else {
+            // Portrait size, as the launcher reports it; the same choice Android 12+ makes from the map.
             val options = manager.getAppWidgetOptions(id)
             build(
-                widgetSize(
-                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat(),
-                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toFloat(),
-                    sizes.first { it.second == WidgetSize.LARGE }.first.height
+                pickSize(
+                    sizes, options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat(),
+                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toFloat()
                 )
             )
         }
@@ -322,15 +356,6 @@ object OrdoWidgets {
     private const val REQUEST_OPEN_MUSIC = 1
     private const val REQUEST_CONTINUE = 2
 
-    private val MUSIC_SIZES = listOf(
-        SizeF(110f, 40f) to WidgetSize.SMALL,
-        SizeF(ROW_MIN_WIDTH_DP, 40f) to WidgetSize.ROW,
-        SizeF(110f, MUSIC_LARGE_MIN_HEIGHT_DP) to WidgetSize.LARGE
-    )
-    private val AUDIOBOOK_SIZES = listOf(
-        SizeF(110f, 40f) to WidgetSize.SMALL,
-        SizeF(110f, AUDIOBOOK_LARGE_MIN_HEIGHT_DP) to WidgetSize.LARGE
-    )
 }
 
 class MusicWidgetProvider : AppWidgetProvider() {

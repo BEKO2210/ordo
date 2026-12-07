@@ -13,13 +13,18 @@ import org.junit.Test
 class WidgetLogicTest {
     @Test
     fun sizesFollowTheLaunchersCells() {
-        // 2x1, 4x1, 2x2 and 4x2 on a typical phone grid.
-        assertEquals(WidgetSize.SMALL, widgetSize(140f, 60f, MUSIC_LARGE_MIN_HEIGHT_DP))
-        assertEquals(WidgetSize.ROW, widgetSize(320f, 60f, MUSIC_LARGE_MIN_HEIGHT_DP))
-        assertEquals(WidgetSize.LARGE, widgetSize(140f, 160f, MUSIC_LARGE_MIN_HEIGHT_DP))
-        assertEquals(WidgetSize.LARGE, widgetSize(320f, 160f, MUSIC_LARGE_MIN_HEIGHT_DP))
-        // Too low for the tall audiobook card: its row layout instead of a clipped card.
-        assertEquals(WidgetSize.SMALL, widgetSize(140f, 145f, AUDIOBOOK_LARGE_MIN_HEIGHT_DP))
+        // Phone grid: 2x1, 4x1, 2x2, 4x2.
+        assertEquals(WidgetSize.SMALL, pickSize(MUSIC_SIZES, 140f, 60f))
+        assertEquals(WidgetSize.ROW, pickSize(MUSIC_SIZES, 330f, 70f))
+        assertEquals(WidgetSize.LARGE, pickSize(MUSIC_SIZES, 160f, 180f))
+        assertEquals(WidgetSize.WIDE, pickSize(MUSIC_SIZES, 330f, 180f))
+        // Galaxy Tab S9 Ultra, 4x2 as One UI reports it (07.12.2026): got the one-line layout before WIDE existed.
+        assertEquals(WidgetSize.WIDE, pickSize(MUSIC_SIZES, 640f, 280f))
+        assertEquals(WidgetSize.WIDE, pickSize(AUDIOBOOK_SIZES, 640f, 280f))
+        // Too low for a tall card: a row, not a clipped card; smaller than every layout: the smallest.
+        assertEquals(WidgetSize.ROW, pickSize(MUSIC_SIZES, 330f, 120f))
+        assertEquals(WidgetSize.SMALL, pickSize(AUDIOBOOK_SIZES, 330f, 145f))
+        assertEquals(WidgetSize.SMALL, pickSize(MUSIC_SIZES, 80f, 30f))
     }
 
     @Test

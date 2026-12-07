@@ -17,7 +17,6 @@ import android.graphics.Shader
 import android.media.MediaMetadataRetriever
 import android.util.LruCache
 import java.net.URI
-import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.use
 
 /** What a local audio file says about itself; read once per file (worker thread only). */
@@ -57,8 +56,9 @@ internal object WidgetArt {
         val resources = context.resources
         val size = (COVER_DP * resources.displayMetrics.density).toInt().coerceAtMost(MAX_COVER_PX)
         val bitmap = decode(bytes, size)?.let {
-            // The launcher's inner radius as it looks on the tall card's cover.
-            rounded(it, size, resources.getDimension(R.dimen.widget_inner_radius) * COVER_DP / LARGE_COVER_DP)
+            // The cover is shown from 44 dp to the full height of a tablet widget: a radius in proportion, as the
+            // square stand-in symbols have (widget_cover_*.xml).
+            rounded(it, size, size / 8f)
         } ?: return null
         covers.put(mediaId, bitmap)
         return bitmap
@@ -89,7 +89,7 @@ internal object WidgetArt {
         return output
     }
 
-    private const val COVER_DP = 96f
-    private const val LARGE_COVER_DP = 72f
-    private const val MAX_COVER_PX = 320
+    // Sharp up to the full height of a 4x2 widget on a tablet (about 250 dp), still small for RemoteViews.
+    private const val COVER_DP = 256f
+    private const val MAX_COVER_PX = 512
 }

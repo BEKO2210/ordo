@@ -120,9 +120,22 @@ internal object FolderWidgets {
         )
         bindColor(context, views, folder)
         if (message != null) {
-            views.setTextViewText(R.id.widget_subtitle, context.getString(message))
+            // The body says what is missing, with one button that fixes it.
+            views.setViewVisibility(R.id.widget_subtitle, View.GONE)
             views.setViewVisibility(R.id.widget_list, View.GONE)
-            views.setViewVisibility(R.id.widget_empty, View.GONE)
+            views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
+            views.setTextViewText(R.id.widget_empty_text, context.getString(message))
+            views.setViewVisibility(R.id.widget_empty_button, View.VISIBLE)
+            views.setTextViewText(
+                R.id.widget_empty_button,
+                context.getString(
+                    when (message) {
+                        R.string.widget_folder_no_access -> R.string.widget_folder_allow_button
+                        R.string.widget_folder_missing -> R.string.widget_folder_change
+                        else -> R.string.widget_folder_choose_button
+                    }
+                )
+            )
             // Without access the file list asks for it; otherwise the picker chooses (another) folder.
             val click = if (folder != null && message == R.string.widget_folder_no_access) {
                 OrdoWidgets.activity(context, id, FileListActivity.createLaunchIntent(Paths.get(folder)))
@@ -131,12 +144,18 @@ internal object FolderWidgets {
             }
             views.setOnClickPendingIntent(android.R.id.background, click)
             views.setOnClickPendingIntent(R.id.widget_header, click)
+            views.setOnClickPendingIntent(R.id.widget_empty_button, click)
             manager.updateAppWidget(id, views)
             return
         }
         folder!!
         val counts = folderCounts(entries(folder))
+        views.setViewVisibility(R.id.widget_subtitle, View.VISIBLE)
         views.setTextViewText(R.id.widget_subtitle, countText(context, counts))
+        // The list's empty view: no button, only the note.
+        views.setTextViewText(R.id.widget_empty_text, context.getString(R.string.widget_folder_no_files))
+        views.setViewVisibility(R.id.widget_empty_button, View.GONE)
+        views.setViewVisibility(R.id.widget_empty, View.GONE)
         views.setViewVisibility(R.id.widget_list, View.VISIBLE)
         val open = OrdoWidgets.activity(context, id, FileListActivity.createLaunchIntent(Paths.get(folder)))
         views.setOnClickPendingIntent(R.id.widget_header, open)

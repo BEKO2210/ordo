@@ -17,11 +17,13 @@
     <string name="widget_audiobook_continue">Weiterhören</string>
     <string name="widget_folder_label">Ordner</string>
     <string name="widget_folder_description">Ein Ordner deiner Wahl mit seinen neuesten Dateien</string>
-    <string name="widget_folder_choose">Tippen, um einen Ordner zu wählen</string>
+    <string name="widget_folder_choose">Noch kein Ordner gewählt</string>
     <string name="widget_folder_change">Anderen Ordner wählen</string>
-    <string name="widget_folder_no_access">Tippen, um Ordo den Zugriff auf deine Dateien zu erlauben</string>
-    <string name="widget_folder_missing">Ordner nicht gefunden. Tippen, um einen anderen zu wählen.</string>
+    <string name="widget_folder_no_access">Ordo braucht Zugriff auf deine Dateien</string>
+    <string name="widget_folder_missing">Diesen Ordner gibt es nicht mehr</string>
     <string name="widget_folder_not_allowed">Dieser Ordner kann nicht auf dem Startbildschirm erscheinen</string>
     <string name="widget_folder_no_files">Keine Dateien in diesem Ordner</string>
     <string name="widget_folder_empty">Leer</string>
+    <string name="widget_folder_choose_button">Ordner wählen</string>
+    <string name="widget_folder_allow_button">Zugriff erlauben</string>
 </resources>

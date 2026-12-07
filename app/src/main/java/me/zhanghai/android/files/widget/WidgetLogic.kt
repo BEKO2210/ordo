@@ -7,20 +7,34 @@ package me.zhanghai.android.files.widget
 
 import me.zhanghai.android.files.player.LongFormPositionStore
 
-/** Which layout a widget of this size gets: a one-line row without or with skip buttons, or the tall card. */
-internal enum class WidgetSize { SMALL, ROW, LARGE }
+/** Which layout a widget of this size gets: one line without or with skip buttons, the tall card, the wide card. */
+internal enum class WidgetSize { SMALL, ROW, LARGE, WIDE }
 
-internal const val ROW_MIN_WIDTH_DP = 280f
-/** Where the tall cards fit: their fixed parts (cover, buttons, padding) measured from the layouts. */
-internal const val MUSIC_LARGE_MIN_HEIGHT_DP = 140f
-internal const val AUDIOBOOK_LARGE_MIN_HEIGHT_DP = 150f
+/** The smallest size (dp) a layout needs, from its fixed parts (cover, buttons, padding). */
+internal data class SizeKey(val widthDp: Float, val heightDp: Float, val size: WidgetSize)
 
-/** The same choice Android 12+ makes from the size maps in [OrdoWidgets]: tall wins, then wide. */
-internal fun widgetSize(widthDp: Float, heightDp: Float, largeMinHeightDp: Float): WidgetSize = when {
-    heightDp >= largeMinHeightDp -> WidgetSize.LARGE
-    widthDp >= ROW_MIN_WIDTH_DP -> WidgetSize.ROW
-    else -> WidgetSize.SMALL
-}
+internal val MUSIC_SIZES = listOf(
+    SizeKey(110f, 40f, WidgetSize.SMALL),
+    SizeKey(280f, 40f, WidgetSize.ROW),
+    SizeKey(110f, 140f, WidgetSize.LARGE),
+    SizeKey(280f, 160f, WidgetSize.WIDE)
+)
+
+internal val AUDIOBOOK_SIZES = listOf(
+    SizeKey(110f, 40f, WidgetSize.SMALL),
+    SizeKey(110f, 150f, WidgetSize.LARGE),
+    SizeKey(280f, 170f, WidgetSize.WIDE)
+)
+
+/**
+ * Android 12's rule for a size-mapped RemoteViews: of the layouts that fit, the one whose size is nearest to the
+ * widget's; the smallest when none fits. So the wide card needs a key of its own, or a 640x280 dp widget on a tablet
+ * gets the one-line layout (nearer than a narrow tall one; Galaxy Tab S9 Ultra, 07.12.2026).
+ */
+internal fun pickSize(keys: List<SizeKey>, widthDp: Float, heightDp: Float): WidgetSize =
+    keys.filter { it.widthDp <= widthDp && it.heightDp <= heightDp }
+        .minByOrNull { (widthDp - it.widthDp).let { w -> w * w } + (heightDp - it.heightDp).let { h -> h * h } }?.size
+        ?: keys.minBy { it.widthDp * it.heightDp }.size
 
 /**
  * The book or episode to continue: the newest stored position ([entries] come newest first) that is not finished,
