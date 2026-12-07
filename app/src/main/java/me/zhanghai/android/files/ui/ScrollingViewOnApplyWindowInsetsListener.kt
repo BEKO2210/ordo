@@ -32,7 +32,9 @@ class ScrollingViewOnApplyWindowInsetsListener(
         } else {
             androidx.core.graphics.Insets.NONE
         }
-        val bottomInset = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+        // The keyboard too, as systemWindowInsetBottom did: edge to edge, adjustResize no longer shrinks the window.
+        val bottomInset =
+            windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime()).bottom
         view.setPadding(
             scrollingViewPadding(initialPadding.left, horizontalInsets.left), initialPadding.top,
             scrollingViewPadding(initialPadding.right, horizontalInsets.right),
