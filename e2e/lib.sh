@@ -363,6 +363,7 @@ scroll_choice() {
 # playback comes too late to see them (S21, 20.11.2026): paused they stay, so it pauses for the menu and plays on after.
 # video_menu_diag WHERE: the screen as texts, a uiautomator dump and the media session, in $E2E_FAILDUMP (default
 # ~/.cache/ordo-e2e) as video-menu-<suite>-<n>-WHERE.*; check hides stdout, so the files are the record.
+VIDEO_MENU_DIAG=0
 video_menu_diag() {
     local d=${E2E_FAILDUMP:-$HOME/.cache/ordo-e2e} f; mkdir -p "$d"
     f="$d/video-menu-$(basename "$0" .sh)-$((++VIDEO_MENU_DIAG))-$1"
