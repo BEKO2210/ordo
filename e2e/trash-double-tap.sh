@@ -21,7 +21,7 @@ sum=$(a shell "md5sum $DIR/one.txt" | awk '{print $1}')
 open_folder() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$DIR" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
-    wait_on filelist.FileListActivity 6 && ui wait one.txt 8
+    wait_on filelist.FileListActivity 6 && ui wait "${1:-one.txt}" 8
 }
 double_tap() {
     local x1 y1 x2 y2
@@ -56,7 +56,7 @@ sleep 2 # deliberate: a second queued delete job would fail and show its retry d
 check "the second tap shows no false retry error" no_retry_error
 
 # Move the second file normally so Empty trash has two entries only if a broken first double tap duplicated metadata.
-check_or_abort "the folder is still open for the second file" open_folder; guard
+check_or_abort "the folder is still open for the second file" open_folder two.txt; guard
 ui longtap two.txt nameText >/dev/null
 ui tap selectionDeleteButton >/dev/null
 ui tap "In den Papierkorb|Move to trash" button1 >/dev/null

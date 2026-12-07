@@ -77,7 +77,7 @@ check "a final name over 255 UTF-8 bytes stays in the archive dialog" dialog_ope
 check "an overlong name shows the shared invalid-name error" ui has "Ungültiger Dateiname|Invalid file name"
 check "an overlong archive was not created" a shell "test ! -e '$DIR/$long_name.zip'"
 
-back
+for i in 1 2 3; do dialog_open || break; back 1; done
 check "Back cancels archive creation" ui waitgone "Archiv erstellen|Create archive" 5
 check "cancelling halfway leaves all 24 source files byte-for-byte" sources_unchanged
 

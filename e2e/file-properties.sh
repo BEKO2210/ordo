@@ -50,6 +50,7 @@ row_menu() {
 
 open_properties() {
     row_menu "$1" || return 1
+    scroll_to "$PROPS" 6 || return 1
     ui tap "$PROPS" >/dev/null; sleep 1
     ui has "$TAB_BASIC"
 }
@@ -128,8 +129,7 @@ push_checked "$tmp/prop-audio.mp3" "$DIR/prop-audio.mp3"
 push_checked "$tmp/prop-video.mp4" "$DIR/prop-video.mp4"
 src=$(a shell pm path "$PKG" 2>/dev/null | head -1 | cut -d: -f2 | tr -d '\r')
 a shell "cp '$src' '$DIR/prop-sample.apk'"
-apk_pkg=$(a shell dumpsys package "$PKG" 2>/dev/null | awk -F= '/pkg=/{print $2; exit}' | tr -d '\r ')
-[ -n "$apk_pkg" ] || apk_pkg=$PKG
+apk_pkg=$PKG # the sample is Ordo's own base.apk
 
 launch
 check_or_abort "the properties folder opens" open_dir; guard
@@ -157,7 +157,7 @@ a shell "rm -f '$DIR/prop-gone.txt'"
 sleep 1
 props_tab "$TAB_BASIC" >/dev/null
 check "properties after delete show an error or stale state safely" eval \
-    'ui has errorText || ui texts | grep -qiE "NoSuchFile|not found|existiert nicht"'
+    'ui has errorText || ui has alertTitle || ui texts | grep -qiE "NoSuchFile|not found|existiert nicht"'
 props_ok
 
 finish

@@ -370,7 +370,8 @@ video_menu() {
         ui tap "Weitere Optionen|More options" >/dev/null; sleep 1
         ui wait "$1" 3 >/dev/null && break
         scroll_to "$1" 3 >/dev/null && break # the "More" sheet scrolls on a phone (cards in one column)
-        ui has "Weitere Optionen|More options" || back 1 # a menu without the entry closes; never the player
+        # A menu without the entry: Back only closes an open bottom sheet, never the player behind it.
+        ui has "Weitere Optionen|More options" || { ui has design_bottom_sheet && back 1; }
     done
     ui tap "$1" >/dev/null; sleep 1.5
     # A menu still sliding in takes the tap at a stale spot and stays open (Tab, 20.11.2026): once more, read fresh.
@@ -397,8 +398,19 @@ media_wait() {
 # cancelled the dialog behind it (Tab S9 Ultra, 6.12.2026). Back on a shown keyboard only closes the keyboard; the dialog's
 # own button must still be there afterwards, else the dialog is gone and that is said on stderr. Where the OK button is
 # visible above the keyboard (a tablet), tapping it straight away needs no ime_off at all.
+# ime_window_hidden: the input method window is known to be gone (mInputShown can stay true after the keyboard went,
+# and the Back then cancelled the dialog: rename-file, Tab S9 Ultra). Unknown (no such window, no flag) counts as shown.
+ime_window_hidden() {
+    a shell dumpsys window windows | tr -d '\r' | awk '
+        /Window #[0-9]+ .*InputMethod/ { inime = 1; next }
+        /Window #[0-9]+ / { inime = 0 }
+        inime && /isVisible=true|mHasSurface=true/ { vis = 1 }
+        inime && /isVisible=false|mHasSurface=false/ { hid = 1 }
+        END { exit !(hid && !vis) }'
+}
 ime_off() {
     a shell dumpsys input_method | grep -q "mInputShown=true" || return 0
+    ! ime_window_hidden || return 0
     a shell input keyevent KEYCODE_BACK; sleep 0.7
     ui has "button1|button2" || echo "ime_off: no dialog button after Back; the dialog is gone" >&2
     return 0

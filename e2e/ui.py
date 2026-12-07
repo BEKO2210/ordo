@@ -132,7 +132,9 @@ def find(target, inside=None, fresh=False):
         name = rid.split("/")[-1]
         if inside and name != inside:
             continue
-        if text in wanted or desc in wanted or name in wanted:
+        # A description on several lines (an apps row: "1.0.4 · 58,21 MB\n<package>") matches by any one line.
+        if (text in wanted or desc in wanted or name in wanted
+                or any(line in wanted for line in (text + "\n" + desc).split("\n") if line)):
             global FOUND_BY_TEXT
             FOUND_BY_TEXT = text in wanted and name not in wanted and desc not in wanted
             return (x1 + x2) // 2, (y1 + y2) // 2

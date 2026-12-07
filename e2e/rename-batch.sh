@@ -194,6 +194,7 @@ if [ $ci = 1 ]; then
     type_text 'CASE_{n}'; ok_tap
     check "a name that differs only in case from an existing file is refused in the dialog" refused "$EXISTS_ERR"
     close_job_errors
+    check "the refused case-only name overwrote or renamed no file" state_is "$before"
     dialog_up && cancel_tap
 else
     echo "SKIP case-only collision (this card is case-sensitive)"
@@ -253,6 +254,7 @@ close_job_errors
 check_or_abort "the many-files folder is made" a shell "rm -rf '$S'; mkdir -p '$S'; cd '$S' && for i in \$(seq 1 105); do n=f\$(printf %03d \$i).txt; printf '%s' \$n > \$n; done"
 open_dir "$S"
 check_or_abort "the many-files folder opens" ui wait nameText 10
+order=$(list_order)
 check_or_abort "all entries are selected" pick_all
 check_or_abort "Rename opens (105)" open_batch
 check "the title counts 105" ui see "105 Elemente umbenennen|Rename 105 items"

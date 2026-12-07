@@ -2,13 +2,13 @@
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # farm: orient=once timeout=1500
 # Archives from start to end, WRITES: /storage/emulated/0/ordo-e2e-archive/src holds ordo-a.txt, ordo-b.bin (100 KiB
-# of random bytes), ordo-sub/ordo-c.txt and a ready ordo-dup.zip; the folder is removed at the end. The three sources
+# of random bytes), ordo-sub/ordo-c.txt and a ready ordodup.zip; the folder is removed at the end. The three sources
 # are selected and compressed through "Compress" (CreateArchiveDialogFragment) as .zip, .tar.xz (the phone is rotated
 # while the dialog is open) and .7z, and as a .zip with a password. Each archive is read on the host (zipfile, tarfile,
 # 7z when installed): the magic bytes, the three members, the bytes of each member. Then it is extracted through
 # "Extract" + "Extract here" into an empty folder, and every extracted file has the MD5 of its source.
 # Also: the .zip is opened as a folder (members listed, a subfolder entered, Back walks out again).
-# Careless paths in the dialog: empty name, spaces only, "a/b", a name that exists (ordo-dup: the old ZIP keeps its
+# Careless paths in the dialog: empty name, spaces only, "a/b", a name that exists (ordodup: the old ZIP keeps its
 # MD5), Cancel, Back with the keyboard up, an empty password for a password-protected ZIP to extract, the wrong
 # password (the dialog asks again; once after rotating), Cancel in it (no wrong file stays under a final name),
 # the right password after the wrong one. The type ordo remembers is put back to .zip by the last archive made.
@@ -148,16 +148,16 @@ printf 'ordo e2e c %s\n' "$RANDOM$RANDOM" > "$tmp/src/ordo-c.txt"
 printf 'old archive %s\n' "$RANDOM" > "$tmp/old.txt"
 python3 - "$tmp" <<'PY'
 import sys, zipfile
-with zipfile.ZipFile(sys.argv[1] + "/ordo-dup.zip", "w") as z:
+with zipfile.ZipFile(sys.argv[1] + "/ordodup.zip", "w") as z:
     z.write(sys.argv[1] + "/old.txt", "old.txt")
 PY
 ma=$(md5sum < "$tmp/src/ordo-a.txt" | cut -d' ' -f1); mb=$(md5sum < "$tmp/src/ordo-b.bin" | cut -d' ' -f1)
-mc=$(md5sum < "$tmp/src/ordo-c.txt" | cut -d' ' -f1); mdup=$(md5sum < "$tmp/ordo-dup.zip" | cut -d' ' -f1)
+mc=$(md5sum < "$tmp/src/ordo-c.txt" | cut -d' ' -f1); mdup=$(md5sum < "$tmp/ordodup.zip" | cut -d' ' -f1)
 a shell "rm -rf $DIR; mkdir -p $SRC/ordo-sub $DIR/out"
 a push "$tmp/src/ordo-a.txt" "$SRC/ordo-a.txt" >/dev/null
 a push "$tmp/src/ordo-b.bin" "$SRC/ordo-b.bin" >/dev/null
 a push "$tmp/src/ordo-c.txt" "$SRC/ordo-sub/ordo-c.txt" >/dev/null
-a push "$tmp/ordo-dup.zip" "$SRC/ordo-dup.zip" >/dev/null
+a push "$tmp/ordodup.zip" "$SRC/ordodup.zip" >/dev/null
 for d in zip txz sevenz pw pw2; do a shell "mkdir -p $SRC/out-$d"; done
 check_or_abort "the sources are on the device byte for byte" \
     eval '[ "$(dmd5 $SRC/ordo-a.txt)" = "$ma" ] && [ "$(dmd5 $SRC/ordo-b.bin)" = "$mb" ] && [ "$(dmd5 $SRC/ordo-sub/ordo-c.txt)" = "$mc" ]'
@@ -182,9 +182,10 @@ type_name "a/b"; a shell input keyevent KEYCODE_ENTER
 check "a name with a slash is refused" eval 'ui see "Ungültiger Dateiname|Invalid file name" && ui has nameEdit'
 check "a name with a slash makes no file or folder" eval '[ "$(listing)" = "$before" ]'
 check_or_abort "a fresh dialog opens (existing name)" fresh_dialog
-type_name "ordo-dup"; a shell input keyevent KEYCODE_ENTER
+check_or_abort "the existing name is typed as it is" type_name "ordodup"; a shell input keyevent KEYCODE_ENTER
+ui has autofill_save_no && ui tap autofill_save_no >/dev/null # a Samsung Pass save prompt, when it came
 check "a name that exists is refused" eval 'ui see "Eine Datei mit diesem Namen existiert bereits|A file with this name already exists" && ui has nameEdit'
-check "the existing ordo-dup.zip is untouched" eval '[ "$(dmd5 $SRC/ordo-dup.zip)" = "$mdup" ]'
+check "the existing ordodup.zip is untouched" eval '[ "$(dmd5 $SRC/ordodup.zip)" = "$mdup" ]'
 check_or_abort "a fresh dialog opens (cancel)" fresh_dialog
 type_name "ordo-never"; hide_ime
 ui tap button2 >/dev/null
@@ -215,7 +216,7 @@ check "a subfolder inside the ZIP opens" ui see ordo-c.txt
 back 1.5
 check "Back leaves the subfolder" ui see ordo-sub
 back 1.5; back 1.5
-check "Back leaves the ZIP for the folder it lies in" eval 'ui see ordo-pack.zip && ui has ordo-dup.zip'
+check "Back leaves the ZIP for the folder it lies in" eval 'ui see ordo-pack.zip && ui has ordodup.zip'
 guard
 extract_into ordo-pack.zip out-zip
 check "Extract here puts every file out with its MD5" eventually 30 out_equal "$SRC/out-zip"
