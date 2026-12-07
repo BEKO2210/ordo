@@ -69,6 +69,7 @@ class PdfViewerActivity : AppActivity() {
         // Grows past the bar height when title and page line need more (large font scale).
         val toolbarHeight = binding.toolbar.minimumHeight
         val toolbarPaddingTop = binding.toolbar.paddingTop
+        val errorPadding = binding.errorText.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
             val bars = windowInsets.getInsets(
                 WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
@@ -77,6 +78,17 @@ class PdfViewerActivity : AppActivity() {
                 left = bars.left, top = toolbarPaddingTop + bars.top, right = bars.right
             )
             binding.toolbar.minimumHeight = toolbarHeight + bars.top
+            // Pages and the error line end above the navigation bar; the pager's gray still runs behind it.
+            val navigation = windowInsets.getInsets(
+                WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            binding.viewPager.updatePadding(
+                left = navigation.left, right = navigation.right, bottom = navigation.bottom
+            )
+            binding.errorText.updatePadding(
+                left = errorPadding + navigation.left, right = errorPadding + navigation.right,
+                bottom = errorPadding + navigation.bottom
+            )
             windowInsets
         }
         ViewCompat.requestApplyInsets(binding.root)
