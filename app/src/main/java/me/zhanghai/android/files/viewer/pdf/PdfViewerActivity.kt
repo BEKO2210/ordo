@@ -18,7 +18,6 @@ import android.view.WindowManager
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
@@ -66,7 +65,8 @@ class PdfViewerActivity : AppActivity() {
 
         binding = PdfViewerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        val toolbarHeight = binding.toolbar.layoutParams.height
+        // Grows past the bar height when title and page line need more (large font scale).
+        val toolbarHeight = binding.toolbar.minimumHeight
         val toolbarPaddingTop = binding.toolbar.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
             val bars = windowInsets.getInsets(
@@ -75,7 +75,7 @@ class PdfViewerActivity : AppActivity() {
             binding.toolbar.updatePadding(
                 left = bars.left, top = toolbarPaddingTop + bars.top, right = bars.right
             )
-            binding.toolbar.updateLayoutParams { height = toolbarHeight + bars.top }
+            binding.toolbar.minimumHeight = toolbarHeight + bars.top
             windowInsets
         }
         ViewCompat.requestApplyInsets(binding.root)
