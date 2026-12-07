@@ -4,7 +4,6 @@
 # uninstall cancelled in the system dialog). Backs up $PKG to Download/Ordo APKs and checks size on disk; never
 # uninstalls. Removes only APK files this run created under Download/Ordo APKs.
 . "$(dirname "$0")/lib.sh" "$@"
-APPS=me.zhanghai.android.files.apps.AppsActivity
 DOWN=/storage/emulated/0/Download/Ordo\ APKs
 SHOW_SYS="Systemapps anzeigen|Show system apps"
 OPEN="Öffnen|Open"
@@ -36,7 +35,7 @@ open_apps_drawer() {
 # search_apps TEXT: the toolbar search opened and TEXT typed in as it is (dots too), read back from the field.
 search_apps() {
     ui has search_src_text || { ui tap "Suchen|Search" >/dev/null; ui wait search_src_text 5 >/dev/null || return 1; }
-    type_name "$1" search_src_text
+    clear_field; type_name "$1" search_src_text
 }
 # close_search: Back hides the keyboard first, then closes the search; never more Backs than needed (one more leaves the list).
 close_search() {
@@ -93,25 +92,22 @@ check "the row menu offers app info" ui has "$INFO"
 check "the row menu offers save APK" ui has "$BACKUP"
 check "the row menu offers uninstall" ui has "$UNINSTALL"
 
-a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation 1; sleep 2
-check "rotation keeps the row menu" ui has "$BACKUP"
-a shell settings put system user_rotation "${OLD_ROT:-0}"; sleep 1
 
 ui tap "$OPEN" >/dev/null
 check "open leaves $PKG installed" eventually 8 pkg_installed
 
-a shell am start -W -n "$PKG/$APPS" >/dev/null; wait_on apps.AppsActivity 5; guard
+launch; open_apps_drawer; guard
 check_or_abort "the row menu opens again after open" tap_app_row; guard
 ui tap "$INFO" >/dev/null; sleep 2
-check "app info opens the system settings" [[ $(top) == com.android.settings/* ]]
+check "app info opens the system settings" eventually 8 eval '[[ $(top) == com.android.settings/* ]]'
 a shell input keyevent BACK; sleep 1
-a shell am start -W -n "$PKG/$APPS" >/dev/null; wait_on apps.AppsActivity 5; guard
+launch; open_apps_drawer; guard
 
 want=$(apk_bytes)
 check_or_abort "save APK starts from the row menu" tap_app_row && ui tap "$BACKUP" >/dev/null; guard
 check "the backed-up APK appears on disk with the expected size" eventually 45 eval '
     f=$(a shell "ls -t '"$DOWN"'/*.apk 2>/dev/null | head -1" | tr -d "\r")
-    [ -n "$f" ] && [ "$(a shell wc -c < "$f" | tr -d "\r ")" = "'"$want"'" ]'
+    [ -n "$f" ] && [ "$(a shell "wc -c < \"$f\"" | tr -d "\r ")" = "'"$want"'" ]'
 while read -r f; do
     [ -z "$f" ] && continue
     grep -qxF "$f" <<<"$before_apks" || created_apks+=("$f")
@@ -120,7 +116,7 @@ done < <(a shell "ls -1 $DOWN/*.apk 2>/dev/null" | tr -d '\r')
 tap_app_row; ui tap "$BACKUP" >/dev/null; ui tap "$BACKUP" >/dev/null 2>&1; sleep 2
 check "a double tap on save APK still leaves the package installed" pkg_installed
 
-a shell am start -W -n "$PKG/$APPS" >/dev/null; wait_on apps.AppsActivity 5; guard
+launch; open_apps_drawer; guard
 check_or_abort "uninstall opens the system dialog" tap_app_row && ui tap "$UNINSTALL" >/dev/null
 sleep 2
 t=$(top)

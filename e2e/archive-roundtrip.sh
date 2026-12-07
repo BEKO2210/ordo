@@ -31,6 +31,8 @@ trap cleanup EXIT
 
 dmd5() { a shell "md5sum $1" 2>/dev/null | tr -d '\r' | cut -d' ' -f1; }
 magic() { a shell "head -c $2 $1 | od -An -tx1" | tr -d ' \r\n'; }
+# stray: names in the folder that no step of this suite creates (a keyboard that changed the typed name leaves one).
+stray() { listing | grep -vxE 'ordo-a\.txt|ordo-b\.bin|ordo-sub|ordodup\.zip|ordo-pack\.(zip|tar\.xz|7z)|ordo-pw\.zip|out-(zip|txz|sevenz|pw|pw2)'; }
 listing() { a shell "ls -A $SRC" | tr -d '\r' | sort; }
 # Back, never Escape: the Samsung keyboard does not consume Escape, so it cancelled the dialog (ime_off in lib.sh).
 hide_ime() { ime_off; }
@@ -64,11 +66,13 @@ make_archive() {
     ui tap "$1" >/dev/null
     if [ -n "${3:-}" ]; then ui tap passwordEdit >/dev/null; a shell input text "$3"; fi
     type_name "$2"
-    a shell input keyevent KEYCODE_ENTER
-    eventually 10 dialog_gone
+    hide_ime; ui tap button1 >/dev/null
+    eventually 10 dialog_gone || return 1
+    ! stray | grep -q .
 }
 # extract_into ARCHIVE OUTDIR: the archive is on the clipboard as an extract job; the folder is entered and pasted into.
 extract_into() {
+    ui has autofill_save_no && ui tap autofill_save_no >/dev/null # a Samsung Pass prompt
     open_dir "$SRC" "$1" || return 1
     ui longtap "$1" >/dev/null; sleep 0.8
     ui tap selectionMoreButton >/dev/null; sleep 1.2
@@ -169,20 +173,20 @@ check_or_abort "the three sources are selected and the archive dialog opens" eva
 guard
 ui tap zipRadio >/dev/null
 before=$(listing)
-type_name ""; a shell input keyevent KEYCODE_ENTER
+type_name ""; hide_ime; ui tap button1 >/dev/null
 check "an empty name is refused: the dialog stays and says so" eval 'ui see "Dateiname darf nicht leer sein|File name cannot be empty" && ui has nameEdit'
 check "an empty name makes no hidden .zip (CreateArchiveDialogFragment adds the extension before the empty check)" \
     eval '[ "$(listing)" = "$before" ]'
 check_or_abort "a fresh dialog opens (spaces)" fresh_dialog
-type_name "%s%s%s"; a shell input keyevent KEYCODE_ENTER
+type_name "%s%s%s"; hide_ime; ui tap button1 >/dev/null
 check "spaces only are refused the same way" eval 'ui see "Dateiname darf nicht leer sein|File name cannot be empty" && ui has nameEdit'
 check "spaces only make no file" eval '[ "$(listing)" = "$before" ]'
 check_or_abort "a fresh dialog opens (slash)" fresh_dialog
-type_name "a/b"; a shell input keyevent KEYCODE_ENTER
+type_name "a/b"; hide_ime; ui tap button1 >/dev/null
 check "a name with a slash is refused" eval 'ui see "Ungültiger Dateiname|Invalid file name" && ui has nameEdit'
 check "a name with a slash makes no file or folder" eval '[ "$(listing)" = "$before" ]'
 check_or_abort "a fresh dialog opens (existing name)" fresh_dialog
-check_or_abort "the existing name is typed as it is" type_name "ordodup"; a shell input keyevent KEYCODE_ENTER
+check_or_abort "the existing name is typed as it is" type_name "ordodup"; hide_ime; ui tap button1 >/dev/null
 ui has autofill_save_no && ui tap autofill_save_no >/dev/null # a Samsung Pass save prompt, when it came
 check "a name that exists is refused" eval 'ui see "Eine Datei mit diesem Namen existiert bereits|A file with this name already exists" && ui has nameEdit'
 check "the existing ordodup.zip is untouched" eval '[ "$(dmd5 $SRC/ordodup.zip)" = "$mdup" ]'
@@ -235,7 +239,7 @@ check "rotating keeps the dialog open" ui see nameEdit
 check "rotating keeps the typed name" ui has ordo-pack nameEdit
 a shell settings put system user_rotation 0; sleep 2
 check "rotating back keeps the dialog" ui see nameEdit
-a shell input keyevent KEYCODE_ENTER
+hide_ime; ui tap button1 >/dev/null
 check "the .tar.xz is made (the type survived the rotation)" eventually 20 a shell "test -s $SRC/ordo-pack.tar.xz"
 check "it starts with the xz signature" eval '[ "$(magic $SRC/ordo-pack.tar.xz 6)" = fd377a585a00 ]'
 a pull "$SRC/ordo-pack.tar.xz" "$tmp/pack.tar.xz" >/dev/null 2>&1

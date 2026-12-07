@@ -71,7 +71,7 @@ check "Back keeps both trash entries" test "$(trash_count "$REL")" = 2
 check_or_abort "the empty-trash confirmation opens again" ask_empty_trash
 other=1; [ "${OLD_ROT:-0}" = 1 ] && other=0
 a shell settings put system accelerometer_rotation 0
-a shell settings put system user_rotation "$other"
+a shell settings put system user_rotation "$other"; sleep 2 # deliberate: the activity is recreated and the dialog is put back
 check_or_abort "the confirmation survives rotation" ui see "Endgültig löschen|Delete permanently" button1
 back
 a shell settings put system user_rotation "${OLD_ROT:-0}"

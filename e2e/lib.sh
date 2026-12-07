@@ -360,6 +360,16 @@ scroll_choice() {
 
 # video_menu ENTRY: the player's ⋮ › ENTRY. While a film plays its controls hide after 4 s, and a screen read during
 # playback comes too late to see them (S21, 20.11.2026): paused they stay, so it pauses for the menu and plays on after.
+# video_menu_diag WHERE: the screen as texts, a uiautomator dump and the media session, in $E2E_FAILDUMP (default
+# ~/.cache/ordo-e2e) as video-menu-<suite>-<n>-WHERE.*; check hides stdout, so the files are the record.
+video_menu_diag() {
+    local d=${E2E_FAILDUMP:-$HOME/.cache/ordo-e2e} f; mkdir -p "$d"
+    f="$d/video-menu-$(basename "$0" .sh)-$((++VIDEO_MENU_DIAG))-$1"
+    ui texts > "$f.txt" 2>/dev/null
+    a shell "uiautomator dump /data/local/tmp/ordo-diag.xml >/dev/null 2>&1; cat /data/local/tmp/ordo-diag.xml; rm -f /data/local/tmp/ordo-diag.xml" > "$f.xml" 2>/dev/null
+    a shell dumpsys media_session | grep -m3 description > "$f.session" 2>/dev/null
+    echo "INFO video menu ($1) screen not as expected: $f.{txt,xml,session}" >&2
+}
 video_menu() {
     local was W H
     was=$(a shell dumpsys media_session | grep -A25 "package=$PKG" | grep -m1 -o 'state=PLAYING')
@@ -370,10 +380,12 @@ video_menu() {
         ui tap "Weitere Optionen|More options" >/dev/null; sleep 1
         ui wait "$1" 3 >/dev/null && break
         scroll_to "$1" 3 >/dev/null && break # the "More" sheet scrolls on a phone (cards in one column)
+        video_menu_diag "no-entry-try$try"
         # A menu without the entry: Back only closes an open bottom sheet, never the player behind it.
         ui has "Weitere Optionen|More options" || { ui has design_bottom_sheet && back 1; }
     done
     ui tap "$1" >/dev/null; sleep 1.5
+    ui has "$1" title && video_menu_diag "entry-still-shown"
     # A menu still sliding in takes the tap at a stale spot and stays open (Tab, 20.11.2026): once more, read fresh.
     if ui has "$1" title; then rm -f "$DUMP"; ui tap "$1" title >/dev/null; sleep 1.5; fi
     [ -z "$was" ] || a shell input keyevent KEYCODE_MEDIA_PLAY

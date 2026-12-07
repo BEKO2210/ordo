@@ -47,7 +47,7 @@ pick() {
 }
 pick_all() {
     sel=$order
-    ui longtap "$(head -1 <<<"$order")" nameText >/dev/null; sleep 1
+    ui longtap nameText >/dev/null; sleep 1
     ui tap selectionMoreButton >/dev/null
     scroll_to "Alles auswählen|Select all" 6 || return 1
     ui tap "Alles auswählen|Select all" >/dev/null; sleep 1
@@ -254,7 +254,6 @@ close_job_errors
 check_or_abort "the many-files folder is made" a shell "rm -rf '$S'; mkdir -p '$S'; cd '$S' && for i in \$(seq 1 105); do n=f\$(printf %03d \$i).txt; printf '%s' \$n > \$n; done"
 open_dir "$S"
 check_or_abort "the many-files folder opens" ui wait nameText 10
-order=$(list_order)
 check_or_abort "all entries are selected" pick_all
 check_or_abort "Rename opens (105)" open_batch
 check "the title counts 105" ui see "105 Elemente umbenennen|Rename 105 items"

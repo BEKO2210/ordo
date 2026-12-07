@@ -106,10 +106,10 @@ clear_field; type_text '..'; ok_tap
 check "\"..\" is refused" refused "$INVALID_ERR"
 clear_field; type_text '.'; ok_tap
 check "\".\" is refused" refused "$INVALID_ERR"
-clear_field; type_text 'other.txt'; ok_tap
+clear_field; type_name 'other.txt'; ok_tap
 check "a name of another file is refused" refused "$EXISTS_ERR"
 check "the other file kept its content" f_is other.txt other-content
-clear_field; type_text '.hid'; ok_tap
+clear_field; type_name '.hid'; ok_tap
 check "the name of a hidden file is refused" refused "$EXISTS_ERR"
 check "the hidden file kept its content" f_is .hid hidden-content
 check "keep.txt kept its content through all of it" f_is keep.txt keep-content
@@ -120,7 +120,7 @@ check "no refusal changed the folder" test "$(snap)" = "$before"
 # --- a name that differs only in case (the same file on a case-insensitive card) ---
 if [ $ci = 1 ]; then
     check_or_abort "Rename opens for keep.txt (case)" open_rename keep.txt
-    clear_field; type_text 'CASETGT.TXT'; ok_tap
+    clear_field; type_name 'CASETGT.TXT'; ok_tap
     sleep 3 # deliberate: a wrong rename needs its job to run
     close_job_errors
     check "a name differing only in case is not allowed to replace another file" f_is casetgt.txt casetgt-content
