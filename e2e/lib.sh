@@ -483,7 +483,12 @@ for m in re.finditer(r"\d{1,3}(?:[.,\u00a0\u202f ]\d{3})+|\d+", sys.stdin.read()
 sys.exit(1)' "$1"
 }
 # clear_field: everything in the focused text field away.
-clear_field() { a shell input keycombination KEYCODE_CTRL_LEFT KEYCODE_A; a shell input keyevent KEYCODE_DEL; }
+# clear_field: the focused text field emptied. Ctrl+A on the Samsung keyboard can keep an existing selection (only the
+# base name), so the rest is deleted from the end too; 80 covers every name the tests type.
+clear_field() {
+    a shell input keycombination KEYCODE_CTRL_LEFT KEYCODE_A; a shell input keyevent KEYCODE_DEL
+    a shell input keyevent 123 $(printf '67 %.0s' $(seq 80))
+}
 # job_error: a file job's error dialog is showing ("Error while creating", "Error while renaming “x”", …).
 job_error() { ui texts | grep -qE '^(Fehler beim |Error while )'; }
 close_job_errors() { local i; for i in 1 2 3 4 5 6; do job_error || return 0; back; done; ! job_error; }
