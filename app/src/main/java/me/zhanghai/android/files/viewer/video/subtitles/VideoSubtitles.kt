@@ -81,12 +81,12 @@ class VideoSubtitles(
     /** The controls' bottom bar: subtitles move above it while it shows. */
     private val bottomBar: View,
     /** Lets text tracks inside the film run early; null: they can only run late. */
-    private val lead: SubtitleLead? = null
+    private val lead: SubtitleLead? = null,
+    private val store: SubtitleStore
 ) {
     /** A subtitle file the player can show: found next to the film, remembered, or loaded by hand. */
     data class FileSubtitle(val uri: String, val fileName: String, val language: String?, val forced: Boolean)
 
-    private val store = SubtitleStore(activity)
     private val handler = Handler(Looper.getMainLooper())
     private var mediaId: String? = null
     private var entry = SubtitleStore.Entry(null)

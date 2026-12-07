@@ -20,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.github.chrisbanes.photoview.PhotoView
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -63,25 +64,47 @@ class PdfViewerActivity : AppActivity() {
         binding = PdfViewerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.toolbar.setNavigationOnClickListener { finish() }
-        binding.toolbar.title = intent.data?.let { displayName(it) }
-        val renderer = try {
-            fileDescriptor = contentResolver.openFileDescriptor(intent.data!!, "r")
-            PdfRenderer(fileDescriptor!!)
-        } catch (e: Exception) {
-            // Covers missing data, unreadable files, encrypted and broken PDFs.
-            e.printStackTrace()
-            binding.viewPager.isVisible = false
-            binding.errorText.isVisible = true
-            return
-        }
-        this.renderer = renderer
-        binding.viewPager.adapter = PageAdapter(renderer)
-        binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                binding.toolbar.subtitle =
-                    getString(R.string.pdf_viewer_page_format, position + 1, renderer.pageCount)
+        lifecycleScope.launch {
+            var opened: OpenedPdf? = null
+            try {
+                val uri = intent.data ?: throw IllegalArgumentException("Missing PDF URI")
+                val result = withContext(Dispatchers.IO) { openPdf(uri).also { opened = it } }
+                binding.toolbar.title = result.title
+                fileDescriptor = result.fileDescriptor
+                renderer = result.renderer
+                binding.viewPager.adapter = PageAdapter(result.renderer)
+                binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+                    override fun onPageSelected(position: Int) {
+                        binding.toolbar.subtitle = getString(
+                            R.string.pdf_viewer_page_format, position + 1, result.renderer.pageCount
+                        )
+                    }
+                })
+                opened = null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Covers missing data, unreadable files, encrypted and broken PDFs.
+                e.printStackTrace()
+                binding.viewPager.isVisible = false
+                binding.errorText.isVisible = true
+            } finally {
+                opened?.close()
             }
-        })
+        }
+    }
+
+    private fun openPdf(uri: Uri): OpenedPdf {
+        val title = displayName(uri)
+        val fileDescriptor = contentResolver.openFileDescriptor(uri, "r")
+            ?: throw IllegalArgumentException("Cannot open PDF URI")
+        val renderer = try {
+            PdfRenderer(fileDescriptor)
+        } catch (e: Exception) {
+            fileDescriptor.close()
+            throw e
+        }
+        return OpenedPdf(title, fileDescriptor, renderer)
     }
 
     private fun displayName(uri: Uri): String {
@@ -165,6 +188,15 @@ class PdfViewerActivity : AppActivity() {
         if (isVaultContentUri(intent.dataString, packageName)) return true
         val path = runCatching { intent.extraPath?.toString() }.getOrNull()
         return isVaultContentUri(path, packageName)
+    }
+
+    private data class OpenedPdf(
+        val title: String, val fileDescriptor: ParcelFileDescriptor, val renderer: PdfRenderer
+    ) {
+        fun close() {
+            renderer.close()
+            fileDescriptor.close()
+        }
     }
 
     private inner class PageAdapter(private val renderer: PdfRenderer) :

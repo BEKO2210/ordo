@@ -17,6 +17,9 @@ import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.ai.CommandDesign
 import me.zhanghai.android.files.home.OnboardingActivity
 import me.zhanghai.android.files.viewer.video.sound.VideoDelayStore
+import me.zhanghai.android.files.viewer.video.picture.PictureAdjustStore
+import me.zhanghai.android.files.viewer.video.subtitles.SubtitleChoice
+import me.zhanghai.android.files.viewer.video.subtitles.SubtitleStore
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -44,13 +47,16 @@ class StartupPreferencesTest {
 
         private fun editor(): SharedPreferences.Editor {
             val changes = mutableMapOf<String, Any?>()
+            var clear = false
             return Proxy.newProxyInstance(
                 SharedPreferences.Editor::class.java.classLoader, arrayOf(SharedPreferences.Editor::class.java)
             ) { proxy, method, args ->
                 when (method.name) {
                     "putString" -> { changes[args[0] as String] = args[1]; proxy }
                     "remove" -> { changes[args[0] as String] = null; proxy }
+                    "clear" -> { clear = true; proxy }
                     "apply" -> {
+                        if (clear) values.clear()
                         changes.forEach { (key, value) -> if (value == null) values.remove(key) else values[key] = value }
                         null
                     }
@@ -166,5 +172,33 @@ class StartupPreferencesTest {
         val reopened = VideoDelayStore.load { preferences.prefs }
         assertNull(reopened.read("speaker"))
         assertEquals(-100, reopened.read("headphones"))
+    }
+
+    @Test
+    fun subtitleChoiceIsLoadedOffTheCallerBeforeFirstUse() = runBlocking {
+        val caller = Thread.currentThread()
+        val entry = SubtitleStore.Entry(SubtitleChoice.Off, delayMs = 250)
+        val preferences = Preferences(mutableMapOf("film|movie" to SubtitleStore.encode(entry, 1))) {
+            assertNotSame(caller, Thread.currentThread())
+        }
+        val store = SubtitleStore.load {
+            assertNotSame(caller, Thread.currentThread())
+            preferences.prefs
+        }
+        assertEquals(entry, store.read("movie"))
+    }
+
+    @Test
+    fun pictureAdjustmentsAreLoadedOffTheCallerBeforeClearing() = runBlocking {
+        val caller = Thread.currentThread()
+        val preferences = Preferences(mutableMapOf("film|movie" to "1,0,0,0,0,\u001e1")) {
+            assertNotSame(caller, Thread.currentThread())
+        }
+        val store = PictureAdjustStore.load {
+            assertNotSame(caller, Thread.currentThread())
+            preferences.prefs
+        }
+        store.clear()
+        assertTrue(preferences.values.isEmpty())
     }
 }
