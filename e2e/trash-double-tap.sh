@@ -63,7 +63,8 @@ ui tap "In den Papierkorb|Move to trash" button1 >/dev/null
 check "both own files are in the trash once" eventually 15 eval '[ "$(trash_count "$REL")" = 2 ]'
 check "both source paths are gone" a shell "test ! -e $DIR/one.txt -a ! -e $DIR/two.txt"
 
-check_or_abort "the trash opens with an own entry" eval 'open_trash && ui wait "one.txt|two.txt" 8'; guard
+# A trash of thousands of entries loads at about 1 ms each (S21: 6000, 7.12.2026).
+check_or_abort "the trash opens with an own entry" eval 'open_trash && ui wait "one.txt|two.txt" 40'; guard
 check_or_abort "Empty trash asks for confirmation" ask_empty_trash
 back
 check "Back keeps both trash entries" test "$(trash_count "$REL")" = 2
