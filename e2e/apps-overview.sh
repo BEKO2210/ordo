@@ -90,7 +90,7 @@ check_or_abort "the test app row opens its menu" tap_app_row; guard
 check_or_abort "the row menu offers open" ui see "$OPEN"
 check "the row menu offers app info" ui has "$INFO"
 check "the row menu offers save APK" ui has "$BACKUP"
-check "the row menu offers uninstall" ui has "$UNINSTALL"
+check "the row menu offers uninstall" scroll_to "$UNINSTALL" 4 title
 
 
 ui tap "$OPEN" >/dev/null
@@ -117,7 +117,7 @@ tap_app_row; ui tap "$BACKUP" >/dev/null; ui tap "$BACKUP" >/dev/null 2>&1; slee
 check "a double tap on save APK still leaves the package installed" pkg_installed
 
 launch; open_apps_drawer; guard
-check_or_abort "uninstall opens the system dialog" tap_app_row && ui tap "$UNINSTALL" >/dev/null
+check_or_abort "uninstall opens the system dialog" eval 'tap_app_row && scroll_to "$UNINSTALL" 4 title && ui tap "$UNINSTALL"'
 sleep 2
 t=$(top)
 case "$t" in
