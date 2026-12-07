@@ -30,7 +30,7 @@ check_or_abort "the one-file folder opens" open_folder; guard
 check_or_abort "list view is selected" choose_view "Liste|List"
 check "the list-row overflow button has the TalkBack label" ui has "Weitere Optionen|More options" menuButton
 ui tap menuButton >/dev/null
-check_or_abort "the labelled list-row overflow opens its actions" ui see "Eigenschaften|Properties"
+check_or_abort "the labelled list-row overflow opens its actions" eval 'ui see "Öffnen mit|Open with" && scroll_to "Eigenschaften|Properties" 4 title'
 back
 check "opening and closing the list-row menu leaves the file byte-for-byte" unchanged
 
@@ -41,7 +41,7 @@ ui tap "Groß|Large" >/dev/null
 check_or_abort "the large grid tile is visible" ui see row.txt nameText
 check "the grid-tile overflow button has the TalkBack label" ui has "Weitere Optionen|More options" menuButton
 ui tap menuButton >/dev/null
-check_or_abort "the labelled grid-tile overflow opens its actions" ui see "Eigenschaften|Properties"
+check_or_abort "the labelled grid-tile overflow opens its actions" eval 'ui see "Öffnen mit|Open with" && scroll_to "Eigenschaften|Properties" 4 title'
 back
 check "opening and closing the grid menu leaves the file byte-for-byte" unchanged
 
