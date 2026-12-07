@@ -47,32 +47,32 @@ sources_unchanged() { [ "$(a shell "cd $DIR && md5sum source-*.txt" | tr -d '\r'
 launch
 check_or_abort "24 files open in the test folder" open_archive_for_all; guard
 set_name ""
-ui tap button1 >/dev/null
+ime_off; ui tap button1 >/dev/null
 check "an empty base name stays in the archive dialog" dialog_open
 check "an empty base name shows the shared error" ui has "Dateiname darf nicht leer sein|File name cannot be empty"
 check "an empty base name creates no hidden .zip" a shell "test ! -e '$DIR/.zip'"
 
 clear_name
 a shell input keyevent KEYCODE_SPACE KEYCODE_SPACE KEYCODE_SPACE
-ui tap button1 >/dev/null
+ime_off; ui tap button1 >/dev/null
 check "a whitespace-only base name stays in the archive dialog" dialog_open
 check "a whitespace-only base name creates no hidden .zip" a shell "test ! -e '$DIR/.zip'"
 
 set_name "bad/name"
-ui tap button1 >/dev/null
+ime_off; ui tap button1 >/dev/null
 check "a slash stays in the archive dialog" dialog_open
 check "a slash shows the shared invalid-name error" ui has "Ungültiger Dateiname|Invalid file name"
 check "a slash creates no path or archive" a shell "test ! -e '$DIR/bad' -a ! -e '$DIR/bad/name.zip'"
 
 set_name "existing"
-ui tap button1 >/dev/null
+ime_off; ui tap button1 >/dev/null
 check "a duplicate final name stays in the archive dialog" dialog_open
 check "a duplicate shows the shared already-exists error" ui has "Eine Datei mit diesem Namen existiert bereits|A file with this name already exists"
 check "the duplicate file keeps its bytes" test "$(a shell "md5sum $DIR/existing.zip" | awk '{print $1}')" = "$existing_sum"
 
 long_name=$(printf 'a%.0s' $(seq 1 252))
 set_name "$long_name"
-ui tap button1 >/dev/null
+ime_off; ui tap button1 >/dev/null
 check "a final name over 255 UTF-8 bytes stays in the archive dialog" dialog_open
 check "an overlong name shows the shared invalid-name error" ui has "Ungültiger Dateiname|Invalid file name"
 check "an overlong archive was not created" a shell "test ! -e '$DIR/$long_name.zip'"
@@ -89,7 +89,7 @@ a shell settings put system user_rotation "$other"
 check_or_abort "the archive dialog and entered base name survive rotation" ui see rotated-many nameEdit
 a shell settings put system user_rotation "${OLD_ROT:-0}"
 a shell settings put system accelerometer_rotation "${OLD_AUTO:-1}"
-ui tap button1 >/dev/null
+ime_off; ui tap button1 >/dev/null
 check "the valid archive is written after rotation" eventually 30 a shell "test -s $DIR/rotated-many.zip"
 check "archiving many files leaves all 24 source files byte-for-byte" sources_unchanged
 check "the valid archive and the 25 original files are the only entries" test "$(a shell "find $DIR -mindepth 1 -maxdepth 1 | wc -l" | tr -d '\r ')" = 26
