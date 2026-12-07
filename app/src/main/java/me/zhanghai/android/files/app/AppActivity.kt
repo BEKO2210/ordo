@@ -7,6 +7,7 @@ package me.zhanghai.android.files.app
 
 import android.content.SharedPreferences
 import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
@@ -29,6 +30,8 @@ abstract class AppActivity : AppCompatActivity() {
         CustomThemeHelper.apply(this)
 
         super.onCreate(savedInstanceState)
+        // Keep every activity edge to edge on releases where the platform does not enforce it yet.
+        enableEdgeToEdge()
     }
 
     // The same files and instances as the application's: its file lookups are cached (and preloaded at start, see

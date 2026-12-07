@@ -281,7 +281,6 @@ dependencies {
     implementation 'me.zhanghai.android.libarchive:library:1.1.7'
     implementation 'me.zhanghai.android.libselinux:library:2.1.1'
     implementation 'me.zhanghai.android.retrofile:library:1.2.0'
-    implementation 'me.zhanghai.android.systemuihelper:library:1.0.0'
     implementation 'org.apache.ftpserver:ftpserver-core:1.2.1'
     // This is a dependency of org.apache.ftpserver:ftpserver-core but org.apache.mina:mina-core
     // 2.1.4+ became incompatible before API 24 due to dependency on StandardSocketOptions

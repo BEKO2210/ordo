@@ -20,8 +20,11 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.Util
 import androidx.recyclerview.widget.GridLayoutManager
@@ -43,6 +46,7 @@ import me.zhanghai.android.files.databinding.VideoLauncherActivityBinding
 import me.zhanghai.android.files.databinding.VideoLibraryItemBinding
 import me.zhanghai.android.files.databinding.VideoLibraryRowBinding
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.supportsExternalStorageManager
@@ -107,6 +111,31 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         super.onCreate(savedInstanceState)
         binding = VideoLauncherActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        val toolbarHeight = binding.toolbar.layoutParams.height
+        val toolbarPaddingTop = binding.toolbar.paddingTop
+        val folderPaddingLeft = binding.folderScroller.paddingLeft
+        val folderPaddingRight = binding.folderScroller.paddingRight
+        val emptyPaddingLeft = binding.emptyGroup.paddingLeft
+        val emptyPaddingRight = binding.emptyGroup.paddingRight
+        val emptyPaddingBottom = binding.emptyGroup.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+            val top = windowInsets.getInsets(
+                WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val bottom = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            binding.toolbar.updatePadding(
+                left = top.left, top = toolbarPaddingTop + top.top, right = top.right
+            )
+            binding.toolbar.updateLayoutParams { height = toolbarHeight + top.top }
+            binding.folderScroller.updatePadding(
+                left = folderPaddingLeft + top.left, right = folderPaddingRight + top.right
+            )
+            binding.emptyGroup.updatePadding(
+                left = emptyPaddingLeft + top.left, right = emptyPaddingRight + top.right,
+                bottom = emptyPaddingBottom + bottom
+            )
+            windowInsets
+        }
         folder = savedInstanceState?.getString(STATE_FOLDER)
         openSeries = savedInstanceState?.getString(STATE_SERIES)
         query = savedInstanceState?.getString(STATE_QUERY).orEmpty()
@@ -118,6 +147,9 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         updateToolbar()
         val recycler = binding.recyclerView
         recycler.adapter = adapter
+        recycler.setOnApplyWindowInsetsListener(
+            ScrollingViewOnApplyWindowInsetsListener(recycler, applyHorizontalInsets = true)
+        )
         recycler.layoutManager = GridLayoutManager(this, columns).apply {
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                 override fun getSpanSize(position: Int): Int =
@@ -128,6 +160,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         binding.root.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
             if (right - left != oldRight - oldLeft) recycler.post { updateWidths() }
         }
+        ViewCompat.requestApplyInsets(binding.root)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

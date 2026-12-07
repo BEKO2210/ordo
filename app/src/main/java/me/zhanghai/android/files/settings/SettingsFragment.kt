@@ -25,6 +25,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.SettingsFragmentBinding
 import me.zhanghai.android.files.databinding.SettingsSearchItemBinding
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
+import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.startActivitySafe
 
 class SettingsFragment : Fragment() {
@@ -86,6 +87,9 @@ class SettingsFragment : Fragment() {
 
         binding.searchResults.layoutManager = LinearLayoutManager(requireContext())
         binding.searchResults.adapter = searchAdapter
+        binding.searchResults.setOnApplyWindowInsetsListener(
+            ScrollingViewOnApplyWindowInsetsListener(binding.searchResults)
+        )
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeSearchOnBack)
         showSearchResults()
     }

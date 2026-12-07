@@ -685,13 +685,18 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
      */
     private fun setUpWindow() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.attributes = window.attributes.apply {
-                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                // The full-screen video may use the cutout area on every rotation.
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             }
         }
-        WindowCompat.getInsetsController(window, window.decorView).systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            // The immersive player is dark even when the device uses the light theme.
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+        }
         val gap = resources.getDimensionPixelSize(R.dimen.phi_8)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             // Ignoring visibility: the controls must not jump when the bars come and go.

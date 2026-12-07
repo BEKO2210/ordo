@@ -7,7 +7,6 @@ package me.zhanghai.android.files.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.os.Build
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
@@ -24,10 +23,10 @@ import androidx.core.view.children
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import com.google.android.material.appbar.AppBarLayout.ScrollingViewBehavior
-import me.zhanghai.android.files.util.layoutInNavigation
 
 class CoordinatorScrollingFrameLayout : FrameLayout, AttachedBehavior {
     private var bottomInsets: WindowInsets? = null
+    private var insetScrollingView: View? = null
 
     constructor(context: Context) : super(context)
 
@@ -46,9 +45,6 @@ class CoordinatorScrollingFrameLayout : FrameLayout, AttachedBehavior {
 
     init {
         fitsSystemWindows = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-            layoutInNavigation = true
-        }
     }
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
@@ -61,18 +57,21 @@ class CoordinatorScrollingFrameLayout : FrameLayout, AttachedBehavior {
         return insets
     }
 
+    override fun onFinishInflate() {
+        super.onFinishInflate()
+
+        findScrollingView()?.let(::prepareScrollingView)
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val bottomInsets = bottomInsets
         if (bottomInsets != null) {
             val scrollingView = findScrollingView()
+            scrollingView?.let(::prepareScrollingView)
             val scrollingChildView = scrollingView?.let { findChildView(it) }
             for (childView in children) {
                 if (childView == scrollingChildView) {
-                    if (scrollingView.fitsSystemWindows) {
-                        scrollingView.onApplyWindowInsets(bottomInsets)
-                    } else {
-                        scrollingView.updatePadding(bottom = bottomInsets.systemWindowInsetBottom)
-                    }
+                    scrollingView.dispatchApplyWindowInsets(bottomInsets)
                 } else {
                     childView.updateLayoutParams<MarginLayoutParams> {
                         bottomMargin = bottomInsets.systemWindowInsetBottom
@@ -81,6 +80,13 @@ class CoordinatorScrollingFrameLayout : FrameLayout, AttachedBehavior {
             }
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    private fun prepareScrollingView(view: View) {
+        if (insetScrollingView === view) return
+        insetScrollingView = view
+        (view as? ViewGroup)?.clipToPadding = false
+        view.setOnApplyWindowInsetsListener(ScrollingViewOnApplyWindowInsetsListener(view))
     }
 
     private fun findScrollingView(viewGroup: ViewGroup = this): View? {
