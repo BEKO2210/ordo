@@ -27,6 +27,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
@@ -63,6 +64,8 @@ import me.zhanghai.android.files.viewer.audio.MusicSelection
 import me.zhanghai.android.files.viewer.audio.isMarkedLongFormBlocking
 import me.zhanghai.android.files.viewer.audio.queryMusicBlocking
 import me.zhanghai.android.files.viewer.video.sound.VideoSpatial
+import me.zhanghai.android.files.widget.NowPlaying
+import me.zhanghai.android.files.widget.OrdoWidgets
 
 @UnstableApi
 class AudioPlaybackService : MediaSessionService() {
@@ -275,6 +278,18 @@ class AudioPlaybackService : MediaSessionService() {
                 player.playbackState == Player.STATE_ENDED && sleepAtEndOfTrack) {
                 cancelSleepTimer()
             }
+            if (events.containsAny(
+                    Player.EVENT_MEDIA_ITEM_TRANSITION,
+                    Player.EVENT_MEDIA_METADATA_CHANGED,
+                    Player.EVENT_IS_PLAYING_CHANGED,
+                    Player.EVENT_PLAY_WHEN_READY_CHANGED,
+                    Player.EVENT_PLAYBACK_STATE_CHANGED,
+                    Player.EVENT_TIMELINE_CHANGED
+                )) {
+                // A skip through the queue or a seek fires several events; the widgets redraw once after them.
+                handler.removeCallbacks(publishWidgets)
+                handler.postDelayed(publishWidgets, WIDGET_UPDATE_DELAY_MS)
+            }
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -304,6 +319,24 @@ class AudioPlaybackService : MediaSessionService() {
                 cancelSleepTimer()
             }
         }
+    }
+
+    private val publishWidgets = Runnable { OrdoWidgets.onPlayback(applicationContext, nowPlaying()) }
+
+    /** What the home-screen widgets show; the title as the session shows it (its file name until tags are read). */
+    private fun nowPlaying(): NowPlaying? {
+        val item = player.currentMediaItem ?: return null
+        val metadata = player.mediaMetadata
+        return NowPlaying(
+            item.mediaId,
+            metadata.title?.takeIf { it.isNotBlank() } ?: metadata.displayTitle,
+            metadata.artist,
+            metadata.artworkData,
+            Util.shouldShowPlayButton(player),
+            player.hasNextMediaItem(),
+            player.currentPosition.coerceAtLeast(0L),
+            player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
+        )
     }
 
     /** A song that starts to play counts once in Ordo Music's history; `content://` songs of other apps never. */
@@ -468,6 +501,8 @@ class AudioPlaybackService : MediaSessionService() {
         if (::player.isInitialized) player.release()
         ioExecutor.shutdown()
         loudnessExecutor.shutdownNow()
+        // The widgets go back to the saved queue and the stored book positions.
+        OrdoWidgets.onPlayback(applicationContext, null)
         super.onDestroy()
     }
 
@@ -1020,6 +1055,7 @@ class AudioPlaybackService : MediaSessionService() {
         val hasItem: LiveData<Boolean> get() = hasItemData
 
         private const val POSITION_SAVE_INTERVAL_MS = 5_000L
+        private const val WIDGET_UPDATE_DELAY_MS = 300L
         private const val SLEEP_UPDATE_INTERVAL_MS = 250L
 
         private val PLAYBACK_COMMANDS = Player.Commands.Builder()

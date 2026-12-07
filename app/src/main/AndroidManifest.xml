@@ -632,6 +632,61 @@
             </intent-filter>
         </receiver>
 
+        <!-- Home-screen widgets (widget/). The receivers are exported for the system's APPWIDGET_UPDATE only; their
+             buttons send PendingIntents to Ordo's own components. -->
+        <receiver
+            android:name="me.zhanghai.android.files.widget.MusicWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_music_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_music_info" />
+        </receiver>
+
+        <receiver
+            android:name="me.zhanghai.android.files.widget.AudiobookWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_audiobook_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_audiobook_info" />
+        </receiver>
+
+        <receiver
+            android:name="me.zhanghai.android.files.widget.FolderWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_folder_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_folder_info" />
+        </receiver>
+
+        <!-- Bound only by the system for the folder widget's file list. -->
+        <service
+            android:name="me.zhanghai.android.files.widget.FolderWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- Exported because the launcher starts it; it only takes ids of Ordo's own folder widgets. -->
+        <activity
+            android:name="me.zhanghai.android.files.widget.FolderWidgetConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/Theme.MaterialFiles.Translucent">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name="me.zhanghai.android.files.ftpserver.FtpServerService"
             android:foregroundServiceType="specialUse">

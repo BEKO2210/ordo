@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<!-- Home-screen widgets: music, audiobooks and podcasts, a folder. -->
+<resources>
+    <string name="widget_music_label">Ordo 音樂</string>
+    <string name="widget_music_description">正在播放的音樂的封面、標題和控制按鈕</string>
+    <string name="widget_music_nothing_playing">未在播放</string>
+    <string name="widget_music_open">開啟 Ordo 音樂</string>
+    <string name="widget_audiobook_label">有聲書和 Podcast</string>
+    <string name="widget_audiobook_description">從上次停下的地方繼續收聽最近的書或單集</string>
+    <string name="widget_audiobook_empty">沒有進行中的書</string>
+    <string name="widget_audiobook_empty_hint">你開始收聽的有聲書和 Podcast 會顯示在這裡</string>
+    <string name="widget_audiobook_continue">繼續收聽</string>
+    <string name="widget_folder_label">資料夾</string>
+    <string name="widget_folder_description">你選擇的資料夾及其最新檔案</string>
+    <string name="widget_folder_choose">輕觸以選擇資料夾</string>
+    <string name="widget_folder_change">選擇其他資料夾</string>
+    <string name="widget_folder_no_access">輕觸以允許 Ordo 存取你的檔案</string>
+    <string name="widget_folder_missing">找不到資料夾。輕觸以選擇其他資料夾。</string>
+    <string name="widget_folder_not_allowed">此資料夾無法顯示在主畫面上</string>
+    <string name="widget_folder_no_files">此資料夾中沒有檔案</string>
+    <string name="widget_folder_empty">空</string>
+</resources>

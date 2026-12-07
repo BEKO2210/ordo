@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<!-- Home-screen widgets: music, audiobooks and podcasts, a folder. -->
+<resources>
+    <string name="widget_music_label">Ordo Music</string>
+    <string name="widget_music_description">Cover, title and controls of the music that plays</string>
+    <string name="widget_music_nothing_playing">Nothing playing</string>
+    <string name="widget_music_open">Open Ordo Music</string>
+    <string name="widget_audiobook_label">Audiobooks &amp; podcasts</string>
+    <string name="widget_audiobook_description">Continue your last book or episode where you stopped</string>
+    <string name="widget_audiobook_empty">No book in progress</string>
+    <string name="widget_audiobook_empty_hint">Audiobooks and podcasts you start show up here</string>
+    <string name="widget_audiobook_continue">Continue</string>
+    <string name="widget_folder_label">Folder</string>
+    <string name="widget_folder_description">A folder of your choice with its newest files</string>
+    <string name="widget_folder_choose">Tap to choose a folder</string>
+    <string name="widget_folder_change">Choose another folder</string>
+    <string name="widget_folder_no_access">Tap to let Ordo access your files</string>
+    <string name="widget_folder_missing">Folder not found. Tap to choose another.</string>
+    <string name="widget_folder_not_allowed">This folder can\'t be shown on the home screen</string>
+    <string name="widget_folder_no_files">No files in this folder</string>
+    <string name="widget_folder_empty">Empty</string>
+    <string name="widget_folder_file_details">%1$s · %2$s</string>
+</resources>

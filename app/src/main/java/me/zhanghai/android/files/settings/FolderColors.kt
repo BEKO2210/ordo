@@ -52,6 +52,9 @@ object FolderColors {
     }
     fun get(path: Path?): String? = key(path)?.let { snapshot[it] }
 
+    /** [get] once the saved colours are loaded; for a home-screen widget in a fresh process (not the main thread). */
+    fun getLoaded(path: Path?): String? = worker.submit<String?> { get(path) }.get()
+
     fun set(paths: List<Path>, color: String?) {
         update {
             paths.mapNotNull(::key).forEach { colors.set(it, color) }

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<!-- Home-screen widgets: music, audiobooks and podcasts, a folder. -->
+<resources>
+    <string name="widget_music_label">Ordo Musik</string>
+    <string name="widget_music_description">Cover, Titel und Steuerung der laufenden Musik</string>
+    <string name="widget_music_nothing_playing">Es läuft nichts</string>
+    <string name="widget_music_open">Ordo Musik öffnen</string>
+    <string name="widget_audiobook_label">Hörbücher &amp; Podcasts</string>
+    <string name="widget_audiobook_description">Setzt dein letztes Buch oder deine letzte Folge dort fort, wo du aufgehört hast</string>
+    <string name="widget_audiobook_empty">Kein Buch angefangen</string>
+    <string name="widget_audiobook_empty_hint">Hier erscheinen Hörbücher und Podcasts, die du beginnst</string>
+    <string name="widget_audiobook_continue">Weiterhören</string>
+    <string name="widget_folder_label">Ordner</string>
+    <string name="widget_folder_description">Ein Ordner deiner Wahl mit seinen neuesten Dateien</string>
+    <string name="widget_folder_choose">Tippen, um einen Ordner zu wählen</string>
+    <string name="widget_folder_change">Anderen Ordner wählen</string>
+    <string name="widget_folder_no_access">Tippen, um Ordo den Zugriff auf deine Dateien zu erlauben</string>
+    <string name="widget_folder_missing">Ordner nicht gefunden. Tippen, um einen anderen zu wählen.</string>
+    <string name="widget_folder_not_allowed">Dieser Ordner kann nicht auf dem Startbildschirm erscheinen</string>
+    <string name="widget_folder_no_files">Keine Dateien in diesem Ordner</string>
+    <string name="widget_folder_empty">Leer</string>
+</resources>

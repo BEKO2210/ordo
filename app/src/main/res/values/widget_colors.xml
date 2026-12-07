@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<!-- Home-screen widgets: Ordo's own roles before Android 12, the wallpaper colours (values-v31) from then on. -->
+<resources>
+    <color name="widget_surface">@color/ordo_surface_container_low</color>
+    <color name="widget_on_surface">@color/ordo_on_surface</color>
+    <color name="widget_on_surface_variant">@color/ordo_on_surface_variant</color>
+    <color name="widget_primary">@color/ordo_primary</color>
+    <color name="widget_on_primary">@color/ordo_on_primary</color>
+    <color name="widget_primary_container">@color/ordo_primary_container</color>
+    <color name="widget_on_primary_container">@color/ordo_on_primary_container</color>
+    <color name="widget_track">@color/ordo_surface_container_highest</color>
+</resources>

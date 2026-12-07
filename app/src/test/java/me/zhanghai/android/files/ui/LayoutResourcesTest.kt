@@ -113,7 +113,8 @@ class LayoutResourcesTest {
         for (file in layouts) {
             for (element in elements(file)) {
                 val name = element.tagName
-                assertTrue("${file.name} uses the platform spinner", name != "ProgressBar")
+                // Home-screen widgets (RemoteViews) only allow the platform ProgressBar, there as a bar, not a spinner.
+                assertTrue("${file.name} uses the platform spinner", name != "ProgressBar" || file.name.startsWith("widget_"))
                 if (name.endsWith(".CircularProgressIndicator")) {
                     // A ring is only for progress that can show a percentage.
                     assertTrue(
