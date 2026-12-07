@@ -627,8 +627,9 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             if (hasNext) {
                 controller?.play()
             } else {
-                // Ends the service too: an empty session left active keeps the media buttons from the next player.
-                controller?.sendCustomCommand(AudioPlayerCommands.CLOSE, Bundle.EMPTY)
+                // With the queue empty the service ends too: an empty session left active keeps the media buttons
+                // from the next player. Titles before the deleted last one stay queued.
+                controller?.takeIf { it.mediaItemCount == 0 }?.sendCustomCommand(AudioPlayerCommands.CLOSE, Bundle.EMPTY)
                 finish()
             }
         }
