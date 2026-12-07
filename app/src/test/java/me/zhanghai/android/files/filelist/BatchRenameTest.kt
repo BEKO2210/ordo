@@ -12,10 +12,19 @@ class BatchRenameTest {
     @Test
     fun keepsExtensionAndNumbers() {
         val names = BatchRename.newNames(
-            listOf("IMG_1.jpg" to false, "b.PNG" to false, "Ordner" to true, ".hidden" to false),
+            listOf(
+                "a.tar.gz" to false, "b.tar.xz" to false, "plain.txt" to false,
+                "README" to false, ".hidden" to false, "folder.txt" to true
+            ),
             "Urlaub_{n}"
         )
-        assertEquals(listOf("Urlaub_01.jpg", "Urlaub_02.PNG", "Urlaub_03", "Urlaub_04"), names)
+        assertEquals(
+            listOf(
+                "Urlaub_01.tar.gz", "Urlaub_02.tar.xz", "Urlaub_03.txt",
+                "Urlaub_04", "Urlaub_05.hidden", "Urlaub_06"
+            ),
+            names
+        )
     }
 
     @Test
@@ -33,21 +42,26 @@ class BatchRenameTest {
 
     @Test
     fun conflictFindsInvalidAndExistingTargets() {
-        val taken = setOf("Urlaub 01.jpg")
-        assertEquals(null, BatchRename.conflict(listOf("a.jpg" to "Urlaub 02.jpg"), taken::contains))
-        assertEquals(null, BatchRename.conflict(listOf("Urlaub 01.jpg" to "Urlaub 01.jpg"), taken::contains))
+        val taken = setOf("Urlaub 01.jpg", "case_01.txt")
+        assertEquals(null, BatchRename.conflict(listOf("a.jpg" to "Urlaub 02.jpg"), taken))
+        assertEquals(null, BatchRename.conflict(listOf("Urlaub 01.jpg" to "Urlaub 01.jpg"), taken))
+        assertEquals(null, BatchRename.conflict(listOf("case_01.txt" to "CASE_01.txt"), taken))
         assertEquals(
             BatchRename.Conflict.EXISTS,
-            BatchRename.conflict(listOf("a.jpg" to "Urlaub 01.jpg"), taken::contains)
+            BatchRename.conflict(listOf("a.jpg" to "Urlaub 01.jpg"), taken)
+        )
+        assertEquals(
+            BatchRename.Conflict.EXISTS,
+            BatchRename.conflict(listOf("a.txt" to "CASE_01.txt"), taken)
         )
         assertEquals(
             BatchRename.Conflict.INVALID,
-            BatchRename.conflict(listOf("a.mp3" to "AC/DC 01.mp3"), taken::contains)
+            BatchRename.conflict(listOf("a.mp3" to "AC/DC 01.mp3"), taken)
         )
-        assertEquals(BatchRename.Conflict.INVALID, BatchRename.conflict(listOf("a" to ""), taken::contains))
+        assertEquals(BatchRename.Conflict.INVALID, BatchRename.conflict(listOf("a" to ""), taken))
         assertEquals(
             BatchRename.Conflict.INVALID,
-            BatchRename.conflict(listOf("a" to "ä".repeat(128)), taken::contains)
+            BatchRename.conflict(listOf("a" to "ä".repeat(128)), taken)
         )
     }
 }

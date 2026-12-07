@@ -21,6 +21,21 @@ class LayoutResourcesTest {
             .getElementsByTagName("*").let { nodes -> (0 until nodes.length).map { nodes.item(it) as Element } }
 
     @Test
+    fun archivePasswordFieldsDoNotOfferToSaveCredentials() {
+        // Samsung Pass covered the archive dialogs; server and backup logins may still be saved by a password manager.
+        val archiveDialogs = listOf("create_archive_dialog.xml", "archive_password_dialog.xml")
+            .map { File("src/main/res/layout/$it") }
+        val passwordFields = archiveDialogs.flatMap { file ->
+            elements(file).filter { it.getAttribute("android:inputType") == "textPassword" }
+                .map { file.name to it }
+        }
+        assertTrue("password fields not found", passwordFields.isNotEmpty())
+        for ((fileName, field) in passwordFields) {
+            assertEquals(fileName, "no", field.getAttribute("android:importantForAutofill"))
+        }
+    }
+
+    @Test
     fun homeSearchFieldStaysInTheTopBar() {
         val searchCard = elements(File("src/main/res/layout/home_fragment.xml"))
             .single { it.getAttribute("android:id") == "@+id/searchCard" }

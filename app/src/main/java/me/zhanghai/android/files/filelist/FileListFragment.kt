@@ -1961,6 +1961,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun hasFileWithName(name: String): Boolean = getFileWithName(name) != null
 
+    override fun fileNames(): List<String> {
+        val fileListData = viewModel.fileListStateful
+        return if (fileListData is Success) fileListData.value.map { it.name } else emptyList()
+    }
+
     private fun getFileWithName(name: String): FileItem? {
         val fileListData = viewModel.fileListStateful
         if (fileListData !is Success) {
