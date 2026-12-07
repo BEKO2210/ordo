@@ -17,6 +17,7 @@ import android.content.res.Resources
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Looper
+import android.os.StrictMode
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.animation.Animation
@@ -238,7 +239,7 @@ fun Context.showToast(textRes: Int, duration: Int = Toast.LENGTH_SHORT) {
         mainExecutorCompat.execute { showToast(textRes, duration) }
         return
     }
-    Toast.makeText(this, textRes, duration).show()
+    withPlatformDiskReads { Toast.makeText(this, textRes, duration).show() }
 }
 
 fun Context.showToast(text: CharSequence, duration: Int = Toast.LENGTH_SHORT) {
@@ -246,7 +247,18 @@ fun Context.showToast(text: CharSequence, duration: Int = Toast.LENGTH_SHORT) {
         mainExecutorCompat.execute { showToast(text, duration) }
         return
     }
-    Toast.makeText(this, text, duration).show()
+    withPlatformDiskReads { Toast.makeText(this, text, duration).show() }
+}
+
+// Samsung's Toast reads its settings from disk on the calling thread (~100 ms on a Galaxy A15, 7.12.2026); that read
+// is the platform's, so only this call is let through StrictMode.
+private inline fun withPlatformDiskReads(block: () -> Unit) {
+    val oldPolicy = StrictMode.allowThreadDiskReads()
+    try {
+        block()
+    } finally {
+        StrictMode.setThreadPolicy(oldPolicy)
+    }
 }
 
 fun Context.startActivitySafe(intent: Intent, options: Bundle? = null) {

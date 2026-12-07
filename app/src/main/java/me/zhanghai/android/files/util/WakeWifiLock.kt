@@ -7,6 +7,7 @@ package me.zhanghai.android.files.util
 
 import android.net.wifi.WifiManager
 import android.os.PowerManager
+import android.os.StrictMode
 import me.zhanghai.android.files.app.powerManager
 import me.zhanghai.android.files.app.wifiManager
 
@@ -22,12 +23,19 @@ class WakeWifiLock(tag: String) {
             if (field == value) {
                 return
             }
-            if (value) {
-                wakeLock.acquire()
-                wifiLock.acquire()
-            } else {
-                wifiLock.release()
-                wakeLock.release()
+            // Samsung's PowerManager reads from disk on the calling thread (up to ~160 ms, Galaxy A15): the
+            // platform's read, so only these calls pass StrictMode.
+            val oldPolicy = StrictMode.allowThreadDiskReads()
+            try {
+                if (value) {
+                    wakeLock.acquire()
+                    wifiLock.acquire()
+                } else {
+                    wifiLock.release()
+                    wakeLock.release()
+                }
+            } finally {
+                StrictMode.setThreadPolicy(oldPolicy)
             }
             field = value
         }
