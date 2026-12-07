@@ -6,12 +6,17 @@
 package me.zhanghai.android.files.filejob
 
 import java8.nio.file.Paths
+import me.zhanghai.android.files.player.installTestFileSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MoveSkippedChildTest {
+    init {
+        installTestFileSystem()
+    }
+
     @Test
     fun skippedChildRetainsItsDirectoryAndParentsThroughMovedRoot() {
         val root = Paths.get("/source")
