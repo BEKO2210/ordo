@@ -32,12 +32,24 @@ command -v ffmpeg >/dev/null || { echo "SKIP: ffmpeg required on the host"; exit
 open_dir() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$DIR" -t inode/directory \
         -n "$PKG/$LIST" >/dev/null
-    ui wait prop-plain.txt 12 >/dev/null
+    # The subfolder sorts first: prop-plain.txt can be below a landscape phone screen.
+    ui wait "$SUB" 12 >/dev/null
+}
+
+# scroll_back NAME: the list scrolled back toward its top until NAME shows; stops when the list no longer moves.
+scroll_back() {
+    local i seen
+    for i in 1 2 3 4 5 6 7 8; do
+        ui has "$1" nameText && return 0
+        seen=$(ui texts); scroll_in down nameText || return 1
+        [ "$(ui texts)" = "$seen" ] && return 1
+    done
+    return 1
 }
 
 row_menu() {
     local name=$1
-    scroll_to "$name" 10 nameText || return 1
+    scroll_back "$name" || scroll_to "$name" 10 nameText || return 1
     read -r _ fy1 _ fy2 < <(ui bounds "$name" nameText | head -1)
     local mid=$(((fy1 + fy2) / 2)) best=999999 x y
     while read -r x1 y1 x2 y2; do
@@ -55,6 +67,9 @@ open_properties() {
     ui has "$TAB_BASIC"
 }
 
+# or_scroll CMD...: CMD holds, or the dialog's tab content scrolls one step on (a landscape phone shows a few rows).
+or_scroll() { "$@" && return 0; scroll_in up text >/dev/null 2>&1; return 1; }
+
 props_tab() { ui tap "$1" >/dev/null; sleep 1.2; ui has "$1"; }
 
 props_ok() { ui tap "OK|OK" button1 >/dev/null 2>&1 || back 1; sleep 0.5; guard; }
@@ -71,8 +86,8 @@ checksums_match() {
     md5=$(a shell "md5sum '$path'" | awk '{print $1}')
     sha=$(a shell "sha256sum '$path'" | awk '{print $1}')
     props_tab "$TAB_SUM" >/dev/null || return 1
-    check "MD5 in properties matches adb for $(basename "$path")" eventually 120 eval "ui texts | grep -qi '$md5'"
-    check "SHA-256 in properties matches adb for $(basename "$path")" eventually 120 eval "ui texts | grep -qi '$sha'"
+    check "MD5 in properties matches adb for $(basename "$path")" eventually 120 or_scroll eval "ui texts | grep -qi '$md5'"
+    check "SHA-256 in properties matches adb for $(basename "$path")" eventually 120 or_scroll eval "ui texts | grep -qi '$sha'"
 }
 
 perm_dialogs_cancel() {
@@ -102,7 +117,7 @@ check_file() {
     check "basic tab opens for $name" props_tab "$TAB_BASIC"
     ui texts | grep -q "$name" || fail "basic tab shows the name $name"
   if [ "$want_md5" = 1 ]; then
-      shows_number "$bytes" || fail "basic tab shows the size $bytes for $name"
+      eventually 30 or_scroll shows_number "$bytes" || fail "basic tab shows the size $bytes for $name"
   fi
     rotate_dialog
     perm_dialogs_cancel "$path"
@@ -146,7 +161,7 @@ for tab in "$TAB_BASIC" "$TAB_APK" "$TAB_SUM"; do
     rotate_dialog
 done
 ui tap "$TAB_APK" >/dev/null; sleep 2
-check "APK tab package matches dumpsys" eval 'ui texts | grep -qF "$apk_pkg"'
+check "APK tab package matches dumpsys" eventually 30 or_scroll eval 'ui texts | grep -qF "$apk_pkg"'
 perm_dialogs_cancel "$DIR/prop-sample.apk"
 checksums_match "$DIR/prop-sample.apk"
 props_ok
