@@ -43,7 +43,7 @@ open_night() {
     a shell am force-stop "$PKG"
     a shell am start -W -n "$PKG/$SETTINGS" >/dev/null; guard
     ui wait "$APPEARANCE" 8 >/dev/null && ui tap "$APPEARANCE" >/dev/null &&
-        ui wait "$NIGHT_TITLE" 8 >/dev/null && scroll_to "$NIGHT_TITLE" && ui tap "$NIGHT_TITLE" >/dev/null &&
+        eventually 8 scroll_to "$NIGHT_TITLE" && ui tap "$NIGHT_TITLE" >/dev/null &&
         ui wait choice_root 6 >/dev/null
 }
 night_selected() {
@@ -127,7 +127,7 @@ folder() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     guard
-    wait_on filelist.FileListActivity 8 && { [ -z "${2:-}" ] || ui wait "$2" 10 >/dev/null; }
+    wait_on filelist.FileListActivity 8 && { [ -z "${2:-}" ] || { ui wait nameText 10 >/dev/null && scroll_to "$2" 6 nameText; }; }
 }
 # viewer ACTIVITY MIME FILE: a VIEW intent for one of the test files, straight to the viewer.
 viewer() {
@@ -194,14 +194,14 @@ s_sort() {
     folder "$TOUR" tour-note.txt || return 1
     ui tap action_view_sort >/dev/null 2>&1 ||
         { ui tap "Weitere Optionen|More options" >/dev/null && ui tap "Anzeigen und Sortieren|View and sort" >/dev/null; }
-    ui see "Ordner zuerst|Folders first"
+    ui see "Liste|List" title # the sheet's first row: "Folders first" is below a landscape phone screen
 }
 s_create() {
     folder "$TOUR" tour-note.txt && ui tap sd_main_fab >/dev/null && ui tap "Datei|File" >/dev/null &&
         ui see "Neue Datei|New file"
 }
 s_settings() { a shell am force-stop "$PKG"; a shell am start -W -n "$PKG/$SETTINGS" >/dev/null; guard; ui see "$APPEARANCE"; }
-s_appearance() { s_settings && ui tap "$APPEARANCE" >/dev/null && ui see "$NIGHT_TITLE"; }
+s_appearance() { s_settings && ui tap "$APPEARANCE" >/dev/null && ui see "Akzentfarbe|Accent colour" title; }
 s_apps() { tool "Apps" apps.AppsActivity && ui wait nameText 20 >/dev/null; }
 s_app_detail() { s_apps && ui tap nameText >/dev/null && ui see "App-Info|App info"; }
 s_analysis() { tool "Speicher analysieren|Analyze storage" analysis.AnalysisActivity && ui wait usageHero 120 >/dev/null && sleep 2; }
