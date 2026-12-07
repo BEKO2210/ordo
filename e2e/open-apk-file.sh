@@ -40,7 +40,8 @@ cancel_installer() {
     until [[ $(top) != "$PKG"/* ]]; do
         [ $SECONDS -ge "$end" ] && return 1; sleep 0.3
     done
-    a shell input keyevent BACK; sleep 1
+    # Google's installer (v2, A15) can need more than one Back before Ordo is in front again.
+    for t in 1 2 3; do a shell input keyevent BACK; sleep 1; [[ $(top) == "$PKG"/* ]] && break; done
     guard
 }
 
