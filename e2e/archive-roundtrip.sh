@@ -41,6 +41,9 @@ open_dir() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     ui wait "${2:-ordo-sub}" 10 || scroll_to "${2:-ordo-sub}" 6 # a phone shows only part of the folder
+    # A copy another suite left pending keeps its paste bar, and a tap on a row then opens instead of selecting.
+    if ui has action_paste; then ui tap "Schließen|Close" >/dev/null; sleep 0.5; fi
+    ui has "${2:-ordo-sub}"
 }
 select_sources() { ui longtap ordo-a.txt >/dev/null; sleep 0.8; ui tap ordo-b.bin >/dev/null; ui tap ordo-sub >/dev/null; ui see selectionMoreButton; }
 open_dialog() {
