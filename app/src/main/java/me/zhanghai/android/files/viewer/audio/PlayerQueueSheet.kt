@@ -196,7 +196,11 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
                     when (action) {
                         R.id.queue_move_up -> player.moveMediaItem(position, position - 1)
                         R.id.queue_move_down -> player.moveMediaItem(position, position + 1)
-                        R.id.queue_remove -> player.removeMediaItem(position)
+                        // As with a swipe, the playing song stays: removing the only song would leave an empty
+                        // session holding the media buttons (stale action from an older node info).
+                        R.id.queue_remove -> if (position != player.currentMediaItemIndex) {
+                            player.removeMediaItem(position)
+                        } else return false
                         else -> return super.performAccessibilityAction(host, action, args)
                     }
                     return true
