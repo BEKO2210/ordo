@@ -24,6 +24,9 @@ class TrashViewModel : ViewModel() {
 
     val selectedIds = mutableSetOf<String>()
 
+    // The files and .info files the open delete confirmation is about (too many for the dialog's arguments).
+    var pendingDeletePaths: List<String> = emptyList()
+
     init {
         reload()
     }

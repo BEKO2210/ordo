@@ -125,10 +125,16 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
         if (entries.isEmpty()) {
             return
         }
-        ConfirmDeleteTrashEntriesDialogFragment.show(entries, messageRes, this)
+        viewModel.pendingDeletePaths = entries.flatMap { listOf(it.file.path, it.infoFile.path) }
+        ConfirmDeleteTrashEntriesDialogFragment.show(entries.size, messageRes, this)
     }
 
-    override fun deleteTrashEntries(paths: List<String>) {
+    override fun deleteTrashEntries() {
+        // Empty after the process was killed with the dialog open: nothing is deleted then.
+        val paths = viewModel.pendingDeletePaths.also { viewModel.pendingDeletePaths = emptyList() }
+        if (paths.isEmpty()) {
+            return
+        }
         FileJobService.delete(paths.map { Paths.get(it) }, requireContext(), true)
         clearSelectionAndReloadLater()
     }

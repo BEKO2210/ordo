@@ -34,29 +34,29 @@ class ConfirmDeleteTrashEntriesDialogFragment : AppCompatDialogFragment() {
                     return@setPositiveButton
                 }
                 handled = true
-                listener.deleteTrashEntries(args.paths)
+                listener.deleteTrashEntries()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .create()
     }
 
     companion object {
-        fun show(entries: List<TrashEntry>, @PluralsRes messageRes: Int, fragment: Fragment) {
-            val paths = ArrayList(entries.flatMap { listOf(it.file.path, it.infoFile.path) })
+        // Only the count goes into the arguments: thousands of paths overflow the 1 MB saved-state limit when the
+        // app goes to the background with the dialog open. The paths wait in the parent's view model.
+        fun show(count: Int, @PluralsRes messageRes: Int, fragment: Fragment) {
             ConfirmDeleteTrashEntriesDialogFragment()
-                .putArgs(Args(paths, messageRes, entries.size))
+                .putArgs(Args(messageRes, count))
                 .show(fragment)
         }
     }
 
     @Parcelize
     class Args(
-        val paths: ArrayList<String>,
         @PluralsRes val messageRes: Int,
         val count: Int
     ) : ParcelableArgs
 
     interface Listener {
-        fun deleteTrashEntries(paths: List<String>)
+        fun deleteTrashEntries()
     }
 }
