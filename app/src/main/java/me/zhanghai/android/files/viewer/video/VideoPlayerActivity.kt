@@ -328,15 +328,15 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             putBoolean(STATE_USER_ORIENTATION, userOrientation)
         }
         lifecycleScope.launch {
-            val delayStore = async { VideoDelayStore.load(applicationContext) }
-            val subtitleStore = async { SubtitleStore.load(applicationContext) }
-            val pictureAdjustStore = async { PictureAdjustStore.load(applicationContext) }
+            val delayLoad = async { VideoDelayStore.load(applicationContext) }
+            val subtitleLoad = async { SubtitleStore.load(applicationContext) }
+            val pictureAdjustLoad = async { PictureAdjustStore.load(applicationContext) }
+            val delayStore = delayLoad.await()
+            val subtitleStore = subtitleLoad.await()
+            val pictureAdjustStore = pictureAdjustLoad.await()
             // A stopped screen must not begin playback when its preferences finish loading.
             lifecycle.withStarted {
-                createPlayer(
-                    queue, savedInstanceState, network, delayStore.await(), subtitleStore.await(),
-                    pictureAdjustStore.await()
-                )
+                createPlayer(queue, savedInstanceState, network, delayStore, subtitleStore, pictureAdjustStore)
                 pendingPlayerState = null
             }
         }
