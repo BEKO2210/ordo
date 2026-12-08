@@ -63,6 +63,26 @@ app_guard() {
         sleep 1
     done
 }
+# Screen pinning: with Ordo's task pinned, Home and the launcher are out of reach (a monkey double tap on the
+# launcher turned the Tab's screen off and locked it on 08.12.). Shell may pin without the user's confirmation.
+# Unpinning locks the device when "lock on unpin" is on (lockNow at `am task lock stop`, Tab 08.12.), so the
+# setting is off while pinned and restored right after.
+exit_locked=""
+pin() {
+    exit_locked=$(a shell settings get secure lock_to_app_exit_locked 2>/dev/null | tr -d '\r')
+    a shell settings put secure lock_to_app_exit_locked 0 >/dev/null 2>&1
+    local t; t=$(a shell "dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity" | grep -oE " t[0-9]+" | tr -d ' t')
+    [ -n "$t" ] && a shell am task lock "$t" >/dev/null 2>&1
+}
+unpin() {
+    a shell am task lock stop >/dev/null 2>&1
+    case "$exit_locked" in
+    "") ;;
+    null) a shell settings delete secure lock_to_app_exit_locked >/dev/null 2>&1 ;;
+    *) a shell settings put secure lock_to_app_exit_locked "$exit_locked" >/dev/null 2>&1 ;;
+    esac
+    exit_locked=""
+}
 gpid=""
 stop_guard() { [ -n "$gpid" ] && kill "$gpid" 2>/dev/null; gpid=""; }
 open_home() {
@@ -75,19 +95,21 @@ home_on_top() {
     a shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x14000000 \
         -n "$PKG/$HOME_ACT" >/dev/null 2>&1
 }
-trap 'stop_guard; stop_monkey; shade_on; quiet; rm -rf "$tmp"' EXIT
+trap 'stop_guard; stop_monkey; unpin; shade_on; quiet; rm -rf "$tmp"' EXIT
 
 launch
+pin
 quiet
 before=$(sys_state)
 echo "INFO system state before: $before"
 a logcat -b crash -c >/dev/null 2>&1
 a logcat -b anr -c >/dev/null 2>&1
 echo "INFO monkey ${MINUTES} min, seed $SEED, package $PKG"
-# Only $PKG, no system keys, no app switches, no navigation events: monkey cannot reach Settings or the
+# "Any event" keys include Meta shortcuts: Meta+L locked the Tab mid-run (08.12., goToSleep external_keyboard_meta_l).
+# Only $PKG, no system keys, no app switches, no navigation events, no arbitrary keys: monkey cannot reach Settings or the
 # status bar toggles. Crashes and ANRs are not ignored. Output goes to the log line by line.
 { "$ADB" -s "$SERIAL" shell monkey -p "$PKG" -s "$SEED" --throttle 200 --ignore-security-exceptions \
-    --pct-syskeys 0 --pct-appswitch 0 --pct-nav 0 "$EVENTS" 2>&1 < /dev/null \
+    --pct-syskeys 0 --pct-appswitch 0 --pct-nav 0 --pct-anyevent 0 --pct-flip 0 "$EVENTS" 2>&1 < /dev/null \
     | while IFS= read -r line; do echo "monkey: ${line%$'\r'}" | tee -a "$tmp/monkey.log"; done; } &
 mpid=$!
 shade_off
@@ -110,6 +132,7 @@ done
 took=$(($(date +%s) - began))
 stop_guard
 stop_monkey
+unpin
 shade_on
 escapes=$(grep -c . "$tmp/guard.log" 2>/dev/null || true)
 echo "INFO guard brought Ordo back ${escapes:-0} times"
