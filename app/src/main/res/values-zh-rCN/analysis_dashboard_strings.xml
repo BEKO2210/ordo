@@ -23,6 +23,7 @@
     <string name="analysis_cleanup_thumbnails_hint">图库会在需要时重新生成</string>
     <string name="analysis_cleanup_empty_folders">空文件夹</string>
     <string name="analysis_view">查看</string>
+    <string name="analysis_view_content_description">查看：%s</string>
     <string name="analysis_suggestions_title">建议</string>
     <string name="analysis_suggestion_old_downloads">超过 6 个月的下载内容</string>
     <string name="analysis_suggestion_old_downloads_command">删除 Download 中超过 6 个月的文件</string>

@@ -6,12 +6,13 @@
 package me.zhanghai.android.files.analysis
 
 import android.content.Context
-import android.content.res.ColorStateList
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.Layout
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
@@ -19,6 +20,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.PathInterpolator
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -26,6 +28,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
 import androidx.core.widget.TextViewCompat
 import com.github.mikephil.charting.animation.Easing
 import com.github.mikephil.charting.components.MarkerView
@@ -38,15 +41,15 @@ import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.highlight.Highlight
 import com.github.mikephil.charting.utils.Fill
 import com.github.mikephil.charting.utils.MPPointF
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.ui.onFirstSight
 import me.zhanghai.android.files.databinding.AnalysisOverviewBinding
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.home.setTintedCircleIcon
-import me.zhanghai.android.files.file.bindFolderIcon
+import me.zhanghai.android.files.ui.WordBreaks
+import me.zhanghai.android.files.ui.onFirstSight
 import java.text.DateFormatSymbols
 import java.util.Locale
 
@@ -69,7 +72,6 @@ class AnalysisDashboard(
     private val muted = MaterialColors.getColor(binding.root, android.R.attr.textColorSecondary)
     // The user's accent, not the fixed brand colour of the AI: highlights follow ?colorPrimary of the theme.
     private val accent = MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorPrimary)
-    private val onAccent = MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnPrimary)
     private val glow = ColorUtils.blendARGB(
         accent, MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorSurface), 0.35f
     )
@@ -115,14 +117,14 @@ class AnalysisDashboard(
     private var passes = 0
 
     /**
-     * Wide screens use their whole width like the home screen: two columns of cards, a gutter (21 dp) to the edge and
+     * Wide screens use their whole width like the home screen: two columns of cards, a 16 dp gutter to the edge and
      * between. Where a card is wide enough, its chart stands next to its rows instead of above them.
      */
     private fun arrange(folderCount: Int) {
         val width = context.resources.displayMetrics.widthPixels / density
         if (width < WIDE_DP) return
         binding.columnB.isVisible(true)
-        val beside = (width - 2 * 21 - 21) / 2 - 2 * 21 >= BESIDE_DP
+        val beside = (width - 3 * GRID_2) / 2 - 2 * CARD_PADDING_DP >= BESIDE_DP
         // Roughly how tall each column gets, in dp, to give the last card to the shorter one.
         val kinds = insights.usage.count { it.first != StorageInsights.KIND_SYSTEM && it.second > 0 }
         val rows = minOf(folderCount, 7)
@@ -144,12 +146,12 @@ class AnalysisDashboard(
         }
         for (card in listOf(binding.usageCard, binding.filesCard, binding.cleanupCard, binding.suggestionCard,
             binding.folderCard, binding.growthCard)) {
-            (card.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin = dp(21)
+            (card.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin = dp(GRID_2)
         }
         binding.filesChart.layoutParams = if (beside) {
             binding.filesBody.orientation = LinearLayout.HORIZONTAL
             binding.filesList.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                .apply { marginStart = dp(21) }
+                .apply { marginStart = dp(GRID_2) }
             LinearLayout.LayoutParams(dp(233), dp(233))
         } else {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(233)).apply { topMargin = dp(8) }
@@ -159,7 +161,7 @@ class AnalysisDashboard(
             binding.folderMapBlock.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             binding.folderMap.layoutParams.height = dp(233)
             binding.folderList.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                .apply { marginStart = dp(21); topMargin = dp(5) }
+                .apply { marginStart = dp(GRID_2); topMargin = dp(8) }
         }
     }
 
@@ -215,38 +217,50 @@ class AnalysisDashboard(
             setSpan(ForegroundColorSpan(muted), value.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
 
-    /** A row with a swatch (a ring when [dot] is null, e.g. free space), name, value, share and an optional hint. */
+    /** A dashboard row with stable number and action columns; a null [dot] draws the free-space ring. */
     private fun legendRow(dot: Int?, name: String, value: String, share: String, hint: String? = null): LinearLayout =
         LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(if (hint != null) 55 else 34)
-            if (hint != null) setPadding(0, dp(8), 0, dp(8))
+            gravity = Gravity.TOP
+            minimumHeight = dp(ROW_MIN_DP)
+            setPadding(0, dp(8), 0, dp(8))
             contentDescription = listOfNotNull(name, value, share, hint).filter { it.isNotEmpty() }.joinToString()
+            // A 24 dp first-line box centers the swatch even when the label grows to two lines.
+            addView(FrameLayout(context).apply {
+                addView(View(context).apply {
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        if (dot != null) setColor(dot) else setStroke(dp(2), muted)
+                    }
+                }, FrameLayout.LayoutParams(dp(DOT_DP), dp(DOT_DP), Gravity.CENTER))
+            }, LinearLayout.LayoutParams(dp(DOT_DP), dp(24)).apply { marginEnd = dp(GRID_2) })
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                // The swatch sits in the name's line, so it stays beside the name however long the hint is.
                 addView(LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    addView(View(context).apply {
-                        background = GradientDrawable().apply {
-                            shape = GradientDrawable.OVAL
-                            if (dot != null) setColor(dot) else setStroke(dp(2), muted)
-                        }
-                    }, LinearLayout.LayoutParams(dp(13), dp(13)).apply { marginEnd = dp(8) })
-                    addView(label(name, primary = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                    addView(label(value, primary = true))
+                    gravity = Gravity.TOP
+                    addView(label(name, primary = true).apply {
+                        maxLines = 2
+                        ellipsize = TextUtils.TruncateAt.END
+                    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    if (value.isNotEmpty()) addView(label(value, primary = true).apply {
+                        gravity = Gravity.END
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                        setPaddingRelative(dp(8), 0, 0, 0)
+                    }, LinearLayout.LayoutParams(dp(VALUE_COLUMN_DP), ViewGroup.LayoutParams.WRAP_CONTENT))
                     if (share.isNotEmpty()) addView(label(share, primary = false).apply {
                         gravity = Gravity.END
-                        minWidth = dp(55)
-                    })
+                        maxLines = 1
+                    }, LinearLayout.LayoutParams(dp(SHARE_COLUMN_DP), ViewGroup.LayoutParams.WRAP_CONTENT))
                 })
                 if (hint != null) addView(label(hint, primary = false).apply {
                     TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_MaterialComponents_Caption)
                     setTextColor(muted)
-                    hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
-                    setPaddingRelative(dp(21), dp(3), 0, 0)
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dp(4)
                 })
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
@@ -254,11 +268,14 @@ class AnalysisDashboard(
     private fun label(value: String, primary: Boolean) = TextView(context).apply {
         text = value
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+        fontFeatureSettings = "tnum"
         TextViewCompat.setTextAppearance(
             this, com.google.android.material.R.style.TextAppearance_MaterialComponents_Body2
         )
         setTextColor(if (primary) this@AnalysisDashboard.text else muted)
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        WordBreaks.keepWordsWhole(this)
     }
 
     // Tappable rows: rounded accent ripple, a slight give under the finger and a chevron at the end. Call after
@@ -268,19 +285,25 @@ class AnalysisDashboard(
             setImageResource(R.drawable.arrow_end_icon_white_24dp)
             imageTintList = android.content.res.ColorStateList.valueOf(muted)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(dp(21), dp(21)).apply { marginStart = dp(5) })
+        }, LinearLayout.LayoutParams(dp(CHEVRON_DP), dp(CHEVRON_DP)).apply { marginStart = dp(8) })
         background = ContextCompat.getDrawable(context, R.drawable.ordo_row_ripple)
         stateListAnimator = android.animation.AnimatorInflater.loadStateListAnimator(context, R.animator.ordo_row_press)
         // The ripple is inset by 8 dp; the row reaches that far past the content so text stays aligned.
         // Left and right, not start and end: the row is already attached, and relative margins would not resolve.
         (layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.leftMargin = -dp(8); it.rightMargin = -dp(8) }
         setPaddingRelative(dp(8), paddingTop, dp(8), paddingBottom)
-        minimumHeight = maxOf(minimumHeight, dp(55))
+        minimumHeight = maxOf(minimumHeight, dp(ROW_MIN_DP))
         setOnClickListener { onClick() }
     }
 
     // Keeps the figures of a row without a chevron in line with the tappable rows around it.
-    private fun LinearLayout.chevronSpace() = addView(android.widget.Space(context), LinearLayout.LayoutParams(dp(26), 0))
+    private fun LinearLayout.chevronSpace() {
+        addView(android.widget.Space(context), LinearLayout.LayoutParams(dp(CHEVRON_DP), 0).apply {
+            marginStart = dp(8)
+        })
+        (layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.leftMargin = -dp(8); it.rightMargin = -dp(8) }
+        setPaddingRelative(dp(8), paddingTop, dp(8), paddingBottom)
+    }
 
     /**
      * Name, size and share with a thin bar of that share below: the bar is exactly as long as the percentage says,
@@ -291,7 +314,7 @@ class AnalysisDashboard(
         return LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(55)
+            minimumHeight = dp(ROW_MIN_DP)
             setPadding(0, dp(8), 0, dp(8))
             contentDescription = "$name, ${size(bytes)}, $share"
             addView(ImageView(context).apply {
@@ -302,7 +325,7 @@ class AnalysisDashboard(
                     bindFolderIcon(folderPath?.let { java8.nio.file.Paths.get(it) }, themeTint = imageTintList)
                 }
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(13) })
+            }, LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(GRID_2) })
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(LinearLayout(context).apply {
@@ -475,25 +498,20 @@ class AnalysisDashboard(
                 insights.emptyFolders, insights.emptyFolders) else size(bytes)
             val hint = if (type == "thumbnails") context.getString(R.string.analysis_cleanup_thumbnails_hint) else null
             val row = legendRow(colors[type]?.let(::color), name, value, "", hint)
-            row.addView(MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
-                text = context.getString(R.string.analysis_view)
-                isAllCaps = false
-                setTextColor(accent)
-                // Never text only: the eye says "look at these files" at a glance.
-                setIconResource(R.drawable.visibility_icon_white_24dp)
-                iconTint = ColorStateList.valueOf(accent)
-                iconSize = dp(18)
-                minimumHeight = dp(48)
-                contentDescription = "${context.getString(R.string.analysis_view)}: $name"
-                setOnClickListener { if (type == "trash") onShow(type) else onOpen(AnalysisPage.Cleanup(type)) }
-            })
             binding.cleanupList.addView(row.apply { rise(delay) })
+            row.contentDescription = context.getString(R.string.analysis_view_content_description, name)
+            row.clickable { if (type == "trash") onShow(type) else onOpen(AnalysisPage.Cleanup(type)) }
             delay += 50L
         }
         safe.forEach { (type, bytes) -> addRow(type, bytes) }
         if (review.isNotEmpty()) {
             binding.cleanupList.addView(label(context.getString(R.string.analysis_cleanup_review), primary = false).apply {
-                setPadding(0, dp(13), 0, dp(3))
+                TextViewCompat.setTextAppearance(
+                    this, com.google.android.material.R.style.TextAppearance_MaterialComponents_Subtitle1
+                )
+                setTypeface(typeface, Typeface.BOLD)
+                setPadding(0, dp(8), 0, dp(8))
+                ViewCompat.setAccessibilityHeading(this, true)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                 rise(delay)
             })
@@ -517,25 +535,10 @@ class AnalysisDashboard(
             )
             val detail = context.resources.getQuantityString(R.plurals.analysis_suggestion_detail, suggestion.count,
                 suggestion.count, size(suggestion.bytes))
-            binding.suggestionList.addView(LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, dp(8), 0, 0)
-                addView(LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    addView(label(title, primary = true).apply { setTypeface(typeface, Typeface.BOLD) })
-                    addView(label(detail, primary = false))
-                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                addView(MaterialButton(context).apply {
-                    text = context.getString(R.string.analysis_preview)
-                    isAllCaps = false
-                    cornerRadius = dp(34)
-                    backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
-                    setTextColor(onAccent)
-                    minimumHeight = dp(48)
-                    setOnClickListener { onPreview(suggestion) }
-                })
-            })
+            val row = legendRow(accent, title, "", "", detail)
+            binding.suggestionList.addView(row)
+            row.contentDescription = "${context.getString(R.string.analysis_preview)}: $title, $detail"
+            row.clickable { onPreview(suggestion) }
         }
     }
 
@@ -619,7 +622,7 @@ class AnalysisDashboard(
         if (index < 0) {
             binding.folderPick.addView(label(context.getString(R.string.analysis_map_hint), primary = false).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = dp(55)
+                minimumHeight = dp(ROW_MIN_DP)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             })
             return
@@ -639,7 +642,7 @@ class AnalysisDashboard(
         val names = DateFormatSymbols.getInstance(Locale.getDefault()).shortMonths
         val labels = months.map { names[it.first.substring(5).toInt() - 1].take(3) }
         val set = BarDataSet(months.mapIndexed { i, (_, bytes) -> BarEntry(i.toFloat(), bytes / 1e6f) }, "").apply {
-            barCornerRadius = 7f
+            barCornerRadius = 6f
             isDrawValuesEnabled = false
             // A tapped month dims a little under its marker.
             highlightAlpha = 70
@@ -650,6 +653,7 @@ class AnalysisDashboard(
                 else Fill(withAlpha(accent, 140), withAlpha(accent, 40))
             }.toMutableList()
         }
+        val barData = BarData(set).apply { barWidth = 0.6f }
         chart.apply {
             description.isEnabled = false
             legend.isEnabled = false
@@ -658,6 +662,7 @@ class AnalysisDashboard(
             isDoubleTapToZoomEnabled = false
             isHighlightPerTapEnabled = true
             isHighlightPerDragEnabled = false
+            setExtraOffsets(4f, 0f, 4f, 0f)
             marker = GrowthMarker(context) { index ->
                 val (year, month) = months[index].first.split("-")
                 "${DateFormatSymbols.getInstance(Locale.getDefault()).months[month.toInt() - 1]} $year · ${size(months[index].second)}"
@@ -670,6 +675,9 @@ class AnalysisDashboard(
                 textSize = 12f
                 granularity = 1f
                 labelCount = months.size
+                axisMinimum = -0.5f
+                axisMaximum = months.size - 0.5f
+                isAvoidFirstLastClippingEnabled = true
                 valueFormatter = IndexAxisValueFormatter(labels)
             }
             axisLeft.apply {
@@ -684,10 +692,31 @@ class AnalysisDashboard(
                 }
             }
             axisRight.isEnabled = false
-            data = BarData(set).apply { barWidth = 0.55f }
+            data = barData
             contentDescription = months.zip(labels).joinToString { (m, l) -> "$l ${size(m.second)}" }
         }
         chart.invalidate()
+        chart.post {
+            // Reserve the y-axis labels, then choose a cadence from the space the month slots actually have.
+            val available = (chart.width - dp(Y_AXIS_RESERVE_DP)).coerceAtLeast(dp(96)).toFloat()
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 12 * context.resources.displayMetrics.scaledDensity
+            }
+            val widths = labels.map(paint::measureText)
+            val stride = AnalysisChart.monthLabelStride(available, widths, dp(8).toFloat())
+            val visible = if (stride == 0) labels.indices.toSet()
+                else AnalysisChart.monthLabelIndices(labels.size, stride)
+            val displayed = labels.mapIndexed { index, month -> when {
+                index !in visible -> ""
+                stride == 0 -> month.take(1)
+                else -> month
+            } }
+            chart.xAxis.valueFormatter = IndexAxisValueFormatter(displayed)
+            val slot = available / months.size.coerceAtLeast(1)
+            barData.barWidth = minOf(0.6f, dp(24) / slot)
+            chart.notifyDataSetChanged()
+            chart.invalidate()
+        }
         if (animate) chart.onFirstSight { chart.animateY(1000, Easing.EaseOutCubic) }
         // The average of the full months gives this month something to be compared with.
         binding.growthSubtitle.text = context.getString(R.string.analysis_growth_subtitle,
@@ -728,6 +757,15 @@ class AnalysisDashboard(
 
         /** A chart stands next to its rows when the inside of its card is at least this wide, in dp. */
         const val BESIDE_DP = 560
+
+        private const val GRID_2 = 16
+        private const val CARD_PADDING_DP = 20
+        private const val ROW_MIN_DP = 56
+        private const val DOT_DP = 12
+        private const val VALUE_COLUMN_DP = 80
+        private const val SHARE_COLUMN_DP = 48
+        private const val CHEVRON_DP = 24
+        private const val Y_AXIS_RESERVE_DP = 56
 
         /** The icon of a file type: the one of the matching home category, so a type has one sign everywhere. */
         fun kindIcon(kind: String): Int = when (kind) {

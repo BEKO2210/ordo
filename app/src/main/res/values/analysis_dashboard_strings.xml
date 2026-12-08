@@ -28,6 +28,7 @@
     <string name="analysis_cleanup_thumbnails_hint">Your gallery makes them again when needed</string>
     <string name="analysis_cleanup_empty_folders">Empty folders</string>
     <string name="analysis_view">View</string>
+    <string name="analysis_view_content_description">View: %s</string>
     <string name="analysis_suggestions_title">Suggestions</string>
     <string name="analysis_suggestion_old_downloads">Downloads older than 6 months</string>
     <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>

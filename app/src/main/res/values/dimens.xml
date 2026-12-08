@@ -6,6 +6,12 @@
   -->
 
 <resources>
+    <!-- Storage analysis uses an 8 dp rhythm; 20 dp keeps card content calm without wasting phone width. -->
+    <dimen name="analysis_card_padding">20dp</dimen>
+    <dimen name="analysis_section_gap">16dp</dimen>
+    <dimen name="analysis_row_min_height">56dp</dimen>
+    <dimen name="analysis_dot_size">12dp</dimen>
+    <dimen name="analysis_chevron_size">24dp</dimen>
     <dimen name="screen_edge_margin">16dp</dimen>
     <dimen name="screen_edge_margin_minus_4dp">12dp</dimen>
     <dimen name="screen_edge_margin_minus_8dp">8dp</dimen>

@@ -65,6 +65,23 @@ class AnalysisChartTest {
     }
 
     @Test
+    fun stackedBarWidths_keepTinyPartsVisibleAndLeaveExactGaps() {
+        val widths = AnalysisChart.stackedBarWidths(listOf(1L, 99L), 200L, 200f, 6f, 2f)
+        assertEquals(6f, widths[0], 0.001f)
+        assertEquals(98f, widths.sum(), 0.001f) // 50% fill, less the 2 px separator.
+        assertTrue(widths[1] > widths[0])
+    }
+
+    @Test
+    fun monthLabels_reduceCadenceButKeepFirstAndCurrent() {
+        val widths = List(12) { 24f }
+        assertEquals(1, AnalysisChart.monthLabelStride(384f, widths, 8f))
+        assertEquals(2, AnalysisChart.monthLabelStride(240f, widths, 8f))
+        assertEquals(setOf(0, 2, 4, 6, 8, 11), AnalysisChart.monthLabelIndices(12, 2))
+        assertEquals(0, AnalysisChart.monthLabelStride(96f, widths, 8f))
+    }
+
+    @Test
     fun tiles_aDominantFolderOpensUpUntilItShowsWhereTheSpaceIs() {
         // "Android" is 91 % of everything: the old treemap drew one giant tile.
         val files = listOf(

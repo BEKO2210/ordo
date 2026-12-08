@@ -28,6 +28,7 @@
     <string name="analysis_cleanup_thumbnails_hint">Die Galerie erstellt sie bei Bedarf neu</string>
     <string name="analysis_cleanup_empty_folders">Leere Ordner</string>
     <string name="analysis_view">Ansehen</string>
+    <string name="analysis_view_content_description">Ansehen: %s</string>
     <string name="analysis_suggestions_title">Vorschläge</string>
     <string name="analysis_suggestion_old_downloads">Downloads älter als 6 Monate</string>
     <string name="analysis_suggestion_old_downloads_command">Lösche Dateien älter als 6 Monate in Download</string>

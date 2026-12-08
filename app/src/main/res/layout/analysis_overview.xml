@@ -20,8 +20,8 @@
         android:layout_height="wrap_content"
         android:baselineAligned="false"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/space_gutter"
-        android:paddingTop="@dimen/space_item">
+        android:paddingHorizontal="@dimen/analysis_section_gap"
+        android:paddingTop="@dimen/analysis_section_gap">
 
     <LinearLayout
         android:id="@+id/columnA"
@@ -43,7 +43,7 @@
                 android:id="@+id/usageHero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_related"
+                android:layout_marginTop="@dimen/analysis_section_gap"
                 android:textAppearance="?textAppearanceHeadline3" />
 
             <TextView
@@ -54,14 +54,14 @@
                 android:id="@+id/usageBar"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/phi_13"
-                android:layout_marginTop="@dimen/space_gutter"
+                android:layout_marginTop="@dimen/analysis_section_gap"
                 android:importantForAccessibility="no" />
 
             <LinearLayout
                 android:id="@+id/usageLegend"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_item"
+                android:layout_marginTop="@dimen/analysis_section_gap"
                 android:orientation="vertical" />
         </LinearLayout>
 
@@ -83,6 +83,7 @@
                 android:id="@+id/filesBody"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/analysis_section_gap"
                 android:gravity="center_vertical"
                 android:orientation="vertical">
 
@@ -90,13 +91,13 @@
                     android:id="@+id/filesChart"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/phi_233"
-                    android:layout_marginTop="@dimen/space_item" />
+                    android:layout_marginTop="0dp" />
 
                 <LinearLayout
                     android:id="@+id/filesList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="@dimen/space_item"
                     android:orientation="vertical" />
             </LinearLayout>
         </LinearLayout>
@@ -114,7 +115,7 @@
                 android:id="@+id/cleanupHeadline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_related"
+                android:layout_marginTop="@dimen/analysis_section_gap"
                 android:textAppearance="?textAppearanceHeadline5"
                 android:textStyle="bold" />
 
@@ -122,14 +123,14 @@
                 android:id="@+id/cleanupBar"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/space_item"
-                android:layout_marginTop="@dimen/space_card_v"
+                android:layout_marginTop="@dimen/analysis_section_gap"
                 android:importantForAccessibility="no" />
 
             <LinearLayout
                 android:id="@+id/cleanupList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="@dimen/analysis_section_gap"
                 android:orientation="vertical" />
         </LinearLayout>
 
@@ -150,6 +151,7 @@
                 android:id="@+id/suggestionList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/analysis_section_gap"
                 android:orientation="vertical" />
         </LinearLayout>
 
@@ -171,6 +173,7 @@
                 android:id="@+id/folderBody"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/analysis_section_gap"
                 android:orientation="vertical">
 
                 <LinearLayout
@@ -183,15 +186,15 @@
                         android:id="@+id/folderMap"
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/phi_233"
-                        android:layout_marginTop="@dimen/space_card_v" />
+                        android:layout_marginTop="0dp" />
 
                     <!-- What the marked tile is, as a row that opens it. -->
                     <LinearLayout
                         android:id="@+id/folderPick"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_related"
-                        android:minHeight="@dimen/phi_row_min"
+                        android:layout_marginTop="@dimen/space_item"
+                        android:minHeight="@dimen/analysis_row_min_height"
                         android:orientation="vertical" />
                 </LinearLayout>
 
@@ -199,7 +202,7 @@
                     android:id="@+id/folderList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_related"
+                    android:layout_marginTop="@dimen/space_item"
                     android:orientation="vertical" />
             </LinearLayout>
         </LinearLayout>
@@ -221,7 +224,7 @@
                 android:id="@+id/growthChart"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/phi_233"
-                android:layout_marginTop="@dimen/space_item" />
+                android:layout_marginTop="@dimen/analysis_section_gap" />
         </LinearLayout>
     </LinearLayout>
 
@@ -229,7 +232,7 @@
         android:id="@+id/columnB"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_gutter"
+        android:layout_marginStart="@dimen/analysis_section_gap"
         android:layout_weight="1"
         android:orientation="vertical"
         android:visibility="gone" />

@@ -23,6 +23,7 @@
     <string name="analysis_cleanup_thumbnails_hint">相簿會在需要時重新產生</string>
     <string name="analysis_cleanup_empty_folders">空資料夾</string>
     <string name="analysis_view">檢視</string>
+    <string name="analysis_view_content_description">檢視：%s</string>
     <string name="analysis_suggestions_title">建議</string>
     <string name="analysis_suggestion_old_downloads">超過 6 個月的下載內容</string>
     <string name="analysis_suggestion_old_downloads_command">刪除 Download 中超過 6 個月的檔案</string>

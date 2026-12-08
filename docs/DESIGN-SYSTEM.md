@@ -119,14 +119,23 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 
 ### Speicheranalyse, Tresor, Sicherung (umgestellt)
 
-- Karten der Analyse: Rand 21/13 dp, Abstand 21 dp, Rundung 21 dp; Titel und Untertitel (12 sp, zweite Textfarbe) in
-  zwei Ebenen, keine Silbentrennung. Ring, Karte und Wachstum 233 dp; Ringstärke 21 dp; Treemap-Rundung 8 dp.
-- Zeilen: mindestens 55 dp, Symbolfeld 34 dp (Innenrand 5), Name zu Größe 61,8 : 38,2, Fortschrittsbalken 5 dp.
+- Karten der Analyse: Innenrand 20 dp, Karten- und Abschnittsabstand 16 dp auf dem 8-dp-Raster, Rundung 21 dp; Titel
+  und Untertitel (12 sp, zweite Textfarbe) in zwei Ebenen, keine Silbentrennung. Vom Titelblock zum Inhalt sind es
+  16 dp. Ring, Karte und Wachstum 233 dp; Ringstärke 21 dp; Treemap-Rundung 8 dp.
+- Analysezeilen: mindestens 56 dp; Punkt/Ring 12 dp, danach 16 dp; Namen bis zwei Zeilen, Zahlen rechtsbündig mit
+  Tabellenziffern in festen Spalten, am Ende immer eine reservierte 24-dp-Spalte. Die ganze Aktionszeile ist die
+  mindestens 48 dp hohe Tippfläche; Zusatztext beginnt 4 dp unter dem Namen und darf unter die Zahlenspalte laufen.
+  Einzelne zu lange Wörter werden gekürzt statt mitten im Wort umgebrochen. Datei-/Ordnerzeilen behalten ihr
+  34-dp-Symbolfeld (Innenrand 5) und den 5-dp-Fortschrittsbalken.
+- Der Belegungsbalken trennt nichtleere Teile durch 2 dp transparenten Kartenabstand und zeigt jeden Teil mindestens
+  6 dp breit. Das Monatsdiagramm wählt nach verfügbarer Breite alle, jeden zweiten oder jeden dritten Monatsnamen
+  (erster und aktueller bleiben) und auf sehr schmalen Flächen einzelne Buchstaben; Balken belegen 60 % ihres
+  Platzes, höchstens 24 dp. Rasterlinien und ältere Monate bleiben gegenüber dem aktuellen Monat zurückgenommen.
 - Zwei Spalten breiter Bildschirme bleiben **gleich breit**: die Ordnerkarte braucht die „daneben“-Breite.
 - Tresor: Hinweis mit 34-dp-Symbolfeld, Sperrbild 89 dp; Sicherung: Zeilen mindestens 55 dp, Symbolfeld 34 dp,
   Ränder 21/13 dp, Info-Texte 12 sp.
-- Unverändert: Zeichenlogik der Diagramme, `ScanProgressView` (Ringstärke 16 dp), Diagramm-Festformate (Breite im XML
-  unbekannt, daher kein φ : 1). Nicht gemessen: kein Gerätelauf, kein `e2e/`-Lauf.
+- Unverändert: `ScanProgressView` (Ringstärke 16 dp), Diagramm-Festformate (Breite im XML unbekannt, daher kein
+  φ : 1). Nicht gemessen: kein Gerätelauf, kein `e2e/`-Lauf; die neuen Abstände und Breiten sind Codewerte.
 
 ### Dialoge, Formulare und Rest (umgestellt)
 

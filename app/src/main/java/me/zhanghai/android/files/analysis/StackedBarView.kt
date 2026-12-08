@@ -10,6 +10,8 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
@@ -18,13 +20,17 @@ import androidx.core.content.ContextCompat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ui.onFirstSight
 
-/** One rounded bar split into coloured parts with 2 dp gaps; the parts grow in from the start one after another. */
+/** One rounded bar with 2 dp card-colour gaps and 6 dp minimum parts; parts grow in one after another. */
 class StackedBarView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.chart_track) }
     private val clip = Path()
     private val rect = RectF()
     private val gap = 2 * resources.displayMetrics.density
+    private val minPart = 6 * resources.displayMetrics.density
+    private val gapPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+    }
     private var parts: List<Pair<Int, Long>> = emptyList()
     private var max = 0L
     private var progress = 1f
@@ -201,21 +207,25 @@ class StackedBarView @JvmOverloads constructor(context: Context, attrs: Attribut
         val h = height.toFloat()
         val w = width.toFloat()
         rect.set(0f, 0f, w, h)
+        // Draw into a layer so clearing the separators reveals the card itself, not the grey track.
+        val layer = canvas.saveLayer(rect, null)
         canvas.drawRoundRect(rect, h / 2, h / 2, track)
         clip.rewind()
         clip.addRoundRect(rect, h / 2, h / 2, Path.Direction.CW)
         canvas.save()
         canvas.clipPath(clip)
         var x = 0f
+        var filled = 0f
         val from = from
-        parts.forEachIndexed { i, (color, value) ->
+        val widths = AnalysisChart.stackedBarWidths(parts.map { it.second }, max, w, minPart, gap)
+        val oldWidths = from?.let { AnalysisChart.stackedBarWidths(it, fromMax, w, minPart, gap) }
+        val gaps = ArrayList<Float>((parts.size - 1).coerceAtLeast(0))
+        parts.forEachIndexed { i, (color, _) ->
             // Each part starts when the one before it is a third done: a soft cascade.
             val local = if (from != null) 1f else ((progress * (parts.size + 2) - i) / 3f).coerceIn(0f, 1f)
             val full = if (from != null) {
-                w * (from[i].toFloat() / fromMax + (value.toFloat() / max - from[i].toFloat() / fromMax) * progress)
-            } else {
-                w * value / max
-            }
+                oldWidths!![i] + (widths[i] - oldWidths[i]) * progress
+            } else widths[i]
             val width = full * local
             if (width > 0.5f) {
                 paint.color = color
@@ -225,13 +235,14 @@ class StackedBarView @JvmOverloads constructor(context: Context, attrs: Attribut
                             android.graphics.Shader.TileMode.CLAMP)
                     }
                 }
-                rect.set(x, 0f, x + width - if (i < parts.lastIndex) gap else 0f, h)
-                val corner = if (parts.size == 1) h / 2 else h / 4
-                canvas.drawRoundRect(rect, corner, corner, paint)
+                rect.set(x, 0f, x + width, h)
+                // The outer clip owns the only rounded ends; internal segment edges stay crisp.
+                canvas.drawRect(rect, paint)
+                filled = maxOf(filled, x + width)
             }
-            x += full
+            x += full + if (i < parts.lastIndex) gap else 0f
+            if (i < parts.lastIndex && local > 0f) gaps += x - gap
         }
-        val filled = if (from != null) x else parts.sumOf { it.second } * w / max * minOf(1f, progress * 1.15f)
         if (shine in 0f..1f && filled > 0) {
             val band = 0.35f * filled
             val center = -band + (filled + 2 * band) * shine
@@ -245,7 +256,9 @@ class StackedBarView @JvmOverloads constructor(context: Context, attrs: Attribut
             rect.set(0f, 0f, filled, h)
             canvas.drawRoundRect(rect, h / 2, h / 2, shinePaint)
         }
+        for (start in gaps) canvas.drawRect(start, 0f, start + gap, h, gapPaint)
         canvas.restore()
+        canvas.restoreToCount(layer)
         // A soft light at the leading edge of a single gradient bar.
         val colors = gradient
         if (colors != null && parts.size == 1 && filled > h) {
