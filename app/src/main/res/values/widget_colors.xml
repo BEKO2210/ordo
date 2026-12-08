@@ -14,4 +14,9 @@
     <color name="widget_primary_container">@color/ordo_primary_container</color>
     <color name="widget_on_primary_container">@color/ordo_on_primary_container</color>
     <color name="widget_track">@color/ordo_surface_container_highest</color>
+    <color name="widget_art_start">@color/ordo_primary_container</color>
+    <color name="widget_art_middle">@color/ordo_surface_container_highest</color>
+    <color name="widget_art_end">@color/ordo_primary</color>
+    <color name="widget_on_art">#FFFFFFFF</color>
+    <color name="widget_on_art_variant">#D9FFFFFF</color>
 </resources>

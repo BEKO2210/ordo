@@ -12,7 +12,7 @@
     android:minWidth="250dp"
     android:minHeight="110dp"
     android:minResizeWidth="110dp"
-    android:minResizeHeight="40dp"
+    android:minResizeHeight="110dp"
     android:previewImage="@drawable/widget_preview_folder"
     android:previewLayout="@layout/widget_folder"
     android:resizeMode="horizontal|vertical"

@@ -81,7 +81,7 @@ object OrdoWidgets {
 
     // Music
 
-    private class MusicState(
+    internal class MusicState(
         val title: CharSequence,
         val artist: CharSequence,
         val mediaId: String?,
@@ -89,7 +89,9 @@ object OrdoWidgets {
         /** null: nothing to play, the widget only opens Ordo Music. */
         val showPlay: Boolean?,
         val live: Boolean,
-        val hasNext: Boolean
+        val hasNext: Boolean,
+        val positionMs: Long,
+        val durationMs: Long
     )
 
     private fun musicState(context: Context): MusicState {
@@ -97,7 +99,7 @@ object OrdoWidgets {
             return MusicState(
                 it.title?.takeIf(CharSequence::isNotBlank) ?: context.getString(R.string.audio_player_unknown_title),
                 it.artist?.takeIf(CharSequence::isNotBlank) ?: context.getString(R.string.audio_player_unknown_artist),
-                it.mediaId, it.artwork, it.showPlay, true, it.hasNext
+                it.mediaId, it.artwork, it.showPlay, true, it.hasNext, it.positionMs, it.durationMs
             )
         }
         // No service: the queue Ordo saved, which the play key restores (OrdoMediaButtonReceiver).
@@ -105,13 +107,13 @@ object OrdoWidgets {
         val mediaId = saved?.paths?.get(saved.currentIndex)
             ?: return MusicState(
                 context.getString(R.string.widget_music_nothing_playing),
-                context.getString(R.string.widget_music_open), null, null, null, false, false
+                context.getString(R.string.widget_music_open), null, null, null, false, false, 0L, 0L
             )
         val tags = WidgetArt.tags(mediaId)
         return MusicState(
             tags?.title ?: fileName(mediaId),
             tags?.artist ?: context.getString(R.string.audio_player_unknown_artist),
-            mediaId, tags?.picture, true, false, false
+            mediaId, tags?.picture, true, false, false, saved.positionMs, 0L
         )
     }
 
@@ -125,40 +127,46 @@ object OrdoWidgets {
         for (id in ids) manager.updateAppWidget(id, sized(manager, id, MUSIC_SIZES, build))
     }
 
-    private fun musicViews(
+    internal fun musicViews(
         context: Context, size: WidgetSize, state: MusicState, cover: android.graphics.Bitmap?
     ): RemoteViews {
         val empty = state.showPlay == null
-        if (empty && size == WidgetSize.WIDE) return emptyViews(context, R.drawable.widget_cover_music, state.title, null)
         val layout = when (size) {
             WidgetSize.SMALL -> R.layout.widget_music_small
             WidgetSize.ROW -> R.layout.widget_music_row
-            WidgetSize.LARGE -> R.layout.widget_music_large
+            WidgetSize.SQUARE -> R.layout.widget_music_square
+            WidgetSize.TALL -> R.layout.widget_music_tall
             WidgetSize.WIDE -> R.layout.widget_music_wide
+            WidgetSize.BIG -> R.layout.widget_music_big
         }
         return RemoteViews(context.packageName, layout).apply {
             setTextViewText(R.id.widget_title, state.title)
             setTextViewText(R.id.widget_subtitle, state.artist)
-            bindCover(cover, size == WidgetSize.WIDE, R.drawable.audio_icon_white_24dp, R.drawable.widget_cover_music)
+            bindCover(cover, R.drawable.audio_icon_white_24dp)
             val open = if (empty) {
                 Intent(context, MusicLauncherActivity::class.java)
             } else {
                 AudioPlayerActivity.createResumeIntent(context)
             }
             setOnClickPendingIntent(android.R.id.background, activity(context, REQUEST_OPEN_MUSIC, open))
-            // Nothing to control: the tall card centres its text instead of keeping an empty button row.
-            if (size == WidgetSize.LARGE) setViewVisibility(R.id.widget_controls, if (empty) View.GONE else View.VISIBLE)
             bindPlayButton(context, state.showPlay, state.live)
-            if (size != WidgetSize.SMALL) {
+            if (empty) bindOpenButton(context, activity(context, REQUEST_OPEN_MUSIC, open))
+            if (!empty && size != WidgetSize.SMALL && size != WidgetSize.SQUARE) {
                 // Previous restarts the song too, so it stays usable on the first song of the queue.
                 bindSkip(context, R.id.widget_previous, KeyEvent.KEYCODE_MEDIA_PREVIOUS, state.live)
                 bindSkip(context, R.id.widget_next, KeyEvent.KEYCODE_MEDIA_NEXT, state.live && state.hasNext)
+            }
+            if (size == WidgetSize.TALL || size == WidgetSize.WIDE || size == WidgetSize.BIG) {
+                // The widget only redraws on play, pause and track changes: a moving position would freeze.
+                bindProgress(state.positionMs, state.durationMs, empty || state.showPlay == false)
             }
         }
     }
 
     private fun RemoteViews.bindSkip(context: Context, viewId: Int, keyCode: Int, enabled: Boolean) {
-        setViewVisibility(viewId, if (enabled) View.VISIBLE else View.INVISIBLE)
+        setViewVisibility(viewId, View.VISIBLE)
+        setFloat(viewId, "setAlpha", if (enabled) 1f else 0.38f)
+        setBoolean(viewId, "setEnabled", enabled)
         if (enabled) setOnClickPendingIntent(viewId, serviceKey(context, keyCode, false))
     }
 
@@ -182,6 +190,14 @@ object OrdoWidgets {
         setOnClickPendingIntent(R.id.widget_action, intent)
     }
 
+    /** Nothing to play: the round button stays as the card's call to action and opens Ordo Music. */
+    private fun RemoteViews.bindOpenButton(context: Context, open: PendingIntent) {
+        setViewVisibility(R.id.widget_action, View.VISIBLE)
+        setImageViewResource(R.id.widget_play_icon, R.drawable.audio_icon_white_24dp)
+        setContentDescription(R.id.widget_action, context.getString(R.string.widget_music_open))
+        setOnClickPendingIntent(R.id.widget_action, open)
+    }
+
     // Audiobooks and podcasts
 
     private fun updateAudiobook(context: Context) {
@@ -196,32 +212,26 @@ object OrdoWidgets {
         val durationMs = (if (live) now!!.durationMs else 0L).takeIf { it > 0L } ?: entry?.durationMs ?: 0L
         val manager = AppWidgetManager.getInstance(context)
         val build = build@{ size: WidgetSize ->
-            if (entry == null && size == WidgetSize.WIDE) {
-                return@build emptyViews(
-                    context, R.drawable.widget_cover_podcast, context.getString(R.string.widget_audiobook_empty),
-                    context.getString(R.string.widget_audiobook_empty_hint)
-                )
-            }
             val layout = when (size) {
-                WidgetSize.WIDE -> R.layout.widget_audiobook_wide
-                WidgetSize.LARGE -> R.layout.widget_audiobook_large
-                else -> R.layout.widget_audiobook_small
+                WidgetSize.SMALL -> R.layout.widget_music_small
+                WidgetSize.ROW -> R.layout.widget_music_row
+                WidgetSize.SQUARE -> R.layout.widget_music_square
+                WidgetSize.TALL -> R.layout.widget_music_tall
+                WidgetSize.WIDE -> R.layout.widget_music_wide
+                WidgetSize.BIG -> R.layout.widget_music_big
             }
             RemoteViews(context.packageName, layout).apply {
-                bindCover(cover, size == WidgetSize.WIDE, R.drawable.podcast_icon_white_24dp, R.drawable.widget_cover_podcast)
-                if (size == WidgetSize.LARGE) {
-                    setViewVisibility(R.id.widget_controls, if (entry == null) View.GONE else View.VISIBLE)
-                }
+                bindCover(cover, R.drawable.podcast_icon_white_24dp)
                 if (entry == null) {
                     setTextViewText(R.id.widget_title, context.getString(R.string.widget_audiobook_empty))
                     setTextViewText(R.id.widget_subtitle, context.getString(R.string.widget_audiobook_empty_hint))
-                    setViewVisibility(R.id.widget_progress, View.GONE)
-                    setViewVisibility(R.id.widget_time, View.GONE)
-                    setViewVisibility(R.id.widget_action, View.GONE)
-                    setOnClickPendingIntent(
-                        android.R.id.background,
-                        activity(context, REQUEST_OPEN_MUSIC, Intent(context, MusicLauncherActivity::class.java))
-                    )
+                    if (size == WidgetSize.TALL || size == WidgetSize.WIDE || size == WidgetSize.BIG) {
+                        setViewVisibility(R.id.widget_progress, View.GONE)
+                        setViewVisibility(R.id.widget_time, View.GONE)
+                    }
+                    val openMusic = activity(context, REQUEST_OPEN_MUSIC, Intent(context, MusicLauncherActivity::class.java))
+                    setOnClickPendingIntent(android.R.id.background, openMusic)
+                    bindOpenButton(context, openMusic)
                     return@apply
                 }
                 // A book's name is its album; a single file or episode has only its own title.
@@ -230,11 +240,9 @@ object OrdoWidgets {
                     R.id.widget_subtitle,
                     (if (tags?.album != null) tags.title else null) ?: tags?.artist ?: fileName(entry.pathUri)
                 )
-                val permille = progressPermille(positionMs, durationMs)
-                setViewVisibility(R.id.widget_progress, if (permille < 0) View.GONE else View.VISIBLE)
-                setProgressBar(R.id.widget_progress, 1_000, permille.coerceAtLeast(0), false)
-                setViewVisibility(R.id.widget_time, View.VISIBLE)
-                setTextViewText(R.id.widget_time, positionText(positionMs, durationMs))
+                if (size == WidgetSize.TALL || size == WidgetSize.WIDE || size == WidgetSize.BIG) {
+                    bindProgress(positionMs, durationMs, live && !now!!.showPlay)
+                }
                 setViewVisibility(R.id.widget_action, View.VISIBLE)
                 val open = if (live) {
                     activity(context, REQUEST_OPEN_MUSIC, AudioPlayerActivity.createResumeIntent(context))
@@ -245,15 +253,18 @@ object OrdoWidgets {
                         .apply { extraPath = path })
                 }
                 setOnClickPendingIntent(android.R.id.background, open)
+                if (size != WidgetSize.SMALL && size != WidgetSize.SQUARE) {
+                    // Long-form playback uses the service's existing media-key contract.
+                    bindSkip(context, R.id.widget_previous, KeyEvent.KEYCODE_MEDIA_PREVIOUS, live)
+                    bindSkip(context, R.id.widget_next, KeyEvent.KEYCODE_MEDIA_NEXT, live && now!!.hasNext)
+                }
                 if (live && !now!!.showPlay) {
                     setImageViewResource(R.id.widget_play_icon, R.drawable.pause_icon_24dp)
                     setContentDescription(R.id.widget_action, context.getString(R.string.audio_player_pause))
-                    setTextViewText(R.id.widget_action_label, context.getString(R.string.audio_player_pause))
                     setOnClickPendingIntent(R.id.widget_action, serviceKey(context, KeyEvent.KEYCODE_MEDIA_PAUSE, false))
                 } else {
                     setImageViewResource(R.id.widget_play_icon, R.drawable.play_icon_24dp)
                     setContentDescription(R.id.widget_action, context.getString(R.string.widget_audiobook_continue))
-                    setTextViewText(R.id.widget_action_label, context.getString(R.string.widget_audiobook_continue))
                     setOnClickPendingIntent(
                         R.id.widget_action,
                         if (live) serviceKey(context, KeyEvent.KEYCODE_MEDIA_PLAY, true) else open
@@ -266,25 +277,8 @@ object OrdoWidgets {
 
     // Shared
 
-    /** The wide and tall card with nothing to show: a large symbol, the state and a button that opens Ordo Music. */
-    private fun emptyViews(context: Context, symbol: Int, title: CharSequence, subtitle: CharSequence?): RemoteViews =
-        RemoteViews(context.packageName, R.layout.widget_music_empty).apply {
-            setImageViewResource(R.id.widget_cover, symbol)
-            setTextViewText(R.id.widget_title, title)
-            setViewVisibility(R.id.widget_subtitle, if (subtitle == null) View.GONE else View.VISIBLE)
-            subtitle?.let { setTextViewText(R.id.widget_subtitle, it) }
-            val open = activity(context, REQUEST_OPEN_MUSIC, Intent(context, MusicLauncherActivity::class.java))
-            setOnClickPendingIntent(android.R.id.background, open)
-            setOnClickPendingIntent(R.id.widget_action, open)
-        }
-
-    /** [square]: the wide layouts' one image view, sized by the widget's height; else a cover over a symbol. */
-    private fun RemoteViews.bindCover(cover: android.graphics.Bitmap?, square: Boolean, symbol: Int, squareSymbol: Int) {
-        if (square) {
-            if (cover != null) setImageViewBitmap(R.id.widget_cover, cover)
-            else setImageViewResource(R.id.widget_cover, squareSymbol)
-            return
-        }
+    /** Every art well layers a real cover over the designed fallback tile. */
+    private fun RemoteViews.bindCover(cover: android.graphics.Bitmap?, symbol: Int) {
         if (cover != null) {
             setImageViewBitmap(R.id.widget_cover, cover)
             setViewVisibility(R.id.widget_cover, View.VISIBLE)
@@ -294,6 +288,16 @@ object OrdoWidgets {
             setViewVisibility(R.id.widget_cover, View.GONE)
             setViewVisibility(R.id.widget_cover_placeholder, View.VISIBLE)
         }
+    }
+
+    private fun RemoteViews.bindProgress(positionMs: Long, durationMs: Long, hidden: Boolean) {
+        val permille = progressPermille(positionMs, durationMs)
+        val visible = !hidden && permille >= 0
+        setViewVisibility(R.id.widget_progress, if (visible) View.VISIBLE else View.GONE)
+        setProgressBar(R.id.widget_progress, 1_000, permille.coerceAtLeast(0), false)
+        setContentDescription(R.id.widget_progress, positionText(positionMs, durationMs))
+        setViewVisibility(R.id.widget_time, if (hidden) View.GONE else View.VISIBLE)
+        if (!hidden) setTextViewText(R.id.widget_time, positionText(positionMs, durationMs))
     }
 
     /** One layout per size class; Android 12+ switches between them itself as the widget is resized. */

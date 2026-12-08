@@ -15,6 +15,13 @@
             android:permission="android.permission.DUMP"
             android:theme="@style/Theme.MaterialFiles" />
 
+        <!-- Widget sizes for screenshots, started from adb only (DUMP, as above). -->
+        <activity
+            android:name="me.zhanghai.android.files.widget.DebugWidgetGalleryActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:theme="@android:style/Theme.DeviceDefault.DayNight" />
+
         <!-- e2e/no-midword-breaks.sh: logs every visible text that breaks inside a word (owner's rule). -->
         <provider
             android:name="me.zhanghai.android.files.ui.MidwordWatchProvider"

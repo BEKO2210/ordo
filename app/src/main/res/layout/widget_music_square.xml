@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Square 2x2: artwork is the card, with a bottom scrim for metadata. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_art_background" android:clipToOutline="true"
+    tools:ignore="UseAppTint" tools:targetApi="s">
+
+    <ImageView android:id="@+id/widget_cover_placeholder"
+        android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="top|start"
+        android:layout_margin="16dp"
+        android:importantForAccessibility="no" android:src="@drawable/audio_icon_white_24dp"
+        android:tint="@color/widget_on_primary_container" />
+    <ImageView android:id="@+id/widget_cover"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:importantForAccessibility="no" android:scaleType="centerCrop" android:visibility="gone" />
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+        android:importantForAccessibility="no" android:src="@drawable/widget_art_scrim" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom" android:gravity="bottom|center_vertical"
+        android:orientation="horizontal" android:padding="12dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/widget_title"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:fontFamily="sans-serif-medium" android:singleLine="true"
+                android:text="@string/widget_music_nothing_playing" android:textColor="@color/widget_on_art"
+                android:textSize="18sp" />
+            <TextView android:id="@+id/widget_subtitle"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:singleLine="true" android:text="@string/widget_music_open"
+                android:textColor="@color/widget_on_art_variant" android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+    <FrameLayout android:id="@+id/widget_action"
+        android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="top|end"
+        android:layout_margin="8dp"
+        android:background="@drawable/widget_play_tonal" android:contentDescription="@string/audio_player_play"
+        android:visibility="gone">
+        <ImageView android:id="@+id/widget_play_icon"
+            android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center"
+            android:importantForAccessibility="no" android:src="@drawable/play_icon_24dp"
+            android:tint="@color/widget_on_primary_container" />
+    </FrameLayout>
+</FrameLayout>

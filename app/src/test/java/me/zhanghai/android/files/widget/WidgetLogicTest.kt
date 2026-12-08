@@ -13,17 +13,23 @@ import org.junit.Test
 class WidgetLogicTest {
     @Test
     fun sizesFollowTheLaunchersCells() {
-        // Phone grid: 2x1, 4x1, 2x2, 4x2.
-        assertEquals(WidgetSize.SMALL, pickSize(MUSIC_SIZES, 140f, 60f))
-        assertEquals(WidgetSize.ROW, pickSize(MUSIC_SIZES, 330f, 70f))
-        assertEquals(WidgetSize.LARGE, pickSize(MUSIC_SIZES, 160f, 180f))
-        assertEquals(WidgetSize.WIDE, pickSize(MUSIC_SIZES, 330f, 180f))
-        // Galaxy Tab S9 Ultra, 4x2 as One UI reports it (07.12.2026): got the one-line layout before WIDE existed.
-        assertEquals(WidgetSize.WIDE, pickSize(MUSIC_SIZES, 640f, 280f))
-        assertEquals(WidgetSize.WIDE, pickSize(AUDIOBOOK_SIZES, 640f, 280f))
+        // Phone grid: 2x1, 4x1, 2x2, 2x4 and 4x2.
+        for (sizes in listOf(MUSIC_SIZES, AUDIOBOOK_SIZES)) {
+            assertEquals(WidgetSize.SMALL, pickSize(sizes, 140f, 60f))
+            assertEquals(WidgetSize.ROW, pickSize(sizes, 330f, 70f))
+            assertEquals(WidgetSize.SQUARE, pickSize(sizes, 160f, 180f))
+            assertEquals(WidgetSize.TALL, pickSize(sizes, 160f, 320f))
+            assertEquals(WidgetSize.WIDE, pickSize(sizes, 330f, 180f))
+            assertEquals(WidgetSize.BIG, pickSize(sizes, 330f, 260f))
+        }
+        // Galaxy Tab S9 Ultra sizes reported by One UI (07.12.2026).
+        assertEquals(WidgetSize.BIG, pickSize(MUSIC_SIZES, 640f, 280f))
+        assertEquals(WidgetSize.BIG, pickSize(AUDIOBOOK_SIZES, 640f, 280f))
+        assertEquals(WidgetSize.BIG, pickSize(MUSIC_SIZES, 800f, 500f))
+        assertEquals(WidgetSize.BIG, pickSize(AUDIOBOOK_SIZES, 800f, 500f))
         // Too low for a tall card: a row, not a clipped card; smaller than every layout: the smallest.
         assertEquals(WidgetSize.ROW, pickSize(MUSIC_SIZES, 330f, 120f))
-        assertEquals(WidgetSize.SMALL, pickSize(AUDIOBOOK_SIZES, 330f, 145f))
+        assertEquals(WidgetSize.ROW, pickSize(AUDIOBOOK_SIZES, 330f, 145f))
         assertEquals(WidgetSize.SMALL, pickSize(MUSIC_SIZES, 80f, 30f))
     }
 

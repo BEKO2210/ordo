@@ -1,93 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  ~ Copyright (c) 2026 Ordo contributors
-  ~ SPDX-License-Identifier: GPL-3.0-or-later
-  -->
-
-<!-- Ordo Music widget, narrow and one cell high (2x1): cover, title and play. -->
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Compact 2x1: art, one-line identity and the primary action. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_background"
-    android:clipToOutline="true"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="8dp"
-    android:paddingEnd="4dp"
-    tools:ignore="UseAppTint"
-    tools:targetApi="s">
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_background" android:clipToOutline="true"
+    android:gravity="center_vertical" android:orientation="horizontal"
+    android:paddingStart="4dp" android:paddingEnd="4dp"
+    tools:ignore="UseAppTint" tools:targetApi="s">
 
-    <FrameLayout
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:background="@drawable/widget_cover_background">
-
-        <ImageView
-            android:id="@+id/widget_cover_placeholder"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/audio_icon_white_24dp"
+    <FrameLayout android:layout_width="48dp" android:layout_height="48dp"
+        android:background="@drawable/widget_art_tile" android:clipToOutline="true">
+        <ImageView android:id="@+id/widget_cover_placeholder"
+            android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="center"
+            android:importantForAccessibility="no" android:src="@drawable/audio_icon_white_24dp"
             android:tint="@color/widget_on_primary_container" />
-
-        <ImageView
-            android:id="@+id/widget_cover"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:scaleType="centerCrop"
-            android:visibility="gone" />
+        <ImageView android:id="@+id/widget_cover"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:importantForAccessibility="no" android:scaleType="centerCrop" android:visibility="gone" />
     </FrameLayout>
 
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/widget_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
-            android:singleLine="true"
-            android:text="@string/widget_music_nothing_playing"
-            android:textColor="@color/widget_on_surface"
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/widget_title"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end" android:fontFamily="sans-serif-medium" android:singleLine="true"
+            android:text="@string/widget_music_nothing_playing" android:textColor="@color/widget_on_surface"
             android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/widget_subtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:text="@string/widget_music_open"
-            android:textColor="@color/widget_on_surface_variant"
-            android:textSize="12sp" />
+        <TextView android:id="@+id/widget_subtitle"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end" android:singleLine="true" android:text="@string/widget_music_open"
+            android:textColor="@color/widget_on_surface_variant" android:textSize="12sp" />
     </LinearLayout>
 
-    <FrameLayout
-        android:id="@+id/widget_action"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:contentDescription="@string/audio_player_play"
+    <FrameLayout android:id="@+id/widget_action"
+        android:layout_width="48dp" android:layout_height="48dp"
+        android:background="@drawable/widget_play_tonal" android:contentDescription="@string/audio_player_play"
         android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/widget_play_icon"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_gravity="center"
-            android:background="@drawable/widget_play_background"
-            android:importantForAccessibility="no"
-            android:padding="8dp"
-            android:src="@drawable/play_icon_24dp"
-            android:tint="@color/widget_on_primary" />
+        <ImageView android:id="@+id/widget_play_icon"
+            android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center"
+            android:importantForAccessibility="no" android:src="@drawable/play_icon_24dp"
+            android:tint="@color/widget_on_primary_container" />
     </FrameLayout>
 </LinearLayout>

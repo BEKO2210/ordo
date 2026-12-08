@@ -13,4 +13,9 @@
     <color name="widget_primary_container">@color/ordo_dark_primary_container</color>
     <color name="widget_on_primary_container">@color/ordo_dark_on_primary_container</color>
     <color name="widget_track">@color/ordo_dark_surface_container_high</color>
+    <color name="widget_art_start">@color/ordo_dark_primary_container</color>
+    <color name="widget_art_middle">@color/ordo_dark_surface_container_high</color>
+    <color name="widget_art_end">@color/ordo_dark_primary</color>
+    <color name="widget_on_art">#FFFFFFFF</color>
+    <color name="widget_on_art_variant">#D9FFFFFF</color>
 </resources>

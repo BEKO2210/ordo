@@ -7,29 +7,34 @@ package me.zhanghai.android.files.widget
 
 import me.zhanghai.android.files.player.LongFormPositionStore
 
-/** Which layout a widget of this size gets: one line without or with skip buttons, the tall card, the wide card. */
-internal enum class WidgetSize { SMALL, ROW, LARGE, WIDE }
+/** Which layout a widget gets, from a one-line card through the large tablet presentation. */
+internal enum class WidgetSize { SMALL, ROW, SQUARE, TALL, WIDE, BIG }
 
 /** The smallest size (dp) a layout needs, from its fixed parts (cover, buttons, padding). */
 internal data class SizeKey(val widthDp: Float, val heightDp: Float, val size: WidgetSize)
 
 internal val MUSIC_SIZES = listOf(
-    SizeKey(110f, 40f, WidgetSize.SMALL),
-    SizeKey(280f, 40f, WidgetSize.ROW),
-    SizeKey(110f, 140f, WidgetSize.LARGE),
-    SizeKey(280f, 160f, WidgetSize.WIDE)
+    SizeKey(110f, 56f, WidgetSize.SMALL),
+    SizeKey(320f, 56f, WidgetSize.ROW),
+    SizeKey(140f, 140f, WidgetSize.SQUARE),
+    SizeKey(152f, 220f, WidgetSize.TALL),
+    SizeKey(300f, 160f, WidgetSize.WIDE),
+    SizeKey(330f, 220f, WidgetSize.BIG)
 )
 
 internal val AUDIOBOOK_SIZES = listOf(
-    SizeKey(110f, 40f, WidgetSize.SMALL),
-    SizeKey(110f, 150f, WidgetSize.LARGE),
-    SizeKey(280f, 170f, WidgetSize.WIDE)
+    SizeKey(110f, 56f, WidgetSize.SMALL),
+    SizeKey(320f, 56f, WidgetSize.ROW),
+    SizeKey(140f, 140f, WidgetSize.SQUARE),
+    SizeKey(152f, 220f, WidgetSize.TALL),
+    SizeKey(300f, 160f, WidgetSize.WIDE),
+    SizeKey(330f, 220f, WidgetSize.BIG)
 )
 
 /**
  * Android 12's rule for a size-mapped RemoteViews: of the layouts that fit, the one whose size is nearest to the
- * widget's; the smallest when none fits. So the wide card needs a key of its own, or a 640x280 dp widget on a tablet
- * gets the one-line layout (nearer than a narrow tall one; Galaxy Tab S9 Ultra, 07.12.2026).
+ * widget's; the smallest when none fits. Distinct wide and big keys keep tablet cards out of the one-line layout
+ * (Galaxy Tab S9 Ultra, 07.12.2026).
  */
 internal fun pickSize(keys: List<SizeKey>, widthDp: Float, heightDp: Float): WidgetSize =
     keys.filter { it.widthDp <= widthDp && it.heightDp <= heightDp }
