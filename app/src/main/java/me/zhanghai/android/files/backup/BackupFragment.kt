@@ -262,8 +262,10 @@ class BackupFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             // There is no broadcast for "a drive is plugged in but not mounted yet".
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                val context = requireContext()
                 while (true) {
-                    updateUsb()
+                    // Binder calls and statfs can stall for seconds while a drive mounts: not on the main thread.
+                    applyUsb(withContext(Dispatchers.IO) { scanUsb(context) })
                     delay(USB_POLL_INTERVAL_MILLIS)
                 }
             }
@@ -325,7 +327,7 @@ class BackupFragment : Fragment() {
         updateUsb()
     }
 
-    private fun updateSd() {
+    private fun updateSd(freeSpace: Long) {
         val context = requireContext()
         val volume = sdVolume
         binding.sdRow.isVisible = volume != null
@@ -335,14 +337,19 @@ class BackupFragment : Fragment() {
             return
         }
         binding.sdTitle.text = volume.getDescriptionCompat(context)
-        val freeSpace = volume.directoryCompat?.freeSpace ?: 0
         binding.sdSummary.text = getString(
             R.string.backup_target_sd_summary_format, freeSpace.asFileSize().formatHumanReadable(context)
         )
     }
 
-    private fun updateUsb() {
-        val context = requireContext()
+    private class UsbScan(
+        val usb: StorageVolume?, val sd: StorageVolume?, val massStorage: Boolean, val usbFree: Long, val sdFree: Long
+    )
+
+    private fun updateUsb() = applyUsb(scanUsb(requireContext()))
+
+    /** Blocking (Binder calls, statfs); the poll runs it on an I/O thread. */
+    private fun scanUsb(context: Context): UsbScan {
         val removable = context.getSystemService<StorageManager>()!!.storageVolumesCompat.filter {
             it.isRemovableCompat && !it.isPrimaryCompat &&
                 it.stateCompat == Environment.MEDIA_MOUNTED
@@ -354,18 +361,27 @@ class BackupFragment : Fragment() {
             }
         }
         val split = splitRemovable(removable.map { it.getDescriptionCompat(context) }, massStorage)
-        val volume = split.usb?.let { removable[it] }
+        val usb = split.usb?.let { removable[it] }
+        val sd = split.sd?.let { removable[it] }
+        return UsbScan(
+            usb, sd, massStorage, usb?.directoryCompat?.freeSpace ?: 0, sd?.directoryCompat?.freeSpace ?: 0
+        )
+    }
+
+    private fun applyUsb(scan: UsbScan) {
+        val context = requireContext()
+        val volume = scan.usb
         usbVolume = volume
-        sdVolume = split.sd?.let { removable[it] }
-        updateSd()
+        sdVolume = scan.sd
+        updateSd(scan.sdFree)
         val hadUsb = hasUsb
-        hasUsb = volume != null || massStorage
+        hasUsb = volume != null || scan.massStorage
         if (hasUsb && !hadUsb) {
             showError(null)
         }
         binding.usbTitle.text = volume?.getDescriptionCompat(context)
             ?: getString(R.string.backup_target_usb)
-        val freeSpace = volume?.directoryCompat?.freeSpace ?: 0
+        val freeSpace = scan.usbFree
         binding.usbSummary.text = when {
             !hasUsb -> getString(R.string.backup_target_usb_waiting)
             freeSpace > 0 -> getString(
