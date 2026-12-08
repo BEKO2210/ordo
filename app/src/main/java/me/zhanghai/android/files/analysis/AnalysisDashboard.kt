@@ -223,7 +223,7 @@ class AnalysisDashboard(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.TOP
             minimumHeight = dp(ROW_MIN_DP)
-            setPadding(0, dp(8), 0, dp(8))
+            setPadding(0, dp(12), 0, dp(12))
             contentDescription = listOfNotNull(name, value, share, hint).filter { it.isNotEmpty() }.joinToString()
             // A 24 dp first-line box centers the swatch even when the label grows to two lines.
             addView(FrameLayout(context).apply {
@@ -315,7 +315,7 @@ class AnalysisDashboard(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(ROW_MIN_DP)
-            setPadding(0, dp(8), 0, dp(8))
+            setPadding(0, dp(12), 0, dp(12))
             contentDescription = "$name, ${size(bytes)}, $share"
             addView(ImageView(context).apply {
                 setBackgroundResource(R.drawable.home_icon_circle)
@@ -510,7 +510,7 @@ class AnalysisDashboard(
                     this, com.google.android.material.R.style.TextAppearance_MaterialComponents_Subtitle1
                 )
                 setTypeface(typeface, Typeface.BOLD)
-                setPadding(0, dp(8), 0, dp(8))
+                setPadding(0, dp(12), 0, dp(12))
                 ViewCompat.setAccessibilityHeading(this, true)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                 rise(delay)
