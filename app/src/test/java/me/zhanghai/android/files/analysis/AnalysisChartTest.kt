@@ -73,11 +73,12 @@ class AnalysisChartTest {
     }
 
     @Test
-    fun monthLabels_reduceCadenceButKeepFirstAndCurrent() {
+    fun monthLabels_reduceCadenceCountedBackFromTheCurrentMonth() {
         val widths = List(12) { 24f }
         assertEquals(1, AnalysisChart.monthLabelStride(384f, widths, 8f))
         assertEquals(2, AnalysisChart.monthLabelStride(240f, widths, 8f))
-        assertEquals(setOf(0, 2, 4, 6, 8, 11), AnalysisChart.monthLabelIndices(12, 2))
+        assertEquals(setOf(11, 9, 7, 5, 3, 1), AnalysisChart.monthLabelIndices(12, 2))
+        assertEquals(setOf(11, 8, 5, 2), AnalysisChart.monthLabelIndices(12, 3))
         assertEquals(0, AnalysisChart.monthLabelStride(96f, widths, 8f))
     }
 

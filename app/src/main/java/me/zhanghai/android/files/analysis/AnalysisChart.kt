@@ -35,7 +35,7 @@ object AnalysisChart {
         if (labelWidths.size < 2) return 1
         val slot = availableWidth / labelWidths.size
         for (stride in 1..3) {
-            val indices = monthLabelIndices(labelWidths.size, stride)
+            val indices = monthLabelIndices(labelWidths.size, stride).sorted()
             val fits = indices.zipWithNext().all { (left, right) ->
                 (right - left) * slot >= (labelWidths[left] + labelWidths[right]) / 2f + minGap
             }
@@ -44,19 +44,12 @@ object AnalysisChart {
         return 0
     }
 
-    /** The first and current month always remain, without crowding the current month against its neighbour. */
+    /** Which month slots get a label when only every [stride]-th fits. */
     fun monthLabelIndices(count: Int, stride: Int): Set<Int> {
         if (count <= 0) return emptySet()
         if (stride <= 1) return (0 until count).toSet()
-        val last = count - 1
-        val result = linkedSetOf(0)
-        var index = stride
-        while (index < last && last - index >= stride) {
-            result += index
-            index += stride
-        }
-        result += last
-        return result
+        // Counted back from the current (last) month, so every gap is the same and the current month is labelled.
+        return (count - 1 downTo 0 step stride).toSet()
     }
 
     /** Proportional coloured widths with room for true gaps and a visible floor for every non-zero part. */
