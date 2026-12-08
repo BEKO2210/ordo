@@ -662,7 +662,8 @@ class AnalysisDashboard(
             isDoubleTapToZoomEnabled = false
             isHighlightPerTapEnabled = true
             isHighlightPerDragEnabled = false
-            setExtraOffsets(4f, 0f, 4f, 0f)
+            // Bottom room for the month labels' descenders (g, p), which the chart's own label height leaves out.
+            setExtraOffsets(4f, 0f, 4f, 6f)
             marker = GrowthMarker(context) { index ->
                 val (year, month) = months[index].first.split("-")
                 "${DateFormatSymbols.getInstance(Locale.getDefault()).months[month.toInt() - 1]} $year · ${size(months[index].second)}"
@@ -677,7 +678,8 @@ class AnalysisDashboard(
                 labelCount = months.size
                 axisMinimum = -0.5f
                 axisMaximum = months.size - 0.5f
-                isAvoidFirstLastClippingEnabled = true
+                // Off: the axis already starts half a slot early, and the shift pushed the first month into the second.
+                isAvoidFirstLastClippingEnabled = false
                 valueFormatter = IndexAxisValueFormatter(labels)
             }
             axisLeft.apply {
