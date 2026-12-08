@@ -9,7 +9,7 @@
 [ "${FARM_NIGHT:-}" = 1 ] || { echo "SKIP monkey (night only: FARM_NIGHT=1)"; exit 0; }
 
 SEED=${MONKEY_SEED:-53}
-MINUTES=20
+MINUTES=${MONKEY_MINUTES:-20}
 LOOP_MINUTES=10 # 20 + 10 stays well under the farm timeout of 2400 s
 EVENTS=1000000 # failed injections (e.g. keyboard flips) use no time, so 20000 ran out after ~14 min on the W90; the clock ends the run
 KILLS=5
@@ -41,11 +41,41 @@ stop_playback() {
     a shell am stopservice "$PKG/me.zhanghai.android.files.player.AudioPlaybackService" >/dev/null 2>&1
     a shell am stopservice "$PKG/me.zhanghai.android.files.viewer.video.background.VideoPlaybackService" >/dev/null 2>&1
 }
+# The status bar shade is outside -p: a monkey swipe from the top edge opened Quick Settings and tapped the
+# launcher on the owner's Tab (08.12.). So the shade is disabled for the run, and a guard brings Ordo back.
+shade_off() { a shell cmd statusbar send-disable-flag statusbar-expansion >/dev/null 2>&1; }
+shade_on() { a shell cmd statusbar send-disable-flag none >/dev/null 2>&1; }
+focus() { a shell "dumpsys window 2>/dev/null | grep -m1 mCurrentFocus" 2>/dev/null | tr -d '\r'; }
+app_guard() {
+    # Ordo's own popups and dialogs have no package in their window name, so the top activity decides;
+    # system overlays (shade, Samsung's screenshot bar) keep Ordo's activity on top and are named here.
+    while true; do
+        local f t out=0; f=$(focus); t=$(top)
+        case "$f" in *NotificationShade* | *StatusBar* | *SmartCapture*) out=1 ;; esac
+        case "$t" in "$PKG"/* | "") ;; *) out=1 ;; esac
+        if [ "$out" = 1 ]; then
+            echo "INFO guard: left Ordo (top $t, focus ${f##* u0 }), back to Ordo" >>"$tmp/guard.log"
+            a shell cmd statusbar collapse >/dev/null 2>&1
+            a shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+            sleep 0.5
+            case "$(top)" in "$PKG"/*) ;; *) launch >/dev/null 2>&1 ;; esac
+        fi
+        sleep 1
+    done
+}
+gpid=""
+stop_guard() { [ -n "$gpid" ] && kill "$gpid" 2>/dev/null; gpid=""; }
 open_home() {
     a shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 \
         -n "$PKG/$HOME_ACT" >/dev/null 2>&1
 }
-trap 'stop_monkey; quiet; rm -rf "$tmp"' EXIT
+# Monkey leaves a folder on top. CLEAR_TOP makes home the top again before the kill, so the relaunch after it
+# (launcher intent, task restored) is expected to show home.
+home_on_top() {
+    a shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x14000000 \
+        -n "$PKG/$HOME_ACT" >/dev/null 2>&1
+}
+trap 'stop_guard; stop_monkey; shade_on; quiet; rm -rf "$tmp"' EXIT
 
 launch
 quiet
@@ -60,6 +90,9 @@ echo "INFO monkey ${MINUTES} min, seed $SEED, package $PKG"
     --pct-syskeys 0 --pct-appswitch 0 --pct-nav 0 "$EVENTS" 2>&1 < /dev/null \
     | while IFS= read -r line; do echo "monkey: ${line%$'\r'}" | tee -a "$tmp/monkey.log"; done; } &
 mpid=$!
+shade_off
+app_guard &
+gpid=$!
 next_beat=$((SECONDS + 60))
 began=$(date +%s)
 deadline=$((SECONDS + MINUTES * 60))
@@ -75,7 +108,12 @@ while [ "$SECONDS" -lt "$deadline" ]; do
     sleep 5
 done
 took=$(($(date +%s) - began))
+stop_guard
 stop_monkey
+shade_on
+escapes=$(grep -c . "$tmp/guard.log" 2>/dev/null || true)
+echo "INFO guard brought Ordo back ${escapes:-0} times"
+head -5 "$tmp/guard.log" 2>/dev/null
 quiet
 wake
 if [ "$reason" = early ] && [ "$took" -ge $((MINUTES * 60 - 15)) ]; then reason=""; fi
@@ -103,7 +141,7 @@ loop_end=$((SECONDS + LOOP_MINUTES * 60))
 for i in $(seq 1 "$KILLS"); do
     if [ "$SECONDS" -ge "$loop_end" ]; then echo "INFO process-death loop budget used, stopped before round $i"; break; fi
     echo "INFO process death $i of $KILLS"
-    open_home
+    home_on_top
     wait_on home.HomeActivity 8 || true
     stop_playback
     a shell input keyevent KEYCODE_HOME
