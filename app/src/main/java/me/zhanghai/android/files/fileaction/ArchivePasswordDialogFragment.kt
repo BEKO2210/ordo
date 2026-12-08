@@ -8,11 +8,13 @@ package me.zhanghai.android.files.fileaction
 import android.app.Dialog
 import android.content.Context
 import android.content.DialogInterface
+import android.os.Build
 import android.os.Bundle
 import android.os.Parcel
 import android.os.Parcelable
 import android.util.SparseArray
 import android.view.WindowManager
+import android.view.autofill.AutofillManager
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialogFragment
@@ -105,6 +107,7 @@ class ArchivePasswordDialogFragment : AppCompatDialogFragment() {
                 getString(R.string.file_action_archive_password_error_empty)
             return
         }
+        cancelAutofill()
         args.path.archiveAddPassword(password)
         notifyListenerOnce(true)
         finish()
@@ -117,6 +120,11 @@ class ArchivePasswordDialogFragment : AppCompatDialogFragment() {
         finish()
     }
 
+    override fun onDismiss(dialog: DialogInterface) {
+        cancelAutofill()
+        super.onDismiss(dialog)
+    }
+
     fun onFinish() {
         notifyListenerOnce(false)
     }
@@ -127,6 +135,12 @@ class ArchivePasswordDialogFragment : AppCompatDialogFragment() {
         }
         args.listener(successful)
         isListenerNotified = true
+    }
+
+    private fun cancelAutofill() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            requireContext().getSystemService(AutofillManager::class.java)?.cancel()
+        }
     }
 
     companion object {

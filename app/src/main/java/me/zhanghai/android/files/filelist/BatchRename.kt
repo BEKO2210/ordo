@@ -5,15 +5,20 @@
 
 package me.zhanghai.android.files.filelist
 
+import me.zhanghai.android.files.util.asFileName
+import me.zhanghai.android.files.util.isValidNewFileName
+
 object BatchRename {
     enum class Conflict { INVALID, EXISTS }
 
     // Renames run as separate parallel jobs, so any target that is not a plain name or that already exists
     // in the folder (even as another selected file) would fail halfway or move the file elsewhere.
-    fun conflict(renames: List<Pair<String, String>>, exists: (String) -> Boolean): Conflict? {
+    fun conflict(renames: List<Pair<String, String>>, existingNames: Collection<String>): Conflict? {
         for ((old, new) in renames) {
-            if (new.isEmpty() || '/' in new || '\u0000' in new) return Conflict.INVALID
-            if (new != old && exists(new)) return Conflict.EXISTS
+            if (!new.isValidNewFileName) return Conflict.INVALID
+            if (existingNames.any { it != old && it.equals(new, ignoreCase = true) }) {
+                return Conflict.EXISTS
+            }
         }
         return null
     }
@@ -28,8 +33,8 @@ object BatchRename {
         val width = maxOf(2, (start + files.size - 1).toString().length)
         return files.mapIndexed { index, (name, isDirectory) ->
             val number = (start + index).toString().padStart(width, '0')
-            val dotIndex = name.lastIndexOf('.')
-            val extension = if (!isDirectory && dotIndex > 0) name.substring(dotIndex) else ""
+            val extensions = if (isDirectory) "" else name.asFileName().extensions
+            val extension = if (extensions.isEmpty()) "" else ".$extensions"
             template.replace(NUMBER_PLACEHOLDER, number) + extension
         }
     }

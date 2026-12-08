@@ -31,6 +31,7 @@ import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.TrashFragmentBinding
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
+import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 
@@ -78,6 +79,9 @@ class AppsFragment : Fragment() {
         binding.emptyView.setText(R.string.apps_empty)
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
         binding.recyclerView.adapter = adapter
+        binding.recyclerView.setOnApplyWindowInsetsListener(
+            ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView)
+        )
         binding.swipeRefreshLayout.isRefreshing = true
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         viewModel.apps.observe(viewLifecycleOwner) {

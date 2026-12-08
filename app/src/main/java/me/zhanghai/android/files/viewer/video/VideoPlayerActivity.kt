@@ -81,6 +81,7 @@ import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
@@ -110,10 +111,12 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.viewer.video.subtitles.SubtitleLead
+import me.zhanghai.android.files.viewer.video.subtitles.SubtitleStore
 import me.zhanghai.android.files.viewer.video.subtitles.VideoSubtitles
 import me.zhanghai.android.files.viewer.video.subtitles.showSubtitleSheet
 import me.zhanghai.android.files.viewer.video.background.VideoBackgroundController
 import me.zhanghai.android.files.viewer.video.seek.VideoSeekPro
+import me.zhanghai.android.files.viewer.video.picture.PictureAdjustStore
 import me.zhanghai.android.files.viewer.video.picture.VideoPicture
 import me.zhanghai.android.files.viewer.video.picture.showPictureAdjustSheet
 
@@ -325,17 +328,23 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             putBoolean(STATE_USER_ORIENTATION, userOrientation)
         }
         lifecycleScope.launch {
-            val delayStore = VideoDelayStore.load(applicationContext)
+            val delayLoad = async { VideoDelayStore.load(applicationContext) }
+            val subtitleLoad = async { SubtitleStore.load(applicationContext) }
+            val pictureAdjustLoad = async { PictureAdjustStore.load(applicationContext) }
+            val delayStore = delayLoad.await()
+            val subtitleStore = subtitleLoad.await()
+            val pictureAdjustStore = pictureAdjustLoad.await()
             // A stopped screen must not begin playback when its preferences finish loading.
             lifecycle.withStarted {
-                createPlayer(queue, savedInstanceState, network, delayStore)
+                createPlayer(queue, savedInstanceState, network, delayStore, subtitleStore, pictureAdjustStore)
                 pendingPlayerState = null
             }
         }
     }
 
     private fun createPlayer(
-        queue: LaunchQueue, savedInstanceState: Bundle?, network: VideoNetworkPlayback, delayStore: VideoDelayStore
+        queue: LaunchQueue, savedInstanceState: Bundle?, network: VideoNetworkPlayback, delayStore: VideoDelayStore,
+        subtitleStore: SubtitleStore, pictureAdjustStore: PictureAdjustStore
     ) {
         val sound = VideoSoundEngine(this, delayStore).also { videoSound = it }
         val subtitleLead = SubtitleLead()
@@ -370,7 +379,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.playerView.player = player
         picture = VideoPicture(
             this, binding.playerView, ::showPictureNotice, { videoSound?.signalStages().orEmpty() },
-            { meter -> videoSound?.setMeter(meter?.let { it::addAudio }) }, hdrGraph
+            { meter -> videoSound?.setMeter(meter?.let { it::addAudio }) }, hdrGraph, pictureAdjustStore
         ).also {
             it.attach(player)
             moreMenu.findItem(R.id.actionPictureEnhance)?.isChecked = it.switchedOn
@@ -390,7 +399,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }.build()
         applyRepeatMode(VideoRepeatMode.decode(Settings.VIDEO_END.valueCompat))
         // Before the items: it hears the first one start (files next to it, the remembered choice).
-        subtitles = VideoSubtitles(this, player, binding.playerView, binding.bottomBar, subtitleLead)
+        subtitles = VideoSubtitles(this, player, binding.playerView, binding.bottomBar, subtitleLead, subtitleStore)
             .apply { holdActive = { speedBeforeHold > 0f } }
         // "Besser verstehen" (#98) also switches subtitles on (#99); without any, the sheet's hint says they help.
         sound.onUnderstandBetter = { on ->
@@ -676,13 +685,18 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
      */
     private fun setUpWindow() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.attributes = window.attributes.apply {
-                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                // The full-screen video may use the cutout area on every rotation.
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             }
         }
-        WindowCompat.getInsetsController(window, window.decorView).systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            // The immersive player is dark even when the device uses the light theme.
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+        }
         val gap = resources.getDimensionPixelSize(R.dimen.phi_8)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             // Ignoring visibility: the controls must not jump when the bars come and go.

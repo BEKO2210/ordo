@@ -68,9 +68,10 @@ back() {
 ordo_front() {
     local s; s=$(a shell "dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity; dumpsys window 2>/dev/null | grep -m1 isKeyguardShowing; dumpsys window 2>/dev/null | grep -m1 mCurrentFocus")
     # The focused window too: Samsung's app drawer (opened from the taskbar) covers Ordo while Ordo stays the resumed
-    # activity (Tab A8, 20.11.2026: a drawer screenshot passed the check).
+    # activity (Tab A8, 20.11.2026: a drawer screenshot passed the check). A popup menu or sheet of Ordo itself holds the
+    # focus as "PopupWindow:<hash>" while Ordo is still the resumed activity (Tab S9 Ultra, 06.12.2026).
     grep -q "topResumedActivity=.* $PKG/" <<<"$s" && ! grep -q "isKeyguardShowing=true" <<<"$s" &&
-        grep -q "mCurrentFocus=.* $PKG/" <<<"$s"
+        grep -qE "mCurrentFocus=.* ($PKG/|PopupWindow:)" <<<"$s"
 }
 screenshot() { if ordo_front; then a exec-out screencap -p > "$1"; else echo "SKIP shot (not Ordo): $1"; return 1; fi; }
 raw_screenshot() { if ordo_front; then a exec-out screencap > "$1"; else echo "SKIP shot (not Ordo): $1"; return 1; fi; }
@@ -142,7 +143,8 @@ open_app() {
     a logcat -b crash -c
     a shell am force-stop "$PKG"
     # The home screen by name: with the "Ordo Musik" icon switched on, a launcher pick (monkey) may open the music app.
-    a shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n "$PKG/me.zhanghai.android.files.home.HomeActivity" >/dev/null 2>&1
+    # CLEAR_TASK too: an installer an aborted test left in Ordo's task would come back to the front with it.
+    a shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10208000 -n "$PKG/me.zhanghai.android.files.home.HomeActivity" >/dev/null 2>&1
     # Up to the old fixed time (default 6 s) for a screen of Ordo, or the system question guard() names, to be in
     # front; the first screen read after it waits for an idle UI by itself.
     local end=$((SECONDS + ${1:-6}))
@@ -360,6 +362,17 @@ scroll_choice() {
 
 # video_menu ENTRY: the player's ⋮ › ENTRY. While a film plays its controls hide after 4 s, and a screen read during
 # playback comes too late to see them (S21, 20.11.2026): paused they stay, so it pauses for the menu and plays on after.
+# video_menu_diag WHERE: the screen as texts, a uiautomator dump and the media session, in $E2E_FAILDUMP (default
+# ~/.cache/ordo-e2e) as video-menu-<suite>-<n>-WHERE.*; check hides stdout, so the files are the record.
+VIDEO_MENU_DIAG=0
+video_menu_diag() {
+    local d=${E2E_FAILDUMP:-$HOME/.cache/ordo-e2e} f; mkdir -p "$d"
+    f="$d/video-menu-$(basename "$0" .sh)-$((++VIDEO_MENU_DIAG))-$1"
+    ui texts > "$f.txt" 2>/dev/null
+    a shell "uiautomator dump /data/local/tmp/ordo-diag.xml >/dev/null 2>&1; cat /data/local/tmp/ordo-diag.xml; rm -f /data/local/tmp/ordo-diag.xml" > "$f.xml" 2>/dev/null
+    a shell dumpsys media_session | grep -m3 description > "$f.session" 2>/dev/null
+    echo "INFO video menu ($1) screen not as expected: $f.{txt,xml,session}" >&2
+}
 video_menu() {
     local was W H
     was=$(a shell dumpsys media_session | grep -A25 "package=$PKG" | grep -m1 -o 'state=PLAYING')
@@ -370,9 +383,12 @@ video_menu() {
         ui tap "Weitere Optionen|More options" >/dev/null; sleep 1
         ui wait "$1" 3 >/dev/null && break
         scroll_to "$1" 3 >/dev/null && break # the "More" sheet scrolls on a phone (cards in one column)
-        ui has "Weitere Optionen|More options" || back 1 # a menu without the entry closes; never the player
+        video_menu_diag "no-entry-try$try"
+        # A menu without the entry: Back only closes an open bottom sheet, never the player behind it.
+        ui has "Weitere Optionen|More options" || { ui has design_bottom_sheet && back 1; }
     done
     ui tap "$1" >/dev/null; sleep 1.5
+    ui has "$1" title && video_menu_diag "entry-still-shown"
     # A menu still sliding in takes the tap at a stale spot and stays open (Tab, 20.11.2026): once more, read fresh.
     if ui has "$1" title; then rm -f "$DUMP"; ui tap "$1" title >/dev/null; sleep 1.5; fi
     [ -z "$was" ] || a shell input keyevent KEYCODE_MEDIA_PLAY
@@ -392,6 +408,140 @@ media_wait() {
     done
 }
 
+# --- Names and sorting (rename-file, rename-batch, create-new, sort-view) ---
+# The keyboard away, only while it shows. Back, not Escape: the Samsung keyboard does not consume Escape, so it
+# cancelled the dialog behind it (Tab S9 Ultra, 6.12.2026). Back on a shown keyboard only closes the keyboard; the dialog's
+# own button must still be there afterwards, else the dialog is gone and that is said on stderr. Where the OK button is
+# visible above the keyboard (a tablet), tapping it straight away needs no ime_off at all.
+# ime_window_hidden: the input method window is known to be gone (mInputShown can stay true after the keyboard went,
+# and the Back then cancelled the dialog: rename-file, Tab S9 Ultra). Unknown (no such window, no flag) counts as shown.
+ime_window_hidden() {
+    a shell dumpsys window windows | tr -d '\r' | awk '
+        /Window #[0-9]+ .*InputMethod/ { inime = 1; next }
+        /Window #[0-9]+ / { inime = 0 }
+        inime && /isVisible=true|mHasSurface=true/ { vis = 1 }
+        inime && /isVisible=false|mHasSurface=false/ { hid = 1 }
+        END { exit !(hid && !vis) }'
+}
+ime_off() {
+    a shell dumpsys input_method | grep -q "mInputShown=true" || return 0
+    ! ime_window_hidden || return 0
+    a shell input keyevent KEYCODE_BACK; sleep 0.7
+    ui has "button1|button2" || echo "ime_off: no dialog button after Back; the dialog is gone" >&2
+    return 0
+}
+# open_dir PATH: Ordo cold, straight into that folder (a dialog or selection left by an earlier step is gone too).
+open_dir() {
+    a shell am force-stop "$PKG"
+    a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
+        -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
+    guard
+}
+screen_names() { ui texts | awk -F'|' '$2 == "nameText" { print $1 }'; }
+# list_order: the names of the open folder in the order the user sees them, top to bottom (rows scrolled through).
+list_order() {
+    local all cur new i
+    all=$(screen_names)
+    while scroll_in down 2>/dev/null; do cur=$(screen_names); [ "$cur" = "$all" ] && break; all=$cur; done
+    all=$(screen_names)
+    for i in $(seq 1 40); do
+        scroll_in up 2>/dev/null || break
+        cur=$(screen_names)
+        new=$(grep -vxFf <(printf '%s\n' "$all") <<<"$cur")
+        [ -n "$new" ] || break
+        all+=$'\n'"$new"
+    done
+    printf '%s\n' "$all"
+}
+# edit_text ID: what the text field with that id holds.
+edit_text() { ui texts | awk -F'|' -v id="$1" '$2 == id { print $1; exit }'; }
+# type_text TEXT: typed where the cursor is ("%s" is a space). A text field replaces its selection.
+type_text() { a shell input text "'$1'"; }
+# type_name TEXT [ID]: TEXT typed into the field ID (default nameEdit), then read back. The Samsung keyboard adds a
+# space after a "." ("entered. txt"): such a space is deleted again, and the call fails when the field still differs.
+type_name() {
+    local want=${1//%s/ } got i k keys
+    type_text "$1"; sleep 0.5
+    got=$(edit_text "${2:-nameEdit}")
+    for k in 1 2 3 4 5 6; do
+        [ "$got" = "$want" ] && return 0
+        for ((i = 0; i < ${#got}; i++)); do [ "${got:i:1}" = "${want:i:1}" ] || break; done
+        [ "${got:i:1}" = " " ] || return 1
+        keys=$(printf 'KEYCODE_DPAD_RIGHT %.0s' $(seq 1 $((i + 1))))
+        a shell "input keyevent KEYCODE_MOVE_HOME $keys KEYCODE_DEL KEYCODE_MOVE_END"
+        got=${got:0:i}${got:i+1}
+    done
+    [ "$got" = "$want" ]
+}
+# shows_number N: the screen holds the number N, however the locale groups it ("16.527", "16,527", "16 527" with a
+# space or a narrow no-break space).
+shows_number() {
+    ui texts | python3 -c '
+import re, sys
+want = sys.argv[1]
+for m in re.finditer(r"\d{1,3}(?:[.,\u00a0\u202f ]\d{3})+|\d+", sys.stdin.read()):
+    if re.sub(r"\D", "", m.group()) == want:
+        sys.exit(0)
+sys.exit(1)' "$1"
+}
+# clear_field: everything in the focused text field away.
+# clear_field: the focused text field emptied. Ctrl+A on the Samsung keyboard can keep an existing selection (only the
+# base name), so the rest is deleted from the end too; 80 covers every name the tests type.
+clear_field() {
+    a shell input keycombination KEYCODE_CTRL_LEFT KEYCODE_A; a shell input keyevent KEYCODE_DEL
+    a shell input keyevent 123 $(printf '67 %.0s' $(seq 80))
+}
+# job_error: a file job's error dialog is showing ("Error while creating", "Error while renaming “x”", …).
+job_error() { ui texts | grep -qE '^(Fehler beim |Error while )'; }
+close_job_errors() { local i; for i in 1 2 3 4 5 6; do job_error || return 0; back; done; ! job_error; }
+# double_tap BUTTON_ID: two taps on that button at the same instant (two taps started at once, not one after the other).
+double_tap() {
+    local x1 y1 x2 y2
+    read -r x1 y1 x2 y2 < <(ui bounds "$1" | head -1)
+    [ -n "${y2:-}" ] || return 1
+    guard
+    a shell "input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) & input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) & wait"
+}
+# Rotation: rot_save once at the start, rot_restore in the EXIT trap (it does nothing when rot_save never ran).
+rot_save() {
+    ROT0=$(a shell settings get system user_rotation | tr -d '\r'); AUTO0=$(a shell settings get system accelerometer_rotation | tr -d '\r')
+    case $ROT0 in [0-3]) ;; *) ROT0=0 ;; esac
+    case $AUTO0 in [01]) ;; *) AUTO0=1 ;; esac
+}
+rotate_other() {
+    local other=1; [ "${ROT0:-0}" = 1 ] && other=0
+    a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation "$other"
+    rm -f "$DUMP"; sleep 2 # deliberate: the activity is recreated and the dialog is put back
+}
+rotate_back() { a shell settings put system user_rotation "${ROT0:-0}"; rm -f "$DUMP"; sleep 2; }
+rot_restore() {
+    [ -n "${ROT0:-}" ] || return 0
+    a shell settings put system user_rotation "$ROT0" >/dev/null 2>&1; a shell settings put system accelerometer_rotation "${AUTO0:-1}" >/dev/null 2>&1
+}
+# batch_expect PATTERN [FOLDERNAME...]: reads the old names (one per line, in list order) and prints "new<TAB>old" for each
+# (a folder as "new/<TAB>old"), sorted, the way BatchRename.newNames builds them: numbers from 1, at least two digits,
+# the extension kept (a folder has none; a double extension such as .tar.gz stays whole), "{n}" appended when missing.
+batch_expect() {
+    python3 -c '
+import sys
+pattern, dirs = sys.argv[1].strip(), set(sys.argv[2:])
+if "{n}" not in pattern:
+    pattern += " {n}"
+names = [l.rstrip("\n") for l in sys.stdin if l.strip()]
+width = max(2, len(str(len(names))))
+for i, name in enumerate(names, 1):
+    ext = ""
+    if name not in dirs and name.rfind(".") > 0:
+        last = name.rsplit(".", 1)[1]
+        ext = "." + last
+        if last.lower() in ("bz", "bz2", "gz", "sit", "xz", "z"):
+            second = name[: -len(ext)].rsplit(".", 1)
+            if len(second) == 2 and second[1]:
+                ext = "." + second[1] + ext
+    print(pattern.replace("{n}", str(i).zfill(width)) + ext + ("/" if name in dirs else "") + "\t" + name)
+' "$@" | LC_ALL=C sort
+}
+
 # Night rule (20.11.2026, a test device was heard): every suite starts with media at 0 or does not start at all.
 # Volume keys first (on the W90 and the Pixel `cmd media_session volume --set` was unreliable), then --set as a fallback.
 media_volume() { a shell cmd media_session volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+'; }
@@ -399,3 +549,88 @@ media_volume() { a shell cmd media_session volume --stream 3 --get 2>/dev/null |
 [ "$(media_volume)" = 0 ] || a shell 'for i in $(seq 25); do input keyevent KEYCODE_VOLUME_DOWN; done'
 [ "$(media_volume)" = 0 ] || a shell cmd media_session volume --stream 3 --set 0 >/dev/null 2>&1
 [ "$(media_volume)" = 0 ] || { echo "ABORT: media volume is $(media_volume), not 0"; exit 2; }
+
+# ---- Move/copy walk-throughs (move-*.sh). The files are made and judged with adb; the screen only starts the jobs.
+# mv_open DIR: opens that folder in Ordo (a fresh task, so a picker or paste bar of a run before is gone).
+mv_open() {
+    a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
+        -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
+    sleep 2; guard
+}
+mv_sum() { a shell "md5sum '$1' 2>/dev/null" | tr -d '\r' | awk '{print $1}'; }
+# mv_tree DIR: every directory and every file below DIR, files with their MD5: the whole state of a tree.
+mv_tree() { a shell "cd '$1' 2>/dev/null && { find . -type d | sort; find . -type f | sort | xargs md5sum; }" | tr -d '\r'; }
+mv_exists() { [ "$(a shell "test -e '$1' && echo y" | tr -d '\r')" = y ]; }
+# mv_select NAME...: long-taps the first row, taps the others, and goes on only when the bar counts exactly them.
+mv_select() {
+    local n=$# first=$1; shift
+    ui longtap "$first" >/dev/null; sleep 1
+    for f in "$@"; do ui tap "$f" >/dev/null; done
+    sleep 1
+    ui see "$n ausgewählt|$n selected"
+}
+# mv_pick copy|move: the selection bar's own button, by id.
+mv_pick() {
+    if [ "$1" = copy ]; then ui tap "Kopieren|Copy" selectionCopyButton >/dev/null; else ui tap "Verschieben|Move" selectionMoveButton >/dev/null; fi
+    sleep 1
+}
+# mv_paste_bar copy|move N: the paste bar offers exactly that for N items.
+mv_paste_bar() {
+    local t label="copy here|hierher kopieren"; [ "$1" = copy ] || label="move here|hierher verschieben"
+    ui wait action_paste 5 >/dev/null 2>&1; t=$(ui texts)
+    grep -qiE "^($label)\|action_paste\|" <<<"$t" && grep -qE "^$2 (selected|ausgewählt)\|" <<<"$t"
+}
+# mv_more LABEL: the selection bar's overflow entry (Copy to…, Move to…, Select all).
+mv_more() { ui tap selectionMoreButton >/dev/null; sleep 0.5; ui tap "$1" >/dev/null; sleep 1.5; }
+# mv_row_menu NAME: opens the row menu (the ⋮ button) of the row named NAME. The button has no id of its own per
+# row: it is the menuButton whose vertical span holds the row's name.
+mv_row_menu() {
+    local _ y1 y2 cy bx1 by1 bx2 by2
+    read -r _ y1 _ y2 < <(ui bounds "$1" | head -1) || return 1
+    cy=$(((y1 + y2) / 2))
+    while read -r bx1 by1 bx2 by2; do
+        if [ "$by1" -le "$cy" ] && [ "$by2" -ge "$cy" ]; then
+            guard; a shell input tap $(((bx1 + bx2) / 2)) $(((by1 + by2) / 2)); sleep 1; return 0
+        fi
+    done < <(ui bounds menuButton)
+    return 1
+}
+# mv_in_picker: the destination picker (Ordo's own folder screen in pick mode) is in front.
+mv_in_picker() { ui has action_open; }
+# mv_dialog_title: title of the open dialog (empty when none).
+mv_dialog_title() { ui texts | awk -F'|' '$2 == "alertTitle" { print $1; exit }'; }
+# mv_conflict NAME: the name clash dialog for exactly this file or folder is open (Replace / Merge).
+mv_conflict() {
+    local t; ui wait targetNameText 6 >/dev/null 2>&1 || return 1
+    t=$(mv_dialog_title)
+    [ "$t" = "Replace file “$1”?" ] || [ "$t" = "Datei \"$1\" überschreiben?" ] ||
+        [ "$t" = "Merge folder “$1”?" ] || [ "$t" = "Ordner \"$1\" zusammenführen?" ]
+}
+# mv_no_dialog: nothing of a job's dialog is on screen.
+mv_no_dialog() { ! ui has alertTitle && ! ui has targetNameText; }
+# mv_rotate / mv_unrotate: other orientation and back. Save before, restore in the EXIT trap through mv_unrotate.
+mv_rotate() {
+    [ -n "${MV_OLD_ROT+x}" ] || { MV_OLD_ROT=$(a shell settings get system user_rotation | tr -d '\r'); MV_OLD_AUTO=$(a shell settings get system accelerometer_rotation | tr -d '\r'); }
+    local other=1; [ "${MV_OLD_ROT:-0}" = 0 ] || other=0
+    a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation "$other"; sleep 3
+}
+mv_unrotate() {
+    [ -n "${MV_OLD_ROT+x}" ] || return 0
+    a shell settings put system user_rotation "${MV_OLD_ROT:-0}" >/dev/null 2>&1
+    a shell settings put system accelerometer_rotation "${MV_OLD_AUTO:-1}" >/dev/null 2>&1; sleep 2
+}
+# mv_sd: a writable SD card (public volume) as /storage/XXXX-XXXX, empty when there is none.
+mv_sd() {
+    local sd; sd=$(a shell "ls -d /storage/*-*" 2>/dev/null | head -1 | tr -d '\r')
+    [ -n "$sd" ] && [ "$(a shell "touch '$sd/.ordo-e2e-w' 2>/dev/null && rm -f '$sd/.ordo-e2e-w' && echo y" | tr -d '\r')" = y ] && echo "$sd"
+}
+# mv_ime_hide: closes the keyboard only when it is shown (Back on no keyboard would leave the dialog; Escape does not
+# close the Samsung keyboard, it cancels the dialog).
+mv_ime_hide() { ime_off; }
+# mv_keep_both: in the open name clash dialog, expands the name field and gives the new file the name "keep-<old>",
+# then the dialog's own first button (now Rename) is the one to tap.
+mv_keep_both() {
+    ui tap showNameLayout >/dev/null; sleep 1
+    ui tap nameEdit >/dev/null; a shell input keyevent KEYCODE_MOVE_HOME; a shell input text keep-; sleep 1
+    mv_ime_hide
+}

@@ -104,7 +104,8 @@ class VideoPicture(
     /** The measurements switched on (the meter to feed the Klang chain's buffer times into) or off (null). */
     private val onMeter: (PictureMeter?) -> Unit = {},
     /** The player's video graph (the renderer's): set to HDR mode before the pipeline is built for HDR to SDR. */
-    private val hdrGraph: HdrGraph? = null
+    private val hdrGraph: HdrGraph? = null,
+    private val adjustStore: PictureAdjustStore
 ) : AnalyticsListener, DefaultLifecycleObserver {
     private val handler = Handler(Looper.getMainLooper())
     private val surfaceView = playerView.videoSurfaceView as? SurfaceView
@@ -212,7 +213,6 @@ class VideoPicture(
     }
 
     // The "Bild" sheet: per video, remembered by PictureAdjustStore's rules.
-    private val adjustStore = PictureAdjustStore(activity)
     private var adjustId: String? = null
     var adjustments = PictureAdjustments()
         private set

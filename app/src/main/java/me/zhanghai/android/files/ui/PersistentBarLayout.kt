@@ -17,7 +17,6 @@ import androidx.core.content.res.use
 import androidx.core.view.children
 import androidx.core.view.isInvisible
 import androidx.customview.widget.ViewDragHelper
-import me.zhanghai.android.files.util.layoutInStatusBar
 
 /**
  * @see PersistentDrawerLayout
@@ -32,12 +31,6 @@ class PersistentBarLayout @JvmOverloads constructor(
     private val bottomDragger = ViewDragHelper.create(this, ViewDragCallback(Gravity.BOTTOM))
 
     private var lastInsets: WindowInsets? = null
-
-    init {
-        if (fitsSystemWindows) {
-            layoutInStatusBar = true
-        }
-    }
 
     override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
         if (!fitsSystemWindows) {

@@ -37,7 +37,7 @@ android {
         targetSdk 36
         // CI passes -PversionCodeOverride so every Play upload gets a higher number (docs/PLAY-AUTO-UPLOAD.md).
         versionCode project.findProperty('versionCodeOverride')?.toInteger() ?: 50
-        versionName '1.0.4'
+        versionName '1.0.5'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         // Ordo's Custom Web Receiver (docs/cast/index.html) in the Cast console; casting falls back to Google's
@@ -281,7 +281,6 @@ dependencies {
     implementation 'me.zhanghai.android.libarchive:library:1.1.7'
     implementation 'me.zhanghai.android.libselinux:library:2.1.1'
     implementation 'me.zhanghai.android.retrofile:library:1.2.0'
-    implementation 'me.zhanghai.android.systemuihelper:library:1.0.0'
     implementation 'org.apache.ftpserver:ftpserver-core:1.2.1'
     // This is a dependency of org.apache.ftpserver:ftpserver-core but org.apache.mina:mina-core
     // 2.1.4+ became incompatible before API 24 due to dependency on StandardSocketOptions

@@ -166,6 +166,26 @@ class UiDump(unittest.TestCase):
         self.assertIsNone(ui_dump.scrollable_bounds(xml, "choice_root"))
 
 
+class UiFind(unittest.TestCase):
+    def has(self, target):
+        with tempfile.TemporaryDirectory() as home:
+            cache = os.path.join(home, ".cache", "ordo-e2e")
+            os.makedirs(cache)
+            with open(os.path.join(cache, "SER.xml"), "w") as f:
+                f.write('<hierarchy><node index="0" text="" resource-id="x:id/row" class="v" package="p" '
+                        'content-desc="1.0.4 · 58,21 MB&#10;com.example.app" checkable="false" '
+                        'bounds="[0,0][100,100]"/></hierarchy>')
+            env = dict(os.environ, HOME=home)
+            return subprocess.run([sys.executable, os.path.join(HERE, "ui.py"), "SER", "has", target],
+                                  env=env, capture_output=True).returncode == 0
+
+    def test_one_line_of_a_multiline_description_matches(self):
+        self.assertTrue(self.has("com.example.app"))
+
+    def test_partial_line_does_not_match(self):
+        self.assertFalse(self.has("com.example"))
+
+
 class CrashFilter(unittest.TestCase):
     def test_only_ordo_crash_is_reported(self):
         lib = os.path.join(HERE, "lib.sh")

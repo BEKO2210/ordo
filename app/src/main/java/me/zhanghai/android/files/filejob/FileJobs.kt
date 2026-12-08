@@ -1352,6 +1352,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
         actionAllInfo: ActionAllInfo
     ) {
         val createdDirectories = mutableSetOf<String>()
+        val retainedDirectories = mutableSetOf<String>()
         Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
@@ -1372,6 +1373,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 val creating = !directoryInTarget.exists(LinkOption.NOFOLLOW_LINKS)
                 val copied = copyForMove(directory, directoryInTarget, transferInfo, actionAllInfo)
                 if (copied && creating) createdDirectories += directory.toString()
+                if (!copied) retainDirectoryAndParents(directory, source, retainedDirectories)
                 throwIfInterrupted()
                 return if (copied) FileVisitResult.CONTINUE else FileVisitResult.SKIP_SUBTREE
             }
@@ -1388,7 +1390,8 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 } catch (e: IOException) {
                     e.printStackTrace()
                 }
-                moveByCopy(file, fileInTarget, transferInfo, actionAllInfo)
+                val moved = moveByCopy(file, fileInTarget, transferInfo, actionAllInfo)
+                if (!moved) retainDirectoryAndParents(file.parent, source, retainedDirectories)
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -1407,15 +1410,33 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 if (exception != null) {
                     throw exception
                 }
-                val directoryInTarget = target.resolveForeign(source.relativize(directory))
-                delete(
-                    directory, null, actionAllInfo, directoryInTarget,
-                    targetCreated = directory.toString() in createdDirectories
-                )
+                if (shouldDeleteMovedDirectory(directory, retainedDirectories)) {
+                    val directoryInTarget = target.resolveForeign(source.relativize(directory))
+                    delete(
+                        directory, null, actionAllInfo, directoryInTarget,
+                        targetCreated = directory.toString() in createdDirectories
+                    )
+                }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
         })
+    }
+}
+
+internal fun shouldDeleteMovedDirectory(directory: Path, retainedDirectories: Set<String>): Boolean =
+    directory.toString() !in retainedDirectories
+
+internal fun retainDirectoryAndParents(
+    directory: Path,
+    root: Path,
+    retainedDirectories: MutableSet<String>
+) {
+    var current = directory
+    while (true) {
+        retainedDirectories += current.toString()
+        if (current == root) return
+        current = current.parent ?: return
     }
 }
 

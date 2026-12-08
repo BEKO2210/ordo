@@ -47,6 +47,7 @@ import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.core.view.updatePaddingRelative
 import androidx.drawerlayout.widget.DrawerLayout
@@ -354,11 +355,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             activity.getColorByAttr(com.google.android.material.R.attr.colorSurface), activity
         )
         // The bar reaches the screen edge; only its buttons stay clear of the system bars.
+        val speedDialInitialBottomMargin =
+            (binding.speedDialView.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
         ViewCompat.setOnApplyWindowInsetsListener(selectionBar) { view, windowInsets ->
             val insets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             view.updatePadding(left = insets.left, right = insets.right, bottom = insets.bottom)
+            binding.speedDialView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = speedDialInitialBottomMargin + insets.bottom
+            }
             windowInsets
         }
         setUpMiniPlayer(selectionBar)
@@ -1960,6 +1966,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     override fun hasFileWithName(name: String): Boolean = getFileWithName(name) != null
+
+    override fun fileNames(): List<String> {
+        val fileListData = viewModel.fileListStateful
+        return if (fileListData is Success) fileListData.value.map { it.name } else emptyList()
+    }
 
     private fun getFileWithName(name: String): FileItem? {
         val fileListData = viewModel.fileListStateful

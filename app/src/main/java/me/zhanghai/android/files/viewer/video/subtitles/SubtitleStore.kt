@@ -6,7 +6,9 @@
 package me.zhanghai.android.files.viewer.video.subtitles
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
+import me.zhanghai.android.files.util.loadPreferences
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 
 /**
@@ -14,8 +16,7 @@ import me.zhanghai.android.files.viewer.video.VideoResumeStore
  * delay of a subtitle file and a manual charset for one file ([Entry.charsetFile], its content key). At most [MAX_ENTRIES], the oldest go first. Also the look of the
  * subtitles, which holds for every film.
  */
-class SubtitleStore(context: Context) {
-    private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+class SubtitleStore private constructor(private val preferences: SharedPreferences) {
 
     /**
      * [charset] holds only for the file whose content key is [charsetFile] ([SubtitleFiles.contentKey]): a choice
@@ -64,6 +65,13 @@ class SubtitleStore(context: Context) {
         private const val KEY_STYLE = "style"
         private const val FIELD = '\u001e'
         internal const val MAX_ENTRIES = 300
+
+        suspend fun load(context: Context): SubtitleStore = load {
+            context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        }
+
+        internal suspend fun load(open: () -> SharedPreferences): SubtitleStore =
+            SubtitleStore(loadPreferences(open))
 
         internal fun encode(entry: Entry, savedAtMs: Long): String =
             listOf(

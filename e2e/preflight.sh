@@ -69,7 +69,7 @@ else
         echo keyguard=\$(dumpsys window 2>/dev/null | grep -m1 -o 'isKeyguardShowing=[a-z]*')
         echo awake=\$(dumpsys power 2>/dev/null | grep -m1 -o 'mWakefulness=[A-Za-z]*')
         echo free=\$(df -k /sdcard | tail -1 | awk '{ print \$4 }')
-        echo override=\$(wm size | grep -c Override)\$(wm density | grep -c Override)" | tr -d '\r')
+        echo override=\$(wm size | grep Override | grep -vc \"\$(settings get global display_size_forced | tr , x)\")\$(wm density | grep -c Override)" | tr -d '\r')
     get() { sed -n "s/^$1=//p" <<<"$state"; }
     want=${E2E_VERSION_CODE:-$(sed -n "s/.*versionCode .*?: *\([0-9]*\).*/\1/p" "$HERE/../app/build.gradle" 2>/dev/null)}
     code=$(get code | cut -d= -f2)
@@ -93,6 +93,7 @@ else
         no "the device is locked or asleep ($(get keyguard), $(get awake)): unlock it by hand"
     free=$(($(get free) / 1024)) 2>/dev/null || free=0
     [ "$free" -ge "$MIN_FREE_MB" ] && ok "free space $free MB" || no "only $free MB free on /sdcard (need $MIN_FREE_MB)"
+    # A size equal to display_size_forced is the Samsung resolution setting (FHD+), not a test leftover.
     [ "$(get override)" = 00 ] && ok "no screen size or density override" ||
         no "a screen size/density override is set (wm size, wm density): another job uses this device, or one left it"
     # Ordo can come to the front: nothing (a system dialog, a lock) sits on top of it.

@@ -29,6 +29,7 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val files = args.files
         val offer = Trash.deleteOffer(files.map { it.path })
+        var handled = false
         if (offer != DeleteOffer.PERMANENT) {
             val message = if (files.size == 1) {
                 getString(R.string.trash_move_message_one_format, files.single().name)
@@ -38,11 +39,19 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
             val builder = MaterialAlertDialogBuilder(requireContext(), theme)
                 .setMessage(message)
                 .setPositiveButton(R.string.trash_move_action) { _, _ ->
+                    if (handled) {
+                        return@setPositiveButton
+                    }
+                    handled = true
                     listener.deleteFiles(files, false)
                 }
                 .setNegativeButton(android.R.string.cancel, null)
             if (offer == DeleteOffer.TRASH_OR_PERMANENT) {
                 builder.setNeutralButton(R.string.trash_delete_permanently_action) { _, _ ->
+                    if (handled) {
+                        return@setNeutralButton
+                    }
+                    handled = true
                     listener.deleteFiles(files, true)
                 }
             }
@@ -71,7 +80,13 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
         }
         return MaterialAlertDialogBuilder(requireContext(), theme)
             .setMessage(message)
-            .setPositiveButton(android.R.string.ok) { _, _ -> listener.deleteFiles(files, true) }
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                if (handled) {
+                    return@setPositiveButton
+                }
+                handled = true
+                listener.deleteFiles(files, true)
+            }
             .setNegativeButton(android.R.string.cancel, null)
             .create()
     }

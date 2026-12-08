@@ -28,12 +28,34 @@ import re
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 
 from ui_dump import scrollable_bounds
 
 ADB = [os.environ.get("ADB", "adb"), "-s", sys.argv[1]]
-NODE = re.compile(r'<node [^>]*?text="([^"]*)" resource-id="([^"]*)"[^>]*?content-desc="([^"]*)"'
-                  r'[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"')
+BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
+LOOSE = re.compile(r'<node index="\d+" text="(.*?)" resource-id="([^"]*)" class="[^"]*" package="[^"]*" '
+                   r'content-desc="(.*?)" checkable=.*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"')
+# Characters XML 1.0 does not allow (a file name with one would stop the parser).
+BAD_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
+
+
+def parse_nodes(xml):
+    """(text, resource-id, content-desc, x1, y1, x2, y2) per node. A real XML parser: a text with a double quote in
+    it ('Datei "x.txt" überschreiben?') is written &quot; by uiautomator and a regex on the raw text lost it."""
+    try:
+        root = ET.fromstring(BAD_XML.sub("", xml))
+    except ET.ParseError:
+        # Not well-formed (a name with a raw quote in it): read by the fixed attribute order instead.
+        return [(html.unescape(t), rid, html.unescape(d), int(x1), int(y1), int(x2), int(y2))
+                for t, rid, d, x1, y1, x2, y2 in LOOSE.findall(xml)]
+    found = []
+    for node in root.iter("node"):
+        m = BOUNDS.fullmatch(node.get("bounds", ""))
+        if m:
+            found.append((node.get("text", ""), node.get("resource-id", ""), node.get("content-desc", ""),
+                          *map(int, m.groups())))
+    return found
 
 
 def sh(*args):
@@ -68,8 +90,7 @@ def nodes(fresh=False):
         with open(DUMP, "w") as f:
             f.write(xml)
     # File names on two lines carry zero-width spaces after their separators (WordBreaks.breakableName).
-    return [(html.unescape(t).replace("​", ""), rid, html.unescape(d), int(x1), int(y1), int(x2), int(y2))
-            for t, rid, d, x1, y1, x2, y2 in NODE.findall(xml)]
+    return [(t.replace("​", ""), rid, d, x1, y1, x2, y2) for t, rid, d, x1, y1, x2, y2 in parse_nodes(xml)]
 
 
 # Remembered tap positions per device, screen size and screen (activity): with E2E_FAST=1 a tap goes straight to the
@@ -111,7 +132,9 @@ def find(target, inside=None, fresh=False):
         name = rid.split("/")[-1]
         if inside and name != inside:
             continue
-        if text in wanted or desc in wanted or name in wanted:
+        # A description on several lines (an apps row: "1.0.4 · 58,21 MB\n<package>") matches by any one line.
+        if (text in wanted or desc in wanted or name in wanted
+                or any(line in wanted for line in (text + "\n" + desc).split("\n") if line)):
             global FOUND_BY_TEXT
             FOUND_BY_TEXT = text in wanted and name not in wanted and desc not in wanted
             return (x1 + x2) // 2, (y1 + y2) // 2

@@ -66,7 +66,7 @@ class BatchRenameDialogFragment : AppCompatDialogFragment() {
                         val renames = files.zip(newNames())
                         val conflict = BatchRename.conflict(
                             renames.map { (file, newName) -> file.name to newName },
-                            listener::hasFileWithName
+                            listener.fileNames()
                         )
                         if (conflict != null) {
                             binding.patternLayout.error = getString(
@@ -99,6 +99,6 @@ class BatchRenameDialogFragment : AppCompatDialogFragment() {
     interface Listener {
         fun renameFiles(renames: List<Pair<FileItem, String>>)
 
-        fun hasFileWithName(name: String): Boolean
+        fun fileNames(): List<String>
     }
 }

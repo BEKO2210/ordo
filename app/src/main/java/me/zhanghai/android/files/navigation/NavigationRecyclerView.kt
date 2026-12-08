@@ -7,7 +7,6 @@ package me.zhanghai.android.files.navigation
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.util.AttributeSet
 import android.view.WindowInsets
 import androidx.annotation.AttrRes
@@ -16,7 +15,6 @@ import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.getDrawableCompat
-import me.zhanghai.android.files.util.activity
 import me.zhanghai.android.files.util.displayWidth
 import me.zhanghai.android.files.util.getDimensionPixelSize
 import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
@@ -90,12 +88,10 @@ class NavigationRecyclerView : RecyclerView {
     override fun draw(canvas: Canvas) {
         super.draw(canvas)
 
-        if (context.activity!!.window.statusBarColor == Color.TRANSPARENT) {
-            canvas.withSave {
-                canvas.translate(scrollX.toFloat(), scrollY.toFloat())
-                scrim.setBounds(0, 0, width, insetTop)
-                scrim.draw(canvas)
-            }
+        canvas.withSave {
+            canvas.translate(scrollX.toFloat(), scrollY.toFloat())
+            scrim.setBounds(0, 0, width, insetTop)
+            scrim.draw(canvas)
         }
     }
 }

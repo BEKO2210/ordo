@@ -335,12 +335,14 @@ internal fun BottomSheetDialog.showExpanded() {
         // The last row and the button stay above the navigation bar (gesture strip or three buttons).
         val content = (sheet as? ViewGroup)?.getChildAt(0) ?: return@setOnShowListener
         val basePadding = content.paddingBottom
-        ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(sheet) { _, insets ->
             val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, basePadding + bottom)
+            content.setPadding(
+                content.paddingLeft, content.paddingTop, content.paddingRight, basePadding + bottom
+            )
             insets
         }
-        ViewCompat.requestApplyInsets(content)
+        ViewCompat.requestApplyInsets(sheet)
     }
     show()
 }

@@ -48,6 +48,7 @@ import me.zhanghai.android.files.theme.night.NightMode
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
+import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.viewer.video.background.VideoBackground
@@ -172,6 +173,9 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val list = view.findViewById<RecyclerView>(androidx.preference.R.id.recycler_view)
+        list.clipToPadding = false
+        list.setOnApplyWindowInsetsListener(ScrollingViewOnApplyWindowInsetsListener(list))
         // Only on the way in from a search hit, not again after a rotation.
         if (savedInstanceState == null) {
             (requireActivity() as SettingsActivity).highlight?.let { highlightPreference(it) }
@@ -268,12 +272,17 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setMessage(R.string.video_settings_clear_history_confirm)
                 .setPositiveButton(R.string.video_settings_clear_history_action) { _, _ ->
-                    me.zhanghai.android.files.viewer.video.VideoResumeStore(requireContext()).clear()
-                    me.zhanghai.android.files.viewer.video.subtitles.SubtitleStore(requireContext()).clearChoices()
-                    me.zhanghai.android.files.viewer.video.picture.PictureAdjustStore(requireContext()).clear()
-                    android.widget.Toast.makeText(
-                        requireContext(), R.string.video_settings_clear_history_done, android.widget.Toast.LENGTH_SHORT
-                    ).show()
+                    lifecycleScope.launch {
+                        val context = requireContext().applicationContext
+                        withContext(Dispatchers.IO) {
+                            me.zhanghai.android.files.viewer.video.VideoResumeStore(context).clear()
+                            me.zhanghai.android.files.viewer.video.subtitles.SubtitleStore.load(context).clearChoices()
+                            me.zhanghai.android.files.viewer.video.picture.PictureAdjustStore.load(context).clear()
+                        }
+                        android.widget.Toast.makeText(
+                            context, R.string.video_settings_clear_history_done, android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()

@@ -73,7 +73,8 @@ if [ "${1:-}" = "--one" ]; then
     zen=$(a shell settings get global zen_mode | tr -d '\r')
     hour=$((10#$(date +%H))); night=0; { [ $hour -ge 22 ] || [ $hour -lt 7 ]; } && night=1
     restore() {
-        a shell "wm size | grep -q Override && wm size reset; wm density | grep -q Override && wm density reset"
+        # The Samsung resolution setting (display_size_forced, e.g. FHD+) stays; only a test's size goes.
+        a shell 'f=$(settings get global display_size_forced | tr , x); wm size | grep Override | grep -qv "$f" && { wm size reset; [ "$f" = null ] || wm size "$f"; }; wm density | grep -q Override && wm density reset'
         a shell "settings put system user_rotation ${rot:-0}; settings put system accelerometer_rotation ${accel:-1}"
         [ "$night" = 1 ] && [ "$zen" = 0 ] && a shell cmd notification set_dnd off
     }

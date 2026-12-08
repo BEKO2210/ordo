@@ -94,10 +94,7 @@
     </style>
     <style name="Theme.MaterialFiles.Material3" parent="Base.Theme.MaterialFiles.Material3" />
 
-    <style name="Platform.V23.Theme.MaterialFiles.Material3.Translucent" parent="Theme.MaterialFiles.Material3">
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-    </style>
+    <style name="Platform.V23.Theme.MaterialFiles.Material3.Translucent" parent="Theme.MaterialFiles.Material3" />
     <style name="Platform.Theme.MaterialFiles.Material3.Translucent" parent="Platform.V23.Theme.MaterialFiles.Material3.Translucent" />
     <style name="Base.Theme.MaterialFiles.Material3.Translucent" parent="Platform.Theme.MaterialFiles.Material3.Translucent">
         <item name="android:colorBackgroundCacheHint">@null</item>
@@ -115,7 +112,6 @@
              a label that does not fit has to size, stack or shorten itself instead. -->
         <item name="android:hyphenationFrequency">none</item>
         <item name="android:breakStrategy">simple</item>
-        <item name="android:navigationBarColor">?colorPrimaryDark</item>
         <item name="colorPrimary">@color/ordo_dark_primary</item>
         <item name="colorOnPrimary">@color/ordo_dark_on_primary</item>
         <item name="colorPrimaryContainer">@color/ordo_dark_primary_container</item>

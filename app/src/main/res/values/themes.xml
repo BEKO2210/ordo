@@ -51,10 +51,7 @@
     </style>
     <style name="Theme.MaterialFiles" parent="Base.Theme.MaterialFiles" />
 
-    <style name="Platform.V23.Theme.MaterialFiles.Translucent" parent="Theme.MaterialFiles">
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-    </style>
+    <style name="Platform.V23.Theme.MaterialFiles.Translucent" parent="Theme.MaterialFiles" />
     <style name="Platform.Theme.MaterialFiles.Translucent" parent="Platform.V23.Theme.MaterialFiles.Translucent" />
     <style name="Base.Theme.MaterialFiles.Translucent" parent="Platform.Theme.MaterialFiles.Translucent">
         <item name="android:colorBackgroundCacheHint">@null</item>
@@ -72,8 +69,6 @@
              a label that does not fit has to size, stack or shorten itself instead. -->
         <item name="android:hyphenationFrequency">none</item>
         <item name="android:breakStrategy">simple</item>
-        <item name="android:navigationBarColor">?colorPrimaryDark</item>
-
         <item name="colorPrimaryDark">@color/dark_50_percent</item>
     </style>
     <style name="Platform.Theme.MaterialFiles.Immersive" parent="Platform.V23.Theme.MaterialFiles.Immersive" />

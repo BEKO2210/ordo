@@ -1,9 +1,8 @@
-Ordo 1.0.4:
-• Hörbücher und Podcasts merken sich ihre Stelle, jede Datei für sich, auch nach einem Neustart
-• Video: auf Wunsch läuft es bei „Zurück“ im kleinen Fenster weiter (Einstellungen › Ordo Video)
-• Mehr Schutz: andere Apps kommen nicht mehr an Ordos eigene Daten
-• Die Datenschutzerklärung nennt jetzt genau, wann Ordo etwas sendet
-
-Bisher:
-1.0.3: Ordnerfarben, „Entpacken“ aus anderen Apps, schnellerer Start.
-1.0.2: Tippen auf die Zeitleiste springt, Mini-Player.
+Ordo 1.0.5:
+• Ordner zusammenführen: Übersprungene Dateien bleiben samt Ordner erhalten
+• Mehrere umbenennen behält Endungen wie .tar.gz und erkennt Namen, die sich nur in Groß-/Kleinschreibung unterscheiden
+• Keine Autokorrektur mehr in Namensfeldern
+• Passwortmanager bieten nicht mehr an, Archiv-Passwörter zu speichern
+• Papierkorb: Die Rückfrage vor dem Löschen bleibt beim Drehen
+• PDF: Seitenzahl auch bei großer Schrift sichtbar
+• Nichts liegt mehr unter den Systemleisten

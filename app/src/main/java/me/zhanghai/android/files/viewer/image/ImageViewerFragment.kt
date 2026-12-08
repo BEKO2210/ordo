@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.viewer.image
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.LayoutInflater
@@ -17,13 +16,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnPreDraw
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.widget.ViewPager2
-import dev.chrisbanes.insetter.applySystemWindowInsetsToPadding
 import java8.nio.file.Path
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -52,7 +55,6 @@ import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VaultProvider
-import me.zhanghai.android.systemuihelper.SystemUiHelper
 
 class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private val args by args<Args>()
@@ -73,7 +75,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
 
     private lateinit var binding: ImageViewerFragmentBinding
 
-    private lateinit var systemUiHelper: SystemUiHelper
+    private var systemBarsVisible: Boolean? = null
 
     private lateinit var adapter: ImageViewerAdapter
 
@@ -110,22 +112,40 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         val activity = activity as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        // Our app bar will draw the status bar background.
-        activity.window.statusBarColor = Color.TRANSPARENT
-        binding.appBarLayout.applySystemWindowInsetsToPadding(left = true, top = true, right = true)
-        systemUiHelper = SystemUiHelper(
-            activity, SystemUiHelper.LEVEL_IMMERSIVE, SystemUiHelper.FLAG_IMMERSIVE_STICKY
-        ) { visible: Boolean ->
-            binding.appBarLayout.animate()
-                .alpha(if (visible) 1f else 0f)
-                .translationY(if (visible) 0f else -binding.appBarLayout.bottom.toFloat())
-                .setDuration(mediumAnimTime.toLong())
-                .setInterpolator(FastOutSlowInInterpolator())
-                .start()
+        val insetsController = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+        // The immersive viewer is dark even when the device uses the light theme.
+        insetsController.isAppearanceLightStatusBars = false
+        insetsController.isAppearanceLightNavigationBars = false
+        insetsController.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            // Stable insets keep the toolbar still while transient system bars appear and disappear.
+            val bars = insets.getInsetsIgnoringVisibility(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            binding.appBarLayout.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            // The status bar alone: on API 24-29 systemBars() includes the caption bar, which never counts as visible.
+            val visible = insets.isVisible(WindowInsetsCompat.Type.statusBars())
+            if (systemBarsVisible != visible) {
+                systemBarsVisible = visible
+                binding.appBarLayout.animate()
+                    .alpha(if (visible) 1f else 0f)
+                    .translationY(if (visible) 0f else -binding.appBarLayout.bottom.toFloat())
+                    .setDuration(mediumAnimTime.toLong())
+                    .setInterpolator(FastOutSlowInInterpolator())
+                    .start()
+            }
+            insets
         }
-        // This will set up window flags.
-        systemUiHelper.show()
-        adapter = ImageViewerAdapter(viewLifecycleOwner) { systemUiHelper.toggle() }.apply {
+        ViewCompat.requestApplyInsets(binding.root)
+        insetsController.show(WindowInsetsCompat.Type.systemBars())
+        adapter = ImageViewerAdapter(viewLifecycleOwner) {
+            if (systemBarsVisible == false) {
+                insetsController.show(WindowInsetsCompat.Type.systemBars())
+            } else {
+                insetsController.hide(WindowInsetsCompat.Type.systemBars())
+            }
+        }.apply {
             replace(paths)
         }
         binding.viewPager.apply {

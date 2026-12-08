@@ -80,6 +80,11 @@ Vor Android 12 kann Material ein Theme nicht zur Laufzeit umfärben; dort gibt e
 - Kontrast von Text auf Fotos, Diagrammfarben der Dateitypen und der KI-Identität (feste Markenfarben).
 - Zustände wie deaktiviert, gedrückt oder fokussiert.
 
+Die Überlaufknöpfe jeder Datei in Listen- und Rasteransicht verwenden die vorhandene AppCompat-Beschreibung
+„Weitere Optionen“ und behalten ihre 48-dp-Tippfläche. `LayoutResourcesTest` prüft die Ressourcen, und
+`e2e/file-row-overflow.sh` öffnet beide Varianten über die ID `menuButton`, prüft die TalkBack-Beschreibung und
+vergleicht danach den MD5 der Testdatei. Der Gerätelauf ist noch offen; die Angaben hier stammen aus Code und Test.
+
 Empfehlung: vor jeder Veröffentlichung Googles **Accessibility Scanner** auf einem Gerät über die Hauptbildschirme
 laufen lassen (Start, Dateiliste, Analyse, Einstellungen, KI-Blatt), in hell und dunkel und mit einem anderen Akzent
 als Aurora, und mit TalkBack einmal den Weg von der Startseite zur Analyse durchgehen.

@@ -6,9 +6,12 @@
 package me.zhanghai.android.files.filelist
 
 import android.app.Dialog
+import android.content.DialogInterface
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.autofill.AutofillManager
 import android.widget.EditText
 import android.widget.RadioGroup
 import androidx.annotation.StringRes
@@ -21,6 +24,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CreateArchiveDialogBinding
 import me.zhanghai.android.files.databinding.NameDialogNameIncludeBinding
 import me.zhanghai.android.files.util.ParcelableArgs
+import me.zhanghai.android.files.util.isValidNewFileName
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.setTextWithSelection
@@ -64,16 +68,25 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
     override fun onInflateBinding(inflater: LayoutInflater): NameDialogFragment.Binding =
         Binding.inflate(inflater)
 
-    override val name: String
-        get() {
-            val extension = when (val checkedId = binding.typeGroup.checkedRadioButtonId) {
-                R.id.zipRadio -> "zip"
-                R.id.tarXzRadio -> "tar.xz"
-                R.id.sevenZRadio -> "7z"
-                else -> throw AssertionError(checkedId)
-            }
-            return "${super.name}.$extension"
+    private val extension: String
+        get() = when (val checkedId = binding.typeGroup.checkedRadioButtonId) {
+            R.id.zipRadio -> "zip"
+            R.id.tarXzRadio -> "tar.xz"
+            R.id.sevenZRadio -> "7z"
+            else -> throw AssertionError(checkedId)
         }
+
+    override fun isNameValid(name: String): Boolean {
+        if (name.isEmpty()) {
+            binding.nameLayout.error = getString(R.string.file_name_error_empty)
+            return false
+        }
+        if (!name.isValidNewFileName) {
+            binding.nameLayout.error = getString(R.string.file_name_error_invalid)
+            return false
+        }
+        return super.isNameValid("$name.$extension")
+    }
 
     private val isPasswordSupported: Boolean
         get() = when (val checkedId = binding.typeGroup.checkedRadioButtonId) {
@@ -98,7 +111,19 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
         } else {
             null
         }
-        listener.archive(args.files, name, format, filter, password)
+        cancelAutofill()
+        listener.archive(args.files, "$name.$extension", format, filter, password)
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        cancelAutofill()
+        super.onDismiss(dialog)
+    }
+
+    private fun cancelAutofill() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            requireContext().getSystemService(AutofillManager::class.java)?.cancel()
+        }
     }
 
     companion object {
