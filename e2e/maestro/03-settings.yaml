@@ -1,0 +1,10 @@
+appId: com.beko2210.ordo.dev
+name: Settings open from the drawer and go back
+---
+- launchApp
+- tapOn: "Navigationsmenü öffnen"
+- tapOn: "Einstellungen"
+- assertVisible: "Aussehen"
+- assertVisible: "Dateien & Ansicht"
+- back
+- assertVisible: "Kategorien"

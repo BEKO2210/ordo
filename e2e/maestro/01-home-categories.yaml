@@ -1,0 +1,10 @@
+appId: com.beko2210.ordo.dev
+name: Home shows categories and opens Audio
+---
+- launchApp
+- assertVisible: "Audio"
+- assertVisible: "Bilder"
+- tapOn: "Audio"
+- assertNotVisible: "Bilder"
+- back
+- assertVisible: "Audio"
