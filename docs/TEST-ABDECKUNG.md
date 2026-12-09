@@ -24,18 +24,21 @@ Messung vom 03.12.2026 (main nach 1.0.1, OpenJDK 21). Untergrenze = `floor(Messw
 | `documents` | 18,83 % | 16 % |
 | `backup` | 14,27 % | 12 % |
 | `provider.common` | 14,77 % | 12 % |
+| `filejob` | 6,41 % | 4 % |
 
-Ohne Untergrenze: `filejob` (1,98 %) – die Abläufe hängen an Android und werden auf Geräten geprüft
-(`e2e/filejob-safety.sh` und weitere); eine Schranke von 0 % wäre Schein. Alle übrigen Pakete liegen unter 15 %
-und sind überwiegend Oberfläche.
+`filejob` gemessen am 09.12.2026 (Branch test/r107-filejob); die Abläufe selbst hängen an Android und werden
+auf Geräten geprüft (`e2e/filejob-safety.sh` und weitere). Alle übrigen Pakete liegen unter 15 % und sind
+überwiegend Oberfläche.
 
 ## Bekannte Lücken
 
 - `ai`: Android-Ansichten, Sheet-Lebenszyklus und der lokale Modellaufruf brauchen weiterhin Geräte- bzw.
   Integrationstests; die JVM-Suite deckt vor allem Planen, Prüfen, Zählen und Ausführen ab.
 - `filejob`: Die großen, Android-gebundenen Jobabläufe und Benachrichtigungen dominieren das Paket. Unit-Tests
-  decken derzeit die ausgelagerten Regeln für Konflikte, atomisches Schreiben, Cache-Bereinigung und
-  Übertragungsschätzung ab.
+  decken die ausgelagerten Regeln für Konflikte, atomisches Schreiben, Cache-Bereinigung,
+  Übertragungsschätzung, Duplikatnamen, Zip-Slip-Prüfung beim Entpacken, Grenzen der Wiederherstellung und das
+  Schreibbar-Machen im Fehlerdialog ab. Kopieren, Verschieben, Löschen und Umbenennen selbst brauchen den
+  `FileJobService` (Texte, Benachrichtigungen, Dialoge) und bleiben ohne Robolectric oder eine Testnaht offen.
 - `vault`: Verschlüsselter Speicher und Freigabe-Tokens sind unit-getestet; Activity, Fragment, ViewModel,
   Keystore-Anbindung und Provider-Lebenszyklus fehlen in der JVM-Messung.
 - `backup`: Pfadvalidierung, Konfliktnamen und Quellstream-Fehler sind abgedeckt. Picker, UI und die in

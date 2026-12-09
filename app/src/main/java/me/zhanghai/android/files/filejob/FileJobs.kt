@@ -957,7 +957,7 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
      * Extracting must stay inside [root]: neither ".." nor a symlink unpacked from the same archive may
      * send a later entry somewhere else ("zip slip"). Such entries are skipped.
      */
-    private fun Path.escapes(root: Path): Boolean {
+    internal fun Path.escapes(root: Path): Boolean {
         if (this == root) {
             return false
         }
@@ -977,7 +977,7 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
         return parentReal != rootReal && !parentReal.startsWith("$rootReal/")
     }
 
-    private fun getTargetPathForDuplicate(source: Path): Path {
+    internal fun getTargetPathForDuplicate(source: Path): Path {
         source.asByteStringListPath()
         val sourceFileName = source.fileNameByteString!!
         // We do want to follow symbolic links here.
@@ -3492,19 +3492,19 @@ private class RestoreEntrySink private constructor(
     }
 }
 
-private fun isCanonicallyInsideStorage(file: File, storageRoot: File): Boolean {
+internal fun isCanonicallyInsideStorage(file: File, storageRoot: File): Boolean {
     val canonicalRoot = storageRoot.canonicalFile
     return file.canonicalFile.path.startsWith("${canonicalRoot.path}${File.separator}")
 }
 
-private fun incrementRestoreCount(count: Int): Int {
+internal fun incrementRestoreCount(count: Int): Int {
     if (count == Int.MAX_VALUE) {
         throw ArithmeticException("Too many files in backup")
     }
     return count + 1
 }
 
-private fun addRestoreSize(size: Long, addedSize: Long): Long {
+internal fun addRestoreSize(size: Long, addedSize: Long): Long {
     if (addedSize < 0 || size > Long.MAX_VALUE - addedSize) {
         throw ArithmeticException("Backup size is too large")
     }

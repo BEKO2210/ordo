@@ -15,7 +15,7 @@ ROOT = "me/zhanghai/android/files/"
 # package (with subpackages) -> minimum line coverage in percent; measured 03.12.2026 on main after 1.0.1
 BOUNDS = {
     "ai": 54, "player": 48, "launcher": 26, "trash": 22, "viewer": 18, "vault": 17, "documents": 16,
-    "backup": 12, "provider/common": 12,
+    "backup": 12, "provider/common": 12, "filejob": 4,
 }
 
 
