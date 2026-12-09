@@ -125,6 +125,8 @@ while [ "$SECONDS" -lt "$deadline" ]; do
     if pkg_in anr; then reason="ANR in logcat -b anr"; break; fi
     if [ "$SECONDS" -ge "$next_beat" ]; then
         echo "INFO monkey running $(($(date +%s) - began)) s of $((MINUTES * 60)) s"
+        # Monkey can start playback in Ordo; keep media silent at night (DND does not mute it).
+        a shell cmd media_session volume --stream 3 --set 0 >/dev/null 2>&1
         next_beat=$((SECONDS + 60))
     fi
     kill -0 "$mpid" 2>/dev/null || { reason=early; break; }
