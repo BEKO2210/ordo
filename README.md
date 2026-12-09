@@ -246,6 +246,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 - Your library by songs, albums, artists, folders, playlists and favorites
 - A player that takes its colors from the cover, with a queue and lock screen controls
 - Synced lyrics from .lrc files or embedded in the song
+- Audiobooks remember where you stopped
 - Sound: 10-band equalizer you shape on the curve, presets, ReplayGain, room sound for headphones, reverb and a fading sleep timer
 - Headphone correction for 500 models and virtual surround
 - Hi-res output to a USB DAC (Android 14 and later)

@@ -247,6 +247,7 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 - Deine Bibliothek nach Titeln, Alben, Interpreten, Ordnern, Playlists und Favoriten
 - Ein Player, der seine Farben vom Cover nimmt, mit Warteschlange und Steuerung auf dem Sperrbildschirm
 - Songtexte im Takt aus .lrc-Dateien oder aus dem Song selbst
+- Hörbücher merken sich, wo du aufgehört hast
 - Klang: 10-Band-Equalizer auf der Kurve, Voreinstellungen, ReplayGain, Raumklang für Kopfhörer, Hall, Einschlaf-Timer
 - Kopfhörer-Korrektur für 500 Modelle
 - Hi-Res-Ausgabe an einen USB-DAC (ab Android 14)
