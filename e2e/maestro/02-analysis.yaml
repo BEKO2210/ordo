@@ -11,4 +11,6 @@ name: Storage analysis opens and goes back home
 - assertVisible: "Speicher analysieren"
 - takeScreenshot: flow02-analysis
 - back
-- assertVisible: "Kategorien"
+- scrollUntilVisible:
+    element: "Kategorien"
+    direction: UP

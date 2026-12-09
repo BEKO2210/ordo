@@ -44,6 +44,9 @@ name: Audio player + tag editor (cancel), video player + its More sheet and file
 - tapOn:
     id: "actionMore"
 - takeScreenshot: flow12-video-more-sheet
+- scrollUntilVisible:
+    element: "Videoinfos"
+    direction: DOWN
 - tapOn: "Videoinfos"
 - takeScreenshot: flow12-video-info
 - back

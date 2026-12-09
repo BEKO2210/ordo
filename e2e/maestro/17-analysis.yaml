@@ -21,4 +21,6 @@ name: Storage analysis screen, its menu and its end (no selection, no deletion)
 - runFlow: sub/bottom.yaml
 - takeScreenshot: flow17-analysis-bottom
 - back
-- assertVisible: "Kategorien"
+- scrollUntilVisible:
+    element: "Kategorien"
+    direction: UP
