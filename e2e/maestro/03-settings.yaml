@@ -3,10 +3,16 @@ name: Settings open from the drawer and go back
 ---
 - launchApp
 - tapOn: "Navigationsmenü öffnen"
-# On phones the entry sits below the fold of the drawer.
-- scrollUntilVisible:
-    element: "Einstellungen"
-    direction: DOWN
+# The entry can sit below the fold of the drawer (phones, tablets in landscape). Swipe inside the drawer:
+# scrollUntilVisible swipes at the screen centre, which on a tablet lies outside the drawer.
+- repeat:
+    while:
+      notVisible: "Einstellungen"
+    times: 5
+    commands:
+      - swipe:
+          start: 8%, 80%
+          end: 8%, 30%
 - tapOn: "Einstellungen"
 - assertVisible: "Aussehen"
 - assertVisible: "Dateien & Ansicht"
