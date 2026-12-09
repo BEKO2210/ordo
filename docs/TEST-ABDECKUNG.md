@@ -11,18 +11,19 @@ Filter, Paketfilter in mehreren Regeln überschreiben einander (der Bericht enth
 Von der Instrumentierung ausgenommen sind `org.apache.ftpserver.*`, `org.apache.mina.*`,
 `me.zhanghai.android.files.ftpserver.*`, `provider.root.*` und `provider.linux.*` (Begründung in `app/build.gradle`).
 
-Messung vom 03.12.2026 (main nach 1.0.1, OpenJDK 21). Untergrenze = `floor(Messwert) - 2`.
+Messung vom 03.12.2026 (main nach 1.0.1, OpenJDK 21); `trash`, `vault` und `backup` vom 09.12.2026 mit den
+Robolectric-Tests (siehe unten). Untergrenze = `floor(Messwert) - 2`.
 
 | Paket | Zeilenabdeckung | Untergrenze |
 | --- | ---: | ---: |
+| `backup` | 91,04 % | 89 % |
+| `vault` | 90,38 % | 88 % |
+| `trash` | 87,88 % | 85 % |
 | `ai` | 56,91 % | 54 % |
 | `player` | 50,69 % | 48 % |
 | `launcher` | 28,04 % | 26 % |
-| `trash` | 24,48 % | 22 % |
 | `viewer` | 20,13 % | 18 % |
-| `vault` | 19,81 % | 17 % |
 | `documents` | 18,83 % | 16 % |
-| `backup` | 14,27 % | 12 % |
 | `provider.common` | 14,77 % | 12 % |
 
 Ohne Untergrenze: `filejob` (1,98 %) – die Abläufe hängen an Android und werden auf Geräten geprüft
@@ -36,10 +37,15 @@ und sind überwiegend Oberfläche.
 - `filejob`: Die großen, Android-gebundenen Jobabläufe und Benachrichtigungen dominieren das Paket. Unit-Tests
   decken derzeit die ausgelagerten Regeln für Konflikte, atomisches Schreiben, Cache-Bereinigung und
   Übertragungsschätzung ab.
-- `vault`: Verschlüsselter Speicher und Freigabe-Tokens sind unit-getestet; Activity, Fragment, ViewModel,
-  Keystore-Anbindung und Provider-Lebenszyklus fehlen in der JVM-Messung.
-- `backup`: Pfadvalidierung, Konfliktnamen und Quellstream-Fehler sind abgedeckt. Picker, UI und die in
-  `FileJobs` liegenden vollständigen Sicherungs- und Wiederherstellungsabläufe fehlen.
+- `trash`: Robolectric-Tests prüfen Liste, Ablauf-Bereinigung, Zusammenfassung und Bildschirm auf echten Dateien in
+  einem temporären Ordner (mockk bildet ihn für `Trash.rootOf` auf `/storage/emulated/0` ab). `moveToTrash` und
+  das Zurücklegen laufen über den Linux-Dateisystem-Provider mit nativem Code und bleiben Geräte-Tests.
+- `vault`: Robolectric-Tests laufen mit dem echten Tink-Schlüsselbund; der Android Keystore ist durch einen
+  In-Memory-Ersatz (`testing/RobolectricApp.kt`) vertreten. Offen: das erfolgreiche Öffnen über den
+  Proxy-Dateideskriptor (Robolectric hat keine App-FUSE-Brücke), Biometrie-Erfolg und Video-Abspielen.
+- `backup`: Formular, Prüfung, Picker-Ergebnisse und alle Status-Ansichten sind über Robolectric abgedeckt. Die in
+  `FileJobs` liegenden vollständigen Sicherungs- und Wiederherstellungsabläufe sowie USB-/SD-Erkennung mit echten
+  Laufwerken fehlen.
 - `ftpserver`: `ProviderFtpFile` läuft in Unit-Tests gegen ein echtes temporäres Dateisystem. Service,
   Benachrichtigung, Tile, Netzwerkadresse und laufender FTP-Listener brauchen Android-/Netzwerktests.
 - `provider.common`: Die atomaren Fremdprovider-Helfer sind teilweise abgedeckt; Channels, Watch-Service,
