@@ -22,6 +22,14 @@ name: Bookmark OrdoE2E, see it in the drawer, remove it again in Settings
 - tapOn: "OrdoE2E"
 - takeScreenshot: flow26-edit-bookmark-dialog
 - tapOn: "Entfernen"
+# An OrdoE2E bookmark left over by an interrupted run goes too.
+- repeat:
+    while:
+      visible: "OrdoE2E"
+    times: 3
+    commands:
+      - tapOn: "OrdoE2E"
+      - tapOn: "Entfernen"
 - assertNotVisible: "OrdoE2E"
 - takeScreenshot: flow26-bookmarks-after-remove
 - back

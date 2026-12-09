@@ -40,6 +40,8 @@ name: Archive create + extract (in-app and ExtractActivity), properties tabs
 - takeScreenshot: flow10-archive-dialog
 - tapOn:
     id: "zipRadio"
+# The tablet's floating keyboard can cover the dialog's OK button.
+- hideKeyboard
 - tapOn: "OK"
 - assertVisible:
     id: "nameText"
