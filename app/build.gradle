@@ -76,6 +76,11 @@ android {
         warning 'InvalidPackage', 'MissingTranslation'
     }
     buildTypes {
+        // utils/device-coverage.sh: -PdeviceCoverage instruments the debug APK with JaCoCo (off by default, the
+        // instrumented app is slower).
+        debug {
+            enableAndroidTestCoverage project.hasProperty('deviceCoverage')
+        }
         release {
             minifyEnabled true
             shrinkResources true
@@ -152,6 +157,27 @@ kover {
                 xmlFile = layout.buildDirectory.file('reports/kover/debug/report.xml')
             }
         }
+    }
+}
+
+// Line coverage of what ran on a device (utils/device-coverage.sh): the .ec files from CoverageDumpProvider against
+// the debug classes. Needs the same build directory that built the installed -PdeviceCoverage APK.
+configurations { jacocoCli }
+dependencies { jacocoCli 'org.jacoco:org.jacoco.cli:0.8.13:nodeps' }
+tasks.register('deviceCoverageReport', JavaExec) {
+    def ecDir = layout.buildDirectory.dir('outputs/device-coverage')
+    def xml = layout.buildDirectory.file('reports/device-coverage/report.xml')
+    def kotlinClasses = tasks.named('compileDebugKotlin').flatMap { it.destinationDirectory }
+    def javaClasses = tasks.named('compileDebugJavaWithJavac').flatMap { it.destinationDirectory }
+    dependsOn 'compileDebugKotlin', 'compileDebugJavaWithJavac'
+    classpath = configurations.jacocoCli
+    mainClass = 'org.jacoco.cli.internal.Main'
+    doFirst {
+        def ec = (ecDir.get().asFile.listFiles() ?: []).findAll { it.name.endsWith('.ec') }*.path
+        if (ec.isEmpty()) throw new GradleException("No .ec files in ${ecDir.get()}")
+        xml.get().asFile.parentFile.mkdirs()
+        args(['report'] + ec + ['--classfiles', kotlinClasses.get().asFile.path, '--classfiles',
+                javaClasses.get().asFile.path, '--xml', xml.get().asFile.path])
     }
 }
 
