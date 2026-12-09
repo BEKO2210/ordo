@@ -1,8 +1,10 @@
-Ordo 1.0.5:
-• Ordner zusammenführen: Übersprungene Dateien bleiben samt Ordner erhalten
-• Mehrere umbenennen behält Endungen wie .tar.gz und erkennt Namen, die sich nur in Groß-/Kleinschreibung unterscheiden
-• Keine Autokorrektur mehr in Namensfeldern
-• Passwortmanager bieten nicht mehr an, Archiv-Passwörter zu speichern
-• Papierkorb: Die Rückfrage vor dem Löschen bleibt beim Drehen
-• PDF: Seitenzahl auch bei großer Schrift sichtbar
-• Nichts liegt mehr unter den Systemleisten
+Ordo 1.0.6:
+• Absturz beim Öffnen des Seitenmenüs behoben
+• Drei weitere seltene Abstürze und einer im Auswahlmenü behoben
+• Schnellerer Start, die Sicherungsseite ruckelt nicht mehr, während ein Laufwerk verbunden wird
+• Musik: Die Liste blendet über dem Mini-Player sauber aus
+• Videodetails zeigen kein Datum 1904 mehr
+• Dunkles Design: Menüs und Aktualisieren-Anzeige passen zum Design
+
+Bisher:
+1.0.5: Ordner zusammenführen, Mehrere umbenennen, PDF-Korrekturen.
