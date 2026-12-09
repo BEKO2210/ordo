@@ -122,9 +122,11 @@
                 android:layout_height="match_parent"
                 android:layout_weight="0.618"
                 android:clipToPadding="false"
+                android:layout_marginBottom="@dimen/phi_8"
                 android:fadingEdgeLength="@dimen/phi_55"
-                android:paddingBottom="@dimen/phi_8"
                 android:requiresFadingEdge="vertical" />
+            <!-- Margin, not padding: with clipToPadding off the bottom fade ends paddingBottom above the edge, and rows
+                 showed unfaded in that strip above the mini player (owner's screenshot 09.12.). -->
         </LinearLayout>
 
         <LinearLayout
