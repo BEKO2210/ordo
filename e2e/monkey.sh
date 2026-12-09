@@ -70,7 +70,8 @@ app_guard() {
 exit_locked=""
 pin() {
     exit_locked=$(a shell settings get secure lock_to_app_exit_locked 2>/dev/null | tr -d '\r')
-    a shell settings put secure lock_to_app_exit_locked 0 >/dev/null 2>&1
+    # An unread value could not be restored, so the setting is only changed when it was read.
+    [ -n "$exit_locked" ] && a shell settings put secure lock_to_app_exit_locked 0 >/dev/null 2>&1
     local t; t=$(a shell "dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity" | grep -oE " t[0-9]+" | tr -d ' t')
     [ -n "$t" ] && a shell am task lock "$t" >/dev/null 2>&1
 }
@@ -105,6 +106,7 @@ echo "INFO system state before: $before"
 a logcat -b crash -c >/dev/null 2>&1
 a logcat -b anr -c >/dev/null 2>&1
 echo "INFO monkey ${MINUTES} min, seed $SEED, package $PKG"
+shade_off # before the first event: an early swipe from the top edge must not reach Quick Settings
 # "Any event" keys include Meta shortcuts: Meta+L locked the Tab mid-run (08.12., goToSleep external_keyboard_meta_l).
 # Only $PKG, no system keys, no app switches, no navigation events, no arbitrary keys: monkey cannot reach Settings or the
 # status bar toggles. Crashes and ANRs are not ignored. Output goes to the log line by line.
@@ -112,7 +114,6 @@ echo "INFO monkey ${MINUTES} min, seed $SEED, package $PKG"
     --pct-syskeys 0 --pct-appswitch 0 --pct-nav 0 --pct-anyevent 0 --pct-flip 0 "$EVENTS" 2>&1 < /dev/null \
     | while IFS= read -r line; do echo "monkey: ${line%$'\r'}" | tee -a "$tmp/monkey.log"; done; } &
 mpid=$!
-shade_off
 app_guard &
 gpid=$!
 next_beat=$((SECONDS + 60))
