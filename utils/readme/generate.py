@@ -16,6 +16,7 @@ REPO = 'BEKO2210/ordo'
 # API level -> Android version; an unknown level fails loudly instead of printing a guess.
 ANDROID = {21: '5.0', 22: '5.1', 23: '6.0', 24: '7.0', 25: '7.1', 26: '8.0', 27: '8.1', 28: '9', 29: '10',
            30: '11', 31: '12', 32: '12L', 33: '13', 34: '14', 35: '15', 36: '16', 37: '17'}
+TEST = re.compile(r'^\s*@Test\b', re.M)
 MARKER = re.compile(r'<!-- AUTO:([\w-]+) -->\n.*?<!-- /AUTO:\1 -->', re.S)
 
 LANGS = {
@@ -28,8 +29,8 @@ LANGS = {
         shots_note='The pictures of the Play listing, from `fastlane/metadata/android/{loc}/images/`.',
         features_note='From the Play listing, `fastlane/metadata/android/{loc}/full_description.txt`.',
         tests='Device tests: {n} scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: {ro} read-only '
-              '({ro_list}) and {w} more with `--write` ({w_list}). Unit tests: {u} test classes in '
-              '`app/src/test`.'),
+              '({ro_list}) and {w} more with `--write` ({w_list}). Unit tests: {c} tests in {u} test '
+              'classes in `app/src/test`.'),
     'README.de.md': dict(
         locale='de-DE', release='Version', license='Lizenz: {lic}', badge_license='Lizenz',
         new='Neu in {v}',
@@ -39,8 +40,8 @@ LANGS = {
         shots_note='Die Bilder des Play-Eintrags, aus `fastlane/metadata/android/{loc}/images/`.',
         features_note='Aus dem Play-Eintrag, `fastlane/metadata/android/{loc}/full_description.txt`.',
         tests='Gerätetests: {n} Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: {ro} nur '
-              'lesend ({ro_list}) und {w} weitere mit `--write` ({w_list}). Unit-Tests: {u} Testklassen in '
-              '`app/src/test`.'),
+              'lesend ({ro_list}) und {w} weitere mit `--write` ({w_list}). Unit-Tests: {c} Tests in {u} '
+              'Testklassen in `app/src/test`.'),
 }
 
 
@@ -139,7 +140,7 @@ def tests(root, t):
         raise SourceError('no unit tests in app/src/test')
     code = lambda names: ', '.join(f'`{n}`' for n in names)
     return t['tests'].format(n=len(ro) + len(w), ro=len(ro), ro_list=code(ro), w=len(w), w_list=code(w),
-                             u=len(units))
+                             u=len(units), c=sum(len(TEST.findall(p.read_text(encoding='utf-8'))) for p in units))
 
 
 def render(root, t, g, lic):

@@ -1,4 +1,4 @@
-Ordo ist Dateimanager, Musik-Player und Video-Player in einer privaten App. Alles läuft auf deinem Handy, auch offline. Ordo ist komplett kostenlos: ohne Werbung, ohne Tracking, ohne In-App-Käufe. Ordo ist Open Source (GNU GPL 3.0, auf Basis von Material Files). Weitere Apps für die Suite sind in Arbeit.
+Ordo ist Dateimanager, Musik-Player und Video-Player in einer privaten App. Alles läuft auf deinem Handy, auch offline. Ordo ist komplett kostenlos: ohne Werbung, ohne Tracking, ohne In-App-Käufe. Ordo ist Open Source (GNU GPL 3.0, auf Basis von Material Files): https://github.com/BEKO2210/ordo
 
 Dateien
 • Startseite mit zuletzt verwendeten Dateien, Kategorien und Speicher auf einen Blick
@@ -14,6 +14,7 @@ Ordo Musik
 • Deine Bibliothek nach Titeln, Alben, Interpreten, Ordnern, Playlists und Favoriten
 • Ein Player, der seine Farben vom Cover nimmt, mit Warteschlange und Steuerung auf dem Sperrbildschirm
 • Songtexte im Takt aus .lrc-Dateien oder aus dem Song selbst
+• Hörbücher merken sich, wo du aufgehört hast
 • Klang: 10-Band-Equalizer auf der Kurve, Voreinstellungen, ReplayGain, Raumklang für Kopfhörer, Hall, Einschlaf-Timer
 • Kopfhörer-Korrektur für 500 Modelle
 • Hi-Res-Ausgabe an einen USB-DAC (ab Android 14)
@@ -46,13 +47,13 @@ Für Profis
 • FTP, SFTP, SMB und WebDAV sowie ein eingebauter FTP-Server
 • Root- und Shizuku-Zugriff, Linux-Rechte, symbolische Links und SELinux-Kontext
 
+Auf echten Geräten getestet
+Vor jedem Release besteht Ordo 1.266 automatische Tests und 95 Testskripte auf Handys und Tablets.
+
 Deine Daten
 Keine Werbung, keine Tracker, keine Analyse. Dateien bleiben auf dem Gerät, außer Fernseher, dein Server oder der FTP-Server. Ins Netz nur auf deine Anforderung: auch Computersuche, KI-Modell, Stimmmodell und Adresssuche.
 
 Warum Ordo Zugriff auf alle Dateien braucht
 Ein Dateimanager muss die Dateien lesen und ändern können, die du mit ihm öffnest. An den Entwickler gehen sie nicht. Weg gehen sie bei Server, FTP-Server, Teilen und Fernseher.
-
-Open Source
-Ordo ist freie Software unter der GNU GPL 3.0 und baut auf Material Files von Hai Zhang auf. Quellcode: https://github.com/BEKO2210/ordo
 
 Auf Deutsch, Englisch und Chinesisch (vereinfacht und traditionell). Ab Android 7.0.

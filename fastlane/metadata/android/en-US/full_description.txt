@@ -1,4 +1,4 @@
-Ordo is a file manager, a music player and a video player in one private app. Everything runs on your phone and works offline. Ordo is completely free: no ads, no tracking, no in-app purchases. It is open source (GNU GPL 3.0, based on Material Files). More apps for the suite are in the works.
+Ordo is a file manager, a music player and a video player in one private app. Everything runs on your phone and works offline. Ordo is completely free: no ads, no tracking, no in-app purchases. It is open source (GNU GPL 3.0, based on Material Files): https://github.com/BEKO2210/ordo
 
 Files
 • Home screen with recent files, categories and your storage at a glance
@@ -13,6 +13,7 @@ Ordo Music
 • Your library by songs, albums, artists, folders, playlists and favorites
 • A player that takes its colors from the cover, with a queue and lock screen controls
 • Synced lyrics from .lrc files or embedded in the song
+• Audiobooks remember where you stopped
 • Sound: 10-band equalizer you shape on the curve, presets, ReplayGain, room sound for headphones, reverb and a fading sleep timer
 • Headphone correction for 500 models and virtual surround
 • Hi-res output to a USB DAC (Android 14 and later)
@@ -50,13 +51,13 @@ Make it yours
 • Folder colors: one default for all folders, or their own for single folders
 • Optional own “Ordo Music” and “Ordo Video” icons on your home screen
 
+Tested on real devices
+Each release passes 1,266 automated tests and 95 test scripts on phones and tablets.
+
 Your privacy
 No ads, no trackers, no analytics. Files stay on the device except via a TV, your server or the FTP server. Online only when you ask: also computer search, the AI model, the speech model and Show address.
 
 Why Ordo asks for access to all files
 A file manager has to read and change the files you open with it. They do not go to the developer. They leave for a server, FTP, sharing or a TV.
-
-Open source
-Ordo is free software under the GNU GPL 3.0 and builds on Material Files by Hai Zhang. Source code: https://github.com/BEKO2210/ordo
 
 Available in English, German and Chinese (Simplified and Traditional). Requires Android 7.0 or later.
