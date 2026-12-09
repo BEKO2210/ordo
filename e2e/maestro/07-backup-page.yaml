@@ -10,10 +10,13 @@ name: Backup page polls for a USB drive without leaving or crashing
 - tapOn: "Einstellungen"
 - tapOn: "Sicherung"
 - assertVisible: "USB-Stick"
+- takeScreenshot: flow07-backup
 # Several 1.5 s polls of the USB/SD scan.
 - waitForAnimationToEnd:
     timeout: 6000
 - assertVisible: "USB-Stick"
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow07-backup-bottom
 - back
 - back
 - assertVisible: "Kategorien"

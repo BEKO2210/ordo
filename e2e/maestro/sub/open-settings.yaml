@@ -1,0 +1,11 @@
+appId: com.beko2210.ordo.dev
+name: "Sub: open Settings from the drawer"
+---
+- launchApp
+- tapOn: "Navigationsmenü öffnen"
+# On phones the entry sits below the fold of the drawer.
+- scrollUntilVisible:
+    element: "Einstellungen"
+    direction: DOWN
+- tapOn: "Einstellungen"
+- assertVisible: "Aussehen"

@@ -4,7 +4,9 @@ name: Home shows categories and opens Audio
 - launchApp
 - assertVisible: "Audio"
 - assertVisible: "Bilder"
+- takeScreenshot: flow01-home
 - tapOn: "Audio"
 - assertNotVisible: "Bilder"
+- takeScreenshot: flow01-audio
 - back
 - assertVisible: "Audio"

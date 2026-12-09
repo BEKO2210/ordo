@@ -10,8 +10,23 @@ ok=""; for p in ${ORDO_TEST_SERIALS:-}; do case "$S" in "$p"*) ok=1 ;; esac; don
 if grep -rhE '^appId:' "$F" | grep -qv 'com.beko2210.ordo.dev$'; then echo "REFUSED: a flow targets another app"; exit 2; fi
 MAESTRO=${MAESTRO:-$HOME/.maestro-cli/maestro/bin/maestro}
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
+# Write flows only touch this folder; it is rebuilt from fixtures/ before and removed after every run.
+E2E=/sdcard/Download/OrdoE2E; FIX=$(dirname "$0")/fixtures
+scan() { adb -s "$S" shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$E2E/$1" >/dev/null; }
+adb -s "$S" shell rm -rf "$E2E"; adb -s "$S" shell mkdir -p "$E2E"
+for f in "$FIX"/*; do
+  n=$(basename "$f"); adb -s "$S" push -q "$f" "$E2E/$n" >/dev/null
+  [ "$(adb -s "$S" shell stat -c %s "$E2E/$n")" = "$(stat -c %s "$f")" ] || { echo "push failed: $n"; exit 3; }
+  scan "$n"
+done
 adb -s "$S" shell cmd statusbar send-disable-flag statusbar-expansion
-"$MAESTRO" --device "$S" test "$F"; rc=$?
+# takeScreenshot PNGs and debug output of one run land in shots/<YYYYmmdd-HHMM>/.
+SHOTS=$(cd "$(dirname "$0")" && pwd)/shots/$(date +%Y%m%d-%H%M); mkdir -p "$SHOTS"
+"$MAESTRO" --device "$S" test --test-output-dir="$SHOTS" --debug-output="$SHOTS/debug" --flatten-debug-output "$F"; rc=$?
+find "$SHOTS/debug" -path '*/takeScreenshot/*.png' -exec cp {} "$SHOTS/" \; 2>/dev/null
+echo "shots: $SHOTS"
 adb -s "$S" shell cmd statusbar send-disable-flag none
+names=$(adb -s "$S" shell ls "$E2E" 2>/dev/null); adb -s "$S" shell rm -rf "$E2E"
+for n in $names; do scan "$n"; done
 for p in dev.mobile.maestro dev.mobile.maestro.test; do adb -s "$S" uninstall "$p" >/dev/null 2>&1; done
 exit $rc

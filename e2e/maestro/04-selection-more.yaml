@@ -8,6 +8,7 @@ name: Selection bar More popup opens, closes, selection clears (crash 08.12.)
     index: 0
 - tapOn: "Mehr"
 - assertVisible: "Alles auswählen"
+- takeScreenshot: flow04-more-popup
 - pressKey: Back
 - assertVisible: "Mehr"
 # The crash needed a key event while the popup was closing: send one right after reopening and closing.

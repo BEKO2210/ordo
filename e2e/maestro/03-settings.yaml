@@ -10,5 +10,6 @@ name: Settings open from the drawer and go back
 - tapOn: "Einstellungen"
 - assertVisible: "Aussehen"
 - assertVisible: "Dateien & Ansicht"
+- takeScreenshot: flow03-settings
 - back
 - assertVisible: "Kategorien"

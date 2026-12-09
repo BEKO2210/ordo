@@ -9,5 +9,6 @@ name: Storage analysis opens and goes back home
 - tapOn:
     id: "analyzeButton"
 - assertVisible: "Speicher analysieren"
+- takeScreenshot: flow02-analysis
 - back
 - assertVisible: "Kategorien"
