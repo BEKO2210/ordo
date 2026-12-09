@@ -23,7 +23,7 @@ class RepoFixture(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root)
         self.put('app/build.gradle', "        minSdk 24\n        targetSdk 36\n        versionName '1.2.3'\n")
         self.put('app/src/main/A.kt', '// SPDX-License-Identifier: GPL-3.0-or-later\n')
-        self.put('app/src/test/ATest.kt', '')
+        self.put('app/src/test/ATest.kt', '    @Test\n    fun a() {}\n    @Test fun b() {}\n    // @Test off\n')
         self.put('e2e/run.sh', 'tests="smoke"\n[ "$write" = 1 ] && tests="$tests cast"\n')
         self.put('e2e/smoke.sh', '')
         self.put('e2e/cast.sh', '')
@@ -50,6 +50,7 @@ class GenerateTest(RepoFixture):
         out = generate.generate(self.root)[self.root / 'README.md']
         self.assertTrue(out.startswith('# Title\n\nhand badges\n<!-- AUTO:badges -->\n'))
         self.assertTrue(out.endswith('<!-- /AUTO:tests -->\n\nhand end\n'))
+        self.assertIn('Unit tests: 2 tests in 1 test classes', out)
         self.assertNotIn('\nold\n', out)
         self.assertIn('Current version 1.2.3 ·', out)
         self.assertIn('Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16)', out)
