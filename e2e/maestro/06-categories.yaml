@@ -1,0 +1,17 @@
+appId: com.beko2210.ordo.dev
+name: Every home category opens a list and returns
+---
+- launchApp
+- tapOn: "Bilder"
+- assertNotVisible: "Kategorien"
+- takeScreenshot: flow06-images
+- back
+- tapOn: "Videos"
+- assertNotVisible: "Kategorien"
+- takeScreenshot: flow06-videos
+- back
+- tapOn: "Dokumente"
+- assertNotVisible: "Kategorien"
+- takeScreenshot: flow06-documents
+- back
+- assertVisible: "Kategorien"
