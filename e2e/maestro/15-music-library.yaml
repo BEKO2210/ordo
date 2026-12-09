@@ -24,6 +24,10 @@ name: Ordo Musik library, its tabs, song menu, sound sheet, sleep timer, search 
     text: "Ordner"
     index: 0
 - takeScreenshot: flow15-music-folders
+# on phones the tab row has scrolled "Titel" off to the left
+- swipe:
+    start: 15%, 13%
+    end: 95%, 13%
 - tapOn: "Titel"
 - tapOn: "Weitere Optionen für .*"
 - takeScreenshot: flow15-music-song-menu
