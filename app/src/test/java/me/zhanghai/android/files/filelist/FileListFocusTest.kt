@@ -11,11 +11,17 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java.text.Collator
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.player.installTestFileSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FileListFocusTest {
+    // Paths.get needs the default provider; when this class ran first in the JVM it broke 28 other tests.
+    init {
+        installTestFileSystem()
+    }
+
     private val attributes = object : BasicFileAttributes {
         override fun lastModifiedTime() = java8.nio.file.attribute.FileTime.fromMillis(0)
         override fun lastAccessTime() = lastModifiedTime()

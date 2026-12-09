@@ -1382,8 +1382,21 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun showSelectionMoreMenu(anchor: View) {
         val menu = binding.overlayToolbar.menu as? MenuBuilder ?: return
         val selectionBar = requireView().findViewById<View>(R.id.selectionBar)
+        // A snapshot, not the toolbar's live menu: a selection change rebuilds that menu, and a closing popup (no
+        // longer a presenter, still fading out) then holds a list whose count changed unnoticed; leaving touch mode
+        // relaid it out and crashed (IllegalStateException in MenuDropDownListView, monkey on the Tab, 08.12.).
+        val snapshot = MenuBuilder(requireContext())
+        for (item in menu.nonActionItems) {
+            snapshot.add(item.groupId, item.itemId, item.order, item.title).setIcon(item.icon)
+        }
+        snapshot.setCallback(object : MenuBuilder.Callback {
+            override fun onMenuItemSelected(builder: MenuBuilder, item: MenuItem): Boolean =
+                menu.findItem(item.itemId)?.let { onOverlayActionModeMenuItemClicked(it) } ?: false
+
+            override fun onMenuModeChange(builder: MenuBuilder) {}
+        })
         val helper = MenuPopupHelper(
-            requireContext(), menu, selectionBar, true, androidx.appcompat.R.attr.popupMenuStyle
+            requireContext(), snapshot, selectionBar, true, androidx.appcompat.R.attr.popupMenuStyle
         )
         helper.gravity = Gravity.END
         val barOnScreen = IntArray(2)

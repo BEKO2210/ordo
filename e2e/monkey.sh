@@ -9,7 +9,7 @@
 [ "${FARM_NIGHT:-}" = 1 ] || { echo "SKIP monkey (night only: FARM_NIGHT=1)"; exit 0; }
 
 SEED=${MONKEY_SEED:-53}
-MINUTES=20
+MINUTES=${MONKEY_MINUTES:-20}
 LOOP_MINUTES=10 # 20 + 10 stays well under the farm timeout of 2400 s
 EVENTS=1000000 # failed injections (e.g. keyboard flips) use no time, so 20000 ran out after ~14 min on the W90; the clock ends the run
 KILLS=5
@@ -41,25 +41,81 @@ stop_playback() {
     a shell am stopservice "$PKG/me.zhanghai.android.files.player.AudioPlaybackService" >/dev/null 2>&1
     a shell am stopservice "$PKG/me.zhanghai.android.files.viewer.video.background.VideoPlaybackService" >/dev/null 2>&1
 }
+# The status bar shade is outside -p: a monkey swipe from the top edge opened Quick Settings and tapped the
+# launcher on the owner's Tab (08.12.). So the shade is disabled for the run, and a guard brings Ordo back.
+shade_off() { a shell cmd statusbar send-disable-flag statusbar-expansion >/dev/null 2>&1; }
+shade_on() { a shell cmd statusbar send-disable-flag none >/dev/null 2>&1; }
+focus() { a shell "dumpsys window 2>/dev/null | grep -m1 mCurrentFocus" 2>/dev/null | tr -d '\r'; }
+app_guard() {
+    # Ordo's own popups and dialogs have no package in their window name, so the top activity decides;
+    # system overlays (shade, Samsung's screenshot bar) keep Ordo's activity on top and are named here.
+    while true; do
+        local f t out=0; f=$(focus); t=$(top)
+        case "$f" in *NotificationShade* | *StatusBar* | *SmartCapture*) out=1 ;; esac
+        case "$t" in "$PKG"/* | "") ;; *) out=1 ;; esac
+        if [ "$out" = 1 ]; then
+            echo "INFO guard: left Ordo (top $t, focus ${f##* u0 }), back to Ordo" >>"$tmp/guard.log"
+            a shell cmd statusbar collapse >/dev/null 2>&1
+            a shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+            sleep 0.5
+            case "$(top)" in "$PKG"/*) ;; *) launch >/dev/null 2>&1 ;; esac
+        fi
+        sleep 1
+    done
+}
+# Screen pinning: with Ordo's task pinned, Home and the launcher are out of reach (a monkey double tap on the
+# launcher turned the Tab's screen off and locked it on 08.12.). Shell may pin without the user's confirmation.
+# Unpinning locks the device when "lock on unpin" is on (lockNow at `am task lock stop`, Tab 08.12.), so the
+# setting is off while pinned and restored right after.
+exit_locked=""
+pin() {
+    exit_locked=$(a shell settings get secure lock_to_app_exit_locked 2>/dev/null | tr -d '\r')
+    # An unread value could not be restored, so the setting is only changed when it was read.
+    [ -n "$exit_locked" ] && a shell settings put secure lock_to_app_exit_locked 0 >/dev/null 2>&1
+    local t; t=$(a shell "dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity" | grep -oE " t[0-9]+" | tr -d ' t')
+    [ -n "$t" ] && a shell am task lock "$t" >/dev/null 2>&1
+}
+unpin() {
+    a shell am task lock stop >/dev/null 2>&1
+    case "$exit_locked" in
+    "") ;;
+    null) a shell settings delete secure lock_to_app_exit_locked >/dev/null 2>&1 ;;
+    *) a shell settings put secure lock_to_app_exit_locked "$exit_locked" >/dev/null 2>&1 ;;
+    esac
+    exit_locked=""
+}
+gpid=""
+stop_guard() { [ -n "$gpid" ] && kill "$gpid" 2>/dev/null; gpid=""; }
 open_home() {
     a shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 \
         -n "$PKG/$HOME_ACT" >/dev/null 2>&1
 }
-trap 'stop_monkey; quiet; rm -rf "$tmp"' EXIT
+# Monkey leaves a folder on top. CLEAR_TOP makes home the top again before the kill, so the relaunch after it
+# (launcher intent, task restored) is expected to show home.
+home_on_top() {
+    a shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x14000000 \
+        -n "$PKG/$HOME_ACT" >/dev/null 2>&1
+}
+trap 'stop_guard; stop_monkey; unpin; shade_on; quiet; rm -rf "$tmp"' EXIT
 
 launch
+pin
 quiet
 before=$(sys_state)
 echo "INFO system state before: $before"
 a logcat -b crash -c >/dev/null 2>&1
 a logcat -b anr -c >/dev/null 2>&1
 echo "INFO monkey ${MINUTES} min, seed $SEED, package $PKG"
-# Only $PKG, no system keys, no app switches, no navigation events: monkey cannot reach Settings or the
+shade_off # before the first event: an early swipe from the top edge must not reach Quick Settings
+# "Any event" keys include Meta shortcuts: Meta+L locked the Tab mid-run (08.12., goToSleep external_keyboard_meta_l).
+# Only $PKG, no system keys, no app switches, no navigation events, no arbitrary keys: monkey cannot reach Settings or the
 # status bar toggles. Crashes and ANRs are not ignored. Output goes to the log line by line.
 { "$ADB" -s "$SERIAL" shell monkey -p "$PKG" -s "$SEED" --throttle 200 --ignore-security-exceptions \
-    --pct-syskeys 0 --pct-appswitch 0 --pct-nav 0 "$EVENTS" 2>&1 < /dev/null \
+    --pct-syskeys 0 --pct-appswitch 0 --pct-nav 0 --pct-anyevent 0 --pct-flip 0 "$EVENTS" 2>&1 < /dev/null \
     | while IFS= read -r line; do echo "monkey: ${line%$'\r'}" | tee -a "$tmp/monkey.log"; done; } &
 mpid=$!
+app_guard &
+gpid=$!
 next_beat=$((SECONDS + 60))
 began=$(date +%s)
 deadline=$((SECONDS + MINUTES * 60))
@@ -69,13 +125,21 @@ while [ "$SECONDS" -lt "$deadline" ]; do
     if pkg_in anr; then reason="ANR in logcat -b anr"; break; fi
     if [ "$SECONDS" -ge "$next_beat" ]; then
         echo "INFO monkey running $(($(date +%s) - began)) s of $((MINUTES * 60)) s"
+        # Monkey can start playback in Ordo; keep media silent at night (DND does not mute it).
+        a shell cmd media_session volume --stream 3 --set 0 >/dev/null 2>&1
         next_beat=$((SECONDS + 60))
     fi
     kill -0 "$mpid" 2>/dev/null || { reason=early; break; }
     sleep 5
 done
 took=$(($(date +%s) - began))
+stop_guard
 stop_monkey
+unpin
+shade_on
+escapes=$(grep -c . "$tmp/guard.log" 2>/dev/null || true)
+echo "INFO guard brought Ordo back ${escapes:-0} times"
+head -5 "$tmp/guard.log" 2>/dev/null
 quiet
 wake
 if [ "$reason" = early ] && [ "$took" -ge $((MINUTES * 60 - 15)) ]; then reason=""; fi
@@ -103,7 +167,7 @@ loop_end=$((SECONDS + LOOP_MINUTES * 60))
 for i in $(seq 1 "$KILLS"); do
     if [ "$SECONDS" -ge "$loop_end" ]; then echo "INFO process-death loop budget used, stopped before round $i"; break; fi
     echo "INFO process death $i of $KILLS"
-    open_home
+    home_on_top
     wait_on home.HomeActivity 8 || true
     stop_playback
     a shell input keyevent KEYCODE_HOME

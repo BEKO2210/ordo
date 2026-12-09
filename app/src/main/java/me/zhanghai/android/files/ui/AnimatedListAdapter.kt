@@ -87,7 +87,7 @@ abstract class AnimatedListAdapter<T, VH : RecyclerView.ViewHolder>(
         stopAnimation()
         recyclerView?.let {
             for (index in 0..<it.childCount) {
-                it.getChildAt(index).clearAnimation()
+                it.getChildAt(index)?.clearAnimation() // null mid-layout, as in staggerRows
             }
         }
     }

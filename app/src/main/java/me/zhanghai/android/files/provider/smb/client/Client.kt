@@ -63,12 +63,16 @@ object Client {
     @Volatile
     lateinit var authenticator: Authenticator
 
-    private val client = SMBClient(
-        SmbConfig.builder()
-            .withTimeout(TRANSFER_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .withSocketFactory(ConnectTimeoutSocketFactory(CONNECT_TIMEOUT_MILLIS))
-            .build()
-    )
+    // Lazy: SMBClient's static init has slf4j scan the APK (~110 ms disk read), and the app sets authenticator on
+    // the main thread at every cold start; the first connection happens on an I/O thread.
+    private val client by lazy {
+        SMBClient(
+            SmbConfig.builder()
+                .withTimeout(TRANSFER_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .withSocketFactory(ConnectTimeoutSocketFactory(CONNECT_TIMEOUT_MILLIS))
+                .build()
+        )
+    }
 
     private val sessions = mutableMapOf<Authority, Session>()
 
