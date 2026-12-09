@@ -8,6 +8,8 @@ name: Search in Downloads finds nothing for a nonsense name
 - pressKey: Enter
 - assertNotVisible:
     id: "nameText"
+# On phones the first back would only close the keyboard.
+- hideKeyboard
 - back
 - back
 - assertVisible: "Kategorien"

@@ -3,6 +3,10 @@ name: Settings open from the drawer and go back
 ---
 - launchApp
 - tapOn: "Navigationsmenü öffnen"
+# On phones the entry sits below the fold of the drawer.
+- scrollUntilVisible:
+    element: "Einstellungen"
+    direction: DOWN
 - tapOn: "Einstellungen"
 - assertVisible: "Aussehen"
 - assertVisible: "Dateien & Ansicht"

@@ -3,6 +3,10 @@ name: Backup page polls for a USB drive without leaving or crashing
 ---
 - launchApp
 - tapOn: "Navigationsmenü öffnen"
+# On phones the entry sits below the fold of the drawer.
+- scrollUntilVisible:
+    element: "Einstellungen"
+    direction: DOWN
 - tapOn: "Einstellungen"
 - tapOn: "Sicherung"
 - assertVisible: "USB-Stick"
