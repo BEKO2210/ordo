@@ -114,6 +114,8 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
+            // Gradle's default of 512 MB ran out in LoudnessTargetTest once the Robolectric file job tests joined.
+            all { maxHeapSize = '1g' }
         }
     }
 }

@@ -9,7 +9,6 @@ import java.io.File
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -95,9 +94,12 @@ class DuplicateNameTest {
         assertEquals("a (6).txt", duplicateOf(source))
     }
 
-    @Ignore("bug: the base name of a dot file is empty, so .bashrc is duplicated as \" (1).bashrc\" - visible, leading space")
     @Test
     fun dotFileStaysHidden() {
-        assertTrue(duplicateOf(folder.newFile(".bashrc")).startsWith(".bashrc"))
+        val source = folder.newFile(".bashrc")
+        assertEquals(".bashrc (1)", duplicateOf(source))
+        folder.newFile(".bashrc (1)")
+        assertEquals(".bashrc (2)", duplicateOf(source))
+        assertEquals(".config (1).json", duplicateOf(folder.newFile(".config.json")))
     }
 }

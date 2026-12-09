@@ -585,7 +585,7 @@ private fun FileJob.showErrorDialog(
     negativeButtonText: CharSequence?,
     neutralButtonText: CharSequence?
 ): ErrorResult =
-    try {
+    prompts?.error(title, message, positiveButtonText, negativeButtonText, neutralButtonText) ?: try {
         runBlocking {
             suspendCoroutine { continuation ->
                 BackgroundActivityStarter.startActivity(
@@ -617,10 +617,23 @@ private fun FileJob.getReadOnlyFileStore(path: Path, exception: IOException): Po
     return if (fileStore.isReadOnly) fileStore else null
 }
 
-private class ErrorResult(
+internal class ErrorResult(
     val action: FileJobErrorAction,
     val isAll: Boolean
 )
+
+/** Answers a job's error and conflict questions in place of the dialogs; only tests set one (see [FileJob.prompts]). */
+internal interface FileJobPrompts {
+    fun error(
+        title: CharSequence,
+        message: CharSequence,
+        positiveButtonText: CharSequence?,
+        negativeButtonText: CharSequence?,
+        neutralButtonText: CharSequence?
+    ): ErrorResult
+
+    fun conflict(sourceFile: FileItem, targetFile: FileItem, type: CopyMoveType): ConflictResult
+}
 
 @Throws(IOException::class)
 private fun FileJob.showConflictDialog(
@@ -628,7 +641,7 @@ private fun FileJob.showConflictDialog(
     targetFile: FileItem,
     type: CopyMoveType
 ): ConflictResult =
-    try {
+    prompts?.conflict(sourceFile, targetFile, type) ?: try {
         runBlocking {
             suspendCoroutine { continuation ->
                 BackgroundActivityStarter.startActivity(
@@ -732,7 +745,7 @@ fun CopyMoveType.getResourceId(
         CopyMoveType.MOVE -> moveRes
     }
 
-private class ConflictResult(
+internal class ConflictResult(
     val action: FileJobConflictAction,
     val name: String?,
     val isAll: Boolean
@@ -984,7 +997,8 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
         val countEndIndex = if (source.isDirectory()) {
             sourceFileName.length
         } else {
-            sourceFileName.asFileName().baseName.length
+            // A dot file like ".bashrc" has an empty base name: it is numbered whole, so it stays hidden.
+            sourceFileName.asFileName().baseName.length.takeIf { it > 0 } ?: sourceFileName.length
         }
         val countInfo = getDuplicateCountInfo(sourceFileName, countEndIndex)
         var i = countInfo.count + 1

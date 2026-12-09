@@ -19,27 +19,35 @@ Robolectric-Tests (siehe unten). Untergrenze = `floor(Messwert) - 2`.
 | `backup` | 91,04 % | 89 % |
 | `vault` | 90,38 % | 88 % |
 | `trash` | 87,88 % | 85 % |
+| `filejob` | 62,64 % | 60 % |
 | `ai` | 56,91 % | 54 % |
 | `player` | 50,69 % | 48 % |
 | `launcher` | 28,04 % | 26 % |
 | `viewer` | 20,13 % | 18 % |
 | `documents` | 18,83 % | 16 % |
 | `provider.common` | 14,77 % | 12 % |
-| `filejob` | 6,41 % | 4 % |
 
-`filejob` gemessen am 09.12.2026 (Branch test/r107-filejob); die Abläufe selbst hängen an Android und werden
-auf Geräten geprüft (`e2e/filejob-safety.sh` und weitere). Alle übrigen Pakete liegen unter 15 % und sind
-überwiegend Oberfläche.
+`filejob` gemessen am 09.12.2026 (Branch test/r107-filejob-jobs, ganze Suite). Robolectric-Tests lassen die Jobs
+synchron auf echten temporären Ordnern laufen: Ein java.nio-Testdateisystem (`NioTestFileSystem`) ersetzt den
+Linux-Provider mit nativem Code, und eine kleine Testnaht (`FileJob.prompts`, in der App immer `null`) beantwortet
+die Konflikt- und Fehlerdialoge nach Skript. Der Testheap ist dafür auf 1 GB angehoben (`app/build.gradle`). Alle
+übrigen Pakete liegen unter 15 % und sind überwiegend Oberfläche.
 
 ## Bekannte Lücken
 
 - `ai`: Android-Ansichten, Sheet-Lebenszyklus und der lokale Modellaufruf brauchen weiterhin Geräte- bzw.
   Integrationstests; die JVM-Suite deckt vor allem Planen, Prüfen, Zählen und Ausführen ab.
-- `filejob`: Die großen, Android-gebundenen Jobabläufe und Benachrichtigungen dominieren das Paket. Unit-Tests
-  decken die ausgelagerten Regeln für Konflikte, atomisches Schreiben, Cache-Bereinigung,
-  Übertragungsschätzung, Duplikatnamen, Zip-Slip-Prüfung beim Entpacken, Grenzen der Wiederherstellung und das
-  Schreibbar-Machen im Fehlerdialog ab. Kopieren, Verschieben, Löschen und Umbenennen selbst brauchen den
-  `FileJobService` (Texte, Benachrichtigungen, Dialoge) und bleiben ohne Robolectric oder eine Testnaht offen.
+- `filejob`: Kopieren, Verschieben (auch auf ein zweites Volume, also Kopieren und Löschen), Löschen, Umbenennen,
+  Anlegen, Speichern, Schreiben, Rechte, Besitzer, Gruppe, SELinux-Kontext, Tresor und Papierkorb (Zurücklegen,
+  Löschen in den Papierkorb) laufen auf echten Dateien, mit jeder Antwort der Dialoge (Überspringen, Ersetzen,
+  Umbenennen, Zusammenführen, „für alle“, Wiederholen, Abbrechen) und mit Abbruch mitten in einer Datei. Dazu
+  kommen die beiden Dialoge selbst und der Service (Worker, Abbruch aus der Benachrichtigung, Zeitlimit) sowie die
+  ausgelagerten Regeln (Duplikatnamen, Zip-Slip, Grenzen der Wiederherstellung, atomisches Schreiben). Offen
+  bleiben Archive packen und entpacken, Sicherung und Wiederherstellung (libarchive ist nativ, `Os` braucht echte
+  Dateideskriptoren), Öffnen und Teilen über den FileProvider und das Schreiben externer Textdateien; das sind
+  die fehlenden gut 37 %. Zwei gefundene Fehler stehen als `@Ignore`-Tests im Code: Ein im Konfliktdialog
+  umbenannter Ordner bleibt leer, sein Inhalt landet im alten Ordner (`ConflictFileJobTest`), und
+  `Path.createDirectories()` scheitert, sobald mehr als eine Ordnerebene fehlt (`RestoreFileJobTest`).
 - `trash`: Robolectric-Tests prüfen Liste, Ablauf-Bereinigung, Zusammenfassung und Bildschirm auf echten Dateien in
   einem temporären Ordner (mockk bildet ihn für `Trash.rootOf` auf `/storage/emulated/0` ab). `moveToTrash` und
   das Zurücklegen laufen über den Linux-Dateisystem-Provider mit nativem Code und bleiben Geräte-Tests.
