@@ -1321,7 +1321,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private fun rowOnScreen(path: String): View? {
         val list = binding.content.recyclerView
         for (i in 0 until list.childCount) {
-            list.getChildAt(i).takeIf { it.tag == path }?.let { return it }
+            list.getChildAt(i)?.takeIf { it.tag == path }?.let { return it }
         }
         return null
     }
