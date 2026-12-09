@@ -1,11 +1,11 @@
-Ordo 1.0.5:
-• Merging folders: skipped files stay, together with their folder
-• Batch rename keeps extensions like .tar.gz and spots names that differ only in case
-• No more auto-correct in name fields
-• Password managers no longer offer to save archive passwords
-• Trash: the question before deleting stays when you rotate
-• PDF: the page number stays visible with large text
-• Nothing sits under the system bars anymore
+Ordo 1.0.6:
+• Fixed a crash when opening the side menu
+• Fixed three more rare crashes and a crash in the selection menu
+• Faster start, backup page no longer stutters while a drive connects
+• Music: the list fades evenly above the mini player
+• Video details no longer show a 1904 date
+• Dark mode: menus and refresh indicator fit the theme
 
 So far:
+1.0.5: folder merge, batch rename, PDF fixes.
 1.0.4: audiobooks remember their place, small video window.
