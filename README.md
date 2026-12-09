@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.5"><img alt="release 1.0.5" src="https://img.shields.io/badge/release-1.0.5-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.6"><img alt="release 1.0.6" src="https://img.shields.io/badge/release-1.0.6-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,20 +37,19 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.0.5**
-> - Merging folders: skipped files stay, together with their folder
-> - Batch rename keeps extensions like .tar.gz and spots names that differ only in case
-> - No more auto-correct in name fields
-> - Password managers no longer offer to save archive passwords
-> - Trash: the question before deleting stays when you rotate
-> - PDF: the page number stays visible with large text
-> - Nothing sits under the system bars anymore
+> **New in 1.0.6**
+> - Fixed a crash when opening the side menu
+> - Fixed three more rare crashes and a crash in the selection menu
+> - Faster start, backup page no longer stutters while a drive connects
+> - Music: the list fades evenly above the mini player
+> - Video details no longer show a 1904 date
+> - Dark mode: menus and refresh indicator fit the theme
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.0.5 · [release v1.0.5](https://github.com/BEKO2210/ordo/releases/tag/v1.0.5) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.0.6 · [release v1.0.6](https://github.com/BEKO2210/ordo/releases/tag/v1.0.6) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
