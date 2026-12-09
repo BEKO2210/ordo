@@ -161,7 +161,8 @@ private fun staggerRows(recyclerView: RecyclerView) {
     val rise = 8 * recyclerView.resources.displayMetrics.density
     val interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
     for (index in 0 until recyclerView.childCount) {
-        val row = recyclerView.getChildAt(index)
+        // Null while RecyclerView lays out mid-slide (monkey seed 53 on the A15: NPE from computeScroll).
+        val row = recyclerView.getChildAt(index) ?: continue
         row.animate().cancel()
         row.alpha = 0f
         row.translationY = rise

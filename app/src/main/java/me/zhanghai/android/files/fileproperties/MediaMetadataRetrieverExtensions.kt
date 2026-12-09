@@ -24,7 +24,8 @@ private val dateFormat = SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.US)
 val MediaMetadataRetriever.date: Instant?
     get() {
         val date = extractMetadataNotBlank(MediaMetadataRetriever.METADATA_KEY_DATE) ?: return null
-        return dateFormat.parse(date, ParsePosition(0))?.time?.let { Instant.ofEpochMilli(it) }
+        // QuickTime files without a date store 0 = 1904-01-01 (the video info screen drops it the same way).
+        return dateFormat.parse(date, ParsePosition(0))?.time?.takeIf { it > 0 }?.let { Instant.ofEpochMilli(it) }
     }
 
 // @see android.media.cts.MediaRecorderTest.checkLocationInFile

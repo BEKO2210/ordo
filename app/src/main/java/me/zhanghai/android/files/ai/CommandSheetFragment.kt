@@ -963,7 +963,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                     }
                 }
                 snackbar.show()
-                dismiss()
+                // The operation runs on past the fragment's lifecycle: it may end after onSaveInstanceState.
+                if (parentFragmentManager.isStateSaved) dismissAllowingStateLoss() else dismiss()
             }
         }
     }
