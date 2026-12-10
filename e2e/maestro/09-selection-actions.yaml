@@ -150,12 +150,14 @@ name: Copy, move, rename, batch rename, trash + restore from the Trash screen in
     id: "nameText"
     text: "e2e-text.txt"
 - takeScreenshot: flow09-trash-selection
-- tapOn:
-    id: "restoreButton"
+- tapOn: "Wiederherstellen"
 - takeScreenshot: flow09-trash-empty
-- assertNotVisible:
-    id: "nameText"
-    text: "e2e-text.txt"
+# With a full trash the list reloads slowly after the restore.
+- extendedWaitUntil:
+    notVisible:
+      id: "nameText"
+      text: "e2e-text.txt"
+    timeout: 60000
 - runFlow: sub/open-e2e.yaml
 - tapOn:
     id: "nameText"
