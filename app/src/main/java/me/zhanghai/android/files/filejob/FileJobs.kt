@@ -585,7 +585,7 @@ private fun FileJob.showErrorDialog(
     negativeButtonText: CharSequence?,
     neutralButtonText: CharSequence?
 ): ErrorResult =
-    try {
+    prompts?.error(title, message, positiveButtonText, negativeButtonText, neutralButtonText) ?: try {
         runBlocking {
             suspendCoroutine { continuation ->
                 BackgroundActivityStarter.startActivity(
@@ -617,10 +617,23 @@ private fun FileJob.getReadOnlyFileStore(path: Path, exception: IOException): Po
     return if (fileStore.isReadOnly) fileStore else null
 }
 
-private class ErrorResult(
+internal class ErrorResult(
     val action: FileJobErrorAction,
     val isAll: Boolean
 )
+
+/** Answers a job's error and conflict questions in place of the dialogs; only tests set one (see [FileJob.prompts]). */
+internal interface FileJobPrompts {
+    fun error(
+        title: CharSequence,
+        message: CharSequence,
+        positiveButtonText: CharSequence?,
+        negativeButtonText: CharSequence?,
+        neutralButtonText: CharSequence?
+    ): ErrorResult
+
+    fun conflict(sourceFile: FileItem, targetFile: FileItem, type: CopyMoveType): ConflictResult
+}
 
 @Throws(IOException::class)
 private fun FileJob.showConflictDialog(
@@ -628,7 +641,7 @@ private fun FileJob.showConflictDialog(
     targetFile: FileItem,
     type: CopyMoveType
 ): ConflictResult =
-    try {
+    prompts?.conflict(sourceFile, targetFile, type) ?: try {
         runBlocking {
             suspendCoroutine { continuation ->
                 BackgroundActivityStarter.startActivity(
@@ -732,7 +745,7 @@ fun CopyMoveType.getResourceId(
         CopyMoveType.MOVE -> moveRes
     }
 
-private class ConflictResult(
+internal class ConflictResult(
     val action: FileJobConflictAction,
     val name: String?,
     val isAll: Boolean
@@ -957,7 +970,7 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
      * Extracting must stay inside [root]: neither ".." nor a symlink unpacked from the same archive may
      * send a later entry somewhere else ("zip slip"). Such entries are skipped.
      */
-    private fun Path.escapes(root: Path): Boolean {
+    internal fun Path.escapes(root: Path): Boolean {
         if (this == root) {
             return false
         }
@@ -977,14 +990,15 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
         return parentReal != rootReal && !parentReal.startsWith("$rootReal/")
     }
 
-    private fun getTargetPathForDuplicate(source: Path): Path {
+    internal fun getTargetPathForDuplicate(source: Path): Path {
         source.asByteStringListPath()
         val sourceFileName = source.fileNameByteString!!
         // We do want to follow symbolic links here.
         val countEndIndex = if (source.isDirectory()) {
             sourceFileName.length
         } else {
-            sourceFileName.asFileName().baseName.length
+            // A dot file like ".bashrc" has an empty base name: it is numbered whole, so it stays hidden.
+            sourceFileName.asFileName().baseName.length.takeIf { it > 0 } ?: sourceFileName.length
         }
         val countInfo = getDuplicateCountInfo(sourceFileName, countEndIndex)
         var i = countInfo.count + 1
@@ -3492,19 +3506,19 @@ private class RestoreEntrySink private constructor(
     }
 }
 
-private fun isCanonicallyInsideStorage(file: File, storageRoot: File): Boolean {
+internal fun isCanonicallyInsideStorage(file: File, storageRoot: File): Boolean {
     val canonicalRoot = storageRoot.canonicalFile
     return file.canonicalFile.path.startsWith("${canonicalRoot.path}${File.separator}")
 }
 
-private fun incrementRestoreCount(count: Int): Int {
+internal fun incrementRestoreCount(count: Int): Int {
     if (count == Int.MAX_VALUE) {
         throw ArithmeticException("Too many files in backup")
     }
     return count + 1
 }
 
-private fun addRestoreSize(size: Long, addedSize: Long): Long {
+internal fun addRestoreSize(size: Long, addedSize: Long): Long {
     if (addedSize < 0 || size > Long.MAX_VALUE - addedSize) {
         throw ArithmeticException("Backup size is too large")
     }

@@ -12,10 +12,11 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = "me/zhanghai/android/files/"
-# package (with subpackages) -> minimum line coverage in percent; measured 03.12.2026 on main after 1.0.1
+# package (with subpackages) -> minimum line coverage in percent; measured 03.12.2026 on main after 1.0.1,
+# trash, vault and backup on 09.12.2026 with the Robolectric screen tests, filejob with the Robolectric job runs
 BOUNDS = {
-    "ai": 54, "player": 48, "launcher": 26, "trash": 22, "viewer": 18, "vault": 17, "documents": 16,
-    "backup": 12, "provider/common": 12,
+    "ai": 54, "player": 48, "launcher": 26, "trash": 85, "viewer": 18, "vault": 88, "documents": 16,
+    "backup": 89, "provider/common": 12, "filejob": 60,
 }
 
 
