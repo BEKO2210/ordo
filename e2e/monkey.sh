@@ -194,8 +194,15 @@ for i in $(seq 1 "$KILLS"); do
     if [ -n "$old" ] && [ "$now" = "$old" ]; then fail "process death $i: am kill left pid $old"
     else pass "process death $i: the process was killed"; fi
     open_home
-    check "process death $i: home is back" wait_on home.HomeActivity 8
-    check "process death $i: home shows categories" ui has "Audio"
+    # Monkey taps through the settings and may turn "show home on start" off; Ordo then opens the file list,
+    # which is right. Ordo Dev is debuggable, so run-as reads the setting.
+    if a shell run-as "$PKG" cat "shared_prefs/${PKG}_preferences.xml" 2>/dev/null \
+        | grep -q 'name="key_show_home_on_start" value="false"'; then
+        check "process death $i: the file list is back (home on start is off)" wait_on filelist.FileListActivity 8
+    else
+        check "process death $i: home is back" wait_on home.HomeActivity 8
+        check "process death $i: home shows categories" ui has "Audio"
+    fi
 done
 no_anr() { ! pkg_in anr; }
 check "no Ordo crash in logcat -b crash" no_crash
