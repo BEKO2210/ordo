@@ -2,10 +2,18 @@ appId: com.beko2210.ordo.dev
 name: Archive create + extract (in-app and ExtractActivity), properties tabs
 ---
 - runFlow: sub/open-e2e.yaml
-# Properties: rows sorted by name, so the item menus are archive, audio, doc, image, text, video.
+# Properties: each item menu is found next to its name; an index shifts when a folder from another flow is left over.
 - tapOn:
     id: "menuButton"
-    index: 1
+    # The nearest menu below the previous name is this row's (e2e-audio.mp3).
+    below:
+      id: "nameText"
+      text: "e2e-archive.zip"
+# On a phone the item menu is longer than the screen; "Eigenschaften" sits below the fold. Swipe inside the
+# menu: a swipe in the screen centre misses a menu opened low and closes it.
+- swipe:
+    from: "Umbenennen"
+    direction: UP
 - tapOn: "Eigenschaften"
 - takeScreenshot: flow10-props-general
 - assertVisible: "Allgemein"
@@ -17,7 +25,15 @@ name: Archive create + extract (in-app and ExtractActivity), properties tabs
 - tapOn: "OK"
 - tapOn:
     id: "menuButton"
-    index: 3
+    # The nearest menu below the previous name is this row's (e2e-image.png).
+    below:
+      id: "nameText"
+      text: "e2e-doc.pdf"
+# On a phone the item menu is longer than the screen; "Eigenschaften" sits below the fold. Swipe inside the
+# menu: a swipe in the screen centre misses a menu opened low and closes it.
+- swipe:
+    from: "Umbenennen"
+    direction: UP
 - tapOn: "Eigenschaften"
 - tapOn: "Bild"
 - takeScreenshot: flow10-props-image
@@ -25,7 +41,15 @@ name: Archive create + extract (in-app and ExtractActivity), properties tabs
 - tapOn: "OK"
 - tapOn:
     id: "menuButton"
-    index: 5
+    # The nearest menu below the previous name is this row's (e2e-video.mp4).
+    below:
+      id: "nameText"
+      text: "e2e-text.txt"
+# On a phone the item menu is longer than the screen; "Eigenschaften" sits below the fold. Swipe inside the
+# menu: a swipe in the screen centre misses a menu opened low and closes it.
+- swipe:
+    from: "Umbenennen"
+    direction: UP
 - tapOn: "Eigenschaften"
 - tapOn: "Video"
 - takeScreenshot: flow10-props-video
@@ -65,9 +89,12 @@ name: Archive create + extract (in-app and ExtractActivity), properties tabs
 - takeScreenshot: flow10-extract-bar
 - tapOn:
     id: "action_paste"
-- assertVisible:
-    id: "nameText"
-    text: "e2e-archive"
+# Folders sort first; on a phone the list may stay scrolled below the new folder.
+- scrollUntilVisible:
+    element:
+      id: "nameText"
+      text: "e2e-archive"
+    direction: UP
 - tapOn:
     id: "nameText"
     text: "e2e-archive"

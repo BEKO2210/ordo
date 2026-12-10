@@ -72,9 +72,12 @@ name: File list view/sort, hidden toggle, breadcrumbs, speed dial new folder + f
 - takeScreenshot: flow08-new-folder-dialog
 - inputText: "e2e-neu-ordner"
 - tapOn: "OK"
-- assertVisible:
-    id: "nameText"
-    text: "e2e-neu-ordner"
+# Closing the keyboard on a phone leaves the list one row down, above the new folder.
+- scrollUntilVisible:
+    element:
+      id: "nameText"
+      text: "e2e-neu-ordner"
+    direction: UP
 - tapOn:
     id: "sd_main_fab"
 - tapOn: "Datei"
