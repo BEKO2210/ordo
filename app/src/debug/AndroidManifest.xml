@@ -26,5 +26,11 @@
             android:name="me.zhanghai.android.files.app.StrictModeProvider"
             android:authorities="${applicationId}.strictmode"
             android:exported="false" />
+
+        <!-- utils/device-coverage.sh: writes JaCoCo data in a -PdeviceCoverage build, does nothing otherwise. -->
+        <provider
+            android:name="me.zhanghai.android.files.app.CoverageDumpProvider"
+            android:authorities="${applicationId}.coverage_dump"
+            android:exported="false" />
     </application>
 </manifest>
