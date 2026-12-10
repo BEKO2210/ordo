@@ -55,7 +55,7 @@ class LegalTextsTest {
                 for (text in texts) {
                     // Line breaks become markup and links get wrapped, so compare plain sentences.
                     val firstSentence = text.replace("\\'", "'").substringBefore("\\n")
-                        .substringBefore("http").substringBefore("nullmesh").trim()
+                        .substringBefore("http").substringBefore("belkis.aslani@").trim()
                     assertTrue("$file lacks: $firstSentence", firstSentence in page)
                 }
             }

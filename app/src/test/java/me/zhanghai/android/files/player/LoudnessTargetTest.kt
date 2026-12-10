@@ -67,11 +67,8 @@ class LoudnessTargetTest {
         val limiter = TruePeakLimiter().apply { this.gainDb = gainDb }
         limiter.configure(AudioProcessor.AudioFormat(rate, channels, C.ENCODING_PCM_16BIT))
         limiter.flush()
-        val out = Array(channels) { ArrayList<Float>() }
-        fun drain() {
-            val output = limiter.output
-            while (output.hasRemaining()) for (c in 0 until channels) out[c] += output.getShort() / 32_768f
-        }
+        val out = Collector(channels, input[0].size)
+        fun drain() = out.drain(limiter.output)
         val frames = input[0].size
         var position = 0
         while (position < frames) {
@@ -87,7 +84,7 @@ class LoudnessTargetTest {
         }
         limiter.queueEndOfStream()
         drain()
-        return Array(channels) { out[it].toFloatArray() }
+        return out.result()
     }
 
     /**
@@ -207,18 +204,31 @@ class LoudnessTargetTest {
         val limiter = TruePeakLimiter().apply { armed = true }
         limiter.configure(AudioProcessor.AudioFormat(rate, channels, C.ENCODING_PCM_16BIT))
         limiter.flush()
-        val out = Array(channels) { ArrayList<Float>() }
+        val out = Collector(channels, input[0].size)
         val buffer = ByteBuffer.allocateDirect(input[0].size * 2 * channels).order(ByteOrder.nativeOrder())
         for (i in input[0].indices) for (c in 0 until channels) buffer.putShort((input[c][i] * 32_767).toInt().toShort())
         buffer.flip()
         limiter.queueInput(buffer)
-        fun drain() {
-            val output = limiter.output
-            while (output.hasRemaining()) for (c in 0 until channels) out[c] += output.getShort() / 32_768f
-        }
+        fun drain() = out.drain(limiter.output)
         drain()
         limiter.queueEndOfStream()
         drain()
-        return Array(channels) { out[it].toFloatArray() }
+        return out.result()
+    }
+
+    /** Limiter output per channel in plain float arrays; boxed ArrayList<Float> took ~300 MB for 8 channels × 30 s. */
+    private class Collector(private val channels: Int, capacity: Int) {
+        private val data = Array(channels) { FloatArray(capacity) }
+        private var size = 0
+
+        fun drain(output: ByteBuffer) {
+            while (output.hasRemaining()) {
+                if (size == data[0].size) for (c in 0 until channels) data[c] = data[c].copyOf(size * 2)
+                for (c in 0 until channels) data[c][size] = output.getShort() / 32_768f
+                size++
+            }
+        }
+
+        fun result(): Array<FloatArray> = Array(channels) { data[it].copyOf(size) }
     }
 }

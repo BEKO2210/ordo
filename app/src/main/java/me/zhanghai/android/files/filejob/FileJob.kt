@@ -24,6 +24,9 @@ abstract class FileJob {
     private val cleanupClaimed = AtomicBoolean()
     private val finishedNotified = AtomicBoolean()
 
+    /** Test seam: null in the app, where a dialog asks the user and the job waits for the answer. */
+    internal var prompts: FileJobPrompts? = null
+
     internal lateinit var service: FileJobService
         private set
 
