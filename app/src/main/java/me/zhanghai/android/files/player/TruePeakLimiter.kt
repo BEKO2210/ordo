@@ -51,6 +51,8 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
     // Per channel: the gained float samples and the untouched originals (bit-exact output at unity).
     private var samples = Array(2) { FloatArray(RING) }
     private var raw = Array(2) { ShortArray(RING) }
+    // Per channel: the largest |sample| of each BLOCK frames of the ring, a cheap upper bound for a window's peak.
+    private var blockMax = Array(2) { FloatArray(RING / BLOCK) }
     private val incoming = ShortArray(MAX_CHANNELS)
     private val segment = FloatArray(RING)
     private val required = FloatArray(RING)
@@ -59,6 +61,8 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
     private var lastHeld = 1f
     private var release = 0f
     private var tailOut = false
+    /** Which of [KERNELS] the detection needs at this rate, see [phasesFor]. */
+    private var phases = ALL_PHASES
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat =
         if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT && inputAudioFormat.channelCount in 1..MAX_CHANNELS) {
@@ -71,12 +75,14 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
         channels = inputAudioFormat.channelCount
         samples = Array(channels) { FloatArray(RING) }
         raw = Array(channels) { ShortArray(RING) }
+        blockMax = Array(channels) { FloatArray(RING / BLOCK) }
         segment.fill(0f)
         required.fill(1f)
         held.fill(1f)
         unity.fill(true)
         count = 0
         tailOut = false
+        phases = phasesFor(inputAudioFormat.sampleRate)
         lastHeld = 1f
         release = (1.0 - exp(-1.0 / (inputAudioFormat.sampleRate * RELEASE_SECONDS))).toFloat()
         inputGlide = (1.0 - exp(-1.0 / (inputAudioFormat.sampleRate * GAIN_SECONDS))).toFloat()
@@ -120,9 +126,13 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
             if (abs(inputGain - inputGainTarget) < 1e-5f) inputGain = inputGainTarget
         }
         unity[i] = inputGain == 1f
+        val block = i / BLOCK
+        val blockStart = i % BLOCK == 0
         for (c in 0 until channels) {
             raw[c][i] = incoming[c]
-            samples[c][i] = incoming[c] / PCM_SCALE * inputGain
+            val sample = incoming[c] / PCM_SCALE * inputGain
+            samples[c][i] = sample
+            blockMax[c][block] = if (blockStart) abs(sample) else maxOf(blockMax[c][block], abs(sample))
         }
         count++
         // Segment s (between frames s and s + 1) needs frames up to s + HALF = n.
@@ -136,11 +146,17 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
             for (c in 0 until channels) {
                 val channel = samples[c]
                 samplePeak = maxOf(samplePeak, abs(channel[si]))
-                if (!armedNow) continue
+                if (!armedNow || phases.isEmpty()) continue
+                // The blocks covering frames s - HALF + 1..n: at most a few, instead of TAPS samples.
                 var windowMax = 0f
-                for (j in 0 until TAPS) windowMax = maxOf(windowMax, abs(channel[((s - HALF + 1 + j) and MASK).toInt()]))
+                val maxima = blockMax[c]
+                var b = s - HALF + 1
+                while (b <= n) {
+                    windowMax = maxOf(windowMax, maxima[((b and MASK) / BLOCK).toInt()])
+                    b += BLOCK - (b and (BLOCK - 1).toLong())
+                }
                 if (windowMax * KERNEL_GAIN <= CEILING) continue
-                for (phase in 0 until 3) {
+                for (phase in phases) {
                     val kernel = KERNELS[phase]
                     var sum = 0f
                     for (j in 0 until TAPS) sum += channel[((s - HALF + 1 + j) and MASK).toInt()] * kernel[j]
@@ -196,6 +212,7 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
         /** Frames between input and output. */
         const val LATENCY = HALF + WINDOW - 1
         private const val RING = 128
+        private const val BLOCK = 16
         private const val MASK = (RING - 1).toLong()
         private const val RELEASE_SECONDS = 0.08
         private const val GAIN_SECONDS = 0.05
@@ -210,6 +227,21 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
                 val sinc = if (x == 0.0) 1.0 else sin(PI * x) / (PI * x)
                 (sinc * (0.5 + 0.5 * cos(PI * x / HALF))).toFloat()
             }
+        }
+
+        private val ALL_PHASES = intArrayOf(0, 1, 2)
+        private val MIDPOINT = intArrayOf(1)
+        private val NONE = IntArray(0)
+
+        /**
+         * BS.1770 oversamples a 48 kHz signal 4x, to a 192 kHz grid. A file at 96 kHz already has every second point
+         * of that grid, so only the midpoint is missing; at 176.4 kHz and up the samples are the grid. Checking all
+         * three points there cost 2-4 times the work of 48 kHz and fell behind real time after a seek (#272).
+         */
+        internal fun phasesFor(sampleRate: Int): IntArray = when {
+            sampleRate >= 176_400 -> NONE
+            sampleRate >= 88_200 -> MIDPOINT
+            else -> ALL_PHASES
         }
 
         /** The largest sum of |kernel| over the phases: a point between samples is at most this times the window peak. */
