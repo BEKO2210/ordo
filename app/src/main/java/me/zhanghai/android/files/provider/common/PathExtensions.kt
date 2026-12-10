@@ -9,6 +9,7 @@ import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.AccessMode
 import java8.nio.file.CopyOption
 import java8.nio.file.DirectoryStream
+import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileStore
 import java8.nio.file.Files
 import java8.nio.file.LinkOption
@@ -59,8 +60,21 @@ fun Path.createDirectory(vararg attributes: FileAttribute<*>): Path =
     Files.createDirectory(this, *attributes)
 
 @Throws(IOException::class)
-fun Path.createDirectories(vararg attributes: FileAttribute<*>): Path =
-    Files.createDirectories(this, *attributes)
+fun Path.createDirectories(vararg attributes: FileAttribute<*>): Path {
+    // Not Files.createDirectories(): it walks the missing part with Path.iterator(), which CovariantPath refuses.
+    if (isDirectory()) {
+        return this
+    }
+    parent?.createDirectories(*attributes)
+    try {
+        createDirectory(*attributes)
+    } catch (e: FileAlreadyExistsException) {
+        if (!isDirectory()) {
+            throw e
+        }
+    }
+    return this
+}
 
 @Throws(IOException::class)
 fun Path.createFile(vararg attributes: FileAttribute<*>): Path =

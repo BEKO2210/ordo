@@ -85,11 +85,10 @@ abstract class AbstractWatchKey<K : AbstractWatchKey<K, P>, P : Path>(
     }
 
     override fun cancel() {
-        synchronized(lock) {
-            if (isValid) {
-                @Suppress("UNCHECKED_CAST")
-                watchService.cancel(this as K)
-            }
+        // Not under lock: the service waits for its poller thread, which needs the lock in setInvalid().
+        if (isValid()) {
+            @Suppress("UNCHECKED_CAST")
+            watchService.cancel(this as K)
         }
     }
 

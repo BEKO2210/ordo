@@ -7,7 +7,6 @@ package me.zhanghai.android.files.filejob
 
 import java.io.File
 import org.junit.Assert.assertEquals
-import org.junit.Ignore
 import org.junit.Test
 
 /** A name that is taken in the target: every answer the conflict dialog offers, once and "for all". */
@@ -186,10 +185,6 @@ class ConflictFileJobTest : FileJobTestBase() {
         )
     }
 
-    @Ignore(
-        "bug: a folder renamed in the conflict dialog is created empty; its content still goes to the original " +
-            "name (merged into the folder the user did not want to merge with), see copyRecursively/moveRecursively"
-    )
     @Test
     fun renamingAFolderPutsItsContentIntoTheRenamedFolder() {
         file("target/album/x.txt", "x")
@@ -206,10 +201,6 @@ class ConflictFileJobTest : FileJobTestBase() {
         )
     }
 
-    @Ignore(
-        "bug: a folder renamed in the conflict dialog is created empty; its content still goes to the original " +
-            "name (merged into the folder the user did not want to merge with), see copyRecursively/moveRecursively"
-    )
     @Test
     fun movingARenamedFolderPutsItsContentIntoTheRenamedFolder() {
         file("target/album/x.txt", "x")

@@ -922,27 +922,30 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
         transferInfo: TransferInfo,
         actionAllInfo: ActionAllInfo
     ) {
+        val directoryTargets = DirectoryTargets(source, target)
         Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
                 directory: Path,
                 attributes: BasicFileAttributes
             ): FileVisitResult {
-                val directoryInTarget = target.resolveForeign(source.relativize(directory))
-                if (isExtract && directoryInTarget.escapes(target)) {
+                val directoryInTarget = directoryTargets.of(directory)
+                if (isExtract && directoryInTarget.escapes(directoryTargets.root)) {
                     return FileVisitResult.SKIP_SUBTREE
                 }
+                var finalTarget = directoryInTarget
                 val copied = copy(
                     directory, directoryInTarget, isExtract, transferInfo, actionAllInfo
-                )
+                ) { finalTarget = it }
+                directoryTargets[directory] = finalTarget
                 throwIfInterrupted()
                 return if (copied) FileVisitResult.CONTINUE else FileVisitResult.SKIP_SUBTREE
             }
 
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                val fileInTarget = target.resolveForeign(source.relativize(file))
-                if (isExtract && fileInTarget.escapes(target)) {
+                val fileInTarget = directoryTargets.of(file)
+                if (isExtract && fileInTarget.escapes(directoryTargets.root)) {
                     return FileVisitResult.CONTINUE
                 }
                 // On network targets a link's effect cannot be checked, so links from archives are not created.
@@ -1079,11 +1082,12 @@ private fun FileJob.copy(
     target: Path,
     isExtract: Boolean,
     transferInfo: TransferInfo,
-    actionAllInfo: ActionAllInfo
+    actionAllInfo: ActionAllInfo,
+    onRenamed: (Path) -> Unit = {}
 ): Boolean =
     copyOrMove(
         source, target, if (isExtract) CopyMoveType.EXTRACT else CopyMoveType.COPY, true, false,
-        transferInfo, actionAllInfo
+        transferInfo, actionAllInfo, onRenamed
     )
 
 class CreateFileJob(private val path: Path, private val createDirectory: Boolean) : FileJob() {
@@ -1367,13 +1371,14 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
     ) {
         val createdDirectories = mutableSetOf<String>()
         val retainedDirectories = mutableSetOf<String>()
+        val directoryTargets = DirectoryTargets(source, target)
         Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
                 directory: Path,
                 attributes: BasicFileAttributes
             ): FileVisitResult {
-                val directoryInTarget = target.resolveForeign(source.relativize(directory))
+                val directoryInTarget = directoryTargets.of(directory)
                 try {
                     moveAtomically(directory, directoryInTarget)
                     throwIfInterrupted()
@@ -1385,7 +1390,11 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 }
                 // False when the target directory already existed: the walk then merges and must not take its colour.
                 val creating = !directoryInTarget.exists(LinkOption.NOFOLLOW_LINKS)
-                val copied = copyForMove(directory, directoryInTarget, transferInfo, actionAllInfo)
+                var finalTarget = directoryInTarget
+                val copied = copyForMove(directory, directoryInTarget, transferInfo, actionAllInfo) {
+                    finalTarget = it
+                }
+                directoryTargets[directory] = finalTarget
                 if (copied && creating) createdDirectories += directory.toString()
                 if (!copied) retainDirectoryAndParents(directory, source, retainedDirectories)
                 throwIfInterrupted()
@@ -1394,7 +1403,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
 
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                val fileInTarget = target.resolveForeign(source.relativize(file))
+                val fileInTarget = directoryTargets.of(file)
                 try {
                     moveAtomically(file, fileInTarget)
                     throwIfInterrupted()
@@ -1425,7 +1434,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                     throw exception
                 }
                 if (shouldDeleteMovedDirectory(directory, retainedDirectories)) {
-                    val directoryInTarget = target.resolveForeign(source.relativize(directory))
+                    val directoryInTarget = directoryTargets.of(directory)
                     delete(
                         directory, null, actionAllInfo, directoryInTarget,
                         targetCreated = directory.toString() in createdDirectories
@@ -1436,6 +1445,22 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
             }
         })
     }
+}
+
+/** Where each folder of a walk went, so a folder renamed in the conflict dialog takes its content along. */
+private class DirectoryTargets(private val source: Path, private val target: Path) {
+    private val targets = mutableMapOf<Path, Path>()
+
+    val root: Path
+        get() = targets[source] ?: target
+
+    operator fun set(directory: Path, directoryInTarget: Path) {
+        targets[directory] = directoryInTarget
+    }
+
+    fun of(path: Path): Path =
+        targets[path] ?: targets[path.parent]?.resolveForeign(path.fileName)
+            ?: target.resolveForeign(source.relativize(path))
 }
 
 internal fun shouldDeleteMovedDirectory(directory: Path, retainedDirectories: Set<String>): Boolean =
@@ -1459,8 +1484,9 @@ private fun FileJob.copyForMove(
     source: Path,
     target: Path,
     transferInfo: TransferInfo,
-    actionAllInfo: ActionAllInfo
-): Boolean = copyOrMove(source, target, CopyMoveType.MOVE, true, true, transferInfo, actionAllInfo)
+    actionAllInfo: ActionAllInfo,
+    onRenamed: (Path) -> Unit = {}
+): Boolean = copyOrMove(source, target, CopyMoveType.MOVE, true, true, transferInfo, actionAllInfo, onRenamed)
 
 @Throws(IOException::class)
 private fun FileJob.moveAtomically(source: Path, target: Path) {
@@ -1488,7 +1514,8 @@ private fun FileJob.copyOrMove(
     useCopy: Boolean,
     copyAttributes: Boolean,
     transferInfo: TransferInfo,
-    actionAllInfo: ActionAllInfo
+    actionAllInfo: ActionAllInfo,
+    onRenamed: (Path) -> Unit = {}
 ): Boolean {
     val targetParent = target.parent
     if (targetParent.startsWith(source)) {
@@ -1655,6 +1682,7 @@ private fun FileJob.copyOrMove(
                 }
                 FileJobConflictAction.RENAME -> {
                     target = target.resolveSibling(result.name)
+                    onRenamed(target)
                     retry = true
                     continue
                 }

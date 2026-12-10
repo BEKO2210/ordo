@@ -53,7 +53,7 @@ class LocalWatchService : AbstractWatchService<LocalWatchKey>() {
     }
 
     override fun cancel(key: LocalWatchKey) {
-        synchronized(keys) { keys.remove(key.watchable())!! }
+        synchronized(keys) { keys.remove(key.watchable()) }
     }
 
     @Throws(IOException::class)

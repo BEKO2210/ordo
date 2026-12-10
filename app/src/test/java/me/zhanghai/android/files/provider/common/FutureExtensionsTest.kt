@@ -11,7 +11,6 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.*
-import org.junit.Ignore
 import org.junit.Test
 
 class FutureExtensionsTest {
@@ -43,7 +42,6 @@ class FutureExtensionsTest {
         assertTrue(cancelled.isCancelled)
     }
 
-    @Ignore("bug: timed Deferred future ignores a false latch await result")
     @Test fun deferredFutureTimesOutWhenIncomplete() {
         assertThrows(TimeoutException::class.java) {
             CompletableDeferred<String>().asFuture().get(1, TimeUnit.MILLISECONDS)

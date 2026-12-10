@@ -17,9 +17,6 @@ import org.junit.rules.TemporaryFolder
 class PollingWatchServiceMoreTest {
     @get:Rule val folder = TemporaryFolder()
 
-    // AbstractWatchKey.cancel() holds the key lock while PollingWatchService.cancel() joins the
-    // poller, and the poller needs that lock in setInvalid(): cancel() never returns.
-    @org.junit.Ignore("bug: cancelling a polling watch key deadlocks")
     @Test(timeout = 10_000) fun repeatedRegistrationReturnsOneKeyAndCancelInvalidatesIt() {
         val service = PollingWatchService()
         try {
