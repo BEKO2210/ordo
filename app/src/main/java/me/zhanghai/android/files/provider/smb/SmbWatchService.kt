@@ -65,7 +65,7 @@ internal class SmbWatchService : AbstractWatchService<SmbWatchKey>() {
     }
 
     override fun cancel(key: SmbWatchKey) {
-        val notifier = synchronized(notifiers) { notifiers.remove(key.watchable())!! }
+        val notifier = synchronized(notifiers) { notifiers.remove(key.watchable()) } ?: return
         notifier.interrupt()
         try {
             notifier.join()

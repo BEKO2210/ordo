@@ -26,7 +26,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 
 /**
@@ -112,10 +111,6 @@ class RestoreFileJobTest : FileJobTestBase() {
         assertEquals(emptyList<Any>(), Vault.store.entries())
     }
 
-    @Ignore(
-        "bug: Path.createDirectories() needs Path.iterator(), which every app path (CovariantPath) refuses with " +
-            "UnsupportedOperationException, so restoring into a folder whose parent is gone too fails with a toast"
-    )
     @Test
     fun restoreFromVaultRecreatesSeveralMissingFolders() {
         val entry = Vault.store.add(File(folder.root, "docs/trip/day 1/a.txt").path, "a".byteInputStream())
@@ -125,7 +120,6 @@ class RestoreFileJobTest : FileJobTestBase() {
         assertEquals("a", File(folder.root, "docs/trip/day 1/a.txt").readText())
     }
 
-    @Ignore("bug: as restoreFromVaultRecreatesSeveralMissingFolders, Path.createDirectories() is unsupported")
     @Test
     fun restoreFromTrashRecreatesSeveralMissingFolders() {
         val entry = TrashEntry("1-a", folder.root.path, File(folder.root, "docs/trip/day 1/a.txt").path, 1).also {

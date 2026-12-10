@@ -13,7 +13,6 @@ import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
 import org.junit.Assert.*
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -40,9 +39,6 @@ class PathExtensionsTest {
         assertFalse(file.isHidden)
     }
 
-    // Files.createDirectories walks the missing part with Path.iterator(), which CovariantPath
-    // does not support, so a chain of more than one missing folder fails on every provider.
-    @Ignore("bug: createDirectories with two or more missing levels throws UnsupportedOperationException")
     @Test fun createDirectoriesCreatesEveryMissingLevel() {
         val directory = path("a/b/c").createDirectories()
         assertTrue(directory.isDirectory())

@@ -9,7 +9,6 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.InvalidMarkException
 import org.junit.Assert.*
-import org.junit.Ignore
 import org.junit.Test
 
 class ByteBufferInputStreamMoreTest {
@@ -34,7 +33,6 @@ class ByteBufferInputStreamMoreTest {
         assertThrows(IOException::class.java) { stream.reset() }
     }
 
-    @Ignore("bug: Long skip length is narrowed to Int before clamping to remaining bytes")
     @Test fun skipLongMaxValueClampsToRemainingBytes() {
         val stream = ByteBufferInputStream(ByteBuffer.wrap(byteArrayOf(1, 2, 3)))
         assertEquals(3L, stream.skip(Long.MAX_VALUE))
