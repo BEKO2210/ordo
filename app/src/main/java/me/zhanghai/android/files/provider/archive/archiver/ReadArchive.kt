@@ -202,9 +202,19 @@ class ReadArchive : Closeable {
     @Throws(ArchiveException::class)
     fun newDataInputStream(): InputStream = DataInputStream()
 
+    // libarchive aborts the whole process on a second readFree or on readData after it, so free once and refuse
+    // reads afterwards; a search cancelled on another thread may close while a read is running.
+    private var isClosed = false
+
     @Throws(ArchiveException::class)
     override fun close() {
-        Archive.readFree(archive)
+        synchronized(this) {
+            if (isClosed) {
+                return
+            }
+            isClosed = true
+            Archive.readFree(archive)
+        }
     }
 
     class Entry(
@@ -238,7 +248,8 @@ class ReadArchive : Closeable {
 
         @Throws(IOException::class)
         override fun read(b: ByteArray, off: Int, len: Int): Int {
-            val buffer = ByteBuffer.wrap(b, off, len)
+            // slice(): clear() in read() would otherwise reset the window to the whole array and ignore off.
+            val buffer = ByteBuffer.wrap(b, off, len).slice()
             read(buffer)
             return if (buffer.hasRemaining()) buffer.remaining() else -1
         }
@@ -246,7 +257,12 @@ class ReadArchive : Closeable {
         @Throws(IOException::class)
         private fun read(buffer: ByteBuffer) {
             buffer.clear()
-            Archive.readData(archive, buffer)
+            synchronized(this@ReadArchive) {
+                if (isClosed) {
+                    throw IOException("Archive is closed")
+                }
+                Archive.readData(archive, buffer)
+            }
             buffer.flip()
         }
     }
