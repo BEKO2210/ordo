@@ -60,15 +60,19 @@ class KlangAudioProcessor(
     private var limiterGain = 1f
     private var release = 0f
 
-    override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat =
-        if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT && inputAudioFormat.channelCount == 2) {
+    override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
+        // A format this processor skips (5.1) must not keep the last track's flag: it arms the limiter (#272).
+        processing = false
+        return if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT && inputAudioFormat.channelCount == 2) {
             inputAudioFormat
         } else {
             AudioProcessor.AudioFormat.NOT_SET
         }
+    }
 
     // A flush (seek, new format) starts from silence, and a new format may bring a new sample rate.
     override fun onFlush() {
+        processing = false
         val sampleRate = inputAudioFormat.sampleRate.takeIf { it > 0 } ?: DEFAULT_SAMPLE_RATE
         stages.forEach { it.flush(sampleRate) }
         release = (1.0 - exp(-1.0 / (sampleRate * RELEASE_SECONDS))).toFloat()
