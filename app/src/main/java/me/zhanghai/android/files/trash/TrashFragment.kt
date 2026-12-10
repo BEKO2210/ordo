@@ -16,19 +16,29 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.core.view.setPadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import coil.dispose
+import coil.load
+import coil.transform.RoundedCornersTransformation
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TrashFragmentBinding
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
+import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.file.iconRes
+import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
 
 class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listener {
@@ -175,16 +185,29 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
             val item = items[position]
             val context = holder.binding.root.context
             val entry = item.entry
-            holder.binding.iconImage.setImageResource(
-                if (item.isDirectory) {
-                    R.drawable.directory_icon_white_24dp
-                } else {
-                    R.drawable.file_icon_white_24dp
+            val mimeType = MimeType.guessFromPath(entry.name)
+            holder.binding.iconImage.apply {
+                dispose()
+                setPadding(holder.iconPadding)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setImageResource(
+                    if (item.isDirectory) R.drawable.directory_icon_white_24dp else mimeType.iconRes
+                )
+                bindFolderIcon(Paths.get(entry.file.path), item.isDirectory, holder.themeTint)
+                // Photos look alike by name; the picture itself tells them apart (#277).
+                if (!item.isDirectory && mimeType.isImage) {
+                    load(entry.file) {
+                        placeholder(mimeType.iconRes)
+                        error(mimeType.iconRes)
+                        transformations(RoundedCornersTransformation(context.dpToDimensionPixelSize(8f).toFloat()))
+                        listener(onSuccess = { _, _ ->
+                            setPadding(0)
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                            imageTintList = null
+                        })
+                    }
                 }
-            )
-            holder.binding.iconImage.bindFolderIcon(
-                Paths.get(entry.file.path), item.isDirectory, holder.themeTint
-            )
+            }
             holder.binding.nameText.text = entry.name
             val deletedAt = DateUtils.formatDateTime(
                 context, entry.deletedAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NUMERIC_DATE
@@ -209,6 +232,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
         inner class ViewHolder(val binding: CheckableFileItemBinding) :
             RecyclerView.ViewHolder(binding.root) {
             val themeTint = binding.iconImage.imageTintList
+            val iconPadding = binding.iconImage.paddingTop
         }
     }
 }
