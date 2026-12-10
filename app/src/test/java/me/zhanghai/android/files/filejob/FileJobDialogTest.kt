@@ -186,6 +186,55 @@ class FileJobDialogTest {
     }
 
     @Test
+    fun errorDialogKeepsTheAllCheckWhenRecreatedAndAnswersOnceWhenClosed() {
+        val intent = FileJobErrorDialogActivity::class.createIntent().putArgs(
+            FileJobErrorDialogFragment.Args(
+                "Title", "Message", null, true, "Retry", "Skip", "Cancel"
+            ) { action, all -> answers += listOf(action, all) }
+        )
+        val controller = Robolectric.buildActivity(FileJobErrorDialogActivity::class.java, intent).setup()
+        idle()
+        (ShadowDialog.getLatestDialog() as AlertDialog).check().isChecked = true
+
+        controller.recreate()
+        idle()
+        assertTrue((ShadowDialog.getLatestDialog() as AlertDialog).check().isChecked)
+        assertEquals(emptyList<Any>(), answers)
+
+        // Leaving without a button (e.g. the task is removed) still lets the waiting job go on.
+        controller.get().finish()
+        controller.pause().stop().destroy()
+        idle()
+        assertEquals(listOf(listOf(FileJobErrorAction.CANCELED, false)), answers)
+    }
+
+    @Test
+    fun conflictDialogKeepsTheAllCheckWhenRecreatedAndAnswersOnceWhenClosed() {
+        val intent = FileJobConflictDialogActivity::class.createIntent().putArgs(
+            FileJobConflictDialogFragment.Args(
+                item("src/a.txt", false), item("target/a.txt", false), CopyMoveType.COPY
+            ) { action, name, all -> answers += listOf(action, name, all) }
+        )
+        val controller = Robolectric.buildActivity(FileJobConflictDialogActivity::class.java, intent).setup()
+        idle()
+        (ShadowDialog.getLatestDialog() as AlertDialog).apply {
+            check().isChecked = true
+            // "New name" opens the name field.
+            findViewById<View>(R.id.showNameLayout)!!.performClick()
+            assertEquals(View.VISIBLE, findViewById<View>(R.id.nameLayout)!!.visibility)
+        }
+
+        controller.recreate()
+        idle()
+        assertTrue((ShadowDialog.getLatestDialog() as AlertDialog).check().isChecked)
+
+        controller.get().finish()
+        controller.pause().stop().destroy()
+        idle()
+        assertEquals(listOf(listOf(FileJobConflictAction.CANCELED, null, false)), answers)
+    }
+
+    @Test
     fun cancelAndDismissAreDifferentAnswers() {
         conflictDialog(item("src/a.txt", false), item("target/a.txt", false))
             .click(DialogInterface.BUTTON_NEUTRAL)
