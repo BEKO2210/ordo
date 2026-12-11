@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
-Fortschritt: `▓▓▓▓░ 12/15`
+Fortschritt: `▓▓▓▓░ 14/15`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
@@ -34,7 +34,7 @@ Issues:
 - [\#303 Video: media keys \(headset pause\) do not reach the playing video](https://github.com/BEKO2210/ordo/issues/303) · offen
 - [\#307 Screenshots from the device tests feed README and roadmap automatically](https://github.com/BEKO2210/ordo/issues/307) · geschlossen
 - [\#315 Home: let users hide categories they do not want to see](https://github.com/BEKO2210/ordo/issues/315) · geschlossen · `enhancement`
-- [\#328 README pictures: the launcher shot shows other apps installed on the emulator](https://github.com/BEKO2210/ordo/issues/328) · offen
+- [\#328 README pictures: the launcher shot shows other apps installed on the emulator](https://github.com/BEKO2210/ordo/issues/328) · geschlossen
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
@@ -189,7 +189,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.7
 
-- Keine zusammengeführten Pull Requests.
+- [\#329 README pictures: launcher shot shows only Ordo's icons](https://github.com/BEKO2210/ordo/pull/329)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
