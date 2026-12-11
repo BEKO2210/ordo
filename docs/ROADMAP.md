@@ -10,31 +10,14 @@ Stand der neuesten Quelldaten: **2026-12-11**.
 
 [v1\.0\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.0.7) – Ordo 1\.0\.7 (2026-12-11)
 
-## Nächster Meilenstein: [1\.0\.7](https://github.com/BEKO2210/ordo/milestone/1)
-
-Fortschritt: `▓▓▓▓▓ 3/3`
-
-Fixes since 1.0.6; release blocker: opening files inside archives
-
-Offene Issues:
-- Keine.
-
-## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
+## Nächster Meilenstein: [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
 Fortschritt: `▓▓▓▓░ 14/16`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
-Issues:
-- [\#294 Music: gapless FLAC and MP3 parts leave a gap with Klang off](https://github.com/BEKO2210/ordo/issues/294) · geschlossen
-- [\#295 Klang: 5\.1 at 48 kHz with loudness levelling still runs the full true\-peak detection](https://github.com/BEKO2210/ordo/issues/295) · geschlossen
-- [\#296 Trash: video thumbnails](https://github.com/BEKO2210/ordo/issues/296) · geschlossen
-- [\#297 AI commands: two known rule errors in CommandRules](https://github.com/BEKO2210/ordo/issues/297) · geschlossen
-- [\#301 Archive: WriteArchive\.DataOutputStream\.write\(Int\) drops the byte](https://github.com/BEKO2210/ordo/issues/301) · geschlossen
+Offene Issues:
 - [\#303 Video: media keys \(headset pause\) do not reach the playing video](https://github.com/BEKO2210/ordo/issues/303) · offen
-- [\#307 Screenshots from the device tests feed README and roadmap automatically](https://github.com/BEKO2210/ordo/issues/307) · geschlossen
-- [\#315 Home: let users hide categories they do not want to see](https://github.com/BEKO2210/ordo/issues/315) · geschlossen · `enhancement`
-- [\#328 README pictures: the launcher shot shows other apps installed on the emulator](https://github.com/BEKO2210/ordo/issues/328) · geschlossen
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
