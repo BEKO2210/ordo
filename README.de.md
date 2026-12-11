@@ -53,7 +53,7 @@ Aktuelle Version 1.0.6 · [Release v1.0.6](https://github.com/BEKO2210/ordo/rele
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
-Was als Nächstes kommt, steht in der [lebenden Roadmap](docs/ROADMAP-LIVE.md): Jedes Ziel hat einen Prüfbefehl und schließt sich selbst. Die Recherche hinter Musik- und Video-Player und dem geplanten PDF-Leser und den Editoren steht in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md).
+Was als Nächstes kommt, steht in der [aus GitHub erzeugten Roadmap](docs/ROADMAP.md). Die Recherche hinter Musik- und Video-Player und dem geplanten PDF-Leser und den Editoren steht in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md).
 
 ## Ein Rundgang durch Ordo
 

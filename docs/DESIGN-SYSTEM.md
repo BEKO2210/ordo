@@ -133,8 +133,7 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 - Die übrigen 25 Layouts (Dialoge wie Ordner anlegen, Umbenennen, Archiv, Rechte; Server-Formulare SMB/SFTP/FTP/WebDAV;
   Begrüßung, Brotkrumen, Auswahlleiste, Texteditor, Rechtliches) nehmen die Reihe nach Rolle: 4/6 → 5, 12 → 13,
   16 → 13 senkrecht und 21 waagrecht, 20/24 → 21, 28/32 → 34.
-- Damit steht in `res/layout/` kein Abstand mehr außerhalb der Reihe; die Prüfung der lebenden Roadmap
-  (`utils/roadmap.sh`, Ziel „Goldener Schnitt“) sucht genau danach.
+- Damit stand bei der Umstellung in `res/layout/` kein Abstand mehr außerhalb der Reihe.
 
 ### Musik-Player und Klang-Blatt (auf die gemeinsamen Ressourcen umgestellt)
 
