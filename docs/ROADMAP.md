@@ -12,11 +12,20 @@ Stand der neuesten Quelldaten: **2026-12-11**.
 
 ## Nächster Meilenstein: [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
-Fortschritt: `▓▓▓▓░ 14/16`
+Fortschritt: `▓▓▓▓░ 14/15`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
 Offene Issues:
+- Keine.
+
+## [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
+
+Fortschritt: `░░░░░ 0/1`
+
+Small fixes after 1.0.8
+
+Issues:
 - [\#303 Video: media keys \(headset pause\) do not reach the playing video](https://github.com/BEKO2210/ordo/issues/303) · offen
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
