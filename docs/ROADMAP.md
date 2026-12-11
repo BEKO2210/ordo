@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
-Fortschritt: `░░░░░ 1/8`
+Fortschritt: `░░░░░ 1/9`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
