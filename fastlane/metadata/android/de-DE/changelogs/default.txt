@@ -1,11 +1,9 @@
-Ordo 1.0.7:
-• Absturz bei der Suche in Archiven behoben
-• Dateien in einer ZIP öffnen wieder in Ordos eigenen Betrachtern
-• Musik: Hi-Res- und 5.1-Dateien spielen mit Klang nach dem Spulen weiter
-• Papierkorb: Fotos zeigen Vorschaubilder, jede Datei ihr Symbol
-• Umbenennen im Konflikt-Dialog behält den Ordnerinhalt
-• Wiederherstellen in gelöschte Ordner klappt wieder
+Ordo 1.0.8:
+• Startseite: Kacheln, die du nicht brauchst, lassen sich in den Einstellungen ausblenden
+• Papierkorb: Videos zeigen Vorschaubilder
+• Archive: Dateien kommen vollständig ins Archiv
+• KI-Befehle: „das neueste“ und Suchwörter werden zuverlässiger erkannt
 
 Bisher:
+1.0.7: Archiv-Suche, ZIP-Dateien in Ordos Betrachtern, Papierkorb-Vorschauen.
 1.0.6: Absturzkorrekturen, schnellerer Start.
-1.0.5: Ordner zusammenführen, Mehrere umbenennen, PDF-Korrekturen.
