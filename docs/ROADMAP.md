@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
-Fortschritt: `░░░░░ 0/6`
+Fortschritt: `░░░░░ 0/7`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
@@ -32,6 +32,7 @@ Issues:
 - [\#297 AI commands: two known rule errors in CommandRules](https://github.com/BEKO2210/ordo/issues/297) · offen
 - [\#301 Archive: WriteArchive\.DataOutputStream\.write\(Int\) drops the byte](https://github.com/BEKO2210/ordo/issues/301) · offen
 - [\#303 Video: media keys \(headset pause\) do not reach the playing video](https://github.com/BEKO2210/ordo/issues/303) · offen
+- [\#307 Screenshots from the device tests feed README and roadmap automatically](https://github.com/BEKO2210/ordo/issues/307) · offen
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
