@@ -162,6 +162,30 @@
         <item>subtle</item>
         <item>off</item>
     </string-array>
+    <string name="pref_key_home_hidden_tiles">key_home_hidden_tiles</string>
+    <!-- HomeTiles.KEYS: the home category names, then the apps and trash tiles. -->
+    <string-array name="pref_entry_values_home_tiles">
+        <item>IMAGES</item>
+        <item>VIDEOS</item>
+        <item>AUDIO</item>
+        <item>DOCUMENTS</item>
+        <item>DOWNLOADS</item>
+        <item>APKS</item>
+        <item>ARCHIVES</item>
+        <item>APPS</item>
+        <item>TRASH</item>
+    </string-array>
+    <string-array name="settings_home_tiles_entries">
+        <item>@string/home_category_images</item>
+        <item>@string/home_category_videos</item>
+        <item>@string/home_category_audio</item>
+        <item>@string/home_category_documents</item>
+        <item>@string/home_category_downloads</item>
+        <item>@string/home_category_apks</item>
+        <item>@string/home_category_archives</item>
+        <item>@string/navigation_apps</item>
+        <item>@string/navigation_trash</item>
+    </string-array>
     <string name="pref_key_home_header_position">key_home_header_position</string>
     <string name="pref_default_value_home_header_position">top</string>
     <string-array name="pref_entry_values_home_header_position">

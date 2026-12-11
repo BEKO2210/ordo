@@ -50,6 +50,9 @@
         <item>粉紅色</item>
     </string-array>
     <string name="settings_home_header_position_title">首頁搜尋欄</string>
+    <string name="settings_home_hidden_tiles_title">在首頁上隱藏</string>
+    <string name="settings_home_hidden_tiles_none">顯示所有類別</string>
+    <string name="settings_home_hidden_tiles_keep_one">首頁上至少保留一個類別</string>
     <string-array name="settings_home_header_position_entries">
         <item>頂部</item>
         <item>底部——拇指易於觸及</item>

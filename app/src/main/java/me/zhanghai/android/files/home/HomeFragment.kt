@@ -241,6 +241,9 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             updateRecentEmpty()
             updateMenu()
         }
+        Settings.HOME_HIDDEN_TILES.observe(viewLifecycleOwner) {
+            viewModel.state.value?.let { state -> tileAdapter.items = createTiles(state) }
+        }
         Settings.HOME_SHOW_QUICK_ACCESS.observe(viewLifecycleOwner) {
             binding.quickAccessTitle.isVisible = it
             binding.quickAccessList.isVisible = it
@@ -567,23 +570,24 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 context.getQuantityString(R.plurals.home_category_summary, count, count, sizeText)
             }
         }
-        val categoryTiles = state.categories.map { summary ->
+        val hidden = Settings.HOME_HIDDEN_TILES.valueCompat
+        val categoryTiles = state.categories.filter { it.category.name !in hidden }.map { summary ->
             HomeTile(
                 summary.category.iconRes, summary.category.titleRes, summary.category.colorRes,
                 summary(summary.count.toInt(), summary.size)
             ) { startActivity(FileListActivity.createCategoryIntent(summary.category)) }
         }
-        return categoryTiles + listOf(
+        return categoryTiles + listOfNotNull(
             HomeTile(
                 R.drawable.apps_icon_white_24dp, R.string.navigation_apps, R.color.home_apps,
                 state.appCount?.let {
                     context.getQuantityString(R.plurals.home_apps_summary, it, it)
                 }
-            ) { startActivity(Intent(context, AppsActivity::class.java)) },
+            ) { startActivity(Intent(context, AppsActivity::class.java)) }.takeIf { HomeTiles.APPS !in hidden },
             HomeTile(
                 R.drawable.delete_icon_white_24dp, R.string.navigation_trash, R.color.home_trash,
                 state.trashCount?.let { summary(it, state.trashSize) }
-            ) { startActivity(Intent(context, TrashActivity::class.java)) }
+            ) { startActivity(Intent(context, TrashActivity::class.java)) }.takeIf { HomeTiles.TRASH !in hidden }
         )
     }
 
