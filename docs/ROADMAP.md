@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-11**.
 
 ## Aktuelle Version
 
-[v1\.0\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.0.6) – Ordo 1\.0\.6 (2026-12-09)
+[v1\.0\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.0.7) – Ordo 1\.0\.7 (2026-12-11)
 
 ## Nächster Meilenstein: [1\.0\.7](https://github.com/BEKO2210/ordo/milestone/1)
 
@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
-Fortschritt: `▓▓▓▓░ 12/14`
+Fortschritt: `▓▓▓▓░ 12/15`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
@@ -128,6 +128,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.0\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.0.7) (2026-12-11) – Ordo 1\.0\.7: \*\*Ordo 1\.0\.7\*\* – a fix update for archives, music and the trash\.
 - [v1\.0\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.0.6) (2026-12-09) – Ordo 1\.0\.6: \*\*Ordo 1\.0\.6\*\* – a stability update: crashes found by long random\-input runs fixed, plus visual polish\.
 - [v1\.0\.5](https://github.com/BEKO2210/ordo/releases/tag/v1.0.5) (2026-12-08) – Ordo 1\.0\.5: \*\*Ordo 1\.0\.5\*\* – a careful round: every area walked on real devices, the faults found fixed\.
 - [v1\.0\.4](https://github.com/BEKO2210/ordo/releases/tag/v1.0.4) (2026-12-06) – Ordo 1\.0\.4: \*\*Ordo 1\.0\.4\*\* – audiobooks, video and more protection\.
@@ -186,38 +187,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.0\.6
+## Änderungen seit v1\.0\.7
 
-- [\#327 docs: refreshed README screenshots](https://github.com/BEKO2210/ordo/pull/327)
-- [\#326 test\(e2e\): README screenshots refresh only when a picture really changed](https://github.com/BEKO2210/ordo/pull/326)
-- [\#325 feat\(home\): hide home tiles the user does not want to see](https://github.com/BEKO2210/ordo/pull/325)
-- [\#324 feat\(trash\): video thumbnails](https://github.com/BEKO2210/ordo/pull/324)
-- [\#323 fix\(ai\): two rule errors in CommandRules](https://github.com/BEKO2210/ordo/pull/323)
-- [\#322 fix\(archive\): single\-byte writes reach the archive](https://github.com/BEKO2210/ordo/pull/322)
-- [\#316 ci: file new Google Play reviews as GitHub issues, daily](https://github.com/BEKO2210/ordo/pull/316)
-- [\#314 test\(e2e\): gapless check measures audio time, not wall time \(\#294\)](https://github.com/BEKO2210/ordo/pull/314)
-- [\#311 Ordo 1\.0\.7: version and release notes](https://github.com/BEKO2210/ordo/pull/311)
-- [\#312 docs: Codex's second opinion on the AI plan](https://github.com/BEKO2210/ordo/pull/312)
-- [\#309 fix\(archive\): files inside an archive open in Ordo's own viewers \(\#304\)](https://github.com/BEKO2210/ordo/pull/309)
-- [\#308 docs: module plans 1\.1–1\.8 and 3\.0, AI plan, vision](https://github.com/BEKO2210/ordo/pull/308)
-- [\#306 docs: vision and version plan](https://github.com/BEKO2210/ordo/pull/306)
-- [\#305 docs: roadmap generated from GitHub milestones, releases and coverage](https://github.com/BEKO2210/ordo/pull/305)
-- [\#302 test\(filejob\): raise coverage to 82\.8 % \(archive, backup, restore, open/share, prompts\)](https://github.com/BEKO2210/ordo/pull/302)
-- [\#300 test: raise provider/archive coverage to 92 % \(\#298\)](https://github.com/BEKO2210/ordo/pull/300)
-- [\#293 fix\(player\): Klang no longer stalls 96/192 kHz and 5\.1 after a seek \(\#272\)](https://github.com/BEKO2210/ordo/pull/293)
-- [\#292 feat\(trash\): photo thumbnails and type icons \(\#277\)](https://github.com/BEKO2210/ordo/pull/292)
-- [\#291 fix: watch key cancel, nested createDirectories, conflict rename of folders](https://github.com/BEKO2210/ordo/pull/291)
-- [\#290 test\(monkey\): process\-death check honours the show\-home\-on\-start setting](https://github.com/BEKO2210/ordo/pull/290)
-- [\#289 test\(maestro\): flows 08, 09 and 10 pass on a phone screen](https://github.com/BEKO2210/ordo/pull/289)
-- [\#288 fix\(archive\): content search in an archive no longer aborts Ordo](https://github.com/BEKO2210/ordo/pull/288)
-- [\#284 test\(provider\): JVM tests for provider/common and archive, 8 bugs pinned as @Ignore](https://github.com/BEKO2210/ordo/pull/284)
-- [\#287 chore: contact email belkis\.aslani@gmail\.com](https://github.com/BEKO2210/ordo/pull/287)
-- [\#283 test: measure line coverage of device runs and merge it with unit coverage](https://github.com/BEKO2210/ordo/pull/283)
-- [\#281 test: filejob duplicate names, extract escape, restore limits](https://github.com/BEKO2210/ordo/pull/281)
-- [\#280 test: Robolectric; trash, vault and backup above 87 % line coverage](https://github.com/BEKO2210/ordo/pull/280)
-- [\#285 test\(filejob\): job\-run tests via prompt seam \(6 % → 63 %\), fix duplicate name of dot files](https://github.com/BEKO2210/ordo/pull/285)
-- [\#286 test\(e2e\): Maestro flows pass on the tablet in landscape](https://github.com/BEKO2210/ordo/pull/286)
-- [\#282 test\(maestro\): five flows pass on phone screens](https://github.com/BEKO2210/ordo/pull/282)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
