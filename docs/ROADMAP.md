@@ -12,7 +12,7 @@ Stand der neuesten Quelldaten: **2026-12-11**.
 
 ## Nächster Meilenstein: [1\.0\.7](https://github.com/BEKO2210/ordo/milestone/1)
 
-Fortschritt: `░░░░░ 0/1`
+Fortschritt: `░░░░░ 0/2`
 
 Fixes since 1.0.6; release blocker: opening files inside archives
 
