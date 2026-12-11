@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
-Fortschritt: `░░░░░ 1/7`
+Fortschritt: `░░░░░ 1/8`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
@@ -33,6 +33,7 @@ Issues:
 - [\#301 Archive: WriteArchive\.DataOutputStream\.write\(Int\) drops the byte](https://github.com/BEKO2210/ordo/issues/301) · offen
 - [\#303 Video: media keys \(headset pause\) do not reach the playing video](https://github.com/BEKO2210/ordo/issues/303) · offen
 - [\#307 Screenshots from the device tests feed README and roadmap automatically](https://github.com/BEKO2210/ordo/issues/307) · offen
+- [\#315 Home: let users hide categories they do not want to see](https://github.com/BEKO2210/ordo/issues/315) · offen · `enhancement`
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
