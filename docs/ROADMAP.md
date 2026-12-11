@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
-Fortschritt: `░░░░░ 1/9`
+Fortschritt: `▓░░░░ 3/9`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
@@ -30,7 +30,7 @@ Issues:
 - [\#295 Klang: 5\.1 at 48 kHz with loudness levelling still runs the full true\-peak detection](https://github.com/BEKO2210/ordo/issues/295) · offen
 - [\#296 Trash: video thumbnails](https://github.com/BEKO2210/ordo/issues/296) · offen
 - [\#297 AI commands: two known rule errors in CommandRules](https://github.com/BEKO2210/ordo/issues/297) · offen
-- [\#301 Archive: WriteArchive\.DataOutputStream\.write\(Int\) drops the byte](https://github.com/BEKO2210/ordo/issues/301) · offen
+- [\#301 Archive: WriteArchive\.DataOutputStream\.write\(Int\) drops the byte](https://github.com/BEKO2210/ordo/issues/301) · geschlossen
 - [\#303 Video: media keys \(headset pause\) do not reach the playing video](https://github.com/BEKO2210/ordo/issues/303) · offen
 - [\#307 Screenshots from the device tests feed README and roadmap automatically](https://github.com/BEKO2210/ordo/issues/307) · offen
 - [\#315 Home: let users hide categories they do not want to see](https://github.com/BEKO2210/ordo/issues/315) · offen · `enhancement`
@@ -187,6 +187,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.6
 
+- [\#322 fix\(archive\): single\-byte writes reach the archive](https://github.com/BEKO2210/ordo/pull/322)
 - [\#316 ci: file new Google Play reviews as GitHub issues, daily](https://github.com/BEKO2210/ordo/pull/316)
 - [\#314 test\(e2e\): gapless check measures audio time, not wall time \(\#294\)](https://github.com/BEKO2210/ordo/pull/314)
 - [\#311 Ordo 1\.0\.7: version and release notes](https://github.com/BEKO2210/ordo/pull/311)
