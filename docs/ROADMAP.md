@@ -12,7 +12,7 @@ Stand der neuesten Quelldaten: **2026-12-11**.
 
 ## Nächster Meilenstein: [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
-Fortschritt: `▓▓▓▓░ 14/15`
+Fortschritt: `▓▓▓▓▓ 15/15`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
@@ -181,6 +181,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.7
 
+- [\#330 Ordo 1\.0\.8: version and release notes](https://github.com/BEKO2210/ordo/pull/330)
 - [\#329 README pictures: launcher shot shows only Ordo's icons](https://github.com/BEKO2210/ordo/pull/329)
 
 ## Testabdeckung auf dem Weg zu 2.0
