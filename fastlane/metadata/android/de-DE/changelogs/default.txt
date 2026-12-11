@@ -1,10 +1,11 @@
-Ordo 1.0.6:
-• Absturz beim Öffnen des Seitenmenüs behoben
-• Drei weitere seltene Abstürze und einer im Auswahlmenü behoben
-• Schnellerer Start, die Sicherungsseite ruckelt nicht mehr, während ein Laufwerk verbunden wird
-• Musik: Die Liste blendet über dem Mini-Player sauber aus
-• Videodetails zeigen kein Datum 1904 mehr
-• Dunkles Design: Menüs und Aktualisieren-Anzeige passen zum Design
+Ordo 1.0.7:
+• Absturz bei der Suche in Archiven behoben
+• Dateien in einer ZIP öffnen wieder in Ordos eigenen Betrachtern
+• Musik: Hi-Res- und 5.1-Dateien spielen mit Klang nach dem Spulen weiter
+• Papierkorb: Fotos zeigen Vorschaubilder, jede Datei ihr Symbol
+• Umbenennen im Konflikt-Dialog behält den Ordnerinhalt
+• Wiederherstellen in gelöschte Ordner klappt wieder
 
 Bisher:
+1.0.6: Absturzkorrekturen, schnellerer Start.
 1.0.5: Ordner zusammenführen, Mehrere umbenennen, PDF-Korrekturen.

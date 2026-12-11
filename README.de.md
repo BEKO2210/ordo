@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.6"><img alt="Version 1.0.6" src="https://img.shields.io/badge/Version-1.0.6-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.7"><img alt="Version 1.0.7" src="https://img.shields.io/badge/Version-1.0.7-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,19 +37,19 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.0.6**
-> - Absturz beim Öffnen des Seitenmenüs behoben
-> - Drei weitere seltene Abstürze und einer im Auswahlmenü behoben
-> - Schnellerer Start, die Sicherungsseite ruckelt nicht mehr, während ein Laufwerk verbunden wird
-> - Musik: Die Liste blendet über dem Mini-Player sauber aus
-> - Videodetails zeigen kein Datum 1904 mehr
-> - Dunkles Design: Menüs und Aktualisieren-Anzeige passen zum Design
+> **Neu in 1.0.7**
+> - Absturz bei der Suche in Archiven behoben
+> - Dateien in einer ZIP öffnen wieder in Ordos eigenen Betrachtern
+> - Musik: Hi-Res- und 5.1-Dateien spielen mit Klang nach dem Spulen weiter
+> - Papierkorb: Fotos zeigen Vorschaubilder, jede Datei ihr Symbol
+> - Umbenennen im Konflikt-Dialog behält den Ordnerinhalt
+> - Wiederherstellen in gelöschte Ordner klappt wieder
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.0.6 · [Release v1.0.6](https://github.com/BEKO2210/ordo/releases/tag/v1.0.6) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.0.7 · [Release v1.0.7](https://github.com/BEKO2210/ordo/releases/tag/v1.0.7) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
