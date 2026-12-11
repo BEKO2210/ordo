@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
-Fortschritt: `▓▓▓░░ 10/13`
+Fortschritt: `▓▓▓▓░ 11/13`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
@@ -187,6 +187,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.6
 
+- [\#326 test\(e2e\): README screenshots refresh only when a picture really changed](https://github.com/BEKO2210/ordo/pull/326)
 - [\#325 feat\(home\): hide home tiles the user does not want to see](https://github.com/BEKO2210/ordo/pull/325)
 - [\#324 feat\(trash\): video thumbnails](https://github.com/BEKO2210/ordo/pull/324)
 - [\#323 fix\(ai\): two rule errors in CommandRules](https://github.com/BEKO2210/ordo/pull/323)
