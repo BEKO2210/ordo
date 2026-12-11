@@ -12,12 +12,12 @@ Stand der neuesten Quelldaten: **2026-12-11**.
 
 ## Nächster Meilenstein: [1\.0\.7](https://github.com/BEKO2210/ordo/milestone/1)
 
-Fortschritt: `░░░░░ 0/3`
+Fortschritt: `▓▓▓░░ 2/3`
 
 Fixes since 1.0.6; release blocker: opening files inside archives
 
 Offene Issues:
-- [\#304 Archive: opening a file inside a ZIP does nothing, the open job stays in progress](https://github.com/BEKO2210/ordo/issues/304) · offen
+- Keine.
 
 ## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
@@ -186,6 +186,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.6
 
+- [\#309 fix\(archive\): files inside an archive open in Ordo's own viewers \(\#304\)](https://github.com/BEKO2210/ordo/pull/309)
 - [\#308 docs: module plans 1\.1–1\.8 and 3\.0, AI plan, vision](https://github.com/BEKO2210/ordo/pull/308)
 - [\#306 docs: vision and version plan](https://github.com/BEKO2210/ordo/pull/306)
 - [\#305 docs: roadmap generated from GitHub milestones, releases and coverage](https://github.com/BEKO2210/ordo/pull/305)
