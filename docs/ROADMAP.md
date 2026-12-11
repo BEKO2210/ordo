@@ -186,6 +186,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.6
 
+- [\#308 docs: module plans 1\.1–1\.8 and 3\.0, AI plan, vision](https://github.com/BEKO2210/ordo/pull/308)
 - [\#306 docs: vision and version plan](https://github.com/BEKO2210/ordo/pull/306)
 - [\#305 docs: roadmap generated from GitHub milestones, releases and coverage](https://github.com/BEKO2210/ordo/pull/305)
 - [\#302 test\(filejob\): raise coverage to 82\.8 % \(archive, backup, restore, open/share, prompts\)](https://github.com/BEKO2210/ordo/pull/302)
