@@ -124,11 +124,34 @@ name: Archive create + extract (in-app and ExtractActivity), properties tabs
 - takeScreenshot: flow10-item-menu
 - tapOn: "Öffnen mit"
 - takeScreenshot: flow10-chooser
-- tapOn:
-    text: "Ordo Dev"
-    index: 2
-- takeScreenshot: flow10-chooser-ordo-dev
-- tapOn: "Entpacken"
+# Pixel (AOSP chooser): each Ordo Dev action is its own entry, the archive ones below the fold.
+- runFlow:
+    when:
+      notVisible:
+        text: "Ordo Dev"
+        index: 2
+    commands:
+      - swipe:
+          from:
+            id: "com.android.intentresolver:id/resolver_list"
+          direction: UP
+      - takeScreenshot: flow10-chooser-expanded
+      - tapOn:
+          containsDescendants:
+            - text: "Ordo Dev"
+            - text: "Entpacken"
+# Samsung chooser: the third "Ordo Dev" holds Entpacken / Archivbetrachter / Speichern als.
+- runFlow:
+    when:
+      visible:
+        text: "Ordo Dev"
+        index: 2
+    commands:
+      - tapOn:
+          text: "Ordo Dev"
+          index: 2
+      - takeScreenshot: flow10-chooser-ordo-dev
+      - tapOn: "Entpacken"
 # Known 09.12.: ExtractActivity rejects Ordo's own file_provider URI and closes without extracting.
 - takeScreenshot: flow10-after-extract-activity
 - assertVisible:
