@@ -12,7 +12,7 @@ Stand der neuesten Quelldaten: **2026-12-11**.
 
 ## Nächster Meilenstein: [1\.0\.7](https://github.com/BEKO2210/ordo/milestone/1)
 
-Fortschritt: `▓▓▓░░ 2/3`
+Fortschritt: `▓▓▓▓▓ 3/3`
 
 Fixes since 1.0.6; release blocker: opening files inside archives
 
@@ -186,6 +186,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.6
 
+- [\#311 Ordo 1\.0\.7: version and release notes](https://github.com/BEKO2210/ordo/pull/311)
 - [\#312 docs: Codex's second opinion on the AI plan](https://github.com/BEKO2210/ordo/pull/312)
 - [\#309 fix\(archive\): files inside an archive open in Ordo's own viewers \(\#304\)](https://github.com/BEKO2210/ordo/pull/309)
 - [\#308 docs: module plans 1\.1–1\.8 and 3\.0, AI plan, vision](https://github.com/BEKO2210/ordo/pull/308)
