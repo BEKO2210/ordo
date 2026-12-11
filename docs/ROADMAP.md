@@ -21,12 +21,12 @@ Offene Issues:
 
 ## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
-Fortschritt: `░░░░░ 0/7`
+Fortschritt: `░░░░░ 1/7`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
 Issues:
-- [\#294 Music: gapless FLAC and MP3 parts leave a gap with Klang off](https://github.com/BEKO2210/ordo/issues/294) · offen
+- [\#294 Music: gapless FLAC and MP3 parts leave a gap with Klang off](https://github.com/BEKO2210/ordo/issues/294) · geschlossen
 - [\#295 Klang: 5\.1 at 48 kHz with loudness levelling still runs the full true\-peak detection](https://github.com/BEKO2210/ordo/issues/295) · offen
 - [\#296 Trash: video thumbnails](https://github.com/BEKO2210/ordo/issues/296) · offen
 - [\#297 AI commands: two known rule errors in CommandRules](https://github.com/BEKO2210/ordo/issues/297) · offen
@@ -186,6 +186,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.6
 
+- [\#314 test\(e2e\): gapless check measures audio time, not wall time \(\#294\)](https://github.com/BEKO2210/ordo/pull/314)
 - [\#311 Ordo 1\.0\.7: version and release notes](https://github.com/BEKO2210/ordo/pull/311)
 - [\#312 docs: Codex's second opinion on the AI plan](https://github.com/BEKO2210/ordo/pull/312)
 - [\#309 fix\(archive\): files inside an archive open in Ordo's own viewers \(\#304\)](https://github.com/BEKO2210/ordo/pull/309)
