@@ -1,11 +1,11 @@
-Ordo 1.0.6:
-• Fixed a crash when opening the side menu
-• Fixed three more rare crashes and a crash in the selection menu
-• Faster start, backup page no longer stutters while a drive connects
-• Music: the list fades evenly above the mini player
-• Video details no longer show a 1904 date
-• Dark mode: menus and refresh indicator fit the theme
+Ordo 1.0.7:
+• Fixed a crash when searching inside archives
+• Files inside a ZIP open in Ordo's own viewers again
+• Music: Hi-Res and 5.1 files keep playing after seeking with Klang on
+• Trash: photos show thumbnails, every file its type icon
+• Renaming a folder in the conflict dialog keeps its content
+• Restoring into a deleted folder path works again
 
 So far:
+1.0.6: crash fixes, faster start.
 1.0.5: folder merge, batch rename, PDF fixes.
-1.0.4: audiobooks remember their place, small video window.

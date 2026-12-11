@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.6"><img alt="release 1.0.6" src="https://img.shields.io/badge/release-1.0.6-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.7"><img alt="release 1.0.7" src="https://img.shields.io/badge/release-1.0.7-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,19 +37,19 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.0.6**
-> - Fixed a crash when opening the side menu
-> - Fixed three more rare crashes and a crash in the selection menu
-> - Faster start, backup page no longer stutters while a drive connects
-> - Music: the list fades evenly above the mini player
-> - Video details no longer show a 1904 date
-> - Dark mode: menus and refresh indicator fit the theme
+> **New in 1.0.7**
+> - Fixed a crash when searching inside archives
+> - Files inside a ZIP open in Ordo's own viewers again
+> - Music: Hi-Res and 5.1 files keep playing after seeking with Klang on
+> - Trash: photos show thumbnails, every file its type icon
+> - Renaming a folder in the conflict dialog keeps its content
+> - Restoring into a deleted folder path works again
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.0.6 · [release v1.0.6](https://github.com/BEKO2210/ordo/releases/tag/v1.0.6) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.0.7 · [release v1.0.7](https://github.com/BEKO2210/ordo/releases/tag/v1.0.7) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
