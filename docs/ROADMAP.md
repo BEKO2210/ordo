@@ -186,6 +186,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.6
 
+- [\#312 docs: Codex's second opinion on the AI plan](https://github.com/BEKO2210/ordo/pull/312)
 - [\#309 fix\(archive\): files inside an archive open in Ordo's own viewers \(\#304\)](https://github.com/BEKO2210/ordo/pull/309)
 - [\#308 docs: module plans 1\.1–1\.8 and 3\.0, AI plan, vision](https://github.com/BEKO2210/ordo/pull/308)
 - [\#306 docs: vision and version plan](https://github.com/BEKO2210/ordo/pull/306)
