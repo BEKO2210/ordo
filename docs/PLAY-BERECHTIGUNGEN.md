@@ -139,7 +139,7 @@ Gelesen am 15. November 2026: [Support 16 KB page sizes](https://developer.andro
 
 Im Repo: AGP `com.android.tools.build:gradle:9.4.1` (`build.gradle`). Module: `app`, `llm`, `ffmpeg` (`settings.gradle`). NDK `30.0.16248370` in `app/build.gradle` und `llm/build.gradle`. `packagingOptions.jniLibs.useLegacyPackaging true` in `app/build.gradle`. Eigene Bibliotheken: `app/CMakeLists.txt` (`hiddenapi`, `syscall`), `llm/src/main/cpp/CMakeLists.txt` (llama.cpp, nur `arm64-v8a` und `x86_64`), `ffmpegJNI` (`ffmpeg`, geladen in `ffmpeg/src/main/java/androidx/media3/decoder/ffmpeg/FfmpegLibrary.java`) und `libordo_df.so` (DeepFilterNet, `app/build.gradle`, geladen in `viewer/video/sound/DialogIsolation.kt`, nur `arm64-v8a` und `x86_64`). `llm/src/main/cpp/CMakeLists.txt` setzt für `libordo_llm.so` fest `-Wl,-z,max-page-size=16384`; NDK 30 tut das ohnehin, der Flag hält es auch bei einem anderen NDK. Abhängigkeiten mit nativem Code, im Gradle sichtbar, nicht inspiziert: `me.zhanghai.android.libarchive:library:1.1.7`, `me.zhanghai.android.libselinux:library:2.1.1`.
 
-Prüfung am gebauten Paket: `utils/check-16k.sh <apk|aab>` (braucht NDK und Build-Tools, z. B. auf pop-os). Es prüft jede `lib/arm64-v8a/*.so` mit `llvm-readelf -l` (jedes `LOAD`-Segment mindestens `0x4000`) und beim APK das Zip-Alignment mit `zipalign -c -P 16 -v 4`. Gemessen am 15. November 2026 auf pop-os, `app-beta.apk` aus Branch `build/16k-pages`: fünf Bibliotheken (`libarchive-jni`, `libhiddenapi`, `libordo_llm`, `libselinux-jni`, `libsyscall`) haben `LOAD align 0x4000`, alle komprimiert gepackt, Ergebnis `16 KB: OK`. Diese Messung liegt vor `ffmpegJNI` und `libordo_df.so`; die beiden sind darin nicht enthalten und hier nicht nachgemessen. Gegenprobe: eine mit `max-page-size=4096` gelinkte Test-`.so` meldet das Skript als `FAIL`. Ein AAB (`bundleRelease`) ist **nicht geprüft**; die Release-Signatur aus `docs/ROADMAP.md`, P3.4, bleibt offen.
+Prüfung am gebauten Paket: `utils/check-16k.sh <apk|aab>` (braucht NDK und Build-Tools, z. B. auf pop-os). Es prüft jede `lib/arm64-v8a/*.so` mit `llvm-readelf -l` (jedes `LOAD`-Segment mindestens `0x4000`) und beim APK das Zip-Alignment mit `zipalign -c -P 16 -v 4`. Gemessen am 15. November 2026 auf pop-os, `app-beta.apk` aus Branch `build/16k-pages`: fünf Bibliotheken (`libarchive-jni`, `libhiddenapi`, `libordo_llm`, `libselinux-jni`, `libsyscall`) haben `LOAD align 0x4000`, alle komprimiert gepackt, Ergebnis `16 KB: OK`. Diese Messung liegt vor `ffmpegJNI` und `libordo_df.so`; die beiden sind darin nicht enthalten und hier nicht nachgemessen. Gegenprobe: eine mit `max-page-size=4096` gelinkte Test-`.so` meldet das Skript als `FAIL`. Ein AAB (`bundleRelease`) und die Release-Signatur sind **nicht geprüft**.
 
 ## 4. `MANAGE_EXTERNAL_STORAGE` (All files access)
 
@@ -350,7 +350,7 @@ Cleartext ist app-weit erlaubt (`android:usesCleartextTraffic="true"`, Abschnitt
 
 Ein Entwickler-Konto legt der Code nicht an. Suche wie oben: keine Konto-API.
 
-Im Repo steht als Datenschutzerklärungs-URL `https://beko2210.github.io/ordo/datenschutz.html` (`docs/ROADMAP.md`, Punkt P3.2). Die Seite selbst wurde nicht geöffnet. Ob sie denselben Stand wie `legal.xml` hat, ist **nicht geprüft**.
+Die deutschsprachige Webseite verlinkt `https://beko2210.github.io/ordo/datenschutz.html` als Datenschutzerklärung. Die Seite selbst wurde nicht geöffnet. Ob sie denselben Stand wie `legal.xml` hat, ist **nicht geprüft**.
 
 ### Was ins Formular gehört, abgeleitet aus den Definitionen
 
@@ -367,7 +367,7 @@ Das ist keine Freigabe durch Google.
 
 ## 13. Was Belkis in der Play Console von Hand macht
 
-1. App-Inhalt: Datenschutzerklärung verlinken. Kandidat aus `docs/ROADMAP.md`: `https://beko2210.github.io/ordo/datenschutz.html`. Vorher den Seiteninhalt mit `legal.xml` abgleichen. Die Seite wurde hier nicht geöffnet.
+1. App-Inhalt: Datenschutzerklärung `https://beko2210.github.io/ordo/datenschutz.html` verlinken. Vorher den Seiteninhalt mit `legal.xml` abgleichen. Die Seite wurde hier nicht geöffnet.
 2. Data safety ausfüllen. Abschnitt 12. Ob die App Nutzerdaten erhebt oder teilt, ist **offen**: IP-Adresse und Verbindungsangaben bei Hugging Face und GitHub, Geräteangaben in der Rückmeldung, Koordinaten über den Adressdienst, Datei und Angaben an den Fernseher im eigenen Netz, FTP-, SMB- und WebDAV-Verkehr. Entscheiden gegen die FAQ auf [10787469](https://support.google.com/googleplay/android-developer/answer/10787469). Keine Konten ankreuzen. Kein Haken bei „alles verschlüsselt auf dem Transportweg“, sobald irgendein Transfer als erhoben gilt: FTP, WebDAV über `http`, SMB und die Datei an den Fernseher können unverschlüsselt sein. Beide Modell-Downloads nutzen `https`.
 3. Berechtigungsformular: `MANAGE_EXTERNAL_STORAGE`, `QUERY_ALL_PACKAGES`, `REQUEST_INSTALL_PACKAGES`. Texte aus den Abschnitten 4 bis 6. Store-Beschreibung muss den Dateimanager als Kernfunktion nennen (All-files-Seite und Package-Visibility-Seite).
 4. App-Inhalt, Vordergrunddienste: `dataSync` für `FileJobService`, `mediaPlayback` für `AudioPlaybackService` und `VideoPlaybackService`, `specialUse` für `FtpServerService`. Texte aus Abschnitt 7. Drei Videos, eines je Typ: Dateiauftrag starten, Musik starten, FTP-Server starten. Kein Full-Screen-Intent.
@@ -375,6 +375,6 @@ Das ist keine Freigabe durch Google.
 6. Hochgeladenes AAB: `targetSdk` 36 prüfen. Das steht so im Gradle. Ob das Bundle, das in der Console liegt, dieses Gradle ist, ist **nicht geprüft**.
 7. Vor dem 1. Februar 2027 das Release-AAB auf 16-KB-ELF der eigenen und der vorgefertigten `.so` prüfen (`libarchive`, `libselinux`, llama.cpp, `ffmpegJNI`, `libordo_df`). Die Messung vom 15. November 2026 enthält die beiden letzten nicht.
 8. Das zusammengeführte Debug-Manifest ist am 6. Dezember 2026 gegen Abschnitt 1 gehalten (Quelle `merged-manifest-debug.xml`). Ein Release-Manifest wurde hier nicht erzeugt; es fehlt dort LeakCanary und das Debug-Manifest, der Rest aus Abschnitt 1 bleibt.
-9. Geschlossener Test steht in `docs/ROADMAP.md` (P3.5) als 12 Tester und 14 Tage. Diese Zahlen wurden nicht an einer Play-Seite gegengeprüft.
+9. Den Stand und die aktuellen Anforderungen des geschlossenen Tests in der Play Console prüfen; das wurde hier nicht getan.
 
 Nicht ausgeführt: ein Release-Manifest (`processReleaseManifest`), gebaute `.so`, die Live-Seite der Datenschutzerklärung, der Antworttext der IP-FAQ, ein Laufzeitcheck von `startForeground` ohne Typ-Argument und von `onTimeout`, die Plattformpflicht für lokales Netz auf API 36. Das Debug-Manifest ist gelesen. Risiko: `specialUse` für den FTP-Server kann abgelehnt werden, dann bleibt `dataSync` mit Sechs-Stunden-Limit. Vorgefertigte native Bibliotheken können an 16 KB scheitern, obwohl das NDK r30 ist. `ffmpegJNI` und `libordo_df.so` sind in der Messung vom 15. November 2026 nicht enthalten.

@@ -1,77 +1,162 @@
 # Ordo – Roadmap
 
-> Der laufende Stand steht in der [lebenden Roadmap](ROADMAP-LIVE.md): Ziele mit Prüfbefehl, erzeugt von
-> `utils/roadmap.sh`. Dieses Dokument bleibt als Plan und Vorgeschichte.
->
-> Stand 29.11.2026: **v0.19.3** ist der Release-Kandidat für 1.0.0 (Zuletzt verwendet mit Menü,
-> Zusatzordner, Hörbücher und Podcasts in Ordo Musik, Chinesisch vollständig; Issues #169 #206 #209).
-> Geräte-Tests, Monkey, Pre-Launch-Bericht und TalkBack grün. Für **1.0.0** fehlt nur der
-> Produktionszugang bei Google Play, geplant um den 01.12.2026. Danach Ordo Bilder.
+<!-- Automatisch von utils/roadmap.py aus GitHub-Daten und utils/coverage-check.py erzeugt. Nicht von Hand ändern. -->
 
-Ziel: kostenloser Dateimanager im Play Store, alles von Samsung „Eigene Dateien" plus mehr. Open Source (GPL-3.0),
-keine Werbung, kein Tracking. Basis: MaterialFiles (Kotlin, Views/ViewBinding, LiveData, NIO2-Provider).
+Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0.
 
-Regeln für alle Bauaufträge: bestehende Muster von MaterialFiles nutzen (ViewModel + LiveData, `java8.nio.file.Path`,
-`FileJob` für Dateioperationen, Settings über `Settings.kt`). Neue Strings in `values/strings.xml` (Englisch) und
-`values-de/strings.xml` (Deutsch). Kein neues UI-Framework. Jeder Schritt baut mit `~/ordo-team/build.sh`.
+Stand der neuesten Quelldaten: **2026-12-11**.
 
-## Schon vorhanden (MaterialFiles)
-Ordner-Navigation mit Brotkrumen, Lesezeichen, Root + Shizuku, ZIP/TAR/7z (lesen, entpacken, erstellen),
-FTP/SFTP/SMB/WebDAV, FTP-Server inkl. Schnellkachel, SAF-Ordner, Suche nach Namen, Sortierung, Liste/Raster,
-versteckte Dateien, Homescreen-Verknüpfungen, Bildbetrachter, Texteditor, APK-Infos, Eigenschaften, Rechte/Symlinks,
-Themes inkl. Schwarz.
+## Aktuelle Version
 
-## Phase 1 – Samsung-Gleichstand
-- [x] P1.1 Startseite: Kategorien (Bilder, Videos, Audio, Dokumente, Downloads, APKs, Archive) über MediaStore mit
-      Anzahl und Größe, „Zuletzt verwendet", Speicher-Übersicht je Laufwerk, Schnellzugriff auf Lesezeichen.
-- [x] P1.2 Papierkorb: Löschen verschiebt in `.Trash` des Laufwerks (eigene Metadaten), Wiederherstellen,
-      endgültig löschen, automatisch leeren nach 30 Tagen, Einstellung zum Abschalten.
-- [x] P1.3 Speicheranalyse: große Dateien, Duplikate (Größe → Hash), lange ungenutzte Dateien, alte APKs,
-      Vorschaubilder-Cache (`.thumbnails`), leere Ordner; Auswahl und Löschen in den Papierkorb.
+[v1\.0\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.0.6) – Ordo 1\.0\.6 (2026-12-09)
 
-## Phase 2 – Mehr als Samsung
-- [ ] P2.1 Tabs + Zwei-Spalten-Ansicht (Tablet/Querformat) mit Kopieren/Verschieben zwischen den Spalten.
-- [x] P2.2 Inhaltssuche (Text in Dateien, Regex), Filter nach Typ/Größe/Datum.
-- [x] P2.3 Tresor: AES-256-GCM-Verschlüsselung von Dateien (Tink), Entsperren per Fingerabdruck/Bildschirmsperre.
-      Offen: App-Sperre, Schlüssel an Entsperrung binden (braucht erst Sicherung/Export).
-- [x] P2.4 App-Manager: installierte Apps, APK sichern, Split-APK/XAPK installieren, Deinstallieren, App-Infos.
-- [x] P2.5 Kopiertempo + Restzeit (Ordnergrößen stehen in der Speicheranalyse).
-- [ ] P2.6 Medien: eingebauter Audio-/Video-Player und PDF-Ansicht (Plattform-APIs, keine großen Bibliotheken).
+## Nächster Meilenstein: [1\.0\.7](https://github.com/BEKO2210/ordo/milestone/1)
 
-## Phase 2b – aus dem Wettbewerbsvergleich (docs/WETTBEWERB.md)
-- [x] Beschriftete Auswahlleiste unten, „Kopieren/Verschieben nach…", Umbenennen in der Auswahl.
-- [x] Leere Systemordner im Schnellzugriff ausblenden.
-- [x] Mehrere Dateien umbenennen (Muster mit Nummer).
-- [x] PDF-Ansicht eingebaut (PdfRenderer).
-- [x] Startseite: Suchfeld, Speicherkarte mit Prozent, Glas-Leiste oben; Auswahlleiste als Glas (BlurView).
-- [x] Sicherung auf USB-Stick oder anderen Ort (Drive über die Systemauswahl) als ZIP, optional AES-256,
-      inkl. Tresor; normale Dateien per Knopf sicher wiederherstellen. Offen: automatische Sicherung nach Zeitplan.
-- [x] Anzeigegröße wählbar: Liste und Raster je in Klein/Mittel/Groß (Menü „Anzeigen und Sortieren"), mit 5.000
-      Audiodateien geprüft. Offen: eigene Einstellung je Kategorie.
-- [x] Impressum & Datenschutz in der App (Menü, Seitenleiste, Über) und als Webseite (`docs/`, GitHub Pages).
-- [x] Piktogramme aus einem Satz (Material Symbols Rounded, gefüllt; erzeugt von `utils/material-symbols.py`),
-      App-Icon in der sicheren Zone des Launchers; abgesichert durch `IconResourcesTest`.
-- [x] Suchfeld der Startseite bleibt beim Scrollen in der Glas-Leiste stehen; alle Ladezustände nutzen eine
-      Animation (`LoadingIndicator` aus Material 3 Expressive); abgesichert durch `LayoutResourcesTest`.
-- [x] Startseite mit einer schlanken Glas-Leiste (Seitenmenü, Suche, KI-Befehl, Mehr in einer Zeile, 64 dp hoch);
-      das Seitenmenü der Dateiliste auch auf der Startseite, neu gestaltet (Seitenton, Akzent-Pille,
-      Haarlinien, Kopf mit App-Icon); abgesichert durch `LayoutResourcesTest`.
-- [x] Suchleiste der Startseite wahlweise unten (Einstellungen › Aussehen), über der Navigationsleiste in
-      Daumennähe, wechselt ohne Neustart; abgesichert durch `HomeLayoutTest` und `e2e/header-position.sh`.
-- [x] Durchgängige Bewegung: Menüs und Dialoge mit Fensteranimation, neun animierte Piktogramme in der
-      Einstellungsübersicht, lebendige Farbauswahl sowie visuelle Auswahlfenster für Nachtmodus, Animationen und
-      Position der Startseiten-Suchleiste. Alles folgt Einstellungen › Aussehen › Animationen und zusätzlich der
-      Android-Systemeinstellung „Animationen entfernen“; Geräteablauf in `e2e/settings-visual.sh`.
-- [ ] Datenmüll: leere Ordner, Thumbnail-Caches, Restdateien in der Speicheranalyse.
-- [ ] Ungenutzte Apps (Nutzungsdaten-Erlaubnis), Erinnerung „Speicher fast voll".
-- [ ] Teilen in der Nähe (Quick Share über Android-Teilen).
-- [ ] Cloud (Drive/OneDrive) – braucht eigene OAuth-Zugänge (Belkis).
+Fortschritt: `░░░░░ 0/1`
 
-## Phase 3 – Play Store
-- [ ] P3.1 Name final. Erledigt: eigenes Icon, Farben, About-Seite mit Dank an MaterialFiles, README.
-- [ ] P3.2 Store-Texte DE/EN, Screenshots, Feature-Grafik. Erledigt: Datenschutzerklärung mit öffentlichem Link
-      <https://beko2210.github.io/ordo/datenschutz.html>.
-- [ ] P3.3 Begründungen für `MANAGE_EXTERNAL_STORAGE`, `QUERY_ALL_PACKAGES`, `REQUEST_INSTALL_PACKAGES`,
-      Vordergrunddienste: Dateiaufträge `dataSync`, FTP-Server `specialUse` (docs/PLAY-BERECHTIGUNGEN.md).
-- [ ] P3.4 Release-Signatur, `bundleRelease`, 16-KB-Seiten-Prüfung der nativen Bibliothek, CI nur bei PR.
-- [ ] P3.5 Geschlossener Test (12 Tester, 14 Tage) – Belkis; danach Produktion. Repo ist öffentlich (GPL).
+Fixes since 1.0.6; release blocker: opening files inside archives
+
+Offene Issues:
+- [\#304 Archive: opening a file inside a ZIP does nothing, the open job stays in progress](https://github.com/BEKO2210/ordo/issues/304) · offen
+
+## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
+
+Fortschritt: `░░░░░ 0/6`
+
+Hardening: remaining bugs from the device and format tests, coverage
+
+Issues:
+- [\#294 Music: gapless FLAC and MP3 parts leave a gap with Klang off](https://github.com/BEKO2210/ordo/issues/294) · offen
+- [\#295 Klang: 5\.1 at 48 kHz with loudness levelling still runs the full true\-peak detection](https://github.com/BEKO2210/ordo/issues/295) · offen
+- [\#296 Trash: video thumbnails](https://github.com/BEKO2210/ordo/issues/296) · offen
+- [\#297 AI commands: two known rule errors in CommandRules](https://github.com/BEKO2210/ordo/issues/297) · offen
+- [\#301 Archive: WriteArchive\.DataOutputStream\.write\(Int\) drops the byte](https://github.com/BEKO2210/ordo/issues/301) · offen
+- [\#303 Video: media keys \(headset pause\) do not reach the playing video](https://github.com/BEKO2210/ordo/issues/303) · offen
+
+## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
+
+Fortschritt: `░░░░░ 0/0`
+
+Photo gallery and image viewer at the highest level
+
+Issues:
+- Keine.
+
+## [1\.2\.0 – PDF](https://github.com/BEKO2210/ordo/milestone/4)
+
+Fortschritt: `░░░░░ 0/0`
+
+PDF reader: search, highlights, night mode
+
+Issues:
+- Keine.
+
+## [2\.0\.0](https://github.com/BEKO2210/ordo/milestone/5)
+
+Fortschritt: `░░░░░ 0/1`
+
+Everything at 100 %: all logic packages fully covered, every device and format suite green for weeks, no open bugs; then the visual overhaul ships as 2.0
+
+Issues:
+- [\#298 Hardening: logic packages to at least 80 % line coverage](https://github.com/BEKO2210/ordo/issues/298) · offen
+
+## Veröffentlichte Versionen
+
+- [v1\.0\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.0.6) (2026-12-09) – Ordo 1\.0\.6: \*\*Ordo 1\.0\.6\*\* – a stability update: crashes found by long random\-input runs fixed, plus visual polish\.
+- [v1\.0\.5](https://github.com/BEKO2210/ordo/releases/tag/v1.0.5) (2026-12-08) – Ordo 1\.0\.5: \*\*Ordo 1\.0\.5\*\* – a careful round: every area walked on real devices, the faults found fixed\.
+- [v1\.0\.4](https://github.com/BEKO2210/ordo/releases/tag/v1.0.4) (2026-12-06) – Ordo 1\.0\.4: \*\*Ordo 1\.0\.4\*\* – audiobooks, video and more protection\.
+- [v1\.0\.3](https://github.com/BEKO2210/ordo/releases/tag/v1.0.3) (2026-12-04) – Ordo 1\.0\.3: \*\*Ordo 1\.0\.3\*\* – three wishes from the community \(\#264, \#241, \#230\)\.
+- [v1\.0\.2](https://github.com/BEKO2210/ordo/releases/tag/v1.0.2) (2026-12-03) – Ordo 1\.0\.2: \*\*Ordo 1\.0\.2\*\* – two wishes from the community \(\#258, \#259\)\.
+- [v1\.0\.1](https://github.com/BEKO2210/ordo/releases/tag/v1.0.1) (2026-12-03) – Ordo 1\.0\.1: \*\*Ordo 1\.0\.1\*\* – four wishes from the community \(\#245\), faster lists and deleting from the viewers\.
+- [v1\.0\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.0.0) (2026-12-01) – Ordo 1\.0\.0: \*\*Ordo 1\.0\.0 – the first public release\.\*\* Google approved Ordo for production on 1 December 2026\.
+- [v0\.19\.3](https://github.com/BEKO2210/ordo/releases/tag/v0.19.3) (2026-11-28) – Ordo 0\.19\.3: \*\*Test build 0\.19\.3\*\* \(in Play closed testing\)
+- [v0\.19\.2](https://github.com/BEKO2210/ordo/releases/tag/v0.19.2) (2026-11-28) – Ordo 0\.19\.2: \*\*Test build 0\.19\.2\*\* \(in Play closed testing\)
+- [v0\.19\.1](https://github.com/BEKO2210/ordo/releases/tag/v0.19.1) (2026-11-27) – Ordo 0\.19\.1: \*\*Test build 0\.19\.1\*\* \(in Play closed testing\)
+- [v0\.19\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.19.0) (2026-11-26) – Ordo 0\.19\.0 – release candidate for 1\.0: \*\*Release candidate for Ordo 1\.0\*\* \(in Play closed testing\)
+- [v0\.18\.3](https://github.com/BEKO2210/ordo/releases/tag/v0.18.3) (2026-11-25) – Ordo 0\.18\.3: \*\*Test build 0\.18\.3\*\* \(in Play closed testing\) – smoother and safer
+- [v0\.18\.2](https://github.com/BEKO2210/ordo/releases/tag/v0.18.2) (2026-11-23) – Ordo 0\.18\.2: \*\*Test build 0\.18\.2\*\* \(in Play closed testing\) – reliability update
+- [v0\.18\.1](https://github.com/BEKO2210/ordo/releases/tag/v0.18.1) (2026-11-22) – Ordo 0\.18\.1: \*\*Test build 0\.18\.1\*\* \(in Play closed testing\) – stability update before 1\.0\.0
+- [v0\.18\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.18.0) (2026-11-21) – Ordo 0\.18\.0: \*\*Test build 0\.18\.0\*\* \(in Play closed testing\)
+- [v0\.17\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.17.0) (2026-11-21) – Ordo 0\.17\.0: \*\*Test build 0\.17\.0\*\* \(in Play closed testing\)
+- [v0\.16\.1](https://github.com/BEKO2210/ordo/releases/tag/v0.16.1) (2026-11-20) – Ordo 0\.16\.1: \*\*Fix release 0\.16\.1\*\* \(in Play closed testing\)
+- [v0\.16\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.16.0) (2026-11-20) – Ordo 0\.16\.0: \*\*Test build 0\.16\.0\*\* \(in Play closed testing\)
+- [v0\.15\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.15.0) (2026-11-19) – Ordo 0\.15\.0: \*\*Test build 0\.15\.0\*\* \(in Play closed testing\)
+- [v0\.14\.4](https://github.com/BEKO2210/ordo/releases/tag/v0.14.4) (2026-11-19) – Ordo 0\.14\.4: \*\*Test build 0\.14\.4\*\* \(in Play closed testing\)
+- [v0\.14\.2](https://github.com/BEKO2210/ordo/releases/tag/v0.14.2) (2026-11-18) – Ordo 0\.14\.2: \*\*Test build 0\.14\.2\*\* \(also in Play closed testing\)
+- [v0\.14\.1](https://github.com/BEKO2210/ordo/releases/tag/v0.14.1) (2026-11-18) – Ordo 0\.14\.1: \*\*Test build 0\.14\.1\*\*
+- [v0\.14\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.14.0) (2026-11-18) – Ordo 0\.14\.0: \*\*Test build 0\.14\.0\*\* \(in Play closed testing\)
+- [v0\.13\.3](https://github.com/BEKO2210/ordo/releases/tag/v0.13.3) (2026-11-17) – Ordo 0\.13\.3: \*\*Test build 0\.13\.3\*\*
+- [v0\.13\.2](https://github.com/BEKO2210/ordo/releases/tag/v0.13.2) (2026-11-17) – Ordo 0\.13\.2: \*\*Test build 0\.13\.2\*\*
+- [v0\.13\.1](https://github.com/BEKO2210/ordo/releases/tag/v0.13.1) (2026-11-17) – Ordo 0\.13\.1: Testversion – installiert sich über 0\.13\.0 und 0\.12\.0 \(APK aus GitHub\)\.
+- [v0\.13\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.13.0) (2026-11-17) – Ordo 0\.13\.0: Testversion – installiert sich über 0\.12\.0 \(APK aus GitHub\)\. Dieselbe Version geht in den geschlossenen Test auf Google Play\.
+- [v0\.12\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.12.0) (2026-11-16) – Ordo 0\.12\.0: Testversion – installiert sich über 0\.11\.1 \(APK aus GitHub\)\. Dieselbe Version liegt im geschlossenen Test auf Google Play\.
+- [v0\.11\.1](https://github.com/BEKO2210/ordo/releases/tag/v0.11.1) (2026-11-16) – Ordo 0\.11\.1: Testversion – installiert sich über 0\.11\.0 \(APK aus GitHub\)\. Dieselbe Version liegt im geschlossenen Test auf Google Play\.
+- [v0\.11\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.11.0) (2026-11-16) – Ordo 0\.11\.0: Testversion – installiert sich über 0\.10\.0 \(APK aus GitHub\)\. Dieselbe Version liegt im geschlossenen Test auf Google Play\.
+- [v0\.10\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.10.0) (2026-11-16) – Ordo 0\.10\.0: Testversion – installiert sich über 0\.9\.1 \(APK aus GitHub\)\. Dieselbe Version geht automatisch in den geschlossenen Test auf Google Play\.
+- [v0\.9\.1](https://github.com/BEKO2210/ordo/releases/tag/v0.9.1) (2026-11-16) – Ordo 0\.9\.1: Testversion – installiert sich über 0\.9\.0 \(APK aus GitHub\)\. Dieselbe Version geht automatisch in den geschlossenen Test auf Google Play\.
+- [v0\.9\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.9.0) (2026-11-16) – Ordo 0\.9\.0: Testversion – installiert sich über 0\.8\.1\. Dieselbe Version geht automatisch in den geschlossenen Test auf Google Play\.
+- [play\-review\-videos](https://github.com/BEKO2210/ordo/releases/tag/play-review-videos) (2026-11-15) – Play review videos: Screen recordings for the Google Play permission declarations \(demo data\)\.
+- [v0\.8\.1](https://github.com/BEKO2210/ordo/releases/tag/v0.8.1) (2026-11-15) – Ordo 0\.8\.1: Testversion – installiert sich über 0\.8\.0\. Dieselbe Version liegt im geschlossenen Test auf Google Play \(versionCode 18\)\.
+- [v0\.8\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.8.0) (2026-11-15) – Ordo 0\.8\.0: Testversion – installiert sich über 0\.7\.1\.
+- [v0\.7\.1](https://github.com/BEKO2210/ordo/releases/tag/v0.7.1) (2026-11-15) – Ordo 0\.7\.1: Testversion – installiert sich über 0\.7\.0\.
+- [v0\.7\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.7.0) (2026-11-15) – Ordo 0\.7\.0: Testversion – installiert sich über 0\.6\.0\.
+- [v0\.6\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.6.0) (2026-11-15) – Ordo 0\.6\.0: Testversion – installiert sich über 0\.5\.0\.
+- [v0\.5\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.5.0) (2026-11-15) – Ordo 0\.5\.0 – neue Startseite mit Seitenmenü: Testversion – installiert sich über 0\.4\.3\.
+- [v0\.4\.3](https://github.com/BEKO2210/ordo/releases/tag/v0.4.3) (2026-11-15) – Ordo 0\.4\.3: Testversion – installiert sich über 0\.4\.2\.
+- [v0\.4\.2](https://github.com/BEKO2210/ordo/releases/tag/v0.4.2) (2026-11-15) – Ordo 0\.4\.2: Testversion \(Release\-Konfiguration, mit Test\-Schlüssel signiert\) – installiert sich über 0\.4\.1\.
+- [v0\.4\.1](https://github.com/BEKO2210/ordo/releases/tag/v0.4.1) (2026-11-15) – Ordo 0\.4\.1: Testversion \(Release\-Konfiguration, mit Test\-Schlüssel signiert\) – installiert sich über 0\.4\.0\.
+- [v0\.4\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.4.0) (2026-11-15) – Ordo 0\.4\.0 – Analyse neu: Testversion \(Release\-Konfiguration, mit Test\-Schlüssel signiert\) – installiert sich über 0\.3\.4\.
+- [v0\.3\.4](https://github.com/BEKO2210/ordo/releases/tag/v0.3.4) (2026-11-15) – Ordo 0\.3\.4: Testversion \(Release\-Konfiguration, mit Test\-Schlüssel signiert\) – installiert sich über 0\.3\.3\.
+- [v0\.3\.3](https://github.com/BEKO2210/ordo/releases/tag/v0.3.3) (2026-11-15) – Ordo 0\.3\.3: Testversion \(Release\-Konfiguration, mit Test\-Schlüssel signiert\) – installiert sich über 0\.3\.2\.
+- [v0\.3\.2](https://github.com/BEKO2210/ordo/releases/tag/v0.3.2) (2026-11-15) – Ordo 0\.3\.2: Testversion \(Release\-Konfiguration, mit Test\-Schlüssel signiert\) – installiert sich über 0\.3\.1\.
+- [v0\.3\.1](https://github.com/BEKO2210/ordo/releases/tag/v0.3.1) (2026-11-15) – Ordo 0\.3\.1: Testversion \(Release\-Konfiguration, mit Test\-Schlüssel signiert\) – installiert sich über 0\.3\.0\.
+- [v0\.3\.0](https://github.com/BEKO2210/ordo/releases/tag/v0.3.0) (2026-11-14) – Ordo 0\.3\.0: Testversion \(Release\-Konfiguration, mit Test\-Schlüssel signiert\) – installiert sich über 0\.2\.0 Beta 3\.
+- [v0\.2\.0\-beta3](https://github.com/BEKO2210/ordo/releases/tag/v0.2.0-beta3) (2026-11-14) – Ordo 0\.2\.0 Beta 3 – Premium\-Feinschliff: Release\-Konfiguration \(R8, nicht debugbar\), mit Test\-Schlüssel signiert – installiert sich über Beta 2\.
+- [v0\.2\.0\-beta2](https://github.com/BEKO2210/ordo/releases/tag/v0.2.0-beta2) (2026-11-14) – Ordo 0\.2\.0 Beta 2 – Einstellungen, Farben, Turbo: Release\-Konfiguration \(R8, nicht debugbar\), mit Test\-Schlüssel signiert – installiert sich über Beta 1\.
+- [v0\.2\.0\-beta1](https://github.com/BEKO2210/ordo/releases/tag/v0.2.0-beta1) (2026-11-14) – Ordo 0\.2\.0 Beta 1: Release\-Konfiguration \(R8, nicht debugbar\), mit Test\-Schlüssel signiert – installiert sich über frühere Testversionen\.
+- [v0\.1\.0\-test5](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test5) (2026-11-14) – Ordo 0\.1\.0 Test 5 – KI auf dem Gerät, geprüft: Testbuild \(Debug\-Signatur\) von 4b1e7399\. Ersetzt Test 4\.
+- [v0\.1\.0\-test4](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test4) (2026-11-14) – Ordo 0\.1\.0 Test 4 – KI auf dem Gerät: Testbuild \(Debug\-Signatur\) von 5cae5386\.
+- [v0\.1\.0\-test3](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test3) (2026-11-14) – Ordo 0\.1\.0 Test 3: Test build \(debug\)\. Search field stays pinned on the home screen; one loading animation everywhere\. Installs over Test 2\.
+- [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
+- [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
+
+## Änderungen seit v1\.0\.6
+
+- [\#302 test\(filejob\): raise coverage to 82\.8 % \(archive, backup, restore, open/share, prompts\)](https://github.com/BEKO2210/ordo/pull/302)
+- [\#300 test: raise provider/archive coverage to 92 % \(\#298\)](https://github.com/BEKO2210/ordo/pull/300)
+- [\#293 fix\(player\): Klang no longer stalls 96/192 kHz and 5\.1 after a seek \(\#272\)](https://github.com/BEKO2210/ordo/pull/293)
+- [\#292 feat\(trash\): photo thumbnails and type icons \(\#277\)](https://github.com/BEKO2210/ordo/pull/292)
+- [\#291 fix: watch key cancel, nested createDirectories, conflict rename of folders](https://github.com/BEKO2210/ordo/pull/291)
+- [\#290 test\(monkey\): process\-death check honours the show\-home\-on\-start setting](https://github.com/BEKO2210/ordo/pull/290)
+- [\#289 test\(maestro\): flows 08, 09 and 10 pass on a phone screen](https://github.com/BEKO2210/ordo/pull/289)
+- [\#288 fix\(archive\): content search in an archive no longer aborts Ordo](https://github.com/BEKO2210/ordo/pull/288)
+- [\#284 test\(provider\): JVM tests for provider/common and archive, 8 bugs pinned as @Ignore](https://github.com/BEKO2210/ordo/pull/284)
+- [\#287 chore: contact email belkis\.aslani@gmail\.com](https://github.com/BEKO2210/ordo/pull/287)
+- [\#283 test: measure line coverage of device runs and merge it with unit coverage](https://github.com/BEKO2210/ordo/pull/283)
+- [\#281 test: filejob duplicate names, extract escape, restore limits](https://github.com/BEKO2210/ordo/pull/281)
+- [\#280 test: Robolectric; trash, vault and backup above 87 % line coverage](https://github.com/BEKO2210/ordo/pull/280)
+- [\#285 test\(filejob\): job\-run tests via prompt seam \(6 % → 63 %\), fix duplicate name of dot files](https://github.com/BEKO2210/ordo/pull/285)
+- [\#286 test\(e2e\): Maestro flows pass on the tablet in landscape](https://github.com/BEKO2210/ordo/pull/286)
+- [\#282 test\(maestro\): five flows pass on phone screens](https://github.com/BEKO2210/ordo/pull/282)
+
+## Testabdeckung auf dem Weg zu 2.0
+
+**5 von 11 Paketen bei ≥ 80 %.** Die Werte sind die Mindestgrenzen aus `utils/coverage-check.py`; das Ziel für 2.0 liegt überall bei 100 %.
+
+| Paket | Mindestgrenze | Ziel 2.0 |
+| --- | ---: | ---: |
+| `ai` | 54 % | 100 % |
+| `backup` | 89 % | 100 % |
+| `documents` | 16 % | 100 % |
+| `filejob` | 81 % | 100 % |
+| `launcher` | 26 % | 100 % |
+| `player` | 48 % | 100 % |
+| `provider/archive` | 91 % | 100 % |
+| `provider/common` | 78 % | 100 % |
+| `trash` | 85 % | 100 % |
+| `vault` | 88 % | 100 % |
+| `viewer` | 18 % | 100 % |
+
+## Noch nicht geplant
+
+- [\#299 Launch: F\-Droid submission and awesome lists](https://github.com/BEKO2210/ordo/issues/299) · offen
