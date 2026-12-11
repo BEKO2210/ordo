@@ -17,7 +17,10 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.util.getParcelableExtraSafe
+import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
+import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -77,6 +80,25 @@ class OpenShareFileJobTest : FileJobTestBase() {
         assertTrue(intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
         // The other app gets the copy, never the original.
         assertTrue(intent.data.toString(), intent.data.toString().contains("open-"))
+    }
+
+    // #304: an entry of an archive opens in Ordo's own viewer, as a file outside an archive does, not in the
+    // system's "Open with".
+    @Test
+    fun openHandsImagesVideosAndPdfsToOrdosOwnViewers() {
+        val cases = listOf(
+            Triple("photo.jpg", "image/jpeg", ImageViewerActivity::class.java),
+            Triple("clip.mp4", "video/mp4", VideoPlayerActivity::class.java),
+            Triple("doc.pdf", "application/pdf", PdfViewerActivity::class.java)
+        )
+        for ((name, type, viewer) in cases) {
+            notificationManager.cancelAll()
+            val source = file(name, "x")
+
+            OpenFileJob(source.path(), MimeType(type), withChooser = false).runJobOk()
+
+            assertEquals(name, viewer.name, handOver().second.component!!.className)
+        }
     }
 
     @Test
