@@ -205,3 +205,10 @@ https://www.samsung.com/global/galaxy/what-is/galaxy-ai/ https://www.samsung.com
 https://www.samsung.com/us/support/owners/app/samsung-notes/ https://www.sqlite.org/copyright.html https://www.sqlite.org/fts5.html
 https://www.xodo.com/ https://xodo.com/ https://xodo.com/mobile-app
 https://xodo.com/pricing
+
+## Dritte Meinung (Codex, 11.12.2026)
+
+[quellen/codex-ki-plan.md](quellen/codex-ki-plan.md) empfiehlt dieselbe Richtung mit einer schärferen Architektur:
+ein zentraler KI-Koordinator für Modelle, Speicher, Wärme, Vorrang und Abbruch; genau zwei Laufzeiten
+(`llama.cpp` für das Sprachmodell, ONNX Runtime für Bild-, Sprach- und Einbettungsmodelle); Produktaussagen nur aus
+eigenen Messungen mit Datum, Modell-Hash, Gerät, SoC, Android-Version, Threads und Beschleuniger.

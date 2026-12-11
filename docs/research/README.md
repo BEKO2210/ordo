@@ -20,4 +20,4 @@ Vision und Versionsplan: [VISION.md](../VISION.md).
 
 Die zusammengeführten Pläne oben stützen sich auf zwei unabhängige Recherchen je Modul (Claude und Gemini, 11.12.2026).
 Die Originale mit allen Quellenlinks liegen unverändert in [quellen/](quellen/): `claude-<modul>.md` und
-`gemini-<module>.md`, dazu `gemini-ki-plan.md`.
+`gemini-<module>.md`, dazu `gemini-ki-plan.md` und `codex-ki-plan.md`.
