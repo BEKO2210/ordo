@@ -79,6 +79,8 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isAppPrivatePath
+import me.zhanghai.android.files.file.isImage
+import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
@@ -147,6 +149,9 @@ import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.vault.copyInterruptiblyTo
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
+import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.allowExternalTextEditorTarget
 import me.zhanghai.android.files.viewer.text.fileUri
@@ -1823,9 +1828,19 @@ class OpenFileJob(
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 .apply {
                     extraPath = file
-                    if (!withChooser && mimeType.isPlayableAudio) {
+                    // The same viewers as for a file outside an archive (FileListFragment.openFileWithIntent), so an
+                    // entry of a ZIP does not end in the system's "Open with" (#304).
+                    if (!withChooser && mimeType.isImage) {
+                        setClass(service, ImageViewerActivity::class.java)
+                        ImageViewerActivity.putExtras(this, listOf(file), 0)
+                    } else if (!withChooser && mimeType.isPlayableAudio) {
                         setClass(service, AudioPlayerActivity::class.java)
                         AudioPlayerActivity.putExtras(this, listOf(file), 0)
+                    } else if (!withChooser && mimeType.isVideo) {
+                        setClass(service, VideoPlayerActivity::class.java)
+                        VideoPlayerActivity.putExtras(this, listOf(file), 0)
+                    } else if (!withChooser && mimeType.value == "application/pdf") {
+                        setClass(service, PdfViewerActivity::class.java)
                     } else if (!withChooser && mimeType.isTextEditorType()) {
                         setClass(service, TextEditorInternalActivity::class.java)
                     }
