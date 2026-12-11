@@ -188,6 +188,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.6
 
+- [\#327 docs: refreshed README screenshots](https://github.com/BEKO2210/ordo/pull/327)
 - [\#326 test\(e2e\): README screenshots refresh only when a picture really changed](https://github.com/BEKO2210/ordo/pull/326)
 - [\#325 feat\(home\): hide home tiles the user does not want to see](https://github.com/BEKO2210/ordo/pull/325)
 - [\#324 feat\(trash\): video thumbnails](https://github.com/BEKO2210/ordo/pull/324)
