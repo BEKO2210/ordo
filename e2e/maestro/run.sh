@@ -25,6 +25,15 @@ SHOTS=$(cd "$(dirname "$0")" && pwd)/shots/$(date +%Y%m%d-%H%M); mkdir -p "$SHOT
 "$MAESTRO" --device "$S" test --test-output-dir="$SHOTS" --debug-output="$SHOTS/debug" --flatten-debug-output "$F"; rc=$?
 find "$SHOTS/debug" -path '*/takeScreenshot/*.png' -exec cp {} "$SHOTS/" \; 2>/dev/null
 echo "shots: $SHOTS"
+if [ "$rc" -ne 0 ] && [ -n "${E2E_ISSUE:-}" ]; then
+  last=$(find "$SHOTS" -type f -name '*.png' -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-)
+  if [ -n "$last" ]; then
+    model=$(adb -s "$S" shell getprop ro.product.model | tr -d '\r'); body=$SHOTS/issue-comment.md
+    printf 'Maestro flow failed: `%s`\nDevice: `%s`\nScreenshot on the test machine: `%s`\n' \
+      "$(basename "$F")" "$model" "$last" > "$body"
+    gh issue comment "$E2E_ISSUE" -R BEKO2210/ordo --body-file "$body"
+  fi
+fi
 adb -s "$S" shell cmd statusbar send-disable-flag none
 names=$(adb -s "$S" shell ls "$E2E" 2>/dev/null); adb -s "$S" shell rm -rf "$E2E"
 for n in $names; do scan "$n"; done
