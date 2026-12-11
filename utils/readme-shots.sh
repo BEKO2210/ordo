@@ -81,6 +81,8 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 a uninstall $P >/dev/null 2>&1
+# An old dev build is called "Ordo" in the app drawer too and would stand beside ours in the launcher picture.
+a uninstall $P.dev >/dev/null 2>&1
 a install "$APK" | tail -1
 grant
 unpark
@@ -272,13 +274,25 @@ vault() {
     shot vault 3
     a shell locksettings clear --old "$PIN" >/dev/null; PIN=
 }
-# The app drawer shows every installed app: keep the two rows with Ordo and Ordo Music, left of Ordo's right edge.
+# The app drawer shows every installed app: only Ordo's and Ordo Music's cells are cut out and set side by side on
+# the drawer's background, so no other app ever shows. Without both cells the picture is left out (the old one stays).
 crop_launcher() {
-    local x2 y1 y2
-    read -r _ y1 x2 _ < <(ui bounds Ordo | head -1)
-    read -r _ _ _ y2 < <(ui bounds "Ordo Music|Ordo Musik" | head -1)
-    [ -n "${x2:-}" ] && [ -n "${y2:-}" ] || { log "WARN: launcher not cropped"; return; }
-    python3 -c "import sys; from PIL import Image; f=sys.argv[1]; Image.open(f).crop((0, $y1 - 70, $x2 + 30, $y2 + 30)).save(f)" "$RAW/$L/launcher.png"
+    local f="$RAW/$L/launcher.png" o m
+    o=$(ui bounds Ordo | tail -1); m=$(ui bounds "Ordo Music|Ordo Musik" | tail -1)
+    [ -n "$o" ] && [ -n "$m" ] || { log "WARN: launcher icons not found, picture left out"; rm -f "$f"; return; }
+    # shellcheck disable=SC2086 # the two boxes are four numbers each
+    python3 -c '
+import sys
+from PIL import Image
+f, box = sys.argv[1], list(map(int, sys.argv[2:]))
+shot = Image.open(f).convert("RGB")
+cells = [shot.crop(box[i:i + 4]) for i in (0, 4)]
+pad = 60
+out = Image.new("RGB", (sum(c.width for c in cells) + 3 * pad, max(c.height for c in cells) + 2 * pad),
+                shot.getpixel((5, shot.height // 2)))
+for i, c in enumerate(cells):
+    out.paste(c, (pad + i * (cells[0].width + pad), pad))
+out.save(f)' "$f" $o $m
 }
 tap_colour() { # ROW SWATCH: the swatch below the row's title
     local title_y x1 y1 x2 y2
@@ -325,7 +339,7 @@ settings_shots() { # overview, appearance, icon colours, the app drawer with rec
     ui tap "Aussehen|Appearance" >/dev/null; shot appearance 1.5
     a shell input keyevent BACK; sleep 1
     built_in_apps
-    ui checked "Ordo Musik|Ordo Music" || { ui tap "Ordo Musik|Ordo Music" >/dev/null; sleep 2; }
+    ui checked "Ordo Musik|Ordo Music" || { ui tap "Ordo Musik|Ordo Music" title >/dev/null; sleep 2; }
     swipe_up; swipe_up
     tap_colour "Ordo" "Icon-Farbe Lila|Icon colour Violet"; sleep 6
     tap_colour "Ordo Musik|Ordo Music" "Icon-Farbe Grün|Icon colour Green"; sleep 1
@@ -341,7 +355,7 @@ settings_shots() { # overview, appearance, icon colours, the app drawer with rec
     tap_colour "Ordo" "Icon-Farbe Blau|Icon colour Blue"; sleep 6
     tap_colour "Ordo Musik|Ordo Music" "Icon-Farbe Blau|Icon colour Blue"
     swipe_down; swipe_down
-    ui checked "Ordo Musik|Ordo Music" && ui tap "Ordo Musik|Ordo Music" >/dev/null
+    ui checked "Ordo Musik|Ordo Music" && ui tap "Ordo Musik|Ordo Music" title >/dev/null
 }
 
 music() { # library, player, Play on (light); albums, player, Sound and the clips (dark)
