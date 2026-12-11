@@ -37,7 +37,7 @@ Issues:
 
 Fortschritt: `░░░░░ 0/0`
 
-Photo gallery and image viewer at the highest level
+A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
 Issues:
 - Keine.
@@ -46,7 +46,61 @@ Issues:
 
 Fortschritt: `░░░░░ 0/0`
 
-PDF reader: search, highlights, night mode
+A complete PDF suite: fast reader with search, outline, night mode, reflow; highlights, notes, ink; fill and sign forms; merge, split, reorder, compress, password; images to PDF; on-device AI summary and questions about a document.
+
+Issues:
+- Keine.
+
+## [1\.3\.0 – Notizen &amp; Editor](https://github.com/BEKO2210/ordo/milestone/6)
+
+Fortschritt: `░░░░░ 0/0`
+
+Notes and a real editor: Markdown with live preview, rich notes with checklists and attachments, code editor with syntax highlighting for common languages, JSON/YAML/XML validate-format-query, diff, large files; on-device AI to write, explain, fix and convert.
+
+Issues:
+- Keine.
+
+## [1\.4\.0 – Scanner](https://github.com/BEKO2210/ordo/milestone/7)
+
+Fortschritt: `░░░░░ 0/0`
+
+Camera scanner at app-store level: edge detection, perspective, cleanup, multi-page to PDF, on-device OCR (searchable PDF, copy text), QR and barcode reading and creating, ID/receipt modes.
+
+Issues:
+- Keine.
+
+## [1\.5\.0 – Rekorder](https://github.com/BEKO2210/ordo/milestone/8)
+
+Fortschritt: `░░░░░ 0/0`
+
+Voice recorder with high-quality formats, markers, trimming, background recording, on-device transcription and summaries, speaker labels where possible.
+
+Issues:
+- Keine.
+
+## [1\.6\.0 – Browser](https://github.com/BEKO2210/ordo/milestone/9)
+
+Fortschritt: `░░░░░ 0/0`
+
+Private browser: tracker and ad blocking, reader mode, downloads straight into Ordo's folders, tabs, bookmarks, no telemetry; files and media from the web open in Ordo's own viewers.
+
+Issues:
+- Keine.
+
+## [1\.7\.0 – Ordo Bridge \(MCP\)](https://github.com/BEKO2210/ordo/milestone/10)
+
+Fortschritt: `░░░░░ 0/0`
+
+Connect AI agents (Claude Code, Codex, others) to the phone over Wi-Fi via MCP: pairing code, read-only first, every change confirmed on the phone, delete only to the trash, visible audit log, one-tap disconnect.
+
+Issues:
+- Keine.
+
+## [1\.8\.0 – Ordo Desktop](https://github.com/BEKO2210/ordo/milestone/11)
+
+Fortschritt: `░░░░░ 0/0`
+
+Desktop companion for Windows (.exe), Linux and macOS: manage the phone's files over the Bridge, live view of the phone screen, drag and drop, same confirmations and audit log.
 
 Issues:
 - Keine.
