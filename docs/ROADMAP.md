@@ -187,6 +187,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.6
 
+- [\#316 ci: file new Google Play reviews as GitHub issues, daily](https://github.com/BEKO2210/ordo/pull/316)
 - [\#314 test\(e2e\): gapless check measures audio time, not wall time \(\#294\)](https://github.com/BEKO2210/ordo/pull/314)
 - [\#311 Ordo 1\.0\.7: version and release notes](https://github.com/BEKO2210/ordo/pull/311)
 - [\#312 docs: Codex's second opinion on the AI plan](https://github.com/BEKO2210/ordo/pull/312)
