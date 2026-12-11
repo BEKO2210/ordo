@@ -24,7 +24,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -192,10 +191,6 @@ class ArchiveWriterTest {
         assertEquals(1, FakeLibArchive.freedWrites)
     }
 
-    @Ignore(
-        "bug: WriteArchive.DataOutputStream.write(Int) puts the byte without flip(), so libarchive gets an empty " +
-            "buffer (position == limit) and the byte is silently dropped"
-    )
     @Test
     fun singleByteWritesReachTheArchive() {
         val channel = BytesChannel()
