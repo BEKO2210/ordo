@@ -13,7 +13,9 @@ tests="first-run smoke settings-visual settings-search category-search back-navi
 #   ai-guarded, ai-real  need the pinned 4B model pushed from the host (MODEL=) on an emulator with a debug build; minutes of CPU per answer
 #   monkey               twenty minutes of random input; only through FARM_NIGHT=1 e2e/farm.sh
 #   filejob-safety       force-stops the app in the middle of file jobs; only through FARM_NIGHT=1 (or E2E_FILEJOB=1 alone)
-not_in_runner="ai-guarded ai-real monkey filejob-safety"
+#   real-files           needs the external downloaded corpus at CORPUS; lead-operated on the Galaxy A15
+#   video-formats        full codec/container/quality matrix takes about an hour; lead-operated in ONLY= parts
+not_in_runner="ai-guarded ai-real monkey filejob-safety real-files video-formats"
 failed=0
 for t in $tests; do
     echo "== $t"

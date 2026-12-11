@@ -1,8 +1,9 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
-# farm: timeout=1800
+# farm: timeout=3600
 # Format matrix, WRITES: creates /storage/emulated/0/ordo-e2e-formats with 12-s files made by ffmpeg (MP3 CBR/VBR,
-# AAC, FLAC 16/24-bit, Opus, Vorbis, WAV 16/24/32-bit float; 44.1 to 192 kHz; mono, stereo, 5.1) and removes it again.
+# AAC/HE-AAC/ALAC, FLAC, Opus, Vorbis, MPEG audio, Dolby/DTS/TrueHD and PCM (8 kHz to 384 kHz; mono through 7.1)
+# and removes it again. AIFF and raw streams for which Media3 has no extractor must fail cleanly.
 # Each file, once with every Klang effect off and once with all of them on: it plays (state=PLAYING), the player shows
 # the right duration, a tap on the seek bar at 3/4 lands there, playback goes on from there. Three FLAC and three MP3 parts
 # of one tone must follow each other without a gap. The sound settings are written through run-as (debug builds) and
@@ -38,20 +39,64 @@ FORMATS=(
     "wav24-96k|wav|96000|2|-c:a pcm_s24le"
     "wav32f-192k|wav|192000|2|-c:a pcm_f32le"
     "wav16-51-48k|wav|48000|6|-c:a pcm_s16le"
+    "alac16-44k|m4a|44100|2|-c:a alac -sample_fmt s16p"
+    "alac24-96k|m4a|96000|2|-c:a alac -sample_fmt s32p -bits_per_raw_sample 24"
+    "he-aac-v1-44k|m4a|44100|2|-c:a aac -profile:a aac_he -b:a 96k"
+    "he-aac-v2-44k|m4a|44100|2|-c:a aac -profile:a aac_he_v2 -b:a 48k"
+    "m4b-aac-44k|m4b|44100|2|-c:a aac -b:a 128k"
+    "mka-opus-48k|mka|48000|2|-c:a libopus -b:a 160k"
+    "mp2-48k|mp2|48000|2|-c:a mp2 -b:a 256k"
+    "ac3-51-48k|ac3|48000|6|-c:a ac3 -b:a 448k"
+    "eac3-71-48k|eac3|48000|8|-c:a eac3 -b:a 1024k"
+    "dts-mka-51-48k|mka|48000|6|-c:a dca -strict -2 -b:a 768k"
+    "truehd-mka-51-48k|mka|48000|6|-c:a truehd -strict -2"
+    "wav8u-44k|wav|44100|2|-c:a pcm_u8"
+    "wav-mulaw-8k|wav|8000|1|-c:a pcm_mulaw"
+    "wav-alaw-8k|wav|8000|1|-c:a pcm_alaw"
+    "wav32i-192k|wav|192000|2|-c:a pcm_s32le"
+    # OutputPolicy has no maximum source rate: when no matching mixer exists Android's system mixer resamples it.
+    "flac24-352k|flac|352800|2|-c:a flac -sample_fmt s32 -bits_per_raw_sample 24"
+    "flac24-384k|flac|384000|2|-c:a flac -sample_fmt s32 -bits_per_raw_sample 24"
+    "flac24-71-48k|flac|48000|8|-c:a flac -sample_fmt s32 -bits_per_raw_sample 24"
+    "opus-mono-24k|opus|24000|1|-c:a libopus -b:a 32k"
+    "vorbis-96k|ogg|96000|2|-c:a libvorbis -q:a 5"
+    "mp3-low-8k|mp3|8000|1|-c:a libmp3lame -b:a 32k"
+    "mp3-320k-44k|mp3|44100|2|-c:a libmp3lame -b:a 320k"
 )
+# These codecs have decoders, but DefaultExtractorsFactory 1.11.1 has no AIFF, raw DTS or raw TrueHD extractor.
+# Their Matroska counterparts above prove that DTS/TrueHD reach Ordo's FFmpeg audio renderer.
+EXPECT_UNSUPPORTED=(
+    "aiff16-44k|aiff|44100|2|-c:a pcm_s16be"
+    "dts-raw-51-48k|dts|48000|6|-c:a dca -strict -2 -b:a 768k"
+    "truehd-raw-51-48k|thd|48000|6|-c:a truehd -strict -2"
+)
+# Filter before encoding: a lead can split this long matrix into genuinely small host/device runs. Gapless fixtures
+# keep their existing behaviour and are generated and checked in every run.
+[ -n "${ONLY:-}" ] && mapfile -t FORMATS < <(printf '%s\n' "${FORMATS[@]}" | grep -E "^(${ONLY//,/|})\|")
+[ -n "${ONLY:-}" ] && mapfile -t EXPECT_UNSUPPORTED < <(printf '%s\n' "${EXPECT_UNSUPPORTED[@]}" | grep -E "^(${ONLY//,/|})\|")
 # One tone per channel, so a channel mix-up would at least not be silent.
 tones() {
     local n=$1 i out=""; for i in $(seq 1 "$n"); do out="$out|0.25*sin(2*PI*$((220 * i + 110))*t)"; done
     echo "${out#|}"
 }
-layout() { case $1 in 1) echo mono ;; 2) echo stereo ;; 6) echo 5.1 ;; esac; }
+layout() { case $1 in 1) echo mono ;; 2) echo stereo ;; 6) echo 5.1 ;; 8) echo 7.1 ;; esac; }
 a shell "rm -rf $DIR; mkdir -p $DIR"
-for entry in "${FORMATS[@]}"; do
+made=()
+for entry in "${FORMATS[@]}" "${EXPECT_UNSUPPORTED[@]}"; do
     IFS='|' read -r name ext rate ch opts <<<"$entry"
     mkdir -p "$tmp/$name"
     # shellcheck disable=SC2086 # the codec options are separate words
-    ffmpeg -v error -f lavfi -i "aevalsrc=$(tones "$ch"):s=$rate:d=$DURATION:c=$(layout "$ch")" $opts \
-        "$tmp/$name/$name.$ext" || echo "FAIL ffmpeg could not make $name"
+    if ffmpeg -v error -f lavfi -i "aevalsrc=$(tones "$ch"):s=$rate:d=$DURATION:c=$(layout "$ch")" $opts \
+        "$tmp/$name/$name.$ext"; then
+        made+=("$name")
+    else
+        # FFmpeg's native AAC encoder may be built without HE profiles. That is a host encoder gap, not an Ordo
+        # result; never substitute another profile.
+        case $name in
+            he-aac-*) echo "SKIP $name (the host encoder does not support the requested profile)" ;;
+            *) fail "ffmpeg could not make $name" ;;
+        esac
+    fi
 done
 # Gapless: one continuous tone cut into three files of exactly 4 s.
 mkdir -p "$tmp/gapless-flac" "$tmp/gapless-mp3"
@@ -149,6 +194,15 @@ play_file() { # name file label
     pause_playback
 }
 
+made_format() { local n; for n in "${made[@]}"; do [ "$n" = "$1" ] && return 0; done; return 1; }
+play_unsupported() { # name file label
+    open_folder "$1" "$2" || { fail "$3: the folder shows $2"; return; }
+    ui tap "$2" >/dev/null
+    check "$3: reports a clean playback error" ui wait "Dieser Titel lässt sich nicht abspielen.|This song couldn’t be played." 10
+    check "$3: does not enter PLAYING" eval '! playing'
+    back 2
+}
+
 # gap_ms folder first: one tone cut into three 4-s files. The session stamps its position (position at an
 # elapsedRealtime) at each switch to the next file; the second and third stamps lie exactly 4 s of audio apart when
 # nothing is lost between the files. Comparing two switches cancels the player's start-up delay.
@@ -175,17 +229,24 @@ gapless() { # folder first label
 exec 3>&1 # INFO lines reach the log past check's redirection
 
 errors_before=$(a logcat -d | grep -c "ExoPlayerImplInternal.*Playback error")
-# ONLY=name1,name2 runs just those formats (and the gapless pairs).
-[ -n "${ONLY:-}" ] && mapfile -t FORMATS < <(printf '%s\n' "${FORMATS[@]}" | grep -E "^(${ONLY//,/|})\|")
+# ONLY=name1,name2 runs just those formats (and the existing gapless pairs).
 for effects in off on; do
     set_effects $effects
     for entry in "${FORMATS[@]}"; do
         IFS='|' read -r name ext _ <<<"$entry"
+        made_format "$name" || continue
         play_file "$name" "$name.$ext" "$name (Klang $effects)"
         back 1
     done
     check "gapless FLAC (Klang $effects): the parts follow without a gap" gapless gapless-flac gap1.flac "FLAC $effects"
     check "gapless MP3 (Klang $effects): the parts follow without a gap" gapless gapless-mp3 gap1.mp3 "MP3 $effects"
 done
-check "no playback error in the log" test "$(a logcat -d | grep -c "ExoPlayerImplInternal.*Playback error")" = "$errors_before"
+for entry in "${EXPECT_UNSUPPORTED[@]}"; do
+    IFS='|' read -r name ext _ <<<"$entry"
+    made_format "$name" || continue
+    play_unsupported "$name" "$name.$ext" "$name (expected unsupported: no Media3 extractor)"
+done
+expected_errors=${#EXPECT_UNSUPPORTED[@]}
+check "no unexpected playback error in the log" test \
+    "$(a logcat -d | grep -c "ExoPlayerImplInternal.*Playback error")" -le "$((errors_before + expected_errors))"
 finish
