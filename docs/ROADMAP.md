@@ -21,13 +21,13 @@ Offene Issues:
 
 ## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
-Fortschritt: `▓▓░░░ 5/11`
+Fortschritt: `▓▓░░░ 6/11`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
 Issues:
 - [\#294 Music: gapless FLAC and MP3 parts leave a gap with Klang off](https://github.com/BEKO2210/ordo/issues/294) · geschlossen
-- [\#295 Klang: 5\.1 at 48 kHz with loudness levelling still runs the full true\-peak detection](https://github.com/BEKO2210/ordo/issues/295) · offen
+- [\#295 Klang: 5\.1 at 48 kHz with loudness levelling still runs the full true\-peak detection](https://github.com/BEKO2210/ordo/issues/295) · geschlossen
 - [\#296 Trash: video thumbnails](https://github.com/BEKO2210/ordo/issues/296) · offen
 - [\#297 AI commands: two known rule errors in CommandRules](https://github.com/BEKO2210/ordo/issues/297) · geschlossen
 - [\#301 Archive: WriteArchive\.DataOutputStream\.write\(Int\) drops the byte](https://github.com/BEKO2210/ordo/issues/301) · geschlossen
