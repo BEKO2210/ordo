@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.7"><img alt="release 1.0.7" src="https://img.shields.io/badge/release-1.0.7-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.8"><img alt="release 1.0.8" src="https://img.shields.io/badge/release-1.0.8-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,19 +37,17 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.0.7**
-> - Fixed a crash when searching inside archives
-> - Files inside a ZIP open in Ordo's own viewers again
-> - Music: Hi-Res and 5.1 files keep playing after seeking with Klang on
-> - Trash: photos show thumbnails, every file its type icon
-> - Renaming a folder in the conflict dialog keeps its content
-> - Restoring into a deleted folder path works again
+> **New in 1.0.8**
+> - Home: hide the tiles you do not need in the settings
+> - Trash: videos show thumbnails
+> - Archives: files reach the archive in full
+> - AI commands: "the newest" and search words are recognised more reliably
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.0.7 · [release v1.0.7](https://github.com/BEKO2210/ordo/releases/tag/v1.0.7) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.0.8 · [release v1.0.8](https://github.com/BEKO2210/ordo/releases/tag/v1.0.8) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).

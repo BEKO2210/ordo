@@ -1,11 +1,9 @@
-Ordo 1.0.7:
-• Fixed a crash when searching inside archives
-• Files inside a ZIP open in Ordo's own viewers again
-• Music: Hi-Res and 5.1 files keep playing after seeking with Klang on
-• Trash: photos show thumbnails, every file its type icon
-• Renaming a folder in the conflict dialog keeps its content
-• Restoring into a deleted folder path works again
+Ordo 1.0.8:
+• Home: hide the tiles you do not need in the settings
+• Trash: videos show thumbnails
+• Archives: files reach the archive in full
+• AI commands: "the newest" and search words are recognised more reliably
 
 So far:
+1.0.7: archive search, ZIP files in Ordo's viewers, trash thumbnails.
 1.0.6: crash fixes, faster start.
-1.0.5: folder merge, batch rename, PDF fixes.
