@@ -115,6 +115,15 @@ Everything at 100 %: all logic packages fully covered, every device and format s
 Issues:
 - [\#298 Hardening: logic packages to at least 80 % line coverage](https://github.com/BEKO2210/ordo/issues/298) · offen
 
+## [3\.0\.0 – Ordo Schutz](https://github.com/BEKO2210/ordo/milestone/12)
+
+Fortschritt: `░░░░░ 0/0`
+
+Protection for people who are not tech-savvy (parents, grandparents): on-device malware/APK scanner, stalkerware and spy-app detection (Spyhound know-how), scam and phishing link warnings in browser and downloads, permission audit (camera, microphone, location, accessibility, device admin), room check for hidden cameras (camhound), a simple safe mode with confirmations, and remote help for family over Ordo Bridge. Nothing leaves the phone without consent.
+
+Issues:
+- Keine.
+
 ## Veröffentlichte Versionen
 
 - [v1\.0\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.0.6) (2026-12-09) – Ordo 1\.0\.6: \*\*Ordo 1\.0\.6\*\* – a stability update: crashes found by long random\-input runs fixed, plus visual polish\.
