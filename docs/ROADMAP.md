@@ -122,6 +122,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.6
 
+- [\#305 docs: roadmap generated from GitHub milestones, releases and coverage](https://github.com/BEKO2210/ordo/pull/305)
 - [\#302 test\(filejob\): raise coverage to 82\.8 % \(archive, backup, restore, open/share, prompts\)](https://github.com/BEKO2210/ordo/pull/302)
 - [\#300 test: raise provider/archive coverage to 92 % \(\#298\)](https://github.com/BEKO2210/ordo/pull/300)
 - [\#293 fix\(player\): Klang no longer stalls 96/192 kHz and 5\.1 after a seek \(\#272\)](https://github.com/BEKO2210/ordo/pull/293)
