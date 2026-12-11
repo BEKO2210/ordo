@@ -52,8 +52,23 @@ def first_line(text):
     return lines[0].strip() if lines else ""
 
 
+# Titles and release notes come from anyone who can open an issue on a public repository: neutralise every Markdown
+# and HTML character so a title cannot add links, images, HTML or table cells to the committed file.
+MARKDOWN_SPECIAL = set("\\`*_{}[]()<>#+-.!|~")
+HTML_ENTITIES = {"&": "&amp;", "<": "&lt;", ">": "&gt;"}
+
+
 def markdown_text(text):
-    return str(text or "").replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+    text = " ".join(str(text or "").split())
+    out = []
+    for char in text:
+        if char in HTML_ENTITIES:
+            out.append(HTML_ENTITIES[char])
+        elif char in MARKDOWN_SPECIAL:
+            out.append("\\" + char)
+        else:
+            out.append(char)
+    return "".join(out)
 
 
 def link(label, url):
@@ -265,7 +280,11 @@ def fetch_data(client):
         milestone_issues[str(milestone["number"])] = [item for item in issues if "pull_request" not in item]
     releases = [release for release in client.get("releases", common) if not release.get("draft")]
     unplanned = client.get("issues", {**common, "state": "open", "milestone": "none"})
-    unplanned = [item for item in unplanned if "pull_request" not in item]
+    # Only issues from the maintainers are listed by title; others wait until someone gives them a milestone.
+    unplanned = [
+        item for item in unplanned
+        if "pull_request" not in item and item.get("author_association") in ("OWNER", "MEMBER", "COLLABORATOR")
+    ]
     pulls = []
     if releases:
         latest = max(releases, key=lambda item: item.get("published_at") or item.get("created_at") or "")

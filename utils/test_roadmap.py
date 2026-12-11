@@ -58,6 +58,14 @@ class RoadmapTest(unittest.TestCase):
         self.assertIn("| `zwei` | 81 % | 100 % |", output)
         self.assertNotIn("Schon fertig", output.split("## 1.2.0")[0])
 
+    def test_untrusted_titles_cannot_add_markup(self):
+        text = roadmap.markdown_text('x <img src=a onerror=b> [link](http://evil) ![i](u) | cell `code` **b**\nnext')
+        self.assertNotIn("<", text)
+        self.assertNotIn("](", text)
+        self.assertNotIn("\n", text)
+        self.assertIn("&lt;img", text)
+        self.assertIn("\\|", text)
+
     def test_bounds_is_parsed_not_executed(self):
         source = 'raise RuntimeError("darf nicht laufen")\nBOUNDS = {"pkg": 80}\n'
         self.assertEqual({"pkg": 80}, roadmap.parse_bounds(source))
