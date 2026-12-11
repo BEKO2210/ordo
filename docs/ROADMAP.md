@@ -21,14 +21,14 @@ Offene Issues:
 
 ## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
 
-Fortschritt: `▓▓░░░ 6/11`
+Fortschritt: `▓▓▓░░ 8/11`
 
 Hardening: remaining bugs from the device and format tests, coverage
 
 Issues:
 - [\#294 Music: gapless FLAC and MP3 parts leave a gap with Klang off](https://github.com/BEKO2210/ordo/issues/294) · geschlossen
 - [\#295 Klang: 5\.1 at 48 kHz with loudness levelling still runs the full true\-peak detection](https://github.com/BEKO2210/ordo/issues/295) · geschlossen
-- [\#296 Trash: video thumbnails](https://github.com/BEKO2210/ordo/issues/296) · offen
+- [\#296 Trash: video thumbnails](https://github.com/BEKO2210/ordo/issues/296) · geschlossen
 - [\#297 AI commands: two known rule errors in CommandRules](https://github.com/BEKO2210/ordo/issues/297) · geschlossen
 - [\#301 Archive: WriteArchive\.DataOutputStream\.write\(Int\) drops the byte](https://github.com/BEKO2210/ordo/issues/301) · geschlossen
 - [\#303 Video: media keys \(headset pause\) do not reach the playing video](https://github.com/BEKO2210/ordo/issues/303) · offen
@@ -187,6 +187,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.6
 
+- [\#324 feat\(trash\): video thumbnails](https://github.com/BEKO2210/ordo/pull/324)
 - [\#323 fix\(ai\): two rule errors in CommandRules](https://github.com/BEKO2210/ordo/pull/323)
 - [\#322 fix\(archive\): single\-byte writes reach the archive](https://github.com/BEKO2210/ordo/pull/322)
 - [\#316 ci: file new Google Play reviews as GitHub issues, daily](https://github.com/BEKO2210/ordo/pull/316)
