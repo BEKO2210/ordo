@@ -7,6 +7,7 @@ package me.zhanghai.android.files.trash
 
 import me.zhanghai.android.files.file.bindFolderIcon
 
+import android.media.MediaMetadataRetriever
 import android.os.Bundle
 import android.os.Environment
 import android.text.format.DateUtils
@@ -29,6 +30,7 @@ import coil.load
 import coil.transform.RoundedCornersTransformation
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.coil.VideoFrameFetcher
 import me.zhanghai.android.files.databinding.TrashFragmentBinding
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.file.MimeType
@@ -36,6 +38,7 @@ import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isImage
+import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -194,9 +197,11 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                     if (item.isDirectory) R.drawable.directory_icon_white_24dp else mimeType.iconRes
                 )
                 bindFolderIcon(Paths.get(entry.file.path), item.isDirectory, holder.themeTint)
-                // Photos look alike by name; the picture itself tells them apart (#277).
-                if (!item.isDirectory && mimeType.isImage) {
+                // Photos and videos look alike by name; the picture itself tells them apart (#277, #296).
+                if (!item.isDirectory && (mimeType.isImage || mimeType.isVideo)) {
                     load(entry.file) {
+                        // The trashed file has no extension, so the type comes from the original name.
+                        if (mimeType.isVideo) fetcherFactory(TrashVideoFrameFactory)
                         placeholder(mimeType.iconRes)
                         error(mimeType.iconRes)
                         transformations(RoundedCornersTransformation(context.dpToDimensionPixelSize(8f).toFloat()))
@@ -235,4 +240,8 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
             val iconPadding = binding.iconImage.paddingTop
         }
     }
+}
+
+private object TrashVideoFrameFactory : VideoFrameFetcher.Factory<java.io.File>() {
+    override fun MediaMetadataRetriever.setDataSource(data: java.io.File) = setDataSource(data.path)
 }
