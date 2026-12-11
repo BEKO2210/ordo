@@ -53,6 +53,9 @@
         <item>Pink</item>
     </string-array>
     <string name="settings_home_header_position_title">Suchleiste der Startseite</string>
+    <string name="settings_home_hidden_tiles_title">Auf der Startseite ausblenden</string>
+    <string name="settings_home_hidden_tiles_none">Alle Kategorien werden angezeigt</string>
+    <string name="settings_home_hidden_tiles_keep_one">Mindestens eine Kategorie bleibt auf der Startseite</string>
     <string-array name="settings_home_header_position_entries">
         <item>Oben</item>
         <item>Unten – mit dem Daumen erreichbar</item>

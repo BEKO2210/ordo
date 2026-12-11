@@ -61,6 +61,10 @@ object Settings {
             R.string.pref_key_home_recent_view, R.string.pref_default_value_home_recent_view
         )
 
+    // Home tiles the user hid (HomeTiles.KEYS), so new tiles show up by themselves (#315).
+    val HOME_HIDDEN_TILES: SettingLiveData<Set<String>> =
+        StringSetSettingLiveData(R.string.pref_key_home_hidden_tiles, R.array.pref_default_value_empty_set)
+
     val HOME_SHOW_QUICK_ACCESS: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
             R.string.pref_key_home_show_quick_access,

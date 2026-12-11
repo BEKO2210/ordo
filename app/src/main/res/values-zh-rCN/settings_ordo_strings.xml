@@ -50,6 +50,9 @@
         <item>粉色</item>
     </string-array>
     <string name="settings_home_header_position_title">主页搜索栏</string>
+    <string name="settings_home_hidden_tiles_title">在主页上隐藏</string>
+    <string name="settings_home_hidden_tiles_none">显示所有类别</string>
+    <string name="settings_home_hidden_tiles_keep_one">主页上至少保留一个类别</string>
     <string-array name="settings_home_header_position_entries">
         <item>顶部</item>
         <item>底部——拇指易于触及</item>

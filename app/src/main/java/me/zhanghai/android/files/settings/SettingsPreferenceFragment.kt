@@ -50,6 +50,7 @@ import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.createIntent
+import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.viewer.video.background.VideoBackground
 import me.zhanghai.android.files.viewer.video.background.VideoBackgroundRules.PipAvailability
@@ -82,6 +83,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             }
         }
         if (section == SettingsActivity.SECTION_VIDEO) bindVideo()
+        if (section == SettingsActivity.SECTION_APPEARANCE) bindHomeHiddenTiles()
         if (section == null) {
             bindOverview()
         } else {
@@ -227,6 +229,24 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             }.isSelected = chosen
         }
         sheet.show()
+    }
+
+    /** The home tiles to hide: the summary names them, and the last tile on the home screen cannot go (#315). */
+    private fun bindHomeHiddenTiles() {
+        val hidden = preferenceScreen.findPreference<androidx.preference.MultiSelectListPreference>(
+            getString(R.string.pref_key_home_hidden_tiles)
+        ) ?: return
+        hidden.summaryProvider = Preference.SummaryProvider<androidx.preference.MultiSelectListPreference> { pref ->
+            pref.entryValues.indices.filter { pref.entryValues[it] in pref.values }.joinToString(", ") {
+                pref.entries[it]
+            }.ifEmpty { getString(R.string.settings_home_hidden_tiles_none) }
+        }
+        hidden.setOnPreferenceChangeListener { _, value ->
+            @Suppress("UNCHECKED_CAST")
+            me.zhanghai.android.files.home.HomeTiles.canHide(value as Set<String>).also {
+                if (!it) showToast(R.string.settings_home_hidden_tiles_keep_one)
+            }
+        }
     }
 
     /**
