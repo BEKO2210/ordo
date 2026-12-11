@@ -138,6 +138,18 @@ Die Dateien in `fastlane/metadata/android/<sprache>/images/` kommen von Hand in 
 und Überschriften nach `shots.json`: Reihenfolge, Ausschnitt, Überschrift je Sprache, Farbe), `check.py`
 (Play-Regeln).
 
+## README-Bilder aktualisieren
+
+`utils/readme-shots-refresh.sh <debug apk>` läuft auf dem Rechner mit dem Emulator (pop-os), nach einem grünen
+Nachtlauf. Es macht mit `utils/readme-shots.sh` frische Bilder von `origin/main` (eigener Emulator, nur
+Beispieldaten), übernimmt mit `utils/readme-shots-sync.py` nur sichtbar geänderte PNGs nach `docs/screenshots/`
+und öffnet dafür einen Pull Request `bot/readme-shots-<datum>`; ohne Änderung passiert nichts. Die README
+verlinkt diese Dateien direkt, nach dem Merge zeigt sie die neuen Bilder.
+
+Scheitert ein Maestro-Ablauf und ist `E2E_ISSUE=<nummer>` gesetzt, kommentiert `e2e/maestro/run.sh` das Issue mit
+Ablauf, Gerät und dem Pfad des letzten Screenshots auf dem Testrechner. Bilder von Fehlschlägen werden nie
+committet.
+
 ## Fehlersuche
 
 | Meldung | Ursache |
