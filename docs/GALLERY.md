@@ -1,6 +1,6 @@
 # Bilder-Galerie
 
-Die Kachel **Bilder** auf der Startseite öffnet eine eigene Zeitleiste. Sie liest Bilder aus der gemeinsamen
+Die Kachel **Bilder** auf der Startseite öffnet eine eigene Galerie mit den Bereichen **Zeitleiste** und **Alben**. Sie liest Bilder aus der gemeinsamen
 MediaStore-Ansicht für alle eingebundenen Speicher, zeigt die neuesten zuerst und lädt die Vorschaubilder über
 Ordos vorhandene Coil-Konfiguration.
 
@@ -18,6 +18,28 @@ Die Spaltenzahl folgt der verfügbaren Breite. Der vorhandene Schnellscrollbalke
 sichtbaren Abschnitts. Ein Bild öffnet den eingebauten Bildbetrachter; dessen Wischliste hat dieselbe Reihenfolge.
 Wie in der normalen Dateiliste wird die an den Betrachter übergebene Liste auf ein Fenster von 200 Bildern um das
 gewählte Bild begrenzt, damit Androids Größenlimit für Activity-Daten nicht überschritten wird.
+
+## Alben
+
+Jeder von MediaStore gemeldete Bildordner ist ein Album. Die Identität besteht aus `BUCKET_ID`, Speicher und – ab
+Android 10 – `RELATIVE_PATH`; gleich benannte Ordner an verschiedenen Pfaden bleiben dadurch getrennt. Eine Karte
+zeigt das neueste Bild, den Ordnernamen und die Bildzahl. Camera/DCIM steht zuerst, danach Screenshots, anschließend
+folgen die übrigen Alben nach dem Zeitpunkt ihres neuesten Bildes. Ein Album verwendet dieselbe datierte Ansicht
+wie die Zeitleiste. Der Betrachter wischt nur durch die Bilder dieses Albums.
+
+## Suche
+
+Die Suche im Werkzeugbalken filtert ohne Beachtung von Großschreibung und Akzenten nach einem Teil des Dateinamens.
+Erkannte Datumsangaben werden stattdessen als lokaler Zeitraum in der aktuellen Gerätezeitzone ausgewertet:
+
+- Tag: `10.12.2026`, `10. Dezember`, `heute`, `gestern` sowie die englischen Wörter
+- Monat: `Dezember 2026` oder `12/2026`
+- Jahr: `2025`
+- Bereich: `1.12.–10.12.2026`
+
+Deutsche und englische Monatsnamen werden erkannt; numerische Formen funktionieren unabhängig von der Sprache.
+Ungültige Datumsangaben bleiben eine normale Namenssuche. Treffer erscheinen in derselben datierten Ansicht und
+bilden zugleich die Wischliste des Betrachters.
 
 ## Aktualisierung und Zugriff
 

@@ -830,6 +830,14 @@
     <string name="home_category_images">Images</string>
     <string name="gallery_today">Today</string>
     <string name="gallery_yesterday">Yesterday</string>
+    <string name="gallery_timeline">Timeline</string>
+    <string name="gallery_albums">Albums</string>
+    <string name="gallery_search_hint">Name or date</string>
+    <string name="gallery_no_results">No matching pictures</string>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d picture</item>
+        <item quantity="other">%1$d pictures</item>
+    </plurals>
     <string name="gallery_show_as_list">Show as list</string>
     <string name="gallery_empty">No pictures yet</string>
     <string name="gallery_permission_message">Allow storage access to show your pictures.</string>

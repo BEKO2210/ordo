@@ -22,7 +22,9 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.home.AutoReload
 
 data class GalleryState(
+    val images: List<GalleryImage> = emptyList(),
     val sections: List<GallerySection> = emptyList(),
+    val albums: List<GalleryAlbum> = emptyList(),
     val isLoading: Boolean = true,
     val error: Boolean = false
 )
@@ -31,6 +33,8 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     private val repository = GalleryRepository(application)
     private val _state = MutableLiveData(GalleryState())
     val state: LiveData<GalleryState> = _state
+    var query: String = ""
+    var tabPosition: Int = 0
     private val auto = AutoReload(
         viewModelScope, QUIET_MS, MAX_WAIT_MS, MIN_PAUSE_MS, SystemClock::elapsedRealtime
     ) { load() }
@@ -70,7 +74,9 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
             onSuccess = {
                 val zone = ZoneId.systemDefault()
                 GalleryState(
+                    it,
                     groupGalleryImages(it, LocalDate.now(zone), zone),
+                    groupGalleryAlbums(it),
                     isLoading = false
                 )
             },

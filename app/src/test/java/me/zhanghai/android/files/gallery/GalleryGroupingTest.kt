@@ -95,8 +95,52 @@ class GalleryGroupingTest {
         assertEquals(listOf("first", "second", "older"), sections.single().images.map { it.name })
     }
 
+    @Test
+    fun `same-named folders on different paths stay separate`() {
+        val albums = groupGalleryAlbums(
+            listOf(
+                albumImage("one", "7", "Holiday", "Pictures/2025/Holiday/", 2),
+                albumImage("two", "7", "Holiday", "Pictures/2026/Holiday/", 3),
+                albumImage("three", "7", "Holiday", "Pictures/2025/Holiday/", 1)
+            )
+        )
+
+        assertEquals(2, albums.size)
+        assertEquals(
+            listOf("Pictures/2026/Holiday/", "Pictures/2025/Holiday/"),
+            albums.map { it.key.relativePath }
+        )
+        assertEquals(listOf("one", "three"), albums[1].images.map { it.name })
+    }
+
+    @Test
+    fun `camera then screenshots then remaining albums sorted by newest cover`() {
+        val albums = groupGalleryAlbums(
+            listOf(
+                albumImage("trip", "1", "Trip", "Pictures/Trip/", 50),
+                albumImage("shot", "2", "Screenshots", "Pictures/Screenshots/", 10),
+                albumImage("camera", "3", "Camera", "DCIM/Camera/", 5),
+                albumImage("family", "4", "Family", "Pictures/Family/", 40),
+                albumImage("dcim", "5", "DCIM", "DCIM/", 3)
+            )
+        )
+
+        assertEquals(listOf("Camera", "DCIM", "Screenshots", "Trip", "Family"), albums.map { it.name })
+        assertEquals("trip", albums[3].cover.name)
+    }
+
     private fun image(name: String, timestamp: Long) =
         GalleryImage(name, name, "image/jpeg", timestamp, 0)
+
+    private fun albumImage(
+        name: String,
+        bucketId: String,
+        bucketName: String,
+        path: String,
+        timestamp: Long
+    ) = GalleryImage(
+        name, name, "image/jpeg", timestamp, 0, bucketId, bucketName, path, "external_primary"
+    )
 
     private fun at(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =
         LocalDateTime.of(year, month, day, hour, minute).atZone(zone).toInstant().toEpochMilli()
