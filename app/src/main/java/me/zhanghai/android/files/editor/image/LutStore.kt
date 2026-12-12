@@ -76,30 +76,30 @@ object BuiltInLookGenerator {
     }
 
     private fun formula(key: String, red: Float, green: Float, blue: Float): FloatArray = when (key) {
-        "warm" -> floatArrayOf(red * 1.06f + .015f, green * 1.01f, blue * .93f)
-        "cool" -> floatArrayOf(red * .94f, green * 1.01f, blue * 1.07f + .01f)
+        "warm" -> floatArrayOf(red * 1.10f + .02f, green * 1.015f, blue * .88f)
+        "cool" -> floatArrayOf(red * .90f, green * 1.01f, blue * 1.12f + .015f)
         "faded" -> floatArrayOf(fade(red), fade(green), fade(blue))
-        "contrast" -> floatArrayOf(contrast(red, 1.18f), contrast(green, 1.18f), contrast(blue, 1.18f))
+        "contrast" -> floatArrayOf(contrast(red, 1.28f), contrast(green, 1.28f), contrast(blue, 1.28f))
         "mono" -> {
             val luminance = .2126f * red + .7152f * green + .0722f * blue
             floatArrayOf(luminance, luminance, luminance)
         }
         else -> {
             val luminance = .2126f * red + .7152f * green + .0722f * blue
-            val saturation = .9f
+            val saturation = .82f
             floatArrayOf(
-                filmCurve(luminance + (red - luminance) * saturation) * 1.03f + .01f,
-                filmCurve(luminance + (green - luminance) * saturation),
-                filmCurve(luminance + (blue - luminance) * saturation) * .96f + .015f
+                filmCurve(luminance + (red - luminance) * saturation) * 1.06f + .01f,
+                filmCurve(luminance + (green - luminance) * saturation) * .99f,
+                filmCurve(luminance + (blue - luminance) * saturation) * .90f + .02f
             )
         }
     }.also { values -> for (index in values.indices) values[index] = values[index].coerceIn(0f, 1f) }
 
-    private fun fade(value: Float) = .06f + value * .88f
+    private fun fade(value: Float) = .09f + value * .82f
     private fun contrast(value: Float, amount: Float) = (value - .5f) * amount + .5f
     private fun filmCurve(value: Float): Float {
         val x = value.coerceIn(0f, 1f)
-        return x * x * (3f - 2f * x)
+        return .035f + .94f * x * x * (3f - 2f * x)
     }
 }
 

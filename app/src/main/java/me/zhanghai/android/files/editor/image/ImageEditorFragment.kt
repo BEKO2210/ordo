@@ -9,7 +9,6 @@ import android.app.Dialog
 import android.content.Intent
 import android.database.Cursor
 import android.graphics.Color
-import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.graphics.RectF
 import android.os.Bundle
@@ -62,7 +61,7 @@ class ImageEditorFragment : Fragment() {
     private var exportDialog: Dialog? = null
     private var showingOriginal = false
     private var selectedLutId: String? = null
-    private var renderedLookIds: List<Pair<String, Int>> = emptyList()
+    private var renderedLookSignature: List<String> = emptyList()
     private val openLut = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data ?: return@registerForActivityResult
         val name = displayName(uri) ?: return@registerForActivityResult showToast(R.string.image_editor_lut_import_error)
@@ -218,6 +217,7 @@ class ImageEditorFragment : Fragment() {
         binding.toolRow.children.forEach { it.isSelected = it.tag == selected }
         binding.valueText.isVisible = selected != Tool.CURVES
         model.setCropping(selected == Tool.CROP)
+        model.setLookPreviewsActive(selected == Tool.LOOKS)
         cropOverlay.isVisible = selected == Tool.CROP && model.uiState.value.preview != null
         binding.specialControl.removeAllViews()
         binding.specialControl.isVisible = selected == Tool.CURVES || selected == Tool.HSL ||
@@ -237,64 +237,74 @@ class ImageEditorFragment : Fragment() {
         binding.rulerRow.isVisible = true
         binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
         adjustment = Adjustment.LUT_STRENGTH
-        selectedLutId = current<LutOperation>()?.lutId ?: selectedLutId
+        selectedLutId = current<LutOperation>()?.lutId
         renderLookChoices(model.uiState.value.looks)
         configureRuler()
         model.prepareLookPreviews()
     }
 
     private fun renderLookChoices(looks: List<LookPreview>) {
-        val signature = looks.map { it.lutId to System.identityHashCode(it.bitmap) }
-        if (signature == renderedLookIds && binding.specialControl.childCount > 0) return
-        renderedLookIds = signature
+        val state = model.uiState.value
+        val signature = buildList {
+            add("none:${System.identityHashCode(state.lookBasePreview)}:${selectedLutId == null}")
+            looks.forEach {
+                add("${it.lutId}:${it.title}:${System.identityHashCode(it.bitmap)}:${it.lutId == selectedLutId}")
+            }
+        }
+        if (signature == renderedLookSignature && binding.specialControl.childCount > 0) return
+        renderedLookSignature = signature
         binding.specialControl.removeAllViews()
         val scroll = HorizontalScrollView(requireContext()).apply {
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
         }
         val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
-        looks.forEach { look ->
-            val label = look.key?.let(::lookLabel) ?: look.title
-            val button = MaterialButton(requireContext(), null,
-                com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = label
-                isAllCaps = false
-                maxLines = 1
-                minWidth = dp(88)
-                minHeight = dp(104)
-                iconGravity = MaterialButton.ICON_GRAVITY_TOP
-                iconPadding = dp(4)
-                look.bitmap?.let { icon = BitmapDrawable(resources, it) }
-                isCheckable = true
-                isChecked = look.lutId == selectedLutId
-                contentDescription = label
-                setOnClickListener {
-                    selectedLutId = look.lutId
-                    val strength = current<LutOperation>()?.strength ?: 1f
-                    model.set(LutOperation(look.lutId, strength))
-                    row.children.filterIsInstance<MaterialButton>().forEach { child ->
-                        if (child.isCheckable) child.isChecked = child.tag == look.lutId
-                    }
-                    configureRuler()
-                }
-                tag = look.lutId
+        fun addTile(
+            label: CharSequence,
+            tagValue: Any,
+            bitmap: android.graphics.Bitmap?,
+            placeholder: android.graphics.drawable.Drawable? = null,
+            action: () -> Unit
+        ) {
+            val tile = LookTileView(requireContext()).apply {
+                tag = tagValue
+                bind(label, bitmap, placeholder)
+                lookSelected = tagValue == (selectedLutId ?: NO_LOOK_TAG)
+                setOnClickListener { action() }
             }
-            row.addView(button, LinearLayout.LayoutParams(dp(96), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            row.addView(tile, LinearLayout.LayoutParams(dp(80), dp(100)).apply {
                 marginEnd = dp(8)
             })
         }
-        row.addView(MaterialButton(requireContext()).apply {
-            text = getString(R.string.image_editor_import_lut)
-            isAllCaps = false
-            minWidth = dp(96)
-            minHeight = dp(104)
-            setOnClickListener {
+        addTile(getString(R.string.image_editor_look_none), NO_LOOK_TAG, state.lookBasePreview) {
+            selectedLutId = null
+            model.clearLook()
+            row.children.filterIsInstance<LookTileView>().forEach {
+                it.lookSelected = it.tag == NO_LOOK_TAG
+            }
+            configureRuler()
+        }
+        looks.forEach { look ->
+            val label = look.key?.let(::lookLabel) ?: look.title
+            addTile(label, look.lutId, look.bitmap) {
+                selectedLutId = look.lutId
+                val strength = current<LutOperation>()?.strength ?: 1f
+                model.set(LutOperation(look.lutId, strength))
+                row.children.filterIsInstance<LookTileView>().forEach { child ->
+                    child.lookSelected = child.tag == look.lutId
+                }
+                configureRuler()
+            }
+        }
+        addTile(
+            getString(R.string.image_editor_import_lut), IMPORT_LOOK_TAG, null,
+            AppCompatResources.getDrawable(requireContext(), R.drawable.audio_add_icon_24dp)
+        ) {
                 openLut.launch(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "*/*"
                 })
-            }
-        })
+        }
         scroll.addView(row)
         binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -550,7 +560,10 @@ class ImageEditorFragment : Fragment() {
         binding.toolbar.menu.findItem(R.id.action_copy_image_settings)?.isVisible =
             state.recipe.operations.isNotEmpty()
         if (state.unknownOperations) showToast(R.string.image_editor_unknown)
-        if (tool == Tool.LOOKS && state.looks.isNotEmpty()) renderLookChoices(state.looks)
+        if (tool == Tool.LOOKS && state.looks.isNotEmpty()) {
+            selectedLutId = state.recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.lutId
+            renderLookChoices(state.looks)
+        }
         if (state.error) showToast(R.string.image_editor_error)
         if (state.exportProgress != null) showExportProgress(state.exportProgress) else exportDialog?.dismiss().also { exportDialog = null }
         state.exportedFile?.let { showExported(it) }
@@ -613,6 +626,8 @@ class ImageEditorFragment : Fragment() {
 
     companion object {
         private const val ARG_PATH = "path"
+        private const val NO_LOOK_TAG = "no-look"
+        private const val IMPORT_LOOK_TAG = "import-look"
         fun newInstance(path: String) = ImageEditorFragment().apply { arguments = Bundle().apply { putString(ARG_PATH, path) } }
     }
 }

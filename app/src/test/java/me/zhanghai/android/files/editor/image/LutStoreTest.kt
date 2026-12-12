@@ -23,6 +23,21 @@ class LutStoreTest {
     }
 
     @Test
+    fun builtInLooksAreDistinctOnADarkColor() {
+        val source = floatArrayOf(.18f, .12f, .08f)
+        val samples = BuiltInLookGenerator.keys.map { key ->
+            FloatArray(3).also { CubeLutParser.parse(BuiltInLookGenerator.generate(key))
+                .sample(source[0], source[1], source[2], it) }
+        }
+        samples.forEachIndexed { index, sample ->
+            assertTrue(sample.indices.sumOf { kotlin.math.abs(sample[it] - source[it]).toDouble() } > .02)
+            samples.drop(index + 1).forEach { other ->
+                assertTrue(sample.indices.sumOf { kotlin.math.abs(sample[it] - other[it]).toDouble() } > .01)
+            }
+        }
+    }
+
+    @Test
     fun importUsesContentHashAndCanResolveStoredLut() {
         val directory = Files.createTempDirectory("ordo-lut-test").toFile()
         try {

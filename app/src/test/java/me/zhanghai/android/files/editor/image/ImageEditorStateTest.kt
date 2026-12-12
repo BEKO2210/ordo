@@ -43,6 +43,30 @@ class ImageEditorStateTest {
         assertEquals(1.2f, (state.recipe.operations.single() as ContrastOperation).factor)
     }
 
+    @Test fun removingLookIsUndoableAndLeavesOtherEdits() {
+        val state = ImageEditorState(EditRecipe(listOf(
+            ExposureOperation(0.5f), LutOperation("a".repeat(64), 0.8f)
+        )))
+        state.remove("lut")
+        assertEquals(listOf(ExposureOperation(0.5f)), state.recipe.operations)
+        assertTrue(state.undo())
+        assertTrue(state.recipe.operations.last() is LutOperation)
+    }
+
+    @Test fun lookPreviewBaseChangesForOtherEditsButNotLutStrength() {
+        val exposure = ExposureOperation(0.5f)
+        val lut = LutOperation("a".repeat(64), 0.8f)
+        assertEquals(EditRecipe(listOf(exposure)), lookPreviewBaseRecipe(EditRecipe(listOf(exposure, lut))))
+        assertEquals(
+            EditRecipe(listOf(exposure)),
+            lookPreviewBaseRecipe(EditRecipe(listOf(exposure, lut.copy(strength = 0.2f))))
+        )
+        assertNotEquals(
+            lookPreviewBaseRecipe(EditRecipe(listOf(exposure, lut))),
+            lookPreviewBaseRecipe(EditRecipe(listOf(ExposureOperation(1f), lut)))
+        )
+    }
+
     @Test fun cropMathForEveryChip() {
         assertEquals(NormalizedCrop(0f, 0f, 1f, 1f), cropForAspect(400, 300, CropAspect.FREE))
         assertEquals(NormalizedCrop(0f, 0f, 1f, 1f), cropForAspect(400, 300, CropAspect.ORIGINAL))

@@ -38,6 +38,17 @@ class ImageEditorState(initial: EditRecipe = EditRecipe(emptyList())) {
         }
     }
 
+    /** Removes the operation with [type], recording the removal as one undoable change. */
+    fun remove(type: String) {
+        endChange()
+        val before = recipe
+        recipe = EditRecipe(recipe.operations.filterNot { it.type == type })
+        if (recipe != before) {
+            undo += before
+            redo.clear()
+        }
+    }
+
     fun endChange() {
         val before = gestureStart ?: return
         gestureStart = null
@@ -73,6 +84,10 @@ class ImageEditorState(initial: EditRecipe = EditRecipe(emptyList())) {
 }
 
 private fun EditOperation.mergeKey(): String = type
+
+/** Looks are previewed after every other edit, but never after the currently selected LUT. */
+internal fun lookPreviewBaseRecipe(recipe: EditRecipe): EditRecipe =
+    EditRecipe(recipe.operations.filterNot { it is LutOperation })
 
 private fun EditOperation.isNeutral(): Boolean = when (this) {
     is ExposureOperation -> ev == 0f

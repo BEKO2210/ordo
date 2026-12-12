@@ -6,18 +6,101 @@
 package me.zhanghai.android.files.editor.image
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.util.AttributeSet
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.imageview.ShapeableImageView
+import com.google.android.material.shape.ShapeAppearanceModel
 import kotlin.math.abs
 import kotlin.math.min
 import me.zhanghai.android.files.util.getColorByAttr
+
+/** A fixed-width Looks item whose picture, outline and label are independent of button icon tinting. */
+class LookTileView @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : LinearLayout(context, attrs) {
+    private val density = resources.displayMetrics.density
+    private val selectedColor = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+    private val outlineColor = MaterialColors.getColor(
+        this, com.google.android.material.R.attr.colorOutline, selectedColor
+    )
+    private val previewCard = MaterialCardView(context).apply {
+        radius = dp(10).toFloat()
+        cardElevation = 0f
+        strokeColor = outlineColor
+        strokeWidth = dp(1).coerceAtLeast(1)
+        setCardBackgroundColor(MaterialColors.getColor(
+            this, com.google.android.material.R.attr.colorSurfaceVariant, Color.DKGRAY
+        ))
+    }
+    private val image = ShapeableImageView(context).apply {
+        scaleType = ImageView.ScaleType.CENTER_CROP
+        shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCornerSizes(dp(10).toFloat()).build()
+    }
+    private val label = TextView(context).apply {
+        gravity = Gravity.CENTER
+        maxLines = 2
+        ellipsize = null
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        setTextColor(context.getColorByAttr(android.R.attr.textColorPrimary))
+    }
+
+    var lookSelected: Boolean = false
+        set(value) {
+            field = value
+            isSelected = value
+            previewCard.strokeColor = if (value) selectedColor else outlineColor
+            previewCard.strokeWidth = dp(if (value) 2 else 1).coerceAtLeast(1)
+        }
+
+    init {
+        orientation = VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        isClickable = true
+        isFocusable = true
+        minimumHeight = dp(100)
+        val selectable = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
+        background = selectable.getDrawable(0)
+        selectable.recycle()
+        previewCard.addView(image, LayoutParams(dp(60), dp(60)))
+        addView(previewCard, LayoutParams(dp(60), dp(60)))
+        addView(label, LayoutParams(LayoutParams.MATCH_PARENT, dp(36)))
+    }
+
+    fun bind(text: CharSequence, bitmap: Bitmap?, placeholder: Drawable? = null) {
+        label.text = text
+        image.setImageBitmap(bitmap)
+        if (bitmap == null) image.setImageDrawable(placeholder)
+        image.imageTintList = if (bitmap == null && placeholder != null) {
+            ColorStateList.valueOf(selectedColor)
+        } else null
+        contentDescription = text
+    }
+
+    override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.className = Button::class.java.name
+        info.isSelected = lookSelected
+    }
+
+    private fun dp(value: Int) = (value * density).toInt()
+}
 
 class HslColorSwatchView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
