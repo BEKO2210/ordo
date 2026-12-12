@@ -41,7 +41,15 @@ object RecipeRenderer {
         return PixelBuffer(dimensions.width, dimensions.height, output)
     }
 
-    fun renderTo(source: LinearPixelSource, recipe: EditRecipe, requestedSize: ImageSize? = null, tileHeight: Int = 64, sink: PixelTileSink) {
+    fun renderTo(
+        source: LinearPixelSource,
+        recipe: EditRecipe,
+        requestedSize: ImageSize? = null,
+        tileHeight: Int = 64,
+        shouldCancel: () -> Boolean = { false },
+        onProgress: (Float) -> Unit = {},
+        sink: PixelTileSink
+    ) {
         require(tileHeight > 0)
         var node: Node = SourceNode(source)
         recipe.operations.forEach { node = node.then(it) }
@@ -49,6 +57,7 @@ object RecipeRenderer {
         val pixel = FloatArray(4)
         var top = 0
         while (top < node.size.height) {
+            if (shouldCancel()) throw java.util.concurrent.CancellationException("Image render cancelled")
             val rows = minOf(tileHeight, node.size.height - top)
             val tile = FloatArray(node.size.width * rows * 4)
             for (row in 0 until rows) for (x in 0 until node.size.width) {
@@ -57,6 +66,7 @@ object RecipeRenderer {
             }
             sink.write(top, rows, tile)
             top += rows
+            onProgress(top.toFloat() / node.size.height)
         }
     }
 

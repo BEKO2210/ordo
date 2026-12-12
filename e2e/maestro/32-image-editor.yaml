@@ -1,0 +1,25 @@
+appId: com.beko2210.ordo.dev
+name: Image editor saves a light adjustment, marks the viewer, then resets it
+---
+- runFlow: sub/open-e2e.yaml
+- tapOn:
+    id: "nameText"
+    text: "e2e-image.png"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Bearbeiten|Edit"
+- assertVisible: "Zuschnitt|Crop"
+- tapOn: "Licht|Light"
+- tapOn: "Belichtung|Exposure"
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: "plus"
+- tapOn: "Speichern|Save"
+- assertVisible: "Bearbeitet|Edited"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Bearbeiten|Edit"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Alles zurücksetzen|Reset all"
+- tapOn: "Speichern|Save"
+- assertNotVisible: "Bearbeitet|Edited"

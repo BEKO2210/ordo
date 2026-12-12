@@ -488,6 +488,12 @@
         </activity>
 
         <activity
+            android:name="me.zhanghai.android.files.editor.image.ImageEditorActivity"
+            android:exported="false"
+            android:label="@string/image_editor_title"
+            android:theme="@style/Theme.MaterialFiles.Immersive" />
+
+        <activity
             android:name="me.zhanghai.android.files.gallery.GalleryActivity"
             android:exported="false"
             android:label="@string/home_category_images"

@@ -1,0 +1,149 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.editor.image
+
+import kotlin.math.roundToInt
+
+/** Pure state holder for the image editor. UI gestures bracket changes with [beginChange]/[endChange]. */
+class ImageEditorState(initial: EditRecipe = EditRecipe(emptyList())) {
+    private val savedRecipe = initial
+    private val undo = ArrayDeque<EditRecipe>()
+    private val redo = ArrayDeque<EditRecipe>()
+    private var gestureStart: EditRecipe? = null
+
+    var recipe: EditRecipe = initial
+        private set
+
+    val canUndo: Boolean get() = undo.isNotEmpty()
+    val canRedo: Boolean get() = redo.isNotEmpty()
+    val isDirty: Boolean get() = recipe != savedRecipe
+
+    fun beginChange() {
+        if (gestureStart == null) gestureStart = recipe
+    }
+
+    fun set(operation: EditOperation) {
+        val before = recipe
+        val key = operation.mergeKey()
+        val operations = recipe.operations.toMutableList()
+        val index = operations.indexOfLast { it.mergeKey() == key }
+        if (index >= 0) operations[index] = operation else operations += operation
+        recipe = EditRecipe(operations.filterNot(EditOperation::isNeutral))
+        if (gestureStart == null && recipe != before) {
+            undo += before
+            redo.clear()
+        }
+    }
+
+    fun endChange() {
+        val before = gestureStart ?: return
+        gestureStart = null
+        if (before != recipe) {
+            undo += before
+            redo.clear()
+        }
+    }
+
+    fun undo(): Boolean {
+        endChange()
+        val previous = undo.removeLastOrNull() ?: return false
+        redo += recipe
+        recipe = previous
+        return true
+    }
+
+    fun redo(): Boolean {
+        endChange()
+        val next = redo.removeLastOrNull() ?: return false
+        undo += recipe
+        recipe = next
+        return true
+    }
+
+    fun reset() {
+        endChange()
+        if (recipe == EditRecipe(emptyList())) return
+        undo += recipe
+        redo.clear()
+        recipe = EditRecipe(emptyList())
+    }
+}
+
+private fun EditOperation.mergeKey(): String = type
+
+private fun EditOperation.isNeutral(): Boolean = when (this) {
+    is ExposureOperation -> ev == 0f
+    is ContrastOperation -> factor == 1f
+    is WhiteBalanceOperation -> temperature == 0f && tint == 0f
+    is LevelsOperation -> black.all { it == 0f } && white.all { it == 1f } && gamma.all { it == 1f }
+    is CurvesOperation -> master == IDENTITY_CURVE && red == IDENTITY_CURVE && green == IDENTITY_CURVE && blue == IDENTITY_CURVE
+    is HslOperation -> ranges.all { it == HslAdjustment() }
+    is VibranceSaturationOperation -> vibrance == 0f && saturation == 0f
+    is RotateOperation -> quarterTurns % 4 == 0 && angleDegrees == 0f
+    is FlipOperation -> !horizontal && !vertical
+    is CropOperation, is UnknownOperation -> false
+}
+
+enum class CropAspect(val width: Int, val height: Int) {
+    FREE(0, 0), ORIGINAL(0, 0), SQUARE(1, 1), FOUR_THREE(4, 3), SIXTEEN_NINE(16, 9), THREE_TWO(3, 2)
+}
+
+data class NormalizedCrop(val left: Float, val top: Float, val right: Float, val bottom: Float)
+
+/** Largest centred crop of [aspect] inside the image. */
+fun cropForAspect(imageWidth: Int, imageHeight: Int, aspect: CropAspect): NormalizedCrop {
+    require(imageWidth > 0 && imageHeight > 0)
+    if (aspect == CropAspect.FREE || aspect == CropAspect.ORIGINAL) return NormalizedCrop(0f, 0f, 1f, 1f)
+    val target = aspect.width.toFloat() / aspect.height
+    val source = imageWidth.toFloat() / imageHeight
+    return if (source > target) {
+        val width = target / source
+        NormalizedCrop((1f - width) / 2f, 0f, (1f + width) / 2f, 1f)
+    } else {
+        val height = source / target
+        NormalizedCrop(0f, (1f - height) / 2f, 1f, (1f + height) / 2f)
+    }
+}
+
+/** The smallest side a crop may keep, so that a dragged corner never collapses the frame. */
+const val MINIMUM_CROP_SIDE = .05f
+
+/**
+ * Where [position] lies inside the displayed picture, which starts at [start] and is [size] long.
+ * The crop frame follows the picture, not the whole view, so the black letterbox maps to 0 or 1.
+ */
+fun cropFractionForPosition(position: Float, start: Float, size: Float): Float =
+    if (size <= 0f) 0f else ((position - start) / size).coerceIn(0f, 1f)
+
+/** [crop] with [corner] (0 top left, clockwise) moved to ([x], [y]), keeping [MINIMUM_CROP_SIDE]. */
+fun moveCropCorner(crop: NormalizedCrop, corner: Int, x: Float, y: Float): NormalizedCrop {
+    val left = x.coerceAtMost(crop.right - MINIMUM_CROP_SIDE)
+    val right = x.coerceAtLeast(crop.left + MINIMUM_CROP_SIDE)
+    val top = y.coerceAtMost(crop.bottom - MINIMUM_CROP_SIDE)
+    val bottom = y.coerceAtLeast(crop.top + MINIMUM_CROP_SIDE)
+    return when (corner) {
+        0 -> crop.copy(left = left, top = top)
+        1 -> crop.copy(right = right, top = top)
+        2 -> crop.copy(right = right, bottom = bottom)
+        else -> crop.copy(left = left, bottom = bottom)
+    }
+}
+
+fun rulerValueForPosition(position: Float, width: Float, minimum: Float, maximum: Float, step: Float): Float {
+    require(width > 0f && maximum > minimum && step > 0f)
+    val raw = minimum + position.coerceIn(0f, width) / width * (maximum - minimum)
+    return ((raw / step).roundToInt() * step).coerceIn(minimum, maximum)
+}
+
+fun rulerPositionForValue(value: Float, width: Float, minimum: Float, maximum: Float): Float {
+    require(width > 0f && maximum > minimum)
+    return (value.coerceIn(minimum, maximum) - minimum) / (maximum - minimum) * width
+}
+
+const val RULER_HOLD_MILLIS = 250L
+
+fun rulerMayStart(downTimeMillis: Long, eventTimeMillis: Long, movedBeyondSlop: Boolean): Boolean =
+    !movedBeyondSlop && eventTimeMillis - downTimeMillis >= RULER_HOLD_MILLIS

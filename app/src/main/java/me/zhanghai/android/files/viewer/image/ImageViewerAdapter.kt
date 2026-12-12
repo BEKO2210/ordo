@@ -10,6 +10,9 @@ import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
@@ -17,6 +20,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import androidx.exifinterface.media.ExifInterface
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
@@ -35,6 +39,10 @@ import kotlinx.coroutines.withContext
 import okio.buffer
 import okio.source
 import me.zhanghai.android.files.coil.fadeIn
+import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
+import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ImageSize
 import me.zhanghai.android.files.coil.FallbackImageFormat
 import me.zhanghai.android.files.coil.probeFallbackImageFormat
 import me.zhanghai.android.files.databinding.ImageViewerItemBinding
@@ -100,6 +108,9 @@ class ImageViewerAdapter(
         binding.root.tag = path
         binding.image.setOnPhotoTapListener { view, _, _ -> listener(view) }
         binding.largeImage.setOnClickListener(listener)
+        binding.editedImage.setOnPhotoTapListener { view, _, _ -> listener(view) }
+        binding.editedImage.isVisible = false
+        binding.editedChip.isVisible = false
         loadImage(holder, path)
     }
 
@@ -111,6 +122,7 @@ class ImageViewerAdapter(
         val binding = holder.binding
         binding.root.tag = null
         binding.image.dispose()
+        binding.editedImage.dispose()
         binding.largeImage.recycle()
         discard(holder.cacheCopy)
         holder.cacheCopy = null
@@ -126,7 +138,7 @@ class ImageViewerAdapter(
         binding.largeImage.isVisible = false
         holder.loadJob = lifecycleOwner.lifecycleScope.launch {
             val imageInfo = try {
-                withContext(Dispatchers.IO) { path.loadImageInfo() }
+                withContext(Dispatchers.IO) { path.loadImageInfo(binding.root.context) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -136,10 +148,11 @@ class ImageViewerAdapter(
             }
             if (binding.root.tag != path) return@launch
             loadImageWithInfo(holder, binding, path, imageInfo)
+            imageInfo.recipe?.let { recipe -> loadEdited(binding, path, recipe) }
         }
     }
 
-    private fun Path.loadImageInfo(): ImageInfo {
+    private fun Path.loadImageInfo(context: Context): ImageInfo {
         val attributes = readAttributes(BasicFileAttributes::class.java)
         val mimeType = AndroidFileTypeDetector.getMimeType(this, attributes).asMimeType()
         val fallbackFormat = newInputStream().use { input ->
@@ -158,11 +171,58 @@ class ImageViewerAdapter(
         }
         val bitmapOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         newInputStream().use { BitmapFactory.decodeStream(it, null, bitmapOptions) }
+        val recipe = if (runCatching { toFile().isFile }.getOrDefault(false)) {
+            runCatching { EditRecipeStore(File(context.noBackupFilesDir, "image-edit-recipes").toPath()).load(toFile().toPath())?.recipe?.takeIf { it.operations.isNotEmpty() } }.getOrNull()
+        } else null
         return ImageInfo(
             attributes, bitmapOptions.outWidth, bitmapOptions.outHeight,
             bitmapOptions.outMimeType?.asMimeTypeOrNull() ?: mimeType,
-            fallbackFormat
+            fallbackFormat, recipe
         )
+    }
+
+    private suspend fun loadEdited(binding: ImageViewerItemBinding, path: Path, recipe: EditRecipe) {
+        val file = path.toFile()
+        // A recipe that cannot be applied (unreadable picture, recipe beyond the limits) leaves the original on screen.
+        val rendered = try { withContext(Dispatchers.Default) {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.path, bounds)
+            require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Picture bounds unreadable" }
+            var sample = 1
+            while (max(bounds.outWidth, bounds.outHeight) / sample > EDITED_PREVIEW_EDGE * 2) sample *= 2
+            val source = requireNotNull(BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }))
+            try {
+                BitmapRecipeRenderer.renderOriented(
+                    source, recipe, ExifInterface(file),
+                    ImageSize(
+                        max(1, (source.width * minOf(1f, EDITED_PREVIEW_EDGE.toFloat() / max(source.width, source.height))).roundToInt()),
+                        max(1, (source.height * minOf(1f, EDITED_PREVIEW_EDGE.toFloat() / max(source.width, source.height))).roundToInt())
+                    )
+                )
+            } finally { source.recycle() }
+        } } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return
+        }
+        if (binding.root.tag != path) { rendered.recycle(); return }
+        binding.editedImage.setImageBitmap(rendered)
+        binding.editedImage.isVisible = true
+        binding.editedChip.isVisible = true
+        val handler = Handler(Looper.getMainLooper())
+        val showOriginal = Runnable { binding.editedImage.isVisible = false; binding.editedChip.isVisible = false }
+        binding.editedImage.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> handler.postDelayed(showOriginal, 250)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    handler.removeCallbacks(showOriginal)
+                    binding.editedImage.isVisible = true
+                    binding.editedChip.isVisible = true
+                }
+            }
+            false
+        }
     }
 
     /** BitmapFactory does not report SVG size. Read it so a small icon is not scaled up to the cap. */
@@ -329,7 +389,8 @@ class ImageViewerAdapter(
         val width: Int,
         val height: Int,
         val mimeType: MimeType,
-        val fallbackFormat: FallbackImageFormat?
+        val fallbackFormat: FallbackImageFormat?,
+        val recipe: EditRecipe? = null
     )
 }
 
@@ -379,3 +440,4 @@ internal fun coilEdgeCapPx(
 private const val VIEWER_CACHE_DIRECTORY = "image_viewer_cache"
 private const val FORMAT_PROBE_BYTES = 64
 internal const val FALLBACK_IMAGE_EDGE_CAP_PX = 4096
+private const val EDITED_PREVIEW_EDGE = 2048

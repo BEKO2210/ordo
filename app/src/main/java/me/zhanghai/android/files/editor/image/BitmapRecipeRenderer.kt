@@ -14,11 +14,31 @@ enum class ImageExportFormat { JPEG, PNG }
 
 /** Thin Android boundary around the platform-independent renderer. */
 object BitmapRecipeRenderer {
-    fun render(bitmap: Bitmap, recipe: EditRecipe, requestedSize: ImageSize? = null, tileHeight: Int = 64): Bitmap {
+    fun renderOriented(
+        bitmap: Bitmap,
+        recipe: EditRecipe,
+        exif: ExifInterface,
+        requestedSize: ImageSize? = null,
+        shouldCancel: () -> Boolean = { false }
+    ): Bitmap = render(
+        bitmap,
+        EditRecipe(exifOrientationOperations(exif.rotationDegrees, exif.isFlipped) + recipe.operations),
+        requestedSize,
+        shouldCancel = shouldCancel
+    )
+
+    fun render(
+        bitmap: Bitmap,
+        recipe: EditRecipe,
+        requestedSize: ImageSize? = null,
+        tileHeight: Int = 64,
+        shouldCancel: () -> Boolean = { false },
+        onProgress: (Float) -> Unit = {}
+    ): Bitmap {
         val source = BitmapSource(bitmap)
         val outputSize = RecipeRenderer.outputSize(source.size, recipe, requestedSize)
         val output = Bitmap.createBitmap(outputSize.width, outputSize.height, Bitmap.Config.ARGB_8888)
-        RecipeRenderer.renderTo(source, recipe, requestedSize, tileHeight) { y, height, linear ->
+        RecipeRenderer.renderTo(source, recipe, requestedSize, tileHeight, shouldCancel, onProgress) { y, height, linear ->
             val colors = IntArray(outputSize.width * height)
             for (index in colors.indices) {
                 val offset = index * 4
@@ -33,12 +53,22 @@ object BitmapRecipeRenderer {
     }
 
     /** Bakes EXIF orientation, writes deterministic pixels, copies common metadata, and resets orientation. */
-    fun export(bitmap: Bitmap, recipe: EditRecipe, sourceFile: File, outputFile: File, format: ImageExportFormat, jpegQuality: Int = 95, tileHeight: Int = 64) {
+    fun export(
+        bitmap: Bitmap,
+        recipe: EditRecipe,
+        sourceFile: File,
+        outputFile: File,
+        format: ImageExportFormat,
+        jpegQuality: Int = 95,
+        tileHeight: Int = 64,
+        shouldCancel: () -> Boolean = { false },
+        onProgress: (Float) -> Unit = {}
+    ) {
         require(jpegQuality in 0..100)
         require(sourceFile.canonicalFile != outputFile.canonicalFile) { "Export must not replace the original" }
         val sourceExif = ExifInterface(sourceFile)
         val orientedRecipe = EditRecipe(exifOrientationOperations(sourceExif.rotationDegrees, sourceExif.isFlipped) + recipe.operations)
-        val rendered = render(bitmap, orientedRecipe, tileHeight = tileHeight)
+        val rendered = render(bitmap, orientedRecipe, tileHeight = tileHeight, shouldCancel = shouldCancel, onProgress = onProgress)
         FileOutputStream(outputFile).use { output ->
             val compressFormat = if (format == ImageExportFormat.JPEG) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG
             check(rendered.compress(compressFormat, if (format == ImageExportFormat.JPEG) jpegQuality else 100, output))
