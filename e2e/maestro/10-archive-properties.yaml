@@ -124,6 +124,18 @@ name: Archive create + extract (in-app and ExtractActivity), properties tabs
 - takeScreenshot: flow10-item-menu
 - tapOn: "Öffnen mit"
 - takeScreenshot: flow10-chooser
+# Pixel (AOSP chooser): the grouped "Ordo Dev" entry sits in the second row, below the fold.
+- runFlow:
+    when:
+      notVisible:
+        text: "Ordo Dev"
+        index: 2
+    commands:
+      - swipe:
+          from:
+            id: "com.android.intentresolver:id/resolver_list"
+          direction: UP
+# The third "Ordo Dev" holds Entpacken / Archivbetrachter / Speichern als.
 - tapOn:
     text: "Ordo Dev"
     index: 2
