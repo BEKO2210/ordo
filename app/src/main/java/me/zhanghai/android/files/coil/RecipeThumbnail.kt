@@ -44,7 +44,7 @@ internal fun readRecipeThumbnail(path: Path): RecipeThumbnailInfo? {
     val sidecar = path.resolveSibling(path.fileName.toString() + EditRecipeStore.SUFFIX)
     if (!try { Files.isRegularFile(sidecar) } catch (_: Exception) { false }) return null
     return try {
-        val json = readRecipeFile(sidecar)
+        val json = readRecipeFile(java.io.File(sidecar.toString()).toPath())
         val revision = recipeThumbnailRevision(json, Files.getLastModifiedTime(sidecar).toMillis())
         val recipe = try {
             EditRecipe.parse(json).recipe
