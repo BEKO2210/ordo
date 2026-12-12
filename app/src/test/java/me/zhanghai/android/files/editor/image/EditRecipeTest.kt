@@ -1,0 +1,49 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.editor.image
+
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class EditRecipeTest {
+    @Test
+    fun saveLoadSaveIsByteIdenticalAndUnknownOperationIsReportedAndPreserved() {
+        val json = """{"version":1,"operations":[{"type":"exposure","ev":1},{"z":2,"type":"future_mask","nested":{"b":2,"a":1}}]}"""
+        val loaded = EditRecipe.parse(json)
+        assertEquals(listOf("future_mask"), loaded.unknownOperationTypes)
+        val firstSave = loaded.recipe.toJson()
+        val secondSave = EditRecipe.parse(firstSave).recipe.toJson()
+        assertEquals(firstSave, secondSave)
+        val unknown = JSONObject(secondSave).getJSONArray("operations").getJSONObject(1)
+        assertEquals(1, unknown.getJSONObject("nested").getInt("a"))
+        assertEquals(2, unknown.getJSONObject("nested").getInt("b"))
+        assertEquals(2, unknown.getInt("z"))
+    }
+
+    @Test
+    fun everyKnownOperationRoundTrips() {
+        val recipe = EditRecipe(listOf(
+            CropOperation(0.1f, 0.2f, 0.9f, 0.8f), RotateOperation(1, 2.5f, false),
+            FlipOperation(true, false), ExposureOperation(-0.5f), ContrastOperation(1.2f),
+            WhiteBalanceOperation(0.1f, -0.2f),
+            LevelsOperation(listOf(0f, 0.1f, 0.2f), listOf(1f, 0.9f, 0.8f), listOf(1f, 1.1f, 0.9f)),
+            CurvesOperation(master = listOf(CurvePoint(0f, 0f), CurvePoint(0.5f, 0.6f), CurvePoint(1f, 1f))),
+            HslOperation(List(8) { HslAdjustment(it.toFloat(), it / 100f, -it / 200f) }),
+            VibranceSaturationOperation(0.2f, -0.1f)
+        ))
+        val saved = recipe.toJson()
+        val loaded = EditRecipe.parse(saved)
+        assertTrue(loaded.unknownOperationTypes.isEmpty())
+        assertEquals(saved, loaded.recipe.toJson())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun futureRecipeVersionIsRejected() {
+        EditRecipe.parse("""{"version":2,"operations":[]}""")
+    }
+}
