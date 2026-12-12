@@ -15,6 +15,7 @@ import java8.nio.file.Path
 import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.readRecipeFile
 
 internal object RecipeThumbnailRequestTag
 
@@ -43,7 +44,7 @@ internal fun readRecipeThumbnail(path: Path): RecipeThumbnailInfo? {
     val sidecar = path.resolveSibling(path.fileName.toString() + EditRecipeStore.SUFFIX)
     if (!try { Files.isRegularFile(sidecar) } catch (_: Exception) { false }) return null
     return try {
-        val json = String(Files.readAllBytes(sidecar), StandardCharsets.UTF_8)
+        val json = readRecipeFile(sidecar)
         val revision = recipeThumbnailRevision(json, Files.getLastModifiedTime(sidecar).toMillis())
         val recipe = try {
             EditRecipe.parse(json).recipe

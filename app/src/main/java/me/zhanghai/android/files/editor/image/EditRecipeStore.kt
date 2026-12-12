@@ -35,7 +35,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
     fun load(original: Path): LoadedRecipe? {
         val sidecar = sidecarFor(original)
         if (!Files.isRegularFile(sidecar)) return null
-        return EditRecipe.parse(String(Files.readAllBytes(sidecar), StandardCharsets.UTF_8))
+        return EditRecipe.parse(readRecipeFile(sidecar))
     }
 
     private fun hash(original: Path): String {
@@ -53,3 +53,15 @@ class EditRecipeStore(private val privateDirectory: Path) {
 
     companion object { const val SUFFIX = ".ordo-edit.json" }
 }
+
+/**
+ * A recipe file may come from anywhere (a shared folder, another app): read it only when it is a small regular file and
+ * not a link. Real recipes are a few kilobytes; 64 operations stay far below the limit.
+ */
+fun readRecipeFile(sidecar: Path): String {
+    require(!Files.isSymbolicLink(sidecar)) { "Edit recipe is a link" }
+    require(Files.size(sidecar) <= MAX_RECIPE_FILE_BYTES) { "Edit recipe file too large" }
+    return String(Files.readAllBytes(sidecar), StandardCharsets.UTF_8)
+}
+
+const val MAX_RECIPE_FILE_BYTES = 256L * 1024
