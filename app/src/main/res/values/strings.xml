@@ -1277,4 +1277,15 @@
     <string name="folder_color_green">Green</string>
     <string name="folder_color_description">Folder colour: %1$s</string>
     <string name="folder_color_default">Default</string>
+    <string name="image_editor_local">Local</string>
+    <string name="image_editor_local_number">Local %1$d</string>
+    <string name="image_editor_linear_gradient">Linear gradient</string>
+    <string name="image_editor_radial_gradient">Radial gradient</string>
+    <string name="image_editor_brush">Brush</string>
+    <string name="image_editor_brush_size">Brush size</string>
+    <string name="image_editor_softness">Softness</string>
+    <string name="image_editor_eraser">Eraser</string>
+    <string name="image_editor_show_mask">Show mask</string>
+    <string name="image_editor_invert">Invert</string>
+    <string name="image_editor_delete_local">Delete local adjustment</string>
 </resources>

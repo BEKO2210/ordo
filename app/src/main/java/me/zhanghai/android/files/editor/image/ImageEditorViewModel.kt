@@ -126,6 +126,23 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         publishAndRender()
     }
 
+    fun addLocal(operation: LocalAdjustmentOperation): Int {
+        val index = editor.addLocal(operation)
+        publishAndRender()
+        return index
+    }
+
+    fun updateLocal(index: Int, operation: LocalAdjustmentOperation, final: Boolean = true) {
+        if (!final) editor.beginChange()
+        editor.updateLocal(index, operation, final)
+        publishAndRender()
+    }
+
+    fun removeLocal(index: Int) {
+        editor.removeLocal(index)
+        publishAndRender()
+    }
+
     fun undo() { if (editor.undo()) publishAndRender() }
     fun redo() { if (editor.redo()) publishAndRender() }
     fun reset() { editor.reset(); publishAndRender() }

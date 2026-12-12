@@ -1078,4 +1078,15 @@
     <string name="folder_color_green">綠色</string>
     <string name="folder_color_description">資料夾顏色：%1$s</string>
     <string name="folder_color_default">預設</string>
+    <string name="image_editor_local">局部</string>
+    <string name="image_editor_local_number">局部 %1$d</string>
+    <string name="image_editor_linear_gradient">線性漸層</string>
+    <string name="image_editor_radial_gradient">放射漸層</string>
+    <string name="image_editor_brush">筆刷</string>
+    <string name="image_editor_brush_size">筆刷大小</string>
+    <string name="image_editor_softness">柔和度</string>
+    <string name="image_editor_eraser">橡皮擦</string>
+    <string name="image_editor_show_mask">顯示遮色片</string>
+    <string name="image_editor_invert">反轉</string>
+    <string name="image_editor_delete_local">刪除局部調整</string>
 </resources>

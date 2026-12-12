@@ -54,6 +54,7 @@ class ImageEditorFragment : Fragment() {
     private val model by viewModels<ImageEditorViewModel>()
     private lateinit var binding: ImageEditorFragmentBinding
     private lateinit var cropOverlay: CropOverlayView
+    private lateinit var localOverlay: LocalMaskOverlayView
     private var tool = Tool.LIGHT
     private var adjustment = Adjustment.EXPOSURE
     private var hslRange = 0
@@ -62,6 +63,11 @@ class ImageEditorFragment : Fragment() {
     private var showingOriginal = false
     private var selectedLutId: String? = null
     private var renderedLookSignature: List<String> = emptyList()
+    private var selectedLocalIndex = -1
+    private var localBrushSize = .15f
+    private var localBrushSoftness = .5f
+    private var localBrushErase = false
+    private var localMaskVisible = true
     private val openLut = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data ?: return@registerForActivityResult
         val name = displayName(uri) ?: return@registerForActivityResult showToast(R.string.image_editor_lut_import_error)
@@ -109,6 +115,20 @@ class ImageEditorFragment : Fragment() {
         applySystemBarInsets()
         cropOverlay = CropOverlayView(requireContext()).apply { visibility = View.GONE }
         binding.previewContainer.addView(cropOverlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        localOverlay = LocalMaskOverlayView(requireContext()).apply { visibility = View.GONE }
+        binding.previewContainer.addView(localOverlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        localOverlay.onPanZoom = { scale, focusX, focusY, dx, dy ->
+            val preview = binding.preview
+            val matrix = android.graphics.Matrix(preview.imageMatrix)
+            if (preview.scaleType != android.widget.ImageView.ScaleType.MATRIX) {
+                preview.scaleType = android.widget.ImageView.ScaleType.MATRIX
+                preview.imageMatrix = matrix
+            }
+            matrix.postScale(scale, scale, focusX - preview.left, focusY - preview.top)
+            matrix.postTranslate(dx, dy)
+            preview.imageMatrix = matrix
+            updateCropBounds()
+        }
         binding.preview.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateCropBounds() }
         buildTools()
         binding.toolScroll.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
@@ -219,16 +239,121 @@ class ImageEditorFragment : Fragment() {
         model.setCropping(selected == Tool.CROP)
         model.setLookPreviewsActive(selected == Tool.LOOKS)
         cropOverlay.isVisible = selected == Tool.CROP && model.uiState.value.preview != null
+        localOverlay.isVisible = selected == Tool.LOCAL && model.uiState.value.preview != null
         binding.specialControl.removeAllViews()
         binding.specialControl.isVisible = selected == Tool.CURVES || selected == Tool.HSL ||
-            selected == Tool.CROP || selected == Tool.LOOKS
+            selected == Tool.CROP || selected == Tool.LOOKS || selected == Tool.LOCAL
         when (selected) {
             Tool.CROP -> showCropControls()
             Tool.LIGHT -> showAdjustments(listOf(Adjustment.EXPOSURE, Adjustment.CONTRAST, Adjustment.LEVELS))
             Tool.COLOR -> showAdjustments(listOf(Adjustment.TEMPERATURE, Adjustment.TINT, Adjustment.SATURATION, Adjustment.VIBRANCE))
+            Tool.LOCAL -> showLocalControls()
             Tool.CURVES -> showCurves()
             Tool.HSL -> showHsl()
             Tool.LOOKS -> showLooks()
+        }
+    }
+
+    private fun showLocalControls() {
+        val locals = model.uiState.value.recipe.operations.withIndex()
+            .filter { it.value is LocalAdjustmentOperation }
+        if (locals.none { it.index == selectedLocalIndex }) selectedLocalIndex = locals.firstOrNull()?.index ?: -1
+        binding.rulerRow.isVisible = selectedLocalIndex >= 0
+        binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        binding.specialControl.removeAllViews()
+        val panel = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+        val list = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
+        locals.forEachIndexed { displayIndex, indexed ->
+            list.addView(Chip(requireContext()).apply {
+                val mask = (indexed.value as LocalAdjustmentOperation).mask
+                val kind = when (mask) {
+                    is LinearGradientMask -> R.string.image_editor_linear_gradient
+                    is RadialGradientMask -> R.string.image_editor_radial_gradient
+                    is BrushMask -> R.string.image_editor_brush
+                }
+                text = getString(R.string.image_editor_local_number, displayIndex + 1) +
+                    " · " + getString(kind)
+                isCheckable = true; isChecked = indexed.index == selectedLocalIndex; minHeight = dp(48)
+                setOnClickListener { selectedLocalIndex = indexed.index; showLocalControls() }
+            })
+        }
+        fun addMaskButton(label: Int, mask: () -> Mask) {
+            list.addView(actionButton(label) {
+                selectedLocalIndex = model.addLocal(LocalAdjustmentOperation(mask(), listOf(ExposureOperation(0f))))
+                showLocalControls()
+            })
+        }
+        if (locals.size < MAX_LOCAL_ADJUSTMENTS) {
+            addMaskButton(R.string.image_editor_linear_gradient) {
+                LinearGradientMask(MaskPoint(.25f, .5f), MaskPoint(.75f, .5f))
+            }
+            addMaskButton(R.string.image_editor_radial_gradient) {
+                RadialGradientMask(MaskPoint(.5f, .5f), .35f, .35f, feather = .5f)
+            }
+            addMaskButton(R.string.image_editor_brush) { BrushMask() }
+        }
+        val scroll = HorizontalScrollView(requireContext()).apply {
+            isHorizontalScrollBarEnabled = false; addView(list)
+        }
+        panel.addView(scroll, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        binding.specialControl.addView(panel, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        val local = currentLocal()
+        if (local == null) {
+            binding.choiceRow.removeAllViews(); localOverlay.mask = null; return
+        }
+        adjustment = Adjustment.EXPOSURE
+        val adjustmentChoices = listOf(
+            Adjustment.EXPOSURE, Adjustment.CONTRAST, Adjustment.TEMPERATURE, Adjustment.TINT,
+            Adjustment.SATURATION, Adjustment.VIBRANCE
+        ).toMutableList()
+        if (local.mask is BrushMask) adjustmentChoices += listOf(Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS)
+        if (local.mask is RadialGradientMask) adjustmentChoices += Adjustment.GRADIENT_FEATHER
+        choices(adjustmentChoices.map { it.label }) { index ->
+            adjustment = adjustmentChoices[index]; configureRuler()
+        }
+        val actions = LinearLayout(requireContext()).apply {
+            gravity = android.view.Gravity.CENTER
+            addView(MaterialButton(requireContext()).apply {
+                text = getString(R.string.image_editor_show_mask); isCheckable = true; isChecked = localMaskVisible
+                minHeight = dp(48); setOnClickListener {
+                    localMaskVisible = isChecked; localOverlay.showMask = isChecked
+                }
+            })
+            if (local.mask is BrushMask) addView(MaterialButton(requireContext()).apply {
+                text = getString(R.string.image_editor_eraser); isCheckable = true; isChecked = localBrushErase
+                minHeight = dp(48); setOnClickListener {
+                    localBrushErase = isChecked; localOverlay.brushErase = isChecked
+                }
+            })
+            if (local.mask is RadialGradientMask) addView(MaterialButton(requireContext()).apply {
+                text = getString(R.string.image_editor_invert); isCheckable = true
+                isChecked = local.mask.invert; minHeight = dp(48); setOnClickListener {
+                    updateCurrentLocal(local.copy(mask = local.mask.copy(invert = isChecked)))
+                }
+            })
+            addView(actionButton(R.string.image_editor_delete_local) {
+                model.removeLocal(selectedLocalIndex); selectedLocalIndex = -1; showLocalControls()
+            })
+        }
+        panel.addView(HorizontalScrollView(requireContext()).apply {
+            isHorizontalScrollBarEnabled = false; addView(actions)
+        })
+        syncLocalOverlay(local)
+        configureRuler()
+    }
+
+    private fun syncLocalOverlay(local: LocalAdjustmentOperation) {
+        localOverlay.mask = local.mask
+        localOverlay.showMask = localMaskVisible
+        localOverlay.brushSize = localBrushSize
+        localOverlay.brushSoftness = localBrushSoftness
+        localOverlay.brushErase = localBrushErase
+        localOverlay.onMaskChanged = { mask, final ->
+            currentLocal()?.let { updateCurrentLocal(it.copy(mask = mask), final) }
         }
     }
 
@@ -463,7 +588,10 @@ class ImageEditorFragment : Fragment() {
         button.setOnClickListener { step(direction) }
         button.setOnLongClickListener { model.beginChange(); step(direction); handler.postDelayed(repeat, 100); true }
         button.setOnTouchListener { _, event ->
-            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) { handler.removeCallbacks(repeat); model.uiState.value.let { model.set(operationFor(adjustment, binding.ruler.value), true) } }
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                handler.removeCallbacks(repeat)
+                setValue(adjustment, binding.ruler.value, true)
+            }
             false
         }
     }
@@ -474,7 +602,42 @@ class ImageEditorFragment : Fragment() {
         updateValueText()
     }
 
-    private fun setValue(spec: Adjustment, value: Float, final: Boolean) = model.set(operationFor(spec, value), final)
+    private fun setValue(spec: Adjustment, value: Float, final: Boolean) {
+        if (tool != Tool.LOCAL) {
+            model.set(operationFor(spec, value), final)
+            return
+        }
+        if (spec == Adjustment.BRUSH_SIZE || spec == Adjustment.BRUSH_SOFTNESS) {
+            if (spec == Adjustment.BRUSH_SIZE) localBrushSize = value else localBrushSoftness = value
+            localOverlay.brushSize = localBrushSize; localOverlay.brushSoftness = localBrushSoftness
+            return
+        }
+        val local = currentLocal() ?: return
+        if (spec == Adjustment.GRADIENT_FEATHER) {
+            val radial = local.mask as? RadialGradientMask ?: return
+            updateCurrentLocal(local.copy(mask = radial.copy(feather = value)), final)
+            return
+        }
+        val values = local.adjustments.toMutableList()
+        fun replace(type: String, operation: EditOperation) {
+            val index = values.indexOfLast { it.type == type }
+            if (index >= 0) values[index] = operation else values += operation
+        }
+        when (spec) {
+            Adjustment.EXPOSURE -> replace("exposure", ExposureOperation(value))
+            Adjustment.CONTRAST -> replace("contrast", ContrastOperation(value))
+            Adjustment.TEMPERATURE, Adjustment.TINT -> {
+                val old = values.filterIsInstance<WhiteBalanceOperation>().lastOrNull() ?: WhiteBalanceOperation()
+                replace("white_balance", if (spec == Adjustment.TEMPERATURE) old.copy(temperature = value) else old.copy(tint = value))
+            }
+            Adjustment.SATURATION, Adjustment.VIBRANCE -> {
+                val old = values.filterIsInstance<VibranceSaturationOperation>().lastOrNull() ?: VibranceSaturationOperation()
+                replace("vibrance_saturation", if (spec == Adjustment.SATURATION) old.copy(saturation = value) else old.copy(vibrance = value))
+            }
+            else -> Unit
+        }
+        updateCurrentLocal(local.copy(adjustments = values), final)
+    }
 
     private fun operationFor(spec: Adjustment, value: Float): EditOperation = when (spec) {
         Adjustment.EXPOSURE -> ExposureOperation(value)
@@ -487,6 +650,8 @@ class ImageEditorFragment : Fragment() {
         Adjustment.STRAIGHTEN -> (current<RotateOperation>() ?: RotateOperation()).copy(angleDegrees = value)
         Adjustment.LUT_STRENGTH -> LutOperation(requireNotNull(selectedLutId), value)
         Adjustment.HUE, Adjustment.LIGHTNESS -> hslOperation(spec, value)
+        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER ->
+            error("Mask settings are local")
     }
 
     private fun hslOperation(spec: Adjustment, value: Float): HslOperation {
@@ -496,7 +661,23 @@ class ImageEditorFragment : Fragment() {
         return HslOperation(ranges)
     }
 
-    private fun currentValue(spec: Adjustment): Float = when (spec) {
+    private fun currentValue(spec: Adjustment): Float {
+        if (tool == Tool.LOCAL) {
+            val values = currentLocal()?.adjustments.orEmpty()
+            return when (spec) {
+                Adjustment.EXPOSURE -> values.filterIsInstance<ExposureOperation>().lastOrNull()?.ev ?: 0f
+                Adjustment.CONTRAST -> values.filterIsInstance<ContrastOperation>().lastOrNull()?.factor ?: 1f
+                Adjustment.TEMPERATURE -> values.filterIsInstance<WhiteBalanceOperation>().lastOrNull()?.temperature ?: 0f
+                Adjustment.TINT -> values.filterIsInstance<WhiteBalanceOperation>().lastOrNull()?.tint ?: 0f
+                Adjustment.SATURATION -> values.filterIsInstance<VibranceSaturationOperation>().lastOrNull()?.saturation ?: 0f
+                Adjustment.VIBRANCE -> values.filterIsInstance<VibranceSaturationOperation>().lastOrNull()?.vibrance ?: 0f
+                Adjustment.BRUSH_SIZE -> localBrushSize
+                Adjustment.BRUSH_SOFTNESS -> localBrushSoftness
+                Adjustment.GRADIENT_FEATHER -> (currentLocal()?.mask as? RadialGradientMask)?.feather ?: .5f
+                else -> spec.neutral
+            }
+        }
+        return when (spec) {
         Adjustment.EXPOSURE -> current<ExposureOperation>()?.ev ?: 0f
         Adjustment.CONTRAST -> current<ContrastOperation>()?.factor ?: 1f
         Adjustment.LEVELS -> current<LevelsOperation>()?.gamma?.first() ?: 1f
@@ -508,6 +689,17 @@ class ImageEditorFragment : Fragment() {
         Adjustment.LUT_STRENGTH -> current<LutOperation>()?.strength ?: 1f
         Adjustment.HUE -> current<HslOperation>()?.ranges?.get(hslRange)?.hueDegrees ?: 0f
         Adjustment.LIGHTNESS -> current<HslOperation>()?.ranges?.get(hslRange)?.lightness ?: 0f
+        Adjustment.BRUSH_SIZE -> localBrushSize
+        Adjustment.BRUSH_SOFTNESS -> localBrushSoftness
+        Adjustment.GRADIENT_FEATHER -> .5f
+        }
+    }
+
+    private fun currentLocal(): LocalAdjustmentOperation? =
+        model.uiState.value.recipe.operations.getOrNull(selectedLocalIndex) as? LocalAdjustmentOperation
+
+    private fun updateCurrentLocal(operation: LocalAdjustmentOperation, final: Boolean = true) {
+        if (selectedLocalIndex >= 0) model.updateLocal(selectedLocalIndex, operation, final)
     }
 
     private inline fun <reified T : EditOperation> current(): T? = model.uiState.value.recipe.operations.filterIsInstance<T>().lastOrNull()
@@ -521,6 +713,8 @@ class ImageEditorFragment : Fragment() {
     private fun formatValue(value: Float) = when (adjustment) {
         Adjustment.STRAIGHTEN, Adjustment.HUE -> String.format("%+.0f°", value)
         Adjustment.LUT_STRENGTH -> String.format("%.0f%%", value * 100f)
+        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER ->
+            String.format("%.0f%%", value * 100f)
         else -> String.format("%+.1f", value - adjustment.neutral)
     }
 
@@ -554,6 +748,7 @@ class ImageEditorFragment : Fragment() {
             binding.preview.post { updateCropBounds() }
         }
         cropOverlay.isVisible = tool == Tool.CROP && state.preview != null
+        localOverlay.isVisible = tool == Tool.LOCAL && state.preview != null
         binding.loading.isVisible = state.loading
         binding.toolbar.menu.findItem(R.id.action_undo)?.isEnabled = state.canUndo
         binding.toolbar.menu.findItem(R.id.action_redo)?.isEnabled = state.canRedo
@@ -563,6 +758,17 @@ class ImageEditorFragment : Fragment() {
         if (tool == Tool.LOOKS && state.looks.isNotEmpty()) {
             selectedLutId = state.recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.lutId
             renderLookChoices(state.looks)
+        }
+        if (tool == Tool.LOCAL) {
+            val local = currentLocal()
+            val hasLocals = state.recipe.operations.any { it is LocalAdjustmentOperation }
+            if (local != null) {
+                syncLocalOverlay(local)
+                binding.ruler.value = currentValue(adjustment)
+                updateValueText()
+            } else if (hasLocals || selectedLocalIndex >= 0) {
+                showLocalControls()
+            }
         }
         if (state.error) showToast(R.string.image_editor_error)
         if (state.exportProgress != null) showExportProgress(state.exportProgress) else exportDialog?.dismiss().also { exportDialog = null }
@@ -593,6 +799,7 @@ class ImageEditorFragment : Fragment() {
         val drawable = preview.drawable
         if (drawable == null || drawable.intrinsicWidth <= 0 || drawable.intrinsicHeight <= 0) {
             cropOverlay.imageBounds = RectF()
+            localOverlay.imageBounds = RectF()
             return
         }
         cropOverlay.imageBounds = RectF(
@@ -604,6 +811,7 @@ class ImageEditorFragment : Fragment() {
                 (preview.top + preview.paddingTop).toFloat()
             )
         }
+        localOverlay.imageBounds = RectF(cropOverlay.imageBounds)
     }
 
     private fun leave() {
@@ -636,6 +844,7 @@ private enum class Tool(val label: Int, val icon: Int) {
     CROP(R.string.image_editor_crop_tool, R.drawable.image_editor_crop_icon_24dp),
     LIGHT(R.string.image_editor_light, R.drawable.settings_video_brightness_icon_white_24dp),
     COLOR(R.string.image_editor_color, R.drawable.palette_icon_white_24dp),
+    LOCAL(R.string.image_editor_local, R.drawable.audio_tune_icon_24dp),
     CURVES(R.string.image_editor_curves, R.drawable.audio_tune_icon_24dp),
     HSL(R.string.image_editor_hsl, R.drawable.image_editor_hsl_icon_24dp),
     LOOKS(R.string.image_editor_looks, R.drawable.palette_icon_white_24dp)
@@ -647,7 +856,10 @@ private enum class Adjustment(val label: Int, val minimum: Float, val maximum: F
     TINT(R.string.image_editor_tint, -1f, 1f, .05f, 0f), SATURATION(R.string.image_editor_saturation, -1f, 1f, .05f, 0f),
     VIBRANCE(R.string.image_editor_vibrance, -1f, 1f, .05f, 0f), STRAIGHTEN(R.string.image_editor_straighten, -45f, 45f, 1f, 0f),
     HUE(R.string.image_editor_hue, -180f, 180f, 1f, 0f), LIGHTNESS(R.string.image_editor_lightness, -1f, 1f, .05f, 0f),
-    LUT_STRENGTH(R.string.image_editor_strength, 0f, 1f, .05f, 0f)
+    LUT_STRENGTH(R.string.image_editor_strength, 0f, 1f, .05f, 0f),
+    BRUSH_SIZE(R.string.image_editor_brush_size, .01f, .5f, .01f, .15f),
+    BRUSH_SOFTNESS(R.string.image_editor_softness, 0f, 1f, .05f, .5f),
+    GRADIENT_FEATHER(R.string.image_editor_softness, 0f, 1f, .05f, .5f)
 }
 
 private val HSL_COLORS = IntArray(8) { index ->

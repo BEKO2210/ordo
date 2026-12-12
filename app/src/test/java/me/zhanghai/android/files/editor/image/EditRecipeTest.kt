@@ -36,7 +36,21 @@ class EditRecipeTest {
             LevelsOperation(listOf(0f, 0.1f, 0.2f), listOf(1f, 0.9f, 0.8f), listOf(1f, 1.1f, 0.9f)),
             CurvesOperation(master = listOf(CurvePoint(0f, 0f), CurvePoint(0.5f, 0.6f), CurvePoint(1f, 1f))),
             HslOperation(List(8) { HslAdjustment(it.toFloat(), it / 100f, -it / 200f) }),
-            VibranceSaturationOperation(0.2f, -0.1f), LutOperation("a".repeat(64), .75f)
+            VibranceSaturationOperation(0.2f, -0.1f), LutOperation("a".repeat(64), .75f),
+            LocalAdjustmentOperation(
+                LinearGradientMask(MaskPoint(.1f, .2f), MaskPoint(.8f, .9f)),
+                listOf(ExposureOperation(.5f), ContrastOperation(1.1f))
+            ),
+            LocalAdjustmentOperation(
+                RadialGradientMask(MaskPoint(.5f, .4f), .3f, .2f, 12f, .6f, true),
+                listOf(WhiteBalanceOperation(.1f, -.1f))
+            ),
+            LocalAdjustmentOperation(
+                BrushMask(listOf(BrushStroke(
+                    listOf(MaskPoint(.1f, .1f), MaskPoint(.2f, .3f)), .15f, .4f, true
+                ))),
+                listOf(VibranceSaturationOperation(.2f, .1f))
+            )
         ))
         val saved = recipe.toJson()
         val loaded = EditRecipe.parse(saved)
@@ -66,6 +80,23 @@ class EditRecipeTest {
         assertThrows(IllegalArgumentException::class.java) { EditRecipe.parse(recipe(listOf(curves))) }
         val lut = """{"type":"lut","lut_id":"${"a".repeat(64)}","strength":1}"""
         assertThrows(IllegalArgumentException::class.java) { EditRecipe.parse(recipe(listOf(lut, lut))) }
+        val linear = """{"type":"local_adjustment","adjustments":[{"type":"exposure","ev":1}],"mask":{"type":"linear_gradient","start":[0,0],"end":[1,1]}}"""
+        EditRecipe.parse(recipe(List(8) { linear }))
+        assertThrows(IllegalArgumentException::class.java) { EditRecipe.parse(recipe(List(9) { linear })) }
+        val crop = """{"type":"crop","left":0,"top":0,"right":1,"bottom":1}"""
+        assertThrows(IllegalArgumentException::class.java) {
+            EditRecipe.parse(recipe(listOf(linear, crop)))
+        }
+        val tooManyPoints = (0..2000).joinToString(",") { "[0.5,0.5]" }
+        val brush = """{"type":"local_adjustment","adjustments":[{"type":"exposure","ev":1}],"mask":{"type":"brush","strokes":[{"erase":false,"points":[$tooManyPoints],"size":0.1,"softness":0.5}]}}"""
+        assertThrows(IllegalArgumentException::class.java) { EditRecipe.parse(recipe(listOf(brush))) }
+        val stroke = """{"erase":false,"points":[[0.5,0.5]],"size":0.1,"softness":0.5}"""
+        val tooManyStrokes = """{"type":"local_adjustment","adjustments":[{"type":"exposure","ev":1}],"mask":{"type":"brush","strokes":[${List(201) { stroke }.joinToString(",")}]}}"""
+        assertThrows(IllegalArgumentException::class.java) {
+            EditRecipe.parse(recipe(listOf(tooManyStrokes)))
+        }
+        val infinite = linear.replace("\"ev\":1", "\"ev\":1e999")
+        assertThrows(Exception::class.java) { EditRecipe.parse(recipe(listOf(infinite))) }
     }
 
     @Test

@@ -1078,4 +1078,15 @@
     <string name="folder_color_green">绿色</string>
     <string name="folder_color_description">文件夹颜色：%1$s</string>
     <string name="folder_color_default">默认</string>
+    <string name="image_editor_local">局部</string>
+    <string name="image_editor_local_number">局部 %1$d</string>
+    <string name="image_editor_linear_gradient">线性渐变</string>
+    <string name="image_editor_radial_gradient">径向渐变</string>
+    <string name="image_editor_brush">画笔</string>
+    <string name="image_editor_brush_size">画笔大小</string>
+    <string name="image_editor_softness">柔和度</string>
+    <string name="image_editor_eraser">橡皮擦</string>
+    <string name="image_editor_show_mask">显示蒙版</string>
+    <string name="image_editor_invert">反转</string>
+    <string name="image_editor_delete_local">删除局部调整</string>
 </resources>

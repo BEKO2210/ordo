@@ -120,8 +120,41 @@ private fun Node.then(
         repeat(((operation.quarterTurns % 4) + 4) % 4) { node = QuarterRotateNode(node) }
         if (abs(operation.angleDegrees % 360f) > 0.000001f) FreeRotateNode(node, operation.angleDegrees, operation.cropToFit) else node
     }
+    is LocalAdjustmentOperation -> LocalAdjustmentNode(this, operation, lutResolver, onMissingLut)
     is UnknownOperation -> this
     else -> ColorNode(this, operation, lutResolver, onMissingLut)
+}
+
+private class LocalAdjustmentNode(
+    private val previous: Node,
+    operation: LocalAdjustmentOperation,
+    lutResolver: LutResolver?,
+    onMissingLut: (String) -> Unit
+) : Node {
+    override val size = previous.size
+    private val sourcePixel = FloatArray(4)
+    private val first = FloatArray(4)
+    private val second = FloatArray(4)
+    private val mask = operation.mask.prepare(size.width, size.height)
+    private val adjustments = operation.adjustments.map {
+        it.preparePixelOperation(lutResolver, onMissingLut)
+    }
+
+    override fun read(x: Double, y: Double, destination: FloatArray) {
+        previous.read(x, y, sourcePixel)
+        var source = sourcePixel
+        var adjusted = first
+        adjustments.forEach { operation ->
+            operation.apply(source, adjusted)
+            source = adjusted.also { adjusted = if (adjusted === first) second else first }
+        }
+        val amount = mask.valueAtNormalized(
+            ((x + .5) / size.width).toFloat(), ((y + .5) / size.height).toFloat()
+        )
+        for (channel in 0..2) destination[channel] =
+            sourcePixel[channel] + (source[channel] - sourcePixel[channel]) * amount
+        destination[3] = sourcePixel[3]
+    }
 }
 
 private class CropNode(private val previous: Node, operation: CropOperation) : Node {

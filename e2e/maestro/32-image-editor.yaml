@@ -15,6 +15,14 @@ name: Image editor saves light and built-in look adjustments, marks the viewer, 
     commands:
       - tapOn:
           id: "plus"
+- tapOn: "Bereich|Local|局部"
+- tapOn: "Verlauf rund|Radial gradient|径向渐变|放射漸層"
+- tapOn: "Belichtung|Exposure|曝光"
+- repeat:
+    times: 2
+    commands:
+      - tapOn:
+          id: "plus"
 - tapOn: "Looks|滤镜|濾鏡"
 - assertVisible: "Warm|暖色"
 - assertVisible: "Ohne|None|无|無"
