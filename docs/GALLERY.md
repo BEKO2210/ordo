@@ -41,6 +41,13 @@ Deutsche und englische Monatsnamen werden erkannt; numerische Formen funktionier
 Ungültige Datumsangaben bleiben eine normale Namenssuche. Treffer erscheinen in derselben datierten Ansicht und
 bilden zugleich die Wischliste des Betrachters.
 
+## Formate
+
+Die Galerie und die Dateiliste verwenden denselben Coil-Loader. Für HEIC/HEIF, AVIF und JPEG XL prüft er den
+Dateiinhalt statt nur Endung oder MIME-Typ. Androids Plattformdecoder bleibt der erste Weg; nur wenn eine kleine
+Probe nicht dekodiert werden kann, greift der native Fallback. Der Bildbetrachter schickt diese Formate nicht an
+den Kacheldecoder, der sie nicht unterstützt, und begrenzt die Fallback-Dekodierung auf 4096 Pixel je Kante.
+
 ## Aktualisierung und Zugriff
 
 Solange die Galerie sichtbar ist, beobachtet sie MediaStore Images. Viele Meldungen beim Kopieren oder Löschen

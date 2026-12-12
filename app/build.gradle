@@ -309,6 +309,8 @@ dependencies {
     implementation 'io.coil-kt:coil-gif'
     implementation 'io.coil-kt:coil-svg'
     implementation 'io.coil-kt:coil-video'
+    implementation 'io.github.awxkee:avif-coder:3.0.2'
+    implementation 'io.github.awxkee:jxl-coder:2.6.1'
     implementation 'me.zhanghai.android.appiconloader:appiconloader:1.5.0'
     // Tag editor of Ordo Music (LGPL-2.1+): ID3v2, Vorbis comments, MP4 atoms; docs/AUDIO-PLAYER.md
     implementation 'net.jthink:jaudiotagger:3.0.1'

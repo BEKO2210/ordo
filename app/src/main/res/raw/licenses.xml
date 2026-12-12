@@ -183,6 +183,83 @@
     </notice>
 
     <notice>
+        <name>avif-coder 3.0.2 (HEIF and AVIF fallback decoder)</name>
+        <url>https://github.com/awxkee/avif-coder</url>
+        <copyright>Copyright (c) 2023 Radzivon Bartoshyk</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>libavif 1.4.2 (bundled by avif-coder)</name>
+        <url>https://github.com/AOMediaCodec/libavif</url>
+        <copyright>Copyright 2019 Joe Drago and libavif contributors</copyright>
+        <license>BSD 2-Clause License</license>
+    </notice>
+
+    <notice>
+        <name>dav1d 1.5.3 (bundled by avif-coder)</name>
+        <url>https://code.videolan.org/videolan/dav1d</url>
+        <copyright>Copyright (c) 2018 VideoLAN and dav1d authors</copyright>
+        <license>BSD 2-Clause License</license>
+    </notice>
+
+    <notice>
+        <name>libyuv revision 4bc04198654971d9190475bbc9bbef8ae3b97aa7 (bundled by avif-coder)</name>
+        <url>https://chromium.googlesource.com/libyuv/libyuv/</url>
+        <copyright>Copyright 2011 The LibYuv Project Authors</copyright>
+        <license>BSD 3-Clause License</license>
+    </notice>
+
+    <notice>
+        <name>Eigen 5.0.1 (bundled by avif-coder)</name>
+        <url>https://gitlab.com/libeigen/eigen</url>
+        <copyright>Copyright Eigen contributors</copyright>
+        <license>Mozilla Public License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>tealdust, maroontree, hpvca, hpvcd and avifweaver (native Rust components bundled by avif-coder)</name>
+        <url>https://github.com/awxkee/avif-coder</url>
+        <copyright>Copyright (c) Radzivon Bartoshyk</copyright>
+        <license>BSD 3-Clause License</license>
+    </notice>
+
+    <notice>
+        <name>jxl-coder 2.6.1 (JPEG XL fallback decoder), under Apache-2.0 and BSD-3-Clause</name>
+        <url>https://github.com/awxkee/jxl-coder</url>
+        <copyright>Copyright (c) 2023 Radzivon Bartoshyk</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>libjxl (bundled by jxl-coder)</name>
+        <url>https://github.com/libjxl/libjxl</url>
+        <copyright>Copyright JPEG XL Project Authors</copyright>
+        <license>BSD 3-Clause License</license>
+    </notice>
+
+    <notice>
+        <name>Brotli (bundled by jxl-coder)</name>
+        <url>https://github.com/google/brotli</url>
+        <copyright>Copyright 2013 Google Inc.</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>Highway (bundled by jxl-coder)</name>
+        <url>https://github.com/google/highway</url>
+        <copyright>Copyright Google LLC</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Little CMS, giflib and libpng (bundled by jxl-coder)</name>
+        <url>https://github.com/awxkee/jxl-coder</url>
+        <copyright>Copyright their respective contributors</copyright>
+        <license>MIT and libpng licenses</license>
+    </notice>
+
+    <notice>
         <name>AndroidX Media3</name>
         <url>https://github.com/androidx/media</url>
         <copyright>Copyright 2020 The Android Open Source Project</copyright>
