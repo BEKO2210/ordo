@@ -347,11 +347,8 @@ internal fun coilEdgeCapPx(
     mimeType: String,
     hasCoilFallback: Boolean = false
 ): Int? {
-    if (hasCoilFallback) {
-        return if (max(width, height) > FALLBACK_IMAGE_EDGE_CAP_PX || width <= 0 || height <= 0) {
-            FALLBACK_IMAGE_EDGE_CAP_PX
-        } else null
-    }
+    // The bounds come from BitmapFactory, which may not read these formats: never trust them for the native decoders.
+    if (hasCoilFallback) return FALLBACK_IMAGE_EDGE_CAP_PX
     if (mimeType == "image/svg+xml") {
         val longEdge = max(width, height)
         return if (longEdge > UNKNOWN_IMAGE_EDGE_CAP_PX) UNKNOWN_IMAGE_EDGE_CAP_PX else null

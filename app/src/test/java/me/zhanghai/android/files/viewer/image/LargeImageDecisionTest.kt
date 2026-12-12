@@ -55,6 +55,6 @@ class LargeImageDecisionTest {
         assertNull(coilEdgeCapPx(30000, 30000, "image/gif"))
         assertEquals(4096, coilEdgeCapPx(8192, 6144, "image/heic", true))
         assertEquals(4096, coilEdgeCapPx(0, 0, "image/jxl", true))
-        assertNull(coilEdgeCapPx(1920, 1080, "image/avif", true))
+        assertEquals(4096, coilEdgeCapPx(1920, 1080, "image/avif", true))
     }
 }

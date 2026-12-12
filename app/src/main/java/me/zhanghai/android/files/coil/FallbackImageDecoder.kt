@@ -14,11 +14,11 @@ import coil.decode.Decoder
 import coil.fetch.SourceResult
 import coil.request.Options
 import coil.size.Scale
-import coil.size.isOriginal
 import com.awxkee.jxlcoder.JxlCoder
 import com.radzivon.bartoshyk.avif.coder.Coder
 import kotlinx.coroutines.runInterruptible
 import okio.BufferedSource
+import java.io.IOException
 import kotlin.math.max
 
 /**
@@ -30,21 +30,16 @@ class HeifAvifFallbackDecoder private constructor(
     private val options: Options
 ) : Decoder {
     override suspend fun decode(): DecodeResult? = runInterruptible {
-        val bytes = source.source.source().peek().readByteArray()
+        val bytes = source.source.source().readBoundedBytes()
         if (platformCanDecode(bytes)) return@runInterruptible null
 
-        val coder = Coder()
-        val bitmap = if (options.size.isOriginal) {
-            coder.decode(bytes)
-        } else {
-            coder.decodeSampled(
-                bytes,
-                options.size.widthPx(options.scale) { 0 },
-                options.size.heightPx(options.scale) { 0 },
-                scaleMode = options.scale.toAvifScaleMode()
-            )
-        }
-        DecodeResult(bitmap.toDrawable(options.context.resources), !options.size.isOriginal)
+        val bitmap = Coder().decodeSampled(
+            bytes,
+            options.size.widthPx(options.scale) { FALLBACK_EDGE_CAP_PX },
+            options.size.heightPx(options.scale) { FALLBACK_EDGE_CAP_PX },
+            scaleMode = options.scale.toAvifScaleMode()
+        )
+        DecodeResult(bitmap.toDrawable(options.context.resources), true)
     }
 
     class Factory : Decoder.Factory {
@@ -69,20 +64,16 @@ class JxlFallbackDecoder private constructor(
     private val options: Options
 ) : Decoder {
     override suspend fun decode(): DecodeResult? = runInterruptible {
-        val bytes = source.source.source().peek().readByteArray()
+        val bytes = source.source.source().readBoundedBytes()
         if (platformCanDecode(bytes)) return@runInterruptible null
 
-        val bitmap = if (options.size.isOriginal) {
-            JxlCoder.decode(bytes)
-        } else {
-            JxlCoder.decodeSampled(
-                bytes,
-                options.size.widthPx(options.scale) { -1 },
-                options.size.heightPx(options.scale) { -1 },
-                scaleMode = options.scale.toJxlScaleMode()
-            )
-        }
-        DecodeResult(bitmap.toDrawable(options.context.resources), !options.size.isOriginal)
+        val bitmap = JxlCoder.decodeSampled(
+            bytes,
+            options.size.widthPx(options.scale) { FALLBACK_EDGE_CAP_PX },
+            options.size.heightPx(options.scale) { FALLBACK_EDGE_CAP_PX },
+            scaleMode = options.scale.toJxlScaleMode()
+        )
+        DecodeResult(bitmap.toDrawable(options.context.resources), true)
     }
 
     class Factory : Decoder.Factory {
@@ -139,6 +130,16 @@ private fun BufferedSource.readFormatHeader(): ByteArray {
     return peek.readByteArray(minOf(peek.buffer.size, FORMAT_PROBE_BYTES))
 }
 
+/** The whole file goes to the native decoder, so a huge or endless source is refused instead of filling the heap. */
+private fun BufferedSource.readBoundedBytes(): ByteArray {
+    val peek = peek()
+    if (peek.request(MAX_FALLBACK_INPUT_BYTES + 1)) throw IOException("Picture file too large to decode")
+    return peek.readByteArray()
+}
+
 private const val FORMAT_PROBE_BYTES = 64L
+private const val MAX_FALLBACK_INPUT_BYTES = 100L * 1024 * 1024
+// Never Size.ORIGINAL: at most this long on each edge (≈ 64 MiB as ARGB_8888), whatever the file claims.
+private const val FALLBACK_EDGE_CAP_PX = 4096
 private const val PLATFORM_PROBE_EDGE_PX = 256
 private const val UNKNOWN_PLATFORM_PROBE_SAMPLE_SIZE = 64
