@@ -26,6 +26,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
@@ -62,7 +63,9 @@ class ImageEditorFragment : Fragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         val source = File(requireArguments().getString(ARG_PATH)!!)
-        model.initialize(source)
+        binding.previewContainer.doOnLayout { preview ->
+            model.initialize(source, maxOf(1, preview.width, preview.height))
+        }
         // No visible title: it would be cut short between the actions on phones; TalkBack still reads the window title.
         requireActivity().title = getString(R.string.image_editor_title)
         binding.toolbar.title = null
@@ -441,7 +444,8 @@ class ImageEditorFragment : Fragment() {
         val bar = exportDialog?.findViewById<ProgressBar>(android.R.id.progress) ?: ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal).apply { id = android.R.id.progress; max = 100 }
         bar.progress = (progress * 100).toInt()
         if (exportDialog == null) exportDialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.image_editor_exporting).setView(bar).setNegativeButton(R.string.image_editor_cancel) { _, _ -> model.cancelExport() }
+            .setTitle(R.string.image_editor_exporting).setMessage(R.string.image_editor_export_format)
+            .setView(bar).setNegativeButton(R.string.image_editor_cancel) { _, _ -> model.cancelExport() }
             .setCancelable(false).show()
     }
 

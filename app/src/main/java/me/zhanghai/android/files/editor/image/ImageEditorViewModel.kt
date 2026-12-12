@@ -7,11 +7,14 @@ package me.zhanghai.android.files.editor.image
 
 import android.app.Application
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Matrix
-import androidx.exifinterface.media.ExifInterface
+import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import coil.Coil
+import coil.request.ImageRequest
+import coil.request.SuccessResult
+import coil.size.Scale
+import me.zhanghai.android.files.coil.probeFallbackImageFormat
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -46,25 +49,32 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     private lateinit var store: EditRecipeStore
     private lateinit var editor: ImageEditorState
     private lateinit var sourcePreview: Bitmap
+    private var previewEdge = 0
     private var renderJob: Job? = null
     private var exportJob: Job? = null
     private var cropping = false
 
-    fun initialize(file: File) {
+    fun initialize(file: File, previewEdge: Int) {
         if (::sourceFile.isInitialized) return
+        require(previewEdge > 0)
+        this.previewEdge = previewEdge
         sourceFile = file
         store = EditRecipeStore(File(getApplication<Application>().noBackupFilesDir, "image-edit-recipes").toPath())
         viewModelScope.launch {
             try {
                 val loaded = withContext(Dispatchers.IO) {
                     val loadedRecipe = store.load(file.toPath())
-                    Triple(decodeOriented(file, PREVIEW_EDGE), loadedRecipe?.recipe ?: EditRecipe(emptyList()),
+                    Triple(decodeOriented(file, previewEdge), loadedRecipe?.recipe ?: EditRecipe(emptyList()),
                         loadedRecipe?.unknownOperationTypes?.isNotEmpty() == true)
                 }
                 sourcePreview = loaded.first
                 editor = ImageEditorState(loaded.second)
-                mutableUiState.value = snapshot(originalPreview = sourcePreview, unknown = loaded.third)
-                requestPreview(immediate = true)
+                if (editor.recipe.operations.isEmpty()) {
+                    mutableUiState.value = snapshot(sourcePreview, sourcePreview, loaded.third)
+                } else {
+                    mutableUiState.value = snapshot(originalPreview = sourcePreview, unknown = loaded.third)
+                    requestPreview(immediate = true)
+                }
             } catch (_: Exception) {
                 mutableUiState.value = mutableUiState.value.copy(loading = false, error = true)
             }
@@ -106,17 +116,23 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         mutableUiState.value = mutableUiState.value.copy(exportProgress = 0f, exportedFile = null)
         exportJob = viewModelScope.launch(Dispatchers.IO) {
             try {
-                val bitmap = decodeBitmap(sourceFile, null, orient = false)
-                val format = if (sourceFile.extension.equals("png", true)) ImageExportFormat.PNG else ImageExportFormat.JPEG
-                val extension = if (format == ImageExportFormat.PNG) "png" else "jpg"
+                val header = sourceFile.readHeader()
+                // Full resolution for what Android decodes itself; the native fallback formats keep their safe cap.
+                val exportEdge = if (probeFallbackImageFormat(header) != null) EXPORT_EDGE_CAP else null
+                val bitmap = decodeOriented(sourceFile, exportEdge)
+                val format = imageExportFormat(header)
+                val extension = format.extension
                 val output = File(sourceFile.parentFile, "${sourceFile.nameWithoutExtension}-bearbeitet.$extension")
                 val exportContext = kotlin.coroutines.coroutineContext
-                BitmapRecipeRenderer.export(
-                    bitmap, editor.recipe, sourceFile, output, format,
-                    shouldCancel = { !exportContext.isActive },
-                    onProgress = { progress -> mutableUiState.value = mutableUiState.value.copy(exportProgress = progress) }
-                )
-                bitmap.recycle()
+                try {
+                    BitmapRecipeRenderer.export(
+                        bitmap, editor.recipe, sourceFile, output, format, sourceIsOriented = true,
+                        shouldCancel = { !exportContext.isActive },
+                        onProgress = { progress -> mutableUiState.value = mutableUiState.value.copy(exportProgress = progress) }
+                    )
+                } finally {
+                    bitmap.recycle()
+                }
                 mutableUiState.value = mutableUiState.value.copy(exportProgress = null, exportedFile = output)
             } catch (_: CancellationException) {
                 mutableUiState.value = mutableUiState.value.copy(exportProgress = null)
@@ -137,9 +153,16 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         renderJob?.cancel()
         val recipe = if (cropping) EditRecipe(editor.recipe.operations.filterNot { it is CropOperation })
             else editor.recipe
+        if (recipe.operations.isEmpty()) {
+            mutableUiState.value = snapshot(sourcePreview, sourcePreview, mutableUiState.value.unknownOperations)
+            return
+        }
         renderJob = viewModelScope.launch {
             if (!immediate) delay(PREVIEW_DEBOUNCE_MILLIS)
-            val size = fitInside(sourcePreview.width, sourcePreview.height, PREVIEW_EDGE)
+            val naturalSize = RecipeRenderer.outputSize(
+                ImageSize(sourcePreview.width, sourcePreview.height), recipe
+            )
+            val size = fitInside(naturalSize.width, naturalSize.height, previewEdge)
             val bitmap = try {
                 withContext(Dispatchers.Default) {
                     val renderContext = kotlin.coroutines.coroutineContext
@@ -168,25 +191,17 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     )
 }
 
-private fun decodeOriented(file: File, maxEdge: Int?): Bitmap = decodeBitmap(file, maxEdge, orient = true)
-
-private fun decodeBitmap(file: File, maxEdge: Int?, orient: Boolean): Bitmap {
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeFile(file.path, bounds)
-    require(bounds.outWidth > 0 && bounds.outHeight > 0)
-    var sample = 1
-    if (maxEdge != null) while (maxOf(bounds.outWidth, bounds.outHeight) / sample > maxEdge * 2) sample *= 2
-    val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }))
-    if (!orient) return bitmap
-    val exif = ExifInterface(file)
-    val matrix = Matrix().apply {
-        if (exif.isFlipped) postScale(-1f, 1f)
-        if (exif.rotationDegrees != 0) postRotate(exif.rotationDegrees.toFloat())
-    }
-    if (matrix.isIdentity) return bitmap
-    return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true).also {
-        if (it !== bitmap) bitmap.recycle()
-    }
+private suspend fun ImageEditorViewModel.decodeOriented(file: File, maxEdge: Int?): Bitmap {
+    val application = getApplication<Application>()
+    val request = ImageRequest.Builder(application)
+        .data(file)
+        .size(if (maxEdge == null) coil.size.Size.ORIGINAL else coil.size.Size(maxEdge, maxEdge))
+        .scale(Scale.FIT)
+        .allowHardware(false)
+        .build()
+    val result = Coil.imageLoader(application).execute(request)
+    require(result is SuccessResult) { "Picture decode failed" }
+    return result.drawable.toBitmap(config = Bitmap.Config.ARGB_8888)
 }
 
 private fun fitInside(width: Int, height: Int, edge: Int): Pair<Int, Int> {
@@ -194,5 +209,11 @@ private fun fitInside(width: Int, height: Int, edge: Int): Pair<Int, Int> {
     return maxOf(1, (width * scale).toInt()) to maxOf(1, (height * scale).toInt())
 }
 
-private const val PREVIEW_EDGE = 1600
+private fun File.readHeader(): ByteArray = inputStream().buffered().use { input ->
+    val header = ByteArray(64)
+    val size = input.read(header)
+    if (size <= 0) byteArrayOf() else header.copyOf(size)
+}
+
+private const val EXPORT_EDGE_CAP = 4096
 private const val PREVIEW_DEBOUNCE_MILLIS = 30L

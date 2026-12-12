@@ -30,6 +30,7 @@
     <string name="image_editor_cancel">Cancel</string>
     <string name="image_editor_open">Open</string>
     <string name="image_editor_exporting">Exporting picture</string>
+    <string name="image_editor_export_format">Exports as JPEG (PNG stays PNG).</string>
     <string name="image_editor_exported">Copy exported</string>
     <string name="image_editor_error">The picture could not be edited.</string>
     <string name="image_editor_decrease">Decrease %1$s</string>
