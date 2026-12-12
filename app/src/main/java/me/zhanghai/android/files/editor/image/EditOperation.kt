@@ -58,6 +58,7 @@ private fun rotateFree(input: PixelBuffer, degrees: Float, cropToFit: Boolean): 
     val cosine = abs(cos(radians))
     val (width, height) = if (cropToFit) largestInscribed(input.width.toDouble(), input.height.toDouble(), radians)
     else (input.width * cosine + input.height * sine) to (input.width * sine + input.height * cosine)
+    require(width * height <= MAX_RENDER_PIXELS) { "Rotated picture too large" }
     val outputWidth = max(1, floor(width).toInt())
     val outputHeight = max(1, floor(height).toInt())
     val output = FloatArray(outputWidth * outputHeight * 4)

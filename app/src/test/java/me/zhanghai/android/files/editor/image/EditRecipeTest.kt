@@ -7,6 +7,7 @@ package me.zhanghai.android.files.editor.image
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -45,5 +46,29 @@ class EditRecipeTest {
     @Test(expected = IllegalArgumentException::class)
     fun futureRecipeVersionIsRejected() {
         EditRecipe.parse("""{"version":2,"operations":[]}""")
+    }
+
+    @Test
+    fun craftedRecipesBeyondTheLimitsAreRefused() {
+        fun recipe(operations: List<String>) = """{"version":1,"operations":[${operations.joinToString(",")}]}"""
+        val exposure = """{"type":"exposure","ev":0.1}"""
+        EditRecipe.parse(recipe(List(64) { exposure }))
+        assertThrows(IllegalArgumentException::class.java) { EditRecipe.parse(recipe(List(65) { exposure })) }
+        val rotate = """{"type":"rotate","quarter_turns":0,"angle_degrees":45,"crop_to_fit":false}"""
+        EditRecipe.parse(recipe(List(2) { rotate }))
+        assertThrows(IllegalArgumentException::class.java) { EditRecipe.parse(recipe(List(3) { rotate })) }
+        val huge = """{"type":"rotate","quarter_turns":0,"angle_degrees":1e30,"crop_to_fit":true}"""
+        assertThrows(IllegalArgumentException::class.java) { EditRecipe.parse(recipe(listOf(huge))) }
+        val points = (0..32).joinToString(",") { "[${it / 32.0},${it / 32.0}]" }
+        val identity = "[[0,0],[1,1]]"
+        val curves = """{"type":"curves","master":[$points],"red":$identity,"green":$identity,"blue":$identity}"""
+        assertThrows(IllegalArgumentException::class.java) { EditRecipe.parse(recipe(listOf(curves))) }
+    }
+
+    @Test
+    fun aRotationThatWouldGrowPastTheRenderLimitIsRefused() {
+        val recipe = EditRecipe(listOf(RotateOperation(angleDegrees = 45f, cropToFit = false)))
+        RecipeRenderer.outputSize(ImageSize(8192, 6144), recipe)
+        assertThrows(IllegalArgumentException::class.java) { RecipeRenderer.outputSize(ImageSize(20000, 20000), recipe) }
     }
 }

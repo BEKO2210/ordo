@@ -61,6 +61,7 @@ object RecipeRenderer {
     }
 
     fun outputSize(inputSize: ImageSize, recipe: EditRecipe, requestedSize: ImageSize? = null): ImageSize {
+        requestedSize?.let { require(it.width.toLong() * it.height <= MAX_RENDER_PIXELS) { "Requested size too large" } }
         val blank = object : LinearPixelSource { override val size = inputSize; override fun read(x: Int, y: Int, destination: FloatArray) = destination.fill(0f) }
         var node: Node = SourceNode(blank)
         recipe.operations.forEach { node = node.then(it) }
@@ -128,6 +129,7 @@ private class FreeRotateNode(private val previous: Node, degrees: Float, cropToF
         val sine = abs(sin(radians)); val cosine = abs(cos(radians))
         val dimensions = if (cropToFit) inscribed(previous.size.width.toDouble(), previous.size.height.toDouble(), radians)
         else (previous.size.width * cosine + previous.size.height * sine) to (previous.size.width * sine + previous.size.height * cosine)
+        require(dimensions.first * dimensions.second <= MAX_RENDER_PIXELS) { "Rotated picture too large" }
         size = ImageSize(max(1, floor(dimensions.first).toInt()), max(1, floor(dimensions.second).toInt()))
     }
     override fun read(x: Double, y: Double, destination: FloatArray) {
@@ -165,3 +167,6 @@ private fun inscribed(width: Double, height: Double, angle: Double): Pair<Double
     return if (short <= 2 * sin * cos * long) (0.5 * short / sin) to (0.5 * short / cos)
     else abs((width * cos - height * sin) / (cos*cos - sin*sin)) to abs((height * cos - width * sin) / (cos*cos - sin*sin))
 }
+
+/** No step of a render may grow beyond this many pixels (four times a 50-MP photo). */
+internal const val MAX_RENDER_PIXELS = 200_000_000.0

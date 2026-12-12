@@ -7,6 +7,7 @@ package me.zhanghai.android.files.editor.image
 
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.math.abs
 
 data class EditRecipe(val operations: List<EditOperation>, val version: Int = CURRENT_VERSION) {
     init { require(version == CURRENT_VERSION) }
@@ -33,6 +34,7 @@ data class EditRecipe(val operations: List<EditOperation>, val version: Int = CU
                 parsed += operation
                 if (operation is UnknownOperation) unknown += operation.operationType
             }
+            requireSafeLimits(parsed)
             return LoadedRecipe(EditRecipe(parsed, version), unknown)
         }
     }
@@ -89,3 +91,26 @@ private fun canonicalJson(value: Any?): String = when (value) {
     is Boolean, is Number -> value.toString()
     else -> JSONObject.quote(value.toString())
 }
+
+/**
+ * A recipe file sits beside the picture and may come from anywhere: bound the work it can ask for, so a crafted file
+ * cannot freeze or exhaust the app. Real edits stay far below these limits (the editor merges repeated adjustments).
+ */
+internal fun requireSafeLimits(operations: List<EditOperation>) {
+    require(operations.size <= MAX_OPERATIONS) { "Edit recipe has too many operations: ${operations.size}" }
+    val rotations = operations.filterIsInstance<RotateOperation>()
+    rotations.forEach {
+        require(it.angleDegrees.isFinite() && abs(it.angleDegrees) <= 360f) { "Rotation angle out of range" }
+        require(it.quarterTurns in -8..8) { "Quarter turns out of range" }
+    }
+    require(rotations.count { abs(it.angleDegrees % 360f) > 0.000001f } <= MAX_FREE_ROTATIONS) { "Too many free rotations" }
+    operations.filterIsInstance<CurvesOperation>().forEach { curves ->
+        require(listOf(curves.master, curves.red, curves.green, curves.blue).all { it.size <= MAX_CURVE_POINTS }) {
+            "Curve has too many points"
+        }
+    }
+}
+
+internal const val MAX_OPERATIONS = 64
+internal const val MAX_FREE_ROTATIONS = 2
+internal const val MAX_CURVE_POINTS = 32
