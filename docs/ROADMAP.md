@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓▓░░░ 4/9`
+Fortschritt: `▓▓░░░ 4/10`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -35,6 +35,7 @@ Issues:
 - [\#338 Bilder phase 3: masks, healing, layers, LUTs, batch](https://github.com/BEKO2210/ordo/issues/338) · offen · `enhancement`
 - [\#339 Bilder phase 4: on\-device AI \(cut\-out, object eraser, upscaling\)](https://github.com/BEKO2210/ordo/issues/339) · offen · `enhancement`
 - [\#340 Bilder phase 5: hardening](https://github.com/BEKO2210/ordo/issues/340) · offen · `enhancement`
+- [\#347 Bilder editor: first preview takes several seconds](https://github.com/BEKO2210/ordo/issues/347) · offen · `enhancement`
 
 ## [1\.2\.0 – PDF](https://github.com/BEKO2210/ordo/milestone/4)
 
