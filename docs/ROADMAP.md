@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓░░░░ 3/9`
+Fortschritt: `▓▓░░░ 4/9`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -29,7 +29,7 @@ Issues:
 - [\#332 Bilder: gallery timeline of all pictures, grouped by date](https://github.com/BEKO2210/ordo/issues/332) · geschlossen · `enhancement`
 - [\#333 Bilder: albums \(folders\) and search by name and date](https://github.com/BEKO2210/ordo/issues/333) · geschlossen · `enhancement`
 - [\#334 Bilder: open HEIC, AVIF, JPEG XL and RAW everywhere](https://github.com/BEKO2210/ordo/issues/334) · geschlossen · `enhancement`
-- [\#335 Bilder: show Ultra HDR photos as HDR](https://github.com/BEKO2210/ordo/issues/335) · offen · `enhancement`
+- [\#335 Bilder: show Ultra HDR photos as HDR](https://github.com/BEKO2210/ordo/issues/335) · geschlossen · `enhancement`
 - [\#336 Bilder: format test library and format matrix run](https://github.com/BEKO2210/ordo/issues/336) · offen · `enhancement`
 - [\#337 Bilder phase 2: non\-destructive editing basics](https://github.com/BEKO2210/ordo/issues/337) · offen · `enhancement`
 - [\#338 Bilder phase 3: masks, healing, layers, LUTs, batch](https://github.com/BEKO2210/ordo/issues/338) · offen · `enhancement`
@@ -181,6 +181,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#345 feat: Ultra HDR photos show as HDR](https://github.com/BEKO2210/ordo/pull/345)
 - [\#344 feat: open HEIC, AVIF and JPEG XL where Android cannot](https://github.com/BEKO2210/ordo/pull/344)
 - [\#343 feat: gallery albums and search by name and date](https://github.com/BEKO2210/ordo/pull/343)
 - [\#341 test: picture test library and format matrix](https://github.com/BEKO2210/ordo/pull/341)
