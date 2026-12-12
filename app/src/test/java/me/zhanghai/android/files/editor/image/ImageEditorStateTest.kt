@@ -1,0 +1,74 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.editor.image
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class ImageEditorStateTest {
+    @Test fun undoRedoAndDirty() {
+        val state = ImageEditorState()
+        assertFalse(state.isDirty)
+        state.set(ExposureOperation(0.5f))
+        assertTrue(state.isDirty)
+        assertTrue(state.undo())
+        assertFalse(state.isDirty)
+        assertTrue(state.redo())
+        assertEquals(0.5f, (state.recipe.operations.single() as ExposureOperation).ev)
+    }
+
+    @Test fun oneGestureMergesConsecutiveValueChanges() {
+        val state = ImageEditorState()
+        state.beginChange()
+        state.set(ExposureOperation(0.1f))
+        state.set(ExposureOperation(0.2f))
+        state.set(ExposureOperation(0.3f))
+        state.endChange()
+        assertEquals(1, state.recipe.operations.size)
+        assertEquals(0.3f, (state.recipe.operations.single() as ExposureOperation).ev)
+        assertTrue(state.undo())
+        assertTrue(state.recipe.operations.isEmpty())
+        assertFalse(state.undo())
+    }
+
+    @Test fun resetIsUndoable() {
+        val state = ImageEditorState()
+        state.set(ContrastOperation(1.2f))
+        state.reset()
+        assertTrue(state.recipe.operations.isEmpty())
+        assertTrue(state.undo())
+        assertEquals(1.2f, (state.recipe.operations.single() as ContrastOperation).factor)
+    }
+
+    @Test fun cropMathForEveryChip() {
+        assertEquals(NormalizedCrop(0f, 0f, 1f, 1f), cropForAspect(400, 300, CropAspect.FREE))
+        assertEquals(NormalizedCrop(0f, 0f, 1f, 1f), cropForAspect(400, 300, CropAspect.ORIGINAL))
+        assertCrop(cropForAspect(400, 300, CropAspect.SQUARE), 1f)
+        assertCrop(cropForAspect(400, 300, CropAspect.FOUR_THREE), 4f / 3f)
+        assertCrop(cropForAspect(400, 300, CropAspect.SIXTEEN_NINE), 16f / 9f)
+        assertCrop(cropForAspect(400, 300, CropAspect.THREE_TWO), 3f / 2f)
+    }
+
+    private fun assertCrop(crop: NormalizedCrop, ratio: Float) {
+        val pixelRatio = (crop.right - crop.left) * 400f / ((crop.bottom - crop.top) * 300f)
+        assertEquals(ratio, pixelRatio, 0.0001f)
+        assertEquals(0.5f, (crop.left + crop.right) / 2f, 0.0001f)
+        assertEquals(0.5f, (crop.top + crop.bottom) / 2f, 0.0001f)
+    }
+
+    @Test fun rulerMappingClampsAndRoundTrips() {
+        assertEquals(-2f, rulerValueForPosition(-10f, 100f, -2f, 2f, 0.1f), 0f)
+        assertEquals(0f, rulerValueForPosition(50f, 100f, -2f, 2f, 0.1f), 0f)
+        assertEquals(2f, rulerValueForPosition(120f, 100f, -2f, 2f, 0.1f), 0f)
+        assertEquals(75f, rulerPositionForValue(1f, 100f, -2f, 2f), 0.001f)
+    }
+
+    @Test fun holdToStartIsPureAndRejectsEarlyOrMovedGesture() {
+        assertFalse(rulerMayStart(1_000, 1_249, false))
+        assertTrue(rulerMayStart(1_000, 1_250, false))
+        assertFalse(rulerMayStart(1_000, 1_500, true))
+    }
+}

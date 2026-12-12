@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="?colorSurface">
+    <androidx.appcompat.widget.Toolbar android:id="@+id/toolbar"
+        android:layout_width="match_parent" android:layout_height="?actionBarSize"
+        android:background="?colorAppBarSurface" android:theme="?actionBarTheme"
+        app:popupTheme="?actionBarPopupTheme" />
+    <FrameLayout android:id="@+id/previewContainer" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:background="@android:color/black">
+        <ImageView android:id="@+id/preview" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:contentDescription="@string/image_editor_edited"
+            android:scaleType="fitCenter" />
+        <com.google.android.material.loadingindicator.LoadingIndicator android:id="@+id/loading"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" />
+    </FrameLayout>
+    <LinearLayout android:id="@+id/controls" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical"
+        android:paddingTop="8dp" android:paddingBottom="8dp">
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:scrollbars="none" android:fillViewport="true">
+            <LinearLayout android:id="@+id/toolRow" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:orientation="horizontal" />
+        </HorizontalScrollView>
+        <HorizontalScrollView android:id="@+id/choiceScroll" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:scrollbars="none">
+            <com.google.android.material.chip.ChipGroup android:id="@+id/choiceRow"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                app:singleSelection="true" app:selectionRequired="true" />
+        </HorizontalScrollView>
+        <TextView android:id="@+id/valueText" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:gravity="center" android:minHeight="48dp"
+            android:textAppearance="?textAppearanceTitleMedium" />
+        <LinearLayout android:id="@+id/rulerRow" android:layout_width="match_parent"
+            android:layout_height="64dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/minus"
+                style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="56dp"
+                android:layout_height="match_parent" android:minWidth="48dp" android:minHeight="48dp" android:text="−" />
+            <me.zhanghai.android.files.editor.image.ValueRulerView android:id="@+id/ruler"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/plus"
+                style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="56dp"
+                android:layout_height="match_parent" android:minWidth="48dp" android:minHeight="48dp" android:text="+" />
+        </LinearLayout>
+        <FrameLayout android:id="@+id/specialControl" android:layout_width="match_parent"
+            android:layout_height="180dp" android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="image_editor_title">Bild bearbeiten</string>
+    <string name="image_editor_crop">Zuschneiden &amp; Drehen</string>
+    <string name="image_editor_light">Licht</string>
+    <string name="image_editor_color">Farbe</string>
+    <string name="image_editor_curves">Kurven</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_exposure">Belichtung</string>
+    <string name="image_editor_contrast">Kontrast</string>
+    <string name="image_editor_levels">Tonwerte</string>
+    <string name="image_editor_temperature">Temperatur</string>
+    <string name="image_editor_tint">Tönung</string>
+    <string name="image_editor_saturation">Sättigung</string>
+    <string name="image_editor_vibrance">Dynamik</string>
+    <string name="image_editor_hue">Farbton</string>
+    <string name="image_editor_lightness">Helligkeit</string>
+    <string name="image_editor_straighten">Begradigen</string>
+    <string name="image_editor_rotate">90° drehen</string>
+    <string name="image_editor_flip">Spiegeln</string>
+    <string name="image_editor_free">Frei</string>
+    <string name="image_editor_original">Original</string>
+    <string name="image_editor_edited">Bearbeitet</string>
+    <string name="image_editor_undo">Rückgängig</string>
+    <string name="image_editor_redo">Wiederholen</string>
+    <string name="image_editor_reset_all">Alles zurücksetzen</string>
+    <string name="image_editor_export_copy">Als Kopie exportieren</string>
+    <string name="image_editor_leave_title">Änderungen speichern?</string>
+    <string name="image_editor_cancel">Abbrechen</string>
+    <string name="image_editor_open">Öffnen</string>
+    <string name="image_editor_exporting">Bild wird exportiert</string>
+    <string name="image_editor_exported">Kopie exportiert</string>
+    <string name="image_editor_error">Das Bild konnte nicht bearbeitet werden.</string>
+    <string name="image_editor_decrease">%1$s verringern</string>
+    <string name="image_editor_increase">%1$s erhöhen</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Einige gespeicherte Änderungen können nicht angezeigt werden.</string>
+</resources>

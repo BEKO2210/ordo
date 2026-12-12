@@ -16,6 +16,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -39,6 +40,8 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.editor.image.ImageEditorActivity
 import me.zhanghai.android.files.ui.DepthPageTransformer
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableListParceler
@@ -57,6 +60,12 @@ import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VaultProvider
 
 class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
+    private val editImage = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK && ::adapter.isInitialized) {
+            adapter.notifyItemChanged(binding.viewPager.currentItem)
+            requireActivity().invalidateOptionsMenu()
+        }
+    }
     private val args by args<Args>()
     private val argsPaths by lazy { args.intent.extraPathList }
     private val pathsModel by viewModels<ImageViewerPathsViewModel>()
@@ -277,8 +286,18 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         }
     }
 
+    override fun onPrepareOptionsMenu(menu: Menu) {
+        super.onPrepareOptionsMenu(menu)
+        menu.findItem(R.id.action_edit_image)?.isVisible = ::paths.isInitialized && paths.isNotEmpty()
+            && currentPath.isLinuxPath && !currentPath.isArchivePath
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
+            R.id.action_edit_image -> {
+                editImage.launch(ImageEditorActivity.createIntent(requireContext(), currentPath))
+                true
+            }
             R.id.action_delete -> {
                 confirmDelete()
                 true
