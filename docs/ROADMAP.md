@@ -181,7 +181,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
-- Keine zusammengeführten Pull Requests.
+- [\#331 ci: roadmap always regenerates on main](https://github.com/BEKO2210/ordo/pull/331)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
