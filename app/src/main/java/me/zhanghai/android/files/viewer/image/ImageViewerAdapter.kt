@@ -183,9 +183,11 @@ class ImageViewerAdapter(
 
     private suspend fun loadEdited(binding: ImageViewerItemBinding, path: Path, recipe: EditRecipe) {
         val file = path.toFile()
-        val rendered = withContext(Dispatchers.Default) {
+        // A recipe that cannot be applied (unreadable picture, recipe beyond the limits) leaves the original on screen.
+        val rendered = try { withContext(Dispatchers.Default) {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(file.path, bounds)
+            require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Picture bounds unreadable" }
             var sample = 1
             while (max(bounds.outWidth, bounds.outHeight) / sample > EDITED_PREVIEW_EDGE * 2) sample *= 2
             val source = requireNotNull(BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }))
@@ -198,6 +200,11 @@ class ImageViewerAdapter(
                     )
                 )
             } finally { source.recycle() }
+        } } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return
         }
         if (binding.root.tag != path) { rendered.recycle(); return }
         binding.editedImage.setImageBitmap(rendered)

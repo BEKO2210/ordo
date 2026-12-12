@@ -14,6 +14,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.File
 import java.util.concurrent.CancellationException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -127,10 +128,18 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         renderJob = viewModelScope.launch {
             if (!immediate) delay(PREVIEW_DEBOUNCE_MILLIS)
             val size = fitInside(sourcePreview.width, sourcePreview.height, PREVIEW_EDGE)
-            val bitmap = withContext(Dispatchers.Default) {
-                val renderContext = kotlin.coroutines.coroutineContext
-                BitmapRecipeRenderer.render(sourcePreview, recipe, ImageSize(size.first, size.second),
-                    shouldCancel = { !renderContext.isActive })
+            val bitmap = try {
+                withContext(Dispatchers.Default) {
+                    val renderContext = kotlin.coroutines.coroutineContext
+                    BitmapRecipeRenderer.render(sourcePreview, recipe, ImageSize(size.first, size.second),
+                        shouldCancel = { !renderContext.isActive })
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Keep the last good preview rather than crash on a step the renderer refuses.
+                e.printStackTrace()
+                return@launch
             }
             mutableUiState.value = snapshot(bitmap, sourcePreview, mutableUiState.value.unknownOperations)
         }
