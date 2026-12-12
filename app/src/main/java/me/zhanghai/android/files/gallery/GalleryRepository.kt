@@ -23,7 +23,12 @@ class GalleryRepository(private val context: Context) {
             add(MediaStore.Images.Media.MIME_TYPE)
             add(MediaStore.Images.Media.DATE_TAKEN)
             add(MediaStore.Images.Media.DATE_MODIFIED)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) add(MediaStore.MediaColumns.VOLUME_NAME)
+            add(MediaStore.Images.Media.BUCKET_ID)
+            add(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                add(MediaStore.MediaColumns.RELATIVE_PATH)
+                add(MediaStore.MediaColumns.VOLUME_NAME)
+            }
         }.toTypedArray()
         val stableOrder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             "${MediaStore.MediaColumns.VOLUME_NAME} ASC, ${MediaStore.Images.Media._ID} DESC"
@@ -39,6 +44,13 @@ class GalleryRepository(private val context: Context) {
                 val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
                 val takenColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_TAKEN)
                 val modifiedColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_MODIFIED)
+                val bucketIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_ID)
+                val bucketNameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
+                val relativePathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH)
+                } else {
+                    -1
+                }
                 val volumeColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.VOLUME_NAME)
                 } else {
@@ -58,7 +70,11 @@ class GalleryRepository(private val context: Context) {
                             cursor.getString(nameColumn).orEmpty(),
                             cursor.getString(mimeColumn) ?: "image/*",
                             cursor.getLong(takenColumn),
-                            cursor.getLong(modifiedColumn)
+                            cursor.getLong(modifiedColumn),
+                            cursor.getString(bucketIdColumn).orEmpty(),
+                            cursor.getString(bucketNameColumn).orEmpty(),
+                            if (relativePathColumn >= 0) cursor.getString(relativePathColumn).orEmpty() else "",
+                            if (volumeColumn >= 0) cursor.getString(volumeColumn).orEmpty() else ""
                         )
                     )
                 }

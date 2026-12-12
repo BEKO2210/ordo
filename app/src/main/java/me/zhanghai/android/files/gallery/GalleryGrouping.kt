@@ -15,11 +15,28 @@ data class GalleryImage(
     val name: String,
     val mimeType: String,
     val dateTakenMillis: Long,
-    val dateModifiedSeconds: Long
+    val dateModifiedSeconds: Long,
+    val bucketId: String = "",
+    val bucketDisplayName: String = "",
+    val relativePath: String = "",
+    val volumeName: String = ""
 ) {
     val timestampMillis: Long
         get() = dateTakenMillis.takeIf { it > 0 } ?: dateModifiedSeconds * 1000
 }
+
+data class GalleryAlbumKey(
+    val bucketId: String,
+    val relativePath: String,
+    val volumeName: String
+)
+
+data class GalleryAlbum(
+    val key: GalleryAlbumKey,
+    val name: String,
+    val cover: GalleryImage,
+    val images: List<GalleryImage>
+)
 
 sealed class GallerySectionKey {
     data object Today : GallerySectionKey()
@@ -57,6 +74,38 @@ fun groupGalleryImages(
     }.map { (key, sectionImages) ->
         val date = Instant.ofEpochMilli(sectionImages.first().timestampMillis).atZone(zone).toLocalDate()
         GallerySection(key, YearMonth.from(date), sectionImages)
+    }
+}
+
+/** Groups images by their MediaStore folder and returns special folders before the newest remaining folders. */
+fun groupGalleryAlbums(images: List<GalleryImage>): List<GalleryAlbum> =
+    images.groupBy { image ->
+        GalleryAlbumKey(image.bucketId, image.relativePath, image.volumeName)
+    }.map { (key, albumImages) ->
+        val sortedImages = albumImages.withIndex().sortedWith(
+            compareByDescending<IndexedValue<GalleryImage>> { it.value.timestampMillis }
+                .thenBy { it.index }
+        ).map { it.value }
+        val first = sortedImages.first()
+        GalleryAlbum(
+            key,
+            first.bucketDisplayName.ifBlank {
+                first.relativePath.trimEnd('/').substringAfterLast('/').ifBlank { first.name }
+            },
+            first,
+            sortedImages
+        )
+    }.sortedWith(
+        compareBy<GalleryAlbum> { albumPriority(it) }
+            .thenByDescending { it.cover.timestampMillis }
+            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+    )
+
+private fun albumPriority(album: GalleryAlbum): Int {
+    return when {
+        album.name.equals("camera", ignoreCase = true) || album.name.equals("dcim", ignoreCase = true) -> 0
+        album.name.equals("screenshots", ignoreCase = true) -> 1
+        else -> 2
     }
 }
 

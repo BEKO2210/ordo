@@ -701,6 +701,14 @@
     <string name="home_category_images">Bilder</string>
     <string name="gallery_today">Heute</string>
     <string name="gallery_yesterday">Gestern</string>
+    <string name="gallery_timeline">Zeitleiste</string>
+    <string name="gallery_albums">Alben</string>
+    <string name="gallery_search_hint">Name oder Datum</string>
+    <string name="gallery_no_results">Keine passenden Bilder</string>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d Bild</item>
+        <item quantity="other">%1$d Bilder</item>
+    </plurals>
     <string name="gallery_show_as_list">Als Liste anzeigen</string>
     <string name="gallery_empty">Noch keine Bilder</string>
     <string name="gallery_permission_message">Erlaube den Speicherzugriff, um deine Bilder anzuzeigen.</string>

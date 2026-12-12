@@ -679,6 +679,13 @@
     <string name="home_category_images">图片</string>
     <string name="gallery_today">今天</string>
     <string name="gallery_yesterday">昨天</string>
+    <string name="gallery_timeline">时间线</string>
+    <string name="gallery_albums">相册</string>
+    <string name="gallery_search_hint">名称或日期</string>
+    <string name="gallery_no_results">没有匹配的图片</string>
+    <plurals name="gallery_album_count">
+        <item quantity="other">%1$d 张图片</item>
+    </plurals>
     <string name="gallery_show_as_list">以列表显示</string>
     <string name="gallery_empty">还没有图片</string>
     <string name="gallery_permission_message">允许访问存储空间以显示你的图片。</string>
