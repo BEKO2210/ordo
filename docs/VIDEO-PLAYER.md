@@ -181,6 +181,11 @@ Sperrbildschirm, Benachrichtigungs-Listener und Bluetooth sehen nur das (Test `V
 ## Gerätetest
 
 `e2e/video-player.sh` (`--write`) prüft die Ziele 1–7 und 9 des Plans mit Clips aus `ffmpeg`;
+`e2e/video-formats.sh` (`--write`, lang, mit `ONLY=` teilbar) erzeugt ohne Download die vollständige Matrix aus
+Video-Codecs, Profilen, Auflösungen, Containern, Tonspuren und Untertiteln. Jede unterstützte Datei muss spielen,
+die richtige Dauer zeigen, zu ¾ springen und weiterspielen; ASF/WMV und Ogg/Theora müssen ruhig mit der
+Formatmeldung enden. Untertitelbilder werden wie in `video-subtitles.sh` als Screenshot aufgehoben, weil
+`SubtitleView` seine Schrift auf eine Canvas zeichnet und sie deshalb nicht im UI-Baum steht.
 `e2e/no-midword-breaks.sh` geht den Player, die Sperre und das Tempo-Blatt mit durch. Kopfhörer und Audiofokus
 (Ziel 8) und TalkBack (Ziel 10) sind von Hand zu prüfen.
 
