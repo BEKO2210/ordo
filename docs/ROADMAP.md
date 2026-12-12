@@ -181,6 +181,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#341 test: picture test library and format matrix](https://github.com/BEKO2210/ordo/pull/341)
 - [\#342 feat: picture gallery with a date timeline](https://github.com/BEKO2210/ordo/pull/342)
 - [\#331 ci: roadmap always regenerates on main](https://github.com/BEKO2210/ordo/pull/331)
 
