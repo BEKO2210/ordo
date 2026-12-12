@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.image
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -26,6 +27,8 @@ import me.zhanghai.android.files.util.putArgs
 class ImageViewerActivity : AppActivity() {
     private var externalValidationPending = false
     private var externalValidationAccepted = false
+    private var displayedImageHasGainmap = false
+    private var viewerVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,6 +82,32 @@ class ImageViewerActivity : AppActivity() {
     override fun onPostResume() {
         super.onPostResume()
         if (externalValidationAccepted) addViewerFragment()
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        viewerVisible = true
+        updateViewerColorMode()
+    }
+
+    override fun onPause() {
+        viewerVisible = false
+        updateViewerColorMode()
+
+        super.onPause()
+    }
+
+    internal fun setDisplayedImageHasGainmap(hasGainmap: Boolean) {
+        displayedImageHasGainmap = hasGainmap
+        updateViewerColorMode()
+    }
+
+    private fun updateViewerColorMode() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
+        window.colorMode = wantedImageViewerColorMode(
+            Build.VERSION.SDK_INT, displayedImageHasGainmap, viewerVisible
+        )
     }
 
     private fun validateExternalLaunch() {
@@ -227,6 +256,16 @@ internal fun isVaultContentUri(uri: String?, packageName: String): Boolean {
 
 internal fun vaultViewerTimedOut(stoppedAtElapsed: Long, nowElapsed: Long, timeoutMillis: Long): Boolean =
     stoppedAtElapsed != 0L && nowElapsed - stoppedAtElapsed > timeoutMillis
+
+internal fun wantedImageViewerColorMode(
+    sdkInt: Int,
+    hasGainmap: Boolean,
+    viewerVisible: Boolean
+): Int = if (sdkInt >= 34 && hasGainmap && viewerVisible) {
+    ActivityInfo.COLOR_MODE_HDR
+} else {
+    ActivityInfo.COLOR_MODE_DEFAULT
+}
 
 /** Saved with the viewer so a config change in the background does not drop the leave time. */
 internal const val STATE_VAULT_STOPPED_AT = "vault_stopped_at"
