@@ -7,7 +7,9 @@ package me.zhanghai.android.files.viewer.image
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
@@ -58,10 +60,12 @@ import kotlin.math.roundToInt
 
 class ImageViewerAdapter(
     private val lifecycleOwner: LifecycleOwner,
-    private val listener: (View) -> Unit
+    private val listener: (View) -> Unit,
+    private val gainmapListener: (Path, Boolean) -> Unit
 ) : SimpleAdapter<Path, ImageViewerAdapter.ViewHolder>() {
     // Copies of archive entries made for this viewer (main thread only); all go when the viewer's view is destroyed.
     private val viewerFolders = mutableSetOf<File>()
+    private val decodedGainmaps = mutableMapOf<Path, Boolean>()
 
     init {
         lifecycleOwner.lifecycle.addObserver(LifecycleEventObserver { _, event ->
@@ -111,6 +115,8 @@ class ImageViewerAdapter(
         discard(holder.cacheCopy)
         holder.cacheCopy = null
     }
+
+    fun hasGainmap(path: Path): Boolean = decodedGainmaps[path] == true
 
     private fun loadImage(holder: ViewHolder, path: Path) {
         val binding = holder.binding
@@ -195,10 +201,24 @@ class ImageViewerAdapter(
                         imageInfo.fallbackFormat != null
                     )
                     size(if (cap == null) Size.ORIGINAL else Size(cap, cap))
+                    // Coil 2.7 requests Config.HARDWARE by default. On Android 14 that can silently
+                    // lose an A8 gain map, so JPEGs use a software Bitmap while the View remains
+                    // hardware accelerated. Size.ORIGINAL avoids decoder sampling on this path.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                        && imageInfo.mimeType.value == "image/jpeg") {
+                        allowHardware(false)
+                    }
                     fadeIn(context.shortAnimTime)
                     listener(
-                        onSuccess = { _, _ ->
-                            if (binding.root.tag == path) binding.progress.fadeOutUnsafe()
+                        onSuccess = { _, result ->
+                            if (binding.root.tag == path) {
+                                binding.progress.fadeOutUnsafe()
+                                val hasGainmap = Build.VERSION.SDK_INT >=
+                                    Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                                    && (result.drawable as? BitmapDrawable)?.bitmap?.hasGainmap() == true
+                                decodedGainmaps[path] = hasGainmap
+                                gainmapListener(path, hasGainmap)
+                            }
                         },
                         onError = { _, result ->
                             if (binding.root.tag == path) showError(binding, result.throwable)

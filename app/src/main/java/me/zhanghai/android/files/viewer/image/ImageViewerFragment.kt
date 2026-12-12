@@ -139,13 +139,21 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         }
         ViewCompat.requestApplyInsets(binding.root)
         insetsController.show(WindowInsetsCompat.Type.systemBars())
-        adapter = ImageViewerAdapter(viewLifecycleOwner) {
-            if (systemBarsVisible == false) {
-                insetsController.show(WindowInsetsCompat.Type.systemBars())
-            } else {
-                insetsController.hide(WindowInsetsCompat.Type.systemBars())
+        adapter = ImageViewerAdapter(
+            viewLifecycleOwner,
+            listener = {
+                if (systemBarsVisible == false) {
+                    insetsController.show(WindowInsetsCompat.Type.systemBars())
+                } else {
+                    insetsController.hide(WindowInsetsCompat.Type.systemBars())
+                }
+            },
+            gainmapListener = { path, hasGainmap ->
+                if (paths.getOrNull(binding.viewPager.currentItem) == path) {
+                    setDisplayedImageHasGainmap(hasGainmap)
+                }
             }
-        }.apply {
+        ).apply {
             replace(paths)
         }
         binding.viewPager.apply {
@@ -158,6 +166,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
                     updateTitle()
+                    setDisplayedImageHasGainmap(this@ImageViewerFragment.adapter.hasGainmap(paths[position]))
                 }
             })
         }
@@ -306,6 +315,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             binding.viewPager.currentItem = paths.lastIndex
         }
         updateTitle()
+        setDisplayedImageHasGainmap(adapter.hasGainmap(currentPath))
         // Work around blank screen due to ViewPager2.PageTransformer not being called (and thus the
         // next item keeps its 0 alpha) when we have offscreenPageLimit = 1.
         binding.viewPager.doOnPreDraw { binding.viewPager.requestTransform() }
@@ -336,6 +346,10 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
 
     private val currentPath: Path
         get() = paths[binding.viewPager.currentItem]
+
+    private fun setDisplayedImageHasGainmap(hasGainmap: Boolean) {
+        (activity as? ImageViewerActivity)?.setDisplayedImageHasGainmap(hasGainmap)
+    }
 
     @Parcelize
     class Args(val intent: Intent, val position: Int) : ParcelableArgs

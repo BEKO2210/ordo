@@ -60,6 +60,7 @@ What comes next is in the [roadmap generated from GitHub](docs/ROADMAP.md). The 
 - Home screen with recent files that open directly (and say when a file is gone); long-press a file for Show in folder, Open with, share, copy, move, rename, delete and properties. A confirmed delete removes that card at once, and the card comes back if the delete fails or is cancelled, or when a later file job puts the file back, such as restoring it from the trash. The menu is discarded if that card changes while it loads; rename conflicts are handled by the background file job.
 - The Images tile opens a newest-first gallery with Timeline and Albums tabs. Albums represent picture folders and show their newest picture and count. Search accepts file names and dates (day, month, year, today/yesterday, or a range); results keep the dated grid. Its date fast scroll jumps through the timeline; open a picture to swipe through the current timeline, album, or search result order, or choose Show as list for the file view.
 - HEIC/HEIF, AVIF and JPEG XL use Android's image decoder first and bundled native fallback decoders when the device cannot decode their contents; this applies to the viewer, file-list thumbnails and the gallery.
+- On Android 14 and later, the picture viewer automatically displays Ultra HDR JPEGs in HDR and returns to SDR for other pictures or while it is in the background. Older Android versions show the compatible SDR image.
 - List or grid in three sizes; search by name or by text inside files
 - Deleted files wait in the trash for 30 days
 

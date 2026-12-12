@@ -58,6 +58,7 @@ Was als Nächstes kommt, steht in der [aus GitHub erzeugten Roadmap](docs/ROADMA
 ### Alles finden, alles aufräumen
 
 - Startseite mit direkt öffnenden zuletzt verwendeten Dateien (und Hinweis, wenn eine fehlt); langes Drücken bietet Im Ordner zeigen, Öffnen mit, Teilen, Kopieren, Verschieben, Umbenennen, Löschen und Eigenschaften. Bestätigtes Löschen nimmt die Karte sofort weg; schlägt es fehl oder wird es abgebrochen, ist sie wieder da, ebenso wenn ein späterer Datei-Auftrag sie zurücklegt, etwa das Wiederherstellen aus dem Papierkorb.
+- Der Bildbetrachter zeigt Ultra-HDR-JPEGs ab Android 14 automatisch in HDR und wechselt für andere Bilder oder im Hintergrund zurück zu SDR. Ältere Android-Versionen zeigen das kompatible SDR-Bild.
 - Liste oder Raster in drei Größen; Suche nach Namen oder nach Text in Dateien
 - Gelöschtes wartet 30 Tage im Papierkorb
 
