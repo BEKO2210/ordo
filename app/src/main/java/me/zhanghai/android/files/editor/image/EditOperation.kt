@@ -1,0 +1,250 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.editor.image
+
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+sealed interface EditOperation {
+    val type: String
+    fun apply(input: PixelBuffer): PixelBuffer
+}
+
+data class CropOperation(val left: Float, val top: Float, val right: Float, val bottom: Float) : EditOperation {
+    override val type = "crop"
+    init { require(left in 0f..1f && top in 0f..1f && right in 0f..1f && bottom in 0f..1f && right > left && bottom > top) }
+    override fun apply(input: PixelBuffer): PixelBuffer {
+        val x0 = (left * input.width).roundToInt().coerceIn(0, input.width - 1)
+        val y0 = (top * input.height).roundToInt().coerceIn(0, input.height - 1)
+        val x1 = (right * input.width).roundToInt().coerceIn(x0 + 1, input.width)
+        val y1 = (bottom * input.height).roundToInt().coerceIn(y0 + 1, input.height)
+        val output = FloatArray((x1 - x0) * (y1 - y0) * 4)
+        for (y in y0 until y1) input.pixels.copyInto(output, (y - y0) * (x1 - x0) * 4, (y * input.width + x0) * 4, (y * input.width + x1) * 4)
+        return PixelBuffer(x1 - x0, y1 - y0, output)
+    }
+}
+
+data class RotateOperation(val quarterTurns: Int = 0, val angleDegrees: Float = 0f, val cropToFit: Boolean = true) : EditOperation {
+    override val type = "rotate"
+    override fun apply(input: PixelBuffer): PixelBuffer {
+        var result = input
+        repeat(((quarterTurns % 4) + 4) % 4) {
+            val output = FloatArray(result.width * result.height * 4)
+            val newWidth = result.height
+            for (y in 0 until result.height) for (x in 0 until result.width) {
+                val destination = (x * newWidth + (result.height - 1 - y)) * 4
+                result.pixels.copyInto(output, destination, (y * result.width + x) * 4, (y * result.width + x) * 4 + 4)
+            }
+            result = PixelBuffer(result.height, result.width, output)
+        }
+        if (abs(angleDegrees % 360f) < 0.000001f) return result
+        return rotateFree(result, angleDegrees, cropToFit)
+    }
+}
+
+private fun rotateFree(input: PixelBuffer, degrees: Float, cropToFit: Boolean): PixelBuffer {
+    val radians = Math.toRadians(degrees.toDouble())
+    val sine = abs(sin(radians))
+    val cosine = abs(cos(radians))
+    val (width, height) = if (cropToFit) largestInscribed(input.width.toDouble(), input.height.toDouble(), radians)
+    else (input.width * cosine + input.height * sine) to (input.width * sine + input.height * cosine)
+    require(width * height <= MAX_RENDER_PIXELS) { "Rotated picture too large" }
+    val outputWidth = max(1, floor(width).toInt())
+    val outputHeight = max(1, floor(height).toInt())
+    val output = FloatArray(outputWidth * outputHeight * 4)
+    val cos = cos(-radians)
+    val sin = sin(-radians)
+    for (y in 0 until outputHeight) for (x in 0 until outputWidth) {
+        val dx = x + 0.5 - outputWidth / 2.0
+        val dy = y + 0.5 - outputHeight / 2.0
+        val sourceX = dx * cos - dy * sin + input.width / 2.0 - 0.5
+        val sourceY = dx * sin + dy * cos + input.height / 2.0 - 0.5
+        bilinear(input, sourceX, sourceY, output, (y * outputWidth + x) * 4)
+    }
+    return PixelBuffer(outputWidth, outputHeight, output)
+}
+
+private fun largestInscribed(width: Double, height: Double, angle: Double): Pair<Double, Double> {
+    val sin = abs(sin(angle)); val cos = abs(cos(angle))
+    if (sin < 1e-12 || cos < 1e-12) return width to height
+    val long = max(width, height); val short = min(width, height)
+    if (abs(cos * cos - sin * sin) < 1e-12 && abs(width - height) < 1e-12) return (short / sqrt(2.0)) to (short / sqrt(2.0))
+    return if (short <= 2 * sin * cos * long) {
+        val side = 0.5 * short
+        (side / sin) to (side / cos)
+    } else {
+        val cos2 = cos * cos - sin * sin
+        ((width * cos - height * sin) / cos2) to ((height * cos - width * sin) / cos2)
+    }.let { abs(it.first) to abs(it.second) }
+}
+
+private fun bilinear(input: PixelBuffer, x: Double, y: Double, output: FloatArray, offset: Int) {
+    val x0 = floor(x).toInt(); val y0 = floor(y).toInt(); val fx = (x - x0).toFloat(); val fy = (y - y0).toFloat()
+    for (channel in 0..3) {
+        fun sample(sx: Int, sy: Int): Float = if (sx in 0 until input.width && sy in 0 until input.height) input.pixels[(sy * input.width + sx) * 4 + channel] else 0f
+        output[offset + channel] = sample(x0, y0) * (1 - fx) * (1 - fy) + sample(x0 + 1, y0) * fx * (1 - fy) + sample(x0, y0 + 1) * (1 - fx) * fy + sample(x0 + 1, y0 + 1) * fx * fy
+    }
+}
+
+data class FlipOperation(val horizontal: Boolean = false, val vertical: Boolean = false) : EditOperation {
+    override val type = "flip"
+    override fun apply(input: PixelBuffer): PixelBuffer {
+        val output = FloatArray(input.pixels.size)
+        for (y in 0 until input.height) for (x in 0 until input.width) input.copyPixel(if (horizontal) input.width - 1 - x else x, if (vertical) input.height - 1 - y else y, output, (y * input.width + x) * 4)
+        return PixelBuffer(input.width, input.height, output)
+    }
+}
+
+data class ExposureOperation(val ev: Float) : EditOperation {
+    override val type = "exposure"
+    override fun apply(input: PixelBuffer) = if (ev == 0f) input.copy(pixels = input.pixels.copyOf()) else input.mapRgb { r, g, b -> floatArrayOf(r * 2f.pow(ev), g * 2f.pow(ev), b * 2f.pow(ev)) }
+}
+
+data class ContrastOperation(val factor: Float) : EditOperation {
+    override val type = "contrast"
+    override fun apply(input: PixelBuffer) = if (factor == 1f) input.copy(pixels = input.pixels.copyOf()) else input.mapRgb { r, g, b -> floatArrayOf(contrast(r), contrast(g), contrast(b)) }
+    private fun contrast(value: Float) = (value - 0.18f) * factor + 0.18f
+}
+
+data class WhiteBalanceOperation(val temperature: Float = 0f, val tint: Float = 0f) : EditOperation {
+    override val type = "white_balance"
+    override fun apply(input: PixelBuffer): PixelBuffer {
+        if (temperature == 0f && tint == 0f) return input.copy(pixels = input.pixels.copyOf())
+        val red = 2f.pow(temperature); val blue = 2f.pow(-temperature); val green = 2f.pow(-tint * 0.5f)
+        return input.mapRgb { r, g, b -> floatArrayOf(r * red, g * green, b * blue) }
+    }
+}
+
+data class LevelsOperation(val black: List<Float> = listOf(0f, 0f, 0f), val white: List<Float> = listOf(1f, 1f, 1f), val gamma: List<Float> = listOf(1f, 1f, 1f)) : EditOperation {
+    override val type = "levels"
+    init { require(black.size == 3 && white.size == 3 && gamma.size == 3 && (0..2).all { white[it] > black[it] && gamma[it] > 0f }) }
+    override fun apply(input: PixelBuffer) = if (black.all { it == 0f } && white.all { it == 1f } && gamma.all { it == 1f }) input.copy(pixels = input.pixels.copyOf()) else input.mapRgb { r, g, b -> floatArrayOf(level(r, 0), level(g, 1), level(b, 2)) }
+    private fun level(value: Float, channel: Int) = ((value - black[channel]) / (white[channel] - black[channel])).coerceIn(0f, 1f).pow(1f / gamma[channel])
+}
+
+data class CurvePoint(val x: Float, val y: Float)
+data class CurvesOperation(val master: List<CurvePoint> = IDENTITY_CURVE, val red: List<CurvePoint> = IDENTITY_CURVE, val green: List<CurvePoint> = IDENTITY_CURVE, val blue: List<CurvePoint> = IDENTITY_CURVE) : EditOperation {
+    override val type = "curves"
+    init { listOf(master, red, green, blue).forEach(::validateCurve) }
+    override fun apply(input: PixelBuffer) = if (listOf(master, red, green, blue).all { it == IDENTITY_CURVE }) input.copy(pixels = input.pixels.copyOf()) else input.mapRgb { r, g, b -> floatArrayOf(curve(curve(r, master), red), curve(curve(g, master), green), curve(curve(b, master), blue)) }
+}
+
+val IDENTITY_CURVE = listOf(CurvePoint(0f, 0f), CurvePoint(1f, 1f))
+private fun validateCurve(points: List<CurvePoint>) { require(points.size >= 2 && points.zipWithNext().all { it.first.x < it.second.x && it.first.y <= it.second.y }) }
+
+/** Fritsch-Carlson monotone cubic Hermite interpolation. */
+private fun curve(value: Float, points: List<CurvePoint>): Float {
+    if (value <= points.first().x) return points.first().y
+    if (value >= points.last().x) return points.last().y
+    val i = points.zipWithNext().indexOfFirst { value <= it.second.x }
+    val h = FloatArray(points.size - 1) { points[it + 1].x - points[it].x }
+    val delta = FloatArray(h.size) { (points[it + 1].y - points[it].y) / h[it] }
+    val slope = FloatArray(points.size)
+    slope[0] = delta[0]; slope[slope.lastIndex] = delta.last()
+    for (j in 1 until slope.lastIndex) {
+        if (delta[j - 1] * delta[j] <= 0f) {
+            slope[j] = 0f
+        } else {
+            val firstWeight = 2f * h[j] + h[j - 1]
+            val secondWeight = h[j] + 2f * h[j - 1]
+            slope[j] = (firstWeight + secondWeight) / (firstWeight / delta[j - 1] + secondWeight / delta[j])
+        }
+    }
+    val t = (value - points[i].x) / h[i]
+    return (2*t*t*t-3*t*t+1)*points[i].y + (t*t*t-2*t*t+t)*h[i]*slope[i] + (-2*t*t*t+3*t*t)*points[i+1].y + (t*t*t-t*t)*h[i]*slope[i+1]
+}
+
+data class HslAdjustment(val hueDegrees: Float = 0f, val saturation: Float = 0f, val lightness: Float = 0f)
+data class HslOperation(val ranges: List<HslAdjustment> = List(8) { HslAdjustment() }) : EditOperation {
+    override val type = "hsl"
+    init { require(ranges.size == 8) }
+    override fun apply(input: PixelBuffer): PixelBuffer {
+        if (ranges.all { it == HslAdjustment() }) return input.copy(pixels = input.pixels.copyOf())
+        return input.mapRgb { r, g, b ->
+        val hsl = rgbToHsl(linearToSrgb(r), linearToSrgb(g), linearToSrgb(b))
+        var hueShift = 0f; var saturation = 0f; var lightness = 0f
+        ranges.forEachIndexed { index, adjustment ->
+            val distance = abs(((hsl[0] - index * 45f + 540f) % 360f) - 180f)
+            val weight = (1f - distance / 45f).coerceAtLeast(0f)
+            hueShift += adjustment.hueDegrees * weight; saturation += adjustment.saturation * weight; lightness += adjustment.lightness * weight
+        }
+        val rgb = hslToRgb((hsl[0] + hueShift + 360f) % 360f, (hsl[1] + saturation).coerceIn(0f, 1f), (hsl[2] + lightness).coerceIn(0f, 1f))
+        floatArrayOf(srgbToLinear(rgb[0]), srgbToLinear(rgb[1]), srgbToLinear(rgb[2]))
+        }
+    }
+}
+
+data class VibranceSaturationOperation(val vibrance: Float = 0f, val saturation: Float = 0f) : EditOperation {
+    override val type = "vibrance_saturation"
+    override fun apply(input: PixelBuffer): PixelBuffer {
+        if (vibrance == 0f && saturation == 0f) return input.copy(pixels = input.pixels.copyOf())
+        return input.mapRgb { r, g, b ->
+        val hsl = rgbToHsl(linearToSrgb(r), linearToSrgb(g), linearToSrgb(b))
+        hsl[1] = (hsl[1] * (1f + saturation + vibrance * (1f - hsl[1]))).coerceIn(0f, 1f)
+        val rgb = hslToRgb(hsl[0], hsl[1], hsl[2]); floatArrayOf(srgbToLinear(rgb[0]), srgbToLinear(rgb[1]), srgbToLinear(rgb[2]))
+        }
+    }
+}
+
+private fun rgbToHsl(r: Float, g: Float, b: Float): FloatArray {
+    val max = max(r, max(g, b)); val min = min(r, min(g, b)); val lightness = (max + min) / 2f
+    if (max == min) return floatArrayOf(0f, 0f, lightness)
+    val difference = max - min
+    val saturation = difference / (1f - abs(2f * lightness - 1f))
+    val hue = when (max) { r -> 60f * (((g - b) / difference) % 6f); g -> 60f * ((b - r) / difference + 2f); else -> 60f * ((r - g) / difference + 4f) }
+    return floatArrayOf((hue + 360f) % 360f, saturation, lightness)
+}
+
+private fun hslToRgb(h: Float, s: Float, l: Float): FloatArray {
+    val chroma = (1f - abs(2f * l - 1f)) * s; val x = chroma * (1f - abs((h / 60f) % 2f - 1f)); val m = l - chroma / 2f
+    val rgb = when (floor(h / 60f).toInt() % 6) { 0 -> floatArrayOf(chroma, x, 0f); 1 -> floatArrayOf(x, chroma, 0f); 2 -> floatArrayOf(0f, chroma, x); 3 -> floatArrayOf(0f, x, chroma); 4 -> floatArrayOf(x, 0f, chroma); else -> floatArrayOf(chroma, 0f, x) }
+    return floatArrayOf(rgb[0] + m, rgb[1] + m, rgb[2] + m)
+}
+
+data class UnknownOperation(val operationType: String, val canonicalJson: String) : EditOperation {
+    override val type = operationType
+    override fun apply(input: PixelBuffer) = input
+}
+
+/** Allocation-free fast path for the renderer's common color operations. */
+internal fun EditOperation.applyPixel(source: FloatArray, destination: FloatArray) {
+    source.copyInto(destination)
+    when (this) {
+        is ExposureOperation -> {
+            if (ev == 0f) return
+            val multiplier = 2f.pow(ev)
+            for (channel in 0..2) destination[channel] *= multiplier
+        }
+        is ContrastOperation -> {
+            if (factor == 1f) return
+            for (channel in 0..2) destination[channel] = (destination[channel] - 0.18f) * factor + 0.18f
+        }
+        is WhiteBalanceOperation -> {
+            if (temperature == 0f && tint == 0f) return
+            destination[0] *= 2f.pow(temperature)
+            destination[1] *= 2f.pow(-tint * 0.5f)
+            destination[2] *= 2f.pow(-temperature)
+        }
+        is LevelsOperation -> {
+            if (black.all { it == 0f } && white.all { it == 1f } && gamma.all { it == 1f }) return
+            for (channel in 0..2) destination[channel] = ((destination[channel] - black[channel]) / (white[channel] - black[channel])).coerceIn(0f, 1f).pow(1f / gamma[channel])
+        }
+        is CurvesOperation -> {
+            if (listOf(master, red, green, blue).all { it == IDENTITY_CURVE }) return
+            destination[0] = curve(curve(destination[0], master), red)
+            destination[1] = curve(curve(destination[1], master), green)
+            destination[2] = curve(curve(destination[2], master), blue)
+        }
+        else -> apply(PixelBuffer(1, 1, source.copyOf())).pixels.copyInto(destination)
+    }
+}

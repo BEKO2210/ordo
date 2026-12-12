@@ -53,6 +53,8 @@ Aktuelle Version 1.0.8 · [Release v1.0.8](https://github.com/BEKO2210/ordo/rele
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
 Was als Nächstes kommt, steht in der [aus GitHub erzeugten Roadmap](docs/ROADMAP.md). Die Recherche hinter Musik- und Video-Player und dem geplanten PDF-Leser und den Editoren steht in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md).
 
+Der nicht-destruktive Rezept- und CPU-Renderkern der Bildbearbeitung ist implementiert, hat aber noch keine Oberfläche; sein technischer Vertrag steht in [docs/BILDER-BEARBEITUNG.md](docs/BILDER-BEARBEITUNG.md).
+
 ## Ein Rundgang durch Ordo
 
 ### Alles finden, alles aufräumen
