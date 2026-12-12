@@ -18,6 +18,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
@@ -39,6 +40,8 @@ import java8.nio.file.Paths
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.coil.RecipeThumbnailTransformation
+import me.zhanghai.android.files.coil.recipeThumbnailCacheKey
 import me.zhanghai.android.files.databinding.GalleryAlbumItemBinding
 import me.zhanghai.android.files.databinding.GalleryFragmentBinding
 import me.zhanghai.android.files.databinding.GalleryHeaderItemBinding
@@ -149,6 +152,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         super.onStart()
         updatePermission()
         viewModel.watchChanges(hasAccess)
+        if (hasAccess && viewModel.state.value?.isLoading == false) viewModel.reload()
     }
 
     override fun onStop() {
@@ -437,13 +441,14 @@ private class GalleryAdapter(private val onClick: (GalleryImage) -> Unit) :
     private inner class ImageHolder(val binding: GalleryImageItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(row: GalleryRow.Image) {
-            binding.root.contentDescription = "${row.image.name}, ${row.sectionTitle}"
+            val edited = row.image.thumbnailRecipe?.isEdited == true
+            val editedLabel = if (edited) binding.root.context.getString(R.string.image_editor_edited) else null
+            binding.root.contentDescription = listOfNotNull(row.image.name, row.sectionTitle, editedLabel)
+                .joinToString(", ")
             binding.root.setOnClickListener { onClick(row.image) }
-            binding.imageView.load(Uri.parse(row.image.uri)) {
-                crossfade(true)
-                memoryCacheKey("${row.image.uri}:${row.image.timestampMillis}")
-                diskCacheKey("${row.image.uri}:${row.image.timestampMillis}")
-            }
+            binding.editedBadge.isVisible = edited
+            binding.editedBadge.contentDescription = editedLabel
+            binding.imageView.loadGalleryThumbnail(row.image)
         }
     }
 
@@ -484,15 +489,30 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
             val count = context.resources.getQuantityString(
                 R.plurals.gallery_album_count, album.images.size, album.images.size
             )
-            binding.root.contentDescription = "${album.name}, $count"
+            val edited = album.cover.thumbnailRecipe?.isEdited == true
+            val editedLabel = if (edited) context.getString(R.string.image_editor_edited) else null
+            binding.root.contentDescription = listOfNotNull(album.name, count, editedLabel).joinToString(", ")
             binding.root.setOnClickListener { onClick(album) }
             binding.nameText.text = album.name
             binding.countText.text = count
-            binding.imageView.load(Uri.parse(album.cover.uri)) {
-                crossfade(true)
-                memoryCacheKey("${album.cover.uri}:${album.cover.timestampMillis}")
-                diskCacheKey("${album.cover.uri}:${album.cover.timestampMillis}")
-            }
+            binding.editedBadge.isVisible = edited
+            binding.editedBadge.contentDescription = editedLabel
+            binding.imageView.loadGalleryThumbnail(album.cover)
+        }
+    }
+}
+
+private fun ImageView.loadGalleryThumbnail(image: GalleryImage) {
+    val baseKey = "${image.uri}:${image.timestampMillis}"
+    val recipeThumbnail = image.thumbnailRecipe
+    val cacheKey = recipeThumbnailCacheKey(baseKey, recipeThumbnail?.revision)
+    load(Uri.parse(image.uri)) {
+        crossfade(true)
+        memoryCacheKey(cacheKey)
+        diskCacheKey(cacheKey)
+        recipeThumbnail?.recipe?.takeIf { it.operations.isNotEmpty() }?.let { recipe ->
+            transformations(RecipeThumbnailTransformation(recipe, recipeThumbnail.revision))
+            allowHardware(false)
         }
     }
 }

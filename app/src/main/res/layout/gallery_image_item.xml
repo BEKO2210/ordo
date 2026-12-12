@@ -16,4 +16,17 @@
         android:scaleType="centerCrop"
         app:shapeAppearance="?shapeAppearanceSmallComponent"
         app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Ordo.Thumbnail" />
+
+    <ImageView
+        android:id="@+id/editedBadge"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="6dp"
+        android:background="@drawable/badge_background_18dp"
+        android:contentDescription="@string/image_editor_edited"
+        android:importantForAccessibility="yes"
+        android:padding="3dp"
+        android:src="@drawable/edit_icon"
+        android:visibility="gone" />
 </me.zhanghai.android.files.ui.AspectRatioFrameLayout>

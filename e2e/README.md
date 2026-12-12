@@ -10,10 +10,13 @@ e2e/preflight.sh <adb serial>      # a few seconds: can a run start at all?
 e2e/farm.sh --write                # every suite but the four release ones, portrait and landscape
 FARM_NIGHT=1 e2e/farm.sh --write    # those four as well, plus the 20-minute monkey
 ORDO_TEST_SERIALS=<serial> e2e/maestro/run.sh <serial> e2e/maestro/32-image-editor.yaml
+ORDO_TEST_SERIALS=<serial> e2e/maestro/run.sh <serial> e2e/maestro/33-gallery-edited-thumbnail.yaml
 ```
 
 Maestro flow `32-image-editor.yaml` opens the PNG fixture, raises exposure three steps, saves and checks the
 “Edited” marker, then resets and saves again. The Maestro harness recreates only its own fixture folder.
+Flow `33-gallery-edited-thumbnail.yaml` makes the same edit from the gallery, checks the edited badge after
+returning to the gallery, then resets and verifies that the badge is gone.
 
 `e2e/selftest.sh` (no device) tests the farm's own checks against planted defects: the a11y scanner (`a11y-scan.py`)
 and `logcheck.py`. Every run's `finish()` reads logcat with `logcheck.py` and fails on a StrictMode violation in Ordo

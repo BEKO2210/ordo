@@ -9,6 +9,8 @@ import android.content.ContentUris
 import android.content.Context
 import android.os.Build
 import android.provider.MediaStore
+import java8.nio.file.Paths
+import me.zhanghai.android.files.coil.readRecipeThumbnail
 
 class GalleryRepository(private val context: Context) {
     fun load(): List<GalleryImage> {
@@ -25,20 +27,25 @@ class GalleryRepository(private val context: Context) {
             add(MediaStore.Images.Media.DATE_MODIFIED)
             add(MediaStore.Images.Media.BUCKET_ID)
             add(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
+            add(MediaStore.Images.Media.DATA)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 add(MediaStore.MediaColumns.RELATIVE_PATH)
                 add(MediaStore.MediaColumns.VOLUME_NAME)
             }
         }.toTypedArray()
+        val projectionWithoutData = projection.filterNot { it == MediaStore.Images.Media.DATA }.toTypedArray()
         val stableOrder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             "${MediaStore.MediaColumns.VOLUME_NAME} ASC, ${MediaStore.Images.Media._ID} DESC"
         } else {
             "${MediaStore.Images.Media._ID} DESC"
         }
+        val cursor = try {
+            context.contentResolver.query(collection, projection, null, null, stableOrder)
+        } catch (_: IllegalArgumentException) {
+            context.contentResolver.query(collection, projectionWithoutData, null, null, stableOrder)
+        }
         return buildList {
-            context.contentResolver.query(
-                collection, projection, null, null, stableOrder
-            )?.use { cursor ->
+            cursor?.use { cursor ->
                 val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
                 val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
                 val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
@@ -46,6 +53,7 @@ class GalleryRepository(private val context: Context) {
                 val modifiedColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_MODIFIED)
                 val bucketIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_ID)
                 val bucketNameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
+                val dataColumn = cursor.getColumnIndex(MediaStore.Images.Media.DATA)
                 val relativePathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH)
                 } else {
@@ -64,6 +72,13 @@ class GalleryRepository(private val context: Context) {
                     } else {
                         collection
                     }
+                    val thumbnailRecipe = if (dataColumn >= 0) {
+                        cursor.getString(dataColumn)?.takeIf { it.isNotBlank() }?.let {
+                            runCatching { Paths.get(it) }.getOrNull()?.let(::readRecipeThumbnail)
+                        }
+                    } else {
+                        null
+                    }
                     add(
                         GalleryImage(
                             ContentUris.withAppendedId(imageCollection, id).toString(),
@@ -74,7 +89,8 @@ class GalleryRepository(private val context: Context) {
                             cursor.getString(bucketIdColumn).orEmpty(),
                             cursor.getString(bucketNameColumn).orEmpty(),
                             if (relativePathColumn >= 0) cursor.getString(relativePathColumn).orEmpty() else "",
-                            if (volumeColumn >= 0) cursor.getString(volumeColumn).orEmpty() else ""
+                            if (volumeColumn >= 0) cursor.getString(volumeColumn).orEmpty() else "",
+                            thumbnailRecipe
                         )
                     )
                 }

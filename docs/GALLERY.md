@@ -2,7 +2,9 @@
 
 Die Kachel **Bilder** auf der Startseite öffnet eine eigene Galerie mit den Bereichen **Zeitleiste** und **Alben**. Sie liest Bilder aus der gemeinsamen
 MediaStore-Ansicht für alle eingebundenen Speicher, zeigt die neuesten zuerst und lädt die Vorschaubilder über
-Ordos vorhandene Coil-Konfiguration.
+Ordos vorhandene Coil-Konfiguration. Gespeicherte Bildbearbeitungsrezepte werden auf die Vorschaubilder angewandt;
+bearbeitete Bilder tragen in der Zeitleiste das zugängliche Symbol **Bearbeitet**. Ohne lokale Datei-Auflösung
+(etwa bei einem Content-URI ohne MediaStore-Dateipfad) bleibt das Vorschaubild unverändert.
 
 ## Zeitachse
 
