@@ -7,7 +7,9 @@ package me.zhanghai.android.files.editor.image
 
 import android.app.Dialog
 import android.content.Intent
+import android.database.Cursor
 import android.graphics.Color
+import android.net.Uri
 import android.graphics.RectF
 import android.os.Bundle
 import android.os.Handler
@@ -21,6 +23,7 @@ import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
@@ -57,6 +60,17 @@ class ImageEditorFragment : Fragment() {
     private var curveChannel = 0
     private var exportDialog: Dialog? = null
     private var showingOriginal = false
+    private var selectedLutId: String? = null
+    private var renderedLookSignature: List<String> = emptyList()
+    private val openLut = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val uri = result.data?.data ?: return@registerForActivityResult
+        val name = displayName(uri) ?: return@registerForActivityResult showToast(R.string.image_editor_lut_import_error)
+        if (!name.endsWith(".cube", ignoreCase = true)) {
+            showToast(R.string.image_editor_lut_import_error)
+            return@registerForActivityResult
+        }
+        model.importLut(uri, name) { if (!it) showToast(R.string.image_editor_lut_import_error) }
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View =
         ImageEditorFragmentBinding.inflate(inflater, container, false).also { binding = it }.root
@@ -203,17 +217,107 @@ class ImageEditorFragment : Fragment() {
         binding.toolRow.children.forEach { it.isSelected = it.tag == selected }
         binding.valueText.isVisible = selected != Tool.CURVES
         model.setCropping(selected == Tool.CROP)
+        model.setLookPreviewsActive(selected == Tool.LOOKS)
         cropOverlay.isVisible = selected == Tool.CROP && model.uiState.value.preview != null
         binding.specialControl.removeAllViews()
-        binding.specialControl.isVisible = selected == Tool.CURVES || selected == Tool.HSL || selected == Tool.CROP
+        binding.specialControl.isVisible = selected == Tool.CURVES || selected == Tool.HSL ||
+            selected == Tool.CROP || selected == Tool.LOOKS
         when (selected) {
             Tool.CROP -> showCropControls()
             Tool.LIGHT -> showAdjustments(listOf(Adjustment.EXPOSURE, Adjustment.CONTRAST, Adjustment.LEVELS))
             Tool.COLOR -> showAdjustments(listOf(Adjustment.TEMPERATURE, Adjustment.TINT, Adjustment.SATURATION, Adjustment.VIBRANCE))
             Tool.CURVES -> showCurves()
             Tool.HSL -> showHsl()
+            Tool.LOOKS -> showLooks()
         }
     }
+
+    private fun showLooks() {
+        binding.choiceRow.removeAllViews()
+        binding.rulerRow.isVisible = true
+        binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        adjustment = Adjustment.LUT_STRENGTH
+        selectedLutId = current<LutOperation>()?.lutId
+        renderLookChoices(model.uiState.value.looks)
+        configureRuler()
+        model.prepareLookPreviews()
+    }
+
+    private fun renderLookChoices(looks: List<LookPreview>) {
+        val state = model.uiState.value
+        val signature = buildList {
+            add("none:${System.identityHashCode(state.lookBasePreview)}:${selectedLutId == null}")
+            looks.forEach {
+                add("${it.lutId}:${it.title}:${System.identityHashCode(it.bitmap)}:${it.lutId == selectedLutId}")
+            }
+        }
+        if (signature == renderedLookSignature && binding.specialControl.childCount > 0) return
+        renderedLookSignature = signature
+        binding.specialControl.removeAllViews()
+        val scroll = HorizontalScrollView(requireContext()).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+        }
+        val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
+        fun addTile(
+            label: CharSequence,
+            tagValue: Any,
+            bitmap: android.graphics.Bitmap?,
+            placeholder: android.graphics.drawable.Drawable? = null,
+            action: () -> Unit
+        ) {
+            val tile = LookTileView(requireContext()).apply {
+                tag = tagValue
+                bind(label, bitmap, placeholder)
+                lookSelected = tagValue == (selectedLutId ?: NO_LOOK_TAG)
+                setOnClickListener { action() }
+            }
+            row.addView(tile, LinearLayout.LayoutParams(dp(80), dp(100)).apply {
+                marginEnd = dp(8)
+            })
+        }
+        addTile(getString(R.string.image_editor_look_none), NO_LOOK_TAG, state.lookBasePreview) {
+            selectedLutId = null
+            model.clearLook()
+            row.children.filterIsInstance<LookTileView>().forEach {
+                it.lookSelected = it.tag == NO_LOOK_TAG
+            }
+            configureRuler()
+        }
+        looks.forEach { look ->
+            val label = look.key?.let(::lookLabel) ?: look.title
+            addTile(label, look.lutId, look.bitmap) {
+                selectedLutId = look.lutId
+                val strength = current<LutOperation>()?.strength ?: 1f
+                model.set(LutOperation(look.lutId, strength))
+                row.children.filterIsInstance<LookTileView>().forEach { child ->
+                    child.lookSelected = child.tag == look.lutId
+                }
+                configureRuler()
+            }
+        }
+        addTile(
+            getString(R.string.image_editor_import_lut), IMPORT_LOOK_TAG, null,
+            AppCompatResources.getDrawable(requireContext(), R.drawable.audio_add_icon_24dp)
+        ) {
+                openLut.launch(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                })
+        }
+        scroll.addView(row)
+        binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+
+    private fun lookLabel(key: String): String = getString(when (key) {
+        "warm" -> R.string.image_editor_look_warm
+        "cool" -> R.string.image_editor_look_cool
+        "faded" -> R.string.image_editor_look_faded
+        "contrast" -> R.string.image_editor_look_contrast
+        "mono" -> R.string.image_editor_look_mono
+        else -> R.string.image_editor_look_film
+    })
 
     private fun showAdjustments(items: List<Adjustment>) {
         binding.rulerRow.isVisible = true
@@ -334,6 +438,10 @@ class ImageEditorFragment : Fragment() {
         binding.ruler.valueLabel = { formatValue(it) }
         binding.ruler.contentDescription = getString(spec.label)
         binding.ruler.value = currentValue(spec)
+        val rulerEnabled = spec != Adjustment.LUT_STRENGTH || selectedLutId != null
+        binding.ruler.isEnabled = rulerEnabled
+        binding.minus.isEnabled = rulerEnabled
+        binding.plus.isEnabled = rulerEnabled
         binding.minus.contentDescription = getString(R.string.image_editor_decrease, getString(spec.label))
         binding.plus.contentDescription = getString(R.string.image_editor_increase, getString(spec.label))
         updateValueText()
@@ -377,6 +485,7 @@ class ImageEditorFragment : Fragment() {
         Adjustment.SATURATION -> if (tool == Tool.HSL) hslOperation(spec, value) else (current<VibranceSaturationOperation>() ?: VibranceSaturationOperation()).copy(saturation = value)
         Adjustment.VIBRANCE -> (current<VibranceSaturationOperation>() ?: VibranceSaturationOperation()).copy(vibrance = value)
         Adjustment.STRAIGHTEN -> (current<RotateOperation>() ?: RotateOperation()).copy(angleDegrees = value)
+        Adjustment.LUT_STRENGTH -> LutOperation(requireNotNull(selectedLutId), value)
         Adjustment.HUE, Adjustment.LIGHTNESS -> hslOperation(spec, value)
     }
 
@@ -396,6 +505,7 @@ class ImageEditorFragment : Fragment() {
         Adjustment.SATURATION -> if (tool == Tool.HSL) current<HslOperation>()?.ranges?.get(hslRange)?.saturation ?: 0f else current<VibranceSaturationOperation>()?.saturation ?: 0f
         Adjustment.VIBRANCE -> current<VibranceSaturationOperation>()?.vibrance ?: 0f
         Adjustment.STRAIGHTEN -> current<RotateOperation>()?.angleDegrees ?: 0f
+        Adjustment.LUT_STRENGTH -> current<LutOperation>()?.strength ?: 1f
         Adjustment.HUE -> current<HslOperation>()?.ranges?.get(hslRange)?.hueDegrees ?: 0f
         Adjustment.LIGHTNESS -> current<HslOperation>()?.ranges?.get(hslRange)?.lightness ?: 0f
     }
@@ -408,7 +518,11 @@ class ImageEditorFragment : Fragment() {
         binding.ruler.stateDescription = value
     }
 
-    private fun formatValue(value: Float) = if (adjustment == Adjustment.STRAIGHTEN || adjustment == Adjustment.HUE) String.format("%+.0f°", value) else String.format("%+.1f", value - adjustment.neutral)
+    private fun formatValue(value: Float) = when (adjustment) {
+        Adjustment.STRAIGHTEN, Adjustment.HUE -> String.format("%+.0f°", value)
+        Adjustment.LUT_STRENGTH -> String.format("%.0f%%", value * 100f)
+        else -> String.format("%+.1f", value - adjustment.neutral)
+    }
 
     private fun configureOriginalHold() {
         val show = Runnable {
@@ -446,6 +560,10 @@ class ImageEditorFragment : Fragment() {
         binding.toolbar.menu.findItem(R.id.action_copy_image_settings)?.isVisible =
             state.recipe.operations.isNotEmpty()
         if (state.unknownOperations) showToast(R.string.image_editor_unknown)
+        if (tool == Tool.LOOKS && state.looks.isNotEmpty()) {
+            selectedLutId = state.recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.lutId
+            renderLookChoices(state.looks)
+        }
         if (state.error) showToast(R.string.image_editor_error)
         if (state.exportProgress != null) showExportProgress(state.exportProgress) else exportDialog?.dismiss().also { exportDialog = null }
         state.exportedFile?.let { showExported(it) }
@@ -497,10 +615,19 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun actionButton(label: Int, action: () -> Unit) = MaterialButton(requireContext()).apply { text = getString(label); minHeight = dp(48); setOnClickListener { action() } }
+    private fun displayName(uri: Uri): String? {
+        val cursor: Cursor = requireContext().contentResolver.query(uri,
+            arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null) ?: return null
+        return cursor.use {
+            if (!it.moveToFirst()) null else it.getString(0)
+        }
+    }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     companion object {
         private const val ARG_PATH = "path"
+        private const val NO_LOOK_TAG = "no-look"
+        private const val IMPORT_LOOK_TAG = "import-look"
         fun newInstance(path: String) = ImageEditorFragment().apply { arguments = Bundle().apply { putString(ARG_PATH, path) } }
     }
 }
@@ -510,7 +637,8 @@ private enum class Tool(val label: Int, val icon: Int) {
     LIGHT(R.string.image_editor_light, R.drawable.settings_video_brightness_icon_white_24dp),
     COLOR(R.string.image_editor_color, R.drawable.palette_icon_white_24dp),
     CURVES(R.string.image_editor_curves, R.drawable.audio_tune_icon_24dp),
-    HSL(R.string.image_editor_hsl, R.drawable.image_editor_hsl_icon_24dp)
+    HSL(R.string.image_editor_hsl, R.drawable.image_editor_hsl_icon_24dp),
+    LOOKS(R.string.image_editor_looks, R.drawable.palette_icon_white_24dp)
 }
 
 private enum class Adjustment(val label: Int, val minimum: Float, val maximum: Float, val step: Float, val neutral: Float) {
@@ -518,7 +646,8 @@ private enum class Adjustment(val label: Int, val minimum: Float, val maximum: F
     LEVELS(R.string.image_editor_levels, .5f, 2f, .05f, 1f), TEMPERATURE(R.string.image_editor_temperature, -1f, 1f, .05f, 0f),
     TINT(R.string.image_editor_tint, -1f, 1f, .05f, 0f), SATURATION(R.string.image_editor_saturation, -1f, 1f, .05f, 0f),
     VIBRANCE(R.string.image_editor_vibrance, -1f, 1f, .05f, 0f), STRAIGHTEN(R.string.image_editor_straighten, -45f, 45f, 1f, 0f),
-    HUE(R.string.image_editor_hue, -180f, 180f, 1f, 0f), LIGHTNESS(R.string.image_editor_lightness, -1f, 1f, .05f, 0f)
+    HUE(R.string.image_editor_hue, -180f, 180f, 1f, 0f), LIGHTNESS(R.string.image_editor_lightness, -1f, 1f, .05f, 0f),
+    LUT_STRENGTH(R.string.image_editor_strength, 0f, 1f, .05f, 0f)
 }
 
 private val HSL_COLORS = IntArray(8) { index ->

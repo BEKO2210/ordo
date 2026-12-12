@@ -53,6 +53,7 @@ private fun EditOperation.toJsonObject(): JSONObject = when (this) {
     is CurvesOperation -> objectOf("type" to type, "master" to master.toJson(), "red" to red.toJson(), "green" to green.toJson(), "blue" to blue.toJson())
     is HslOperation -> objectOf("type" to type, "ranges" to JSONArray().also { array -> ranges.forEach { array.put(objectOf("hue" to it.hueDegrees, "saturation" to it.saturation, "lightness" to it.lightness)) } })
     is VibranceSaturationOperation -> objectOf("type" to type, "vibrance" to vibrance, "saturation" to saturation)
+    is LutOperation -> objectOf("type" to type, "lut_id" to lutId, "strength" to strength)
     is UnknownOperation -> JSONObject(canonicalJson)
 }
 
@@ -67,6 +68,7 @@ private fun parseOperation(value: JSONObject): EditOperation = when (val type = 
     "curves" -> CurvesOperation(value.getJSONArray("master").points(), value.getJSONArray("red").points(), value.getJSONArray("green").points(), value.getJSONArray("blue").points())
     "hsl" -> HslOperation(value.getJSONArray("ranges").let { array -> List(array.length()) { index -> array.getJSONObject(index).let { HslAdjustment(it.float("hue"), it.float("saturation"), it.float("lightness")) } } })
     "vibrance_saturation" -> VibranceSaturationOperation(value.float("vibrance"), value.float("saturation"))
+    "lut" -> LutOperation(value.getString("lut_id"), value.float("strength"))
     else -> UnknownOperation(type, canonicalJson(value))
 }
 
@@ -109,6 +111,7 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
             "Curve has too many points"
         }
     }
+    require(operations.count { it is LutOperation } <= 1) { "Edit recipe has more than one LUT" }
 }
 
 internal const val MAX_OPERATIONS = 64

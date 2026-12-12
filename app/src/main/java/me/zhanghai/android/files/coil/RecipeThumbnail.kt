@@ -15,6 +15,7 @@ import java8.nio.file.Path
 import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.LutResolver
 import me.zhanghai.android.files.editor.image.readRecipeFile
 
 internal object RecipeThumbnailRequestTag
@@ -59,12 +60,13 @@ internal fun readRecipeThumbnail(path: Path): RecipeThumbnailInfo? {
 
 internal class RecipeThumbnailTransformation(
     private val recipe: EditRecipe,
-    private val revision: RecipeThumbnailRevision
+    private val revision: RecipeThumbnailRevision,
+    private val lutResolver: LutResolver
 ) : Transformation {
     override val cacheKey: String = "edit-recipe:${revision.jsonHash}:${revision.sidecarModifiedMs}"
 
     override suspend fun transform(input: Bitmap, size: Size): Bitmap = try {
-        BitmapRecipeRenderer.render(input, recipe)
+        BitmapRecipeRenderer.render(input, recipe, lutResolver = lutResolver)
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (_: Exception) {

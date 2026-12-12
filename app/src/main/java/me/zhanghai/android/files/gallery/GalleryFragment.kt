@@ -610,6 +610,7 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
 }
 
 private fun ImageView.loadGalleryThumbnail(image: GalleryImage) {
+    val imageContext = context
     val baseKey = "${image.uri}:${image.timestampMillis}"
     val recipeThumbnail = image.thumbnailRecipe
     val cacheKey = recipeThumbnailCacheKey(baseKey, recipeThumbnail?.revision)
@@ -618,7 +619,9 @@ private fun ImageView.loadGalleryThumbnail(image: GalleryImage) {
         memoryCacheKey(cacheKey)
         diskCacheKey(cacheKey)
         recipeThumbnail?.recipe?.takeIf { it.operations.isNotEmpty() }?.let { recipe ->
-            transformations(RecipeThumbnailTransformation(recipe, recipeThumbnail.revision))
+            transformations(RecipeThumbnailTransformation(recipe, recipeThumbnail.revision,
+                me.zhanghai.android.files.editor.image.LutStore(
+                    java.io.File(imageContext.noBackupFilesDir, "image-edit-luts"))))
             allowHardware(false)
         }
     }

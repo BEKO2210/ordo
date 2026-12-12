@@ -17,12 +17,16 @@ object BitmapRecipeRenderer {
         recipe: EditRecipe,
         exif: ExifInterface,
         requestedSize: ImageSize? = null,
-        shouldCancel: () -> Boolean = { false }
+        shouldCancel: () -> Boolean = { false },
+        lutResolver: LutResolver? = null,
+        onMissingLut: (String) -> Unit = {}
     ): Bitmap = render(
         bitmap,
         EditRecipe(exifOrientationOperations(exif.rotationDegrees, exif.isFlipped) + recipe.operations),
         requestedSize,
-        shouldCancel = shouldCancel
+        shouldCancel = shouldCancel,
+        lutResolver = lutResolver,
+        onMissingLut = onMissingLut
     )
 
     fun render(
@@ -31,7 +35,9 @@ object BitmapRecipeRenderer {
         requestedSize: ImageSize? = null,
         tileHeight: Int = 64,
         shouldCancel: () -> Boolean = { false },
-        onProgress: (Float) -> Unit = {}
+        onProgress: (Float) -> Unit = {},
+        lutResolver: LutResolver? = null,
+        onMissingLut: (String) -> Unit = {}
     ): Bitmap {
         // Preview geometry can traverse source rows out of order, so retain its screen-sized pixel block.
         // Full export keeps only one source row to avoid another 4096 x 4096 allocation.
@@ -40,7 +46,8 @@ object BitmapRecipeRenderer {
         val output = Bitmap.createBitmap(outputSize.width, outputSize.height, Bitmap.Config.ARGB_8888)
         var success = false
         try {
-            RecipeRenderer.renderTo(source, recipe, requestedSize, tileHeight, shouldCancel, onProgress) { y, height, linear ->
+            RecipeRenderer.renderTo(source, recipe, requestedSize, tileHeight, shouldCancel, onProgress,
+                lutResolver, onMissingLut) { y, height, linear ->
                 val colors = IntArray(outputSize.width * height)
                 for (index in colors.indices) {
                     val offset = index * 4
@@ -69,7 +76,9 @@ object BitmapRecipeRenderer {
         jpegQuality: Int = 95,
         tileHeight: Int = 64,
         shouldCancel: () -> Boolean = { false },
-        onProgress: (Float) -> Unit = {}
+        onProgress: (Float) -> Unit = {},
+        lutResolver: LutResolver? = null,
+        onMissingLut: (String) -> Unit = {}
     ) {
         require(jpegQuality in 0..100)
         require(sourceFile.canonicalFile != outputFile.canonicalFile) { "Export must not replace the original" }
@@ -78,7 +87,8 @@ object BitmapRecipeRenderer {
             exifOrientationOperations(sourceExif.rotationDegrees, sourceExif.isFlipped)
         }
         val orientedRecipe = EditRecipe(orientationOperations + recipe.operations)
-        val rendered = render(bitmap, orientedRecipe, tileHeight = tileHeight, shouldCancel = shouldCancel, onProgress = onProgress)
+        val rendered = render(bitmap, orientedRecipe, tileHeight = tileHeight, shouldCancel = shouldCancel,
+            onProgress = onProgress, lutResolver = lutResolver, onMissingLut = onMissingLut)
         val renderedWidth = rendered.width
         val renderedHeight = rendered.height
         try {

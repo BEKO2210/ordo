@@ -8,6 +8,17 @@
     <string name="image_editor_color">Farbe</string>
     <string name="image_editor_curves">Kurven</string>
     <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Looks</string>
+    <string name="image_editor_strength">Stärke</string>
+    <string name="image_editor_import_lut">Importieren</string>
+    <string name="image_editor_lut_import_error">Dieser .cube-Look konnte nicht importiert werden.</string>
+    <string name="image_editor_look_warm">Warm</string>
+    <string name="image_editor_look_cool">Kühl</string>
+    <string name="image_editor_look_faded">Verblasst</string>
+    <string name="image_editor_look_contrast">Kontrast+</string>
+    <string name="image_editor_look_mono">Schwarzweiß</string>
+    <string name="image_editor_look_film">Film</string>
+    <string name="image_editor_look_none">Ohne</string>
     <string name="image_editor_exposure">Belichtung</string>
     <string name="image_editor_contrast">Kontrast</string>
     <string name="image_editor_levels">Tonwerte</string>

@@ -209,6 +209,16 @@ data class VibranceSaturationOperation(val vibrance: Float = 0f, val saturation:
     }
 }
 
+data class LutOperation(val lutId: String, val strength: Float) : EditOperation {
+    override val type = "lut"
+    init {
+        require(LUT_ID_REGEX.matches(lutId)) { "LUT id must be a SHA-256 hash" }
+        require(strength.isFinite() && strength in 0f..1f) { "LUT strength must be 0..1" }
+    }
+    // Applying a LUT requires a resolver; the recipe renderer supplies it. Direct application stays lossless.
+    override fun apply(input: PixelBuffer) = input.copy(pixels = input.pixels.copyOf())
+}
+
 private fun rgbToHsl(r: Float, g: Float, b: Float): FloatArray {
     val max = max(r, max(g, b)); val min = min(r, min(g, b)); val lightness = (max + min) / 2f
     if (max == min) return floatArrayOf(0f, 0f, lightness)
@@ -267,7 +277,10 @@ internal fun interface PreparedPixelOperation {
     fun apply(source: FloatArray, destination: FloatArray)
 }
 
-internal fun EditOperation.preparePixelOperation(): PreparedPixelOperation = when (this) {
+internal fun EditOperation.preparePixelOperation(
+    lutResolver: LutResolver? = null,
+    onMissingLut: (String) -> Unit = {}
+): PreparedPixelOperation = when (this) {
     is ExposureOperation -> {
         val multiplier = 2f.pow(ev)
         PreparedPixelOperation { source, destination ->
@@ -318,6 +331,23 @@ internal fun EditOperation.preparePixelOperation(): PreparedPixelOperation = whe
             source.copyInto(destination)
             if (!identity) for (channel in 0..2) {
                 destination[channel] = lookup[channel + 1][lookup[0][destination[channel]]]
+            }
+        }
+    }
+    is LutOperation -> {
+        val lut = if (strength == 0f) null else lutResolver?.resolve(lutId)
+        if (strength != 0f && lut == null) onMissingLut(lutId)
+        val mapped = FloatArray(3)
+        PreparedPixelOperation { source, destination ->
+            source.copyInto(destination)
+            if (lut != null && strength != 0f) {
+                val red = linearToSrgb(source[0])
+                val green = linearToSrgb(source[1])
+                val blue = linearToSrgb(source[2])
+                lut.sample(red, green, blue, mapped)
+                destination[0] = srgbToLinear(red + (mapped[0] - red) * strength)
+                destination[1] = srgbToLinear(green + (mapped[1] - green) * strength)
+                destination[2] = srgbToLinear(blue + (mapped[2] - blue) * strength)
             }
         }
     }

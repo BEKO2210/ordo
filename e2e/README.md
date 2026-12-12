@@ -13,7 +13,8 @@ ORDO_TEST_SERIALS=<serial> e2e/maestro/run.sh <serial> e2e/maestro/32-image-edit
 ORDO_TEST_SERIALS=<serial> e2e/maestro/run.sh <serial> e2e/maestro/33-gallery-edited-thumbnail.yaml
 ```
 
-Maestro flow `32-image-editor.yaml` opens the PNG fixture, raises exposure three steps, saves and checks the
+Maestro flow `32-image-editor.yaml` opens the PNG fixture, raises exposure three steps, selects the built-in Warm
+look, verifies the import action, saves and checks the
 “Edited” marker, then resets and saves again. The Maestro harness recreates only its own fixture folder.
 Flow `33-gallery-edited-thumbnail.yaml` makes the same edit from the gallery, checks the edited badge after
 returning to the gallery, then resets and verifies that the badge is gone.

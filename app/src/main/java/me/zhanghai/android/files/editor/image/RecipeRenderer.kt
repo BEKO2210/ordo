@@ -28,14 +28,22 @@ interface LinearPixelSource {
 
 /** Deterministic CPU renderer. It evaluates and writes bands without allocating intermediate full images. */
 object RecipeRenderer {
-    fun render(input: PixelBuffer, recipe: EditRecipe, requestedSize: ImageSize? = null, tileHeight: Int = 64): PixelBuffer {
+    fun render(
+        input: PixelBuffer,
+        recipe: EditRecipe,
+        requestedSize: ImageSize? = null,
+        tileHeight: Int = 64,
+        lutResolver: LutResolver? = null,
+        onMissingLut: (String) -> Unit = {}
+    ): PixelBuffer {
         val source = object : LinearPixelSource {
             override val size = ImageSize(input.width, input.height)
             override fun read(x: Int, y: Int, destination: FloatArray) = input.copyPixel(x, y, destination)
         }
         val dimensions = outputSize(source.size, recipe, requestedSize)
         val output = FloatArray(dimensions.width * dimensions.height * 4)
-        renderTo(source, recipe, requestedSize, tileHeight) { y, height, pixels ->
+        renderTo(source, recipe, requestedSize, tileHeight, lutResolver = lutResolver,
+            onMissingLut = onMissingLut) { y, height, pixels ->
             pixels.copyInto(output, y * dimensions.width * 4, 0, height * dimensions.width * 4)
         }
         return PixelBuffer(dimensions.width, dimensions.height, output)
@@ -48,11 +56,13 @@ object RecipeRenderer {
         tileHeight: Int = 64,
         shouldCancel: () -> Boolean = { false },
         onProgress: (Float) -> Unit = {},
+        lutResolver: LutResolver? = null,
+        onMissingLut: (String) -> Unit = {},
         sink: PixelTileSink
     ) {
         require(tileHeight > 0)
         var node: Node = SourceNode(source)
-        recipe.operations.forEach { node = node.then(it) }
+        recipe.operations.forEach { node = node.then(it, lutResolver, onMissingLut) }
         requestedSize?.takeIf { it != node.size }?.let { node = ResizeNode(node, it) }
         val pixel = FloatArray(4)
         var top = 0
@@ -98,7 +108,11 @@ private class SourceNode(private val source: LinearPixelSource) : Node {
     }
 }
 
-private fun Node.then(operation: EditOperation): Node = when (operation) {
+private fun Node.then(
+    operation: EditOperation,
+    lutResolver: LutResolver? = null,
+    onMissingLut: (String) -> Unit = {}
+): Node = when (operation) {
     is CropOperation -> CropNode(this, operation)
     is FlipOperation -> FlipNode(this, operation)
     is RotateOperation -> {
@@ -107,7 +121,7 @@ private fun Node.then(operation: EditOperation): Node = when (operation) {
         if (abs(operation.angleDegrees % 360f) > 0.000001f) FreeRotateNode(node, operation.angleDegrees, operation.cropToFit) else node
     }
     is UnknownOperation -> this
-    else -> ColorNode(this, operation)
+    else -> ColorNode(this, operation, lutResolver, onMissingLut)
 }
 
 private class CropNode(private val previous: Node, operation: CropOperation) : Node {
@@ -154,10 +168,15 @@ private class ResizeNode(private val previous: Node, override val size: ImageSiz
     override fun read(x: Double, y: Double, destination: FloatArray) = sampleBilinear(previous, (x + 0.5) * previous.size.width / size.width - 0.5, (y + 0.5) * previous.size.height / size.height - 0.5, destination, samples)
 }
 
-private class ColorNode(private val previous: Node, operation: EditOperation) : Node {
+private class ColorNode(
+    private val previous: Node,
+    operation: EditOperation,
+    lutResolver: LutResolver?,
+    onMissingLut: (String) -> Unit
+) : Node {
     override val size = previous.size
     private val sourcePixel = FloatArray(4)
-    private val preparedOperation = operation.preparePixelOperation()
+    private val preparedOperation = operation.preparePixelOperation(lutResolver, onMissingLut)
     override fun read(x: Double, y: Double, destination: FloatArray) {
         previous.read(x, y, sourcePixel)
         preparedOperation.apply(sourcePixel, destination)

@@ -53,7 +53,9 @@ import me.zhanghai.android.files.util.valueCompat
 import okio.buffer
 import okio.source
 import java.io.Closeable
+import java.io.File
 import java.io.IOException
+import me.zhanghai.android.files.editor.image.LutStore
 
 class PathAttributesKeyer : Keyer<Pair<Path, BasicFileAttributes>> {
     override fun key(data: Pair<Path, BasicFileAttributes>, options: Options): String {
@@ -87,7 +89,8 @@ class RecipeThumbnailInterceptor : Interceptor {
             .diskCacheKey(cacheKey)
         thumbnail.recipe?.takeIf { it.operations.isNotEmpty() }?.let { recipe ->
             builder.transformations(
-                request.transformations + RecipeThumbnailTransformation(recipe, thumbnail.revision)
+                request.transformations + RecipeThumbnailTransformation(recipe, thumbnail.revision,
+                    LutStore(File(request.context.noBackupFilesDir, "image-edit-luts")))
             )
             builder.allowHardware(false)
         }
