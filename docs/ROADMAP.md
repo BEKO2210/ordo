@@ -4,28 +4,19 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-11**.
+Stand der neuesten Quelldaten: **2026-12-12**.
 
 ## Aktuelle Version
 
-[v1\.0\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.0.7) – Ordo 1\.0\.7 (2026-12-11)
+[v1\.0\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.0.8) – Ordo 1\.0\.8 (2026-12-12)
 
-## Nächster Meilenstein: [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
-
-Fortschritt: `▓▓▓▓▓ 15/15`
-
-Hardening: remaining bugs from the device and format tests, coverage
-
-Offene Issues:
-- Keine.
-
-## [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
+## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
 Fortschritt: `░░░░░ 0/1`
 
 Small fixes after 1.0.8
 
-Issues:
+Offene Issues:
 - [\#303 Video: media keys \(headset pause\) do not reach the playing video](https://github.com/BEKO2210/ordo/issues/303) · offen
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
@@ -120,6 +111,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.0\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.0.8) (2026-12-12) – Ordo 1\.0\.8: \*\*Ordo 1\.0\.8\*\* – home tiles you can hide, video thumbnails in the trash, and fixes for archives and AI commands\.
 - [v1\.0\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.0.7) (2026-12-11) – Ordo 1\.0\.7: \*\*Ordo 1\.0\.7\*\* – a fix update for archives, music and the trash\.
 - [v1\.0\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.0.6) (2026-12-09) – Ordo 1\.0\.6: \*\*Ordo 1\.0\.6\*\* – a stability update: crashes found by long random\-input runs fixed, plus visual polish\.
 - [v1\.0\.5](https://github.com/BEKO2210/ordo/releases/tag/v1.0.5) (2026-12-08) – Ordo 1\.0\.5: \*\*Ordo 1\.0\.5\*\* – a careful round: every area walked on real devices, the faults found fixed\.
@@ -179,10 +171,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.0\.7
+## Änderungen seit v1\.0\.8
 
-- [\#330 Ordo 1\.0\.8: version and release notes](https://github.com/BEKO2210/ordo/pull/330)
-- [\#329 README pictures: launcher shot shows only Ordo's icons](https://github.com/BEKO2210/ordo/pull/329)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
