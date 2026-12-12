@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.os.Environment
 import android.view.LayoutInflater
 import android.view.Menu
@@ -257,8 +258,9 @@ private class GalleryAdapter(private val onClick: (GalleryImage) -> Unit) :
         private set
     private var rows: List<GalleryRow> = emptyList()
     private val locale = application.resources.configuration.locales[0]
-    private val dayFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM", locale)
-    private val monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", locale)
+    // The locale's own order and punctuation ("Donnerstag, 10. Dezember", "Thursday, December 10").
+    private val dayFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)
+    private val monthFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "LLLLyyyy"), locale)
 
     init {
         setHasStableIds(true)
