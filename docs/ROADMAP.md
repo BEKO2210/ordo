@@ -21,12 +21,12 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `░░░░░ 0/9`
+Fortschritt: `░░░░░ 1/9`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
 Issues:
-- [\#332 Bilder: gallery timeline of all pictures, grouped by date](https://github.com/BEKO2210/ordo/issues/332) · offen · `enhancement`
+- [\#332 Bilder: gallery timeline of all pictures, grouped by date](https://github.com/BEKO2210/ordo/issues/332) · geschlossen · `enhancement`
 - [\#333 Bilder: albums \(folders\) and search by name and date](https://github.com/BEKO2210/ordo/issues/333) · offen · `enhancement`
 - [\#334 Bilder: open HEIC, AVIF, JPEG XL and RAW everywhere](https://github.com/BEKO2210/ordo/issues/334) · offen · `enhancement`
 - [\#335 Bilder: show Ultra HDR photos as HDR](https://github.com/BEKO2210/ordo/issues/335) · offen · `enhancement`
@@ -181,6 +181,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#342 feat: picture gallery with a date timeline](https://github.com/BEKO2210/ordo/pull/342)
 - [\#331 ci: roadmap always regenerates on main](https://github.com/BEKO2210/ordo/pull/331)
 
 ## Testabdeckung auf dem Weg zu 2.0
