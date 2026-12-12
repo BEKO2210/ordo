@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓▓░░░ 9/18`
+Fortschritt: `▓▓░░░ 10/18`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -38,7 +38,7 @@ Issues:
 - [\#347 Bilder editor: first preview takes several seconds](https://github.com/BEKO2210/ordo/issues/347) · geschlossen · `enhancement`
 - [\#349 Bilder: gallery and file\-list thumbnails show the edited picture](https://github.com/BEKO2210/ordo/issues/349) · geschlossen · `enhancement`
 - [\#350 Bilder editor: edit HEIC, AVIF and JPEG XL pictures](https://github.com/BEKO2210/ordo/issues/350) · geschlossen · `enhancement`
-- [\#352 Bilder editor: apply \.cube LUTs](https://github.com/BEKO2210/ordo/issues/352) · offen · `enhancement`
+- [\#352 Bilder editor: apply \.cube LUTs](https://github.com/BEKO2210/ordo/issues/352) · geschlossen · `enhancement`
 - [\#353 Bilder: copy and paste edits, apply to many pictures](https://github.com/BEKO2210/ordo/issues/353) · geschlossen · `enhancement`
 - [\#354 Bilder editor: brush and gradient masks for local adjustments](https://github.com/BEKO2210/ordo/issues/354) · offen · `enhancement`
 - [\#355 Bilder editor: healing and removing small spots](https://github.com/BEKO2210/ordo/issues/355) · offen · `enhancement`
@@ -190,6 +190,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#360 feat: colour looks and \.cube LUTs in the picture editor](https://github.com/BEKO2210/ordo/pull/360)
 - [\#358 feat: copy and paste picture edits, also onto many pictures](https://github.com/BEKO2210/ordo/pull/358)
 - [\#357 perf: the editor opens fast and opens HEIC, AVIF and JPEG XL](https://github.com/BEKO2210/ordo/pull/357)
 - [\#351 feat: thumbnails show the edited picture; edit from the gallery](https://github.com/BEKO2210/ordo/pull/351)
