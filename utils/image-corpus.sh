@@ -59,7 +59,7 @@ get "$R/Panasonic/DMC-ZS100/P1010048.RW2" raw-panasonic-zs100.rw2
 get https://raw.githubusercontent.com/strukturag/libheif/master/examples/example.heic heic-libheif-example.heic
 
 cat > SOURCES.md <<EOF
-# Picture test library (built $(date +%F) by e2e/image-corpus.sh)
+# Picture test library (built $(date +%F) by utils/image-corpus.sh)
 - jpeg-*, png-*, avif-*, jxl.jxl, webp-*, apng-*: made from ffmpeg's testsrc2 pattern, no outside content.
 - raw-*: raw.pixls.us sample archive (CC0 per sample; see the camera's page there).
 - ultrahdr-*.jpg: the same pattern in PQ (203 and 1000 nit white), encoded with google/libultrahdr's ultrahdr_app.

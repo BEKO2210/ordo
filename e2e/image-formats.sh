@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # farm: timeout=1800
 # Format matrix for pictures, WRITES: copies the picture test library (IMAGE_CORPUS, default ~/ordo-corpus/bilder, built
-# by e2e/image-corpus.sh) to /storage/emulated/0/ordo-e2e-imgfmt and removes it again. Each file is opened in Ordo's
+# by utils/image-corpus.sh) to /storage/emulated/0/ordo-e2e-imgfmt and removes it again. Each file is opened in Ordo's
 # image viewer: it passes when the picture shows and no error text appears within 20 s. A screenshot of every file goes
 # to SHOTS (default /tmp/image-formats-<serial>) for the eye check (EXIF rotation, colours, animation).
 . "$(dirname "$0")/lib.sh" "$@"
@@ -10,7 +10,7 @@ CORPUS=${IMAGE_CORPUS:-$HOME/ordo-corpus/bilder}
 SHOTS=${SHOTS:-/tmp/image-formats-${SERIAL//[^A-Za-z0-9]/_}}
 DIR=/storage/emulated/0/ordo-e2e-imgfmt
 VIEWER=me.zhanghai.android.files.viewer.image.ImageViewerActivity
-[ -d "$CORPUS" ] || { echo "SKIP picture format matrix (no library at $CORPUS; run e2e/image-corpus.sh)"; exit 0; }
+[ -d "$CORPUS" ] || { echo "SKIP picture format matrix (no library at $CORPUS; run utils/image-corpus.sh)"; exit 0; }
 trap 'a shell am force-stop "$PKG"; a shell "rm -rf $DIR"' EXIT
 mkdir -p "$SHOTS"
 
