@@ -53,7 +53,7 @@ object RecipeRenderer {
         require(tileHeight > 0)
         var node: Node = SourceNode(source)
         recipe.operations.forEach { node = node.then(it) }
-        requestedSize?.let { node = ResizeNode(node, it) }
+        requestedSize?.takeIf { it != node.size }?.let { node = ResizeNode(node, it) }
         val pixel = FloatArray(4)
         var top = 0
         while (top < node.size.height) {
@@ -154,12 +154,13 @@ private class ResizeNode(private val previous: Node, override val size: ImageSiz
     override fun read(x: Double, y: Double, destination: FloatArray) = sampleBilinear(previous, (x + 0.5) * previous.size.width / size.width - 0.5, (y + 0.5) * previous.size.height / size.height - 0.5, destination, samples)
 }
 
-private class ColorNode(private val previous: Node, private val operation: EditOperation) : Node {
+private class ColorNode(private val previous: Node, operation: EditOperation) : Node {
     override val size = previous.size
     private val sourcePixel = FloatArray(4)
+    private val preparedOperation = operation.preparePixelOperation()
     override fun read(x: Double, y: Double, destination: FloatArray) {
         previous.read(x, y, sourcePixel)
-        operation.applyPixel(sourcePixel, destination)
+        preparedOperation.apply(sourcePixel, destination)
     }
 }
 

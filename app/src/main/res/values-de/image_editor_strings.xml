@@ -31,6 +31,7 @@
     <string name="image_editor_cancel">Abbrechen</string>
     <string name="image_editor_open">Öffnen</string>
     <string name="image_editor_exporting">Bild wird exportiert</string>
+    <string name="image_editor_export_format">Export als JPEG (PNG bleibt PNG).</string>
     <string name="image_editor_exported">Kopie exportiert</string>
     <string name="image_editor_error">Das Bild konnte nicht bearbeitet werden.</string>
     <string name="image_editor_decrease">%1$s verringern</string>

@@ -10,8 +10,6 @@ import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.FileOutputStream
 
-enum class ImageExportFormat { JPEG, PNG }
-
 /** Thin Android boundary around the platform-independent renderer. */
 object BitmapRecipeRenderer {
     fun renderOriented(
@@ -35,7 +33,9 @@ object BitmapRecipeRenderer {
         shouldCancel: () -> Boolean = { false },
         onProgress: (Float) -> Unit = {}
     ): Bitmap {
-        val source = BitmapSource(bitmap)
+        // Preview geometry can traverse source rows out of order, so retain its screen-sized pixel block.
+        // Full export keeps only one source row to avoid another 4096 x 4096 allocation.
+        val source = BitmapSource(bitmap, cacheAllPixels = requestedSize != null)
         val outputSize = RecipeRenderer.outputSize(source.size, recipe, requestedSize)
         val output = Bitmap.createBitmap(outputSize.width, outputSize.height, Bitmap.Config.ARGB_8888)
         RecipeRenderer.renderTo(source, recipe, requestedSize, tileHeight, shouldCancel, onProgress) { y, height, linear ->
@@ -59,6 +59,7 @@ object BitmapRecipeRenderer {
         sourceFile: File,
         outputFile: File,
         format: ImageExportFormat,
+        sourceIsOriented: Boolean = false,
         jpegQuality: Int = 95,
         tileHeight: Int = 64,
         shouldCancel: () -> Boolean = { false },
@@ -66,8 +67,11 @@ object BitmapRecipeRenderer {
     ) {
         require(jpegQuality in 0..100)
         require(sourceFile.canonicalFile != outputFile.canonicalFile) { "Export must not replace the original" }
-        val sourceExif = ExifInterface(sourceFile)
-        val orientedRecipe = EditRecipe(exifOrientationOperations(sourceExif.rotationDegrees, sourceExif.isFlipped) + recipe.operations)
+        val sourceExif = runCatching { ExifInterface(sourceFile) }.getOrNull()
+        val orientationOperations = if (sourceIsOriented || sourceExif == null) emptyList() else {
+            exifOrientationOperations(sourceExif.rotationDegrees, sourceExif.isFlipped)
+        }
+        val orientedRecipe = EditRecipe(orientationOperations + recipe.operations)
         val rendered = render(bitmap, orientedRecipe, tileHeight = tileHeight, shouldCancel = shouldCancel, onProgress = onProgress)
         FileOutputStream(outputFile).use { output ->
             val compressFormat = if (format == ImageExportFormat.JPEG) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG
@@ -77,7 +81,9 @@ object BitmapRecipeRenderer {
         val renderedHeight = rendered.height
         rendered.recycle()
         val outputExif = ExifInterface(outputFile)
-        EXIF_TAGS.forEach { tag -> sourceExif.getAttribute(tag)?.let { outputExif.setAttribute(tag, it) } }
+        sourceExif?.let { exif ->
+            EXIF_TAGS.forEach { tag -> exif.getAttribute(tag)?.let { outputExif.setAttribute(tag, it) } }
+        }
         outputExif.setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL.toString())
         outputExif.setAttribute(ExifInterface.TAG_IMAGE_WIDTH, renderedWidth.toString())
         outputExif.setAttribute(ExifInterface.TAG_IMAGE_LENGTH, renderedHeight.toString())
@@ -85,10 +91,22 @@ object BitmapRecipeRenderer {
     }
 }
 
-private class BitmapSource(private val bitmap: Bitmap) : LinearPixelSource {
+private class BitmapSource(private val bitmap: Bitmap, cacheAllPixels: Boolean) : LinearPixelSource {
     override val size = ImageSize(bitmap.width, bitmap.height)
+    private val pixels = if (cacheAllPixels) IntArray(bitmap.width * bitmap.height).also {
+        bitmap.getPixels(it, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+    } else null
+    private val row = IntArray(bitmap.width)
+    private var rowY = -1
+
     override fun read(x: Int, y: Int, destination: FloatArray) {
-        val color = bitmap.getPixel(x, y)
+        val color = pixels?.get(y * bitmap.width + x) ?: run {
+            if (y != rowY) {
+                bitmap.getPixels(row, 0, bitmap.width, 0, y, bitmap.width, 1)
+                rowY = y
+            }
+            row[x]
+        }
         destination[0] = srgbToLinear(((color ushr 16) and 0xff) / 255f)
         destination[1] = srgbToLinear(((color ushr 8) and 0xff) / 255f)
         destination[2] = srgbToLinear((color and 0xff) / 255f)

@@ -143,26 +143,39 @@ val IDENTITY_CURVE = listOf(CurvePoint(0f, 0f), CurvePoint(1f, 1f))
 private fun validateCurve(points: List<CurvePoint>) { require(points.size >= 2 && points.zipWithNext().all { it.first.x < it.second.x && it.first.y <= it.second.y }) }
 
 /** Fritsch-Carlson monotone cubic Hermite interpolation. */
-private fun curve(value: Float, points: List<CurvePoint>): Float {
-    if (value <= points.first().x) return points.first().y
-    if (value >= points.last().x) return points.last().y
-    val i = points.zipWithNext().indexOfFirst { value <= it.second.x }
-    val h = FloatArray(points.size - 1) { points[it + 1].x - points[it].x }
-    val delta = FloatArray(h.size) { (points[it + 1].y - points[it].y) / h[it] }
-    val slope = FloatArray(points.size)
-    slope[0] = delta[0]; slope[slope.lastIndex] = delta.last()
-    for (j in 1 until slope.lastIndex) {
-        if (delta[j - 1] * delta[j] <= 0f) {
-            slope[j] = 0f
-        } else {
-            val firstWeight = 2f * h[j] + h[j - 1]
-            val secondWeight = h[j] + 2f * h[j - 1]
-            slope[j] = (firstWeight + secondWeight) / (firstWeight / delta[j - 1] + secondWeight / delta[j])
+internal fun curveReference(value: Float, points: List<CurvePoint>): Float = CurveEvaluator(points).evaluate(value)
+
+private class CurveEvaluator(private val points: List<CurvePoint>) {
+    private val h = FloatArray(points.size - 1) { points[it + 1].x - points[it].x }
+    private val slope = FloatArray(points.size)
+
+    init {
+        val delta = FloatArray(h.size) { (points[it + 1].y - points[it].y) / h[it] }
+        slope[0] = delta[0]
+        slope[slope.lastIndex] = delta.last()
+        for (index in 1 until slope.lastIndex) {
+            if (delta[index - 1] * delta[index] <= 0f) {
+                slope[index] = 0f
+            } else {
+                val firstWeight = 2f * h[index] + h[index - 1]
+                val secondWeight = h[index] + 2f * h[index - 1]
+                slope[index] = (firstWeight + secondWeight) /
+                    (firstWeight / delta[index - 1] + secondWeight / delta[index])
+            }
         }
     }
-    val t = (value - points[i].x) / h[i]
-    return (2*t*t*t-3*t*t+1)*points[i].y + (t*t*t-2*t*t+t)*h[i]*slope[i] + (-2*t*t*t+3*t*t)*points[i+1].y + (t*t*t-t*t)*h[i]*slope[i+1]
+
+    fun evaluate(value: Float): Float {
+        if (value <= points.first().x) return points.first().y
+        if (value >= points.last().x) return points.last().y
+        val i = points.zipWithNext().indexOfFirst { value <= it.second.x }
+        val t = (value - points[i].x) / h[i]
+        return (2*t*t*t-3*t*t+1)*points[i].y + (t*t*t-2*t*t+t)*h[i]*slope[i] +
+            (-2*t*t*t+3*t*t)*points[i+1].y + (t*t*t-t*t)*h[i]*slope[i+1]
+    }
 }
+
+private fun curve(value: Float, points: List<CurvePoint>): Float = curveReference(value, points)
 
 data class HslAdjustment(val hueDegrees: Float = 0f, val saturation: Float = 0f, val lightness: Float = 0f)
 data class HslOperation(val ranges: List<HslAdjustment> = List(8) { HslAdjustment() }) : EditOperation {
@@ -248,3 +261,96 @@ internal fun EditOperation.applyPixel(source: FloatArray, destination: FloatArra
         else -> apply(PixelBuffer(1, 1, source.copyOf())).pixels.copyInto(destination)
     }
 }
+
+/** Pixel operation whose constants and lookup data are built once for an entire render. */
+internal fun interface PreparedPixelOperation {
+    fun apply(source: FloatArray, destination: FloatArray)
+}
+
+internal fun EditOperation.preparePixelOperation(): PreparedPixelOperation = when (this) {
+    is ExposureOperation -> {
+        val multiplier = 2f.pow(ev)
+        PreparedPixelOperation { source, destination ->
+            source.copyInto(destination)
+            if (ev != 0f) for (channel in 0..2) destination[channel] *= multiplier
+        }
+    }
+    is ContrastOperation -> PreparedPixelOperation { source, destination ->
+        source.copyInto(destination)
+        if (factor != 1f) for (channel in 0..2) {
+            destination[channel] = (destination[channel] - 0.18f) * factor + 0.18f
+        }
+    }
+    is WhiteBalanceOperation -> {
+        val multipliers = floatArrayOf(2f.pow(temperature), 2f.pow(-tint * 0.5f), 2f.pow(-temperature))
+        PreparedPixelOperation { source, destination ->
+            source.copyInto(destination)
+            if (temperature != 0f || tint != 0f) {
+                for (channel in 0..2) destination[channel] *= multipliers[channel]
+            }
+        }
+    }
+    is LevelsOperation -> {
+        val identity = black.all { it == 0f } && white.all { it == 1f } && gamma.all { it == 1f }
+        val lookup = if (identity) emptyArray<FloatLookupTable>() else Array(3) { channel ->
+            val exponent = 1f / gamma[channel]
+            val exactLowerFraction = when {
+                gamma[channel] <= 1f -> 0f
+                gamma[channel] <= 2f -> 0.02f
+                else -> 1f
+            }
+            FloatLookupTable(black[channel], white[channel], exactLowerFraction) { value ->
+                ((value - black[channel]) / (white[channel] - black[channel]))
+                    .coerceIn(0f, 1f).pow(exponent)
+            }
+        }
+        PreparedPixelOperation { source, destination ->
+            source.copyInto(destination)
+            if (!identity) for (channel in 0..2) destination[channel] = lookup[channel][destination[channel]]
+        }
+    }
+    is CurvesOperation -> {
+        val identity = listOf(master, red, green, blue).all { it == IDENTITY_CURVE }
+        val lookup = if (identity) emptyArray<FloatLookupTable>() else arrayOf(
+            buildCurveLookup(master), buildCurveLookup(red), buildCurveLookup(green), buildCurveLookup(blue)
+        )
+        PreparedPixelOperation { source, destination ->
+            source.copyInto(destination)
+            if (!identity) for (channel in 0..2) {
+                destination[channel] = lookup[channel + 1][lookup[0][destination[channel]]]
+            }
+        }
+    }
+    else -> PreparedPixelOperation { source, destination -> applyPixel(source, destination) }
+}
+
+internal fun buildCurveLookup(points: List<CurvePoint>): FloatLookupTable {
+    val evaluator = CurveEvaluator(points)
+    return FloatLookupTable(points.first().x, points.last().x, evaluate = evaluator::evaluate)
+}
+
+internal class FloatLookupTable(
+    internal val minimum: Float,
+    internal val maximum: Float,
+    private val exactLowerFraction: Float = 0f,
+    private val evaluate: (Float) -> Float
+) {
+    init { require(exactLowerFraction in 0f..1f) }
+
+    internal val values = FloatArray(LOOKUP_TABLE_SIZE) { index ->
+        evaluate(minimum + (maximum - minimum) * index / (LOOKUP_TABLE_SIZE - 1))
+    }
+
+    operator fun get(value: Float): Float {
+        if (value <= minimum) return values.first()
+        if (value >= maximum) return values.last()
+        val normalized = (value - minimum) / (maximum - minimum)
+        if (normalized < exactLowerFraction) return evaluate(value)
+        val position = normalized * (LOOKUP_TABLE_SIZE - 1)
+        val index = position.toInt().coerceAtMost(values.lastIndex - 1)
+        val fraction = position - index
+        return values[index] + (values[index + 1] - values[index]) * fraction
+    }
+}
+
+private const val LOOKUP_TABLE_SIZE = 4096

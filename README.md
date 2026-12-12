@@ -53,7 +53,7 @@ Current version 1.0.8 · [release v1.0.8](https://github.com/BEKO2210/ordo/relea
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
 What comes next is in the [roadmap generated from GitHub](docs/ROADMAP.md). The research behind the music and video players and the planned PDF reader and editors is in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md) (German).
 
-Local pictures can be edited non-destructively from the viewer: crop and rotate, light, colour, curves and HSL are stored as a small recipe while the original stays untouched. The editor keeps its preview clear of system bars, with a bottom control panel on phones and a right-side panel in landscape on wide screens. The viewer, file-list thumbnails and gallery thumbnails apply saved edits; gallery cells mark edited pictures. Details are in [docs/BILDER-BEARBEITUNG.md](docs/BILDER-BEARBEITUNG.md).
+Local pictures, including HEIC/HEIF, AVIF and JPEG XL, can be edited non-destructively from the viewer: crop and rotate, light, colour, curves and HSL are stored as a small recipe while the original stays untouched. PNG copies stay PNG; other formats export as JPEG. The editor keeps its preview clear of system bars, with a bottom control panel on phones and a right-side panel in landscape on wide screens. The viewer, file-list thumbnails and gallery thumbnails apply saved edits; gallery cells mark edited pictures. Details are in [docs/BILDER-BEARBEITUNG.md](docs/BILDER-BEARBEITUNG.md).
 
 ## A tour through Ordo
 
@@ -61,7 +61,7 @@ Local pictures can be edited non-destructively from the viewer: crop and rotate,
 
 - Home screen with recent files that open directly (and say when a file is gone); long-press a file for Show in folder, Open with, share, copy, move, rename, delete and properties. A confirmed delete removes that card at once, and the card comes back if the delete fails or is cancelled, or when a later file job puts the file back, such as restoring it from the trash. The menu is discarded if that card changes while it loads; rename conflicts are handled by the background file job.
 - The Images tile opens a newest-first gallery with Timeline and Albums tabs. Albums represent picture folders and show their newest picture and count. Search accepts file names and dates (day, month, year, today/yesterday, or a range); results keep the dated grid. Its date fast scroll jumps through the timeline; open a picture to swipe through the current timeline, album, or search result order, or choose Show as list for the file view.
-- HEIC/HEIF, AVIF and JPEG XL use Android's image decoder first and bundled native fallback decoders when the device cannot decode their contents; this applies to the viewer, file-list thumbnails and the gallery.
+- HEIC/HEIF, AVIF and JPEG XL use Android's image decoder first and bundled native fallback decoders when the device cannot decode their contents; this applies to the viewer, editor, file-list thumbnails and the gallery.
 - On Android 14 and later, the picture viewer automatically displays Ultra HDR JPEGs in HDR and returns to SDR for other pictures or while it is in the background. Older Android versions show the compatible SDR image.
 - List or grid in three sizes; search by name or by text inside files
 - Deleted files wait in the trash for 30 days
