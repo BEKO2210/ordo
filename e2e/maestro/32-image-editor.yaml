@@ -7,7 +7,7 @@ name: Image editor saves a light adjustment, marks the viewer, then resets it
     text: "e2e-image.png"
 - tapOn: "Weitere Optionen|More options"
 - tapOn: "Bearbeiten|Edit"
-- assertVisible: "Bild bearbeiten|Edit picture"
+- assertVisible: "Zuschnitt|Crop"
 - tapOn: "Licht|Light"
 - tapOn: "Belichtung|Exposure"
 - repeat:

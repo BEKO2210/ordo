@@ -63,7 +63,9 @@ class ImageEditorFragment : Fragment() {
     override fun onViewCreated(view: View, state: Bundle?) {
         val source = File(requireArguments().getString(ARG_PATH)!!)
         model.initialize(source)
-        binding.toolbar.title = getString(R.string.image_editor_title)
+        // No visible title: it would be cut short between the actions on phones; TalkBack still reads the window title.
+        requireActivity().title = getString(R.string.image_editor_title)
+        binding.toolbar.title = null
         binding.toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
         binding.toolbar.setNavigationContentDescription(androidx.appcompat.R.string.abc_action_bar_up_description)
         binding.toolbar.setNavigationOnClickListener { leave() }
