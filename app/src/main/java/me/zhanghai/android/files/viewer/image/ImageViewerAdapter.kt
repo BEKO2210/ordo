@@ -33,6 +33,8 @@ import kotlinx.coroutines.withContext
 import okio.buffer
 import okio.source
 import me.zhanghai.android.files.coil.fadeIn
+import me.zhanghai.android.files.coil.FallbackImageFormat
+import me.zhanghai.android.files.coil.probeFallbackImageFormat
 import me.zhanghai.android.files.databinding.ImageViewerItemBinding
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeType
@@ -134,15 +136,26 @@ class ImageViewerAdapter(
     private fun Path.loadImageInfo(): ImageInfo {
         val attributes = readAttributes(BasicFileAttributes::class.java)
         val mimeType = AndroidFileTypeDetector.getMimeType(this, attributes).asMimeType()
+        val fallbackFormat = newInputStream().use { input ->
+            val header = ByteArray(FORMAT_PROBE_BYTES)
+            var size = 0
+            while (size < header.size) {
+                val read = input.read(header, size, header.size - size)
+                if (read < 0) break
+                size += read
+            }
+            probeFallbackImageFormat(header.copyOf(size))
+        }
         if (mimeType == MimeType.IMAGE_SVG_XML) {
             val (width, height) = svgBounds()
-            return ImageInfo(attributes, width, height, mimeType)
+            return ImageInfo(attributes, width, height, mimeType, fallbackFormat)
         }
         val bitmapOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         newInputStream().use { BitmapFactory.decodeStream(it, null, bitmapOptions) }
         return ImageInfo(
             attributes, bitmapOptions.outWidth, bitmapOptions.outHeight,
-            bitmapOptions.outMimeType?.asMimeTypeOrNull() ?: mimeType
+            bitmapOptions.outMimeType?.asMimeTypeOrNull() ?: mimeType,
+            fallbackFormat
         )
     }
 
@@ -177,7 +190,10 @@ class ImageViewerAdapter(
             binding.image.apply {
                 isVisible = true
                 load(path to imageInfo.attributes) {
-                    val cap = coilEdgeCapPx(imageInfo.width, imageInfo.height, imageInfo.mimeType.value)
+                    val cap = coilEdgeCapPx(
+                        imageInfo.width, imageInfo.height, imageInfo.mimeType.value,
+                        imageInfo.fallbackFormat != null
+                    )
                     size(if (cap == null) Size.ORIGINAL else Size(cap, cap))
                     fadeIn(context.shortAnimTime)
                     listener(
@@ -241,7 +257,7 @@ class ImageViewerAdapter(
     }
 
     private val ImageInfo.shouldUseLargeImageView: Boolean
-        get() = shouldUseLargeImageView(width, height, mimeType.value)
+        get() = shouldUseLargeImageView(width, height, mimeType.value, fallbackFormat != null)
 
     private val SubsamplingScaleImageView.cropScale: Float
         get() {
@@ -292,7 +308,8 @@ class ImageViewerAdapter(
         val attributes: BasicFileAttributes,
         val width: Int,
         val height: Int,
-        val mimeType: MimeType
+        val mimeType: MimeType,
+        val fallbackFormat: FallbackImageFormat?
     )
 }
 
@@ -302,9 +319,14 @@ internal const val MAX_BITMAP_BYTES = 100 * 1024 * 1024
 /** SVG and images with no measured size are decoded at most this long on each edge, not at Size.ORIGINAL. */
 internal const val UNKNOWN_IMAGE_EDGE_CAP_PX = 4096
 
-internal fun shouldUseLargeImageView(width: Int, height: Int, mimeType: String): Boolean {
+internal fun shouldUseLargeImageView(
+    width: Int,
+    height: Int,
+    mimeType: String,
+    hasCoilFallback: Boolean = false
+): Boolean {
     // See BitmapFactory.cpp encodedFormatToString(). GIF stays in Coil. SVG has no tiled decoder.
-    if (mimeType == "image/gif" || mimeType == "image/svg+xml") return false
+    if (hasCoilFallback || mimeType == "image/gif" || mimeType == "image/svg+xml") return false
     if (width <= 0 || height <= 0) return false
     // 4 bytes per pixel for ARGB_8888. Int overflows around 23 170 px square and then looks small.
     if (width.toLong() * height * 4 > MAX_BITMAP_BYTES) return true
@@ -319,7 +341,17 @@ internal fun shouldUseLargeImageView(width: Int, height: Int, mimeType: String):
  * Null means Coil's Size.ORIGINAL. SVG is capped only when an edge is already larger than the cap;
  * a smaller target would scale the icon up (Coil's SvgDecoder uses the requested size as the bitmap).
  */
-internal fun coilEdgeCapPx(width: Int, height: Int, mimeType: String): Int? {
+internal fun coilEdgeCapPx(
+    width: Int,
+    height: Int,
+    mimeType: String,
+    hasCoilFallback: Boolean = false
+): Int? {
+    if (hasCoilFallback) {
+        return if (max(width, height) > FALLBACK_IMAGE_EDGE_CAP_PX || width <= 0 || height <= 0) {
+            FALLBACK_IMAGE_EDGE_CAP_PX
+        } else null
+    }
     if (mimeType == "image/svg+xml") {
         val longEdge = max(width, height)
         return if (longEdge > UNKNOWN_IMAGE_EDGE_CAP_PX) UNKNOWN_IMAGE_EDGE_CAP_PX else null
@@ -328,3 +360,5 @@ internal fun coilEdgeCapPx(width: Int, height: Int, mimeType: String): Int? {
 }
 
 private const val VIEWER_CACHE_DIRECTORY = "image_viewer_cache"
+private const val FORMAT_PROBE_BYTES = 64
+internal const val FALLBACK_IMAGE_EDGE_CAP_PX = 4096

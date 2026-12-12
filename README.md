@@ -59,6 +59,7 @@ What comes next is in the [roadmap generated from GitHub](docs/ROADMAP.md). The 
 
 - Home screen with recent files that open directly (and say when a file is gone); long-press a file for Show in folder, Open with, share, copy, move, rename, delete and properties. A confirmed delete removes that card at once, and the card comes back if the delete fails or is cancelled, or when a later file job puts the file back, such as restoring it from the trash. The menu is discarded if that card changes while it loads; rename conflicts are handled by the background file job.
 - The Images tile opens a newest-first gallery with Timeline and Albums tabs. Albums represent picture folders and show their newest picture and count. Search accepts file names and dates (day, month, year, today/yesterday, or a range); results keep the dated grid. Its date fast scroll jumps through the timeline; open a picture to swipe through the current timeline, album, or search result order, or choose Show as list for the file view.
+- HEIC/HEIF, AVIF and JPEG XL use Android's image decoder first and bundled native fallback decoders when the device cannot decode their contents; this applies to the viewer, file-list thumbnails and the gallery.
 - List or grid in three sizes; search by name or by text inside files
 - Deleted files wait in the trash for 30 days
 
@@ -604,6 +605,9 @@ This software uses code of [FFmpeg](https://ffmpeg.org) licensed under the
 [here](https://ffmpeg.org/releases/ffmpeg-6.0.1.tar.xz) (a few audio and video decoders, built by `utils/ffmpeg-audio/build.sh`).
 The software video renderer (`ffmpeg/src/main/jni/ffvideo.cc`, `FfmpegVideoDecoder`, `DrainingDecoder`) comes from
 [nextlib](https://github.com/anilbeesetti/nextlib) (GPL-3.0).
+HEIC/HEIF and AVIF fallback decoding uses [avif-coder](https://github.com/awxkee/avif-coder) (MIT),
+and JPEG XL fallback decoding uses [jxl-coder](https://github.com/awxkee/jxl-coder) (Apache-2.0/BSD-3-Clause).
+Their bundled native components are listed in the app's Licenses dialog.
 
 Video thumbnails in the file list and Ordo Video share a memory cache. Ordinary public local videos also keep
 rendered thumbnails in a bounded app-private cache across app starts; Safe folder content and decrypted private

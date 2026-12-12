@@ -31,6 +31,8 @@ fun initializeCoil() {
                 add(PathAttributesFetcher.Factory(application))
                 add(SongCoverKeyer())
                 add(SongCoverFetcher.Factory(application))
+                add(HeifAvifFallbackDecoder.Factory())
+                add(JxlFallbackDecoder.Factory())
                 add(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                         ImageDecoderDecoder.Factory()

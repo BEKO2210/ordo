@@ -39,6 +39,7 @@ class LargeImageDecisionTest {
         assertFalse(shouldUseLargeImageView(0, 0, "image/jpeg"))
         assertFalse(shouldUseLargeImageView(-1, 100, "image/png"))
         assertFalse(shouldUseLargeImageView(12000, 12000, "image/svg+xml"))
+        assertFalse(shouldUseLargeImageView(8192, 6144, "image/heic", true))
     }
 
     @Test
@@ -52,5 +53,8 @@ class LargeImageDecisionTest {
         assertNull(coilEdgeCapPx(0, 0, "image/svg+xml"))
         assertNull(coilEdgeCapPx(800, 600, "image/jpeg"))
         assertNull(coilEdgeCapPx(30000, 30000, "image/gif"))
+        assertEquals(4096, coilEdgeCapPx(8192, 6144, "image/heic", true))
+        assertEquals(4096, coilEdgeCapPx(0, 0, "image/jxl", true))
+        assertNull(coilEdgeCapPx(1920, 1080, "image/avif", true))
     }
 }
