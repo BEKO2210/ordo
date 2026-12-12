@@ -38,4 +38,17 @@
     <string name="image_editor_hsl_range">Hue range at %1$d°</string>
     <string name="image_editor_value">%1$s: %2$s</string>
     <string name="image_editor_unknown">Some saved edits cannot be shown.</string>
+    <string name="image_recipe_copy">Copy settings</string>
+    <string name="image_recipe_paste">Paste settings</string>
+    <string name="image_recipe_include_crop_rotation">Apply crop and rotation</string>
+    <string name="image_recipe_export_copies">Also export as copies</string>
+    <string name="image_recipe_paste_dialog_title">Paste settings</string>
+    <string name="image_recipe_copied">Settings copied</string>
+    <string name="image_recipe_copy_error">Could not copy settings</string>
+    <string name="image_recipe_batch_progress_title">Applying image settings</string>
+    <string name="image_recipe_batch_progress_format">%1$d of %2$d pictures</string>
+    <string name="image_recipe_batch_result_title">Image settings applied</string>
+    <string name="image_recipe_batch_result_summary">%1$d done, %2$d skipped, %3$d failed</string>
+    <string name="image_recipe_read_error">Picture cannot be read</string>
+    <string name="image_recipe_decode_error">Picture could not be decoded</string>
 </resources>

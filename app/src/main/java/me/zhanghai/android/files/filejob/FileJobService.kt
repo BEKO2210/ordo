@@ -21,6 +21,7 @@ import me.zhanghai.android.files.app.NotificationIds
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.home.HomeActivity
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
@@ -333,6 +334,16 @@ class FileJobService : Service() {
             listener: ((Boolean) -> Unit)?
         ) {
             startJob(WriteFileJob(file, content, listener, storageRoots), context)
+        }
+
+        fun pasteImageRecipe(
+            targets: List<RecipeBatchTarget>,
+            recipe: EditRecipe,
+            includeCropAndRotation: Boolean,
+            exportCopies: Boolean,
+            context: Context
+        ) {
+            startJob(EditRecipeBatchJob(targets, recipe, includeCropAndRotation, exportCopies), context)
         }
 
         @MainThread

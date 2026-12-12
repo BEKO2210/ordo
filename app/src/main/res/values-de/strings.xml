@@ -713,6 +713,7 @@
     <string name="gallery_empty">Noch keine Bilder</string>
     <string name="gallery_permission_message">Erlaube den Speicherzugriff, um deine Bilder anzuzeigen.</string>
     <string name="gallery_load_error">Bilder konnten nicht geladen werden.</string>
+    <string name="gallery_selected">Ausgewählt</string>
     <string name="home_category_videos">Videos</string>
     <string name="home_category_audio">Audio</string>
     <string name="home_category_documents">Dokumente</string>

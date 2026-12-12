@@ -5,4 +5,5 @@
     <item android:id="@+id/action_save" android:title="@string/save" app:showAsAction="always|withText" />
     <item android:id="@+id/action_reset" android:title="@string/image_editor_reset_all" app:showAsAction="never" />
     <item android:id="@+id/action_export" android:title="@string/image_editor_export_copy" app:showAsAction="never" />
+    <item android:id="@+id/action_copy_image_settings" android:title="@string/image_recipe_copy" app:showAsAction="never" />
 </menu>

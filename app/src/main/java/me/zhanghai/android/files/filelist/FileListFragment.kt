@@ -98,6 +98,10 @@ import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filejob.RecipeBatchTarget
+import me.zhanghai.android.files.editor.image.EditRecipeClipboard
+import me.zhanghai.android.files.editor.image.ImageRecipeChanges
+import me.zhanghai.android.files.editor.image.showRecipePasteDialog
 import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.filelist.FileSortOptions.By
 import me.zhanghai.android.files.filelist.FileSortOptions.Order
@@ -566,6 +570,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         viewModel.pickOptionsLiveData.observe(viewLifecycleOwner) { onPickOptionsChanged(it) }
         viewModel.selectedFilesLiveData.observe(viewLifecycleOwner) { onSelectedFilesChanged(it) }
+        viewLifecycleOwner.lifecycleScope.launch {
+            ImageRecipeChanges.updates.collect { refresh() }
+        }
         viewModel.pasteStateLiveData.observe(viewLifecycleOwner) { onPasteStateChanged(it) }
         Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
@@ -1317,6 +1324,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     }
                 )
             menu.findItem(R.id.action_delete).isVisible = !isAnyFileReadOnly
+            menu.findItem(R.id.action_paste_image_settings).isVisible = EditRecipeClipboard.load() != null
             val areAllFilesArchiveFiles = files.all { it.isArchiveFile }
             menu.findItem(R.id.action_extract).isVisible = areAllFilesArchiveFiles
             val isCurrentPathReadOnly = viewModel.currentPath.fileSystem.isReadOnly
@@ -1474,6 +1482,23 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_share -> {
                 shareFiles(viewModel.selectedFiles)
+                true
+            }
+            R.id.action_paste_image_settings -> {
+                val recipe = EditRecipeClipboard.load()
+                if (recipe != null) {
+                    val files = viewModel.selectedFiles
+                    val targets = files.map { file ->
+                        val path = file.path
+                        RecipeBatchTarget(
+                            file.name,
+                            path.takeIf { it.isLinuxPath && !it.isArchivePath }?.toFile()
+                        )
+                    }
+                    showRecipePasteDialog(targets, recipe, showExportChoice = true) {
+                        viewModel.selectFiles(files, false)
+                    }
+                }
                 true
             }
             R.id.action_select_all -> {

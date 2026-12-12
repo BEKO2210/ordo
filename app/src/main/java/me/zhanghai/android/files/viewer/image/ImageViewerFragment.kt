@@ -15,6 +15,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import java.io.File
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
@@ -29,8 +30,12 @@ import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.widget.ViewPager2
 import java8.nio.file.Path
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.BuildConfig
@@ -38,10 +43,16 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.filejob.RecipeBatchTarget
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
+import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.EditRecipeClipboard
+import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ImageRecipeChanges
+import me.zhanghai.android.files.editor.image.showRecipePasteDialog
 import me.zhanghai.android.files.ui.DepthPageTransformer
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableListParceler
@@ -63,6 +74,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private val editImage = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == android.app.Activity.RESULT_OK && ::adapter.isInitialized) {
             adapter.notifyItemChanged(binding.viewPager.currentItem)
+            loadCurrentRecipe()
             requireActivity().invalidateOptionsMenu()
         }
     }
@@ -85,6 +97,8 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private lateinit var binding: ImageViewerFragmentBinding
 
     private var systemBarsVisible: Boolean? = null
+    private var currentRecipe: EditRecipe? = null
+    private var recipeLoadJob: Job? = null
 
     private lateinit var adapter: ImageViewerAdapter
 
@@ -176,9 +190,11 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                 override fun onPageSelected(position: Int) {
                     updateTitle()
                     setDisplayedImageHasGainmap(this@ImageViewerFragment.adapter.hasGainmap(paths[position]))
+                    loadCurrentRecipe()
                 }
             })
         }
+        loadCurrentRecipe()
         viewLifecycleOwner.lifecycleScope.launch {
             pathsModel.paths.filterNotNull().collect { updated ->
                 if (updated == paths) return@collect
@@ -193,6 +209,14 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                     }.show()
                 } else {
                     showToast(error.message)
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            ImageRecipeChanges.updates.collect {
+                if (::adapter.isInitialized) {
+                    adapter.notifyItemChanged(binding.viewPager.currentItem)
+                    loadCurrentRecipe()
                 }
             }
         }
@@ -290,12 +314,38 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         super.onPrepareOptionsMenu(menu)
         menu.findItem(R.id.action_edit_image)?.isVisible = ::paths.isInitialized && paths.isNotEmpty()
             && currentPath.isLinuxPath && !currentPath.isArchivePath
+        menu.findItem(R.id.action_copy_image_settings)?.isVisible = currentRecipe != null
+        menu.findItem(R.id.action_paste_image_settings)?.isVisible =
+            ::paths.isInitialized && paths.isNotEmpty() && currentPath.isLinuxPath &&
+                !currentPath.isArchivePath && EditRecipeClipboard.load() != null
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
             R.id.action_edit_image -> {
                 editImage.launch(ImageEditorActivity.createIntent(requireContext(), currentPath))
+                true
+            }
+            R.id.action_copy_image_settings -> {
+                currentRecipe?.let { recipe ->
+                    showToast(
+                        if (EditRecipeClipboard.copy(recipe)) {
+                            R.string.image_recipe_copied
+                        } else {
+                            R.string.image_recipe_copy_error
+                        }
+                    )
+                }
+                true
+            }
+            R.id.action_paste_image_settings -> {
+                EditRecipeClipboard.load()?.let { recipe ->
+                    showRecipePasteDialog(
+                        listOf(RecipeBatchTarget(currentPath.fileName.toString(), currentPath.toFile())),
+                        recipe,
+                        showExportChoice = false
+                    )
+                }
                 true
             }
             R.id.action_delete -> {
@@ -334,6 +384,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             binding.viewPager.currentItem = paths.lastIndex
         }
         updateTitle()
+        loadCurrentRecipe()
         setDisplayedImageHasGainmap(adapter.hasGainmap(currentPath))
         // Work around blank screen due to ViewPager2.PageTransformer not being called (and thus the
         // next item keeps its 0 alpha) when we have offscreenPageLimit = 1.
@@ -350,6 +401,33 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             )
         } else {
             null
+        }
+    }
+
+    private fun loadCurrentRecipe() {
+        if (!::paths.isInitialized || paths.isEmpty() || view == null) return
+        val path = currentPath
+        currentRecipe = null
+        requireActivity().invalidateOptionsMenu()
+        recipeLoadJob?.cancel()
+        if (!path.isLinuxPath || path.isArchivePath) return
+        val context = requireContext()
+        recipeLoadJob = viewLifecycleOwner.lifecycleScope.launch {
+            val recipe = try {
+                withContext(Dispatchers.IO) {
+                    EditRecipeStore(File(context.noBackupFilesDir, "image-edit-recipes").toPath())
+                        .load(path.toFile().toPath())?.recipe?.takeIf { it.operations.isNotEmpty() }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                showToast(e.message ?: getString(R.string.image_editor_error))
+                null
+            }
+            if (path == currentPath) {
+                currentRecipe = recipe
+                requireActivity().invalidateOptionsMenu()
+            }
         }
     }
 

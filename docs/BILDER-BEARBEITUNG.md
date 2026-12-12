@@ -14,6 +14,8 @@ Die Vorschau wird nach 30 ms Entprellung auf einem Hintergrund-Dispatcher höchs
 
 „Speichern“ schreibt nur das Rezept. „Als Kopie exportieren“ rendert kachelweise und abbrechbar in voller Auflösung (HEIC, AVIF und JPEG XL höchstens 4096 Pixel je Kante) als `<name>-bearbeitet.jpg`, bei PNG als `<name>-bearbeitet.png`, neben das Original. Der Exportdialog nennt JPEG und die PNG-Ausnahme. Der Betrachter rendert ein gespeichertes Rezept in seiner angeforderten Größe, zeigt „Bearbeitet“ und zeigt beim Gedrückthalten das Original. Dateiliste und Galerie wenden das Rezept ebenfalls auf ihre Vorschaubilder an; Galerie-Kacheln mit einem gespeicherten Rezept tragen ein kompaktes „Bearbeitet“-Symbol.
 
+„Einstellungen kopieren“ im Betrachter und im Editor legt das Rezept in einer app-internen Zwischenablage ab. Sie bleibt über einen Prozessneustart erhalten und verwendet nicht die Android-Zwischenablage. „Einstellungen einfügen“ übernimmt das Rezept für ein Bild oder eine Auswahl in Dateiliste und Galerie; in der Galerie startet langes Drücken die Mehrfachauswahl. Zuschnitt und Drehung werden nur auf Wunsch übernommen; bei einer Auswahl können zusätzlich bearbeitete Kopien exportiert werden. Der Datei-Auftrag zeigt Fortschritt und Abbruch in einer Benachrichtigung, verarbeitet Bilder einzeln, überspringt nicht unterstützte Dateien und meldet Fehler pro Bild.
+
 ## Rezept und Ablage
 
 Ein Rezept ist kompaktes UTF-8-JSON mit festem Wurzelaufbau:
