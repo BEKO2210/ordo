@@ -153,5 +153,6 @@ class GalleryGroupingTest {
         org.junit.Assert.assertFalse(isSharedStoragePath("/data/user/0/com.beko2210.ordo/cache/x.jpg"))
         org.junit.Assert.assertFalse(isSharedStoragePath("/storage/emulated/0/Android/data/com.beko2210.ordo/files/y.jpg"))
         org.junit.Assert.assertFalse(isSharedStoragePath("/sdcard/../data/data/x.jpg"))
+        org.junit.Assert.assertFalse(isSharedStoragePath("/storage/emulated/0/ANDROID/Data/com.beko2210.ordo/files/z.jpg"))
     }
 }

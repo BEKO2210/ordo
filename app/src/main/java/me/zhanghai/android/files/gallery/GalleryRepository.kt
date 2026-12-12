@@ -109,6 +109,8 @@ internal fun sharedStoragePath(data: String?): String? {
     return file.path.takeIf { file.isFile && file.canRead() }
 }
 
-internal fun isSharedStoragePath(canonicalPath: String): Boolean =
-    canonicalPath.startsWith("/storage/") && !canonicalPath.contains("/Android/data/") &&
-        !canonicalPath.contains("/Android/obb/")
+// Shared storage is case-insensitive (FUSE), so "/ANDROID/DATA/" reaches the same app folders: compare folded.
+internal fun isSharedStoragePath(canonicalPath: String): Boolean {
+    val folded = canonicalPath.lowercase(java.util.Locale.ROOT)
+    return folded.startsWith("/storage/") && !folded.contains("/android/data/") && !folded.contains("/android/obb/")
+}
