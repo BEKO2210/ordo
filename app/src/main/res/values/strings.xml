@@ -828,6 +828,12 @@
     <string name="home_permission_message">Allow storage access to show your files, categories, and storage usage.</string>
     <string name="home_permission_action">Allow access</string>
     <string name="home_category_images">Images</string>
+    <string name="gallery_today">Today</string>
+    <string name="gallery_yesterday">Yesterday</string>
+    <string name="gallery_show_as_list">Show as list</string>
+    <string name="gallery_empty">No pictures yet</string>
+    <string name="gallery_permission_message">Allow storage access to show your pictures.</string>
+    <string name="gallery_load_error">Pictures could not be loaded.</string>
     <string name="home_category_videos">Videos</string>
     <string name="home_category_audio">Audio</string>
     <string name="home_category_documents">Documents</string>

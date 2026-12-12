@@ -62,6 +62,7 @@ import me.zhanghai.android.files.filelist.RenameFileDialogFragment
 import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.filelist.OpenFileActivity
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
+import me.zhanghai.android.files.gallery.GalleryActivity
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
 import me.zhanghai.android.files.legal.LegalActivity
@@ -575,7 +576,13 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             HomeTile(
                 summary.category.iconRes, summary.category.titleRes, summary.category.colorRes,
                 summary(summary.count.toInt(), summary.size)
-            ) { startActivity(FileListActivity.createCategoryIntent(summary.category)) }
+            ) {
+                if (summary.category == HomeCategory.IMAGES) {
+                    startActivity(Intent(context, GalleryActivity::class.java))
+                } else {
+                    startActivity(FileListActivity.createCategoryIntent(summary.category))
+                }
+            }
         }
         return categoryTiles + listOfNotNull(
             HomeTile(

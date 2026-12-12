@@ -488,6 +488,12 @@
         </activity>
 
         <activity
+            android:name="me.zhanghai.android.files.gallery.GalleryActivity"
+            android:exported="false"
+            android:label="@string/home_category_images"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
             android:name="me.zhanghai.android.files.viewer.pdf.PdfViewerActivity"
             android:exported="true"
             android:label="@string/pdf_viewer_title"
