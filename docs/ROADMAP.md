@@ -181,6 +181,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#346 feat: non\-destructive picture editing core](https://github.com/BEKO2210/ordo/pull/346)
 - [\#345 feat: Ultra HDR photos show as HDR](https://github.com/BEKO2210/ordo/pull/345)
 - [\#344 feat: open HEIC, AVIF and JPEG XL where Android cannot](https://github.com/BEKO2210/ordo/pull/344)
 - [\#343 feat: gallery albums and search by name and date](https://github.com/BEKO2210/ordo/pull/343)
