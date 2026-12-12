@@ -842,6 +842,7 @@
     <string name="gallery_empty">No pictures yet</string>
     <string name="gallery_permission_message">Allow storage access to show your pictures.</string>
     <string name="gallery_load_error">Pictures could not be loaded.</string>
+    <string name="gallery_selected">Selected</string>
     <string name="home_category_videos">Videos</string>
     <string name="home_category_audio">Audio</string>
     <string name="home_category_documents">Documents</string>

@@ -78,6 +78,12 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_paste_image_settings"
+        android:orderInCategory="100"
+        android:title="@string/image_recipe_paste"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_select_all"
         android:alphabeticShortcut="a"
         android:orderInCategory="100"

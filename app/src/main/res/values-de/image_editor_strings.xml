@@ -38,4 +38,17 @@
     <string name="image_editor_increase">%1$s erhöhen</string>
     <string name="image_editor_value">%1$s: %2$s</string>
     <string name="image_editor_unknown">Einige gespeicherte Änderungen können nicht angezeigt werden.</string>
+    <string name="image_recipe_copy">Einstellungen kopieren</string>
+    <string name="image_recipe_paste">Einstellungen einfügen</string>
+    <string name="image_recipe_include_crop_rotation">Zuschnitt und Drehung übernehmen</string>
+    <string name="image_recipe_export_copies">Auch als Kopien exportieren</string>
+    <string name="image_recipe_paste_dialog_title">Einstellungen einfügen</string>
+    <string name="image_recipe_copied">Einstellungen kopiert</string>
+    <string name="image_recipe_copy_error">Einstellungen konnten nicht kopiert werden</string>
+    <string name="image_recipe_batch_progress_title">Bild-Einstellungen werden eingefügt</string>
+    <string name="image_recipe_batch_progress_format">%1$d von %2$d Bildern</string>
+    <string name="image_recipe_batch_result_title">Bild-Einstellungen eingefügt</string>
+    <string name="image_recipe_batch_result_summary">%1$d fertig, %2$d übersprungen, %3$d fehlgeschlagen</string>
+    <string name="image_recipe_read_error">Bild kann nicht gelesen werden</string>
+    <string name="image_recipe_decode_error">Bild kann nicht decodiert werden</string>
 </resources>

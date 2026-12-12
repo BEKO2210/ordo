@@ -80,6 +80,15 @@ class ImageEditorFragment : Fragment() {
                 R.id.action_save -> saveAndLeave()
                 R.id.action_reset -> model.reset()
                 R.id.action_export -> model.export()
+                R.id.action_copy_image_settings -> {
+                    showToast(
+                        if (EditRecipeClipboard.copy(model.uiState.value.recipe)) {
+                            R.string.image_recipe_copied
+                        } else {
+                            R.string.image_recipe_copy_error
+                        }
+                    )
+                }
             }
             true
         }
@@ -434,6 +443,8 @@ class ImageEditorFragment : Fragment() {
         binding.loading.isVisible = state.loading
         binding.toolbar.menu.findItem(R.id.action_undo)?.isEnabled = state.canUndo
         binding.toolbar.menu.findItem(R.id.action_redo)?.isEnabled = state.canRedo
+        binding.toolbar.menu.findItem(R.id.action_copy_image_settings)?.isVisible =
+            state.recipe.operations.isNotEmpty()
         if (state.unknownOperations) showToast(R.string.image_editor_unknown)
         if (state.error) showToast(R.string.image_editor_error)
         if (state.exportProgress != null) showExportProgress(state.exportProgress) else exportDialog?.dismiss().also { exportDialog = null }

@@ -38,18 +38,24 @@ object BitmapRecipeRenderer {
         val source = BitmapSource(bitmap, cacheAllPixels = requestedSize != null)
         val outputSize = RecipeRenderer.outputSize(source.size, recipe, requestedSize)
         val output = Bitmap.createBitmap(outputSize.width, outputSize.height, Bitmap.Config.ARGB_8888)
-        RecipeRenderer.renderTo(source, recipe, requestedSize, tileHeight, shouldCancel, onProgress) { y, height, linear ->
-            val colors = IntArray(outputSize.width * height)
-            for (index in colors.indices) {
-                val offset = index * 4
-                colors[index] = ((linear[offset + 3].coerceIn(0f, 1f) * 255f + 0.5f).toInt() shl 24) or
-                    ((linearToSrgb(linear[offset]).coerceIn(0f, 1f) * 255f + 0.5f).toInt() shl 16) or
-                    ((linearToSrgb(linear[offset + 1]).coerceIn(0f, 1f) * 255f + 0.5f).toInt() shl 8) or
-                    (linearToSrgb(linear[offset + 2]).coerceIn(0f, 1f) * 255f + 0.5f).toInt()
+        var success = false
+        try {
+            RecipeRenderer.renderTo(source, recipe, requestedSize, tileHeight, shouldCancel, onProgress) { y, height, linear ->
+                val colors = IntArray(outputSize.width * height)
+                for (index in colors.indices) {
+                    val offset = index * 4
+                    colors[index] = ((linear[offset + 3].coerceIn(0f, 1f) * 255f + 0.5f).toInt() shl 24) or
+                        ((linearToSrgb(linear[offset]).coerceIn(0f, 1f) * 255f + 0.5f).toInt() shl 16) or
+                        ((linearToSrgb(linear[offset + 1]).coerceIn(0f, 1f) * 255f + 0.5f).toInt() shl 8) or
+                        (linearToSrgb(linear[offset + 2]).coerceIn(0f, 1f) * 255f + 0.5f).toInt()
+                }
+                output.setPixels(colors, 0, outputSize.width, 0, y, outputSize.width, height)
             }
-            output.setPixels(colors, 0, outputSize.width, 0, y, outputSize.width, height)
+            success = true
+            return output
+        } finally {
+            if (!success) output.recycle()
         }
-        return output
     }
 
     /** Bakes EXIF orientation, writes deterministic pixels, copies common metadata, and resets orientation. */
@@ -73,13 +79,16 @@ object BitmapRecipeRenderer {
         }
         val orientedRecipe = EditRecipe(orientationOperations + recipe.operations)
         val rendered = render(bitmap, orientedRecipe, tileHeight = tileHeight, shouldCancel = shouldCancel, onProgress = onProgress)
-        FileOutputStream(outputFile).use { output ->
-            val compressFormat = if (format == ImageExportFormat.JPEG) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG
-            check(rendered.compress(compressFormat, if (format == ImageExportFormat.JPEG) jpegQuality else 100, output))
-        }
         val renderedWidth = rendered.width
         val renderedHeight = rendered.height
-        rendered.recycle()
+        try {
+            FileOutputStream(outputFile).use { output ->
+                val compressFormat = if (format == ImageExportFormat.JPEG) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG
+                check(rendered.compress(compressFormat, if (format == ImageExportFormat.JPEG) jpegQuality else 100, output))
+            }
+        } finally {
+            rendered.recycle()
+        }
         val outputExif = ExifInterface(outputFile)
         sourceExif?.let { exif ->
             EXIF_TAGS.forEach { tag -> exif.getAttribute(tag)?.let { outputExif.setAttribute(tag, it) } }

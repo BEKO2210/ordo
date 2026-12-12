@@ -20,23 +20,29 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
 import com.google.android.material.tabs.TabLayout
+import com.google.android.material.button.MaterialButton
+import java.io.File
 import java.net.URI
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java8.nio.file.Paths
+import kotlinx.coroutines.launch
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
@@ -56,13 +62,21 @@ import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.editor.image.EditRecipeClipboard
+import me.zhanghai.android.files.editor.image.ImageRecipeChanges
+import me.zhanghai.android.files.editor.image.showRecipePasteDialog
+import me.zhanghai.android.files.filejob.RecipeBatchTarget
 
 class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
     ShowRequestStoragePermissionRationaleDialogFragment.Listener {
     private val viewModel by activityViewModels<GalleryViewModel>()
     private var _binding: GalleryFragmentBinding? = null
     private val binding get() = _binding!!
-    private val adapter = GalleryAdapter(::openImage)
+    private val selectedImages = linkedMapOf<String, GalleryImage>()
+    private val selectionBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = clearSelection()
+    }
+    private val adapter = GalleryAdapter(::onImageClick, ::onImageLongClick)
     private val albumAdapter = GalleryAlbumAdapter(::openAlbum)
     private lateinit var layoutManager: GridLayoutManager
     private var hasAccess = false
@@ -100,6 +114,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         activity.title = arguments?.getString(ARG_ALBUM_NAME) ?: getString(R.string.home_category_images)
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, selectionBackCallback)
 
         binding.tabs.isVisible = albumKey == null
         if (albumKey == null) {
@@ -125,6 +140,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         }
         binding.recyclerView.layoutManager = layoutManager
         binding.recyclerView.adapter = adapter
+        setupSelectionBar()
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller, true)
@@ -144,6 +160,9 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             latestState = state
             render(state)
             binding.swipeRefreshLayout.isRefreshing = state.isLoading && hasAccess
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            ImageRecipeChanges.updates.collect { viewModel.reload() }
         }
         updatePermission()
     }
@@ -200,7 +219,13 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     @Deprecated("Deprecated in Java")
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         android.R.id.home -> {
-            if (albumKey != null) parentFragmentManager.popBackStack() else requireActivity().finish()
+            if (selectedImages.isNotEmpty()) {
+                clearSelection()
+            } else if (albumKey != null) {
+                parentFragmentManager.popBackStack()
+            } else {
+                requireActivity().finish()
+            }
             true
         }
         R.id.action_show_as_list -> {
@@ -292,6 +317,74 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         startActivity(intent)
     }
 
+    private fun onImageClick(image: GalleryImage) {
+        if (selectedImages.isEmpty()) openImage(image) else toggleImageSelected(image)
+    }
+
+    private fun onImageLongClick(image: GalleryImage): Boolean {
+        toggleImageSelected(image)
+        return true
+    }
+
+    private fun toggleImageSelected(image: GalleryImage) {
+        if (selectedImages.remove(image.uri) == null) selectedImages[image.uri] = image
+        adapter.selectedUris = selectedImages.keys
+        updateSelectionBar()
+    }
+
+    private fun setupSelectionBar() {
+        val bar = binding.root.findViewById<View>(R.id.selectionBar)
+        bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateGalleryBottomPadding() }
+        bar.findViewById<MaterialButton>(R.id.selectionMoveButton).isVisible = false
+        bar.findViewById<MaterialButton>(R.id.selectionShareButton).isVisible = false
+        bar.findViewById<MaterialButton>(R.id.selectionDeleteButton).isVisible = false
+        bar.findViewById<MaterialButton>(R.id.selectionCopyButton).apply {
+            setText(R.string.image_recipe_paste)
+            setIconResource(R.drawable.edit_icon)
+            setOnClickListener { pasteToSelection() }
+        }
+        bar.findViewById<MaterialButton>(R.id.selectionMoreButton).apply {
+            setText(android.R.string.cancel)
+            setIconResource(R.drawable.close_icon_white_24dp)
+            setOnClickListener { clearSelection() }
+        }
+    }
+
+    private fun updateSelectionBar() {
+        val bar = binding.root.findViewById<View>(R.id.selectionBar)
+        val selected = selectedImages.isNotEmpty()
+        selectionBackCallback.isEnabled = selected
+        bar.isVisible = selected
+        updateGalleryBottomPadding()
+        val pasteButton = bar.findViewById<MaterialButton>(R.id.selectionCopyButton)
+        pasteButton.isVisible = selected && EditRecipeClipboard.load() != null
+        requireActivity().title = if (selected) {
+            getString(R.string.file_list_select_title_format, selectedImages.size)
+        } else {
+            arguments?.getString(ARG_ALBUM_NAME) ?: getString(R.string.home_category_images)
+        }
+    }
+
+    private fun updateGalleryBottomPadding() {
+        val bar = binding.root.findViewById<View>(R.id.selectionBar)
+        val basePadding = resources.getDimensionPixelSize(R.dimen.list_vertical_padding)
+        binding.recyclerView.updatePadding(bottom = basePadding + if (bar.isVisible) bar.height else 0)
+    }
+
+    private fun pasteToSelection() {
+        val recipe = EditRecipeClipboard.load() ?: return
+        val targets = selectedImages.values.map { image ->
+            RecipeBatchTarget(image.name, image.filePath?.let { File(it) })
+        }
+        showRecipePasteDialog(targets, recipe, showExportChoice = true, onStarted = ::clearSelection)
+    }
+
+    private fun clearSelection() {
+        selectedImages.clear()
+        adapter.selectedUris = emptySet()
+        updateSelectionBar()
+    }
+
     private fun openAlbum(album: GalleryAlbum) {
         viewModel.query = ""
         parentFragmentManager.commit {
@@ -309,6 +402,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         val showTimeline = albumKey != null || viewModel.query.isNotBlank() || viewModel.tabPosition == TAB_TIMELINE
         if (showTimeline) {
             adapter.sections = groupGalleryImages(filtered, today, zone)
+            adapter.selectedUris = selectedImages.keys
             if (binding.recyclerView.adapter !== adapter) binding.recyclerView.adapter = adapter
             displayedItemCount = filtered.size
         } else {
@@ -324,6 +418,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     }
 
     override fun onDestroyView() {
+        selectedImages.clear()
         _binding = null
         super.onDestroyView()
     }
@@ -365,8 +460,16 @@ private sealed class GalleryRow {
     ) : GalleryRow()
 }
 
-private class GalleryAdapter(private val onClick: (GalleryImage) -> Unit) :
+private class GalleryAdapter(
+    private val onClick: (GalleryImage) -> Unit,
+    private val onLongClick: (GalleryImage) -> Boolean
+) :
     RecyclerView.Adapter<RecyclerView.ViewHolder>(), PopupTextProvider {
+    var selectedUris: Set<String> = emptySet()
+        set(value) {
+            field = value.toSet()
+            notifyDataSetChanged()
+        }
     var sections: List<GallerySection> = emptyList()
         set(value) {
             field = value
@@ -410,7 +513,7 @@ private class GalleryAdapter(private val onClick: (GalleryImage) -> Unit) :
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val row = rows[position]) {
             is GalleryRow.Header -> (holder as HeaderHolder).bind(row)
-            is GalleryRow.Image -> (holder as ImageHolder).bind(row)
+            is GalleryRow.Image -> (holder as ImageHolder).bind(row, row.image.uri in selectedUris)
         }
     }
 
@@ -440,12 +543,16 @@ private class GalleryAdapter(private val onClick: (GalleryImage) -> Unit) :
 
     private inner class ImageHolder(val binding: GalleryImageItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(row: GalleryRow.Image) {
+        fun bind(row: GalleryRow.Image, selected: Boolean) {
             val edited = row.image.thumbnailRecipe?.isEdited == true
             val editedLabel = if (edited) binding.root.context.getString(R.string.image_editor_edited) else null
-            binding.root.contentDescription = listOfNotNull(row.image.name, row.sectionTitle, editedLabel)
+            val selectedLabel = if (selected) binding.root.context.getString(R.string.gallery_selected) else null
+            binding.root.contentDescription = listOfNotNull(row.image.name, row.sectionTitle, editedLabel, selectedLabel)
                 .joinToString(", ")
             binding.root.setOnClickListener { onClick(row.image) }
+            binding.root.setOnLongClickListener { onLongClick(row.image) }
+            binding.root.isSelected = selected
+            binding.selectionOverlay.isVisible = selected
             binding.editedBadge.isVisible = edited
             binding.editedBadge.contentDescription = editedLabel
             binding.imageView.loadGalleryThumbnail(row.image)

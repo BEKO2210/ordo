@@ -93,4 +93,6 @@
                 app:icon="@drawable/lock_open_icon_white_24dp" />
         </LinearLayout>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
+
+    <include layout="@layout/file_list_fragment_selection_bar_include" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
