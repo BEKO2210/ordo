@@ -19,6 +19,10 @@ for f in "$FIX"/*; do
   [ "$(adb -s "$S" shell stat -c %s "$E2E/$n")" = "$(stat -c %s "$f")" ] || { echo "push failed: $n"; exit 3; }
   scan "$n"
 done
+# The gallery swipe flow needs two pictures in a known timeline; reuse the tiny fixture under another name.
+adb -s "$S" push -q "$FIX/e2e-image.png" "$E2E/e2e-image-next.png" >/dev/null
+[ "$(adb -s "$S" shell stat -c %s "$E2E/e2e-image-next.png")" = "$(stat -c %s "$FIX/e2e-image.png")" ] || { echo "push failed: e2e-image-next.png"; exit 3; }
+scan "e2e-image-next.png"
 adb -s "$S" shell cmd statusbar send-disable-flag statusbar-expansion
 # takeScreenshot PNGs and debug output of one run land in shots/<YYYYmmdd-HHMM>/.
 SHOTS=$(cd "$(dirname "$0")" && pwd)/shots/$(date +%Y%m%d-%H%M); mkdir -p "$SHOTS"

@@ -58,6 +58,7 @@ What comes next is in the [roadmap generated from GitHub](docs/ROADMAP.md). The 
 ### Find anything, tidy up everything
 
 - Home screen with recent files that open directly (and say when a file is gone); long-press a file for Show in folder, Open with, share, copy, move, rename, delete and properties. A confirmed delete removes that card at once, and the card comes back if the delete fails or is cancelled, or when a later file job puts the file back, such as restoring it from the trash. The menu is discarded if that card changes while it loads; rename conflicts are handled by the background file job.
+- The Images tile opens a newest-first gallery grouped into Today, Yesterday, recent days and older months. Its date fast scroll jumps through the timeline; open a picture to swipe through the same order, or choose Show as list for the file view.
 - List or grid in three sizes; search by name or by text inside files
 - Deleted files wait in the trash for 30 days
 
