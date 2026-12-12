@@ -72,11 +72,7 @@ class GalleryRepository(private val context: Context) {
                     } else {
                         collection
                     }
-                    val filePath = if (dataColumn >= 0) {
-                        cursor.getString(dataColumn)?.takeIf { it.isNotBlank() && java.io.File(it).canRead() }
-                    } else {
-                        null
-                    }
+                    val filePath = if (dataColumn >= 0) sharedStoragePath(cursor.getString(dataColumn)) else null
                     val thumbnailRecipe = filePath?.let {
                         runCatching { Paths.get(it) }.getOrNull()?.let(::readRecipeThumbnail)
                     }
@@ -100,3 +96,19 @@ class GalleryRepository(private val context: Context) {
         }
     }
 }
+
+/**
+ * The MediaStore DATA column is written by other apps on older Android versions and may point anywhere, also into
+ * Ordo's own private storage. Only a canonical, readable regular file in shared storage is used; anything else keeps
+ * the content URI.
+ */
+internal fun sharedStoragePath(data: String?): String? {
+    if (data.isNullOrBlank()) return null
+    val file = runCatching { java.io.File(data).canonicalFile }.getOrNull() ?: return null
+    if (!isSharedStoragePath(file.path)) return null
+    return file.path.takeIf { file.isFile && file.canRead() }
+}
+
+internal fun isSharedStoragePath(canonicalPath: String): Boolean =
+    canonicalPath.startsWith("/storage/") && !canonicalPath.contains("/Android/data/") &&
+        !canonicalPath.contains("/Android/obb/")

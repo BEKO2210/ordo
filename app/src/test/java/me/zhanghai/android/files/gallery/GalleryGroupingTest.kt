@@ -144,4 +144,14 @@ class GalleryGroupingTest {
 
     private fun at(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =
         LocalDateTime.of(year, month, day, hour, minute).atZone(zone).toInstant().toEpochMilli()
+
+    @Test
+    fun onlySharedStoragePathsAreTrustedFromMediaStore() {
+        org.junit.Assert.assertTrue(isSharedStoragePath("/storage/emulated/0/DCIM/Camera/a.jpg"))
+        org.junit.Assert.assertTrue(isSharedStoragePath("/storage/1234-ABCD/Pictures/b.png"))
+        org.junit.Assert.assertFalse(isSharedStoragePath("/data/data/com.beko2210.ordo/files/secret.jpg"))
+        org.junit.Assert.assertFalse(isSharedStoragePath("/data/user/0/com.beko2210.ordo/cache/x.jpg"))
+        org.junit.Assert.assertFalse(isSharedStoragePath("/storage/emulated/0/Android/data/com.beko2210.ordo/files/y.jpg"))
+        org.junit.Assert.assertFalse(isSharedStoragePath("/sdcard/../data/data/x.jpg"))
+    }
 }
