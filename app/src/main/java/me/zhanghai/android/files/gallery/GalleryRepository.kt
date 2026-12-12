@@ -72,12 +72,13 @@ class GalleryRepository(private val context: Context) {
                     } else {
                         collection
                     }
-                    val thumbnailRecipe = if (dataColumn >= 0) {
-                        cursor.getString(dataColumn)?.takeIf { it.isNotBlank() }?.let {
-                            runCatching { Paths.get(it) }.getOrNull()?.let(::readRecipeThumbnail)
-                        }
+                    val filePath = if (dataColumn >= 0) {
+                        cursor.getString(dataColumn)?.takeIf { it.isNotBlank() && java.io.File(it).canRead() }
                     } else {
                         null
+                    }
+                    val thumbnailRecipe = filePath?.let {
+                        runCatching { Paths.get(it) }.getOrNull()?.let(::readRecipeThumbnail)
                     }
                     add(
                         GalleryImage(
@@ -90,7 +91,8 @@ class GalleryRepository(private val context: Context) {
                             cursor.getString(bucketNameColumn).orEmpty(),
                             if (relativePathColumn >= 0) cursor.getString(relativePathColumn).orEmpty() else "",
                             if (volumeColumn >= 0) cursor.getString(volumeColumn).orEmpty() else "",
-                            thumbnailRecipe
+                            thumbnailRecipe,
+                            filePath
                         )
                     )
                 }

@@ -286,7 +286,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         ImageViewerActivity.putExtras(
             intent,
-            window.map { Paths.get(URI.create(it.uri)) },
+            window.map { image -> image.filePath?.let { Paths.get(it) } ?: Paths.get(URI.create(image.uri)) },
             position
         )
         startActivity(intent)

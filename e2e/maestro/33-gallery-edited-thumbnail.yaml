@@ -6,7 +6,7 @@ name: Gallery thumbnails show a saved edit and clear it after reset
 - tapOn:
     text: "Bilder"
     index: 0
-- tapOn: "e2e-image.png"
+- tapOn: "e2e-image.png, .*"
 - tapOn: "Weitere Optionen|More options"
 - tapOn: "Bearbeiten|Edit"
 - assertVisible: "Zuschnitt|Crop"
@@ -21,12 +21,13 @@ name: Gallery thumbnails show a saved edit and clear it after reset
 - assertVisible: "Bearbeitet|Edited"
 - back
 - assertVisible: "Bearbeitet|Edited"
-- tapOn: "e2e-image.png"
+- tapOn: "e2e-image.png, .*"
 - tapOn: "Weitere Optionen|More options"
 - tapOn: "Bearbeiten|Edit"
 - tapOn: "Weitere Optionen|More options"
 - tapOn: "Alles zurücksetzen|Reset all"
 - tapOn: "Speichern|Save"
 - back
-- back
+# Back in the gallery: the cell carries no edited badge any more.
+- assertVisible: "e2e-image.png, .*"
 - assertNotVisible: "Bearbeitet|Edited"
