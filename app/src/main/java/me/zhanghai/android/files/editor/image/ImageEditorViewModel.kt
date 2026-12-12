@@ -13,7 +13,6 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.File
-import java.util.concurrent.CancellationException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,6 +48,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     private lateinit var sourcePreview: Bitmap
     private var renderJob: Job? = null
     private var exportJob: Job? = null
+    private var cropping = false
 
     fun initialize(file: File) {
         if (::sourceFile.isInitialized) return
@@ -69,6 +69,17 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 mutableUiState.value = mutableUiState.value.copy(loading = false, error = true)
             }
         }
+    }
+
+    /**
+     * While the crop tool is open the preview leaves the crop out, so that the frame can sit on the
+     * whole picture. Every other operation, rotation included, stays visible.
+     */
+    fun setCropping(active: Boolean) {
+        if (cropping == active) return
+        cropping = active
+        if (!::editor.isInitialized) return
+        requestPreview(immediate = true)
     }
 
     fun beginChange() = editor.beginChange()
@@ -124,7 +135,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
 
     private fun requestPreview(immediate: Boolean) {
         renderJob?.cancel()
-        val recipe = editor.recipe
+        val recipe = if (cropping) EditRecipe(editor.recipe.operations.filterNot { it is CropOperation })
+            else editor.recipe
         renderJob = viewModelScope.launch {
             if (!immediate) delay(PREVIEW_DEBOUNCE_MILLIS)
             val size = fitInside(sourcePreview.width, sourcePreview.height, PREVIEW_EDGE)

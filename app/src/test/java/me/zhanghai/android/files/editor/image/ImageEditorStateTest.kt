@@ -52,6 +52,24 @@ class ImageEditorStateTest {
         assertCrop(cropForAspect(400, 300, CropAspect.THREE_TWO), 3f / 2f)
     }
 
+    @Test fun cropFrameMapsTouchesToDisplayedImageBounds() {
+        assertEquals(0f, cropFractionForPosition(0f, 10f, 80f), 0f)
+        assertEquals(0.5f, cropFractionForPosition(50f, 10f, 80f), 0f)
+        assertEquals(1f, cropFractionForPosition(100f, 10f, 80f), 0f)
+    }
+
+    @Test fun cropCornerKeepsMinimumSizeWhenDraggedAcrossFrame() {
+        val crop = NormalizedCrop(0.2f, 0.2f, 0.8f, 0.8f)
+        assertEquals(
+            NormalizedCrop(0.75f, 0.75f, 0.8f, 0.8f),
+            moveCropCorner(crop, 0, 0.95f, 0.95f)
+        )
+        assertEquals(
+            NormalizedCrop(0.2f, 0.2f, 0.25f, 0.25f),
+            moveCropCorner(crop, 2, 0.1f, 0.1f)
+        )
+    }
+
     private fun assertCrop(crop: NormalizedCrop, ratio: Float) {
         val pixelRatio = (crop.right - crop.left) * 400f / ((crop.bottom - crop.top) * 300f)
         assertEquals(ratio, pixelRatio, 0.0001f)

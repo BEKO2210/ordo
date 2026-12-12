@@ -8,17 +8,26 @@ package me.zhanghai.android.files.editor.image
 import android.app.Dialog
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.RectF
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.TextUtils
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -33,6 +42,7 @@ import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.ImageEditorFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 
@@ -68,9 +78,15 @@ class ImageEditorFragment : Fragment() {
             }
             true
         }
+        applySystemBarInsets()
         cropOverlay = CropOverlayView(requireContext()).apply { visibility = View.GONE }
         binding.previewContainer.addView(cropOverlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        binding.preview.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateCropBounds() }
         buildTools()
+        binding.toolScroll.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) updateToolWidths()
+        }
+        binding.toolScroll.post { updateToolWidths() }
         showTool(Tool.LIGHT)
         configureRulerButtons()
         configureOriginalHold()
@@ -84,23 +100,96 @@ class ImageEditorFragment : Fragment() {
         }
     }
 
+    /** Edge to edge like the other screens: the bar below the status bar, the panel above the buttons. */
+    private fun applySystemBarInsets() {
+        val toolbarMinimumHeight = binding.toolbar.minimumHeight
+        val toolbarPaddingTop = binding.toolbar.paddingTop
+        val panelPaddingBottom = binding.controls.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+            val bars = windowInsets.getInsets(
+                WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            binding.toolbar.updatePadding(
+                left = bars.left, top = toolbarPaddingTop + bars.top, right = bars.right
+            )
+            binding.toolbar.minimumHeight = toolbarMinimumHeight + bars.top
+            val navigation = windowInsets.getInsets(
+                WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            binding.controls.updatePadding(
+                left = navigation.left, right = navigation.right,
+                bottom = panelPaddingBottom + navigation.bottom
+            )
+            windowInsets
+        }
+        ViewCompat.requestApplyInsets(binding.root)
+    }
+
     private fun buildTools() {
+        val foreground = AppCompatResources.getColorStateList(requireContext(), R.color.image_editor_tool_foreground)
         Tool.entries.forEach { item ->
-            binding.toolRow.addView(MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            val button = MaterialButton(requireContext(), null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+                tag = item
                 text = getString(item.label)
                 isAllCaps = false
-                minHeight = dp(64)
-                minWidth = dp(96)
-                icon = requireContext().getDrawable(item.icon)
+                maxLines = 1
+                isSingleLine = true
+                ellipsize = TextUtils.TruncateAt.END
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                letterSpacing = 0f
+                icon = AppCompatResources.getDrawable(requireContext(), item.icon)
                 iconGravity = MaterialButton.ICON_GRAVITY_TOP
+                iconPadding = dp(4)
+                insetTop = 0
+                insetBottom = 0
+                minWidth = dp(64)
+                minHeight = dp(72)
+                cornerRadius = dp(16)
+                setPadding(dp(4), dp(6), dp(4), dp(6))
+                setTextColor(foreground)
+                iconTint = foreground
+                backgroundTintList =
+                    AppCompatResources.getColorStateList(requireContext(), R.color.image_editor_tool_background)
                 setOnClickListener { showTool(item) }
-            })
+            }
+            binding.toolRow.addView(button, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+    }
+
+    private fun updateToolWidths() {
+        val viewportWidth = binding.toolScroll.width
+        if (viewportWidth <= 0) return
+        val row = binding.toolRow
+        val horizontalPadding = row.paddingStart + row.paddingEnd
+        val labelWidth = row.children.filterIsInstance<MaterialButton>().maxOfOrNull { button ->
+            button.paint.measureText(button.text.toString()).toInt() + button.paddingStart +
+                button.paddingEnd + dp(4)
+        } ?: 0
+        val width = maxOf(
+            dp(64), labelWidth, (viewportWidth - horizontalPadding) / Tool.entries.size
+        )
+        val rowWidth = width * Tool.entries.size + horizontalPadding
+        val rowLayoutParams = row.layoutParams
+        if (rowLayoutParams.width != rowWidth) {
+            rowLayoutParams.width = rowWidth
+            row.layoutParams = rowLayoutParams
+        }
+        row.children.forEach { button ->
+            val layoutParams = button.layoutParams as LinearLayout.LayoutParams
+            if (layoutParams.width != width || layoutParams.weight != 0f) {
+                layoutParams.width = width
+                layoutParams.weight = 0f
+                button.layoutParams = layoutParams
+            }
         }
     }
 
     private fun showTool(selected: Tool) {
         tool = selected
-        cropOverlay.isVisible = selected == Tool.CROP
+        binding.toolRow.children.forEach { it.isSelected = it.tag == selected }
+        binding.valueText.isVisible = selected != Tool.CURVES
+        model.setCropping(selected == Tool.CROP)
+        cropOverlay.isVisible = selected == Tool.CROP && model.uiState.value.preview != null
         binding.specialControl.removeAllViews()
         binding.specialControl.isVisible = selected == Tool.CURVES || selected == Tool.HSL || selected == Tool.CROP
         when (selected) {
@@ -114,6 +203,7 @@ class ImageEditorFragment : Fragment() {
 
     private fun showAdjustments(items: List<Adjustment>) {
         binding.rulerRow.isVisible = true
+        binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
         choices(items.map { it.label }) { index -> adjustment = items[index]; configureRuler() }
         adjustment = items.first()
         configureRuler()
@@ -121,7 +211,9 @@ class ImageEditorFragment : Fragment() {
 
     private fun showCropControls() {
         binding.rulerRow.isVisible = true
+        binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
         adjustment = Adjustment.STRAIGHTEN
+        current<CropOperation>()?.let { cropOverlay.crop = NormalizedCrop(it.left, it.top, it.right, it.bottom) }
         choicesText(listOf(getString(R.string.image_editor_free), getString(R.string.image_editor_original), "1:1", "4:3", "16:9", "3:2")) { index ->
             val aspect = CropAspect.entries[index]
             val bitmap = model.uiState.value.originalPreview ?: return@choicesText
@@ -149,11 +241,18 @@ class ImageEditorFragment : Fragment() {
 
     private fun showCurves() {
         binding.rulerRow.isVisible = false
+        binding.specialControl.layoutParams.height = dp(256)
+        binding.specialControl.removeAllViews()
         choicesText(listOf("RGB", "R", "G", "B"), curveChannel) { curveChannel = it; showCurves() }
         val operation = current<CurvesOperation>() ?: CurvesOperation()
         val view = CurveEditorView(requireContext()).apply {
             points = listOf(operation.master, operation.red, operation.green, operation.blue)[curveChannel]
-            curveColor = listOf(Color.WHITE, Color.RED, Color.GREEN, Color.BLUE)[curveChannel]
+            curveColor = if (curveChannel == 0) {
+                requireContext().getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+            } else {
+                listOf(Color.WHITE, Color.RED, Color.GREEN, Color.BLUE)[curveChannel]
+            }
+            lineColor = requireContext().getColorByAttr(android.R.attr.textColorSecondary)
             contentDescription = getString(R.string.image_editor_curves)
             onPointsChanged = { points, final ->
                 if (!final) model.beginChange()
@@ -166,18 +265,38 @@ class ImageEditorFragment : Fragment() {
 
     private fun showHsl() {
         binding.rulerRow.isVisible = true
+        binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
         choices(listOf(Adjustment.HUE.label, Adjustment.SATURATION.label, Adjustment.LIGHTNESS.label)) { index ->
             adjustment = listOf(Adjustment.HUE, Adjustment.SATURATION, Adjustment.LIGHTNESS)[index]
             configureRuler()
         }
         adjustment = Adjustment.HUE
-        val row = LinearLayout(requireContext()).apply { gravity = android.view.Gravity.CENTER }
-        HSL_COLORS.forEachIndexed { index, color -> row.addView(MaterialButton(requireContext()).apply {
-            text = "●"; textSize = 26f; setTextColor(color); minWidth = dp(48); minHeight = dp(48)
-            contentDescription = "${index * 45}°"
-            setOnClickListener { hslRange = index; configureRuler() }
-        }) }
-        binding.specialControl.addView(row)
+        val scroll = HorizontalScrollView(requireContext()).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+        }
+        val row = LinearLayout(requireContext()).apply {
+            gravity = android.view.Gravity.CENTER
+        }
+        HSL_COLORS.forEachIndexed { index, color ->
+            val swatch = HslColorSwatchView(requireContext()).apply {
+                swatchColor = color
+                isSelected = index == hslRange
+                contentDescription = getString(R.string.image_editor_hsl_range, index * 45)
+                setOnClickListener {
+                    hslRange = index
+                    row.children.forEachIndexed { childIndex, child -> child.isSelected = childIndex == index }
+                    configureRuler()
+                }
+            }
+            row.addView(swatch, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                marginEnd = dp(8)
+            })
+        }
+        scroll.addView(row)
+        binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(48)
+        ))
         configureRuler()
     }
 
@@ -278,18 +397,35 @@ class ImageEditorFragment : Fragment() {
     private fun formatValue(value: Float) = if (adjustment == Adjustment.STRAIGHTEN || adjustment == Adjustment.HUE) String.format("%+.0f°", value) else String.format("%+.1f", value - adjustment.neutral)
 
     private fun configureOriginalHold() {
-        val show = Runnable { showingOriginal = true; binding.preview.setImageBitmap(model.uiState.value.originalPreview); binding.preview.contentDescription = getString(R.string.image_editor_original) }
+        val show = Runnable {
+            showingOriginal = true
+            binding.preview.setImageBitmap(model.uiState.value.originalPreview)
+            binding.preview.contentDescription = getString(R.string.image_editor_original)
+            updateCropBounds()
+        }
         binding.previewContainer.setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> binding.previewContainer.postDelayed(show, 250)
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { binding.previewContainer.removeCallbacks(show); if (showingOriginal) { showingOriginal = false; binding.preview.setImageBitmap(model.uiState.value.preview); binding.preview.contentDescription = getString(R.string.image_editor_edited) } }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    binding.previewContainer.removeCallbacks(show)
+                    if (showingOriginal) {
+                        showingOriginal = false
+                        binding.preview.setImageBitmap(model.uiState.value.preview)
+                        binding.preview.contentDescription = getString(R.string.image_editor_edited)
+                        updateCropBounds()
+                    }
+                }
             }
             true
         }
     }
 
     private fun render(state: ImageEditorUiState) {
-        if (!showingOriginal && state.preview != null) binding.preview.setImageBitmap(state.preview)
+        if (!showingOriginal && state.preview != null) {
+            binding.preview.setImageBitmap(state.preview)
+            binding.preview.post { updateCropBounds() }
+        }
+        cropOverlay.isVisible = tool == Tool.CROP && state.preview != null
         binding.loading.isVisible = state.loading
         binding.toolbar.menu.findItem(R.id.action_undo)?.isEnabled = state.canUndo
         binding.toolbar.menu.findItem(R.id.action_redo)?.isEnabled = state.canRedo
@@ -317,6 +453,24 @@ class ImageEditorFragment : Fragment() {
 
     private fun saveAndLeave() = model.save { ok -> if (ok) { requireActivity().setResult(android.app.Activity.RESULT_OK); requireActivity().finish() } else showToast(R.string.image_editor_error) }
 
+    private fun updateCropBounds() {
+        val preview = binding.preview
+        val drawable = preview.drawable
+        if (drawable == null || drawable.intrinsicWidth <= 0 || drawable.intrinsicHeight <= 0) {
+            cropOverlay.imageBounds = RectF()
+            return
+        }
+        cropOverlay.imageBounds = RectF(
+            0f, 0f, drawable.intrinsicWidth.toFloat(), drawable.intrinsicHeight.toFloat()
+        ).also { bounds ->
+            preview.imageMatrix.mapRect(bounds)
+            bounds.offset(
+                (preview.left + preview.paddingLeft).toFloat(),
+                (preview.top + preview.paddingTop).toFloat()
+            )
+        }
+    }
+
     private fun leave() {
         if (!model.uiState.value.dirty) { requireActivity().finish(); return }
         MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.image_editor_leave_title)
@@ -335,9 +489,11 @@ class ImageEditorFragment : Fragment() {
 }
 
 private enum class Tool(val label: Int, val icon: Int) {
-    CROP(R.string.image_editor_crop, R.drawable.edit_icon), LIGHT(R.string.image_editor_light, R.drawable.settings_video_brightness_icon_white_24dp),
-    COLOR(R.string.image_editor_color, R.drawable.palette_icon_white_24dp), CURVES(R.string.image_editor_curves, R.drawable.audio_tune_icon_24dp),
-    HSL(R.string.image_editor_hsl, R.drawable.palette_icon_white_24dp)
+    CROP(R.string.image_editor_crop_tool, R.drawable.image_editor_crop_icon_24dp),
+    LIGHT(R.string.image_editor_light, R.drawable.settings_video_brightness_icon_white_24dp),
+    COLOR(R.string.image_editor_color, R.drawable.palette_icon_white_24dp),
+    CURVES(R.string.image_editor_curves, R.drawable.audio_tune_icon_24dp),
+    HSL(R.string.image_editor_hsl, R.drawable.image_editor_hsl_icon_24dp)
 }
 
 private enum class Adjustment(val label: Int, val minimum: Float, val maximum: Float, val step: Float, val neutral: Float) {
@@ -348,4 +504,6 @@ private enum class Adjustment(val label: Int, val minimum: Float, val maximum: F
     HUE(R.string.image_editor_hue, -180f, 180f, 1f, 0f), LIGHTNESS(R.string.image_editor_lightness, -1f, 1f, .05f, 0f)
 }
 
-private val HSL_COLORS = intArrayOf(0xffff3b30.toInt(), 0xffff9500.toInt(), 0xffffcc00.toInt(), 0xff34c759.toInt(), 0xff00c7be.toInt(), 0xff007aff.toInt(), 0xff5856d6.toInt(), 0xffff2d55.toInt())
+private val HSL_COLORS = IntArray(8) { index ->
+    Color.HSVToColor(floatArrayOf(index * 45f, 0.8f, 1f))
+}

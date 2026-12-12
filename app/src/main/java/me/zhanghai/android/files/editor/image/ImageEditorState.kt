@@ -108,6 +108,30 @@ fun cropForAspect(imageWidth: Int, imageHeight: Int, aspect: CropAspect): Normal
     }
 }
 
+/** The smallest side a crop may keep, so that a dragged corner never collapses the frame. */
+const val MINIMUM_CROP_SIDE = .05f
+
+/**
+ * Where [position] lies inside the displayed picture, which starts at [start] and is [size] long.
+ * The crop frame follows the picture, not the whole view, so the black letterbox maps to 0 or 1.
+ */
+fun cropFractionForPosition(position: Float, start: Float, size: Float): Float =
+    if (size <= 0f) 0f else ((position - start) / size).coerceIn(0f, 1f)
+
+/** [crop] with [corner] (0 top left, clockwise) moved to ([x], [y]), keeping [MINIMUM_CROP_SIDE]. */
+fun moveCropCorner(crop: NormalizedCrop, corner: Int, x: Float, y: Float): NormalizedCrop {
+    val left = x.coerceAtMost(crop.right - MINIMUM_CROP_SIDE)
+    val right = x.coerceAtLeast(crop.left + MINIMUM_CROP_SIDE)
+    val top = y.coerceAtMost(crop.bottom - MINIMUM_CROP_SIDE)
+    val bottom = y.coerceAtLeast(crop.top + MINIMUM_CROP_SIDE)
+    return when (corner) {
+        0 -> crop.copy(left = left, top = top)
+        1 -> crop.copy(right = right, top = top)
+        2 -> crop.copy(right = right, bottom = bottom)
+        else -> crop.copy(left = left, bottom = bottom)
+    }
+}
+
 fun rulerValueForPosition(position: Float, width: Float, minimum: Float, maximum: Float, step: Float): Float {
     require(width > 0f && maximum > minimum && step > 0f)
     val raw = minimum + position.coerceIn(0f, width) / width * (maximum - minimum)

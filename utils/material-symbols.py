@@ -62,6 +62,8 @@ ICONS = {
     "settings_pictogram_feedback": "bug_report",
     "audio_equalizer_icon_24dp": "equalizer",
     "audio_tune_icon_24dp": "tune",
+    "image_editor_crop_icon_24dp": "crop",
+    "image_editor_hsl_icon_24dp": "gradient",
     "audio_speaker_icon_24dp": "speaker",
     "audio_surround_icon_24dp": "surround_sound",
     "audio_graphic_eq_icon_24dp": "graphic_eq",

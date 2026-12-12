@@ -53,7 +53,7 @@ Aktuelle Version 1.0.8 · [Release v1.0.8](https://github.com/BEKO2210/ordo/rele
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
 Was als Nächstes kommt, steht in der [aus GitHub erzeugten Roadmap](docs/ROADMAP.md). Die Recherche hinter Musik- und Video-Player und dem geplanten PDF-Leser und den Editoren steht in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md).
 
-Lokale Bilder lassen sich im Betrachter nicht-destruktiv bearbeiten: Zuschneiden und Drehen, Licht, Farbe, Kurven und HSL werden als kleines Rezept gespeichert, das Original bleibt unangetastet. Der Betrachter wendet gespeicherte Änderungen an; Galerie-Vorschaubilder bleiben original. Details stehen in [docs/BILDER-BEARBEITUNG.md](docs/BILDER-BEARBEITUNG.md).
+Lokale Bilder lassen sich im Betrachter nicht-destruktiv bearbeiten: Zuschneiden und Drehen, Licht, Farbe, Kurven und HSL werden als kleines Rezept gespeichert, das Original bleibt unangetastet. Systemleisten verdecken die Vorschau nicht; auf Telefonen sitzt das Bedienfeld unten, im Querformat auf breiten Bildschirmen rechts. Der Betrachter wendet gespeicherte Änderungen an; Galerie-Vorschaubilder bleiben original. Details stehen in [docs/BILDER-BEARBEITUNG.md](docs/BILDER-BEARBEITUNG.md).
 
 ## Ein Rundgang durch Ordo
 

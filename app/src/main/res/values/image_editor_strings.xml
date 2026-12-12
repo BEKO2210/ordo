@@ -2,6 +2,7 @@
 <resources>
     <string name="image_editor_title">Edit picture</string>
     <string name="image_editor_crop">Crop &amp; rotate</string>
+    <string name="image_editor_crop_tool">Crop</string>
     <string name="image_editor_light">Light</string>
     <string name="image_editor_color">Color</string>
     <string name="image_editor_curves">Curves</string>
@@ -33,6 +34,7 @@
     <string name="image_editor_error">The picture could not be edited.</string>
     <string name="image_editor_decrease">Decrease %1$s</string>
     <string name="image_editor_increase">Increase %1$s</string>
+    <string name="image_editor_hsl_range">Hue range at %1$d°</string>
     <string name="image_editor_value">%1$s: %2$s</string>
     <string name="image_editor_unknown">Some saved edits cannot be shown.</string>
 </resources>

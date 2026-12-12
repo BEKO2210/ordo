@@ -2,6 +2,8 @@
 <resources>
     <string name="image_editor_title">Bild bearbeiten</string>
     <string name="image_editor_crop">Zuschneiden &amp; Drehen</string>
+    <string name="image_editor_crop_tool">Zuschnitt</string>
+    <string name="image_editor_hsl_range">Farbtonbereich bei %1$d°</string>
     <string name="image_editor_light">Licht</string>
     <string name="image_editor_color">Farbe</string>
     <string name="image_editor_curves">Kurven</string>

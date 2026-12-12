@@ -4,9 +4,11 @@ Stand: 12.12.2026. Dieses Dokument beschreibt den nicht-destruktiven Kern und se
 
 ## Oberfläche
 
-„Bearbeiten“ im Bildbetrachter öffnet lokale Bilder im `ImageEditorActivity`. Archiv- und Netzwerkdateien bieten den Eintrag noch nicht an. Auf dem Telefon liegen Bild, Werkzeugzeile und Bedienfeld untereinander; ab 600 dp Breite im Querformat steht das Bedienfeld rechts. Das Bild bleibt dabei die größte Fläche. Die fünf Werkzeuge sind Zuschneiden und Drehen, Licht, Farbe, Kurven und HSL.
+„Bearbeiten“ im Bildbetrachter öffnet lokale Bilder im `ImageEditorActivity`. Archiv- und Netzwerkdateien bieten den Eintrag noch nicht an. Status- und Navigationsleiste verdecken weder Titel noch Bedienelemente. Auf dem Telefon liegen Bild, Werkzeugleiste und Bedienfeld untereinander; ab 600 dp Breite im Querformat steht das Bedienfeld rechts. Das Bild bleibt dabei die größte Fläche. Die fünf Werkzeuge sind Zuschneiden und Drehen, Licht, Farbe, Kurven und HSL; die aktive Auswahl ist farblich markiert.
 
-Zahlenwerte werden nicht mit einem Slider geändert. Unter einer festen Mittelmarke bewegt sich eine Skala erst nach 250 ms Gedrückthalten und bestätigt den Start sowie jeden Schritt haptisch. Minus und Plus ändern einen Schritt und wiederholen bei langem Drücken; ein Doppeltipp auf die Skala setzt den Wert auf neutral. Die Skala stellt TalkBack Bereich, Wert sowie Erhöhen/Verringern-Aktionen bereit. Bedienelemente haben mindestens 48 dp Berührungsfläche.
+Zahlenwerte werden nicht mit einem Slider geändert. Unter einer festen Mittelmarke bewegt sich eine Skala erst nach 250 ms Gedrückthalten und bestätigt den Start sowie jeden Schritt haptisch. Die Mittelmarke ist akzentuiert, jede fünfte Teilung hervorgehoben. Minus und Plus ändern einen Schritt und wiederholen bei langem Drücken; ein Doppeltipp auf die Skala setzt den Wert auf neutral. Die Skala stellt TalkBack Bereich, Wert sowie Erhöhen/Verringern-Aktionen bereit. Bedienelemente haben mindestens 48 dp Berührungsfläche.
+
+Zuschneiden legt Rahmen und Drittelraster auf die tatsächlich angezeigte Bildfläche; die Bereiche außerhalb des Zuschnitts werden abgedunkelt. Kurven erhalten ein quadratisches Diagramm mit dezentem Raster. HSL verwendet acht einzelne Farbfelder mit Auswahlring.
 
 Die Vorschau wird nach 30 ms Entprellung auf einem Hintergrund-Dispatcher in Bildschirmgröße gerendert; ein neuer Stand bricht den alten ab. Gedrückthalten auf dem Bild zeigt das Original. Rückgängig und Wiederholen arbeiten pro bewusster Änderung, sodass viele Werte einer Skalenbewegung ein Schritt bleiben. „Alles zurücksetzen“ entfernt alle Änderungen.
 

@@ -17,6 +17,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.graphics.withTranslation
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import me.zhanghai.android.files.util.getColorByAttr
 
 /** A deliberate fixed-mark value ruler. Dragging is enabled only after a 250 ms hold. */
 class ValueRulerView @JvmOverloads constructor(
@@ -38,7 +39,14 @@ class ValueRulerView @JvmOverloads constructor(
     var onValueChanged: ((Float, Boolean) -> Unit)? = null
 
     private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = resources.displayMetrics.density }
-    private val markPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 2 * resources.displayMetrics.density }
+    private val majorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        strokeWidth = 1.5f * resources.displayMetrics.density
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val markPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        strokeWidth = 3 * resources.displayMetrics.density
+        strokeCap = Paint.Cap.ROUND
+    }
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private var downX = 0f
     private var lastX = 0f
@@ -55,7 +63,7 @@ class ValueRulerView @JvmOverloads constructor(
     }
 
     init {
-        minimumHeight = (56 * resources.displayMetrics.density).roundToInt()
+        minimumHeight = (64 * resources.displayMetrics.density).roundToInt()
         isFocusable = true
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         updateAccessibility()
@@ -63,8 +71,11 @@ class ValueRulerView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        tickPaint.color = currentTextColor(false)
-        markPaint.color = currentTextColor(true)
+        val tickColor = context.getColorByAttr(android.R.attr.textColorSecondary)
+        // Minor marks stay quiet so that every fifth mark and the centre read at a glance.
+        tickPaint.color = tickColor and 0xffffff or (0x66 shl 24)
+        majorPaint.color = tickColor
+        markPaint.color = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         val centre = width / 2f
         val pixelsPerStep = 12f * resources.displayMetrics.density
         val centreStep = (value / step).roundToInt()
@@ -75,15 +86,11 @@ class ValueRulerView @JvmOverloads constructor(
                 if (tickValue < minimum || tickValue > maximum) continue
                 val major = (centreStep + offset) % 5 == 0
                 val x = offset * pixelsPerStep
-                drawLine(x, height * if (major) .42f else .52f, x, height * .72f, tickPaint)
+                if (major) drawLine(x, height * .34f, x, height * .74f, majorPaint)
+                else drawLine(x, height * .48f, x, height * .66f, tickPaint)
             }
-            drawLine(0f, height * .22f, 0f, height * .78f, markPaint)
+            drawLine(0f, height * .16f, 0f, height * .84f, markPaint)
         }
-    }
-
-    private fun currentTextColor(strong: Boolean): Int {
-        val array = context.obtainStyledAttributes(intArrayOf(if (strong) android.R.attr.textColorPrimary else android.R.attr.textColorSecondary))
-        return array.getColor(0, 0xffffffff.toInt()).also { array.recycle() }
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
