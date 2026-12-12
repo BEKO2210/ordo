@@ -116,6 +116,9 @@ class ImageEditorFragment : Fragment() {
         cropOverlay = CropOverlayView(requireContext()).apply { visibility = View.GONE }
         binding.previewContainer.addView(cropOverlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         localOverlay = LocalMaskOverlayView(requireContext()).apply { visibility = View.GONE }
+        localOverlay.onBrushPointBudgetReached = {
+            showToast(R.string.image_editor_brush_point_budget_reached)
+        }
         binding.previewContainer.addView(localOverlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         localOverlay.onPanZoom = { scale, focusX, focusY, dx, dy ->
             val preview = binding.preview
@@ -352,6 +355,9 @@ class ImageEditorFragment : Fragment() {
         localOverlay.brushSize = localBrushSize
         localOverlay.brushSoftness = localBrushSoftness
         localOverlay.brushErase = localBrushErase
+        localOverlay.brushPointBudget = remainingBrushPointBudget(
+            model.uiState.value.recipe.operations, selectedLocalIndex
+        )
         localOverlay.onMaskChanged = { mask, final ->
             currentLocal()?.let { updateCurrentLocal(it.copy(mask = mask), final) }
         }

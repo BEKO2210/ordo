@@ -9,4 +9,5 @@
     <string name="image_recipe_batch_progress_title">正在套用圖片設定</string><string name="image_recipe_batch_progress_format">%1$d/%2$d 張圖片</string>
     <string name="image_recipe_batch_result_title">圖片設定已套用</string><string name="image_recipe_batch_result_summary">完成 %1$d，略過 %2$d，失敗 %3$d</string>
     <string name="image_recipe_read_error">無法讀取圖片</string><string name="image_recipe_decode_error">無法解碼圖片</string>
+    <string name="image_editor_brush_point_budget_reached">已達到筆刷筆畫上限。</string>
 </resources>

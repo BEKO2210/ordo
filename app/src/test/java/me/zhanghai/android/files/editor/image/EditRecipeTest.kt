@@ -100,6 +100,47 @@ class EditRecipeTest {
     }
 
     @Test
+    fun totalBrushPointsAcrossMasksAreBounded() {
+        fun points(count: Int) = List(count) { MaskPoint(.5f, .5f) }
+        fun local(pointCounts: List<Int>) = LocalAdjustmentOperation(
+            BrushMask(pointCounts.map { BrushStroke(points(it), .1f, .5f) }),
+            listOf(ExposureOperation(.1f))
+        )
+        val atLimit = listOf(local(List(5) { MAX_BRUSH_POINTS }), local(List(5) { MAX_BRUSH_POINTS }))
+        requireSafeLimits(atLimit)
+        val overLimit = listOf(
+            atLimit[0],
+            local(List(5) { MAX_BRUSH_POINTS } + listOf(1))
+        )
+        assertThrows(IllegalArgumentException::class.java) { requireSafeLimits(overLimit) }
+    }
+
+    @Test
+    fun nestedAdjustmentsCountAgainstOperationLimitAndTypesMayNotRepeat() {
+        val mask = LinearGradientMask(MaskPoint(0f, 0f), MaskPoint(1f, 1f))
+        val fourValues = listOf(
+            ExposureOperation(.1f), ContrastOperation(1.1f), WhiteBalanceOperation(.1f, 0f),
+            VibranceSaturationOperation(.1f, 0f)
+        )
+        requireSafeLimits(List(24) { ExposureOperation(.1f) } +
+            List(8) { LocalAdjustmentOperation(mask, fourValues) })
+        assertThrows(IllegalArgumentException::class.java) {
+            requireSafeLimits(List(25) { ExposureOperation(.1f) } +
+                List(8) { LocalAdjustmentOperation(mask, fourValues) })
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            requireSafeLimits(listOf(LocalAdjustmentOperation(
+                mask, listOf(ExposureOperation(.1f), ExposureOperation(.2f))
+            )))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            requireSafeLimits(listOf(LocalAdjustmentOperation(
+                mask, fourValues + ExposureOperation(.2f)
+            )))
+        }
+    }
+
+    @Test
     fun unknownLutRendersAsIdentityAndIsReported() {
         val input = PixelBuffer(1, 1, floatArrayOf(.1f, .2f, .3f, 1f))
         val id = "b".repeat(64)

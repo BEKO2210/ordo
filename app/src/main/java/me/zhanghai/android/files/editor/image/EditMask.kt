@@ -6,9 +6,11 @@
 package me.zhanghai.android.files.editor.image
 
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 sealed interface Mask
@@ -73,6 +75,11 @@ internal fun Mask.valueAt(normalizedX: Float, normalizedY: Float, aspect: Float 
     prepare(4096, max(1, (4096f / aspect).toInt())).valueAtNormalized(normalizedX, normalizedY)
 
 internal interface PreparedMask {
+    /** Exact brush coverage evaluations performed while preparing this mask. */
+    val coverageEvaluationCount: Long get() = 0
+    /** O(1) lookups performed after preparation. */
+    val sampleCount: Long get() = 0
+    val coverageGridCellCount: Int get() = 0
     fun valueAt(x: Int, y: Int): Float
     fun valueAtNormalized(x: Float, y: Float): Float
 }
@@ -136,11 +143,61 @@ private class PreparedBrushMask(mask: BrushMask, private val width: Int, private
         strokes.filter { it.bottom >= top && it.top < bottom }
     }
 
-    override fun valueAt(x: Int, y: Int): Float = valueAtPixel(x + .5f, y + .5f)
+    private val gridWidth: Int
+    private val gridHeight: Int
+    private val coverage: ByteArray
+    override var coverageEvaluationCount = 0L
+        private set
+    override var sampleCount = 0L
+        private set
+    override val coverageGridCellCount: Int get() = coverage.size
 
-    override fun valueAtNormalized(x: Float, y: Float): Float = valueAtPixel(x * width, y * height)
+    init {
+        val longSide = max(width, height)
+        if (longSide <= MAX_BRUSH_GRID_LONG_SIDE) {
+            gridWidth = width
+            gridHeight = height
+        } else {
+            val scale = MAX_BRUSH_GRID_LONG_SIDE.toFloat() / longSide
+            gridWidth = max(1, (width * scale).roundToInt())
+            gridHeight = max(1, (height * scale).roundToInt())
+        }
+        coverage = ByteArray(gridWidth * gridHeight)
+        for (gridY in 0 until gridHeight) for (gridX in 0 until gridWidth) {
+            val pixelX = (gridX + .5f) * width / gridWidth
+            val pixelY = (gridY + .5f) * height / gridHeight
+            val value = exactValueAtPixel(pixelX, pixelY)
+            coverage[gridY * gridWidth + gridX] = (value * 255f).roundToInt().toByte()
+            ++coverageEvaluationCount
+        }
+    }
 
-    private fun valueAtPixel(x: Float, y: Float): Float {
+    override fun valueAt(x: Int, y: Int): Float =
+        valueAtNormalized((x + .5f) / width, (y + .5f) / height)
+
+    override fun valueAtNormalized(x: Float, y: Float): Float {
+        ++sampleCount
+        val gridX = x * gridWidth - .5f
+        val gridY = y * gridHeight - .5f
+        val left = floor(gridX).toInt()
+        val top = floor(gridY).toInt()
+        val fractionX = gridX - left
+        val fractionY = gridY - top
+        val x0 = left.coerceIn(0, gridWidth - 1)
+        val x1 = (left + 1).coerceIn(0, gridWidth - 1)
+        val y0 = top.coerceIn(0, gridHeight - 1)
+        val y1 = (top + 1).coerceIn(0, gridHeight - 1)
+        val topValue = byteCoverage(x0, y0) +
+            (byteCoverage(x1, y0) - byteCoverage(x0, y0)) * fractionX
+        val bottomValue = byteCoverage(x0, y1) +
+            (byteCoverage(x1, y1) - byteCoverage(x0, y1)) * fractionX
+        return topValue + (bottomValue - topValue) * fractionY
+    }
+
+    private fun byteCoverage(x: Int, y: Int): Float =
+        (coverage[y * gridWidth + x].toInt() and 0xff) / 255f
+
+    private fun exactValueAtPixel(x: Float, y: Float): Float {
         var value = 0f
         val band = (y.toInt().coerceIn(0, height - 1) / BRUSH_BAND_HEIGHT)
         for (stroke in rowBands[band]) {
@@ -180,9 +237,31 @@ private class PreparedBrushMask(mask: BrushMask, private val width: Int, private
         return hypot(x - (first.x + t * dx), y - (first.y + t * dy))
     }
 
-    private companion object { const val BRUSH_BAND_HEIGHT = 64 }
+    private companion object {
+        const val BRUSH_BAND_HEIGHT = 64
+        const val MAX_BRUSH_GRID_LONG_SIDE = 2048
+    }
 }
 
 internal fun EditOperation.isLocalAdjustmentValue(): Boolean =
     this is ExposureOperation || this is ContrastOperation || this is WhiteBalanceOperation ||
         this is VibranceSaturationOperation
+
+internal const val MIN_BRUSH_POINT_DISTANCE = .005f
+
+internal fun BrushMask.pointCount(): Int = strokes.sumOf { it.points.size }
+
+internal fun remainingBrushPointBudget(operations: List<EditOperation>, activeIndex: Int): Int =
+    (MAX_BRUSH_POINTS_TOTAL - operations.withIndex().sumOf { indexed ->
+        if (indexed.index == activeIndex) 0 else
+            ((indexed.value as? LocalAdjustmentOperation)?.mask as? BrushMask)?.pointCount() ?: 0
+    }).coerceAtLeast(0)
+
+/** Distance as a fraction of the displayed picture's shorter side. */
+internal fun brushPointDistance(
+    first: MaskPoint, second: MaskPoint, width: Float, height: Float
+): Float {
+    val shortSide = min(width, height)
+    if (shortSide <= 0f) return Float.POSITIVE_INFINITY
+    return hypot((second.x - first.x) * width, (second.y - first.y) * height) / shortSide
+}

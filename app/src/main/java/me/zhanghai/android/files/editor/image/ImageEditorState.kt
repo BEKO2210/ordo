@@ -45,9 +45,10 @@ class ImageEditorState(initial: EditRecipe = EditRecipe(emptyList())) {
     fun addLocal(operation: LocalAdjustmentOperation): Int {
         endChange()
         require(recipe.operations.count { it is LocalAdjustmentOperation } < MAX_LOCAL_ADJUSTMENTS)
-        requireSafeLimits(listOf(operation))
         val before = recipe
-        recipe = EditRecipe(recipe.operations + operation)
+        val operations = recipe.operations + operation
+        requireSafeLimits(operations)
+        recipe = EditRecipe(operations)
         undo += before
         redo.clear()
         return recipe.operations.lastIndex
@@ -55,10 +56,10 @@ class ImageEditorState(initial: EditRecipe = EditRecipe(emptyList())) {
 
     fun updateLocal(index: Int, operation: LocalAdjustmentOperation, final: Boolean = true) {
         require(recipe.operations.getOrNull(index) is LocalAdjustmentOperation)
-        requireSafeLimits(listOf(operation))
         val before = recipe
         val grouped = gestureStart != null
         val operations = recipe.operations.toMutableList().also { it[index] = operation }
+        requireSafeLimits(operations)
         recipe = EditRecipe(operations)
         if (!final && !grouped) gestureStart = before
         if (final && grouped) {

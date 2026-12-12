@@ -240,6 +240,9 @@ class LocalMaskOverlayView @JvmOverloads constructor(
     var brushSize = .15f
     var brushSoftness = .5f
     var brushErase = false
+    /** Maximum points allowed in this mask after accounting for every other brush mask in the recipe. */
+    var brushPointBudget = MAX_BRUSH_POINTS_TOTAL
+    var onBrushPointBudgetReached: (() -> Unit)? = null
     var onMaskChanged: ((Mask, Boolean) -> Unit)? = null
     var onPanZoom: ((scale: Float, focusX: Float, focusY: Float, dx: Float, dy: Float) -> Unit)? = null
 
@@ -262,6 +265,8 @@ class LocalMaskOverlayView @JvmOverloads constructor(
     private var multiTouch = false
     private var previousSpan = 0f
     private var previousFocus = PointF()
+    private var brushBlocked = false
+    private var budgetHintShown = false
     private val touchSlop = 10f * density
     private val handleRadius = 7f * density
 
@@ -383,6 +388,12 @@ class LocalMaskOverlayView @JvmOverloads constructor(
                 if (!bounds.contains(event.x, event.y)) return false
                 if (current is BrushMask) {
                     if (current.strokes.size >= MAX_BRUSH_STROKES) return false
+                    brushBlocked = current.pointCount() >= brushPointBudget
+                    budgetHintShown = false
+                    if (brushBlocked) {
+                        showBrushBudgetHint()
+                        return true
+                    }
                     workingPoints.clear(); workingPoints += fraction(event.x, event.y, bounds)
                 } else activeHandle = nearestHandle(event.x, event.y, current, bounds)
                 parent.requestDisallowInterceptTouchEvent(true)
@@ -407,8 +418,18 @@ class LocalMaskOverlayView @JvmOverloads constructor(
                 }
                 if (event.pointerCount != 1 || multiTouch) return true
                 if (current is BrushMask) {
+                    if (brushBlocked) return true
                     val next = fraction(event.x, event.y, bounds)
-                    if (workingPoints.lastOrNull() != next && workingPoints.size < MAX_BRUSH_POINTS) workingPoints += next
+                    val mayAdd = current.pointCount() + workingPoints.size < brushPointBudget &&
+                        workingPoints.size < MAX_BRUSH_POINTS
+                    if (!mayAdd) {
+                        showBrushBudgetHint()
+                    } else if (workingPoints.lastOrNull()?.let { previous ->
+                            brushPointDistance(previous, next, bounds.width(), bounds.height()) >=
+                                MIN_BRUSH_POINT_DISTANCE
+                        } != false) {
+                        workingPoints += next
+                    }
                     invalidate(); return true
                 }
                 if (activeHandle < 0) return true
@@ -476,6 +497,12 @@ class LocalMaskOverlayView @JvmOverloads constructor(
 
     private fun workingStroke(): BrushStroke? = workingPoints.takeIf { it.isNotEmpty() }?.let {
         BrushStroke(it.toList(), brushSize, brushSoftness, brushErase)
+    }
+    private fun showBrushBudgetHint() {
+        if (!budgetHintShown) {
+            budgetHintShown = true
+            onBrushPointBudgetReached?.invoke()
+        }
     }
     private fun bounds() = if (imageBounds.isEmpty) RectF(0f, 0f, width.toFloat(), height.toFloat()) else imageBounds
     private fun point(value: MaskPoint, bounds: RectF) = PointF(bounds.left + value.x * bounds.width(), bounds.top + value.y * bounds.height())

@@ -9,4 +9,5 @@
     <string name="image_recipe_batch_progress_title">正在应用图片设置</string><string name="image_recipe_batch_progress_format">%1$d/%2$d 张图片</string>
     <string name="image_recipe_batch_result_title">图片设置已应用</string><string name="image_recipe_batch_result_summary">完成 %1$d，跳过 %2$d，失败 %3$d</string>
     <string name="image_recipe_read_error">无法读取图片</string><string name="image_recipe_decode_error">无法解码图片</string>
+    <string name="image_editor_brush_point_budget_reached">已达到画笔笔画上限。</string>
 </resources>
