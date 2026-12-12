@@ -185,8 +185,22 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
             "Unsupported operation inside local adjustment"
         }
         local.adjustments.forEach(::requireSafeLocalAdjustment)
+        // One value of each kind per area; the editor merges repeated changes, so more is a crafted file.
+        require(local.adjustments.size <= MAX_ADJUSTMENTS_PER_LOCAL &&
+            local.adjustments.map { it::class }.distinct().size == local.adjustments.size) {
+            "Local adjustment repeats or holds too many values"
+        }
         requireSafeMask(local.mask)
     }
+    // Nested values count against the whole recipe's budget, and brush points across all masks are bounded together:
+    // the renderer may test every point for a pixel, so the total, not the per-stroke count, sets the worst case.
+    require(operations.size + localAdjustments.sumOf { it.adjustments.size } <= MAX_OPERATIONS) {
+        "Edit recipe has too many operations"
+    }
+    val brushPoints = localAdjustments.sumOf { local ->
+        (local.mask as? BrushMask)?.strokes?.sumOf { it.points.size } ?: 0
+    }
+    require(brushPoints <= MAX_BRUSH_POINTS_TOTAL) { "Brush masks have too many points" }
 }
 
 private fun requireSafeLocalAdjustment(operation: EditOperation) {
@@ -241,3 +255,5 @@ internal const val MAX_CURVE_POINTS = 32
 internal const val MAX_LOCAL_ADJUSTMENTS = 8
 internal const val MAX_BRUSH_STROKES = 200
 internal const val MAX_BRUSH_POINTS = 2000
+internal const val MAX_BRUSH_POINTS_TOTAL = 20_000
+internal const val MAX_ADJUSTMENTS_PER_LOCAL = 4
