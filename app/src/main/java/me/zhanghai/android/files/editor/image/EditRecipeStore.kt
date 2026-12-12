@@ -7,6 +7,7 @@ package me.zhanghai.android.files.editor.image
 
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
@@ -35,7 +36,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
     fun load(original: Path): LoadedRecipe? {
         val sidecar = sidecarFor(original)
         if (!Files.isRegularFile(sidecar)) return null
-        return EditRecipe.parse(String(Files.readAllBytes(sidecar), StandardCharsets.UTF_8))
+        return EditRecipe.parse(readRecipeFile(sidecar))
     }
 
     private fun hash(original: Path): String {
@@ -53,3 +54,25 @@ class EditRecipeStore(private val privateDirectory: Path) {
 
     companion object { const val SUFFIX = ".ordo-edit.json" }
 }
+
+/**
+ * A recipe file may come from anywhere (a shared folder, another app): read it only when it is a small regular file and
+ * not a link. Real recipes are a few kilobytes; 64 operations stay far below the limit.
+ */
+fun readRecipeFile(sidecar: Path): String {
+    // One open without following links, and a bounded read: the file cannot grow or turn into a link after a check.
+    val bytes = Files.newInputStream(sidecar, LinkOption.NOFOLLOW_LINKS).use { input ->
+        val buffer = java.io.ByteArrayOutputStream()
+        val chunk = ByteArray(8192)
+        while (true) {
+            val read = input.read(chunk)
+            if (read < 0) break
+            buffer.write(chunk, 0, read)
+            require(buffer.size() <= MAX_RECIPE_FILE_BYTES) { "Edit recipe file too large" }
+        }
+        buffer.toByteArray()
+    }
+    return String(bytes, StandardCharsets.UTF_8)
+}
+
+const val MAX_RECIPE_FILE_BYTES = 256L * 1024

@@ -12,7 +12,7 @@ Zuschneiden legt Rahmen und Drittelraster auf die tatsächlich angezeigte Bildfl
 
 Die Vorschau wird nach 30 ms Entprellung auf einem Hintergrund-Dispatcher in Bildschirmgröße gerendert; ein neuer Stand bricht den alten ab. Gedrückthalten auf dem Bild zeigt das Original. Rückgängig und Wiederholen arbeiten pro bewusster Änderung, sodass viele Werte einer Skalenbewegung ein Schritt bleiben. „Alles zurücksetzen“ entfernt alle Änderungen.
 
-„Speichern“ schreibt nur das Rezept. „Als Kopie exportieren“ rendert kachelweise und abbrechbar in voller Größe als `<name>-bearbeitet.jpg`, bei PNG als `<name>-bearbeitet.png`, neben das Original. Der Betrachter rendert ein gespeichertes Rezept in seiner angeforderten Größe, zeigt „Bearbeitet“ und zeigt beim Gedrückthalten das Original. Galerie-Vorschaubilder bleiben in diesem Schritt unverändert.
+„Speichern“ schreibt nur das Rezept. „Als Kopie exportieren“ rendert kachelweise und abbrechbar in voller Größe als `<name>-bearbeitet.jpg`, bei PNG als `<name>-bearbeitet.png`, neben das Original. Der Betrachter rendert ein gespeichertes Rezept in seiner angeforderten Größe, zeigt „Bearbeitet“ und zeigt beim Gedrückthalten das Original. Dateiliste und Galerie wenden das Rezept ebenfalls auf ihre Vorschaubilder an; Galerie-Kacheln mit einem gespeicherten Rezept tragen ein kompaktes „Bearbeitet“-Symbol.
 
 ## Rezept und Ablage
 
