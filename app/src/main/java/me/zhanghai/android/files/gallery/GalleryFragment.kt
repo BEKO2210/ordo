@@ -128,7 +128,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         )
         binding.recyclerView.doOnLayout { recyclerView ->
             val widthDp = (recyclerView.width / recyclerView.resources.displayMetrics.density).toInt()
-            val columns = if (recyclerView.adapter === adapter) {
+            val columns = if (binding.recyclerView.adapter === adapter) {
                 galleryColumns(widthDp)
             } else {
                 albumColumns(widthDp)
