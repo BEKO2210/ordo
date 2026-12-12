@@ -7,6 +7,7 @@ package me.zhanghai.android.files.editor.image
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -38,8 +39,11 @@ data class ImageEditorUiState(
     val exportProgress: Float? = null,
     val exportedFile: File? = null,
     val error: Boolean = false,
-    val unknownOperations: Boolean = false
+    val unknownOperations: Boolean = false,
+    val looks: List<LookPreview> = emptyList()
 )
+
+data class LookPreview(val lutId: String, val key: String?, val title: String, val bitmap: Bitmap?)
 
 class ImageEditorViewModel(application: Application) : AndroidViewModel(application) {
     private val mutableUiState = MutableStateFlow(ImageEditorUiState())
@@ -47,11 +51,14 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
 
     private lateinit var sourceFile: File
     private lateinit var store: EditRecipeStore
+    private lateinit var lutStore: LutStore
     private lateinit var editor: ImageEditorState
     private lateinit var sourcePreview: Bitmap
     private var previewEdge = 0
     private var renderJob: Job? = null
     private var exportJob: Job? = null
+    private var looksJob: Job? = null
+    private var looks: List<LookPreview> = emptyList()
     private var cropping = false
 
     fun initialize(file: File, previewEdge: Int) {
@@ -60,12 +67,26 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         this.previewEdge = previewEdge
         sourceFile = file
         store = EditRecipeStore(File(getApplication<Application>().noBackupFilesDir, "image-edit-recipes").toPath())
+        lutStore = LutStore(File(getApplication<Application>().noBackupFilesDir, "image-edit-luts"))
         viewModelScope.launch {
             try {
                 val loaded = withContext(Dispatchers.IO) {
                     val loadedRecipe = store.load(file.toPath())
-                    Triple(decodeOriented(file, previewEdge), loadedRecipe?.recipe ?: EditRecipe(emptyList()),
-                        loadedRecipe?.unknownOperationTypes?.isNotEmpty() == true)
+                    val builtIns = lutStore.ensureBuiltInLooks()
+                    val recipe = loadedRecipe?.recipe ?: EditRecipe(emptyList())
+                    looks = builtIns.map { LookPreview(it.lutId, it.key, it.key, null) }
+                    recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.let { operation ->
+                        if (looks.none { it.lutId == operation.lutId }) {
+                            lutStore.resolve(operation.lutId)?.let { lut ->
+                                looks = looks + LookPreview(operation.lutId, null,
+                                    lut.title?.takeIf(String::isNotBlank) ?: operation.lutId.take(12), null)
+                            }
+                        }
+                    }
+                    val missingLut = recipe.operations.filterIsInstance<LutOperation>()
+                        .any { !lutStore.contains(it.lutId) }
+                    Triple(decodeOriented(file, previewEdge), recipe,
+                        loadedRecipe?.unknownOperationTypes?.isNotEmpty() == true || missingLut)
                 }
                 sourcePreview = loaded.first
                 editor = ImageEditorState(loaded.second)
@@ -104,6 +125,48 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     fun redo() { if (editor.redo()) publishAndRender() }
     fun reset() { editor.reset(); publishAndRender() }
 
+    fun prepareLookPreviews() {
+        if (!::editor.isInitialized) return
+        looksJob?.cancel()
+        looksJob = viewModelScope.launch {
+            val baseRecipe = EditRecipe(editor.recipe.operations.filterNot { it is LutOperation })
+            val dimensions = RecipeRenderer.outputSize(ImageSize(sourcePreview.width, sourcePreview.height), baseRecipe)
+            val size = fitInside(dimensions.width, dimensions.height, LOOK_PREVIEW_EDGE)
+            val rendered = withContext(Dispatchers.Default) {
+                looks.map { look ->
+                    val recipe = EditRecipe(baseRecipe.operations + LutOperation(look.lutId, 1f))
+                    val bitmap = BitmapRecipeRenderer.render(sourcePreview, recipe,
+                        ImageSize(size.first, size.second), lutResolver = lutStore)
+                    look.copy(bitmap = bitmap)
+                }
+            }
+            looks = rendered
+            mutableUiState.value = mutableUiState.value.copy(looks = rendered)
+        }
+    }
+
+    fun importLut(uri: Uri, displayName: String, onComplete: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            val imported = withContext(Dispatchers.IO) {
+                runCatching {
+                    require(displayName.endsWith(".cube", ignoreCase = true))
+                    val input = requireNotNull(getApplication<Application>().contentResolver.openInputStream(uri))
+                    val id = lutStore.import(input)
+                    val title = lutStore.resolve(id)?.title?.takeIf(String::isNotBlank)
+                        ?: displayName.substringBeforeLast('.')
+                    LookPreview(id, null, title, null)
+                }
+            }
+            imported.onSuccess { look ->
+                looks = looks.filterNot { it.lutId == look.lutId } + look
+                editor.set(LutOperation(look.lutId, 1f))
+                publishAndRender()
+                prepareLookPreviews()
+            }
+            onComplete(imported.isSuccess)
+        }
+    }
+
     fun save(onComplete: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             val success = withContext(Dispatchers.IO) { runCatching { store.save(sourceFile.toPath(), editor.recipe) }.isSuccess }
@@ -128,7 +191,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                     BitmapRecipeRenderer.export(
                         bitmap, editor.recipe, sourceFile, output, format, sourceIsOriented = true,
                         shouldCancel = { !exportContext.isActive },
-                        onProgress = { progress -> mutableUiState.value = mutableUiState.value.copy(exportProgress = progress) }
+                        onProgress = { progress -> mutableUiState.value = mutableUiState.value.copy(exportProgress = progress) },
+                        lutResolver = lutStore,
+                        onMissingLut = { mutableUiState.value = mutableUiState.value.copy(unknownOperations = true) }
                     )
                 } finally {
                     bitmap.recycle()
@@ -167,7 +232,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 withContext(Dispatchers.Default) {
                     val renderContext = kotlin.coroutines.coroutineContext
                     BitmapRecipeRenderer.render(sourcePreview, recipe, ImageSize(size.first, size.second),
-                        shouldCancel = { !renderContext.isActive })
+                        shouldCancel = { !renderContext.isActive }, lutResolver = lutStore,
+                        onMissingLut = { mutableUiState.value = mutableUiState.value.copy(unknownOperations = true) })
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -187,7 +253,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     ) = mutableUiState.value.copy(
         preview = preview, originalPreview = originalPreview, recipe = editor.recipe,
         dirty = editor.isDirty, canUndo = editor.canUndo, canRedo = editor.canRedo,
-        loading = preview == null, error = false, unknownOperations = unknown
+        loading = preview == null, error = false, unknownOperations = unknown, looks = looks
     )
 }
 
@@ -217,3 +283,4 @@ private fun File.readHeader(): ByteArray = inputStream().buffered().use { input 
 
 private const val EXPORT_EDGE_CAP = 4096
 private const val PREVIEW_DEBOUNCE_MILLIS = 30L
+private const val LOOK_PREVIEW_EDGE = 96

@@ -82,6 +82,7 @@ private fun EditOperation.isNeutral(): Boolean = when (this) {
     is CurvesOperation -> master == IDENTITY_CURVE && red == IDENTITY_CURVE && green == IDENTITY_CURVE && blue == IDENTITY_CURVE
     is HslOperation -> ranges.all { it == HslAdjustment() }
     is VibranceSaturationOperation -> vibrance == 0f && saturation == 0f
+    is LutOperation -> strength == 0f
     is RotateOperation -> quarterTurns % 4 == 0 && angleDegrees == 0f
     is FlipOperation -> !horizontal && !vertical
     is CropOperation, is UnknownOperation -> false

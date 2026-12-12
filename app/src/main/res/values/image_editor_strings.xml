@@ -7,6 +7,16 @@
     <string name="image_editor_color">Color</string>
     <string name="image_editor_curves">Curves</string>
     <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Looks</string>
+    <string name="image_editor_strength">Strength</string>
+    <string name="image_editor_import_lut">+ Import</string>
+    <string name="image_editor_lut_import_error">This .cube look could not be imported.</string>
+    <string name="image_editor_look_warm">Warm</string>
+    <string name="image_editor_look_cool">Cool</string>
+    <string name="image_editor_look_faded">Faded</string>
+    <string name="image_editor_look_contrast">Contrast+</string>
+    <string name="image_editor_look_mono">Black &amp; white</string>
+    <string name="image_editor_look_film">Film</string>
     <string name="image_editor_exposure">Exposure</string>
     <string name="image_editor_contrast">Contrast</string>
     <string name="image_editor_levels">Levels</string>

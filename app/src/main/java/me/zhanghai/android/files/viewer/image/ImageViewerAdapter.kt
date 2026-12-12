@@ -43,6 +43,7 @@ import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageSize
+import me.zhanghai.android.files.editor.image.LutStore
 import me.zhanghai.android.files.coil.FallbackImageFormat
 import me.zhanghai.android.files.coil.probeFallbackImageFormat
 import me.zhanghai.android.files.databinding.ImageViewerItemBinding
@@ -197,7 +198,8 @@ class ImageViewerAdapter(
                     ImageSize(
                         max(1, (source.width * minOf(1f, EDITED_PREVIEW_EDGE.toFloat() / max(source.width, source.height))).roundToInt()),
                         max(1, (source.height * minOf(1f, EDITED_PREVIEW_EDGE.toFloat() / max(source.width, source.height))).roundToInt())
-                    )
+                    ),
+                    lutResolver = LutStore(File(binding.root.context.noBackupFilesDir, "image-edit-luts"))
                 )
             } finally { source.recycle() }
         } } catch (e: CancellationException) {

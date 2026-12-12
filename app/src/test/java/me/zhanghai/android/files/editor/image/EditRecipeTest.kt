@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.editor.image
 
 import org.json.JSONObject
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -35,7 +36,7 @@ class EditRecipeTest {
             LevelsOperation(listOf(0f, 0.1f, 0.2f), listOf(1f, 0.9f, 0.8f), listOf(1f, 1.1f, 0.9f)),
             CurvesOperation(master = listOf(CurvePoint(0f, 0f), CurvePoint(0.5f, 0.6f), CurvePoint(1f, 1f))),
             HslOperation(List(8) { HslAdjustment(it.toFloat(), it / 100f, -it / 200f) }),
-            VibranceSaturationOperation(0.2f, -0.1f)
+            VibranceSaturationOperation(0.2f, -0.1f), LutOperation("a".repeat(64), .75f)
         ))
         val saved = recipe.toJson()
         val loaded = EditRecipe.parse(saved)
@@ -63,6 +64,19 @@ class EditRecipeTest {
         val identity = "[[0,0],[1,1]]"
         val curves = """{"type":"curves","master":[$points],"red":$identity,"green":$identity,"blue":$identity}"""
         assertThrows(IllegalArgumentException::class.java) { EditRecipe.parse(recipe(listOf(curves))) }
+        val lut = """{"type":"lut","lut_id":"${"a".repeat(64)}","strength":1}"""
+        assertThrows(IllegalArgumentException::class.java) { EditRecipe.parse(recipe(listOf(lut, lut))) }
+    }
+
+    @Test
+    fun unknownLutRendersAsIdentityAndIsReported() {
+        val input = PixelBuffer(1, 1, floatArrayOf(.1f, .2f, .3f, 1f))
+        val id = "b".repeat(64)
+        val missing = mutableListOf<String>()
+        val rendered = RecipeRenderer.render(input, EditRecipe(listOf(LutOperation(id, 1f))),
+            lutResolver = LutResolver { null }, onMissingLut = missing::add)
+        assertArrayEquals(input.pixels, rendered.pixels, 0f)
+        assertEquals(listOf(id), missing)
     }
 
     @Test

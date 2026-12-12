@@ -16,6 +16,7 @@ import me.zhanghai.android.files.app.NotificationIds
 import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.LutStore
 import me.zhanghai.android.files.editor.image.ImageExportFormat
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.RecipeBatchStore
@@ -103,7 +104,9 @@ class EditRecipeBatchJob(
                 BitmapRecipeRenderer.export(
                     bitmap, recipe, file, output, format,
                     shouldCancel = { Thread.currentThread().isInterrupted },
-                    onProgress = onExportProgress
+                    onProgress = onExportProgress,
+                    // A pasted look must reach the exported copy too.
+                    lutResolver = LutStore(File(service.noBackupFilesDir, "image-edit-luts"))
                 )
             } finally {
                 bitmap.recycle()

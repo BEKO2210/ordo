@@ -1,5 +1,5 @@
 appId: com.beko2210.ordo.dev
-name: Image editor saves a light adjustment, marks the viewer, then resets it
+name: Image editor saves light and built-in look adjustments, marks the viewer, then resets it
 ---
 - runFlow: sub/open-e2e.yaml
 - tapOn:
@@ -15,6 +15,10 @@ name: Image editor saves a light adjustment, marks the viewer, then resets it
     commands:
       - tapOn:
           id: "plus"
+- tapOn: "Looks|滤镜|濾鏡"
+- assertVisible: "Warm|暖色"
+- tapOn: "Warm|暖色"
+- assertVisible: "+ Importieren|\\+ Import|\\+ 导入|\\+ 匯入"
 - tapOn: "Speichern|Save"
 - assertVisible: "Bearbeitet|Edited"
 - tapOn: "Weitere Optionen|More options"
