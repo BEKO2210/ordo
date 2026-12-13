@@ -71,7 +71,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     private var lookPreviewsActive = false
     private var cropping = false
 
-    fun initialize(file: File, previewEdge: Int) {
+    fun initialize(file: File, previewEdge: Int, draftJson: String? = null) {
         if (::sourceFile.isInitialized) return
         require(previewEdge > 0)
         this.previewEdge = previewEdge
@@ -102,7 +102,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 val sourceAnalysis = withContext(Dispatchers.Default) { analyzePreview(sourcePreview) }
                 originalHistogram = sourceAnalysis.histogram
                 originalClippingOverlay = sourceAnalysis.clippingOverlay
-                editor = ImageEditorState(loaded.second)
+                // Unsaved edits that survived process death (see draftJson) replace the saved recipe but keep it as the baseline.
+                val draft = draftJson?.let { runCatching { EditRecipe.parse(it).recipe }.getOrNull() }
+                editor = if (draft != null) ImageEditorState(draft, loaded.second) else ImageEditorState(loaded.second)
                 if (editor.recipe.operations.isEmpty()) {
                     mutableUiState.value = snapshot(
                         sourcePreview, sourcePreview, loaded.third, sourceAnalysis
@@ -254,6 +256,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             onComplete(imported.isSuccess)
         }
     }
+
+    /** The unsaved recipe for the fragment's saved state; null when nothing is unsaved. */
+    fun draftJson(): String? = if (::editor.isInitialized && editor.isDirty) editor.recipe.toJson() else null
 
     fun save(onComplete: (Boolean) -> Unit = {}) {
         viewModelScope.launch {

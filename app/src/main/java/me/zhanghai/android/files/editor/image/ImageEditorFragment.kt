@@ -102,11 +102,17 @@ class ImageEditorFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View =
         ImageEditorFragmentBinding.inflate(inflater, container, false).also { binding = it }.root
 
+    // Backgrounded editors get killed: keep unsaved edits so that they are back on return (the saved sidecar is untouched).
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        model.draftJson()?.let { outState.putString(STATE_DRAFT, it) }
+    }
+
     override fun onViewCreated(view: View, state: Bundle?) {
         val source = File(requireArguments().getString(ARG_PATH)!!)
         applyPanelPosition()
         binding.previewContainer.doOnLayout { preview ->
-            model.initialize(source, maxOf(1, preview.width, preview.height))
+            model.initialize(source, maxOf(1, preview.width, preview.height), state?.getString(STATE_DRAFT))
         }
         // No visible title: it would be cut short between the actions on phones; TalkBack still reads the window title.
         requireActivity().title = getString(R.string.image_editor_title)
@@ -1613,6 +1619,7 @@ class ImageEditorFragment : Fragment() {
 
     companion object {
         private const val ARG_PATH = "path"
+        private const val STATE_DRAFT = "draft_recipe"
         private const val KEY_PANEL_BOTTOM = "image_editor_panel_bottom"
         private const val NO_LOOK_TAG = "no-look"
         private const val IMPORT_LOOK_TAG = "import-look"
