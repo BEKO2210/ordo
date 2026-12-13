@@ -36,6 +36,7 @@
     <string name="image_editor_flip">Spiegeln</string>
     <string name="image_editor_free">Frei</string>
     <string name="image_editor_original">Original</string>
+    <string name="image_editor_compare">Vorher und nachher</string>
     <string name="image_editor_edited">Bearbeitet</string>
     <string name="image_editor_undo">Rückgängig</string>
     <string name="image_editor_redo">Wiederholen</string>

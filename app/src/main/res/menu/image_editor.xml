@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/action_compare" android:icon="@drawable/image_editor_compare_icon_24dp" android:title="@string/image_editor_compare" android:checkable="true" app:showAsAction="always" />
     <item android:id="@+id/action_undo" android:icon="@drawable/image_editor_undo_24dp" android:title="@string/image_editor_undo" app:showAsAction="always" />
     <item android:id="@+id/action_redo" android:icon="@drawable/image_editor_redo_24dp" android:title="@string/image_editor_redo" app:showAsAction="always" />
     <item android:id="@+id/action_save" android:title="@string/save" app:showAsAction="always|withText" />

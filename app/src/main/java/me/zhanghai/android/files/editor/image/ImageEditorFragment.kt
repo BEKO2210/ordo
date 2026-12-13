@@ -119,6 +119,7 @@ class ImageEditorFragment : Fragment() {
         }
         binding.toolbar.setOnMenuItemClickListener {
             when (it.itemId) {
+                R.id.action_compare -> setShowingOriginal(!showingOriginal)
                 R.id.action_undo -> model.undo()
                 R.id.action_redo -> model.redo()
                 R.id.action_save -> saveAndLeave()
@@ -1413,27 +1414,37 @@ class ImageEditorFragment : Fragment() {
         String.format("%.0f", value) + if (Locale.getDefault().language == "de") "\u202F%" else "%"
 
     private fun configureOriginalHold() {
-        val show = Runnable {
-            showingOriginal = true
-            binding.preview.setImageBitmap(model.uiState.value.originalPreview)
-            binding.preview.contentDescription = getString(R.string.image_editor_original)
-            updateCropBounds()
-        }
+        val show = Runnable { setShowingOriginal(true) }
         binding.previewContainer.setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> binding.previewContainer.postDelayed(show, 250)
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     binding.previewContainer.removeCallbacks(show)
-                    if (showingOriginal) {
-                        showingOriginal = false
-                        binding.preview.setImageBitmap(model.uiState.value.preview)
-                        binding.preview.contentDescription = getString(R.string.image_editor_edited)
-                        updateCropBounds()
-                    }
+                    if (showingOriginal) setShowingOriginal(false)
                 }
             }
             true
         }
+    }
+
+    /**
+     * Before/after: the toolbar button switches to the original and back (the press on the picture shows it while
+     * held); the button is tinted in the accent while the original is up, so it never looks like a lost edit.
+     */
+    private fun setShowingOriginal(original: Boolean) {
+        showingOriginal = original
+        val state = model.uiState.value
+        binding.preview.setImageBitmap(if (original) state.originalPreview else state.preview)
+        binding.preview.contentDescription = getString(
+            if (original) R.string.image_editor_original else R.string.image_editor_edited
+        )
+        binding.toolbar.menu.findItem(R.id.action_compare)?.let { item ->
+            item.isChecked = original
+            androidx.core.view.MenuItemCompat.setIconTintList(item, if (original) {
+                ColorStateList.valueOf(themedColor(androidx.appcompat.R.attr.colorPrimary, android.R.attr.colorPrimary))
+            } else null)
+        }
+        updateCropBounds()
     }
 
     private fun render(state: ImageEditorUiState) {
@@ -1444,6 +1455,9 @@ class ImageEditorFragment : Fragment() {
         cropOverlay.isVisible = tool == Tool.CROP && state.preview != null
         localOverlay.isVisible = (tool == Tool.LOCAL || tool == Tool.HEAL) && state.preview != null
         binding.loading.isVisible = state.loading
+        // Nothing to compare before the first change.
+        binding.toolbar.menu.findItem(R.id.action_compare)?.isEnabled = state.recipe.operations.isNotEmpty()
+        if (showingOriginal && state.recipe.operations.isEmpty()) setShowingOriginal(false)
         binding.toolbar.menu.findItem(R.id.action_undo)?.isEnabled = state.canUndo
         binding.toolbar.menu.findItem(R.id.action_redo)?.isEnabled = state.canRedo
         binding.toolbar.menu.findItem(R.id.action_copy_image_settings)?.isVisible =
