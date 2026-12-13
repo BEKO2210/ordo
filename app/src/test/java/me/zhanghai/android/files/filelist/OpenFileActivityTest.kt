@@ -3,8 +3,11 @@ package me.zhanghai.android.files.filelist
 
 import java.io.File
 import java.nio.file.Files
+import me.zhanghai.android.files.trash.Trash
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -24,5 +27,15 @@ class OpenFileActivityTest {
         assertEquals(plain.canonicalPath, sharedFileCanonical(plain.path, inShared))
         assertNull(sharedFileCanonical("${shared.path}/../secret/prefs.xml", inShared))
         assertNull(sharedFileCanonical("${shared.path}/a\u0000b", inShared))
+    }
+
+    @Test fun messengerMediaIsRecognisedButPrivateFoldersAreNot() {
+        assertTrue(Trash.isSharedMedia("/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media/a.jpg"))
+        assertTrue(Trash.isSharedMedia("/storage/1234-ABCD/Android/Media/x/a.jpg"))
+        assertFalse(Trash.isSharedMedia("/storage/emulated/0/DCIM/Camera/a.jpg"))
+        assertFalse(Trash.isSharedMedia("/storage/emulated/0/Android/data/com.whatsapp/files/a.jpg"))
+        assertFalse(Trash.isSharedMedia("/data/data/com.beko2210.ordo/files/Android/media/a.jpg"))
+        // The trash rule itself stays closed for Android/media.
+        assertNull(Trash.rootOf("/storage/emulated/0/Android/media/com.whatsapp/a.jpg"))
     }
 }
