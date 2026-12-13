@@ -140,7 +140,9 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         (MAX_HEAL_GRID_LONG_SIDE / sqrt(operation.strokes.size.coerceAtLeast(1).toDouble())).toInt()
     )
     private val bounds = operation.strokes.map(::strokeBounds)
-    private val strokes = operation.strokes.mapIndexed { index, stroke ->
+    private val strokes = cachedStrokes(operation) { prepareStrokes(operation) }
+
+    private fun prepareStrokes(operation: HealOperation) = operation.strokes.mapIndexed { index, stroke ->
         val mask = BrushMask(listOf(stroke)).prepare(size.width, size.height, strokeGridLongSide)
         val geometry = StrokeGeometry(stroke, size)
         val ring = ringSamples(geometry, mask)
@@ -182,6 +184,33 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
             inpaint
         )
     }
+
+    /**
+     * The prepared strokes (source search, correction fields, inpainting) are the expensive part and depend only on
+     * the operation, the size and the picture beneath, so the live preview keeps them across renders instead of
+     * repeating the work for every adjustment step. The picture is identified by a handful of sampled pixels.
+     */
+    private fun cachedStrokes(operation: HealOperation, prepare: () -> List<PreparedHealStroke>): List<PreparedHealStroke> {
+        val key = HealCacheKey(operation, size, fingerprint())
+        synchronized(healCache) { healCache[key]?.let { return it } }
+        val prepared = prepare()
+        synchronized(healCache) { healCache[key] = prepared }
+        return prepared
+    }
+
+    private fun fingerprint(): Long {
+        val pixel = FloatArray(4)
+        var hash = -3750763034362895579L
+        for (row in 0 until FINGERPRINT_GRID) for (column in 0 until FINGERPRINT_GRID) {
+            previous.read(
+                (size.width - 1) * (column + .5) / FINGERPRINT_GRID, (size.height - 1) * (row + .5) / FINGERPRINT_GRID, pixel
+            )
+            for (channel in 0..2) hash = (hash xor pixel[channel].toBits().toLong()) * 1099511628211L
+        }
+        return hash
+    }
+
+    private data class HealCacheKey(val operation: HealOperation, val size: ImageSize, val fingerprint: Long)
 
     override fun read(x: Double, y: Double, destination: FloatArray) {
         previous.read(x, y, sourcePixel)
@@ -900,6 +929,12 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
     }
 
     private companion object {
+        const val HEAL_CACHE_ENTRIES = 2
+        const val FINGERPRINT_GRID = 8
+        val healCache = object : LinkedHashMap<HealCacheKey, List<PreparedHealStroke>>(4, .75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<HealCacheKey, List<PreparedHealStroke>>) =
+                size > HEAL_CACHE_ENTRIES
+        }
         const val HEAL_DIRECTIONS = 32
         val HEAL_DISTANCE_MULTIPLIERS = FloatArray(9) { 1f + it * .25f }
         const val HEAL_REFINED_CANDIDATES = 3
