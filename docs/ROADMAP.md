@@ -220,6 +220,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#400 Tablet layout: home grid, settings column, empty trash](https://github.com/BEKO2210/ordo/pull/400)
 - [\#399 Picture editor: live histogram with clipping warning and one\-tap Auto](https://github.com/BEKO2210/ordo/pull/399)
 - [\#398 Design council fixes: editor side panel default, analysis rows, StrictMode and monkey crash](https://github.com/BEKO2210/ordo/pull/398)
 - [\#397 feat: Vorher/Nachher\-Knopf im Bildeditor \(\#386\)](https://github.com/BEKO2210/ordo/pull/397)
