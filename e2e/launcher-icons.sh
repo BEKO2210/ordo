@@ -60,10 +60,12 @@ set_alias disable
 check "the icon is off before the switch is used" wait_alias off
 open_page
 check "the page lists Ordo Musik" ui has "$MUSIC"
+# Ordo Bilder ships with 1.1.0: a switch of its own now, no longer under "Coming soon".
+check "the page lists Ordo Bilder" ui has "Ordo Bilder|Ordo Images"
 check "the Ordo Musik switch starts off" not ui checked "$MUSIC"
 # The apps still to come sit at the end of the page, under "Coming soon".
 # A landscape phone needs more than three swipes to get there (A15, 25.11.2026): scrolled to, not swiped blind.
-for app in "Bilder|Images" "PDF" "Notizen|Notes"; do
+for app in "PDF" "Notizen|Notes"; do
     check "$app is listed" scroll_to "$app"
 done
 check "the apps still to come are grouped" ui has "Bald verfügbar|Coming soon"
