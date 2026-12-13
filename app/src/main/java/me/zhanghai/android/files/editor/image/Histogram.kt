@@ -45,28 +45,43 @@ fun histogramOf(pixels: IntArray, step: Int): Histogram {
     return Histogram(luminance, red, green, blue, count)
 }
 
-/** Conservative automatic light correction based only on the unedited image histogram. */
+/**
+ * Conservative automatic light correction based only on the unedited image histogram (#370, reviewed with DeepSeek
+ * and Gemini 14.12.2026). A well exposed photo stays almost untouched: every value has a dead zone, the ranges are
+ * narrow, and the exposure target moves with the scene, so snow stays bright and a night stays dark.
+ */
 fun autoAdjust(histogram: Histogram): List<EditOperation> {
     if (histogram.pixelCount == 0) return emptyList()
-    val medianSrgb = percentile(histogram, .5f).coerceAtLeast(1) / 255f
-    val medianLinear = if (medianSrgb <= .04045f) medianSrgb / 12.92f
-        else ((medianSrgb + .055f) / 1.055f).pow(2.4f)
-    val exposure = (ln(.18f / medianLinear) / ln(2f)).coerceIn(-1.5f, 1.5f)
-
-    val low = percentile(histogram, .001f) / 255f
-    val high = percentile(histogram, .999f) / 255f
-    val black = ((.02f - low) / .12f).coerceIn(-.35f, .35f)
-    val white = ((.98f - high) / .12f).coerceIn(-.35f, .35f)
-    val shadows = ((.10f - percentile(histogram, .10f) / 255f) * .5f).coerceIn(-.2f, .2f)
-    val highlights = ((.90f - percentile(histogram, .90f) / 255f) * .5f).coerceIn(-.2f, .2f)
-    val range = (high - low).coerceAtLeast(.1f)
-    val contrast = (1f + ((.90f / range) - 1f) * .15f).coerceIn(.9f, 1.1f)
+    fun p(fraction: Float) = percentile(histogram, fraction) / 255f
+    // Trimmed mean of the middle 70 % in sRGB, then linearised: robust against a bright sky or a dark street.
+    val low15 = percentile(histogram, .15f); val high85 = percentile(histogram, .85f)
+    var sum = 0.0; var n = 0L
+    for (bin in low15..high85) { sum += bin.toDouble() * histogram.luminance[bin]; n += histogram.luminance[bin] }
+    val mean = (if (n > 0) sum / n else low15.toDouble()).toFloat().coerceAtLeast(1f) / 255f
+    val meanLinear = if (mean <= .04045f) mean / 12.92f else ((mean + .055f) / 1.055f).pow(2.4f)
+    // High-key (snow, documents) raises the target, low-key (night) lowers it.
+    val bright = histogram.luminance.sliceArray(230..255).sum().toFloat() / histogram.pixelCount
+    val dark = histogram.luminance.sliceArray(0..12).sum().toFloat() / histogram.pixelCount
+    val target = (.18f + .06f * bright - .04f * dark).coerceIn(.14f, .24f)
+    var exposure = deadZone((ln(target / meanLinear) / ln(2f)).coerceIn(-.8f, .8f), .2f)
+    val high995 = p(.995f)
+    if (high995 > .85f && exposure > 0f) exposure = exposure.coerceAtMost(.2f) // brightening would clip
+    val black = deadZone(((.015f - p(.005f)) / .15f).coerceIn(-.2f, .2f), .03f)
+    val white = deadZone(((.985f - high995) / .15f).coerceIn(-.2f, .2f), .03f)
+    val shadows = deadZone(((.12f - low15 / 255f) * .35f).coerceIn(-.15f, .15f), .03f)
+    val highlights = deadZone(((.88f - high85 / 255f) * .35f).coerceIn(-.15f, .15f), .03f)
+    val span = (p(.98f) - p(.02f)).coerceAtLeast(.25f)
+    val contrast = 1f + deadZone((1f + .10f * (.85f / span - 1f)).coerceIn(.94f, 1.06f) - 1f, .02f)
     return listOf(
         ExposureOperation(exposure),
         ToneOperation(highlights = highlights, shadows = shadows, whites = white, blacks = black),
         ContrastOperation(contrast)
     )
 }
+
+/** 0 inside ±[width], otherwise [value] moved towards 0 by [width], so a correction fades in instead of jumping. */
+internal fun deadZone(value: Float, width: Float): Float =
+    if (kotlin.math.abs(value) < width) 0f else value - kotlin.math.sign(value) * width
 
 private fun percentile(histogram: Histogram, fraction: Float): Int {
     val target = (histogram.pixelCount * fraction).toInt().coerceIn(0, histogram.pixelCount - 1)
