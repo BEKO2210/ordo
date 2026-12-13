@@ -37,7 +37,13 @@ summary_of() {
         $2 ~ /title$/ { found = 0; for (i = 1; i <= n; i++) if ($1 == w[i]) found = 1; next }
         found && $2 ~ /summary$/ { print $1; exit }'
 }
-row() { scroll_to "$1" 8 >/dev/null; }
+# The page keeps its scroll position between steps: look downwards, then back up from where it stands.
+row() {
+    local i
+    scroll_to "$1" 8 >/dev/null && return 0
+    for i in 1 2 3 4 5 6 7 8; do scroll_in down || break; done
+    scroll_to "$1" 8 >/dev/null
+}
 sw_on() { row "$1" && ui checked "$1"; }
 sw_set() {
     local is=off
@@ -150,5 +156,5 @@ check "the music folders are as before" test "$(summary_of "$MUSIC_FOLDERS")" = 
 row "$ICON_COLORS"; ui tap "$ICON_COLORS" >/dev/null
 check "the icon-colour row opens the Built-in apps page" eventually 6 eval 'on settings.SettingsActivity && ui has "$BUILT_IN"'
 back
-check "Back returns to the Ordo Music page" ui see "$COVER"
+check "Back returns to the Ordo Music page (its scroll position is kept)" eventually 6 row "$COVER"
 finish

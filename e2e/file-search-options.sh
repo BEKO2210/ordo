@@ -20,10 +20,13 @@ not() { ! "$@"; }
 menu_open() {
     local i
     for i in 1 2 3; do
-        ime_off
-        ui tap "$MORE" >/dev/null && ui wait "$CONTENT" 3 >/dev/null && return 0
+        # Not ime_off: its Back can collapse the search. The overflow is in the toolbar, also with the keyboard up;
+        # where the tap cannot find it, the menu key opens the same menu.
+        ui tap "$MORE" >/dev/null 2>&1 || a shell input keyevent KEYCODE_MENU
+        ui wait "$CONTENT" 3 >/dev/null 2>&1 && return 0
         sleep 1
     done
+    echo "menu_open: the search menu did not open; the screen:" >&2; ui texts | head -25 | sed 's/^/  /' >&2
     return 1
 }
 menu_close() { ui has "$CONTENT" && back; return 0; }
@@ -46,7 +49,6 @@ close_search() {
     local i
     for i in 1 2 3; do
         ui has search_src_text || return 0
-        ime_off
         ui tap "Minimieren|Collapse" >/dev/null 2>&1 || back
         sleep 1
     done
