@@ -26,16 +26,57 @@ class ImageEditorState(initial: EditRecipe = EditRecipe(emptyList())) {
     }
 
     fun set(operation: EditOperation) {
+        require(operation !is LocalAdjustmentOperation) { "Use local adjustment methods" }
         val before = recipe
         val key = operation.mergeKey()
         val operations = recipe.operations.toMutableList()
         val index = operations.indexOfLast { it.mergeKey() == key }
-        if (index >= 0) operations[index] = operation else operations += operation
+        if (index >= 0) operations[index] = operation else {
+            val firstLocal = operations.indexOfFirst { it is LocalAdjustmentOperation }
+            if (firstLocal >= 0) operations.add(firstLocal, operation) else operations += operation
+        }
         recipe = EditRecipe(operations.filterNot(EditOperation::isNeutral))
         if (gestureStart == null && recipe != before) {
             undo += before
             redo.clear()
         }
+    }
+
+    fun addLocal(operation: LocalAdjustmentOperation): Int {
+        endChange()
+        require(recipe.operations.count { it is LocalAdjustmentOperation } < MAX_LOCAL_ADJUSTMENTS)
+        val before = recipe
+        val operations = recipe.operations + operation
+        requireSafeLimits(operations)
+        recipe = EditRecipe(operations)
+        undo += before
+        redo.clear()
+        return recipe.operations.lastIndex
+    }
+
+    fun updateLocal(index: Int, operation: LocalAdjustmentOperation, final: Boolean = true) {
+        require(recipe.operations.getOrNull(index) is LocalAdjustmentOperation)
+        val before = recipe
+        val grouped = gestureStart != null
+        val operations = recipe.operations.toMutableList().also { it[index] = operation }
+        requireSafeLimits(operations)
+        recipe = EditRecipe(operations)
+        if (!final && !grouped) gestureStart = before
+        if (final && grouped) {
+            endChange()
+        } else if (final && recipe != before) {
+            undo += before
+            redo.clear()
+        }
+    }
+
+    fun removeLocal(index: Int) {
+        endChange()
+        require(recipe.operations.getOrNull(index) is LocalAdjustmentOperation)
+        val before = recipe
+        recipe = EditRecipe(recipe.operations.filterIndexed { operationIndex, _ -> operationIndex != index })
+        undo += before
+        redo.clear()
     }
 
     /** Removes the operation with [type], recording the removal as one undoable change. */
@@ -98,6 +139,7 @@ private fun EditOperation.isNeutral(): Boolean = when (this) {
     is HslOperation -> ranges.all { it == HslAdjustment() }
     is VibranceSaturationOperation -> vibrance == 0f && saturation == 0f
     is LutOperation -> strength == 0f
+    is LocalAdjustmentOperation -> false
     is RotateOperation -> quarterTurns % 4 == 0 && angleDegrees == 0f
     is FlipOperation -> !horizontal && !vertical
     is CropOperation, is UnknownOperation -> false

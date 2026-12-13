@@ -53,6 +53,42 @@ class ImageEditorStateTest {
         assertTrue(state.recipe.operations.last() is LutOperation)
     }
 
+    @Test fun localAddStrokeUpdateAndDeleteAreSeparateUndoSteps() {
+        val state = ImageEditorState()
+        val local = LocalAdjustmentOperation(BrushMask(), listOf(ExposureOperation(.5f)))
+        val index = state.addLocal(local)
+        val stroke = BrushStroke(listOf(MaskPoint(.2f, .3f), MaskPoint(.4f, .5f)), .1f, .5f)
+        state.updateLocal(index, local.copy(mask = BrushMask(listOf(stroke))))
+        state.removeLocal(index)
+        assertTrue(state.recipe.operations.isEmpty())
+        assertTrue(state.undo())
+        assertEquals(1, (state.recipe.operations[index] as LocalAdjustmentOperation)
+            .mask.let { it as BrushMask }.strokes.size)
+        assertTrue(state.undo())
+        assertTrue((state.recipe.operations[index] as LocalAdjustmentOperation)
+            .mask.let { it as BrushMask }.strokes.isEmpty())
+        assertTrue(state.undo())
+        assertTrue(state.recipe.operations.isEmpty())
+    }
+
+    @Test fun localGestureUpdatesMergeIntoOneUndoStep() {
+        val state = ImageEditorState()
+        val local = LocalAdjustmentOperation(
+            LinearGradientMask(MaskPoint(.2f, .5f), MaskPoint(.8f, .5f)),
+            listOf(ExposureOperation(.5f))
+        )
+        val index = state.addLocal(local)
+        state.beginChange()
+        state.updateLocal(index, local.copy(mask = LinearGradientMask(
+            MaskPoint(.3f, .5f), MaskPoint(.8f, .5f)
+        )), final = false)
+        state.updateLocal(index, local.copy(mask = LinearGradientMask(
+            MaskPoint(.4f, .5f), MaskPoint(.8f, .5f)
+        )), final = true)
+        assertTrue(state.undo())
+        assertEquals(local, state.recipe.operations[index])
+    }
+
     @Test fun lookPreviewBaseChangesForOtherEditsButNotLutStrength() {
         val exposure = ExposureOperation(0.5f)
         val lut = LutOperation("a".repeat(64), 0.8f)

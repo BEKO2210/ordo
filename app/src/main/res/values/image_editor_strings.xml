@@ -11,6 +11,7 @@
     <string name="image_editor_strength">Strength</string>
     <string name="image_editor_import_lut">Import</string>
     <string name="image_editor_lut_import_error">This .cube look could not be imported.</string>
+    <string name="image_editor_brush_point_budget_reached">No more brush strokes fit here.</string>
     <string name="image_editor_look_warm">Warm</string>
     <string name="image_editor_look_cool">Cool</string>
     <string name="image_editor_look_faded">Faded</string>

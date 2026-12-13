@@ -54,8 +54,37 @@ private fun EditOperation.toJsonObject(): JSONObject = when (this) {
     is HslOperation -> objectOf("type" to type, "ranges" to JSONArray().also { array -> ranges.forEach { array.put(objectOf("hue" to it.hueDegrees, "saturation" to it.saturation, "lightness" to it.lightness)) } })
     is VibranceSaturationOperation -> objectOf("type" to type, "vibrance" to vibrance, "saturation" to saturation)
     is LutOperation -> objectOf("type" to type, "lut_id" to lutId, "strength" to strength)
+    is LocalAdjustmentOperation -> objectOf(
+        "type" to type,
+        "adjustments" to JSONArray().also { array -> adjustments.forEach { array.put(it.toJsonObject()) } },
+        "mask" to mask.toJsonObject()
+    )
     is UnknownOperation -> JSONObject(canonicalJson)
 }
+
+private fun Mask.toJsonObject(): JSONObject = when (this) {
+    is LinearGradientMask -> objectOf(
+        "type" to "linear_gradient", "end" to end.toJson(), "start" to start.toJson()
+    )
+    is RadialGradientMask -> objectOf(
+        "type" to "radial_gradient", "center" to center.toJson(), "feather" to feather,
+        "invert" to invert, "radius_x" to radiusX, "radius_y" to radiusY,
+        "rotation_degrees" to rotationDegrees
+    )
+    is BrushMask -> objectOf(
+        "type" to "brush",
+        "strokes" to JSONArray().also { array -> strokes.forEach { stroke ->
+            array.put(objectOf(
+                "erase" to stroke.erase,
+                "points" to JSONArray().also { points -> stroke.points.forEach { points.put(it.toJson()) } },
+                "size" to stroke.size,
+                "softness" to stroke.softness
+            ))
+        } }
+    )
+}
+
+private fun MaskPoint.toJson() = JSONArray().put(x).put(y)
 
 private fun parseOperation(value: JSONObject): EditOperation = when (val type = value.getString("type")) {
     "crop" -> CropOperation(value.float("left"), value.float("top"), value.float("right"), value.float("bottom"))
@@ -69,7 +98,35 @@ private fun parseOperation(value: JSONObject): EditOperation = when (val type = 
     "hsl" -> HslOperation(value.getJSONArray("ranges").let { array -> List(array.length()) { index -> array.getJSONObject(index).let { HslAdjustment(it.float("hue"), it.float("saturation"), it.float("lightness")) } } })
     "vibrance_saturation" -> VibranceSaturationOperation(value.float("vibrance"), value.float("saturation"))
     "lut" -> LutOperation(value.getString("lut_id"), value.float("strength"))
+    "local_adjustment" -> LocalAdjustmentOperation(
+        parseMask(value.getJSONObject("mask")),
+        value.getJSONArray("adjustments").let { array ->
+            List(array.length()) { index -> parseOperation(array.getJSONObject(index)) }
+        }
+    )
     else -> UnknownOperation(type, canonicalJson(value))
+}
+
+private fun parseMask(value: JSONObject): Mask = when (val type = value.getString("type")) {
+    "linear_gradient" -> LinearGradientMask(
+        value.getJSONArray("start").maskPoint(), value.getJSONArray("end").maskPoint()
+    )
+    "radial_gradient" -> RadialGradientMask(
+        value.getJSONArray("center").maskPoint(), value.float("radius_x"), value.float("radius_y"),
+        value.optDouble("rotation_degrees", 0.0).toFloat(), value.float("feather"),
+        value.optBoolean("invert")
+    )
+    "brush" -> BrushMask(value.getJSONArray("strokes").let { strokes ->
+        List(strokes.length()) { index -> strokes.getJSONObject(index).let { stroke ->
+            BrushStroke(
+                stroke.getJSONArray("points").let { points ->
+                    List(points.length()) { points.getJSONArray(it).maskPoint() }
+                },
+                stroke.float("size"), stroke.float("softness"), stroke.optBoolean("erase")
+            )
+        } }
+    })
+    else -> throw IllegalArgumentException("Unknown local adjustment mask: $type")
 }
 
 private fun objectOf(vararg entries: Pair<String, Any?>) = JSONObject().also { objectValue -> entries.forEach { objectValue.put(it.first, it.second) } }
@@ -77,6 +134,10 @@ private fun JSONObject.float(name: String) = getDouble(name).toFloat()
 private fun JSONArray.floats() = List(length()) { getDouble(it).toFloat() }
 private fun List<CurvePoint>.toJson() = JSONArray().also { array -> forEach { array.put(JSONArray().put(it.x).put(it.y)) } }
 private fun JSONArray.points() = List(length()) { index -> getJSONArray(index).let { CurvePoint(it.getDouble(0).toFloat(), it.getDouble(1).toFloat()) } }
+private fun JSONArray.maskPoint(): MaskPoint {
+    require(length() == 2) { "Mask point must contain x and y" }
+    return MaskPoint(getDouble(0).toFloat(), getDouble(1).toFloat())
+}
 
 /** Canonicalizes unknown objects so their fields survive with deterministic ordering. */
 private fun canonicalJson(value: Any?): String = when (value) {
@@ -112,8 +173,87 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
         }
     }
     require(operations.count { it is LutOperation } <= 1) { "Edit recipe has more than one LUT" }
+    val localAdjustments = operations.filterIsInstance<LocalAdjustmentOperation>()
+    require(localAdjustments.size <= MAX_LOCAL_ADJUSTMENTS) { "Edit recipe has too many local adjustments" }
+    val firstLocal = operations.indexOfFirst { it is LocalAdjustmentOperation }
+    require(firstLocal < 0 || operations.drop(firstLocal + 1).none {
+        it is CropOperation || it is RotateOperation || it is FlipOperation
+    }) { "Local adjustments must follow picture geometry" }
+    localAdjustments.forEach { local ->
+        require(local.adjustments.isNotEmpty()) { "Local adjustment must contain an adjustment" }
+        require(local.adjustments.all(EditOperation::isLocalAdjustmentValue)) {
+            "Unsupported operation inside local adjustment"
+        }
+        local.adjustments.forEach(::requireSafeLocalAdjustment)
+        // One value of each kind per area; the editor merges repeated changes, so more is a crafted file.
+        require(local.adjustments.size <= MAX_ADJUSTMENTS_PER_LOCAL &&
+            local.adjustments.map { it::class }.distinct().size == local.adjustments.size) {
+            "Local adjustment repeats or holds too many values"
+        }
+        requireSafeMask(local.mask)
+    }
+    // Nested values count against the whole recipe's budget, and brush points across all masks are bounded together:
+    // the renderer may test every point for a pixel, so the total, not the per-stroke count, sets the worst case.
+    require(operations.size + localAdjustments.sumOf { it.adjustments.size } <= MAX_OPERATIONS) {
+        "Edit recipe has too many operations"
+    }
+    val brushPoints = localAdjustments.sumOf { local ->
+        (local.mask as? BrushMask)?.strokes?.sumOf { it.points.size } ?: 0
+    }
+    require(brushPoints <= MAX_BRUSH_POINTS_TOTAL) { "Brush masks have too many points" }
+}
+
+private fun requireSafeLocalAdjustment(operation: EditOperation) {
+    when (operation) {
+        is ExposureOperation -> require(operation.ev.isFinite() && operation.ev in -2f..2f)
+        is ContrastOperation -> require(operation.factor.isFinite() && operation.factor in .5f..1.5f)
+        is WhiteBalanceOperation -> require(
+            operation.temperature.isFinite() && operation.temperature in -1f..1f &&
+                operation.tint.isFinite() && operation.tint in -1f..1f
+        )
+        is VibranceSaturationOperation -> require(
+            operation.vibrance.isFinite() && operation.vibrance in -1f..1f &&
+                operation.saturation.isFinite() && operation.saturation in -1f..1f
+        )
+        else -> throw IllegalArgumentException("Unsupported local adjustment")
+    }
+}
+
+private fun requireSafeMask(mask: Mask) {
+    fun point(point: MaskPoint) = require(
+        point.x.isFinite() && point.y.isFinite() && point.x in 0f..1f && point.y in 0f..1f
+    ) { "Mask point out of range" }
+    when (mask) {
+        is LinearGradientMask -> {
+            point(mask.start); point(mask.end)
+            require(mask.start != mask.end) { "Linear gradient points must differ" }
+        }
+        is RadialGradientMask -> {
+            point(mask.center)
+            require(mask.radiusX.isFinite() && mask.radiusX > 0f && mask.radiusX <= 1f)
+            require(mask.radiusY.isFinite() && mask.radiusY > 0f && mask.radiusY <= 1f)
+            require(mask.rotationDegrees.isFinite() && abs(mask.rotationDegrees) <= 360f)
+            require(mask.feather.isFinite() && mask.feather in 0f..1f)
+        }
+        is BrushMask -> {
+            require(mask.strokes.size <= MAX_BRUSH_STROKES) { "Brush mask has too many strokes" }
+            mask.strokes.forEach { stroke ->
+                require(stroke.points.isNotEmpty() && stroke.points.size <= MAX_BRUSH_POINTS) {
+                    "Brush stroke has an invalid number of points"
+                }
+                stroke.points.forEach(::point)
+                require(stroke.size.isFinite() && stroke.size > 0f && stroke.size <= 1f)
+                require(stroke.softness.isFinite() && stroke.softness in 0f..1f)
+            }
+        }
+    }
 }
 
 internal const val MAX_OPERATIONS = 64
 internal const val MAX_FREE_ROTATIONS = 2
 internal const val MAX_CURVE_POINTS = 32
+internal const val MAX_LOCAL_ADJUSTMENTS = 8
+internal const val MAX_BRUSH_STROKES = 200
+internal const val MAX_BRUSH_POINTS = 2000
+internal const val MAX_BRUSH_POINTS_TOTAL = 20_000
+internal const val MAX_ADJUSTMENTS_PER_LOCAL = 4

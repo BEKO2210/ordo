@@ -11,7 +11,10 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PointF
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.util.AttributeSet
@@ -28,7 +31,10 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.shape.ShapeAppearanceModel
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.sin
 import me.zhanghai.android.files.util.getColorByAttr
 
 /** A fixed-width Looks item whose picture, outline and label are independent of button icon tinting. */
@@ -222,6 +228,296 @@ class CropOverlayView @JvmOverloads constructor(context: Context, attrs: Attribu
             b.left + crop.right * b.width(), b.top + crop.bottom * b.height()
         )
     }
+}
+
+/** Mask editor aligned to the actual displayed picture, including its letterbox. */
+class LocalMaskOverlayView @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : View(context, attrs) {
+    var mask: Mask? = null; set(value) { field = value; invalidate() }
+    var imageBounds = RectF(); set(value) { field = RectF(value); invalidate() }
+    var showMask = true; set(value) { field = value; invalidate() }
+    var brushSize = .15f
+    var brushSoftness = .5f
+    var brushErase = false
+    /** Maximum points allowed in this mask after accounting for every other brush mask in the recipe. */
+    var brushPointBudget = MAX_BRUSH_POINTS_TOTAL
+    var onBrushPointBudgetReached: (() -> Unit)? = null
+    var onMaskChanged: ((Mask, Boolean) -> Unit)? = null
+    var onPanZoom: ((scale: Float, focusX: Float, focusY: Float, dx: Float, dy: Float) -> Unit)? = null
+
+    private val density = resources.displayMetrics.density
+    private val overlayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = MASK_COLOR; style = Paint.Style.FILL; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+    }
+    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE; style = Paint.Style.STROKE; strokeWidth = 2f * density
+    }
+    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE; style = Paint.Style.FILL
+    }
+    private val workingPoints = mutableListOf<MaskPoint>()
+    private var activeHandle = -1
+    private var handleBlocked = false
+    private var handleStarted = false
+    private var downTime = 0L
+    private var down = PointF()
+    private var multiTouch = false
+    private var previousSpan = 0f
+    private var previousFocus = PointF()
+    private var brushBlocked = false
+    private var budgetHintShown = false
+    private val touchSlop = 10f * density
+    private val handleRadius = 7f * density
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val bounds = bounds()
+        val current = mask ?: return
+        if (showMask) {
+            canvas.save()
+            canvas.clipRect(bounds)
+            when (current) {
+                is LinearGradientMask -> drawLinearMask(canvas, current, bounds)
+                is RadialGradientMask -> drawRadialMask(canvas, current, bounds)
+                is BrushMask -> drawBrushMask(canvas, current, bounds)
+            }
+            canvas.restore()
+        }
+        when (current) {
+            is LinearGradientMask -> drawLineHandles(canvas, current, bounds)
+            is RadialGradientMask -> drawRadialHandles(canvas, current, bounds)
+            is BrushMask -> Unit
+        }
+    }
+
+    private fun drawLinearMask(canvas: Canvas, value: LinearGradientMask, bounds: RectF) {
+        val start = point(value.start, bounds); val end = point(value.end, bounds)
+        overlayPaint.shader = android.graphics.LinearGradient(
+            start.x, start.y, end.x, end.y, MASK_COLOR, Color.TRANSPARENT, Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(bounds, overlayPaint)
+        overlayPaint.shader = null
+    }
+
+    private fun drawRadialMask(canvas: Canvas, value: RadialGradientMask, bounds: RectF) {
+        val center = point(value.center, bounds)
+        val radiusX = value.radiusX * bounds.width()
+        val radiusY = value.radiusY * bounds.height()
+        canvas.save()
+        canvas.rotate(value.rotationDegrees, center.x, center.y)
+        canvas.scale(1f, radiusY / radiusX, center.x, center.y)
+        val inner = (1f - value.feather).coerceIn(0f, 1f)
+        val colors = if (value.invert) intArrayOf(Color.TRANSPARENT, Color.TRANSPARENT, MASK_COLOR)
+            else intArrayOf(MASK_COLOR, MASK_COLOR, Color.TRANSPARENT)
+        overlayPaint.shader = android.graphics.RadialGradient(
+            center.x, center.y, radiusX.coerceAtLeast(1f), colors,
+            floatArrayOf(0f, inner.coerceIn(.0001f, .9999f), 1f), Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(bounds, overlayPaint)
+        overlayPaint.shader = null
+        canvas.restore()
+    }
+
+    private fun drawBrushMask(canvas: Canvas, value: BrushMask, bounds: RectF) {
+        val layer = canvas.saveLayer(bounds, null)
+        val strokes = workingStroke()?.let { value.strokes + it } ?: value.strokes
+        strokes.forEach { stroke ->
+            val radius = stroke.size * min(bounds.width(), bounds.height()) / 2f
+            val blur = radius * stroke.softness / 2f
+            overlayPaint.maskFilter = blur.takeIf { it > 0f }?.let {
+                android.graphics.BlurMaskFilter(it, android.graphics.BlurMaskFilter.Blur.NORMAL)
+            }
+            overlayPaint.strokeWidth = (radius - blur) * 2f
+            overlayPaint.style = Paint.Style.STROKE
+            overlayPaint.color = if (stroke.erase) Color.TRANSPARENT else MASK_COLOR
+            overlayPaint.xfermode = if (stroke.erase) {
+                android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
+            } else null
+            val path = Path()
+            stroke.points.forEachIndexed { index, maskPoint ->
+                val p = point(maskPoint, bounds)
+                if (index == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
+            }
+            canvas.drawPath(path, overlayPaint)
+            if (stroke.points.size == 1) {
+                overlayPaint.style = Paint.Style.FILL
+                val p = point(stroke.points[0], bounds)
+                canvas.drawCircle(p.x, p.y, radius - blur, overlayPaint)
+            }
+        }
+        overlayPaint.xfermode = null; overlayPaint.maskFilter = null
+        overlayPaint.style = Paint.Style.FILL; overlayPaint.color = MASK_COLOR
+        canvas.restoreToCount(layer)
+    }
+
+    private fun drawLineHandles(canvas: Canvas, value: LinearGradientMask, bounds: RectF) {
+        val first = point(value.start, bounds); val second = point(value.end, bounds)
+        canvas.drawLine(first.x, first.y, second.x, second.y, linePaint)
+        drawHandle(canvas, first); drawHandle(canvas, second)
+    }
+
+    private fun drawRadialHandles(canvas: Canvas, value: RadialGradientMask, bounds: RectF) {
+        val center = point(value.center, bounds)
+        val radians = Math.toRadians(value.rotationDegrees.toDouble())
+        val x = PointF(
+            center.x + cos(radians).toFloat() * value.radiusX * bounds.width(),
+            center.y + sin(radians).toFloat() * value.radiusX * bounds.width()
+        )
+        val y = PointF(
+            center.x - sin(radians).toFloat() * value.radiusY * bounds.height(),
+            center.y + cos(radians).toFloat() * value.radiusY * bounds.height()
+        )
+        canvas.drawLine(center.x, center.y, x.x, x.y, linePaint)
+        canvas.drawLine(center.x, center.y, y.x, y.y, linePaint)
+        drawHandle(canvas, center); drawHandle(canvas, x); drawHandle(canvas, y)
+    }
+
+    private fun drawHandle(canvas: Canvas, point: PointF) {
+        canvas.drawCircle(point.x, point.y, handleRadius + 2f * density, linePaint)
+        canvas.drawCircle(point.x, point.y, handleRadius, handlePaint)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val current = mask ?: return false
+        val bounds = bounds()
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                multiTouch = false; downTime = event.eventTime; down = PointF(event.x, event.y)
+                handleBlocked = false; handleStarted = false
+                if (!bounds.contains(event.x, event.y)) return false
+                if (current is BrushMask) {
+                    if (current.strokes.size >= MAX_BRUSH_STROKES) return false
+                    brushBlocked = current.pointCount() >= brushPointBudget
+                    budgetHintShown = false
+                    if (brushBlocked) {
+                        showBrushBudgetHint()
+                        return true
+                    }
+                    workingPoints.clear(); workingPoints += fraction(event.x, event.y, bounds)
+                } else activeHandle = nearestHandle(event.x, event.y, current, bounds)
+                parent.requestDisallowInterceptTouchEvent(true)
+                return true
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                multiTouch = true; workingPoints.clear(); activeHandle = -1
+                previousSpan = pointerSpan(event)
+                previousFocus = pointerFocus(event)
+                parent.requestDisallowInterceptTouchEvent(true)
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (event.pointerCount >= 2 && multiTouch) {
+                    val focus = pointerFocus(event)
+                    val span = pointerSpan(event)
+                    val scale = if (previousSpan > 0f) span / previousSpan else 1f
+                    onPanZoom?.invoke(scale.coerceIn(.8f, 1.25f), focus.x, focus.y,
+                        focus.x - previousFocus.x, focus.y - previousFocus.y)
+                    previousSpan = span; previousFocus = focus
+                    return true
+                }
+                if (event.pointerCount != 1 || multiTouch) return true
+                if (current is BrushMask) {
+                    if (brushBlocked) return true
+                    val next = fraction(event.x, event.y, bounds)
+                    val mayAdd = current.pointCount() + workingPoints.size < brushPointBudget &&
+                        workingPoints.size < MAX_BRUSH_POINTS
+                    if (!mayAdd) {
+                        showBrushBudgetHint()
+                    } else if (workingPoints.lastOrNull()?.let { previous ->
+                            brushPointDistance(previous, next, bounds.width(), bounds.height()) >=
+                                MIN_BRUSH_POINT_DISTANCE
+                        } != false) {
+                        workingPoints += next
+                    }
+                    invalidate(); return true
+                }
+                if (activeHandle < 0) return true
+                val distanceFromDown = hypot(event.x - down.x, event.y - down.y)
+                if (event.eventTime - downTime < RULER_HOLD_MILLIS) {
+                    if (distanceFromDown >= touchSlop) handleBlocked = true
+                    return true
+                }
+                if (!rulerMayStart(downTime, event.eventTime, handleBlocked) ||
+                    distanceFromDown < touchSlop) return true
+                if (!handleStarted) {
+                    handleStarted = true
+                    performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                }
+                val updated = moveHandle(current, activeHandle, fraction(event.x, event.y, bounds), bounds)
+                mask = updated; onMaskChanged?.invoke(updated, false); return true
+            }
+            MotionEvent.ACTION_UP -> {
+                if (!multiTouch && current is BrushMask && workingPoints.isNotEmpty()) {
+                    val updated = current.copy(strokes = current.strokes + requireNotNull(workingStroke()))
+                    workingPoints.clear(); mask = updated; onMaskChanged?.invoke(updated, true)
+                } else if (!multiTouch && activeHandle >= 0 && mask != null) {
+                    onMaskChanged?.invoke(mask!!, true)
+                }
+                activeHandle = -1; workingPoints.clear(); invalidate(); return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                activeHandle = -1; workingPoints.clear(); invalidate(); return true
+            }
+        }
+        return false
+    }
+
+    private fun nearestHandle(x: Float, y: Float, value: Mask, bounds: RectF): Int {
+        val handles = when (value) {
+            is LinearGradientMask -> listOf(point(value.start, bounds), point(value.end, bounds))
+            is RadialGradientMask -> {
+                val center = point(value.center, bounds)
+                val radians = Math.toRadians(value.rotationDegrees.toDouble())
+                listOf(center, PointF(center.x + cos(radians).toFloat() * value.radiusX * bounds.width(), center.y + sin(radians).toFloat() * value.radiusX * bounds.width()),
+                    PointF(center.x - sin(radians).toFloat() * value.radiusY * bounds.height(), center.y + cos(radians).toFloat() * value.radiusY * bounds.height()))
+            }
+            is BrushMask -> emptyList()
+        }
+        return handles.indices.minByOrNull { hypot(x - handles[it].x, y - handles[it].y) }
+            ?.takeIf { hypot(x - handles[it].x, y - handles[it].y) <= 32f * density } ?: -1
+    }
+
+    private fun moveHandle(value: Mask, handle: Int, point: MaskPoint, bounds: RectF): Mask = when (value) {
+        is LinearGradientMask -> {
+            val updated = if (handle == 0) value.copy(start = point) else value.copy(end = point)
+            updated.takeIf { it.start != it.end } ?: value
+        }
+        is RadialGradientMask -> if (handle == 0) value.copy(center = point) else {
+            val center = this.point(value.center, bounds)
+            val target = this.point(point, bounds)
+            val dx = target.x - center.x; val dy = target.y - center.y
+            if (handle == 1) value.copy(
+                radiusX = (hypot(dx, dy) / bounds.width()).coerceIn(.01f, 1f),
+                rotationDegrees = Math.toDegrees(kotlin.math.atan2(dy, dx).toDouble()).toFloat()
+            ) else value.copy(radiusY = (hypot(dx, dy) / bounds.height()).coerceIn(.01f, 1f))
+        }
+        is BrushMask -> value
+    }
+
+    private fun workingStroke(): BrushStroke? = workingPoints.takeIf { it.isNotEmpty() }?.let {
+        BrushStroke(it.toList(), brushSize, brushSoftness, brushErase)
+    }
+    private fun showBrushBudgetHint() {
+        if (!budgetHintShown) {
+            budgetHintShown = true
+            onBrushPointBudgetReached?.invoke()
+        }
+    }
+    private fun bounds() = if (imageBounds.isEmpty) RectF(0f, 0f, width.toFloat(), height.toFloat()) else imageBounds
+    private fun point(value: MaskPoint, bounds: RectF) = PointF(bounds.left + value.x * bounds.width(), bounds.top + value.y * bounds.height())
+    private fun fraction(x: Float, y: Float, bounds: RectF) = MaskPoint(
+        ((x - bounds.left) / bounds.width()).coerceIn(0f, 1f),
+        ((y - bounds.top) / bounds.height()).coerceIn(0f, 1f)
+    )
+    private fun pointerFocus(event: MotionEvent) = PointF(
+        (event.getX(0) + event.getX(1)) / 2f, (event.getY(0) + event.getY(1)) / 2f
+    )
+    private fun pointerSpan(event: MotionEvent) = hypot(
+        event.getX(0) - event.getX(1), event.getY(0) - event.getY(1)
+    )
+
+    private companion object { const val MASK_COLOR = 0x66ff0000 }
 }
 
 class CurveEditorView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
