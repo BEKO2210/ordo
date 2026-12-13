@@ -160,6 +160,10 @@ private fun EditOperation.isNeutral(): Boolean = when (this) {
     is HslOperation -> ranges.all { it == HslAdjustment() }
     is VibranceSaturationOperation -> vibrance == 0f && saturation == 0f
     is LutOperation -> strength == 0f
+    is ToneOperation -> isIdentity
+    is VignetteOperation -> amount == 0f
+    is GrainOperation -> amount == 0f
+    is SharpenOperation -> amount == 0f
     is LocalAdjustmentOperation -> false
     is HealOperation -> strokes.isEmpty()
     is RotateOperation -> quarterTurns % 4 == 0 && angleDegrees == 0f

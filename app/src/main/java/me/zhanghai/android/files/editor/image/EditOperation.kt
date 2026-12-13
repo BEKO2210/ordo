@@ -353,6 +353,20 @@ internal fun EditOperation.preparePixelOperation(
             }
         }
     }
+    is ToneOperation -> {
+        // Both factors depend on luminance only; tables over 0..1 keep the per-pixel cost at one luminance.
+        val multiplier = if (isIdentity) null else FloatLookupTable(0f, 1f, 0.02f, ::multiplierAt)
+        val offset = if (isIdentity) null else FloatLookupTable(0f, 1f, 0.02f, ::offsetAt)
+        PreparedPixelOperation { source, destination ->
+            source.copyInto(destination)
+            if (multiplier != null && offset != null) {
+                val luminance = linearLuminance(source[0], source[1], source[2])
+                val gain = multiplier[luminance]
+                val lift = offset[luminance]
+                for (channel in 0..2) destination[channel] = source[channel] * gain + lift
+            }
+        }
+    }
     else -> PreparedPixelOperation { source, destination -> applyPixel(source, destination) }
 }
 

@@ -15,6 +15,7 @@ import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -127,6 +128,9 @@ private fun Node.then(
     }
     is LocalAdjustmentOperation -> LocalAdjustmentNode(this, operation, lutResolver, onMissingLut)
     is HealOperation -> HealNode(this, operation)
+    is VignetteOperation -> if (operation.amount == 0f) this else VignetteNode(this, operation)
+    is GrainOperation -> if (operation.amount == 0f) this else GrainNode(this, operation)
+    is SharpenOperation -> if (operation.amount == 0f) this else SharpenNode(this, operation)
     is UnknownOperation -> this
     else -> ColorNode(this, operation, lutResolver, onMissingLut)
 }
@@ -980,6 +984,39 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         const val CORRECTION_NEIGHBOURS = 8
         const val MAX_HEAL_GRID_LONG_SIDE = 2048
         const val MIN_HEAL_GRID_LONG_SIDE = 128
+    }
+}
+
+private class VignetteNode(private val previous: Node, private val operation: VignetteOperation) : Node {
+    override val size = previous.size
+    override fun read(x: Double, y: Double, destination: FloatArray) {
+        previous.read(x, y, destination)
+        val multiplier = 2f.pow(operation.exposureAt(x, y, size.width, size.height))
+        for (channel in 0..2) destination[channel] *= multiplier
+    }
+}
+
+private class GrainNode(private val previous: Node, private val operation: GrainOperation) : Node {
+    override val size = previous.size
+    override fun read(x: Double, y: Double, destination: FloatArray) {
+        previous.read(x, y, destination)
+        val grain = operation.offsetAt(x, y, linearLuminance(destination[0], destination[1], destination[2]))
+        for (channel in 0..2) destination[channel] += grain
+    }
+}
+
+private class SharpenNode(private val previous: Node, private val operation: SharpenOperation) : Node {
+    override val size = previous.size
+    private val sourcePixel = FloatArray(4)
+    private val neighbour = FloatArray(4)
+    override fun read(x: Double, y: Double, destination: FloatArray) {
+        previous.read(x, y, sourcePixel)
+        operation.sharpenPixel(sourcePixel, destination, 0) { dx, dy ->
+            previous.read(
+                (x + dx).coerceIn(0.0, size.width - 1.0), (y + dy).coerceIn(0.0, size.height - 1.0), neighbour
+            )
+            neighbour
+        }
     }
 }
 
