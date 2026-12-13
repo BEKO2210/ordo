@@ -192,6 +192,10 @@ class ImageEditorFragment : Fragment() {
     }
 
     /** Edge to edge like the other screens: the bar below the status bar, the panel above the buttons. */
+    /** True while the panel stands beside the picture: rows wrap there instead of scrolling sideways. */
+    private val isSidePanel: Boolean
+        get() = binding.workArea != null && !panelAtBottom
+
     private val panelAtBottom: Boolean
         get() = defaultSharedPreferences.getBoolean(KEY_PANEL_BOTTOM, true)
 
@@ -505,7 +509,7 @@ class ImageEditorFragment : Fragment() {
                 Triple(MENU_BRUSH, R.string.image_editor_brush, R.drawable.image_editor_brush_icon_24dp)
             ).forEach { (kind, label, icon) ->
                 contextRow.addView(maskTypeButton(kind, label, icon), LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
                 ).apply { marginStart = dp(4); marginEnd = dp(4) })
             }
         } else {
@@ -538,7 +542,8 @@ class ImageEditorFragment : Fragment() {
             })
         }
         panel.addView(contextRow, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(56)
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            if (locals.isEmpty()) ViewGroup.LayoutParams.WRAP_CONTENT else dp(56)
         ))
         binding.specialControl.addView(panel, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -565,18 +570,26 @@ class ImageEditorFragment : Fragment() {
         if (local.mask is BrushMask) adjustmentChoices += listOf(Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS)
         if (local.mask is RadialGradientMask) adjustmentChoices += Adjustment.GRADIENT_FEATHER
         val adjustmentRow = ChipGroup(requireContext()).apply {
-            isSingleLine = true
+            isSingleLine = !isSidePanel
             isSingleSelection = true
             isSelectionRequired = true
         }
         addChoices(adjustmentRow, adjustmentChoices.map { getString(it.label) }) { index ->
             adjustment = adjustmentChoices[index]; configureRuler()
         }
-        panel.addView(HorizontalScrollView(requireContext()).apply {
-            isHorizontalScrollBarEnabled = false
-            clipToPadding = false
-            addView(adjustmentRow)
-        }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
+        if (isSidePanel) {
+            panel.addView(adjustmentRow, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        } else {
+            panel.addView(HorizontalScrollView(requireContext()).apply {
+                isHorizontalScrollBarEnabled = false
+                clipToPadding = false
+                requiresFadingEdge = View.FADING_EDGE_HORIZONTAL
+                setFadingEdgeLength(dp(16))
+                addView(adjustmentRow)
+            }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
+        }
         syncLocalOverlay(local)
         configureRuler()
     }
@@ -669,7 +682,18 @@ class ImageEditorFragment : Fragment() {
     private fun maskTypeButton(kind: Int, labelRes: Int, iconRes: Int) = MaterialButton(requireContext()).apply {
         text = getString(labelRes)
         icon = AppCompatResources.getDrawable(requireContext(), iconRes)
-        iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+        // Icon above the name: three equal tiles fit any panel width, names wrap only between words.
+        iconGravity = MaterialButton.ICON_GRAVITY_TOP
+        iconPadding = dp(4)
+        isAllCaps = false
+        maxLines = 2
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
+        insetTop = 0
+        insetBottom = 0
+        minHeight = dp(72)
+        cornerRadius = dp(16)
+        setPadding(dp(4), dp(8), dp(4), dp(8))
         backgroundTintList = ColorStateList.valueOf(themedColor(
             com.google.android.material.R.attr.colorSecondaryContainer, android.R.attr.colorBackground
         ))
@@ -891,7 +915,16 @@ class ImageEditorFragment : Fragment() {
             isHorizontalFadingEdgeEnabled = true
             setFadingEdgeLength(dp(16))
         }
-        val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
+        // Beside the picture the tiles wrap into a grid, like a desktop editor's preset panel.
+        val row: ViewGroup = if (isSidePanel) {
+            ChipGroup(requireContext()).apply {
+                isSingleLine = false
+                chipSpacingHorizontal = 0
+                chipSpacingVertical = dp(8)
+            }
+        } else {
+            LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
+        }
         fun addTile(
             label: CharSequence,
             tagValue: Any,
@@ -938,9 +971,14 @@ class ImageEditorFragment : Fragment() {
                     type = "*/*"
                 })
         }
-        scroll.addView(row)
-        binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        if (isSidePanel) {
+            binding.specialControl.addView(row, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        } else {
+            scroll.addView(row)
+            binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
     }
 
     private fun lookLabel(key: String): String = getString(when (key) {
@@ -973,7 +1011,7 @@ class ImageEditorFragment : Fragment() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val aspects = ChipGroup(requireContext()).apply {
-            isSingleLine = true
+            isSingleLine = !isSidePanel
             isSingleSelection = true
             isSelectionRequired = true
         }
@@ -987,10 +1025,16 @@ class ImageEditorFragment : Fragment() {
             cropOverlay.crop = crop
             model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom))
         }
-        row.addView(HorizontalScrollView(requireContext()).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(aspects)
-        }, LinearLayout.LayoutParams(0, dp(56), 1f))
+        if (isSidePanel) {
+            row.addView(aspects, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        } else {
+            row.addView(HorizontalScrollView(requireContext()).apply {
+                isHorizontalScrollBarEnabled = false
+                requiresFadingEdge = View.FADING_EDGE_HORIZONTAL
+                setFadingEdgeLength(dp(16))
+                addView(aspects)
+            }, LinearLayout.LayoutParams(0, dp(56), 1f))
+        }
         row.addView(contextDivider())
         row.addView(iconButton(
             R.drawable.image_editor_rotate_90_icon_24dp, R.string.image_editor_rotate
