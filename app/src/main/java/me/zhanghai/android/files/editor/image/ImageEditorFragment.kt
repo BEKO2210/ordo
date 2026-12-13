@@ -23,9 +23,11 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -216,11 +218,76 @@ class ImageEditorFragment : Fragment() {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         }
-        controls.gravity = if (bottom) Gravity.NO_GRAVITY else Gravity.CENTER_VERTICAL
+        controls.gravity = Gravity.NO_GRAVITY
         controls.setBackgroundResource(
             if (bottom) R.drawable.image_editor_panel_background else R.drawable.image_editor_panel_background_side
         )
         controls.setPadding(padding[0], padding[1], padding[2], padding[3])
+        arrangeSidePanel(workArea, !bottom)
+        binding.toolRow.post { updateToolWidths() }
+    }
+
+    private var toolRail: ScrollView? = null
+    private var panelTitle: TextView? = null
+
+    /**
+     * The side panel reads like a desktop editor's: the tools stand as a rail at the right edge, the panel carries the
+     * tool's name as its title, and the adjustment chips wrap into lines so none is cut off. The bottom panel keeps the
+     * scrolling rows. The rows move between their containers; their ids and listeners stay the same.
+     */
+    private fun arrangeSidePanel(workArea: LinearLayout, side: Boolean) {
+        val toolRow = binding.toolRow
+        val choiceRow = binding.choiceRow
+        val controls = binding.controls
+        (toolRow.parent as? ViewGroup)?.removeView(toolRow)
+        (choiceRow.parent as? ViewGroup)?.removeView(choiceRow)
+        if (side) {
+            val rail = toolRail ?: ScrollView(requireContext()).apply {
+                isVerticalScrollBarEnabled = false
+                isVerticalFadingEdgeEnabled = true
+                setFadingEdgeLength(dp(16))
+                setBackgroundResource(R.drawable.image_editor_panel_background_side)
+                contentDescription = getString(R.string.image_editor_tools)
+            }.also { toolRail = it }
+            toolRow.orientation = LinearLayout.VERTICAL
+            toolRow.setPadding(dp(4), dp(8), dp(4), dp(8))
+            rail.addView(toolRow, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT
+            ))
+            if (rail.parent == null) {
+                workArea.addView(rail, LinearLayout.LayoutParams(dp(88), LinearLayout.LayoutParams.MATCH_PARENT))
+            }
+            binding.toolScroll.isVisible = false
+            val title = panelTitle ?: TextView(requireContext()).apply {
+                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleLarge)
+                setTextColor(requireContext().getColorByAttr(android.R.attr.textColorPrimary))
+                setPadding(dp(16), dp(16), dp(16), dp(8))
+                isFocusable = false
+            }.also { panelTitle = it }
+            title.text = getString(tool.label)
+            if (title.parent == null) controls.addView(title, 0, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ))
+            choiceRow.isSingleLine = false
+            controls.addView(choiceRow, controls.indexOfChild(binding.choiceScroll), LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginStart = dp(16); marginEnd = dp(16) })
+            binding.choiceScroll.isVisible = false
+        } else {
+            toolRail?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            panelTitle?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            toolRow.orientation = LinearLayout.HORIZONTAL
+            toolRow.setPadding(dp(8), 0, dp(8), 0)
+            binding.toolScroll.addView(toolRow, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT
+            ))
+            binding.toolScroll.isVisible = true
+            choiceRow.isSingleLine = true
+            binding.choiceScroll.addView(choiceRow, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT
+            ))
+            binding.choiceScroll.isVisible = true
+        }
     }
 
     private fun applySystemBarInsets() {
@@ -279,9 +346,18 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun updateToolWidths() {
+        val row = binding.toolRow
+        if (row.orientation == LinearLayout.VERTICAL) {
+            // The rail: every tool as wide as the rail, one under the other.
+            row.children.forEach { button ->
+                button.layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(4) }
+            }
+            return
+        }
         val viewportWidth = binding.toolScroll.width
         if (viewportWidth <= 0) return
-        val row = binding.toolRow
         val horizontalPadding = row.paddingStart + row.paddingEnd
         val labelWidth = row.children.filterIsInstance<MaterialButton>().maxOfOrNull { button ->
             button.paint.measureText(button.text.toString()).toInt() + button.paddingStart +
@@ -309,6 +385,7 @@ class ImageEditorFragment : Fragment() {
     private fun showTool(selected: Tool) {
         tool = selected
         binding.toolRow.children.forEach { it.isSelected = it.tag == selected }
+        panelTitle?.text = getString(selected.label)
         binding.valueText.isVisible = selected != Tool.CURVES
         model.setCropping(selected == Tool.CROP)
         model.setLookPreviewsActive(selected == Tool.LOOKS)

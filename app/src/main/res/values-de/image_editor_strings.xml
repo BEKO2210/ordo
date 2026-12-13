@@ -41,6 +41,7 @@
     <string name="image_editor_redo">Wiederholen</string>
     <string name="image_editor_reset_all">Alles zurücksetzen</string>
     <string name="image_editor_panel_bottom">Bedienfeld unten</string>
+    <string name="image_editor_tools">Werkzeuge</string>
     <string name="image_editor_export_copy">Als Kopie exportieren</string>
     <string name="image_editor_leave_title">Änderungen speichern?</string>
     <string name="image_editor_cancel">Abbrechen</string>

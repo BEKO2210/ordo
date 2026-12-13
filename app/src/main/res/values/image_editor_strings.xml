@@ -41,6 +41,7 @@
     <string name="image_editor_redo">Redo</string>
     <string name="image_editor_reset_all">Reset all</string>
     <string name="image_editor_panel_bottom">Panel at the bottom</string>
+    <string name="image_editor_tools">Tools</string>
     <string name="image_editor_export_copy">Export a copy</string>
     <string name="image_editor_leave_title">Save changes?</string>
     <string name="image_editor_cancel">Cancel</string>
