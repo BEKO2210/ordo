@@ -135,7 +135,7 @@ private class LocalAdjustmentNode(
     private val sourcePixel = FloatArray(4)
     private val first = FloatArray(4)
     private val second = FloatArray(4)
-    private val mask = operation.mask.prepare(size.width, size.height)
+    private val mask = operation.mask.prepareCached(size.width, size.height)
     private val adjustments = operation.adjustments.map {
         it.preparePixelOperation(lutResolver, onMissingLut)
     }
