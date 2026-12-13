@@ -41,6 +41,7 @@ import okio.source
 import me.zhanghai.android.files.coil.fadeIn
 import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
 import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.decodePictureOriented
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageSize
 import me.zhanghai.android.files.editor.image.LutStore
@@ -186,19 +187,12 @@ class ImageViewerAdapter(
         val file = path.toFile()
         // A recipe that cannot be applied (unreadable picture, recipe beyond the limits) leaves the original on screen.
         val rendered = try { withContext(Dispatchers.Default) {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(file.path, bounds)
-            require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Picture bounds unreadable" }
-            var sample = 1
-            while (max(bounds.outWidth, bounds.outHeight) / sample > EDITED_PREVIEW_EDGE * 2) sample *= 2
-            val source = requireNotNull(BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }))
+            // The shared loader already applies the orientation and knows the fallback formats (HEIC on a phone
+            // without a platform decoder, AVIF, JPEG XL), which plain BitmapFactory does not.
+            val source = decodePictureOriented(binding.root.context.applicationContext, file, EDITED_PREVIEW_EDGE)
             try {
-                BitmapRecipeRenderer.renderOriented(
-                    source, recipe, ExifInterface(file),
-                    ImageSize(
-                        max(1, (source.width * minOf(1f, EDITED_PREVIEW_EDGE.toFloat() / max(source.width, source.height))).roundToInt()),
-                        max(1, (source.height * minOf(1f, EDITED_PREVIEW_EDGE.toFloat() / max(source.width, source.height))).roundToInt())
-                    ),
+                BitmapRecipeRenderer.render(
+                    source, recipe, ImageSize(source.width, source.height),
                     lutResolver = LutStore(File(binding.root.context.noBackupFilesDir, "image-edit-luts"))
                 )
             } finally { source.recycle() }

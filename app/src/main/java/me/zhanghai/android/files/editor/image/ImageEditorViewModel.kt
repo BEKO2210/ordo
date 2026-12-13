@@ -327,8 +327,11 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     )
 }
 
-private suspend fun ImageEditorViewModel.decodeOriented(file: File, maxEdge: Int?): Bitmap {
-    val application = getApplication<Application>()
+private suspend fun ImageEditorViewModel.decodeOriented(file: File, maxEdge: Int?): Bitmap =
+    decodePictureOriented(getApplication(), file, maxEdge)
+
+/** Decodes through the shared Coil loader, so HEIC, AVIF and JPEG XL use the same fallback decoders everywhere. */
+internal suspend fun decodePictureOriented(application: android.content.Context, file: File, maxEdge: Int?): Bitmap {
     val request = ImageRequest.Builder(application)
         .data(file)
         .size(if (maxEdge == null) coil.size.Size.ORIGINAL else coil.size.Size(maxEdge, maxEdge))

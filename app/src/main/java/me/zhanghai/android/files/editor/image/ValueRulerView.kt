@@ -118,11 +118,14 @@ class ValueRulerView @JvmOverloads constructor(
                     }
                 }
                 if (active) {
-                    val deltaSteps = ((lastX - event.x) / (12f * resources.displayMetrics.density)).roundToInt()
+                    val pixelsPerStep = 12f * resources.displayMetrics.density
+                    val deltaSteps = ((lastX - event.x) / pixelsPerStep).roundToInt()
                     if (deltaSteps != 0) {
                         val old = value
                         value += deltaSteps * step
-                        lastX = event.x
+                        // Keep the fraction of a step that has not been consumed; snapping lastX to the finger
+                        // would make slow drags run up to twice as fast as the finger.
+                        lastX -= deltaSteps * pixelsPerStep
                         if (old != value) {
                             performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
                             onValueChanged?.invoke(value, false)
