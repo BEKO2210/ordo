@@ -17,7 +17,7 @@ name: Image editor saves light, heal and built-in look adjustments, marks the vi
           id: "plus"
 - tapOn: "Bereich|Local|局部"
 # With no area yet, the panel offers the three mask types directly.
-- tapOn: "Verlauf rund|Radial gradient|径向渐变|放射漸層"
+- tapOn: "Radialer Verlauf|Radial gradient|径向渐变|放射漸層"
 - tapOn: "Belichtung|Exposure|曝光"
 - repeat:
     times: 2

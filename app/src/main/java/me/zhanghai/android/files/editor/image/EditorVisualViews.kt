@@ -370,9 +370,36 @@ class LocalMaskOverlayView @JvmOverloads constructor(
             center.x - sin(radians).toFloat() * value.radiusY * bounds.height(),
             center.y + cos(radians).toFloat() * value.radiusY * bounds.height()
         )
+        // The ellipse shows where the area ends, a dashed inner one where the full effect starts; a dark halo under
+        // each keeps the outline visible on bright skies and façades.
+        val radiusX = value.radiusX * bounds.width()
+        val radiusY = value.radiusY * bounds.height()
+        val inner = (1f - value.feather).coerceIn(0f, 1f)
+        canvas.save()
+        canvas.rotate(value.rotationDegrees, center.x, center.y)
+        val outer = RectF(center.x - radiusX, center.y - radiusY, center.x + radiusX, center.y + radiusY)
+        canvas.drawOval(outer, haloPaint)
+        canvas.drawOval(outer, outlinePaint)
+        if (inner in .05f..0.95f) {
+            val core = RectF(center.x - radiusX * inner, center.y - radiusY * inner,
+                center.x + radiusX * inner, center.y + radiusY * inner)
+            canvas.drawOval(core, haloPaint)
+            canvas.drawOval(core, dashedOutlinePaint)
+        }
+        canvas.restore()
         canvas.drawLine(center.x, center.y, x.x, x.y, linePaint)
         canvas.drawLine(center.x, center.y, y.x, y.y, linePaint)
         drawHandle(canvas, center); drawHandle(canvas, x); drawHandle(canvas, y)
+    }
+
+    private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = 1.5f * density; color = Color.WHITE
+    }
+    private val dashedOutlinePaint = Paint(outlinePaint).apply {
+        pathEffect = android.graphics.DashPathEffect(floatArrayOf(6f * density, 4f * density), 0f)
+    }
+    private val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = 3.5f * density; color = 0x66000000
     }
 
     private fun drawHandle(canvas: Canvas, point: PointF) {
