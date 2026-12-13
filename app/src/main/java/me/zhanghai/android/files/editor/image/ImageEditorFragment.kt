@@ -32,6 +32,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.TooltipCompat
+import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
@@ -52,6 +53,7 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.databinding.ImageEditorFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.util.getColorByAttr
@@ -97,6 +99,7 @@ class ImageEditorFragment : Fragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         val source = File(requireArguments().getString(ARG_PATH)!!)
+        applyPanelPosition()
         binding.previewContainer.doOnLayout { preview ->
             model.initialize(source, maxOf(1, preview.width, preview.height))
         }
@@ -107,6 +110,11 @@ class ImageEditorFragment : Fragment() {
         binding.toolbar.setNavigationContentDescription(androidx.appcompat.R.string.abc_action_bar_up_description)
         binding.toolbar.setNavigationOnClickListener { leave() }
         binding.toolbar.inflateMenu(R.menu.image_editor)
+        binding.toolbar.menu.findItem(R.id.action_panel_bottom)?.apply {
+            // Only wide landscape windows have a side panel to choose against.
+            isVisible = binding.workArea != null
+            isChecked = panelAtBottom
+        }
         binding.toolbar.setOnMenuItemClickListener {
             when (it.itemId) {
                 R.id.action_undo -> model.undo()
@@ -114,6 +122,11 @@ class ImageEditorFragment : Fragment() {
                 R.id.action_save -> saveAndLeave()
                 R.id.action_reset -> model.reset()
                 R.id.action_export -> model.export()
+                R.id.action_panel_bottom -> {
+                    it.isChecked = !it.isChecked
+                    defaultSharedPreferences.edit { putBoolean(KEY_PANEL_BOTTOM, it.isChecked) }
+                    applyPanelPosition()
+                }
                 R.id.action_copy_image_settings -> {
                     showToast(
                         if (EditRecipeClipboard.copy(model.uiState.value.recipe)) {
@@ -177,6 +190,39 @@ class ImageEditorFragment : Fragment() {
     }
 
     /** Edge to edge like the other screens: the bar below the status bar, the panel above the buttons. */
+    private val panelAtBottom: Boolean
+        get() = defaultSharedPreferences.getBoolean(KEY_PANEL_BOTTOM, true)
+
+    /**
+     * Wide landscape windows can hold the panel beside the picture or below it; the owner's default is below, like
+     * on the phone. The panel's own padding carries the navigation bar inset, so it is kept across the swap.
+     */
+    private fun applyPanelPosition() {
+        val workArea = binding.workArea ?: return
+        val bottom = panelAtBottom
+        val controls = binding.controls
+        val padding = intArrayOf(controls.paddingLeft, controls.paddingTop, controls.paddingRight, controls.paddingBottom)
+        workArea.orientation = if (bottom) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        binding.previewContainer.layoutParams = if (bottom) {
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        } else {
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+        }
+        controls.layoutParams = if (bottom) {
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        } else {
+            LinearLayout.LayoutParams(
+                resources.getDimensionPixelSize(R.dimen.image_editor_side_panel_width),
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+        controls.gravity = if (bottom) Gravity.NO_GRAVITY else Gravity.CENTER_VERTICAL
+        controls.setBackgroundResource(
+            if (bottom) R.drawable.image_editor_panel_background else R.drawable.image_editor_panel_background_side
+        )
+        controls.setPadding(padding[0], padding[1], padding[2], padding[3])
+    }
+
     private fun applySystemBarInsets() {
         val toolbarMinimumHeight = binding.toolbar.minimumHeight
         val toolbarPaddingTop = binding.toolbar.paddingTop
@@ -1310,6 +1356,7 @@ class ImageEditorFragment : Fragment() {
 
     companion object {
         private const val ARG_PATH = "path"
+        private const val KEY_PANEL_BOTTOM = "image_editor_panel_bottom"
         private const val NO_LOOK_TAG = "no-look"
         private const val IMPORT_LOOK_TAG = "import-look"
         private const val MENU_LINEAR = 1
