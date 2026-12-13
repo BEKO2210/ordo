@@ -613,9 +613,12 @@ class AnalysisDashboard(
         val index = mapItems.indexOfFirst { it.key == chart.tile }
         binding.folderPick.removeAllViews()
         if (index < 0) {
-            binding.folderPick.addView(analysisRow(
-                View(context), context.getString(R.string.analysis_map_hint)
-            ))
+            // A hint, not an entry: plain secondary text, so it does not pose as a field.
+            binding.folderPick.addView(label(context.getString(R.string.analysis_map_hint), primary = false).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(48)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            })
             return
         }
         val tile = insights.tiles[index]
