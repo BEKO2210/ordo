@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓▓░░░ 18/31`
+Fortschritt: `▓▓░░░ 18/34`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -57,6 +57,9 @@ Issues:
 - [\#375 Bilder export: format, size and metadata choices](https://github.com/BEKO2210/ordo/issues/375) · offen
 - [\#378 Betrachter: Glas\-Aktionsleiste unten mit Bearbeiten, Teilen, Löschen](https://github.com/BEKO2210/ordo/issues/378) · geschlossen · `enhancement`
 - [\#379 Bilder als eigenständige App: eigenes App\-Symbol, in den Einstellungen zuschaltbar](https://github.com/BEKO2210/ordo/issues/379) · geschlossen · `enhancement`
+- [\#385 Bilder editor: Feinparameter für Effekte \(Vignette Mitte/Kante, Körnung Größe, Schärfen Radius/Maskierung\)](https://github.com/BEKO2210/ordo/issues/385) · offen · `enhancement`
+- [\#386 Bilder editor: sichtbarer Vorher/Nachher\-Knopf](https://github.com/BEKO2210/ordo/issues/386) · offen · `enhancement`
+- [\#387 Galerie: Platzhalter für fehlende oder fehlgeschlagene Vorschaubilder](https://github.com/BEKO2210/ordo/issues/387) · offen · `enhancement`
 
 ## [1\.2\.0 – PDF](https://github.com/BEKO2210/ordo/milestone/4)
 
