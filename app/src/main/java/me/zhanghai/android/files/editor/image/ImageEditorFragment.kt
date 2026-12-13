@@ -1089,7 +1089,9 @@ class ImageEditorFragment : Fragment() {
             }
         })
         binding.specialControl.addView(row, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(56)
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            // Beside the picture the ratio chips wrap, so the row grows with them.
+            if (isSidePanel) ViewGroup.LayoutParams.WRAP_CONTENT else dp(56)
         ))
         cropOverlay.onCropChanged = { crop, final ->
             if (!final) model.beginChange()
@@ -1134,8 +1136,15 @@ class ImageEditorFragment : Fragment() {
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
         }
-        val row = LinearLayout(requireContext()).apply {
-            gravity = android.view.Gravity.CENTER
+        // Beside the picture the eight colours wrap into two rows of four instead of running off the panel.
+        val row: ViewGroup = if (isSidePanel) {
+            ChipGroup(requireContext()).apply {
+                isSingleLine = false
+                chipSpacingHorizontal = 0
+                chipSpacingVertical = dp(8)
+            }
+        } else {
+            LinearLayout(requireContext()).apply { gravity = android.view.Gravity.CENTER }
         }
         HSL_COLORS.forEachIndexed { index, color ->
             val swatch = HslColorSwatchView(requireContext()).apply {
@@ -1152,10 +1161,16 @@ class ImageEditorFragment : Fragment() {
                 marginEnd = dp(8)
             })
         }
-        scroll.addView(row)
-        binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(48)
-        ))
+        if (isSidePanel) {
+            binding.specialControl.addView(row, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        } else {
+            scroll.addView(row)
+            binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(48)
+            ))
+        }
         configureRuler()
     }
 
