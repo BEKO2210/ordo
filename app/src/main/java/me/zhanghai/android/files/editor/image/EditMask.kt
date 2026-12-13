@@ -19,7 +19,11 @@ sealed interface Mask
 data class MaskPoint(val x: Float, val y: Float)
 
 /** Full effect at [start], falling linearly to no effect at [end]. */
-data class LinearGradientMask(val start: MaskPoint, val end: MaskPoint) : Mask
+data class LinearGradientMask(
+    val start: MaskPoint,
+    val end: MaskPoint,
+    val invert: Boolean = false
+) : Mask
 
 data class RadialGradientMask(
     val center: MaskPoint,
@@ -103,9 +107,11 @@ internal fun Mask.prepare(width: Int, height: Int, brushGridLongSide: Int = MAX_
             private val lengthSquared = dx * dx + dy * dy
             override fun valueAt(x: Int, y: Int) =
                 valueAtNormalized((x + .5f) / width, (y + .5f) / height)
-            override fun valueAtNormalized(x: Float, y: Float): Float =
-                (1f - ((x * width - startX) * dx + (y * height - startY) * dy) /
+            override fun valueAtNormalized(x: Float, y: Float): Float {
+                val value = (1f - ((x * width - startX) * dx + (y * height - startY) * dy) /
                     lengthSquared).coerceIn(0f, 1f)
+                return if (invert) 1f - value else value
+            }
         }
         is RadialGradientMask -> object : PreparedMask {
             private val radians = Math.toRadians(rotationDegrees.toDouble())

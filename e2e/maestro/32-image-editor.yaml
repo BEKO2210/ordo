@@ -16,6 +16,7 @@ name: Image editor saves light, heal and built-in look adjustments, marks the vi
       - tapOn:
           id: "plus"
 - tapOn: "Bereich|Local|局部"
+- tapOn: "Bereich hinzufügen|Add local adjustment|添加局部调整|新增局部調整"
 - tapOn: "Verlauf rund|Radial gradient|径向渐变|放射漸層"
 - tapOn: "Belichtung|Exposure|曝光"
 - repeat:

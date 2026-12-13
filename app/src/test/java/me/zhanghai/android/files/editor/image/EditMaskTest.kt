@@ -23,6 +23,16 @@ class EditMaskTest {
     }
 
     @Test
+    fun linearGradientCanBeInverted() {
+        val mask = LinearGradientMask(
+            MaskPoint(0f, .5f), MaskPoint(1f, .5f), invert = true
+        )
+        assertEquals(0f, mask.valueAt(0f, .5f), 0f)
+        assertEquals(.5f, mask.valueAt(.5f, .5f), .00001f)
+        assertEquals(1f, mask.valueAt(1f, .5f), 0f)
+    }
+
+    @Test
     fun linearGradientBlendsAThreePixelGolden() {
         val input = PixelBuffer(3, 1, floatArrayOf(
             .25f, .25f, .25f, 1f, .25f, .25f, .25f, 1f, .25f, .25f, .25f, 1f

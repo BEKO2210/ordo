@@ -74,9 +74,14 @@ private fun BrushStroke.toJsonObject() = objectOf(
 )
 
 private fun Mask.toJsonObject(): JSONObject = when (this) {
-    is LinearGradientMask -> objectOf(
-        "type" to "linear_gradient", "end" to end.toJson(), "start" to start.toJson()
-    )
+    is LinearGradientMask -> if (invert) {
+        objectOf(
+            "type" to "linear_gradient", "end" to end.toJson(), "invert" to true,
+            "start" to start.toJson()
+        )
+    } else {
+        objectOf("type" to "linear_gradient", "end" to end.toJson(), "start" to start.toJson())
+    }
     is RadialGradientMask -> objectOf(
         "type" to "radial_gradient", "center" to center.toJson(), "feather" to feather,
         "invert" to invert, "radius_x" to radiusX, "radius_y" to radiusY,
@@ -121,7 +126,8 @@ private fun parseOperation(value: JSONObject): EditOperation = when (val type = 
 
 private fun parseMask(value: JSONObject): Mask = when (val type = value.getString("type")) {
     "linear_gradient" -> LinearGradientMask(
-        value.getJSONArray("start").maskPoint(), value.getJSONArray("end").maskPoint()
+        value.getJSONArray("start").maskPoint(), value.getJSONArray("end").maskPoint(),
+        value.optBoolean("invert")
     )
     "radial_gradient" -> RadialGradientMask(
         value.getJSONArray("center").maskPoint(), value.float("radius_x"), value.float("radius_y"),

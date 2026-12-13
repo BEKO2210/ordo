@@ -7,6 +7,7 @@ package me.zhanghai.android.files.editor.image
 
 import android.app.Dialog
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.database.Cursor
 import android.graphics.Color
 import android.net.Uri
@@ -17,15 +18,19 @@ import android.os.Looper
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.LayoutInflater
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.widget.PopupMenu
+import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
@@ -38,8 +43,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import java.io.File
 import java8.nio.file.Paths
 import kotlinx.coroutines.launch
@@ -139,6 +148,17 @@ class ImageEditorFragment : Fragment() {
             if (right - left != oldRight - oldLeft) updateToolWidths()
         }
         binding.toolScroll.post { updateToolWidths() }
+        binding.controls.addOnLayoutChangeListener { controls, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left == oldRight - oldLeft) return@addOnLayoutChangeListener
+            val width = if (controls.width > dp(640)) dp(640) else ViewGroup.LayoutParams.MATCH_PARENT
+            controls.children.forEach { child ->
+                (child.layoutParams as? LinearLayout.LayoutParams)?.let { layoutParams ->
+                    layoutParams.width = width
+                    layoutParams.gravity = Gravity.CENTER_HORIZONTAL
+                    child.layoutParams = layoutParams
+                }
+            }
+        }
         showTool(Tool.LIGHT)
         configureRulerButtons()
         configureOriginalHold()
@@ -307,51 +327,82 @@ class ImageEditorFragment : Fragment() {
             .filter { it.value is LocalAdjustmentOperation }
         if (locals.none { it.index == selectedLocalIndex }) selectedLocalIndex = locals.firstOrNull()?.index ?: -1
         binding.rulerRow.isVisible = selectedLocalIndex >= 0
+        binding.valueText.isVisible = selectedLocalIndex >= 0
+        binding.choiceRow.removeAllViews()
         binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
         binding.specialControl.removeAllViews()
         val panel = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
-        val list = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
+        val contextRow = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(56)
+        }
+        val pinList = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
         locals.forEachIndexed { displayIndex, indexed ->
-            list.addView(Chip(requireContext()).apply {
-                val mask = (indexed.value as LocalAdjustmentOperation).mask
-                val kind = when (mask) {
-                    is LinearGradientMask -> R.string.image_editor_linear_gradient
-                    is RadialGradientMask -> R.string.image_editor_radial_gradient
-                    is BrushMask -> R.string.image_editor_brush
+            val operation = indexed.value as LocalAdjustmentOperation
+            val kind = localMaskKind(operation.mask)
+            pinList.addView(localPinButton(
+                displayIndex + 1, kind, operation.mask, indexed.index == selectedLocalIndex
+            ).apply {
+                setOnClickListener {
+                    selectedLocalIndex = indexed.index
+                    showLocalControls()
                 }
-                text = getString(R.string.image_editor_local_number, displayIndex + 1) +
-                    " · " + getString(kind)
-                isCheckable = true; isChecked = indexed.index == selectedLocalIndex; minHeight = dp(48)
-                setOnClickListener { selectedLocalIndex = indexed.index; showLocalControls() }
+                setOnLongClickListener {
+                    localAt(indexed.index)?.let { showLocalOptions(this, indexed.index, it) }
+                    true
+                }
+            }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        }
+        val addButton = iconButton(
+            R.drawable.image_editor_add_icon_24dp, R.string.image_editor_add_local, outlined = true
+        ).apply {
+            isEnabled = locals.size < MAX_LOCAL_ADJUSTMENTS
+            alpha = if (isEnabled) 1f else .38f
+            setOnClickListener { showAddLocalMenu(this) }
+        }
+        pinList.addView(addButton, LinearLayout.LayoutParams(dp(48), dp(48)))
+        contextRow.addView(HorizontalScrollView(requireContext()).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(pinList)
+        }, LinearLayout.LayoutParams(0, dp(56), 1f))
+
+        val local = currentLocal()
+        if (local != null) {
+            contextRow.addView(contextDivider())
+            contextRow.addView(maskVisibilityButton())
+            if (local.mask is BrushMask) contextRow.addView(brushModeButtons())
+            contextRow.addView(iconButton(
+                R.drawable.image_editor_more_vert_icon_24dp,
+                R.string.image_editor_more_local_options
+            ).apply {
+                setOnClickListener {
+                    currentLocal()?.let { showLocalOptions(this, selectedLocalIndex, it) }
+                }
             })
         }
-        fun addMaskButton(label: Int, mask: () -> Mask) {
-            list.addView(actionButton(label) {
-                selectedLocalIndex = model.addLocal(LocalAdjustmentOperation(mask(), listOf(ExposureOperation(0f))))
-                showLocalControls()
-            })
-        }
-        if (locals.size < MAX_LOCAL_ADJUSTMENTS) {
-            addMaskButton(R.string.image_editor_linear_gradient) {
-                LinearGradientMask(MaskPoint(.25f, .5f), MaskPoint(.75f, .5f))
-            }
-            addMaskButton(R.string.image_editor_radial_gradient) {
-                RadialGradientMask(MaskPoint(.5f, .5f), .35f, .35f, feather = .5f)
-            }
-            addMaskButton(R.string.image_editor_brush) { BrushMask() }
-        }
-        val scroll = HorizontalScrollView(requireContext()).apply {
-            isHorizontalScrollBarEnabled = false; addView(list)
-        }
-        panel.addView(scroll, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        panel.addView(contextRow, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(56)
         ))
         binding.specialControl.addView(panel, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
-        val local = currentLocal()
         if (local == null) {
-            binding.choiceRow.removeAllViews(); localOverlay.mask = null; return
+            panel.addView(TextView(requireContext()).apply {
+                text = getString(R.string.image_editor_add_local_hint)
+                setTextColor(MaterialColors.getColor(
+                    this, com.google.android.material.R.attr.colorOnSurfaceVariant,
+                    requireContext().getColorByAttr(android.R.attr.textColorSecondary)
+                ))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                gravity = Gravity.CENTER
+                setPadding(dp(16), dp(4), dp(16), dp(8))
+            }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            localOverlay.mask = null
+            return
         }
         adjustment = Adjustment.EXPOSURE
         val adjustmentChoices = listOf(
@@ -360,39 +411,261 @@ class ImageEditorFragment : Fragment() {
         ).toMutableList()
         if (local.mask is BrushMask) adjustmentChoices += listOf(Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS)
         if (local.mask is RadialGradientMask) adjustmentChoices += Adjustment.GRADIENT_FEATHER
-        choices(adjustmentChoices.map { it.label }) { index ->
+        val adjustmentRow = ChipGroup(requireContext()).apply {
+            isSingleLine = true
+            isSingleSelection = true
+            isSelectionRequired = true
+        }
+        addChoices(adjustmentRow, adjustmentChoices.map { getString(it.label) }) { index ->
             adjustment = adjustmentChoices[index]; configureRuler()
         }
-        val actions = LinearLayout(requireContext()).apply {
-            gravity = android.view.Gravity.CENTER
-            addView(MaterialButton(requireContext()).apply {
-                text = getString(R.string.image_editor_show_mask); isCheckable = true; isChecked = localMaskVisible
-                minHeight = dp(48); setOnClickListener {
-                    localMaskVisible = isChecked; localOverlay.showMask = isChecked
-                }
-            })
-            if (local.mask is BrushMask) addView(MaterialButton(requireContext()).apply {
-                text = getString(R.string.image_editor_eraser); isCheckable = true; isChecked = localBrushErase
-                minHeight = dp(48); setOnClickListener {
-                    localBrushErase = isChecked; localOverlay.brushErase = isChecked
-                }
-            })
-            if (local.mask is RadialGradientMask) addView(MaterialButton(requireContext()).apply {
-                text = getString(R.string.image_editor_invert); isCheckable = true
-                isChecked = local.mask.invert; minHeight = dp(48); setOnClickListener {
-                    updateCurrentLocal(local.copy(mask = local.mask.copy(invert = isChecked)))
-                }
-            })
-            addView(actionButton(R.string.image_editor_delete_local) {
-                model.removeLocal(selectedLocalIndex); selectedLocalIndex = -1; showLocalControls()
-            })
-        }
         panel.addView(HorizontalScrollView(requireContext()).apply {
-            isHorizontalScrollBarEnabled = false; addView(actions)
-        })
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            addView(adjustmentRow)
+        }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
         syncLocalOverlay(local)
         configureRuler()
     }
+
+    private fun localMaskKind(mask: Mask): Int = when (mask) {
+        is LinearGradientMask -> R.string.image_editor_linear_gradient
+        is RadialGradientMask -> R.string.image_editor_radial_gradient
+        is BrushMask -> R.string.image_editor_brush
+    }
+
+    private fun localMaskIcon(mask: Mask): Int = when (mask) {
+        is LinearGradientMask -> R.drawable.image_editor_gradient_icon_24dp
+        is RadialGradientMask -> R.drawable.image_editor_radial_icon_24dp
+        is BrushMask -> R.drawable.image_editor_brush_icon_24dp
+    }
+
+    private fun localPinButton(number: Int, kind: Int, mask: Mask, selected: Boolean) =
+        MaterialButton(
+            requireContext(), null, com.google.android.material.R.attr.materialIconButtonFilledTonalStyle
+        ).apply {
+            text = number.toString()
+            isAllCaps = false
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            icon = AppCompatResources.getDrawable(requireContext(), localMaskIcon(mask))
+            iconSize = dp(18)
+            iconPadding = 0
+            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+            insetTop = dp(4)
+            insetBottom = dp(4)
+            insetLeft = dp(4)
+            insetRight = dp(4)
+            minWidth = 0
+            minHeight = 0
+            cornerRadius = dp(20)
+            backgroundTintList = ColorStateList.valueOf(themedColor(
+                if (selected) com.google.android.material.R.attr.colorSecondaryContainer
+                else com.google.android.material.R.attr.colorSurfaceContainerHigh,
+                android.R.attr.colorBackground
+            ))
+            val foreground = themedColor(
+                if (selected) com.google.android.material.R.attr.colorOnSecondaryContainer
+                else com.google.android.material.R.attr.colorOnSurfaceVariant,
+                android.R.attr.textColorSecondary
+            )
+            setTextColor(foreground)
+            iconTint = ColorStateList.valueOf(foreground)
+            strokeColor = ColorStateList.valueOf(themedColor(
+                com.google.android.material.R.attr.colorPrimary, androidx.appcompat.R.attr.colorPrimary
+            ))
+            strokeWidth = if (selected) dp(2) else 0
+            isSelected = selected
+            contentDescription = getString(
+                if (selected) R.string.image_editor_local_pin_selected
+                else R.string.image_editor_local_pin,
+                number, getString(kind)
+            )
+            TooltipCompat.setTooltipText(this, contentDescription)
+        }
+
+    private fun showAddLocalMenu(anchor: View) {
+        PopupMenu(requireContext(), anchor).apply {
+            menu.add(0, MENU_LINEAR, 0, R.string.image_editor_linear_gradient)
+                .setIcon(R.drawable.image_editor_gradient_icon_24dp)
+            menu.add(0, MENU_RADIAL, 1, R.string.image_editor_radial_gradient)
+                .setIcon(R.drawable.image_editor_radial_icon_24dp)
+            menu.add(0, MENU_BRUSH, 2, R.string.image_editor_brush)
+                .setIcon(R.drawable.image_editor_brush_icon_24dp)
+            setForceShowIcon(true)
+            setOnMenuItemClickListener { item ->
+                val mask = when (item.itemId) {
+                    MENU_LINEAR -> LinearGradientMask(MaskPoint(.25f, .5f), MaskPoint(.75f, .5f))
+                    MENU_RADIAL -> RadialGradientMask(
+                        MaskPoint(.5f, .5f), .35f, .35f, feather = .5f
+                    )
+                    MENU_BRUSH -> BrushMask()
+                    else -> return@setOnMenuItemClickListener false
+                }
+                selectedLocalIndex = model.addLocal(LocalAdjustmentOperation(
+                    mask, listOf(ExposureOperation(0f))
+                ))
+                showLocalControls()
+                true
+            }
+            show()
+        }
+    }
+
+    private fun showLocalOptions(anchor: View, index: Int, local: LocalAdjustmentOperation) {
+        PopupMenu(requireContext(), anchor).apply {
+            when (val mask = local.mask) {
+                is LinearGradientMask -> menu.add(0, MENU_INVERT, 0, R.string.image_editor_invert)
+                    .setCheckable(true).setChecked(mask.invert)
+                    .setIcon(R.drawable.image_editor_invert_icon_24dp)
+                is RadialGradientMask -> menu.add(0, MENU_INVERT, 0, R.string.image_editor_invert)
+                    .setCheckable(true).setChecked(mask.invert)
+                    .setIcon(R.drawable.image_editor_invert_icon_24dp)
+                is BrushMask -> Unit
+            }
+            menu.add(0, MENU_DELETE, 1, R.string.image_editor_delete_local)
+                .setIcon(R.drawable.delete_icon_control_normal_24dp)
+            setForceShowIcon(true)
+            setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    MENU_INVERT -> {
+                        val mask = when (val currentMask = local.mask) {
+                            is LinearGradientMask -> currentMask.copy(invert = !currentMask.invert)
+                            is RadialGradientMask -> currentMask.copy(invert = !currentMask.invert)
+                            is BrushMask -> return@setOnMenuItemClickListener false
+                        }
+                        model.updateLocal(index, local.copy(mask = mask))
+                        true
+                    }
+                    MENU_DELETE -> {
+                        selectedLocalIndex = -1
+                        model.removeLocal(index)
+                        showLocalControls()
+                        Snackbar.make(
+                            binding.root, R.string.image_editor_local_deleted, Snackbar.LENGTH_LONG
+                        ).setAction(R.string.image_editor_undo) { model.undo() }.show()
+                        true
+                    }
+                    else -> false
+                }
+            }
+            show()
+        }
+    }
+
+    private fun maskVisibilityButton() = iconButton(
+        if (localMaskVisible) R.drawable.image_editor_visibility_icon_24dp
+        else R.drawable.image_editor_visibility_off_icon_24dp,
+        R.string.image_editor_show_mask
+    ).apply {
+        isCheckable = true
+        isChecked = localMaskVisible
+        updateToggleStyle(this, localMaskVisible)
+        setOnClickListener {
+            localMaskVisible = isChecked
+            localOverlay.showMask = isChecked
+            setIconResource(if (isChecked) {
+                R.drawable.image_editor_visibility_icon_24dp
+            } else {
+                R.drawable.image_editor_visibility_off_icon_24dp
+            })
+            updateToggleStyle(this, isChecked)
+        }
+    }
+
+    private fun brushModeButtons(): MaterialButtonToggleGroup {
+        val group = MaterialButtonToggleGroup(requireContext()).apply {
+            isSingleSelection = true
+            isSelectionRequired = true
+        }
+        val paint = iconButton(
+            R.drawable.image_editor_brush_icon_24dp, R.string.image_editor_paint
+        ).apply { id = View.generateViewId(); isCheckable = true }
+        val erase = iconButton(
+            R.drawable.image_editor_eraser_icon_24dp, R.string.image_editor_erase
+        ).apply { id = View.generateViewId(); isCheckable = true }
+        group.addView(paint, ViewGroup.LayoutParams(dp(48), dp(48)))
+        group.addView(erase, ViewGroup.LayoutParams(dp(48), dp(48)))
+        group.check(if (localBrushErase) erase.id else paint.id)
+        updateToggleStyle(paint, !localBrushErase)
+        updateToggleStyle(erase, localBrushErase)
+        group.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            localBrushErase = checkedId == erase.id
+            localOverlay.brushErase = localBrushErase
+            updateToggleStyle(paint, !localBrushErase)
+            updateToggleStyle(erase, localBrushErase)
+        }
+        group.layoutParams = LinearLayout.LayoutParams(dp(96), dp(48))
+        return group
+    }
+
+    private fun iconButton(iconRes: Int, labelRes: Int, outlined: Boolean = false) =
+        MaterialButton(requireContext(), null, if (outlined) {
+            com.google.android.material.R.attr.materialIconButtonOutlinedStyle
+        } else {
+            com.google.android.material.R.attr.materialIconButtonStyle
+        }).apply {
+            icon = AppCompatResources.getDrawable(requireContext(), iconRes)
+            iconSize = dp(24)
+            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+            iconPadding = 0
+            text = null
+            minWidth = 0
+            minHeight = 0
+            insetTop = dp(4)
+            insetBottom = dp(4)
+            insetLeft = dp(4)
+            insetRight = dp(4)
+            cornerRadius = dp(20)
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
+            iconTint = ColorStateList.valueOf(themedColor(
+                com.google.android.material.R.attr.colorOnSurfaceVariant,
+                android.R.attr.textColorSecondary
+            ))
+            if (outlined) {
+                strokeWidth = dp(1)
+                strokeColor = ColorStateList.valueOf(themedColor(
+                    com.google.android.material.R.attr.colorOutline,
+                    android.R.attr.textColorSecondary
+                ))
+            }
+            contentDescription = getString(labelRes)
+            TooltipCompat.setTooltipText(this, getString(labelRes))
+            layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+        }
+
+    private fun updateToggleStyle(button: MaterialButton, checked: Boolean) {
+        button.backgroundTintList = ColorStateList.valueOf(if (checked) {
+            themedColor(
+                com.google.android.material.R.attr.colorSecondaryContainer,
+                android.R.attr.colorBackground
+            )
+        } else Color.TRANSPARENT)
+        button.iconTint = ColorStateList.valueOf(themedColor(
+            if (checked) com.google.android.material.R.attr.colorOnSecondaryContainer
+            else com.google.android.material.R.attr.colorOnSurfaceVariant,
+            android.R.attr.textColorSecondary
+        ))
+        button.stateDescription = getString(
+            if (checked) R.string.image_editor_state_on else R.string.image_editor_state_off
+        )
+    }
+
+    private fun contextDivider() = View(requireContext()).apply {
+        setBackgroundColor(themedColor(
+            com.google.android.material.R.attr.colorOutlineVariant,
+            android.R.attr.textColorSecondary
+        ))
+        layoutParams = LinearLayout.LayoutParams(dp(1), dp(32)).apply {
+            marginStart = dp(4)
+            marginEnd = dp(4)
+        }
+    }
+
+    private fun themedColor(attribute: Int, fallbackAttribute: Int): Int = MaterialColors.getColor(
+        binding.root, attribute, requireContext().getColorByAttr(fallbackAttribute)
+    )
 
     private fun syncLocalOverlay(local: LocalAdjustmentOperation) {
         localOverlay.mask = local.mask
@@ -513,27 +786,55 @@ class ImageEditorFragment : Fragment() {
 
     private fun showCropControls() {
         binding.rulerRow.isVisible = true
+        binding.valueText.isVisible = true
         binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
         adjustment = Adjustment.STRAIGHTEN
         current<CropOperation>()?.let { cropOverlay.crop = NormalizedCrop(it.left, it.top, it.right, it.bottom) }
-        choicesText(listOf(getString(R.string.image_editor_free), getString(R.string.image_editor_original), "1:1", "4:3", "16:9", "3:2")) { index ->
+        binding.choiceRow.removeAllViews()
+        binding.specialControl.removeAllViews()
+        val row = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val aspects = ChipGroup(requireContext()).apply {
+            isSingleLine = true
+            isSingleSelection = true
+            isSelectionRequired = true
+        }
+        addChoices(aspects, listOf(
+            getString(R.string.image_editor_free), getString(R.string.image_editor_original),
+            "1:1", "4:3", "16:9", "3:2"
+        )) { index ->
             val aspect = CropAspect.entries[index]
-            val bitmap = model.uiState.value.originalPreview ?: return@choicesText
+            val bitmap = model.uiState.value.originalPreview ?: return@addChoices
             val crop = cropForAspect(bitmap.width, bitmap.height, aspect)
             cropOverlay.crop = crop
             model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom))
         }
-        binding.specialControl.addView(LinearLayout(requireContext()).apply {
-            gravity = android.view.Gravity.CENTER
-            addView(actionButton(R.string.image_editor_rotate) {
+        row.addView(HorizontalScrollView(requireContext()).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(aspects)
+        }, LinearLayout.LayoutParams(0, dp(56), 1f))
+        row.addView(contextDivider())
+        row.addView(iconButton(
+            R.drawable.image_editor_rotate_90_icon_24dp, R.string.image_editor_rotate
+        ).apply {
+            setOnClickListener {
                 val old = current<RotateOperation>() ?: RotateOperation()
                 model.set(old.copy(quarterTurns = old.quarterTurns + 1))
-            })
-            addView(actionButton(R.string.image_editor_flip) {
+            }
+        })
+        row.addView(iconButton(
+            R.drawable.image_editor_flip_icon_24dp, R.string.image_editor_flip
+        ).apply {
+            setOnClickListener {
                 val old = current<FlipOperation>() ?: FlipOperation()
                 model.set(old.copy(horizontal = !old.horizontal))
-            })
+            }
         })
+        binding.specialControl.addView(row, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(56)
+        ))
         cropOverlay.onCropChanged = { crop, final ->
             if (!final) model.beginChange()
             model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom), final)
@@ -608,8 +909,25 @@ class ImageEditorFragment : Fragment() {
 
     private fun choicesText(labels: List<String>, checked: Int = 0, selected: (Int) -> Unit) {
         binding.choiceRow.removeAllViews()
-        labels.forEachIndexed { index, label -> binding.choiceRow.addView(Chip(requireContext()).apply {
-            id = View.generateViewId(); text = label; isCheckable = true; minHeight = dp(48)
+        addChoices(binding.choiceRow, labels, checked, selected)
+    }
+
+    private fun addChoices(
+        group: ChipGroup,
+        labels: List<String>,
+        checked: Int = 0,
+        selected: (Int) -> Unit
+    ) {
+        labels.forEachIndexed { index, label -> group.addView(Chip(
+            requireContext(), null, com.google.android.material.R.attr.chipStyle,
+            com.google.android.material.R.style.Widget_Material3_Chip_Filter
+        ).apply {
+            id = View.generateViewId()
+            text = label
+            isCheckable = true
+            ensureMinTouchTargetSize = true
+            setMinTouchTargetSize(dp(48))
+            chipMinHeight = dp(32).toFloat()
             setOnClickListener { selected(index) }
             if (index == checked) isChecked = true
         }) }
@@ -765,6 +1083,9 @@ class ImageEditorFragment : Fragment() {
     private fun currentLocal(): LocalAdjustmentOperation? =
         model.uiState.value.recipe.operations.getOrNull(selectedLocalIndex) as? LocalAdjustmentOperation
 
+    private fun localAt(index: Int): LocalAdjustmentOperation? =
+        model.uiState.value.recipe.operations.getOrNull(index) as? LocalAdjustmentOperation
+
     private fun updateCurrentLocal(operation: LocalAdjustmentOperation, final: Boolean = true) {
         if (selectedLocalIndex >= 0) model.updateLocal(selectedLocalIndex, operation, final)
     }
@@ -890,7 +1211,6 @@ class ImageEditorFragment : Fragment() {
             .setNeutralButton(R.string.image_editor_cancel, null).show()
     }
 
-    private fun actionButton(label: Int, action: () -> Unit) = MaterialButton(requireContext()).apply { text = getString(label); minHeight = dp(48); setOnClickListener { action() } }
     private fun displayName(uri: Uri): String? {
         val cursor: Cursor = requireContext().contentResolver.query(uri,
             arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null) ?: return null
@@ -904,6 +1224,11 @@ class ImageEditorFragment : Fragment() {
         private const val ARG_PATH = "path"
         private const val NO_LOOK_TAG = "no-look"
         private const val IMPORT_LOOK_TAG = "import-look"
+        private const val MENU_LINEAR = 1
+        private const val MENU_RADIAL = 2
+        private const val MENU_BRUSH = 3
+        private const val MENU_INVERT = 4
+        private const val MENU_DELETE = 5
         fun newInstance(path: String) = ImageEditorFragment().apply { arguments = Bundle().apply { putString(ARG_PATH, path) } }
     }
 }
