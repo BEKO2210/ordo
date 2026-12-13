@@ -242,7 +242,9 @@ class LocalMaskOverlayView @JvmOverloads constructor(
     var brushErase = false
     /** Maximum points allowed in this mask after accounting for every other brush mask in the recipe. */
     var brushPointBudget = MAX_BRUSH_POINTS_TOTAL
+    var maximumBrushStrokes = MAX_BRUSH_STROKES
     var onBrushPointBudgetReached: (() -> Unit)? = null
+    var onBrushStrokeLimitReached: (() -> Unit)? = null
     var onMaskChanged: ((Mask, Boolean) -> Unit)? = null
     var onPanZoom: ((scale: Float, focusX: Float, focusY: Float, dx: Float, dy: Float) -> Unit)? = null
 
@@ -274,13 +276,13 @@ class LocalMaskOverlayView @JvmOverloads constructor(
         super.onDraw(canvas)
         val bounds = bounds()
         val current = mask ?: return
-        if (showMask) {
+        if (showMask || current is BrushMask && workingPoints.isNotEmpty()) {
             canvas.save()
             canvas.clipRect(bounds)
             when (current) {
                 is LinearGradientMask -> drawLinearMask(canvas, current, bounds)
                 is RadialGradientMask -> drawRadialMask(canvas, current, bounds)
-                is BrushMask -> drawBrushMask(canvas, current, bounds)
+                is BrushMask -> drawBrushMask(canvas, if (showMask) current else BrushMask(), bounds)
             }
             canvas.restore()
         }
@@ -387,7 +389,10 @@ class LocalMaskOverlayView @JvmOverloads constructor(
                 handleBlocked = false; handleStarted = false
                 if (!bounds.contains(event.x, event.y)) return false
                 if (current is BrushMask) {
-                    if (current.strokes.size >= MAX_BRUSH_STROKES) return false
+                    if (current.strokes.size >= maximumBrushStrokes) {
+                        onBrushStrokeLimitReached?.invoke()
+                        return true
+                    }
                     brushBlocked = current.pointCount() >= brushPointBudget
                     budgetHintShown = false
                     if (brushBlocked) {

@@ -84,7 +84,8 @@ object RecipeRenderer {
         requestedSize?.let { require(it.width.toLong() * it.height <= MAX_RENDER_PIXELS) { "Requested size too large" } }
         val blank = object : LinearPixelSource { override val size = inputSize; override fun read(x: Int, y: Int, destination: FloatArray) = destination.fill(0f) }
         var node: Node = SourceNode(blank)
-        recipe.operations.forEach { node = node.then(it) }
+        recipe.operations.filter { it is CropOperation || it is RotateOperation || it is FlipOperation }
+            .forEach { node = node.then(it) }
         return requestedSize ?: node.size
     }
 
@@ -121,8 +122,130 @@ private fun Node.then(
         if (abs(operation.angleDegrees % 360f) > 0.000001f) FreeRotateNode(node, operation.angleDegrees, operation.cropToFit) else node
     }
     is LocalAdjustmentOperation -> LocalAdjustmentNode(this, operation, lutResolver, onMissingLut)
+    is HealOperation -> HealNode(this, operation)
     is UnknownOperation -> this
     else -> ColorNode(this, operation, lutResolver, onMissingLut)
+}
+
+private class HealNode(private val previous: Node, operation: HealOperation) : Node {
+    override val size = previous.size
+    private val sourcePixel = FloatArray(4)
+    private val healedPixel = FloatArray(4)
+    private val strokeGridLongSide = max(
+        MIN_HEAL_GRID_LONG_SIDE,
+        (MAX_HEAL_GRID_LONG_SIDE / sqrt(operation.strokes.size.coerceAtLeast(1).toDouble())).toInt()
+    )
+    private val bounds = operation.strokes.map(::strokeBounds)
+    private val strokes = operation.strokes.mapIndexed { index, stroke ->
+        val mask = BrushMask(listOf(stroke)).prepare(size.width, size.height, strokeGridLongSide)
+        val match = findMatch(index, bounds[index], mask)
+        PreparedHealStroke(mask, match.dx, match.dy, match.shift)
+    }
+
+    override fun read(x: Double, y: Double, destination: FloatArray) {
+        previous.read(x, y, sourcePixel)
+        sourcePixel.copyInto(destination)
+        strokes.forEachIndexed { index, stroke ->
+            // Most pixels lie outside every stroke; skip the mask lookup there.
+            val bound = bounds[index]
+            if (x < bound.left || x > bound.right + 1 || y < bound.top || y > bound.bottom + 1) return@forEachIndexed
+            val coverage = stroke.mask.valueAtNormalized(
+                ((x + .5) / size.width).toFloat(), ((y + .5) / size.height).toFloat()
+            )
+            if (coverage <= 0f) return@forEachIndexed
+            previous.read(x + stroke.dx, y + stroke.dy, healedPixel)
+            for (channel in 0..2) {
+                val value = healedPixel[channel] + stroke.shift[channel]
+                destination[channel] += (value - destination[channel]) * coverage
+            }
+        }
+        destination[3] = sourcePixel[3]
+    }
+
+    private fun findMatch(index: Int, target: StrokeBounds, mask: PreparedMask): HealMatch {
+        var best: HealMatch? = null
+        for (distanceMultiplier in HEAL_DISTANCE_MULTIPLIERS) {
+            val distance = max(target.width, target.height) * distanceMultiplier
+            for (direction in 0 until HEAL_DIRECTIONS) {
+                val angle = 2.0 * Math.PI * direction / HEAL_DIRECTIONS
+                val dx = (cos(angle) * distance).roundToInt()
+                val dy = (sin(angle) * distance).roundToInt()
+                if (dx == 0 && dy == 0 || !sourceFits(target, dx, dy) ||
+                    bounds.indices.any { it != index && bounds[it].intersects(target, dx, dy) } ||
+                    bounds[index].intersects(target, dx, dy)) continue
+                val candidate = scoreCandidate(target, mask, dx, dy) ?: continue
+                if (best == null || candidate.score < best.score) best = candidate
+            }
+        }
+        return best ?: HealMatch(0, 0, FloatArray(3), Double.POSITIVE_INFINITY)
+    }
+
+    private fun scoreCandidate(target: StrokeBounds, mask: PreparedMask, dx: Int, dy: Int): HealMatch? {
+        val targetPixel = FloatArray(4)
+        val candidatePixel = FloatArray(4)
+        val shift = DoubleArray(3)
+        var score = 0.0
+        var count = 0
+        val step = max(1, ((2 * target.width + 2 * target.height) / MAX_HEAL_BORDER_SAMPLES))
+        fun sample(x: Int, y: Int) {
+            if (count >= MAX_HEAL_BORDER_SAMPLES || x !in 0 until size.width || y !in 0 until size.height) return
+            if (mask.valueAt(x, y) > HEAL_BORDER_COVERAGE_LIMIT) return
+            previous.read(x.toDouble(), y.toDouble(), targetPixel)
+            previous.read((x + dx).toDouble(), (y + dy).toDouble(), candidatePixel)
+            for (channel in 0..2) {
+                val difference = targetPixel[channel] - candidatePixel[channel]
+                score += difference * difference
+                shift[channel] += difference
+            }
+            count++
+        }
+        var x = target.left
+        while (x <= target.right) {
+            sample(x, target.top); sample(x, target.bottom); x += step
+        }
+        var y = target.top + step
+        while (y < target.bottom) {
+            sample(target.left, y); sample(target.right, y); y += step
+        }
+        if (count == 0) return null
+        return HealMatch(dx, dy, FloatArray(3) { (shift[it] / count).toFloat() }, score)
+    }
+
+    private fun strokeBounds(stroke: BrushStroke): StrokeBounds {
+        val radius = stroke.size * minOf(size.width, size.height) / 2f
+        return StrokeBounds(
+            (stroke.points.minOf { it.x } * size.width - radius).toInt().coerceAtLeast(0),
+            (stroke.points.minOf { it.y } * size.height - radius).toInt().coerceAtLeast(0),
+            (stroke.points.maxOf { it.x } * size.width + radius).toInt().coerceAtMost(size.width - 1),
+            (stroke.points.maxOf { it.y } * size.height + radius).toInt().coerceAtMost(size.height - 1)
+        )
+    }
+
+    private fun sourceFits(bounds: StrokeBounds, dx: Int, dy: Int) =
+        bounds.left + dx >= 0 && bounds.top + dy >= 0 &&
+            bounds.right + dx < size.width && bounds.bottom + dy < size.height
+
+    private data class StrokeBounds(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+        val width get() = right - left + 1
+        val height get() = bottom - top + 1
+        fun intersects(other: StrokeBounds, dx: Int, dy: Int): Boolean =
+            other.left + dx <= right && other.right + dx >= left &&
+                other.top + dy <= bottom && other.bottom + dy >= top
+    }
+
+    private data class HealMatch(val dx: Int, val dy: Int, val shift: FloatArray, val score: Double)
+    private data class PreparedHealStroke(
+        val mask: PreparedMask, val dx: Int, val dy: Int, val shift: FloatArray
+    )
+
+    private companion object {
+        const val HEAL_DIRECTIONS = 24
+        val HEAL_DISTANCE_MULTIPLIERS = floatArrayOf(1.25f, 1.75f, 2.25f)
+        const val MAX_HEAL_BORDER_SAMPLES = 128
+        const val HEAL_BORDER_COVERAGE_LIMIT = .1f
+        const val MAX_HEAL_GRID_LONG_SIDE = 2048
+        const val MIN_HEAL_GRID_LONG_SIDE = 128
+    }
 }
 
 private class LocalAdjustmentNode(

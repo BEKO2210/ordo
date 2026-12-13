@@ -40,6 +40,13 @@ data class BrushStroke(
 
 data class BrushMask(val strokes: List<BrushStroke> = emptyList()) : Mask
 
+data class HealOperation(val strokes: List<BrushStroke> = emptyList()) : EditOperation {
+    override val type = "heal"
+
+    override fun apply(input: PixelBuffer): PixelBuffer =
+        RecipeRenderer.render(input, EditRecipe(listOf(this)))
+}
+
 data class LocalAdjustmentOperation(
     val mask: Mask,
     val adjustments: List<EditOperation>
@@ -85,7 +92,7 @@ internal interface PreparedMask {
     fun valueAtNormalized(x: Float, y: Float): Float
 }
 
-internal fun Mask.prepare(width: Int, height: Int): PreparedMask {
+internal fun Mask.prepare(width: Int, height: Int, brushGridLongSide: Int = MAX_BRUSH_GRID_LONG_SIDE): PreparedMask {
     require(width > 0 && height > 0)
     return when (this) {
         is LinearGradientMask -> object : PreparedMask {
@@ -122,7 +129,7 @@ internal fun Mask.prepare(width: Int, height: Int): PreparedMask {
                 return if (invert) 1f - value else value
             }
         }
-        is BrushMask -> PreparedBrushMask(this, width, height)
+        is BrushMask -> PreparedBrushMask(this, width, height, brushGridLongSide)
     }
 }
 
@@ -139,7 +146,12 @@ internal fun Mask.prepareCached(width: Int, height: Int): PreparedMask =
         preparedBrushMasks.getOrPut(Triple(this, width, height)) { prepare(width, height) }
     }
 
-private class PreparedBrushMask(mask: BrushMask, private val width: Int, private val height: Int) : PreparedMask {
+private class PreparedBrushMask(
+    mask: BrushMask,
+    private val width: Int,
+    private val height: Int,
+    maximumGridLongSide: Int
+) : PreparedMask {
     private val shortSide = min(width, height).toFloat()
     private val strokes = mask.strokes.map { stroke ->
         val points = stroke.points.map { Point(it.x * width, it.y * height) }
@@ -161,11 +173,12 @@ private class PreparedBrushMask(mask: BrushMask, private val width: Int, private
 
     init {
         val longSide = max(width, height)
-        if (longSide <= MAX_BRUSH_GRID_LONG_SIDE) {
+        require(maximumGridLongSide > 0)
+        if (longSide <= maximumGridLongSide) {
             gridWidth = width
             gridHeight = height
         } else {
-            val scale = MAX_BRUSH_GRID_LONG_SIDE.toFloat() / longSide
+            val scale = maximumGridLongSide.toFloat() / longSide
             gridWidth = max(1, (width * scale).roundToInt())
             gridHeight = max(1, (height * scale).roundToInt())
         }
@@ -261,10 +274,9 @@ private class PreparedBrushMask(mask: BrushMask, private val width: Int, private
         return hypot(x - (first.x + t * dx), y - (first.y + t * dy))
     }
 
-    private companion object {
-        const val MAX_BRUSH_GRID_LONG_SIDE = 2048
-    }
 }
+
+private const val MAX_BRUSH_GRID_LONG_SIDE = 2048
 
 internal fun EditOperation.isLocalAdjustmentValue(): Boolean =
     this is ExposureOperation || this is ContrastOperation || this is WhiteBalanceOperation ||
@@ -277,7 +289,11 @@ internal fun BrushMask.pointCount(): Int = strokes.sumOf { it.points.size }
 internal fun remainingBrushPointBudget(operations: List<EditOperation>, activeIndex: Int): Int =
     (MAX_BRUSH_POINTS_TOTAL - operations.withIndex().sumOf { indexed ->
         if (indexed.index == activeIndex) 0 else
-            ((indexed.value as? LocalAdjustmentOperation)?.mask as? BrushMask)?.pointCount() ?: 0
+            when (val operation = indexed.value) {
+                is LocalAdjustmentOperation -> (operation.mask as? BrushMask)?.pointCount() ?: 0
+                is HealOperation -> operation.strokes.sumOf { it.points.size }
+                else -> 0
+            }
     }).coerceAtLeast(0)
 
 /** Distance as a fraction of the displayed picture's shorter side. */

@@ -26,17 +26,38 @@ class ImageEditorState(initial: EditRecipe = EditRecipe(emptyList())) {
     }
 
     fun set(operation: EditOperation) {
-        require(operation !is LocalAdjustmentOperation) { "Use local adjustment methods" }
+        require(operation !is LocalAdjustmentOperation && operation !is HealOperation) {
+            "Use spatial adjustment methods"
+        }
         val before = recipe
         val key = operation.mergeKey()
         val operations = recipe.operations.toMutableList()
         val index = operations.indexOfLast { it.mergeKey() == key }
         if (index >= 0) operations[index] = operation else {
-            val firstLocal = operations.indexOfFirst { it is LocalAdjustmentOperation }
-            if (firstLocal >= 0) operations.add(firstLocal, operation) else operations += operation
+            val insertion = if (operation.isGeometry()) {
+                operations.indexOfFirst { !it.isGeometry() }
+            } else {
+                operations.indexOfFirst { it is LocalAdjustmentOperation }
+            }
+            if (insertion >= 0) operations.add(insertion, operation) else operations += operation
         }
         recipe = EditRecipe(operations.filterNot(EditOperation::isNeutral))
         if (gestureStart == null && recipe != before) {
+            undo += before
+            redo.clear()
+        }
+    }
+
+    fun updateHeal(operation: HealOperation) {
+        endChange()
+        val before = recipe
+        val withoutHeal = recipe.operations.filterNot { it is HealOperation }
+        val geometry = withoutHeal.filter { it.isGeometry() }
+        val remaining = withoutHeal.filterNot { it.isGeometry() }
+        val operations = geometry + operation + remaining
+        requireSafeLimits(operations)
+        recipe = EditRecipe(operations)
+        if (recipe != before) {
             undo += before
             redo.clear()
         }
@@ -140,10 +161,14 @@ private fun EditOperation.isNeutral(): Boolean = when (this) {
     is VibranceSaturationOperation -> vibrance == 0f && saturation == 0f
     is LutOperation -> strength == 0f
     is LocalAdjustmentOperation -> false
+    is HealOperation -> strokes.isEmpty()
     is RotateOperation -> quarterTurns % 4 == 0 && angleDegrees == 0f
     is FlipOperation -> !horizontal && !vertical
     is CropOperation, is UnknownOperation -> false
 }
+
+private fun EditOperation.isGeometry(): Boolean =
+    this is CropOperation || this is RotateOperation || this is FlipOperation
 
 enum class CropAspect(val width: Int, val height: Int) {
     FREE(0, 0), ORIGINAL(0, 0), SQUARE(1, 1), FOUR_THREE(4, 3), SIXTEEN_NINE(16, 9), THREE_TWO(3, 2)

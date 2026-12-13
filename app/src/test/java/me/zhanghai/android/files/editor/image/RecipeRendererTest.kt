@@ -82,4 +82,41 @@ class RecipeRendererTest {
         val lookup = RecipeRenderer.render(gradient, EditRecipe(listOf(operation)))
         assertArrayEquals(reference.pixels, lookup.pixels, 0.000002f)
     }
+
+    @Test
+    fun healRemovesSyntheticSpotDeterministicallyAcrossTileHeights() {
+        val width = 64
+        val height = 48
+        fun gradient(withSpot: Boolean) = PixelBuffer(width, height, FloatArray(width * height * 4).also { pixels ->
+            for (y in 0 until height) for (x in 0 until width) {
+                val offset = (y * width + x) * 4
+                pixels[offset] = .1f + x / width.toFloat() * .6f
+                pixels[offset + 1] = .15f + y / height.toFloat() * .5f
+                pixels[offset + 2] = .25f + (x + y) / (width + height).toFloat() * .4f
+                pixels[offset + 3] = 1f
+                if (withSpot && x in 30..32 && y in 23..25) {
+                    pixels[offset] = 1f; pixels[offset + 1] = .02f; pixels[offset + 2] = .02f
+                }
+            }
+        })
+        val recipe = EditRecipe(listOf(HealOperation(listOf(BrushStroke(
+            listOf(MaskPoint(31.5f / width, 24.5f / height)), .14f, .35f
+        )))))
+        val singleRows = RecipeRenderer.render(gradient(true), recipe, tileHeight = 1)
+        val wideRows = RecipeRenderer.render(gradient(true), recipe, tileHeight = 64)
+        val repeated = RecipeRenderer.render(gradient(true), recipe, tileHeight = 7)
+        assertArrayEquals(singleRows.pixels, wideRows.pixels, 0f)
+        assertArrayEquals(
+            RecipeRenderer.deterministicBytes(singleRows),
+            RecipeRenderer.deterministicBytes(repeated)
+        )
+        val clean = gradient(false)
+        var squaredError = 0.0
+        for (y in 23..25) for (x in 30..32) for (channel in 0..2) {
+            val offset = (y * width + x) * 4 + channel
+            val difference = singleRows.pixels[offset] - clean.pixels[offset]
+            squaredError += difference * difference
+        }
+        assertTrue(squaredError / 27 < .0005)
+    }
 }
