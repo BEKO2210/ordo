@@ -52,9 +52,9 @@ object BitmapRecipeRenderer {
                 for (index in colors.indices) {
                     val offset = index * 4
                     colors[index] = ((linear[offset + 3].coerceIn(0f, 1f) * 255f + 0.5f).toInt() shl 24) or
-                        ((linearToSrgb(linear[offset]).coerceIn(0f, 1f) * 255f + 0.5f).toInt() shl 16) or
-                        ((linearToSrgb(linear[offset + 1]).coerceIn(0f, 1f) * 255f + 0.5f).toInt() shl 8) or
-                        (linearToSrgb(linear[offset + 2]).coerceIn(0f, 1f) * 255f + 0.5f).toInt()
+                        (linearToSrgbByte(linear[offset]) shl 16) or
+                        (linearToSrgbByte(linear[offset + 1]) shl 8) or
+                        linearToSrgbByte(linear[offset + 2])
                 }
                 output.setPixels(colors, 0, outputSize.width, 0, y, outputSize.width, height)
             }
@@ -126,9 +126,9 @@ private class BitmapSource(private val bitmap: Bitmap, cacheAllPixels: Boolean) 
             }
             row[x]
         }
-        destination[0] = srgbToLinear(((color ushr 16) and 0xff) / 255f)
-        destination[1] = srgbToLinear(((color ushr 8) and 0xff) / 255f)
-        destination[2] = srgbToLinear((color and 0xff) / 255f)
+        destination[0] = srgbByteToLinear((color ushr 16) and 0xff)
+        destination[1] = srgbByteToLinear((color ushr 8) and 0xff)
+        destination[2] = srgbByteToLinear(color and 0xff)
         destination[3] = ((color ushr 24) and 0xff) / 255f
     }
 }
