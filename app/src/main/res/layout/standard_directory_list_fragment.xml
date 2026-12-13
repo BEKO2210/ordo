@@ -31,10 +31,17 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <fragment
-            android:id="@+id/preferenceFragment"
-            android:name="me.zhanghai.android.files.settings.StandardDirectoryListPreferenceFragment"
+        <me.zhanghai.android.files.ui.MaxWidthFrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:layout_gravity="center_horizontal"
+            android:maxWidth="@dimen/settings_content_max_width">
+
+            <fragment
+                android:id="@+id/preferenceFragment"
+                android:name="me.zhanghai.android.files.settings.StandardDirectoryListPreferenceFragment"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </me.zhanghai.android.files.ui.MaxWidthFrameLayout>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

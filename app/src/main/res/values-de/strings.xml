@@ -882,6 +882,8 @@
     <string name="navigation_trash">Papierkorb</string>
     <string name="trash_title">Papierkorb</string>
     <string name="trash_empty">Der Papierkorb ist leer</string>
+    <string name="trash_empty_retention_days">Gelöschte Dateien bleiben hier %1$d Tage und werden dann endgültig entfernt.</string>
+    <string name="trash_empty_retention_never">Gelöschte Dateien bleiben hier, bis du den Papierkorb leerst.</string>
     <string name="trash_selected_format">%1$d ausgewählt</string>
     <string name="trash_item_description_format">Gelöscht %1$s · %2$s\nAus %3$s</string>
     <string name="trash_restore_action">Wiederherstellen</string>

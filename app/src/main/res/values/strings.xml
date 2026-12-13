@@ -1014,6 +1014,8 @@
     <string name="navigation_trash">Trash</string>
     <string name="trash_title">Trash</string>
     <string name="trash_empty">Trash is empty</string>
+    <string name="trash_empty_retention_days">Deleted files stay here for %1$d days, then they’re permanently removed.</string>
+    <string name="trash_empty_retention_never">Deleted files stay here until you empty the trash.</string>
     <string name="trash_selected_format">%1$d selected</string>
     <string name="trash_item_description_format">Deleted %1$s · %2$s\nFrom %3$s</string>
     <string name="trash_restore_action">Restore</string>
