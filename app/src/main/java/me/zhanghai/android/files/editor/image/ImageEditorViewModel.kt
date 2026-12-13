@@ -119,9 +119,13 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         requestPreview(immediate = true)
     }
 
-    fun beginChange() = editor.beginChange()
+    // −/+ and the ruler are live before the picture has loaded (monkey seed 1213); until then there is nothing to edit.
+    fun beginChange() {
+        if (::editor.isInitialized) editor.beginChange()
+    }
 
     fun set(operation: EditOperation, final: Boolean = true) {
+        if (!::editor.isInitialized) return
         editor.set(operation)
         if (final) editor.endChange()
         publishAndRender()

@@ -251,6 +251,8 @@ class AnalysisDashboard(
         radius = dp(13).toFloat()
         cardElevation = 0f
         setCardBackgroundColor(rowSurface)
+        // Tone, not outline: a frame around every entry inside a framed card read as clutter.
+        strokeWidth = 0
         minimumHeight = dp(56)
         contentDescription = listOfNotNull(name, value.takeIf { it.isNotEmpty() }, share.takeIf { it.isNotEmpty() },
             action.takeIf { onClick != null }).joinToString()

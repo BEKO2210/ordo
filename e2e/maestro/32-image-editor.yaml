@@ -25,10 +25,15 @@ name: Image editor saves light, heal and built-in look adjustments, marks the vi
       - tapOn:
           id: "plus"
 # The tool row scrolls; a swipe on the row itself works in both panel positions (below or beside the picture).
-- swipe:
-    from:
-      id: "toolScroll"
-    direction: LEFT
+- runFlow:
+    when:
+      visible:
+        id: "toolScroll"
+    commands:
+      - swipe:
+          from:
+            id: "toolScroll"
+          direction: LEFT
 - tapOn: "Looks|滤镜|濾鏡"
 - assertVisible: "Warm|暖色"
 - assertVisible: "Ohne|None|无|無"

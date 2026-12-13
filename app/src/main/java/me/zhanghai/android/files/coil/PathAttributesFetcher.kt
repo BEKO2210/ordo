@@ -80,7 +80,9 @@ class RecipeThumbnailInterceptor : Interceptor {
         val path = data.first as? Path ?: return chain.proceed(request)
         val attributes = data.second as? BasicFileAttributes ?: return chain.proceed(request)
         if (!path.isLinuxPath || !chain.size.isThumbnailSize()) return chain.proceed(request)
-        val thumbnail = readRecipeThumbnail(path) ?: return chain.proceed(request)
+        // Coil runs interceptors on the main thread until the fetch; the sidecar check is disk I/O.
+        val thumbnail = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { readRecipeThumbnail(path) }
+            ?: return chain.proceed(request)
 
         val baseKey = pathAttributesThumbnailKey(path, attributes, chain.size, request.scale.toString())
         val cacheKey = recipeThumbnailCacheKey(baseKey, thumbnail.revision)

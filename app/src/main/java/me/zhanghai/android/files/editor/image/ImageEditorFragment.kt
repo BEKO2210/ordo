@@ -170,7 +170,8 @@ class ImageEditorFragment : Fragment() {
         binding.toolScroll.post { updateToolWidths() }
         binding.controls.addOnLayoutChangeListener { controls, left, _, right, _, oldLeft, _, oldRight, _ ->
             if (right - left == oldRight - oldLeft) return@addOnLayoutChangeListener
-            val width = if (controls.width > dp(640)) dp(640) else ViewGroup.LayoutParams.MATCH_PARENT
+            // 840 dp holds every chip of the widest tool in one row on a tablet; phones stay full width.
+            val width = if (controls.width > dp(840)) dp(840) else ViewGroup.LayoutParams.MATCH_PARENT
             binding.controls.children.forEach { child ->
                 (child.layoutParams as? LinearLayout.LayoutParams)?.let { layoutParams ->
                     layoutParams.width = width
@@ -198,7 +199,7 @@ class ImageEditorFragment : Fragment() {
         get() = binding.workArea != null && !panelAtBottom
 
     private val panelAtBottom: Boolean
-        get() = defaultSharedPreferences.getBoolean(KEY_PANEL_BOTTOM, true)
+        get() = defaultSharedPreferences.getBoolean(KEY_PANEL_BOTTOM, false)
 
     /**
      * Wide landscape windows can hold the panel beside the picture or below it; the owner's default is below, like
@@ -1222,6 +1223,11 @@ class ImageEditorFragment : Fragment() {
         binding.minus.isEnabled = rulerEnabled
         binding.plus.isEnabled = rulerEnabled
         binding.valueText.alpha = if (rulerEnabled) 1f else .38f
+        // With no Look chosen there is no strength to set: the row steps aside but keeps its height, so the panel
+        // does not jump when a Look is picked.
+        listOf(binding.rulerRow, binding.valueText).forEach { view ->
+            if (view.visibility != View.GONE) view.visibility = if (rulerEnabled) View.VISIBLE else View.INVISIBLE
+        }
         binding.minus.contentDescription = getString(R.string.image_editor_decrease, getString(spec.label))
         binding.plus.contentDescription = getString(R.string.image_editor_increase, getString(spec.label))
         updateValueText()
@@ -1479,6 +1485,15 @@ class ImageEditorFragment : Fragment() {
             }
         }
         if (tool == Tool.HEAL) syncHealOverlay()
+        // Undo, redo and reset change the recipe under a global ruler: follow it, or the next −/+ starts from the old
+        // value. While dragging, the recipe already equals the ruler, so nothing moves.
+        if (tool != Tool.LOCAL && tool != Tool.HEAL && binding.rulerRow.isVisible) {
+            val value = currentValue(adjustment)
+            if (kotlin.math.abs(binding.ruler.value - value) > binding.ruler.step / 2) {
+                binding.ruler.value = value
+                updateValueText()
+            }
+        }
         if (state.error) showToast(R.string.image_editor_error)
         if (state.exportProgress != null) showExportProgress(state.exportProgress) else exportDialog?.dismiss().also { exportDialog = null }
         state.exportedFile?.let { showExported(it) }
