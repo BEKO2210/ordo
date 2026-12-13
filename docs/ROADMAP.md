@@ -220,6 +220,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#399 Picture editor: live histogram with clipping warning and one\-tap Auto](https://github.com/BEKO2210/ordo/pull/399)
 - [\#398 Design council fixes: editor side panel default, analysis rows, StrictMode and monkey crash](https://github.com/BEKO2210/ordo/pull/398)
 - [\#397 feat: Vorher/Nachher\-Knopf im Bildeditor \(\#386\)](https://github.com/BEKO2210/ordo/pull/397)
 - [\#395 fix: Analyse mit inneren Karten, sauberen Zeilen und ehrlichem Fortschritt \(\#388, \#389\)](https://github.com/BEKO2210/ordo/pull/395)
