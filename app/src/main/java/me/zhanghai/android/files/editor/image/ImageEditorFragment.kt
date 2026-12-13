@@ -621,7 +621,7 @@ class ImageEditorFragment : Fragment() {
             panel.addView(HorizontalScrollView(requireContext()).apply {
                 isHorizontalScrollBarEnabled = false
                 clipToPadding = false
-                requiresFadingEdge = View.FADING_EDGE_HORIZONTAL
+                isHorizontalFadingEdgeEnabled = true
                 setFadingEdgeLength(dp(16))
                 addView(adjustmentRow)
             }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
@@ -1066,7 +1066,7 @@ class ImageEditorFragment : Fragment() {
         } else {
             row.addView(HorizontalScrollView(requireContext()).apply {
                 isHorizontalScrollBarEnabled = false
-                requiresFadingEdge = View.FADING_EDGE_HORIZONTAL
+                isHorizontalFadingEdgeEnabled = true
                 setFadingEdgeLength(dp(16))
                 addView(aspects)
             }, LinearLayout.LayoutParams(0, dp(56), 1f))
