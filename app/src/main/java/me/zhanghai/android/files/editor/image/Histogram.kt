@@ -53,23 +53,25 @@ fun histogramOf(pixels: IntArray, step: Int): Histogram {
 fun autoAdjust(histogram: Histogram): List<EditOperation> {
     if (histogram.pixelCount == 0) return emptyList()
     fun p(fraction: Float) = percentile(histogram, fraction) / 255f
-    // Trimmed mean of the middle 70 % in sRGB, then linearised: robust against a bright sky or a dark street.
-    val low15 = percentile(histogram, .15f); val high85 = percentile(histogram, .85f)
-    var sum = 0.0; var n = 0L
-    for (bin in low15..high85) { sum += bin.toDouble() * histogram.luminance[bin]; n += histogram.luminance[bin] }
-    val mean = (if (n > 0) sum / n else low15.toDouble()).toFloat().coerceAtLeast(1f) / 255f
-    val meanLinear = if (mean <= .04045f) mean / 12.92f else ((mean + .055f) / 1.055f).pow(2.4f)
+    // The median, not a mean: in a backlit portrait any mean takes in much of the sky and darkens the face
+    // (DeepSeek with Deep Think, 14.12.2026); the scene target below keeps snow and night in character.
+    val median = (percentile(histogram, .5f).coerceAtLeast(1) / 255f)
+    val meanLinear = if (median <= .04045f) median / 12.92f else ((median + .055f) / 1.055f).pow(2.4f)
+    val low15 = percentile(histogram, .15f)
     // High-key (snow, documents) raises the target, low-key (night) lowers it.
     val bright = histogram.luminance.sliceArray(230..255).sum().toFloat() / histogram.pixelCount
     val dark = histogram.luminance.sliceArray(0..12).sum().toFloat() / histogram.pixelCount
     val target = (.18f + .06f * bright - .04f * dark).coerceIn(.14f, .24f)
     var exposure = deadZone((ln(target / meanLinear) / ln(2f)).coerceIn(-.8f, .8f), .2f)
+    // Brightening is held back only when a real share of the picture is already near white, not for a few lamps.
+    val nearWhite = histogram.luminance.sliceArray(242..255).sum().toFloat() / histogram.pixelCount
+    if (nearWhite > .02f && exposure > 0f) exposure = exposure.coerceAtMost(.2f)
     val high995 = p(.995f)
-    if (high995 > .85f && exposure > 0f) exposure = exposure.coerceAtMost(.2f) // brightening would clip
     val black = deadZone(((.015f - p(.005f)) / .15f).coerceIn(-.2f, .2f), .03f)
     val white = deadZone(((.985f - high995) / .15f).coerceIn(-.2f, .2f), .03f)
     val shadows = deadZone(((.12f - low15 / 255f) * .35f).coerceIn(-.15f, .15f), .03f)
-    val highlights = deadZone(((.88f - high85 / 255f) * .35f).coerceIn(-.15f, .15f), .03f)
+    // From the 95th percentile: the 85th of a night shot is mid grey and would "pull back" lights that are not there.
+    val highlights = deadZone(((.92f - p(.95f)) * .35f).coerceIn(-.15f, .15f), .03f)
     val span = (p(.98f) - p(.02f)).coerceAtLeast(.25f)
     val contrast = 1f + deadZone((1f + .10f * (.85f / span - 1f)).coerceIn(.94f, 1.06f) - 1f, .02f)
     return listOf(

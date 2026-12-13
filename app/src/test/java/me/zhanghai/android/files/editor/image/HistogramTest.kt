@@ -66,6 +66,13 @@ class HistogramTest {
         assertTrue(snowEv >= -.61f)
     }
 
+    // Backlit portrait: 40 % sky near white, 40 % face in shadow. Auto must not darken the face further.
+    @Test fun backlitPortraitIsNotDarkened() {
+        val pixels = IntArray(10_000) { when (it % 5) { 0, 1 -> greyColor(245); 2 -> greyColor(128); else -> greyColor(60) } }
+        val ev = autoAdjust(histogramOf(pixels, 1)).filterIsInstance<ExposureOperation>().single().ev
+        assertTrue(ev >= 0f)
+    }
+
     @Test fun deadZoneFadesIn() {
         assertEquals(0f, deadZone(.1f, .2f), 0f)
         assertEquals(.1f, deadZone(.3f, .2f), 1e-6f)
