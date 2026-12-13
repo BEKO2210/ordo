@@ -270,10 +270,19 @@ class AnalysisDashboard(
                 addView(rowName(name, hint != null))
                 if (hint != null) addView(rowHint(hint))
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            if (value.isNotEmpty()) addView(rowFigure(value, primary = true),
-                LinearLayout.LayoutParams(dp(72), ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
-            if (share.isNotEmpty()) addView(rowFigure(share, primary = false),
-                LinearLayout.LayoutParams(dp(55), ViewGroup.LayoutParams.WRAP_CONTENT))
+            // Value above its share in one right-aligned column: the name keeps the width it needs for whole words.
+            if (value.isNotEmpty()) addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.END
+                addView(rowFigure(value, primary = true))
+                if (share.isNotEmpty()) addView(rowFigure(share, primary = false).apply {
+                    TextViewCompat.setTextAppearance(
+                        this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall
+                    )
+                    setTextColor(muted)
+                    fontFeatureSettings = "tnum"
+                })
+            }, LinearLayout.LayoutParams(dp(80), ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
             if (reserveAction || onClick != null) addView(ImageView(context).apply {
                 if (onClick != null) {
                     setImageResource(R.drawable.arrow_end_icon_white_24dp)
@@ -296,6 +305,7 @@ class AnalysisDashboard(
 
     private fun rowName(value: String, hasHint: Boolean) = label(value, primary = true).apply {
         TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+        fitLongestWord()
         // Whole words only, up to two lines: a name is never cut mid-word and never hidden behind an ellipsis early.
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
         maxLines = 2
@@ -315,6 +325,32 @@ class AnalysisDashboard(
         gravity = Gravity.END
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
+    }
+
+    /**
+     * Android splits a word that is wider than its line character by character ("Dokument|e"). The name shrinks in
+     * 1-sp steps, down to 13 sp, until its longest word fits its width, so words only ever break between each other.
+     */
+    private fun TextView.fitLongestWord() {
+        val largest = textSize
+        val smallest = 13 * context.resources.displayMetrics.scaledDensity
+        addOnLayoutChangeListener { view, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left == oldRight - oldLeft) return@addOnLayoutChangeListener
+            val textView = view as TextView
+            val available = (right - left - textView.totalPaddingLeft - textView.totalPaddingRight).toFloat()
+            if (available <= 0f) return@addOnLayoutChangeListener
+            val longest = textView.text.split(' ', '\n').maxByOrNull { it.length } ?: return@addOnLayoutChangeListener
+            var size = largest
+            val paint = android.text.TextPaint(textView.paint)
+            while (size > smallest) {
+                paint.textSize = size
+                if (paint.measureText(longest) <= available) break
+                size -= context.resources.displayMetrics.scaledDensity
+            }
+            if (size != textView.textSize) textView.post {
+                textView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size.coerceAtLeast(smallest))
+            }
+        }
     }
 
     private fun label(value: String, primary: Boolean) = TextView(context).apply {
