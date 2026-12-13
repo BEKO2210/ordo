@@ -10,15 +10,16 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.database.Cursor
 import android.graphics.Color
-import android.net.Uri
+import android.graphics.Rect
 import android.graphics.RectF
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
 import android.util.TypedValue
-import android.view.LayoutInflater
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -26,8 +27,8 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.TooltipCompat
@@ -50,15 +51,17 @@ import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
-import java.io.File
-import java8.nio.file.Paths
-import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.ImageEditorFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import kotlin.math.abs
+import kotlinx.coroutines.launch
+import java.io.File
+import java.util.Locale
+import java8.nio.file.Paths
 
 class ImageEditorFragment : Fragment() {
     private val model by viewModels<ImageEditorViewModel>()
@@ -370,18 +373,37 @@ class ImageEditorFragment : Fragment() {
                 }
             }, LinearLayout.LayoutParams(dp(48), dp(48)))
         }
-        val addButton = iconButton(
-            R.drawable.image_editor_add_icon_24dp, R.string.image_editor_add_local, outlined = true
-        ).apply {
-            isEnabled = locals.size < MAX_LOCAL_ADJUSTMENTS
-            alpha = if (isEnabled) 1f else .38f
-            setOnClickListener { showAddLocalMenu(this) }
+        if (locals.isEmpty()) {
+            // Nothing to pin yet: one labelled button in the middle says what the tool is for.
+            contextRow.gravity = Gravity.CENTER
+            contextRow.addView(MaterialButton(requireContext()).apply {
+                text = getString(R.string.image_editor_add_local)
+                icon = AppCompatResources.getDrawable(requireContext(), R.drawable.image_editor_add_icon_24dp)
+                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+                backgroundTintList = ColorStateList.valueOf(themedColor(
+                    com.google.android.material.R.attr.colorSecondaryContainer, android.R.attr.colorBackground
+                ))
+                val onContainer = themedColor(
+                    com.google.android.material.R.attr.colorOnSecondaryContainer, android.R.attr.textColorPrimary
+                )
+                setTextColor(onContainer)
+                iconTint = ColorStateList.valueOf(onContainer)
+                setOnClickListener { showAddLocalMenu(this) }
+            })
+        } else {
+            val addButton = iconButton(
+                R.drawable.image_editor_add_icon_24dp, R.string.image_editor_add_local, outlined = true
+            ).apply {
+                isEnabled = locals.size < MAX_LOCAL_ADJUSTMENTS
+                alpha = if (isEnabled) 1f else .38f
+                setOnClickListener { showAddLocalMenu(this) }
+            }
+            pinList.addView(addButton, LinearLayout.LayoutParams(dp(48), dp(48)))
+            contextRow.addView(HorizontalScrollView(requireContext()).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(pinList)
+            }, LinearLayout.LayoutParams(0, dp(56), 1f))
         }
-        pinList.addView(addButton, LinearLayout.LayoutParams(dp(48), dp(48)))
-        contextRow.addView(HorizontalScrollView(requireContext()).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(pinList)
-        }, LinearLayout.LayoutParams(0, dp(56), 1f))
 
         val local = currentLocal()
         if (local != null) {
@@ -660,6 +682,11 @@ class ImageEditorFragment : Fragment() {
             else com.google.android.material.R.attr.colorOnSurfaceVariant,
             android.R.attr.textColorSecondary
         ))
+        // The unchecked half keeps the group's outline, so the pair reads as one control.
+        button.strokeWidth = dp(1)
+        button.strokeColor = ColorStateList.valueOf(themedColor(
+            com.google.android.material.R.attr.colorOutlineVariant, android.R.attr.textColorSecondary
+        ))
         button.stateDescription = getString(
             if (checked) R.string.image_editor_state_on else R.string.image_editor_state_off
         )
@@ -727,7 +754,7 @@ class ImageEditorFragment : Fragment() {
             clipToPadding = false
             // Four tiles can fill a phone exactly; the fade shows that Import waits further right.
             isHorizontalFadingEdgeEnabled = true
-            setFadingEdgeLength(dp(40))
+            setFadingEdgeLength(dp(16))
         }
         val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
         fun addTile(
@@ -943,10 +970,13 @@ class ImageEditorFragment : Fragment() {
             // The 48 dp touch target comes from the Material default; only the visible height is reduced.
             setEnsureMinTouchTargetSize(true)
             chipMinHeight = dp(32).toFloat()
-            setOnClickListener { selected(index) }
-            if (index == checked) isChecked = true
+            setOnClickListener { selected(index); reveal() }
+            if (index == checked) { isChecked = true; post { reveal() } }
         }) }
     }
+
+    /** Scrolls the chip row so this chip is fully on screen. */
+    private fun View.reveal() = requestRectangleOnScreen(Rect(0, 0, width, height))
 
     private fun configureRuler() {
         val spec = adjustment
@@ -960,6 +990,7 @@ class ImageEditorFragment : Fragment() {
         binding.ruler.isEnabled = rulerEnabled
         binding.minus.isEnabled = rulerEnabled
         binding.plus.isEnabled = rulerEnabled
+        binding.valueText.alpha = if (rulerEnabled) 1f else .38f
         binding.minus.contentDescription = getString(R.string.image_editor_decrease, getString(spec.label))
         binding.plus.contentDescription = getString(R.string.image_editor_increase, getString(spec.label))
         updateValueText()
@@ -1128,14 +1159,24 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun formatValue(value: Float) = when (adjustment) {
-        Adjustment.STRAIGHTEN, Adjustment.HUE -> String.format("%+.0f°", value)
-        Adjustment.LUT_STRENGTH, Adjustment.GRAIN, Adjustment.SHARPEN -> String.format("%.0f%%", value * 100f)
+        Adjustment.STRAIGHTEN, Adjustment.HUE -> signedValue(value, 0) + "°"
+        Adjustment.LUT_STRENGTH, Adjustment.GRAIN, Adjustment.SHARPEN,
+        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER -> percentValue(value * 100f)
         Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS, Adjustment.VIGNETTE ->
-            String.format("%+.0f", value * 100f)
-        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER ->
-            String.format("%.0f%%", value * 100f)
-        else -> String.format("%+.1f", value - adjustment.neutral)
+            signedValue(value * 100f, 0)
+        else -> signedValue(value - adjustment.neutral, 1)
     }
+
+    /** Zero carries no sign ("0,0", not "+0,0"); every other value shows its direction. */
+    private fun signedValue(value: Float, decimals: Int): String {
+        val magnitude = String.format("%.${decimals}f", abs(value))
+        return if (magnitude.all { it == '0' || it == ',' || it == '.' }) magnitude
+            else String.format("%+.${decimals}f", value)
+    }
+
+    /** German sets a narrow space before the percent sign. */
+    private fun percentValue(value: Float): String =
+        String.format("%.0f", value) + if (Locale.getDefault().language == "de") "\u202F%" else "%"
 
     private fun configureOriginalHold() {
         val show = Runnable {

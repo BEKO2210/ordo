@@ -29,7 +29,8 @@
         android:paddingTop="8dp" android:paddingBottom="8dp">
         <HorizontalScrollView android:id="@+id/choiceScroll" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:scrollbars="none"
-            android:paddingStart="16dp" android:paddingEnd="16dp" android:clipToPadding="false">
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:clipToPadding="false"
+            android:requiresFadingEdge="horizontal" android:fadingEdgeLength="16dp">
             <com.google.android.material.chip.ChipGroup android:id="@+id/choiceRow"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 app:singleLine="true" app:singleSelection="true" app:selectionRequired="true" />

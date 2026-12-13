@@ -39,6 +39,7 @@ class ValueRulerView @JvmOverloads constructor(
     var onValueChanged: ((Float, Boolean) -> Unit)? = null
 
     private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = resources.displayMetrics.density }
+    private val outsidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = resources.displayMetrics.density }
     private val majorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         strokeWidth = 1.5f * resources.displayMetrics.density
         strokeCap = Paint.Cap.ROUND
@@ -67,6 +68,8 @@ class ValueRulerView @JvmOverloads constructor(
         val tickColor = context.getColorByAttr(android.R.attr.textColorSecondary)
         // Minor marks stay quiet so that every fifth mark and the centre read at a glance.
         tickPaint.color = tickColor and 0xffffff or (0x66 shl 24)
+        // Beyond the range the scale continues faintly, so the ruler never looks cut off at an end.
+        outsidePaint.color = tickColor and 0xffffff or (0x26 shl 24)
         majorPaint.color = tickColor
         markPaint.color = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         val centre = width / 2f
@@ -76,10 +79,11 @@ class ValueRulerView @JvmOverloads constructor(
             val count = (width / pixelsPerStep / 2).toInt() + 2
             for (offset in -count..count) {
                 val tickValue = (centreStep + offset) * step
-                if (tickValue < minimum || tickValue > maximum) continue
                 val major = (centreStep + offset) % 5 == 0
                 val x = offset * pixelsPerStep
-                if (major) drawLine(x, height * .34f, x, height * .74f, majorPaint)
+                if (tickValue < minimum - step / 2 || tickValue > maximum + step / 2) {
+                    drawLine(x, height * .48f, x, height * .66f, outsidePaint)
+                } else if (major) drawLine(x, height * .34f, x, height * .74f, majorPaint)
                 else drawLine(x, height * .48f, x, height * .66f, tickPaint)
             }
             drawLine(0f, height * .16f, 0f, height * .84f, markPaint)
