@@ -239,8 +239,9 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
             val gradientY = sample.gradientY - candidateGradient[1]
             val gradientSquared = gradientX * gradientX + gradientY * gradientY
             val colourSquared = red * red + green * green + blue * blue
-            score += min(colourSquared, ROBUST_COLOUR_LIMIT) +
-                LUMINANCE_WEIGHT * min(luminance * luminance, ROBUST_LUMINANCE_LIMIT) +
+            // Colour and luminance count in full: capping them let a source that matched the sky but not the
+            // roof win on a stroke across the edge. Only the noisy gradient term stays bounded.
+            score += colourSquared + LUMINANCE_WEIGHT * luminance * luminance +
                 GRADIENT_WEIGHT * min(gradientSquared, ROBUST_GRADIENT_LIMIT)
             count++
         }
@@ -541,8 +542,6 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         const val RING_DEPTHS = 3
         const val RING_ENDPOINT_ATTEMPTS = 96
         const val HEAL_RING_COVERAGE_LIMIT = 0f
-        const val ROBUST_COLOUR_LIMIT = .12f
-        const val ROBUST_LUMINANCE_LIMIT = .04f
         const val ROBUST_GRADIENT_LIMIT = .04
         const val LUMINANCE_WEIGHT = 2.0
         const val GRADIENT_WEIGHT = 2.0
