@@ -86,6 +86,7 @@ Local pictures, including HEIC/HEIF, AVIF and JPEG XL, can be edited non-destruc
 ### Storage analysis that shows where the space went
 
 - A ring of your files by type, what is safe to free, a map of the folders that hold the space
+- Entries use aligned inner cards; duplicate comparison advances by hashed bytes instead of completed groups
 - Large files, duplicates, old APKs and files you have not used for a long time, each on its own page
 - Nothing is deleted without your tap, and deleting goes to the trash
 

@@ -285,7 +285,7 @@
         <item name="android:accessibilityHeading">true</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:hyphenationFrequency">none</item>
-        <item name="android:textAppearance">?textAppearanceSubtitle1</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.TitleMedium</item>
         <item name="android:textStyle">bold</item>
     </style>
 
