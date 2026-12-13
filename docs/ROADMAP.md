@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-12**.
+Stand der neuesten Quelldaten: **2026-12-13**.
 
 ## Aktuelle Version
 
@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓▓░░░ 10/18`
+Fortschritt: `▓▓▓░░ 11/18`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -40,7 +40,7 @@ Issues:
 - [\#350 Bilder editor: edit HEIC, AVIF and JPEG XL pictures](https://github.com/BEKO2210/ordo/issues/350) · geschlossen · `enhancement`
 - [\#352 Bilder editor: apply \.cube LUTs](https://github.com/BEKO2210/ordo/issues/352) · geschlossen · `enhancement`
 - [\#353 Bilder: copy and paste edits, apply to many pictures](https://github.com/BEKO2210/ordo/issues/353) · geschlossen · `enhancement`
-- [\#354 Bilder editor: brush and gradient masks for local adjustments](https://github.com/BEKO2210/ordo/issues/354) · offen · `enhancement`
+- [\#354 Bilder editor: brush and gradient masks for local adjustments](https://github.com/BEKO2210/ordo/issues/354) · geschlossen · `enhancement`
 - [\#355 Bilder editor: healing and removing small spots](https://github.com/BEKO2210/ordo/issues/355) · offen · `enhancement`
 - [\#356 Bilder editor: layers with opacity](https://github.com/BEKO2210/ordo/issues/356) · offen · `enhancement`
 - [\#359 Bilder: measure the batch paste/export with 500 pictures](https://github.com/BEKO2210/ordo/issues/359) · offen · `enhancement`
@@ -190,6 +190,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#362 feat: local adjustments with gradient and brush masks](https://github.com/BEKO2210/ordo/pull/362)
 - [\#360 feat: colour looks and \.cube LUTs in the picture editor](https://github.com/BEKO2210/ordo/pull/360)
 - [\#358 feat: copy and paste picture edits, also onto many pictures](https://github.com/BEKO2210/ordo/pull/358)
 - [\#357 perf: the editor opens fast and opens HEIC, AVIF and JPEG XL](https://github.com/BEKO2210/ordo/pull/357)
