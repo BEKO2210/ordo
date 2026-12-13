@@ -61,6 +61,17 @@ Issues:
 - [\#386 Bilder editor: sichtbarer Vorher/Nachher\-Knopf](https://github.com/BEKO2210/ordo/issues/386) · offen · `enhancement`
 - [\#387 Galerie: Platzhalter für fehlende oder fehlgeschlagene Vorschaubilder](https://github.com/BEKO2210/ordo/issues/387) · offen · `enhancement`
 
+## [1\.1\.1 – Härtung](https://github.com/BEKO2210/ordo/milestone/14)
+
+Fortschritt: `░░░░░ 0/3`
+
+Nach Ordo Bilder: alle Ansichten komplett härten, verbessern und debuggen (Sichtprüfung jeder Ansicht auf A15, S21, Tab, Pixel; Abstände, Typografie, Umbrüche, Fortschrittsanzeigen, Abstürze).
+
+Issues:
+- [\#388 Analyse: Karten in Karten, einheitliche Zeilen, keine Umbrüche mitten im Wort](https://github.com/BEKO2210/ordo/issues/388) · offen · `enhancement`
+- [\#389 Analyse: Fortschritt bleibt beim ersten Lauf bei „Duplikate“ 35 % stehen und springt dann auf 100 %](https://github.com/BEKO2210/ordo/issues/389) · offen · `bug`
+- [\#390 Härtung 1\.1\.1: jede Ansicht prüfen, verbessern, debuggen](https://github.com/BEKO2210/ordo/issues/390) · offen · `enhancement`
+
 ## [1\.2\.0 – PDF](https://github.com/BEKO2210/ordo/milestone/4)
 
 Fortschritt: `░░░░░ 0/0`
