@@ -65,6 +65,10 @@ object Settings {
     val HOME_HIDDEN_TILES: SettingLiveData<Set<String>> =
         StringSetSettingLiveData(R.string.pref_key_home_hidden_tiles, R.array.pref_default_value_empty_set)
 
+    // Built-in apps (BuiltInApp names) listed at the top of the side menu.
+    val NAVIGATION_APPS: SettingLiveData<Set<String>> =
+        StringSetSettingLiveData(R.string.pref_key_navigation_apps, R.array.pref_default_value_navigation_apps)
+
     val HOME_SHOW_QUICK_ACCESS: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
             R.string.pref_key_home_show_quick_access,

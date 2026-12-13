@@ -243,4 +243,8 @@
         <item quantity="one">%d Einstellung gefunden</item>
         <item quantity="other">%d Einstellungen gefunden</item>
     </plurals>
+    <string name="launcher_navigation_title">Im Seitenmenü</string>
+    <string name="launcher_navigation_summary">Welche eingebauten Apps das Seitenmenü zeigt</string>
+    <string name="launcher_navigation_none">Keine</string>
+    <string name="navigation_images_subtitle">Galerie und Editor</string>
 </resources>
