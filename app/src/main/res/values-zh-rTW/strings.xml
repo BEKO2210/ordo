@@ -1089,4 +1089,14 @@
     <string name="image_editor_show_mask">顯示遮色片</string>
     <string name="image_editor_invert">反轉</string>
     <string name="image_editor_delete_local">刪除局部調整</string>
+    <string name="image_editor_add_local">新增局部調整</string>
+    <string name="image_editor_add_local_hint">新增局部調整，以針對圖片的特定區域進行調整</string>
+    <string name="image_editor_local_deleted">已刪除局部調整</string>
+    <string name="image_editor_more_local_options">更多局部調整選項</string>
+    <string name="image_editor_paint">繪製</string>
+    <string name="image_editor_erase">擦除</string>
+    <string name="image_editor_state_on">開啟</string>
+    <string name="image_editor_state_off">關閉</string>
+    <string name="image_editor_local_pin">局部 %1$d，%2$s</string>
+    <string name="image_editor_local_pin_selected">局部 %1$d，%2$s，已選取</string>
 </resources>

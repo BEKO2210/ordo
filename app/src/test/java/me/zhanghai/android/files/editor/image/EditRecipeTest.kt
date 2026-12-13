@@ -42,7 +42,7 @@ class EditRecipeTest {
             HslOperation(List(8) { HslAdjustment(it.toFloat(), it / 100f, -it / 200f) }),
             VibranceSaturationOperation(0.2f, -0.1f), LutOperation("a".repeat(64), .75f),
             LocalAdjustmentOperation(
-                LinearGradientMask(MaskPoint(.1f, .2f), MaskPoint(.8f, .9f)),
+                LinearGradientMask(MaskPoint(.1f, .2f), MaskPoint(.8f, .9f), invert = true),
                 listOf(ExposureOperation(.5f), ContrastOperation(1.1f))
             ),
             LocalAdjustmentOperation(
@@ -60,6 +60,17 @@ class EditRecipeTest {
         val loaded = EditRecipe.parse(saved)
         assertTrue(loaded.unknownOperationTypes.isEmpty())
         assertEquals(saved, loaded.recipe.toJson())
+    }
+
+    @Test
+    fun defaultLinearGradientKeepsTheOldJsonShape() {
+        val saved = EditRecipe(listOf(LocalAdjustmentOperation(
+            LinearGradientMask(MaskPoint(0f, .5f), MaskPoint(1f, .5f)),
+            listOf(ExposureOperation(.1f))
+        ))).toJson()
+        val mask = JSONObject(saved).getJSONArray("operations").getJSONObject(0)
+            .getJSONObject("mask")
+        assertTrue(!mask.has("invert"))
     }
 
     @Test(expected = IllegalArgumentException::class)

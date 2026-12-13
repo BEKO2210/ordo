@@ -48,6 +48,12 @@
         <item name="colorAppBarSurface">?colorSurface</item>
         <!-- The Material 3 role, so the Sound sheet's info text reads the same in both theme families. -->
         <item name="colorOnSurfaceVariant">?android:textColorSecondary</item>
+        <!-- Calm editor controls use Material 3 roles even when the Material-Components family is selected. -->
+        <item name="colorSecondaryContainer">@color/image_editor_secondary_container</item>
+        <item name="colorOnSecondaryContainer">?colorPrimary</item>
+        <item name="colorOutline">?android:textColorSecondary</item>
+        <item name="colorOutlineVariant">?android:textColorSecondary</item>
+        <item name="colorSurfaceContainerHigh">?colorSurface</item>
     </style>
     <style name="Theme.MaterialFiles" parent="Base.Theme.MaterialFiles" />
 
@@ -104,6 +110,11 @@
 
         <item name="colorAppBarSurface">@color/dark_50_percent</item>
         <item name="colorOnSurfaceVariant">?android:textColorSecondary</item>
+        <item name="colorSecondaryContainer">@color/image_editor_secondary_container</item>
+        <item name="colorOnSecondaryContainer">?colorPrimary</item>
+        <item name="colorOutline">?android:textColorSecondary</item>
+        <item name="colorOutlineVariant">?android:textColorSecondary</item>
+        <item name="colorSurfaceContainerHigh">?colorSurface</item>
     </style>
     <style name="Theme.MaterialFiles.Immersive" parent="Base.Theme.MaterialFiles.Immersive" />
 </resources>

@@ -1089,4 +1089,14 @@
     <string name="image_editor_show_mask">显示蒙版</string>
     <string name="image_editor_invert">反转</string>
     <string name="image_editor_delete_local">删除局部调整</string>
+    <string name="image_editor_add_local">添加局部调整</string>
+    <string name="image_editor_add_local_hint">添加局部调整，以有针对性地调整图片的部分区域</string>
+    <string name="image_editor_local_deleted">已删除局部调整</string>
+    <string name="image_editor_more_local_options">更多局部调整选项</string>
+    <string name="image_editor_paint">绘制</string>
+    <string name="image_editor_erase">擦除</string>
+    <string name="image_editor_state_on">开启</string>
+    <string name="image_editor_state_off">关闭</string>
+    <string name="image_editor_local_pin">局部 %1$d，%2$s</string>
+    <string name="image_editor_local_pin_selected">局部 %1$d，%2$s，已选择</string>
 </resources>

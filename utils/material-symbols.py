@@ -19,6 +19,13 @@ RES = Path(__file__).resolve().parent.parent / "app/src/main/res"
 
 # Drawable (without .xml, in drawable/ unless a folder is given) -> Material Symbol
 ICONS = {
+    "image_editor_brush_icon_24dp": "brush",
+    "image_editor_flip_icon_24dp": "flip",
+    "image_editor_gradient_icon_24dp": "gradient",
+    "image_editor_invert_icon_24dp": "invert_colors",
+    "image_editor_radial_icon_24dp": "radio_button_checked",
+    "image_editor_rotate_90_icon_24dp": "rotate_90_degrees_cw",
+    "image_editor_visibility_off_icon_24dp": "visibility_off",
     "about_icon_white_24dp": "help",
     "add_icon_white_24dp": "add",
     "ai_check_icon_white_24dp": "check_circle",

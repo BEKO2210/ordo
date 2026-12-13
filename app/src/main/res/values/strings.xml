@@ -1288,4 +1288,14 @@
     <string name="image_editor_show_mask">Show mask</string>
     <string name="image_editor_invert">Invert</string>
     <string name="image_editor_delete_local">Delete local adjustment</string>
+    <string name="image_editor_add_local">Add local adjustment</string>
+    <string name="image_editor_add_local_hint">Add a local adjustment to target parts of the picture</string>
+    <string name="image_editor_local_deleted">Local adjustment deleted</string>
+    <string name="image_editor_more_local_options">More local adjustment options</string>
+    <string name="image_editor_paint">Paint</string>
+    <string name="image_editor_erase">Erase</string>
+    <string name="image_editor_state_on">On</string>
+    <string name="image_editor_state_off">Off</string>
+    <string name="image_editor_local_pin">Local %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Local %1$d, %2$s, selected</string>
 </resources>

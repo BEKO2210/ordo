@@ -1154,4 +1154,14 @@
     <string name="image_editor_show_mask">Maske zeigen</string>
     <string name="image_editor_invert">Umkehren</string>
     <string name="image_editor_delete_local">Bereich löschen</string>
+    <string name="image_editor_add_local">Bereich hinzufügen</string>
+    <string name="image_editor_add_local_hint">Bereich hinzufügen, um Teile des Bildes gezielt anzupassen</string>
+    <string name="image_editor_local_deleted">Bereich gelöscht</string>
+    <string name="image_editor_more_local_options">Weitere Bereichsoptionen</string>
+    <string name="image_editor_paint">Malen</string>
+    <string name="image_editor_erase">Radieren</string>
+    <string name="image_editor_state_on">An</string>
+    <string name="image_editor_state_off">Aus</string>
+    <string name="image_editor_local_pin">Bereich %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Bereich %1$d, %2$s, ausgewählt</string>
 </resources>
