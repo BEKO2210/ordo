@@ -1101,4 +1101,6 @@
     <string name="image_editor_state_off">关闭</string>
     <string name="image_editor_local_pin">局部 %1$d，%2$s</string>
     <string name="image_editor_local_pin_selected">局部 %1$d，%2$s，已选择</string>
+    <string name="vault_key_lost_message">这个保险箱的密钥已不存在，例如在重新安装或重置安全存储之后。这些文件无法再打开。备份中的内容可以从备份恢复。</string>
+    <string name="file_job_restore_renamed_format">此处已有“%1$s”。已恢复为“%2$s”。</string>
 </resources>
