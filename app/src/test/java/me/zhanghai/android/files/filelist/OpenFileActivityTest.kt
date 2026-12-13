@@ -3,8 +3,11 @@ package me.zhanghai.android.files.filelist
 
 import java.io.File
 import java.nio.file.Files
+import me.zhanghai.android.files.trash.Trash
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -24,5 +27,14 @@ class OpenFileActivityTest {
         assertEquals(plain.canonicalPath, sharedFileCanonical(plain.path, inShared))
         assertNull(sharedFileCanonical("${shared.path}/../secret/prefs.xml", inShared))
         assertNull(sharedFileCanonical("${shared.path}/a\u0000b", inShared))
+    }
+
+    @Test fun messengerMediaIsViewableButPrivateFoldersAreNot() {
+        assertTrue(Trash.isViewable("/storage/emulated/0/DCIM/Camera/a.jpg"))
+        assertTrue(Trash.isViewable("/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media/a.jpg"))
+        assertTrue(Trash.isViewable("/storage/1234-ABCD/Android/Media/x/a.jpg"))
+        assertFalse(Trash.isViewable("/storage/emulated/0/Android/data/com.whatsapp/files/a.jpg"))
+        assertFalse(Trash.isViewable("/storage/emulated/0/Android/obb/x/a.obb"))
+        assertFalse(Trash.isViewable("/data/data/com.beko2210.ordo/files/a.jpg"))
     }
 }

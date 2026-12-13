@@ -39,7 +39,6 @@ import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.recyclerview.widget.LinearSnapHelper
 import java.net.URI
 import java8.nio.file.Path
 import java8.nio.file.Paths
@@ -152,7 +151,9 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         binding.recentList.apply {
             adapter = recentAdapter
             isNestedScrollingEnabled = false
-            LinearSnapHelper().attachToRecyclerView(this)
+            // No centring snap: it kept the first and last file half outside the row. The row scrolls freely under
+            // its padding, so the first file starts at the padding and the last ends there.
+            clipToPadding = false
         }
         tileAdapter = TileAdapter()
         binding.categoryList.apply {

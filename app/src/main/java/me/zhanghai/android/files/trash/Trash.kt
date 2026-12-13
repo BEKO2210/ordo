@@ -83,6 +83,16 @@ object Trash {
         return if (excluded) null else root
     }
 
+    /**
+     * Whether [path] may be shown by Ordo's viewers: shared storage as for the trash, plus `Android/media`, where
+     * messengers keep the pictures and videos they share with the gallery. App-private folders and the trash stay out.
+     */
+    fun isViewable(path: String): Boolean {
+        if (rootOf(path) != null) return true
+        val root = ROOT_REGEX.matchEntire(path)?.groupValues?.get(1) ?: return false
+        return path.substring(root.length + 1).startsWith("Android/media/", true)
+    }
+
     // Info files live on shared storage, so other apps could forge them; restore only to safe paths.
     fun isValidOriginalPath(path: String, root: String): Boolean =
         path.split('/').drop(1).none { it.isEmpty() || it == "." || it == ".." } &&

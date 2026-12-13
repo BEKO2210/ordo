@@ -73,7 +73,10 @@ class OpenFileActivity : AppActivity() {
                     Triple(isFile, Paths.get(canonical), if (isFile) openFileMimeType(canonical) else null)
                 }
             }
-            if (shared != null) {
+            if (shared == null) {
+                // Never close silently: a tap that does nothing looks like a broken app.
+                showToast(R.string.file_open_unavailable)
+            } else {
                 val (isFile, canonicalPath, mimeType) = shared
                 if (!isFile) {
                     showToast(R.string.file_open_unavailable)
@@ -86,12 +89,13 @@ class OpenFileActivity : AppActivity() {
     }
 
     // This activity is exported for home-screen shortcuts, so any app can call it: only files on shared
-    // storage (never Ordo's own data, Android/data or the trash), and the viewer only gets to read.
+    // storage and Android/media (never Ordo's own data, Android/data, Android/obb or the trash), and the viewer only
+    // gets to read.
     private fun canonicalSharedFile(path: Path): String? {
         if (path.isArchivePath || !path.isLinuxPath) {
             return null
         }
-        return sharedFileCanonical(path.toString()) { Trash.rootOf(it) != null }
+        return sharedFileCanonical(path.toString()) { Trash.isViewable(it) }
     }
 
     private fun openFile(path: Path, mimeType: MimeType) {
