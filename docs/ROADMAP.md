@@ -220,6 +220,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#398 Design council fixes: editor side panel default, analysis rows, StrictMode and monkey crash](https://github.com/BEKO2210/ordo/pull/398)
 - [\#397 feat: Vorher/Nachher\-Knopf im Bildeditor \(\#386\)](https://github.com/BEKO2210/ordo/pull/397)
 - [\#395 fix: Analyse mit inneren Karten, sauberen Zeilen und ehrlichem Fortschritt \(\#388, \#389\)](https://github.com/BEKO2210/ordo/pull/395)
 - [\#396 fix: Feinschliff Bildeditor, Betrachter und Tablet\-Seitenpanel nach Sichtprüfung](https://github.com/BEKO2210/ordo/pull/396)
