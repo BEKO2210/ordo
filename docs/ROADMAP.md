@@ -201,6 +201,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#377 perf: sRGB\-Umrechnung im Bild\-Renderer über Tabellen](https://github.com/BEKO2210/ordo/pull/377)
 - [\#363 perf: brush areas no longer stall the editor preview](https://github.com/BEKO2210/ordo/pull/363)
 - [\#362 feat: local adjustments with gradient and brush masks](https://github.com/BEKO2210/ordo/pull/362)
 - [\#360 feat: colour looks and \.cube LUTs in the picture editor](https://github.com/BEKO2210/ordo/pull/360)
