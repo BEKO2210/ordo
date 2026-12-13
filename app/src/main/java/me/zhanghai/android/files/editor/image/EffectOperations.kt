@@ -11,7 +11,7 @@ import kotlin.math.sqrt
 
 /**
  * Tone shapes four luminance bands. Shadows and highlights are exposure gains weighted by smooth bumps around
- * the lower and upper third, so black and white stay put. Blacks and whites move the end points with a neutral
+ * 20 % and 80 % perceptual grey, so black and white stay put. Blacks and whites move the end points with a neutral
  * offset, so lifted blacks do not turn into saturated noise. All four values run from -1 to 1.
  */
 data class ToneOperation(
@@ -26,8 +26,9 @@ data class ToneOperation(
     /** Multiplier for shadows and highlights at a linear luminance (clamped to 0..1 before the lookup). */
     fun multiplierAt(luminance: Float): Float {
         val l = linearToSrgb(luminance).coerceIn(0f, 1f)
-        val shadowWeight = l * (1f - l) * (1f - l) * 6.75f
-        val highlightWeight = l * l * (1f - l) * 6.75f
+        // Bumps peaking near 20 % and 80 % with a quick falloff, so each band leaves the other half nearly alone.
+        val shadowWeight = l * (1f - l) * (1f - l) * (1f - l) * (1f - l) * 12.2f
+        val highlightWeight = l * l * l * l * (1f - l) * 12.2f
         return 2f.pow(TONE_BAND_EV * (shadows * shadowWeight + highlights * highlightWeight))
     }
 

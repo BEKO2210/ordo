@@ -10,4 +10,12 @@
     <string name="image_recipe_batch_result_title">图片设置已应用</string><string name="image_recipe_batch_result_summary">完成 %1$d，跳过 %2$d，失败 %3$d</string>
     <string name="image_recipe_read_error">无法读取图片</string><string name="image_recipe_decode_error">无法解码图片</string>
     <string name="image_editor_brush_point_budget_reached">已达到画笔笔画上限。</string>
+    <string name="image_editor_highlights">高光</string>
+    <string name="image_editor_shadows">阴影</string>
+    <string name="image_editor_whites">白色</string>
+    <string name="image_editor_blacks">黑色</string>
+    <string name="image_editor_effects">效果</string>
+    <string name="image_editor_vignette">晕影</string>
+    <string name="image_editor_grain">颗粒</string>
+    <string name="image_editor_sharpen">锐化</string>
 </resources>

@@ -66,4 +66,12 @@
     <string name="image_recipe_read_error">Bild kann nicht gelesen werden</string>
     <string name="image_recipe_decode_error">Bild kann nicht decodiert werden</string>
     <string name="image_editor_brush_point_budget_reached">Mehr Pinselstriche sind hier nicht möglich.</string>
+    <string name="image_editor_highlights">Lichter</string>
+    <string name="image_editor_shadows">Schatten</string>
+    <string name="image_editor_whites">Weiß</string>
+    <string name="image_editor_blacks">Schwarz</string>
+    <string name="image_editor_effects">Effekte</string>
+    <string name="image_editor_vignette">Vignette</string>
+    <string name="image_editor_grain">Körnung</string>
+    <string name="image_editor_sharpen">Schärfen</string>
 </resources>

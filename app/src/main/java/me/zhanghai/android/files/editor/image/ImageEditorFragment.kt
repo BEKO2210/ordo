@@ -271,7 +271,11 @@ class ImageEditorFragment : Fragment() {
             selected == Tool.CROP || selected == Tool.LOOKS || selected == Tool.LOCAL
         when (selected) {
             Tool.CROP -> showCropControls()
-            Tool.LIGHT -> showAdjustments(listOf(Adjustment.EXPOSURE, Adjustment.CONTRAST, Adjustment.LEVELS))
+            Tool.LIGHT -> showAdjustments(listOf(
+                Adjustment.EXPOSURE, Adjustment.CONTRAST, Adjustment.HIGHLIGHTS, Adjustment.SHADOWS,
+                Adjustment.WHITES, Adjustment.BLACKS, Adjustment.LEVELS
+            ))
+            Tool.EFFECTS -> showAdjustments(listOf(Adjustment.VIGNETTE, Adjustment.GRAIN, Adjustment.SHARPEN))
             Tool.COLOR -> showAdjustments(listOf(Adjustment.TEMPERATURE, Adjustment.TINT, Adjustment.SATURATION, Adjustment.VIBRANCE))
             Tool.HEAL -> showHealControls()
             Tool.LOCAL -> showLocalControls()
@@ -1036,6 +1040,13 @@ class ImageEditorFragment : Fragment() {
         Adjustment.VIBRANCE -> (current<VibranceSaturationOperation>() ?: VibranceSaturationOperation()).copy(vibrance = value)
         Adjustment.STRAIGHTEN -> (current<RotateOperation>() ?: RotateOperation()).copy(angleDegrees = value)
         Adjustment.LUT_STRENGTH -> LutOperation(requireNotNull(selectedLutId), value)
+        Adjustment.HIGHLIGHTS -> (current<ToneOperation>() ?: ToneOperation()).copy(highlights = value)
+        Adjustment.SHADOWS -> (current<ToneOperation>() ?: ToneOperation()).copy(shadows = value)
+        Adjustment.WHITES -> (current<ToneOperation>() ?: ToneOperation()).copy(whites = value)
+        Adjustment.BLACKS -> (current<ToneOperation>() ?: ToneOperation()).copy(blacks = value)
+        Adjustment.VIGNETTE -> VignetteOperation(value)
+        Adjustment.GRAIN -> GrainOperation(value)
+        Adjustment.SHARPEN -> SharpenOperation(value)
         Adjustment.HUE, Adjustment.LIGHTNESS -> hslOperation(spec, value)
         Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER ->
             error("Mask settings are local")
@@ -1075,6 +1086,13 @@ class ImageEditorFragment : Fragment() {
         Adjustment.VIBRANCE -> current<VibranceSaturationOperation>()?.vibrance ?: 0f
         Adjustment.STRAIGHTEN -> current<RotateOperation>()?.angleDegrees ?: 0f
         Adjustment.LUT_STRENGTH -> current<LutOperation>()?.strength ?: 1f
+        Adjustment.HIGHLIGHTS -> current<ToneOperation>()?.highlights ?: 0f
+        Adjustment.SHADOWS -> current<ToneOperation>()?.shadows ?: 0f
+        Adjustment.WHITES -> current<ToneOperation>()?.whites ?: 0f
+        Adjustment.BLACKS -> current<ToneOperation>()?.blacks ?: 0f
+        Adjustment.VIGNETTE -> current<VignetteOperation>()?.amount ?: 0f
+        Adjustment.GRAIN -> current<GrainOperation>()?.amount ?: 0f
+        Adjustment.SHARPEN -> current<SharpenOperation>()?.amount ?: 0f
         Adjustment.HUE -> current<HslOperation>()?.ranges?.get(hslRange)?.hueDegrees ?: 0f
         Adjustment.LIGHTNESS -> current<HslOperation>()?.ranges?.get(hslRange)?.lightness ?: 0f
         Adjustment.BRUSH_SIZE -> localBrushSize
@@ -1103,7 +1121,9 @@ class ImageEditorFragment : Fragment() {
 
     private fun formatValue(value: Float) = when (adjustment) {
         Adjustment.STRAIGHTEN, Adjustment.HUE -> String.format("%+.0f°", value)
-        Adjustment.LUT_STRENGTH -> String.format("%.0f%%", value * 100f)
+        Adjustment.LUT_STRENGTH, Adjustment.GRAIN, Adjustment.SHARPEN -> String.format("%.0f%%", value * 100f)
+        Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS, Adjustment.VIGNETTE ->
+            String.format("%+.0f", value * 100f)
         Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER ->
             String.format("%.0f%%", value * 100f)
         else -> String.format("%+.1f", value - adjustment.neutral)
@@ -1240,11 +1260,12 @@ private enum class Tool(val label: Int, val icon: Int) {
     CROP(R.string.image_editor_crop_tool, R.drawable.image_editor_crop_icon_24dp),
     LIGHT(R.string.image_editor_light, R.drawable.settings_video_brightness_icon_white_24dp),
     COLOR(R.string.image_editor_color, R.drawable.palette_icon_white_24dp),
-    HEAL(R.string.image_editor_heal, R.drawable.edit_icon),
-    LOCAL(R.string.image_editor_local, R.drawable.audio_tune_icon_24dp),
-    CURVES(R.string.image_editor_curves, R.drawable.audio_tune_icon_24dp),
+    HEAL(R.string.image_editor_heal, R.drawable.image_editor_heal_icon_24dp),
+    LOCAL(R.string.image_editor_local, R.drawable.image_editor_local_icon_24dp),
+    CURVES(R.string.image_editor_curves, R.drawable.image_editor_curves_icon_24dp),
     HSL(R.string.image_editor_hsl, R.drawable.image_editor_hsl_icon_24dp),
-    LOOKS(R.string.image_editor_looks, R.drawable.palette_icon_white_24dp)
+    LOOKS(R.string.image_editor_looks, R.drawable.image_editor_looks_icon_24dp),
+    EFFECTS(R.string.image_editor_effects, R.drawable.image_editor_effects_icon_24dp)
 }
 
 private enum class Adjustment(val label: Int, val minimum: Float, val maximum: Float, val step: Float, val neutral: Float) {
@@ -1254,6 +1275,10 @@ private enum class Adjustment(val label: Int, val minimum: Float, val maximum: F
     VIBRANCE(R.string.image_editor_vibrance, -1f, 1f, .05f, 0f), STRAIGHTEN(R.string.image_editor_straighten, -45f, 45f, 1f, 0f),
     HUE(R.string.image_editor_hue, -180f, 180f, 1f, 0f), LIGHTNESS(R.string.image_editor_lightness, -1f, 1f, .05f, 0f),
     LUT_STRENGTH(R.string.image_editor_strength, 0f, 1f, .05f, 0f),
+    HIGHLIGHTS(R.string.image_editor_highlights, -1f, 1f, .05f, 0f), SHADOWS(R.string.image_editor_shadows, -1f, 1f, .05f, 0f),
+    WHITES(R.string.image_editor_whites, -1f, 1f, .05f, 0f), BLACKS(R.string.image_editor_blacks, -1f, 1f, .05f, 0f),
+    VIGNETTE(R.string.image_editor_vignette, -1f, 1f, .05f, 0f), GRAIN(R.string.image_editor_grain, 0f, 1f, .05f, 0f),
+    SHARPEN(R.string.image_editor_sharpen, 0f, 1f, .05f, 0f),
     BRUSH_SIZE(R.string.image_editor_brush_size, .01f, .5f, .01f, .15f),
     BRUSH_SOFTNESS(R.string.image_editor_softness, 0f, 1f, .05f, .5f),
     GRADIENT_FEATHER(R.string.image_editor_softness, 0f, 1f, .05f, .5f)
