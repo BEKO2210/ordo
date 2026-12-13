@@ -124,7 +124,10 @@ class AnalysisViewModel(handle: SavedStateHandle) : ViewModel() {
                     root.path, StorageAnalysis.largeFiles(files),
                     StorageAnalysis.duplicates(files, isCancelled = { !isActive }) {
                         post(AnalysisState.Scanning(
-                            ScanProgress(walked.files, walked.bytes, walked.kinds, "", it)))
+                            ScanProgress(
+                                walked.files, walked.bytes, walked.kinds, "", it,
+                                AnalysisProgress.comparing(it)
+                            )))
                     },
                     StorageAnalysis.oldFiles(files, System.currentTimeMillis()),
                     StorageAnalysis.apkFiles(files), StorageAnalysis.folderSizes(root.path, files), files,

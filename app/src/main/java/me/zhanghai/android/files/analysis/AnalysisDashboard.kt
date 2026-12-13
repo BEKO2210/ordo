@@ -12,6 +12,7 @@ import android.graphics.drawable.GradientDrawable
 import android.text.Layout
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
@@ -19,6 +20,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.PathInterpolator
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -38,7 +40,7 @@ import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.highlight.Highlight
 import com.github.mikephil.charting.utils.Fill
 import com.github.mikephil.charting.utils.MPPointF
-import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ui.onFirstSight
@@ -67,9 +69,13 @@ class AnalysisDashboard(
     private val density = context.resources.displayMetrics.density
     private val text = MaterialColors.getColor(binding.root, android.R.attr.textColorPrimary)
     private val muted = MaterialColors.getColor(binding.root, android.R.attr.textColorSecondary)
+    // One step above the outer card, so every entry reads as its own field inside it.
+    private val rowSurface = MaterialColors.getColor(
+        binding.root, com.google.android.material.R.attr.colorSurfaceContainerHighest,
+        MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorSurface)
+    )
     // The user's accent, not the fixed brand colour of the AI: highlights follow ?colorPrimary of the theme.
     private val accent = MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorPrimary)
-    private val onAccent = MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnPrimary)
     private val glow = ColorUtils.blendARGB(
         accent, MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorSurface), 0.35f
     )
@@ -127,10 +133,10 @@ class AnalysisDashboard(
         val kinds = insights.usage.count { it.first != StorageInsights.KIND_SYSTEM && it.second > 0 }
         val rows = minOf(folderCount, 7)
         val map = insights.tiles.size > 1
-        val left = 300 + 60 + if (beside) maxOf(280, kinds * 56) else 268 + kinds * 56
-        val right = 110 + insights.cleanup.count { it.second > 0 } * 48 +
-            (if (insights.suggestions.isEmpty()) 0 else 60 + insights.suggestions.size * 64) +
-            60 + if (beside) maxOf(if (map) 360 else 0, rows * 56) else (if (map) 284 else 0) + rows * 56
+        val left = 300 + 60 + if (beside) maxOf(280, kinds * 80) else 268 + kinds * 80
+        val right = 110 + insights.cleanup.count { it.second > 0 } * 80 +
+            (if (insights.suggestions.isEmpty()) 0 else 60 + insights.suggestions.size * 80) +
+            60 + if (beside) maxOf(if (map) 380 else 0, rows * 80) else (if (map) 304 else 0) + rows * 80
         val second = listOf(binding.cleanupCard, binding.suggestionCard, binding.folderCard) +
             listOfNotNull(binding.growthCard.takeIf { right < left })
         for (card in second) {
@@ -192,17 +198,17 @@ class AnalysisDashboard(
             Triple(null, R.string.analysis_kind_free, insights.free) to R.string.analysis_usage_free_hint
         ).forEachIndexed { i, (part, hint) ->
             val (dot, name, bytes) = part
-            val row = legendRow(dot, context.getString(name), size(bytes), StorageInsights.share(bytes, total),
-                context.getString(hint))
+            val label = context.getString(name)
+            val row = analysisRow(swatch(dot), label, size(bytes), StorageInsights.share(bytes, total),
+                context.getString(hint), action = context.getString(R.string.analysis_view),
+                reserveAction = true, onClick = when (name) {
+                    R.string.analysis_kind_mine -> ({
+                        binding.overviewScroll.smoothScrollTo(0, binding.filesCard.top - dp(8))
+                    })
+                    R.string.analysis_kind_system -> ({ onShow("system") })
+                    else -> null
+                })
             binding.usageLegend.addView(row)
-            when (name) {
-                R.string.analysis_kind_mine -> row.clickable {
-                    binding.overviewScroll.smoothScrollTo(0, binding.filesCard.top - dp(8))
-                }
-                // What the app cannot read is mostly apps and their data: the app list is where that can shrink.
-                R.string.analysis_kind_system -> row.clickable { onShow("system") }
-                else -> row.chevronSpace()
-            }
             row.rise(250L + 45L * i)
         }
     }
@@ -215,41 +221,137 @@ class AnalysisDashboard(
             setSpan(ForegroundColorSpan(muted), value.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
 
-    /** A row with a swatch (a ring when [dot] is null, e.g. free space), name, value, share and an optional hint. */
-    private fun legendRow(dot: Int?, name: String, value: String, share: String, hint: String? = null): LinearLayout =
-        LinearLayout(context).apply {
+    private fun swatch(dot: Int?) = View(context).apply {
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            if (dot != null) setColor(dot) else setStroke(dp(2), muted)
+        }
+    }
+
+    private fun icon(@DrawableRes drawable: Int, @ColorRes tint: Int, folderPath: String? = null) = ImageView(context).apply {
+        setBackgroundResource(R.drawable.home_icon_circle)
+        setPadding(dp(3), dp(3), dp(3), dp(3))
+        setTintedCircleIcon(drawable, tint)
+        if (drawable == R.drawable.directory_icon_white_24dp) {
+            bindFolderIcon(folderPath?.let { java8.nio.file.Paths.get(it) }, themeTint = imageTintList)
+        }
+    }
+
+    /** One stable grid for every analysis entry: dot, name with hint, value, share and action, centred in the row. */
+    private fun analysisRow(
+        leading: View,
+        name: String,
+        value: String = "",
+        share: String = "",
+        hint: String? = null,
+        action: String? = null,
+        reserveAction: Boolean = false,
+        onClick: (() -> Unit)? = null
+    ): MaterialCardView = MaterialCardView(context).apply {
+        radius = dp(13).toFloat()
+        cardElevation = 0f
+        setCardBackgroundColor(rowSurface)
+        minimumHeight = dp(56)
+        contentDescription = listOfNotNull(name, value.takeIf { it.isNotEmpty() }, share.takeIf { it.isNotEmpty() },
+            action.takeIf { onClick != null }).joinToString()
+        addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(if (hint != null) 55 else 34)
-            if (hint != null) setPadding(0, dp(8), 0, dp(8))
-            contentDescription = listOfNotNull(name, value, share, hint).filter { it.isNotEmpty() }.joinToString()
+            minimumHeight = dp(56)
+            setPaddingRelative(dp(13), dp(8), dp(8), dp(8))
+            addView(FrameLayout(context).apply {
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                addView(leading.apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO },
+                    FrameLayout.LayoutParams(dp(if (leading is ImageView) 24 else 13),
+                        dp(if (leading is ImageView) 24 else 13), Gravity.CENTER))
+            }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(8) })
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                // The swatch sits in the name's line, so it stays beside the name however long the hint is.
-                addView(LinearLayout(context).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    addView(View(context).apply {
-                        background = GradientDrawable().apply {
-                            shape = GradientDrawable.OVAL
-                            if (dot != null) setColor(dot) else setStroke(dp(2), muted)
-                        }
-                    }, LinearLayout.LayoutParams(dp(13), dp(13)).apply { marginEnd = dp(8) })
-                    addView(label(name, primary = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                    addView(label(value, primary = true))
-                    if (share.isNotEmpty()) addView(label(share, primary = false).apply {
-                        gravity = Gravity.END
-                        minWidth = dp(55)
-                    })
-                })
-                if (hint != null) addView(label(hint, primary = false).apply {
-                    TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_MaterialComponents_Caption)
-                    setTextColor(muted)
-                    hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
-                    setPaddingRelative(dp(21), dp(3), 0, 0)
-                })
+                addView(rowName(name, hint != null))
+                if (hint != null) addView(rowHint(hint))
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            // Value above its share in one right-aligned column: the name keeps the width it needs for whole words.
+            if (value.isNotEmpty()) addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.END
+                addView(rowFigure(value, primary = true))
+                if (share.isNotEmpty()) addView(rowFigure(share, primary = false).apply {
+                    TextViewCompat.setTextAppearance(
+                        this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall
+                    )
+                    setTextColor(muted)
+                    fontFeatureSettings = "tnum"
+                })
+            }, LinearLayout.LayoutParams(dp(80), ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
+            if (reserveAction || onClick != null) addView(ImageView(context).apply {
+                if (onClick != null) {
+                    setImageResource(R.drawable.arrow_end_icon_white_24dp)
+                    imageTintList = ColorStateList.valueOf(muted)
+                }
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginStart = dp(5) })
+        })
+        if (onClick != null) {
+            isClickable = true
+            isFocusable = true
+            stateListAnimator = android.animation.AnimatorInflater.loadStateListAnimator(
+                context, R.animator.ordo_row_press
+            )
+            setOnClickListener { onClick() }
         }
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { bottomMargin = dp(8) }
+    }
+
+    private fun rowName(value: String, hasHint: Boolean) = label(value, primary = true).apply {
+        TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+        fitLongestWord()
+        // Whole words only, up to two lines: a name is never cut mid-word and never hidden behind an ellipsis early.
+        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+        maxLines = 2
+        ellipsize = TextUtils.TruncateAt.END
+    }
+
+    private fun rowHint(value: String) = label(value, primary = false).apply {
+        TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
+        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+        maxLines = 2
+        ellipsize = TextUtils.TruncateAt.END
+    }
+
+    private fun rowFigure(value: String, primary: Boolean) = label(value, primary).apply {
+        TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_TitleSmall)
+        fontFeatureSettings = "tnum"
+        gravity = Gravity.END
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+    }
+
+    /**
+     * Android splits a word that is wider than its line character by character ("Dokument|e"). The name shrinks in
+     * 1-sp steps, down to 13 sp, until its longest word fits its width, so words only ever break between each other.
+     */
+    private fun TextView.fitLongestWord() {
+        val largest = textSize
+        val smallest = 13 * context.resources.displayMetrics.scaledDensity
+        addOnLayoutChangeListener { view, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left == oldRight - oldLeft) return@addOnLayoutChangeListener
+            val textView = view as TextView
+            val available = (right - left - textView.totalPaddingLeft - textView.totalPaddingRight).toFloat()
+            if (available <= 0f) return@addOnLayoutChangeListener
+            val longest = textView.text.split(' ', '\n').maxByOrNull { it.length } ?: return@addOnLayoutChangeListener
+            var size = largest
+            val paint = android.text.TextPaint(textView.paint)
+            while (size > smallest) {
+                paint.textSize = size
+                if (paint.measureText(longest) <= available) break
+                size -= context.resources.displayMetrics.scaledDensity
+            }
+            if (size != textView.textSize) textView.post {
+                textView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size.coerceAtLeast(smallest))
+            }
+        }
+    }
 
     private fun label(value: String, primary: Boolean) = TextView(context).apply {
         text = value
@@ -261,69 +363,18 @@ class AnalysisDashboard(
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
-    // Tappable rows: rounded accent ripple, a slight give under the finger and a chevron at the end. Call after
-    // the row is added to its parent.
-    private fun LinearLayout.clickable(onClick: () -> Unit) {
-        addView(ImageView(context).apply {
-            setImageResource(R.drawable.arrow_end_icon_white_24dp)
-            imageTintList = android.content.res.ColorStateList.valueOf(muted)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(dp(21), dp(21)).apply { marginStart = dp(5) })
-        background = ContextCompat.getDrawable(context, R.drawable.ordo_row_ripple)
-        stateListAnimator = android.animation.AnimatorInflater.loadStateListAnimator(context, R.animator.ordo_row_press)
-        // The ripple is inset by 8 dp; the row reaches that far past the content so text stays aligned.
-        // Left and right, not start and end: the row is already attached, and relative margins would not resolve.
-        (layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.leftMargin = -dp(8); it.rightMargin = -dp(8) }
-        setPaddingRelative(dp(8), paddingTop, dp(8), paddingBottom)
-        minimumHeight = maxOf(minimumHeight, dp(55))
-        setOnClickListener { onClick() }
-    }
-
-    // Keeps the figures of a row without a chevron in line with the tappable rows around it.
-    private fun LinearLayout.chevronSpace() = addView(android.widget.Space(context), LinearLayout.LayoutParams(dp(26), 0))
-
-    /**
-     * Name, size and share with a thin bar of that share below: the bar is exactly as long as the percentage says,
-     * so small parts stay small and nothing is scaled up to look bigger.
-     */
-    private fun meterRow(@DrawableRes icon: Int, @ColorRes tint: Int, name: String, bytes: Long, whole: Long, folderPath: String? = null): LinearLayout {
+    private fun meterRow(
+        @DrawableRes icon: Int,
+        @ColorRes tint: Int,
+        name: String,
+        bytes: Long,
+        whole: Long,
+        folderPath: String? = null,
+        onClick: () -> Unit
+    ): MaterialCardView {
         val share = StorageInsights.share(bytes, whole)
-        return LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(55)
-            setPadding(0, dp(8), 0, dp(8))
-            contentDescription = "$name, ${size(bytes)}, $share"
-            addView(ImageView(context).apply {
-                setBackgroundResource(R.drawable.home_icon_circle)
-                setPadding(dp(5), dp(5), dp(5), dp(5))
-                setTintedCircleIcon(icon, tint)
-                if (icon == R.drawable.directory_icon_white_24dp) {
-                    bindFolderIcon(folderPath?.let { java8.nio.file.Paths.get(it) }, themeTint = imageTintList)
-                }
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(13) })
-            addView(LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(LinearLayout(context).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    addView(label(name, primary = true).apply {
-                        maxLines = 1
-                        ellipsize = android.text.TextUtils.TruncateAt.END
-                    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                    addView(label(size(bytes), primary = true).apply { setPaddingRelative(dp(8), 0, 0, 0) })
-                    addView(label(share, primary = false).apply {
-                        gravity = Gravity.END
-                        minWidth = dp(55)
-                    })
-                })
-                addView(StackedBarView(context).apply {
-                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    setParts(listOf(accent to bytes), whole)
-                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(5)).apply { topMargin = dp(8) })
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        }
+        return analysisRow(icon(icon, tint, folderPath), name, size(bytes), share,
+            action = context.getString(R.string.analysis_view), reserveAction = true, onClick = onClick)
     }
 
     // ---- Your files by type --------------------------------------------------------------------
@@ -336,10 +387,10 @@ class AnalysisDashboard(
         kindRows.clear()
         // The rows are the ring's legend: same colour, the name and the real numbers, largest first.
         kinds.sortedByDescending { it.second }.forEachIndexed { i, (kind, bytes) ->
-            val row = meterRow(kindIcon(kind), kindColor(kind),
-                kindLabel(kind), bytes, own)
+            val row = meterRow(kindIcon(kind), kindColor(kind), kindLabel(kind), bytes, own) {
+                onOpen(AnalysisPage.Kind(kind))
+            }
             binding.filesList.addView(row)
-            row.clickable { onOpen(AnalysisPage.Kind(kind)) }
             row.rise(200L + 40L * i)
             kindRows[kind] = row
         }
@@ -474,26 +525,20 @@ class AnalysisDashboard(
             val value = if (type == empty) context.resources.getQuantityString(R.plurals.analysis_folder_count,
                 insights.emptyFolders, insights.emptyFolders) else size(bytes)
             val hint = if (type == "thumbnails") context.getString(R.string.analysis_cleanup_thumbnails_hint) else null
-            val row = legendRow(colors[type]?.let(::color), name, value, "", hint)
-            row.addView(MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
-                text = context.getString(R.string.analysis_view)
-                isAllCaps = false
-                setTextColor(accent)
-                // Never text only: the eye says "look at these files" at a glance.
-                setIconResource(R.drawable.visibility_icon_white_24dp)
-                iconTint = ColorStateList.valueOf(accent)
-                iconSize = dp(18)
-                minimumHeight = dp(48)
-                contentDescription = "${context.getString(R.string.analysis_view)}: $name"
-                setOnClickListener { if (type == "trash") onShow(type) else onOpen(AnalysisPage.Cleanup(type)) }
-            })
+            val row = analysisRow(
+                swatch(colors[type]?.let(::color)), name, value, hint = hint,
+                action = context.getString(R.string.analysis_view), reserveAction = true
+            ) { if (type == "trash") onShow(type) else onOpen(AnalysisPage.Cleanup(type)) }
             binding.cleanupList.addView(row.apply { rise(delay) })
             delay += 50L
         }
         safe.forEach { (type, bytes) -> addRow(type, bytes) }
         if (review.isNotEmpty()) {
             binding.cleanupList.addView(label(context.getString(R.string.analysis_cleanup_review), primary = false).apply {
-                setPadding(0, dp(13), 0, dp(3))
+                TextViewCompat.setTextAppearance(
+                    this, com.google.android.material.R.style.TextAppearance_Material3_LabelLarge
+                )
+                setPadding(0, dp(13), 0, dp(5))
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                 rise(delay)
             })
@@ -517,25 +562,10 @@ class AnalysisDashboard(
             )
             val detail = context.resources.getQuantityString(R.plurals.analysis_suggestion_detail, suggestion.count,
                 suggestion.count, size(suggestion.bytes))
-            binding.suggestionList.addView(LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, dp(8), 0, 0)
-                addView(LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    addView(label(title, primary = true).apply { setTypeface(typeface, Typeface.BOLD) })
-                    addView(label(detail, primary = false))
-                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                addView(MaterialButton(context).apply {
-                    text = context.getString(R.string.analysis_preview)
-                    isAllCaps = false
-                    cornerRadius = dp(34)
-                    backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
-                    setTextColor(onAccent)
-                    minimumHeight = dp(48)
-                    setOnClickListener { onPreview(suggestion) }
-                })
-            })
+            binding.suggestionList.addView(analysisRow(
+                icon(R.drawable.assistant_icon_white_24dp, R.color.home_analysis), title, size(suggestion.bytes),
+                hint = detail, action = context.getString(R.string.analysis_preview), reserveAction = true
+            ) { onPreview(suggestion) })
         }
     }
 
@@ -550,19 +580,21 @@ class AnalysisDashboard(
         top.forEachIndexed { i, folder ->
             val name = folder.path.removePrefix("$root/")
             val kind = StorageInsights.folderKind(name)
-            val row = meterRow(if (kind == "apps") R.drawable.android_icon_white_24dp else R.drawable.directory_icon_white_24dp,
-                if (kind == "hidden") R.color.chart_system else R.color.home_analysis, folderLabel(context, name), folder.size, own, folder.path)
+            val row = meterRow(
+                if (kind == "apps") R.drawable.android_icon_white_24dp else R.drawable.directory_icon_white_24dp,
+                if (kind == "hidden") R.color.chart_system else R.color.home_analysis,
+                folderLabel(context, name), folder.size, own, folder.path
+            ) { onOpen(AnalysisPage.Folder(folder.path)) }
             binding.folderList.addView(row)
-            row.clickable { onOpen(AnalysisPage.Folder(folder.path)) }
             row.rise(200L + 40L * i)
         }
         if (rest.isNotEmpty()) {
-            val row = meterRow(R.drawable.directory_icon_white_24dp, R.color.chart_system,
+            val row = meterRow(
+                R.drawable.directory_icon_white_24dp, R.color.chart_system,
                 context.resources.getQuantityString(R.plurals.analysis_treemap_more, rest.size, rest.size),
-                rest.sumOf { it.size }, own)
+                rest.sumOf { it.size }, own
+            ) { onOpen(AnalysisPage.Cleanup("folders")) }
             binding.folderList.addView(row)
-            // All folders are one tap away on their own page.
-            row.clickable { onOpen(AnalysisPage.Cleanup("folders")) }
             row.rise(200L + 40L * top.size)
         }
         bindMap(own)
@@ -617,18 +649,21 @@ class AnalysisDashboard(
         val index = mapItems.indexOfFirst { it.key == chart.tile }
         binding.folderPick.removeAllViews()
         if (index < 0) {
+            // A hint, not an entry: plain secondary text, so it does not pose as a field.
             binding.folderPick.addView(label(context.getString(R.string.analysis_map_hint), primary = false).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = dp(55)
+                minimumHeight = dp(48)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             })
             return
         }
         val tile = insights.tiles[index]
-        val row = legendRow(accent, tileLabel(tile, short = false), size(tile.size),
-            StorageInsights.share(tile.size, insights.own))
+        val row = analysisRow(
+            swatch(accent), tileLabel(tile, short = false), size(tile.size),
+            StorageInsights.share(tile.size, insights.own), action = context.getString(R.string.analysis_view),
+            reserveAction = true
+        ) { openTile(tile.path) }
         binding.folderPick.addView(row)
-        row.clickable { openTile(tile.path) }
     }
 
     // ---- Growth ------------------------------------------------------------------------------

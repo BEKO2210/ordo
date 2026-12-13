@@ -106,9 +106,33 @@ class StorageAnalysisTest {
         val files = listOf(f("/r/a", 10), f("/r/b", 10), f("/r/c", 20), f("/r/d", 20), f("/r/e", 30))
         val seen = mutableListOf<Float>()
         StorageAnalysis.duplicates(files, { it.path }, { it.path }, onProgress = { seen += it })
-        // Throttled to the scan's clock in between, but the arc always ends full.
         assertEquals(0f, seen.first())
         assertEquals(1f, seen.last())
+        assertTrue(seen.zipWithNext().all { (before, after) -> after >= before })
+        assertTrue(seen.zipWithNext().all { (before, after) -> after - before <= 0.081f })
+    }
+
+    @Test
+    fun duplicateProgress_isBasedOnHashedBytes() {
+        val large = 256L * 1024
+        val files = listOf(f("/r/a", large), f("/r/b", large), f("/r/c", large))
+        val seen = mutableListOf<Float>()
+        StorageAnalysis.duplicates(files, { "partial" }, { it.path }, onProgress = { seen += it })
+        val partialBytes = 3L * 64 * 1024
+        val totalBytes = partialBytes + 3L * large
+        assertTrue(seen.any { kotlin.math.abs(it - AnalysisProgress.bytes(partialBytes, totalBytes)) < 0.001f })
+        assertEquals(1f, seen.last())
+    }
+
+    @Test
+    fun analysisProgress_isBoundedAndWeighted() {
+        assertEquals(0f, AnalysisProgress.bytes(-1, 100))
+        assertEquals(0.5f, AnalysisProgress.bytes(50, 100))
+        assertEquals(1f, AnalysisProgress.bytes(101, 100))
+        assertEquals(AnalysisProgress.WALK_WEIGHT, AnalysisProgress.comparing(0f))
+        assertEquals(1f, AnalysisProgress.comparing(1f))
+        assertTrue(AnalysisProgress.comparing(0.5f) > AnalysisProgress.WALK_WEIGHT)
+        assertTrue(AnalysisProgress.comparing(0.5f) < 1f)
     }
 
     @Test
