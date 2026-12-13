@@ -144,11 +144,14 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         val geometry = StrokeGeometry(stroke, size)
         val ring = ringSamples(geometry, mask)
         val match = findMatch(index, bounds[index], ring)
+        // No source fits (a stroke across a hard edge): fill smoothly from the ring instead of pasting a patch.
+        val smooth = match.score > max(HEAL_SMOOTH_FLOOR, HEAL_SMOOTH_SHARE * ringVariance(ring))
         PreparedHealStroke(
-            mask,
-            match.dx,
-            match.dy,
-            CorrectionField(bounds[index], geometry.ringWidth, correctionSamples(ring, match))
+            mask, match.dx, match.dy, smooth,
+            CorrectionField(
+                bounds[index], geometry.ringWidth,
+                if (smooth) ringColours(ring) else correctionSamples(ring, match)
+            )
         )
     }
 
@@ -163,7 +166,7 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
                 ((x + .5) / size.width).toFloat(), ((y + .5) / size.height).toFloat()
             )
             if (coverage <= 0f) return@forEachIndexed
-            previous.read(x + stroke.dx, y + stroke.dy, healedPixel)
+            if (stroke.smooth) healedPixel.fill(0f) else previous.read(x + stroke.dx, y + stroke.dy, healedPixel)
             stroke.correction.valueAt(x, y, correctionPixel)
             for (channel in 0..2) {
                 val value = healedPixel[channel] + correctionPixel[channel]
@@ -325,6 +328,24 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         coordinates += (pixelX.toLong() shl 32) xor (pixelY.toLong() and 0xffffffffL)
     }
 
+    private fun ringColours(ring: List<RingSample>): List<CorrectionSample> = ring.map { sample ->
+        CorrectionSample(sample.x.toDouble(), sample.y.toDouble(), floatArrayOf(sample.red, sample.green, sample.blue))
+    }
+
+    /** Mean squared colour and luminance spread of the ring, the same units as a candidate score. */
+    private fun ringVariance(ring: List<RingSample>): Double {
+        if (ring.isEmpty()) return 0.0
+        val meanRed = ring.sumOf { it.red.toDouble() } / ring.size
+        val meanGreen = ring.sumOf { it.green.toDouble() } / ring.size
+        val meanBlue = ring.sumOf { it.blue.toDouble() } / ring.size
+        val meanLuminance = ring.sumOf { it.luminance.toDouble() } / ring.size
+        return ring.sumOf {
+            val red = it.red - meanRed; val green = it.green - meanGreen; val blue = it.blue - meanBlue
+            val luminance = it.luminance - meanLuminance
+            red * red + green * green + blue * blue + LUMINANCE_WEIGHT * luminance * luminance
+        } / ring.size
+    }
+
     private fun correctionSamples(ring: List<RingSample>, match: HealMatch): List<CorrectionSample> {
         if (!match.score.isFinite()) return emptyList()
         val source = FloatArray(4)
@@ -385,7 +406,7 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
 
     private data class HealMatch(val dx: Int, val dy: Int, val score: Double)
     private data class PreparedHealStroke(
-        val mask: PreparedMask, val dx: Int, val dy: Int, val correction: CorrectionField
+        val mask: PreparedMask, val dx: Int, val dy: Int, val smooth: Boolean, val correction: CorrectionField
     )
     private data class RingSample(
         val x: Int,
@@ -547,6 +568,8 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         const val HEAL_RING_COVERAGE_LIMIT = 0f
         const val ROBUST_GRADIENT_LIMIT = .04
         const val HEAL_KEPT_SAMPLE_SHARE = .85
+        const val HEAL_SMOOTH_FLOOR = .003
+        const val HEAL_SMOOTH_SHARE = .5
         const val LUMINANCE_WEIGHT = 2.0
         const val GRADIENT_WEIGHT = 2.0
         const val MIN_CORRECTION_GRID_SPACING = 2.0
