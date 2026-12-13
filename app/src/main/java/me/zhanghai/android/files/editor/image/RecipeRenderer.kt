@@ -143,15 +143,15 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         val mask = BrushMask(listOf(stroke)).prepare(size.width, size.height, strokeGridLongSide)
         val geometry = StrokeGeometry(stroke, size)
         val ring = ringSamples(geometry, mask)
-        val match = findMatch(index, bounds[index], ring)
+        // What the surroundings predict inside the stroke; a source must agree with it, not only with the ring.
+        val expected = CorrectionField(bounds[index], geometry.ringWidth, ringColours(ring))
+        val interior = interiorSamples(bounds[index], mask, expected)
+        val match = findMatch(index, bounds[index], ring, interior)
         // No source fits (a stroke across a hard edge): fill smoothly from the ring instead of pasting a patch.
         val smooth = match.score > max(HEAL_SMOOTH_FLOOR, HEAL_SMOOTH_SHARE * ringVariance(ring))
         PreparedHealStroke(
             mask, match.dx, match.dy, smooth,
-            CorrectionField(
-                bounds[index], geometry.ringWidth,
-                if (smooth) ringColours(ring) else correctionSamples(ring, match)
-            )
+            if (smooth) expected else CorrectionField(bounds[index], geometry.ringWidth, correctionSamples(ring, match))
         )
     }
 
@@ -178,7 +178,7 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
 
     private val correctionPixel = FloatArray(3)
 
-    private fun findMatch(index: Int, target: StrokeBounds, ring: List<RingSample>): HealMatch {
+    private fun findMatch(index: Int, target: StrokeBounds, ring: List<RingSample>, interior: List<InteriorSample>): HealMatch {
         if (ring.isEmpty()) return HealMatch(0, 0, Double.POSITIVE_INFINITY)
         val tested = HashSet<Long>()
         val coarse = ArrayList<HealMatch>()
@@ -188,7 +188,7 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
                 val angle = 2.0 * Math.PI * direction / HEAL_DIRECTIONS
                 val dx = (cos(angle) * distance).roundToInt()
                 val dy = (sin(angle) * distance).roundToInt()
-                evaluateCandidate(index, target, ring, dx, dy, tested)?.let(coarse::add)
+                evaluateCandidate(index, target, ring, interior, dx, dy, tested)?.let(coarse::add)
             }
         }
         if (coarse.isEmpty()) return HealMatch(0, 0, Double.POSITIVE_INFINITY)
@@ -198,7 +198,7 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
             for (offsetY in -HEAL_REFINEMENT_RADIUS..HEAL_REFINEMENT_RADIUS) {
                 for (offsetX in -HEAL_REFINEMENT_RADIUS..HEAL_REFINEMENT_RADIUS) {
                     val refined = evaluateCandidate(
-                        index, target, ring, candidate.dx + offsetX, candidate.dy + offsetY, tested
+                        index, target, ring, interior, candidate.dx + offsetX, candidate.dy + offsetY, tested
                     ) ?: continue
                     if (refined.score < best.score) best = refined
                 }
@@ -211,6 +211,7 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         index: Int,
         target: StrokeBounds,
         ring: List<RingSample>,
+        interior: List<InteriorSample>,
         dx: Int,
         dy: Int,
         tested: MutableSet<Long>
@@ -219,10 +220,10 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         if (!tested.add(key) || dx == 0 && dy == 0 || !sourceFits(target, dx, dy) ||
             bounds.indices.any { it != index && bounds[it].intersects(target, dx, dy) } ||
             target.intersects(target, dx, dy)) return null
-        return scoreCandidate(ring, dx, dy)
+        return scoreCandidate(ring, interior, dx, dy)
     }
 
-    private fun scoreCandidate(ring: List<RingSample>, dx: Int, dy: Int): HealMatch? {
+    private fun scoreCandidate(ring: List<RingSample>, interior: List<InteriorSample>, dx: Int, dy: Int): HealMatch? {
         val candidatePixel = FloatArray(4)
         val gradientPixels = Array(4) { FloatArray(4) }
         val candidateGradient = DoubleArray(2)
@@ -252,7 +253,43 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         val kept = max(1, (count * HEAL_KEPT_SAMPLE_SHARE).toInt())
         var score = 0.0
         for (index in 0 until kept) score += costs[index]
-        return HealMatch(dx, dy, score / kept)
+        score /= kept
+        // The pasted interior must look like what the ring predicts, so a patch with foreign content loses even
+        // when its own border happens to match.
+        var interiorCost = 0.0
+        var interiorCount = 0
+        for (sample in interior) {
+            val sourceX = sample.x + dx
+            val sourceY = sample.y + dy
+            if (sourceX !in 0 until size.width || sourceY !in 0 until size.height) continue
+            previous.read(sourceX.toDouble(), sourceY.toDouble(), candidatePixel)
+            val red = sample.red - candidatePixel[0]
+            val green = sample.green - candidatePixel[1]
+            val blue = sample.blue - candidatePixel[2]
+            interiorCost += red * red + green * green + blue * blue
+            interiorCount++
+        }
+        if (interiorCount > 0) score += INTERIOR_WEIGHT * interiorCost / interiorCount
+        return HealMatch(dx, dy, score)
+    }
+
+    private fun interiorSamples(bounds: StrokeBounds, mask: PreparedMask, expected: CorrectionField): List<InteriorSample> {
+        val step = max(1, ceil(sqrt(bounds.width.toDouble() * bounds.height / MAX_HEAL_INTERIOR_SAMPLES)).toInt())
+        val predicted = FloatArray(3)
+        val samples = ArrayList<InteriorSample>()
+        var y = bounds.top
+        while (y <= bounds.bottom) {
+            var x = bounds.left
+            while (x <= bounds.right) {
+                if (mask.valueAt(x, y) >= .5f) {
+                    expected.valueAt(x.toDouble(), y.toDouble(), predicted)
+                    samples += InteriorSample(x, y, predicted[0], predicted[1], predicted[2])
+                }
+                x += step
+            }
+            y += step
+        }
+        return samples
     }
 
     private fun ringSamples(geometry: StrokeGeometry, mask: PreparedMask): List<RingSample> {
@@ -419,6 +456,7 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         val gradientY: Double
     )
     private data class CorrectionSample(val x: Double, val y: Double, val difference: FloatArray)
+    private data class InteriorSample(val x: Int, val y: Int, val red: Float, val green: Float, val blue: Float)
 
     private class StrokeGeometry(stroke: BrushStroke, size: ImageSize) {
         val points = stroke.points.map {
@@ -569,6 +607,8 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         const val ROBUST_GRADIENT_LIMIT = .04
         const val HEAL_KEPT_SAMPLE_SHARE = .85
         const val HEAL_SMOOTH_FLOOR = .003
+        const val MAX_HEAL_INTERIOR_SAMPLES = 200
+        const val INTERIOR_WEIGHT = 1.0
         const val HEAL_SMOOTH_SHARE = .5
         const val LUMINANCE_WEIGHT = 2.0
         const val GRADIENT_WEIGHT = 2.0
