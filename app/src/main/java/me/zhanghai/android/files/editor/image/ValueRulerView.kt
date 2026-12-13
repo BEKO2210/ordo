@@ -83,7 +83,7 @@ class ValueRulerView @JvmOverloads constructor(
                 val x = offset * pixelsPerStep
                 if (tickValue < minimum - step / 2 || tickValue > maximum + step / 2) {
                     drawLine(x, height * .48f, x, height * .66f, outsidePaint)
-                } else if (abs(tickValue - neutral) < step / 2 && minimum < neutral) {
+                } else if (abs(tickValue - neutral) < step / 2 && minimum < 0f && maximum > 0f) {
                     // The neutral point of a two-sided value: a dot above it, so +60 reads as "60 right of zero".
                     drawLine(x, height * .34f, x, height * .74f, majorPaint)
                     drawCircle(x, height * .22f, 2.5f * resources.displayMetrics.density, majorPaint)

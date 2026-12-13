@@ -428,6 +428,9 @@ class ImageEditorFragment : Fragment() {
         binding.ruler.neutral = healBrushSize
         binding.ruler.valueLabel = { formatValue(it) }
         binding.ruler.contentDescription = getString(R.string.image_editor_brush_size)
+        // Coming from Looks with "None", the ruler was disabled; the brush size always works.
+        binding.ruler.isEnabled = true
+        binding.valueText.alpha = 1f
         binding.ruler.value = healBrushSize
         binding.ruler.onValueChanged = { value, _ ->
             healBrushSize = value.coerceIn(.01f, MAX_HEAL_SIZE)
