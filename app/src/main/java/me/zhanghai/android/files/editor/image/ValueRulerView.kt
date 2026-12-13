@@ -19,7 +19,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import me.zhanghai.android.files.util.getColorByAttr
 
-/** A fixed-mark value ruler: a horizontal drag scrolls the scale under the mark, −/+ step it finely. */
+/**
+ * A fixed-mark value ruler: a drag along the scale scrolls it under the mark, −/+ step it finely. Upright ([vertical])
+ * it stands beside the picture in a side panel; the scale then runs upwards, so it is drawn and read rotated.
+ */
 class ValueRulerView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : View(context, attrs) {
@@ -33,6 +36,13 @@ class ValueRulerView @JvmOverloads constructor(
             if (field == clamped) return
             field = clamped
             updateAccessibility()
+            invalidate()
+        }
+    var vertical = false
+        set(newValue) {
+            if (field == newValue) return
+            field = newValue
+            requestLayout()
             invalidate()
         }
     var valueLabel: (Float) -> String = { String.format("%+.1f", it) }
@@ -72,11 +82,19 @@ class ValueRulerView @JvmOverloads constructor(
         outsidePaint.color = tickColor and 0xffffff or (0x26 shl 24)
         majorPaint.color = tickColor
         markPaint.color = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
-        val centre = width / 2f
+        // Upright, the canvas turns a quarter: the scale's length is the view's height and higher values lie above.
+        if (vertical) {
+            canvas.save()
+            canvas.translate(0f, height.toFloat())
+            canvas.rotate(-90f)
+        }
+        val length = if (vertical) height else width
+        val height = if (vertical) width else height
+        val centre = length / 2f
         val pixelsPerStep = 12f * resources.displayMetrics.density
         val centreStep = (value / step).roundToInt()
         canvas.withTranslation(centre, 0f) {
-            val count = (width / pixelsPerStep / 2).toInt() + 2
+            val count = (length / pixelsPerStep / 2).toInt() + 2
             for (offset in -count..count) {
                 val tickValue = (centreStep + offset) * step
                 val major = (centreStep + offset) % 5 == 0
@@ -92,7 +110,13 @@ class ValueRulerView @JvmOverloads constructor(
             }
             drawLine(0f, height * .16f, 0f, height * .84f, markPaint)
         }
+        if (vertical) canvas.restore()
     }
+
+    /** Position along the scale in the turned frame: upright, moving the finger down reads like moving it left. */
+    private fun along(event: MotionEvent) = if (vertical) height - event.y else event.x
+
+    private fun across(event: MotionEvent) = if (vertical) event.x else event.y
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
@@ -101,17 +125,17 @@ class ValueRulerView @JvmOverloads constructor(
                 isPressed = true
                 active = false
                 releasedToParent = false
-                downX = event.x
-                downY = event.y
-                lastX = event.x
+                downX = along(event)
+                downY = across(event)
+                lastX = along(event)
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
                 if (releasedToParent) return false
                 if (!active) {
-                    val dx = abs(event.x - downX)
-                    val dy = abs(event.y - downY)
-                    // Axis lock: a mostly vertical move is the panel scrolling, a horizontal one drags the scale.
+                    val dx = abs(along(event) - downX)
+                    val dy = abs(across(event) - downY)
+                    // Axis lock: a move mostly across the scale belongs to the panel, one along it drags the scale.
                     if (dy > slop && dy > dx) {
                         releasedToParent = true
                         isPressed = false
@@ -127,7 +151,7 @@ class ValueRulerView @JvmOverloads constructor(
                 }
                 if (active) {
                     val pixelsPerStep = 12f * resources.displayMetrics.density
-                    val deltaSteps = ((lastX - event.x) / pixelsPerStep).roundToInt()
+                    val deltaSteps = ((lastX - along(event)) / pixelsPerStep).roundToInt()
                     if (deltaSteps != 0) {
                         val old = value
                         value += deltaSteps * step

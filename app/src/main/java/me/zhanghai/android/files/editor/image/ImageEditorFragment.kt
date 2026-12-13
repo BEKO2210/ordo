@@ -277,6 +277,8 @@ class ImageEditorFragment : Fragment() {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { marginStart = dp(16); marginEnd = dp(16) })
             binding.choiceScroll.isVisible = false
+            // The wheel stands upright and fills the panel's height: + above, − below, like a desktop jog wheel.
+            arrangeRuler(upright = true)
         } else {
             toolRail?.let { (it.parent as? ViewGroup)?.removeView(it) }
             panelTitle?.let { (it.parent as? ViewGroup)?.removeView(it) }
@@ -291,6 +293,37 @@ class ImageEditorFragment : Fragment() {
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT
             ))
             binding.choiceScroll.isVisible = true
+            arrangeRuler(upright = false)
+        }
+    }
+
+    private fun arrangeRuler(upright: Boolean) {
+        val row = binding.rulerRow
+        row.removeAllViews()
+        row.orientation = if (upright) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        row.gravity = if (upright) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL
+        binding.ruler.vertical = upright
+        val button = dp(48)
+        if (upright) {
+            row.addView(binding.plus, LinearLayout.LayoutParams(button, button))
+            row.addView(binding.ruler, LinearLayout.LayoutParams(dp(88), 0, 1f).apply {
+                topMargin = dp(8); bottomMargin = dp(8)
+            })
+            row.addView(binding.minus, LinearLayout.LayoutParams(button, button))
+            row.layoutParams = (row.layoutParams as LinearLayout.LayoutParams).apply {
+                height = 0; weight = 1f
+            }
+            row.setPadding(0, dp(8), 0, dp(16))
+        } else {
+            row.addView(binding.minus, LinearLayout.LayoutParams(button, button))
+            row.addView(binding.ruler, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+                marginStart = dp(8); marginEnd = dp(8)
+            })
+            row.addView(binding.plus, LinearLayout.LayoutParams(button, button))
+            row.layoutParams = (row.layoutParams as LinearLayout.LayoutParams).apply {
+                height = dp(72); weight = 0f
+            }
+            row.setPadding(dp(8), 0, dp(8), 0)
         }
     }
 
