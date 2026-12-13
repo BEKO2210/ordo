@@ -58,6 +58,10 @@ private fun EditOperation.toJsonObject(): JSONObject = when (this) {
         "type" to type,
         "strokes" to JSONArray().also { array -> strokes.forEach { array.put(it.toJsonObject()) } }
     )
+    is ToneOperation -> objectOf("type" to type, "blacks" to blacks, "highlights" to highlights, "shadows" to shadows, "whites" to whites)
+    is VignetteOperation -> objectOf("type" to type, "amount" to amount, "feather" to feather, "midpoint" to midpoint)
+    is GrainOperation -> objectOf("type" to type, "amount" to amount, "size" to size)
+    is SharpenOperation -> objectOf("type" to type, "amount" to amount)
     is LocalAdjustmentOperation -> objectOf(
         "type" to type,
         "adjustments" to JSONArray().also { array -> adjustments.forEach { array.put(it.toJsonObject()) } },
@@ -115,6 +119,10 @@ private fun parseOperation(value: JSONObject): EditOperation = when (val type = 
     "vibrance_saturation" -> VibranceSaturationOperation(value.float("vibrance"), value.float("saturation"))
     "lut" -> LutOperation(value.getString("lut_id"), value.float("strength"))
     "heal" -> HealOperation(parseBrushStrokes(value.getJSONArray("strokes")))
+    "tone" -> ToneOperation(value.float("highlights"), value.float("shadows"), value.float("whites"), value.float("blacks"))
+    "vignette" -> VignetteOperation(value.float("amount"), value.float("midpoint"), value.float("feather"))
+    "grain" -> GrainOperation(value.float("amount"), value.float("size"))
+    "sharpen" -> SharpenOperation(value.float("amount"))
     "local_adjustment" -> LocalAdjustmentOperation(
         parseMask(value.getJSONObject("mask")),
         value.getJSONArray("adjustments").let { array ->
@@ -210,6 +218,22 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
         }
         require(operations.drop(healIndex + 1).none { it is CropOperation || it is RotateOperation || it is FlipOperation }) {
             "Heal must follow picture geometry"
+    }
+}
+
+    // Sharpening reads nine upstream pixels per output pixel; chained copies would multiply that work.
+    require(operations.count { it is SharpenOperation } <= 1) { "Edit recipe has more than one sharpen step" }
+    fun unit(value: Float, name: String) = require(value.isFinite() && value in -1f..1f) { "$name out of range" }
+    operations.forEach { operation ->
+        when (operation) {
+            is ToneOperation -> listOf(operation.highlights, operation.shadows, operation.whites, operation.blacks).forEach { unit(it, "Tone") }
+            is VignetteOperation -> {
+                unit(operation.amount, "Vignette")
+                require(operation.midpoint.isFinite() && operation.midpoint in 0f..1f && operation.feather.isFinite() && operation.feather in 0f..1f) { "Vignette shape out of range" }
+            }
+            is GrainOperation -> require(operation.amount.isFinite() && operation.amount in 0f..1f && operation.size.isFinite() && operation.size in 1f..4f) { "Grain out of range" }
+            is SharpenOperation -> require(operation.amount.isFinite() && operation.amount in 0f..1f) { "Sharpen out of range" }
+            else -> Unit
         }
     }
     val localAdjustments = operations.filterIsInstance<LocalAdjustmentOperation>()

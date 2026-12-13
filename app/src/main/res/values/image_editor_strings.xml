@@ -66,4 +66,12 @@
     <string name="image_recipe_batch_result_summary">%1$d done, %2$d skipped, %3$d failed</string>
     <string name="image_recipe_read_error">Picture cannot be read</string>
     <string name="image_recipe_decode_error">Picture could not be decoded</string>
+    <string name="image_editor_highlights">Highlights</string>
+    <string name="image_editor_shadows">Shadows</string>
+    <string name="image_editor_whites">Whites</string>
+    <string name="image_editor_blacks">Blacks</string>
+    <string name="image_editor_effects">Effects</string>
+    <string name="image_editor_vignette">Vignette</string>
+    <string name="image_editor_grain">Grain</string>
+    <string name="image_editor_sharpen">Sharpen</string>
 </resources>

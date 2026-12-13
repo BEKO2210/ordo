@@ -15,6 +15,7 @@ import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -127,6 +128,9 @@ private fun Node.then(
     }
     is LocalAdjustmentOperation -> LocalAdjustmentNode(this, operation, lutResolver, onMissingLut)
     is HealOperation -> HealNode(this, operation)
+    is VignetteOperation -> if (operation.amount == 0f) this else VignetteNode(this, operation)
+    is GrainOperation -> if (operation.amount == 0f) this else GrainNode(this, operation)
+    is SharpenOperation -> if (operation.amount == 0f) this else SharpenNode(this, operation)
     is UnknownOperation -> this
     else -> ColorNode(this, operation, lutResolver, onMissingLut)
 }
@@ -980,6 +984,62 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         const val CORRECTION_NEIGHBOURS = 8
         const val MAX_HEAL_GRID_LONG_SIDE = 2048
         const val MIN_HEAL_GRID_LONG_SIDE = 128
+    }
+}
+
+private class VignetteNode(private val previous: Node, private val operation: VignetteOperation) : Node {
+    override val size = previous.size
+    override fun read(x: Double, y: Double, destination: FloatArray) {
+        previous.read(x, y, destination)
+        val multiplier = 2f.pow(operation.exposureAt(x, y, size.width, size.height))
+        for (channel in 0..2) destination[channel] *= multiplier
+    }
+}
+
+private class GrainNode(private val previous: Node, private val operation: GrainOperation) : Node {
+    override val size = previous.size
+    override fun read(x: Double, y: Double, destination: FloatArray) {
+        previous.read(x, y, destination)
+        val grain = operation.offsetAt(x, y, linearLuminance(destination[0], destination[1], destination[2]))
+        for (channel in 0..2) destination[channel] += grain
+    }
+}
+
+private const val SHARPEN_CACHED_ROWS = 4
+
+private class SharpenNode(private val previous: Node, private val operation: SharpenOperation) : Node {
+    override val size = previous.size
+    // The renderer walks the picture row by row, so a few cached rows of the previous node serve the whole 3×3
+    // neighbourhood; without them every upstream node would run ten times per pixel. Four rows, not three: a
+    // bilinear reader behind this node alternates between two centre rows, which touch four rows together.
+    private val rows = Array(SHARPEN_CACHED_ROWS) { FloatArray(size.width * 4) }
+    private val rowIndex = IntArray(SHARPEN_CACHED_ROWS) { Int.MIN_VALUE }
+    private val pixel = FloatArray(4)
+    private val sourcePixel = FloatArray(4)
+    private val neighbour = FloatArray(4)
+
+    private fun row(y: Int): FloatArray {
+        val slot = y % SHARPEN_CACHED_ROWS
+        if (rowIndex[slot] != y) {
+            val row = rows[slot]
+            for (x in 0 until size.width) {
+                previous.read(x.toDouble(), y.toDouble(), pixel)
+                pixel.copyInto(row, x * 4)
+            }
+            rowIndex[slot] = y
+        }
+        return rows[slot]
+    }
+
+    override fun read(x: Double, y: Double, destination: FloatArray) {
+        if (x < 0.0 || y < 0.0 || x >= size.width || y >= size.height) { destination.fill(0f); return }
+        val ix = x.toInt(); val iy = y.toInt()
+        row(iy).copyInto(sourcePixel, 0, ix * 4, ix * 4 + 4)
+        operation.sharpenPixel(sourcePixel, destination, 0) { dx, dy ->
+            val nx = (ix + dx).coerceIn(0, size.width - 1)
+            row((iy + dy).coerceIn(0, size.height - 1)).copyInto(neighbour, 0, nx * 4, nx * 4 + 4)
+            neighbour
+        }
     }
 }
 
