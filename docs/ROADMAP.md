@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓▓░░░ 11/26`
+Fortschritt: `▓░░░░ 11/29`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -48,6 +48,13 @@ Issues:
 - [\#366 Bilder editor: highlights, shadows, whites and blacks](https://github.com/BEKO2210/ordo/issues/366) · offen
 - [\#367 Bilder editor: vignette, grain and sharpening](https://github.com/BEKO2210/ordo/issues/367) · offen
 - [\#368 Bilder editor: clarity, texture and dehaze](https://github.com/BEKO2210/ordo/issues/368) · offen
+- [\#369 Bilder editor: live histogram with clipping warning](https://github.com/BEKO2210/ordo/issues/369) · offen
+- [\#370 Bilder editor: one\-tap Auto](https://github.com/BEKO2210/ordo/issues/370) · offen
+- [\#371 Bilder editor: save own Looks from the current edit](https://github.com/BEKO2210/ordo/issues/371) · offen
+- [\#372 Bilder editor: colour grading for shadows, midtones and highlights](https://github.com/BEKO2210/ordo/issues/372) · offen
+- [\#373 Bilder editor: distinct tool icons](https://github.com/BEKO2210/ordo/issues/373) · offen
+- [\#374 Bilder editor: noise reduction](https://github.com/BEKO2210/ordo/issues/374) · offen
+- [\#375 Bilder export: format, size and metadata choices](https://github.com/BEKO2210/ordo/issues/375) · offen
 
 ## [1\.2\.0 – PDF](https://github.com/BEKO2210/ordo/milestone/4)
 
