@@ -79,4 +79,17 @@ class EditOperationTest {
     }
 
     private fun red(buffer: PixelBuffer) = FloatArray(buffer.width * buffer.height) { buffer.pixels[it * 4] }
+
+    @Test
+    fun srgbTablesMatchTheFormulas() {
+        for (byte in 0..255) {
+            assertEquals(srgbToLinear(byte / 255f), srgbByteToLinear(byte), 0f)
+            assertEquals(byte, linearToSrgbByte(srgbByteToLinear(byte)))
+        }
+        var value = 0f
+        while (value <= 1f) {
+            assertEquals((linearToSrgb(value) * 255f + .5f).toInt().toFloat(), linearToSrgbByte(value).toFloat(), 1f)
+            value += .0007f
+        }
+    }
 }
