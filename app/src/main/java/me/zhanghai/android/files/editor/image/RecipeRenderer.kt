@@ -8,6 +8,7 @@ package me.zhanghai.android.files.editor.image
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
@@ -153,9 +154,32 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         val variance = ringVariance(ring)
         val smooth = match.score > max(HEAL_SMOOTH_FLOOR, HEAL_SMOOTH_SHARE * variance) &&
             ringGradientEnergy(ring) < HEAL_SMOOTH_GRADIENT_SHARE * variance
+        val inpaint = if (!smooth) null else {
+            val split = splitFill(bounds[index], geometry.ringWidth, ring)
+            // Coarse to fine: the structure settles on a grid where the stroke is a few patches wide, every finer
+            // grid starts from the coarser result.
+            val longSide = max(bounds[index].width, bounds[index].height)
+            val finest = max(1, ceil(longSide.toDouble() / INPAINT_MAX_SIDE).toInt())
+            var scale = finest
+            while (longSide / scale > INPAINT_COARSE_SIDE) scale *= 2
+            var fill: Inpaint? = null
+            while (scale >= finest) {
+                val coarser = fill
+                fill = inpaint(bounds[index], mask, scale) { x, y, destination ->
+                    when {
+                        coarser != null -> coarser.valueAt(x, y, destination)
+                        split != null -> split.valueAt(x, y, destination)
+                        else -> expected.valueAt(x, y, destination)
+                    }
+                } ?: fill
+                scale /= 2
+            }
+            fill
+        }
         PreparedHealStroke(
-            mask, match.dx, match.dy, smooth,
-            if (smooth) expected else CorrectionField(bounds[index], geometry.ringWidth, correctionSamples(ring, match))
+            mask, match.dx, match.dy,
+            if (smooth) expected else CorrectionField(bounds[index], geometry.ringWidth, correctionSamples(ring, match)),
+            inpaint
         )
     }
 
@@ -170,8 +194,13 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
                 ((x + .5) / size.width).toFloat(), ((y + .5) / size.height).toFloat()
             )
             if (coverage <= 0f) return@forEachIndexed
-            if (stroke.smooth) healedPixel.fill(0f) else previous.read(x + stroke.dx, y + stroke.dy, healedPixel)
-            stroke.correction.valueAt(x, y, correctionPixel)
+            if (stroke.inpaint != null) {
+                stroke.inpaint.valueAt(x, y, healedPixel)
+                correctionPixel.fill(0f)
+            } else {
+                previous.read(x + stroke.dx, y + stroke.dy, healedPixel)
+                stroke.correction.valueAt(x, y, correctionPixel)
+            }
             for (channel in 0..2) {
                 val value = healedPixel[channel] + correctionPixel[channel]
                 destination[channel] += (value - destination[channel]) * coverage
@@ -186,15 +215,18 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         if (ring.isEmpty()) return HealMatch(0, 0, Double.POSITIVE_INFINITY)
         val tested = HashSet<Long>()
         val coarse = ArrayList<HealMatch>()
-        for (distanceMultiplier in HEAL_DISTANCE_MULTIPLIERS) {
-            val distance = max(target.width, target.height) * distanceMultiplier
+        // Distances start from the short side too: the best source for a thin stroke along an edge is the
+        // neighbouring piece of that edge, one stroke width away, not a full stroke length away.
+        for (side in intArrayOf(min(target.width, target.height), max(target.width, target.height)))
+            for (distanceMultiplier in HEAL_DISTANCE_MULTIPLIERS) {
+            val distance = side * distanceMultiplier
             for (direction in 0 until HEAL_DIRECTIONS) {
                 val angle = 2.0 * Math.PI * direction / HEAL_DIRECTIONS
                 val dx = (cos(angle) * distance).roundToInt()
                 val dy = (sin(angle) * distance).roundToInt()
                 evaluateCandidate(index, target, ring, interior, dx, dy, tested)?.let(coarse::add)
             }
-        }
+            }
         if (coarse.isEmpty()) return HealMatch(0, 0, Double.POSITIVE_INFINITY)
         val bestCoarse = coarse.sortedBy { it.score }.take(HEAL_REFINED_CANDIDATES)
         var best = bestCoarse.first()
@@ -451,8 +483,274 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
 
     private data class HealMatch(val dx: Int, val dy: Int, val score: Double)
     private data class PreparedHealStroke(
-        val mask: PreparedMask, val dx: Int, val dy: Int, val smooth: Boolean, val correction: CorrectionField
+        val mask: PreparedMask, val dx: Int, val dy: Int, val correction: CorrectionField, val inpaint: Inpaint?
     )
+
+    /**
+     * Fills a stroke that no shifted copy can serve by growing the surrounding texture into it (PatchMatch: every
+     * unknown pixel keeps the position of the known 7×7 patch that currently fits its neighbourhood best; the
+     * positions improve by propagation from neighbours and a shrinking random search, and the pixels become the
+     * average of what the overlapping patches suggest). The ring fill passed in is the starting estimate, so a
+     * split edge is continued rather than invented. Large strokes work on a coarser grid that the reader samples
+     * bilinearly. Everything is seeded and ordered deterministically.
+     */
+    private fun inpaint(bounds: StrokeBounds, mask: PreparedMask, scale: Int, initial: (Double, Double, FloatArray) -> Unit): Inpaint? {
+        val longSide = max(bounds.width, bounds.height)
+        val margin = INPAINT_PATCH_RADIUS + longSide / scale / 2
+        val left = max(0, bounds.left - margin * scale)
+        val top = max(0, bounds.top - margin * scale)
+        val right = min(size.width - 1, bounds.right + margin * scale)
+        val bottom = min(size.height - 1, bounds.bottom + margin * scale)
+        val gridWidth = (right - left) / scale + 1
+        val gridHeight = (bottom - top) / scale + 1
+        if (gridWidth < 2 * INPAINT_PATCH_RADIUS + 2 || gridHeight < 2 * INPAINT_PATCH_RADIUS + 2) return null
+        val count = gridWidth * gridHeight
+        val pixels = FloatArray(count * 3)
+        val unknown = BooleanArray(count)
+        val pixel = FloatArray(4)
+        for (gy in 0 until gridHeight) for (gx in 0 until gridWidth) {
+            val x = min(size.width - 1, left + gx * scale + scale / 2)
+            val y = min(size.height - 1, top + gy * scale + scale / 2)
+            val index = gy * gridWidth + gx
+            if (mask.valueAt(x, y) > 0f) {
+                unknown[index] = true
+                initial(x.toDouble(), y.toDouble(), pixel)
+            } else previous.read(x.toDouble(), y.toDouble(), pixel)
+            pixel.copyInto(pixels, index * 3, 0, 3)
+        }
+        // Source patches must lie fully inside the grid and contain no unknown pixel.
+        val radius = INPAINT_PATCH_RADIUS
+        val sources = ArrayList<Int>()
+        val validSource = BooleanArray(count)
+        for (gy in radius until gridHeight - radius) for (gx in radius until gridWidth - radius) {
+            var clean = true
+            loop@ for (dy in -radius..radius) for (dx in -radius..radius) {
+                if (unknown[(gy + dy) * gridWidth + gx + dx]) { clean = false; break@loop }
+            }
+            if (clean) { validSource[gy * gridWidth + gx] = true; sources += gy * gridWidth + gx }
+        }
+        val holes = (0 until count).filter { unknown[it] }
+        if (sources.isEmpty() || holes.isEmpty()) return null
+        var seed = INPAINT_SEED
+        fun random(bound: Int): Int {
+            seed = seed * 6364136223846793005L + 1442695040888963407L
+            return ((seed ushr 33) % bound).toInt()
+        }
+        fun distance(target: Int, source: Int, limit: Float): Float {
+            val tx = target % gridWidth; val ty = target / gridWidth
+            val sx = source % gridWidth; val sy = source / gridWidth
+            var sum = 0f
+            for (dy in -radius..radius) {
+                val ty2 = (ty + dy).coerceIn(0, gridHeight - 1)
+                for (dx in -radius..radius) {
+                    val tx2 = (tx + dx).coerceIn(0, gridWidth - 1)
+                    val t = (ty2 * gridWidth + tx2) * 3
+                    val o = ((sy + dy) * gridWidth + sx + dx) * 3
+                    val r = pixels[t] - pixels[o]; val g = pixels[t + 1] - pixels[o + 1]; val b = pixels[t + 2] - pixels[o + 2]
+                    sum += r * r + g * g + b * b
+                    if (sum >= limit) return sum
+                }
+            }
+            return sum
+        }
+        val nearest = IntArray(count) { -1 }
+        val best = FloatArray(count)
+        for (hole in holes) {
+            nearest[hole] = sources[random(sources.size)]
+            best[hole] = distance(hole, nearest[hole], Float.MAX_VALUE)
+        }
+        fun offer(hole: Int, candidate: Int) {
+            if (candidate < 0 || candidate >= count || !validSource[candidate]) return
+            val d = distance(hole, candidate, best[hole])
+            if (d < best[hole]) { best[hole] = d; nearest[hole] = candidate }
+        }
+        val searchRadius = max(gridWidth, gridHeight)
+        val voted = FloatArray(count * 3)
+        val votes = FloatArray(count)
+        repeat(INPAINT_ITERATIONS) { iteration ->
+            val order = if (iteration % 2 == 0) holes else holes.asReversed()
+            val step = if (iteration % 2 == 0) 1 else -1
+            for (hole in order) {
+                best[hole] = distance(hole, nearest[hole], Float.MAX_VALUE)
+                val x = hole % gridWidth; val y = hole / gridWidth
+                // Propagation: what fits the neighbour, shifted by one, usually fits here.
+                val sideways = hole - step
+                if (x - step in 0 until gridWidth && nearest[sideways] >= 0) offer(hole, nearest[sideways] + step)
+                val upwards = hole - step * gridWidth
+                if (y - step in 0 until gridHeight && nearest[upwards] >= 0) offer(hole, nearest[upwards] + step * gridWidth)
+                var range = searchRadius
+                while (range >= 1) {
+                    val nx = nearest[hole] % gridWidth + random(2 * range + 1) - range
+                    val ny = nearest[hole] / gridWidth + random(2 * range + 1) - range
+                    if (nx in 0 until gridWidth && ny in 0 until gridHeight) offer(hole, ny * gridWidth + nx)
+                    range /= 2
+                }
+            }
+            // Voting: every patch that covers an unknown pixel suggests the matching pixel of its source; patches
+            // that fit well count more than poor ones, so one wrong match cannot stamp foreign content.
+            voted.fill(0f); votes.fill(0f)
+            val typical = holes.sumOf { best[it].toDouble() } / holes.size + 1e-6
+            for (hole in holes) {
+                val weight = (typical / (typical + best[hole])).toFloat()
+                val x = hole % gridWidth; val y = hole / gridWidth
+                val sx = nearest[hole] % gridWidth; val sy = nearest[hole] / gridWidth
+                for (dy in -radius..radius) for (dx in -radius..radius) {
+                    val px = x + dx; val py = y + dy
+                    if (px !in 0 until gridWidth || py !in 0 until gridHeight) continue
+                    val target = py * gridWidth + px
+                    if (!unknown[target]) continue
+                    val source = ((sy + dy) * gridWidth + sx + dx) * 3
+                    voted[target * 3] += pixels[source] * weight
+                    voted[target * 3 + 1] += pixels[source + 1] * weight
+                    voted[target * 3 + 2] += pixels[source + 2] * weight
+                    votes[target] += weight
+                }
+            }
+            for (hole in holes) if (votes[hole] > 0f) for (channel in 0..2) pixels[hole * 3 + channel] = voted[hole * 3 + channel] / votes[hole]
+        }
+        return Inpaint(left, top, scale, gridWidth, gridHeight, pixels)
+    }
+
+    private class Inpaint(
+        private val left: Int,
+        private val top: Int,
+        private val scale: Int,
+        private val gridWidth: Int,
+        private val gridHeight: Int,
+        private val pixels: FloatArray
+    ) {
+        fun valueAt(x: Double, y: Double, destination: FloatArray) {
+            val gx = ((x - left - scale / 2) / scale).coerceIn(0.0, gridWidth - 1.0)
+            val gy = ((y - top - scale / 2) / scale).coerceIn(0.0, gridHeight - 1.0)
+            val x0 = gx.toInt(); val y0 = gy.toInt()
+            val x1 = min(x0 + 1, gridWidth - 1); val y1 = min(y0 + 1, gridHeight - 1)
+            val fx = (gx - x0).toFloat(); val fy = (gy - y0).toFloat()
+            for (channel in 0..2) {
+                val top = pixels[(y0 * gridWidth + x0) * 3 + channel] * (1 - fx) + pixels[(y0 * gridWidth + x1) * 3 + channel] * fx
+                val bottom = pixels[(y1 * gridWidth + x0) * 3 + channel] * (1 - fx) + pixels[(y1 * gridWidth + x1) * 3 + channel] * fx
+                destination[channel] = top * (1 - fy) + bottom * fy
+            }
+        }
+    }
+
+    /**
+     * The smooth fill for a stroke across a hard edge between two surfaces: the ring falls into two colour groups,
+     * the straight line between the groups' positions continues the edge, and each side is filled from its own group
+     * only, so the edge stays instead of turning into a blur. A ring with one colour group gives null.
+     */
+    private fun splitFill(bounds: StrokeBounds, ringWidth: Double, ring: List<RingSample>): SplitFill? {
+        if (ring.size < 2 * MIN_HEAL_RING_SAMPLES) return null
+        var centreA = colourOf(ring.minBy { it.luminance })
+        var centreB = colourOf(ring.maxBy { it.luminance })
+        var inA = BooleanArray(ring.size)
+        repeat(SPLIT_ITERATIONS) {
+            inA = BooleanArray(ring.size) { colourDistance(ring[it], centreA) <= colourDistance(ring[it], centreB) }
+            centreA = meanColour(ring, inA, true) ?: return null
+            centreB = meanColour(ring, inA, false) ?: return null
+        }
+        val countA = inA.count { it }
+        val countB = ring.size - countA
+        if (countA < ring.size * SPLIT_MIN_SHARE || countB < ring.size * SPLIT_MIN_SHARE) return null
+        val within = ring.indices.sumOf { colourDistance(ring[it], if (inA[it]) centreA else centreB) } / ring.size
+        val between = (0..2).sumOf { (centreA[it] - centreB[it]) * (centreA[it] - centreB[it]) }
+        if (between < SPLIT_CONTRAST * within) return null
+        // The edge line: the ring, walked around the stroke, switches group exactly twice for one edge; the line
+        // through those two crossings continues the edge. Anything else (a corner, clutter) falls back to the
+        // line between the two groups' position centroids.
+        val centreX = ring.sumOf { it.x.toDouble() } / ring.size
+        val centreY = ring.sumOf { it.y.toDouble() } / ring.size
+        val ordered = ring.indices.sortedBy { atan2(ring[it].y - centreY, ring[it].x - centreX) }
+        val labels = BooleanArray(ring.size) { position ->
+            (-2..2).count { inA[ordered[(position + it + ring.size) % ring.size]] } >= 3
+        }
+        val crossings = labels.indices.filter { labels[it] != labels[(it + 1) % ring.size] }
+        var nx: Double; var ny: Double; var offset: Double
+        if (crossings.size == 2) {
+            val (firstX, firstY) = crossings.map { position ->
+                val a = ring[ordered[position]]; val b = ring[ordered[(position + 1) % ring.size]]
+                Pair((a.x + b.x) / 2.0, (a.y + b.y) / 2.0)
+            }.let { Pair(doubleArrayOf(it[0].first, it[1].first), doubleArrayOf(it[0].second, it[1].second)) }
+            val length = hypot(firstX[1] - firstX[0], firstY[1] - firstY[0])
+            if (length < 1.0) return null
+            nx = -(firstY[1] - firstY[0]) / length
+            ny = (firstX[1] - firstX[0]) / length
+            offset = (firstX[0] + firstX[1]) / 2.0 * nx + (firstY[0] + firstY[1]) / 2.0 * ny
+        } else {
+            val ax = ring.indices.filter { inA[it] }.sumOf { ring[it].x.toDouble() } / countA
+            val ay = ring.indices.filter { inA[it] }.sumOf { ring[it].y.toDouble() } / countA
+            val bx = ring.indices.filter { !inA[it] }.sumOf { ring[it].x.toDouble() } / countB
+            val by = ring.indices.filter { !inA[it] }.sumOf { ring[it].y.toDouble() } / countB
+            val length = hypot(bx - ax, by - ay)
+            if (length < 1.0) return null
+            nx = (bx - ax) / length
+            ny = (by - ay) / length
+            // The threshold along the normal with the fewest samples on the wrong side.
+            val projections = ring.indices.map { Pair(ring[it].x * nx + ring[it].y * ny, inA[it]) }.sortedBy { it.first }
+            var wrong = countA
+            var bestWrong = wrong
+            offset = projections.first().first - 1.0
+            for (index in projections.indices) {
+                wrong += if (projections[index].second) -1 else 1
+                if (wrong < bestWrong) {
+                    bestWrong = wrong
+                    val next = projections.getOrNull(index + 1)?.first ?: (projections[index].first + 2.0)
+                    offset = (projections[index].first + next) / 2.0
+                }
+            }
+        }
+        // Group A lives on the negative side of the line.
+        if (ring.indices.filter { inA[it] }.sumOf { ring[it].x * nx + ring[it].y * ny - offset } > 0) {
+            nx = -nx; ny = -ny; offset = -offset
+        }
+        return SplitFill(
+            nx, ny, offset,
+            CorrectionField(bounds, ringWidth, ringColours(ring.filterIndexed { index, _ -> inA[index] })),
+            CorrectionField(bounds, ringWidth, ringColours(ring.filterIndexed { index, _ -> !inA[index] }))
+        )
+    }
+
+    private fun colourOf(sample: RingSample) = doubleArrayOf(sample.red.toDouble(), sample.green.toDouble(), sample.blue.toDouble())
+
+    private fun colourDistance(sample: RingSample, centre: DoubleArray): Double {
+        val red = sample.red - centre[0]; val green = sample.green - centre[1]; val blue = sample.blue - centre[2]
+        return red * red + green * green + blue * blue
+    }
+
+    private fun meanColour(ring: List<RingSample>, inA: BooleanArray, wantA: Boolean): DoubleArray? {
+        val mean = DoubleArray(3)
+        var count = 0
+        for (index in ring.indices) {
+            if (inA[index] != wantA) continue
+            mean[0] += ring[index].red; mean[1] += ring[index].green; mean[2] += ring[index].blue
+            count++
+        }
+        if (count == 0) return null
+        for (channel in 0..2) mean[channel] /= count
+        return mean
+    }
+
+    private class SplitFill(
+        private val nx: Double,
+        private val ny: Double,
+        private val offset: Double,
+        private val below: CorrectionField,
+        private val above: CorrectionField
+    ) {
+        private val other = FloatArray(3)
+        fun valueAt(x: Double, y: Double, destination: FloatArray) {
+            val distance = x * nx + y * ny - offset
+            when {
+                distance <= -SPLIT_SOFTNESS -> below.valueAt(x, y, destination)
+                distance >= SPLIT_SOFTNESS -> above.valueAt(x, y, destination)
+                else -> {
+                    below.valueAt(x, y, destination)
+                    above.valueAt(x, y, other)
+                    val t = ((distance / SPLIT_SOFTNESS + 1.0) / 2.0).toFloat()
+                    for (channel in 0..2) destination[channel] += (other[channel] - destination[channel]) * t
+                }
+            }
+        }
+    }
     private data class RingSample(
         val x: Int,
         val y: Int,
@@ -617,7 +915,16 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         const val HEAL_SMOOTH_FLOOR = .003
         const val MAX_HEAL_INTERIOR_SAMPLES = 200
         const val INTERIOR_WEIGHT = 1.0
-        const val HEAL_SMOOTH_SHARE = .5
+        const val HEAL_SMOOTH_SHARE = .3
+        const val SPLIT_ITERATIONS = 6
+        const val SPLIT_MIN_SHARE = .15
+        const val SPLIT_CONTRAST = 4.0
+        const val SPLIT_SOFTNESS = 1.0
+        const val INPAINT_PATCH_RADIUS = 3
+        const val INPAINT_ITERATIONS = 6
+        const val INPAINT_MAX_SIDE = 320
+        const val INPAINT_COARSE_SIDE = 24
+        const val INPAINT_SEED = 0x5DEECE66DL
         const val HEAL_SMOOTH_GRADIENT_SHARE = .25
         const val LUMINANCE_WEIGHT = 2.0
         const val GRADIENT_WEIGHT = 2.0

@@ -9,6 +9,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 
 class RecipeRendererTest {
     private val input = PixelBuffer(7, 5, FloatArray(7 * 5 * 4) { index -> ((index * 37) % 101) / 100f })
@@ -242,5 +243,31 @@ class RecipeRendererTest {
             val difference = value - mean
             difference * difference
         } / values.size
+    }
+
+    @Test
+    fun healAcrossAnEdgeKeepsBothSurfaces() {
+        // Blue sky over an orange roof with a dark mast across the edge; the picture is too narrow for any shifted
+        // source to fit, so the fill must come from the ring, and it must not blur the two surfaces together.
+        val width = 60; val height = 80
+        val sky = floatArrayOf(.2f, .4f, .9f); val roof = floatArrayOf(.8f, .3f, .1f)
+        val pixels = FloatArray(width * height * 4)
+        for (y in 0 until height) for (x in 0 until width) {
+            val offset = (y * width + x) * 4
+            val colour = if (y < 40) sky else roof
+            val mast = x in 29..31 && y in 20..60
+            for (channel in 0..2) pixels[offset + channel] = if (mast) .05f else colour[channel]
+            pixels[offset + 3] = 1f
+        }
+        val recipe = EditRecipe(listOf(HealOperation(listOf(BrushStroke(
+            listOf(MaskPoint(30.5f / width, 25.5f / height), MaskPoint(30.5f / width, 55.5f / height)), .5f, .5f
+        )))))
+        val healed = RecipeRenderer.render(PixelBuffer(width, height, pixels), recipe)
+        fun distance(x: Int, y: Int, colour: FloatArray): Float {
+            val offset = (y * width + x) * 4
+            return (0..2).sumOf { abs(healed.pixels[offset + it] - colour[it]).toDouble() }.toFloat()
+        }
+        for (y in 25..34) assertTrue("sky at y=$y: ${distance(30, y, sky)}", distance(30, y, sky) < .15f)
+        for (y in 46..55) assertTrue("roof at y=$y: ${distance(30, y, roof)}", distance(30, y, roof) < .15f)
     }
 }
