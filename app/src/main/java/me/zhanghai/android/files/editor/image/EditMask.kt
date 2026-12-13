@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.editor.image
 
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -125,6 +126,19 @@ internal fun Mask.prepare(width: Int, height: Int): PreparedMask {
     }
 }
 
+// Stepping a value re-renders with an unchanged mask; reuse the last few brush rasters instead of rebuilding them.
+private val preparedBrushMasks =
+    object : LinkedHashMap<Triple<BrushMask, Int, Int>, PreparedMask>(4, .75f, true) {
+        override fun removeEldestEntry(
+            eldest: MutableMap.MutableEntry<Triple<BrushMask, Int, Int>, PreparedMask>
+        ) = size > 3
+    }
+
+internal fun Mask.prepareCached(width: Int, height: Int): PreparedMask =
+    if (this !is BrushMask) prepare(width, height) else synchronized(preparedBrushMasks) {
+        preparedBrushMasks.getOrPut(Triple(this, width, height)) { prepare(width, height) }
+    }
+
 private class PreparedBrushMask(mask: BrushMask, private val width: Int, private val height: Int) : PreparedMask {
     private val shortSide = min(width, height).toFloat()
     private val strokes = mask.strokes.map { stroke ->
@@ -136,13 +150,6 @@ private class PreparedBrushMask(mask: BrushMask, private val width: Int, private
             points.maxOf { it.x } + radius, points.maxOf { it.y } + radius
         )
     }
-    // Row bands match the renderer's normal tile height and avoid even visiting vertically distant strokes.
-    private val rowBands = Array((height + BRUSH_BAND_HEIGHT - 1) / BRUSH_BAND_HEIGHT) { band ->
-        val top = band * BRUSH_BAND_HEIGHT
-        val bottom = min(height, top + BRUSH_BAND_HEIGHT)
-        strokes.filter { it.bottom >= top && it.top < bottom }
-    }
-
     private val gridWidth: Int
     private val gridHeight: Int
     private val coverage: ByteArray
@@ -162,12 +169,54 @@ private class PreparedBrushMask(mask: BrushMask, private val width: Int, private
             gridWidth = max(1, (width * scale).roundToInt())
             gridHeight = max(1, (height * scale).roundToInt())
         }
+        // Each segment is stamped only into the cells it can reach, instead of testing every segment for every cell:
+        // the cost follows the painted area, not the picture size times the point count.
+        val values = FloatArray(gridWidth * gridHeight)
+        val cellWidth = width.toFloat() / gridWidth
+        val cellHeight = height.toFloat() / gridHeight
+        var distances = FloatArray(0)
+        for (stroke in strokes) {
+            val left = floor(stroke.left / cellWidth - .5f).toInt().coerceIn(0, gridWidth - 1)
+            val top = floor(stroke.top / cellHeight - .5f).toInt().coerceIn(0, gridHeight - 1)
+            val right = ceil(stroke.right / cellWidth - .5f).toInt().coerceIn(0, gridWidth - 1)
+            val bottom = ceil(stroke.bottom / cellHeight - .5f).toInt().coerceIn(0, gridHeight - 1)
+            val regionWidth = right - left + 1
+            val regionSize = regionWidth * (bottom - top + 1)
+            if (distances.size < regionSize) distances = FloatArray(regionSize)
+            distances.fill(Float.POSITIVE_INFINITY, 0, regionSize)
+            val segments = if (stroke.points.size == 1) 1 else stroke.points.lastIndex
+            for (index in 0 until segments) {
+                val first = stroke.points[index]
+                val second = stroke.points[min(index + 1, stroke.points.lastIndex)]
+                val x0 = floor((min(first.x, second.x) - stroke.radius) / cellWidth - .5f).toInt().coerceIn(left, right)
+                val y0 = floor((min(first.y, second.y) - stroke.radius) / cellHeight - .5f).toInt().coerceIn(top, bottom)
+                val x1 = ceil((max(first.x, second.x) + stroke.radius) / cellWidth - .5f).toInt().coerceIn(left, right)
+                val y1 = ceil((max(first.y, second.y) + stroke.radius) / cellHeight - .5f).toInt().coerceIn(top, bottom)
+                for (gridY in y0..y1) {
+                    val pixelY = (gridY + .5f) * cellHeight
+                    for (gridX in x0..x1) {
+                        val slot = (gridY - top) * regionWidth + (gridX - left)
+                        val distance = distanceToSegment((gridX + .5f) * cellWidth, pixelY, first, second)
+                        if (distance < distances[slot]) distances[slot] = distance
+                    }
+                }
+            }
+            val inner = stroke.radius * (1f - stroke.softness)
+            for (gridY in top..bottom) for (gridX in left..right) {
+                val distance = distances[(gridY - top) * regionWidth + (gridX - left)]
+                val strokeCoverage = when {
+                    distance <= inner -> 1f
+                    distance >= stroke.radius -> 0f
+                    stroke.softness == 0f -> 0f
+                    else -> (stroke.radius - distance) / (stroke.radius - inner)
+                }
+                val cell = gridY * gridWidth + gridX
+                values[cell] = if (stroke.erase) values[cell] * (1f - strokeCoverage) else max(values[cell], strokeCoverage)
+            }
+        }
         coverage = ByteArray(gridWidth * gridHeight)
-        for (gridY in 0 until gridHeight) for (gridX in 0 until gridWidth) {
-            val pixelX = (gridX + .5f) * width / gridWidth
-            val pixelY = (gridY + .5f) * height / gridHeight
-            val value = exactValueAtPixel(pixelX, pixelY)
-            coverage[gridY * gridWidth + gridX] = (value * 255f).roundToInt().toByte()
+        for (cell in values.indices) {
+            coverage[cell] = (values[cell].coerceIn(0f, 1f) * 255f).roundToInt().toByte()
             ++coverageEvaluationCount
         }
     }
@@ -197,31 +246,6 @@ private class PreparedBrushMask(mask: BrushMask, private val width: Int, private
     private fun byteCoverage(x: Int, y: Int): Float =
         (coverage[y * gridWidth + x].toInt() and 0xff) / 255f
 
-    private fun exactValueAtPixel(x: Float, y: Float): Float {
-        var value = 0f
-        val band = (y.toInt().coerceIn(0, height - 1) / BRUSH_BAND_HEIGHT)
-        for (stroke in rowBands[band]) {
-            if (x < stroke.left || y < stroke.top || x > stroke.right || y > stroke.bottom) continue
-            var distance = Float.POSITIVE_INFINITY
-            if (stroke.points.size == 1) {
-                distance = hypot(x - stroke.points[0].x, y - stroke.points[0].y)
-            } else {
-                for (index in 0 until stroke.points.lastIndex) {
-                    distance = min(distance, distanceToSegment(x, y, stroke.points[index], stroke.points[index + 1]))
-                }
-            }
-            val inner = stroke.radius * (1f - stroke.softness)
-            val coverage = when {
-                distance <= inner -> 1f
-                distance >= stroke.radius -> 0f
-                stroke.softness == 0f -> 0f
-                else -> (stroke.radius - distance) / (stroke.radius - inner)
-            }
-            value = if (stroke.erase) value * (1f - coverage) else max(value, coverage)
-        }
-        return value.coerceIn(0f, 1f)
-    }
-
     private data class Point(val x: Float, val y: Float)
     private data class PreparedStroke(
         val points: List<Point>, val radius: Float, val softness: Float, val erase: Boolean,
@@ -238,7 +262,6 @@ private class PreparedBrushMask(mask: BrushMask, private val width: Int, private
     }
 
     private companion object {
-        const val BRUSH_BAND_HEIGHT = 64
         const val MAX_BRUSH_GRID_LONG_SIDE = 2048
     }
 }
