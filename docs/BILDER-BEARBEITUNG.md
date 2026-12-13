@@ -1,6 +1,6 @@
 # Bildbearbeitung
 
-Stand: 12.12.2026. Dieses Dokument beschreibt den nicht-destruktiven Kern und seine Oberfläche.
+Stand: 13.12.2026. Dieses Dokument beschreibt den nicht-destruktiven Kern und seine Oberfläche.
 
 ## Oberfläche
 
@@ -60,7 +60,9 @@ Lokale Anpassungen berechnen die vorhandenen Farboperationen zunächst für den 
 
 `RecipeRenderer` ist ein deterministischer CPU-Renderer. Er wertet die geordnete Pipeline über Koordinatenabbildungen aus und liefert feste Zeilenkacheln an einen Sink. Die Android-Anbindung hält deshalb neben Eingabe- und Ausgabe-Bitmap nur eine Float-Kachel, nicht eine vollständige Float-Zwischenkopie pro Operation. Lineare und runde Verläufe bleiben analytisch. Jede Pinselmaske wird bei der Vorbereitung einmal mit derselben Abdeckungsfunktion und Strichreihenfolge wie das Rezept in ein Byte-Raster gezeichnet. Dessen längere Seite ist `min(Ausgabelänge, 2048)`, das Seitenverhältnis folgt der Ausgabe; damit belegt das gehaltene Raster höchstens 4 MiB pro Maske. Der Pixelpfad tastet es anschließend bilinear in konstanter Zeit ab. Die Abdeckung weicht auf kleinen Bildern durch Rundung auf 8 Bit höchstens um die im JVM-Test festgelegte Toleranz 0,002 ab; bei größeren Bildern kommt die bilineare Rasterabtastung hinzu. Die Kachelhöhe beeinflusst das Ergebnis nicht. Für Vorschauen kann der Aufrufer eine genaue Zielgröße angeben; ohne Zielgröße entsteht die volle Rezeptgröße.
 
-Der Heilknoten sucht für jeden Strich deterministisch unter 72 Verschiebungen auf drei Ringen. Er bewertet höchstens 128 Randstichproben je Kandidat, verwirft Quellen außerhalb des Bilds oder in einem Heilbereich und gleicht die mittlere RGB-Differenz des besten Quellrands an den Zielrand an. Die vorhandene 8-Bit-Pinselrasterisierung liefert die weiche Abdeckung; bei mehreren Strichen wird ihre Rasterlänge so begrenzt, dass ihre gemeinsame Rasterfläche beschränkt bleibt. Ein bildgroßer Zwischenpuffer entsteht nicht.
+Der Heilknoten entnimmt für jeden Strich gleichmäßig höchstens 400 Proben aus einem mindestens drei Pixel breiten Ring unmittelbar außerhalb der tatsächlichen Pinselkontur. Er sucht deterministisch in 32 Richtungen und neun Abständen vom 1,0- bis 3,0-Fachen der Strichausdehnung und verfeinert die drei besten Verschiebungen um jeweils zwei Pixel. Quellen außerhalb des Bilds, im eigenen Ziel oder in einem anderen Heilbereich werden verworfen. Die robuste Bewertung vergleicht lineare RGB-Farbe, Luminanz und den lokalen Luminanzgradienten, damit eine Kante wieder auf einer Kante und nicht auf einer fremden Fläche landet.
+
+Nach der Quellwahl werden die RGB-Differenzen zwischen Ziel- und Quellring als glatte Membran über den Strich fortgesetzt. Dazu interpoliert ein auf 4096 Zellen begrenztes strichlokales Raster jeweils die acht nächsten Ringproben; der Pixelpfad tastet es bilinear ab. So kann der Farbausgleich einem Himmelsverlauf oder zwei Seiten einer Kante folgen, statt einen konstanten Farbversatz als Fleck zu hinterlassen. Die vorhandene 8-Bit-Pinselrasterisierung liefert weiterhin die weiche Abdeckung; bei mehreren Strichen wird ihre Rasterlänge so begrenzt, dass ihre gemeinsame Rasterfläche beschränkt bleibt. Weder Quellsuche noch Membran benötigen einen bildgroßen Zwischenpuffer, und Pixel außerhalb der Strichrechtecke überspringen Masken- und Heilberechnung.
 
 `BitmapRecipeRenderer` liest Bitmap-Zeilen mit `getPixels` und schreibt fertige Kachelzeilen mit `setPixels`. Potenzen, Multiplikatoren und die 4096 Einträge je Tonwert- oder Kurven-LUT entstehen einmal pro Renderdurchlauf statt pro Pixel. Die LUT wird zwischen zwei Einträgen linear interpoliert; gegenüber der direkten Float-Auswertung ist die im JVM-Test dokumentierte Toleranz 0,000002.
 

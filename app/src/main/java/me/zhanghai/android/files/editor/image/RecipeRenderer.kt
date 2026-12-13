@@ -8,9 +8,12 @@ package me.zhanghai.android.files.editor.image
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -138,8 +141,15 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
     private val bounds = operation.strokes.map(::strokeBounds)
     private val strokes = operation.strokes.mapIndexed { index, stroke ->
         val mask = BrushMask(listOf(stroke)).prepare(size.width, size.height, strokeGridLongSide)
-        val match = findMatch(index, bounds[index], mask)
-        PreparedHealStroke(mask, match.dx, match.dy, match.shift)
+        val geometry = StrokeGeometry(stroke, size)
+        val ring = ringSamples(geometry, mask)
+        val match = findMatch(index, bounds[index], ring)
+        PreparedHealStroke(
+            mask,
+            match.dx,
+            match.dy,
+            CorrectionField(bounds[index], geometry.ringWidth, correctionSamples(ring, match))
+        )
     }
 
     override fun read(x: Double, y: Double, destination: FloatArray) {
@@ -154,61 +164,194 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
             )
             if (coverage <= 0f) return@forEachIndexed
             previous.read(x + stroke.dx, y + stroke.dy, healedPixel)
+            stroke.correction.valueAt(x, y, correctionPixel)
             for (channel in 0..2) {
-                val value = healedPixel[channel] + stroke.shift[channel]
+                val value = healedPixel[channel] + correctionPixel[channel]
                 destination[channel] += (value - destination[channel]) * coverage
             }
         }
         destination[3] = sourcePixel[3]
     }
 
-    private fun findMatch(index: Int, target: StrokeBounds, mask: PreparedMask): HealMatch {
-        var best: HealMatch? = null
+    private val correctionPixel = FloatArray(3)
+
+    private fun findMatch(index: Int, target: StrokeBounds, ring: List<RingSample>): HealMatch {
+        if (ring.isEmpty()) return HealMatch(0, 0, Double.POSITIVE_INFINITY)
+        val tested = HashSet<Long>()
+        val coarse = ArrayList<HealMatch>()
         for (distanceMultiplier in HEAL_DISTANCE_MULTIPLIERS) {
             val distance = max(target.width, target.height) * distanceMultiplier
             for (direction in 0 until HEAL_DIRECTIONS) {
                 val angle = 2.0 * Math.PI * direction / HEAL_DIRECTIONS
                 val dx = (cos(angle) * distance).roundToInt()
                 val dy = (sin(angle) * distance).roundToInt()
-                if (dx == 0 && dy == 0 || !sourceFits(target, dx, dy) ||
-                    bounds.indices.any { it != index && bounds[it].intersects(target, dx, dy) } ||
-                    bounds[index].intersects(target, dx, dy)) continue
-                val candidate = scoreCandidate(target, mask, dx, dy) ?: continue
-                if (best == null || candidate.score < best.score) best = candidate
+                evaluateCandidate(index, target, ring, dx, dy, tested)?.let(coarse::add)
             }
         }
-        return best ?: HealMatch(0, 0, FloatArray(3), Double.POSITIVE_INFINITY)
+        if (coarse.isEmpty()) return HealMatch(0, 0, Double.POSITIVE_INFINITY)
+        val bestCoarse = coarse.sortedBy { it.score }.take(HEAL_REFINED_CANDIDATES)
+        var best = bestCoarse.first()
+        for (candidate in bestCoarse) {
+            for (offsetY in -HEAL_REFINEMENT_RADIUS..HEAL_REFINEMENT_RADIUS) {
+                for (offsetX in -HEAL_REFINEMENT_RADIUS..HEAL_REFINEMENT_RADIUS) {
+                    val refined = evaluateCandidate(
+                        index, target, ring, candidate.dx + offsetX, candidate.dy + offsetY, tested
+                    ) ?: continue
+                    if (refined.score < best.score) best = refined
+                }
+            }
+        }
+        return best
     }
 
-    private fun scoreCandidate(target: StrokeBounds, mask: PreparedMask, dx: Int, dy: Int): HealMatch? {
-        val targetPixel = FloatArray(4)
+    private fun evaluateCandidate(
+        index: Int,
+        target: StrokeBounds,
+        ring: List<RingSample>,
+        dx: Int,
+        dy: Int,
+        tested: MutableSet<Long>
+    ): HealMatch? {
+        val key = (dx.toLong() shl 32) xor (dy.toLong() and 0xffffffffL)
+        if (!tested.add(key) || dx == 0 && dy == 0 || !sourceFits(target, dx, dy) ||
+            bounds.indices.any { it != index && bounds[it].intersects(target, dx, dy) } ||
+            target.intersects(target, dx, dy)) return null
+        return scoreCandidate(ring, dx, dy)
+    }
+
+    private fun scoreCandidate(ring: List<RingSample>, dx: Int, dy: Int): HealMatch? {
         val candidatePixel = FloatArray(4)
-        val shift = DoubleArray(3)
+        val gradientPixels = Array(4) { FloatArray(4) }
+        val candidateGradient = DoubleArray(2)
         var score = 0.0
         var count = 0
-        val step = max(1, ((2 * target.width + 2 * target.height) / MAX_HEAL_BORDER_SAMPLES))
-        fun sample(x: Int, y: Int) {
-            if (count >= MAX_HEAL_BORDER_SAMPLES || x !in 0 until size.width || y !in 0 until size.height) return
-            if (mask.valueAt(x, y) > HEAL_BORDER_COVERAGE_LIMIT) return
-            previous.read(x.toDouble(), y.toDouble(), targetPixel)
-            previous.read((x + dx).toDouble(), (y + dy).toDouble(), candidatePixel)
-            for (channel in 0..2) {
-                val difference = targetPixel[channel] - candidatePixel[channel]
-                score += difference * difference
-                shift[channel] += difference
-            }
+        for (sample in ring) {
+            val sourceX = sample.x + dx
+            val sourceY = sample.y + dy
+            if (sourceX !in 0 until size.width || sourceY !in 0 until size.height) continue
+            previous.read(sourceX.toDouble(), sourceY.toDouble(), candidatePixel)
+            val red = sample.red - candidatePixel[0]
+            val green = sample.green - candidatePixel[1]
+            val blue = sample.blue - candidatePixel[2]
+            val luminance = sample.luminance - linearLuminance(candidatePixel)
+            gradientAt(sourceX, sourceY, gradientPixels, candidateGradient)
+            val gradientX = sample.gradientX - candidateGradient[0]
+            val gradientY = sample.gradientY - candidateGradient[1]
+            val gradientSquared = gradientX * gradientX + gradientY * gradientY
+            val colourSquared = red * red + green * green + blue * blue
+            score += min(colourSquared, ROBUST_COLOUR_LIMIT) +
+                LUMINANCE_WEIGHT * min(luminance * luminance, ROBUST_LUMINANCE_LIMIT) +
+                GRADIENT_WEIGHT * min(gradientSquared, ROBUST_GRADIENT_LIMIT)
             count++
         }
-        var x = target.left
-        while (x <= target.right) {
-            sample(x, target.top); sample(x, target.bottom); x += step
+        if (count < max(MIN_HEAL_RING_SAMPLES, ring.size / 2)) return null
+        return HealMatch(dx, dy, score / count)
+    }
+
+    private fun ringSamples(geometry: StrokeGeometry, mask: PreparedMask): List<RingSample> {
+        val coordinates = LinkedHashSet<Long>()
+        val attempts = MAX_HEAL_RING_SAMPLES * RING_ATTEMPT_MULTIPLIER
+        if (geometry.totalLength == 0.0) {
+            for (index in 0 until attempts) {
+                val angle = 2.0 * Math.PI * index / attempts
+                val band = index % RING_DEPTHS
+                val distance = geometry.radius + geometry.ringDistance(band)
+                addRingCoordinate(
+                    geometry.centerX + cos(angle) * distance,
+                    geometry.centerY + sin(angle) * distance,
+                    mask,
+                    coordinates
+                )
+            }
+        } else {
+            for (index in 0 until attempts) {
+                val along = (index + .5) / attempts * geometry.totalLength
+                val location = geometry.locationAt(along)
+                val side = if (index and 1 == 0) -1.0 else 1.0
+                val distance = geometry.radius + geometry.ringDistance(index % RING_DEPTHS)
+                addRingCoordinate(
+                    location.x - location.dy * side * distance / location.length,
+                    location.y + location.dx * side * distance / location.length,
+                    mask,
+                    coordinates
+                )
+            }
+            for (endpoint in listOf(geometry.points.first(), geometry.points.last())) {
+                for (index in 0 until RING_ENDPOINT_ATTEMPTS) {
+                    val angle = 2.0 * Math.PI * index / RING_ENDPOINT_ATTEMPTS
+                    val distance = geometry.radius + geometry.ringDistance(index % RING_DEPTHS)
+                    addRingCoordinate(
+                        endpoint.x + cos(angle) * distance,
+                        endpoint.y + sin(angle) * distance,
+                        mask,
+                        coordinates
+                    )
+                }
+            }
         }
-        var y = target.top + step
-        while (y < target.bottom) {
-            sample(target.left, y); sample(target.right, y); y += step
+        val selected = if (coordinates.size <= MAX_HEAL_RING_SAMPLES) coordinates.toList() else {
+            val all = coordinates.toList()
+            List(MAX_HEAL_RING_SAMPLES) { all[it * all.size / MAX_HEAL_RING_SAMPLES] }
         }
-        if (count == 0) return null
-        return HealMatch(dx, dy, FloatArray(3) { (shift[it] / count).toFloat() }, score)
+        val pixel = FloatArray(4)
+        val gradientPixels = Array(4) { FloatArray(4) }
+        val gradient = DoubleArray(2)
+        return selected.map { packed ->
+            val x = (packed shr 32).toInt()
+            val y = packed.toInt()
+            previous.read(x.toDouble(), y.toDouble(), pixel)
+            gradientAt(x, y, gradientPixels, gradient)
+            RingSample(
+                x, y, pixel[0], pixel[1], pixel[2], linearLuminance(pixel),
+                gradient[0], gradient[1]
+            )
+        }
+    }
+
+    private fun addRingCoordinate(
+        x: Double,
+        y: Double,
+        mask: PreparedMask,
+        coordinates: MutableSet<Long>
+    ) {
+        val pixelX = floor(x).toInt()
+        val pixelY = floor(y).toInt()
+        if (pixelX !in 0 until size.width || pixelY !in 0 until size.height ||
+            mask.valueAt(pixelX, pixelY) > HEAL_RING_COVERAGE_LIMIT) return
+        coordinates += (pixelX.toLong() shl 32) xor (pixelY.toLong() and 0xffffffffL)
+    }
+
+    private fun correctionSamples(ring: List<RingSample>, match: HealMatch): List<CorrectionSample> {
+        if (!match.score.isFinite()) return emptyList()
+        val source = FloatArray(4)
+        return ring.mapNotNull { sample ->
+            val sourceX = sample.x + match.dx
+            val sourceY = sample.y + match.dy
+            if (sourceX !in 0 until size.width || sourceY !in 0 until size.height) return@mapNotNull null
+            previous.read(sourceX.toDouble(), sourceY.toDouble(), source)
+            CorrectionSample(
+                sample.x.toDouble(), sample.y.toDouble(),
+                floatArrayOf(sample.red - source[0], sample.green - source[1], sample.blue - source[2])
+            )
+        }
+    }
+
+    private fun gradientAt(
+        x: Int,
+        y: Int,
+        pixels: Array<FloatArray>,
+        destination: DoubleArray
+    ) {
+        val left = pixels[0]
+        val right = pixels[1]
+        val top = pixels[2]
+        val bottom = pixels[3]
+        previous.read((x - 1).coerceAtLeast(0).toDouble(), y.toDouble(), left)
+        previous.read((x + 1).coerceAtMost(size.width - 1).toDouble(), y.toDouble(), right)
+        previous.read(x.toDouble(), (y - 1).coerceAtLeast(0).toDouble(), top)
+        previous.read(x.toDouble(), (y + 1).coerceAtMost(size.height - 1).toDouble(), bottom)
+        destination[0] = ((linearLuminance(right) - linearLuminance(left)) * .5f).toDouble()
+        destination[1] = ((linearLuminance(bottom) - linearLuminance(top)) * .5f).toDouble()
     }
 
     private fun strokeBounds(stroke: BrushStroke): StrokeBounds {
@@ -233,16 +376,179 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
                 other.top + dy <= bottom && other.bottom + dy >= top
     }
 
-    private data class HealMatch(val dx: Int, val dy: Int, val shift: FloatArray, val score: Double)
+    private fun linearLuminance(pixel: FloatArray) =
+        .2126f * pixel[0] + .7152f * pixel[1] + .0722f * pixel[2]
+
+    private data class HealMatch(val dx: Int, val dy: Int, val score: Double)
     private data class PreparedHealStroke(
-        val mask: PreparedMask, val dx: Int, val dy: Int, val shift: FloatArray
+        val mask: PreparedMask, val dx: Int, val dy: Int, val correction: CorrectionField
     )
+    private data class RingSample(
+        val x: Int,
+        val y: Int,
+        val red: Float,
+        val green: Float,
+        val blue: Float,
+        val luminance: Float,
+        val gradientX: Double,
+        val gradientY: Double
+    )
+    private data class CorrectionSample(val x: Double, val y: Double, val difference: FloatArray)
+
+    private class StrokeGeometry(stroke: BrushStroke, size: ImageSize) {
+        val points = stroke.points.map {
+            Point(it.x.toDouble() * size.width, it.y.toDouble() * size.height)
+        }
+        val radius = stroke.size.toDouble() * min(size.width, size.height) / 2.0
+        val ringWidth = max(3.0, radius * .35)
+        val centerX get() = points.first().x
+        val centerY get() = points.first().y
+        private val lengths = DoubleArray(max(0, points.size - 1)) { index ->
+            hypot(points[index + 1].x - points[index].x, points[index + 1].y - points[index].y)
+        }
+        val totalLength = lengths.sum()
+
+        fun ringDistance(band: Int) = .5 + (ringWidth - 1.25) * (band + 1.0) / RING_DEPTHS
+
+        fun locationAt(distance: Double): PathLocation {
+            var remaining = distance
+            for (index in lengths.indices) {
+                val length = lengths[index]
+                if (length == 0.0) continue
+                if (remaining <= length || index == lengths.lastIndex) {
+                    val fraction = (remaining / length).coerceIn(0.0, 1.0)
+                    val first = points[index]
+                    val second = points[index + 1]
+                    return PathLocation(
+                        first.x + (second.x - first.x) * fraction,
+                        first.y + (second.y - first.y) * fraction,
+                        second.x - first.x,
+                        second.y - first.y,
+                        length
+                    )
+                }
+                remaining -= length
+            }
+            return PathLocation(centerX, centerY, 1.0, 0.0, 1.0)
+        }
+
+        data class Point(val x: Double, val y: Double)
+        data class PathLocation(val x: Double, val y: Double, val dx: Double, val dy: Double, val length: Double)
+    }
+
+    private class CorrectionField(
+        private val bounds: StrokeBounds,
+        ringWidth: Double,
+        private val samples: List<CorrectionSample>
+    ) {
+        private val gridWidth: Int
+        private val gridHeight: Int
+        private val values: FloatArray
+
+        init {
+            var spacing = max(MIN_CORRECTION_GRID_SPACING, ringWidth / 2.0)
+            val estimatedCells = ceil(bounds.width / spacing) * ceil(bounds.height / spacing)
+            if (estimatedCells > MAX_CORRECTION_GRID_CELLS) {
+                spacing *= sqrt(estimatedCells / MAX_CORRECTION_GRID_CELLS)
+            }
+            gridWidth = max(2, ceil((bounds.width - 1) / spacing).toInt() + 1)
+            gridHeight = max(2, ceil((bounds.height - 1) / spacing).toInt() + 1)
+            values = FloatArray(gridWidth * gridHeight * 3)
+            if (samples.isNotEmpty()) {
+                val nearestDistances = DoubleArray(CORRECTION_NEIGHBOURS)
+                val nearestSamples = arrayOfNulls<CorrectionSample>(CORRECTION_NEIGHBOURS)
+                for (gridY in 0 until gridHeight) for (gridX in 0 until gridWidth) {
+                    val x = bounds.left + (bounds.width - 1.0) * gridX / (gridWidth - 1)
+                    val y = bounds.top + (bounds.height - 1.0) * gridY / (gridHeight - 1)
+                    interpolate(
+                        x, y, values, (gridY * gridWidth + gridX) * 3,
+                        nearestDistances, nearestSamples
+                    )
+                }
+            }
+        }
+
+        fun valueAt(x: Double, y: Double, destination: FloatArray) {
+            if (samples.isEmpty()) {
+                destination.fill(0f)
+                return
+            }
+            val gridX = if (bounds.width == 1) 0.0 else
+                (x - bounds.left) * (gridWidth - 1) / (bounds.width - 1)
+            val gridY = if (bounds.height == 1) 0.0 else
+                (y - bounds.top) * (gridHeight - 1) / (bounds.height - 1)
+            val left = floor(gridX).toInt().coerceIn(0, gridWidth - 1)
+            val top = floor(gridY).toInt().coerceIn(0, gridHeight - 1)
+            val right = (left + 1).coerceAtMost(gridWidth - 1)
+            val bottom = (top + 1).coerceAtMost(gridHeight - 1)
+            val fractionX = (gridX - left).coerceIn(0.0, 1.0).toFloat()
+            val fractionY = (gridY - top).coerceIn(0.0, 1.0).toFloat()
+            for (channel in 0..2) {
+                val topValue = value(left, top, channel) +
+                    (value(right, top, channel) - value(left, top, channel)) * fractionX
+                val bottomValue = value(left, bottom, channel) +
+                    (value(right, bottom, channel) - value(left, bottom, channel)) * fractionX
+                destination[channel] = topValue + (bottomValue - topValue) * fractionY
+            }
+        }
+
+        private fun interpolate(
+            x: Double,
+            y: Double,
+            destination: FloatArray,
+            offset: Int,
+            nearestDistances: DoubleArray,
+            nearestSamples: Array<CorrectionSample?>
+        ) {
+            nearestDistances.fill(Double.POSITIVE_INFINITY)
+            nearestSamples.fill(null)
+            for (sample in samples) {
+                val dx = x - sample.x
+                val dy = y - sample.y
+                val distance = dx * dx + dy * dy
+                if (distance >= nearestDistances.last()) continue
+                var slot = nearestDistances.lastIndex
+                while (slot > 0 && distance < nearestDistances[slot - 1]) {
+                    nearestDistances[slot] = nearestDistances[slot - 1]
+                    nearestSamples[slot] = nearestSamples[slot - 1]
+                    slot--
+                }
+                nearestDistances[slot] = distance
+                nearestSamples[slot] = sample
+            }
+            var weightSum = 0.0
+            for (index in nearestSamples.indices) {
+                val sample = nearestSamples[index] ?: break
+                val weight = 1.0 / (nearestDistances[index] + 1.0)
+                weightSum += weight
+                for (channel in 0..2) destination[offset + channel] +=
+                    (sample.difference[channel] * weight).toFloat()
+            }
+            if (weightSum != 0.0) for (channel in 0..2) destination[offset + channel] /= weightSum.toFloat()
+        }
+
+        private fun value(x: Int, y: Int, channel: Int) = values[(y * gridWidth + x) * 3 + channel]
+    }
 
     private companion object {
-        const val HEAL_DIRECTIONS = 24
-        val HEAL_DISTANCE_MULTIPLIERS = floatArrayOf(1.25f, 1.75f, 2.25f)
-        const val MAX_HEAL_BORDER_SAMPLES = 128
-        const val HEAL_BORDER_COVERAGE_LIMIT = .1f
+        const val HEAL_DIRECTIONS = 32
+        val HEAL_DISTANCE_MULTIPLIERS = FloatArray(9) { 1f + it * .25f }
+        const val HEAL_REFINED_CANDIDATES = 3
+        const val HEAL_REFINEMENT_RADIUS = 2
+        const val MAX_HEAL_RING_SAMPLES = 400
+        const val MIN_HEAL_RING_SAMPLES = 8
+        const val RING_ATTEMPT_MULTIPLIER = 3
+        const val RING_DEPTHS = 3
+        const val RING_ENDPOINT_ATTEMPTS = 96
+        const val HEAL_RING_COVERAGE_LIMIT = 0f
+        const val ROBUST_COLOUR_LIMIT = .12f
+        const val ROBUST_LUMINANCE_LIMIT = .04f
+        const val ROBUST_GRADIENT_LIMIT = .04
+        const val LUMINANCE_WEIGHT = 2.0
+        const val GRADIENT_WEIGHT = 2.0
+        const val MIN_CORRECTION_GRID_SPACING = 2.0
+        const val MAX_CORRECTION_GRID_CELLS = 4096.0
+        const val CORRECTION_NEIGHBOURS = 8
         const val MAX_HEAL_GRID_LONG_SIDE = 2048
         const val MIN_HEAL_GRID_LONG_SIDE = 128
     }
