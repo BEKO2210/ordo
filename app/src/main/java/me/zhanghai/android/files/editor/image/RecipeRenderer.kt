@@ -188,7 +188,9 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
     /**
      * The prepared strokes (source search, correction fields, inpainting) are the expensive part and depend only on
      * the operation, the size and the picture beneath, so the live preview keeps them across renders instead of
-     * repeating the work for every adjustment step. The picture is identified by a handful of sampled pixels.
+     * repeating the work for every adjustment step. The picture is identified by a grid of sampled pixels plus the
+     * pixels around every stroke; a stale entry could only paste one picture's surroundings into another, and only
+     * if both agree on all those samples.
      */
     private fun cachedStrokes(operation: HealOperation, prepare: () -> List<PreparedHealStroke>): List<PreparedHealStroke> {
         val key = HealCacheKey(operation, size, fingerprint())
@@ -201,11 +203,21 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
     private fun fingerprint(): Long {
         val pixel = FloatArray(4)
         var hash = -3750763034362895579L
-        for (row in 0 until FINGERPRINT_GRID) for (column in 0 until FINGERPRINT_GRID) {
-            previous.read(
-                (size.width - 1) * (column + .5) / FINGERPRINT_GRID, (size.height - 1) * (row + .5) / FINGERPRINT_GRID, pixel
-            )
+        fun mix(x: Double, y: Double) {
+            previous.read(x, y, pixel)
             for (channel in 0..2) hash = (hash xor pixel[channel].toBits().toLong()) * 1099511628211L
+        }
+        for (row in 0 until FINGERPRINT_GRID) for (column in 0 until FINGERPRINT_GRID) {
+            mix((size.width - 1) * (column + .5) / FINGERPRINT_GRID, (size.height - 1) * (row + .5) / FINGERPRINT_GRID)
+        }
+        for (bound in bounds) {
+            for (step in 0 until FINGERPRINT_GRID) {
+                val t = (step + .5) / FINGERPRINT_GRID
+                mix(bound.left + (bound.width - 1) * t, bound.top.toDouble())
+                mix(bound.left + (bound.width - 1) * t, bound.bottom.toDouble())
+                mix(bound.left.toDouble(), bound.top + (bound.height - 1) * t)
+                mix(bound.right.toDouble(), bound.top + (bound.height - 1) * t)
+            }
         }
         return hash
     }
@@ -930,7 +942,7 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
 
     private companion object {
         const val HEAL_CACHE_ENTRIES = 2
-        const val FINGERPRINT_GRID = 8
+        const val FINGERPRINT_GRID = 16
         val healCache = object : LinkedHashMap<HealCacheKey, List<PreparedHealStroke>>(4, .75f, true) {
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<HealCacheKey, List<PreparedHealStroke>>) =
                 size > HEAL_CACHE_ENTRIES
