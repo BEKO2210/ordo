@@ -306,4 +306,19 @@ class VaultRobolectricTest {
         assertFalse(opened.exists())
         assertFalse(File(application.noBackupFilesDir, "vault").exists())
     }
+
+    // A keyset on disk whose Keystore key is gone (reinstall with restored files, keystore reset): a clear exception
+    // the screen can explain, never a new key that would silently make every old file unreadable.
+    @Test
+    fun missingKeystoreKeyIsReportedAsLostKeyAndNeverReplaced() {
+        val key = FakeAndroidKeyStore.keys.remove("ordo_vault")!!
+        try {
+            val load = Vault::class.java.getDeclaredMethod("loadOrCreateAead").apply { isAccessible = true }
+            val failure = assertThrows(java.lang.reflect.InvocationTargetException::class.java) { load.invoke(Vault) }
+            assertTrue(failure.cause is VaultKeyLostException)
+            assertFalse("ordo_vault" in FakeAndroidKeyStore.keys)
+        } finally {
+            FakeAndroidKeyStore.keys["ordo_vault"] = key
+        }
+    }
 }

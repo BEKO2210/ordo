@@ -19,6 +19,9 @@ import java.io.IOException
 import java.security.GeneralSecurityException
 import me.zhanghai.android.files.app.application
 
+/** The vault's files are still there, but the Android Keystore key that opens them is gone for good. */
+class VaultKeyLostException : IOException("Vault key is gone")
+
 /**
  * Files the user locked away. They are encrypted with a key that only this app on this device can
  * use, and live in app storage that is excluded from backups.
@@ -49,6 +52,8 @@ object Vault {
                 null
             }
             val handle = if (keyset != null) {
+                // The keystore key does not survive a reinstall or a keystore reset: say so instead of a generic error.
+                if (!AndroidKeystore.hasKey(KEYSTORE_ALIAS)) throw VaultKeyLostException()
                 TinkProtoKeysetFormat.parseEncryptedKeyset(
                     keyset, AndroidKeystore.getAead(KEYSTORE_ALIAS), KEYSET_ASSOCIATED_DATA
                 )
