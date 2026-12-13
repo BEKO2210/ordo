@@ -96,6 +96,27 @@ class ProviderFtpFileTest {
         assertTrue(directory.delete())
     }
 
+    // Ordo (or the user) deletes another file of the folder while an upload into it is half written.
+    @Test
+    fun uploadSurvivesADeleteOfASiblingFileMidTransfer() {
+        val root = fileSystem.getPath(folder.root.path)
+        val directoryPath = root.resolve("incoming")
+        val directory = file(directoryPath, root)
+        assertTrue(directory.mkdir())
+        val sibling = file(directoryPath.resolve("old.bin"), root)
+        sibling.createOutputStream(0).use { it.write(byteArrayOf(9)) }
+        val upload = file(directoryPath.resolve("upload.bin"), root)
+        val content = ByteArray(4096) { it.toByte() }
+        upload.createOutputStream(0).use { out ->
+            out.write(content, 0, 2048)
+            assertTrue(sibling.delete())
+            assertEquals(listOf("upload.bin"), directory.listFiles()!!.map { it.name })
+            out.write(content, 2048, 2048)
+        }
+        assertFalse(sibling.doesExist())
+        assertArrayEquals(content, upload.createInputStream(0).use { it.readBytes() })
+    }
+
     @Test
     fun readOnlyUserCannotMutate() {
         val root = fileSystem.getPath(folder.root.path)
