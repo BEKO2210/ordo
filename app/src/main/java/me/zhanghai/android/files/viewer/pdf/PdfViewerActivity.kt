@@ -260,8 +260,8 @@ class PdfViewerActivity : AppActivity() {
         private fun render(index: Int, width: Int): Bitmap =
             synchronized(renderer) {
                 renderer.openPage(index).use { page ->
-                    val height = (width.toLong() * page.height / page.width).toInt()
-                    Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+                    val (bitmapWidth, bitmapHeight) = pdfRenderSize(page.width, page.height, width)
+                    Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888).also {
                         it.eraseColor(Color.WHITE)
                         page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                     }
@@ -270,4 +270,21 @@ class PdfViewerActivity : AppActivity() {
 
         inner class ViewHolder(val view: PhotoView) : RecyclerView.ViewHolder(view)
     }
+}
+
+/**
+ * The bitmap size for one page at [targetWidth]. A very tall page (a plan, a poster) would need hundreds of
+ * megabytes at that width and end in an OutOfMemoryError, so the size is capped at [maxPixels].
+ */
+internal fun pdfRenderSize(
+    pageWidth: Int, pageHeight: Int, targetWidth: Int, maxPixels: Long = 16_000_000L
+): Pair<Int, Int> {
+    var width = targetWidth.toLong().coerceAtLeast(1)
+    var height = (width * pageHeight / pageWidth.coerceAtLeast(1)).coerceAtLeast(1)
+    if (width * height > maxPixels) {
+        val scale = Math.sqrt(maxPixels.toDouble() / (width * height))
+        width = (width * scale).toLong().coerceAtLeast(1)
+        height = (height * scale).toLong().coerceAtLeast(1)
+    }
+    return width.toInt() to height.toInt()
 }
