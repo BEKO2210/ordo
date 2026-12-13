@@ -223,7 +223,7 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         val candidatePixel = FloatArray(4)
         val gradientPixels = Array(4) { FloatArray(4) }
         val candidateGradient = DoubleArray(2)
-        var score = 0.0
+        val costs = DoubleArray(ring.size)
         var count = 0
         for (sample in ring) {
             val sourceX = sample.x + dx
@@ -238,15 +238,18 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
             val gradientX = sample.gradientX - candidateGradient[0]
             val gradientY = sample.gradientY - candidateGradient[1]
             val gradientSquared = gradientX * gradientX + gradientY * gradientY
-            val colourSquared = red * red + green * green + blue * blue
-            // Colour and luminance count in full: capping them let a source that matched the sky but not the
-            // roof win on a stroke across the edge. Only the noisy gradient term stays bounded.
-            score += colourSquared + LUMINANCE_WEIGHT * luminance * luminance +
+            costs[count++] = red * red + green * green + blue * blue +
+                LUMINANCE_WEIGHT * luminance * luminance +
                 GRADIENT_WEIGHT * min(gradientSquared, ROBUST_GRADIENT_LIMIT)
-            count++
         }
         if (count < max(MIN_HEAL_RING_SAMPLES, ring.size / 2)) return null
-        return HealMatch(dx, dy, score / count)
+        // A trimmed mean: the few ring samples that still touch the blemish itself (a mast under the painted
+        // antenna) must not steer the search, while a source that misses a whole surface still pays in full.
+        java.util.Arrays.sort(costs, 0, count)
+        val kept = max(1, (count * HEAL_KEPT_SAMPLE_SHARE).toInt())
+        var score = 0.0
+        for (index in 0 until kept) score += costs[index]
+        return HealMatch(dx, dy, score / kept)
     }
 
     private fun ringSamples(geometry: StrokeGeometry, mask: PreparedMask): List<RingSample> {
@@ -543,6 +546,7 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         const val RING_ENDPOINT_ATTEMPTS = 96
         const val HEAL_RING_COVERAGE_LIMIT = 0f
         const val ROBUST_GRADIENT_LIMIT = .04
+        const val HEAL_KEPT_SAMPLE_SHARE = .85
         const val LUMINANCE_WEIGHT = 2.0
         const val GRADIENT_WEIGHT = 2.0
         const val MIN_CORRECTION_GRID_SPACING = 2.0
