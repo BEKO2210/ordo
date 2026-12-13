@@ -1007,14 +1007,34 @@ private class GrainNode(private val previous: Node, private val operation: Grain
 
 private class SharpenNode(private val previous: Node, private val operation: SharpenOperation) : Node {
     override val size = previous.size
+    // The renderer walks the picture row by row, so three cached rows of the previous node serve the whole 3×3
+    // neighbourhood; without them every upstream node would run ten times per pixel.
+    private val rows = Array(3) { FloatArray(size.width * 4) }
+    private val rowIndex = IntArray(3) { Int.MIN_VALUE }
+    private val pixel = FloatArray(4)
     private val sourcePixel = FloatArray(4)
     private val neighbour = FloatArray(4)
+
+    private fun row(y: Int): FloatArray {
+        val slot = y % 3
+        if (rowIndex[slot] != y) {
+            val row = rows[slot]
+            for (x in 0 until size.width) {
+                previous.read(x.toDouble(), y.toDouble(), pixel)
+                pixel.copyInto(row, x * 4)
+            }
+            rowIndex[slot] = y
+        }
+        return rows[slot]
+    }
+
     override fun read(x: Double, y: Double, destination: FloatArray) {
-        previous.read(x, y, sourcePixel)
+        if (x < 0.0 || y < 0.0 || x >= size.width || y >= size.height) { destination.fill(0f); return }
+        val ix = x.toInt(); val iy = y.toInt()
+        row(iy).copyInto(sourcePixel, 0, ix * 4, ix * 4 + 4)
         operation.sharpenPixel(sourcePixel, destination, 0) { dx, dy ->
-            previous.read(
-                (x + dx).coerceIn(0.0, size.width - 1.0), (y + dy).coerceIn(0.0, size.height - 1.0), neighbour
-            )
+            val nx = (ix + dx).coerceIn(0, size.width - 1)
+            row((iy + dy).coerceIn(0, size.height - 1)).copyInto(neighbour, 0, nx * 4, nx * 4 + 4)
             neighbour
         }
     }

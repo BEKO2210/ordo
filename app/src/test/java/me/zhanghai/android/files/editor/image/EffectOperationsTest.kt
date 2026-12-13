@@ -136,4 +136,18 @@ class EffectOperationsTest {
             }
         }
     }
+
+    @Test
+    fun sharpenReadsEachUpstreamPixelOnce() {
+        var reads = 0
+        val source = object : LinearPixelSource {
+            override val size = ImageSize(9, 7)
+            override fun read(x: Int, y: Int, destination: FloatArray) {
+                reads++
+                destination.fill(((x * 7 + y * 3) % 10) / 10f); destination[3] = 1f
+            }
+        }
+        RecipeRenderer.renderTo(source, EditRecipe(listOf(ExposureOperation(.3f), SharpenOperation(1f))), tileHeight = 2) { _, _, _ -> }
+        assertEquals(9 * 7, reads)
+    }
 }
