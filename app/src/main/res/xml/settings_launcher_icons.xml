@@ -21,4 +21,10 @@
         android:title="@string/launcher_video_label"
         android:summary="@string/launcher_video_summary"
         android:persistent="false" />
+    <SwitchPreferenceCompat
+        android:key="launcher_images"
+        android:icon="@drawable/image_icon_white_24dp"
+        android:title="@string/launcher_images_label"
+        android:summary="@string/launcher_images_summary"
+        android:persistent="false" />
 </PreferenceScreen>

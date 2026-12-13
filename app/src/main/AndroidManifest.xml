@@ -607,6 +607,34 @@
             </intent-filter>
         </activity-alias>
 
+        <!--
+          Ordo Bilder: the gallery as its own app with its own task, name and icon. The alias is what the launcher
+          shows; it is disabled here and only the switch in Settings > Built-in apps enables it.
+          -->
+        <activity
+            android:name="me.zhanghai.android.files.gallery.ImagesLauncherActivity"
+            android:documentLaunchMode="intoExisting"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images"
+            android:taskAffinity="me.zhanghai.android.files.images"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <service
             android:name="me.zhanghai.android.files.filejob.FileJobService"
             android:foregroundServiceType="dataSync" />
@@ -767,6 +795,19 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesTeal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_teal"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_teal"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
             android:name="me.zhanghai.android.files.launcher.HomeGreen"
             android:enabled="false"
             android:exported="true"
@@ -800,6 +841,19 @@
             android:label="@string/launcher_video_label"
             android:roundIcon="@mipmap/ic_launcher_video_green"
             android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesGreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_green"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_green"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -845,6 +899,19 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesAmber"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_amber"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_amber"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
             android:name="me.zhanghai.android.files.launcher.HomeRed"
             android:enabled="false"
             android:exported="true"
@@ -878,6 +945,19 @@
             android:label="@string/launcher_video_label"
             android:roundIcon="@mipmap/ic_launcher_video_red"
             android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesRed"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_red"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_red"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -923,6 +1003,19 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesPink"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_pink"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_pink"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
             android:name="me.zhanghai.android.files.launcher.HomeViolet"
             android:enabled="false"
             android:exported="true"
@@ -962,6 +1055,19 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesViolet"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_violet"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_violet"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
             android:name="me.zhanghai.android.files.launcher.HomeGraphite"
             android:enabled="false"
             android:exported="true"
@@ -995,6 +1101,19 @@
             android:label="@string/launcher_video_label"
             android:roundIcon="@mipmap/ic_launcher_video_graphite"
             android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesGraphite"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_graphite"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_graphite"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

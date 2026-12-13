@@ -26,9 +26,9 @@ class BuiltInAppTest {
 
     @Test
     fun musicAndVideoAreReadyAndTheOthersAreAnnounced() {
-        assertEquals(listOf(BuiltInApp.MUSIC, BuiltInApp.VIDEO), BuiltInApp.available)
+        assertEquals(listOf(BuiltInApp.MUSIC, BuiltInApp.VIDEO, BuiltInApp.IMAGES), BuiltInApp.available)
         assertEquals(
-            listOf(BuiltInApp.IMAGES, BuiltInApp.PDF, BuiltInApp.NOTES),
+            listOf(BuiltInApp.PDF, BuiltInApp.NOTES),
             BuiltInApp.entries.filter { !it.isAvailable }
         )
     }

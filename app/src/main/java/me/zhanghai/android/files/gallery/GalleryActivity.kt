@@ -11,7 +11,7 @@ import androidx.fragment.app.add
 import androidx.fragment.app.commit
 import me.zhanghai.android.files.app.AppActivity
 
-class GalleryActivity : AppActivity() {
+open class GalleryActivity : AppActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         findViewById<View>(android.R.id.content)
