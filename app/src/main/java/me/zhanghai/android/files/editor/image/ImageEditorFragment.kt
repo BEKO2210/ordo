@@ -45,6 +45,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipDrawable
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -918,10 +919,11 @@ class ImageEditorFragment : Fragment() {
         checked: Int = 0,
         selected: (Int) -> Unit
     ) {
-        labels.forEachIndexed { index, label -> group.addView(Chip(
-            requireContext(), null, com.google.android.material.R.attr.chipStyle,
-            com.google.android.material.R.style.Widget_Material3_Chip_Filter
-        ).apply {
+        labels.forEachIndexed { index, label -> group.addView(Chip(requireContext()).apply {
+            // Chip has no four-argument constructor; the filter style comes in through its drawable.
+            setChipDrawable(ChipDrawable.createFromAttributes(
+                requireContext(), null, 0, com.google.android.material.R.style.Widget_Material3_Chip_Filter
+            ))
             id = View.generateViewId()
             text = label
             isCheckable = true
