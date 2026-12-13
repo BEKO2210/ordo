@@ -69,8 +69,9 @@ class AnalysisDashboard(
     private val density = context.resources.displayMetrics.density
     private val text = MaterialColors.getColor(binding.root, android.R.attr.textColorPrimary)
     private val muted = MaterialColors.getColor(binding.root, android.R.attr.textColorSecondary)
+    // One step above the outer card, so every entry reads as its own field inside it.
     private val rowSurface = MaterialColors.getColor(
-        binding.root, com.google.android.material.R.attr.colorSurfaceContainerHigh,
+        binding.root, com.google.android.material.R.attr.colorSurfaceContainerHighest,
         MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorSurface)
     )
     // The user's accent, not the fixed brand colour of the AI: highlights follow ?colorPrimary of the theme.
@@ -236,7 +237,7 @@ class AnalysisDashboard(
         }
     }
 
-    /** One stable grid for every analysis entry. Values and actions stay at the top, beside the first name line. */
+    /** One stable grid for every analysis entry: dot, name with hint, value, share and action, centred in the row. */
     private fun analysisRow(
         leading: View,
         name: String,
@@ -255,9 +256,9 @@ class AnalysisDashboard(
             action.takeIf { onClick != null }).joinToString()
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.TOP
+            gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(56)
-            setPaddingRelative(dp(13), dp(13), dp(13), dp(13))
+            setPaddingRelative(dp(13), dp(8), dp(8), dp(8))
             addView(FrameLayout(context).apply {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 addView(leading.apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO },
@@ -290,25 +291,21 @@ class AnalysisDashboard(
             setOnClickListener { onClick() }
         }
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply {
-                marginStart = -dp(13)
-                marginEnd = -dp(13)
-                bottomMargin = dp(8)
-            }
+            .apply { bottomMargin = dp(8) }
     }
 
     private fun rowName(value: String, hasHint: Boolean) = label(value, primary = true).apply {
         TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+        // Whole words only, up to two lines: a name is never cut mid-word and never hidden behind an ellipsis early.
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
-        maxLines = if (hasHint) 1 else 2
-        if (!hasHint) minLines = 2
+        maxLines = 2
         ellipsize = TextUtils.TruncateAt.END
     }
 
     private fun rowHint(value: String) = label(value, primary = false).apply {
         TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
-        maxLines = 1
+        maxLines = 2
         ellipsize = TextUtils.TruncateAt.END
     }
 
