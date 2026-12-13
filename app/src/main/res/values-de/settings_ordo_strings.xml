@@ -93,6 +93,7 @@
     <string name="launcher_notes_label">Notizen</string>
     <string name="launcher_music_summary">Eigenes Symbol in deiner App-Liste, direkt zu deiner Musiksammlung</string>
     <string name="launcher_video_summary">Eigenes Symbol in deiner App-Liste, direkt zu all deinen Videos</string>
+    <string name="launcher_images_summary">Eigenes Symbol in deiner App-Liste, direkt zu deinen Bildern und dem Editor</string>
     <string name="launcher_coming_soon">Kommt, sobald die App fertig ist</string>
     <string name="launcher_soon_title">Bald verfügbar</string>
     <string name="launcher_icon_enabled_message">„%1$s“ ist eingeschaltet. Dein Startbildschirm braucht manchmal einen Moment, bis das Symbol erscheint.</string>

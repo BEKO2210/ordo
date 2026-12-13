@@ -89,6 +89,7 @@
     <string name="launcher_notes_label">笔记</string>
     <string name="launcher_music_summary">在应用列表中拥有独立图标，直达你的音乐库</string>
     <string name="launcher_video_summary">在应用列表中拥有独立图标，直达你的所有视频</string>
+    <string name="launcher_images_summary">在应用列表中拥有独立图标，直达你的图片和编辑器</string>
     <string name="launcher_coming_soon">应用准备好后即将推出</string>
     <string name="launcher_soon_title">即将推出</string>
     <string name="launcher_icon_enabled_message">“%1$s”已开启。启动器可能需要片刻才会显示图标。</string>

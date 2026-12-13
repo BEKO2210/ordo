@@ -89,6 +89,7 @@
     <string name="launcher_notes_label">筆記</string>
     <string name="launcher_music_summary">在應用程式清單中擁有獨立圖示，直達你的音樂庫</string>
     <string name="launcher_video_summary">在應用程式清單中擁有獨立圖示，直達你的所有影片</string>
+    <string name="launcher_images_summary">在應用程式清單中擁有獨立圖示，直達你的圖片和編輯器</string>
     <string name="launcher_coming_soon">應用程式準備好後即將推出</string>
     <string name="launcher_soon_title">即將推出</string>
     <string name="launcher_icon_enabled_message">「%1$s」已開啟。啟動器可能需要片刻才會顯示圖示。</string>
