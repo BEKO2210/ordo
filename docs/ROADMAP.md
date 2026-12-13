@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓▓░░░ 18/34`
+Fortschritt: `▓▓░░░ 18/35`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -60,6 +60,7 @@ Issues:
 - [\#385 Bilder editor: Feinparameter für Effekte \(Vignette Mitte/Kante, Körnung Größe, Schärfen Radius/Maskierung\)](https://github.com/BEKO2210/ordo/issues/385) · offen · `enhancement`
 - [\#386 Bilder editor: sichtbarer Vorher/Nachher\-Knopf](https://github.com/BEKO2210/ordo/issues/386) · offen · `enhancement`
 - [\#387 Galerie: Platzhalter für fehlende oder fehlgeschlagene Vorschaubilder](https://github.com/BEKO2210/ordo/issues/387) · offen · `enhancement`
+- [\#391 Startseite „Zuletzt“: Bilder aus Messengern öffnen nicht; Reihe erreicht nie Anfang und Ende](https://github.com/BEKO2210/ordo/issues/391) · offen · `bug`
 
 ## [1\.1\.1 – Härtung](https://github.com/BEKO2210/ordo/milestone/14)
 
