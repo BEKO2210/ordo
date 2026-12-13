@@ -203,6 +203,8 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#381 feat: ruhige, kompakte Bedienfelder im Bildeditor \(\#365\)](https://github.com/BEKO2210/ordo/pull/381)
+- [\#380 fix: Beschriftung des gewählten Galerie\-Tabs war unsichtbar](https://github.com/BEKO2210/ordo/pull/380)
 - [\#376 feat: Heilen\-Werkzeug im Bildeditor \(\#355\)](https://github.com/BEKO2210/ordo/pull/376)
 - [\#377 perf: sRGB\-Umrechnung im Bild\-Renderer über Tabellen](https://github.com/BEKO2210/ordo/pull/377)
 - [\#363 perf: brush areas no longer stall the editor preview](https://github.com/BEKO2210/ordo/pull/363)
