@@ -138,6 +138,11 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         publishAndRender()
     }
 
+    fun updateHeal(operation: HealOperation) {
+        editor.updateHeal(operation)
+        publishAndRender()
+    }
+
     fun removeLocal(index: Int) {
         editor.removeLocal(index)
         publishAndRender()

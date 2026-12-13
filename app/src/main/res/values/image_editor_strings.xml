@@ -5,6 +5,9 @@
     <string name="image_editor_crop_tool">Crop</string>
     <string name="image_editor_light">Light</string>
     <string name="image_editor_color">Color</string>
+    <string name="image_editor_heal">Heal</string>
+    <string name="image_editor_heal_description">Paint over a spot to heal it</string>
+    <string name="image_editor_heal_limit_reached">Up to 64 spots can be healed.</string>
     <string name="image_editor_curves">Curves</string>
     <string name="image_editor_hsl">HSL</string>
     <string name="image_editor_looks">Looks</string>

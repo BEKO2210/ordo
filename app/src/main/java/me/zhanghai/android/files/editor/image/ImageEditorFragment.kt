@@ -68,6 +68,7 @@ class ImageEditorFragment : Fragment() {
     private var localBrushSoftness = .5f
     private var localBrushErase = false
     private var localMaskVisible = true
+    private var healBrushSize = .08f
     private val openLut = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data ?: return@registerForActivityResult
         val name = displayName(uri) ?: return@registerForActivityResult showToast(R.string.image_editor_lut_import_error)
@@ -242,7 +243,8 @@ class ImageEditorFragment : Fragment() {
         model.setCropping(selected == Tool.CROP)
         model.setLookPreviewsActive(selected == Tool.LOOKS)
         cropOverlay.isVisible = selected == Tool.CROP && model.uiState.value.preview != null
-        localOverlay.isVisible = selected == Tool.LOCAL && model.uiState.value.preview != null
+        localOverlay.isVisible = (selected == Tool.LOCAL || selected == Tool.HEAL) &&
+            model.uiState.value.preview != null
         binding.specialControl.removeAllViews()
         binding.specialControl.isVisible = selected == Tool.CURVES || selected == Tool.HSL ||
             selected == Tool.CROP || selected == Tool.LOOKS || selected == Tool.LOCAL
@@ -250,10 +252,53 @@ class ImageEditorFragment : Fragment() {
             Tool.CROP -> showCropControls()
             Tool.LIGHT -> showAdjustments(listOf(Adjustment.EXPOSURE, Adjustment.CONTRAST, Adjustment.LEVELS))
             Tool.COLOR -> showAdjustments(listOf(Adjustment.TEMPERATURE, Adjustment.TINT, Adjustment.SATURATION, Adjustment.VIBRANCE))
+            Tool.HEAL -> showHealControls()
             Tool.LOCAL -> showLocalControls()
             Tool.CURVES -> showCurves()
             Tool.HSL -> showHsl()
             Tool.LOOKS -> showLooks()
+        }
+    }
+
+    private fun showHealControls() {
+        binding.choiceRow.removeAllViews()
+        binding.specialControl.removeAllViews()
+        binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        binding.rulerRow.isVisible = true
+        binding.ruler.isVisible = false
+        adjustment = Adjustment.BRUSH_SIZE
+        binding.ruler.minimum = .01f
+        binding.ruler.maximum = MAX_HEAL_SIZE
+        binding.ruler.step = .01f
+        binding.ruler.value = healBrushSize
+        binding.minus.contentDescription = getString(
+            R.string.image_editor_decrease, getString(R.string.image_editor_brush_size)
+        )
+        binding.plus.contentDescription = getString(
+            R.string.image_editor_increase, getString(R.string.image_editor_brush_size)
+        )
+        syncHealOverlay()
+        updateValueText()
+    }
+
+    private fun syncHealOverlay() {
+        val heal = current<HealOperation>()
+        val index = model.uiState.value.recipe.operations.indexOfFirst { it is HealOperation }
+        localOverlay.mask = BrushMask(heal?.strokes.orEmpty())
+        localOverlay.showMask = false
+        localOverlay.brushSize = healBrushSize
+        localOverlay.brushSoftness = .5f
+        localOverlay.brushErase = false
+        localOverlay.maximumBrushStrokes = MAX_HEAL_STROKES
+        localOverlay.onBrushStrokeLimitReached = {
+            showToast(R.string.image_editor_heal_limit_reached)
+        }
+        localOverlay.brushPointBudget = remainingBrushPointBudget(
+            model.uiState.value.recipe.operations, index
+        )
+        localOverlay.contentDescription = getString(R.string.image_editor_heal_description)
+        localOverlay.onMaskChanged = { mask, _ ->
+            model.updateHeal(HealOperation((mask as BrushMask).strokes))
         }
     }
 
@@ -355,6 +400,11 @@ class ImageEditorFragment : Fragment() {
         localOverlay.brushSize = localBrushSize
         localOverlay.brushSoftness = localBrushSoftness
         localOverlay.brushErase = localBrushErase
+        localOverlay.maximumBrushStrokes = MAX_BRUSH_STROKES
+        localOverlay.onBrushStrokeLimitReached = {
+            showToast(R.string.image_editor_brush_point_budget_reached)
+        }
+        localOverlay.contentDescription = getString(R.string.image_editor_local)
         localOverlay.brushPointBudget = remainingBrushPointBudget(
             model.uiState.value.recipe.operations, selectedLocalIndex
         )
@@ -567,6 +617,7 @@ class ImageEditorFragment : Fragment() {
 
     private fun configureRuler() {
         val spec = adjustment
+        binding.ruler.isVisible = true
         binding.ruler.minimum = spec.minimum; binding.ruler.maximum = spec.maximum
         binding.ruler.step = spec.step; binding.ruler.neutral = spec.neutral
         binding.ruler.valueLabel = { formatValue(it) }
@@ -612,6 +663,12 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun setValue(spec: Adjustment, value: Float, final: Boolean) {
+        if (tool == Tool.HEAL) {
+            healBrushSize = value.coerceIn(.01f, MAX_HEAL_SIZE)
+            localOverlay.brushSize = healBrushSize
+            binding.ruler.value = healBrushSize
+            return
+        }
         if (tool != Tool.LOCAL) {
             model.set(operationFor(spec, value), final)
             return
@@ -671,6 +728,7 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun currentValue(spec: Adjustment): Float {
+        if (tool == Tool.HEAL) return healBrushSize
         if (tool == Tool.LOCAL) {
             val values = currentLocal()?.adjustments.orEmpty()
             return when (spec) {
@@ -757,7 +815,7 @@ class ImageEditorFragment : Fragment() {
             binding.preview.post { updateCropBounds() }
         }
         cropOverlay.isVisible = tool == Tool.CROP && state.preview != null
-        localOverlay.isVisible = tool == Tool.LOCAL && state.preview != null
+        localOverlay.isVisible = (tool == Tool.LOCAL || tool == Tool.HEAL) && state.preview != null
         binding.loading.isVisible = state.loading
         binding.toolbar.menu.findItem(R.id.action_undo)?.isEnabled = state.canUndo
         binding.toolbar.menu.findItem(R.id.action_redo)?.isEnabled = state.canRedo
@@ -779,6 +837,7 @@ class ImageEditorFragment : Fragment() {
                 showLocalControls()
             }
         }
+        if (tool == Tool.HEAL) syncHealOverlay()
         if (state.error) showToast(R.string.image_editor_error)
         if (state.exportProgress != null) showExportProgress(state.exportProgress) else exportDialog?.dismiss().also { exportDialog = null }
         state.exportedFile?.let { showExported(it) }
@@ -853,6 +912,7 @@ private enum class Tool(val label: Int, val icon: Int) {
     CROP(R.string.image_editor_crop_tool, R.drawable.image_editor_crop_icon_24dp),
     LIGHT(R.string.image_editor_light, R.drawable.settings_video_brightness_icon_white_24dp),
     COLOR(R.string.image_editor_color, R.drawable.palette_icon_white_24dp),
+    HEAL(R.string.image_editor_heal, R.drawable.edit_icon),
     LOCAL(R.string.image_editor_local, R.drawable.audio_tune_icon_24dp),
     CURVES(R.string.image_editor_curves, R.drawable.audio_tune_icon_24dp),
     HSL(R.string.image_editor_hsl, R.drawable.image_editor_hsl_icon_24dp),

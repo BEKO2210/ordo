@@ -269,6 +269,7 @@ internal fun EditOperation.applyPixel(source: FloatArray, destination: FloatArra
             destination[2] = curve(curve(destination[2], master), blue)
         }
         is LocalAdjustmentOperation -> apply(PixelBuffer(1, 1, source.copyOf())).pixels.copyInto(destination)
+        is HealOperation -> source.copyInto(destination)
         else -> apply(PixelBuffer(1, 1, source.copyOf())).pixels.copyInto(destination)
     }
 }

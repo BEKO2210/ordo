@@ -31,7 +31,11 @@ class EditRecipeTest {
     fun everyKnownOperationRoundTrips() {
         val recipe = EditRecipe(listOf(
             CropOperation(0.1f, 0.2f, 0.9f, 0.8f), RotateOperation(1, 2.5f, false),
-            FlipOperation(true, false), ExposureOperation(-0.5f), ContrastOperation(1.2f),
+            FlipOperation(true, false),
+            HealOperation(listOf(BrushStroke(
+                listOf(MaskPoint(.45f, .5f), MaskPoint(.55f, .5f)), .1f, .5f
+            ))),
+            ExposureOperation(-0.5f), ContrastOperation(1.2f),
             WhiteBalanceOperation(0.1f, -0.2f),
             LevelsOperation(listOf(0f, 0.1f, 0.2f), listOf(1f, 0.9f, 0.8f), listOf(1f, 1.1f, 0.9f)),
             CurvesOperation(master = listOf(CurvePoint(0f, 0f), CurvePoint(0.5f, 0.6f), CurvePoint(1f, 1f))),
@@ -113,6 +117,37 @@ class EditRecipeTest {
             local(List(5) { MAX_BRUSH_POINTS } + listOf(1))
         )
         assertThrows(IllegalArgumentException::class.java) { requireSafeLimits(overLimit) }
+    }
+
+    @Test
+    fun healLimitsAndOrderingAreEnforced() {
+        fun stroke(size: Float = .1f, points: Int = 1) = BrushStroke(
+            List(points) { MaskPoint(.5f, .5f) }, size, .5f
+        )
+        requireSafeLimits(listOf(HealOperation(List(MAX_HEAL_STROKES) { stroke() })))
+        assertThrows(IllegalArgumentException::class.java) {
+            requireSafeLimits(listOf(HealOperation(List(MAX_HEAL_STROKES + 1) { stroke() })))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            requireSafeLimits(listOf(HealOperation(listOf(stroke(MAX_HEAL_SIZE + .01f)))))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            requireSafeLimits(listOf(HealOperation(listOf(stroke())), HealOperation(listOf(stroke()))))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            requireSafeLimits(listOf(ExposureOperation(.1f), HealOperation(listOf(stroke()))))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            requireSafeLimits(listOf(HealOperation(listOf(stroke())), CropOperation(0f, 0f, 1f, 1f)))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            requireSafeLimits(listOf(
+                HealOperation(List(10) { stroke(points = MAX_BRUSH_POINTS) }),
+                LocalAdjustmentOperation(
+                    BrushMask(listOf(stroke(points = 1))), listOf(ExposureOperation(.1f))
+                )
+            ))
+        }
     }
 
     @Test

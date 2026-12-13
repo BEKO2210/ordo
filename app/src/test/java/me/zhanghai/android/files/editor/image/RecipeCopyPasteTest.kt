@@ -18,6 +18,7 @@ class RecipeCopyPasteTest {
                 CropOperation(0.1f, 0.1f, 0.9f, 0.9f),
                 ContrastOperation(1.2f),
                 RotateOperation(quarterTurns = 1),
+                HealOperation(listOf(BrushStroke(listOf(MaskPoint(.5f, .5f)), .1f, .5f))),
                 WhiteBalanceOperation(0.2f, -0.1f)
             )
         )
@@ -26,7 +27,10 @@ class RecipeCopyPasteTest {
             listOf(ExposureOperation(0.5f), ContrastOperation(1.2f), WhiteBalanceOperation(0.2f, -0.1f)),
             recipe.forPaste(includeCropAndRotation = false).operations
         )
-        assertEquals(recipe, recipe.forPaste(includeCropAndRotation = true))
+        assertEquals(
+            recipe.operations.filterNot { it is HealOperation },
+            recipe.forPaste(includeCropAndRotation = true).operations
+        )
     }
 
     @Test

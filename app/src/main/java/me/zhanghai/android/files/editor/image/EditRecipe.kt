@@ -54,6 +54,10 @@ private fun EditOperation.toJsonObject(): JSONObject = when (this) {
     is HslOperation -> objectOf("type" to type, "ranges" to JSONArray().also { array -> ranges.forEach { array.put(objectOf("hue" to it.hueDegrees, "saturation" to it.saturation, "lightness" to it.lightness)) } })
     is VibranceSaturationOperation -> objectOf("type" to type, "vibrance" to vibrance, "saturation" to saturation)
     is LutOperation -> objectOf("type" to type, "lut_id" to lutId, "strength" to strength)
+    is HealOperation -> objectOf(
+        "type" to type,
+        "strokes" to JSONArray().also { array -> strokes.forEach { array.put(it.toJsonObject()) } }
+    )
     is LocalAdjustmentOperation -> objectOf(
         "type" to type,
         "adjustments" to JSONArray().also { array -> adjustments.forEach { array.put(it.toJsonObject()) } },
@@ -61,6 +65,13 @@ private fun EditOperation.toJsonObject(): JSONObject = when (this) {
     )
     is UnknownOperation -> JSONObject(canonicalJson)
 }
+
+private fun BrushStroke.toJsonObject() = objectOf(
+    "erase" to erase,
+    "points" to JSONArray().also { array -> points.forEach { array.put(it.toJson()) } },
+    "size" to size,
+    "softness" to softness
+)
 
 private fun Mask.toJsonObject(): JSONObject = when (this) {
     is LinearGradientMask -> objectOf(
@@ -98,6 +109,7 @@ private fun parseOperation(value: JSONObject): EditOperation = when (val type = 
     "hsl" -> HslOperation(value.getJSONArray("ranges").let { array -> List(array.length()) { index -> array.getJSONObject(index).let { HslAdjustment(it.float("hue"), it.float("saturation"), it.float("lightness")) } } })
     "vibrance_saturation" -> VibranceSaturationOperation(value.float("vibrance"), value.float("saturation"))
     "lut" -> LutOperation(value.getString("lut_id"), value.float("strength"))
+    "heal" -> HealOperation(parseBrushStrokes(value.getJSONArray("strokes")))
     "local_adjustment" -> LocalAdjustmentOperation(
         parseMask(value.getJSONObject("mask")),
         value.getJSONArray("adjustments").let { array ->
@@ -116,17 +128,19 @@ private fun parseMask(value: JSONObject): Mask = when (val type = value.getStrin
         value.optDouble("rotation_degrees", 0.0).toFloat(), value.float("feather"),
         value.optBoolean("invert")
     )
-    "brush" -> BrushMask(value.getJSONArray("strokes").let { strokes ->
-        List(strokes.length()) { index -> strokes.getJSONObject(index).let { stroke ->
-            BrushStroke(
-                stroke.getJSONArray("points").let { points ->
-                    List(points.length()) { points.getJSONArray(it).maskPoint() }
-                },
-                stroke.float("size"), stroke.float("softness"), stroke.optBoolean("erase")
-            )
-        } }
-    })
+    "brush" -> BrushMask(parseBrushStrokes(value.getJSONArray("strokes")))
     else -> throw IllegalArgumentException("Unknown local adjustment mask: $type")
+}
+
+private fun parseBrushStrokes(strokes: JSONArray) = List(strokes.length()) { index ->
+    strokes.getJSONObject(index).let { stroke ->
+        BrushStroke(
+            stroke.getJSONArray("points").let { points ->
+                List(points.length()) { points.getJSONArray(it).maskPoint() }
+            },
+            stroke.float("size"), stroke.float("softness"), stroke.optBoolean("erase")
+        )
+    }
 }
 
 private fun objectOf(vararg entries: Pair<String, Any?>) = JSONObject().also { objectValue -> entries.forEach { objectValue.put(it.first, it.second) } }
@@ -173,6 +187,25 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
         }
     }
     require(operations.count { it is LutOperation } <= 1) { "Edit recipe has more than one LUT" }
+    val heals = operations.filterIsInstance<HealOperation>()
+    require(heals.size <= 1) { "Edit recipe has more than one heal operation" }
+    heals.forEach { heal ->
+        require(heal.strokes.isNotEmpty()) { "Heal operation must contain a stroke" }
+        require(heal.strokes.size <= MAX_HEAL_STROKES) { "Heal operation has too many strokes" }
+        heal.strokes.forEach { stroke ->
+            requireSafeBrushStroke(stroke, MAX_HEAL_SIZE)
+            require(!stroke.erase) { "Heal strokes cannot erase" }
+        }
+    }
+    val healIndex = operations.indexOfFirst { it is HealOperation }
+    if (healIndex >= 0) {
+        require(operations.take(healIndex).all { it is CropOperation || it is RotateOperation || it is FlipOperation }) {
+            "Heal must follow picture geometry and precede colour operations"
+        }
+        require(operations.drop(healIndex + 1).none { it is CropOperation || it is RotateOperation || it is FlipOperation }) {
+            "Heal must follow picture geometry"
+        }
+    }
     val localAdjustments = operations.filterIsInstance<LocalAdjustmentOperation>()
     require(localAdjustments.size <= MAX_LOCAL_ADJUSTMENTS) { "Edit recipe has too many local adjustments" }
     val firstLocal = operations.indexOfFirst { it is LocalAdjustmentOperation }
@@ -199,7 +232,7 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
     }
     val brushPoints = localAdjustments.sumOf { local ->
         (local.mask as? BrushMask)?.strokes?.sumOf { it.points.size } ?: 0
-    }
+    } + heals.sumOf { heal -> heal.strokes.sumOf { it.points.size } }
     require(brushPoints <= MAX_BRUSH_POINTS_TOTAL) { "Brush masks have too many points" }
 }
 
@@ -237,16 +270,22 @@ private fun requireSafeMask(mask: Mask) {
         }
         is BrushMask -> {
             require(mask.strokes.size <= MAX_BRUSH_STROKES) { "Brush mask has too many strokes" }
-            mask.strokes.forEach { stroke ->
-                require(stroke.points.isNotEmpty() && stroke.points.size <= MAX_BRUSH_POINTS) {
-                    "Brush stroke has an invalid number of points"
-                }
-                stroke.points.forEach(::point)
-                require(stroke.size.isFinite() && stroke.size > 0f && stroke.size <= 1f)
-                require(stroke.softness.isFinite() && stroke.softness in 0f..1f)
-            }
+            mask.strokes.forEach { requireSafeBrushStroke(it, 1f) }
         }
     }
+}
+
+private fun requireSafeBrushStroke(stroke: BrushStroke, maximumSize: Float) {
+    require(stroke.points.isNotEmpty() && stroke.points.size <= MAX_BRUSH_POINTS) {
+        "Brush stroke has an invalid number of points"
+    }
+    stroke.points.forEach { point ->
+        require(point.x.isFinite() && point.y.isFinite() && point.x in 0f..1f && point.y in 0f..1f) {
+            "Mask point out of range"
+        }
+    }
+    require(stroke.size.isFinite() && stroke.size > 0f && stroke.size <= maximumSize)
+    require(stroke.softness.isFinite() && stroke.softness in 0f..1f)
 }
 
 internal const val MAX_OPERATIONS = 64
@@ -256,4 +295,6 @@ internal const val MAX_LOCAL_ADJUSTMENTS = 8
 internal const val MAX_BRUSH_STROKES = 200
 internal const val MAX_BRUSH_POINTS = 2000
 internal const val MAX_BRUSH_POINTS_TOTAL = 20_000
+internal const val MAX_HEAL_STROKES = 64
+internal const val MAX_HEAL_SIZE = .15f
 internal const val MAX_ADJUSTMENTS_PER_LOCAL = 4
