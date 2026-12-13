@@ -1145,8 +1145,8 @@
     <string name="folder_color_default">Standard</string>
     <string name="image_editor_local">Bereich</string>
     <string name="image_editor_local_number">Bereich %1$d</string>
-    <string name="image_editor_linear_gradient">Verlauf linear</string>
-    <string name="image_editor_radial_gradient">Verlauf rund</string>
+    <string name="image_editor_linear_gradient">Linearer Verlauf</string>
+    <string name="image_editor_radial_gradient">Radialer Verlauf</string>
     <string name="image_editor_brush">Pinsel</string>
     <string name="image_editor_brush_size">Pinselgröße</string>
     <string name="image_editor_softness">Weichheit</string>

@@ -10,27 +10,31 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.database.Cursor
 import android.graphics.Color
-import android.net.Uri
+import android.graphics.Rect
 import android.graphics.RectF
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
 import android.util.TypedValue
-import android.view.LayoutInflater
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.TooltipCompat
+import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
@@ -50,15 +54,18 @@ import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
-import java.io.File
-import java8.nio.file.Paths
-import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.databinding.ImageEditorFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import kotlin.math.abs
+import kotlinx.coroutines.launch
+import java.io.File
+import java.util.Locale
+import java8.nio.file.Paths
 
 class ImageEditorFragment : Fragment() {
     private val model by viewModels<ImageEditorViewModel>()
@@ -94,6 +101,7 @@ class ImageEditorFragment : Fragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         val source = File(requireArguments().getString(ARG_PATH)!!)
+        applyPanelPosition()
         binding.previewContainer.doOnLayout { preview ->
             model.initialize(source, maxOf(1, preview.width, preview.height))
         }
@@ -104,6 +112,11 @@ class ImageEditorFragment : Fragment() {
         binding.toolbar.setNavigationContentDescription(androidx.appcompat.R.string.abc_action_bar_up_description)
         binding.toolbar.setNavigationOnClickListener { leave() }
         binding.toolbar.inflateMenu(R.menu.image_editor)
+        binding.toolbar.menu.findItem(R.id.action_panel_bottom)?.apply {
+            // Only wide landscape windows have a side panel to choose against.
+            isVisible = binding.workArea != null
+            isChecked = panelAtBottom
+        }
         binding.toolbar.setOnMenuItemClickListener {
             when (it.itemId) {
                 R.id.action_undo -> model.undo()
@@ -111,6 +124,11 @@ class ImageEditorFragment : Fragment() {
                 R.id.action_save -> saveAndLeave()
                 R.id.action_reset -> model.reset()
                 R.id.action_export -> model.export()
+                R.id.action_panel_bottom -> {
+                    it.isChecked = !it.isChecked
+                    defaultSharedPreferences.edit { putBoolean(KEY_PANEL_BOTTOM, it.isChecked) }
+                    applyPanelPosition()
+                }
                 R.id.action_copy_image_settings -> {
                     showToast(
                         if (EditRecipeClipboard.copy(model.uiState.value.recipe)) {
@@ -174,6 +192,141 @@ class ImageEditorFragment : Fragment() {
     }
 
     /** Edge to edge like the other screens: the bar below the status bar, the panel above the buttons. */
+    /** True while the panel stands beside the picture: rows wrap there instead of scrolling sideways. */
+    private val isSidePanel: Boolean
+        get() = binding.workArea != null && !panelAtBottom
+
+    private val panelAtBottom: Boolean
+        get() = defaultSharedPreferences.getBoolean(KEY_PANEL_BOTTOM, true)
+
+    /**
+     * Wide landscape windows can hold the panel beside the picture or below it; the owner's default is below, like
+     * on the phone. The panel's own padding carries the navigation bar inset, so it is kept across the swap.
+     */
+    private fun applyPanelPosition() {
+        val workArea = binding.workArea ?: return
+        val bottom = panelAtBottom
+        val controls = binding.controls
+        val padding = intArrayOf(controls.paddingLeft, controls.paddingTop, controls.paddingRight, controls.paddingBottom)
+        workArea.orientation = if (bottom) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        binding.previewContainer.layoutParams = if (bottom) {
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        } else {
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+        }
+        controls.layoutParams = if (bottom) {
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        } else {
+            LinearLayout.LayoutParams(
+                resources.getDimensionPixelSize(R.dimen.image_editor_side_panel_width),
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+        controls.gravity = Gravity.NO_GRAVITY
+        controls.setBackgroundResource(
+            if (bottom) R.drawable.image_editor_panel_background else R.drawable.image_editor_panel_background_side
+        )
+        controls.setPadding(padding[0], padding[1], padding[2], padding[3])
+        arrangeSidePanel(workArea, !bottom)
+        binding.toolRow.post { updateToolWidths() }
+    }
+
+    private var toolRail: ScrollView? = null
+    private var panelTitle: TextView? = null
+
+    /**
+     * The side panel reads like a desktop editor's: the tools stand as a rail at the right edge, the panel carries the
+     * tool's name as its title, and the adjustment chips wrap into lines so none is cut off. The bottom panel keeps the
+     * scrolling rows. The rows move between their containers; their ids and listeners stay the same.
+     */
+    private fun arrangeSidePanel(workArea: LinearLayout, side: Boolean) {
+        val toolRow = binding.toolRow
+        val choiceRow = binding.choiceRow
+        val controls = binding.controls
+        (toolRow.parent as? ViewGroup)?.removeView(toolRow)
+        (choiceRow.parent as? ViewGroup)?.removeView(choiceRow)
+        if (side) {
+            val rail = toolRail ?: ScrollView(requireContext()).apply {
+                isVerticalScrollBarEnabled = false
+                isVerticalFadingEdgeEnabled = true
+                setFadingEdgeLength(dp(16))
+                setBackgroundResource(R.drawable.image_editor_panel_background_side)
+                contentDescription = getString(R.string.image_editor_tools)
+            }.also { toolRail = it }
+            toolRow.orientation = LinearLayout.VERTICAL
+            toolRow.setPadding(dp(4), dp(8), dp(4), dp(8))
+            rail.addView(toolRow, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT
+            ))
+            if (rail.parent == null) {
+                workArea.addView(rail, LinearLayout.LayoutParams(dp(88), LinearLayout.LayoutParams.MATCH_PARENT))
+            }
+            binding.toolScroll.isVisible = false
+            val title = panelTitle ?: TextView(requireContext()).apply {
+                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleLarge)
+                setTextColor(requireContext().getColorByAttr(android.R.attr.textColorPrimary))
+                setPadding(dp(16), dp(16), dp(16), dp(8))
+                isFocusable = false
+            }.also { panelTitle = it }
+            title.text = getString(tool.label)
+            if (title.parent == null) controls.addView(title, 0, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ))
+            choiceRow.isSingleLine = false
+            controls.addView(choiceRow, controls.indexOfChild(binding.choiceScroll), LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginStart = dp(16); marginEnd = dp(16) })
+            binding.choiceScroll.isVisible = false
+            // The wheel stands upright and fills the panel's height: + above, − below, like a desktop jog wheel.
+            arrangeRuler(upright = true)
+        } else {
+            toolRail?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            panelTitle?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            toolRow.orientation = LinearLayout.HORIZONTAL
+            toolRow.setPadding(dp(8), 0, dp(8), 0)
+            binding.toolScroll.addView(toolRow, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT
+            ))
+            binding.toolScroll.isVisible = true
+            choiceRow.isSingleLine = true
+            binding.choiceScroll.addView(choiceRow, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT
+            ))
+            binding.choiceScroll.isVisible = true
+            arrangeRuler(upright = false)
+        }
+    }
+
+    private fun arrangeRuler(upright: Boolean) {
+        val row = binding.rulerRow
+        row.removeAllViews()
+        row.orientation = if (upright) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        row.gravity = if (upright) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL
+        binding.ruler.vertical = upright
+        val button = dp(48)
+        if (upright) {
+            row.addView(binding.plus, LinearLayout.LayoutParams(button, button))
+            row.addView(binding.ruler, LinearLayout.LayoutParams(dp(88), 0, 1f).apply {
+                topMargin = dp(8); bottomMargin = dp(8)
+            })
+            row.addView(binding.minus, LinearLayout.LayoutParams(button, button))
+            row.layoutParams = (row.layoutParams as LinearLayout.LayoutParams).apply {
+                height = 0; weight = 1f
+            }
+            row.setPadding(0, dp(8), 0, dp(16))
+        } else {
+            row.addView(binding.minus, LinearLayout.LayoutParams(button, button))
+            row.addView(binding.ruler, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+                marginStart = dp(8); marginEnd = dp(8)
+            })
+            row.addView(binding.plus, LinearLayout.LayoutParams(button, button))
+            row.layoutParams = (row.layoutParams as LinearLayout.LayoutParams).apply {
+                height = dp(72); weight = 0f
+            }
+            row.setPadding(dp(8), 0, dp(8), 0)
+        }
+    }
+
     private fun applySystemBarInsets() {
         val toolbarMinimumHeight = binding.toolbar.minimumHeight
         val toolbarPaddingTop = binding.toolbar.paddingTop
@@ -230,9 +383,18 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun updateToolWidths() {
+        val row = binding.toolRow
+        if (row.orientation == LinearLayout.VERTICAL) {
+            // The rail: every tool as wide as the rail, one under the other.
+            row.children.forEach { button ->
+                button.layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(4) }
+            }
+            return
+        }
         val viewportWidth = binding.toolScroll.width
         if (viewportWidth <= 0) return
-        val row = binding.toolRow
         val horizontalPadding = row.paddingStart + row.paddingEnd
         val labelWidth = row.children.filterIsInstance<MaterialButton>().maxOfOrNull { button ->
             button.paint.measureText(button.text.toString()).toInt() + button.paddingStart +
@@ -260,6 +422,7 @@ class ImageEditorFragment : Fragment() {
     private fun showTool(selected: Tool) {
         tool = selected
         binding.toolRow.children.forEach { it.isSelected = it.tag == selected }
+        panelTitle?.text = getString(selected.label)
         binding.valueText.isVisible = selected != Tool.CURVES
         model.setCropping(selected == Tool.CROP)
         model.setLookPreviewsActive(selected == Tool.LOOKS)
@@ -298,6 +461,9 @@ class ImageEditorFragment : Fragment() {
         binding.ruler.neutral = healBrushSize
         binding.ruler.valueLabel = { formatValue(it) }
         binding.ruler.contentDescription = getString(R.string.image_editor_brush_size)
+        // Coming from Looks with "None", the ruler was disabled; the brush size always works.
+        binding.ruler.isEnabled = true
+        binding.valueText.alpha = 1f
         binding.ruler.value = healBrushSize
         binding.ruler.onValueChanged = { value, _ ->
             healBrushSize = value.coerceIn(.01f, MAX_HEAL_SIZE)
@@ -370,18 +536,32 @@ class ImageEditorFragment : Fragment() {
                 }
             }, LinearLayout.LayoutParams(dp(48), dp(48)))
         }
-        val addButton = iconButton(
-            R.drawable.image_editor_add_icon_24dp, R.string.image_editor_add_local, outlined = true
-        ).apply {
-            isEnabled = locals.size < MAX_LOCAL_ADJUSTMENTS
-            alpha = if (isEnabled) 1f else .38f
-            setOnClickListener { showAddLocalMenu(this) }
+        if (locals.isEmpty()) {
+            // Nothing to pin yet: the three mask types stand in the middle, one tap each.
+            contextRow.gravity = Gravity.CENTER
+            listOf(
+                Triple(MENU_LINEAR, R.string.image_editor_linear_gradient, R.drawable.image_editor_gradient_icon_24dp),
+                Triple(MENU_RADIAL, R.string.image_editor_radial_gradient, R.drawable.image_editor_radial_icon_24dp),
+                Triple(MENU_BRUSH, R.string.image_editor_brush, R.drawable.image_editor_brush_icon_24dp)
+            ).forEach { (kind, label, icon) ->
+                contextRow.addView(maskTypeButton(kind, label, icon), LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+                ).apply { marginStart = dp(4); marginEnd = dp(4) })
+            }
+        } else {
+            val addButton = iconButton(
+                R.drawable.image_editor_add_icon_24dp, R.string.image_editor_add_local, outlined = true
+            ).apply {
+                isEnabled = locals.size < MAX_LOCAL_ADJUSTMENTS
+                alpha = if (isEnabled) 1f else .38f
+                setOnClickListener { showAddLocalMenu(this) }
+            }
+            pinList.addView(addButton, LinearLayout.LayoutParams(dp(48), dp(48)))
+            contextRow.addView(HorizontalScrollView(requireContext()).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(pinList)
+            }, LinearLayout.LayoutParams(0, dp(56), 1f))
         }
-        pinList.addView(addButton, LinearLayout.LayoutParams(dp(48), dp(48)))
-        contextRow.addView(HorizontalScrollView(requireContext()).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(pinList)
-        }, LinearLayout.LayoutParams(0, dp(56), 1f))
 
         val local = currentLocal()
         if (local != null) {
@@ -398,7 +578,8 @@ class ImageEditorFragment : Fragment() {
             })
         }
         panel.addView(contextRow, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(56)
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            if (locals.isEmpty()) ViewGroup.LayoutParams.WRAP_CONTENT else dp(56)
         ))
         binding.specialControl.addView(panel, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -425,18 +606,26 @@ class ImageEditorFragment : Fragment() {
         if (local.mask is BrushMask) adjustmentChoices += listOf(Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS)
         if (local.mask is RadialGradientMask) adjustmentChoices += Adjustment.GRADIENT_FEATHER
         val adjustmentRow = ChipGroup(requireContext()).apply {
-            isSingleLine = true
+            isSingleLine = !isSidePanel
             isSingleSelection = true
             isSelectionRequired = true
         }
         addChoices(adjustmentRow, adjustmentChoices.map { getString(it.label) }) { index ->
             adjustment = adjustmentChoices[index]; configureRuler()
         }
-        panel.addView(HorizontalScrollView(requireContext()).apply {
-            isHorizontalScrollBarEnabled = false
-            clipToPadding = false
-            addView(adjustmentRow)
-        }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
+        if (isSidePanel) {
+            panel.addView(adjustmentRow, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        } else {
+            panel.addView(HorizontalScrollView(requireContext()).apply {
+                isHorizontalScrollBarEnabled = false
+                clipToPadding = false
+                isHorizontalFadingEdgeEnabled = true
+                setFadingEdgeLength(dp(16))
+                addView(adjustmentRow)
+            }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
+        }
         syncLocalOverlay(local)
         configureRuler()
     }
@@ -459,10 +648,11 @@ class ImageEditorFragment : Fragment() {
         ).apply {
             text = number.toString()
             isAllCaps = false
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
             icon = AppCompatResources.getDrawable(requireContext(), localMaskIcon(mask))
             iconSize = dp(18)
-            iconPadding = 0
+            iconPadding = dp(2)
             iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
             insetTop = dp(4)
             insetBottom = dp(4)
@@ -506,22 +696,49 @@ class ImageEditorFragment : Fragment() {
                 .setIcon(R.drawable.image_editor_brush_icon_24dp)
             setForceShowIcon(true)
             setOnMenuItemClickListener { item ->
-                val mask = when (item.itemId) {
-                    MENU_LINEAR -> LinearGradientMask(MaskPoint(.25f, .5f), MaskPoint(.75f, .5f))
-                    MENU_RADIAL -> RadialGradientMask(
-                        MaskPoint(.5f, .5f), .35f, .35f, feather = .5f
-                    )
-                    MENU_BRUSH -> BrushMask()
-                    else -> return@setOnMenuItemClickListener false
-                }
-                selectedLocalIndex = model.addLocal(LocalAdjustmentOperation(
-                    mask, listOf(ExposureOperation(0f))
-                ))
-                showLocalControls()
+                if (item.itemId !in MENU_LINEAR..MENU_BRUSH) return@setOnMenuItemClickListener false
+                addLocal(item.itemId)
                 true
             }
             show()
         }
+    }
+
+    private fun addLocal(kind: Int) {
+        val mask = when (kind) {
+            MENU_LINEAR -> LinearGradientMask(MaskPoint(.25f, .5f), MaskPoint(.75f, .5f))
+            MENU_RADIAL -> RadialGradientMask(MaskPoint(.5f, .5f), .35f, .35f, feather = .5f)
+            else -> BrushMask()
+        }
+        selectedLocalIndex = model.addLocal(LocalAdjustmentOperation(mask, listOf(ExposureOperation(0f))))
+        showLocalControls()
+    }
+
+    /** One labelled tonal button per mask type; the empty area state offers them directly. */
+    private fun maskTypeButton(kind: Int, labelRes: Int, iconRes: Int) = MaterialButton(requireContext()).apply {
+        text = getString(labelRes)
+        icon = AppCompatResources.getDrawable(requireContext(), iconRes)
+        // Icon above the name: three equal tiles fit any panel width, names wrap only between words.
+        iconGravity = MaterialButton.ICON_GRAVITY_TOP
+        iconPadding = dp(4)
+        isAllCaps = false
+        maxLines = 2
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
+        insetTop = 0
+        insetBottom = 0
+        minHeight = dp(72)
+        cornerRadius = dp(16)
+        setPadding(dp(4), dp(8), dp(4), dp(8))
+        backgroundTintList = ColorStateList.valueOf(themedColor(
+            com.google.android.material.R.attr.colorSecondaryContainer, android.R.attr.colorBackground
+        ))
+        val onContainer = themedColor(
+            com.google.android.material.R.attr.colorOnSecondaryContainer, android.R.attr.textColorPrimary
+        )
+        setTextColor(onContainer)
+        iconTint = ColorStateList.valueOf(onContainer)
+        setOnClickListener { addLocal(kind) }
     }
 
     private fun showLocalOptions(anchor: View, index: Int, local: LocalAdjustmentOperation) {
@@ -660,6 +877,11 @@ class ImageEditorFragment : Fragment() {
             else com.google.android.material.R.attr.colorOnSurfaceVariant,
             android.R.attr.textColorSecondary
         ))
+        // The unchecked half keeps the group's outline, so the pair reads as one control.
+        button.strokeWidth = dp(1)
+        button.strokeColor = ColorStateList.valueOf(themedColor(
+            com.google.android.material.R.attr.colorOutlineVariant, android.R.attr.textColorSecondary
+        ))
         button.stateDescription = getString(
             if (checked) R.string.image_editor_state_on else R.string.image_editor_state_off
         )
@@ -727,9 +949,18 @@ class ImageEditorFragment : Fragment() {
             clipToPadding = false
             // Four tiles can fill a phone exactly; the fade shows that Import waits further right.
             isHorizontalFadingEdgeEnabled = true
-            setFadingEdgeLength(dp(40))
+            setFadingEdgeLength(dp(16))
         }
-        val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
+        // Beside the picture the tiles wrap into a grid, like a desktop editor's preset panel.
+        val row: ViewGroup = if (isSidePanel) {
+            ChipGroup(requireContext()).apply {
+                isSingleLine = false
+                chipSpacingHorizontal = 0
+                chipSpacingVertical = dp(8)
+            }
+        } else {
+            LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
+        }
         fun addTile(
             label: CharSequence,
             tagValue: Any,
@@ -776,9 +1007,14 @@ class ImageEditorFragment : Fragment() {
                     type = "*/*"
                 })
         }
-        scroll.addView(row)
-        binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        if (isSidePanel) {
+            binding.specialControl.addView(row, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        } else {
+            scroll.addView(row)
+            binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
     }
 
     private fun lookLabel(key: String): String = getString(when (key) {
@@ -811,7 +1047,7 @@ class ImageEditorFragment : Fragment() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val aspects = ChipGroup(requireContext()).apply {
-            isSingleLine = true
+            isSingleLine = !isSidePanel
             isSingleSelection = true
             isSelectionRequired = true
         }
@@ -825,10 +1061,16 @@ class ImageEditorFragment : Fragment() {
             cropOverlay.crop = crop
             model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom))
         }
-        row.addView(HorizontalScrollView(requireContext()).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(aspects)
-        }, LinearLayout.LayoutParams(0, dp(56), 1f))
+        if (isSidePanel) {
+            row.addView(aspects, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        } else {
+            row.addView(HorizontalScrollView(requireContext()).apply {
+                isHorizontalScrollBarEnabled = false
+                isHorizontalFadingEdgeEnabled = true
+                setFadingEdgeLength(dp(16))
+                addView(aspects)
+            }, LinearLayout.LayoutParams(0, dp(56), 1f))
+        }
         row.addView(contextDivider())
         row.addView(iconButton(
             R.drawable.image_editor_rotate_90_icon_24dp, R.string.image_editor_rotate
@@ -847,7 +1089,9 @@ class ImageEditorFragment : Fragment() {
             }
         })
         binding.specialControl.addView(row, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(56)
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            // Beside the picture the ratio chips wrap, so the row grows with them.
+            if (isSidePanel) ViewGroup.LayoutParams.WRAP_CONTENT else dp(56)
         ))
         cropOverlay.onCropChanged = { crop, final ->
             if (!final) model.beginChange()
@@ -892,8 +1136,15 @@ class ImageEditorFragment : Fragment() {
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
         }
-        val row = LinearLayout(requireContext()).apply {
-            gravity = android.view.Gravity.CENTER
+        // Beside the picture the eight colours wrap into two rows of four instead of running off the panel.
+        val row: ViewGroup = if (isSidePanel) {
+            ChipGroup(requireContext()).apply {
+                isSingleLine = false
+                chipSpacingHorizontal = 0
+                chipSpacingVertical = dp(8)
+            }
+        } else {
+            LinearLayout(requireContext()).apply { gravity = android.view.Gravity.CENTER }
         }
         HSL_COLORS.forEachIndexed { index, color ->
             val swatch = HslColorSwatchView(requireContext()).apply {
@@ -910,10 +1161,16 @@ class ImageEditorFragment : Fragment() {
                 marginEnd = dp(8)
             })
         }
-        scroll.addView(row)
-        binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(48)
-        ))
+        if (isSidePanel) {
+            binding.specialControl.addView(row, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        } else {
+            scroll.addView(row)
+            binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(48)
+            ))
+        }
         configureRuler()
     }
 
@@ -943,10 +1200,13 @@ class ImageEditorFragment : Fragment() {
             // The 48 dp touch target comes from the Material default; only the visible height is reduced.
             setEnsureMinTouchTargetSize(true)
             chipMinHeight = dp(32).toFloat()
-            setOnClickListener { selected(index) }
-            if (index == checked) isChecked = true
+            setOnClickListener { selected(index); reveal() }
+            if (index == checked) { isChecked = true; post { reveal() } }
         }) }
     }
+
+    /** Scrolls the chip row so this chip is fully on screen. */
+    private fun View.reveal() = requestRectangleOnScreen(Rect(0, 0, width, height))
 
     private fun configureRuler() {
         val spec = adjustment
@@ -960,6 +1220,7 @@ class ImageEditorFragment : Fragment() {
         binding.ruler.isEnabled = rulerEnabled
         binding.minus.isEnabled = rulerEnabled
         binding.plus.isEnabled = rulerEnabled
+        binding.valueText.alpha = if (rulerEnabled) 1f else .38f
         binding.minus.contentDescription = getString(R.string.image_editor_decrease, getString(spec.label))
         binding.plus.contentDescription = getString(R.string.image_editor_increase, getString(spec.label))
         updateValueText()
@@ -1125,17 +1386,31 @@ class ImageEditorFragment : Fragment() {
         val value = formatValue(binding.ruler.value)
         binding.valueText.text = getString(R.string.image_editor_value, getString(adjustment.label), value)
         binding.ruler.stateDescription = value
+        // At an end of the range the step button in that direction rests.
+        val halfStep = binding.ruler.step / 2f
+        binding.minus.isEnabled = binding.ruler.isEnabled && binding.ruler.value > binding.ruler.minimum + halfStep
+        binding.plus.isEnabled = binding.ruler.isEnabled && binding.ruler.value < binding.ruler.maximum - halfStep
     }
 
     private fun formatValue(value: Float) = when (adjustment) {
-        Adjustment.STRAIGHTEN, Adjustment.HUE -> String.format("%+.0f°", value)
-        Adjustment.LUT_STRENGTH, Adjustment.GRAIN, Adjustment.SHARPEN -> String.format("%.0f%%", value * 100f)
+        Adjustment.STRAIGHTEN, Adjustment.HUE -> signedValue(value, 0) + "°"
+        Adjustment.LUT_STRENGTH, Adjustment.GRAIN, Adjustment.SHARPEN,
+        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER -> percentValue(value * 100f)
         Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS, Adjustment.VIGNETTE ->
-            String.format("%+.0f", value * 100f)
-        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER ->
-            String.format("%.0f%%", value * 100f)
-        else -> String.format("%+.1f", value - adjustment.neutral)
+            signedValue(value * 100f, 0)
+        else -> signedValue(value - adjustment.neutral, 1)
     }
+
+    /** Zero carries no sign ("0,0", not "+0,0"); every other value shows its direction. */
+    private fun signedValue(value: Float, decimals: Int): String {
+        val magnitude = String.format("%.${decimals}f", abs(value))
+        return if (magnitude.all { it == '0' || it == ',' || it == '.' }) magnitude
+            else String.format("%+.${decimals}f", value)
+    }
+
+    /** German sets a narrow space before the percent sign. */
+    private fun percentValue(value: Float): String =
+        String.format("%.0f", value) + if (Locale.getDefault().language == "de") "\u202F%" else "%"
 
     private fun configureOriginalHold() {
         val show = Runnable {
@@ -1253,6 +1528,7 @@ class ImageEditorFragment : Fragment() {
 
     companion object {
         private const val ARG_PATH = "path"
+        private const val KEY_PANEL_BOTTOM = "image_editor_panel_bottom"
         private const val NO_LOOK_TAG = "no-look"
         private const val IMPORT_LOOK_TAG = "import-look"
         private const val MENU_LINEAR = 1
