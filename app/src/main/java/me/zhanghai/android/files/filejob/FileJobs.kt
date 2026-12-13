@@ -2929,6 +2929,10 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
                 target.parent?.createDirectories()
                 moveAtomically(Paths.get(entry.file.path), target)
                 entry.infoFile.delete()
+                // A free name was picked instead of overwriting: say so, or the file seems lost.
+                if (target.toString() != entry.originalPath) {
+                    showToast(getString(R.string.file_job_restore_renamed_format, entry.name, target.fileName.toString()))
+                }
                 return
             } catch (e: InterruptedIOException) {
                 throw e

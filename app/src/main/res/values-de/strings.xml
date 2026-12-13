@@ -906,6 +906,7 @@
     <string name="trash_not_supported_message">Diese Dateien können nicht in den Papierkorb verschoben werden und werden endgültig gelöscht.</string>
     <string name="file_job_trash_error_title">Fehler beim Verschieben in den Papierkorb</string>
     <string name="file_job_restore_trash_error_title">Fehler beim Wiederherstellen</string>
+    <string name="file_job_restore_renamed_format">„%1$s“ gibt es hier schon. Wiederhergestellt als „%2$s“.</string>
     <string name="settings_trash_title">Papierkorb</string>
     <string name="settings_trash_enabled_title">Gelöschtes in den Papierkorb</string>
     <string name="settings_trash_enabled_summary">Dateien im internen Speicher und auf SD-Karten lassen sich wiederherstellen</string>

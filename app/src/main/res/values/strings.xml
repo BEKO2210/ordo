@@ -1038,6 +1038,7 @@
     <string name="trash_not_supported_message">These files can’t be moved to trash and will be deleted permanently.</string>
     <string name="file_job_trash_error_title">Error while moving to trash</string>
     <string name="file_job_restore_trash_error_title">Error while restoring</string>
+    <string name="file_job_restore_renamed_format">“%1$s” already exists here. Restored as “%2$s”.</string>
     <string name="settings_trash_title">Trash</string>
     <string name="settings_trash_enabled_title">Move deleted files to trash</string>
     <string name="settings_trash_enabled_summary">Files on internal storage and SD cards can be restored</string>
