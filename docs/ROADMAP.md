@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓▓░░░ 19/35`
+Fortschritt: `▓▓░░░ 20/35`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -58,7 +58,7 @@ Issues:
 - [\#378 Betrachter: Glas\-Aktionsleiste unten mit Bearbeiten, Teilen, Löschen](https://github.com/BEKO2210/ordo/issues/378) · geschlossen · `enhancement`
 - [\#379 Bilder als eigenständige App: eigenes App\-Symbol, in den Einstellungen zuschaltbar](https://github.com/BEKO2210/ordo/issues/379) · geschlossen · `enhancement`
 - [\#385 Bilder editor: Feinparameter für Effekte \(Vignette Mitte/Kante, Körnung Größe, Schärfen Radius/Maskierung\)](https://github.com/BEKO2210/ordo/issues/385) · offen · `enhancement`
-- [\#386 Bilder editor: sichtbarer Vorher/Nachher\-Knopf](https://github.com/BEKO2210/ordo/issues/386) · offen · `enhancement`
+- [\#386 Bilder editor: sichtbarer Vorher/Nachher\-Knopf](https://github.com/BEKO2210/ordo/issues/386) · geschlossen · `enhancement`
 - [\#387 Galerie: Platzhalter für fehlende oder fehlgeschlagene Vorschaubilder](https://github.com/BEKO2210/ordo/issues/387) · offen · `enhancement`
 - [\#391 Startseite „Zuletzt“: Bilder aus Messengern öffnen nicht; Reihe erreicht nie Anfang und Ende](https://github.com/BEKO2210/ordo/issues/391) · geschlossen · `bug`
 
@@ -220,6 +220,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#397 feat: Vorher/Nachher\-Knopf im Bildeditor \(\#386\)](https://github.com/BEKO2210/ordo/pull/397)
 - [\#395 fix: Analyse mit inneren Karten, sauberen Zeilen und ehrlichem Fortschritt \(\#388, \#389\)](https://github.com/BEKO2210/ordo/pull/395)
 - [\#396 fix: Feinschliff Bildeditor, Betrachter und Tablet\-Seitenpanel nach Sichtprüfung](https://github.com/BEKO2210/ordo/pull/396)
 - [\#392 fix: „Zuletzt“ öffnet Messenger\-Bilder und erreicht Anfang und Ende der Reihe](https://github.com/BEKO2210/ordo/pull/392)
