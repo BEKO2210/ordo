@@ -16,9 +16,19 @@ content0=; regex0=
 trap 'a shell "rm -rf $DIR"; a shell am force-stop "$PKG"' EXIT
 
 not() { ! "$@"; }
-menu_open() { ui tap "$MORE" >/dev/null; ui wait "$CONTENT" 5 >/dev/null; }
+# The keyboard is taken away first: with it up, the first Back closes it instead of the menu.
+menu_open() {
+    local i
+    for i in 1 2 3; do
+        ime_off
+        ui tap "$MORE" >/dev/null && ui wait "$CONTENT" 3 >/dev/null && return 0
+        sleep 1
+    done
+    return 1
+}
+menu_close() { ui has "$CONTENT" && back; return 0; }
 # opt_is LABEL: the entry is ticked (the menu is opened and closed again).
-opt_is() { menu_open && ui checked "$1"; local r=$?; back; return $r; }
+opt_is() { menu_open && ui checked "$1"; local r=$?; menu_close; return $r; }
 # opt_set LABEL on|off
 opt_set() {
     local is=off
@@ -31,7 +41,17 @@ search_for() {
     clear_field; type_name "$1" search_src_text || return 1
     sleep 3 # deliberate: the search waits for the end of typing (debounce) and then loads
 }
-close_search() { for _ in 1 2 3; do ui has search_src_text || return 0; back; done; ! ui has search_src_text; }
+# The toolbar's own collapse button closes the search; Back is the fallback.
+close_search() {
+    local i
+    for i in 1 2 3; do
+        ui has search_src_text || return 0
+        ime_off
+        ui tap "Minimieren|Collapse" >/dev/null 2>&1 || back
+        sleep 1
+    done
+    ! ui has search_src_text
+}
 
 a shell "rm -rf '$DIR'; mkdir -p '$DIR' && echo zzneedleqq > '$DIR/alpha.txt' && echo nothing > '$DIR/beta.txt' && echo x > '$DIR/gamma.log'"
 check_or_abort "the test files are on disk" test "$(a shell "ls '$DIR' | wc -l" | tr -d '\r ')" = 3
@@ -42,7 +62,7 @@ check_or_abort "the test folder opens" ui wait alpha.txt 8
 guard
 ui tap action_search >/dev/null; ui wait search_src_text 5 >/dev/null
 check "the options are in the menu while the search is open" eval 'menu_open && ui has "$REGEX"'
-back
+menu_close
 content0=off; opt_is "$CONTENT" && content0=on
 regex0=off; opt_is "$REGEX" && regex0=on
 

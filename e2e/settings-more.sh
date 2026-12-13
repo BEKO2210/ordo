@@ -4,8 +4,8 @@
 # --write: the rows of the settings pages that no other suite presses, each value put back at the end.
 # Appearance: "Black night mode" and "File list animation" flip, survive a restart and are flipped back; "Language"
 # opens its list and Back changes nothing. Storage & folders: "Storage" opens the storage list, "Standard folders" opens
-# its list, "Bookmark folders" opens its list, Back returns each time. Ordo Music (reached through the settings
-# search): "Colours from the cover" flips and its summary changes with it, "Visual effects" offers its three levels
+# its list, "Bookmark folders" opens its list, Back returns each time. Ordo Music (reached through the music app's side menu)
+# Settings: "Colours from the cover" flips and its summary changes with it, "Visual effects" offers its three levels
 # (each shows in the summary, one survives a restart), "Additional music folders" opens its dialog and OK closes it
 # without a change, "Ordo Music's icon colour" opens the Built-in apps page. No file is touched.
 . "$(dirname "$0")/lib.sh" "$@"
@@ -51,13 +51,14 @@ open_overview() {
     ui wait "$APPEARANCE" 8 >/dev/null
 }
 open_page() { open_overview && row "$1" && ui tap "$1" >/dev/null && ui wait "$2" 8 >/dev/null; guard; }
-# open_music: the Ordo Music page, found through the search of the settings (it has no row in the overview).
+# open_music: the Ordo Music settings, through the music app's side menu (it has no row in the overview).
 open_music() {
-    open_overview || return 1
-    ui tap action_search >/dev/null || return 1
-    if ui has "Aussehen"; then a shell input text Visuelle%sEffekte; else a shell input text Visual%seffects; fi
-    sleep 1
-    ui tap "$EFFECTS" titleText >/dev/null || return 1
+    a shell am force-stop "$PKG"
+    a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.audio.MusicLauncherActivity" >/dev/null
+    sleep 2; guard
+    ui wait "Navigationsmenü öffnen|Open navigation drawer" 8 >/dev/null || return 1
+    ui tap "Navigationsmenü öffnen|Open navigation drawer" >/dev/null; sleep 1
+    scroll_to "Einstellungen|Settings" 6 titleText >/dev/null && ui tap "Einstellungen|Settings" titleText >/dev/null || return 1
     ui wait "$COVER" 8 >/dev/null
     guard
 }
@@ -95,9 +96,17 @@ flip "$BLACK" reopen_appearance
 flip "$ANIM" reopen_appearance
 lang_before=$(summary_of "$LANGUAGE")
 row "$LANGUAGE" && ui tap "$LANGUAGE" >/dev/null
-check "the language row opens a list" ui see "alertTitle|choice_root"
-back
-check "Back closes the language list" ui waitgone "alertTitle|choice_root" 5
+sleep 1.5
+if [ "$(a shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then
+    # Android 13+: the row opens the system's per-app language page. Only that is asserted, then straight back.
+    check "the language row leaves Ordo for the system's language page" not on settings.SettingsActivity
+    back
+    check "Back returns to Ordo's settings" eventually 6 on settings.SettingsActivity
+else
+    check "the language row opens a list" ui see "alertTitle|choice_root"
+    back
+    check "Back closes the language list" ui waitgone "alertTitle|choice_root" 5
+fi
 check "the language is as before ($lang_before)" test "$(summary_of "$LANGUAGE")" = "$lang_before"
 guard
 

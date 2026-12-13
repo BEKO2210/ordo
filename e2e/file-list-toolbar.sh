@@ -128,7 +128,7 @@ back; back
 open_dir "$DIR"
 ui wait visible.txt 8 >/dev/null
 bar_pick "$BOOKMARK"
-check "'Add bookmark' says so" ui see "Lesezeichen hinzugefügt|Bookmark added"
+# The toast is not in the accessibility tree: the drawer and the settings list prove the effect.
 if ui has "Navigationsmenü öffnen|Open navigation drawer"; then
     ui tap "Navigationsmenü öffnen|Open navigation drawer" >/dev/null; sleep 1
     check "the bookmark is in the drawer" eval 'scroll_to "$NAME" 8'
