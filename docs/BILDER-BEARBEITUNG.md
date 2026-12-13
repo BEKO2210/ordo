@@ -22,6 +22,8 @@ Die Vorschau wird nach 30 ms Entprellung auf einem Hintergrund-Dispatcher höchs
 
 „Einstellungen kopieren“ im Betrachter und im Editor legt das Rezept in einer app-internen Zwischenablage ab. Sie bleibt über einen Prozessneustart erhalten und verwendet nicht die Android-Zwischenablage. „Einstellungen einfügen“ übernimmt das Rezept für ein Bild oder eine Auswahl in Dateiliste und Galerie; in der Galerie startet langes Drücken die Mehrfachauswahl. Zuschnitt und Drehung werden nur auf Wunsch übernommen, Heilstriche nie; bei einer Auswahl können zusätzlich bearbeitete Kopien exportiert werden. Der Datei-Auftrag zeigt Fortschritt und Abbruch in einer Benachrichtigung, verarbeitet Bilder einzeln, überspringt nicht unterstützte Dateien und meldet Fehler pro Bild.
 
+„Ordo Bilder“ als eigene App: Einstellungen › Eingebaute Apps schaltet ein Startbildschirm-Symbol für die Galerie ein (`launcher.ImagesAlias` und sieben Farb-Aliase, Ziel `gallery.ImagesLauncherActivity` mit eigener Aufgabe `me.zhanghai.android.files.images`, Symbol Material-Symbols `image` auf dem Ordo-Hintergrund). Der Mechanismus ist derselbe wie bei Musik und Video (`launcher/BuiltInApp.kt`, `utils/launcher-icon-colors.py`), nichts wird von selbst eingeschaltet.
+
 ## Rezept und Ablage
 
 Ein Rezept ist kompaktes UTF-8-JSON mit festem Wurzelaufbau:

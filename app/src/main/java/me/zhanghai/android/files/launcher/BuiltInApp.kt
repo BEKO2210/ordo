@@ -29,7 +29,7 @@ import me.zhanghai.android.files.app.defaultSharedPreferences
 enum class BuiltInApp(val aliasPrefix: String?, @StringRes val labelRes: Int, @DrawableRes val iconRes: Int) {
     MUSIC("me.zhanghai.android.files.launcher.Music", R.string.launcher_music_label, R.drawable.audio_icon_white_24dp),
     VIDEO("me.zhanghai.android.files.launcher.Video", R.string.launcher_video_label, R.drawable.video_icon_white_24dp),
-    IMAGES(null, R.string.launcher_images_label, R.drawable.image_icon_white_24dp),
+    IMAGES("me.zhanghai.android.files.launcher.Images", R.string.launcher_images_label, R.drawable.image_icon_white_24dp),
     PDF(null, R.string.launcher_pdf_label, R.drawable.document_icon_white_24dp),
     NOTES(null, R.string.launcher_notes_label, R.drawable.text_file_icon_white_24dp);
 
@@ -158,6 +158,16 @@ object LauncherIcons {
             IconColor.PINK -> R.mipmap.ic_launcher_music_pink
             IconColor.VIOLET -> R.mipmap.ic_launcher_music_violet
             IconColor.GRAPHITE -> R.mipmap.ic_launcher_music_graphite
+        }
+        "me.zhanghai.android.files.launcher.Images" -> when (color) {
+            IconColor.BLUE -> R.mipmap.ic_launcher_images
+            IconColor.TEAL -> R.mipmap.ic_launcher_images_teal
+            IconColor.GREEN -> R.mipmap.ic_launcher_images_green
+            IconColor.AMBER -> R.mipmap.ic_launcher_images_amber
+            IconColor.RED -> R.mipmap.ic_launcher_images_red
+            IconColor.PINK -> R.mipmap.ic_launcher_images_pink
+            IconColor.VIOLET -> R.mipmap.ic_launcher_images_violet
+            IconColor.GRAPHITE -> R.mipmap.ic_launcher_images_graphite
         }
         "me.zhanghai.android.files.launcher.Video" -> when (color) {
             IconColor.BLUE -> R.mipmap.ic_launcher_video
