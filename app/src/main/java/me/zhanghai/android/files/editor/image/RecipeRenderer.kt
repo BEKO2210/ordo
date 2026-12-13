@@ -147,8 +147,12 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         val expected = CorrectionField(bounds[index], geometry.ringWidth, ringColours(ring))
         val interior = interiorSamples(bounds[index], mask, expected)
         val match = findMatch(index, bounds[index], ring, interior)
-        // No source fits (a stroke across a hard edge): fill smoothly from the ring instead of pasting a patch.
-        val smooth = match.score > max(HEAL_SMOOTH_FLOOR, HEAL_SMOOTH_SHARE * ringVariance(ring))
+        // No source fits (a stroke across a hard edge between smooth surfaces): fill smoothly from the ring
+        // instead of pasting a patch. Texture is excluded, there a shifted copy is the right answer even
+        // though no shift scores well.
+        val variance = ringVariance(ring)
+        val smooth = match.score > max(HEAL_SMOOTH_FLOOR, HEAL_SMOOTH_SHARE * variance) &&
+            ringGradientEnergy(ring) < HEAL_SMOOTH_GRADIENT_SHARE * variance
         PreparedHealStroke(
             mask, match.dx, match.dy, smooth,
             if (smooth) expected else CorrectionField(bounds[index], geometry.ringWidth, correctionSamples(ring, match))
@@ -383,6 +387,10 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         } / ring.size
     }
 
+    /** Mean squared luminance gradient on the ring: small for smooth surfaces with one edge, large for texture. */
+    private fun ringGradientEnergy(ring: List<RingSample>): Double =
+        if (ring.isEmpty()) 0.0 else ring.sumOf { it.gradientX * it.gradientX + it.gradientY * it.gradientY } / ring.size
+
     private fun correctionSamples(ring: List<RingSample>, match: HealMatch): List<CorrectionSample> {
         if (!match.score.isFinite()) return emptyList()
         val source = FloatArray(4)
@@ -610,6 +618,7 @@ private class HealNode(private val previous: Node, operation: HealOperation) : N
         const val MAX_HEAL_INTERIOR_SAMPLES = 200
         const val INTERIOR_WEIGHT = 1.0
         const val HEAL_SMOOTH_SHARE = .5
+        const val HEAL_SMOOTH_GRADIENT_SHARE = .25
         const val LUMINANCE_WEIGHT = 2.0
         const val GRADIENT_WEIGHT = 2.0
         const val MIN_CORRECTION_GRID_SPACING = 2.0
