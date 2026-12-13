@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓░░░░ 11/29`
+Fortschritt: `▓▓░░░ 12/29`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -41,7 +41,7 @@ Issues:
 - [\#352 Bilder editor: apply \.cube LUTs](https://github.com/BEKO2210/ordo/issues/352) · geschlossen · `enhancement`
 - [\#353 Bilder: copy and paste edits, apply to many pictures](https://github.com/BEKO2210/ordo/issues/353) · geschlossen · `enhancement`
 - [\#354 Bilder editor: brush and gradient masks for local adjustments](https://github.com/BEKO2210/ordo/issues/354) · geschlossen · `enhancement`
-- [\#355 Bilder editor: healing and removing small spots](https://github.com/BEKO2210/ordo/issues/355) · offen · `enhancement`
+- [\#355 Bilder editor: healing and removing small spots](https://github.com/BEKO2210/ordo/issues/355) · geschlossen · `enhancement`
 - [\#356 Bilder editor: layers with opacity](https://github.com/BEKO2210/ordo/issues/356) · offen · `enhancement`
 - [\#359 Bilder: measure the batch paste/export with 500 pictures](https://github.com/BEKO2210/ordo/issues/359) · offen · `enhancement`
 - [\#365 Bilder editor: calm, compact panels \(icon actions, area pins\)](https://github.com/BEKO2210/ordo/issues/365) · offen
@@ -201,6 +201,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#376 feat: Heilen\-Werkzeug im Bildeditor \(\#355\)](https://github.com/BEKO2210/ordo/pull/376)
 - [\#377 perf: sRGB\-Umrechnung im Bild\-Renderer über Tabellen](https://github.com/BEKO2210/ordo/pull/377)
 - [\#363 perf: brush areas no longer stall the editor preview](https://github.com/BEKO2210/ordo/pull/363)
 - [\#362 feat: local adjustments with gradient and brush masks](https://github.com/BEKO2210/ordo/pull/362)
