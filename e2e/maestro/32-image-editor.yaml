@@ -25,16 +25,24 @@ name: Image editor saves light, heal and built-in look adjustments, marks the vi
       - tapOn:
           id: "plus"
 # The tool row scrolls on phones; swipe on the row itself, never across the picture.
+# The tool row scrolls; a swipe on the row itself works in both panel positions (below or beside the picture).
 - swipe:
-    start: 90%, 93%
-    end: 10%, 93%
+    from:
+      id: "toolScroll"
+    direction: LEFT
 - tapOn: "Looks|滤镜|濾鏡"
 - assertVisible: "Warm|暖色"
 - assertVisible: "Ohne|None|无|無"
 - tapOn: "Warm|暖色"
-- swipe:
-    from: "Warm|暖色"
-    direction: LEFT
+- repeat:
+    times: 6
+    while:
+      notVisible: "Importieren|Import|导入|匯入"
+    commands:
+      - swipe:
+          from:
+            id: "looksScroll"
+          direction: LEFT
 - assertVisible: "Importieren|Import|导入|匯入"
 - tapOn: "Heilen|Heal|修复|修復"
 - swipe:

@@ -710,6 +710,7 @@ class ImageEditorFragment : Fragment() {
         renderedLookSignature = signature
         binding.specialControl.removeAllViews()
         val scroll = HorizontalScrollView(requireContext()).apply {
+            id = R.id.looksScroll
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
             // Four tiles can fill a phone exactly; the fade shows that Import waits further right.
