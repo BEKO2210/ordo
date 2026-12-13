@@ -16,7 +16,7 @@ name: Image editor saves light, heal and built-in look adjustments, marks the vi
       - tapOn:
           id: "plus"
 - tapOn: "Bereich|Local|局部"
-- tapOn: "Bereich hinzufügen|Add local adjustment|添加局部调整|新增局部調整"
+# With no area yet, the panel offers the three mask types directly.
 - tapOn: "Verlauf rund|Radial gradient|径向渐变|放射漸層"
 - tapOn: "Belichtung|Exposure|曝光"
 - repeat:
@@ -24,7 +24,6 @@ name: Image editor saves light, heal and built-in look adjustments, marks the vi
     commands:
       - tapOn:
           id: "plus"
-# The tool row scrolls on phones; swipe on the row itself, never across the picture.
 # The tool row scrolls; a swipe on the row itself works in both panel positions (below or beside the picture).
 - swipe:
     from:
