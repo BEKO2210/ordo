@@ -122,6 +122,9 @@ class EffectOperationsTest {
         val json = recipe.toJson()
         assertEquals(recipe, EditRecipe.parse(json).recipe)
         assertEquals(json, EditRecipe.parse(json).recipe.toJson())
+        assertThrows(IllegalArgumentException::class.java) {
+            EditRecipe.parse("""{"version":1,"operations":[{"type":"sharpen","amount":0.5},{"type":"sharpen","amount":0.5}]}""")
+        }
         listOf(
             """{"type":"tone","highlights":1.5,"shadows":0,"whites":0,"blacks":0}""",
             """{"type":"vignette","amount":0.5,"midpoint":2,"feather":0.5}""",

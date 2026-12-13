@@ -221,6 +221,8 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
     }
 }
 
+    // Sharpening reads nine upstream pixels per output pixel; chained copies would multiply that work.
+    require(operations.count { it is SharpenOperation } <= 1) { "Edit recipe has more than one sharpen step" }
     fun unit(value: Float, name: String) = require(value.isFinite() && value in -1f..1f) { "$name out of range" }
     operations.forEach { operation ->
         when (operation) {
