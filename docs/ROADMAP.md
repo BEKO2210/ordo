@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓▓░░░ 14/31`
+Fortschritt: `▓▓░░░ 17/31`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -45,14 +45,14 @@ Issues:
 - [\#356 Bilder editor: layers with opacity](https://github.com/BEKO2210/ordo/issues/356) · offen · `enhancement`
 - [\#359 Bilder: measure the batch paste/export with 500 pictures](https://github.com/BEKO2210/ordo/issues/359) · offen · `enhancement`
 - [\#365 Bilder editor: calm, compact panels \(icon actions, area pins\)](https://github.com/BEKO2210/ordo/issues/365) · geschlossen
-- [\#366 Bilder editor: highlights, shadows, whites and blacks](https://github.com/BEKO2210/ordo/issues/366) · offen
-- [\#367 Bilder editor: vignette, grain and sharpening](https://github.com/BEKO2210/ordo/issues/367) · offen
+- [\#366 Bilder editor: highlights, shadows, whites and blacks](https://github.com/BEKO2210/ordo/issues/366) · geschlossen
+- [\#367 Bilder editor: vignette, grain and sharpening](https://github.com/BEKO2210/ordo/issues/367) · geschlossen
 - [\#368 Bilder editor: clarity, texture and dehaze](https://github.com/BEKO2210/ordo/issues/368) · offen
 - [\#369 Bilder editor: live histogram with clipping warning](https://github.com/BEKO2210/ordo/issues/369) · offen
 - [\#370 Bilder editor: one\-tap Auto](https://github.com/BEKO2210/ordo/issues/370) · offen
 - [\#371 Bilder editor: save own Looks from the current edit](https://github.com/BEKO2210/ordo/issues/371) · offen
 - [\#372 Bilder editor: colour grading for shadows, midtones and highlights](https://github.com/BEKO2210/ordo/issues/372) · offen
-- [\#373 Bilder editor: distinct tool icons](https://github.com/BEKO2210/ordo/issues/373) · offen
+- [\#373 Bilder editor: distinct tool icons](https://github.com/BEKO2210/ordo/issues/373) · geschlossen
 - [\#374 Bilder editor: noise reduction](https://github.com/BEKO2210/ordo/issues/374) · offen
 - [\#375 Bilder export: format, size and metadata choices](https://github.com/BEKO2210/ordo/issues/375) · offen
 - [\#378 Betrachter: Glas\-Aktionsleiste unten mit Bearbeiten, Teilen, Löschen](https://github.com/BEKO2210/ordo/issues/378) · geschlossen · `enhancement`
@@ -203,6 +203,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#383 feat: Lichter/Schatten/Weiß/Schwarz, Effekte, Skala per Touch, schnelle Vorschau \(\#366, \#367, \#373\)](https://github.com/BEKO2210/ordo/pull/383)
 - [\#382 feat: Glas\-Leisten im Bildbetrachter mit Teilen, Bearbeiten, Löschen](https://github.com/BEKO2210/ordo/pull/382)
 - [\#381 feat: ruhige, kompakte Bedienfelder im Bildeditor \(\#365\)](https://github.com/BEKO2210/ordo/pull/381)
 - [\#380 fix: Beschriftung des gewählten Galerie\-Tabs war unsichtbar](https://github.com/BEKO2210/ordo/pull/380)
