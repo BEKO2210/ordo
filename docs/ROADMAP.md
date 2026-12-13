@@ -220,6 +220,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#396 fix: Feinschliff Bildeditor, Betrachter und Tablet\-Seitenpanel nach Sichtprüfung](https://github.com/BEKO2210/ordo/pull/396)
 - [\#392 fix: „Zuletzt“ öffnet Messenger\-Bilder und erreicht Anfang und Ende der Reihe](https://github.com/BEKO2210/ordo/pull/392)
 - [\#384 feat: „Ordo Bilder“ als eigene App auf dem Startbildschirm \(\#379\)](https://github.com/BEKO2210/ordo/pull/384)
 - [\#383 feat: Lichter/Schatten/Weiß/Schwarz, Effekte, Skala per Touch, schnelle Vorschau \(\#366, \#367, \#373\)](https://github.com/BEKO2210/ordo/pull/383)
