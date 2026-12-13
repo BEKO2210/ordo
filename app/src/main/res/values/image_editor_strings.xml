@@ -36,6 +36,7 @@
     <string name="image_editor_flip">Flip</string>
     <string name="image_editor_free">Free</string>
     <string name="image_editor_original">Original</string>
+    <string name="image_editor_compare">Before and after</string>
     <string name="image_editor_edited">Edited</string>
     <string name="image_editor_undo">Undo</string>
     <string name="image_editor_redo">Redo</string>
