@@ -290,12 +290,20 @@ class ImageEditorFragment : Fragment() {
         binding.specialControl.removeAllViews()
         binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
         binding.rulerRow.isVisible = true
-        binding.ruler.isVisible = false
+        binding.ruler.isVisible = true
         adjustment = Adjustment.BRUSH_SIZE
         binding.ruler.minimum = .01f
         binding.ruler.maximum = MAX_HEAL_SIZE
         binding.ruler.step = .01f
+        binding.ruler.neutral = healBrushSize
+        binding.ruler.valueLabel = { formatValue(it) }
+        binding.ruler.contentDescription = getString(R.string.image_editor_brush_size)
         binding.ruler.value = healBrushSize
+        binding.ruler.onValueChanged = { value, _ ->
+            healBrushSize = value.coerceIn(.01f, MAX_HEAL_SIZE)
+            localOverlay.brushSize = healBrushSize
+            updateValueText()
+        }
         binding.minus.contentDescription = getString(
             R.string.image_editor_decrease, getString(R.string.image_editor_brush_size)
         )

@@ -19,7 +19,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import me.zhanghai.android.files.util.getColorByAttr
 
-/** A deliberate fixed-mark value ruler. Dragging is enabled only after a 250 ms hold. */
+/** A fixed-mark value ruler: a horizontal drag scrolls the scale under the mark, −/+ step it finely. */
 class ValueRulerView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : View(context, attrs) {
@@ -49,18 +49,11 @@ class ValueRulerView @JvmOverloads constructor(
     }
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private var downX = 0f
+    private var downY = 0f
     private var lastX = 0f
-    private var downTime = 0L
     private var active = false
-    private var movedBeforeHold = false
+    private var releasedToParent = false
     private var lastTap = 0L
-    private val activate = Runnable {
-        if (!movedBeforeHold && isPressed) {
-            active = true
-            performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-            onValueChanged?.invoke(value, true)
-        }
-    }
 
     init {
         minimumHeight = (64 * resources.displayMetrics.density).roundToInt()
@@ -99,22 +92,31 @@ class ValueRulerView @JvmOverloads constructor(
                 parent.requestDisallowInterceptTouchEvent(false)
                 isPressed = true
                 active = false
-                movedBeforeHold = false
+                releasedToParent = false
                 downX = event.x
+                downY = event.y
                 lastX = event.x
-                downTime = event.eventTime
-                postDelayed(activate, RULER_HOLD_MILLIS)
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
-                if (!active && abs(event.x - downX) > slop) {
-                    movedBeforeHold = true
-                    removeCallbacks(activate)
-                    isPressed = false
-                    return false
+                if (releasedToParent) return false
+                if (!active) {
+                    val dx = abs(event.x - downX)
+                    val dy = abs(event.y - downY)
+                    // Axis lock: a mostly vertical move is the panel scrolling, a horizontal one drags the scale.
+                    if (dy > slop && dy > dx) {
+                        releasedToParent = true
+                        isPressed = false
+                        return false
+                    }
+                    if (dx > slop) {
+                        active = true
+                        lastX = event.x
+                        parent.requestDisallowInterceptTouchEvent(true)
+                        performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                    }
                 }
                 if (active) {
-                    parent.requestDisallowInterceptTouchEvent(true)
                     val deltaSteps = ((lastX - event.x) / (12f * resources.displayMetrics.density)).roundToInt()
                     if (deltaSteps != 0) {
                         val old = value
@@ -129,12 +131,11 @@ class ValueRulerView @JvmOverloads constructor(
                 return active
             }
             MotionEvent.ACTION_UP -> {
-                removeCallbacks(activate)
                 val wasActive = active
                 active = false
                 isPressed = false
                 if (wasActive) onValueChanged?.invoke(value, true)
-                else if (!movedBeforeHold) {
+                else if (!releasedToParent) {
                     if (event.eventTime - lastTap <= ViewConfiguration.getDoubleTapTimeout()) {
                         value = neutral
                         onValueChanged?.invoke(value, true)
@@ -145,7 +146,6 @@ class ValueRulerView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
-                removeCallbacks(activate)
                 if (active) onValueChanged?.invoke(value, true)
                 active = false
                 isPressed = false
