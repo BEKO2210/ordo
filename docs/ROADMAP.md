@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓░░░░ 12/31`
+Fortschritt: `▓▓░░░ 13/31`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -44,7 +44,7 @@ Issues:
 - [\#355 Bilder editor: healing and removing small spots](https://github.com/BEKO2210/ordo/issues/355) · geschlossen · `enhancement`
 - [\#356 Bilder editor: layers with opacity](https://github.com/BEKO2210/ordo/issues/356) · offen · `enhancement`
 - [\#359 Bilder: measure the batch paste/export with 500 pictures](https://github.com/BEKO2210/ordo/issues/359) · offen · `enhancement`
-- [\#365 Bilder editor: calm, compact panels \(icon actions, area pins\)](https://github.com/BEKO2210/ordo/issues/365) · offen
+- [\#365 Bilder editor: calm, compact panels \(icon actions, area pins\)](https://github.com/BEKO2210/ordo/issues/365) · geschlossen
 - [\#366 Bilder editor: highlights, shadows, whites and blacks](https://github.com/BEKO2210/ordo/issues/366) · offen
 - [\#367 Bilder editor: vignette, grain and sharpening](https://github.com/BEKO2210/ordo/issues/367) · offen
 - [\#368 Bilder editor: clarity, texture and dehaze](https://github.com/BEKO2210/ordo/issues/368) · offen
