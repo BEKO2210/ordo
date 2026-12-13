@@ -1485,6 +1485,15 @@ class ImageEditorFragment : Fragment() {
             }
         }
         if (tool == Tool.HEAL) syncHealOverlay()
+        // Undo, redo and reset change the recipe under a global ruler: follow it, or the next −/+ starts from the old
+        // value. While dragging, the recipe already equals the ruler, so nothing moves.
+        if (tool != Tool.LOCAL && tool != Tool.HEAL && binding.rulerRow.isVisible) {
+            val value = currentValue(adjustment)
+            if (kotlin.math.abs(binding.ruler.value - value) > binding.ruler.step / 2) {
+                binding.ruler.value = value
+                updateValueText()
+            }
+        }
         if (state.error) showToast(R.string.image_editor_error)
         if (state.exportProgress != null) showExportProgress(state.exportProgress) else exportDialog?.dismiss().also { exportDialog = null }
         state.exportedFile?.let { showExported(it) }
