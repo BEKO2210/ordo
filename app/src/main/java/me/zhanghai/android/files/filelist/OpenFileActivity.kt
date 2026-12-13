@@ -89,16 +89,24 @@ class OpenFileActivity : AppActivity() {
     }
 
     // This activity is exported for home-screen shortcuts, so any app can call it: only files on shared
-    // storage and Android/media (never Ordo's own data, Android/data, Android/obb or the trash), and the viewer only
-    // gets to read.
+    // storage (never Ordo's own data, Android/data, Android/obb or the trash; Android/media only for Ordo's own
+    // starts), and the viewer only gets to read.
     private fun canonicalSharedFile(path: Path): String? {
         if (path.isArchivePath || !path.isLinuxPath) {
             return null
         }
-        return sharedFileCanonical(path.toString()) { Trash.isViewable(it) }
+        // Android/media only for Ordo's own screens (Recent, lists): another app must not make Ordo hand out a
+        // messenger's files; openFile then keeps such a file inside Ordo's own viewers.
+        return sharedFileCanonical(path.toString()) { Trash.rootOf(it) != null || isOwnStart && Trash.isSharedMedia(it) }
     }
 
     private fun openFile(path: Path, mimeType: MimeType) {
+        if (Trash.isSharedMedia(path.toString()) &&
+            !(mimeType.isImage || mimeType.isVideo || mimeType.isPlayableAudio)) {
+            // Only pictures, videos and audio from Android/media, and only in Ordo's viewers: no grant leaves the app.
+            showToast(R.string.file_open_unavailable)
+            return
+        }
         if (mimeType.isApk) {
             openApk(path)
             return
