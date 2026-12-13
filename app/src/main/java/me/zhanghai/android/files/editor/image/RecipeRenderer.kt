@@ -1005,18 +1005,21 @@ private class GrainNode(private val previous: Node, private val operation: Grain
     }
 }
 
+private const val SHARPEN_CACHED_ROWS = 4
+
 private class SharpenNode(private val previous: Node, private val operation: SharpenOperation) : Node {
     override val size = previous.size
-    // The renderer walks the picture row by row, so three cached rows of the previous node serve the whole 3×3
-    // neighbourhood; without them every upstream node would run ten times per pixel.
-    private val rows = Array(3) { FloatArray(size.width * 4) }
-    private val rowIndex = IntArray(3) { Int.MIN_VALUE }
+    // The renderer walks the picture row by row, so a few cached rows of the previous node serve the whole 3×3
+    // neighbourhood; without them every upstream node would run ten times per pixel. Four rows, not three: a
+    // bilinear reader behind this node alternates between two centre rows, which touch four rows together.
+    private val rows = Array(SHARPEN_CACHED_ROWS) { FloatArray(size.width * 4) }
+    private val rowIndex = IntArray(SHARPEN_CACHED_ROWS) { Int.MIN_VALUE }
     private val pixel = FloatArray(4)
     private val sourcePixel = FloatArray(4)
     private val neighbour = FloatArray(4)
 
     private fun row(y: Int): FloatArray {
-        val slot = y % 3
+        val slot = y % SHARPEN_CACHED_ROWS
         if (rowIndex[slot] != y) {
             val row = rows[slot]
             for (x in 0 until size.width) {

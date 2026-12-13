@@ -8,6 +8,7 @@ package me.zhanghai.android.files.editor.image
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.SystemClock
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -296,23 +297,44 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             val naturalSize = RecipeRenderer.outputSize(
                 ImageSize(sourcePreview.width, sourcePreview.height), recipe
             )
-            val size = fitInside(naturalSize.width, naturalSize.height, previewEdge)
-            val bitmap = try {
-                withContext(Dispatchers.Default) {
-                    val renderContext = kotlin.coroutines.coroutineContext
-                    BitmapRecipeRenderer.render(sourcePreview, recipe, ImageSize(size.first, size.second),
-                        shouldCancel = { !renderContext.isActive }, lutResolver = lutStore,
-                        onMissingLut = { mutableUiState.value = mutableUiState.value.copy(unknownOperations = true) })
+            // When the full preview takes longer than a blink, a coarse pass from a small copy of the source shows
+            // every step at once and the full pass follows while the finger rests.
+            if (!immediate && fullPreviewMillis > QUICK_PREVIEW_THRESHOLD_MILLIS) {
+                val small = quickSource
+                val quickSize = RecipeRenderer.outputSize(ImageSize(small.width, small.height), recipe)
+                renderPreview(small, recipe, quickSize.width to quickSize.height)?.let {
+                    mutableUiState.value = snapshot(it, sourcePreview, mutableUiState.value.unknownOperations)
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // Keep the last good preview rather than crash on a step the renderer refuses.
-                e.printStackTrace()
-                return@launch
             }
+            val size = fitInside(naturalSize.width, naturalSize.height, previewEdge)
+            val started = SystemClock.uptimeMillis()
+            val bitmap = renderPreview(sourcePreview, recipe, size) ?: return@launch
+            fullPreviewMillis = SystemClock.uptimeMillis() - started
             mutableUiState.value = snapshot(bitmap, sourcePreview, mutableUiState.value.unknownOperations)
         }
+    }
+
+    private var fullPreviewMillis = Long.MAX_VALUE
+    private var quickSourceFor: Pair<Bitmap, Bitmap>? = null
+    private val quickSource: Bitmap
+        get() = quickSourceFor?.takeIf { it.first === sourcePreview }?.second ?: Bitmap.createScaledBitmap(
+            sourcePreview, maxOf(1, sourcePreview.width / QUICK_PREVIEW_DIVISOR),
+            maxOf(1, sourcePreview.height / QUICK_PREVIEW_DIVISOR), true
+        ).also { quickSourceFor = sourcePreview to it }
+
+    /** Null when the renderer refuses a step; the last good preview stays on screen then. */
+    private suspend fun renderPreview(source: Bitmap, recipe: EditRecipe, size: Pair<Int, Int>): Bitmap? = try {
+        withContext(Dispatchers.Default) {
+            val renderContext = kotlin.coroutines.coroutineContext
+            BitmapRecipeRenderer.render(source, recipe, ImageSize(size.first, size.second),
+                shouldCancel = { !renderContext.isActive }, lutResolver = lutStore,
+                onMissingLut = { mutableUiState.value = mutableUiState.value.copy(unknownOperations = true) })
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        e.printStackTrace()
+        null
     }
 
     private fun snapshot(
@@ -356,5 +378,7 @@ private fun File.readHeader(): ByteArray = inputStream().buffered().use { input 
 
 private const val EXPORT_EDGE_CAP = 4096
 private const val PREVIEW_DEBOUNCE_MILLIS = 30L
+private const val QUICK_PREVIEW_DIVISOR = 3
+private const val QUICK_PREVIEW_THRESHOLD_MILLIS = 120L
 private const val LOOK_PREVIEW_DEBOUNCE_MILLIS = 150L
 private const val LOOK_PREVIEW_EDGE = 96
