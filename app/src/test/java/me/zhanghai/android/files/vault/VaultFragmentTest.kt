@@ -198,6 +198,19 @@ class VaultFragmentTest {
         assertTrue(entry.id !in viewModel.selectedIds)
     }
 
+    // Rotating the phone stops and restarts the screen: the vault must stay unlocked and keep listing its files.
+    @Test
+    fun rotationKeepsTheVaultUnlockedAndListed() {
+        add("a.txt", 1)
+        launch()
+        unlock(1)
+        controller.recreate()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(true, viewModel.isUnlocked.value)
+        assertEquals(1, viewModel.items.value?.size)
+        assertFalse(isShown(R.id.lockedView))
+    }
+
     @Test
     fun deleteAsksAndThenRemovesOnlyTheSelectedFiles() {
         add("kept.txt", 1)
