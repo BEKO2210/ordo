@@ -59,6 +59,7 @@ import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
+import me.zhanghai.android.files.ui.applyPillColors
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
@@ -120,6 +121,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         if (albumKey == null) {
             binding.tabs.addTab(binding.tabs.newTab().setText(R.string.gallery_timeline))
             binding.tabs.addTab(binding.tabs.newTab().setText(R.string.gallery_albums))
+            binding.tabs.applyPillColors()
             binding.tabs.getTabAt(viewModel.tabPosition)?.select()
             binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
                 override fun onTabSelected(tab: TabLayout.Tab) {
