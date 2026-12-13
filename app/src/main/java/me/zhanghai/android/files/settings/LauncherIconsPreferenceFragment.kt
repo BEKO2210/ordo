@@ -100,7 +100,9 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
         preferenceScreen.findPreference<LauncherIconsHeaderPreference>(KEY_HEADER)?.show(
             colorRows.map {
                 val color = LauncherIcons.chosenColor(context, it.prefix)
-                LauncherIconsHeaderPreference.Icon(it.prefix, it.title.toString(), color)
+                val enabled = it.prefix == IconAliases.HOME ||
+                    BuiltInApp.available.any { app -> app.aliasPrefix == it.prefix && LauncherIcons.isEnabled(context, app) }
+                LauncherIconsHeaderPreference.Icon(it.prefix, it.title.toString(), color, enabled)
             }
         )
         BuiltInApp.available.forEach { app ->

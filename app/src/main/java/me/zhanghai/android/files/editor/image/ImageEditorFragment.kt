@@ -374,22 +374,17 @@ class ImageEditorFragment : Fragment() {
             }, LinearLayout.LayoutParams(dp(48), dp(48)))
         }
         if (locals.isEmpty()) {
-            // Nothing to pin yet: one labelled button in the middle says what the tool is for.
+            // Nothing to pin yet: the three mask types stand in the middle, one tap each.
             contextRow.gravity = Gravity.CENTER
-            contextRow.addView(MaterialButton(requireContext()).apply {
-                text = getString(R.string.image_editor_add_local)
-                icon = AppCompatResources.getDrawable(requireContext(), R.drawable.image_editor_add_icon_24dp)
-                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-                backgroundTintList = ColorStateList.valueOf(themedColor(
-                    com.google.android.material.R.attr.colorSecondaryContainer, android.R.attr.colorBackground
-                ))
-                val onContainer = themedColor(
-                    com.google.android.material.R.attr.colorOnSecondaryContainer, android.R.attr.textColorPrimary
-                )
-                setTextColor(onContainer)
-                iconTint = ColorStateList.valueOf(onContainer)
-                setOnClickListener { showAddLocalMenu(this) }
-            })
+            listOf(
+                Triple(MENU_LINEAR, R.string.image_editor_linear_gradient, R.drawable.image_editor_gradient_icon_24dp),
+                Triple(MENU_RADIAL, R.string.image_editor_radial_gradient, R.drawable.image_editor_radial_icon_24dp),
+                Triple(MENU_BRUSH, R.string.image_editor_brush, R.drawable.image_editor_brush_icon_24dp)
+            ).forEach { (kind, label, icon) ->
+                contextRow.addView(maskTypeButton(kind, label, icon), LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { marginStart = dp(4); marginEnd = dp(4) })
+            }
         } else {
             val addButton = iconButton(
                 R.drawable.image_editor_add_icon_24dp, R.string.image_editor_add_local, outlined = true
@@ -481,10 +476,11 @@ class ImageEditorFragment : Fragment() {
         ).apply {
             text = number.toString()
             isAllCaps = false
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
             icon = AppCompatResources.getDrawable(requireContext(), localMaskIcon(mask))
             iconSize = dp(18)
-            iconPadding = 0
+            iconPadding = dp(2)
             iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
             insetTop = dp(4)
             insetBottom = dp(4)
@@ -528,22 +524,38 @@ class ImageEditorFragment : Fragment() {
                 .setIcon(R.drawable.image_editor_brush_icon_24dp)
             setForceShowIcon(true)
             setOnMenuItemClickListener { item ->
-                val mask = when (item.itemId) {
-                    MENU_LINEAR -> LinearGradientMask(MaskPoint(.25f, .5f), MaskPoint(.75f, .5f))
-                    MENU_RADIAL -> RadialGradientMask(
-                        MaskPoint(.5f, .5f), .35f, .35f, feather = .5f
-                    )
-                    MENU_BRUSH -> BrushMask()
-                    else -> return@setOnMenuItemClickListener false
-                }
-                selectedLocalIndex = model.addLocal(LocalAdjustmentOperation(
-                    mask, listOf(ExposureOperation(0f))
-                ))
-                showLocalControls()
+                if (item.itemId !in MENU_LINEAR..MENU_BRUSH) return@setOnMenuItemClickListener false
+                addLocal(item.itemId)
                 true
             }
             show()
         }
+    }
+
+    private fun addLocal(kind: Int) {
+        val mask = when (kind) {
+            MENU_LINEAR -> LinearGradientMask(MaskPoint(.25f, .5f), MaskPoint(.75f, .5f))
+            MENU_RADIAL -> RadialGradientMask(MaskPoint(.5f, .5f), .35f, .35f, feather = .5f)
+            else -> BrushMask()
+        }
+        selectedLocalIndex = model.addLocal(LocalAdjustmentOperation(mask, listOf(ExposureOperation(0f))))
+        showLocalControls()
+    }
+
+    /** One labelled tonal button per mask type; the empty area state offers them directly. */
+    private fun maskTypeButton(kind: Int, labelRes: Int, iconRes: Int) = MaterialButton(requireContext()).apply {
+        text = getString(labelRes)
+        icon = AppCompatResources.getDrawable(requireContext(), iconRes)
+        iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+        backgroundTintList = ColorStateList.valueOf(themedColor(
+            com.google.android.material.R.attr.colorSecondaryContainer, android.R.attr.colorBackground
+        ))
+        val onContainer = themedColor(
+            com.google.android.material.R.attr.colorOnSecondaryContainer, android.R.attr.textColorPrimary
+        )
+        setTextColor(onContainer)
+        iconTint = ColorStateList.valueOf(onContainer)
+        setOnClickListener { addLocal(kind) }
     }
 
     private fun showLocalOptions(anchor: View, index: Int, local: LocalAdjustmentOperation) {
@@ -1156,6 +1168,10 @@ class ImageEditorFragment : Fragment() {
         val value = formatValue(binding.ruler.value)
         binding.valueText.text = getString(R.string.image_editor_value, getString(adjustment.label), value)
         binding.ruler.stateDescription = value
+        // At an end of the range the step button in that direction rests.
+        val halfStep = binding.ruler.step / 2f
+        binding.minus.isEnabled = binding.ruler.isEnabled && binding.ruler.value > binding.ruler.minimum + halfStep
+        binding.plus.isEnabled = binding.ruler.isEnabled && binding.ruler.value < binding.ruler.maximum - halfStep
     }
 
     private fun formatValue(value: Float) = when (adjustment) {

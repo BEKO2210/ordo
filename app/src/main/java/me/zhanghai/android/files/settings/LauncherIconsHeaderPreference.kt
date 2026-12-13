@@ -30,7 +30,7 @@ class LauncherIconsHeaderPreference @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : Preference(context, attrs) {
-    data class Icon(val prefix: String, val label: String, val color: IconColor)
+    data class Icon(val prefix: String, val label: String, val color: IconColor, val enabled: Boolean = true)
 
     private var icons = emptyList<Icon>()
     private var boundViews = emptyList<ImageView>()
@@ -88,6 +88,8 @@ class LauncherIconsHeaderPreference @JvmOverloads constructor(
             val image = ImageView(context).apply {
                 layoutParams = LinearLayout.LayoutParams(size, size)
                 setImageDrawable(LauncherIcons.icon(context, icon.prefix, icon.color))
+                // An icon that is switched off is not on the home screen yet: shown faint.
+                alpha = if (icon.enabled) 1f else .38f
             }
             val label = TextView(context).apply {
                 text = icon.label

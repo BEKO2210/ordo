@@ -64,7 +64,8 @@
         </LinearLayout>
         <HorizontalScrollView android:id="@+id/toolScroll" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:scrollbars="none" android:fillViewport="true"
-            android:paddingTop="8dp">
+            android:paddingTop="8dp"
+            android:requiresFadingEdge="horizontal" android:fadingEdgeLength="16dp">
             <LinearLayout android:id="@+id/toolRow" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:orientation="horizontal"
                 android:paddingStart="8dp" android:paddingEnd="8dp" />

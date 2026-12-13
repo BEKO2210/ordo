@@ -7,6 +7,7 @@ package me.zhanghai.android.files.viewer.image
 
 import android.content.Intent
 import android.graphics.Outline
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.LayoutInflater
@@ -19,6 +20,7 @@ import android.view.ViewOutlineProvider
 import android.view.ViewTreeObserver
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -32,8 +34,6 @@ import androidx.fragment.app.viewModels
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.widget.ViewPager2
-import java.io.File
-import java8.nio.file.Path
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
@@ -76,6 +76,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
+import java.io.File
+import java8.nio.file.Path
 
 class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private val editImage = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -428,6 +430,13 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             }
         }
         binding.bottomBar.clipToOutline = true
+        // A hairline keeps the pill legible over dark picture areas.
+        binding.bottomBar.foreground = GradientDrawable().apply {
+            cornerRadius = radius
+            setStroke(resources.getDimensionPixelSize(R.dimen.image_viewer_bar_stroke), ColorUtils.setAlphaComponent(
+                requireContext().getColorByAttr(com.google.android.material.R.attr.colorOutlineVariant), 0x66
+            ))
+        }
         binding.editButton.setOnClickListener {
             editImage.launch(ImageEditorActivity.createIntent(requireContext(), currentPath))
         }
