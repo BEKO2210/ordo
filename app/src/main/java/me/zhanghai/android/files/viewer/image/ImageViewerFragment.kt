@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.image
 
 import android.content.Intent
+import android.graphics.Outline
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.LayoutInflater
@@ -14,22 +15,59 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.view.ViewTreeObserver
-import java.io.File
-import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnPreDraw
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.widget.ViewPager2
+import java.io.File
 import java8.nio.file.Path
+import me.zhanghai.android.files.BuildConfig
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
+import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.EditRecipeClipboard
+import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ImageEditorActivity
+import me.zhanghai.android.files.editor.image.ImageRecipeChanges
+import me.zhanghai.android.files.editor.image.showRecipePasteDialog
+import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filejob.RecipeBatchTarget
+import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.ui.DepthPageTransformer
+import me.zhanghai.android.files.ui.setGlassAmount
+import me.zhanghai.android.files.ui.setUpGlass
+import me.zhanghai.android.files.util.ParcelableArgs
+import me.zhanghai.android.files.util.ParcelableListParceler
+import me.zhanghai.android.files.util.ParcelableState
+import me.zhanghai.android.files.util.args
+import me.zhanghai.android.files.util.createSendImageIntent
+import me.zhanghai.android.files.util.extraPathList
+import me.zhanghai.android.files.util.finish
+import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.util.getStateOrNull
+import me.zhanghai.android.files.util.mediumAnimTime
+import me.zhanghai.android.files.util.putState
+import me.zhanghai.android.files.util.showToast
+import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.util.withChooser
+import me.zhanghai.android.files.vault.VaultProvider
+import me.zhanghai.android.files.viewer.trashFailedDialog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -38,37 +76,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
-import me.zhanghai.android.files.BuildConfig
-import me.zhanghai.android.files.R
-import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
-import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.file.fileProviderUri
-import me.zhanghai.android.files.filejob.RecipeBatchTarget
-import me.zhanghai.android.files.filejob.FileJobService
-import me.zhanghai.android.files.provider.archive.isArchivePath
-import me.zhanghai.android.files.provider.linux.isLinuxPath
-import me.zhanghai.android.files.editor.image.ImageEditorActivity
-import me.zhanghai.android.files.editor.image.EditRecipe
-import me.zhanghai.android.files.editor.image.EditRecipeClipboard
-import me.zhanghai.android.files.editor.image.EditRecipeStore
-import me.zhanghai.android.files.editor.image.ImageRecipeChanges
-import me.zhanghai.android.files.editor.image.showRecipePasteDialog
-import me.zhanghai.android.files.ui.DepthPageTransformer
-import me.zhanghai.android.files.util.ParcelableArgs
-import me.zhanghai.android.files.util.ParcelableListParceler
-import me.zhanghai.android.files.util.ParcelableState
-import me.zhanghai.android.files.util.args
-import me.zhanghai.android.files.util.createSendImageIntent
-import me.zhanghai.android.files.util.extraPathList
-import me.zhanghai.android.files.util.finish
-import me.zhanghai.android.files.util.getStateOrNull
-import me.zhanghai.android.files.util.mediumAnimTime
-import me.zhanghai.android.files.util.putState
-import me.zhanghai.android.files.util.showToast
-import me.zhanghai.android.files.viewer.trashFailedDialog
-import me.zhanghai.android.files.util.startActivitySafe
-import me.zhanghai.android.files.util.withChooser
-import me.zhanghai.android.files.vault.VaultProvider
 
 class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private val editImage = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -147,6 +154,12 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             binding.appBarLayout.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            val margin = resources.getDimensionPixelSize(R.dimen.image_viewer_bar_margin)
+            binding.bottomBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                leftMargin = margin + bars.left
+                rightMargin = margin + bars.right
+                bottomMargin = margin + bars.bottom
+            }
             // The status bar alone: on API 24-29 systemBars() includes the caption bar, which never counts as visible.
             val visible = insets.isVisible(WindowInsetsCompat.Type.statusBars())
             if (systemBarsVisible != visible) {
@@ -157,11 +170,18 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                     .setDuration(mediumAnimTime.toLong())
                     .setInterpolator(FastOutSlowInInterpolator())
                     .start()
+                binding.bottomBar.animate()
+                    .alpha(if (visible) 1f else 0f)
+                    .translationY(if (visible) 0f else (binding.root.height - binding.bottomBar.top).toFloat())
+                    .setDuration(mediumAnimTime.toLong())
+                    .setInterpolator(FastOutSlowInInterpolator())
+                    .start()
             }
             insets
         }
         ViewCompat.requestApplyInsets(binding.root)
         insetsController.show(WindowInsetsCompat.Type.systemBars())
+        setUpGlassBars()
         adapter = ImageViewerAdapter(
             viewLifecycleOwner,
             listener = {
@@ -189,6 +209,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
                     updateTitle()
+                    updateBottomBar()
                     setDisplayedImageHasGainmap(this@ImageViewerFragment.adapter.hasGainmap(paths[position]))
                     loadCurrentRecipe()
                 }
@@ -384,11 +405,45 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             binding.viewPager.currentItem = paths.lastIndex
         }
         updateTitle()
+        updateBottomBar()
         loadCurrentRecipe()
         setDisplayedImageHasGainmap(adapter.hasGainmap(currentPath))
         // Work around blank screen due to ViewPager2.PageTransformer not being called (and thus the
         // next item keeps its 0 alpha) when we have offscreenPageLimit = 1.
         binding.viewPager.doOnPreDraw { binding.viewPager.requestTransform() }
+    }
+
+    /** Both bars are glass over the picture; the bottom bar carries the actions the overflow also offers. */
+    private fun setUpGlassBars() {
+        val barColor = requireContext().getColorByAttr(com.google.android.material.R.attr.colorSurface)
+        val activity = requireActivity()
+        binding.appBarLayout.setUpGlass(binding.blurTarget, barColor, activity)
+        binding.appBarLayout.setGlassAmount(barColor, 1f)
+        binding.bottomBar.setUpGlass(binding.blurTarget, barColor, activity)
+        binding.bottomBar.setGlassAmount(barColor, 1f)
+        val radius = resources.getDimension(R.dimen.image_viewer_bar_corner)
+        binding.bottomBar.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, radius)
+            }
+        }
+        binding.bottomBar.clipToOutline = true
+        binding.editButton.setOnClickListener {
+            editImage.launch(ImageEditorActivity.createIntent(requireContext(), currentPath))
+        }
+        binding.shareButton.setOnClickListener { share() }
+        binding.deleteButton.setOnClickListener { confirmDelete() }
+        updateBottomBar()
+    }
+
+    private fun updateBottomBar() {
+        if (!::paths.isInitialized || paths.isEmpty() || view == null) return
+        // A Tresor image is not deleted or shared from here, see onCreateOptionsMenu.
+        val inVault = argsPaths.any { VaultProvider.isVault(it) }
+        binding.shareButton.isVisible = !inVault
+        binding.deleteButton.isVisible = !inVault
+        binding.editButton.isVisible = currentPath.isLinuxPath && !currentPath.isArchivePath
+        binding.bottomBar.isVisible = binding.shareButton.isVisible || binding.editButton.isVisible
     }
 
     private fun updateTitle() {

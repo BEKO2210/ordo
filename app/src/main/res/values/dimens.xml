@@ -127,4 +127,6 @@
     <dimen name="music_album_min_width">@dimen/phi_144</dimen>
     <!-- Covers in list rows and the mini player (a 48 dp touch-sized square). -->
     <dimen name="music_row_art_size">48dp</dimen>
+    <dimen name="image_viewer_bar_margin">16dp</dimen>
+    <dimen name="image_viewer_bar_corner">28dp</dimen>
 </resources>
