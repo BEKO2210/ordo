@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.home
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeLayoutTest {
@@ -21,16 +22,18 @@ class HomeLayoutTest {
 
     @Test fun homeCategoryColumns_tabletSteps() {
         assertEquals(3, homeCategoryColumns(600))
-        assertEquals(3, homeCategoryColumns(839))
-        assertEquals(9, homeCategoryColumns(840))
-        assertEquals(9, homeCategoryColumns(924))
-        assertEquals(9, homeCategoryColumns(1480))
+        assertEquals(4, homeCategoryColumns(839))
+        assertEquals(4, homeCategoryColumns(840))
+        assertEquals(5, homeCategoryColumns(924))
+        assertEquals(6, homeCategoryColumns(1480))
     }
 
-    @Test fun homeCategoryColumns_nineTilesAlwaysFullRows() {
-        for (width in listOf(360, 600, 839, 840, 1200)) {
-            val columns = homeCategoryColumns(width)
-            assertEquals(0, HOME_CATEGORY_TILE_COUNT % columns)
+    @Test fun tabletGrids_keepAtLeast148DpForTileContent() {
+        for (width in 600..2000) {
+            for (columns in listOf(homeCategoryColumns(width), homeRecentColumns(width))) {
+                val tileWidth = (width - 2 * 13) / columns - 2 * 8
+                assertTrue("$width dp with $columns columns gives $tileWidth dp", tileWidth >= 148)
+            }
         }
     }
 
@@ -40,8 +43,15 @@ class HomeLayoutTest {
     }
 
     @Test fun homeRecentColumns_widerShowsMoreColumns() {
-        assertEquals(6, homeRecentColumns(600))
-        assertEquals(8, homeRecentColumns(840))
+        assertEquals(3, homeRecentColumns(600))
+        assertEquals(4, homeRecentColumns(840))
+        assertEquals(5, homeRecentColumns(924))
+        assertEquals(8, homeRecentColumns(1480))
+    }
+
+    @Test fun homeRecentNames_useTwoLinesOnlyOnTablets() {
+        assertEquals(1, homeRecentNameLines(599))
+        assertEquals(2, homeRecentNameLines(600))
     }
 
     @Test fun homeRecentGridRows_shortLandscapePhoneIsOneRow() {
@@ -64,15 +74,6 @@ class HomeLayoutTest {
         assertEquals(1, homeStorageColumns(800, 5))
         assertEquals(2, homeStorageColumns(840, 2))
         assertEquals(2, homeStorageColumns(1200, 3))
-    }
-
-    @Test
-    fun narrowTilesShowTheSizeAlone() {
-        // Galaxy Tab S9 Ultra: 924 dp in portrait (92 dp tiles), 1480 dp in landscape (153 dp tiles).
-        assertEquals(true, homeCategoryCompact(924))
-        assertEquals(false, homeCategoryCompact(1480))
-        // Phones keep three wide tiles with count and size.
-        assertEquals(false, homeCategoryCompact(411))
     }
 
     @Test

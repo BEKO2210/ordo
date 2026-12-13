@@ -13,6 +13,13 @@ import org.junit.Test
 
 class TrashTest {
     @Test
+    fun retentionDays_zeroAndInvalidMeanNever() {
+        assertEquals(30, trashRetentionDays("30"))
+        assertNull(trashRetentionDays("0"))
+        assertNull(trashRetentionDays("invalid"))
+    }
+
+    @Test
     fun rootOf_sharedStorage() {
         assertEquals("/storage/emulated/0", Trash.rootOf("/storage/emulated/0/DCIM/a.jpg"))
         assertEquals("/storage/emulated/10", Trash.rootOf("/storage/emulated/10/x"))

@@ -161,6 +161,8 @@ Licht und Kurven zeigen ein Live-Luminanz-/RGB-Histogramm mit zugänglichen Clip
 
 ### Gemacht für Tablets
 
+- Startseite mit gut lesbaren Rastern für Kategorien und zuletzt verwendete Dateien in beiden Ausrichtungen; Dateinamen dürfen zwei Zeilen nutzen
+- Einstellungen und Unterseiten bleiben in einer zentrierten, 840 dp breiten Spalte, statt Zeilen über den ganzen Bildschirm zu ziehen
 - Das Alben-Raster von Ordo Musik bekommt mehr Spalten, je breiter der Bildschirm ist
 - Die Speicheranalyse in zwei Spalten mit Karten, Zeilen nebeneinander
 

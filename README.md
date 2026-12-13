@@ -164,6 +164,8 @@ Light and Curves show a live luminance/RGB histogram with accessible clipping wa
 
 ### Built for tablets
 
+- Home uses readable category and recent-file grids in both orientations; file names can use two lines
+- Settings and their subpages stay in a centered 840 dp column instead of stretching rows across the screen
 - Ordo Music's album grid adds columns as the screen gets wider
 - The storage analysis in two columns of cards, rows side by side
 

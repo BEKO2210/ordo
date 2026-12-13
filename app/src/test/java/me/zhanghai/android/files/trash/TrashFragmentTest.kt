@@ -20,6 +20,7 @@ import io.mockk.unmockkObject
 import java.io.File
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
@@ -120,8 +121,13 @@ class TrashFragmentTest {
 
     @Test
     fun emptyTrashShowsTheEmptyViewAndNoMenuActions() {
+        Settings.TRASH_RETENTION_DAYS.putValue("30")
         launch(0)
         assertTrue(fragment.requireView().findViewById<View>(R.id.emptyView).visibility == View.VISIBLE)
+        assertEquals(
+            activity.getString(R.string.trash_empty_retention_days, 30),
+            fragment.requireView().findViewById<TextView>(R.id.emptyDescription).text.toString()
+        )
         assertFalse(menuItemVisible(R.id.action_select_all))
         assertFalse(menuItemVisible(R.id.action_empty))
         assertEquals(activity.getString(R.string.trash_title), activity.title.toString())

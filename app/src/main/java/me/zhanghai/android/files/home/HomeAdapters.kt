@@ -66,6 +66,13 @@ class RecentFileAdapter(
             notifyDataSetChanged()
         }
 
+    var nameLines = 1
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyDataSetChanged()
+        }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = ViewHolder(
         HomeRecentItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
     )
@@ -110,7 +117,8 @@ class RecentFileAdapter(
                     listener(onSuccess = { _, _ -> scaleType = ImageView.ScaleType.CENTER_CROP })
                 }
             }
-            // One line, cut at the end: the tile is narrow and a name never wraps inside a word.
+            binding.nameText.isSingleLine = nameLines == 1
+            binding.nameText.maxLines = nameLines
             binding.nameText.text = item.name
             binding.root.setOnClickListener { onClick(item) }
             binding.root.setOnLongClickListener {

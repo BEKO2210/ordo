@@ -24,6 +24,9 @@
     <dimen name="dialog_padding_minus_7dp">17dp</dimen>
     <dimen name="dialog_padding_minus_16dp">8dp</dimen>
     <dimen name="navigation_max_width">320dp</dimen>
+    <dimen name="settings_content_max_width">840dp</dimen>
+    <dimen name="trash_empty_content_max_width">360dp</dimen>
+    <dimen name="trash_empty_icon_container_size">96dp</dimen>
     <dimen name="navigation_header_height">172dp</dimen>
     <dimen name="navigation_item_horizontal_padding">@dimen/phi_21</dimen>
     <dimen name="navigation_item_icon_padding">@dimen/phi_8</dimen>

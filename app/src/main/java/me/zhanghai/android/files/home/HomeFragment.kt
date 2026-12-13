@@ -516,6 +516,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         val widthDp = homeWidthDp()
         binding.categoryList.setColumns(homeCategoryColumns(widthDp))
         val recentColumns = homeRecentColumns(widthDp)
+        recentAdapter.nameLines = homeRecentNameLines(widthDp)
         if (recentAdapter.columns != recentColumns) {
             recentAdapter.columns = recentColumns
             if (!recentAdapter.isRow) {
@@ -565,12 +566,9 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     private fun createTiles(state: HomeState): List<HomeTile> {
         val context = requireContext()
-        val compact = homeCategoryCompact(homeWidthDp())
         fun summary(count: Int, size: Long): String {
             val sizeText = size.asFileSize().formatHumanReadable(context)
-            return if (compact) sizeText else {
-                context.getQuantityString(R.plurals.home_category_summary, count, count, sizeText)
-            }
+            return context.getQuantityString(R.plurals.home_category_summary, count, count, sizeText)
         }
         val hidden = Settings.HOME_HIDDEN_TILES.valueCompat
         val categoryTiles = state.categories.filter { it.category.name !in hidden }.map { summary ->

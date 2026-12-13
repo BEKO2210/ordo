@@ -59,15 +59,10 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // Room after the last row, on top of the navigation bar inset the list already gets as padding. On wide
-        // windows the page is one centred column of at most 610 dp (phi_content_max), like Ordo's other content.
+        // Room after the last row, on top of the navigation bar inset the list already gets as padding.
         val end = resources.getDimensionPixelSize(R.dimen.space_section)
-        val maxWidth = resources.getDimensionPixelSize(R.dimen.phi_content_max)
         listView.addItemDecoration(object : RecyclerView.ItemDecoration() {
             override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
-                val side = ((parent.width - maxWidth) / 2).coerceAtLeast(0)
-                outRect.left = side
-                outRect.right = side
                 if (parent.getChildAdapterPosition(view) == state.itemCount - 1) outRect.bottom = end
             }
         })

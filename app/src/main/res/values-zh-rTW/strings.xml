@@ -834,6 +834,8 @@
     <string name="navigation_trash">資源回收筒</string>
     <string name="trash_title">資源回收筒</string>
     <string name="trash_empty">資源回收筒為空</string>
+    <string name="trash_empty_retention_days">已刪除的檔案會在此保留 %1$d 天，之後將被永久移除。</string>
+    <string name="trash_empty_retention_never">已刪除的檔案會保留在此，直到你清空資源回收筒。</string>
     <string name="trash_selected_format">已選擇 %1$d 項</string>
     <string name="trash_item_description_format">刪除於 %1$s · %2$s\n來自 %3$s</string>
     <string name="trash_restore_action">還原</string>

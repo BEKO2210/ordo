@@ -834,6 +834,8 @@
     <string name="navigation_trash">回收站</string>
     <string name="trash_title">回收站</string>
     <string name="trash_empty">回收站为空</string>
+    <string name="trash_empty_retention_days">已删除的文件会在此保留 %1$d 天，之后将被永久移除。</string>
+    <string name="trash_empty_retention_never">已删除的文件会保留在此，直到你清空回收站。</string>
     <string name="trash_selected_format">已选择 %1$d 项</string>
     <string name="trash_item_description_format">删除于 %1$s · %2$s\n来自 %3$s</string>
     <string name="trash_restore_action">恢复</string>

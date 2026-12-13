@@ -40,6 +40,7 @@ import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
@@ -90,6 +91,14 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
             adapter.items = it
             binding.emptyView.isVisible = it.isEmpty()
             updateSelection()
+        }
+        Settings.TRASH_RETENTION_DAYS.observe(viewLifecycleOwner) { value ->
+            val days = trashRetentionDays(value)
+            binding.emptyDescription.text = if (days != null) {
+                getString(R.string.trash_empty_retention_days, days)
+            } else {
+                getString(R.string.trash_empty_retention_never)
+            }
         }
     }
 
@@ -241,6 +250,8 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
         }
     }
 }
+
+internal fun trashRetentionDays(value: String): Int? = value.toIntOrNull()?.takeIf { it > 0 }
 
 private object TrashVideoFrameFactory : VideoFrameFetcher.Factory<java.io.File>() {
     override fun MediaMetadataRetriever.setDataSource(data: java.io.File) = setDataSource(data.path)
