@@ -111,7 +111,8 @@ class ValueRulerView @JvmOverloads constructor(
                     }
                     if (dx > slop) {
                         active = true
-                        lastX = event.x
+                        // Count from the touch-down point, so a quick flick with few move events still moves the scale.
+                        lastX = downX
                         parent.requestDisallowInterceptTouchEvent(true)
                         performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
                     }
