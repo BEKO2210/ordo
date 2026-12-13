@@ -388,6 +388,9 @@ class ImageEditorFragment : Fragment() {
         val scroll = HorizontalScrollView(requireContext()).apply {
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
+            // Four tiles can fill a phone exactly; the fade shows that Import waits further right.
+            isHorizontalFadingEdgeEnabled = true
+            setFadingEdgeLength(dp(40))
         }
         val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
         fun addTile(

@@ -23,10 +23,17 @@ name: Image editor saves light and built-in look adjustments, marks the viewer, 
     commands:
       - tapOn:
           id: "plus"
+# The tool row scrolls on phones; swipe on the row itself, never across the picture.
+- swipe:
+    start: 90%, 93%
+    end: 10%, 93%
 - tapOn: "Looks|滤镜|濾鏡"
 - assertVisible: "Warm|暖色"
 - assertVisible: "Ohne|None|无|無"
 - tapOn: "Warm|暖色"
+- swipe:
+    from: "Warm|暖色"
+    direction: LEFT
 - assertVisible: "Importieren|Import|导入|匯入"
 - tapOn: "Speichern|Save"
 - assertVisible: "Bearbeitet|Edited"
