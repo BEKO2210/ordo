@@ -48,6 +48,14 @@ class ImageEditorState(initial: EditRecipe = EditRecipe(emptyList())) {
         }
     }
 
+    /** Replaces several merged values while recording the result as one deliberate change. */
+    fun setAll(operations: List<EditOperation>) {
+        endChange()
+        beginChange()
+        operations.forEach(::set)
+        endChange()
+    }
+
     fun updateHeal(operation: HealOperation) {
         endChange()
         val before = recipe

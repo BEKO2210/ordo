@@ -21,4 +21,8 @@
     <string name="image_editor_vignette">暈影</string>
     <string name="image_editor_grain">顆粒</string>
     <string name="image_editor_sharpen">銳化</string>
+    <string name="image_editor_auto">自動</string>
+    <string name="image_editor_histogram">色階分佈圖</string>
+    <string name="image_editor_highlights_clipped">亮部剪裁：%1$s</string>
+    <string name="image_editor_shadows_clipped">陰影剪裁：%1$s</string>
 </resources>

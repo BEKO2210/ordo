@@ -72,6 +72,9 @@ class ImageEditorFragment : Fragment() {
     private lateinit var binding: ImageEditorFragmentBinding
     private lateinit var cropOverlay: CropOverlayView
     private lateinit var localOverlay: LocalMaskOverlayView
+    private lateinit var clippingOverlay: ClippingOverlayView
+    private lateinit var histogramView: HistogramView
+    private var clippingVisible = false
     private var tool = Tool.LIGHT
     private var adjustment = Adjustment.EXPOSURE
     private var hslRange = 0
@@ -143,6 +146,10 @@ class ImageEditorFragment : Fragment() {
             true
         }
         applySystemBarInsets()
+        clippingOverlay = ClippingOverlayView(requireContext()).apply { visibility = View.GONE }
+        binding.previewContainer.addView(clippingOverlay, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
         cropOverlay = CropOverlayView(requireContext()).apply { visibility = View.GONE }
         binding.previewContainer.addView(cropOverlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         localOverlay = LocalMaskOverlayView(requireContext()).apply { visibility = View.GONE }
@@ -150,6 +157,24 @@ class ImageEditorFragment : Fragment() {
             showToast(R.string.image_editor_brush_point_budget_reached)
         }
         binding.previewContainer.addView(localOverlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        histogramView = HistogramView(requireContext()).apply {
+            contentDescription = getString(R.string.image_editor_histogram)
+            stateDescription = getString(R.string.image_editor_state_off)
+            setOnClickListener {
+                clippingVisible = !clippingVisible
+                stateDescription = getString(
+                    if (clippingVisible) R.string.image_editor_state_on else R.string.image_editor_state_off
+                )
+                updateClippingVisibility()
+            }
+        }
+        binding.histogramControl.addView(histogramView, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        binding.autoButton.setOnClickListener {
+            model.autoAdjust()
+            configureRuler()
+        }
         localOverlay.onPanZoom = { scale, focusX, focusY, dx, dy ->
             val preview = binding.preview
             val matrix = android.graphics.Matrix(preview.imageMatrix)
@@ -426,11 +451,14 @@ class ImageEditorFragment : Fragment() {
         binding.toolRow.children.forEach { it.isSelected = it.tag == selected }
         panelTitle?.text = getString(selected.label)
         binding.valueText.isVisible = selected != Tool.CURVES
+        binding.autoButton.isVisible = selected == Tool.LIGHT
+        binding.histogramControl.isVisible = selected == Tool.LIGHT || selected == Tool.CURVES
         model.setCropping(selected == Tool.CROP)
         model.setLookPreviewsActive(selected == Tool.LOOKS)
         cropOverlay.isVisible = selected == Tool.CROP && model.uiState.value.preview != null
         localOverlay.isVisible = (selected == Tool.LOCAL || selected == Tool.HEAL) &&
             model.uiState.value.preview != null
+        updateClippingVisibility()
         binding.specialControl.removeAllViews()
         binding.specialControl.isVisible = selected == Tool.CURVES || selected == Tool.HSL ||
             selected == Tool.CROP || selected == Tool.LOOKS || selected == Tool.LOCAL
@@ -1450,6 +1478,7 @@ class ImageEditorFragment : Fragment() {
                 ColorStateList.valueOf(themedColor(androidx.appcompat.R.attr.colorPrimary, android.R.attr.colorPrimary))
             } else null)
         }
+        updateClippingVisibility()
         updateCropBounds()
     }
 
@@ -1460,6 +1489,10 @@ class ImageEditorFragment : Fragment() {
         }
         cropOverlay.isVisible = tool == Tool.CROP && state.preview != null
         localOverlay.isVisible = (tool == Tool.LOCAL || tool == Tool.HEAL) && state.preview != null
+        clippingOverlay.overlay = state.clippingOverlay
+        histogramView.histogram = state.histogram
+        updateHistogramDescription(state.histogram)
+        updateClippingVisibility()
         binding.loading.isVisible = state.loading
         // Nothing to compare before the first change.
         binding.toolbar.menu.findItem(R.id.action_compare)?.isEnabled = state.recipe.operations.isNotEmpty()
@@ -1524,6 +1557,7 @@ class ImageEditorFragment : Fragment() {
         if (drawable == null || drawable.intrinsicWidth <= 0 || drawable.intrinsicHeight <= 0) {
             cropOverlay.imageBounds = RectF()
             localOverlay.imageBounds = RectF()
+            clippingOverlay.imageBounds = RectF()
             return
         }
         cropOverlay.imageBounds = RectF(
@@ -1536,7 +1570,29 @@ class ImageEditorFragment : Fragment() {
             )
         }
         localOverlay.imageBounds = RectF(cropOverlay.imageBounds)
+        clippingOverlay.imageBounds = RectF(cropOverlay.imageBounds)
     }
+
+    private fun updateClippingVisibility() {
+        clippingOverlay.isVisible = clippingVisible && !showingOriginal &&
+            (tool == Tool.LIGHT || tool == Tool.CURVES) && model.uiState.value.preview != null
+    }
+
+    private fun updateHistogramDescription(histogram: Histogram?) {
+        val descriptions = mutableListOf(getString(R.string.image_editor_histogram))
+        histogram ?: run { histogramView.contentDescription = descriptions.single(); return }
+        if (histogram.clippedHighlights >= CLIPPING_WARNING_FRACTION) descriptions += getString(
+            R.string.image_editor_highlights_clipped, clippingPercent(histogram.clippedHighlights)
+        )
+        if (histogram.clippedShadows >= CLIPPING_WARNING_FRACTION) descriptions += getString(
+            R.string.image_editor_shadows_clipped, clippingPercent(histogram.clippedShadows)
+        )
+        histogramView.contentDescription = descriptions.joinToString(". ")
+    }
+
+    private fun clippingPercent(fraction: Float): String =
+        String.format(Locale.getDefault(), "%.1f", fraction * 100f) +
+            if (Locale.getDefault().language == "de") "\u202F%" else "%"
 
     private fun leave() {
         if (!model.uiState.value.dirty) { requireActivity().finish(); return }

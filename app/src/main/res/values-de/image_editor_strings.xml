@@ -77,4 +77,8 @@
     <string name="image_editor_vignette">Vignette</string>
     <string name="image_editor_grain">Körnung</string>
     <string name="image_editor_sharpen">Schärfen</string>
+    <string name="image_editor_auto">Auto</string>
+    <string name="image_editor_histogram">Histogramm</string>
+    <string name="image_editor_highlights_clipped">Lichter abgeschnitten: %1$s</string>
+    <string name="image_editor_shadows_clipped">Tiefen abgeschnitten: %1$s</string>
 </resources>

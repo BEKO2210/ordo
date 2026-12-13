@@ -31,6 +31,9 @@
             android:gravity="center_vertical"
             android:background="@drawable/image_editor_panel_background_side"
             android:paddingTop="8dp" android:paddingBottom="8dp">
+            <FrameLayout android:id="@+id/histogramControl" android:layout_width="match_parent"
+                android:layout_height="56dp" android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp" android:visibility="gone" />
             <HorizontalScrollView android:id="@+id/choiceScroll" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:scrollbars="none"
                 android:paddingStart="16dp" android:paddingEnd="16dp" android:clipToPadding="false"
@@ -42,10 +45,20 @@
             <FrameLayout android:id="@+id/specialControl" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:paddingTop="8dp" android:paddingBottom="8dp"
                 android:paddingStart="16dp" android:paddingEnd="16dp" android:visibility="gone" />
-            <TextView android:id="@+id/valueText" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:gravity="center" android:minHeight="32dp"
-                android:paddingTop="8dp" android:textAppearance="?textAppearanceSubtitle1"
-                android:textStyle="bold" android:textColor="?android:textColorPrimary" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical"
+                android:paddingStart="16dp" android:paddingEnd="8dp">
+                <TextView android:id="@+id/valueText" android:layout_width="0dp"
+                    android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center"
+                    android:minHeight="32dp" android:paddingTop="8dp"
+                    android:textAppearance="?textAppearanceSubtitle1" android:textStyle="bold"
+                    android:textColor="?android:textColorPrimary" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/autoButton"
+                    style="@style/Widget.Material3.Button.TonalButton.Icon" android:layout_width="wrap_content"
+                    android:layout_height="48dp" android:minHeight="0dp" android:visibility="gone"
+                    android:text="@string/image_editor_auto" android:textAllCaps="false"
+                    app:icon="@drawable/image_editor_auto_icon_24dp" />
+            </LinearLayout>
             <LinearLayout android:id="@+id/rulerRow" android:layout_width="match_parent"
                 android:layout_height="72dp" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="8dp">

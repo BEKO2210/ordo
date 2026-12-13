@@ -21,4 +21,8 @@
     <string name="image_editor_vignette">晕影</string>
     <string name="image_editor_grain">颗粒</string>
     <string name="image_editor_sharpen">锐化</string>
+    <string name="image_editor_auto">自动</string>
+    <string name="image_editor_histogram">直方图</string>
+    <string name="image_editor_highlights_clipped">高光剪切：%1$s</string>
+    <string name="image_editor_shadows_clipped">阴影剪切：%1$s</string>
 </resources>

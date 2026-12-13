@@ -43,6 +43,19 @@ class ImageEditorStateTest {
         assertEquals(1.2f, (state.recipe.operations.single() as ContrastOperation).factor)
     }
 
+    @Test fun settingSeveralAutomaticValuesIsOneUndoStepAndKeepsOtherTools() {
+        val whiteBalance = WhiteBalanceOperation(.2f, -.1f)
+        val state = ImageEditorState(EditRecipe(listOf(whiteBalance, ExposureOperation(-.5f))))
+        state.setAll(listOf(
+            ExposureOperation(.7f), ToneOperation(shadows = .1f), ContrastOperation(1.05f)
+        ))
+        assertTrue(state.recipe.operations.contains(whiteBalance))
+        assertEquals(.7f, state.recipe.operations.filterIsInstance<ExposureOperation>().single().ev)
+        assertTrue(state.undo())
+        assertEquals(listOf(whiteBalance, ExposureOperation(-.5f)), state.recipe.operations)
+        assertFalse(state.undo())
+    }
+
     @Test fun removingLookIsUndoableAndLeavesOtherEdits() {
         val state = ImageEditorState(EditRecipe(listOf(
             ExposureOperation(0.5f), LutOperation("a".repeat(64), 0.8f)
