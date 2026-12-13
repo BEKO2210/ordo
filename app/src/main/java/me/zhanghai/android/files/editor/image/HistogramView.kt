@@ -70,7 +70,7 @@ class HistogramView @JvmOverloads constructor(
         }
         if (value.clippedHighlights >= CLIPPING_WARNING_FRACTION) {
             warningPaint.color = MaterialColors.getColor(
-                this, com.google.android.material.R.attr.colorError, Color.rgb(190, 70, 55)
+                this, androidx.appcompat.R.attr.colorError, Color.rgb(190, 70, 55)
             )
             canvas.drawPath(Path().apply {
                 moveTo(width.toFloat(), height / 2f); lineTo(width - side, height / 2f - side)
@@ -83,7 +83,7 @@ class HistogramView @JvmOverloads constructor(
         val maximum = bins.maxOrNull()?.coerceAtLeast(1f) ?: return
         val path = Path().apply { moveTo(0f, height.toFloat()) }
         bins.forEachIndexed { index, count ->
-            lineTo(index / 255f * width, height - count / maximum * height)
+            path.lineTo(index / 255f * width, height - count / maximum * height)
         }
         path.lineTo(width.toFloat(), height.toFloat())
         path.close()
