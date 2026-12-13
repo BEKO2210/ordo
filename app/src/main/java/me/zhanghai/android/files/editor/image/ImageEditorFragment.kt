@@ -1548,7 +1548,7 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun showExported(file: File) {
-        MaterialAlertDialogBuilder(requireContext()).setMessage(R.string.image_editor_exported)
+        MaterialAlertDialogBuilder(requireContext()).setMessage(getString(R.string.image_editor_exported) + "\n" + file.parent)
             .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.image_editor_open) { _, _ ->
                 val path = Paths.get(file.path)
                 startActivity(Intent(Intent.ACTION_VIEW, path.fileProviderUri, requireContext(), ImageViewerActivity::class.java).also { ImageViewerActivity.putExtras(it, listOf(path), 0) })

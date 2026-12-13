@@ -278,7 +278,12 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 val bitmap = decodeOriented(sourceFile, exportEdge)
                 val format = imageExportFormat(header)
                 val extension = format.extension
-                val output = File(sourceFile.parentFile, "${sourceFile.nameWithoutExtension}-bearbeitet.$extension")
+                // A read-only source folder (SD card, another app's folder) cannot take the copy: use Pictures instead of failing.
+                val output = File(
+                    exportDirectory(sourceFile.parentFile,
+                        android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
+                    "${sourceFile.nameWithoutExtension}-bearbeitet.$extension"
+                )
                 val exportContext = kotlin.coroutines.coroutineContext
                 try {
                     BitmapRecipeRenderer.export(
@@ -446,3 +451,7 @@ private const val QUICK_PREVIEW_DIVISOR = 3
 private const val QUICK_PREVIEW_THRESHOLD_MILLIS = 120L
 private const val LOOK_PREVIEW_DEBOUNCE_MILLIS = 150L
 private const val LOOK_PREVIEW_EDGE = 96
+
+/** Beside the original when that folder takes files, otherwise [fallback] (created when missing). */
+internal fun exportDirectory(sourceDirectory: File?, fallback: File): File =
+    if (sourceDirectory != null && sourceDirectory.canWrite()) sourceDirectory else fallback.also { it.mkdirs() }
