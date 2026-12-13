@@ -152,7 +152,7 @@ class ImageEditorFragment : Fragment() {
         binding.controls.addOnLayoutChangeListener { controls, left, _, right, _, oldLeft, _, oldRight, _ ->
             if (right - left == oldRight - oldLeft) return@addOnLayoutChangeListener
             val width = if (controls.width > dp(640)) dp(640) else ViewGroup.LayoutParams.MATCH_PARENT
-            controls.children.forEach { child ->
+            binding.controls.children.forEach { child ->
                 (child.layoutParams as? LinearLayout.LayoutParams)?.let { layoutParams ->
                     layoutParams.width = width
                     layoutParams.gravity = Gravity.CENTER_HORIZONTAL
@@ -472,7 +472,7 @@ class ImageEditorFragment : Fragment() {
             setTextColor(foreground)
             iconTint = ColorStateList.valueOf(foreground)
             strokeColor = ColorStateList.valueOf(themedColor(
-                com.google.android.material.R.attr.colorPrimary, androidx.appcompat.R.attr.colorPrimary
+                androidx.appcompat.R.attr.colorPrimary, android.R.attr.colorPrimary
             ))
             strokeWidth = if (selected) dp(2) else 0
             isSelected = selected
@@ -927,8 +927,8 @@ class ImageEditorFragment : Fragment() {
             id = View.generateViewId()
             text = label
             isCheckable = true
-            ensureMinTouchTargetSize = true
-            setMinTouchTargetSize(dp(48))
+            // The 48 dp touch target comes from the Material default; only the visible height is reduced.
+            setEnsureMinTouchTargetSize(true)
             chipMinHeight = dp(32).toFloat()
             setOnClickListener { selected(index) }
             if (index == checked) isChecked = true
