@@ -77,4 +77,8 @@
     <string name="image_editor_vignette">Vignette</string>
     <string name="image_editor_grain">Grain</string>
     <string name="image_editor_sharpen">Sharpen</string>
+    <string name="image_editor_auto">Auto</string>
+    <string name="image_editor_histogram">Histogram</string>
+    <string name="image_editor_highlights_clipped">Highlights clipped: %1$s</string>
+    <string name="image_editor_shadows_clipped">Shadows clipped: %1$s</string>
 </resources>

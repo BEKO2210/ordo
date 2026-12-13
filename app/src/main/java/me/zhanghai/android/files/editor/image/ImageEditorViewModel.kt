@@ -42,7 +42,9 @@ data class ImageEditorUiState(
     val error: Boolean = false,
     val unknownOperations: Boolean = false,
     val looks: List<LookPreview> = emptyList(),
-    val lookBasePreview: Bitmap? = null
+    val lookBasePreview: Bitmap? = null,
+    val histogram: Histogram? = null,
+    val clippingOverlay: ClippingOverlay? = null
 )
 
 data class LookPreview(val lutId: String, val key: String?, val title: String, val bitmap: Bitmap?)
@@ -56,6 +58,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     private lateinit var lutStore: LutStore
     private lateinit var editor: ImageEditorState
     private lateinit var sourcePreview: Bitmap
+    private lateinit var originalHistogram: Histogram
+    private lateinit var originalClippingOverlay: ClippingOverlay
     private var previewEdge = 0
     private var renderJob: Job? = null
     private var exportJob: Job? = null
@@ -95,9 +99,14 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                         loadedRecipe?.unknownOperationTypes?.isNotEmpty() == true || missingLut)
                 }
                 sourcePreview = loaded.first
+                val sourceAnalysis = withContext(Dispatchers.Default) { analyzePreview(sourcePreview) }
+                originalHistogram = sourceAnalysis.histogram
+                originalClippingOverlay = sourceAnalysis.clippingOverlay
                 editor = ImageEditorState(loaded.second)
                 if (editor.recipe.operations.isEmpty()) {
-                    mutableUiState.value = snapshot(sourcePreview, sourcePreview, loaded.third)
+                    mutableUiState.value = snapshot(
+                        sourcePreview, sourcePreview, loaded.third, sourceAnalysis
+                    )
                 } else {
                     mutableUiState.value = snapshot(originalPreview = sourcePreview, unknown = loaded.third)
                     requestPreview(immediate = true)
@@ -156,6 +165,12 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     fun undo() { if (editor.undo()) publishAndRender() }
     fun redo() { if (editor.redo()) publishAndRender() }
     fun reset() { editor.reset(); publishAndRender() }
+
+    fun autoAdjust() {
+        if (!::originalHistogram.isInitialized) return
+        editor.setAll(me.zhanghai.android.files.editor.image.autoAdjust(originalHistogram))
+        publishAndRender()
+    }
 
     fun clearLook() {
         editor.remove("lut")
@@ -293,7 +308,10 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         val recipe = if (cropping) EditRecipe(editor.recipe.operations.filterNot { it is CropOperation })
             else editor.recipe
         if (recipe.operations.isEmpty()) {
-            mutableUiState.value = snapshot(sourcePreview, sourcePreview, mutableUiState.value.unknownOperations)
+            mutableUiState.value = snapshot(
+                sourcePreview, sourcePreview, mutableUiState.value.unknownOperations,
+                PreviewAnalysis(originalHistogram, originalClippingOverlay)
+            )
             return
         }
         renderJob = viewModelScope.launch {
@@ -314,7 +332,10 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             val started = SystemClock.uptimeMillis()
             val bitmap = renderPreview(sourcePreview, recipe, size) ?: return@launch
             fullPreviewMillis = SystemClock.uptimeMillis() - started
-            mutableUiState.value = snapshot(bitmap, sourcePreview, mutableUiState.value.unknownOperations)
+            val analysis = withContext(Dispatchers.Default) { analyzePreview(bitmap) }
+            mutableUiState.value = snapshot(
+                bitmap, sourcePreview, mutableUiState.value.unknownOperations, analysis
+            )
         }
     }
 
@@ -344,13 +365,47 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     private fun snapshot(
         preview: Bitmap? = mutableUiState.value.preview,
         originalPreview: Bitmap? = mutableUiState.value.originalPreview,
-        unknown: Boolean
+        unknown: Boolean,
+        analysis: PreviewAnalysis? = null
     ) = mutableUiState.value.copy(
         preview = preview, originalPreview = originalPreview, recipe = editor.recipe,
         dirty = editor.isDirty, canUndo = editor.canUndo, canRedo = editor.canRedo,
         loading = preview == null, error = false, unknownOperations = unknown, looks = looks,
-        lookBasePreview = lookBasePreview
+        lookBasePreview = lookBasePreview,
+        histogram = analysis?.histogram ?: mutableUiState.value.histogram,
+        clippingOverlay = analysis?.clippingOverlay ?: mutableUiState.value.clippingOverlay
     )
+}
+
+private data class PreviewAnalysis(val histogram: Histogram, val clippingOverlay: ClippingOverlay)
+
+private fun analyzePreview(bitmap: Bitmap): PreviewAnalysis {
+    val pixels = IntArray(bitmap.width * bitmap.height)
+    bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+    val sampled = IntArray(((bitmap.width + 1) / 2) * ((bitmap.height + 1) / 2))
+    var sampledIndex = 0
+    for (y in 0 until bitmap.height step 2) for (x in 0 until bitmap.width step 2) {
+        sampled[sampledIndex++] = pixels[y * bitmap.width + x]
+    }
+    return PreviewAnalysis(
+        histogramOf(sampled, 1), clippingOverlayOf(bitmap.width, bitmap.height, pixels)
+    )
+}
+
+private fun clippingOverlayOf(width: Int, height: Int, pixels: IntArray): ClippingOverlay {
+    val overlay = IntArray(pixels.size)
+    pixels.forEachIndexed { index, color ->
+        val red = color ushr 16 and 0xff
+        val green = color ushr 8 and 0xff
+        val blue = color and 0xff
+        val luminance = (54 * red + 183 * green + 19 * blue + 128) ushr 8
+        overlay[index] = when {
+            luminance >= 254 -> 0x80ff3b30.toInt()
+            luminance <= 1 -> 0x800066ff.toInt()
+            else -> 0
+        }
+    }
+    return ClippingOverlay(width, height, overlay)
 }
 
 private suspend fun ImageEditorViewModel.decodeOriented(file: File, maxEdge: Int?): Bitmap =
