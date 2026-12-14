@@ -311,9 +311,12 @@ class VaultRobolectricTest {
     // the screen can explain, never a new key that would silently make every old file unreadable.
     @Test
     fun missingKeystoreKeyIsReportedAsLostKeyAndNeverReplaced() {
+        val load = Vault::class.java.getDeclaredMethod("loadOrCreateAead").apply { isAccessible = true }
+        // A keyset must be on disk first: without one the vault is new and may create its key.
+        load.invoke(Vault)
+        assertTrue(File(application.noBackupFilesDir, "vault.keyset").exists())
         val key = FakeAndroidKeyStore.keys.remove("ordo_vault")!!
         try {
-            val load = Vault::class.java.getDeclaredMethod("loadOrCreateAead").apply { isAccessible = true }
             val failure = assertThrows(java.lang.reflect.InvocationTargetException::class.java) { load.invoke(Vault) }
             assertTrue(failure.cause is VaultKeyLostException)
             assertFalse("ordo_vault" in FakeAndroidKeyStore.keys)
