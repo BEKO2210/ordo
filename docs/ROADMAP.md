@@ -52,7 +52,7 @@ Issues:
 
 ## [1\.1\.1 – Härtung](https://github.com/BEKO2210/ordo/milestone/14)
 
-Fortschritt: `▓░░░░ 2/9`
+Fortschritt: `▓░░░░ 2/10`
 
 Nach Ordo Bilder: alle Ansichten komplett härten, verbessern und debuggen (Sichtprüfung jeder Ansicht auf A15, S21, Tab, Pixel; Abstände, Typografie, Umbrüche, Fortschrittsanzeigen, Abstürze).
 
@@ -66,6 +66,7 @@ Issues:
 - [\#393 Analyse: Ordner doppelt \(„Camera“ zweimal, „Android \(1\)“ und „Android \(2\)“ mit gleicher Größe\)](https://github.com/BEKO2210/ordo/issues/393) · offen · `bug`
 - [\#394 Analyse: Monatsbeschriftung „Neu pro Monat“ überlappt \(JanFebMär…\)](https://github.com/BEKO2210/ordo/issues/394) · offen · `bug`
 - [\#405 e2e: file\-search\-options and settings\-more green on a device](https://github.com/BEKO2210/ordo/issues/405) · offen
+- [\#409 Music covers: Coil reads the file date on the main thread](https://github.com/BEKO2210/ordo/issues/409) · offen
 
 ## [1\.1\.5 – Ordo Bilder Pro](https://github.com/BEKO2210/ordo/milestone/15)
 
