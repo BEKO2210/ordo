@@ -242,13 +242,15 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 showCastChooser()
                 true
             } else if (item.itemId == R.id.actionQueue) {
-                PlayerQueueSheet().show(supportFragmentManager, PlayerQueueSheet.TAG)
+                showQueue()
                 true
             } else if (item.itemId == R.id.actionLyrics) {
                 showLyrics()
                 true
             } else if (item.itemId == R.id.actionSound) {
-                AudioSoundSettingsSheet().show(supportFragmentManager, AudioSoundSettingsSheet.TAG)
+                if (supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG) == null) {
+                    AudioSoundSettingsSheet().show(supportFragmentManager, AudioSoundSettingsSheet.TAG)
+                }
                 true
             } else if (item.itemId == R.id.actionFavorite) {
                 val path = favoritePath
@@ -394,6 +396,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
         super.onStop()
+    }
+
+    // A second tap before the sheet covers its button opened a second sheet on top.
+    private fun showQueue() {
+        if (supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG) == null) {
+            PlayerQueueSheet().show(supportFragmentManager, PlayerQueueSheet.TAG)
+        }
     }
 
     private fun showCastChooser() {
@@ -1080,9 +1089,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             }
         lyricsPill = pill(R.id.lyricsChip, R.drawable.tag_lyrics_icon_white_24dp) { showLyrics() }
             .apply { setText(R.string.music_lyrics) }
-        queuePill = pill(R.id.queueChip, R.drawable.queue_music_icon_white_24dp) {
-            PlayerQueueSheet().show(supportFragmentManager, PlayerQueueSheet.TAG)
-        }
+        queuePill = pill(R.id.queueChip, R.drawable.queue_music_icon_white_24dp) { showQueue() }
         val gap = resources.getDimensionPixelSize(R.dimen.phi_8)
         row.addView(lyricsPill, android.widget.LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = gap })
