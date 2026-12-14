@@ -78,12 +78,14 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
 internal fun shareAsksForVersion(recipe: EditRecipe?): Boolean = recipe?.operations?.isNotEmpty() == true
 
 /**
- * `<name>-bearbeitet.<ext>` in [directory], emptied first: only the latest shared edit stays in the cache, and the
- * name is the one "Export a copy" gives.
+ * `<name>-bearbeitet.<ext>` in a new random folder inside [directory], emptied first: only the latest shared edit
+ * stays in the cache, the name is the one "Export a copy" gives, and every share gets a new, unguessable URI (an app
+ * still holding the grant of an earlier share cannot read a later one under the same name).
  */
 @Throws(IOException::class)
 internal fun sharedEditFile(directory: File, name: String, extension: String): File {
     directory.deleteRecursively()
-    if (!directory.mkdirs()) throw IOException("Cannot create $directory")
-    return File(directory, "$name-bearbeitet.$extension")
+    val folder = File(directory, java.util.UUID.randomUUID().toString())
+    if (!folder.mkdirs()) throw IOException("Cannot create $folder")
+    return File(folder, "$name-bearbeitet.$extension")
 }

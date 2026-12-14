@@ -39,19 +39,23 @@ class EditedShareTest {
         val first = sharedEditFile(directory, "a", "jpg").apply { writeText("old") }
         File(directory, "sub").mkdirs()
         val second = sharedEditFile(directory, "b", "png")
-        assertEquals(File(directory, "b-bearbeitet.png"), second)
+        assertEquals("b-bearbeitet.png", second.name)
+        assertEquals(directory, second.parentFile!!.parentFile)
         assertFalse(first.exists())
-        assertTrue(directory.isDirectory)
-        assertEquals(0, directory.list()!!.size)
+        // Only the new share's own folder is left, and it is still empty.
+        assertEquals(listOf(second.parentFile!!.name), directory.list()!!.toList())
+        assertEquals(0, second.parentFile!!.list()!!.size)
     }
 
     @Test
-    fun theSameNameReplacesTheEarlierShare() {
+    fun theSameNameGetsANewFolderSoAnEarlierGrantCannotReadIt() {
         val directory = File(folder.root, "shared-edits")
-        sharedEditFile(directory, "a", "jpg").writeText("old")
+        val first = sharedEditFile(directory, "a", "jpg").apply { writeText("old") }
         val again = sharedEditFile(directory, "a", "jpg")
         assertEquals("a-bearbeitet.jpg", again.name)
         assertFalse(again.exists())
+        assertFalse(first.exists())
+        assertTrue(first.parentFile != again.parentFile)
     }
 
     @Test

@@ -49,6 +49,7 @@ import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
+import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filejob.FileJobService
@@ -559,7 +560,10 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             ) { _, which -> edited = which == 0 }
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.share) { _, _ ->
-                if (edited) editedShareModel.render(path.toFile(), recipe) else shareOriginal(path)
+                // Rendering reads the file directly, past the provider's checks: never for Ordo's own private files.
+                if (edited && !requireContext().isAppPrivatePath(path)) {
+                    editedShareModel.render(path.toFile(), recipe)
+                } else shareOriginal(path)
             }
             .setOnDismissListener { shareChoiceDialog = null }
             .show()
