@@ -216,7 +216,9 @@ class VaultFragment : Fragment() {
         noticeAdapter.isVisible = !isEmpty
         binding.emptyView.isVisible = isUnlocked && isEmpty && viewModel.isLoading.value != true
         binding.emptyView.setText(
-            if (viewModel.hasError.value == true) {
+            if (viewModel.isKeyLost.value == true) {
+                R.string.vault_key_lost_message
+            } else if (viewModel.hasError.value == true) {
                 R.string.vault_error_message
             } else {
                 R.string.vault_empty

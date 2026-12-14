@@ -1101,4 +1101,6 @@
     <string name="image_editor_state_off">關閉</string>
     <string name="image_editor_local_pin">局部 %1$d，%2$s</string>
     <string name="image_editor_local_pin_selected">局部 %1$d，%2$s，已選取</string>
+    <string name="vault_key_lost_message">這個保險箱的金鑰已不存在，例如在重新安裝或重設安全儲存空間之後。這些檔案無法再開啟。備份中的內容可以從備份還原。</string>
+    <string name="file_job_restore_renamed_format">此處已有「%1$s」。已還原為「%2$s」。</string>
 </resources>

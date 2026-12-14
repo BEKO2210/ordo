@@ -176,4 +176,16 @@ class ImageEditorStateTest {
         assertTrue(rulerMayStart(1_000, 1_250, false))
         assertFalse(rulerMayStart(1_000, 1_500, true))
     }
+
+    // Process death while backgrounded: the unsaved recipe returns through its JSON and still counts as unsaved.
+    @Test fun unsavedEditsSurviveProcessDeathAsDirtyDraft() {
+        val saved = EditRecipe(listOf(ExposureOperation(0.2f)))
+        val draft = EditRecipe(listOf(ExposureOperation(0.5f), ContrastOperation(1.1f)))
+        val restored = ImageEditorState(EditRecipe.parse(draft.toJson()).recipe, saved)
+        assertEquals(draft, restored.recipe)
+        assertTrue(restored.isDirty)
+        restored.set(ExposureOperation(0.2f))
+        restored.set(ContrastOperation(1f))
+        assertFalse(restored.isDirty)
+    }
 }

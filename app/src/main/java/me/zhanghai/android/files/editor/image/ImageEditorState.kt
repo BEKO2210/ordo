@@ -8,8 +8,11 @@ package me.zhanghai.android.files.editor.image
 import kotlin.math.roundToInt
 
 /** Pure state holder for the image editor. UI gestures bracket changes with [beginChange]/[endChange]. */
-class ImageEditorState(initial: EditRecipe = EditRecipe(emptyList())) {
-    private val savedRecipe = initial
+class ImageEditorState(
+    initial: EditRecipe = EditRecipe(emptyList()),
+    // Differs from [initial] when unsaved edits are restored after process death: they must stay "dirty".
+    private val savedRecipe: EditRecipe = initial
+) {
     private val undo = ArrayDeque<EditRecipe>()
     private val redo = ArrayDeque<EditRecipe>()
     private var gestureStart: EditRecipe? = null

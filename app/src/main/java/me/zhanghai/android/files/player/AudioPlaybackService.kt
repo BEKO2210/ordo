@@ -329,7 +329,12 @@ class AudioPlaybackService : MediaSessionService() {
         }
         // The application context already resolved its preferences folder; the service's own would check it on the
         // main thread again.
-        stateStore = PlaybackStateStore(applicationContext)
+        // The player needs shuffle and repeat before its first item, so the few-KB file is read here. It is usually
+        // warm already (AppInitializers.preloadStartPreferences); on a cold start the service can win that race.
+        val readPolicy = android.os.StrictMode.allowThreadDiskReads()
+        stateStore = try { PlaybackStateStore(applicationContext).also { it.readModes() } } finally {
+            android.os.StrictMode.setThreadPolicy(readPolicy)
+        }
         soundSettings = AudioSettingsStore.read()
         // A platform effect is only ever switched in silence, or inside a short dip while music plays.
         soundEffects = SoundEffectController(handler) { action ->

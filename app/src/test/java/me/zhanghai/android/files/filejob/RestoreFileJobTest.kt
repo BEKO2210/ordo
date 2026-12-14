@@ -73,9 +73,15 @@ class RestoreFileJobTest : FileJobTestBase() {
         val entry = trashed("a.txt", "trashed")
         file("docs/a.txt", "newer")
 
-        RestoreTrashJob(listOf(entry)).runJobOk()
+        RestoreTrashJob(listOf(entry)).runJob()
+        android.os.Looper.getMainLooper().let { org.robolectric.Shadows.shadowOf(it).idle() }
 
         assertEquals(mapOf("a.txt" to "newer", "a (1).txt" to "trashed"), docs())
+        // The renamed result is announced, so the file does not seem lost.
+        assertEquals(
+            "“a.txt” already exists here. Restored as “a (1).txt”.",
+            org.robolectric.shadows.ShadowToast.getTextOfLatestToast()
+        )
     }
 
     @Test

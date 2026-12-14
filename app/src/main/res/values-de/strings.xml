@@ -758,6 +758,7 @@
         <item quantity="other">%1$d Dateien werden verschlüsselt und aus ihren Ordnern entfernt. Sie liegen dann nur noch im Tresor auf diesem Gerät. Stelle sie wieder her, bevor du Ordo deinstallierst.</item>
     </plurals>
     <string name="vault_error_message">Der Tresor ließ sich nicht öffnen. Starte dein Gerät neu und versuche es noch einmal.</string>
+    <string name="vault_key_lost_message">Der Schlüssel für diesen Tresor ist weg, zum Beispiel nach einer Neuinstallation oder einem Zurücksetzen des sicheren Speichers. Die Dateien lassen sich nicht mehr öffnen. Was in einer Sicherung liegt, kannst du von dort wiederherstellen.</string>
     <string name="file_job_vault_move_notification_title">Verschiebe in den Tresor</string>
     <string name="file_job_vault_restore_notification_title">Stelle aus dem Tresor wieder her</string>
     <string name="file_job_vault_error_title">Fehler beim Verschieben in den Tresor</string>
@@ -906,6 +907,7 @@
     <string name="trash_not_supported_message">Diese Dateien können nicht in den Papierkorb verschoben werden und werden endgültig gelöscht.</string>
     <string name="file_job_trash_error_title">Fehler beim Verschieben in den Papierkorb</string>
     <string name="file_job_restore_trash_error_title">Fehler beim Wiederherstellen</string>
+    <string name="file_job_restore_renamed_format">„%1$s“ gibt es hier schon. Wiederhergestellt als „%2$s“.</string>
     <string name="settings_trash_title">Papierkorb</string>
     <string name="settings_trash_enabled_title">Gelöschtes in den Papierkorb</string>
     <string name="settings_trash_enabled_summary">Dateien im internen Speicher und auf SD-Karten lassen sich wiederherstellen</string>

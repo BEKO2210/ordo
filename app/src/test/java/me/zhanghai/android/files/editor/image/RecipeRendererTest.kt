@@ -122,6 +122,36 @@ class RecipeRendererTest {
         assertTrue(squaredError / 27 < .0005)
     }
 
+    // A PNG with a transparent part (RGB 0, alpha 0 as Android decodes it): healing beside it keeps every alpha value
+    // and does not pull the transparent part's black into the opaque picture.
+    @Test
+    fun healKeepsAlphaAndPullsNoBlackFromATransparentArea() {
+        val width = 64
+        val height = 48
+        val source = PixelBuffer(width, height, FloatArray(width * height * 4).also { pixels ->
+            for (y in 0 until height) for (x in 0 until width) {
+                val offset = (y * width + x) * 4
+                if (x < 20) continue // transparent: all zero
+                pixels[offset] = .1f + x / width.toFloat() * .6f
+                pixels[offset + 1] = .15f + y / height.toFloat() * .5f
+                pixels[offset + 2] = .25f + (x + y) / (width + height).toFloat() * .4f
+                pixels[offset + 3] = 1f
+                if (x in 40..42 && y in 23..25) { pixels[offset] = 1f; pixels[offset + 1] = .02f; pixels[offset + 2] = .02f }
+            }
+        })
+        val recipe = EditRecipe(listOf(HealOperation(listOf(BrushStroke(
+            listOf(MaskPoint(41.5f / width, 24.5f / height)), .14f, .35f
+        )))))
+        val healed = RecipeRenderer.render(source, recipe)
+        for (y in 0 until height) for (x in 0 until width) {
+            assertEquals("alpha at $x,$y", source.pixels[(y * width + x) * 4 + 3], healed.pixels[(y * width + x) * 4 + 3], 0f)
+        }
+        for (y in 23..25) for (x in 40..42) {
+            assertTrue("no dark fringe at $x,$y", component(healed, x, y, 0) > .3f)
+            assertTrue("spot gone at $x,$y", component(healed, x, y, 1) > .1f)
+        }
+    }
+
     @Test
     fun healPreservesSkyGradientWithoutHalo() {
         val width = 160

@@ -890,6 +890,7 @@
         <item quantity="other">%1$d files will be encrypted and removed from their folders. They then exist only in the vault on this device. Restore them before you uninstall Ordo.</item>
     </plurals>
     <string name="vault_error_message">Couldn’t open the vault. Restart your device and try again.</string>
+    <string name="vault_key_lost_message">The key for this vault is gone, for example after a reinstall or a reset of the device’s secure storage. Its files can’t be opened any more. Files saved in a backup can be restored from there.</string>
     <string name="file_job_vault_move_notification_title">Moving to vault</string>
     <string name="file_job_vault_restore_notification_title">Restoring from vault</string>
     <string name="file_job_vault_error_title">Error while moving to vault</string>
@@ -1038,6 +1039,7 @@
     <string name="trash_not_supported_message">These files can’t be moved to trash and will be deleted permanently.</string>
     <string name="file_job_trash_error_title">Error while moving to trash</string>
     <string name="file_job_restore_trash_error_title">Error while restoring</string>
+    <string name="file_job_restore_renamed_format">“%1$s” already exists here. Restored as “%2$s”.</string>
     <string name="settings_trash_title">Trash</string>
     <string name="settings_trash_enabled_title">Move deleted files to trash</string>
     <string name="settings_trash_enabled_summary">Files on internal storage and SD cards can be restored</string>

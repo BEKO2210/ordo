@@ -71,7 +71,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     private var lookPreviewsActive = false
     private var cropping = false
 
-    fun initialize(file: File, previewEdge: Int) {
+    fun initialize(file: File, previewEdge: Int, draftJson: String? = null) {
         if (::sourceFile.isInitialized) return
         require(previewEdge > 0)
         this.previewEdge = previewEdge
@@ -102,7 +102,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 val sourceAnalysis = withContext(Dispatchers.Default) { analyzePreview(sourcePreview) }
                 originalHistogram = sourceAnalysis.histogram
                 originalClippingOverlay = sourceAnalysis.clippingOverlay
-                editor = ImageEditorState(loaded.second)
+                // Unsaved edits that survived process death (see draftJson) replace the saved recipe but keep it as the baseline.
+                val draft = draftJson?.let { runCatching { EditRecipe.parse(it).recipe }.getOrNull() }
+                editor = if (draft != null) ImageEditorState(draft, loaded.second) else ImageEditorState(loaded.second)
                 if (editor.recipe.operations.isEmpty()) {
                     mutableUiState.value = snapshot(
                         sourcePreview, sourcePreview, loaded.third, sourceAnalysis
@@ -255,6 +257,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    /** The unsaved recipe for the fragment's saved state; null when nothing is unsaved. */
+    fun draftJson(): String? = if (::editor.isInitialized && editor.isDirty) editor.recipe.toJson() else null
+
     fun save(onComplete: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             val success = withContext(Dispatchers.IO) { runCatching { store.save(sourceFile.toPath(), editor.recipe) }.isSuccess }
@@ -273,7 +278,12 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 val bitmap = decodeOriented(sourceFile, exportEdge)
                 val format = imageExportFormat(header)
                 val extension = format.extension
-                val output = File(sourceFile.parentFile, "${sourceFile.nameWithoutExtension}-bearbeitet.$extension")
+                // A read-only source folder (SD card, another app's folder) cannot take the copy: use Pictures instead of failing.
+                val output = File(
+                    exportDirectory(sourceFile.parentFile,
+                        android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
+                    "${sourceFile.nameWithoutExtension}-bearbeitet.$extension"
+                )
                 val exportContext = kotlin.coroutines.coroutineContext
                 try {
                     BitmapRecipeRenderer.export(
@@ -441,3 +451,7 @@ private const val QUICK_PREVIEW_DIVISOR = 3
 private const val QUICK_PREVIEW_THRESHOLD_MILLIS = 120L
 private const val LOOK_PREVIEW_DEBOUNCE_MILLIS = 150L
 private const val LOOK_PREVIEW_EDGE = 96
+
+/** Beside the original when that folder takes files, otherwise [fallback] (created when missing). */
+internal fun exportDirectory(sourceDirectory: File?, fallback: File): File =
+    if (sourceDirectory != null && sourceDirectory.canWrite()) sourceDirectory else fallback.also { it.mkdirs() }
