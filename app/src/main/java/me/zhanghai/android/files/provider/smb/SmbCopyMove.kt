@@ -14,6 +14,7 @@ import java8.nio.file.FileSystemException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.smb.client.Client
 import me.zhanghai.android.files.provider.smb.client.ClientException
 import me.zhanghai.android.files.provider.smb.client.FileInformation
@@ -63,6 +64,13 @@ internal object SmbCopyMove {
         val sourceIsDirectory = !sourceIsReparsePoint &&
             sourceInformation.fileAttributes.hasBits(FileAttributes.FILE_ATTRIBUTE_DIRECTORY.value)
         val sourceIsRegularFile = !sourceIsDirectory && !sourceIsReparsePoint
+        if (targetInformation != null && !sourceIsDirectory) {
+            // Keeps the target until the new copy is complete.
+            ForeignCopyMove.copyReplacing(target, copyOptions) { part, options ->
+                copy(source, part as SmbPath, options)
+            }
+            return
+        }
         val attributesToCopy = if (copyOptions.copyAttributes) {
             EnumWithValue.EnumUtils.toEnumSet(
                 sourceInformation.fileAttributes, FileAttributes::class.java
@@ -134,9 +142,10 @@ internal object SmbCopyMove {
                         e2.addSuppressed(exception)
                         throw e2.toFileSystemException(target.toString())
                     }
+                } else {
+                    e.maybeThrowInvalidFileNameException(target.toString())
+                    throw exception
                 }
-                e.maybeThrowInvalidFileNameException(target.toString())
-                throw e.toFileSystemException(target.toString())
             }
             copyOptions.progressListener?.invoke(sourceInformation.endOfFile)
         } else {
@@ -189,6 +198,15 @@ internal object SmbCopyMove {
             }
             if (!copyOptions.replaceExisting) {
                 throw FileAlreadyExistsException(source.toString(), target.toString(), null)
+            }
+            val targetAttributes = targetInformation.fileAttributes
+            if (targetAttributes.hasBits(FileAttributes.FILE_ATTRIBUTE_REPARSE_POINT.value)
+                || !targetAttributes.hasBits(FileAttributes.FILE_ATTRIBUTE_DIRECTORY.value)) {
+                // Keeps the target until the source is in its place.
+                ForeignCopyMove.moveReplacing(
+                    source, target, sourceInformation.endOfFile, copyOptions
+                )
+                return
             }
             try {
                 Client.delete(target)

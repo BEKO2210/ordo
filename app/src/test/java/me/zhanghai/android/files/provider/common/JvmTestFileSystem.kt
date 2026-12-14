@@ -60,6 +60,9 @@ internal object JvmTestFileSystems {
 internal class JvmTestFileSystemProvider : FileSystemProvider() {
     internal lateinit var fileSystem: JvmTestFileSystem
 
+    /** Makes closing a written file fail, as a network upload reports a failure on close. */
+    internal var failCloseAfterWrite = false
+
     override fun getScheme(): String = "jvmtest"
 
     override fun newFileSystem(uri: URI, env: Map<String, *>): FileSystem = fileSystem
@@ -86,7 +89,10 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
         val randomAccessFile = RandomAccessFile(file, if (parsed.write) "rw" else "r")
         if (parsed.truncateExisting && parsed.write) randomAccessFile.setLength(0)
         if (parsed.append) randomAccessFile.seek(randomAccessFile.length())
-        JvmTestSeekableByteChannel(randomAccessFile, parsed.append, parsed.deleteOnClose, file)
+        JvmTestSeekableByteChannel(
+            randomAccessFile, parsed.append, parsed.deleteOnClose, file,
+            failCloseAfterWrite && parsed.write
+        )
     }
 
     override fun newDirectoryStream(
@@ -284,7 +290,8 @@ private class JvmTestSeekableByteChannel(
     private val file: RandomAccessFile,
     private val append: Boolean,
     private val deleteOnClose: Boolean,
-    private val hostFile: File
+    private val hostFile: File,
+    private val failClose: Boolean = false
 ) : SeekableByteChannel, ForceableChannel {
     private var open = true
     override fun read(dst: ByteBuffer): Int = file.channel.read(dst)
@@ -303,6 +310,7 @@ private class JvmTestSeekableByteChannel(
         open = false
         file.close()
         if (deleteOnClose) hostFile.delete()
+        if (failClose) throw IOException("Upload rejected on close")
     }
 }
 

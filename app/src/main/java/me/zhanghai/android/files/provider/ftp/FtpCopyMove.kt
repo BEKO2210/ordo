@@ -9,6 +9,7 @@ import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.ftp.client.Client
 import java.io.IOException
@@ -37,6 +38,13 @@ internal object FtpCopyMove {
             }
             if (!copyOptions.replaceExisting) {
                 throw FileAlreadyExistsException(source.toString(), target.toString(), null)
+            }
+            if (!sourceFile.isDirectory) {
+                // Keeps the target until the new copy is complete.
+                ForeignCopyMove.copyReplacing(target, copyOptions) { part, options ->
+                    copy(source, part as FtpPath, options)
+                }
+                return
             }
             try {
                 Client.delete(target, targetFile.isDirectory)
@@ -69,23 +77,26 @@ internal object FtpCopyMove {
                     }
                     var successful = false
                     try {
-                        sourceInputStream.copyTo(
-                            targetOutputStream, copyOptions.progressIntervalMillis,
-                            copyOptions.progressListener
-                        )
+                        try {
+                            sourceInputStream.copyTo(
+                                targetOutputStream, copyOptions.progressIntervalMillis,
+                                copyOptions.progressListener
+                            )
+                        } finally {
+                            try {
+                                targetOutputStream.close()
+                            } catch (e: IOException) {
+                                throw e.toFileSystemExceptionForFtp(target.toString())
+                            }
+                        }
+                        // Only after close: the server reports a failed upload there.
                         successful = true
                     } finally {
-                        try {
-                            targetOutputStream.close()
-                        } catch (e: IOException) {
-                            throw e.toFileSystemExceptionForFtp(target.toString())
-                        } finally {
-                            if (!successful) {
-                                try {
-                                    Client.delete(target, sourceFile.isDirectory)
-                                } catch (e: IOException) {
-                                    e.printStackTrace()
-                                }
+                        if (!successful) {
+                            try {
+                                Client.delete(target, sourceFile.isDirectory)
+                            } catch (e: IOException) {
+                                e.printStackTrace()
                             }
                         }
                     }
@@ -132,6 +143,11 @@ internal object FtpCopyMove {
             }
             if (!copyOptions.replaceExisting) {
                 throw FileAlreadyExistsException(source.toString(), target.toString(), null)
+            }
+            if (!targetFile.isDirectory) {
+                // Keeps the target until the source is in its place.
+                ForeignCopyMove.moveReplacing(source, target, sourceSize, copyOptions)
+                return
             }
             try {
                 Client.delete(target, targetFile.isDirectory)
