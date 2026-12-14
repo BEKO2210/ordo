@@ -42,7 +42,13 @@ internal fun restorableState(
 internal fun pathUriExists(pathUri: String): Boolean =
     try {
         val uri = URI.create(pathUri)
-        uri.scheme != ContentResolver.SCHEME_CONTENT && Files.exists(Paths.get(uri))
+        when (uri.scheme) {
+            ContentResolver.SCHEME_CONTENT -> false
+            // Only a local file is known to be gone. A server that cannot be reached right now (SMB, SFTP, WebDAV …)
+            // keeps its songs in the queue: the player reports a missing one when it gets there.
+            "file" -> Files.exists(Paths.get(uri))
+            else -> true
+        }
     } catch (_: Exception) {
         false
     }
