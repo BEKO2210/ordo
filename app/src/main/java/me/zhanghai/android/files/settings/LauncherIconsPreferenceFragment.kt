@@ -9,6 +9,8 @@ import android.content.Context
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
+import androidx.preference.MultiSelectListPreference
+import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.SwitchPreferenceCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -35,6 +37,12 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
         BuiltInApp.available.forEach { app ->
             switchFor(app)?.setOnPreferenceChangeListener { _, newValue -> onSwitched(app, newValue as Boolean) }
         }
+        // The chosen apps by name, in menu order, so the row says what the side menu shows.
+        preferenceScreen.findPreference<MultiSelectListPreference>(getString(R.string.pref_key_navigation_apps))
+            ?.summaryProvider = Preference.SummaryProvider<MultiSelectListPreference> { pref ->
+                pref.entryValues.indices.filter { pref.entryValues[it] in pref.values }.map { pref.entries[it] }
+                    .joinToString(", ").ifEmpty { getString(R.string.launcher_navigation_none) }
+            }
 
         val context = preferenceManager.context
         val category = PreferenceCategory(context).apply {

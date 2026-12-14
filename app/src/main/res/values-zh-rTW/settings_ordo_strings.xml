@@ -234,4 +234,8 @@
     <plurals name="settings_search_results">
         <item quantity="other">找到 %d 項設定</item>
     </plurals>
+    <string name="launcher_navigation_title">在側邊選單中</string>
+    <string name="launcher_navigation_summary">側邊選單顯示哪些內建應用程式</string>
+    <string name="launcher_navigation_none">無</string>
+    <string name="navigation_images_subtitle">圖庫和編輯器</string>
 </resources>

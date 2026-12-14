@@ -244,4 +244,13 @@
         <item quantity="one">%d setting found</item>
         <item quantity="other">%d settings found</item>
     </plurals>
+    <string name="launcher_navigation_title">In the side menu</string>
+    <string name="launcher_navigation_summary">Which built-in apps the side menu lists</string>
+    <string name="launcher_navigation_none">None</string>
+    <string name="navigation_images_subtitle">Gallery and editor</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+    </string-array>
 </resources>

@@ -44,6 +44,7 @@ import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultActivity
+import me.zhanghai.android.files.gallery.ImagesLauncherActivity
 import me.zhanghai.android.files.viewer.audio.MusicLauncherActivity
 import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
 
@@ -75,15 +76,19 @@ val navigationItems: List<NavigationItem?>
             addAll(menuItems)
         }
 
-// Ordo's own apps come first, whether or not their launcher icon is switched on (Settings > Built-in apps).
-// Ordo Bilder joins this list once it has its own screen.
+// Ordo's own apps come first, whether or not their launcher icon is switched on; Settings > Built-in apps >
+// "In the side menu" chooses which of them are listed.
 private val builtInAppItems: List<NavigationItem>
-    get() = listOf(
-        BuiltInAppItem(BuiltInApp.MUSIC, MusicLauncherActivity::class.createIntent()),
-        BuiltInAppItem(BuiltInApp.VIDEO, VideoLauncherActivity::class.createIntent())
-    )
+    get() {
+        val shown = Settings.NAVIGATION_APPS.valueCompat
+        return listOf(
+            BuiltInAppItem(BuiltInApp.MUSIC, MusicLauncherActivity::class.createIntent()),
+            BuiltInAppItem(BuiltInApp.VIDEO, VideoLauncherActivity::class.createIntent()),
+            BuiltInAppItem(BuiltInApp.IMAGES, ImagesLauncherActivity::class.createIntent())
+        ).filter { it.app.name in shown }
+    }
 
-private class BuiltInAppItem(private val app: BuiltInApp, private val intent: Intent) : NavigationItem() {
+private class BuiltInAppItem(val app: BuiltInApp, private val intent: Intent) : NavigationItem() {
     override val id: Long
         get() = app.labelRes.toLong()
 
@@ -102,7 +107,9 @@ private class BuiltInAppItem(private val app: BuiltInApp, private val intent: In
     override fun getTitle(context: Context): String = context.getString(app.labelRes)
 
     // Tells the app apart from the Music and Movies folders further down.
-    override fun getSubtitle(context: Context): String = context.getString(R.string.navigation_app_subtitle)
+    override fun getSubtitle(context: Context): String = context.getString(
+        if (app == BuiltInApp.IMAGES) R.string.navigation_images_subtitle else R.string.navigation_app_subtitle
+    )
 
     override fun onClick(listener: Listener) {
         listener.launchIntent(intent)
