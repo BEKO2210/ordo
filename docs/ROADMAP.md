@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-14**.
 
 ## Aktuelle Version
 
-[v1\.0\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.0.8) – Ordo 1\.0\.8 (2026-12-12)
+[v1\.1\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.1.0) – Ordo 1\.1\.0 (2026-12-14)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -169,6 +169,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.1\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.1.0) (2026-12-14) – Ordo 1\.1\.0: \*\*Ordo 1\.1\.0 – Ordo Bilder\*\* \(versionCode 100151\): a gallery and a non\-destructive picture editor, built into Ordo and on the home screen as its own app\.
 - [v1\.0\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.0.8) (2026-12-12) – Ordo 1\.0\.8: \*\*Ordo 1\.0\.8\*\* – home tiles you can hide, video thumbnails in the trash, and fixes for archives and AI commands\.
 - [v1\.0\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.0.7) (2026-12-11) – Ordo 1\.0\.7: \*\*Ordo 1\.0\.7\*\* – a fix update for archives, music and the trash\.
 - [v1\.0\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.0.6) (2026-12-09) – Ordo 1\.0\.6: \*\*Ordo 1\.0\.6\*\* – a stability update: crashes found by long random\-input runs fixed, plus visual polish\.
@@ -229,49 +230,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.0\.8
+## Änderungen seit v1\.1\.0
 
-- [\#416 fix: huge pictures fail cleanly, small JPEG XL/AVIF stay small](https://github.com/BEKO2210/ordo/pull/416)
-- [\#415 test: editor hold check outlasts a slow screen dump](https://github.com/BEKO2210/ordo/pull/415)
-- [\#414 Wording of the 1\.1\.0 texts](https://github.com/BEKO2210/ordo/pull/414)
-- [\#413 Music player: queue kept for servers out of reach, headphone resume, sleep timer on repeat\-one](https://github.com/BEKO2210/ordo/pull/413)
-- [\#412 1\.1\.0 hardening: editor toolbar, export, crop, gallery and review findings](https://github.com/BEKO2210/ordo/pull/412)
-- [\#410 Device tests: drawer knows Ordo Bilder, seven suites wait instead of racing](https://github.com/BEKO2210/ordo/pull/410)
-- [\#408 Release package name and app label back to Ordo](https://github.com/BEKO2210/ordo/pull/408)
-- [\#407 Ordo 1\.1\.0 – Ordo Bilder: version and release notes](https://github.com/BEKO2210/ordo/pull/407)
-- [\#406 e2e: device tests for every remaining button and option](https://github.com/BEKO2210/ordo/pull/406)
-- [\#404 Video settings: no crash when left during the folder scan](https://github.com/BEKO2210/ordo/pull/404)
-- [\#403 Picture editor: gentler Auto, every slider step visible, no disk reads on the main thread](https://github.com/BEKO2210/ordo/pull/403)
-- [\#402 Release review: editor drafts survive process death, safe export, PDF memory cap, vault key loss, restore rename notice](https://github.com/BEKO2210/ordo/pull/402)
-- [\#401 Side menu: Ordo Bilder, and a choice which built\-in apps it lists](https://github.com/BEKO2210/ordo/pull/401)
-- [\#400 Tablet layout: home grid, settings column, empty trash](https://github.com/BEKO2210/ordo/pull/400)
-- [\#399 Picture editor: live histogram with clipping warning and one\-tap Auto](https://github.com/BEKO2210/ordo/pull/399)
-- [\#398 Design council fixes: editor side panel default, analysis rows, StrictMode and monkey crash](https://github.com/BEKO2210/ordo/pull/398)
-- [\#397 feat: Vorher/Nachher\-Knopf im Bildeditor \(\#386\)](https://github.com/BEKO2210/ordo/pull/397)
-- [\#395 fix: Analyse mit inneren Karten, sauberen Zeilen und ehrlichem Fortschritt \(\#388, \#389\)](https://github.com/BEKO2210/ordo/pull/395)
-- [\#396 fix: Feinschliff Bildeditor, Betrachter und Tablet\-Seitenpanel nach Sichtprüfung](https://github.com/BEKO2210/ordo/pull/396)
-- [\#392 fix: „Zuletzt“ öffnet Messenger\-Bilder und erreicht Anfang und Ende der Reihe](https://github.com/BEKO2210/ordo/pull/392)
-- [\#384 feat: „Ordo Bilder“ als eigene App auf dem Startbildschirm \(\#379\)](https://github.com/BEKO2210/ordo/pull/384)
-- [\#383 feat: Lichter/Schatten/Weiß/Schwarz, Effekte, Skala per Touch, schnelle Vorschau \(\#366, \#367, \#373\)](https://github.com/BEKO2210/ordo/pull/383)
-- [\#382 feat: Glas\-Leisten im Bildbetrachter mit Teilen, Bearbeiten, Löschen](https://github.com/BEKO2210/ordo/pull/382)
-- [\#381 feat: ruhige, kompakte Bedienfelder im Bildeditor \(\#365\)](https://github.com/BEKO2210/ordo/pull/381)
-- [\#380 fix: Beschriftung des gewählten Galerie\-Tabs war unsichtbar](https://github.com/BEKO2210/ordo/pull/380)
-- [\#376 feat: Heilen\-Werkzeug im Bildeditor \(\#355\)](https://github.com/BEKO2210/ordo/pull/376)
-- [\#377 perf: sRGB\-Umrechnung im Bild\-Renderer über Tabellen](https://github.com/BEKO2210/ordo/pull/377)
-- [\#363 perf: brush areas no longer stall the editor preview](https://github.com/BEKO2210/ordo/pull/363)
-- [\#362 feat: local adjustments with gradient and brush masks](https://github.com/BEKO2210/ordo/pull/362)
-- [\#360 feat: colour looks and \.cube LUTs in the picture editor](https://github.com/BEKO2210/ordo/pull/360)
-- [\#358 feat: copy and paste picture edits, also onto many pictures](https://github.com/BEKO2210/ordo/pull/358)
-- [\#357 perf: the editor opens fast and opens HEIC, AVIF and JPEG XL](https://github.com/BEKO2210/ordo/pull/357)
-- [\#351 feat: thumbnails show the edited picture; edit from the gallery](https://github.com/BEKO2210/ordo/pull/351)
-- [\#348 feat: picture editor screen](https://github.com/BEKO2210/ordo/pull/348)
-- [\#346 feat: non\-destructive picture editing core](https://github.com/BEKO2210/ordo/pull/346)
-- [\#345 feat: Ultra HDR photos show as HDR](https://github.com/BEKO2210/ordo/pull/345)
-- [\#344 feat: open HEIC, AVIF and JPEG XL where Android cannot](https://github.com/BEKO2210/ordo/pull/344)
-- [\#343 feat: gallery albums and search by name and date](https://github.com/BEKO2210/ordo/pull/343)
-- [\#341 test: picture test library and format matrix](https://github.com/BEKO2210/ordo/pull/341)
-- [\#342 feat: picture gallery with a date timeline](https://github.com/BEKO2210/ordo/pull/342)
-- [\#331 ci: roadmap always regenerates on main](https://github.com/BEKO2210/ordo/pull/331)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
