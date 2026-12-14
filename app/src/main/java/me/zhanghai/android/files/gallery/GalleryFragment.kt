@@ -613,7 +613,8 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
 
 private fun ImageView.loadGalleryThumbnail(image: GalleryImage) {
     val imageContext = context
-    val baseKey = "${image.uri}:${image.timestampMillis}"
+    // The modification time too: a picture rotated or overwritten in place keeps its date taken.
+    val baseKey = "${image.uri}:${image.timestampMillis}:${image.dateModifiedSeconds}"
     val recipeThumbnail = image.thumbnailRecipe
     val cacheKey = recipeThumbnailCacheKey(baseKey, recipeThumbnail?.revision)
     load(Uri.parse(image.uri)) {

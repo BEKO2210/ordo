@@ -29,6 +29,8 @@ class GalleryQueryTest {
         assertRange("10. Dezember", LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 10))
         assertRange("10 December", LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 10))
         assertRange("10 December 2025", LocalDate.of(2025, 12, 10), LocalDate.of(2025, 12, 10))
+        // Without a year, a day still ahead this year means last year.
+        assertRange("24. Dezember", LocalDate.of(2025, 12, 24), LocalDate.of(2025, 12, 24))
         assertRange("März 2026", LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31))
         assertRange("March 2026", LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31))
     }

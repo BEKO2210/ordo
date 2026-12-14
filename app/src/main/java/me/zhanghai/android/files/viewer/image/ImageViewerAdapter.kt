@@ -112,6 +112,7 @@ class ImageViewerAdapter(
         binding.largeImage.setOnClickListener(listener)
         binding.editedImage.setOnPhotoTapListener { view, _, _ -> listener(view) }
         binding.editedImage.isVisible = false
+        binding.editedImage.setImageDrawable(null) // the rendered edit (up to ~16 MB) of the previous picture
         binding.editedChip.isVisible = false
         loadImage(holder, path)
     }
@@ -125,6 +126,7 @@ class ImageViewerAdapter(
         binding.root.tag = null
         binding.image.dispose()
         binding.editedImage.dispose()
+        binding.editedImage.setImageDrawable(null)
         binding.largeImage.recycle()
         discard(holder.cacheCopy)
         holder.cacheCopy = null

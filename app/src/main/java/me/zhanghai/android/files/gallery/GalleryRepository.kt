@@ -44,7 +44,9 @@ class GalleryRepository(private val context: Context) {
         } catch (_: IllegalArgumentException) {
             context.contentResolver.query(collection, projectionWithoutData, null, null, stableOrder)
         }
-        return buildList {
+        val missingPaths = mutableListOf<String>()
+        val missingIds = mutableListOf<Long>()
+        val images = buildList {
             cursor?.use { cursor ->
                 val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
                 val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
@@ -72,7 +74,15 @@ class GalleryRepository(private val context: Context) {
                     } else {
                         collection
                     }
-                    val filePath = if (dataColumn >= 0) sharedStoragePath(cursor.getString(dataColumn)) else null
+                    val data = if (dataColumn >= 0) cursor.getString(dataColumn) else null
+                    val filePath = sharedStoragePath(data)
+                    // MediaStore keeps rows of files moved to the trash or deleted by another app for a while: skip
+                    // them like the home screen does, and ask for a rescan.
+                    if (filePath == null && !data.isNullOrBlank() && !java.io.File(data).exists()) {
+                        missingPaths += data
+                        missingIds += id
+                        continue
+                    }
                     val thumbnailRecipe = filePath?.let {
                         runCatching { Paths.get(it) }.getOrNull()?.let(::readRecipeThumbnail)
                     }
@@ -94,6 +104,8 @@ class GalleryRepository(private val context: Context) {
                 }
             }
         }
+        if (missingPaths.isNotEmpty()) me.zhanghai.android.files.home.StaleMedia.forget(missingPaths, missingIds)
+        return images
     }
 }
 
