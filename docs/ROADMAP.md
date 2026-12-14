@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-14**.
 
 ## Aktuelle Version
 
-[v1\.1\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.1.0) – Ordo 1\.1\.0 (2026-12-14)
+[v1\.1\.1](https://github.com/BEKO2210/ordo/releases/tag/v1.1.1) – Ordo 1\.1\.1 (2026-12-14)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -169,6 +169,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.1\.1](https://github.com/BEKO2210/ordo/releases/tag/v1.1.1) (2026-12-14) – Ordo 1\.1\.1: Ordo 1\.1\.1 – more precise, more solid:
 - [v1\.1\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.1.0) (2026-12-14) – Ordo 1\.1\.0: \*\*Ordo 1\.1\.0 – Ordo Bilder\*\* \(versionCode 100151\): a gallery and a non\-destructive picture editor, built into Ordo and on the home screen as its own app\.
 - [v1\.0\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.0.8) (2026-12-12) – Ordo 1\.0\.8: \*\*Ordo 1\.0\.8\*\* – home tiles you can hide, video thumbnails in the trash, and fixes for archives and AI commands\.
 - [v1\.0\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.0.7) (2026-12-11) – Ordo 1\.0\.7: \*\*Ordo 1\.0\.7\*\* – a fix update for archives, music and the trash\.
@@ -230,19 +231,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.1\.0
+## Änderungen seit v1\.1\.1
 
-- [\#427 release: Ordo 1\.1\.1](https://github.com/BEKO2210/ordo/pull/427)
-- [\#426 fix: viewer/export bundle — precise sliders, fast viewer, share edited or original, export button, players, providers, editor edge cases](https://github.com/BEKO2210/ordo/pull/426)
-- [\#425 fix: hardening bundle 2 — text editor, trash/vault/backup, network, file list, properties, analysis](https://github.com/BEKO2210/ordo/pull/425)
-- [\#424 fix: gallery search off the main thread, quiet reloads on library changes](https://github.com/BEKO2210/ordo/pull/424)
-- [\#423 fix: heal spots and masks stay on their content when the crop or rotation changes](https://github.com/BEKO2210/ordo/pull/423)
-- [\#422 fix: editor row bars, ruler drags on fives, viewer keeps the edit after a tap](https://github.com/BEKO2210/ordo/pull/422)
-- [\#421 fix: JPEG XL and AVIF fallback decodes run two at a time](https://github.com/BEKO2210/ordo/pull/421)
-- [\#420 fix: editor and viewer findings from the 1\.1\.0 review](https://github.com/BEKO2210/ordo/pull/420)
-- [\#419 fix: music covers no longer read the file date on the main thread](https://github.com/BEKO2210/ordo/pull/419)
-- [\#418 fix: month labels of "New per month" never run into each other](https://github.com/BEKO2210/ordo/pull/418)
-- [\#417 docs: Ordo Bilder and the picture editor on the website](https://github.com/BEKO2210/ordo/pull/417)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
