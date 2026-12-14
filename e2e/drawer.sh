@@ -127,7 +127,9 @@ for i in "${!entries[@]}"; do
     wait_on "$screen"
     # A folder added through the system picker whose access Android took back asks for it again in that picker.
     if [ "$screen" = filelist.FileListActivity ] && [[ $(top) == *documentsui* ]]; then
-        pass "$entry asks for folder access again in the system picker"; back; wait_on home.HomeActivity 3; continue
+        pass "$entry asks for folder access again in the system picker"
+        for _ in 1 2 3 4 5 6; do [[ $(top) == *documentsui* ]] || break; back; sleep 0.5; done
+        wait_on home.HomeActivity 3; continue
     fi
     guard
     check "$entry opens ${screen##*.}" on "$screen"
