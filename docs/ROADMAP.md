@@ -232,6 +232,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.0
 
+- [\#422 fix: editor row bars, ruler drags on fives, viewer keeps the edit after a tap](https://github.com/BEKO2210/ordo/pull/422)
 - [\#421 fix: JPEG XL and AVIF fallback decodes run two at a time](https://github.com/BEKO2210/ordo/pull/421)
 - [\#420 fix: editor and viewer findings from the 1\.1\.0 review](https://github.com/BEKO2210/ordo/pull/420)
 - [\#419 fix: music covers no longer read the file date on the main thread](https://github.com/BEKO2210/ordo/pull/419)
