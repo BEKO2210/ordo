@@ -52,7 +52,7 @@ Issues:
 
 ## [1\.1\.1 – Härtung](https://github.com/BEKO2210/ordo/milestone/14)
 
-Fortschritt: `▓░░░░ 4/11`
+Fortschritt: `▓▓░░░ 5/11`
 
 Nach Ordo Bilder: alle Ansichten komplett härten, verbessern und debuggen (Sichtprüfung jeder Ansicht auf A15, S21, Tab, Pixel; Abstände, Typografie, Umbrüche, Fortschrittsanzeigen, Abstürze).
 
@@ -66,7 +66,7 @@ Issues:
 - [\#393 Analyse: Ordner doppelt \(„Camera“ zweimal, „Android \(1\)“ und „Android \(2\)“ mit gleicher Größe\)](https://github.com/BEKO2210/ordo/issues/393) · geschlossen · `bug`
 - [\#394 Analyse: Monatsbeschriftung „Neu pro Monat“ überlappt \(JanFebMär…\)](https://github.com/BEKO2210/ordo/issues/394) · geschlossen · `bug`
 - [\#405 e2e: file\-search\-options and settings\-more green on a device](https://github.com/BEKO2210/ordo/issues/405) · offen
-- [\#409 Music covers: Coil reads the file date on the main thread](https://github.com/BEKO2210/ordo/issues/409) · offen
+- [\#409 Music covers: Coil reads the file date on the main thread](https://github.com/BEKO2210/ordo/issues/409) · geschlossen
 - [\#411 1\.1\.0 review: findings for 1\.1\.1](https://github.com/BEKO2210/ordo/issues/411) · offen
 
 ## [1\.1\.5 – Ordo Bilder Pro](https://github.com/BEKO2210/ordo/milestone/15)
@@ -232,6 +232,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.0
 
+- [\#419 fix: music covers no longer read the file date on the main thread](https://github.com/BEKO2210/ordo/pull/419)
 - [\#418 fix: month labels of "New per month" never run into each other](https://github.com/BEKO2210/ordo/pull/418)
 - [\#417 docs: Ordo Bilder and the picture editor on the website](https://github.com/BEKO2210/ordo/pull/417)
 
