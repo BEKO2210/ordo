@@ -81,4 +81,7 @@
     <string name="image_editor_histogram">Histogramm</string>
     <string name="image_editor_highlights_clipped">Lichter abgeschnitten: %1$s</string>
     <string name="image_editor_shadows_clipped">Schatten abgeschnitten: %1$s</string>
+    <string name="image_viewer_share_which">Welche Fassung teilen?</string>
+    <string name="image_viewer_share_preparing">Bearbeitetes Bild wird vorbereitet</string>
+    <string name="image_viewer_share_edited_error">Das bearbeitete Bild konnte nicht geteilt werden.</string>
 </resources>

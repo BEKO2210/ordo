@@ -81,4 +81,7 @@
     <string name="image_editor_histogram">Histogram</string>
     <string name="image_editor_highlights_clipped">Highlights clipped: %1$s</string>
     <string name="image_editor_shadows_clipped">Shadows clipped: %1$s</string>
+    <string name="image_viewer_share_which">Share which version?</string>
+    <string name="image_viewer_share_preparing">Preparing the edited picture</string>
+    <string name="image_viewer_share_edited_error">The edited picture could not be shared.</string>
 </resources>

@@ -27,9 +27,10 @@ import me.zhanghai.android.files.viewer.image.externalImageUriRejected
 
 /** Where Ordo keeps what belongs to Ordo alone, and the few files in it that Ordo hands to other apps. */
 internal object AppPrivateStorage {
-    // Both are made by Ordo to give to another app (open with, share); see FileJobs and VideoPicture.
+    // Made by Ordo to give to another app (open with, share); see FileJobs, VideoPicture and EditedShareViewModel.
     const val OPEN_CACHE_DIRECTORY = "open_cache"
     const val SHARED_CSV_FILE = "ordo-messwerte.csv"
+    const val SHARED_EDITS_DIRECTORY = "shared-edits"
 
     /** [canonicalPath] already has `..` and symlinks resolved. */
     fun isPrivate(
@@ -135,7 +136,8 @@ internal object AppPrivateStorage {
 
     fun shareable(context: Context): List<String> {
         val cache = File(context.applicationInfo.dataDir, "cache")
-        return listOf(File(cache, OPEN_CACHE_DIRECTORY).path, File(cache, SHARED_CSV_FILE).path)
+        return listOf(File(cache, OPEN_CACHE_DIRECTORY).path, File(cache, SHARED_CSV_FILE).path,
+            File(cache, SHARED_EDITS_DIRECTORY).path)
     }
 }
 
