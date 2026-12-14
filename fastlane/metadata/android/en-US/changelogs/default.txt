@@ -1,6 +1,6 @@
 Ordo 1.1.0 – Ordo Images:
 • Gallery with a timeline, albums and search
-• Picture editor: light, colour, curves, HSL, looks, gradient and brush areas, healing, crop
+• Picture editor: light, color, curves, HSL, looks, local adjustments with gradient and brush, healing, crop
 • Histogram, Auto and before/after; every edit can be undone
 • HEIC, AVIF, JPEG XL, Ultra HDR and RAW
 • Ordo Images as its own app and in the side menu

@@ -27,8 +27,8 @@ name: Image editor crop aspects, rotate, flip, straighten, undo, redo, compare, 
 - tapOn: "Rückgängig|Undo"
 - tapOn: "Wiederholen|Redo"
 # Compare: the button switches to the original and back.
-- tapOn: "Vorher und nachher|Before and after"
-- tapOn: "Vorher und nachher|Before and after"
+- tapOn: "Vorher/Nachher vergleichen|Compare before and after"
+- tapOn: "Vorher/Nachher vergleichen|Compare before and after"
 - tapOn: "Farbe|Color"
 - tapOn: "Temperatur|Temperature"
 - tapOn:

@@ -40,7 +40,7 @@
 > **Neu in 1.1.0**
 > - Galerie mit Zeitleiste, Alben und Suche
 > - Bildeditor: Licht, Farbe, Kurven, HSL, Looks, Bereiche mit Verlauf und Pinsel, Heilen, Zuschnitt
-> - Histogramm, Auto und Vorher/Nachher; Bearbeitungen bleiben umkehrbar
+> - Histogramm, Auto und Vorher/Nachher; alles lässt sich rückgängig machen
 > - HEIC, AVIF, JPEG XL, Ultra HDR und RAW
 > - Ordo Bilder als eigene App und im Seitenmenü
 > - Tablet: Bedienfeld seitlich, ruhigere Startseite
