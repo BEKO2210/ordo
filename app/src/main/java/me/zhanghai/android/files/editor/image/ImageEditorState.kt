@@ -34,15 +34,24 @@ class ImageEditorState(
         }
         val before = recipe
         val key = operation.mergeKey()
-        val operations = recipe.operations.toMutableList()
+        // The crop frame is drawn on the turned picture, so the crop runs after every quarter turn and flip.
+        val operations = (if (operation.isGeometry()) cropAfterOrientation(recipe.operations) else recipe.operations)
+            .toMutableList()
+        val orientationBefore = orientationMatrix(operations)
         val index = operations.indexOfLast { it.mergeKey() == key }
         if (index >= 0) operations[index] = operation else {
             val insertion = if (operation.isGeometry()) {
-                operations.indexOfFirst { !it.isGeometry() }
+                operations.indexOfFirst { !it.isGeometry() || it is CropOperation }
             } else {
                 operations.indexOfFirst { it is LocalAdjustmentOperation }
             }
             if (insertion >= 0) operations.add(insertion, operation) else operations += operation
+        }
+        // A new turn or flip keeps the same picture area selected.
+        val crop = operations.indexOfFirst { it is CropOperation }
+        if (crop >= 0 && operation !is CropOperation) {
+            val change = multiply(orientationMatrix(operations), transpose(orientationBefore))
+            if (!change.contentEquals(IDENTITY)) operations[crop] = (operations[crop] as CropOperation).mapped(change)
         }
         recipe = EditRecipe(operations.filterNot(EditOperation::isNeutral))
         if (gestureStart == null && recipe != before) {
@@ -184,6 +193,55 @@ private fun EditOperation.isNeutral(): Boolean = when (this) {
 
 private fun EditOperation.isGeometry(): Boolean =
     this is CropOperation || this is RotateOperation || this is FlipOperation
+
+/** [operations] with a crop moved behind the turns and flips that directly follow it, selecting the same area. */
+private fun cropAfterOrientation(operations: List<EditOperation>): List<EditOperation> {
+    val crop = operations.indexOfFirst { it is CropOperation }
+    if (crop < 0) return operations
+    var end = crop + 1
+    while (end < operations.size && operations[end].isGeometry()) end++
+    if (end == crop + 1) return operations
+    // shortcut: a straighten angle the crop moves past is ignored, exact for quarter turns and flips only.
+    val orientation = operations.subList(crop + 1, end)
+    return operations.subList(0, crop) + orientation +
+        (operations[crop] as CropOperation).mapped(orientationMatrix(orientation)) +
+        operations.subList(end, operations.size)
+}
+
+private val IDENTITY = intArrayOf(1, 0, 0, 1)
+
+/**
+ * The quarter turns and flips of [operations] as a 2x2 matrix [a, b, c, d] on coordinates centred in the picture,
+ * x' = a x + b y, y' = c x + d y. A quarter turn is clockwise, as in RecipeRenderer: (x, y) -> (-y, x).
+ */
+private fun orientationMatrix(operations: List<EditOperation>): IntArray =
+    operations.fold(IDENTITY) { matrix, operation ->
+        when (operation) {
+            is RotateOperation -> (0 until Math.floorMod(operation.quarterTurns, 4))
+                .fold(matrix) { turned, _ -> multiply(intArrayOf(0, -1, 1, 0), turned) }
+            is FlipOperation -> multiply(
+                intArrayOf(if (operation.horizontal) -1 else 1, 0, 0, if (operation.vertical) -1 else 1), matrix
+            )
+            else -> matrix
+        }
+    }
+
+private fun multiply(a: IntArray, b: IntArray): IntArray = intArrayOf(
+    a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3]
+)
+
+/** The inverse of a turn and flip matrix. */
+private fun transpose(m: IntArray): IntArray = intArrayOf(m[0], m[2], m[1], m[3])
+
+private fun CropOperation.mapped(m: IntArray): CropOperation {
+    val x0 = left - .5f; val y0 = top - .5f; val x1 = right - .5f; val y1 = bottom - .5f
+    val xa = m[0] * x0 + m[1] * y0 + .5f; val ya = m[2] * x0 + m[3] * y0 + .5f
+    val xb = m[0] * x1 + m[1] * y1 + .5f; val yb = m[2] * x1 + m[3] * y1 + .5f
+    return CropOperation(
+        minOf(xa, xb).coerceIn(0f, 1f), minOf(ya, yb).coerceIn(0f, 1f),
+        maxOf(xa, xb).coerceIn(0f, 1f), maxOf(ya, yb).coerceIn(0f, 1f)
+    )
+}
 
 enum class CropAspect(val width: Int, val height: Int) {
     FREE(0, 0), ORIGINAL(0, 0), SQUARE(1, 1), FOUR_THREE(4, 3), SIXTEEN_NINE(16, 9), THREE_TWO(3, 2)
