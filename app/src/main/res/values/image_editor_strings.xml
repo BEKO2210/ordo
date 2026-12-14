@@ -6,7 +6,7 @@
     <string name="image_editor_light">Light</string>
     <string name="image_editor_color">Color</string>
     <string name="image_editor_heal">Heal</string>
-    <string name="image_editor_heal_description">Paint over a spot to heal it</string>
+    <string name="image_editor_heal_description">Paint over a spot to remove it</string>
     <string name="image_editor_heal_limit_reached">Up to 64 spots can be healed.</string>
     <string name="image_editor_curves">Curves</string>
     <string name="image_editor_hsl">HSL</string>
@@ -36,7 +36,7 @@
     <string name="image_editor_flip">Flip</string>
     <string name="image_editor_free">Free</string>
     <string name="image_editor_original">Original</string>
-    <string name="image_editor_compare">Before and after</string>
+    <string name="image_editor_compare">Compare before and after</string>
     <string name="image_editor_edited">Edited</string>
     <string name="image_editor_undo">Undo</string>
     <string name="image_editor_redo">Redo</string>
@@ -63,12 +63,12 @@
     <string name="image_recipe_paste_dialog_title">Paste settings</string>
     <string name="image_recipe_copied">Settings copied</string>
     <string name="image_recipe_copy_error">Could not copy settings</string>
-    <string name="image_recipe_batch_progress_title">Applying image settings</string>
+    <string name="image_recipe_batch_progress_title">Applying picture settings</string>
     <string name="image_recipe_batch_progress_format">%1$d of %2$d pictures</string>
-    <string name="image_recipe_batch_result_title">Image settings applied</string>
+    <string name="image_recipe_batch_result_title">Picture settings applied</string>
     <string name="image_recipe_batch_result_summary">%1$d done, %2$d skipped, %3$d failed</string>
     <string name="image_recipe_read_error">Picture cannot be read</string>
-    <string name="image_recipe_decode_error">Picture could not be decoded</string>
+    <string name="image_recipe_decode_error">Picture cannot be opened</string>
     <string name="image_editor_highlights">Highlights</string>
     <string name="image_editor_shadows">Shadows</string>
     <string name="image_editor_whites">Whites</string>

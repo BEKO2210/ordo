@@ -171,10 +171,10 @@ v0=$(val); ui tap plus >/dev/null; v1=$(val)
 check "Heal: the brush ruler's + changes the size ($v0 -> $v1)" test -n "$v1" -a "$v1" != "$v0"
 check "Heal: a stroke on the picture is accepted" gesture 40 40 60 40
 check_or_abort "tool Looks opens" tool "Looks"
-check "Compare is enabled once there is an edit" eval '! ui disabled "Vorher und nachher|Before and after"'
-ui tap "Vorher und nachher|Before and after" >/dev/null; sleep 0.8
+check "Compare is enabled once there is an edit" eval '! ui disabled "Vorher/Nachher vergleichen|Compare before and after"'
+ui tap "Vorher/Nachher vergleichen|Compare before and after" >/dev/null; sleep 0.8
 check "Compare shows the original" ui has "Original" preview
-ui tap "Vorher und nachher|Before and after" >/dev/null; sleep 0.8
+ui tap "Vorher/Nachher vergleichen|Compare before and after" >/dev/null; sleep 0.8
 check "Compare returns to the edit" ui has "Bearbeitet|Edited" preview
 hold_picture() {
     local x1 y1 x2 y2
@@ -210,8 +210,8 @@ ui tap "Wiederholen|Redo" >/dev/null; sleep 1
 check "Redo applies it again ($e0 -> $e1)" test "$(val)" = "$e1"
 check "Redo is disabled again at the end of its history" ui disabled "Wiederholen|Redo"
 overflow; ui tap "Alles zurücksetzen|Reset all" >/dev/null; sleep 1
-check "Reset all leaves nothing to compare" ui disabled "Vorher und nachher|Before and after"
-check "Reset all can be undone" eval 'ui tap "Rückgängig|Undo" >/dev/null; sleep 1; ! ui disabled "Vorher und nachher|Before and after"'
+check "Reset all leaves nothing to compare" ui disabled "Vorher/Nachher vergleichen|Compare before and after"
+check "Reset all can be undone" eval 'ui tap "Rückgängig|Undo" >/dev/null; sleep 1; ! ui disabled "Vorher/Nachher vergleichen|Compare before and after"'
 overflow; ui tap "Alles zurücksetzen|Reset all" >/dev/null; sleep 1
 check_or_abort "tool Crop opens" tool "Zuschnitt|Crop"
 for c in "Frei|Free" "Original" "1:1" "4:3" "16:9" "3:2"; do

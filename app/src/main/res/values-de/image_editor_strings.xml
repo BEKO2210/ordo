@@ -7,7 +7,7 @@
     <string name="image_editor_light">Licht</string>
     <string name="image_editor_color">Farbe</string>
     <string name="image_editor_heal">Heilen</string>
-    <string name="image_editor_heal_description">Über einen Fleck malen, um ihn zu heilen</string>
+    <string name="image_editor_heal_description">Male über einen Fleck, um ihn zu entfernen</string>
     <string name="image_editor_heal_limit_reached">Bis zu 64 Flecken können geheilt werden.</string>
     <string name="image_editor_curves">Kurven</string>
     <string name="image_editor_hsl">HSL</string>
@@ -36,7 +36,7 @@
     <string name="image_editor_flip">Spiegeln</string>
     <string name="image_editor_free">Frei</string>
     <string name="image_editor_original">Original</string>
-    <string name="image_editor_compare">Vorher und nachher</string>
+    <string name="image_editor_compare">Vorher/Nachher vergleichen</string>
     <string name="image_editor_edited">Bearbeitet</string>
     <string name="image_editor_undo">Rückgängig</string>
     <string name="image_editor_redo">Wiederholen</string>
@@ -62,12 +62,12 @@
     <string name="image_recipe_paste_dialog_title">Einstellungen einfügen</string>
     <string name="image_recipe_copied">Einstellungen kopiert</string>
     <string name="image_recipe_copy_error">Einstellungen konnten nicht kopiert werden</string>
-    <string name="image_recipe_batch_progress_title">Bild-Einstellungen werden eingefügt</string>
+    <string name="image_recipe_batch_progress_title">Bildeinstellungen werden eingefügt</string>
     <string name="image_recipe_batch_progress_format">%1$d von %2$d Bildern</string>
-    <string name="image_recipe_batch_result_title">Bild-Einstellungen eingefügt</string>
+    <string name="image_recipe_batch_result_title">Bildeinstellungen eingefügt</string>
     <string name="image_recipe_batch_result_summary">%1$d fertig, %2$d übersprungen, %3$d fehlgeschlagen</string>
     <string name="image_recipe_read_error">Bild kann nicht gelesen werden</string>
-    <string name="image_recipe_decode_error">Bild kann nicht decodiert werden</string>
+    <string name="image_recipe_decode_error">Bild kann nicht geöffnet werden</string>
     <string name="image_editor_brush_point_budget_reached">Mehr Pinselstriche sind hier nicht möglich.</string>
     <string name="image_editor_highlights">Lichter</string>
     <string name="image_editor_shadows">Schatten</string>
@@ -80,5 +80,5 @@
     <string name="image_editor_auto">Auto</string>
     <string name="image_editor_histogram">Histogramm</string>
     <string name="image_editor_highlights_clipped">Lichter abgeschnitten: %1$s</string>
-    <string name="image_editor_shadows_clipped">Tiefen abgeschnitten: %1$s</string>
+    <string name="image_editor_shadows_clipped">Schatten abgeschnitten: %1$s</string>
 </resources>
