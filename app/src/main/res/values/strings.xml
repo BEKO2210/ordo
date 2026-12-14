@@ -566,6 +566,7 @@
     <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Enter a storage volume</string>
     <string name="storage_edit_external_storage_shortcut_path">Path</string>
     <string name="storage_add_document_tree_title">Add external storage</string>
+    <string name="storage_add_document_tree_permission_failed">Access to this folder could not be saved.</string>
     <string name="storage_edit_document_tree_title">Edit external storage</string>
     <string name="storage_edit_document_tree_name">Name</string>
     <string name="storage_edit_document_tree_uri">URI</string>

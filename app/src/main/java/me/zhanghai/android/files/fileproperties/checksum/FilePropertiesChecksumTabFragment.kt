@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.fileproperties.checksum
 
+import android.os.Bundle
 import androidx.core.widget.doAfterTextChanged
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
@@ -25,10 +26,19 @@ class FilePropertiesChecksumTabFragment : FilePropertiesTabFragment() {
 
     private val viewModel by viewModels { { FilePropertiesChecksumTabViewModel(args.path) } }
 
+    private var checksumInfo: ChecksumInfo? = null
+
+    override fun onActivityCreated(savedInstanceState: Bundle?) {
+        super.onActivityCreated(savedInstanceState)
+
+        viewModel.checksumInfoLiveData.observe(viewLifecycleOwner) { onChecksumInfoChanged(it) }
+    }
+
     override fun onResume() {
         super.onResume()
 
-        viewModel.checksumInfoLiveData.observe(viewLifecycleOwner) { onChecksumInfoChanged(it) }
+        // Only the visible tab is resumed, so the file is hashed only once this tab is shown.
+        viewModel.start()
     }
 
     override fun refresh() {
@@ -43,41 +53,55 @@ class FilePropertiesChecksumTabFragment : FilePropertiesTabFragment() {
     }
 
     private fun ViewBuilder.addCompareEdit(checksumInfo: ChecksumInfo) {
+        this@FilePropertiesChecksumTabFragment.checksumInfo = checksumInfo
         val binding = getScrapItemBinding(FilePropertiesChecksumCompareItemBinding::class.java)
             ?.also { addView(it) }
             ?: FilePropertiesChecksumCompareItemBinding.inflate(
                 linearLayout.context.layoutInflater, linearLayout, true
             )
-                .also { it.root.tag = it }
-        binding.compareEdit.doAfterTextChanged { editable ->
-            val text = editable!!.toString().trim()
+                .also { binding ->
+                    binding.root.tag = binding
+                    binding.compareEdit.doAfterTextChanged { onCompareTextChanged(binding, it!!.toString()) }
+                }
+    }
+
+    private fun onCompareTextChanged(
+        binding: FilePropertiesChecksumCompareItemBinding,
+        input: String
+    ) {
+        val checksumInfo = checksumInfo ?: return
+        run {
+            val text = input.trim()
             if (text.isEmpty()) {
                 binding.compareLayout.helperText = null
                 binding.compareLayout.error = null
-                return@doAfterTextChanged
+                return
             }
             val matchingAlgorithm = checksumInfo.checksums.firstNotNullOfOrNull {
                 if (it.value.equals(text, true)) it.key else null
             }
             if (matchingAlgorithm != null) {
+                binding.compareLayout.error = null
                 binding.compareLayout.helperText =
                     getString(
                         R.string.file_properties_checksum_compare_match_format,
                         getString(matchingAlgorithm.nameRes)
                     )
-                return@doAfterTextChanged
+                return
             }
             val prefixMatchingAlgorithm = checksumInfo.checksums.firstNotNullOfOrNull {
                 if (it.value.startsWith(text, true)) it.key else null
             }
             if (prefixMatchingAlgorithm != null) {
+                binding.compareLayout.error = null
                 binding.compareLayout.helperText =
                     getString(
                         R.string.file_properties_checksum_compare_prefix_match_format,
                         getString(prefixMatchingAlgorithm.nameRes)
                     )
-                return@doAfterTextChanged
+                return
             }
+            binding.compareLayout.helperText = null
             binding.compareLayout.error =
                 getString(R.string.file_properties_checksum_compare_no_match)
         }

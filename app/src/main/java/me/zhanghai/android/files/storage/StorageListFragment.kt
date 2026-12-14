@@ -92,7 +92,20 @@ class StorageListFragment : Fragment(), StorageListAdapter.Listener {
         startActivitySafe(AddStorageDialogActivity::class.createIntent())
     }
 
+    private var isEditing = false
+
+    override fun onResume() {
+        super.onResume()
+
+        isEditing = false
+    }
+
     override fun editStorage(storage: Storage) {
+        // Ignore a second click until the edit screen has taken over and we resume again.
+        if (isEditing) {
+            return
+        }
+        isEditing = true
         startActivitySafe(storage.createEditIntent())
     }
 

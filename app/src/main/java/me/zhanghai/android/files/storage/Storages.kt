@@ -24,7 +24,12 @@ object Storages {
 
     fun replace(storage: Storage) {
         val storages = Settings.STORAGES.valueCompat.toMutableList()
-            .apply { this[indexOfFirst { it.id == storage.id }] = storage }
+            .apply {
+                val index = indexOfFirst { it.id == storage.id }
+                if (index != -1) {
+                    this[index] = storage
+                }
+            }
         Settings.STORAGES.putValue(storages)
     }
 
