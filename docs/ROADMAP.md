@@ -232,6 +232,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.0
 
+- [\#420 fix: editor and viewer findings from the 1\.1\.0 review](https://github.com/BEKO2210/ordo/pull/420)
 - [\#419 fix: music covers no longer read the file date on the main thread](https://github.com/BEKO2210/ordo/pull/419)
 - [\#418 fix: month labels of "New per month" never run into each other](https://github.com/BEKO2210/ordo/pull/418)
 - [\#417 docs: Ordo Bilder and the picture editor on the website](https://github.com/BEKO2210/ordo/pull/417)
