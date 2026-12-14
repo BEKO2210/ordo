@@ -49,8 +49,8 @@ check "still in the settings" on "$SETTINGS"
 ui tap action_search >/dev/null
 if ui has "Aussehen"; then a shell input text Icon-Farben; else a shell input text "Icon%scolours"; fi
 sleep 1
-check "a row built in code is found by its heading" ui see "Ordo" titleText
-ui tap "Ordo" titleText >/dev/null
+check "a row built in code is found by its heading" ui see "Ordo|Ordo Dev" titleText
+ui tap "Ordo|Ordo Dev" titleText >/dev/null
 # On a phone the page scrolls to the hit, so the heading may be above the screen: a colour row is what must show.
 check "the hit opens the page with the icon colours" ui see color_name
 guard
