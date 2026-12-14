@@ -22,7 +22,13 @@ object Terminal {
         val intent = Intent()
             .setComponent(componentName)
             .setAction(Intent.ACTION_SEND)
-            .putExtra(Intent.EXTRA_STREAM, Uri.parse(path))
+            .putExtra(Intent.EXTRA_STREAM, termHereUri(path))
         context.startActivitySafe(intent)
     }
 }
+
+/**
+ * The folder as a path-only Uri, as TermHere reads it (getPath()). Encoded, so a "#" or "?" in a name
+ * does not start a fragment or query; no file:// scheme, which Android refuses to send (FileUriExposedException).
+ */
+internal fun termHereUri(path: String): Uri = Uri.Builder().path(path).build()
