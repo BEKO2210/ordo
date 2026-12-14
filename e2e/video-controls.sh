@@ -51,19 +51,18 @@ check_or_abort "the clip plays" playing
 media_key PAUSE 1.5
 controls
 
-# Speeds, from the sheet, while the clip plays. 1x comes last: while the sheet's picture shows the current speed, a
-# label that equals it is found there first.
-ui tap speed >/dev/null
-check_or_abort "the speed button opens the speed sheet" ui wait "Wiedergabetempo|Playback speed" 5
-media_key PLAY 3
+# Speeds, from the sheet. A pick closes the sheet, so it is opened once per speed; the clip plays only to read the speed
+# (a paused session reports 0), then is paused again so the controls stay up. 1x comes last: while the sheet's picture
+# shows the current speed, a label that equals it is found there first.
 for pair in "1,5×|1.5×=1.5" "2×=2" "0,5×|0.5×=0.5" "0,75×|0.75×=0.75" "1,25×|1.25×=1.25" "1×=1"; do
     label=${pair%=*}; want=${pair##*=}
-    ui tap "$label" >/dev/null; sleep 1.2
+    controls; ui tap speed >/dev/null
+    check_or_abort "the speed button opens the speed sheet" ui wait "Wiedergabetempo|Playback speed" 5
+    ui tap "$label" >/dev/null
+    media_key PLAY 3; sleep 1
     check "the speed ${label%%|*} reaches the session as $want" eventually 4 eval "near \"\$(speed)\" $want"
+    media_key PAUSE 1.5
 done
-back 1.5
-check "Back closes the sheet and the clip goes on" playing
-media_key PAUSE 1.5
 controls
 
 # Picture format: three presses, three looks, the third is the first again.

@@ -39,7 +39,6 @@ pause_playback() { a shell input keyevent KEYCODE_MEDIA_PAUSE >/dev/null; }
 paused_ui() { pause_playback; sleep 0.3; ui "$@"; }
 song() { paused_ui texts | awk -F'|' '$2 == "title" { print $1; exit }'; }
 song_is() { local i; for i in 1 2 3 4 5 6; do [[ "$(song)" == $1 ]] && return 0; sleep 0.7; done; return 1; }
-session_state() { a shell dumpsys media_session | grep -A25 "package=$PKG" | grep -m1 -o 'state=[A-Z_]*'; }
 # player_menu ID TITLE: a toolbar entry by its id, or through the overflow when the bar has no room for it.
 player_menu() {
     if paused_ui has "$1"; then ui tap "$1" >/dev/null
@@ -69,9 +68,9 @@ check "and off again" eval 'paused_ui tap repeat >/dev/null; sleep 0.8; paused_u
 read -r px1 py1 px2 py2 < <(paused_ui bounds playPause | head -1)
 tap_pp() { guard; a shell input tap $(((px1 + px2) / 2)) $(((py1 + py2) / 2)); }
 tap_pp; media_wait PLAY 4
-check "Play starts the media session" eval '[ "$(session_state)" = state=PLAYING ]'
+check "Play starts the media session" eventually 6 session_playing
 tap_pp; media_wait PAUSE 4
-check "Pause stops it" eval '[ "$(session_state)" = state=PAUSED ]'
+check "Pause stops it" eventually 6 eval '! session_playing'
 
 # Queue sheet.
 player_menu actionQueue "Warteschlange|Queue"

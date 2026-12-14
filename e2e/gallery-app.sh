@@ -107,7 +107,7 @@ ui tap "Einstellungen einfügen|Paste settings" >/dev/null
 check "its dialog asks what to apply" ui wait "Zuschnitt und Drehung übernehmen|Apply crop and rotation" 4
 ui tap button1 >/dev/null
 check "the paste writes the recipe next to the picture" eventually 15 eval 'a shell "cat $DIR/g2-beta.jpg.ordo-edit.json 2>/dev/null" | grep -q "\"type\":\"exposure\""'
-ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
+ui has "Abbrechen|Cancel" && { ui tap "Abbrechen|Cancel" >/dev/null; sleep 1; }
 
 # Show as list, and leaving.
 overflow

@@ -14,6 +14,7 @@
     ui.py SERIAL wait TARGET [S]   wait up to S seconds (default 10) for a node
     ui.py SERIAL waitgone TARGET [S] wait up to S seconds (default 10) for a node to disappear
     ui.py SERIAL bounds TARGET [ID] print "x1 y1 x2 y2" for every matching node
+    ui.py SERIAL hscrollbounds TARGET print the sideways scrolling row (HorizontalScrollView) that holds TARGET
     ui.py SERIAL scrollbounds [ANCHOR] print the actual scrollable container, optionally around a visible anchor
     ui.py SERIAL texts             print "text|resource-id|content-desc" per node
     ui.py SERIAL shot FILE         screenshot as PNG (only while Ordo is in front and unlocked)
@@ -30,7 +31,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
-from ui_dump import scrollable_bounds
+from ui_dump import scrollable_bounds, sideways_scroller_around
 
 ADB = [os.environ.get("ADB", "adb"), "-s", sys.argv[1]]
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
@@ -332,6 +333,16 @@ elif command == "scrollbounds":
         print(*bounds)
     else:
         sys.exit(1)
+elif command == "hscrollbounds":
+    # The sideways-scrolling row (chips, tool row, look tiles) that holds the first node of TARGET.
+    point = find(sys.argv[3], fresh=True)
+    found = None
+    if point:
+        with open(DUMP) as f:
+            found = sideways_scroller_around(f.read(), *point)
+    if not found:
+        sys.exit(1)
+    print(*found)
 elif command == "texts":
     print("\n".join(f"{t}|{rid.split('/')[-1]}|{d}" for t, rid, d, *_ in nodes() if t or d))
 elif command == "shot":

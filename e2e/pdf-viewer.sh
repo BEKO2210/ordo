@@ -66,7 +66,7 @@ check "past the last page it stays on page 3" ui has "Seite 3 von 3|Page 3 of 3"
 swipe_page 2 8
 swipe_page 2 8
 check "swiping back returns to page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
-ui tap "Nach oben|Navigate up" >/dev/null
+ui tap "Schließen|Close" >/dev/null
 check "the toolbar's back arrow ends the viewer" eval 'wait_on filelist.FileListActivity 6'
 check "and the folder list is back" ui wait e2e-broken.pdf 5
 ui tap e2e-broken.pdf >/dev/null

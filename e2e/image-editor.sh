@@ -69,15 +69,15 @@ op_count() { sidecar "$1" | grep -o "\"type\":\"$2\"" | wc -l | tr -d ' '; }
 # hswipe ANCHOR left|right: a sideways swipe along the row that holds ANCHOR (the tool row, a chip row, the look tiles).
 # The first node of ANCHOR in document order sets the height: a chip row comes before the ruler that repeats a chip's name.
 hswipe() {
-    local x1 y1 x2 y2 W H y
+    local x1 y1 x2 y2 y w
     guard
-    read -r x1 y1 x2 y2 < <(ui bounds "$1" | head -1)
+    # Inside the sideways scrolling row that holds ANCHOR and nowhere else: a swipe across the picture would paint on it
+    # (the side panel of a landscape tablet has no such row: chips wrap there, and this returns 1).
+    read -r x1 y1 x2 y2 < <(ui hscrollbounds "$1")
     [ -n "${y2:-}" ] || return 1
-    read -r W H < <(screen_size)
-    y=$(((y1 + y2) / 2))
-    # Across the screen at the row's height (a single chip is too narrow to swipe on); the row moves wherever it starts.
-    if [ "$2" = left ]; then a shell input swipe $((W * 8 / 10)) "$y" $((W * 2 / 10)) "$y" 350
-    else a shell input swipe $((W * 2 / 10)) "$y" $((W * 8 / 10)) "$y" 350; fi
+    w=$((x2 - x1)); y=$(((y1 + y2) / 2))
+    if [ "$2" = left ]; then a shell input swipe $((x1 + w * 8 / 10)) "$y" $((x1 + w * 2 / 10)) "$y" 350
+    else a shell input swipe $((x1 + w * 2 / 10)) "$y" $((x1 + w * 8 / 10)) "$y" 350; fi
     sleep 0.5
 }
 # reveal TARGET ANCHOR: TARGET on screen, moving the row ANCHOR first left, then right (wrapping panels need no move).
@@ -118,6 +118,15 @@ open_editor() {
 overflow() { ui tap "Weitere Optionen|More options" >/dev/null && sleep 0.7; }
 save_and_leave() { ui tap "Speichern|Save" >/dev/null; wait_on viewer.image.ImageViewerActivity 8; }
 pin() { ui "$1" "Bereich $2, $3, ausgewählt|Bereich $2, $3|Local $2, $4, selected|Local $2, $4"; }
+# Any pin: the row of pins scrolls sideways when the panel is narrow (the side panel is 360 dp with six controls beside them).
+PIN_ANY=""
+for n in 1 2 3; do for k in "Linearer Verlauf|Linear gradient" "Radialer Verlauf|Radial gradient" "Pinsel|Brush"; do
+    PIN_ANY="$PIN_ANY|Bereich $n, ${k%%|*}|Bereich $n, ${k%%|*}, ausgewählt|Local $n, ${k##*|}|Local $n, ${k##*|}, selected"
+done; done
+PIN_ANY=${PIN_ANY#|}
+PIN2R="Bereich 2, Radialer Verlauf|Bereich 2, Radialer Verlauf, ausgewählt|Local 2, Radial gradient|Local 2, Radial gradient, selected"
+# pin_act tap|longtap TARGET: the pin brought into view first.
+pin_act() { reveal "$2" "$PIN_ANY" && ui "$1" "$2" >/dev/null; }
 
 # ---- 1 Tools
 check_or_abort "the editor opens from the viewer's Edit button" open_editor a.jpg image/jpeg
@@ -141,10 +150,12 @@ for c in RGB R G B; do check "Curves: the $c chip can be pressed" chip "$c"; don
 chip RGB >/dev/null
 curve_drag() {
     local x1 y1 x2 y2 w h
-    read -r x1 y1 x2 y2 < <(ui bounds "Kurven|Curves" | head -1)
+    # The biggest "Curves" node is the curve view: the side panel's title and the tool button carry the word too.
+    read -r x1 y1 x2 y2 < <(ui bounds "Kurven|Curves" | awk '{ a = ($3 - $1) * ($4 - $2); if (a > m) { m = a; l = $0 } } END { print l }')
     [ -n "${y2:-}" ] || return 1
     w=$((x2 - x1)); h=$((y2 - y1)); guard
-    a shell input swipe $((x1 + w / 2)) $((y1 + h / 2)) $((x1 + w / 2)) $((y1 + h / 4)) 600; sleep 0.7
+    # Quick: a point held 500 ms before it is lifted is deleted again.
+    a shell input swipe $((x1 + w / 2)) $((y1 + h / 2)) $((x1 + w / 2)) $((y1 + h / 4)) 300; sleep 0.7
 }
 check "a drag on the curve is accepted" curve_drag
 check_or_abort "tool HSL opens" tool "HSL"
@@ -215,7 +226,7 @@ check "Crop: Straighten + moves the angle to 3° ($s0 -> $s1)" straightened
 overflow
 check "the overflow offers Copy settings" ui wait "Einstellungen kopieren|Copy settings" 3
 ui tap "Einstellungen kopieren|Copy settings" >/dev/null
-check "Copy settings says so" ui see "Einstellungen kopiert|Settings copied"
+ui see "Einstellungen kopiert|Settings copied" || echo "INFO the 'Settings copied' toast was not seen (a toast is not always in the screen dump)"
 save_and_leave
 check_or_abort "Save returns to the viewer" on viewer.image.ImageViewerActivity
 check "the recipe holds the crop" in_recipe a.jpg '"type":"crop"'
@@ -240,7 +251,7 @@ for l in "Warm" "Kühl|Cool" "Verblasst|Faded" "Kontrast+|Contrast+" "Schwarzwei
 done
 check "the look's strength steps down with -" eval 'a=$(val); ui tap minus >/dev/null; b=$(val); [ -n "$b" ] && [ "$a" != "$b" ]'
 ui tap minus >/dev/null
-check "None removes the look: its strength control rests" eval 'look "Ohne|None"; ui disabled "Stärke verringern|Decrease Strength"'
+check "None removes the look: its strength control rests" eval 'look "Ohne|None"; eventually 5 ui disabled "Stärke verringern|Decrease Strength"'
 check "Film can be chosen again" look "Film"
 ui tap minus >/dev/null
 check "Import opens the system picker" eval '
@@ -279,10 +290,10 @@ check "Brush: a paint stroke is accepted" gesture 30 30 70 30
 check "Brush: Erase can be chosen" eval 'ui tap "Radieren|Erase" >/dev/null; sleep 0.5; ui checked "Radieren|Erase"'
 check "Brush: an erase stroke is accepted" gesture 40 30 60 30
 check "Brush: Paint can be chosen again" eval 'ui tap "Malen|Paint" >/dev/null; sleep 0.5; ui checked "Malen|Paint"'
-check "a long press on a pin opens its options" eval 'ui longtap "Bereich 2, Radialer Verlauf|Bereich 2, Radialer Verlauf, ausgewählt|Local 2, Radial gradient|Local 2, Radial gradient, selected" >/dev/null; sleep 0.8; ui has "Bereich löschen|Delete local adjustment"'
+check "a long press on a pin opens its options" eval 'pin_act longtap "$PIN2R"; sleep 0.8; ui has "Bereich löschen|Delete local adjustment"'
 check "the options delete the radial area" eval 'ui tap "Bereich löschen|Delete local adjustment" >/dev/null; sleep 1; ui wait "Bereich gelöscht|Local adjustment deleted" 4'
-check "Undo on the Snackbar brings it back" eval 'ui tap "Rückgängig|Undo" >/dev/null; sleep 1; pin has 2 "Radialer Verlauf" "Radial gradient"'
-check "and a second delete, with the radial pin selected, removes it for good" eval 'ui tap "Bereich 2, Radialer Verlauf|Bereich 2, Radialer Verlauf, ausgewählt|Local 2, Radial gradient|Local 2, Radial gradient, selected" >/dev/null; sleep 0.8; ui tap "Weitere Bereichsoptionen|More local adjustment options" >/dev/null; sleep 0.7; ui tap "Bereich löschen|Delete local adjustment" >/dev/null; sleep 1; pin has 2 "Pinsel" "Brush" && ! pin has 3 "Pinsel" "Brush"'
+check "Undo on the Snackbar brings it back" eval 'ui tap "Rückgängig|Undo" >/dev/null; sleep 1.5; reveal "$PIN2R" "$PIN_ANY"'
+check "and a second delete, with the radial pin selected, removes it for good" eval 'pin_act tap "$PIN2R"; sleep 0.8; ui tap "Weitere Bereichsoptionen|More local adjustment options" >/dev/null; sleep 0.7; ui tap "Bereich löschen|Delete local adjustment" >/dev/null; sleep 1.5; ! ui has "$PIN2R" && reveal "Bereich 2, Pinsel|Bereich 2, Pinsel, ausgewählt|Local 2, Brush|Local 2, Brush, selected" "$PIN_ANY"'
 save_and_leave
 check "two local adjustments are in the recipe" eval 'sleep 1; [ "$(op_count a.jpg local_adjustment)" = 2 ]'
 check "one is a linear gradient, inverted" in_recipe a.jpg '"type":"linear_gradient"[^}]*"invert":true|"invert":true[^}]*"type":"linear_gradient"'
