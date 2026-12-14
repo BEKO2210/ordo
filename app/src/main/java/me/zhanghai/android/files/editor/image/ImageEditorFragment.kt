@@ -1439,7 +1439,10 @@ class ImageEditorFragment : Fragment() {
         Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER -> percentValue(value * 100f)
         Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS, Adjustment.VIGNETTE ->
             signedValue(value * 100f, 0)
-        else -> signedValue(value - adjustment.neutral, 1)
+        // Exposure moves in tenths of a stop; every other slider in steps of 0.05, which one decimal place would
+        // round so that every second press seemed to do nothing (device test 14.12.2026). Shown in hundredths.
+        Adjustment.EXPOSURE -> signedValue(value - adjustment.neutral, 1)
+        else -> signedValue((value - adjustment.neutral) * 100f, 0)
     }
 
     /** Zero carries no sign ("0,0", not "+0,0"); every other value shows its direction. */
