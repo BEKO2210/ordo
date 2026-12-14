@@ -191,6 +191,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private fun onTextStateChanged(state: DataState<String>) {
         updateTitle()
+        updateSaveMenuItem()
         when (state) {
             is DataState.Loading -> {
                 binding.progress.fadeInUnsafe()
@@ -257,7 +258,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun save() {
-        if (args.readOnly) return
+        if (!canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)) return
         val text = binding.textEdit.text.toString()
         viewModel.writeFile(argsFile, text, requireContext())
     }
@@ -282,7 +283,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (!this::menuBinding.isInitialized) {
             return
         }
-        menuBinding.saveItem.isEnabled = viewModel.writeFileState.value.isReady
+        menuBinding.saveItem.isEnabled =
+            canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)
     }
 
     @Parcelize
@@ -312,6 +314,16 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
     }
 }
+
+/**
+ * Save writes only text that was read: while loading or after a failed read the field holds no file
+ * content, and saving it would empty the file.
+ */
+internal fun canSave(
+    readOnly: Boolean,
+    textState: DataState<String>,
+    writeFileState: ActionState<*, *>
+): Boolean = !readOnly && textState is DataState.Success && writeFileState.isReady
 
 /** False when the user typed after the snapshot that was written, so the editor stays dirty. */
 internal fun savedTextIsCurrent(current: String, saved: String): Boolean = current == saved
