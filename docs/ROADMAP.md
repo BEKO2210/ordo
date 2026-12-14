@@ -232,6 +232,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.0
 
+- [\#426 fix: viewer/export bundle — precise sliders, fast viewer, share edited or original, export button, players, providers, editor edge cases](https://github.com/BEKO2210/ordo/pull/426)
 - [\#425 fix: hardening bundle 2 — text editor, trash/vault/backup, network, file list, properties, analysis](https://github.com/BEKO2210/ordo/pull/425)
 - [\#424 fix: gallery search off the main thread, quiet reloads on library changes](https://github.com/BEKO2210/ordo/pull/424)
 - [\#423 fix: heal spots and masks stay on their content when the crop or rotation changes](https://github.com/BEKO2210/ordo/pull/423)
