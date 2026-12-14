@@ -52,7 +52,7 @@ Issues:
 
 ## [1\.1\.1 – Härtung](https://github.com/BEKO2210/ordo/milestone/14)
 
-Fortschritt: `░░░░░ 2/11`
+Fortschritt: `▓░░░░ 3/11`
 
 Nach Ordo Bilder: alle Ansichten komplett härten, verbessern und debuggen (Sichtprüfung jeder Ansicht auf A15, S21, Tab, Pixel; Abstände, Typografie, Umbrüche, Fortschrittsanzeigen, Abstürze).
 
@@ -63,7 +63,7 @@ Issues:
 - [\#388 Analyse: Karten in Karten, einheitliche Zeilen, keine Umbrüche mitten im Wort](https://github.com/BEKO2210/ordo/issues/388) · geschlossen · `enhancement`
 - [\#389 Analyse: Fortschritt bleibt beim ersten Lauf bei „Duplikate“ 35 % stehen und springt dann auf 100 %](https://github.com/BEKO2210/ordo/issues/389) · geschlossen · `bug`
 - [\#390 Härtung 1\.1\.1: jede Ansicht prüfen, verbessern, debuggen](https://github.com/BEKO2210/ordo/issues/390) · offen · `enhancement`
-- [\#393 Analyse: Ordner doppelt \(„Camera“ zweimal, „Android \(1\)“ und „Android \(2\)“ mit gleicher Größe\)](https://github.com/BEKO2210/ordo/issues/393) · offen · `bug`
+- [\#393 Analyse: Ordner doppelt \(„Camera“ zweimal, „Android \(1\)“ und „Android \(2\)“ mit gleicher Größe\)](https://github.com/BEKO2210/ordo/issues/393) · geschlossen · `bug`
 - [\#394 Analyse: Monatsbeschriftung „Neu pro Monat“ überlappt \(JanFebMär…\)](https://github.com/BEKO2210/ordo/issues/394) · offen · `bug`
 - [\#405 e2e: file\-search\-options and settings\-more green on a device](https://github.com/BEKO2210/ordo/issues/405) · offen
 - [\#409 Music covers: Coil reads the file date on the main thread](https://github.com/BEKO2210/ordo/issues/409) · offen
