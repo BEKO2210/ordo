@@ -1,11 +1,10 @@
-Ordo 1.1.0 – Ordo Bilder:
-• Galerie mit Zeitleiste, Alben und Suche
-• Bildeditor: Licht, Farbe, Kurven, HSL, Looks, Bereiche mit Verlauf und Pinsel, Heilen, Zuschnitt
-• Histogramm, Auto und Vorher/Nachher; alles lässt sich rückgängig machen
-• HEIC, AVIF, JPEG XL, Ultra HDR und RAW
-• Ordo Bilder als eigene App und im Seitenmenü
-• Tablet: Bedienfeld seitlich, ruhigere Startseite
+Ordo 1.1.1 – genauer und stabiler:
+• Bildeditor: Alle Regler in 1er-Schritten, Ziehen folgt dem Finger, Einrasten bei 0
+• Exportieren als eigenes Symbol neben Speichern; Kopien erscheinen sofort in anderen Galerie-Apps
+• Teilen: bearbeitetes Bild oder Original wählbar
+• Schnellerer Bildbetrachter und Galerie
+• Mehr Sicherheit bei Texteditor, Tresor, Sicherung, Papierkorb, Archiven und FTP
 • Viele Korrekturen
 
 Bisher:
-1.0.8: Kacheln ausblenden, Video-Vorschauen im Papierkorb.
+1.1.0: Ordo Bilder mit Galerie und Bildeditor.

@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.0"><img alt="Version 1.1.0" src="https://img.shields.io/badge/Version-1.1.0-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.1"><img alt="Version 1.1.1" src="https://img.shields.io/badge/Version-1.1.1-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,20 +37,19 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.1.0**
-> - Galerie mit Zeitleiste, Alben und Suche
-> - Bildeditor: Licht, Farbe, Kurven, HSL, Looks, Bereiche mit Verlauf und Pinsel, Heilen, Zuschnitt
-> - Histogramm, Auto und Vorher/Nachher; alles lässt sich rückgängig machen
-> - HEIC, AVIF, JPEG XL, Ultra HDR und RAW
-> - Ordo Bilder als eigene App und im Seitenmenü
-> - Tablet: Bedienfeld seitlich, ruhigere Startseite
+> **Neu in 1.1.1**
+> - Bildeditor: Alle Regler in 1er-Schritten, Ziehen folgt dem Finger, Einrasten bei 0
+> - Exportieren als eigenes Symbol neben Speichern; Kopien erscheinen sofort in anderen Galerie-Apps
+> - Teilen: bearbeitetes Bild oder Original wählbar
+> - Schnellerer Bildbetrachter und Galerie
+> - Mehr Sicherheit bei Texteditor, Tresor, Sicherung, Papierkorb, Archiven und FTP
 > - Viele Korrekturen
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.1.0 · [Release v1.1.0](https://github.com/BEKO2210/ordo/releases/tag/v1.1.0) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.1.1 · [Release v1.1.1](https://github.com/BEKO2210/ordo/releases/tag/v1.1.1) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
