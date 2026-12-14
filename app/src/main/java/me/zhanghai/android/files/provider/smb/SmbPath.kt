@@ -16,6 +16,7 @@ import java8.nio.file.WatchKey
 import java8.nio.file.WatchService
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringListPath
+import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.UriAuthority
 import me.zhanghai.android.files.provider.smb.client.Authority
 import me.zhanghai.android.files.provider.smb.client.Client
@@ -86,10 +87,12 @@ internal class SmbPath : ByteStringListPath<SmbPath>, Client.Path {
     override val sharePath: Client.Path.SharePath? by lazy {
         check(isAbsolute)
         if (nameCount > 0) {
-            Client.Path.SharePath(
-                getNameByteString(0).toString(),
-                nameByteStrings.asSequence().drop(1).joinToString("\\")
-            )
+            val names = nameByteStrings.map { it.toString() }
+            // SMB separates with "\", so a name containing one would address another path ("..\x").
+            if (names.any { '\\' in it }) {
+                throw InvalidFileNameException(toString())
+            }
+            Client.Path.SharePath(names[0], names.drop(1).joinToString("\\"))
         } else {
             null
         }

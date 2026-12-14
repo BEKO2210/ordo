@@ -995,7 +995,13 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             return true
         }
         if (!isLinuxPath || !root.isLinuxPath) {
-            return false
+            // "/" is not the only separator here: an SMB share (or a Windows server) reads "\" as one and
+            // "C:" as a drive, so an entry like "..\..\evil" would leave the target there.
+            val normalized = normalize()
+            return (root.normalize().nameCount until normalized.nameCount).any {
+                val name = normalized.getName(it).toString()
+                '\\' in name || (name.length >= 2 && name[1] == ':' && name[0].isLetter())
+            }
         }
         val rootFile = java.io.File(root.toString())
         val rootReal = if (rootFile.exists()) {
