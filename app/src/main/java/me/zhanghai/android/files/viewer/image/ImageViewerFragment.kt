@@ -25,6 +25,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.children
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
@@ -200,6 +201,15 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             }
         ).apply {
             replace(paths)
+        }
+        // The "Edited" chip sits just above the glass bar, wherever the bar ends up (3-button navigation, a taskbar).
+        binding.bottomBar.addOnLayoutChangeListener { bar, _, _, _, _, _, _, _, _ ->
+            val margin = binding.root.height - bar.top + resources.getDimensionPixelSize(R.dimen.image_viewer_bar_margin) / 2
+            if (bar.top <= 0 || margin == adapter.editedChipBottomMargin) return@addOnLayoutChangeListener
+            adapter.editedChipBottomMargin = margin
+            (binding.viewPager.getChildAt(0) as? ViewGroup)?.children?.forEach { page ->
+                page.findViewById<View>(R.id.editedChip)?.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = margin }
+            }
         }
         binding.viewPager.apply {
             // 1 is the default for the old androidx.viewpager.widget.ViewPager.

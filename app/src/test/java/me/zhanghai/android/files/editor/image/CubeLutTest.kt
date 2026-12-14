@@ -54,6 +54,25 @@ class CubeLutTest {
     }
 
     @Test
+    fun resolveInputRangeActsAsTheDomain() {
+        val lut = CubeLutParser.parse("""
+            LUT_3D_SIZE 2
+            LUT_3D_INPUT_RANGE -1.0 1.0
+            0 0 0
+            1 0 0
+            0 1 0
+            1 1 0
+            0 0 1
+            1 0 1
+            0 1 1
+            1 1 1
+        """.trimIndent().toByteArray())
+        val result = FloatArray(3)
+        lut.sample(0f, 0f, 0f, result)
+        assertArrayEquals(floatArrayOf(.5f, .5f, .5f), result, 0f)
+    }
+
+    @Test
     fun unsupportedAndMalformedFilesAreRejected() {
         assertThrows(IllegalArgumentException::class.java) {
             CubeLutParser.parse("LUT_1D_SIZE 2\n0 0 0\n1 1 1".toByteArray())

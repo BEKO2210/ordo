@@ -9,7 +9,7 @@
 #    "Original" and returns; so does a finger held on the picture. Save writes a.jpg.ordo-edit.json with exposure,
 #    contrast, tone, levels, white_balance, vibrance_saturation, vignette, grain, sharpen, curves, hsl and heal in it;
 #    a.jpg itself keeps its bytes.
-#  2 Undo / Redo / Reset all and geometry: undo and redo follow each other, Reset all empties the recipe (and Undo brings it
+#  2 Undo / Redo / Reset all and geometry: undo and redo follow each other, a held + is one undo step, Reset all empties the recipe (and Undo brings it
 #    back), every crop aspect chip (Free, Original, 1:1, 4:3, 16:9, 3:2) turns checked when tapped, 90° rotate, Flip and
 #    Straighten (+3°) end up in the recipe as crop, rotate (quarter_turns 1) and flip (horizontal true). Copy settings
 #    from the overflow.
@@ -209,6 +209,19 @@ check "Undo brings the exposure back ($e1 -> $e0)" test "$(val)" = "$e0"
 ui tap "Wiederholen|Redo" >/dev/null; sleep 1
 check "Redo applies it again ($e0 -> $e1)" test "$(val)" = "$e1"
 check "Redo is disabled again at the end of its history" ui disabled "Wiederholen|Redo"
+# A held + is one change: a single Undo takes the whole hold back.
+hold_plus() {
+    local x1 y1 x2 y2
+    read -r x1 y1 x2 y2 < <(ui bounds plus | head -1)
+    [ -n "${y2:-}" ] || return 1
+    guard
+    a shell input swipe $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) 1500; sleep 1
+}
+h0=$(val); hold_plus; h1=$(val)
+check "holding + moves the exposure ($h0 -> $h1)" test -n "$h1" -a "$h1" != "$h0"
+ui tap "Rückgängig|Undo" >/dev/null; sleep 1
+check "one Undo takes the whole hold back ($h1 -> $h0)" test "$(val)" = "$h0"
+ui tap "Wiederholen|Redo" >/dev/null; sleep 1
 overflow; ui tap "Alles zurücksetzen|Reset all" >/dev/null; sleep 1
 check "Reset all leaves nothing to compare" ui disabled "Vorher/Nachher vergleichen|Compare before and after"
 check "Reset all can be undone" eval 'ui tap "Rückgängig|Undo" >/dev/null; sleep 1; ! ui disabled "Vorher/Nachher vergleichen|Compare before and after"'

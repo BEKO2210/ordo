@@ -1286,9 +1286,10 @@ class ImageEditorFragment : Fragment() {
 
     private fun repeatButton(button: View, direction: Int) {
         val handler = Handler(Looper.getMainLooper())
-        val repeat = object : Runnable { override fun run() { step(direction); handler.postDelayed(this, 100) } }
+        // A held button is one change: the repeats stay open and lifting the finger records a single undo step.
+        val repeat = object : Runnable { override fun run() { step(direction, final = false); handler.postDelayed(this, 100) } }
         button.setOnClickListener { step(direction) }
-        button.setOnLongClickListener { model.beginChange(); step(direction); handler.postDelayed(repeat, 100); true }
+        button.setOnLongClickListener { model.beginChange(); step(direction, final = false); handler.postDelayed(repeat, 100); true }
         button.setOnTouchListener { _, event ->
             if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
                 handler.removeCallbacks(repeat)
@@ -1298,9 +1299,9 @@ class ImageEditorFragment : Fragment() {
         }
     }
 
-    private fun step(direction: Int) {
+    private fun step(direction: Int, final: Boolean = true) {
         binding.ruler.value += direction * binding.ruler.step
-        setValue(adjustment, binding.ruler.value, true)
+        setValue(adjustment, binding.ruler.value, final)
         updateValueText()
     }
 
