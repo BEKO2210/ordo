@@ -254,8 +254,8 @@ class AnalysisDashboard(
         // Tone, not outline: a frame around every entry inside a framed card read as clutter.
         strokeWidth = 0
         minimumHeight = dp(56)
-        contentDescription = listOfNotNull(name, value.takeIf { it.isNotEmpty() }, share.takeIf { it.isNotEmpty() },
-            action.takeIf { onClick != null }).joinToString()
+        contentDescription = listOfNotNull(name, hint, value.takeIf { it.isNotEmpty() },
+            share.takeIf { it.isNotEmpty() }, action.takeIf { onClick != null }).joinToString()
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -273,9 +273,11 @@ class AnalysisDashboard(
                 if (hint != null) addView(rowHint(hint))
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             // Value above its share in one right-aligned column: the name keeps the width it needs for whole words.
+            // At least 80 dp keeps the figures aligned; "1.234 Ordner" or 150 % text may take more instead of "…".
             if (value.isNotEmpty()) addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.END
+                minimumWidth = dp(80)
                 addView(rowFigure(value, primary = true))
                 if (share.isNotEmpty()) addView(rowFigure(share, primary = false).apply {
                     TextViewCompat.setTextAppearance(
@@ -284,7 +286,7 @@ class AnalysisDashboard(
                     setTextColor(muted)
                     fontFeatureSettings = "tnum"
                 })
-            }, LinearLayout.LayoutParams(dp(80), ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
             if (reserveAction || onClick != null) addView(ImageView(context).apply {
                 if (onClick != null) {
                     setImageResource(R.drawable.arrow_end_icon_white_24dp)

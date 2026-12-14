@@ -8,8 +8,9 @@ package me.zhanghai.android.files.editor.image
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
+/** Recipes changed outside the screen (batch paste). No replay: a view created later loads the new state itself. */
 object ImageRecipeChanges {
-    private val mutableUpdates = MutableSharedFlow<Unit>(replay = 1, extraBufferCapacity = 1)
+    private val mutableUpdates = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val updates = mutableUpdates.asSharedFlow()
 
     fun notifyChanged() {
