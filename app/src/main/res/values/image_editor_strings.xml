@@ -51,6 +51,7 @@
     <string name="image_editor_export_format">Exports as JPEG (PNG stays PNG).</string>
     <string name="image_editor_exported">Copy exported</string>
     <string name="image_editor_error">The picture could not be edited.</string>
+    <string name="image_editor_source_missing">The picture no longer exists. Your changes stay open but cannot be saved.</string>
     <string name="image_editor_decrease">Decrease %1$s</string>
     <string name="image_editor_increase">Increase %1$s</string>
     <string name="image_editor_hsl_range">Hue range at %1$d°</string>
@@ -70,6 +71,7 @@
     <string name="image_recipe_read_error">Picture cannot be read</string>
     <string name="image_recipe_decode_error">Picture cannot be opened</string>
     <string name="image_recipe_saved_unreadable">The saved edit cannot be read</string>
+    <string name="image_recipe_export_failed">Settings applied, copy not exported: %1$s</string>
     <string name="image_editor_highlights">Highlights</string>
     <string name="image_editor_shadows">Shadows</string>
     <string name="image_editor_whites">Whites</string>

@@ -106,7 +106,11 @@ class ImageEditorFragment : Fragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         // Heavy brush masks make a draft of several hundred KB, past the Binder limit (TransactionTooLargeException).
-        model.draftJson()?.takeIf { it.length <= MAX_DRAFT_CHARS }?.let { outState.putString(STATE_DRAFT, it) }
+        model.draftJson()?.let { draft ->
+            if (draft.length <= MAX_DRAFT_CHARS) outState.putString(STATE_DRAFT, draft)
+            else android.util.Log.w(TAG, "Unsaved edit of ${draft.length} chars not kept for process death")
+        }
+        outState.putBoolean(STATE_LEAVE_DIALOG, leaveDialog?.isShowing == true)
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
@@ -115,6 +119,8 @@ class ImageEditorFragment : Fragment() {
         binding.previewContainer.doOnLayout { preview ->
             model.initialize(source, maxOf(1, preview.width, preview.height), state?.getString(STATE_DRAFT))
         }
+        // "Save changes?" was open before a rotation: ask again.
+        if (state?.getBoolean(STATE_LEAVE_DIALOG) == true && model.uiState.value.dirty) leave()
         // No visible title: it would be cut short between the actions on phones; TalkBack still reads the window title.
         requireActivity().title = getString(R.string.image_editor_title)
         binding.toolbar.title = null
@@ -1276,19 +1282,24 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun repeatButton(button: View, direction: Int) {
-        val handler = Handler(Looper.getMainLooper())
         // A held button is one change: the repeats stay open and lifting the finger records a single undo step.
-        val repeat = object : Runnable { override fun run() { step(direction, final = false); handler.postDelayed(this, 100) } }
+        val repeat = object : Runnable { override fun run() { step(direction, final = false); repeatHandler.postDelayed(this, 100) } }
         button.setOnClickListener { step(direction) }
-        button.setOnLongClickListener { model.beginChange(); step(direction, final = false); handler.postDelayed(repeat, 100); true }
+        button.setOnLongClickListener {
+            model.beginChange(); step(direction, final = false); heldRepeat = repeat; repeatHandler.postDelayed(repeat, 100); true
+        }
         button.setOnTouchListener { _, event ->
             if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
-                handler.removeCallbacks(repeat)
+                repeatHandler.removeCallbacks(repeat)
+                heldRepeat = null
                 setValue(adjustment, binding.ruler.value, true)
             }
             false
         }
     }
+
+    private val repeatHandler = Handler(Looper.getMainLooper())
+    private var heldRepeat: Runnable? = null
 
     private fun step(direction: Int, final: Boolean = true) {
         binding.ruler.value += direction * binding.ruler.step
@@ -1535,6 +1546,9 @@ class ImageEditorFragment : Fragment() {
             state.recipe.operations.isNotEmpty()
         // Each preview render reports a missing look again: say it once per editor.
         if (state.unknownOperations && !unknownShown) { showToast(R.string.image_editor_unknown); unknownShown = true }
+        if (state.savedRecipeUnreadable && !unreadableShown) {
+            showToast(R.string.image_recipe_saved_unreadable); unreadableShown = true
+        }
         if (tool == Tool.LOOKS && state.looks.isNotEmpty()) {
             selectedLutId = state.recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.lutId
             renderLookChoices(state.looks)
@@ -1599,19 +1613,32 @@ class ImageEditorFragment : Fragment() {
     private var exportedDialog: Dialog? = null
     private var shownLocalTypes: List<kotlin.reflect.KClass<*>> = emptyList()
 
-    // A plain dialog outlives its window on rotation (WindowLeaked); the export result stays and shows it again.
+    // A plain dialog outlives its window on rotation (WindowLeaked); the export result and progress stay and show
+    // it again, "Save changes?" comes back from the saved state.
     override fun onDestroyView() {
         exportedDialog?.dismiss()
+        exportDialog?.dismiss()
+        exportDialog = null
+        leaveDialog?.dismiss()
+        leaveDialog = null
+        // A −/+ held while the view goes away never sees the finger lift: stop it and record its change.
+        heldRepeat?.let { repeatHandler.removeCallbacks(it); heldRepeat = null; model.endChange() }
         super.onDestroyView()
     }
     private var unknownShown = false
+    private var unreadableShown = false
 
     // The save outlives a rotation (view model scope): only the fragment that is still attached answers.
 
-    private fun saveAndLeave() = model.save { ok ->
+    private fun saveAndLeave() = model.save { failure ->
         val activity = activity ?: return@save
         if (!isAdded) return@save
-        if (ok) { activity.setResult(android.app.Activity.RESULT_OK); activity.finish() } else showToast(R.string.image_editor_error)
+        when (failure) {
+            null -> { activity.setResult(android.app.Activity.RESULT_OK); activity.finish() }
+            // The edit stays open (and in the draft): nothing is lost while the user decides.
+            is java.nio.file.NoSuchFileException -> showToast(R.string.image_editor_source_missing)
+            else -> showToast(R.string.image_editor_error)
+        }
     }
 
     private fun updateCropBounds() {
@@ -1657,9 +1684,11 @@ class ImageEditorFragment : Fragment() {
         String.format(Locale.getDefault(), "%.1f", fraction * 100f) +
             if (Locale.getDefault().language == "de") "\u202F%" else "%"
 
+    private var leaveDialog: Dialog? = null
+
     private fun leave() {
         if (!model.uiState.value.dirty) { requireActivity().finish(); return }
-        MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.image_editor_leave_title)
+        leaveDialog = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.image_editor_leave_title)
             .setPositiveButton(R.string.save) { _, _ -> saveAndLeave() }
             .setNegativeButton(R.string.discard) { _, _ -> requireActivity().finish() }
             .setNeutralButton(R.string.image_editor_cancel, null).show()
@@ -1677,6 +1706,8 @@ class ImageEditorFragment : Fragment() {
     companion object {
         private const val ARG_PATH = "path"
         private const val STATE_DRAFT = "draft_recipe"
+        private const val STATE_LEAVE_DIALOG = "leave_dialog"
+        private const val TAG = "ImageEditorFragment"
         private const val MAX_DRAFT_CHARS = 50_000
         private const val KEY_PANEL_BOTTOM = "image_editor_panel_bottom"
         private const val NO_LOOK_TAG = "no-look"
