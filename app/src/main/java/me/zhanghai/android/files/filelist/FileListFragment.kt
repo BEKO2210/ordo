@@ -550,8 +550,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             // Process death: the trail died with the ViewModel, so come back to the folder the user was in.
             if (!isVirtualList) {
-                savedInstanceState?.getString(STATE_CURRENT_PATH)?.let {
-                    path = Paths.get(URI.create(it))
+                val savedPath = savedInstanceState?.getString(STATE_CURRENT_PATH)
+                if (savedPath != null) {
+                    path = Paths.get(URI.create(savedPath))
                 }
                 savedInstanceState?.getString(STATE_SEARCH_QUERY)?.let {
                     viewModel.isSearchViewExpanded = true
