@@ -37,8 +37,11 @@ internal object EditRecipeClipboard {
         RecipeClipboardStore(object : RecipeClipboardPreferences {
             override fun read(): String? = defaultSharedPreferences.getString(KEY, null)
 
-            override fun write(value: String): Boolean =
-                defaultSharedPreferences.edit().putString(KEY, value).commit()
+            // apply(): "Copy settings" runs on the main thread, and a recipe with brush masks is hundreds of KB.
+            override fun write(value: String): Boolean {
+                defaultSharedPreferences.edit().putString(KEY, value).apply()
+                return true
+            }
         })
     }
 

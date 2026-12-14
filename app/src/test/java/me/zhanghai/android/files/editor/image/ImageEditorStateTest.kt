@@ -188,4 +188,63 @@ class ImageEditorStateTest {
         restored.set(ContrastOperation(1f))
         assertFalse(restored.isDirty)
     }
+
+    private fun assertCrop(expected: CropOperation, actual: EditOperation) {
+        actual as CropOperation
+        assertEquals(expected.left, actual.left, 1e-6f)
+        assertEquals(expected.top, actual.top, 1e-6f)
+        assertEquals(expected.right, actual.right, 1e-6f)
+        assertEquals(expected.bottom, actual.bottom, 1e-6f)
+    }
+
+    @Test fun turnAfterCropRunsBeforeCropAndKeepsTheArea() {
+        val state = ImageEditorState()
+        state.set(CropOperation(.1f, .2f, .5f, .6f))
+        state.set(RotateOperation(quarterTurns = 1))
+        assertEquals(RotateOperation(quarterTurns = 1), state.recipe.operations[0])
+        // Clockwise: (l, t, r, b) -> (1 - b, l, 1 - t, r).
+        assertCrop(CropOperation(.4f, .1f, .8f, .5f), state.recipe.operations[1])
+        state.set(RotateOperation(quarterTurns = 2))
+        assertCrop(CropOperation(.5f, .4f, .9f, .8f), state.recipe.operations.last())
+        assertEquals(2, state.recipe.operations.size)
+    }
+
+    @Test fun flipAfterCropRunsBeforeCropAndMirrorsIt() {
+        val state = ImageEditorState()
+        state.set(ExposureOperation(.5f))
+        state.set(CropOperation(.1f, .2f, .5f, .6f))
+        state.set(FlipOperation(horizontal = true))
+        assertTrue(state.recipe.operations[0] is FlipOperation)
+        assertCrop(CropOperation(.5f, .2f, .9f, .6f), state.recipe.operations[1])
+        assertTrue(state.recipe.operations[2] is ExposureOperation)
+        state.set(FlipOperation(horizontal = true, vertical = true))
+        assertCrop(CropOperation(.5f, .4f, .9f, .8f), state.recipe.operations[1])
+    }
+
+    @Test fun flipBeforeATurnMirrorsTheCropVertically() {
+        val state = ImageEditorState()
+        state.set(FlipOperation(horizontal = false, vertical = true))
+        state.set(RotateOperation(quarterTurns = 1))
+        state.set(CropOperation(.1f, .2f, .5f, .6f))
+        // Mirrored left to right before a quarter turn is mirrored top to bottom in the picture on screen.
+        state.set(FlipOperation(horizontal = true, vertical = true))
+        assertEquals(listOf("flip", "rotate", "crop"), state.recipe.operations.map { it.type })
+        assertCrop(CropOperation(.1f, .4f, .5f, .8f), state.recipe.operations[2])
+    }
+
+    @Test fun straightenKeepsTheCropUnchanged() {
+        val state = ImageEditorState()
+        state.set(RotateOperation(quarterTurns = 1))
+        state.set(CropOperation(.1f, .2f, .5f, .6f))
+        state.set(RotateOperation(quarterTurns = 1, angleDegrees = 3f))
+        assertEquals(CropOperation(.1f, .2f, .5f, .6f), state.recipe.operations.last())
+    }
+
+    @Test fun storedCropBeforeTurnMovesBehindItOnTheNextGeometryChange() {
+        val state = ImageEditorState(EditRecipe(listOf(CropOperation(.1f, .2f, .5f, .6f), RotateOperation(1))))
+        state.set(FlipOperation(vertical = true))
+        assertEquals(listOf("rotate", "flip", "crop"), state.recipe.operations.map { it.type })
+        // Moved behind the turn: (.4, .1, .8, .5); then mirrored top to bottom.
+        assertCrop(CropOperation(.4f, .5f, .8f, .9f), state.recipe.operations[2])
+    }
 }

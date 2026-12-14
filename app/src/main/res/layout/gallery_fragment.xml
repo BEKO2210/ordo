@@ -22,13 +22,14 @@
             android:layout_height="?actionBarSize"
             app:popupTheme="?actionBarPopupTheme" />
 
+        <!-- Margins, not padding: a fixed TabLayout lays its tabs over its full width and the padding cut the last pill. -->
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tabs"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/phi_13"
+            android:layout_marginEnd="@dimen/phi_13"
             android:background="?colorAppBarSurface"
-            android:paddingStart="@dimen/phi_13"
-            android:paddingEnd="@dimen/phi_13"
             app:tabGravity="fill"
             app:tabIndicator="@drawable/music_tab_indicator"
             app:tabIndicatorAnimationMode="elastic"

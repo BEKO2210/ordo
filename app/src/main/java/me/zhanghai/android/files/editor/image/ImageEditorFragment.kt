@@ -105,7 +105,8 @@ class ImageEditorFragment : Fragment() {
     // Backgrounded editors get killed: keep unsaved edits so that they are back on return (the saved sidecar is untouched).
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        model.draftJson()?.let { outState.putString(STATE_DRAFT, it) }
+        // Heavy brush masks make a draft of several hundred KB, past the Binder limit (TransactionTooLargeException).
+        model.draftJson()?.takeIf { it.length <= MAX_DRAFT_CHARS }?.let { outState.putString(STATE_DRAFT, it) }
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
@@ -361,17 +362,12 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun applySystemBarInsets() {
-        val toolbarMinimumHeight = binding.toolbar.minimumHeight
-        val toolbarPaddingTop = binding.toolbar.paddingTop
         val panelPaddingBottom = binding.controls.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
             val bars = windowInsets.getInsets(
                 WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            binding.toolbar.updatePadding(
-                left = bars.left, top = toolbarPaddingTop + bars.top, right = bars.right
-            )
-            binding.toolbar.minimumHeight = toolbarMinimumHeight + bars.top
+            binding.appBar.updatePadding(left = bars.left, top = bars.top, right = bars.right)
             val navigation = windowInsets.getInsets(
                 WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
             )
@@ -454,6 +450,10 @@ class ImageEditorFragment : Fragment() {
 
     private fun showTool(selected: Tool) {
         tool = selected
+        // Pinch-zoom exists in Local and Heal only; every other tool shows the whole picture again.
+        if (selected != Tool.LOCAL && selected != Tool.HEAL) {
+            binding.preview.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        }
         binding.toolRow.children.forEach { it.isSelected = it.tag == selected }
         panelTitle?.text = getString(selected.label)
         binding.valueText.isVisible = selected != Tool.CURVES
@@ -540,6 +540,7 @@ class ImageEditorFragment : Fragment() {
     private fun showLocalControls() {
         val locals = model.uiState.value.recipe.operations.withIndex()
             .filter { it.value is LocalAdjustmentOperation }
+        shownLocalTypes = locals.map { (it.value as LocalAdjustmentOperation).mask::class }
         if (locals.none { it.index == selectedLocalIndex }) selectedLocalIndex = locals.firstOrNull()?.index ?: -1
         binding.rulerRow.isVisible = selectedLocalIndex >= 0
         binding.valueText.isVisible = selectedLocalIndex >= 0
@@ -1092,7 +1093,9 @@ class ImageEditorFragment : Fragment() {
             "1:1", "4:3", "16:9", "3:2"
         )) { index ->
             val aspect = CropAspect.entries[index]
-            val bitmap = model.uiState.value.originalPreview ?: return@addChoices
+            // The crop tool's preview is turned but uncropped: ratios follow what the frame sits on.
+            val state = model.uiState.value
+            val bitmap = state.preview ?: state.originalPreview ?: return@addChoices
             val crop = cropForAspect(bitmap.width, bitmap.height, aspect)
             cropOverlay.crop = crop
             model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom))
@@ -1168,9 +1171,11 @@ class ImageEditorFragment : Fragment() {
             configureRuler()
         }
         adjustment = Adjustment.HUE
+        // The eight colours share the width (all visible on a 411 dp phone); only a narrower panel scrolls.
         val scroll = HorizontalScrollView(requireContext()).apply {
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
+            isFillViewport = true
         }
         // Beside the picture the eight colours wrap into two rows of four instead of running off the panel.
         val row: ViewGroup = if (isSidePanel) {
@@ -1193,8 +1198,10 @@ class ImageEditorFragment : Fragment() {
                     configureRuler()
                 }
             }
-            row.addView(swatch, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
-                marginEnd = dp(8)
+            row.addView(swatch, if (isSidePanel) {
+                LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(8) }
+            } else {
+                LinearLayout.LayoutParams(dp(46), dp(48), 1f) // 46 dp holds the 23 dp selection ring
             })
         }
         if (isSidePanel) {
@@ -1471,13 +1478,37 @@ class ImageEditorFragment : Fragment() {
     }
 
     /**
+     * A zoomed preview (Local, Heal) keeps its matrix for the old bitmap size: scale it along, or a quick pass at a
+     * third of the size, the uncropped crop preview or a rotation is drawn in a corner.
+     */
+    private fun setPreviewBitmap(bitmap: android.graphics.Bitmap?) {
+        val preview = binding.preview
+        val old = preview.drawable
+        if (preview.scaleType == android.widget.ImageView.ScaleType.MATRIX && bitmap != null && old != null &&
+            old.intrinsicWidth > 0 && old.intrinsicHeight > 0 &&
+            kotlin.math.abs(old.intrinsicWidth.toFloat() / old.intrinsicHeight - bitmap.width.toFloat() / bitmap.height) > .02f) {
+            // Another shape (the uncropped original, an undone crop or turn): the zoom no longer fits, show it whole.
+            preview.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            preview.setImageBitmap(bitmap)
+        } else if (preview.scaleType == android.widget.ImageView.ScaleType.MATRIX && bitmap != null && old != null &&
+            old.intrinsicWidth > 0 && (old.intrinsicWidth != bitmap.width || old.intrinsicHeight != bitmap.height)) {
+            val matrix = android.graphics.Matrix(preview.imageMatrix)
+            matrix.preScale(old.intrinsicWidth / bitmap.width.toFloat(), old.intrinsicHeight / bitmap.height.toFloat())
+            preview.setImageBitmap(bitmap)
+            preview.imageMatrix = matrix
+        } else {
+            preview.setImageBitmap(bitmap)
+        }
+    }
+
+    /**
      * Before/after: the toolbar button switches to the original and back (the press on the picture shows it while
      * held); the button is tinted in the accent while the original is up, so it never looks like a lost edit.
      */
     private fun setShowingOriginal(original: Boolean) {
         showingOriginal = original
         val state = model.uiState.value
-        binding.preview.setImageBitmap(if (original) state.originalPreview else state.preview)
+        setPreviewBitmap(if (original) state.originalPreview else state.preview)
         binding.preview.contentDescription = getString(
             if (original) R.string.image_editor_original else R.string.image_editor_edited
         )
@@ -1493,7 +1524,7 @@ class ImageEditorFragment : Fragment() {
 
     private fun render(state: ImageEditorUiState) {
         if (!showingOriginal && state.preview != null) {
-            binding.preview.setImageBitmap(state.preview)
+            setPreviewBitmap(state.preview)
             binding.preview.post { updateCropBounds() }
         }
         cropOverlay.isVisible = tool == Tool.CROP && state.preview != null
@@ -1510,7 +1541,8 @@ class ImageEditorFragment : Fragment() {
         binding.toolbar.menu.findItem(R.id.action_redo)?.isEnabled = state.canRedo
         binding.toolbar.menu.findItem(R.id.action_copy_image_settings)?.isVisible =
             state.recipe.operations.isNotEmpty()
-        if (state.unknownOperations) showToast(R.string.image_editor_unknown)
+        // Each preview render reports a missing look again: say it once per editor.
+        if (state.unknownOperations && !unknownShown) { showToast(R.string.image_editor_unknown); unknownShown = true }
         if (tool == Tool.LOOKS && state.looks.isNotEmpty()) {
             selectedLutId = state.recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.lutId
             renderLookChoices(state.looks)
@@ -1518,7 +1550,12 @@ class ImageEditorFragment : Fragment() {
         if (tool == Tool.LOCAL) {
             val local = currentLocal()
             val hasLocals = state.recipe.operations.any { it is LocalAdjustmentOperation }
-            if (local != null) {
+            // Undo, redo or the Snackbar's undo can bring an area back or take one away while another stays selected:
+            // the pins are rebuilt, or the restored area has no pin and a later delete hits the wrong one.
+            val localTypes = state.recipe.operations.filterIsInstance<LocalAdjustmentOperation>().map { it.mask::class }
+            if (localTypes != shownLocalTypes) {
+                showLocalControls()
+            } else if (local != null) {
                 syncLocalOverlay(local)
                 binding.ruler.value = currentValue(adjustment)
                 updateValueText()
@@ -1527,6 +1564,12 @@ class ImageEditorFragment : Fragment() {
             }
         }
         if (tool == Tool.HEAL) syncHealOverlay()
+        // Undo, redo and reset change the crop under the open frame: follow it, except while a corner is dragged.
+        if (tool == Tool.CROP && !cropOverlay.isDragging) {
+            val crop = current<CropOperation>()?.let { NormalizedCrop(it.left, it.top, it.right, it.bottom) }
+                ?: NormalizedCrop(0f, 0f, 1f, 1f)
+            if (cropOverlay.crop != crop) cropOverlay.crop = crop
+        }
         // Undo, redo and reset change the recipe under a global ruler: follow it, or the next −/+ starts from the old
         // value. While dragging, the recipe already equals the ruler, so nothing moves.
         if (tool != Tool.LOCAL && tool != Tool.HEAL && binding.rulerRow.isVisible) {
@@ -1536,9 +1579,10 @@ class ImageEditorFragment : Fragment() {
                 updateValueText()
             }
         }
-        if (state.error) showToast(R.string.image_editor_error)
+        if (state.error) { showToast(R.string.image_editor_error); model.consumeMessages() }
         if (state.exportProgress != null) showExportProgress(state.exportProgress) else exportDialog?.dismiss().also { exportDialog = null }
-        state.exportedFile?.let { showExported(it) }
+        // One-time results: shown once, then cleared, or every later state change would show them again.
+        state.exportedFile?.let { if (exportedDialog == null) showExported(it) }
     }
 
     private fun showExportProgress(progress: Float) {
@@ -1550,15 +1594,33 @@ class ImageEditorFragment : Fragment() {
             .setCancelable(false).show()
     }
 
+    // Shown until it is closed: the result is cleared then, so a rotation brings the dialog back instead of losing it.
     private fun showExported(file: File) {
-        MaterialAlertDialogBuilder(requireContext()).setMessage(getString(R.string.image_editor_exported) + "\n" + file.parent)
+        exportedDialog = MaterialAlertDialogBuilder(requireContext()).setMessage(getString(R.string.image_editor_exported) + "\n" + file.parent)
             .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.image_editor_open) { _, _ ->
                 val path = Paths.get(file.path)
                 startActivity(Intent(Intent.ACTION_VIEW, path.fileProviderUri, requireContext(), ImageViewerActivity::class.java).also { ImageViewerActivity.putExtras(it, listOf(path), 0) })
-            }.show()
+            }.setOnDismissListener { exportedDialog = null; if (activity?.isChangingConfigurations != true) model.consumeMessages() }
+            .show()
     }
 
-    private fun saveAndLeave() = model.save { ok -> if (ok) { requireActivity().setResult(android.app.Activity.RESULT_OK); requireActivity().finish() } else showToast(R.string.image_editor_error) }
+    private var exportedDialog: Dialog? = null
+    private var shownLocalTypes: List<kotlin.reflect.KClass<*>> = emptyList()
+
+    // A plain dialog outlives its window on rotation (WindowLeaked); the export result stays and shows it again.
+    override fun onDestroyView() {
+        exportedDialog?.dismiss()
+        super.onDestroyView()
+    }
+    private var unknownShown = false
+
+    // The save outlives a rotation (view model scope): only the fragment that is still attached answers.
+
+    private fun saveAndLeave() = model.save { ok ->
+        val activity = activity ?: return@save
+        if (!isAdded) return@save
+        if (ok) { activity.setResult(android.app.Activity.RESULT_OK); activity.finish() } else showToast(R.string.image_editor_error)
+    }
 
     private fun updateCropBounds() {
         val preview = binding.preview
@@ -1623,6 +1685,7 @@ class ImageEditorFragment : Fragment() {
     companion object {
         private const val ARG_PATH = "path"
         private const val STATE_DRAFT = "draft_recipe"
+        private const val MAX_DRAFT_CHARS = 50_000
         private const val KEY_PANEL_BOTTOM = "image_editor_panel_bottom"
         private const val NO_LOOK_TAG = "no-look"
         private const val IMPORT_LOOK_TAG = "import-look"

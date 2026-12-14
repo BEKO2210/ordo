@@ -76,7 +76,9 @@ private fun parseSingleDate(text: String, today: LocalDate, zone: ZoneId): Galle
     DAY_AND_MONTH.matchEntire(text)?.let { match ->
         val month = monthNumber(match.groupValues[2]) ?: return null
         val year = match.groupValues[3].takeIf { it.isNotEmpty() }?.toInt() ?: today.year
-        val date = LocalDate.of(year, month, match.groupValues[1].toInt())
+        val day = LocalDate.of(year, month, match.groupValues[1].toInt())
+        // Without a year the last such day is meant: "24. Dezember" on 5 January is last December.
+        val date = if (match.groupValues[3].isEmpty() && day.isAfter(today)) day.minusYears(1) else day
         return dateQuery(date, date, zone)
     }
     return null

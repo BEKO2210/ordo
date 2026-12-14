@@ -51,8 +51,8 @@ import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
 val navigationItems: List<NavigationItem?>
     get() =
         mutableListOf<NavigationItem?>().apply {
-            addAll(builtInAppItems)
-            add(null)
+            // No divider on top when every built-in app is turned off for the menu.
+            builtInAppItems.takeIf { it.isNotEmpty() }?.let { addAll(it); add(null) }
             addAll(storageItems)
             if (Environment::class.supportsExternalStorageManager()) {
                 // Starting with R, we can get read/write access to non-primary storage volumes with

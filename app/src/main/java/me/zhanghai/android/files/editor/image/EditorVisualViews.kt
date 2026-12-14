@@ -168,6 +168,7 @@ class CropOverlayView @JvmOverloads constructor(context: Context, attrs: Attribu
     }
     private val shade = Paint().apply { color = 0x99000000.toInt() }
     private var corner = -1
+    val isDragging: Boolean get() = corner >= 0
     private val touchSlack = 32 * density
     private val handleLength = 22 * density
 

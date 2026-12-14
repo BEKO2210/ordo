@@ -6,9 +6,11 @@
 package me.zhanghai.android.files.editor.image
 
 import android.graphics.Bitmap
+import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.FileOutputStream
+import kotlin.math.abs
 
 /** Thin Android boundary around the platform-independent renderer. */
 object BitmapRecipeRenderer {
@@ -39,14 +41,21 @@ object BitmapRecipeRenderer {
         lutResolver: LutResolver? = null,
         onMissingLut: (String) -> Unit = {}
     ): Bitmap {
-        // Preview geometry can traverse source rows out of order, so retain its screen-sized pixel block.
-        // Full export keeps only one source row to avoid another 4096 x 4096 allocation.
-        val source = BitmapSource(bitmap, cacheAllPixels = requestedSize != null)
-        val outputSize = RecipeRenderer.outputSize(source.size, recipe, requestedSize)
-        val output = Bitmap.createBitmap(outputSize.width, outputSize.height, Bitmap.Config.ARGB_8888)
+        // Full size: leading quarter turns and flips become one native transform, otherwise every output pixel of a
+        // turned picture would read another source row through the small row cache below.
+        val baked = if (requestedSize == null) bakeLeadingOrientation(bitmap, recipe.operations) else null
+        val sourceBitmap = baked?.first ?: bitmap
+        val renderRecipe = baked?.let { EditRecipe(it.second) } ?: recipe
+        var output: Bitmap? = null
         var success = false
         try {
-            RecipeRenderer.renderTo(source, recipe, requestedSize, tileHeight, shouldCancel, onProgress,
+            // Preview geometry can traverse source rows out of order, so retain its screen-sized pixel block.
+            // Full export keeps only a few source rows to avoid another 4096 x 4096 allocation.
+            val source = BitmapSource(sourceBitmap, cacheAllPixels = requestedSize != null)
+            val outputSize = RecipeRenderer.outputSize(source.size, renderRecipe, requestedSize)
+            val result = Bitmap.createBitmap(outputSize.width, outputSize.height, Bitmap.Config.ARGB_8888)
+            output = result
+            RecipeRenderer.renderTo(source, renderRecipe, requestedSize, tileHeight, shouldCancel, onProgress,
                 lutResolver, onMissingLut) { y, height, linear ->
                 val colors = IntArray(outputSize.width * height)
                 for (index in colors.indices) {
@@ -56,12 +65,13 @@ object BitmapRecipeRenderer {
                         (linearToSrgbByte(linear[offset + 1]) shl 8) or
                         linearToSrgbByte(linear[offset + 2])
                 }
-                output.setPixels(colors, 0, outputSize.width, 0, y, outputSize.width, height)
+                result.setPixels(colors, 0, outputSize.width, 0, y, outputSize.width, height)
             }
             success = true
-            return output
+            return result
         } finally {
-            if (!success) output.recycle()
+            if (!success) output?.recycle()
+            if (sourceBitmap !== bitmap) sourceBitmap.recycle()
         }
     }
 
@@ -115,22 +125,64 @@ private class BitmapSource(private val bitmap: Bitmap, cacheAllPixels: Boolean) 
     private val pixels = if (cacheAllPixels) IntArray(bitmap.width * bitmap.height).also {
         bitmap.getPixels(it, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
     } else null
-    private val row = IntArray(bitmap.width)
-    private var rowY = -1
+    // A few rows, so bilinear straighten, which alternates between two rows per pixel, is not one JNI call per read.
+    private val rows = Array(CACHED_ROWS) { IntArray(bitmap.width) }
+    private val rowYs = IntArray(CACHED_ROWS) { -1 }
+    private var nextRow = 0
 
     override fun read(x: Int, y: Int, destination: FloatArray) {
         val color = pixels?.get(y * bitmap.width + x) ?: run {
-            if (y != rowY) {
-                bitmap.getPixels(row, 0, bitmap.width, 0, y, bitmap.width, 1)
-                rowY = y
+            var slot = rowYs.indexOf(y)
+            if (slot < 0) {
+                slot = nextRow
+                nextRow = (nextRow + 1) % CACHED_ROWS
+                bitmap.getPixels(rows[slot], 0, bitmap.width, 0, y, bitmap.width, 1)
+                rowYs[slot] = y
             }
-            row[x]
+            rows[slot][x]
         }
         destination[0] = srgbByteToLinear((color ushr 16) and 0xff)
         destination[1] = srgbByteToLinear((color ushr 8) and 0xff)
         destination[2] = srgbByteToLinear(color and 0xff)
         destination[3] = ((color ushr 24) and 0xff) / 255f
     }
+}
+
+private const val CACHED_ROWS = 4
+
+/**
+ * [bitmap] with the leading flips and quarter turns of [operations] applied, and the operations still to render.
+ * Matches RecipeRenderer: a quarter turn is clockwise, a straighten angle runs after the turns of its operation.
+ */
+private fun bakeLeadingOrientation(
+    bitmap: Bitmap,
+    operations: List<EditOperation>
+): Pair<Bitmap, List<EditOperation>>? {
+    val matrix = Matrix()
+    var count = 0
+    var straighten: EditOperation? = null
+    for (operation in operations) {
+        when (operation) {
+            is FlipOperation ->
+                matrix.postScale(if (operation.horizontal) -1f else 1f, if (operation.vertical) -1f else 1f)
+            is RotateOperation -> {
+                matrix.postRotate(90f * Math.floorMod(operation.quarterTurns, 4))
+                if (abs(operation.angleDegrees % 360f) > 0.000001f) straighten = operation.copy(quarterTurns = 0)
+            }
+            else -> break
+        }
+        count++
+        if (straighten != null) break
+    }
+    if (count == 0) return null
+    // Without filtering a right-angle transform copies pixels exactly; createBitmap moves the result to the origin.
+    // The copy needs the picture's memory once more: without it, the slower per-pixel path still gives the result.
+    val baked = if (matrix.isIdentity) bitmap else try {
+        Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, false)
+    } catch (_: OutOfMemoryError) {
+        return null
+    }
+    return baked to (listOfNotNull(straighten) + operations.drop(count))
 }
 
 private fun exifOrientationOperations(rotationDegrees: Int, flipped: Boolean): List<EditOperation> = buildList {

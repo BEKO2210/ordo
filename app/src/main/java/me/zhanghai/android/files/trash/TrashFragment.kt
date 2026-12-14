@@ -211,6 +211,9 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                     load(entry.file) {
                         // The trashed file has no extension, so the type comes from the original name.
                         if (mimeType.isVideo) fetcherFactory(TrashVideoFrameFactory)
+                        // A trashed file never changes under its id: Coil's own File key would read the file's
+                        // date on the main thread (StrictMode, #409).
+                        memoryCacheKey("trash:${entry.root}/${entry.id}")
                         placeholder(mimeType.iconRes)
                         error(mimeType.iconRes)
                         transformations(RoundedCornersTransformation(context.dpToDimensionPixelSize(8f).toFloat()))
