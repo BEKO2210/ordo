@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓▓░░░ 20/35`
+Fortschritt: `▓▓▓▓░ 23/28`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -30,7 +30,7 @@ Issues:
 - [\#333 Bilder: albums \(folders\) and search by name and date](https://github.com/BEKO2210/ordo/issues/333) · geschlossen · `enhancement`
 - [\#334 Bilder: open HEIC, AVIF, JPEG XL and RAW everywhere](https://github.com/BEKO2210/ordo/issues/334) · geschlossen · `enhancement`
 - [\#335 Bilder: show Ultra HDR photos as HDR](https://github.com/BEKO2210/ordo/issues/335) · geschlossen · `enhancement`
-- [\#336 Bilder: format test library and format matrix run](https://github.com/BEKO2210/ordo/issues/336) · offen · `enhancement`
+- [\#336 Bilder: format test library and format matrix run](https://github.com/BEKO2210/ordo/issues/336) · geschlossen · `enhancement`
 - [\#337 Bilder phase 2: non\-destructive editing basics](https://github.com/BEKO2210/ordo/issues/337) · geschlossen · `enhancement`
 - [\#338 Bilder phase 3: masks, healing, layers, LUTs, batch](https://github.com/BEKO2210/ordo/issues/338) · offen · `enhancement`
 - [\#339 Bilder phase 4: on\-device AI \(cut\-out, object eraser, upscaling\)](https://github.com/BEKO2210/ordo/issues/339) · offen · `enhancement`
@@ -47,17 +47,11 @@ Issues:
 - [\#365 Bilder editor: calm, compact panels \(icon actions, area pins\)](https://github.com/BEKO2210/ordo/issues/365) · geschlossen
 - [\#366 Bilder editor: highlights, shadows, whites and blacks](https://github.com/BEKO2210/ordo/issues/366) · geschlossen
 - [\#367 Bilder editor: vignette, grain and sharpening](https://github.com/BEKO2210/ordo/issues/367) · geschlossen
-- [\#368 Bilder editor: clarity, texture and dehaze](https://github.com/BEKO2210/ordo/issues/368) · offen
-- [\#369 Bilder editor: live histogram with clipping warning](https://github.com/BEKO2210/ordo/issues/369) · offen
-- [\#370 Bilder editor: one\-tap Auto](https://github.com/BEKO2210/ordo/issues/370) · offen
-- [\#371 Bilder editor: save own Looks from the current edit](https://github.com/BEKO2210/ordo/issues/371) · offen
-- [\#372 Bilder editor: colour grading for shadows, midtones and highlights](https://github.com/BEKO2210/ordo/issues/372) · offen
+- [\#369 Bilder editor: live histogram with clipping warning](https://github.com/BEKO2210/ordo/issues/369) · geschlossen
+- [\#370 Bilder editor: one\-tap Auto](https://github.com/BEKO2210/ordo/issues/370) · geschlossen
 - [\#373 Bilder editor: distinct tool icons](https://github.com/BEKO2210/ordo/issues/373) · geschlossen
-- [\#374 Bilder editor: noise reduction](https://github.com/BEKO2210/ordo/issues/374) · offen
-- [\#375 Bilder export: format, size and metadata choices](https://github.com/BEKO2210/ordo/issues/375) · offen
 - [\#378 Betrachter: Glas\-Aktionsleiste unten mit Bearbeiten, Teilen, Löschen](https://github.com/BEKO2210/ordo/issues/378) · geschlossen · `enhancement`
 - [\#379 Bilder als eigenständige App: eigenes App\-Symbol, in den Einstellungen zuschaltbar](https://github.com/BEKO2210/ordo/issues/379) · geschlossen · `enhancement`
-- [\#385 Bilder editor: Feinparameter für Effekte \(Vignette Mitte/Kante, Körnung Größe, Schärfen Radius/Maskierung\)](https://github.com/BEKO2210/ordo/issues/385) · offen · `enhancement`
 - [\#386 Bilder editor: sichtbarer Vorher/Nachher\-Knopf](https://github.com/BEKO2210/ordo/issues/386) · geschlossen · `enhancement`
 - [\#387 Galerie: Platzhalter für fehlende oder fehlgeschlagene Vorschaubilder](https://github.com/BEKO2210/ordo/issues/387) · offen · `enhancement`
 - [\#391 Startseite „Zuletzt“: Bilder aus Messengern öffnen nicht; Reihe erreicht nie Anfang und Ende](https://github.com/BEKO2210/ordo/issues/391) · geschlossen · `bug`
@@ -74,6 +68,23 @@ Issues:
 - [\#390 Härtung 1\.1\.1: jede Ansicht prüfen, verbessern, debuggen](https://github.com/BEKO2210/ordo/issues/390) · offen · `enhancement`
 - [\#393 Analyse: Ordner doppelt \(„Camera“ zweimal, „Android \(1\)“ und „Android \(2\)“ mit gleicher Größe\)](https://github.com/BEKO2210/ordo/issues/393) · offen · `bug`
 - [\#394 Analyse: Monatsbeschriftung „Neu pro Monat“ überlappt \(JanFebMär…\)](https://github.com/BEKO2210/ordo/issues/394) · offen · `bug`
+
+## [1\.1\.5 – Ordo Bilder Pro](https://github.com/BEKO2210/ordo/milestone/15)
+
+Fortschritt: `░░░░░ 0/7`
+
+Editor depth after the 1.1.0 release: effect fine controls, export choices, noise reduction, colour grading, own Looks, clarity/texture/dehaze, layers, on-device AI.
+
+Issues:
+- [\#338 Bilder phase 3: masks, healing, layers, LUTs, batch](https://github.com/BEKO2210/ordo/issues/338) · offen · `enhancement`
+- [\#339 Bilder phase 4: on\-device AI \(cut\-out, object eraser, upscaling\)](https://github.com/BEKO2210/ordo/issues/339) · offen · `enhancement`
+- [\#356 Bilder editor: layers with opacity](https://github.com/BEKO2210/ordo/issues/356) · offen · `enhancement`
+- [\#368 Bilder editor: clarity, texture and dehaze](https://github.com/BEKO2210/ordo/issues/368) · offen
+- [\#371 Bilder editor: save own Looks from the current edit](https://github.com/BEKO2210/ordo/issues/371) · offen
+- [\#372 Bilder editor: colour grading for shadows, midtones and highlights](https://github.com/BEKO2210/ordo/issues/372) · offen
+- [\#374 Bilder editor: noise reduction](https://github.com/BEKO2210/ordo/issues/374) · offen
+- [\#375 Bilder export: format, size and metadata choices](https://github.com/BEKO2210/ordo/issues/375) · offen
+- [\#385 Bilder editor: Feinparameter für Effekte \(Vignette Mitte/Kante, Körnung Größe, Schärfen Radius/Maskierung\)](https://github.com/BEKO2210/ordo/issues/385) · offen · `enhancement`
 
 ## [1\.2\.0 – PDF](https://github.com/BEKO2210/ordo/milestone/4)
 
