@@ -145,9 +145,19 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
                 adapter.notifyDataSetChanged()
             }
         }
-        player?.addListener(listener)
-        val index = player?.currentMediaItemIndex ?: 0
-        list?.scrollToPosition(index)
+        attachPlayer()
+    }
+
+    /**
+     * Follows the activity's controller. Back from the background or after a rotation this sheet starts before the
+     * controller has connected; the activity calls this again once it has.
+     */
+    @SuppressLint("NotifyDataSetChanged")
+    fun attachPlayer() {
+        val player = player ?: return
+        player.addListener(listener)
+        adapter.notifyDataSetChanged()
+        list?.scrollToPosition(player.currentMediaItemIndex)
     }
 
     override fun onStop() {

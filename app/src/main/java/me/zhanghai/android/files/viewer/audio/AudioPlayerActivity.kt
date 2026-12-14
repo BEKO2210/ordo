@@ -490,6 +490,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             applySoundSettings()
             (supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG)
                 as? AudioSoundSettingsSheet)?.refreshStatus()
+            (supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG) as? PlayerQueueSheet)?.attachPlayer()
             startLaunchQueue(newController)
             resumeSavedQueue(newController)
             updateUi(newController)
