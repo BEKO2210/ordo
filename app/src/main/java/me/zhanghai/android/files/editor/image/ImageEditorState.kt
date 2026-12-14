@@ -191,7 +191,7 @@ private fun EditOperation.mergeKey(): String = type
 internal fun lookPreviewBaseRecipe(recipe: EditRecipe): EditRecipe =
     EditRecipe(recipe.operations.filterNot { it is LutOperation })
 
-private fun EditOperation.isNeutral(): Boolean = when (this) {
+internal fun EditOperation.isNeutral(): Boolean = when (this) {
     is ExposureOperation -> ev == 0f
     is ContrastOperation -> factor == 1f
     is WhiteBalanceOperation -> temperature == 0f && tint == 0f
@@ -211,7 +211,7 @@ private fun EditOperation.isNeutral(): Boolean = when (this) {
     is CropOperation, is UnknownOperation -> false
 }
 
-private fun EditOperation.isGeometry(): Boolean =
+internal fun EditOperation.isGeometry(): Boolean =
     this is CropOperation || this is RotateOperation || this is FlipOperation
 
 /** [operations] with a crop moved behind the turns and flips that directly follow it, selecting the same area. */
@@ -263,7 +263,7 @@ private fun CropOperation.mapped(m: IntArray): CropOperation {
     )
 }
 
-private fun EditOperation.isSpatial(): Boolean = this is HealOperation || this is LocalAdjustmentOperation
+internal fun EditOperation.isSpatial(): Boolean = this is HealOperation || this is LocalAdjustmentOperation
 
 private fun EditRecipe.otherSteps(): List<EditOperation> =
     operations.filterNot { it.isGeometry() || it.isSpatial() }

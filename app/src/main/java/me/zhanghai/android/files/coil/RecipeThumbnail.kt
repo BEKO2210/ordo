@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java8.nio.file.Files
 import java8.nio.file.Path
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
@@ -40,13 +41,26 @@ internal fun recipeThumbnailRevision(json: String, sidecarModifiedMs: Long): Rec
 internal fun recipeThumbnailCacheKey(baseKey: String, revision: RecipeThumbnailRevision?): String =
     revision?.let { "$baseKey:edit-recipe:${it.jsonHash}:${it.sidecarModifiedMs}" } ?: baseKey
 
-/** Reads only the adjacent sidecar; a missing one costs a single existence check. */
+/**
+ * Reads the sidecar beside the picture, else the private one the editor keeps for a read-only folder, as the viewer
+ * does. A picture without either costs a few file checks.
+ */
 internal fun readRecipeThumbnail(path: Path): RecipeThumbnailInfo? {
-    val sidecar = path.resolveSibling(path.fileName.toString() + EditRecipeStore.SUFFIX)
-    if (!try { Files.isRegularFile(sidecar) } catch (_: Exception) { false }) return null
+    val adjacent = path.resolveSibling(path.fileName.toString() + EditRecipeStore.SUFFIX)
+    val sidecar = if (try { Files.isRegularFile(adjacent) } catch (_: Exception) { false }) {
+        java.io.File(adjacent.toString()).toPath()
+    } else {
+        try {
+            EditRecipeStore(java.io.File(application.noBackupFilesDir, "image-edit-recipes").toPath())
+                // Never the whole picture for a thumbnail: an old private recipe shows once the viewer has found it.
+                .find(java.io.File(path.toString()).toPath(), readLegacy = false)
+        } catch (_: Exception) {
+            null
+        }
+    } ?: return null
     return try {
-        val json = readRecipeFile(java.io.File(sidecar.toString()).toPath())
-        val revision = recipeThumbnailRevision(json, Files.getLastModifiedTime(sidecar).toMillis())
+        val json = readRecipeFile(sidecar)
+        val revision = recipeThumbnailRevision(json, java.nio.file.Files.getLastModifiedTime(sidecar).toMillis())
         val recipe = try {
             EditRecipe.parse(json).recipe
         } catch (_: Exception) {

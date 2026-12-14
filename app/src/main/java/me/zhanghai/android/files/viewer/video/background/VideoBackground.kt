@@ -270,7 +270,8 @@ class VideoBackgroundController(
             activity.finish()
         }
         val keep = VideoBackgroundRules.keepsPlaying(
-            VideoBackgroundPrefs.BACKGROUND.valueCompat, player.isPlaying, pipUsed, activity.isFinishing, vault
+            VideoBackgroundPrefs.BACKGROUND.valueCompat, player.isPlaying, pipUsed, activity.isInPictureInPictureMode,
+            activity.isFinishing, vault
         )
         if (keep) {
             soundOnly = true

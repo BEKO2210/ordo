@@ -61,7 +61,7 @@ object CubeLutParser {
     fun parse(input: InputStream): CubeLut = parse(readLimited(input))
 
     fun parse(bytes: ByteArray): CubeLut {
-        require(bytes.size <= MAX_CUBE_FILE_BYTES) { ".cube file is larger than 4 MiB" }
+        require(bytes.size <= MAX_CUBE_FILE_BYTES) { ".cube file is larger than 12 MiB" }
         val text = bytes.toString(Charsets.UTF_8)
         var title: String? = null
         var size: Int? = null
@@ -144,7 +144,7 @@ object CubeLutParser {
             val count = input.read(buffer)
             if (count < 0) break
             total += count
-            require(total <= MAX_CUBE_FILE_BYTES) { ".cube file is larger than 4 MiB" }
+            require(total <= MAX_CUBE_FILE_BYTES) { ".cube file is larger than 12 MiB" }
             output.write(buffer, 0, count)
         }
         return output.toByteArray()
@@ -157,4 +157,5 @@ fun interface LutResolver {
 
 const val MIN_CUBE_LUT_SIZE = 2
 const val MAX_CUBE_LUT_SIZE = 65
-const val MAX_CUBE_FILE_BYTES = 4 * 1024 * 1024
+// A 65³ LUT with six decimals per value is about 7 MB.
+const val MAX_CUBE_FILE_BYTES = 12 * 1024 * 1024

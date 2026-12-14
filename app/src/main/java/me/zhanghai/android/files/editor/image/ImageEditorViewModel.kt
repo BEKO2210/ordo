@@ -15,6 +15,7 @@ import androidx.lifecycle.viewModelScope
 import coil.Coil
 import coil.request.ImageRequest
 import coil.request.SuccessResult
+import coil.size.Precision
 import coil.size.Scale
 import me.zhanghai.android.files.coil.probeFallbackImageFormat
 import java.io.File
@@ -42,6 +43,8 @@ data class ImageEditorUiState(
     val exportedFile: File? = null,
     val error: Boolean = false,
     val unknownOperations: Boolean = false,
+    // The saved edit could not be read (damaged, or from a newer version): the original is shown instead.
+    val savedRecipeUnreadable: Boolean = false,
     val looks: List<LookPreview> = emptyList(),
     val lookBasePreview: Bitmap? = null,
     val histogram: Histogram? = null,
@@ -71,6 +74,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     private val lookPreviewCache = mutableMapOf<String, Bitmap>()
     private var lookPreviewsActive = false
     private var cropping = false
+    private var keepUnreadableBackup = false
 
     fun initialize(file: File, previewEdge: Int, draftJson: String? = null) {
         if (::sourceFile.isInitialized) return
@@ -82,7 +86,13 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch {
             try {
                 val loaded = withContext(Dispatchers.IO) {
-                    val loadedRecipe = store.load(file.toPath())
+                    // A recipe this version cannot read must not lock the picture out of the editor.
+                    val loadedRecipe = try {
+                        store.load(file.toPath())
+                    } catch (_: Exception) {
+                        keepUnreadableBackup = true
+                        null
+                    }
                     val builtIns = lutStore.ensureBuiltInLooks()
                     val recipe = loadedRecipe?.recipe ?: EditRecipe(emptyList())
                     looks = builtIns.map { LookPreview(it.lutId, it.key, it.key, null) }
@@ -109,15 +119,14 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 editor = if (draft != null) ImageEditorState(draft, loaded.second, sourceSize)
                     else ImageEditorState(loaded.second, sourceSize = sourceSize)
                 if (editor.recipe.operations.isEmpty()) {
-                    mutableUiState.value = snapshot(
-                        sourcePreview, sourcePreview, loaded.third, sourceAnalysis
-                    )
+                    mutableUiState.update { it.snapshot(sourcePreview, sourcePreview, loaded.third, sourceAnalysis) }
                 } else {
-                    mutableUiState.value = snapshot(originalPreview = sourcePreview, unknown = loaded.third)
+                    mutableUiState.update { it.snapshot(originalPreview = sourcePreview, unknown = loaded.third) }
                     requestPreview(immediate = true)
                 }
+                if (keepUnreadableBackup) mutableUiState.update { it.copy(savedRecipeUnreadable = true) }
             } catch (_: Exception) {
-                mutableUiState.value = mutableUiState.value.copy(loading = false, error = true)
+                mutableUiState.update { it.copy(loading = false, error = true) }
             }
         }
     }
@@ -136,6 +145,13 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     // −/+ and the ruler are live before the picture has loaded (monkey seed 1213); until then there is nothing to edit.
     fun beginChange() {
         if (::editor.isInitialized) editor.beginChange()
+    }
+
+    /** Closes a change left open, such as a held −/+ whose view went away before the finger lifted. */
+    fun endChange() {
+        if (!::editor.isInitialized) return
+        editor.endChange()
+        publishAndRender()
     }
 
     fun set(operation: EditOperation, final: Boolean = true) {
@@ -202,9 +218,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             looks.all { lookPreviewCache[it.lutId] != null }) {
             val cached = looks.map { it.copy(bitmap = lookPreviewCache[it.lutId]) }
             looks = cached
-            mutableUiState.value = mutableUiState.value.copy(
+            mutableUiState.update { it.copy(
                 looks = cached, lookBasePreview = lookBasePreview
-            )
+            ) }
             return
         }
         if (!sameBase) {
@@ -238,9 +254,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             if (!sameBase) lookPreviewCache.clear()
             rendered.second.forEach { look -> look.bitmap?.let { lookPreviewCache[look.lutId] = it } }
             looks = rendered.second
-            mutableUiState.value = mutableUiState.value.copy(
+            mutableUiState.update { it.copy(
                 looks = rendered.second, lookBasePreview = rendered.first
-            )
+            ) }
         }
     }
 
@@ -258,8 +274,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             }
             imported.onSuccess { look ->
                 looks = looks.filterNot { it.lutId == look.lutId } + look
-                editor.set(LutOperation(look.lutId, 1f))
-                publishAndRender()
+                // A look can be imported before the picture has loaded; set() and the previews wait for it.
+                set(LutOperation(look.lutId, 1f))
                 prepareLookPreviews()
             }
             onComplete(imported.isSuccess)
@@ -269,10 +285,25 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     /** The unsaved recipe for the fragment's saved state; null when nothing is unsaved. */
     fun draftJson(): String? = if (::editor.isInitialized && editor.isDirty) editor.recipe.toJson() else null
 
-    fun save(onComplete: (Boolean) -> Unit = {}) {
+    /** [onComplete] gets the failure, or null when the recipe was saved. */
+    fun save(onComplete: (Exception?) -> Unit = {}) {
+        if (!::editor.isInitialized) return onComplete(IllegalStateException("Picture not loaded"))
+        val recipe = editor.recipe
         viewModelScope.launch {
-            val success = withContext(Dispatchers.IO) { runCatching { store.save(sourceFile.toPath(), editor.recipe) }.isSuccess }
-            onComplete(success)
+            val failure = withContext(Dispatchers.IO) {
+                try {
+                    store.save(sourceFile.toPath(), recipe, keepUnreadableBackup)
+                    null
+                } catch (e: Exception) {
+                    e
+                }
+            }
+            if (failure == null) {
+                keepUnreadableBackup = false
+                // File lists and the gallery show the new edit badge and thumbnail.
+                ImageRecipeChanges.notifyChanged()
+            }
+            onComplete(failure)
         }
     }
 
@@ -284,44 +315,30 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
 
     fun export() {
         exportJob?.cancel()
-        mutableUiState.value = mutableUiState.value.copy(exportProgress = 0f, exportedFile = null)
+        mutableUiState.update { it.copy(exportProgress = 0f, exportedFile = null) }
         exportJob = viewModelScope.launch(Dispatchers.IO) {
             try {
-                val header = sourceFile.readHeader()
-                // Full resolution for what Android decodes itself; the native fallback formats keep their safe cap.
-                val exportEdge = if (probeFallbackImageFormat(header) != null) EXPORT_EDGE_CAP else null
-                val bitmap = decodeOriented(sourceFile, exportEdge)
-                val format = imageExportFormat(header)
-                val extension = format.extension
-                // A read-only source folder (SD card, another app's folder) cannot take the copy: use Pictures instead of failing.
-                val output = freeExportFile(
-                    exportDirectory(sourceFile.parentFile,
-                        android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
-                    sourceFile.nameWithoutExtension, extension
+                val output = exportEditedPicture(
+                    getApplication(), sourceFile, editor.recipe, lutStore,
+                    // A read-only source folder (SD card, another app's folder) cannot take the copy: use Pictures instead of failing.
+                    output = { extension -> freeExportFile(
+                        exportDirectory(sourceFile.parentFile,
+                            android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
+                        sourceFile.nameWithoutExtension, extension
+                    ) },
+                    onProgress = { progress -> mutableUiState.update { it.copy(exportProgress = progress) } },
+                    onMissingLut = { mutableUiState.update { it.copy(unknownOperations = true) } }
                 )
-                val exportContext = kotlin.coroutines.coroutineContext
-                try {
-                    BitmapRecipeRenderer.export(
-                        bitmap, editor.recipe, sourceFile, output, format, sourceIsOriented = true,
-                        shouldCancel = { !exportContext.isActive },
-                        onProgress = { progress -> mutableUiState.value = mutableUiState.value.copy(exportProgress = progress) },
-                        lutResolver = lutStore,
-                        onMissingLut = { mutableUiState.value = mutableUiState.value.copy(unknownOperations = true) }
-                    )
-                } catch (e: Throwable) {
-                    output.delete() // no half-written copy after a cancel or a full disk
-                    throw e
-                } finally {
-                    bitmap.recycle()
-                }
-                mutableUiState.value = mutableUiState.value.copy(exportProgress = null, exportedFile = output)
+                // Other galleries learn of the copy now, not at the next system scan.
+                me.zhanghai.android.files.provider.linux.media.MediaScanner.scanPaths(listOf(output.path))
+                mutableUiState.update { it.copy(exportProgress = null, exportedFile = output) }
             } catch (_: CancellationException) {
-                mutableUiState.value = mutableUiState.value.copy(exportProgress = null)
+                mutableUiState.update { it.copy(exportProgress = null) }
             } catch (_: Exception) {
-                mutableUiState.value = mutableUiState.value.copy(exportProgress = null, error = true)
+                mutableUiState.update { it.copy(exportProgress = null, error = true) }
             } catch (_: OutOfMemoryError) {
                 // A picture too large for this device's memory says so instead of closing the app.
-                mutableUiState.value = mutableUiState.value.copy(exportProgress = null, error = true)
+                mutableUiState.update { it.copy(exportProgress = null, error = true) }
             }
         }
     }
@@ -329,7 +346,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     fun cancelExport() { exportJob?.cancel() }
 
     private fun publishAndRender() {
-        mutableUiState.value = snapshot(originalPreview = sourcePreview, unknown = mutableUiState.value.unknownOperations)
+        mutableUiState.update { it.snapshot(originalPreview = sourcePreview, unknown = it.unknownOperations) }
         requestPreview(immediate = false)
         if (lookPreviewsActive) prepareLookPreviews(immediate = false)
     }
@@ -341,10 +358,10 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             editor.recipe.operations.filterNot { it is CropOperation }, ImageSize(sourcePreview.width, sourcePreview.height)))
             else editor.recipe
         if (recipe.operations.isEmpty()) {
-            mutableUiState.value = snapshot(
-                sourcePreview, sourcePreview, mutableUiState.value.unknownOperations,
+            mutableUiState.update { it.snapshot(
+                sourcePreview, sourcePreview, it.unknownOperations,
                 PreviewAnalysis(originalHistogram, originalClippingOverlay)
-            )
+            ) }
             return
         }
         renderJob = viewModelScope.launch {
@@ -357,8 +374,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             if (!immediate && fullPreviewMillis > QUICK_PREVIEW_THRESHOLD_MILLIS) {
                 val small = quickSource
                 val quickSize = RecipeRenderer.outputSize(ImageSize(small.width, small.height), recipe)
-                renderPreview(small, recipe, quickSize.width to quickSize.height)?.let {
-                    mutableUiState.value = snapshot(it, sourcePreview, mutableUiState.value.unknownOperations)
+                renderPreview(small, recipe, quickSize.width to quickSize.height)?.let { quick ->
+                    mutableUiState.update { it.snapshot(quick, sourcePreview, it.unknownOperations) }
                 }
             }
             val size = fitInside(naturalSize.width, naturalSize.height, previewEdge)
@@ -366,9 +383,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             val bitmap = renderPreview(sourcePreview, recipe, size) ?: return@launch
             fullPreviewMillis = SystemClock.uptimeMillis() - started
             val analysis = withContext(Dispatchers.Default) { analyzePreview(bitmap) }
-            mutableUiState.value = snapshot(
-                bitmap, sourcePreview, mutableUiState.value.unknownOperations, analysis
-            )
+            mutableUiState.update { it.snapshot(
+                bitmap, sourcePreview, it.unknownOperations, analysis
+            ) }
         }
     }
 
@@ -386,7 +403,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             val renderContext = kotlin.coroutines.coroutineContext
             BitmapRecipeRenderer.render(source, recipe, ImageSize(size.first, size.second),
                 shouldCancel = { !renderContext.isActive }, lutResolver = lutStore,
-                onMissingLut = { mutableUiState.value = mutableUiState.value.copy(unknownOperations = true) })
+                onMissingLut = { mutableUiState.update { it.copy(unknownOperations = true) } })
         }
     } catch (e: CancellationException) {
         throw e
@@ -395,18 +412,18 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         null
     }
 
-    private fun snapshot(
-        preview: Bitmap? = mutableUiState.value.preview,
-        originalPreview: Bitmap? = mutableUiState.value.originalPreview,
+    private fun ImageEditorUiState.snapshot(
+        preview: Bitmap? = this.preview,
+        originalPreview: Bitmap? = this.originalPreview,
         unknown: Boolean,
         analysis: PreviewAnalysis? = null
-    ) = mutableUiState.value.copy(
+    ) = copy(
         preview = preview, originalPreview = originalPreview, recipe = editor.recipe,
         dirty = editor.isDirty, canUndo = editor.canUndo, canRedo = editor.canRedo,
         loading = preview == null, error = false, unknownOperations = unknown, looks = looks,
         lookBasePreview = lookBasePreview,
-        histogram = analysis?.histogram ?: mutableUiState.value.histogram,
-        clippingOverlay = analysis?.clippingOverlay ?: mutableUiState.value.clippingOverlay
+        histogram = analysis?.histogram ?: histogram,
+        clippingOverlay = analysis?.clippingOverlay ?: clippingOverlay
     )
 }
 
@@ -447,23 +464,63 @@ internal fun freeExportFile(directory: File, name: String, extension: String): F
         .map { File(directory, if (it == 1) "$name-bearbeitet.$extension" else "$name-bearbeitet-$it.$extension") }
         .first { !it.exists() }
 
+/**
+ * The full-size edited copy of [sourceFile] in its own format (JPEG, PNG stays PNG), written to the file [output] names
+ * for the extension. Shared by "Export a copy" and the viewer's Share of the edited version.
+ */
+internal suspend fun exportEditedPicture(
+    application: android.content.Context,
+    sourceFile: File,
+    recipe: EditRecipe,
+    lutStore: LutStore,
+    output: (extension: String) -> File,
+    onProgress: (Float) -> Unit,
+    onMissingLut: (String) -> Unit = {}
+): File {
+    val header = sourceFile.readHeader()
+    // Full resolution for what Android decodes itself; the native fallback formats keep their safe cap.
+    val exportEdge = if (probeFallbackImageFormat(header) != null) EXPORT_EDGE_CAP else null
+    val bitmap = decodePictureOriented(application, sourceFile, exportEdge)
+    val format = imageExportFormat(header, bitmap.hasTransparentPixel())
+    val outputFile = output(format.extension)
+    val exportContext = kotlin.coroutines.coroutineContext
+    try {
+        BitmapRecipeRenderer.export(
+            bitmap, recipe, sourceFile, outputFile, format, sourceIsOriented = true,
+            shouldCancel = { !exportContext.isActive }, onProgress = onProgress, lutResolver = lutStore,
+            onMissingLut = onMissingLut
+        )
+    } catch (e: Throwable) {
+        outputFile.delete() // no half-written copy after a cancel or a full disk
+        throw e
+    } finally {
+        bitmap.recycle()
+    }
+    return outputFile
+}
+
 private suspend fun ImageEditorViewModel.decodeOriented(file: File, maxEdge: Int?): Bitmap =
     decodePictureOriented(getApplication(), file, maxEdge)
 
 /** Decodes through the shared Coil loader, so HEIC, AVIF and JPEG XL use the same fallback decoders everywhere. */
 internal suspend fun decodePictureOriented(application: android.content.Context, file: File, maxEdge: Int?): Bitmap {
-    val request = ImageRequest.Builder(application)
+    val result = Coil.imageLoader(application).execute(pictureDecodeRequest(application, file, maxEdge))
+    require(result is SuccessResult) { "Picture decode failed" }
+    return result.drawable.toBitmap(config = Bitmap.Config.ARGB_8888)
+}
+
+internal fun pictureDecodeRequest(application: android.content.Context, file: File, maxEdge: Int?): ImageRequest =
+    ImageRequest.Builder(application)
         .data(file)
         .size(if (maxEdge == null) coil.size.Size.ORIGINAL else coil.size.Size(maxEdge, maxEdge))
         .scale(Scale.FIT)
+        // maxEdge is a cap: an explicit size would otherwise make Coil upscale a small picture to it, and every
+        // render step after the decode would pay for the invented pixels (800 × 600 became 2048 × 1536 in the viewer).
+        .precision(Precision.INEXACT)
         .allowHardware(false)
         // Callers recycle the result: it must never be the instance in Coil's memory cache.
         .memoryCachePolicy(coil.request.CachePolicy.DISABLED)
         .build()
-    val result = Coil.imageLoader(application).execute(request)
-    require(result is SuccessResult) { "Picture decode failed" }
-    return result.drawable.toBitmap(config = Bitmap.Config.ARGB_8888)
-}
 
 private fun fitInside(width: Int, height: Int, edge: Int): Pair<Int, Int> {
     val scale = minOf(1f, edge.toFloat() / maxOf(width, height))

@@ -7,8 +7,10 @@ package me.zhanghai.android.files.filejob
 
 import android.annotation.SuppressLint
 import android.graphics.BitmapFactory
+import android.os.Environment
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.IOException
 import me.zhanghai.android.files.R
@@ -21,7 +23,12 @@ import me.zhanghai.android.files.editor.image.ImageExportFormat
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.RecipeBatchStore
 import me.zhanghai.android.files.editor.image.applyRecipeBatch
-import me.zhanghai.android.files.editor.image.forPaste
+import me.zhanghai.android.files.editor.image.ImageSize
+import me.zhanghai.android.files.editor.image.exportDirectory
+import me.zhanghai.android.files.editor.image.extension
+import me.zhanghai.android.files.editor.image.freeExportFile
+import me.zhanghai.android.files.editor.image.hasTransparentPixel
+import me.zhanghai.android.files.editor.image.pasteOnto
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.compat.mainExecutorCompat
 import java.util.concurrent.CancellationException
@@ -35,7 +42,6 @@ class EditRecipeBatchJob(
     private val exportCopies: Boolean
 ) : FileJob() {
     override fun run() {
-        val pasteRecipe = recipe.forPaste(includeCropAndRotation)
         val privateDirectory = File(service.noBackupFilesDir, "image-edit-recipes").toPath()
         val store = EditRecipeStore(privateDirectory)
         var lastNotificationTime = android.os.SystemClock.elapsedRealtime()
@@ -58,7 +64,7 @@ class EditRecipeBatchJob(
             applyRecipeBatch(
                 targets,
                 RecipeBatchStore { target ->
-                    applyToTarget(target, pasteRecipe, store) { fraction ->
+                    applyToTarget(target, store) { fraction ->
                         postProgress(completed, targets.size, fraction)
                     }
                 },
@@ -80,7 +86,6 @@ class EditRecipeBatchJob(
 
     private fun applyToTarget(
         target: RecipeBatchTarget,
-        recipe: EditRecipe,
         store: EditRecipeStore,
         onExportProgress: (Float) -> Unit
     ): Boolean {
@@ -92,30 +97,59 @@ class EditRecipeBatchJob(
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0 || bounds.outMimeType !in SUPPORTED_IMAGE_MIME_TYPES) {
             return false
         }
-        store.save(file.toPath(), recipe)
+        // The picture's own crop, rotation, heal and the steps the paste does not carry stay.
+        val own = try {
+            store.load(file.toPath())?.recipe
+        } catch (e: Exception) {
+            // Never replace a recipe this version cannot read (a newer app's, or damaged).
+            throw IOException(getString(R.string.image_recipe_saved_unreadable), e)
+        } ?: EditRecipe(emptyList())
+        // Recipes work on the upright picture, as the editor shows it.
+        val turned = runCatching { ExifInterface(file).rotationDegrees % 180 != 0 }.getOrDefault(false)
+        val size = if (turned) ImageSize(bounds.outHeight, bounds.outWidth) else ImageSize(bounds.outWidth, bounds.outHeight)
+        val merged = recipe.pasteOnto(own, includeCropAndRotation, size)
+        store.save(file.toPath(), merged)
         if (exportCopies) {
-            val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path)) {
-                getString(R.string.image_recipe_decode_error)
-            }
-            val format = if (bounds.outMimeType == "image/png") ImageExportFormat.PNG else ImageExportFormat.JPEG
-            val extension = if (format == ImageExportFormat.PNG) "png" else "jpg"
-            val output = me.zhanghai.android.files.editor.image.freeExportFile(file.parentFile!!, file.nameWithoutExtension, extension)
-            try {
-                BitmapRecipeRenderer.export(
-                    bitmap, recipe, file, output, format,
-                    shouldCancel = { Thread.currentThread().isInterrupted },
-                    onProgress = onExportProgress,
-                    // A pasted look must reach the exported copy too.
-                    lutResolver = LutStore(File(service.noBackupFilesDir, "image-edit-luts"))
-                )
+            val output = try {
+                exportCopy(file, merged, bounds.outMimeType == "image/png", onExportProgress)
             } catch (e: Throwable) {
-                output.delete() // no half-written copy
-                throw e
-            } finally {
-                bitmap.recycle()
+                if (e is CancellationException) throw e
+                // The settings are saved by now: say that only the copy failed.
+                throw IOException(getString(R.string.image_recipe_export_failed, e.message ?: e.javaClass.simpleName), e)
             }
+            // Other galleries learn of the copy now, not at the next system scan.
+            me.zhanghai.android.files.provider.linux.media.MediaScanner.scanPaths(listOf(output.path))
         }
         return true
+    }
+
+    private fun exportCopy(file: File, recipe: EditRecipe, png: Boolean, onExportProgress: (Float) -> Unit): File {
+        val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path)) {
+            getString(R.string.image_recipe_decode_error)
+        }
+        var output: File? = null
+        try {
+            // A transparent WebP stays transparent: as JPEG its clear parts would turn black.
+            val format = if (png || bitmap.hasTransparentPixel()) ImageExportFormat.PNG else ImageExportFormat.JPEG
+            // A read-only folder (SD card, another app's) cannot take the copy: Pictures does, as in the editor.
+            output = freeExportFile(
+                exportDirectory(file.parentFile, Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)),
+                file.nameWithoutExtension, format.extension
+            )
+            BitmapRecipeRenderer.export(
+                bitmap, recipe, file, output, format,
+                shouldCancel = { Thread.currentThread().isInterrupted },
+                onProgress = onExportProgress,
+                // A pasted look must reach the exported copy too.
+                lutResolver = LutStore(File(service.noBackupFilesDir, "image-edit-luts"))
+            )
+            return output
+        } catch (e: Throwable) {
+            output?.delete() // no half-written copy
+            throw e
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     @SuppressLint("MissingPermission")

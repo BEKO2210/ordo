@@ -19,8 +19,8 @@
 #    (value moves), Show mask toggles, Invert, brush Paint/Erase with a stroke each, delete + Snackbar Undo + delete.
 #    The recipe holds two local_adjustment entries: linear (invert true) and brush (an erase stroke), no radial one.
 #  5 Leaving and exporting: Back on a changed picture asks "Save changes?"; Cancel stays, Discard leaves without a recipe,
-#    Save writes it. "Export a copy" writes b-bearbeitet.png (PNG signature, other bytes, brighter than b.png) and
-#    a-bearbeitet.jpg (JPEG signature); the "Open" button of the finished dialog opens the copy in the viewer. "Panel at
+#    Save writes it. Share on the now edited picture asks "Edited" or "Original" (closed with Back, nothing is sent).
+#    "Export a copy" writes b-bearbeitet.png (PNG signature, other bytes, brighter than b.png) and a-bearbeitet.jpg (JPEG signature); the "Open" button of the finished dialog opens the copy in the viewer. "Panel at
 #    the bottom" is toggled (and put back) where the window has a side panel; elsewhere it prints SKIP.
 # The suite checks the sidecar next to the picture because Save closes the editor; it has no screenshot checks.
 . "$(dirname "$0")/lib.sh" "$@"
@@ -346,9 +346,14 @@ for i in 1 2 3; do ui tap plus >/dev/null; done
 back 1.5
 ui wait "Änderungen speichern?|Save changes?" 4 >/dev/null; ui tap "Speichern|Save" >/dev/null; sleep 1.5
 check "Save in the dialog writes the recipe and leaves" eval 'in_recipe b.png "\"type\":\"exposure\"" && ! on editor.image.ImageEditorActivity'
+# Share on the edited picture asks which version; Back closes the question, so nothing is sent to another app.
+ui tap "Teilen|Share" >/dev/null
+check "Share on an edited picture asks which version" ui wait "Welche Fassung teilen?|Share which version?" 6
+check "it offers Edited and Original" eval 'ui has "Bearbeitet|Edited" && ui has "Original"'
+back 1
+check "Back closes the question without a share sheet" eval 'on viewer.image.ImageViewerActivity && ! ui has "Welche Fassung teilen?|Share which version?"'
 check_or_abort "the PNG opens a third time" open_editor b.png image/png
-overflow
-check "the overflow offers Export a copy" ui wait "Als Kopie exportieren|Export a copy" 3
+check "the toolbar offers Export a copy beside Save" ui wait "Als Kopie exportieren|Export a copy" 3
 ui tap "Als Kopie exportieren|Export a copy" >/dev/null
 check "the export finishes with its dialog" ui wait "Kopie exportiert|Copy exported" 40
 ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
@@ -368,7 +373,7 @@ PY
 check "the copy is as large as the original and brighter" brighter
 a shell "rm -f '$DIR/b-bearbeitet.png'"
 check_or_abort "the JPEG opens in the editor for its copy" open_editor a.jpg image/jpeg
-overflow; ui tap "Als Kopie exportieren|Export a copy" >/dev/null
+ui tap "Als Kopie exportieren|Export a copy" >/dev/null
 check "the JPEG export finishes" ui wait "Kopie exportiert|Copy exported" 40
 ui tap "Öffnen|Open" >/dev/null; sleep 2
 check "Open shows the copy in the viewer" eval 'on viewer.image.ImageViewerActivity && ui wait "a-bearbeitet.jpg" 6'

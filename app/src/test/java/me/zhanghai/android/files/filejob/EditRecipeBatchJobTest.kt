@@ -9,7 +9,9 @@ import android.util.Base64
 import java.io.File
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ContrastOperation
 import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.editor.image.FlipOperation
 import me.zhanghai.android.files.editor.image.RotateOperation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,6 +61,29 @@ class EditRecipeBatchJobTest : FileJobTestBase() {
     }
 
     @Test
+    fun pasteKeepsThePicturesOwnGeometryAndSteps() {
+        val picture = png("own.png")
+        store().save(picture.toPath(), EditRecipe(listOf(FlipOperation(horizontal = true), ContrastOperation(1.2f))))
+
+        EditRecipeBatchJob(listOf(RecipeBatchTarget("own.png", picture)), recipe, false, false).runJobOk()
+
+        assertEquals(
+            listOf(FlipOperation(horizontal = true), ContrastOperation(1.2f), ExposureOperation(1f)),
+            store().load(picture.toPath())!!.recipe.operations
+        )
+    }
+
+    @Test
+    fun anUnreadableSavedEditIsNeverReplaced() {
+        val picture = png("newer.png")
+        val sidecar = File(folder.root, "newer.png.ordo-edit.json").apply { writeText("{\"version\":2,\"operations\":[]}") }
+
+        EditRecipeBatchJob(listOf(RecipeBatchTarget("newer.png", picture)), recipe, false, false).runJobOk()
+
+        assertEquals("{\"version\":2,\"operations\":[]}", sidecar.readText())
+    }
+
+    @Test
     fun exportsCopiesBesideTheOriginals() {
         val picture = png("c.png")
         val original = picture.readBytes()
@@ -67,6 +92,22 @@ class EditRecipeBatchJobTest : FileJobTestBase() {
 
         assertTrue(File(folder.root, "c-bearbeitet.png").isFile)
         assertTrue(original.contentEquals(picture.readBytes()))
+    }
+
+    @Test
+    fun aReadOnlyFolderExportsItsCopyToPictures() {
+        val directory = File(folder.root, "readonly").apply { mkdirs() }
+        val picture = png("d.png").let { it.copyTo(File(directory, "d.png")).also { _ -> it.delete() } }
+        directory.setWritable(false)
+        try {
+            EditRecipeBatchJob(listOf(RecipeBatchTarget("d.png", picture)), recipe, false, true).runJobOk()
+        } finally {
+            directory.setWritable(true)
+        }
+
+        val pictures = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)
+        assertTrue(File(pictures, "d-bearbeitet.png").isFile)
+        assertEquals(listOf("d.png"), directory.list()!!.toList())
     }
 
     private companion object {

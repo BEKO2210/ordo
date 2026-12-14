@@ -86,6 +86,18 @@ class RecipeRendererTest {
     }
 
     @Test
+    fun preparedHslAndVibranceMatchTheirBufferOperationsExactly() {
+        for (operation in listOf(
+            HslOperation(List(8) { HslAdjustment(it * 3f - 10f, it * .02f - .07f, .05f - it * .015f) }),
+            VibranceSaturationOperation(.4f, -.2f),
+            VibranceSaturationOperation()
+        )) {
+            assertArrayEquals(operation.type, operation.apply(input).pixels,
+                RecipeRenderer.render(input, EditRecipe(listOf(operation))).pixels, 0f)
+        }
+    }
+
+    @Test
     fun healRemovesSyntheticSpotDeterministicallyAcrossTileHeights() {
         val width = 64
         val height = 48

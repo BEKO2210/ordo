@@ -1295,8 +1295,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             picture.setState(true, (speed - SPEEDS.first()) / (SPEEDS.last() - SPEEDS.first()))
             picture.contentDescription = formatSpeed(speed)
         }
-        showSpeed(player.playbackParameters.speed)
-        sheet.segments(card, SPEEDS.map { formatSpeed(it) }, SPEEDS.indexOfFirst { it == player.playbackParameters.speed }, 3) {
+        // Without the reading aid's brief 0.9x: none of the six speeds was marked while a fast line showed.
+        val current = subtitles?.userSpeed(player.playbackParameters.speed) ?: player.playbackParameters.speed
+        showSpeed(current)
+        sheet.segments(card, SPEEDS.map { formatSpeed(it) }, SPEEDS.indexOfFirst { it == current }, 3) {
             val speed = SPEEDS[it]
             player.setPlaybackSpeed(speed)
             ViewCompat.setStateDescription(binding.speed, formatSpeed(speed))
@@ -1468,7 +1470,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 player.prepare()
                 if (permanently) {
                     Toast.makeText(this@VideoPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
-                } else {
+                } else if (!isFinishing && !isDestroyed) {
+                    // Back was pressed meanwhile: a dialog on the closing screen would leak its window.
                     trashFailedDialog(this@VideoPlayerActivity, path, e.toString()) {
                         deleteCurrent(mediaId, path, true)
                     }.show()

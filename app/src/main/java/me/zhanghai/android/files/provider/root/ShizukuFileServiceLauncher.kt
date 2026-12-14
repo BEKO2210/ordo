@@ -30,6 +30,8 @@ import rikka.shizuku.ShizukuApiConstants
 object ShizukuFileServiceLauncher {
     private val lock = Any()
 
+    private const val PERMISSION_TIMEOUT_MILLIS = 60 * 1000L
+
     fun isAvailable(): Boolean = Shizuku.pingBinder()
 
     @Throws(RemoteFileSystemException::class)
@@ -41,24 +43,29 @@ object ShizukuFileServiceLauncher {
             if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
                 val granted = try {
                     runBlocking<Boolean> {
-                        suspendCancellableCoroutine { continuation ->
-                            val listener = object : Shizuku.OnRequestPermissionResultListener {
-                                override fun onRequestPermissionResult(
-                                    requestCode: Int,
-                                    grantResult: Int
-                                ) {
-                                    Shizuku.removeRequestPermissionResultListener(this)
-                                    val granted = grantResult == PackageManager.PERMISSION_GRANTED
-                                    continuation.resume(granted)
+                        // An unanswered dialog or a dead Shizuku must not hold the lock forever.
+                        withTimeout(PERMISSION_TIMEOUT_MILLIS) {
+                            suspendCancellableCoroutine { continuation ->
+                                val listener = object : Shizuku.OnRequestPermissionResultListener {
+                                    override fun onRequestPermissionResult(
+                                        requestCode: Int,
+                                        grantResult: Int
+                                    ) {
+                                        Shizuku.removeRequestPermissionResultListener(this)
+                                        val granted = grantResult == PackageManager.PERMISSION_GRANTED
+                                        continuation.resume(granted)
+                                    }
                                 }
+                                Shizuku.addRequestPermissionResultListener(listener)
+                                continuation.invokeOnCancellation {
+                                    Shizuku.removeRequestPermissionResultListener(listener)
+                                }
+                                Shizuku.requestPermission(listener.hashCode())
                             }
-                            Shizuku.addRequestPermissionResultListener(listener)
-                            continuation.invokeOnCancellation {
-                                Shizuku.removeRequestPermissionResultListener(listener)
-                            }
-                            Shizuku.requestPermission(listener.hashCode())
                         }
                     }
+                } catch (e: TimeoutCancellationException) {
+                    throw RemoteFileSystemException(e)
                 } catch (e: InterruptedException) {
                     throw RemoteFileSystemException(e)
                 }
@@ -88,7 +95,10 @@ object ShizukuFileServiceLauncher {
                                     ) {
                                         val serviceInterface =
                                             IRemoteFileService.Stub.asInterface(service)
-                                        continuation.resume(serviceInterface)
+                                        // A reconnect after the first connect must not resume twice.
+                                        if (continuation.isActive) {
+                                            continuation.resume(serviceInterface)
+                                        }
                                     }
 
                                     override fun onServiceDisconnected(name: ComponentName) {

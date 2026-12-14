@@ -51,6 +51,7 @@
     <string name="image_editor_export_format">Export als JPEG (PNG bleibt PNG).</string>
     <string name="image_editor_exported">Kopie exportiert</string>
     <string name="image_editor_error">Das Bild konnte nicht bearbeitet werden.</string>
+    <string name="image_editor_source_missing">Das Bild gibt es nicht mehr. Deine Änderungen bleiben offen, lassen sich aber nicht speichern.</string>
     <string name="image_editor_decrease">%1$s verringern</string>
     <string name="image_editor_increase">%1$s erhöhen</string>
     <string name="image_editor_value">%1$s: %2$s</string>
@@ -68,6 +69,8 @@
     <string name="image_recipe_batch_result_summary">%1$d fertig, %2$d übersprungen, %3$d fehlgeschlagen</string>
     <string name="image_recipe_read_error">Bild kann nicht gelesen werden</string>
     <string name="image_recipe_decode_error">Bild kann nicht geöffnet werden</string>
+    <string name="image_recipe_saved_unreadable">Die gespeicherte Bearbeitung ist nicht lesbar</string>
+    <string name="image_recipe_export_failed">Einstellungen übernommen, Kopie nicht exportiert: %1$s</string>
     <string name="image_editor_brush_point_budget_reached">Mehr Pinselstriche sind hier nicht möglich.</string>
     <string name="image_editor_highlights">Lichter</string>
     <string name="image_editor_shadows">Schatten</string>
@@ -81,4 +84,7 @@
     <string name="image_editor_histogram">Histogramm</string>
     <string name="image_editor_highlights_clipped">Lichter abgeschnitten: %1$s</string>
     <string name="image_editor_shadows_clipped">Schatten abgeschnitten: %1$s</string>
+    <string name="image_viewer_share_which">Welche Fassung teilen?</string>
+    <string name="image_viewer_share_preparing">Bearbeitetes Bild wird vorbereitet</string>
+    <string name="image_viewer_share_edited_error">Das bearbeitete Bild konnte nicht geteilt werden.</string>
 </resources>

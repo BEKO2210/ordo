@@ -189,13 +189,21 @@ class OrdoDocumentsProvider : DocumentsProvider() {
             null
         } ?: throw FileNotFoundException(documentId)
         signal?.throwIfCanceled()
-        val thumbnail = File(context!!.cacheDir, "document-thumbnails").apply { mkdirs() }
-            .let { File(it, documentId.hashCode().toUInt().toString() + ".jpg") }
-        thumbnail.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }
-        bitmap.recycle()
-        return AssetFileDescriptor(
-            ParcelFileDescriptor.open(thumbnail, ParcelFileDescriptor.MODE_READ_ONLY), 0, AssetFileDescriptor.UNKNOWN_LENGTH
-        )
+        val directory = File(context!!.cacheDir, "document-thumbnails").apply { mkdirs() }
+        // Files named by hash from older versions were never removed.
+        directory.listFiles { file -> !file.name.startsWith("thumbnail") }?.forEach { it.delete() }
+        // A unique file per request, unlinked once opened: parallel requests never share a half-written
+        // file, and nothing piles up in the cache (the open descriptor keeps the data readable).
+        val thumbnail = File.createTempFile("thumbnail", ".jpg", directory)
+        try {
+            thumbnail.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+            return AssetFileDescriptor(
+                ParcelFileDescriptor.open(thumbnail, ParcelFileDescriptor.MODE_READ_ONLY), 0, AssetFileDescriptor.UNKNOWN_LENGTH
+            )
+        } finally {
+            bitmap.recycle()
+            thumbnail.delete()
+        }
     }
 
     private fun decodeSampled(target: Int, decode: (BitmapFactory.Options) -> Bitmap?): Bitmap? {
