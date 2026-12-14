@@ -231,6 +231,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#416 fix: huge pictures fail cleanly, small JPEG XL/AVIF stay small](https://github.com/BEKO2210/ordo/pull/416)
 - [\#415 test: editor hold check outlasts a slow screen dump](https://github.com/BEKO2210/ordo/pull/415)
 - [\#414 Wording of the 1\.1\.0 texts](https://github.com/BEKO2210/ordo/pull/414)
 - [\#413 Music player: queue kept for servers out of reach, headphone resume, sleep timer on repeat\-one](https://github.com/BEKO2210/ordo/pull/413)
