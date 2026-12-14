@@ -1140,7 +1140,7 @@ private fun sampleBilinear(node: Node, x: Double, y: Double, destination: FloatA
     for (channel in 0..3) destination[channel] = samples[0][channel] * (1-fx)*(1-fy) + samples[1][channel]*fx*(1-fy) + samples[2][channel]*(1-fx)*fy + samples[3][channel]*fx*fy
 }
 
-private fun inscribed(width: Double, height: Double, angle: Double): Pair<Double, Double> {
+internal fun inscribed(width: Double, height: Double, angle: Double): Pair<Double, Double> {
     val sin = abs(sin(angle)); val cos = abs(cos(angle))
     if (sin < 1e-12 || cos < 1e-12) return width to height
     val long = maxOf(width, height); val short = minOf(width, height)

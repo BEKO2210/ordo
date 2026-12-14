@@ -247,4 +247,106 @@ class ImageEditorStateTest {
         // Moved behind the turn: (.4, .1, .8, .5); then mirrored top to bottom.
         assertCrop(CropOperation(.4f, .5f, .8f, .9f), state.recipe.operations[2])
     }
+
+    // Heal spots and masks are painted on the cropped, turned picture; changing that geometry afterwards must leave
+    // them on the same picture content. The source holds each pixel's own position in red and green.
+    private val sourceWidth = 160
+    private val sourceHeight = 100
+    private val geometrySource = PixelBuffer(sourceWidth, sourceHeight, FloatArray(sourceWidth * sourceHeight * 4) {
+        val pixel = it / 4
+        when (it % 4) {
+            0 -> (pixel % sourceWidth + .5f) / sourceWidth
+            1 -> (pixel / sourceWidth + .5f) / sourceHeight
+            2 -> .5f
+            else -> 1f
+        }
+    })
+    private val geometryChanges = listOf(
+        CropOperation(.2f, .15f, .85f, .8f), RotateOperation(1), FlipOperation(horizontal = true),
+        RotateOperation(1, 6f), CropOperation(.1f, .1f, .9f, .85f)
+    )
+
+    private fun geometryOnly(recipe: EditRecipe) = RecipeRenderer.render(geometrySource, EditRecipe(
+        recipe.operations.filter { it is CropOperation || it is RotateOperation || it is FlipOperation }
+    ))
+
+    /** The source position shown at the normalised [point] of [recipe]'s picture. */
+    private fun sourceAt(recipe: EditRecipe, point: MaskPoint): Pair<Float, Float> {
+        val plain = geometryOnly(recipe)
+        val index = ((point.y * plain.height).toInt() * plain.width + (point.x * plain.width).toInt()) * 4
+        return plain.pixels[index] to plain.pixels[index + 1]
+    }
+
+    /** How strongly [recipe]'s local exposure brightens the source position ([x], [y]). */
+    private fun effectAt(recipe: EditRecipe, x: Float, y: Float): Float {
+        val plain = geometryOnly(recipe)
+        val edited = RecipeRenderer.render(geometrySource, recipe)
+        val index = (0 until plain.width * plain.height).minBy {
+            Math.hypot((plain.pixels[it * 4] - x).toDouble(), (plain.pixels[it * 4 + 1] - y).toDouble())
+        }
+        return edited.pixels[index * 4 + 2] / plain.pixels[index * 4 + 2] - 1f
+    }
+
+    @Test fun masksStayOnTheSamePictureContentWhenGeometryChanges() {
+        val masks = listOf(
+            LinearGradientMask(MaskPoint(.3f, .3f), MaskPoint(.7f, .6f)),
+            RadialGradientMask(MaskPoint(.5f, .5f), .3f, .15f, rotationDegrees = 30f, feather = .8f),
+            BrushMask(listOf(BrushStroke(listOf(MaskPoint(.4f, .5f), MaskPoint(.6f, .5f)), .4f, 1f)))
+        )
+        val offsets = listOf(-.06f, 0f, .06f)
+        val probes = offsets.flatMap { dx -> offsets.map { dy -> .5f + dx to .5f + dy } }
+        for (mask in masks) {
+            val state = ImageEditorState(
+                EditRecipe(listOf(
+                    CropOperation(.1f, .1f, .9f, .9f), LocalAdjustmentOperation(mask, listOf(ExposureOperation(.5f)))
+                )),
+                sourceSize = ImageSize(sourceWidth, sourceHeight)
+            )
+            val expected = probes.map { (x, y) -> effectAt(state.recipe, x, y) }
+            for (change in geometryChanges) {
+                state.set(change)
+                probes.forEachIndexed { index, (x, y) ->
+                    assertEquals("$mask after $change at $x, $y", expected[index], effectAt(state.recipe, x, y), .04f)
+                }
+            }
+        }
+    }
+
+    @Test fun healSpotKeepsItsSourcePixelAndSizeWhenGeometryChanges() {
+        val stroke = BrushStroke(listOf(MaskPoint(.4f, .6f)), .08f, .5f)
+        val state = ImageEditorState(
+            EditRecipe(listOf(CropOperation(.1f, .1f, .9f, .9f), HealOperation(listOf(stroke)))),
+            sourceSize = ImageSize(sourceWidth, sourceHeight)
+        )
+        fun spot() = state.recipe.operations.filterIsInstance<HealOperation>().single().strokes.single()
+        fun radiusInPixels(): Float {
+            val size = RecipeRenderer.outputSize(ImageSize(sourceWidth, sourceHeight), state.recipe)
+            return spot().size * minOf(size.width, size.height) / 2f
+        }
+        val source = sourceAt(state.recipe, spot().points.single())
+        val radius = radiusInPixels()
+        for (change in geometryChanges) {
+            state.set(change)
+            val moved = sourceAt(state.recipe, spot().points.single())
+            assertEquals("x after $change", source.first, moved.first, 1.5f / sourceWidth)
+            assertEquals("y after $change", source.second, moved.second, 1.5f / sourceHeight)
+            assertEquals("radius after $change", radius, radiusInPixels(), 1f)
+        }
+    }
+
+    @Test fun cropDraggedAcrossASpotKeepsItAndACropThatLeavesItOutDropsIt() {
+        val stroke = BrushStroke(listOf(MaskPoint(.1f, .5f)), .08f, .5f)
+        val state = ImageEditorState(
+            EditRecipe(listOf(HealOperation(listOf(stroke)))), sourceSize = ImageSize(sourceWidth, sourceHeight)
+        )
+        state.beginChange()
+        state.set(CropOperation(.3f, 0f, 1f, 1f))
+        state.set(CropOperation(0f, 0f, 1f, 1f))
+        state.endChange()
+        assertEquals(stroke, state.recipe.operations.filterIsInstance<HealOperation>().single().strokes.single())
+        state.set(CropOperation(.3f, 0f, 1f, 1f))
+        assertTrue(state.recipe.operations.none { it is HealOperation })
+        // What remains is a valid recipe that saves and loads.
+        assertEquals(state.recipe, EditRecipe.parse(state.recipe.toJson()).recipe)
+    }
 }

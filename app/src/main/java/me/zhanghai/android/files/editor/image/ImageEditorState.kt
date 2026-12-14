@@ -5,17 +5,28 @@
 
 package me.zhanghai.android.files.editor.image
 
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /** Pure state holder for the image editor. UI gestures bracket changes with [beginChange]/[endChange]. */
 class ImageEditorState(
     initial: EditRecipe = EditRecipe(emptyList()),
     // Differs from [initial] when unsaved edits are restored after process death: they must stay "dirty".
-    private val savedRecipe: EditRecipe = initial
+    private val savedRecipe: EditRecipe = initial,
+    // Heal spots and masks follow the picture content through geometry changes; a free turn depends on its shape.
+    private val sourceSize: ImageSize = ImageSize(1, 1)
 ) {
     private val undo = ArrayDeque<EditRecipe>()
     private val redo = ArrayDeque<EditRecipe>()
     private var gestureStart: EditRecipe? = null
+    private var geometryGestureBase: EditRecipe? = null
 
     var recipe: EditRecipe = initial
         private set
@@ -53,7 +64,14 @@ class ImageEditorState(
             val change = multiply(orientationMatrix(operations), transpose(orientationBefore))
             if (!change.contentEquals(IDENTITY)) operations[crop] = (operations[crop] as CropOperation).mapped(change)
         }
-        recipe = EditRecipe(operations.filterNot(EditOperation::isNeutral))
+        var result: List<EditOperation> = operations
+        if (operation.isGeometry()) {
+            // Within a gesture spots map from its start, so a crop dragged across a spot and back keeps it.
+            val base = geometryGestureBase?.takeIf { it.otherSteps() == before.otherSteps() } ?: before
+            if (gestureStart != null) geometryGestureBase = base
+            result = keepOnContent(base.operations, operations, sourceSize)
+        }
+        recipe = EditRecipe(result.filterNot(EditOperation::isNeutral))
         if (gestureStart == null && recipe != before) {
             undo += before
             redo.clear()
@@ -97,6 +115,7 @@ class ImageEditorState(
 
     fun updateLocal(index: Int, operation: LocalAdjustmentOperation, final: Boolean = true) {
         require(recipe.operations.getOrNull(index) is LocalAdjustmentOperation)
+        geometryGestureBase = null
         val before = recipe
         val grouped = gestureStart != null
         val operations = recipe.operations.toMutableList().also { it[index] = operation }
@@ -132,6 +151,7 @@ class ImageEditorState(
     }
 
     fun endChange() {
+        geometryGestureBase = null
         val before = gestureStart ?: return
         gestureStart = null
         if (before != recipe) {
@@ -242,6 +262,170 @@ private fun CropOperation.mapped(m: IntArray): CropOperation {
         maxOf(xa, xb).coerceIn(0f, 1f), maxOf(ya, yb).coerceIn(0f, 1f)
     )
 }
+
+private fun EditOperation.isSpatial(): Boolean = this is HealOperation || this is LocalAdjustmentOperation
+
+private fun EditRecipe.otherSteps(): List<EditOperation> =
+    operations.filterNot { it.isGeometry() || it.isSpatial() }
+
+/**
+ * [after] with its heal and local steps replaced by those of [base], moved from [base]'s frame to [after]'s so they
+ * cover the same picture content. Both hold the same other steps in order, and spatial steps follow all geometry.
+ */
+internal fun keepOnContent(
+    base: List<EditOperation>,
+    after: List<EditOperation>,
+    sourceSize: ImageSize
+): List<EditOperation> {
+    val from = frameOf(base, sourceSize)
+    val to = frameOf(after, sourceSize)
+    val change = if (from == to) null else FrameChange(from, to)
+    val result = after.filterNot { it.isSpatial() }.toMutableList()
+    val geometry = after.count { it.isGeometry() }
+    var others = 0
+    for (operation in base) {
+        if (operation.isGeometry()) continue
+        if (operation.isSpatial()) {
+            result.add(geometry + others, (if (change == null) operation else change.apply(operation)) ?: continue)
+        }
+        others++
+    }
+    return result
+}
+
+/** Where geometry puts a source pixel: x' = a x + b y + tx, y' = c x + d y + ty, in a [width] by [height] picture. */
+private data class Frame(
+    val a: Double, val b: Double, val c: Double, val d: Double,
+    val tx: Double, val ty: Double, val width: Double, val height: Double
+) {
+    fun then(a: Double, b: Double, c: Double, d: Double, tx: Double, ty: Double, width: Double, height: Double) =
+        Frame(
+            a * this.a + b * this.c, a * this.b + b * this.d, c * this.a + d * this.c, c * this.b + d * this.d,
+            a * this.tx + b * this.ty + tx, c * this.tx + d * this.ty + ty, width, height
+        )
+}
+
+/** The frame the crops, turns and flips among [operations] make, as RecipeRenderer applies them. */
+private fun frameOf(operations: List<EditOperation>, source: ImageSize): Frame = operations.fold(
+    Frame(1.0, 0.0, 0.0, 1.0, 0.0, 0.0, source.width.toDouble(), source.height.toDouble())
+) { frame, operation ->
+    when (operation) {
+        is CropOperation -> frame.then(
+            1.0, 0.0, 0.0, 1.0, -operation.left * frame.width, -operation.top * frame.height,
+            (operation.right - operation.left) * frame.width, (operation.bottom - operation.top) * frame.height
+        )
+        is FlipOperation -> frame.then(
+            if (operation.horizontal) -1.0 else 1.0, 0.0, 0.0, if (operation.vertical) -1.0 else 1.0,
+            if (operation.horizontal) frame.width else 0.0, if (operation.vertical) frame.height else 0.0,
+            frame.width, frame.height
+        )
+        is RotateOperation -> {
+            var turned = (0 until Math.floorMod(operation.quarterTurns, 4)).fold(frame) { previous, _ ->
+                previous.then(0.0, -1.0, 1.0, 0.0, previous.height, 0.0, previous.height, previous.width)
+            }
+            if (abs(operation.angleDegrees % 360f) > 0.000001f) {
+                val radians = Math.toRadians(operation.angleDegrees.toDouble())
+                val cos = cos(radians)
+                val sin = sin(radians)
+                val (width, height) = if (operation.cropToFit) inscribed(turned.width, turned.height, radians) else
+                    (turned.width * abs(cos) + turned.height * abs(sin)) to (turned.width * abs(sin) + turned.height * abs(cos))
+                val cx = turned.width / 2
+                val cy = turned.height / 2
+                turned = turned.then(
+                    cos, -sin, sin, cos, width / 2 - cos * cx + sin * cy, height / 2 - sin * cx - cos * cy, width, height
+                )
+            }
+            turned
+        }
+        else -> frame
+    }
+}
+
+/** Moves heal spots and masks from the picture [from] shows to the one [to] shows. */
+private class FrameChange(private val from: Frame, private val to: Frame) {
+    // to · from⁻¹; turns and mirrors are undone by their transpose.
+    private val m00 = to.a * from.a + to.b * from.b
+    private val m01 = to.a * from.c + to.b * from.d
+    private val m10 = to.c * from.a + to.d * from.b
+    private val m11 = to.c * from.c + to.d * from.d
+    // Brush sizes are relative to the shorter side, and pixels keep their size.
+    private val sizeScale = (min(from.width, from.height) / min(to.width, to.height)).toFloat()
+
+    private fun map(point: MaskPoint): Pair<Double, Double> {
+        val x = point.x * from.width - from.tx
+        val y = point.y * from.height - from.ty
+        return (m00 * x + m01 * y + to.tx) / to.width to (m10 * x + m11 * y + to.ty) / to.height
+    }
+
+    private fun clamped(point: MaskPoint) =
+        map(point).let { (x, y) -> MaskPoint(x.toFloat().coerceIn(0f, 1f), y.toFloat().coerceIn(0f, 1f)) }
+
+    private fun inside(point: MaskPoint) = map(point).takeIf { (x, y) ->
+        x in -EDGE..1 + EDGE && y in -EDGE..1 + EDGE
+    }?.let { clamped(point) }
+
+    // Points that leave the picture are dropped; saved recipes only allow points inside it.
+    private fun strokes(strokes: List<BrushStroke>, maximumSize: Float) = strokes.mapNotNull { stroke ->
+        stroke.points.mapNotNull(::inside).takeIf { it.isNotEmpty() }
+            ?.let { stroke.copy(points = it, size = (stroke.size * sizeScale).coerceAtMost(maximumSize)) }
+    }
+
+    /** [operation] on the same content, or null when a gradient collapsed outside the picture. */
+    fun apply(operation: EditOperation): EditOperation? = when (operation) {
+        is HealOperation -> HealOperation(strokes(operation.strokes, MAX_HEAL_SIZE))
+        is LocalAdjustmentOperation -> when (val mask = operation.mask) {
+            is BrushMask -> BrushMask(strokes(mask.strokes, 1f))
+            is LinearGradientMask -> LinearGradientMask(clamped(mask.start), clamped(mask.end), mask.invert)
+                .takeIf { it.start != it.end }
+            is RadialGradientMask -> radial(mask)
+        }?.let { operation.copy(mask = it) }
+        else -> operation
+    }
+
+    /** The ellipse as a quadratic form in normalised offsets, carried through the inverse of the point mapping. */
+    private fun radial(mask: RadialGradientMask): RadialGradientMask {
+        val l00 = m00 * from.width / to.width
+        val l01 = m01 * from.height / to.width
+        val l10 = m10 * from.width / to.height
+        val l11 = m11 * from.height / to.height
+        val det = l00 * l11 - l01 * l10
+        val k00 = l11 / det
+        val k01 = -l01 / det
+        val k10 = -l10 / det
+        val k11 = l00 / det
+        val radians = Math.toRadians(mask.rotationDegrees.toDouble())
+        val c = cos(radians)
+        val s = sin(radians)
+        val ix = 1.0 / (mask.radiusX * mask.radiusX)
+        val iy = 1.0 / (mask.radiusY * mask.radiusY)
+        val q00 = c * c * ix + s * s * iy
+        val q01 = c * s * (ix - iy)
+        val q11 = s * s * ix + c * c * iy
+        val p = k00 * (q00 * k00 + q01 * k10) + k10 * (q01 * k00 + q11 * k10)
+        val q = k00 * (q00 * k01 + q01 * k11) + k10 * (q01 * k01 + q11 * k11)
+        val r = k01 * (q00 * k01 + q01 * k11) + k11 * (q01 * k01 + q11 * k11)
+        val mean = (p + r) / 2
+        val spread = hypot((p - r) / 2, q)
+        // The direction of the larger value, which is the shorter radius.
+        var angle = atan2(2 * q, p - r) / 2
+        var radiusX = 1 / sqrt(mean + spread)
+        var radiusY = 1 / sqrt(mean - spread)
+        // Keep which radius is the longer one, so the handles do not swap.
+        if (mask.radiusX > mask.radiusY) {
+            angle += PI / 2
+            radiusX = radiusY.also { radiusY = radiusX }
+        }
+        return mask.copy(
+            center = clamped(mask.center),
+            radiusX = radiusX.toFloat().coerceIn(MINIMUM_RADIUS, 1f),
+            radiusY = radiusY.toFloat().coerceIn(MINIMUM_RADIUS, 1f),
+            rotationDegrees = Math.toDegrees(angle).toFloat()
+        )
+    }
+}
+
+private const val EDGE = 1e-4
+private const val MINIMUM_RADIUS = .001f
 
 enum class CropAspect(val width: Int, val height: Int) {
     FREE(0, 0), ORIGINAL(0, 0), SQUARE(1, 1), FOUR_THREE(4, 3), SIXTEEN_NINE(16, 9), THREE_TWO(3, 2)

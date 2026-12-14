@@ -237,9 +237,10 @@ check "Reset all can be undone" eval 'ui tap "Rückgängig|Undo" >/dev/null; sle
 overflow; ui tap "Alles zurücksetzen|Reset all" >/dev/null; sleep 1
 check_or_abort "tool Crop opens" tool "Zuschnitt|Crop"
 for c in "Frei|Free" "Original" "1:1" "4:3" "16:9" "3:2"; do
-    check "Crop: the chip ${c%%|*} turns checked" eval "ui tap '$c' >/dev/null; sleep 0.5; ui checked '$c'"
+    # The ratio row scrolls sideways: bring each chip into view first (16:9 and 3:2 start off screen on a phone).
+    check "Crop: the chip ${c%%|*} turns checked" eval "chip '$c' 'Original' && ui checked '$c'"
 done
-check "Crop: 16:9 stays chosen" chip "16:9"
+check "Crop: 16:9 stays chosen" chip "16:9" "Original"
 check "Crop: 90° rotate can be pressed" ui tap "90° drehen|Rotate 90°"
 check "Crop: Flip can be pressed" ui tap "Spiegeln|Flip"
 s0=$(val); ui tap plus >/dev/null; ui tap plus >/dev/null; ui tap plus >/dev/null; s1=$(val)
