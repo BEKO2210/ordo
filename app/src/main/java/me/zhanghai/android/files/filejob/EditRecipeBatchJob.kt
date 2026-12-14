@@ -110,7 +110,7 @@ class EditRecipeBatchJob(
         val merged = recipe.pasteOnto(own, includeCropAndRotation, size)
         store.save(file.toPath(), merged)
         if (exportCopies) {
-            try {
+            val output = try {
                 exportCopy(file, merged, bounds.outMimeType == "image/png", onExportProgress)
             } catch (e: Throwable) {
                 if (e is CancellationException) throw e
@@ -123,7 +123,7 @@ class EditRecipeBatchJob(
         return true
     }
 
-    private fun exportCopy(file: File, recipe: EditRecipe, png: Boolean, onExportProgress: (Float) -> Unit) {
+    private fun exportCopy(file: File, recipe: EditRecipe, png: Boolean, onExportProgress: (Float) -> Unit): File {
         val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path)) {
             getString(R.string.image_recipe_decode_error)
         }
@@ -143,6 +143,7 @@ class EditRecipeBatchJob(
                 // A pasted look must reach the exported copy too.
                 lutResolver = LutStore(File(service.noBackupFilesDir, "image-edit-luts"))
             )
+            return output
         } catch (e: Throwable) {
             output?.delete() // no half-written copy
             throw e
