@@ -683,6 +683,11 @@ private fun FileJob.handleVisitFailed(
         throw exception
     }
     exception.printStackTrace()
+    // E.g. a header-encrypted archive: ask for the password, then walk the entry again.
+    if (exception is UserActionRequiredException && showUserAction(exception)) {
+        Files.walkFileTree(file, visitor)
+        return FileVisitResult.CONTINUE
+    }
     val skipAll = if (type == null) actionAllInfo.skipDeleteError else actionAllInfo.skipCopyMoveError
     if (skipAll) {
         transferInfo.skipFileIgnoringSize()

@@ -25,6 +25,7 @@ import okio.Pipe
 import okio.buffer
 import java.io.IOException
 import java.io.InputStream
+import java.io.InterruptedIOException
 import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.nio.ByteBuffer
@@ -99,21 +100,39 @@ fun DavResource.putCompat(
         object : Callback {
             override fun onFailure(call: Call, e: IOException) {
                 exceptionRef = e
+                // Unblock the writer instead of letting it wait forever on a full pipe.
+                pipe.cancel()
                 callbackLatch.countDown()
             }
 
             override fun onResponse(call: Call, response: Response) {
                 responseRef = response
+                pipe.cancel()
                 callbackLatch.countDown()
             }
         }
     )
     return object : DelegateOutputStream(pipe.sink.buffer().outputStream()) {
         override fun close() {
-            super.close()
-            callbackLatch.await()
-            exceptionRef?.let { throw it }
-            checkStatus(responseRef!!)
+            try {
+                // If the server answered early, the pipe is cancelled; report its status instead.
+                val closeError = try {
+                    super.close()
+                    null
+                } catch (e: IOException) {
+                    e
+                }
+                try {
+                    callbackLatch.await()
+                } catch (e: InterruptedException) {
+                    throw InterruptedIOException().apply { initCause(e) }
+                }
+                exceptionRef?.let { throw it }
+                checkStatus(responseRef!!)
+                closeError?.let { throw it }
+            } finally {
+                responseRef?.close()
+            }
         }
     }
 }

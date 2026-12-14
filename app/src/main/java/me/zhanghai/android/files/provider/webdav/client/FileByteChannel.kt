@@ -10,6 +10,7 @@ import at.bitfire.dav4jvm.exception.HttpException
 import at.bitfire.dav4jvm.property.webdav.GetContentLength
 import me.zhanghai.android.files.provider.common.AbstractFileByteChannel
 import me.zhanghai.android.files.provider.common.EMPTY
+import me.zhanghai.android.files.provider.common.consumeToArray
 import me.zhanghai.android.files.provider.common.readFully
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
@@ -58,11 +59,8 @@ class FileByteChannel(
                 val outputStream = sequentialWriteOutputStream
                     ?: resource.putCompat().also { sequentialWriteOutputStream = it }
                 val remaining = source.remaining()
-                // I don't think we are using native or read-only ByteBuffer, so just call array()
-                // here.
-                outputStream.write(
-                    source.array(), source.arrayOffset() + source.position(), remaining
-                )
+                val (array, offset) = source.consumeToArray()
+                outputStream.write(array, offset, remaining)
                 nextSequentialWritePosition += remaining
             }
         }
