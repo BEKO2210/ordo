@@ -251,7 +251,8 @@ for l in "Warm" "Kühl|Cool" "Verblasst|Faded" "Kontrast+|Contrast+" "Schwarzwei
 done
 check "the look's strength steps down with -" eval 'a=$(val); ui tap minus >/dev/null; b=$(val); [ -n "$b" ] && [ "$a" != "$b" ]'
 ui tap minus >/dev/null
-check "None removes the look: its strength control rests" eval 'look "Ohne|None"; eventually 5 ui disabled "Stärke verringern|Decrease Strength"'
+# Without a look the strength row is hidden (1.1.0); older builds disabled it.
+check "None removes the look: its strength control rests" eval 'look "Ohne|None"; eventually 5 eval "! ui has \"Stärke verringern|Decrease Strength\" || ui disabled \"Stärke verringern|Decrease Strength\""'
 check "Film can be chosen again" look "Film"
 ui tap minus >/dev/null
 check "Import opens the system picker" eval '

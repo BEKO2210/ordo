@@ -97,10 +97,10 @@ class EditRecipeBatchJob(
             val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path)) {
                 getString(R.string.image_recipe_decode_error)
             }
+            val format = if (bounds.outMimeType == "image/png") ImageExportFormat.PNG else ImageExportFormat.JPEG
+            val extension = if (format == ImageExportFormat.PNG) "png" else "jpg"
+            val output = me.zhanghai.android.files.editor.image.freeExportFile(file.parentFile!!, file.nameWithoutExtension, extension)
             try {
-                val format = if (bounds.outMimeType == "image/png") ImageExportFormat.PNG else ImageExportFormat.JPEG
-                val extension = if (format == ImageExportFormat.PNG) "png" else "jpg"
-                val output = File(file.parentFile, "${file.nameWithoutExtension}-bearbeitet.$extension")
                 BitmapRecipeRenderer.export(
                     bitmap, recipe, file, output, format,
                     shouldCancel = { Thread.currentThread().isInterrupted },
@@ -108,6 +108,9 @@ class EditRecipeBatchJob(
                     // A pasted look must reach the exported copy too.
                     lutResolver = LutStore(File(service.noBackupFilesDir, "image-edit-luts"))
                 )
+            } catch (e: Throwable) {
+                output.delete() // no half-written copy
+                throw e
             } finally {
                 bitmap.recycle()
             }

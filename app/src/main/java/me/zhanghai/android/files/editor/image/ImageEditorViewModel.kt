@@ -143,38 +143,44 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun addLocal(operation: LocalAdjustmentOperation): Int {
+        if (!::editor.isInitialized) return -1
         val index = editor.addLocal(operation)
         publishAndRender()
         return index
     }
 
     fun updateLocal(index: Int, operation: LocalAdjustmentOperation, final: Boolean = true) {
+        if (!::editor.isInitialized) return
         if (!final) editor.beginChange()
         editor.updateLocal(index, operation, final)
         publishAndRender()
     }
 
     fun updateHeal(operation: HealOperation) {
+        if (!::editor.isInitialized) return
         editor.updateHeal(operation)
         publishAndRender()
     }
 
     fun removeLocal(index: Int) {
+        if (!::editor.isInitialized) return
         editor.removeLocal(index)
         publishAndRender()
     }
 
-    fun undo() { if (editor.undo()) publishAndRender() }
-    fun redo() { if (editor.redo()) publishAndRender() }
-    fun reset() { editor.reset(); publishAndRender() }
+    fun undo() { if (::editor.isInitialized && editor.undo()) publishAndRender() }
+    fun redo() { if (::editor.isInitialized && editor.redo()) publishAndRender() }
+    // "Reset all" is in the menu while a big picture still loads, or after loading failed.
+    fun reset() { if (!::editor.isInitialized) return; editor.reset(); publishAndRender() }
 
     fun autoAdjust() {
-        if (!::originalHistogram.isInitialized) return
+        if (!::originalHistogram.isInitialized || !::editor.isInitialized) return
         editor.setAll(me.zhanghai.android.files.editor.image.autoAdjust(originalHistogram))
         publishAndRender()
     }
 
     fun clearLook() {
+        if (!::editor.isInitialized) return
         editor.remove("lut")
         publishAndRender()
     }
@@ -267,6 +273,14 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    /** The export result and a failure are shown once; the fragment clears them after showing. */
+    fun consumeMessages() {
+        val state = mutableUiState.value
+        if (state.exportedFile != null || state.error) {
+            mutableUiState.value = state.copy(exportedFile = null, error = false)
+        }
+    }
+
     fun export() {
         exportJob?.cancel()
         mutableUiState.value = mutableUiState.value.copy(exportProgress = 0f, exportedFile = null)
@@ -279,10 +293,10 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 val format = imageExportFormat(header)
                 val extension = format.extension
                 // A read-only source folder (SD card, another app's folder) cannot take the copy: use Pictures instead of failing.
-                val output = File(
+                val output = freeExportFile(
                     exportDirectory(sourceFile.parentFile,
                         android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
-                    "${sourceFile.nameWithoutExtension}-bearbeitet.$extension"
+                    sourceFile.nameWithoutExtension, extension
                 )
                 val exportContext = kotlin.coroutines.coroutineContext
                 try {
@@ -293,6 +307,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                         lutResolver = lutStore,
                         onMissingLut = { mutableUiState.value = mutableUiState.value.copy(unknownOperations = true) }
                     )
+                } catch (e: Throwable) {
+                    output.delete() // no half-written copy after a cancel or a full disk
+                    throw e
                 } finally {
                     bitmap.recycle()
                 }
@@ -418,6 +435,12 @@ private fun clippingOverlayOf(width: Int, height: Int, pixels: IntArray): Clippi
     return ClippingOverlay(width, height, overlay)
 }
 
+/** `<name>-bearbeitet.<ext>`, or `-bearbeitet-2`, `-3` … when that exists: an export never replaces an earlier one. */
+internal fun freeExportFile(directory: File, name: String, extension: String): File =
+    generateSequence(1) { it + 1 }
+        .map { File(directory, if (it == 1) "$name-bearbeitet.$extension" else "$name-bearbeitet-$it.$extension") }
+        .first { !it.exists() }
+
 private suspend fun ImageEditorViewModel.decodeOriented(file: File, maxEdge: Int?): Bitmap =
     decodePictureOriented(getApplication(), file, maxEdge)
 
@@ -428,6 +451,8 @@ internal suspend fun decodePictureOriented(application: android.content.Context,
         .size(if (maxEdge == null) coil.size.Size.ORIGINAL else coil.size.Size(maxEdge, maxEdge))
         .scale(Scale.FIT)
         .allowHardware(false)
+        // Callers recycle the result: it must never be the instance in Coil's memory cache.
+        .memoryCachePolicy(coil.request.CachePolicy.DISABLED)
         .build()
     val result = Coil.imageLoader(application).execute(request)
     require(result is SuccessResult) { "Picture decode failed" }

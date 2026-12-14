@@ -75,4 +75,5 @@ fun readRecipeFile(sidecar: Path): String {
     return String(bytes, StandardCharsets.UTF_8)
 }
 
-const val MAX_RECIPE_FILE_BYTES = 256L * 1024
+// The brush budget (20,000 points, ~23 bytes each) alone writes ~460 KB: the reader must take what the editor saves.
+const val MAX_RECIPE_FILE_BYTES = 1024L * 1024
