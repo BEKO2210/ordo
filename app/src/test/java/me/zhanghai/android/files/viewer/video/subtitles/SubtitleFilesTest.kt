@@ -79,6 +79,17 @@ class SubtitleFilesTest {
     }
 
     @Test
+    fun aPickedFileKeepsItsLanguageTag() {
+        assertEquals("pl", SubtitleFiles.pickedLanguage("film.mkv", "film.pl.srt"))
+        assertEquals("pl", SubtitleFiles.pickedLanguage("film.mkv", "film.pl.forced.srt"))
+        assertEquals("cs", SubtitleFiles.pickedLanguage("film.mkv", "napisy.cs.srt"))
+        assertEquals("tr", SubtitleFiles.pickedLanguage(null, "movie.tr.srt"))
+        // Named after the film without a tag: no guess from the film's own name.
+        assertNull(SubtitleFiles.pickedLanguage("Pay.It.mkv", "Pay.It.srt"))
+        assertNull(SubtitleFiles.pickedLanguage("film.mkv", "subs.srt"))
+    }
+
+    @Test
     fun mimeTypesIgnoreExtensionCase() {
         assertEquals("application/x-subrip", SubtitleFiles.mimeType("a.SRT"))
         assertNull(SubtitleFiles.mimeType("a.txt"))

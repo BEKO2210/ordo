@@ -67,6 +67,17 @@ object SubtitleFiles {
         )
     }
 
+    /**
+     * The language of a file picked by hand: its tags after the film's name when it is named after the film
+     * ("film.pl.srt" for "film.mkv"), else its last tag if that names one ("napisy.pl.srt"). It picks the legacy code
+     * page; matching the file against its own name found no tags at all.
+     */
+    fun pickedLanguage(videoFileName: String?, fileName: String): String? {
+        val sidecar = videoFileName?.let { sidecars(it, listOf(fileName)).firstOrNull() }
+        return if (sidecar != null) sidecar.language
+        else languageCode(fileName.substringBeforeLast('.').substringAfterLast('.', ""))
+    }
+
     /** Normalizing known tags avoids presenting arbitrary release-name fragments as languages. */
     fun languageCode(tag: String): String? {
         val parts = tag.split('-', '_')
