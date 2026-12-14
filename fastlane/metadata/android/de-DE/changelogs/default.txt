@@ -1,9 +1,11 @@
-Ordo 1.0.8:
-• Startseite: Kacheln, die du nicht brauchst, lassen sich in den Einstellungen ausblenden
-• Papierkorb: Videos zeigen Vorschaubilder
-• Archive: Dateien kommen vollständig ins Archiv
-• KI-Befehle: „das neueste“ und Suchwörter werden zuverlässiger erkannt
+Ordo 1.1.0 – Ordo Bilder:
+• Galerie mit Zeitleiste, Alben und Suche
+• Bildeditor: Licht, Farbe, Kurven, HSL, Looks, Bereiche mit Verlauf und Pinsel, Heilen, Zuschnitt
+• Histogramm, Auto und Vorher/Nachher; Bearbeitungen bleiben umkehrbar
+• HEIC, AVIF, JPEG XL, Ultra HDR und RAW
+• Ordo Bilder als eigene App und im Seitenmenü
+• Tablet: Bedienfeld seitlich, ruhigere Startseite
+• Viele Korrekturen
 
 Bisher:
-1.0.7: Archiv-Suche, ZIP-Dateien in Ordos Betrachtern, Papierkorb-Vorschauen.
-1.0.6: Absturzkorrekturen, schnellerer Start.
+1.0.8: Kacheln ausblenden, Video-Vorschauen im Papierkorb.

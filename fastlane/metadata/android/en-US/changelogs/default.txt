@@ -1,9 +1,11 @@
-Ordo 1.0.8:
-• Home: hide the tiles you do not need in the settings
-• Trash: videos show thumbnails
-• Archives: files reach the archive in full
-• AI commands: "the newest" and search words are recognised more reliably
+Ordo 1.1.0 – Ordo Images:
+• Gallery with a timeline, albums and search
+• Picture editor: light, colour, curves, HSL, looks, gradient and brush areas, healing, crop
+• Histogram, Auto and before/after; every edit can be undone
+• HEIC, AVIF, JPEG XL, Ultra HDR and RAW
+• Ordo Images as its own app and in the side menu
+• Tablet: side panel, calmer home screen
+• Many fixes
 
 So far:
-1.0.7: archive search, ZIP files in Ordo's viewers, trash thumbnails.
-1.0.6: crash fixes, faster start.
+1.0.8: hide home tiles, video thumbnails in the trash.
