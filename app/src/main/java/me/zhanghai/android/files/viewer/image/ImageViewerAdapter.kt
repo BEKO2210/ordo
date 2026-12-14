@@ -116,6 +116,7 @@ class ImageViewerAdapter(
         binding.largeImage.setOnClickListener(listener)
         binding.editedImage.setOnPhotoTapListener { view, _, _ -> listener(view) }
         binding.editedImage.isVisible = false
+        binding.editedImage.alpha = 1f
         binding.editedImage.setImageDrawable(null) // the rendered edit (up to ~16 MB) of the previous picture
         binding.editedChip.isVisible = false
         if (editedChipBottomMargin >= 0) {
@@ -216,17 +217,31 @@ class ImageViewerAdapter(
         binding.editedImage.isVisible = true
         binding.editedChip.isVisible = true
         val handler = Handler(Looper.getMainLooper())
-        val showOriginal = Runnable { binding.editedImage.isVisible = false; binding.editedChip.isVisible = false }
-        binding.editedImage.setOnTouchListener { _, event ->
+        // Held, the edit turns see-through so the original shows; it stays the touch target, so lifting the finger
+        // always brings the edit back. PhotoView's own handler still gets every event: zoom and the tap still work.
+        val showOriginal = Runnable { binding.editedImage.alpha = 0f; binding.editedChip.isVisible = false }
+        val attacher = binding.editedImage.attacher
+        val slop = android.view.ViewConfiguration.get(binding.root.context).scaledTouchSlop
+        var downX = 0f
+        var downY = 0f
+        val showEdit = {
+            handler.removeCallbacks(showOriginal)
+            binding.editedImage.alpha = 1f
+            binding.editedChip.isVisible = true
+        }
+        binding.editedImage.setOnTouchListener { view, event ->
             when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> handler.postDelayed(showOriginal, 250)
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    handler.removeCallbacks(showOriginal)
-                    binding.editedImage.isVisible = true
-                    binding.editedChip.isVisible = true
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.x
+                    downY = event.y
+                    handler.postDelayed(showOriginal, 250)
                 }
+                // A moving finger pans and a second one zooms: no before/after then.
+                MotionEvent.ACTION_MOVE ->
+                    if (kotlin.math.hypot(event.x - downX, event.y - downY) > slop) showEdit()
+                MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> showEdit()
             }
-            false
+            attacher.onTouch(view, event)
         }
     }
 
