@@ -231,6 +231,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#414 Wording of the 1\.1\.0 texts](https://github.com/BEKO2210/ordo/pull/414)
 - [\#413 Music player: queue kept for servers out of reach, headphone resume, sleep timer on repeat\-one](https://github.com/BEKO2210/ordo/pull/413)
 - [\#412 1\.1\.0 hardening: editor toolbar, export, crop, gallery and review findings](https://github.com/BEKO2210/ordo/pull/412)
 - [\#410 Device tests: drawer knows Ordo Bilder, seven suites wait instead of racing](https://github.com/BEKO2210/ordo/pull/410)
