@@ -33,12 +33,9 @@ class HeifAvifFallbackDecoder private constructor(
         val bytes = source.source.source().readBoundedBytes()
         if (platformCanDecode(bytes)) return@runInterruptible null
 
-        val bitmap = Coder().decodeSampled(
-            bytes,
-            options.size.widthPx(options.scale) { FALLBACK_EDGE_CAP_PX },
-            options.size.heightPx(options.scale) { FALLBACK_EDGE_CAP_PX },
-            scaleMode = options.scale.toAvifScaleMode()
-        )
+        val coder = Coder()
+        val (width, height) = options.fallbackBox(runCatching { coder.getSize(bytes) }.getOrNull())
+        val bitmap = coder.decodeSampled(bytes, width, height, scaleMode = options.scale.toAvifScaleMode())
         DecodeResult(bitmap.toDrawable(options.context.resources), true)
     }
 
@@ -67,12 +64,8 @@ class JxlFallbackDecoder private constructor(
         val bytes = source.source.source().readBoundedBytes()
         if (platformCanDecode(bytes)) return@runInterruptible null
 
-        val bitmap = JxlCoder.decodeSampled(
-            bytes,
-            options.size.widthPx(options.scale) { FALLBACK_EDGE_CAP_PX },
-            options.size.heightPx(options.scale) { FALLBACK_EDGE_CAP_PX },
-            scaleMode = options.scale.toJxlScaleMode()
-        )
+        val (width, height) = options.fallbackBox(runCatching { JxlCoder.getSize(bytes) }.getOrNull())
+        val bitmap = JxlCoder.decodeSampled(bytes, width, height, scaleMode = options.scale.toJxlScaleMode())
         DecodeResult(bitmap.toDrawable(options.context.resources), true)
     }
 
@@ -114,6 +107,21 @@ private fun platformCanDecode(bytes: ByteArray): Boolean {
     }
 }
 
+private fun Options.fallbackBox(picture: android.util.Size?): Pair<Int, Int> = fallbackBox(
+    size.widthPx(scale) { FALLBACK_EDGE_CAP_PX }, size.heightPx(scale) { FALLBACK_EDGE_CAP_PX },
+    picture?.width ?: 0, picture?.height ?: 0
+)
+
+/**
+ * The native decoders scale to the box in both directions and decode the whole picture first: the box never exceeds
+ * the picture (a 1200 px JPEG XL stays 1200 px), and a picture claiming more than [FALLBACK_MAX_PIXELS] is refused.
+ */
+internal fun fallbackBox(boxWidth: Int, boxHeight: Int, pictureWidth: Int, pictureHeight: Int): Pair<Int, Int> {
+    if (pictureWidth <= 0 || pictureHeight <= 0) return boxWidth to boxHeight
+    if (pictureWidth.toLong() * pictureHeight > FALLBACK_MAX_PIXELS) throw IOException("Picture too large to decode")
+    return minOf(boxWidth, pictureWidth) to minOf(boxHeight, pictureHeight)
+}
+
 private fun Scale.toAvifScaleMode() = when (this) {
     Scale.FILL -> com.radzivon.bartoshyk.avif.coder.ScaleMode.FILL
     Scale.FIT -> com.radzivon.bartoshyk.avif.coder.ScaleMode.FIT
@@ -141,5 +149,7 @@ private const val FORMAT_PROBE_BYTES = 64L
 private const val MAX_FALLBACK_INPUT_BYTES = 100L * 1024 * 1024
 // Never Size.ORIGINAL: at most this long on each edge (≈ 64 MiB as ARGB_8888), whatever the file claims.
 private const val FALLBACK_EDGE_CAP_PX = 4096
+// 100 MP: larger than any camera picture, far below the ≈ 2 GB a crafted 22000 × 22000 file would take natively.
+private const val FALLBACK_MAX_PIXELS = 100_000_000L
 private const val PLATFORM_PROBE_EDGE_PX = 256
 private const val UNKNOWN_PLATFORM_PROBE_SAMPLE_SIZE = 64
