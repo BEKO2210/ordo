@@ -540,6 +540,7 @@ class ImageEditorFragment : Fragment() {
     private fun showLocalControls() {
         val locals = model.uiState.value.recipe.operations.withIndex()
             .filter { it.value is LocalAdjustmentOperation }
+        shownLocalTypes = locals.map { (it.value as LocalAdjustmentOperation).mask::class }
         if (locals.none { it.index == selectedLocalIndex }) selectedLocalIndex = locals.firstOrNull()?.index ?: -1
         binding.rulerRow.isVisible = selectedLocalIndex >= 0
         binding.valueText.isVisible = selectedLocalIndex >= 0
@@ -1549,7 +1550,12 @@ class ImageEditorFragment : Fragment() {
         if (tool == Tool.LOCAL) {
             val local = currentLocal()
             val hasLocals = state.recipe.operations.any { it is LocalAdjustmentOperation }
-            if (local != null) {
+            // Undo, redo or the Snackbar's undo can bring an area back or take one away while another stays selected:
+            // the pins are rebuilt, or the restored area has no pin and a later delete hits the wrong one.
+            val localTypes = state.recipe.operations.filterIsInstance<LocalAdjustmentOperation>().map { it.mask::class }
+            if (localTypes != shownLocalTypes) {
+                showLocalControls()
+            } else if (local != null) {
                 syncLocalOverlay(local)
                 binding.ruler.value = currentValue(adjustment)
                 updateValueText()
@@ -1599,6 +1605,7 @@ class ImageEditorFragment : Fragment() {
     }
 
     private var exportedDialog: Dialog? = null
+    private var shownLocalTypes: List<kotlin.reflect.KClass<*>> = emptyList()
 
     // A plain dialog outlives its window on rotation (WindowLeaked); the export result stays and shows it again.
     override fun onDestroyView() {
