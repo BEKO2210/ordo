@@ -105,7 +105,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 originalClippingOverlay = sourceAnalysis.clippingOverlay
                 // Unsaved edits that survived process death (see draftJson) replace the saved recipe but keep it as the baseline.
                 val draft = draftJson?.let { runCatching { EditRecipe.parse(it).recipe }.getOrNull() }
-                editor = if (draft != null) ImageEditorState(draft, loaded.second) else ImageEditorState(loaded.second)
+                val sourceSize = ImageSize(sourcePreview.width, sourcePreview.height)
+                editor = if (draft != null) ImageEditorState(draft, loaded.second, sourceSize)
+                    else ImageEditorState(loaded.second, sourceSize = sourceSize)
                 if (editor.recipe.operations.isEmpty()) {
                     mutableUiState.value = snapshot(
                         sourcePreview, sourcePreview, loaded.third, sourceAnalysis
@@ -334,7 +336,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
 
     private fun requestPreview(immediate: Boolean) {
         renderJob?.cancel()
-        val recipe = if (cropping) EditRecipe(editor.recipe.operations.filterNot { it is CropOperation })
+        // Without the crop, spots and masks move to where their content lies in the uncropped picture.
+        val recipe = if (cropping) EditRecipe(keepOnContent(editor.recipe.operations,
+            editor.recipe.operations.filterNot { it is CropOperation }, ImageSize(sourcePreview.width, sourcePreview.height)))
             else editor.recipe
         if (recipe.operations.isEmpty()) {
             mutableUiState.value = snapshot(
