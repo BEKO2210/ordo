@@ -356,7 +356,7 @@ PY
 }
 own_covers() {
     local red blue
-    show_tab "Ordner|Folders" && ui tap "Ordner|Folders" && search OrdoE2E-Covers && ui tap OrdoE2E-Covers title && ui wait "Ordoe2e Red" 5 || return 1
+    show_tab "Ordner|Folders" && ui tap "Ordner|Folders" && search covers && ui tap OrdoE2E-Covers title && ui wait "Ordoe2e Red" 5 || return 1
     sleep 2
     red=$(cover_colour "Ordoe2e Red"); blue=$(cover_colour "Ordoe2e Blue")
     echo "covers: red row $red, blue row $blue" > "$tmp/covers.txt"

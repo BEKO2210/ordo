@@ -55,9 +55,15 @@ open_file() {
 seek_three_quarters() {
     # The bar does not move while the screen stays the same; the second dump can come back empty during a transition.
     [ -n "${xb:-}" ] && { a shell input tap $xb $y; sleep 1.5; return; }
-    top=$(ui bounds "artist|lyricsChip|queueChip" | awk '$4 > m { m = $4 } END { print m }')
-    read -r x1 bottom _ _ < <(ui bounds elapsed | head -1)
-    read -r _ _ x2 _ < <(ui bounds remaining | head -1)
+    local try x1="" bottom="" x2="" top=""
+    for try in 1 2 3 4 5; do
+        top=$(ui bounds "artist|lyricsChip|queueChip" | awk '$4 > m { m = $4 } END { print m }')
+        read -r x1 bottom _ _ < <(ui bounds elapsed | head -1)
+        read -r _ _ x2 _ < <(ui bounds remaining | head -1)
+        [ -n "$top" ] && [ "${x1:-0}" -gt 0 ] 2>/dev/null && [ "${x2:-0}" -gt 0 ] && [ -n "$bottom" ] && break
+        top=""; sleep 1
+    done
+    [ -n "$top" ] || { echo "FAIL seek bar bounds stayed empty after 5 reads"; FAILS=$((FAILS + 1)); return 1; }
     y=$(((top + bottom) / 2)); xb=$((x1 + (x2 - x1) * 3 / 4))
     echo "INFO seek tap at $xb,$y (top $top, bar row $bottom, x $x1..$x2)"
     a shell input tap $xb $y; sleep 1.5
