@@ -232,7 +232,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.0
 
-- Keine zusammengeführten Pull Requests.
+- [\#417 docs: Ordo Bilder and the picture editor on the website](https://github.com/BEKO2210/ordo/pull/417)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
