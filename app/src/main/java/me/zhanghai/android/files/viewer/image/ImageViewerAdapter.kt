@@ -16,6 +16,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
@@ -73,6 +74,9 @@ class ImageViewerAdapter(
     private val listener: (View) -> Unit,
     private val gainmapListener: (Path, Boolean) -> Unit
 ) : SimpleAdapter<Path, ImageViewerAdapter.ViewHolder>() {
+    /** The "Edited" chip's distance from the bottom, just above the glass bar (set by the viewer, which knows its height). */
+    var editedChipBottomMargin = -1
+
     // Copies of archive entries made for this viewer (main thread only); all go when the viewer's view is destroyed.
     private val viewerFolders = mutableSetOf<File>()
     private val decodedGainmaps = mutableMapOf<Path, Boolean>()
@@ -114,6 +118,9 @@ class ImageViewerAdapter(
         binding.editedImage.isVisible = false
         binding.editedImage.setImageDrawable(null) // the rendered edit (up to ~16 MB) of the previous picture
         binding.editedChip.isVisible = false
+        if (editedChipBottomMargin >= 0) {
+            binding.editedChip.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = editedChipBottomMargin }
+        }
         loadImage(holder, path)
     }
 

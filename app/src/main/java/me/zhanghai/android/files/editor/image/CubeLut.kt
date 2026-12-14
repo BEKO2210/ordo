@@ -91,6 +91,18 @@ object CubeLutParser {
                         require(it in MIN_CUBE_LUT_SIZE..MAX_CUBE_LUT_SIZE) { "LUT size must be 2..65" }
                     } ?: throw IllegalArgumentException("Invalid LUT size at line ${index + 1}")
                 }
+                // DaVinci Resolve's form of the domain: one range for all three channels.
+                "LUT_3D_INPUT_RANGE" -> {
+                    require(!dataStarted) { "$keyword after LUT data at line ${index + 1}" }
+                    val parts = tokens(line)
+                    require(parts.size == 3) { "Invalid LUT_3D_INPUT_RANGE at line ${index + 1}" }
+                    val (low, high) = parts.drop(1).map {
+                        it.toFloatOrNull()?.takeIf(Float::isFinite)
+                            ?: throw IllegalArgumentException("Invalid LUT_3D_INPUT_RANGE at line ${index + 1}")
+                    }
+                    domainMinimum = floatArrayOf(low, low, low)
+                    domainMaximum = floatArrayOf(high, high, high)
+                }
                 "DOMAIN_MIN", "DOMAIN_MAX" -> {
                     require(!dataStarted) { "$keyword after LUT data at line ${index + 1}" }
                     val parsed = parseTriple(line, index)

@@ -52,5 +52,5 @@ internal object EditRecipeClipboard {
 fun EditRecipe.forPaste(includeCropAndRotation: Boolean): EditRecipe =
     copy(operations = operations.filterNot { operation ->
         operation is HealOperation || (!includeCropAndRotation &&
-            (operation is CropOperation || operation is RotateOperation))
+            (operation is CropOperation || operation is RotateOperation || operation is FlipOperation))
     })
