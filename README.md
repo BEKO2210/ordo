@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.0"><img alt="release 1.1.0" src="https://img.shields.io/badge/release-1.1.0-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.1"><img alt="release 1.1.1" src="https://img.shields.io/badge/release-1.1.1-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,20 +37,19 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.1.0**
-> - Gallery with a timeline, albums and search
-> - Picture editor: light, color, curves, HSL, looks, local adjustments with gradient and brush, healing, crop
-> - Histogram, Auto and before/after; every edit can be undone
-> - HEIC, AVIF, JPEG XL, Ultra HDR and RAW
-> - Ordo Images as its own app and in the side menu
-> - Tablet: side panel, calmer home screen
+> **New in 1.1.1**
+> - Picture editor: every slider moves in steps of 1, dragging follows the finger, zero clicks into place
+> - Export has its own button next to Save; copies show in other gallery apps at once
+> - Share: choose the edited picture or the original
+> - Faster picture viewer and gallery
+> - Safer text editor, vault, backup, trash, archives and FTP
 > - Many fixes
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.1.0 · [release v1.1.0](https://github.com/BEKO2210/ordo/releases/tag/v1.1.0) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.1.1 · [release v1.1.1](https://github.com/BEKO2210/ordo/releases/tag/v1.1.1) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
