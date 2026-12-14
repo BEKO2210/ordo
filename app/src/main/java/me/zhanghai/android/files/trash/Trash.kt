@@ -7,6 +7,7 @@ package me.zhanghai.android.files.trash
 
 import android.os.Environment
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.util.Properties
 import java.util.UUID
@@ -140,8 +141,10 @@ object Trash {
         }
         File(root, "$DIRECTORY_NAME/.nomedia").let { if (!it.exists()) it.createNewFile() }
         val id = "$now-${UUID.randomUUID().toString().take(8)}"
-        File(infoDir, id + INFO_SUFFIX).outputStream().use {
+        FileOutputStream(File(infoDir, id + INFO_SUFFIX)).use {
             formatInfo(pathString, now).store(it, null)
+            // On disk before the rename: after a power cut the file must not sit in the trash without its origin.
+            it.fd.sync()
         }
         return Paths.get(File(filesDir, id).path)
     }
@@ -171,6 +174,9 @@ object Trash {
         }
 
     fun parseInfo(id: String, root: String, properties: Properties): TrashEntry? {
+        // The id comes from a file name another app may have chosen: "...info", "..info" or ".info" would make the
+        // entry a trash folder itself, and a purge or delete would take every trashed file with it.
+        if (id.isEmpty() || id == "." || id == "..") return null
         val path = properties.getProperty(KEY_PATH)?.takeIf { isValidOriginalPath(it, root) }
             ?: return null
         val deletedAt = properties.getProperty(KEY_DELETED_AT)?.toLongOrNull() ?: return null
@@ -216,14 +222,18 @@ object Trash {
      * (14 s for 15,000), so each root's result is kept with its info folder's mtime and read again only after an entry
      * came or went there (any trash, restore or delete renames or removes a file in that folder).
      */
-    fun summary(): Summary =
+    fun summary(now: Long = System.currentTimeMillis()): Summary =
         roots().map { root ->
             val mtime = infoDir(root).lastModified()
             if (mtime == 0L) return@map Summary(0, 0)
             val key = SUMMARY_KEY_PREFIX + root
             parseSummary(defaultSharedPreferences.getString(key, null), mtime) ?: entriesIn(root).let { entries ->
                 Summary(entries.size, entries.sumOf { it.size }).also {
-                    defaultSharedPreferences.edit { putString(key, formatSummary(it, mtime)) }
+                    // A change within the same mtime tick (FAT: 2 s) would not change the key: an mtime that recent
+                    // is not trusted, and the next call reads the entries again.
+                    if (now - mtime > SUMMARY_MTIME_TICK_MILLIS) {
+                        defaultSharedPreferences.edit { putString(key, formatSummary(it, mtime)) }
+                    }
                 }
             }
         }.fold(Summary(0, 0)) { a, b -> Summary(a.count + b.count, a.size + b.size) }
@@ -240,6 +250,7 @@ object Trash {
     }
 
     private const val SUMMARY_KEY_PREFIX = "trash_summary_"
+    private const val SUMMARY_MTIME_TICK_MILLIS = 2_000L
 
     fun restoreTarget(originalPath: String, exists: (String) -> Boolean): String {
         if (!exists(originalPath)) {
@@ -263,14 +274,20 @@ object Trash {
     fun isExpired(entry: TrashEntry, retentionDays: Int, now: Long): Boolean =
         retentionDays > 0 && now - entry.deletedAt > retentionDays * 24L * 60 * 60 * 1000
 
+    /** Held while an entry is purged or restored, so a restore never gets a folder the purge has half deleted. */
+    val entryLock = Any()
+
     // Runs on app start in background; deletes entries older than the retention setting.
     fun purgeExpired(now: Long = System.currentTimeMillis()) {
         val retentionDays = Settings.TRASH_RETENTION_DAYS.valueCompat.toIntOrNull() ?: return
         for (entry in entries()) {
             if (isExpired(entry, retentionDays, now)) {
-                if (entry.file.deleteRecursively()) {
-                    FolderColors.delete(Paths.get(entry.file.path))
-                    entry.infoFile.delete()
+                synchronized(entryLock) {
+                    // Restored meanwhile: nothing of it is left here to delete.
+                    if (entry.file.exists() && entry.file.deleteRecursively()) {
+                        FolderColors.delete(Paths.get(entry.file.path))
+                        entry.infoFile.delete()
+                    }
                 }
             }
         }

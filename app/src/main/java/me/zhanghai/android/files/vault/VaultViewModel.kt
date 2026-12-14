@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
@@ -42,6 +43,8 @@ class VaultViewModel : ViewModel() {
     var hasPrompted = false
 
     private var viewerStartedAt = 0L
+
+    private var reloadJob: Job? = null
 
     fun unlock() {
         _isUnlocked.value = true
@@ -82,7 +85,9 @@ class VaultViewModel : ViewModel() {
             return
         }
         _isLoading.value = true
-        viewModelScope.launch {
+        // A slower earlier load must not put back entries that were restored or deleted since.
+        reloadJob?.cancel()
+        reloadJob = viewModelScope.launch {
             var keyLost = false
             val items = withContext(Dispatchers.IO) {
                 try {

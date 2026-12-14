@@ -10,6 +10,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -27,13 +28,17 @@ class TrashViewModel : ViewModel() {
     // The files and .info files the open delete confirmation is about (too many for the dialog's arguments).
     var pendingDeletePaths: List<String> = emptyList()
 
+    private var reloadJob: Job? = null
+
     init {
         reload()
     }
 
     fun reload() {
         _isLoading.value = true
-        viewModelScope.launch {
+        // A slower earlier load must not put back entries that were restored or deleted since.
+        reloadJob?.cancel()
+        reloadJob = viewModelScope.launch {
             val items = withContext(Dispatchers.IO) {
                 Trash.entries().map {
                     val file = it.file

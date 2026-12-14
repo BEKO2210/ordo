@@ -67,6 +67,8 @@ import me.zhanghai.android.files.backup.deleteDocumentIfEmpty
 import me.zhanghai.android.files.backup.isBackupFormatMarker
 import me.zhanghai.android.files.backup.isProtectedAndroidPath
 import me.zhanghai.android.files.backup.isRestorableBackupEntry
+import me.zhanghai.android.files.backup.markBackupFinished
+import me.zhanghai.android.files.backup.markBackupUnfinished
 import me.zhanghai.android.files.backup.resolveRestoreFile
 import me.zhanghai.android.files.backup.restoreEntryPath
 import me.zhanghai.android.files.backup.uniqueEntryName
@@ -2932,8 +2934,10 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
             try {
                 val target = Paths.get(Trash.restoreTarget(entry.originalPath) { File(it).exists() })
                 target.parent?.createDirectories()
-                moveAtomically(Paths.get(entry.file.path), target)
-                entry.infoFile.delete()
+                synchronized(Trash.entryLock) {
+                    moveAtomically(Paths.get(entry.file.path), target)
+                    entry.infoFile.delete()
+                }
                 // A free name was picked instead of overwriting: say so, or the file seems lost.
                 if (target.toString() != entry.originalPath) {
                     showToast(getString(R.string.file_job_restore_renamed_format, entry.name, target.fileName.toString()))
@@ -3039,21 +3043,27 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                 target.parent?.createDirectories()
                 // A kill during the copy must not leave a half file under the real name.
                 val part = target.resolveSibling(".${target.fileName}.ordo-part")
+                // A file or symlink already under that name is not ours: never cut, write through or delete it,
+                // and never record it, or the cleanup after a kill would delete it.
+                if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
+                    throw FileAlreadyExistsException(part.toString())
+                }
                 val journalPath = part.toJournalString()
                 Vault.store.open(entry).use { input ->
                     partFileJournal?.record(journalPath)
+                    var created = false
                     try {
-                        part.newByteChannel(
-                            StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING,
-                            StandardOpenOption.WRITE
-                        ).use {
+                        part.newByteChannel(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use {
+                            created = true
                             input.copyInterruptiblyTo(Channels.newOutputStream(it))
                             // The vault copy is deleted next, so the restored file must be on disk.
                             (it as? FileChannel)?.force(true)
                         }
                         part.moveTo(target)
                     } catch (e: IOException) {
-                        part.deleteIfExists()
+                        if (created) {
+                            part.deleteIfExists()
+                        }
                         throw e
                     } finally {
                         partFileJournal?.forget(journalPath)
@@ -3596,6 +3606,8 @@ class BackupJob(
     @Throws(IOException::class)
     override fun run() {
         var writtenSize = 0L
+        // Counts toward the progress only: these files are not in the ZIP, so not in the size it reports.
+        var skippedSize = 0L
         try {
             postProgress(-1, null)
             val sources = collectSources()
@@ -3635,6 +3647,9 @@ class BackupJob(
             val pfd = existingPfd ?: service.contentResolver.openFileDescriptor(target, "wt")
                 ?: throw IOException("Cannot open $target")
             isTargetCut = existingPfd == null
+            if (isTargetCut) {
+                markBackupUnfinished(target)
+            }
             val fileDescriptor = pfd.fileDescriptor
             val channel = FileChannel::class.open(pfd, mode)
             channel.use {
@@ -3665,6 +3680,7 @@ class BackupJob(
                         throw IOException(e)
                     }
                     isTargetCut = true
+                    markBackupUnfinished(target)
                 }
                 ArchiveWriter(channel, Archive.FORMAT_ZIP, Archive.FILTER_NONE, password).use {
                     writer ->
@@ -3681,7 +3697,7 @@ class BackupJob(
                         } catch (e: IOException) {
                             e.printStackTrace()
                             skipped += source.name
-                            writtenSize += source.size
+                            skippedSize += source.size
                             continue
                         }
                         // A read error here stops the backup: the entry is started and cannot be taken back.
@@ -3696,7 +3712,7 @@ class BackupJob(
                                     lastProgressMillis + NOTIFICATION_INTERVAL_MILLIS) {
                                     lastProgressMillis = currentTimeMillis
                                     postProgress(
-                                        (writtenSize * 100 / totalSize).toInt().coerceAtMost(100),
+                                        ((writtenSize + skippedSize) * 100 / totalSize).toInt().coerceAtMost(100),
                                         source.name.substringAfterLast('/')
                                     )
                                 }
@@ -3717,6 +3733,7 @@ class BackupJob(
                     }
                 }
             }
+            markBackupFinished(target)
             throwIfInterrupted()
             if (postIfCurrent(BackupStatus.Done(fileCount, writtenSize, skipped.toList()))) {
                 showToast(R.string.backup_done_toast)
@@ -3892,6 +3909,7 @@ class BackupJob(
         } catch (e: Exception) {
             e.printStackTrace()
         }
+        markBackupFinished(target)
     }
 
     private class BackupSource(

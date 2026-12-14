@@ -7,6 +7,7 @@ package me.zhanghai.android.files.trash
 
 import android.app.Application
 import android.content.Intent
+import android.os.Bundle
 import android.os.Environment
 import android.os.Looper
 import android.view.View
@@ -215,6 +216,34 @@ class TrashFragmentTest {
         viewModel.pendingDeletePaths = emptyList()
         fragment.deleteTrashEntries()
         assertNull(startedService())
+    }
+
+    @Test(timeout = 60_000)
+    fun deleteQuestionRestoredAfterProcessDeathIsClosed() {
+        trash("a.txt", 1_000)
+        launch(1)
+        row(0).performClick()
+        fragment.requireView().findViewById<View>(R.id.deletePermanentlyButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val state = Bundle()
+        controller.pause().stop().saveInstanceState(state).destroy()
+        // A new process: the screen comes back from its saved state, with a new, empty view model.
+        controller = Robolectric.buildActivity(TrashActivity::class.java).setup(state)
+        idleMainUntil { viewModel.isLoading.value == false && viewModel.items.value?.size == 1 }
+        assertTrue(fragment.childFragmentManager.fragments.none { it is ConfirmDeleteTrashEntriesDialogFragment })
+    }
+
+    @Test
+    fun rotatingKeepsTheDeleteQuestion() {
+        trash("a.txt", 1_000)
+        launch(1)
+        row(0).performClick()
+        fragment.requireView().findViewById<View>(R.id.deletePermanentlyButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        controller.recreate()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(fragment.childFragmentManager.fragments.any { it is ConfirmDeleteTrashEntriesDialogFragment })
+        assertEquals(2, viewModel.pendingDeletePaths.size)
     }
 
     @Test

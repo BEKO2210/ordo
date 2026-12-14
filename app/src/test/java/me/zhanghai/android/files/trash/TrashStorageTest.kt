@@ -6,12 +6,17 @@
 package me.zhanghai.android.files.trash
 
 import android.os.Environment
+import android.os.Looper
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import java8.nio.file.Paths
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,6 +27,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 /**
  * The trash on a real folder: what is listed, counted and purged. The device's /storage roots do not exist on the
@@ -135,6 +141,22 @@ class TrashStorageTest {
         assertTrue(forged.infoFile.exists())
     }
 
+    @Test(timeout = 30_000)
+    fun infoFilesNamedAfterTheTrashFoldersAreNeitherListedNorPurged() {
+        val kept = trashFile("kept.txt", 0)
+        // "...info" gives the id "..", the trash folder itself; "..info" and ".info" give "." and "", its files folder.
+        for (name in listOf("...info", "..info", ".info")) {
+            File(Trash.infoDir(root), name).outputStream().use {
+                Trash.formatInfo("$root/Download/photo.jpg", 0).store(it, null)
+            }
+        }
+        assertEquals(listOf("kept.txt"), Trash.entries().map { it.name })
+        Trash.purgeExpired(Long.MAX_VALUE / 2)
+        assertTrue(Trash.filesDir(root).isDirectory)
+        assertTrue(File(Trash.infoDir(root), "...info").exists())
+        assertFalse(kept.file.exists())
+    }
+
     @Test
     fun summaryCountsEntriesAndFolderContents() {
         trashFile("a.txt", 1, content = "12345")
@@ -148,15 +170,76 @@ class TrashStorageTest {
 
     @Test
     fun summaryIsReadAgainOnceTheInfoFolderChanged() {
+        val later = Long.MAX_VALUE / 2
         trashFile("a.txt", 1, content = "12345")
-        assertEquals(Trash.Summary(1, 5), Trash.summary())
+        assertEquals(Trash.Summary(1, 5), Trash.summary(later))
         // Cached: a change that does not touch the info folder is not seen.
         Trash.entries().single().file.writeText("1234567890")
-        assertEquals(Trash.Summary(1, 5), Trash.summary())
+        assertEquals(Trash.Summary(1, 5), Trash.summary(later))
         val infoDir = Trash.infoDir(root)
         trashFile("b.txt", 2, content = "123")
         infoDir.setLastModified(infoDir.lastModified() + 1_000)
-        assertEquals(Trash.Summary(2, 13), Trash.summary())
+        assertEquals(Trash.Summary(2, 13), Trash.summary(later))
+    }
+
+    @Test(timeout = 30_000)
+    fun summaryOfARecentlyChangedFolderIsNotCached() {
+        val infoDir = Trash.infoDir(root)
+        trashFile("a.txt", 1, content = "12345")
+        val mtime = infoDir.lastModified()
+        assertEquals(Trash.Summary(1, 5), Trash.summary(mtime + 1_000))
+        // A second entry within the same mtime tick (FAT keeps 2 s) leaves the folder's mtime as it was.
+        trashFile("b.txt", 2, content = "123")
+        infoDir.setLastModified(mtime)
+        assertEquals(Trash.Summary(2, 8), Trash.summary(mtime + 1_500))
+    }
+
+    @Test(timeout = 30_000)
+    fun purgeWaitsForARestoreOfTheSameEntry() {
+        val entry = trashFile("old.txt", 0, content = "keep me")
+        val restored = File(root, "old.txt")
+        val purge = Thread { Trash.purgeExpired(Long.MAX_VALUE / 2) }
+        synchronized(Trash.entryLock) {
+            purge.start()
+            // The purge reaches the entry while the restore holds it.
+            while (purge.isAlive && purge.state != Thread.State.BLOCKED) Thread.sleep(5)
+            assertTrue(entry.file.renameTo(restored))
+            entry.infoFile.delete()
+        }
+        purge.join()
+        assertEquals("keep me", restored.readText())
+        restored.delete()
+    }
+
+    @Test(timeout = 30_000)
+    fun aSlowerEarlierLoadDoesNotPutBackEntriesThatAreGone() {
+        val entry = trashFile("a.txt", 1)
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val calls = AtomicInteger()
+        try {
+            // The first load is still reading while the entry is restored and a second load ends first.
+            every { Trash.entries() } answers {
+                if (calls.getAndIncrement() == 0) {
+                    started.countDown()
+                    listOf(entry).also { release.await() }
+                } else {
+                    emptyList()
+                }
+            }
+            val viewModel = TrashViewModel()
+            // Only once the first load is reading; cancelled before that, it would never read at all.
+            assertTrue(started.await(10, TimeUnit.SECONDS))
+            viewModel.reload()
+            idleMainUntil { viewModel.isLoading.value == false }
+            assertEquals(emptyList<TrashItem>(), viewModel.items.value)
+            release.countDown()
+            Thread.sleep(200)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(emptyList<TrashItem>(), viewModel.items.value)
+        } finally {
+            release.countDown()
+        }
     }
 
     @Test
