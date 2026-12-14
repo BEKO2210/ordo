@@ -9,6 +9,9 @@ import java8.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
 import me.zhanghai.android.files.util.closeSafe
+import net.schmizz.keepalive.KeepAliveProvider
+import net.schmizz.keepalive.KeepAliveRunner
+import net.schmizz.sshj.DefaultConfig
 import net.schmizz.sshj.SSHClient
 import net.schmizz.sshj.sftp.FileAttributes
 import net.schmizz.sshj.sftp.FileMode
@@ -17,8 +20,6 @@ import net.schmizz.sshj.sftp.RemoteFile
 import net.schmizz.sshj.sftp.Response
 import net.schmizz.sshj.sftp.SFTPClient
 import net.schmizz.sshj.sftp.SFTPException
-import net.schmizz.sshj.transport.TransportException
-import net.schmizz.sshj.userauth.UserAuthException
 import java.io.IOException
 import java.util.Collections
 import java.util.WeakHashMap
@@ -26,6 +27,8 @@ import java8.nio.file.Path as Java8Path
 
 object Client {
     private const val CONNECT_TIMEOUT_MILLIS = 15_000
+    private const val KEEP_ALIVE_INTERVAL_SECONDS = 15
+    private const val KEEP_ALIVE_MAX_COUNT = 3
 
     @Volatile
     lateinit var authenticator: Authenticator
@@ -238,23 +241,36 @@ object Client {
             }
             val authentication = authenticator.getAuthentication(authority)
                 ?: throw ClientException("No authentication found for $authority")
-            val sshClient = SSHClient().apply {
+            // Before connecting: an unreadable key must neither leak a socket nor escape unwrapped.
+            val authMethod = try {
+                authentication.toAuthMethod()
+            } catch (e: IOException) {
+                throw ClientException(e)
+            }
+            val sshClient = SSHClient(
+                DefaultConfig().apply { keepAliveProvider = KeepAliveProvider.KEEP_ALIVE }
+            ).apply {
                 addHostKeyVerifier(TofuHostKeyVerifier)
                 connectTimeout = CONNECT_TIMEOUT_MILLIS
-                timeout = 0
+                // Bounds the server's greeting, read on this thread under the clients lock.
+                timeout = CONNECT_TIMEOUT_MILLIS
+                // A silently dropped connection would leave every pending request waiting forever.
+                (connection.keepAlive as KeepAliveRunner).apply {
+                    keepAliveInterval = KEEP_ALIVE_INTERVAL_SECONDS
+                    maxAliveCount = KEEP_ALIVE_MAX_COUNT
+                }
             }
             try {
                 sshClient.connect(authority.host, authority.port)
+                // Idle sessions stay open: keep-alive, not the socket, notices a dead connection.
+                sshClient.socket.soTimeout = 0
             } catch (e: IOException) {
                 sshClient.closeSafe()
                 throw ClientException(e)
             }
             try {
-                sshClient.auth(authority.username, authentication.toAuthMethod())
-            } catch (e: UserAuthException) {
-                sshClient.closeSafe()
-                throw ClientException(e)
-            } catch (e: TransportException) {
+                sshClient.auth(authority.username, authMethod)
+            } catch (e: IOException) {
                 sshClient.closeSafe()
                 throw ClientException(e)
             }
