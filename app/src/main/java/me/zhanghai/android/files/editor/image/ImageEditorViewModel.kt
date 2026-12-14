@@ -24,6 +24,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -275,10 +276,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
 
     /** The export result and a failure are shown once; the fragment clears them after showing. */
     fun consumeMessages() {
-        val state = mutableUiState.value
-        if (state.exportedFile != null || state.error) {
-            mutableUiState.value = state.copy(exportedFile = null, error = false)
-        }
+        // Atomic: export progress and results are written from other threads at the same time.
+        mutableUiState.update { if (it.exportedFile != null || it.error) it.copy(exportedFile = null, error = false) else it }
     }
 
     fun export() {

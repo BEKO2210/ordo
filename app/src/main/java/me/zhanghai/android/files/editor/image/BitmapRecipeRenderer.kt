@@ -176,8 +176,12 @@ private fun bakeLeadingOrientation(
     }
     if (count == 0) return null
     // Without filtering a right-angle transform copies pixels exactly; createBitmap moves the result to the origin.
-    val baked = if (matrix.isIdentity) bitmap
-        else Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, false)
+    // The copy needs the picture's memory once more: without it, the slower per-pixel path still gives the result.
+    val baked = if (matrix.isIdentity) bitmap else try {
+        Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, false)
+    } catch (_: OutOfMemoryError) {
+        return null
+    }
     return baked to (listOfNotNull(straighten) + operations.drop(count))
 }
 

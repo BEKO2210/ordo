@@ -1092,7 +1092,9 @@ class ImageEditorFragment : Fragment() {
             "1:1", "4:3", "16:9", "3:2"
         )) { index ->
             val aspect = CropAspect.entries[index]
-            val bitmap = model.uiState.value.originalPreview ?: return@addChoices
+            // The crop tool's preview is turned but uncropped: ratios follow what the frame sits on.
+            val state = model.uiState.value
+            val bitmap = state.preview ?: state.originalPreview ?: return@addChoices
             val crop = cropForAspect(bitmap.width, bitmap.height, aspect)
             cropOverlay.crop = crop
             model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom))
@@ -1475,10 +1477,6 @@ class ImageEditorFragment : Fragment() {
     }
 
     /**
-     * Before/after: the toolbar button switches to the original and back (the press on the picture shows it while
-     * held); the button is tinted in the accent while the original is up, so it never looks like a lost edit.
-     */
-    /**
      * A zoomed preview (Local, Heal) keeps its matrix for the old bitmap size: scale it along, or a quick pass at a
      * third of the size, the uncropped crop preview or a rotation is drawn in a corner.
      */
@@ -1486,6 +1484,12 @@ class ImageEditorFragment : Fragment() {
         val preview = binding.preview
         val old = preview.drawable
         if (preview.scaleType == android.widget.ImageView.ScaleType.MATRIX && bitmap != null && old != null &&
+            old.intrinsicWidth > 0 && old.intrinsicHeight > 0 &&
+            kotlin.math.abs(old.intrinsicWidth.toFloat() / old.intrinsicHeight - bitmap.width.toFloat() / bitmap.height) > .02f) {
+            // Another shape (the uncropped original, an undone crop or turn): the zoom no longer fits, show it whole.
+            preview.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            preview.setImageBitmap(bitmap)
+        } else if (preview.scaleType == android.widget.ImageView.ScaleType.MATRIX && bitmap != null && old != null &&
             old.intrinsicWidth > 0 && (old.intrinsicWidth != bitmap.width || old.intrinsicHeight != bitmap.height)) {
             val matrix = android.graphics.Matrix(preview.imageMatrix)
             matrix.preScale(old.intrinsicWidth / bitmap.width.toFloat(), old.intrinsicHeight / bitmap.height.toFloat())
@@ -1496,6 +1500,10 @@ class ImageEditorFragment : Fragment() {
         }
     }
 
+    /**
+     * Before/after: the toolbar button switches to the original and back (the press on the picture shows it while
+     * held); the button is tinted in the accent while the original is up, so it never looks like a lost edit.
+     */
     private fun setShowingOriginal(original: Boolean) {
         showingOriginal = original
         val state = model.uiState.value
@@ -1568,7 +1576,7 @@ class ImageEditorFragment : Fragment() {
         if (state.error) { showToast(R.string.image_editor_error); model.consumeMessages() }
         if (state.exportProgress != null) showExportProgress(state.exportProgress) else exportDialog?.dismiss().also { exportDialog = null }
         // One-time results: shown once, then cleared, or every later state change would show them again.
-        state.exportedFile?.let { showExported(it); model.consumeMessages() }
+        state.exportedFile?.let { if (exportedDialog == null) showExported(it) }
     }
 
     private fun showExportProgress(progress: Float) {
@@ -1580,16 +1588,26 @@ class ImageEditorFragment : Fragment() {
             .setCancelable(false).show()
     }
 
+    // Shown until it is closed: the result is cleared then, so a rotation brings the dialog back instead of losing it.
     private fun showExported(file: File) {
-        MaterialAlertDialogBuilder(requireContext()).setMessage(getString(R.string.image_editor_exported) + "\n" + file.parent)
+        exportedDialog = MaterialAlertDialogBuilder(requireContext()).setMessage(getString(R.string.image_editor_exported) + "\n" + file.parent)
             .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.image_editor_open) { _, _ ->
                 val path = Paths.get(file.path)
                 startActivity(Intent(Intent.ACTION_VIEW, path.fileProviderUri, requireContext(), ImageViewerActivity::class.java).also { ImageViewerActivity.putExtras(it, listOf(path), 0) })
-            }.show()
+            }.setOnDismissListener { exportedDialog = null; if (activity?.isChangingConfigurations != true) model.consumeMessages() }
+            .show()
     }
 
-    // The save outlives a rotation (view model scope): only the fragment that is still attached answers.
+    private var exportedDialog: Dialog? = null
+
+    // A plain dialog outlives its window on rotation (WindowLeaked); the export result stays and shows it again.
+    override fun onDestroyView() {
+        exportedDialog?.dismiss()
+        super.onDestroyView()
+    }
     private var unknownShown = false
+
+    // The save outlives a rotation (view model scope): only the fragment that is still attached answers.
 
     private fun saveAndLeave() = model.save { ok ->
         val activity = activity ?: return@save
@@ -1660,7 +1678,7 @@ class ImageEditorFragment : Fragment() {
     companion object {
         private const val ARG_PATH = "path"
         private const val STATE_DRAFT = "draft_recipe"
-        private const val MAX_DRAFT_CHARS = 100_000
+        private const val MAX_DRAFT_CHARS = 50_000
         private const val KEY_PANEL_BOTTOM = "image_editor_panel_bottom"
         private const val NO_LOOK_TAG = "no-look"
         private const val IMPORT_LOOK_TAG = "import-look"
