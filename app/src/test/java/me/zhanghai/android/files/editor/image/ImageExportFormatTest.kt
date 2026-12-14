@@ -29,4 +29,11 @@ class ImageExportFormatTest {
             assertEquals("jpg", format.extension)
         }
     }
+
+    @Test(timeout = 10_000)
+    fun aTransparentPictureBecomesPngWhateverItsFormat() {
+        val webp = byteArrayOf(0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50)
+        assertEquals(ImageExportFormat.PNG, imageExportFormat(webp, transparent = true))
+        assertEquals(ImageExportFormat.JPEG, imageExportFormat(webp, transparent = false))
+    }
 }

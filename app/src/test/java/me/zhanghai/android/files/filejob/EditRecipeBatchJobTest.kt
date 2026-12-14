@@ -94,6 +94,22 @@ class EditRecipeBatchJobTest : FileJobTestBase() {
         assertTrue(original.contentEquals(picture.readBytes()))
     }
 
+    @Test
+    fun aReadOnlyFolderExportsItsCopyToPictures() {
+        val directory = File(folder.root, "readonly").apply { mkdirs() }
+        val picture = png("d.png").let { it.copyTo(File(directory, "d.png")).also { _ -> it.delete() } }
+        directory.setWritable(false)
+        try {
+            EditRecipeBatchJob(listOf(RecipeBatchTarget("d.png", picture)), recipe, false, true).runJobOk()
+        } finally {
+            directory.setWritable(true)
+        }
+
+        val pictures = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)
+        assertTrue(File(pictures, "d-bearbeitet.png").isFile)
+        assertEquals(listOf("d.png"), directory.list()!!.toList())
+    }
+
     private companion object {
         const val ONE_PIXEL_PNG =
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="

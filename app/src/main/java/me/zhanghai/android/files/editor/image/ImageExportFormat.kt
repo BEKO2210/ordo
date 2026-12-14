@@ -5,14 +5,20 @@
 
 package me.zhanghai.android.files.editor.image
 
+import android.graphics.Bitmap
+
 enum class ImageExportFormat { JPEG, PNG }
 
 internal val ImageExportFormat.extension: String
     get() = if (this == ImageExportFormat.PNG) "png" else "jpg"
 
-/** PNG stays lossless; every other decoded editor source is exported as broadly compatible JPEG. */
-internal fun imageExportFormat(header: ByteArray): ImageExportFormat =
-    if (header.size >= PNG_SIGNATURE.size && PNG_SIGNATURE.indices.all { header[it] == PNG_SIGNATURE[it] }) {
+/**
+ * PNG stays lossless, and a [transparent] picture (WebP, AVIF, HEIC can be) becomes PNG, as JPEG would turn its clear
+ * parts black; every other decoded editor source is exported as broadly compatible JPEG.
+ */
+internal fun imageExportFormat(header: ByteArray, transparent: Boolean = false): ImageExportFormat =
+    if (transparent ||
+        header.size >= PNG_SIGNATURE.size && PNG_SIGNATURE.indices.all { header[it] == PNG_SIGNATURE[it] }) {
         ImageExportFormat.PNG
     } else {
         ImageExportFormat.JPEG
@@ -21,3 +27,14 @@ internal fun imageExportFormat(header: ByteArray): ImageExportFormat =
 private val PNG_SIGNATURE = byteArrayOf(
     0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A
 )
+
+/** Whether any pixel is not fully opaque; a bitmap without an alpha channel is not read. */
+internal fun Bitmap.hasTransparentPixel(): Boolean {
+    if (!hasAlpha()) return false
+    val row = IntArray(width)
+    for (y in 0 until height) {
+        getPixels(row, 0, width, 0, y, width, 1)
+        if (row.any { it ushr 24 != 0xff }) return true
+    }
+    return false
+}

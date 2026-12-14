@@ -481,7 +481,7 @@ internal suspend fun exportEditedPicture(
     // Full resolution for what Android decodes itself; the native fallback formats keep their safe cap.
     val exportEdge = if (probeFallbackImageFormat(header) != null) EXPORT_EDGE_CAP else null
     val bitmap = decodePictureOriented(application, sourceFile, exportEdge)
-    val format = imageExportFormat(header)
+    val format = imageExportFormat(header, bitmap.hasTransparentPixel())
     val outputFile = output(format.extension)
     val exportContext = kotlin.coroutines.coroutineContext
     try {

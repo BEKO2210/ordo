@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filejob
 
 import android.annotation.SuppressLint
 import android.graphics.BitmapFactory
+import android.os.Environment
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import java.io.File
@@ -22,6 +23,10 @@ import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.RecipeBatchStore
 import me.zhanghai.android.files.editor.image.applyRecipeBatch
 import me.zhanghai.android.files.editor.image.ImageSize
+import me.zhanghai.android.files.editor.image.exportDirectory
+import me.zhanghai.android.files.editor.image.extension
+import me.zhanghai.android.files.editor.image.freeExportFile
+import me.zhanghai.android.files.editor.image.hasTransparentPixel
 import me.zhanghai.android.files.editor.image.pasteOnto
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.compat.mainExecutorCompat
@@ -101,30 +106,45 @@ class EditRecipeBatchJob(
         val merged = recipe.pasteOnto(own, includeCropAndRotation, ImageSize(bounds.outWidth, bounds.outHeight))
         store.save(file.toPath(), merged)
         if (exportCopies) {
-            val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path)) {
-                getString(R.string.image_recipe_decode_error)
-            }
-            val format = if (bounds.outMimeType == "image/png") ImageExportFormat.PNG else ImageExportFormat.JPEG
-            val extension = if (format == ImageExportFormat.PNG) "png" else "jpg"
-            val output = me.zhanghai.android.files.editor.image.freeExportFile(file.parentFile!!, file.nameWithoutExtension, extension)
             try {
-                BitmapRecipeRenderer.export(
-                    bitmap, merged, file, output, format,
-                    shouldCancel = { Thread.currentThread().isInterrupted },
-                    onProgress = onExportProgress,
-                    // A pasted look must reach the exported copy too.
-                    lutResolver = LutStore(File(service.noBackupFilesDir, "image-edit-luts"))
-                )
+                exportCopy(file, merged, bounds.outMimeType == "image/png", onExportProgress)
             } catch (e: Throwable) {
-                output.delete() // no half-written copy
-                throw e
-            } finally {
-                bitmap.recycle()
+                if (e is CancellationException) throw e
+                // The settings are saved by now: say that only the copy failed.
+                throw IOException(getString(R.string.image_recipe_export_failed, e.message ?: e.javaClass.simpleName), e)
             }
             // Other galleries learn of the copy now, not at the next system scan.
             me.zhanghai.android.files.provider.linux.media.MediaScanner.scanPaths(listOf(output.path))
         }
         return true
+    }
+
+    private fun exportCopy(file: File, recipe: EditRecipe, png: Boolean, onExportProgress: (Float) -> Unit) {
+        val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path)) {
+            getString(R.string.image_recipe_decode_error)
+        }
+        var output: File? = null
+        try {
+            // A transparent WebP stays transparent: as JPEG its clear parts would turn black.
+            val format = if (png || bitmap.hasTransparentPixel()) ImageExportFormat.PNG else ImageExportFormat.JPEG
+            // A read-only folder (SD card, another app's) cannot take the copy: Pictures does, as in the editor.
+            output = freeExportFile(
+                exportDirectory(file.parentFile, Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)),
+                file.nameWithoutExtension, format.extension
+            )
+            BitmapRecipeRenderer.export(
+                bitmap, recipe, file, output, format,
+                shouldCancel = { Thread.currentThread().isInterrupted },
+                onProgress = onExportProgress,
+                // A pasted look must reach the exported copy too.
+                lutResolver = LutStore(File(service.noBackupFilesDir, "image-edit-luts"))
+            )
+        } catch (e: Throwable) {
+            output?.delete() // no half-written copy
+            throw e
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     @SuppressLint("MissingPermission")
