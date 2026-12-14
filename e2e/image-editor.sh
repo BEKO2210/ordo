@@ -1,0 +1,373 @@
+#!/bin/bash
+# Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
+# farm: timeout=2700
+# Picture editor, every control, WRITES: creates /storage/emulated/0/ordo-e2e-editor with a JPEG (a.jpg) and a PNG (b.png)
+# made by Pillow on the host and removes it again. The editor opens from the viewer's Edit button. Five sessions:
+#  1 Tools: every tool tab (Crop, Light, Color, Heal, Local, Curves, HSL, Looks, Effects) is selected; every chip of Light,
+#    Color, Effects and HSL is pressed, then +, +, - (the value text must move each time); Curves' RGB/R/G/B chips and a
+#    drag on the curve; the eight HSL colour swatches; Heal's brush ruler and a stroke on the picture. Compare shows
+#    "Original" and returns; so does a finger held on the picture. Save writes a.jpg.ordo-edit.json with exposure,
+#    contrast, tone, levels, white_balance, vibrance_saturation, vignette, grain, sharpen, curves, hsl and heal in it;
+#    a.jpg itself keeps its bytes.
+#  2 Undo / Redo / Reset all and geometry: undo and redo follow each other, Reset all empties the recipe (and Undo brings it
+#    back), every crop aspect chip (Free, Original, 1:1, 4:3, 16:9, 3:2) turns checked when tapped, 90° rotate, Flip and
+#    Straighten (+3°) end up in the recipe as crop, rotate (quarter_turns 1) and flip (horizontal true). Copy settings
+#    from the overflow.
+#  3 Looks: each of the six built-in looks and "None" (the strength -/+ is enabled with a look and disabled without),
+#    Import opens the system picker and Back returns; the chosen look and its strength 0.9 are in the recipe.
+#  4 Local adjustments: linear gradient from the empty-state tile, "Add" menu for radial and brush, every chip of each mask
+#    (value moves), Show mask toggles, Invert, brush Paint/Erase with a stroke each, delete + Snackbar Undo + delete.
+#    The recipe holds two local_adjustment entries: linear (invert true) and brush (an erase stroke), no radial one.
+#  5 Leaving and exporting: Back on a changed picture asks "Save changes?"; Cancel stays, Discard leaves without a recipe,
+#    Save writes it. "Export a copy" writes b-bearbeitet.png (PNG signature, other bytes, brighter than b.png) and
+#    a-bearbeitet.jpg (JPEG signature); the "Open" button of the finished dialog opens the copy in the viewer. "Panel at
+#    the bottom" is toggled (and put back) where the window has a side panel; elsewhere it prints SKIP.
+# The suite checks the sidecar next to the picture because Save closes the editor; it has no screenshot checks.
+. "$(dirname "$0")/lib.sh" "$@"
+DIR=/storage/emulated/0/ordo-e2e-editor
+VIEWER=me.zhanghai.android.files.viewer.image.ImageViewerActivity
+tmp=$(mktemp -d)
+PREFS="shared_prefs/${PKG}_preferences.xml"
+PANEL_BEFORE=""
+# "Copy settings" fills a persistent clipboard (image_edit_recipe_clipboard); a debug build gets its earlier state back.
+CLIP_BEFORE=$(a shell "run-as $PKG grep -c image_edit_recipe_clipboard $PREFS 2>/dev/null" | tr -d '\r ')
+cleanup() {
+    a shell am force-stop "$PKG"
+    [ "${CLIP_BEFORE:-}" = 0 ] && a shell "run-as $PKG sed -i '/image_edit_recipe_clipboard/d' $PREFS" >/dev/null 2>&1
+    a shell "rm -rf $DIR"; rm -rf "$tmp"
+}
+trap cleanup EXIT
+
+python3 -I - "$tmp" <<'PY' || { echo "SKIP image editor (Pillow is missing on the host)"; exit 0; }
+import sys
+from PIL import Image
+root = sys.argv[1]
+# Mid-tones with a colour ramp: brightness, saturation and hue edits all move the mean.
+for name, fmt in (("a.jpg", "JPEG"), ("b.png", "PNG")):
+    img = Image.new("RGB", (800, 600))
+    px = img.load()
+    for x in range(800):
+        for y in range(600):
+            px[x, y] = (40 + x // 8, 50 + y // 6, 90 + (x + y) // 20)
+    img.save(f"{root}/{name}", fmt)
+PY
+a shell "rm -rf $DIR; mkdir -p $DIR"
+push_checked "$tmp/a.jpg" "$DIR/a.jpg" && push_checked "$tmp/b.png" "$DIR/b.png" || { echo "ABORT: push failed"; exit 3; }
+SUM_A=$(mv_sum "$DIR/a.jpg"); SUM_B=$(mv_sum "$DIR/b.png")
+
+wake; grant; a logcat -b crash -c
+a shell am force-stop "$PKG"
+
+val() { edit_text valueText; }
+# Every chip of the local adjustment panel: the row that scrolls is found through whichever of them is on screen.
+LOCAL_CHIPS="Belichtung|Exposure|Kontrast|Contrast|Temperatur|Temperature|Tönung|Tint|Sättigung|Saturation|Dynamik|Vibrance|Pinselgröße|Brush size|Weichheit|Softness"
+sidecar() { a shell "cat '$DIR/$1.ordo-edit.json' 2>/dev/null" | tr -d '\r'; }
+# in_recipe FILE REGEX: the saved recipe holds the pattern (given a moment: Save writes on a worker thread).
+in_recipe() { eventually 8 eval "sidecar '$1' | grep -Eq '$2'"; }
+not_in_recipe() { ! sidecar "$1" | grep -Eq "$2"; }
+op_count() { sidecar "$1" | grep -o "\"type\":\"$2\"" | wc -l | tr -d ' '; }
+# hswipe ANCHOR left|right: a sideways swipe along the row that holds ANCHOR (the tool row, a chip row, the look tiles).
+# The first node of ANCHOR in document order sets the height: a chip row comes before the ruler that repeats a chip's name.
+hswipe() {
+    local x1 y1 x2 y2 y w
+    guard
+    # Inside the sideways scrolling row that holds ANCHOR and nowhere else: a swipe across the picture would paint on it
+    # (the side panel of a landscape tablet has no such row: chips wrap there, and this returns 1).
+    read -r x1 y1 x2 y2 < <(ui hscrollbounds "$1")
+    [ -n "${y2:-}" ] || return 1
+    w=$((x2 - x1)); y=$(((y1 + y2) / 2))
+    if [ "$2" = left ]; then a shell input swipe $((x1 + w * 8 / 10)) "$y" $((x1 + w * 2 / 10)) "$y" 350
+    else a shell input swipe $((x1 + w * 2 / 10)) "$y" $((x1 + w * 8 / 10)) "$y" 350; fi
+    sleep 0.5
+}
+# reveal TARGET ANCHOR: TARGET on screen, moving the row ANCHOR first left, then right (wrapping panels need no move).
+reveal() {
+    local i
+    ui has "$1" && return 0
+    for i in 1 2 3 4; do hswipe "$2" left; ui has "$1" && return 0; done
+    for i in 1 2 3 4 5 6 7 8; do hswipe "$2" right; ui has "$1" && return 0; done
+    return 1
+}
+tool() { reveal "$1" toolScroll && ui tap "$1" >/dev/null && sleep 0.7; }
+chip() { reveal "$1" "${2:-choiceScroll}" && ui tap "$1" >/dev/null && sleep 0.5; }
+# moves CHIP [ANCHOR]: the chip, then +, +, -: the value text differs after each of the three presses.
+moves() {
+    local v0 v1 v2
+    chip "$1" "${2:-choiceScroll}" || return 1
+    v0=$(val); ui tap plus >/dev/null; ui tap plus >/dev/null; v1=$(val); ui tap minus >/dev/null; v2=$(val)
+    [ -n "$v1" ] && [ "$v1" != "$v0" ] && [ "$v2" != "$v1" ] && [ "$v2" != "$v0" ]
+}
+# gesture FROM_X FROM_Y TO_X TO_Y: percentages of the picture (id preview) swiped in 400 ms.
+gesture() {
+    local x1 y1 x2 y2 w h
+    guard
+    read -r x1 y1 x2 y2 < <(ui bounds preview | head -1)
+    [ -n "${y2:-}" ] || return 1
+    w=$((x2 - x1)); h=$((y2 - y1))
+    a shell input swipe $((x1 + w * $1 / 100)) $((y1 + h * $2 / 100)) $((x1 + w * $3 / 100)) $((y1 + h * $4 / 100)) 400
+    sleep 0.7
+}
+# open_editor FILE MIME: viewer through a VIEW intent, then its Edit button; waits for the editor's tool row.
+open_editor() {
+    a shell am force-stop "$PKG"
+    a shell am start -W -a android.intent.action.VIEW -d "file://$DIR/$1" -t "$2" -n "$PKG/$VIEWER" >/dev/null
+    wait_on viewer.image.ImageViewerActivity 8 && guard || return 1
+    ui wait "Bearbeiten|Edit" 8 >/dev/null && ui tap "Bearbeiten|Edit" >/dev/null || return 1
+    wait_on editor.image.ImageEditorActivity 8 && ui wait "Zuschnitt|Crop" 10 >/dev/null && sleep 1.5
+}
+overflow() { ui tap "Weitere Optionen|More options" >/dev/null && sleep 0.7; }
+save_and_leave() { ui tap "Speichern|Save" >/dev/null; wait_on viewer.image.ImageViewerActivity 8; }
+pin() { ui "$1" "Bereich $2, $3, ausgewählt|Bereich $2, $3|Local $2, $4, selected|Local $2, $4"; }
+# Any pin: the row of pins scrolls sideways when the panel is narrow (the side panel is 360 dp with six controls beside them).
+PIN_ANY=""
+for n in 1 2 3; do for k in "Linearer Verlauf|Linear gradient" "Radialer Verlauf|Radial gradient" "Pinsel|Brush"; do
+    PIN_ANY="$PIN_ANY|Bereich $n, ${k%%|*}|Bereich $n, ${k%%|*}, ausgewählt|Local $n, ${k##*|}|Local $n, ${k##*|}, selected"
+done; done
+PIN_ANY=${PIN_ANY#|}
+PIN2R="Bereich 2, Radialer Verlauf|Bereich 2, Radialer Verlauf, ausgewählt|Local 2, Radial gradient|Local 2, Radial gradient, selected"
+# pin_act tap|longtap TARGET: the pin brought into view first.
+pin_act() { reveal "$2" "$PIN_ANY" && ui "$1" "$2" >/dev/null; }
+
+# ---- 1 Tools
+check_or_abort "the editor opens from the viewer's Edit button" open_editor a.jpg image/jpeg
+for t in "Zuschnitt|Crop" "Licht|Light" "Farbe|Color" "Heilen|Heal" "Bereich|Local" "Kurven|Curves" "HSL" "Looks" "Effekte|Effects"; do
+    check "the tool ${t%%|*} can be selected" tool "$t"
+done
+check "tool Light is back" tool "Licht|Light"
+for c in "Belichtung|Exposure" "Kontrast|Contrast" "Lichter|Highlights" "Schatten|Shadows" "Weiß|Whites" "Schwarz|Blacks" "Tonwerte|Levels"; do
+    check "Light: ${c%%|*} moves with +, +, -" moves "$c"
+done
+check_or_abort "tool Color opens" tool "Farbe|Color"
+for c in "Temperatur|Temperature" "Tönung|Tint" "Sättigung|Saturation" "Dynamik|Vibrance"; do
+    check "Color: ${c%%|*} moves with +, +, -" moves "$c"
+done
+check_or_abort "tool Effects opens" tool "Effekte|Effects"
+for c in "Vignette" "Körnung|Grain" "Schärfen|Sharpen"; do
+    check "Effects: ${c%%|*} moves with +, +, -" moves "$c"
+done
+check_or_abort "tool Curves opens" tool "Kurven|Curves"
+for c in RGB R G B; do check "Curves: the $c chip can be pressed" chip "$c"; done
+chip RGB >/dev/null
+curve_drag() {
+    local x1 y1 x2 y2 w h
+    # The biggest "Curves" node is the curve view: the side panel's title and the tool button carry the word too.
+    read -r x1 y1 x2 y2 < <(ui bounds "Kurven|Curves" | awk '{ a = ($3 - $1) * ($4 - $2); if (a > m) { m = a; l = $0 } } END { print l }')
+    [ -n "${y2:-}" ] || return 1
+    w=$((x2 - x1)); h=$((y2 - y1)); guard
+    # Quick: a point held 500 ms before it is lifted is deleted again.
+    a shell input swipe $((x1 + w / 2)) $((y1 + h / 2)) $((x1 + w / 2)) $((y1 + h / 4)) 300; sleep 0.7
+}
+check "a drag on the curve is accepted" curve_drag
+check_or_abort "tool HSL opens" tool "HSL"
+for c in "Farbton|Hue" "Sättigung|Saturation" "Helligkeit|Lightness"; do
+    check "HSL: ${c%%|*} chip can be pressed" chip "$c"
+done
+for d in 0 45 90 135 180 225 270 315; do
+    check "HSL: the swatch at $d° can be pressed" ui tap "Farbtonbereich bei $d°|Hue range at $d°"
+done
+check "HSL: Hue of the last swatch moves with +, +, -" moves "Farbton|Hue"
+check_or_abort "tool Heal opens" tool "Heilen|Heal"
+v0=$(val); ui tap plus >/dev/null; v1=$(val)
+check "Heal: the brush ruler's + changes the size ($v0 -> $v1)" test -n "$v1" -a "$v1" != "$v0"
+check "Heal: a stroke on the picture is accepted" gesture 40 40 60 40
+check_or_abort "tool Looks opens" tool "Looks"
+check "Compare is enabled once there is an edit" eval '! ui disabled "Vorher und nachher|Before and after"'
+ui tap "Vorher und nachher|Before and after" >/dev/null; sleep 0.8
+check "Compare shows the original" ui has "Original" preview
+ui tap "Vorher und nachher|Before and after" >/dev/null; sleep 0.8
+check "Compare returns to the edit" ui has "Bearbeitet|Edited" preview
+hold_picture() {
+    local x1 y1 x2 y2
+    read -r x1 y1 x2 y2 < <(ui bounds preview | head -1)
+    [ -n "${y2:-}" ] || return 1
+    guard
+    # A finger held 3 s in the background; the screen is read while it is down.
+    ( a shell input swipe $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) 3000 & )
+    sleep 1.5
+    ui has "Original" preview
+}
+check "a finger held on the picture shows the original" hold_picture
+sleep 2.5
+check "and lifting it shows the edit again" ui see "Bearbeitet|Edited" preview
+save_and_leave
+check_or_abort "Save closes the editor and returns to the viewer" on viewer.image.ImageViewerActivity
+for op in exposure contrast tone levels white_balance vibrance_saturation vignette grain sharpen curves hsl heal; do
+    check "the recipe holds $op" in_recipe a.jpg "\"type\":\"$op\""
+done
+check "the exposure is +0.1 (+, +, -)" in_recipe a.jpg '"ev":0\.[0-9]*[1-9]'
+check "the picture itself keeps its bytes" test "$(mv_sum $DIR/a.jpg)" = "$SUM_A"
+
+# ---- 2 Undo, Redo, Reset all, geometry
+check_or_abort "the editor opens again with the saved recipe" open_editor a.jpg image/jpeg
+tool "Licht|Light" >/dev/null; chip "Belichtung|Exposure" >/dev/null
+e0=$(val); ui tap plus >/dev/null; e1=$(val)
+check "Light: + changes the exposure ($e0 -> $e1)" test "$e1" != "$e0"
+check "Undo is enabled after a change" eval '! ui disabled "Rückgängig|Undo"'
+ui tap "Rückgängig|Undo" >/dev/null; sleep 1
+check "Redo is enabled after Undo" eval '! ui disabled "Wiederholen|Redo"'
+check "Undo brings the exposure back ($e1 -> $e0)" test "$(val)" = "$e0"
+ui tap "Wiederholen|Redo" >/dev/null; sleep 1
+check "Redo applies it again ($e0 -> $e1)" test "$(val)" = "$e1"
+check "Redo is disabled again at the end of its history" ui disabled "Wiederholen|Redo"
+overflow; ui tap "Alles zurücksetzen|Reset all" >/dev/null; sleep 1
+check "Reset all leaves nothing to compare" ui disabled "Vorher und nachher|Before and after"
+check "Reset all can be undone" eval 'ui tap "Rückgängig|Undo" >/dev/null; sleep 1; ! ui disabled "Vorher und nachher|Before and after"'
+overflow; ui tap "Alles zurücksetzen|Reset all" >/dev/null; sleep 1
+check_or_abort "tool Crop opens" tool "Zuschnitt|Crop"
+for c in "Frei|Free" "Original" "1:1" "4:3" "16:9" "3:2"; do
+    check "Crop: the chip ${c%%|*} turns checked" eval "ui tap '$c' >/dev/null; sleep 0.5; ui checked '$c'"
+done
+check "Crop: 16:9 stays chosen" chip "16:9"
+check "Crop: 90° rotate can be pressed" ui tap "90° drehen|Rotate 90°"
+check "Crop: Flip can be pressed" ui tap "Spiegeln|Flip"
+s0=$(val); ui tap plus >/dev/null; ui tap plus >/dev/null; ui tap plus >/dev/null; s1=$(val)
+straightened() { [ -n "$s1" ] && [ "$s1" != "$s0" ] && [[ "$s1" == *3* ]]; }
+check "Crop: Straighten + moves the angle to 3° ($s0 -> $s1)" straightened
+overflow
+check "the overflow offers Copy settings" ui wait "Einstellungen kopieren|Copy settings" 3
+ui tap "Einstellungen kopieren|Copy settings" >/dev/null
+ui see "Einstellungen kopiert|Settings copied" || echo "INFO the 'Settings copied' toast was not seen (a toast is not always in the screen dump)"
+save_and_leave
+check_or_abort "Save returns to the viewer" on viewer.image.ImageViewerActivity
+check "the recipe holds the crop" in_recipe a.jpg '"type":"crop"'
+check "the recipe holds one quarter turn" in_recipe a.jpg '"quarter_turns":1'
+check "the recipe holds the flip" in_recipe a.jpg '"horizontal":true'
+check "Reset all dropped the earlier exposure" not_in_recipe a.jpg '"type":"(exposure|curves|heal)"'
+
+# ---- 3 Looks
+check_or_abort "the editor opens for the looks" open_editor a.jpg image/jpeg
+check_or_abort "tool Looks opens" tool "Looks"
+ui wait "Ohne|None" 10 >/dev/null
+look() {
+    local i
+    for i in 1 2 3 4 5 6; do
+        ui has "$1" && { ui tap "$1" >/dev/null; sleep 0.8; return 0; }
+        ui has looksScroll && hswipe looksScroll left || scroll_in up || true
+    done
+    ui has "$1" && ui tap "$1" >/dev/null
+}
+for l in "Warm" "Kühl|Cool" "Verblasst|Faded" "Kontrast+|Contrast+" "Schwarzweiß|Black & white" "Film"; do
+    check "Look ${l%%|*} can be chosen and the strength control wakes up" eval "look '$l' && ! ui disabled 'Stärke verringern|Decrease Strength'"
+done
+check "the look's strength steps down with -" eval 'a=$(val); ui tap minus >/dev/null; b=$(val); [ -n "$b" ] && [ "$a" != "$b" ]'
+ui tap minus >/dev/null
+check "None removes the look: its strength control rests" eval 'look "Ohne|None"; eventually 5 ui disabled "Stärke verringern|Decrease Strength"'
+check "Film can be chosen again" look "Film"
+ui tap minus >/dev/null
+check "Import opens the system picker" eval '
+    for l in 1 2 3 4 5 6 7 8; do ui has "Importieren|Import" && break; hswipe looksScroll left || scroll_in up || break; done
+    ui tap "Importieren|Import" >/dev/null; sleep 2; ! on editor.image.ImageEditorActivity'
+a shell input keyevent KEYCODE_BACK; sleep 1.5
+guard
+check "Back from the picker returns to the editor" on editor.image.ImageEditorActivity
+save_and_leave
+check "the recipe holds the look" in_recipe a.jpg '"type":"lut"'
+check "with the strength 0.9x (one step down from full)" in_recipe a.jpg '"strength":0\.9'
+
+# ---- 4 Local adjustments
+check_or_abort "the editor opens for local adjustments" open_editor a.jpg image/jpeg
+check_or_abort "tool Local opens" tool "Bereich|Local"
+check "the empty state names its hint" ui wait "Bereich hinzufügen, um Teile des Bildes gezielt anzupassen|Add a local adjustment to target parts of the picture" 4
+check "the empty state offers the three mask types" eval 'ui has "Linearer Verlauf|Linear gradient" && ui has "Radialer Verlauf|Radial gradient" && ui has "Pinsel|Brush"'
+check_or_abort "a linear gradient is added" eval 'ui tap "Linearer Verlauf|Linear gradient" >/dev/null; sleep 1; pin wait 1 "Linearer Verlauf" "Linear gradient"'
+for c in "Belichtung|Exposure" "Kontrast|Contrast" "Temperatur|Temperature" "Tönung|Tint" "Sättigung|Saturation" "Dynamik|Vibrance"; do
+    check "Local: ${c%%|*} moves with +, +, -" moves "$c" "$LOCAL_CHIPS"
+done
+sm0=$(ui checked "Maske zeigen|Show mask" && echo on || echo off)
+ui tap "Maske zeigen|Show mask" >/dev/null; sleep 0.5
+sm1=$(ui checked "Maske zeigen|Show mask" && echo on || echo off)
+check "Show mask toggles ($sm0 -> $sm1)" test "$sm0" != "$sm1"
+ui tap "Maske zeigen|Show mask" >/dev/null
+check "Invert is offered by the three dots and turns on" eval 'ui tap "Weitere Bereichsoptionen|More local adjustment options" >/dev/null; sleep 0.7; ui tap "Umkehren|Invert" >/dev/null; sleep 0.7'
+check "Invert stays checked when the menu opens again" eval 'ui tap "Weitere Bereichsoptionen|More local adjustment options" >/dev/null; sleep 0.7; ui checked "Umkehren|Invert"'
+back 1
+check_or_abort "a radial gradient is added from the plus menu" eval 'ui tap "Bereich hinzufügen|Add local adjustment" >/dev/null; sleep 0.7; ui tap "Radialer Verlauf|Radial gradient" >/dev/null; sleep 1; pin wait 2 "Radialer Verlauf" "Radial gradient"'
+check "Local radial: Softness moves with +, +, -" moves "Weichheit|Softness" "$LOCAL_CHIPS"
+check_or_abort "a brush is added from the plus menu" eval 'ui tap "Bereich hinzufügen|Add local adjustment" >/dev/null; sleep 0.7; ui tap "Pinsel|Brush" >/dev/null; sleep 1; pin wait 3 "Pinsel" "Brush"'
+check "Brush: Brush size moves with +, +, -" moves "Pinselgröße|Brush size" "$LOCAL_CHIPS"
+check "Brush: Softness moves with +, +, -" moves "Weichheit|Softness" "$LOCAL_CHIPS"
+check "Brush: a paint stroke is accepted" gesture 30 30 70 30
+check "Brush: Erase can be chosen" eval 'ui tap "Radieren|Erase" >/dev/null; sleep 0.5; ui checked "Radieren|Erase"'
+check "Brush: an erase stroke is accepted" gesture 40 30 60 30
+check "Brush: Paint can be chosen again" eval 'ui tap "Malen|Paint" >/dev/null; sleep 0.5; ui checked "Malen|Paint"'
+check "a long press on a pin opens its options" eval 'pin_act longtap "$PIN2R"; sleep 0.8; ui has "Bereich löschen|Delete local adjustment"'
+check "the options delete the radial area" eval 'ui tap "Bereich löschen|Delete local adjustment" >/dev/null; sleep 1; ui wait "Bereich gelöscht|Local adjustment deleted" 4'
+check "Undo on the Snackbar brings it back" eval 'ui tap "Rückgängig|Undo" >/dev/null; sleep 1.5; reveal "$PIN2R" "$PIN_ANY"'
+check "and a second delete, with the radial pin selected, removes it for good" eval 'pin_act tap "$PIN2R"; sleep 0.8; ui tap "Weitere Bereichsoptionen|More local adjustment options" >/dev/null; sleep 0.7; ui tap "Bereich löschen|Delete local adjustment" >/dev/null; sleep 1.5; ! ui has "$PIN2R" && reveal "Bereich 2, Pinsel|Bereich 2, Pinsel, ausgewählt|Local 2, Brush|Local 2, Brush, selected" "$PIN_ANY"'
+save_and_leave
+check "two local adjustments are in the recipe" eval 'sleep 1; [ "$(op_count a.jpg local_adjustment)" = 2 ]'
+check "one is a linear gradient, inverted" in_recipe a.jpg '"type":"linear_gradient"[^}]*"invert":true|"invert":true[^}]*"type":"linear_gradient"'
+check "one is a brush with an erase stroke" in_recipe a.jpg '"erase":true'
+check "the radial gradient is gone" not_in_recipe a.jpg '"type":"radial_gradient"'
+
+# ---- 5 Leaving, Save as copy, panel position
+check_or_abort "the PNG opens in the editor" open_editor b.png image/png
+tool "Licht|Light" >/dev/null; chip "Belichtung|Exposure" >/dev/null
+for i in 1 2 3; do ui tap plus >/dev/null; done
+back 1.5
+check_or_abort "Back on a changed picture asks to save" ui wait "Änderungen speichern?|Save changes?" 4
+check "the dialog offers Save, Discard and Cancel" eval 'ui has "Speichern|Save" && ui has "Verwerfen|Discard" && ui has "Abbrechen|Cancel"'
+ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
+check "Cancel keeps the editor open" on editor.image.ImageEditorActivity
+check "and keeps the edit" test -n "$(val)"
+ui tap "Nach oben|Navigate up" >/dev/null; sleep 1
+check "the toolbar's back arrow asks too" ui wait "Änderungen speichern?|Save changes?" 4
+ui tap "Verwerfen|Discard" >/dev/null; sleep 1.5
+check "Discard leaves the editor" eval '! on editor.image.ImageEditorActivity'
+check "Discard writes no recipe" eval '[ -z "$(sidecar b.png)" ]'
+check "Discard leaves the PNG untouched" test "$(mv_sum $DIR/b.png)" = "$SUM_B"
+check_or_abort "the PNG opens again" open_editor b.png image/png
+tool "Licht|Light" >/dev/null; chip "Belichtung|Exposure" >/dev/null
+for i in 1 2 3; do ui tap plus >/dev/null; done
+back 1.5
+ui wait "Änderungen speichern?|Save changes?" 4 >/dev/null; ui tap "Speichern|Save" >/dev/null; sleep 1.5
+check "Save in the dialog writes the recipe and leaves" eval 'in_recipe b.png "\"type\":\"exposure\"" && ! on editor.image.ImageEditorActivity'
+check_or_abort "the PNG opens a third time" open_editor b.png image/png
+overflow
+check "the overflow offers Export a copy" ui wait "Als Kopie exportieren|Export a copy" 3
+ui tap "Als Kopie exportieren|Export a copy" >/dev/null
+check "the export finishes with its dialog" ui wait "Kopie exportiert|Copy exported" 40
+ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
+magic() { a shell "head -c 8 '$1' | od -An -tx1" | tr -d ' \r\n'; }
+check "b-bearbeitet.png exists with the PNG signature" test "$(magic $DIR/b-bearbeitet.png)" = 89504e470d0a1a0a
+check "it is not the original's bytes" eval '[ -n "$(mv_sum $DIR/b-bearbeitet.png)" ] && [ "$(mv_sum $DIR/b-bearbeitet.png)" != "$SUM_B" ]'
+brighter() {
+    a pull "$DIR/b-bearbeitet.png" "$tmp/out.png" >/dev/null 2>&1 || return 1
+    python3 -I - "$tmp/b.png" "$tmp/out.png" <<'PY'
+import sys
+from PIL import Image, ImageStat
+a, b = (Image.open(p).convert("RGB") for p in sys.argv[1:3])
+ok = a.size == b.size and sum(ImageStat.Stat(b).mean) > sum(ImageStat.Stat(a).mean) + 3
+sys.exit(0 if ok else 1)
+PY
+}
+check "the copy is as large as the original and brighter" brighter
+a shell "rm -f '$DIR/b-bearbeitet.png'"
+check_or_abort "the JPEG opens in the editor for its copy" open_editor a.jpg image/jpeg
+overflow; ui tap "Als Kopie exportieren|Export a copy" >/dev/null
+check "the JPEG export finishes" ui wait "Kopie exportiert|Copy exported" 40
+ui tap "Öffnen|Open" >/dev/null; sleep 2
+check "Open shows the copy in the viewer" eval 'on viewer.image.ImageViewerActivity && ui wait "a-bearbeitet.jpg" 6'
+check "a-bearbeitet.jpg exists with the JPEG signature" eval 'case "$(magic $DIR/a-bearbeitet.jpg)" in ffd8ff*) true ;; *) false ;; esac'
+check "and is not the original's bytes" eval '[ "$(mv_sum $DIR/a-bearbeitet.jpg)" != "$SUM_A" ]'
+# Panel position: only a wide landscape window has a side panel; the menu entry is hidden elsewhere.
+if is_debuggable; then
+    check_or_abort "the PNG opens for the panel menu" open_editor b.png image/png
+    overflow
+    if ui has "Bedienfeld unten|Panel at the bottom"; then
+        PANEL_BEFORE=$(a shell "run-as $PKG cat $PREFS 2>/dev/null" | grep -o 'image_editor_panel_bottom" value="[a-z]*"')
+        ui tap "Bedienfeld unten|Panel at the bottom" >/dev/null; sleep 1.5
+        PANEL_AFTER=$(a shell "run-as $PKG cat $PREFS 2>/dev/null" | grep -o 'image_editor_panel_bottom" value="[a-z]*"')
+        check "the panel position toggles ($PANEL_BEFORE -> $PANEL_AFTER)" test "$PANEL_AFTER" != "$PANEL_BEFORE"
+        check "the tool row is still there after the move" ui has "Zuschnitt|Crop"
+        overflow; ui tap "Bedienfeld unten|Panel at the bottom" >/dev/null; sleep 1.5
+        # Never written means the default: the panel at the bottom.
+        check "and it moves back" test "$(a shell "run-as $PKG cat $PREFS 2>/dev/null" | grep -o 'image_editor_panel_bottom" value="[a-z]*"')" = "${PANEL_BEFORE:-image_editor_panel_bottom\" value=\"true\"}"
+    else
+        echo "SKIP panel position (this window has no side panel; the farm's landscape run on a tablet checks it)"
+        back 1
+    fi
+else
+    echo "SKIP panel position (release build: preferences are not readable)"
+fi
+finish

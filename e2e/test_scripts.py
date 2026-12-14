@@ -154,6 +154,14 @@ class UiDump(unittest.TestCase):
                'bounds="[0,1500][1000,1626]"/></node></hierarchy>')
         self.assertEqual((0, 0, 1000, 2000), ui_dump.scrollable_bounds(xml))
 
+    def test_sideways_scroller_is_the_smallest_one_around_the_point(self):
+        xml = ('<hierarchy><node class="android.widget.HorizontalScrollView" scrollable="true" bounds="[0,0][1000,700]">'
+               '<node class="android.widget.HorizontalScrollView" scrollable="true" bounds="[100,100][500,160]"/>'
+               '</node></hierarchy>')
+        self.assertEqual((100, 100, 500, 160), ui_dump.sideways_scroller_around(xml, 300, 130))
+        self.assertEqual((0, 0, 1000, 700), ui_dump.sideways_scroller_around(xml, 800, 600))
+        self.assertIsNone(ui_dump.sideways_scroller_around(xml, 1200, 600))
+
     def test_scrollable_bounds_skips_slider(self):
         xml = ('<hierarchy><node class="androidx.core.widget.NestedScrollView" scrollable="true" '
                'bounds="[0,0][1000,2000]"><node class="android.widget.SeekBar" scrollable="true" '

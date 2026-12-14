@@ -19,6 +19,12 @@ look, verifies the import action, saves and checks the
 Flow `33-gallery-edited-thumbnail.yaml` makes the same edit from the gallery, checks the edited badge after
 returning to the gallery, then resets and verifies that the badge is gone.
 
+Media controls (every button of the picture editor, the viewer, the PDF viewer, Ordo Bilder, the music player and the
+video player's bottom bar) are walked by `image-editor.sh`, `image-viewer-actions.sh`, `pdf-viewer.sh`, `gallery-app.sh`,
+`audio-controls.sh` and `video-controls.sh`; each verifies the effect (the recipe next to the picture, the exported copy's
+signature and brightness, the media session's speed and position, the saved settings). Flow
+`35-image-editor-geometry-discard.yaml` presses the crop, colour and leave-dialog controls through Maestro.
+
 `e2e/selftest.sh` (no device) tests the farm's own checks against planted defects: the a11y scanner (`a11y-scan.py`)
 and `logcheck.py`. Every run's `finish()` reads logcat with `logcheck.py` and fails on a StrictMode violation in Ordo
 code or a LeakCanary application leak (debug builds only report them there). It first sends the app to the background (LeakCanary
