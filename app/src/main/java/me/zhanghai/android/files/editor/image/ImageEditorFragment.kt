@@ -1283,10 +1283,18 @@ class ImageEditorFragment : Fragment() {
 
     private fun repeatButton(button: View, direction: Int) {
         // A held button is one change: the repeats stay open and lifting the finger records a single undo step.
-        val repeat = object : Runnable { override fun run() { step(direction, final = false); repeatHandler.postDelayed(this, 100) } }
+        // Still one step at a time, but quicker the longer it is held: from 10 to about 30 steps a second.
+        val repeat = object : Runnable {
+            var count = 0
+            override fun run() {
+                step(direction, final = false)
+                repeatHandler.postDelayed(this, (100L - 3L * count++).coerceAtLeast(33L))
+            }
+        }
         button.setOnClickListener { step(direction) }
         button.setOnLongClickListener {
-            model.beginChange(); step(direction, final = false); heldRepeat = repeat; repeatHandler.postDelayed(repeat, 100); true
+            model.beginChange(); step(direction, final = false); repeat.count = 0; heldRepeat = repeat
+            repeatHandler.postDelayed(repeat, 100); true
         }
         button.setOnTouchListener { _, event ->
             if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
@@ -1444,14 +1452,14 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun formatValue(value: Float) = when (adjustment) {
-        Adjustment.STRAIGHTEN, Adjustment.HUE -> signedValue(value, 0) + "°"
+        Adjustment.STRAIGHTEN -> signedValue(value, 1) + "°"
+        Adjustment.HUE -> signedValue(value, 0) + "°"
         Adjustment.LUT_STRENGTH, Adjustment.GRAIN, Adjustment.SHARPEN,
         Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER -> percentValue(value * 100f)
         Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS, Adjustment.VIGNETTE ->
             signedValue(value * 100f, 0)
-        // Exposure moves in tenths of a stop; every other slider in steps of 0.05, which one decimal place would
-        // round so that every second press seemed to do nothing (device test 14.12.2026). Shown in hundredths.
-        Adjustment.EXPOSURE -> signedValue(value - adjustment.neutral, 1)
+        // Every slider moves one shown unit per step: exposure in hundredths of a stop, the others in whole points.
+        Adjustment.EXPOSURE -> signedValue(value - adjustment.neutral, 2)
         else -> signedValue((value - adjustment.neutral) * 100f, 0)
     }
 
@@ -1734,19 +1742,19 @@ private enum class Tool(val label: Int, val icon: Int) {
 }
 
 private enum class Adjustment(val label: Int, val minimum: Float, val maximum: Float, val step: Float, val neutral: Float) {
-    EXPOSURE(R.string.image_editor_exposure, -2f, 2f, .1f, 0f), CONTRAST(R.string.image_editor_contrast, .5f, 1.5f, .05f, 1f),
-    LEVELS(R.string.image_editor_levels, .5f, 2f, .05f, 1f), TEMPERATURE(R.string.image_editor_temperature, -1f, 1f, .05f, 0f),
-    TINT(R.string.image_editor_tint, -1f, 1f, .05f, 0f), SATURATION(R.string.image_editor_saturation, -1f, 1f, .05f, 0f),
-    VIBRANCE(R.string.image_editor_vibrance, -1f, 1f, .05f, 0f), STRAIGHTEN(R.string.image_editor_straighten, -45f, 45f, 1f, 0f),
-    HUE(R.string.image_editor_hue, -180f, 180f, 1f, 0f), LIGHTNESS(R.string.image_editor_lightness, -1f, 1f, .05f, 0f),
-    LUT_STRENGTH(R.string.image_editor_strength, 0f, 1f, .05f, 0f),
-    HIGHLIGHTS(R.string.image_editor_highlights, -1f, 1f, .05f, 0f), SHADOWS(R.string.image_editor_shadows, -1f, 1f, .05f, 0f),
-    WHITES(R.string.image_editor_whites, -1f, 1f, .05f, 0f), BLACKS(R.string.image_editor_blacks, -1f, 1f, .05f, 0f),
-    VIGNETTE(R.string.image_editor_vignette, -1f, 1f, .05f, 0f), GRAIN(R.string.image_editor_grain, 0f, 1f, .05f, 0f),
-    SHARPEN(R.string.image_editor_sharpen, 0f, 1f, .05f, 0f),
+    EXPOSURE(R.string.image_editor_exposure, -2f, 2f, .01f, 0f), CONTRAST(R.string.image_editor_contrast, .5f, 1.5f, .01f, 1f),
+    LEVELS(R.string.image_editor_levels, .5f, 2f, .01f, 1f), TEMPERATURE(R.string.image_editor_temperature, -1f, 1f, .01f, 0f),
+    TINT(R.string.image_editor_tint, -1f, 1f, .01f, 0f), SATURATION(R.string.image_editor_saturation, -1f, 1f, .01f, 0f),
+    VIBRANCE(R.string.image_editor_vibrance, -1f, 1f, .01f, 0f), STRAIGHTEN(R.string.image_editor_straighten, -45f, 45f, .1f, 0f),
+    HUE(R.string.image_editor_hue, -180f, 180f, 1f, 0f), LIGHTNESS(R.string.image_editor_lightness, -1f, 1f, .01f, 0f),
+    LUT_STRENGTH(R.string.image_editor_strength, 0f, 1f, .01f, 0f),
+    HIGHLIGHTS(R.string.image_editor_highlights, -1f, 1f, .01f, 0f), SHADOWS(R.string.image_editor_shadows, -1f, 1f, .01f, 0f),
+    WHITES(R.string.image_editor_whites, -1f, 1f, .01f, 0f), BLACKS(R.string.image_editor_blacks, -1f, 1f, .01f, 0f),
+    VIGNETTE(R.string.image_editor_vignette, -1f, 1f, .01f, 0f), GRAIN(R.string.image_editor_grain, 0f, 1f, .01f, 0f),
+    SHARPEN(R.string.image_editor_sharpen, 0f, 1f, .01f, 0f),
     BRUSH_SIZE(R.string.image_editor_brush_size, .01f, .5f, .01f, .15f),
-    BRUSH_SOFTNESS(R.string.image_editor_softness, 0f, 1f, .05f, .5f),
-    GRADIENT_FEATHER(R.string.image_editor_softness, 0f, 1f, .05f, .5f)
+    BRUSH_SOFTNESS(R.string.image_editor_softness, 0f, 1f, .01f, .5f),
+    GRADIENT_FEATHER(R.string.image_editor_softness, 0f, 1f, .01f, .5f)
 }
 
 private val HSL_COLORS = IntArray(8) { index ->

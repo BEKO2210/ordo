@@ -10,17 +10,23 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Bundle
 import android.util.AttributeSet
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.OverScroller
 import androidx.core.graphics.withTranslation
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.roundToInt
+import kotlin.math.sign
 import me.zhanghai.android.files.util.getColorByAttr
 
 /**
- * A fixed-mark value ruler: a drag along the scale scrolls it under the mark, −/+ step it finely. Upright ([vertical])
+ * A fixed-mark value ruler: a drag along the scale scrolls it under the mark, one step per [STEP_DP], following the
+ * finger without jumps; a flick runs on and settles on a step; the neutral value holds briefly. −/+ step it too. Upright ([vertical])
  * it stands beside the picture in a side panel; the scale then runs upwards, so it is drawn and read rotated.
  */
 class ValueRulerView @JvmOverloads constructor(
@@ -30,13 +36,13 @@ class ValueRulerView @JvmOverloads constructor(
     var maximum = 1f
     var step = 0.1f
     var neutral = 0f
-    var value = 0f
+    private var current = 0f
+    var value: Float
+        get() = current
         set(newValue) {
-            val clamped = ((newValue / step).roundToInt() * step).coerceIn(minimum, maximum)
-            if (field == clamped) return
-            field = clamped
-            updateAccessibility()
-            invalidate()
+            // Set from outside (−/+, another slider chosen): a running flick ends first, on the old slider.
+            if (!active && !notifying) settle()
+            assign(newValue)
         }
     var vertical = false
         set(newValue) {
@@ -62,8 +68,16 @@ class ValueRulerView @JvmOverloads constructor(
     private var downX = 0f
     private var downY = 0f
     private var lastX = 0f
-    private var dragOrigin = 0f
     private var active = false
+    private var notifying = false
+    /** The scale's exact position while dragged or flicked, with the neutral hold; NaN at rest (then [value]). */
+    private var raw = Float.NaN
+    private val scroller = OverScroller(context)
+    private var velocityTracker: VelocityTracker? = null
+    private val minimumFling = ViewConfiguration.get(context).scaledMinimumFlingVelocity
+    private val maximumFling = ViewConfiguration.get(context).scaledMaximumFlingVelocity
+    private val pixelsPerStep = STEP_DP * resources.displayMetrics.density
+    private var settling = false
     private var releasedToParent = false
     private var lastTap = 0L
 
@@ -92,14 +106,16 @@ class ValueRulerView @JvmOverloads constructor(
         val length = if (vertical) height else width
         val height = if (vertical) width else height
         val centre = length / 2f
-        val pixelsPerStep = 12f * resources.displayMetrics.density
-        val centreStep = (value / step).roundToInt()
+        // The scale sits at its exact position, between steps while it moves, so it follows the finger smoothly.
+        val shown = if (raw.isNaN()) value else heldValue(raw, neutral, holdWidth()).coerceIn(minimum, maximum)
+        val position = shown / step
+        val centreStep = floor(position).toInt()
         canvas.withTranslation(centre, 0f) {
             val count = (length / pixelsPerStep / 2).toInt() + 2
             for (offset in -count..count) {
                 val tickValue = (centreStep + offset) * step
                 val major = (centreStep + offset) % 5 == 0
-                val x = offset * pixelsPerStep
+                val x = (centreStep + offset - position) * pixelsPerStep
                 if (tickValue < minimum - step / 2 || tickValue > maximum + step / 2) {
                     drawLine(x, height * .48f, x, height * .66f, outsidePaint)
                 } else if (abs(tickValue - neutral) < step / 2 && minimum < 0f && maximum > 0f) {
@@ -122,6 +138,10 @@ class ValueRulerView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                // A touch stops a running flick where it is.
+                settle()
+                velocityTracker?.recycle()
+                velocityTracker = VelocityTracker.obtain().apply { addMovement(event) }
                 parent.requestDisallowInterceptTouchEvent(false)
                 isPressed = true
                 active = false
@@ -133,6 +153,7 @@ class ValueRulerView @JvmOverloads constructor(
             }
             MotionEvent.ACTION_MOVE -> {
                 if (releasedToParent) return false
+                velocityTracker?.addMovement(event)
                 if (!active) {
                     val dx = abs(along(event) - downX)
                     val dy = abs(across(event) - downY)
@@ -146,20 +167,14 @@ class ValueRulerView @JvmOverloads constructor(
                         active = true
                         // Count from the touch-down point, so a quick flick with few move events still moves the scale.
                         lastX = downX
-                        dragOrigin = value
+                        raw = rawValue(value, neutral, holdWidth())
                         parent.requestDisallowInterceptTouchEvent(true)
-                        performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     }
                 }
                 if (active) {
-                    val pixelsPerStep = 12f * resources.displayMetrics.density
-                    // The scale follows the finger tick by tick, the value lands on every fifth tick; −/+ step by one.
-                    val old = value
-                    value = dragValue(dragOrigin, (lastX - along(event)) / pixelsPerStep, step)
-                    if (old != value) {
-                        performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-                        onValueChanged?.invoke(value, false)
-                    }
+                    moveTo(raw + (lastX - along(event)) / pixelsPerStep * step)
+                    lastX = along(event)
                 }
                 return active
             }
@@ -167,8 +182,16 @@ class ValueRulerView @JvmOverloads constructor(
                 val wasActive = active
                 active = false
                 isPressed = false
-                if (wasActive) onValueChanged?.invoke(value, true)
-                else if (!releasedToParent) {
+                if (wasActive) {
+                    val tracker = velocityTracker
+                    tracker?.addMovement(event)
+                    tracker?.computeCurrentVelocity(1000, maximumFling.toFloat())
+                    // The finger's speed along the scale (upright: upwards is along); the scale runs the other way.
+                    val velocity = if (tracker == null) 0f else if (vertical) -tracker.yVelocity else tracker.xVelocity
+                    tracker?.recycle()
+                    velocityTracker = null
+                    if (abs(velocity) > minimumFling) fling(-velocity) else snap()
+                } else if (!releasedToParent) {
                     if (event.eventTime - lastTap <= ViewConfiguration.getDoubleTapTimeout()) {
                         value = neutral
                         onValueChanged?.invoke(value, true)
@@ -179,7 +202,11 @@ class ValueRulerView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
-                if (active) onValueChanged?.invoke(value, true)
+                if (active) {
+                    raw = Float.NaN
+                    invalidate()
+                    notify(true)
+                }
                 active = false
                 isPressed = false
                 return true
@@ -189,6 +216,90 @@ class ValueRulerView @JvmOverloads constructor(
     }
 
     override fun performClick(): Boolean = super.performClick()
+
+    /** The neutral value holds for one step's width, but only on a scale that runs through it. */
+    private fun holdWidth() = if (neutral > minimum && neutral < maximum) step else 0f
+
+    /** Moves the scale to [newRaw]: the value follows to the nearest step, with a tick for each step passed. */
+    private fun moveTo(newRaw: Float) {
+        val hold = holdWidth()
+        // At an end the scale stops: further pull is not stored, so turning back moves it at once.
+        raw = newRaw.coerceIn(rawValue(minimum, neutral, hold), rawValue(maximum, neutral, hold))
+        val old = value
+        assign(heldValue(raw, neutral, hold))
+        invalidate()
+        if (old != value) {
+            val stop = value == neutral || value == minimum || value == maximum
+            performHapticFeedback(if (stop) HapticFeedbackConstants.CONTEXT_CLICK else HapticFeedbackConstants.CLOCK_TICK)
+            notify(false)
+        }
+    }
+
+    private fun fling(velocity: Float) {
+        val hold = holdWidth()
+        val start = (raw / step * pixelsPerStep).roundToInt()
+        scroller.fling(
+            start, 0, velocity.roundToInt(), 0, (rawValue(minimum, neutral, hold) / step * pixelsPerStep).toInt(),
+            (rawValue(maximum, neutral, hold) / step * pixelsPerStep).toInt(), 0, 0
+        )
+        settling = false
+        postInvalidateOnAnimation()
+    }
+
+    /** Glides the scale onto the step it shows, then reports the value as final. */
+    private fun snap() {
+        val target = rawValue(value, neutral, holdWidth())
+        val start = (raw / step * pixelsPerStep).roundToInt()
+        val end = (target / step * pixelsPerStep).roundToInt()
+        settling = true
+        scroller.startScroll(start, 0, end - start, 0, SNAP_MILLIS)
+        postInvalidateOnAnimation()
+    }
+
+    override fun computeScroll() {
+        if (raw.isNaN() || active) return
+        if (scroller.computeScrollOffset()) {
+            moveTo(scroller.currX / pixelsPerStep * step)
+            postInvalidateOnAnimation()
+        } else if (!settling) snap()
+        else finishMotion()
+    }
+
+    private fun finishMotion() {
+        raw = Float.NaN
+        settling = false
+        invalidate()
+        notify(true)
+    }
+
+    /** Ends a running flick at once, on the value it shows, as a final change. */
+    private fun settle() {
+        if (raw.isNaN() || active) return
+        scroller.forceFinished(true)
+        finishMotion()
+    }
+
+    override fun onDetachedFromWindow() {
+        settle()
+        super.onDetachedFromWindow()
+    }
+
+    private fun assign(newValue: Float) {
+        val clamped = ((newValue / step).roundToInt() * step).coerceIn(minimum, maximum)
+        if (current == clamped) return
+        current = clamped
+        updateAccessibility()
+        invalidate()
+    }
+
+    private fun notify(final: Boolean) {
+        notifying = true
+        try {
+            onValueChanged?.invoke(value, final)
+        } finally {
+            notifying = false
+        }
+    }
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
@@ -220,10 +331,19 @@ class ValueRulerView @JvmOverloads constructor(
     }
 }
 
-/** A drag of [steps] (fractional) from [origin]: the nearest multiple of [DRAG_SNAP_STEPS] steps. */
-internal fun dragValue(origin: Float, steps: Float, step: Float): Float {
-    val snap = step * DRAG_SNAP_STEPS
-    return ((origin + steps * step) / snap).roundToInt() * snap
+/** The value a scale position shows: within [hold] of [neutral] it stays there, beyond it moves on without a gap. */
+internal fun heldValue(raw: Float, neutral: Float, hold: Float): Float {
+    val distance = raw - neutral
+    return if (abs(distance) <= hold) neutral else raw - sign(distance) * hold
 }
 
-internal const val DRAG_SNAP_STEPS = 5
+/** The scale position that shows [value]: the inverse of [heldValue], at the middle of the neutral hold. */
+internal fun rawValue(value: Float, neutral: Float, hold: Float): Float {
+    val distance = value - neutral
+    return if (distance == 0f) neutral else value + sign(distance) * hold
+}
+
+/** Scale spacing: a fingertip moves one step at a time without effort, a flick crosses the range. */
+internal const val STEP_DP = 10f
+
+private const val SNAP_MILLIS = 150
