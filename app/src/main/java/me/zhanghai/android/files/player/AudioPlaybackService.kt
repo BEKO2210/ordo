@@ -182,7 +182,9 @@ class AudioPlaybackService : MediaSessionService() {
             if (!soundSettings.resumeOnHeadphones || !pausedForDisconnectedHeadphones) return
             if (addedDevices.any(HeadphoneOutput::isHeadphones)) {
                 pausedForDisconnectedHeadphones = false
-                player.play()
+                // Another player (a film in Ordo Video, another app) started meanwhile: the headphones are for it.
+                // Paused, this service holds no audio focus, so it never heard of that one.
+                if (!getSystemService(AudioManager::class.java).isMusicActive) player.play()
             }
         }
 
