@@ -76,8 +76,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         require(previewEdge > 0)
         this.previewEdge = previewEdge
         sourceFile = file
-        store = EditRecipeStore(File(getApplication<Application>().noBackupFilesDir, "image-edit-recipes").toPath())
-        lutStore = LutStore(File(getApplication<Application>().noBackupFilesDir, "image-edit-luts"))
+        store = EditRecipeStore(File(getApplication<Application>().applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath())
+        lutStore = LutStore(File(getApplication<Application>().applicationInfo.dataDir, "no_backup/image-edit-luts")) // path only: initialize runs on the main thread
         viewModelScope.launch {
             try {
                 val loaded = withContext(Dispatchers.IO) {

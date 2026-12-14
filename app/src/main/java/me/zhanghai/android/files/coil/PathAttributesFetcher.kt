@@ -92,7 +92,7 @@ class RecipeThumbnailInterceptor : Interceptor {
         thumbnail.recipe?.takeIf { it.operations.isNotEmpty() }?.let { recipe ->
             builder.transformations(
                 request.transformations + RecipeThumbnailTransformation(recipe, thumbnail.revision,
-                    LutStore(File(request.context.noBackupFilesDir, "image-edit-luts")))
+                    LutStore(File(request.context.applicationInfo.dataDir, "no_backup/image-edit-luts"))) // path only: no disk access on the main thread
             )
             builder.allowHardware(false)
         }

@@ -174,7 +174,7 @@ class ImageViewerAdapter(
         val bitmapOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         newInputStream().use { BitmapFactory.decodeStream(it, null, bitmapOptions) }
         val recipe = if (runCatching { toFile().isFile }.getOrDefault(false)) {
-            runCatching { EditRecipeStore(File(context.noBackupFilesDir, "image-edit-recipes").toPath()).load(toFile().toPath())?.recipe?.takeIf { it.operations.isNotEmpty() } }.getOrNull()
+            runCatching { EditRecipeStore(File(context.applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath()).load(toFile().toPath())?.recipe?.takeIf { it.operations.isNotEmpty() } }.getOrNull()
         } else null
         return ImageInfo(
             attributes, bitmapOptions.outWidth, bitmapOptions.outHeight,
@@ -193,7 +193,7 @@ class ImageViewerAdapter(
             try {
                 BitmapRecipeRenderer.render(
                     source, recipe, ImageSize(source.width, source.height),
-                    lutResolver = LutStore(File(binding.root.context.noBackupFilesDir, "image-edit-luts"))
+                    lutResolver = LutStore(File(binding.root.context.applicationInfo.dataDir, "no_backup/image-edit-luts")) // noBackupFilesDir would touch the disk on the main thread
                 )
             } finally { source.recycle() }
         } } catch (e: CancellationException) {

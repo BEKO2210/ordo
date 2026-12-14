@@ -622,8 +622,9 @@ private fun ImageView.loadGalleryThumbnail(image: GalleryImage) {
         diskCacheKey(cacheKey)
         recipeThumbnail?.recipe?.takeIf { it.operations.isNotEmpty() }?.let { recipe ->
             transformations(RecipeThumbnailTransformation(recipe, recipeThumbnail.revision,
+                // The same folder as noBackupFilesDir, built as a path: that getter touches the disk on every bind.
                 me.zhanghai.android.files.editor.image.LutStore(
-                    java.io.File(imageContext.noBackupFilesDir, "image-edit-luts"))))
+                    java.io.File(imageContext.applicationInfo.dataDir, "no_backup/image-edit-luts"))))
             allowHardware(false)
         }
     }

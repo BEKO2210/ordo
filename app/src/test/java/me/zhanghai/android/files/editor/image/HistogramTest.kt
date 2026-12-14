@@ -43,13 +43,40 @@ class HistogramTest {
             val exposure = operations.filterIsInstance<ExposureOperation>().single()
             val tone = operations.filterIsInstance<ToneOperation>().single()
             val contrast = operations.filterIsInstance<ContrastOperation>().single()
-            assertTrue(exposure.ev in -1.5f..1.5f)
-            assertTrue(tone.highlights in -.2f .. .2f)
-            assertTrue(tone.shadows in -.2f .. .2f)
-            assertTrue(tone.whites in -.35f .. .35f)
-            assertTrue(tone.blacks in -.35f .. .35f)
-            assertTrue(contrast.factor in .9f..1.1f)
+            assertTrue(exposure.ev in -.61f .. .61f)
+            assertTrue(tone.highlights in -.13f .. .13f)
+            assertTrue(tone.shadows in -.13f .. .13f)
+            assertTrue(tone.whites in -.18f .. .18f)
+            assertTrue(tone.blacks in -.18f .. .18f)
+            assertTrue(contrast.factor in .95f..1.05f)
         }
+    }
+
+    // A well spread photo (every tone equally often) is left alone: the dead zones swallow the small offsets.
+    @Test fun evenlySpreadImageStaysUntouched() {
+        val operations = autoAdjust(histogramOf(IntArray(256 * 40) { greyColor(it % 256) }, 1))
+        assertEquals(0f, operations.filterIsInstance<ExposureOperation>().single().ev, .1f)
+        assertEquals(1f, operations.filterIsInstance<ContrastOperation>().single().factor, .001f)
+    }
+
+    // Snow: mostly near white with a few dark trees. The first Auto pulled this to -1.5 EV (grey snow); now at most -0.6.
+    @Test fun snowStaysBright() {
+        val snow = IntArray(10_000) { if (it % 10 == 0) greyColor(40) else greyColor(235) }
+        val snowEv = autoAdjust(histogramOf(snow, 1)).filterIsInstance<ExposureOperation>().single().ev
+        assertTrue(snowEv >= -.61f)
+    }
+
+    // Backlit portrait: 40 % sky near white, 40 % face in shadow. Auto must not darken the face further.
+    @Test fun backlitPortraitIsNotDarkened() {
+        val pixels = IntArray(10_000) { when (it % 5) { 0, 1 -> greyColor(245); 2 -> greyColor(128); else -> greyColor(60) } }
+        val ev = autoAdjust(histogramOf(pixels, 1)).filterIsInstance<ExposureOperation>().single().ev
+        assertTrue(ev >= 0f)
+    }
+
+    @Test fun deadZoneFadesIn() {
+        assertEquals(0f, deadZone(.1f, .2f), 0f)
+        assertEquals(.1f, deadZone(.3f, .2f), 1e-6f)
+        assertEquals(-.1f, deadZone(-.3f, .2f), 1e-6f)
     }
 
     private fun exposureForGrey(value: Int) = autoAdjust(
