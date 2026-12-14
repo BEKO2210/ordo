@@ -78,6 +78,11 @@ object Client {
         }
     }
 
+    /** Drops the client of [authority] with its session cookies, e.g. after its server was edited. */
+    fun disconnect(authority: Authority) {
+        synchronized(clients) { clients -= authority }
+    }
+
     @Throws(DavException::class)
     fun makeCollection(path: Path) {
         try {

@@ -134,6 +134,11 @@ object Client {
         }
     }
 
+    /** Closes the idle connections to [authority], e.g. after its server was edited or removed. */
+    fun disconnect(authority: Authority) {
+        synchronized(clientPool) { clientPool.remove(authority) }?.forEach { closeClient(it) }
+    }
+
     private fun closeClient(client: FTPClient) {
         try {
             client.logout()

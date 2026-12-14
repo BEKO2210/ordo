@@ -285,6 +285,11 @@ object Client {
         }
     }
 
+    /** Closes the connection to [authority], e.g. after its server was edited or removed. */
+    fun disconnect(authority: Authority) {
+        synchronized(clients) { clients.remove(authority) }?.let { closeOpened(it) }
+    }
+
     private fun closeOpened(opened: OpenedClient) {
         opened.sftp.closeSafe()
         try {
