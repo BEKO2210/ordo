@@ -220,6 +220,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#403 Picture editor: gentler Auto, every slider step visible, no disk reads on the main thread](https://github.com/BEKO2210/ordo/pull/403)
 - [\#402 Release review: editor drafts survive process death, safe export, PDF memory cap, vault key loss, restore rename notice](https://github.com/BEKO2210/ordo/pull/402)
 - [\#401 Side menu: Ordo Bilder, and a choice which built\-in apps it lists](https://github.com/BEKO2210/ordo/pull/401)
 - [\#400 Tablet layout: home grid, settings column, empty trash](https://github.com/BEKO2210/ordo/pull/400)
