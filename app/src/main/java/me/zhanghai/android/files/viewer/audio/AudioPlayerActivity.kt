@@ -562,12 +562,12 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     }
 
     /**
-     * Opened from the music icon: when the session holds nothing (the process was gone), the queue Ordo saved is
-     * put back, paused. A running session is left alone. With nothing left to resume the player closes and the
-     * library below it shows.
+     * Opened from the music icon, or back from Recents after Android ended the process (this screen restored, the
+     * new session empty): when the session holds nothing, the queue Ordo saved is put back, paused. A running
+     * session is left alone. With nothing left to resume the player closes and the library below it shows.
      */
     private fun resumeSavedQueue(player: MediaController) {
-        if (queueStarted || !intent.getBooleanExtra(EXTRA_RESUME, false)) return
+        if (!queueStarted && !intent.getBooleanExtra(EXTRA_RESUME, false)) return
         queueStarted = true
         if (player.mediaItemCount > 0) return
         val context = applicationContext
