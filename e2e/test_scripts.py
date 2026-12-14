@@ -28,6 +28,9 @@ def node(bounds, text="", desc="", clickable="true", enabled="true", pkg=PKG, ch
             f'clickable="{clickable}" enabled="{enabled}" bounds="{bounds}">{children}</node>')
 
 
+SCREEN = node("[0,0][1080,2424]", text="screen", clickable="false")
+
+
 def scan(xml, density=160):
     with tempfile.NamedTemporaryFile("w", suffix=".xml", delete=False) as f:
         f.write(xml)
@@ -42,14 +45,17 @@ class A11yScan(unittest.TestCase):
         self.assertEqual(1, sum(l.startswith("unlabelled") for l in scan(dump(node("[0,0][100,100]")))))
 
     def test_small_target_is_found(self):
-        self.assertTrue(any(l.startswith("small") for l in scan(dump(node("[0,0][40,40]", text="OK")))))
+        self.assertTrue(any(l.startswith("small") for l in scan(dump(SCREEN, node("[100,100][140,140]", text="OK")))))
 
     def test_short_wide_target_is_found(self):
-        self.assertTrue(any(l.startswith("small") for l in scan(dump(node("[0,0][300,40]", text="OK")))))
+        self.assertTrue(any(l.startswith("small") for l in scan(dump(SCREEN, node("[100,100][400,140]", text="OK")))))
+
+    def test_small_target_cut_off_at_the_screen_edge_is_not_found(self):
+        self.assertEqual([], scan(dump(SCREEN, node("[1067,529][1080,728]", text="OK"), node("[0,2400][500,2424]", text="OK"))))
 
     def test_density_scales_the_target(self):
-        self.assertEqual([], scan(dump(node("[0,0][96,96]", text="OK")), density=320))
-        self.assertTrue(scan(dump(node("[0,0][70,70]", text="OK")), density=320))
+        self.assertEqual([], scan(dump(SCREEN, node("[100,100][196,196]", text="OK")), density=320))
+        self.assertTrue(scan(dump(SCREEN, node("[100,100][170,170]", text="OK")), density=320))
 
     def test_clean_screen_is_quiet(self):
         child = node("[0,0][50,50]", text="Name", clickable="false")

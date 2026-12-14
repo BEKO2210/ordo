@@ -233,9 +233,11 @@ def scroll_inside(nodes, step):
 
 
 def crawl(name, setup):
+    t0 = time.time()
     setup()
     if not check_state(f"open {name}"):
         return
+    say("INFO", f"{name}: opened after {time.time() - t0:.0f} s")
     home = dump()
     home_sig = signature(home)
     seen = set()
@@ -284,6 +286,7 @@ def crawl(name, setup):
         if not scroll_inside(dump(), name):
             break
     say("PASS" if fails == 0 else "INFO", f"{name}: {pressed} controls pressed")
+    say("INFO", f"{name}: crawled in {time.time() - t0:.0f} s")
 
 
 def rotate_with(name, setup):
