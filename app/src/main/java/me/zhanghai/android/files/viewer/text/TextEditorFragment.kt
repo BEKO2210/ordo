@@ -58,6 +58,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private var isSettingText = false
 
+    /** Unsaved text kept over process death, shown instead of the file once it is read again. */
+    private var restoredText: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -112,6 +115,14 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (textEditSavedState != null) {
             binding.textEdit.onRestoreInstanceState(textEditSavedState)
         }
+        if (savedInstanceState != null) {
+            savedInstanceState.getString(STATE_ENCODING)
+                ?.let { viewModel.encoding.value = Charset.forName(it) }
+            // A changed text is still in the view model unless the process died.
+            if (!viewModel.isTextChanged.value) {
+                restoredText = savedInstanceState.getString(STATE_UNSAVED_TEXT)
+            }
+        }
         binding.textEdit.doAfterTextChanged {
             if (isSettingText) {
                 return@doAfterTextChanged
@@ -130,6 +141,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onSaveInstanceState(outState)
 
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
+        outState.putString(STATE_ENCODING, viewModel.encoding.value.name())
+        (restoredText ?: unsavedTextToKeep(
+            binding.textEdit.text.toString(), viewModel.isTextChanged.value
+        ))?.let { outState.putString(STATE_UNSAVED_TEXT, it) }
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -203,7 +218,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.errorText.fadeOutUnsafe()
                 binding.textEdit.fadeInUnsafe()
                 if (!viewModel.isTextChanged.value) {
-                    setText(state.data)
+                    val restored = restoredText
+                    restoredText = null
+                    setText(restored ?: state.data)
+                    if (restored != null) {
+                        viewModel.isTextChanged.value = true
+                    }
                 }
             }
             is DataState.Error -> {
@@ -322,6 +342,16 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
     }
 }
+
+private const val STATE_ENCODING = "encoding"
+private const val STATE_UNSAVED_TEXT = "unsaved_text"
+
+// A saved state is limited (about 1 MB for everything); a string takes 2 bytes per character.
+private const val MAX_KEPT_UNSAVED_TEXT_LENGTH = 100_000
+
+/** The changed text to keep over process death; null when unchanged or too large for the saved state. */
+internal fun unsavedTextToKeep(text: String, changed: Boolean): String? =
+    text.takeIf { changed && it.length <= MAX_KEPT_UNSAVED_TEXT_LENGTH }
 
 /**
  * Save writes only text that was read: while loading or after a failed read the field holds no file
