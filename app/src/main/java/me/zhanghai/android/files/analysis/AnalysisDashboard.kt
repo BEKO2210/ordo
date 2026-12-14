@@ -24,6 +24,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.doOnLayout
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
@@ -727,6 +728,19 @@ class AnalysisDashboard(
             contentDescription = months.zip(labels).joinToString { (m, l) -> "$l ${size(m.second)}" }
         }
         chart.invalidate()
+        // Twelve short month names do not fit a phone's width: keep every n-th, counted back from this month.
+        chart.doOnLayout {
+            chart.notifyDataSetChanged()
+            // The renderer's own paint: it holds the label size in pixels once the data is set.
+            val paint = chart.rendererXAxis.paintAxisLabels
+            val widest = labels.maxOfOrNull { paint.measureText(it) } ?: 0f
+            val slot = chart.viewPortHandler.contentWidth / months.size.coerceAtLeast(1)
+            val step = monthLabelStep(widest + paint.textSize / 2, slot)
+            chart.xAxis.valueFormatter = IndexAxisValueFormatter(
+                labels.mapIndexed { i, label -> if ((months.lastIndex - i) % step == 0) label else "" }
+            )
+            chart.invalidate()
+        }
         if (animate) chart.onFirstSight { chart.animateY(1000, Easing.EaseOutCubic) }
         // The average of the full months gives this month something to be compared with.
         binding.growthSubtitle.text = context.getString(R.string.analysis_growth_subtitle,
@@ -836,3 +850,7 @@ class AnalysisDashboard(
         }
     }
 }
+
+/** Every how many months a label is drawn so that labels of [labelWidth] (with their gap) never touch in [slotWidth]. */
+internal fun monthLabelStep(labelWidth: Float, slotWidth: Float): Int =
+    if (slotWidth <= 0f) 1 else kotlin.math.ceil(labelWidth / slotWidth).toInt().coerceAtLeast(1)
