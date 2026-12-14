@@ -353,8 +353,7 @@ check "it offers Edited and Original" eval 'ui has "Bearbeitet|Edited" && ui has
 back 1
 check "Back closes the question without a share sheet" eval 'on viewer.image.ImageViewerActivity && ! ui has "Welche Fassung teilen?|Share which version?"'
 check_or_abort "the PNG opens a third time" open_editor b.png image/png
-overflow
-check "the overflow offers Export a copy" ui wait "Als Kopie exportieren|Export a copy" 3
+check "the toolbar offers Export a copy beside Save" ui wait "Als Kopie exportieren|Export a copy" 3
 ui tap "Als Kopie exportieren|Export a copy" >/dev/null
 check "the export finishes with its dialog" ui wait "Kopie exportiert|Copy exported" 40
 ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
@@ -374,7 +373,7 @@ PY
 check "the copy is as large as the original and brighter" brighter
 a shell "rm -f '$DIR/b-bearbeitet.png'"
 check_or_abort "the JPEG opens in the editor for its copy" open_editor a.jpg image/jpeg
-overflow; ui tap "Als Kopie exportieren|Export a copy" >/dev/null
+ui tap "Als Kopie exportieren|Export a copy" >/dev/null
 check "the JPEG export finishes" ui wait "Kopie exportiert|Copy exported" 40
 ui tap "Öffnen|Open" >/dev/null; sleep 2
 check "Open shows the copy in the viewer" eval 'on viewer.image.ImageViewerActivity && ui wait "a-bearbeitet.jpg" 6'
