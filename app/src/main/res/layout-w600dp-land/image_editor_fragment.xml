@@ -39,8 +39,7 @@
                 android:layout_marginEnd="16dp" android:visibility="gone" />
             <HorizontalScrollView android:id="@+id/choiceScroll" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:scrollbars="none"
-                android:paddingStart="16dp" android:paddingEnd="16dp" android:clipToPadding="false"
-                android:requiresFadingEdge="horizontal" android:fadingEdgeLength="16dp">
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:clipToPadding="false">
                 <com.google.android.material.chip.ChipGroup android:id="@+id/choiceRow"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
                     app:singleLine="true" app:singleSelection="true" app:selectionRequired="true" />
@@ -84,8 +83,7 @@
             </LinearLayout>
             <HorizontalScrollView android:id="@+id/toolScroll" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:scrollbars="none" android:fillViewport="true"
-                android:paddingTop="8dp"
-                android:requiresFadingEdge="horizontal" android:fadingEdgeLength="16dp">
+                android:paddingTop="8dp">
                 <LinearLayout android:id="@+id/toolRow" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:orientation="horizontal"
                     android:paddingStart="8dp" android:paddingEnd="8dp" />

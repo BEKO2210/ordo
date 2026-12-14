@@ -282,8 +282,6 @@ class ImageEditorFragment : Fragment() {
         if (side) {
             val rail = toolRail ?: ScrollView(requireContext()).apply {
                 isVerticalScrollBarEnabled = false
-                isVerticalFadingEdgeEnabled = true
-                setFadingEdgeLength(dp(16))
                 setBackgroundResource(R.drawable.image_editor_panel_background_side)
                 contentDescription = getString(R.string.image_editor_tools)
             }.also { toolRail = it }
@@ -658,8 +656,6 @@ class ImageEditorFragment : Fragment() {
             panel.addView(HorizontalScrollView(requireContext()).apply {
                 isHorizontalScrollBarEnabled = false
                 clipToPadding = false
-                isHorizontalFadingEdgeEnabled = true
-                setFadingEdgeLength(dp(16))
                 addView(adjustmentRow)
             }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
         }
@@ -984,9 +980,6 @@ class ImageEditorFragment : Fragment() {
             id = R.id.looksScroll
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
-            // Four tiles can fill a phone exactly; the fade shows that Import waits further right.
-            isHorizontalFadingEdgeEnabled = true
-            setFadingEdgeLength(dp(16))
         }
         // Beside the picture the tiles wrap into a grid, like a desktop editor's preset panel.
         val row: ViewGroup = if (isSidePanel) {
@@ -1105,8 +1098,6 @@ class ImageEditorFragment : Fragment() {
         } else {
             row.addView(HorizontalScrollView(requireContext()).apply {
                 isHorizontalScrollBarEnabled = false
-                isHorizontalFadingEdgeEnabled = true
-                setFadingEdgeLength(dp(16))
                 addView(aspects)
             }, LinearLayout.LayoutParams(0, dp(56), 1f))
         }
