@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.0.8"><img alt="Version 1.0.8" src="https://img.shields.io/badge/Version-1.0.8-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.0"><img alt="Version 1.1.0" src="https://img.shields.io/badge/Version-1.1.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,17 +37,18 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.0.8**
-> - Startseite: Kacheln, die du nicht brauchst, lassen sich in den Einstellungen ausblenden
-> - Papierkorb: Videos zeigen Vorschaubilder
-> - Archive: Dateien kommen vollständig ins Archiv
-> - KI-Befehle: „das neueste“ und Suchwörter werden zuverlässiger erkannt
+> **Neu in 1.1.0 – Ordo Bilder**
+> - Galerie mit Zeitleiste, Alben und Suche
+> - Bildeditor: Licht, Farbe, Kurven, HSL, Looks, Bereiche mit Verlauf und Pinsel, Heilen, Zuschnitt – jede Bearbeitung bleibt umkehrbar
+> - Histogramm mit Warnung bei ausgefressenen Stellen, sanftes Auto, Vorher/Nachher
+> - HEIC, AVIF, JPEG XL, Ultra HDR und RAW
+> - Ordo Bilder als eigene App und im Seitenmenü; Tablets mit Seitenpanel und ruhigerer Startseite
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.0.8 · [Release v1.0.8](https://github.com/BEKO2210/ordo/releases/tag/v1.0.8) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.1.0 · [Release v1.1.0](https://github.com/BEKO2210/ordo/releases/tag/v1.1.0) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
