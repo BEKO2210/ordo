@@ -1067,6 +1067,7 @@
     <string name="analysis_selection_format">%1$d selected · %2$s</string>
     <string name="analysis_delete">Delete</string>
     <string name="analysis_select_all_but_newest">Select all but newest</string>
+    <string name="analysis_scan_failed">Analysis stopped: the storage is no longer readable.</string>
     <string name="analysis_choose_storage">Choose storage</string>
     <string name="analysis_rescan">Scan again</string>
     <plurals name="analysis_trash_message_format">

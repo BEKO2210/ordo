@@ -935,6 +935,7 @@
     <string name="analysis_selection_format">%1$d ausgewählt · %2$s</string>
     <string name="analysis_delete">Löschen</string>
     <string name="analysis_select_all_but_newest">Alle außer der neuesten auswählen</string>
+    <string name="analysis_scan_failed">Analyse abgebrochen: Der Speicher ist nicht mehr lesbar.</string>
     <string name="analysis_choose_storage">Speicher wählen</string>
     <string name="analysis_rescan">Neu analysieren</string>
     <plurals name="analysis_trash_message_format">

@@ -112,6 +112,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun reload() = auto.reloadNow()
 
+    /** Storage access was revoked: drop the numbers and recent files of the last load, also the cached ones. */
+    fun clear() {
+        defaultSharedPreferences.edit { remove(NUMBERS_KEY) }
+        val empty = HomeState(isLoading = false)
+        if (_state.value != empty) _state.value = empty
+    }
+
     private suspend fun load() {
         val generation = recentDeletes.generation
         // Device tests count reloads in the log; release builds stay quiet.

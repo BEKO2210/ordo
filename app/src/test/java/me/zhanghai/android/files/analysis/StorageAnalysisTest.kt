@@ -224,4 +224,25 @@ class StorageAnalysisTest {
         assertEquals(listOf("/r/Pictures/.thumbnails/.thumbdata3", "/r/Movies/.Thumbnails/b.jpg",
             "/r/DCIM/.thumbnails/a.jpg"), StorageAnalysis.thumbnailFiles("/r", files).map { it.path })
     }
+
+    @Test(timeout = 10_000)
+    fun scan_cancelledInFlatFolder_stopsReadingFiles() {
+        val dir = Files.createTempDirectory("flat").toFile()
+        try {
+            repeat(50) { File(dir, "f$it").writeText("x") }
+            var checks = 0
+            val files = StorageAnalysis.scan(dir, { ++checks > 5 }) {}
+            assertTrue("read ${files.size} files after cancel", files.size < 10)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test(timeout = 10_000)
+    fun isReadable_falseOnceRootIsGone() {
+        val dir = Files.createTempDirectory("root").toFile()
+        assertTrue(StorageAnalysis.isReadable(dir))
+        dir.deleteRecursively()
+        assertFalse(StorageAnalysis.isReadable(dir))
+    }
 }
