@@ -201,6 +201,9 @@ class AudioPlaybackService : MediaSessionService() {
 
         // Paused (after its fade), stopped, ended or waiting after a seek: nothing is heard, the effects may switch.
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            // Playing again by any means ends the pause for unplugged headphones: a later Bluetooth connection must
+            // not start music the user paused by hand meanwhile.
+            if (isPlaying) pausedForDisconnectedHeadphones = false
             soundEffects.setAudible(isPlaying)
             // Ordo's video player may have set the mixer for a film meanwhile; take it back for this song.
             // Paused, Ordo Video gets a normal mixer.
@@ -299,7 +302,9 @@ class AudioPlaybackService : MediaSessionService() {
             player.setWakeMode(
                 if (mediaItem?.localConfiguration?.uri?.scheme == "file") C.WAKE_MODE_LOCAL else C.WAKE_MODE_NETWORK
             )
-            if (sleepAtEndOfTrack && reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
+            // Repeat-one starts the same song again (REASON_REPEAT) and never ends: that is the end of the track too.
+            if (sleepAtEndOfTrack && (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO ||
+                    reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)) {
                 player.pause()
                 cancelSleepTimer()
             }

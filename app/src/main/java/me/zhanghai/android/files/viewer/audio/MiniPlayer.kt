@@ -184,11 +184,11 @@ class MiniPlayer(
      * hides now and lets go of its controller when the service has answered.
      */
     private fun close() {
-        val current = controller
+        // Still connecting after a return to the screen: hiding now would leave the music playing with no bar.
+        val current = controller ?: return
         closing = true
         hide()
         onChanged(null)
-        if (current == null) return
         val done = current.sendCustomCommand(AudioPlayerCommands.CLOSE, Bundle.EMPTY)
         done.addListener({ if (controller === current) release() }, ContextCompat.getMainExecutor(context))
     }
