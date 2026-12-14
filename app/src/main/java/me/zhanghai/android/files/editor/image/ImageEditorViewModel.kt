@@ -317,6 +317,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 mutableUiState.value = mutableUiState.value.copy(exportProgress = null)
             } catch (_: Exception) {
                 mutableUiState.value = mutableUiState.value.copy(exportProgress = null, error = true)
+            } catch (_: OutOfMemoryError) {
+                // A picture too large for this device's memory says so instead of closing the app.
+                mutableUiState.value = mutableUiState.value.copy(exportProgress = null, error = true)
             }
         }
     }

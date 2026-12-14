@@ -63,6 +63,18 @@ class RecipeCopyPasteTest {
         assertEquals("cannot read", result.failed.single().message)
     }
 
+    @Test
+    fun aPictureTooLargeForMemoryFailsAloneAndTheBatchGoesOn() {
+        val store = RecipeBatchStore<String> { target ->
+            if (target == "huge") throw OutOfMemoryError("too large") else true
+        }
+
+        val result = applyRecipeBatch(listOf("huge", "picture"), store)
+
+        assertEquals(1, result.done)
+        assertEquals("huge", result.failed.single().target)
+    }
+
     private class FakePreferences : RecipeClipboardPreferences {
         private var value: String? = null
 

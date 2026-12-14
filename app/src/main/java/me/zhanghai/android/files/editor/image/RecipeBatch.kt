@@ -37,6 +37,9 @@ fun <T> applyRecipeBatch(
             throw e
         } catch (e: Exception) {
             failures += RecipeBatchFailure(target, e.message ?: e.javaClass.simpleName)
+        } catch (e: OutOfMemoryError) {
+            // A huge picture fails on its own; the other pictures still get the settings.
+            failures += RecipeBatchFailure(target, e.message ?: e.javaClass.simpleName)
         }
         onProgress(index + 1, targets.size)
     }
