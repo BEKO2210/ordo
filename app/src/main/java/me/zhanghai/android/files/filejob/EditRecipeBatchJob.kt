@@ -21,7 +21,8 @@ import me.zhanghai.android.files.editor.image.ImageExportFormat
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.RecipeBatchStore
 import me.zhanghai.android.files.editor.image.applyRecipeBatch
-import me.zhanghai.android.files.editor.image.forPaste
+import me.zhanghai.android.files.editor.image.ImageSize
+import me.zhanghai.android.files.editor.image.pasteOnto
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.compat.mainExecutorCompat
 import java.util.concurrent.CancellationException
@@ -35,7 +36,6 @@ class EditRecipeBatchJob(
     private val exportCopies: Boolean
 ) : FileJob() {
     override fun run() {
-        val pasteRecipe = recipe.forPaste(includeCropAndRotation)
         val privateDirectory = File(service.noBackupFilesDir, "image-edit-recipes").toPath()
         val store = EditRecipeStore(privateDirectory)
         var lastNotificationTime = android.os.SystemClock.elapsedRealtime()
@@ -58,7 +58,7 @@ class EditRecipeBatchJob(
             applyRecipeBatch(
                 targets,
                 RecipeBatchStore { target ->
-                    applyToTarget(target, pasteRecipe, store) { fraction ->
+                    applyToTarget(target, store) { fraction ->
                         postProgress(completed, targets.size, fraction)
                     }
                 },
@@ -80,7 +80,6 @@ class EditRecipeBatchJob(
 
     private fun applyToTarget(
         target: RecipeBatchTarget,
-        recipe: EditRecipe,
         store: EditRecipeStore,
         onExportProgress: (Float) -> Unit
     ): Boolean {
@@ -92,7 +91,15 @@ class EditRecipeBatchJob(
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0 || bounds.outMimeType !in SUPPORTED_IMAGE_MIME_TYPES) {
             return false
         }
-        store.save(file.toPath(), recipe)
+        // The picture's own crop, rotation, heal and the steps the paste does not carry stay.
+        val own = try {
+            store.load(file.toPath())?.recipe
+        } catch (e: Exception) {
+            // Never replace a recipe this version cannot read (a newer app's, or damaged).
+            throw IOException(getString(R.string.image_recipe_saved_unreadable), e)
+        } ?: EditRecipe(emptyList())
+        val merged = recipe.pasteOnto(own, includeCropAndRotation, ImageSize(bounds.outWidth, bounds.outHeight))
+        store.save(file.toPath(), merged)
         if (exportCopies) {
             val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path)) {
                 getString(R.string.image_recipe_decode_error)
@@ -102,7 +109,7 @@ class EditRecipeBatchJob(
             val output = me.zhanghai.android.files.editor.image.freeExportFile(file.parentFile!!, file.nameWithoutExtension, extension)
             try {
                 BitmapRecipeRenderer.export(
-                    bitmap, recipe, file, output, format,
+                    bitmap, merged, file, output, format,
                     shouldCancel = { Thread.currentThread().isInterrupted },
                     onProgress = onExportProgress,
                     // A pasted look must reach the exported copy too.

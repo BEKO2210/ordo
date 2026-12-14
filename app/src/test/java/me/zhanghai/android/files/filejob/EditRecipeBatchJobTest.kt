@@ -9,7 +9,9 @@ import android.util.Base64
 import java.io.File
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ContrastOperation
 import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.editor.image.FlipOperation
 import me.zhanghai.android.files.editor.image.RotateOperation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -56,6 +58,29 @@ class EditRecipeBatchJobTest : FileJobTestBase() {
         EditRecipeBatchJob(listOf(RecipeBatchTarget("b.png", picture)), recipe, true, false).runJobOk()
 
         assertEquals(recipe.operations, store().load(picture.toPath())!!.recipe.operations)
+    }
+
+    @Test
+    fun pasteKeepsThePicturesOwnGeometryAndSteps() {
+        val picture = png("own.png")
+        store().save(picture.toPath(), EditRecipe(listOf(FlipOperation(horizontal = true), ContrastOperation(1.2f))))
+
+        EditRecipeBatchJob(listOf(RecipeBatchTarget("own.png", picture)), recipe, false, false).runJobOk()
+
+        assertEquals(
+            listOf(FlipOperation(horizontal = true), ContrastOperation(1.2f), ExposureOperation(1f)),
+            store().load(picture.toPath())!!.recipe.operations
+        )
+    }
+
+    @Test
+    fun anUnreadableSavedEditIsNeverReplaced() {
+        val picture = png("newer.png")
+        val sidecar = File(folder.root, "newer.png.ordo-edit.json").apply { writeText("{\"version\":2,\"operations\":[]}") }
+
+        EditRecipeBatchJob(listOf(RecipeBatchTarget("newer.png", picture)), recipe, false, false).runJobOk()
+
+        assertEquals("{\"version\":2,\"operations\":[]}", sidecar.readText())
     }
 
     @Test

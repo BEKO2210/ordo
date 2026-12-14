@@ -68,6 +68,7 @@
     <string name="image_recipe_batch_result_summary">%1$d fertig, %2$d übersprungen, %3$d fehlgeschlagen</string>
     <string name="image_recipe_read_error">Bild kann nicht gelesen werden</string>
     <string name="image_recipe_decode_error">Bild kann nicht geöffnet werden</string>
+    <string name="image_recipe_saved_unreadable">Die gespeicherte Bearbeitung ist nicht lesbar</string>
     <string name="image_editor_brush_point_budget_reached">Mehr Pinselstriche sind hier nicht möglich.</string>
     <string name="image_editor_highlights">Lichter</string>
     <string name="image_editor_shadows">Schatten</string>

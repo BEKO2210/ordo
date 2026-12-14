@@ -69,6 +69,7 @@
     <string name="image_recipe_batch_result_summary">%1$d done, %2$d skipped, %3$d failed</string>
     <string name="image_recipe_read_error">Picture cannot be read</string>
     <string name="image_recipe_decode_error">Picture cannot be opened</string>
+    <string name="image_recipe_saved_unreadable">The saved edit cannot be read</string>
     <string name="image_editor_highlights">Highlights</string>
     <string name="image_editor_shadows">Shadows</string>
     <string name="image_editor_whites">Whites</string>
