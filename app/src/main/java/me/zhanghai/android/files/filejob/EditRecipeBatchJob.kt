@@ -10,6 +10,7 @@ import android.graphics.BitmapFactory
 import android.os.Environment
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.IOException
 import me.zhanghai.android.files.R
@@ -103,7 +104,10 @@ class EditRecipeBatchJob(
             // Never replace a recipe this version cannot read (a newer app's, or damaged).
             throw IOException(getString(R.string.image_recipe_saved_unreadable), e)
         } ?: EditRecipe(emptyList())
-        val merged = recipe.pasteOnto(own, includeCropAndRotation, ImageSize(bounds.outWidth, bounds.outHeight))
+        // Recipes work on the upright picture, as the editor shows it.
+        val turned = runCatching { ExifInterface(file).rotationDegrees % 180 != 0 }.getOrDefault(false)
+        val size = if (turned) ImageSize(bounds.outHeight, bounds.outWidth) else ImageSize(bounds.outWidth, bounds.outHeight)
+        val merged = recipe.pasteOnto(own, includeCropAndRotation, size)
         store.save(file.toPath(), merged)
         if (exportCopies) {
             try {
