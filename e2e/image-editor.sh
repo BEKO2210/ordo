@@ -191,6 +191,15 @@ sleep 4
 check "and lifting it shows the edit again" ui see "Bearbeitet|Edited" preview
 save_and_leave
 check_or_abort "Save closes the editor and returns to the viewer" on viewer.image.ImageViewerActivity
+# A tap on the edited picture toggles the bars and keeps the edit (it used to fall back to the original for good).
+tap_edit() {
+    local x1 y1 x2 y2
+    read -r x1 y1 x2 y2 < <(ui bounds editedImage | head -1)
+    [ -n "${y2:-}" ] || return 1
+    a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 1.5
+}
+check "the viewer shows the edit with its chip" ui wait "Bearbeitet|Edited" 10
+check "a tap on the edited picture keeps the edit" eval 'tap_edit && tap_edit && ui has "Bearbeitet|Edited"'
 for op in exposure contrast tone levels white_balance vibrance_saturation vignette grain sharpen curves hsl heal; do
     check "the recipe holds $op" in_recipe a.jpg "\"type\":\"$op\""
 done

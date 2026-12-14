@@ -62,6 +62,7 @@ class ValueRulerView @JvmOverloads constructor(
     private var downX = 0f
     private var downY = 0f
     private var lastX = 0f
+    private var dragOrigin = 0f
     private var active = false
     private var releasedToParent = false
     private var lastTap = 0L
@@ -145,23 +146,19 @@ class ValueRulerView @JvmOverloads constructor(
                         active = true
                         // Count from the touch-down point, so a quick flick with few move events still moves the scale.
                         lastX = downX
+                        dragOrigin = value
                         parent.requestDisallowInterceptTouchEvent(true)
                         performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
                     }
                 }
                 if (active) {
                     val pixelsPerStep = 12f * resources.displayMetrics.density
-                    val deltaSteps = ((lastX - along(event)) / pixelsPerStep).roundToInt()
-                    if (deltaSteps != 0) {
-                        val old = value
-                        value += deltaSteps * step
-                        // Keep the fraction of a step that has not been consumed; snapping lastX to the finger
-                        // would make slow drags run up to twice as fast as the finger.
-                        lastX -= deltaSteps * pixelsPerStep
-                        if (old != value) {
-                            performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-                            onValueChanged?.invoke(value, false)
-                        }
+                    // The scale follows the finger tick by tick, the value lands on every fifth tick; −/+ step by one.
+                    val old = value
+                    value = dragValue(dragOrigin, (lastX - along(event)) / pixelsPerStep, step)
+                    if (old != value) {
+                        performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                        onValueChanged?.invoke(value, false)
                     }
                 }
                 return active
@@ -222,3 +219,11 @@ class ValueRulerView @JvmOverloads constructor(
         stateDescription = valueLabel(value)
     }
 }
+
+/** A drag of [steps] (fractional) from [origin]: the nearest multiple of [DRAG_SNAP_STEPS] steps. */
+internal fun dragValue(origin: Float, steps: Float, step: Float): Float {
+    val snap = step * DRAG_SNAP_STEPS
+    return ((origin + steps * step) / snap).roundToInt() * snap
+}
+
+internal const val DRAG_SNAP_STEPS = 5
