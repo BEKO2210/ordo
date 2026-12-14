@@ -111,7 +111,7 @@ private fun InputStream.readCubeBytes(): ByteArray {
         val count = read(buffer)
         if (count < 0) break
         total += count
-        require(total <= MAX_CUBE_FILE_BYTES) { ".cube file is larger than 4 MiB" }
+        require(total <= MAX_CUBE_FILE_BYTES) { ".cube file is larger than 12 MiB" }
         output.write(buffer, 0, count)
     }
     return output.toByteArray()

@@ -9,6 +9,7 @@ import java.io.ByteArrayInputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CubeLutTest {
@@ -93,8 +94,24 @@ class CubeLutTest {
         }
     }
 
+    @Test(timeout = 60_000)
+    fun aFullSize65CubeWithSixDecimalsIsAccepted() {
+        val text = StringBuilder("LUT_3D_SIZE 65\n")
+        for (b in 0 until 65) for (g in 0 until 65) for (r in 0 until 65) {
+            text.append(String.format(java.util.Locale.ROOT, "%.6f %.6f %.6f\n", r / 64f, g / 64f, b / 64f))
+        }
+        val bytes = text.toString().toByteArray()
+        assertTrue(bytes.size > 4 * 1024 * 1024)
+
+        val lut = CubeLutParser.parse(ByteArrayInputStream(bytes))
+
+        val result = FloatArray(3)
+        lut.sample(.25f, .5f, .75f, result)
+        assertArrayEquals(floatArrayOf(.25f, .5f, .75f), result, 0.00001f)
+    }
+
     @Test
-    fun fileLargerThanFourMiBIsRejectedWhileReading() {
+    fun fileLargerThanTheLimitIsRejectedWhileReading() {
         val bytes = ByteArray(MAX_CUBE_FILE_BYTES + 1) { ' '.code.toByte() }
         assertThrows(IllegalArgumentException::class.java) {
             CubeLutParser.parse(ByteArrayInputStream(bytes))
