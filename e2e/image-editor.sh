@@ -181,13 +181,13 @@ hold_picture() {
     read -r x1 y1 x2 y2 < <(ui bounds preview | head -1)
     [ -n "${y2:-}" ] || return 1
     guard
-    # A finger held 3 s in the background; the screen is read while it is down.
-    ( a shell input swipe $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) 3000 & )
+    # A finger held 6 s in the background; the screen is read while it is down (a dump alone takes 2.5 s on the A15).
+    ( a shell input swipe $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) 6000 & )
     sleep 1.5
     ui has "Original" preview
 }
 check "a finger held on the picture shows the original" hold_picture
-sleep 2.5
+sleep 4
 check "and lifting it shows the edit again" ui see "Bearbeitet|Edited" preview
 save_and_leave
 check_or_abort "Save closes the editor and returns to the viewer" on viewer.image.ImageViewerActivity
