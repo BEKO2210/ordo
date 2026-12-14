@@ -51,6 +51,7 @@ import androidx.media3.session.SessionCommands
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.cast.CastManager
+import me.zhanghai.android.files.player.cast.CastPlayer
 import me.zhanghai.android.files.player.headphones.HeadphoneOutput
 import me.zhanghai.android.files.player.output.HiResOutput
 import me.zhanghai.android.files.player.output.OutputPlan
@@ -147,16 +148,18 @@ class AudioPlaybackService : MediaSessionService() {
     }
     private val sleepTimer = object : Runnable {
         override fun run() {
-            if (!::player.isInitialized) return
+            if (!::mediaSession.isInitialized) return
+            // The session's player: while casting that is the TV (CastManager), and the phone's is paused already.
+            val heard = mediaSession.player
             val deadline = sleepDeadlineElapsedMs
             sleepVolume = when {
                 deadline != null -> SleepTimerSchedule.volume(deadline, SystemClock.elapsedRealtime())
-                sleepAtEndOfTrack -> SleepTimerSchedule.endOfTrackVolume(player.duration, player.currentPosition)
+                sleepAtEndOfTrack -> SleepTimerSchedule.endOfTrackVolume(heard.duration, heard.currentPosition)
                 else -> 1f
             }
             updatePlayerVolume()
             if (sleepVolume <= 0f) {
-                player.pause()
+                heard.pause()
                 cancelSleepTimer()
             } else if (deadline != null || sleepAtEndOfTrack) {
                 handler.postDelayed(this, SLEEP_UPDATE_INTERVAL_MS)
@@ -448,6 +451,21 @@ class AudioPlaybackService : MediaSessionService() {
             )
             .build()
         CastManager.attach(this, mediaSession)
+        CastManager.addListener(castPhaseListener)
+    }
+
+    // "End of track" while casting: the TV's songs move on in the cast player, which playerListener never hears.
+    private val castSleepListener = object : Player.Listener {
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (sleepAtEndOfTrack && (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO ||
+                    reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)) {
+                mediaSession.player.pause()
+                cancelSleepTimer()
+            }
+        }
+    }
+    private val castPhaseListener: () -> Unit = {
+        mediaSession.player.takeIf { it is CastPlayer }?.addListener(castSleepListener)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession =
@@ -461,6 +479,7 @@ class AudioPlaybackService : MediaSessionService() {
     override fun onDestroy() {
         hasItemData.value = false
         // Ends casting first, so the session holds the local player again when it is released.
+        CastManager.removeListener(castPhaseListener)
         CastManager.detach()
         if (::hiRes.isInitialized) hiRes.onChanged = null
         handler.removeCallbacksAndMessages(null)
