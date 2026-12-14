@@ -229,6 +229,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#408 Release package name and app label back to Ordo](https://github.com/BEKO2210/ordo/pull/408)
 - [\#407 Ordo 1\.1\.0 – Ordo Bilder: version and release notes](https://github.com/BEKO2210/ordo/pull/407)
 - [\#406 e2e: device tests for every remaining button and option](https://github.com/BEKO2210/ordo/pull/406)
 - [\#404 Video settings: no crash when left during the folder scan](https://github.com/BEKO2210/ordo/pull/404)
