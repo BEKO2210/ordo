@@ -15,6 +15,7 @@ import androidx.lifecycle.viewModelScope
 import coil.Coil
 import coil.request.ImageRequest
 import coil.request.SuccessResult
+import coil.size.Precision
 import coil.size.Scale
 import me.zhanghai.android.files.coil.probeFallbackImageFormat
 import java.io.File
@@ -452,18 +453,23 @@ private suspend fun ImageEditorViewModel.decodeOriented(file: File, maxEdge: Int
 
 /** Decodes through the shared Coil loader, so HEIC, AVIF and JPEG XL use the same fallback decoders everywhere. */
 internal suspend fun decodePictureOriented(application: android.content.Context, file: File, maxEdge: Int?): Bitmap {
-    val request = ImageRequest.Builder(application)
+    val result = Coil.imageLoader(application).execute(pictureDecodeRequest(application, file, maxEdge))
+    require(result is SuccessResult) { "Picture decode failed" }
+    return result.drawable.toBitmap(config = Bitmap.Config.ARGB_8888)
+}
+
+internal fun pictureDecodeRequest(application: android.content.Context, file: File, maxEdge: Int?): ImageRequest =
+    ImageRequest.Builder(application)
         .data(file)
         .size(if (maxEdge == null) coil.size.Size.ORIGINAL else coil.size.Size(maxEdge, maxEdge))
         .scale(Scale.FIT)
+        // maxEdge is a cap: an explicit size would otherwise make Coil upscale a small picture to it, and every
+        // render step after the decode would pay for the invented pixels (800 × 600 became 2048 × 1536 in the viewer).
+        .precision(Precision.INEXACT)
         .allowHardware(false)
         // Callers recycle the result: it must never be the instance in Coil's memory cache.
         .memoryCachePolicy(coil.request.CachePolicy.DISABLED)
         .build()
-    val result = Coil.imageLoader(application).execute(request)
-    require(result is SuccessResult) { "Picture decode failed" }
-    return result.drawable.toBitmap(config = Bitmap.Config.ARGB_8888)
-}
 
 private fun fitInside(width: Int, height: Int, edge: Int): Pair<Int, Int> {
     val scale = minOf(1f, edge.toFloat() / maxOf(width, height))

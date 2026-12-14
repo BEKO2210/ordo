@@ -219,19 +219,22 @@ data class LutOperation(val lutId: String, val strength: Float) : EditOperation 
     override fun apply(input: PixelBuffer) = input.copy(pixels = input.pixels.copyOf())
 }
 
-private fun rgbToHsl(r: Float, g: Float, b: Float): FloatArray {
+// The renderer passes [out] so a picture's millions of pixels allocate nothing; Android has no escape analysis.
+private fun rgbToHsl(r: Float, g: Float, b: Float, out: FloatArray = FloatArray(3)): FloatArray {
     val max = max(r, max(g, b)); val min = min(r, min(g, b)); val lightness = (max + min) / 2f
-    if (max == min) return floatArrayOf(0f, 0f, lightness)
+    if (max == min) { out[0] = 0f; out[1] = 0f; out[2] = lightness; return out }
     val difference = max - min
     val saturation = difference / (1f - abs(2f * lightness - 1f))
     val hue = when (max) { r -> 60f * (((g - b) / difference) % 6f); g -> 60f * ((b - r) / difference + 2f); else -> 60f * ((r - g) / difference + 4f) }
-    return floatArrayOf((hue + 360f) % 360f, saturation, lightness)
+    out[0] = (hue + 360f) % 360f; out[1] = saturation; out[2] = lightness
+    return out
 }
 
-private fun hslToRgb(h: Float, s: Float, l: Float): FloatArray {
+private fun hslToRgb(h: Float, s: Float, l: Float, out: FloatArray = FloatArray(3)): FloatArray {
     val chroma = (1f - abs(2f * l - 1f)) * s; val x = chroma * (1f - abs((h / 60f) % 2f - 1f)); val m = l - chroma / 2f
-    val rgb = when (floor(h / 60f).toInt() % 6) { 0 -> floatArrayOf(chroma, x, 0f); 1 -> floatArrayOf(x, chroma, 0f); 2 -> floatArrayOf(0f, chroma, x); 3 -> floatArrayOf(0f, x, chroma); 4 -> floatArrayOf(x, 0f, chroma); else -> floatArrayOf(chroma, 0f, x) }
-    return floatArrayOf(rgb[0] + m, rgb[1] + m, rgb[2] + m)
+    when (floor(h / 60f).toInt() % 6) { 0 -> { out[0] = chroma; out[1] = x; out[2] = 0f }; 1 -> { out[0] = x; out[1] = chroma; out[2] = 0f }; 2 -> { out[0] = 0f; out[1] = chroma; out[2] = x }; 3 -> { out[0] = 0f; out[1] = x; out[2] = chroma }; 4 -> { out[0] = x; out[1] = 0f; out[2] = chroma }; else -> { out[0] = chroma; out[1] = 0f; out[2] = x } }
+    for (channel in 0..2) out[channel] += m
+    return out
 }
 
 data class UnknownOperation(val operationType: String, val canonicalJson: String) : EditOperation {
@@ -364,6 +367,40 @@ internal fun EditOperation.preparePixelOperation(
                 val gain = multiplier[luminance]
                 val lift = offset[luminance]
                 for (channel in 0..2) destination[channel] = source[channel] * gain + lift
+            }
+        }
+    }
+    // Same arithmetic as apply(), without its per-pixel buffers: these two dominated the viewer's render.
+    is HslOperation -> {
+        val identity = ranges.all { it == HslAdjustment() }
+        val hues = FloatArray(8) { ranges[it].hueDegrees }
+        val saturations = FloatArray(8) { ranges[it].saturation }
+        val lightnesses = FloatArray(8) { ranges[it].lightness }
+        val hsl = FloatArray(3)
+        PreparedPixelOperation { source, destination ->
+            source.copyInto(destination)
+            if (!identity) {
+                rgbToHsl(linearToSrgb(source[0]), linearToSrgb(source[1]), linearToSrgb(source[2]), hsl)
+                var hueShift = 0f; var saturation = 0f; var lightness = 0f
+                for (index in 0 until 8) {
+                    val distance = abs(((hsl[0] - index * 45f + 540f) % 360f) - 180f)
+                    val weight = (1f - distance / 45f).coerceAtLeast(0f)
+                    hueShift += hues[index] * weight; saturation += saturations[index] * weight; lightness += lightnesses[index] * weight
+                }
+                hslToRgb((hsl[0] + hueShift + 360f) % 360f, (hsl[1] + saturation).coerceIn(0f, 1f), (hsl[2] + lightness).coerceIn(0f, 1f), hsl)
+                for (channel in 0..2) destination[channel] = srgbToLinear(hsl[channel])
+            }
+        }
+    }
+    is VibranceSaturationOperation -> {
+        val hsl = FloatArray(3)
+        PreparedPixelOperation { source, destination ->
+            source.copyInto(destination)
+            if (vibrance != 0f || saturation != 0f) {
+                rgbToHsl(linearToSrgb(source[0]), linearToSrgb(source[1]), linearToSrgb(source[2]), hsl)
+                hsl[1] = (hsl[1] * (1f + saturation + vibrance * (1f - hsl[1]))).coerceIn(0f, 1f)
+                hslToRgb(hsl[0], hsl[1], hsl[2], hsl)
+                for (channel in 0..2) destination[channel] = srgbToLinear(hsl[channel])
             }
         }
     }
