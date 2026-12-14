@@ -191,9 +191,10 @@ internal object LinuxCopyMove {
                         e2.addSuppressed(e.toFileSystemException(target.toString()))
                         throw e2.toFileSystemException(target.toString())
                     }
+                } else {
+                    e.maybeThrowInvalidFileNameException(target.toString())
+                    throw e.toFileSystemException(target.toString())
                 }
-                e.maybeThrowInvalidFileNameException(target.toString())
-                throw e.toFileSystemException(target.toString())
             }
             copyOptions.progressListener?.invoke(sourceStat.st_size)
         } else {
@@ -237,7 +238,7 @@ internal object LinuxCopyMove {
                 if (!(copyOptions.copyAttributes || xattrName.startsWith(XATTR_NAME_PREFIX_USER))) {
                     continue
                 }
-                val xattrValue = Syscall.lgetxattr(target, xattrName)
+                val xattrValue = Syscall.lgetxattr(source, xattrName)
                 Syscall.lsetxattr(target, xattrName, xattrValue, 0)
             }
         } catch (e: SyscallException) {

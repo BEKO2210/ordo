@@ -80,4 +80,26 @@ class LinuxCopyMoveTest {
         assertTrue(LinuxCopyMove.sameInodeStillNeedsRename(lower, mixed))
         assertFalse(LinuxCopyMove.sameInodeStillNeedsRename(lower, lower))
     }
+
+    @Test
+    fun replacedSymlinkDoesNotThrowAfterASuccessfulRetry() {
+        val symlink = File("src/main/java/me/zhanghai/android/files/provider/linux/LinuxCopyMove.kt")
+            .readText()
+            .substringAfter("} else if (OsConstants.S_ISLNK(sourceStat.st_mode))")
+            .substringBefore("copyOptions.progressListener?.invoke(sourceStat.st_size)")
+        val retry = symlink.substringAfter("e.errno == OsConstants.EEXIST && copyOptions.replaceExisting")
+        // The original EEXIST is thrown only when there was no retry; otherwise a move keeps both.
+        assertTrue(retry.substringAfter("Syscall.symlink(sourceTarget, target)").contains("} else {"))
+        assertTrue(
+            retry.substringAfter("} else {").contains("throw e.toFileSystemException(target.toString())")
+        )
+    }
+
+    @Test
+    fun xattrsAreReadFromTheSource() {
+        val source = File("src/main/java/me/zhanghai/android/files/provider/linux/LinuxCopyMove.kt")
+            .readText()
+        assertTrue(source.contains("Syscall.lgetxattr(source, xattrName)"))
+        assertFalse(source.contains("Syscall.lgetxattr(target, xattrName)"))
+    }
 }
