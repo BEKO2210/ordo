@@ -124,7 +124,12 @@ for i in "${!entries[@]}"; do
     guard
     open_menu
     if ! menu_tap "$entry"; then fail "$entry: not found in the menu"; back; continue; fi
-    wait_on "$screen"; guard
+    wait_on "$screen"
+    # A folder added through the system picker whose access Android took back asks for it again in that picker.
+    if [ "$screen" = filelist.FileListActivity ] && [[ $(top) == *documentsui* ]]; then
+        pass "$entry asks for folder access again in the system picker"; back; wait_on home.HomeActivity 3; continue
+    fi
+    guard
     check "$entry opens ${screen##*.}" on "$screen"
     back 0.3
     # An unlock prompt was on top: one more back closes it, and one before that its keyboard (PIN or password).
