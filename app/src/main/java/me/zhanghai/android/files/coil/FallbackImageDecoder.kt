@@ -17,6 +17,8 @@ import coil.size.Scale
 import com.awxkee.jxlcoder.JxlCoder
 import com.radzivon.bartoshyk.avif.coder.Coder
 import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import okio.BufferedSource
 import java.io.IOException
 import kotlin.math.max
@@ -29,14 +31,17 @@ class HeifAvifFallbackDecoder private constructor(
     private val source: SourceResult,
     private val options: Options
 ) : Decoder {
-    override suspend fun decode(): DecodeResult? = runInterruptible {
-        val bytes = source.source.source().readBoundedBytes()
-        if (platformCanDecode(bytes)) return@runInterruptible null
+    // A probe permit is held through the decode, so at most four whole files are in memory at once.
+    override suspend fun decode(): DecodeResult? = FALLBACK_PROBES.withPermit {
+        val bytes = runInterruptible { source.source.source().readBoundedBytes().takeUnless(::platformCanDecode) }
+            ?: return@withPermit null
 
-        val coder = Coder()
-        val (width, height) = options.fallbackBox(runCatching { coder.getSize(bytes) }.getOrNull())
-        val bitmap = coder.decodeSampled(bytes, width, height, scaleMode = options.scale.toAvifScaleMode())
-        DecodeResult(bitmap.toDrawable(options.context.resources), true)
+        FALLBACK_DECODES.withPermit { runInterruptible {
+            val coder = Coder()
+            val (width, height) = options.fallbackBox(runCatching { coder.getSize(bytes) }.getOrNull())
+            val bitmap = coder.decodeSampled(bytes, width, height, scaleMode = options.scale.toAvifScaleMode())
+            DecodeResult(bitmap.toDrawable(options.context.resources), true)
+        } }
     }
 
     class Factory : Decoder.Factory {
@@ -60,13 +65,16 @@ class JxlFallbackDecoder private constructor(
     private val source: SourceResult,
     private val options: Options
 ) : Decoder {
-    override suspend fun decode(): DecodeResult? = runInterruptible {
-        val bytes = source.source.source().readBoundedBytes()
-        if (platformCanDecode(bytes)) return@runInterruptible null
+    // A probe permit is held through the decode, so at most four whole files are in memory at once.
+    override suspend fun decode(): DecodeResult? = FALLBACK_PROBES.withPermit {
+        val bytes = runInterruptible { source.source.source().readBoundedBytes().takeUnless(::platformCanDecode) }
+            ?: return@withPermit null
 
-        val (width, height) = options.fallbackBox(runCatching { JxlCoder.getSize(bytes) }.getOrNull())
-        val bitmap = JxlCoder.decodeSampled(bytes, width, height, scaleMode = options.scale.toJxlScaleMode())
-        DecodeResult(bitmap.toDrawable(options.context.resources), true)
+        FALLBACK_DECODES.withPermit { runInterruptible {
+            val (width, height) = options.fallbackBox(runCatching { JxlCoder.getSize(bytes) }.getOrNull())
+            val bitmap = JxlCoder.decodeSampled(bytes, width, height, scaleMode = options.scale.toJxlScaleMode())
+            DecodeResult(bitmap.toDrawable(options.context.resources), true)
+        } }
     }
 
     class Factory : Decoder.Factory {
@@ -144,6 +152,12 @@ private fun BufferedSource.readBoundedBytes(): ByteArray {
     if (peek.request(MAX_FALLBACK_INPUT_BYTES + 1)) throw IOException("Picture file too large to decode")
     return peek.readByteArray()
 }
+
+// Coil's decode limit does not cover these native decoders, and each holds the whole file plus a full decode: a
+// folder of large JPEG XL files decodes two at a time instead of all at once. The platform probe stays unlimited.
+private val FALLBACK_DECODES = Semaphore(2)
+// The whole file is read for the platform probe: at most as many at once as Coil's own BitmapFactory decoder runs.
+private val FALLBACK_PROBES = Semaphore(4)
 
 private const val FORMAT_PROBE_BYTES = 64L
 private const val MAX_FALLBACK_INPUT_BYTES = 100L * 1024 * 1024
