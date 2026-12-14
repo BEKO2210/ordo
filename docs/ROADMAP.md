@@ -232,6 +232,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.0
 
+- [\#424 fix: gallery search off the main thread, quiet reloads on library changes](https://github.com/BEKO2210/ordo/pull/424)
 - [\#423 fix: heal spots and masks stay on their content when the crop or rotation changes](https://github.com/BEKO2210/ordo/pull/423)
 - [\#422 fix: editor row bars, ruler drags on fives, viewer keeps the edit after a tap](https://github.com/BEKO2210/ordo/pull/422)
 - [\#421 fix: JPEG XL and AVIF fallback decodes run two at a time](https://github.com/BEKO2210/ordo/pull/421)
