@@ -33,6 +33,7 @@ import java.io.InterruptedIOException
 import java.nio.channels.Channels
 import java.nio.charset.StandardCharsets
 import java8.nio.channels.FileChannel
+import java8.nio.file.AccessDeniedException
 import java8.nio.file.CopyOption
 import java8.nio.file.DirectoryIteratorException
 import java8.nio.file.FileAlreadyExistsException
@@ -125,6 +126,7 @@ import me.zhanghai.android.files.provider.common.open
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.readAttributes
+import me.zhanghai.android.files.provider.common.readSymbolicLinkByteString
 import me.zhanghai.android.files.provider.common.resolveForeign
 import me.zhanghai.android.files.provider.common.restoreSeLinuxContext
 import me.zhanghai.android.files.provider.common.setGroup
@@ -2734,6 +2736,42 @@ internal fun writeReplacing(writeTemp: () -> Unit, commit: () -> Unit, cleanup: 
     }
 }
 
+/**
+ * Replaces a local file through a temporary file in its folder ([writeReplacing]). A link is
+ * followed, so its target gets the text and the link stays; the file keeps its mode. A folder that
+ * refuses new files may still hold a writable file: that one is written in place.
+ */
+@Throws(IOException::class)
+internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
+    var target = file
+    var links = 0
+    // shortcut: at most 40 links, as the kernel follows; a longer chain replaces the 40th link.
+    while (links++ < 40 && Files.isSymbolicLink(target)) {
+        target = target.asByteStringListPath().resolveSibling(target.readSymbolicLinkByteString())
+    }
+    // A short fixed name: the file's own name plus a suffix can exceed the 255-byte limit.
+    val temp = target.resolveSibling(".ordo-${UUID.randomUUID()}.tmp")
+    try {
+        temp.createFile()
+    } catch (e: AccessDeniedException) {
+        writeTo(target)
+        return
+    }
+    writeReplacing(
+        {
+            writeTo(temp)
+            try {
+                target.getMode()?.let { temp.setMode(it) }
+            } catch (e: IOException) {
+            } catch (e: UnsupportedOperationException) {
+                // Best effort: a file system without modes keeps its default.
+            }
+        },
+        { temp.moveTo(target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING) },
+        { temp.deleteIfExists() }
+    )
+}
+
 @Throws(IOException::class)
 private fun FileJob.write(
     file: Path,
@@ -2761,17 +2799,7 @@ private fun FileJob.write(
             if (externalFileStorageRoots != null) {
                 writeExternalTextFile(file, content, externalFileStorageRoots, transferInfo)
             } else if (file.isLinuxPath) {
-                val temp = file.resolveSibling(".${file.fileName}.ordo-tmp")
-                writeReplacing(
-                    { writeTo(temp) },
-                    {
-                        temp.moveTo(
-                            file, StandardCopyOption.ATOMIC_MOVE,
-                            StandardCopyOption.REPLACE_EXISTING
-                        )
-                    },
-                    { temp.deleteIfExists() }
-                )
+                writeLocalReplacing(file, writeTo)
             } else {
                 writeTo(file)
             }
