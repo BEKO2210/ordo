@@ -299,6 +299,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                     onProgress = { progress -> mutableUiState.value = mutableUiState.value.copy(exportProgress = progress) },
                     onMissingLut = { mutableUiState.value = mutableUiState.value.copy(unknownOperations = true) }
                 )
+                // Other galleries learn of the copy now, not at the next system scan.
+                me.zhanghai.android.files.provider.linux.media.MediaScanner.scanPaths(listOf(output.path))
                 mutableUiState.value = mutableUiState.value.copy(exportProgress = null, exportedFile = output)
             } catch (_: CancellationException) {
                 mutableUiState.value = mutableUiState.value.copy(exportProgress = null)

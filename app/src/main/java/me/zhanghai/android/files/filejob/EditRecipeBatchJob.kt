@@ -114,6 +114,8 @@ class EditRecipeBatchJob(
             } finally {
                 bitmap.recycle()
             }
+            // Other galleries learn of the copy now, not at the next system scan.
+            me.zhanghai.android.files.provider.linux.media.MediaScanner.scanPaths(listOf(output.path))
         }
         return true
     }
