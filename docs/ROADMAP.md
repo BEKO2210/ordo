@@ -21,7 +21,7 @@ Offene Issues:
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `▓▓▓▓░ 23/28`
+Fortschritt: `▓▓▓▓▓ 23/23`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
@@ -32,9 +32,6 @@ Issues:
 - [\#335 Bilder: show Ultra HDR photos as HDR](https://github.com/BEKO2210/ordo/issues/335) · geschlossen · `enhancement`
 - [\#336 Bilder: format test library and format matrix run](https://github.com/BEKO2210/ordo/issues/336) · geschlossen · `enhancement`
 - [\#337 Bilder phase 2: non\-destructive editing basics](https://github.com/BEKO2210/ordo/issues/337) · geschlossen · `enhancement`
-- [\#338 Bilder phase 3: masks, healing, layers, LUTs, batch](https://github.com/BEKO2210/ordo/issues/338) · offen · `enhancement`
-- [\#339 Bilder phase 4: on\-device AI \(cut\-out, object eraser, upscaling\)](https://github.com/BEKO2210/ordo/issues/339) · offen · `enhancement`
-- [\#340 Bilder phase 5: hardening](https://github.com/BEKO2210/ordo/issues/340) · offen · `enhancement`
 - [\#347 Bilder editor: first preview takes several seconds](https://github.com/BEKO2210/ordo/issues/347) · geschlossen · `enhancement`
 - [\#349 Bilder: gallery and file\-list thumbnails show the edited picture](https://github.com/BEKO2210/ordo/issues/349) · geschlossen · `enhancement`
 - [\#350 Bilder editor: edit HEIC, AVIF and JPEG XL pictures](https://github.com/BEKO2210/ordo/issues/350) · geschlossen · `enhancement`
@@ -42,8 +39,6 @@ Issues:
 - [\#353 Bilder: copy and paste edits, apply to many pictures](https://github.com/BEKO2210/ordo/issues/353) · geschlossen · `enhancement`
 - [\#354 Bilder editor: brush and gradient masks for local adjustments](https://github.com/BEKO2210/ordo/issues/354) · geschlossen · `enhancement`
 - [\#355 Bilder editor: healing and removing small spots](https://github.com/BEKO2210/ordo/issues/355) · geschlossen · `enhancement`
-- [\#356 Bilder editor: layers with opacity](https://github.com/BEKO2210/ordo/issues/356) · offen · `enhancement`
-- [\#359 Bilder: measure the batch paste/export with 500 pictures](https://github.com/BEKO2210/ordo/issues/359) · offen · `enhancement`
 - [\#365 Bilder editor: calm, compact panels \(icon actions, area pins\)](https://github.com/BEKO2210/ordo/issues/365) · geschlossen
 - [\#366 Bilder editor: highlights, shadows, whites and blacks](https://github.com/BEKO2210/ordo/issues/366) · geschlossen
 - [\#367 Bilder editor: vignette, grain and sharpening](https://github.com/BEKO2210/ordo/issues/367) · geschlossen
@@ -53,16 +48,18 @@ Issues:
 - [\#378 Betrachter: Glas\-Aktionsleiste unten mit Bearbeiten, Teilen, Löschen](https://github.com/BEKO2210/ordo/issues/378) · geschlossen · `enhancement`
 - [\#379 Bilder als eigenständige App: eigenes App\-Symbol, in den Einstellungen zuschaltbar](https://github.com/BEKO2210/ordo/issues/379) · geschlossen · `enhancement`
 - [\#386 Bilder editor: sichtbarer Vorher/Nachher\-Knopf](https://github.com/BEKO2210/ordo/issues/386) · geschlossen · `enhancement`
-- [\#387 Galerie: Platzhalter für fehlende oder fehlgeschlagene Vorschaubilder](https://github.com/BEKO2210/ordo/issues/387) · offen · `enhancement`
 - [\#391 Startseite „Zuletzt“: Bilder aus Messengern öffnen nicht; Reihe erreicht nie Anfang und Ende](https://github.com/BEKO2210/ordo/issues/391) · geschlossen · `bug`
 
 ## [1\.1\.1 – Härtung](https://github.com/BEKO2210/ordo/milestone/14)
 
-Fortschritt: `▓▓░░░ 2/5`
+Fortschritt: `▓░░░░ 2/8`
 
 Nach Ordo Bilder: alle Ansichten komplett härten, verbessern und debuggen (Sichtprüfung jeder Ansicht auf A15, S21, Tab, Pixel; Abstände, Typografie, Umbrüche, Fortschrittsanzeigen, Abstürze).
 
 Issues:
+- [\#340 Bilder phase 5: hardening](https://github.com/BEKO2210/ordo/issues/340) · offen · `enhancement`
+- [\#359 Bilder: measure the batch paste/export with 500 pictures](https://github.com/BEKO2210/ordo/issues/359) · offen · `enhancement`
+- [\#387 Galerie: Platzhalter für fehlende oder fehlgeschlagene Vorschaubilder](https://github.com/BEKO2210/ordo/issues/387) · offen · `enhancement`
 - [\#388 Analyse: Karten in Karten, einheitliche Zeilen, keine Umbrüche mitten im Wort](https://github.com/BEKO2210/ordo/issues/388) · geschlossen · `enhancement`
 - [\#389 Analyse: Fortschritt bleibt beim ersten Lauf bei „Duplikate“ 35 % stehen und springt dann auf 100 %](https://github.com/BEKO2210/ordo/issues/389) · geschlossen · `bug`
 - [\#390 Härtung 1\.1\.1: jede Ansicht prüfen, verbessern, debuggen](https://github.com/BEKO2210/ordo/issues/390) · offen · `enhancement`
@@ -71,7 +68,7 @@ Issues:
 
 ## [1\.1\.5 – Ordo Bilder Pro](https://github.com/BEKO2210/ordo/milestone/15)
 
-Fortschritt: `░░░░░ 0/7`
+Fortschritt: `░░░░░ 0/9`
 
 Editor depth after the 1.1.0 release: effect fine controls, export choices, noise reduction, colour grading, own Looks, clarity/texture/dehaze, layers, on-device AI.
 
