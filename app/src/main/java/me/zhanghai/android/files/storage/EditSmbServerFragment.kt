@@ -272,7 +272,7 @@ class EditSmbServerFragment : Fragment() {
             }
         }
         val port = binding.portEdit.text.toString().takeIfNotEmpty()
-            .let { if (it != null) it.toIntOrNull() else Authority.DEFAULT_PORT }
+            .let { parsePort(it, Authority.DEFAULT_PORT) }
         if (port == null) {
             binding.portLayout.error =
                 getString(R.string.storage_edit_smb_server_port_error_invalid)

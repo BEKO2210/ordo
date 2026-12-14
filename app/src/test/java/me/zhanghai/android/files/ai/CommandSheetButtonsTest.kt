@@ -29,4 +29,16 @@ class CommandSheetButtonsTest {
             assertTrue("$button is wired in onViewCreated", wiring.single() in created until end)
         }
     }
+
+    @Test
+    fun resultAndUndoSurviveALeftOrRotatedSheet() {
+        val execute = source.substringAfter("private fun execute()").substringBefore("private fun showDone(")
+        // The snackbar with Undo is shown (or handed to the next resumed screen) before the sheet's own check.
+        val shown = execute.indexOf("showDone(")
+        assertTrue(shown > 0)
+        assertTrue(execute.indexOf("if (!isAdded) return@withContext") > shown)
+        assertTrue(execute.contains("onActivityResumed"))
+        assertTrue(!source.substringAfter("private fun showDone(").substringBefore("private fun runner(")
+            .contains("requireActivity()"))
+    }
 }

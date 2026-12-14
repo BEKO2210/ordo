@@ -78,6 +78,11 @@ object Client {
         }
     }
 
+    /** Drops the client of [authority] with its session cookies, e.g. after its server was edited. */
+    fun disconnect(authority: Authority) {
+        synchronized(clients) { clients -= authority }
+    }
+
     @Throws(DavException::class)
     fun makeCollection(path: Path) {
         try {
@@ -111,10 +116,10 @@ object Client {
 
     @Throws(DavException::class)
     fun move(source: Path, target: Path) {
-        if (source.authority != target.authority) {
-            throw IOException("Paths aren't on the same authority")
-        }
         try {
+            if (source.authority != target.authority) {
+                throw IOException("Paths aren't on the same authority")
+            }
             DavResource(getClient(source.authority), source.url).move(target.url, false) {}
         } catch (e: IOException) {
             throw e.toDavException()

@@ -58,6 +58,8 @@ class ChartState(var kind: String? = null, var drilled: Boolean = false, var til
 sealed class AnalysisState {
     class Scanning(val progress: ScanProgress) : AnalysisState()
     class Done(val result: AnalysisResult) : AnalysisState()
+    /** The storage went away or could not be read during the scan; partial results would pass as complete. */
+    object Failed : AnalysisState()
 }
 
 /** Tells which scan is the newest, so progress or results of a cancelled scan can be dropped. */
@@ -71,7 +73,7 @@ class ScanGuard {
 }
 
 // The root comes from the intent: internal storage by default, or an SD card / USB drive.
-class AnalysisViewModel(handle: SavedStateHandle) : ViewModel() {
+class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
     private val _state = MutableLiveData<AnalysisState>()
     val state: LiveData<AnalysisState> = _state
 
@@ -98,6 +100,8 @@ class AnalysisViewModel(handle: SavedStateHandle) : ViewModel() {
 
     fun scan(root: File) {
         this.root = root
+        // The chosen storage must outlive process death, not only the intent's first one.
+        handle[AnalysisActivity.EXTRA_ROOT] = root.path
         job?.cancel()
         val id = guard.next()
         // Runs on the main thread in posting order, so a stale or late progress never overwrites Done.
@@ -134,7 +138,9 @@ class AnalysisViewModel(handle: SavedStateHandle) : ViewModel() {
                     emptyFolders = emptyFolders
                 ))
             }
-            if (guard.isCurrent(id)) _state.value = AnalysisState.Done(result)
+            if (guard.isCurrent(id)) {
+                _state.value = if (StorageAnalysis.isReadable(root)) AnalysisState.Done(result) else AnalysisState.Failed
+            }
         }
     }
 

@@ -302,6 +302,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
         outState.putString(STATE_BACK_STOP_PATH, backStopPath?.toUri()?.toString())
         outState.putBoolean(STATE_FOCUS_HANDLED, focusHandled)
+        if (viewModel.hasTrail && !isVirtualList) {
+            outState.putString(STATE_CURRENT_PATH, viewModel.currentPath.toUri().toString())
+            viewModel.searchState.takeIf { it.isSearching }
+                ?.let { outState.putString(STATE_SEARCH_QUERY, it.query) }
+        }
         pendingTransfer?.let { (copy, paths) ->
             outState.putBoolean(STATE_TRANSFER_COPY, copy)
             outState.putStringArrayList(STATE_TRANSFER_PATHS, ArrayList(paths.map { it.toUri().toString() }))
@@ -542,6 +547,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             if (path == null) {
                 path = Settings.FILE_LIST_DEFAULT_DIRECTORY.valueCompat
+            }
+            // Process death: the trail died with the ViewModel, so come back to the folder the user was in.
+            if (!isVirtualList) {
+                val savedPath = savedInstanceState?.getString(STATE_CURRENT_PATH)
+                if (savedPath != null) {
+                    path = Paths.get(URI.create(savedPath))
+                }
+                savedInstanceState?.getString(STATE_SEARCH_QUERY)?.let {
+                    viewModel.isSearchViewExpanded = true
+                    viewModel.searchViewQuery = it
+                    viewModel.search(it)
+                }
             }
             viewModel.resetTo(path)
             if (pickOptions != null) {
@@ -2323,6 +2340,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         private const val STATE_BACK_STOP_PATH = "back_stop_path"
         private const val KEY_NOTIFICATION_PERMISSION_ASKED = "notification_permission_asked"
         private const val STATE_TRANSFER_COPY = "transfer_copy"
+        private const val STATE_CURRENT_PATH = "current_path"
+        private const val STATE_SEARCH_QUERY = "search_query"
         private const val STATE_FOCUS_HANDLED = "focus_handled"
         private const val STATE_TRANSFER_PATHS = "transfer_paths"
         private val SELECTION_BAR_ACTIONS = listOf(

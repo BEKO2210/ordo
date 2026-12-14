@@ -30,6 +30,13 @@ class ClientException : Exception {
     private val status: NtStatus? = (cause as? SMBApiException)?.status
     private val statusCode: Long? = (cause as? SMBApiException)?.statusCode
 
+    init {
+        if (status == NtStatus.STATUS_NETWORK_SESSION_EXPIRED
+            || status == NtStatus.STATUS_USER_SESSION_DELETED) {
+            Client.onSessionExpired()
+        }
+    }
+
     @Throws(AtomicMoveNotSupportedException::class)
     fun maybeThrowAtomicMoveNotSupportedException(file: String?, other: String?) {
         if (status == NtStatus.STATUS_NOT_SAME_DEVICE) {

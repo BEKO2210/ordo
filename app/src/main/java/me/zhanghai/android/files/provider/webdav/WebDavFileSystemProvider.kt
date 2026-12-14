@@ -212,7 +212,7 @@ object WebDavFileSystemProvider : FileSystemProvider(), PathObservableProvider, 
         file as? WebDavPath ?: throw ProviderMismatchException(file.toString())
         val openOptions = options.toOpenOptions()
         openOptions.checkForWebDav()
-        if (openOptions.write && !openOptions.truncateExisting) {
+        if (openOptions.write && !openOptions.truncateExisting && !openOptions.createNew) {
             throw UnsupportedOperationException("Missing ${StandardOpenOption.TRUNCATE_EXISTING}")
         }
         if (openOptions.write || openOptions.create || openOptions.createNew ||

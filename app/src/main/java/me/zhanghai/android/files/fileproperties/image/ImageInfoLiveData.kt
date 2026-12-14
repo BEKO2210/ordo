@@ -126,6 +126,8 @@ class ImageInfoLiveData(
                 Success(imageInfo)
             } catch (e: Exception) {
                 Failure(valueCompat.value, e)
+            } catch (e: OutOfMemoryError) {
+                Failure(valueCompat.value, e)
             }
             postValue(value)
         }

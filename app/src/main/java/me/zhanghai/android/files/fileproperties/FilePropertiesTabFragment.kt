@@ -39,6 +39,8 @@ abstract class FilePropertiesTabFragment : Fragment() {
 
     protected var addressJob: Job? = null
 
+    protected var lastToastedFailure: Throwable? = null
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -106,7 +108,10 @@ abstract class FilePropertiesTabFragment : Fragment() {
             stateful.throwable.printStackTrace()
             val error = stateful.throwable.toString()
             if (hasValue) {
-                showToast(error)
+                if (stateful.throwable !== lastToastedFailure) {
+                    lastToastedFailure = stateful.throwable
+                    showToast(error)
+                }
             } else {
                 binding.errorText.text = error
             }

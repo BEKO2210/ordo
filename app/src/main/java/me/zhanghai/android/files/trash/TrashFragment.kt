@@ -57,6 +57,12 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
 
         @Suppress("DEPRECATION")
         setHasOptionsMenu(true)
+        // After a process death the restored delete question has lost its files (they lived in the old view model):
+        // confirming it would delete nothing, so it goes and the user asks again.
+        if (viewModel.pendingDeletePaths.isEmpty()) {
+            childFragmentManager.fragments.filterIsInstance<ConfirmDeleteTrashEntriesDialogFragment>()
+                .forEach { it.dismiss() }
+        }
     }
 
     override fun onCreateView(

@@ -53,6 +53,7 @@ val appInitializers = listOf(
     ::createNotificationChannels,
     ::purgeExpiredTrash,
     ::cleanUpVault,
+    ::deleteUnfinishedBackup,
     ::cleanUpExtractCopies,
     ::reconcileLauncherIcon
 )
@@ -137,6 +138,16 @@ private fun purgeExpiredTrash() {
             e.printStackTrace()
         }
     }, "TrashPurge").start()
+}
+
+private fun deleteUnfinishedBackup() {
+    Thread({
+        try {
+            me.zhanghai.android.files.backup.deleteUnfinishedBackup()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }, "BackupCleanUp").start()
 }
 
 private fun cleanUpVault() {

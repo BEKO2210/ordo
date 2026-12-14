@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.ai
 
+import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
@@ -32,6 +33,7 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.transition.TransitionManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -54,6 +56,8 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
+import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
 import me.zhanghai.android.files.ai.CommandCheck.Outcome
@@ -923,6 +927,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         val chosenSeen = seen
         val kindNames = KINDS.associateWith { kindName(it) }
         val runner = runner(context, outcome)
+        val started = requireActivity()
         job?.cancel()
         show(binding.loadingLayout)
         binding.cancelButton.isVisible = false
@@ -946,27 +951,45 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 message += " · " + context.quantity(R.plurals.ai_changed, journal.changed, journal.changed)
             }
             withContext(Dispatchers.Main) {
-                if (!isAdded) return@withContext
-                val anchor = requireActivity().findViewById<View>(android.R.id.content)
-                val snackbar = Snackbar.make(anchor, message, UNDO_MILLIS).setTextMaxLines(3)
-                if (journal.done > 0) {
-                    snackbar.setAction(R.string.ai_undo) {
-                        UNDO_SCOPE.launch {
-                            val undone = runner.undo(journal)
-                            scan(context, journal)
-                            withContext(Dispatchers.Main) {
-                                // The sheet is gone by now; the snackbar's own anchor is still on screen.
-                                Snackbar.make(anchor, context.quantity(R.plurals.ai_undone, undone, undone),
-                                    Snackbar.LENGTH_SHORT).show()
-                            }
+                val host = if (isAdded) requireActivity() else started
+                if (host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                    showDone(host, message, journal, runner, context)
+                } else {
+                    // Rotated or left while the command ran: the result and its Undo go to the next screen shown.
+                    application.registerActivityLifecycleCallbacks(object : SimpleActivityLifecycleCallbacks {
+                        override fun onActivityResumed(activity: Activity) {
+                            application.unregisterActivityLifecycleCallbacks(this)
+                            showDone(activity, message, journal, runner, context)
                         }
-                    }
+                    })
                 }
-                snackbar.show()
+                if (!isAdded) return@withContext
                 // The operation runs on past the fragment's lifecycle: it may end after onSaveInstanceState.
                 if (parentFragmentManager.isStateSaved) dismissAllowingStateLoss() else dismiss()
             }
         }
+    }
+
+    /** The result with Undo; uses no fragment state, as the sheet may be gone by now. */
+    private fun showDone(
+        activity: Activity, message: String, journal: CommandRunner.Journal, runner: CommandRunner, context: Context
+    ) {
+        val anchor = activity.findViewById<View>(android.R.id.content)
+        val snackbar = Snackbar.make(anchor, message, UNDO_MILLIS).setTextMaxLines(3)
+        if (journal.done > 0) {
+            snackbar.setAction(R.string.ai_undo) {
+                UNDO_SCOPE.launch {
+                    val undone = runner.undo(journal)
+                    scan(context, journal)
+                    withContext(Dispatchers.Main) {
+                        // The sheet is gone by now; the snackbar's own anchor is still on screen.
+                        Snackbar.make(anchor, context.quantity(R.plurals.ai_undone, undone, undone),
+                            Snackbar.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+        snackbar.show()
     }
 
     private fun runner(context: Context, outcome: Outcome.Ready) = CommandRunner(

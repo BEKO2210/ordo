@@ -8,6 +8,7 @@ package me.zhanghai.android.files.provider.sftp.client
 import me.zhanghai.android.files.provider.common.AbstractFileByteChannel
 import me.zhanghai.android.files.provider.common.EMPTY
 import me.zhanghai.android.files.provider.common.asFuture
+import me.zhanghai.android.files.provider.common.consumeToArray
 import me.zhanghai.android.files.provider.common.map
 import me.zhanghai.android.files.util.closeSafe
 import me.zhanghai.android.files.util.findCauseByClass
@@ -60,16 +61,13 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onWrite(position: Long, source: ByteBuffer) {
-        // I don't think we are using native or read-only ByteBuffer, so just call array() here.
+        val length = source.remaining()
+        val (array, offset) = source.consumeToArray()
         try {
-            file.write(
-                position, source.array(), source.arrayOffset() + source.position(),
-                source.remaining()
-            )
+            file.write(position, array, offset, length)
         } catch (e: IOException) {
             throw e.maybeToSpecificException()
         }
-        source.position(source.limit())
     }
 
     @Throws(IOException::class)

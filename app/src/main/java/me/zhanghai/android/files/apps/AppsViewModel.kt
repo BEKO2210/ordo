@@ -109,14 +109,10 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
                             Environment.DIRECTORY_DOWNLOADS
                         ), BACKUP_DIRECTORY_NAME
                     )
-                    val baseName = backupFileName(app.label, app.versionName)
-                    if (app.apkFiles.size == 1) {
-                        File(directory, "$baseName.apk").also { app.apkFiles[0].copyTo(it, true) }
-                    } else {
-                        File(directory, baseName).also { folder ->
-                            app.apkFiles.forEach { it.copyTo(File(folder, it.name), true) }
-                        }
-                    }
+                    writeBackup(
+                        app.apkFiles, directory,
+                        backupFileName(app.label, app.packageName, app.versionName)
+                    )
                 } catch (e: Exception) {
                     e.printStackTrace()
                     null
@@ -140,9 +136,29 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
             return text.isEmpty() || fold(text) in fold(label) || packageName.contains(text, true)
         }
 
-        fun backupFileName(label: String, versionName: String?): String {
-            val name = if (versionName.isNullOrBlank()) label else "$label $versionName"
-            return name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trim().trimStart('.')
+        /** Copies the APK(s) to [directory]; a failed copy removes the file or folder it created. */
+        fun writeBackup(apkFiles: List<File>, directory: File, baseName: String): File {
+            val target = File(directory, if (apkFiles.size == 1) "$baseName.apk" else baseName)
+            val existed = target.exists()
+            try {
+                if (apkFiles.size == 1) {
+                    apkFiles[0].copyTo(target, true)
+                } else {
+                    apkFiles.forEach { it.copyTo(File(target, it.name), true) }
+                }
+            } catch (e: Exception) {
+                // shortcut: an earlier backup of the same app and version is left as it is.
+                if (!existed) target.deleteRecursively()
+                throw e
+            }
+            return target
+        }
+
+        // The package name keeps two apps with the same label and version apart.
+        fun backupFileName(label: String, packageName: String, versionName: String?): String {
+            val name = (if (versionName.isNullOrBlank()) label else "$label $versionName") +
+                " ($packageName)"
+            return name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trim().trimStart('.').trim()
                 .ifEmpty { "app" }
         }
     }

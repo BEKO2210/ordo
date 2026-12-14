@@ -7,12 +7,19 @@ package me.zhanghai.android.files.vault
 
 import android.database.Cursor
 import android.net.Uri
+import android.os.Looper
 import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.io.FileNotFoundException
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.testing.FakeAndroidKeyStore
@@ -30,6 +37,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowSystemClock
 
 /** Clears what earlier tests left in the vault, so every test starts with an empty one. */
@@ -181,6 +189,41 @@ class VaultRobolectricTest {
         idleMainUntil { viewModel.items.value?.size == 1 }
         assertEquals(listOf("kept.bin"), Vault.store.entries().map { it.name })
         assertTrue(viewModel.selectedIds.isEmpty())
+    }
+
+    @Test(timeout = 30_000)
+    fun aSlowerEarlierLoadDoesNotPutBackFilesThatAreGone() {
+        val entry = add("a.bin", 1)
+        val store = Vault.store
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val calls = AtomicInteger()
+        mockkObject(store)
+        try {
+            // The first load is still decrypting while the file is restored and a second load ends first.
+            every { store.entries() } answers {
+                if (calls.getAndIncrement() == 0) {
+                    started.countDown()
+                    listOf(entry).also { release.await() }
+                } else {
+                    emptyList()
+                }
+            }
+            val viewModel = VaultViewModel()
+            viewModel.unlock()
+            // Only once the first load is reading; cancelled before that, it would never read at all.
+            assertTrue(started.await(10, TimeUnit.SECONDS))
+            viewModel.reload()
+            idleMainUntil { viewModel.isLoading.value == false }
+            assertEquals(emptyList<VaultEntry>(), viewModel.items.value)
+            release.countDown()
+            Thread.sleep(200)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(emptyList<VaultEntry>(), viewModel.items.value)
+        } finally {
+            release.countDown()
+            unmockkObject(store)
+        }
     }
 
     @Test

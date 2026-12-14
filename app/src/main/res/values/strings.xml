@@ -221,6 +221,8 @@
     <string name="file_job_restore_selinux_context_error_message_format">There was an error restoring the SELinux context for “%1$s”.\n%2$s</string>
     <string name="file_job_write_error_title">Error while writing</string>
     <string name="file_job_write_error_message_format">There was an error writing “%1$s”.\n%2$s</string>
+    <string name="file_job_write_changed_title">File changed</string>
+    <string name="file_job_write_changed_message_format">Another app changed or removed “%1$s” after it was opened. Replace it with the edited version?</string>
     <string name="file_job_get_information_error_message_format">There was an error getting information about “%1$s”.</string>
     <string name="file_job_remount_format">Remount “%1$s” as read-write</string>
     <string name="file_job_remount_loading_format">Remounting “%1$s” as read-write…</string>
@@ -566,6 +568,7 @@
     <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Enter a storage volume</string>
     <string name="storage_edit_external_storage_shortcut_path">Path</string>
     <string name="storage_add_document_tree_title">Add external storage</string>
+    <string name="storage_add_document_tree_permission_failed">Access to this folder could not be saved.</string>
     <string name="storage_edit_document_tree_title">Edit external storage</string>
     <string name="storage_edit_document_tree_name">Name</string>
     <string name="storage_edit_document_tree_uri">URI</string>
@@ -731,6 +734,8 @@
     <string name="text_editor_reload_message">Are you sure you want to reload? Unsaved changes to this document will be lost.</string>
     <string name="text_editor_encoding">Encoding</string>
     <string name="text_editor_close_message">Are you sure you want to discard unsaved changes to this document?</string>
+    <string name="text_editor_lossy_save_message">Some characters in this file can’t be stored in the chosen encoding. Saving replaces them and can damage the file.</string>
+    <string name="text_editor_save_anyway">Save anyway</string>
 
     <string name="ftp_server_title">FTP server</string>
     <string name="ftp_server_unencrypted_warning">Transfers are not encrypted. Only use the server in trusted networks and turn it off after use.</string>
@@ -1066,6 +1071,7 @@
     <string name="analysis_selection_format">%1$d selected · %2$s</string>
     <string name="analysis_delete">Delete</string>
     <string name="analysis_select_all_but_newest">Select all but newest</string>
+    <string name="analysis_scan_failed">Analysis stopped: the storage is no longer readable.</string>
     <string name="analysis_choose_storage">Choose storage</string>
     <string name="analysis_rescan">Scan again</string>
     <plurals name="analysis_trash_message_format">

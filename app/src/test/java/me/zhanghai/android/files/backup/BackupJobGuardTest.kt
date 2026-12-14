@@ -53,4 +53,23 @@ class BackupJobGuardTest {
         assertTrue(done.contains("postIfCurrent"))
         assertTrue(done.contains("BackupStatus.Done"))
     }
+
+    @Test
+    fun backupScreenIsSecureLikeTheVault() {
+        for (name in listOf("backup/BackupActivity.kt", "vault/VaultActivity.kt")) {
+            val activity = File("src/main/java/me/zhanghai/android/files/$name").readText()
+            val secure = activity.substringAfter("if (!BuildConfig.DEBUG) {").substringBefore("}")
+            assertTrue(name, secure.contains("window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)"))
+        }
+    }
+
+    @Test
+    fun usbScanNeverRunsOnTheMainThread() {
+        val fragment = File("src/main/java/me/zhanghai/android/files/backup/BackupFragment.kt")
+            .readText()
+        val calls = Regex("""(.{0,40})\bscanUsb\(""").findAll(fragment).map { it.groupValues[1] }
+            .filterNot { it.endsWith("private fun ") }.toList()
+        assertTrue(calls.isNotEmpty())
+        assertTrue(calls.toString(), calls.all { it.endsWith("withContext(Dispatchers.IO) { ") })
+    }
 }

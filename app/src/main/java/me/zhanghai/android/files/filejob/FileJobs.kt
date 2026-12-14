@@ -33,6 +33,7 @@ import java.io.InterruptedIOException
 import java.nio.channels.Channels
 import java.nio.charset.StandardCharsets
 import java8.nio.channels.FileChannel
+import java8.nio.file.AccessDeniedException
 import java8.nio.file.CopyOption
 import java8.nio.file.DirectoryIteratorException
 import java8.nio.file.FileAlreadyExistsException
@@ -67,6 +68,8 @@ import me.zhanghai.android.files.backup.deleteDocumentIfEmpty
 import me.zhanghai.android.files.backup.isBackupFormatMarker
 import me.zhanghai.android.files.backup.isProtectedAndroidPath
 import me.zhanghai.android.files.backup.isRestorableBackupEntry
+import me.zhanghai.android.files.backup.markBackupFinished
+import me.zhanghai.android.files.backup.markBackupUnfinished
 import me.zhanghai.android.files.backup.resolveRestoreFile
 import me.zhanghai.android.files.backup.restoreEntryPath
 import me.zhanghai.android.files.backup.uniqueEntryName
@@ -123,6 +126,7 @@ import me.zhanghai.android.files.provider.common.open
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.readAttributes
+import me.zhanghai.android.files.provider.common.readSymbolicLinkByteString
 import me.zhanghai.android.files.provider.common.resolveForeign
 import me.zhanghai.android.files.provider.common.restoreSeLinuxContext
 import me.zhanghai.android.files.provider.common.setGroup
@@ -683,6 +687,11 @@ private fun FileJob.handleVisitFailed(
         throw exception
     }
     exception.printStackTrace()
+    // E.g. a header-encrypted archive: ask for the password, then walk the entry again.
+    if (exception is UserActionRequiredException && showUserAction(exception)) {
+        Files.walkFileTree(file, visitor)
+        return FileVisitResult.CONTINUE
+    }
     val skipAll = if (type == null) actionAllInfo.skipDeleteError else actionAllInfo.skipCopyMoveError
     if (skipAll) {
         transferInfo.skipFileIgnoringSize()
@@ -986,7 +995,13 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             return true
         }
         if (!isLinuxPath || !root.isLinuxPath) {
-            return false
+            // "/" is not the only separator here: an SMB share (or a Windows server) reads "\" as one and
+            // "C:" as a drive, so an entry like "..\..\evil" would leave the target there.
+            val normalized = normalize()
+            return (root.normalize().nameCount until normalized.nameCount).any {
+                val name = normalized.getName(it).toString()
+                '\\' in name || (name.length >= 2 && name[1] == ':' && name[0].isLetter())
+            }
         }
         val rootFile = java.io.File(root.toString())
         val rootReal = if (rootFile.exists()) {
@@ -2673,18 +2688,40 @@ class WriteFileJob(
     private val file: Path,
     private val content: ByteArray,
     private val listener: ((Boolean) -> Unit)?,
-    private val externalFileStorageRoots: List<String>? = null
+    private val externalFileStorageRoots: List<String>? = null,
+    /** [writeStamp] of the file when it was read; another one means it changed since. */
+    private val loadedStamp: Pair<FileTime, Long>? = null
 ) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
         var successful = false
         try {
-            successful = write(file, content, externalFileStorageRoots)
+            successful = (loadedStamp == null || file.writeStamp() == loadedStamp ||
+                confirmOverwriteChanged(file)) && write(file, content, externalFileStorageRoots)
         } finally {
             listener?.let { mainExecutor.execute { it(successful) } }
         }
     }
 }
+
+/** Modification time and size, to notice a file changed by another app; null when unreadable. */
+internal fun Path.writeStamp(): Pair<FileTime, Long>? =
+    try {
+        readAttributes(BasicFileAttributes::class.java).let { it.lastModifiedTime() to it.size() }
+    } catch (e: Exception) {
+        null
+    }
+
+private fun FileJob.confirmOverwriteChanged(file: Path): Boolean =
+    showErrorDialog(
+        getString(R.string.file_job_write_changed_title),
+        getString(R.string.file_job_write_changed_message_format, getFileName(file)),
+        null,
+        false,
+        getString(R.string.replace),
+        getString(android.R.string.cancel),
+        null
+    ).action == FileJobErrorAction.POSITIVE
 
 /**
  * Runs [writeTemp], then [commit] to move the finished temporary file over the original, so a
@@ -2703,6 +2740,42 @@ internal fun writeReplacing(writeTemp: () -> Unit, commit: () -> Unit, cleanup: 
         }
         throw e
     }
+}
+
+/**
+ * Replaces a local file through a temporary file in its folder ([writeReplacing]). A link is
+ * followed, so its target gets the text and the link stays; the file keeps its mode. A folder that
+ * refuses new files may still hold a writable file: that one is written in place.
+ */
+@Throws(IOException::class)
+internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
+    var target = file
+    var links = 0
+    // shortcut: at most 40 links, as the kernel follows; a longer chain replaces the 40th link.
+    while (links++ < 40 && Files.isSymbolicLink(target)) {
+        target = target.asByteStringListPath().resolveSibling(target.readSymbolicLinkByteString())
+    }
+    // A short fixed name: the file's own name plus a suffix can exceed the 255-byte limit.
+    val temp = target.resolveSibling(".ordo-${UUID.randomUUID()}.tmp")
+    try {
+        temp.createFile()
+    } catch (e: AccessDeniedException) {
+        writeTo(target)
+        return
+    }
+    writeReplacing(
+        {
+            writeTo(temp)
+            try {
+                target.getMode()?.let { temp.setMode(it) }
+            } catch (e: IOException) {
+            } catch (e: UnsupportedOperationException) {
+                // Best effort: a file system without modes keeps its default.
+            }
+        },
+        { temp.moveTo(target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING) },
+        { temp.deleteIfExists() }
+    )
 }
 
 @Throws(IOException::class)
@@ -2732,17 +2805,7 @@ private fun FileJob.write(
             if (externalFileStorageRoots != null) {
                 writeExternalTextFile(file, content, externalFileStorageRoots, transferInfo)
             } else if (file.isLinuxPath) {
-                val temp = file.resolveSibling(".${file.fileName}.ordo-tmp")
-                writeReplacing(
-                    { writeTo(temp) },
-                    {
-                        temp.moveTo(
-                            file, StandardCopyOption.ATOMIC_MOVE,
-                            StandardCopyOption.REPLACE_EXISTING
-                        )
-                    },
-                    { temp.deleteIfExists() }
-                )
+                writeLocalReplacing(file, writeTo)
             } else {
                 writeTo(file)
             }
@@ -2927,8 +2990,10 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
             try {
                 val target = Paths.get(Trash.restoreTarget(entry.originalPath) { File(it).exists() })
                 target.parent?.createDirectories()
-                moveAtomically(Paths.get(entry.file.path), target)
-                entry.infoFile.delete()
+                synchronized(Trash.entryLock) {
+                    moveAtomically(Paths.get(entry.file.path), target)
+                    entry.infoFile.delete()
+                }
                 // A free name was picked instead of overwriting: say so, or the file seems lost.
                 if (target.toString() != entry.originalPath) {
                     showToast(getString(R.string.file_job_restore_renamed_format, entry.name, target.fileName.toString()))
@@ -3034,21 +3099,27 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                 target.parent?.createDirectories()
                 // A kill during the copy must not leave a half file under the real name.
                 val part = target.resolveSibling(".${target.fileName}.ordo-part")
+                // A file or symlink already under that name is not ours: never cut, write through or delete it,
+                // and never record it, or the cleanup after a kill would delete it.
+                if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
+                    throw FileAlreadyExistsException(part.toString())
+                }
                 val journalPath = part.toJournalString()
                 Vault.store.open(entry).use { input ->
                     partFileJournal?.record(journalPath)
+                    var created = false
                     try {
-                        part.newByteChannel(
-                            StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING,
-                            StandardOpenOption.WRITE
-                        ).use {
+                        part.newByteChannel(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use {
+                            created = true
                             input.copyInterruptiblyTo(Channels.newOutputStream(it))
                             // The vault copy is deleted next, so the restored file must be on disk.
                             (it as? FileChannel)?.force(true)
                         }
                         part.moveTo(target)
                     } catch (e: IOException) {
-                        part.deleteIfExists()
+                        if (created) {
+                            part.deleteIfExists()
+                        }
                         throw e
                     } finally {
                         partFileJournal?.forget(journalPath)
@@ -3591,6 +3662,8 @@ class BackupJob(
     @Throws(IOException::class)
     override fun run() {
         var writtenSize = 0L
+        // Counts toward the progress only: these files are not in the ZIP, so not in the size it reports.
+        var skippedSize = 0L
         try {
             postProgress(-1, null)
             val sources = collectSources()
@@ -3630,6 +3703,9 @@ class BackupJob(
             val pfd = existingPfd ?: service.contentResolver.openFileDescriptor(target, "wt")
                 ?: throw IOException("Cannot open $target")
             isTargetCut = existingPfd == null
+            if (isTargetCut) {
+                markBackupUnfinished(target)
+            }
             val fileDescriptor = pfd.fileDescriptor
             val channel = FileChannel::class.open(pfd, mode)
             channel.use {
@@ -3660,6 +3736,7 @@ class BackupJob(
                         throw IOException(e)
                     }
                     isTargetCut = true
+                    markBackupUnfinished(target)
                 }
                 ArchiveWriter(channel, Archive.FORMAT_ZIP, Archive.FILTER_NONE, password).use {
                     writer ->
@@ -3676,7 +3753,7 @@ class BackupJob(
                         } catch (e: IOException) {
                             e.printStackTrace()
                             skipped += source.name
-                            writtenSize += source.size
+                            skippedSize += source.size
                             continue
                         }
                         // A read error here stops the backup: the entry is started and cannot be taken back.
@@ -3691,7 +3768,7 @@ class BackupJob(
                                     lastProgressMillis + NOTIFICATION_INTERVAL_MILLIS) {
                                     lastProgressMillis = currentTimeMillis
                                     postProgress(
-                                        (writtenSize * 100 / totalSize).toInt().coerceAtMost(100),
+                                        ((writtenSize + skippedSize) * 100 / totalSize).toInt().coerceAtMost(100),
                                         source.name.substringAfterLast('/')
                                     )
                                 }
@@ -3712,6 +3789,7 @@ class BackupJob(
                     }
                 }
             }
+            markBackupFinished(target)
             throwIfInterrupted()
             if (postIfCurrent(BackupStatus.Done(fileCount, writtenSize, skipped.toList()))) {
                 showToast(R.string.backup_done_toast)
@@ -3887,6 +3965,7 @@ class BackupJob(
         } catch (e: Exception) {
             e.printStackTrace()
         }
+        markBackupFinished(target)
     }
 
     private class BackupSource(

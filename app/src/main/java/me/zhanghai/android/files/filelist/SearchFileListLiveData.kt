@@ -26,6 +26,9 @@ class SearchFileListLiveData(
     private val query: String
 ) : CloseableLiveData<Stateful<List<FileItem>>>() {
     private var future: Future<Unit>? = null
+    // A cancelled search ends with an InterruptedIOException; only the newest run may post its result.
+    @Volatile
+    private var generation = 0
 
     init {
         loadValue()
@@ -33,6 +36,7 @@ class SearchFileListLiveData(
 
     fun loadValue() {
         future?.cancel(true)
+        val generation = ++this.generation
         value = Loading(emptyList())
         future = (AsyncTask.THREAD_POOL_EXECUTOR as ExecutorService).submit<Unit> {
             val fileList = mutableListOf<FileItem>()
@@ -58,8 +62,13 @@ class SearchFileListLiveData(
                 } else {
                     path.search(query, INTERVAL_MILLIS, listener)
                 }
-                postValue(Success(fileList))
+                if (generation == this.generation) {
+                    postValue(Success(fileList))
+                }
             } catch (e: Exception) {
+                if (generation != this.generation) {
+                    return@submit
+                }
                 // TODO: Retrieval of previous value is racy.
                 postValue(Failure(valueCompat.value, e))
             }
@@ -67,6 +76,7 @@ class SearchFileListLiveData(
     }
 
     override fun close() {
+        ++generation
         future?.cancel(true)
     }
 

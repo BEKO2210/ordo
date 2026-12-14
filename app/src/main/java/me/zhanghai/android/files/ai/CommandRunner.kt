@@ -32,7 +32,9 @@ class CommandRunner(
         val trashed: List<Trashed>,
         val skipped: Int,
         /** Part of [skipped]: files with another size or time than in the preview, so maybe not the same file. */
-        val changed: Int = 0
+        val changed: Int = 0,
+        /** Folders this command made (an organize group, a new destination); undo removes them when empty. */
+        val created: List<File> = emptyList()
     ) {
         val done: Int get() = placed.size + trashed.size
     }
@@ -46,6 +48,7 @@ class CommandRunner(
         val trashed = mutableListOf<Trashed>()
         var skipped = 0
         var changed = 0
+        val created = mutableListOf<File>()
         val sourceOk = isSafeDir(source)
         for (file in files) {
             if (!sourceOk || !isSafeFile(file, source)) {
@@ -66,13 +69,16 @@ class CommandRunner(
                         "organize" -> File(source, CommandFiles.organizeFolder(file, plan.groupBy, kindNames))
                         else -> destination
                     }
-                    target != null && place(file, target, plan.action == "copy")?.also { placed += it } != null
+                    val fresh = target != null && !target.exists()
+                    val ok = target != null && place(file, target, plan.action == "copy")?.also { placed += it } != null
+                    if (fresh && target!!.isDirectory) created += target
+                    ok
                 }
                 else -> false
             }
             if (!ok) skipped++
         }
-        return Journal(plan.action, placed, trashed, skipped, changed)
+        return Journal(plan.action, placed, trashed, skipped, changed, created)
     }
 
     /** Reverses [journal]; files that changed since (other size or time) are left alone. Returns the count. */
@@ -90,6 +96,10 @@ class CommandRunner(
         }
         for (entry in journal.trashed.asReversed()) {
             if (!entry.original.exists() && untrash(entry)) undone++
+        }
+        // Only empty: a file put there since, or one undo left alone, keeps its folder.
+        for (dir in journal.created.asReversed()) {
+            if (isSafeDir(dir) && dir.list()?.isEmpty() == true) dir.delete()
         }
         return undone
     }

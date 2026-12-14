@@ -8,6 +8,7 @@ package me.zhanghai.android.files.filejob
 import android.net.Uri
 import android.os.Environment
 import android.os.Looper
+import android.provider.DocumentsContract
 import android.system.Os
 import android.system.OsConstants
 import android.system.StructStat
@@ -28,6 +29,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.backup.BACKUP_VAULT_FOLDER
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
+import me.zhanghai.android.files.backup.deleteUnfinishedBackup
 import me.zhanghai.android.files.compat.NioUtilsCompat
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.clearVault
@@ -199,8 +201,29 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
 
         val done = status() as BackupStatus.Done
         assertEquals(1, done.fileCount)
+        // Only what is in the ZIP: the locked file is not.
+        assertEquals(1L, done.size)
         assertEquals(setOf("DCIM/bad\\name.jpg", "DCIM/locked.jpg"), done.skipped.toSet())
         assertEquals(mapOf("$BACKUP_VAULT_FOLDER/" to "/", "DCIM/a.jpg" to "a"), unzip(target))
+    }
+
+    @Test(timeout = 60_000)
+    fun finishedBackupIsNotDeletedAtTheNextStart() {
+        mockkStatic(DocumentsContract::class)
+        try {
+            every { DocumentsContract.deleteDocument(any(), any()) } answers { File(secondArg<Uri>().path!!).delete() }
+            file("DCIM/a.jpg", "a", storage)
+
+            runBackup(File(storage, "DCIM"))
+
+            assertTrue(status() is BackupStatus.Done)
+            // Even a file that no longer looks like a whole ZIP: the backup left no record of it.
+            target.writeText("changed later")
+            deleteUnfinishedBackup()
+            assertEquals("changed later", target.readText())
+        } finally {
+            unmockkStatic(DocumentsContract::class)
+        }
     }
 
     @Test

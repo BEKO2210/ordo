@@ -90,6 +90,8 @@ object StorageAnalysis {
                     emptyFolders += ScannedFile(it.path, 0, it.lastModified())
                 }
             }
+            // Checked per entry: a flat folder with many files must not keep a cancelled scan busy.
+            .takeWhile { !isCancelled() }
             .forEach {
                 last = it
                 if (!it.isFile) return@forEach
@@ -117,6 +119,9 @@ object StorageAnalysis {
         if (relative.substringBefore('/').equals("Android", true)) return false
         return STANDARD_FOLDERS.none { it.equals(relative, true) }
     }
+
+    /** Whether the storage root can still be listed; false once an SD card or USB drive is gone. */
+    fun isReadable(root: File): Boolean = root.list() != null
 
     /** Whether the folder at [path] is empty right now; a missing or unreadable folder is not. */
     fun isStillEmpty(path: String): Boolean = File(path).list()?.isEmpty() == true

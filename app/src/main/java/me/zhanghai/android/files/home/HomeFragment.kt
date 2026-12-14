@@ -623,6 +623,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     override fun onResume() {
         super.onResume()
         binding.permissionCard.isVisible = !hasStorageAccess()
+        if (!hasStorageAccess()) viewModel.clear()
         // Coming back to the home screen (from another screen or from outside the app) grows the storage bars in
         // again. They are emptied right here, before the first frame, and start together once the reload below
         // is done and the screen is visible. Starting them here would run the animation behind the old screen: a

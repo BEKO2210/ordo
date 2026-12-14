@@ -173,6 +173,13 @@ class AnalysisFragment : Fragment() {
                 binding.scanView.update(state.progress)
                 updateRows()
             }
+            is AnalysisState.Failed -> {
+                reveal?.cancel()
+                result = null
+                binding.scanView.isVisible = false
+                updateRows()
+                android.widget.Toast.makeText(requireContext(), R.string.analysis_scan_failed, android.widget.Toast.LENGTH_LONG).show()
+            }
             is AnalysisState.Done -> {
                 // Straight to the result when the scan was not on screen (after a rotation) or motion is off.
                 val wait = if (binding.scanView.isVisible && page == null) binding.scanView.remaining else -1
@@ -427,9 +434,18 @@ class AnalysisFragment : Fragment() {
 
     private fun confirmDelete() {
         val emptyFolders = result?.emptyFolders.orEmpty()
-        // A folder found empty at scan time may have filled since; never delete what is now inside.
-        val (files, filled) = selectedFiles()
-            .partition { it !in emptyFolders || StorageAnalysis.isStillEmpty(it.path) }
+        val selected = selectedFiles()
+        // The emptiness check lists folders, possibly on slow removable storage: off the main thread.
+        viewLifecycleOwner.lifecycleScope.launch {
+            // A folder found empty at scan time may have filled since; never delete what is now inside.
+            val (files, filled) = withContext(Dispatchers.IO) {
+                selected.partition { it !in emptyFolders || StorageAnalysis.isStillEmpty(it.path) }
+            }
+            showDeleteDialog(files, filled, emptyFolders)
+        }
+    }
+
+    private fun showDeleteDialog(files: List<ScannedFile>, filled: List<ScannedFile>, emptyFolders: List<ScannedFile>) {
         if (filled.isNotEmpty()) {
             viewModel.removeDeleted(filled.map { it.path }.toSet())
         }
@@ -443,10 +459,8 @@ class AnalysisFragment : Fragment() {
         val paths = filePaths.map { Paths.get(it) }
         // Empty folders alone are removed outright (nothing to restore). Beside files that go to the trash they go
         // there too: the question says "Move to trash", so nothing in the selection may be deleted for good.
-        val emptyFolderPaths = emptyPaths.map { Paths.get(it) }
         val toTrash = paths.isNotEmpty() &&
-            Trash.deleteOffer(paths + emptyFolderPaths) != DeleteOffer.PERMANENT
-        val jobPaths = if (toTrash) paths + emptyFolderPaths else paths
+            Trash.deleteOffer(paths + emptyPaths.map { Paths.get(it) }) != DeleteOffer.PERMANENT
         // Empty folders have no size to tell; the message names them as folders.
         val folders = files.all { it in emptyFolders }
         MaterialAlertDialogBuilder(context)
@@ -464,9 +478,13 @@ class AnalysisFragment : Fragment() {
                 if (toTrash) R.string.trash_move_action else R.string.trash_delete_permanently_action
             ) { _, _ ->
                 viewLifecycleOwner.lifecycleScope.launch {
-                    val deletedEmpty = if (toTrash) emptyPaths else withContext(Dispatchers.IO) {
-                        emptyPaths.filterTo(mutableSetOf(), StorageAnalysis::deleteIfStillEmpty)
+                    // Checked again right before the move: a folder filled meanwhile must not take new files along.
+                    // The folders go first, so the window between check and move stays short.
+                    val deletedEmpty = withContext(Dispatchers.IO) {
+                        if (toTrash) emptyPaths.filterTo(mutableSetOf(), StorageAnalysis::isStillEmpty)
+                        else emptyPaths.filterTo(mutableSetOf(), StorageAnalysis::deleteIfStillEmpty)
                     }
+                    val jobPaths = if (toTrash) deletedEmpty.map { Paths.get(it) } + paths else paths
                     if (jobPaths.isNotEmpty()) FileJobService.delete(jobPaths, context)
                     viewModel.removeDeleted(deletedEmpty + filePaths)
                     // The lists follow once the view model has updated them; the selection bar goes at once.

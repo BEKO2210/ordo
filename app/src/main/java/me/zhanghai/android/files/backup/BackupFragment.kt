@@ -262,10 +262,8 @@ class BackupFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             // There is no broadcast for "a drive is plugged in but not mounted yet".
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                val context = requireContext()
                 while (true) {
-                    // Binder calls and statfs can stall for seconds while a drive mounts: not on the main thread.
-                    applyUsb(withContext(Dispatchers.IO) { scanUsb(context) })
+                    updateUsb()
                     delay(USB_POLL_INTERVAL_MILLIS)
                 }
             }
@@ -324,7 +322,7 @@ class BackupFragment : Fragment() {
         binding.sdRadio.isChecked = target == Target.SD
         binding.otherRadio.isChecked = target == Target.OTHER
         showError(null)
-        updateUsb()
+        viewLifecycleOwner.lifecycleScope.launch { updateUsb() }
     }
 
     private fun updateSd(freeSpace: Long) {
@@ -346,7 +344,11 @@ class BackupFragment : Fragment() {
         val usb: StorageVolume?, val sd: StorageVolume?, val massStorage: Boolean, val usbFree: Long, val sdFree: Long
     )
 
-    private fun updateUsb() = applyUsb(scanUsb(requireContext()))
+    // Binder calls and statfs can stall for seconds while a drive mounts: not on the main thread.
+    private suspend fun updateUsb() {
+        val context = requireContext()
+        applyUsb(withContext(Dispatchers.IO) { scanUsb(context) })
+    }
 
     /** Blocking (Binder calls, statfs); the poll runs it on an I/O thread. */
     private fun scanUsb(context: Context): UsbScan {
@@ -426,15 +428,21 @@ class BackupFragment : Fragment() {
         if (!isItemsLoaded) {
             return
         }
-        pendingTarget = null
-        updateUsb()
-        if (validate()) {
-            FileJobService.backup(
-                checkedKeys().filter { it != KEY_VAULT }.map { Paths.get(it) }, isVaultChecked,
-                target, password, requireContext()
-            )
-        } else {
-            lifecycleScope.launch(Dispatchers.IO) { deleteDocumentIfEmpty(target) }
+        viewLifecycleOwner.lifecycleScope.launch {
+            updateUsb()
+            // Kept until now, so a screen recreated meanwhile still saves it; a second start for it ends here.
+            if (pendingTarget != target) {
+                return@launch
+            }
+            pendingTarget = null
+            if (validate()) {
+                FileJobService.backup(
+                    checkedKeys().filter { it != KEY_VAULT }.map { Paths.get(it) }, isVaultChecked,
+                    target, password, requireContext()
+                )
+            } else {
+                lifecycleScope.launch(Dispatchers.IO) { deleteDocumentIfEmpty(target) }
+            }
         }
     }
 

@@ -18,6 +18,7 @@ import java8.nio.file.attribute.BasicFileAttributeView
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.util.concurrent.ThreadLocalRandom
 
 internal object ForeignCopyMove {
@@ -202,10 +203,11 @@ internal object ForeignCopyMove {
                             outputStream, copyOptions.progressIntervalMillis,
                             copyOptions.progressListener
                         )
-                        copied = true
                     } finally {
                         outputStream.close()
                     }
+                    // Only after close: network streams report a failed upload there.
+                    copied = true
                 }
                 if (copyOptions.replaceExisting) {
                     replaceWithPart(dest, target, true)
@@ -263,12 +265,67 @@ internal object ForeignCopyMove {
         return target.resolveSibling(".ordo-$kind-${id ?: Integer.toHexString(name.hashCode())}")
     }
 
-    private fun replaceWithPart(temp: Path, target: Path, replaceExisting: Boolean) {
+    /**
+     * Copies over the existing non-directory [target] of a network provider: its own [copy] writes a new
+     * part file next to the target, which replaces the target only once it is complete.
+     */
+    @Throws(IOException::class)
+    fun copyReplacing(target: Path, copyOptions: CopyOptions, copy: (Path, CopyOptions) -> Unit) {
+        val part = uniquePartFile(target)
+        // A name that is taken is not this copy's part file and must never be recorded or deleted.
+        if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
+            throw FileAlreadyExistsException(part.toString())
+        }
+        val journalPath = part.toJournalString()
+        partFileJournal?.record(journalPath)
+        try {
+            try {
+                copy(
+                    part, CopyOptions(
+                        false, copyOptions.copyAttributes, false, copyOptions.noFollowLinks,
+                        copyOptions.progressIntervalMillis, copyOptions.progressListener
+                    )
+                )
+            } catch (e: Exception) {
+                deleteQuietly(part, e)
+                throw e
+            }
+            replaceWithPart(part, target, true)
+        } finally {
+            partFileJournal?.forget(journalPath)
+        }
+    }
+
+    /**
+     * Moves [source] over the existing non-directory [target] of the same provider. The target is renamed
+     * aside first and only deleted once the source is in its place; without renames the source is copied
+     * through a part file instead.
+     */
+    @Throws(IOException::class)
+    fun moveReplacing(source: Path, target: Path, sourceSize: Long, copyOptions: CopyOptions) {
+        try {
+            replaceWithPart(source, target, true, false)
+            copyOptions.progressListener?.invoke(sourceSize)
+            return
+        } catch (e: IOException) {
+            if (copyOptions.atomicMove || e is InterruptedIOException) {
+                throw e
+            }
+        }
+        move(source, target, *copyOptions.toArray())
+    }
+
+    private fun replaceWithPart(
+        temp: Path,
+        target: Path,
+        replaceExisting: Boolean,
+        deleteTempOnFailure: Boolean = true
+    ) {
         if (!replaceExisting) {
             try {
                 moveWithoutReplace(temp, target)
             } catch (e: Exception) {
-                deleteQuietly(temp, e)
+                if (deleteTempOnFailure) deleteQuietly(temp, e)
                 throw e
             }
             return
@@ -292,12 +349,12 @@ internal object ForeignCopyMove {
                 } catch (e: FileAlreadyExistsException) {
                     lastExists = e
                 } catch (e: Exception) {
-                    deleteQuietly(temp, e)
+                    if (deleteTempOnFailure) deleteQuietly(temp, e)
                     throw e
                 }
             }
             lastExists?.let {
-                deleteQuietly(temp, it)
+                if (deleteTempOnFailure) deleteQuietly(temp, it)
                 throw it
             }
         }
@@ -312,7 +369,7 @@ internal object ForeignCopyMove {
                     throw e
                 }
             }
-            deleteQuietly(temp, e)
+            if (deleteTempOnFailure) deleteQuietly(temp, e)
             throw e
         }
         try {

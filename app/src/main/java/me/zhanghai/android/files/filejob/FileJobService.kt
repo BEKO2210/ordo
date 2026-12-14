@@ -16,6 +16,7 @@ import androidx.annotation.MainThread
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import java8.nio.file.Path
+import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.NotificationIds
 import me.zhanghai.android.files.backup.BackupStatus
@@ -321,9 +322,10 @@ class FileJobService : Service() {
             file: Path,
             content: ByteArray,
             context: Context,
+            loadedStamp: Pair<FileTime, Long>? = null,
             listener: ((Boolean) -> Unit)?
         ) {
-            startJob(WriteFileJob(file, content, listener), context)
+            startJob(WriteFileJob(file, content, listener, null, loadedStamp), context)
         }
 
         fun writeExternalText(
@@ -331,9 +333,10 @@ class FileJobService : Service() {
             content: ByteArray,
             storageRoots: List<String>,
             context: Context,
+            loadedStamp: Pair<FileTime, Long>? = null,
             listener: ((Boolean) -> Unit)?
         ) {
-            startJob(WriteFileJob(file, content, listener, storageRoots), context)
+            startJob(WriteFileJob(file, content, listener, storageRoots, loadedStamp), context)
         }
 
         fun pasteImageRecipe(

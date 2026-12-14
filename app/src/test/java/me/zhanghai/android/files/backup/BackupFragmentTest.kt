@@ -234,6 +234,7 @@ class BackupFragmentTest {
         val request = shadowOf(activity).nextStartedActivityForResult!!
         val target = Uri.parse("content://com.example.documents/document/backup.zip")
         shadowOf(activity).receiveResult(request.intent, Activity.RESULT_OK, Intent().setData(target))
+        idleMainUntil { BackupStatusLiveData.value is BackupStatus.Running }
         shadowOf(Looper.getMainLooper()).idle()
         val status = BackupStatusLiveData.value
         assertTrue("$status", status is BackupStatus.Running)
@@ -269,7 +270,7 @@ class BackupFragmentTest {
         shadowOf(activity).receiveResult(
             request.intent, Activity.RESULT_OK, Intent().setData(Uri.parse("content://x/document/1"))
         )
-        shadowOf(Looper.getMainLooper()).idle()
+        idleMainUntil { text(R.id.errorText).isNotEmpty() }
         assertTrue(BackupStatusLiveData.value is BackupStatus.Idle)
         assertEquals(string(R.string.backup_content_empty_error), text(R.id.errorText))
     }

@@ -150,6 +150,35 @@ class RestoreFileJobTest : FileJobTestBase() {
         assertEquals(mapOf("a.txt" to "newer", "a (1).txt" to "vault"), docs())
     }
 
+    @Test(timeout = 60_000)
+    fun restoreFromVaultNeverTouchesAFileUnderThePartName() {
+        val entry = Vault.store.add(File(folder.root, "docs/a.txt").path, "vault".byteInputStream())
+        val other = file("docs/.a.txt.ordo-part", "other")
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        RestoreVaultJob(listOf(entry)).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals("other", other.readText())
+        assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
+        assertFalse(File(folder.root, "docs/a.txt").exists())
+    }
+
+    @Test(timeout = 60_000)
+    fun restoreFromVaultNeverWritesThroughASymlinkUnderThePartName() {
+        val entry = Vault.store.add(File(folder.root, "docs/a.txt").path, "vault".byteInputStream())
+        val victim = file("victim.txt", "victim")
+        dir("docs")
+        java.nio.file.Files.createSymbolicLink(File(folder.root, "docs/.a.txt.ordo-part").toPath(), victim.toPath())
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        RestoreVaultJob(listOf(entry)).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals("victim", victim.readText())
+        assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
+    }
+
     @Test
     fun restoreFromVaultThatCannotWriteKeepsTheVaultCopy() {
         val entry = Vault.store.add(File(folder.root, "docs/a.txt").path, "vault".byteInputStream())
