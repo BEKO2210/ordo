@@ -526,8 +526,10 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 ).takeIf { it.items.isNotEmpty() }
                     ?.let { LaunchQueue(it.items, it.startIndex.coerceIn(it.items.indices)) }
             } else {
-                intent.data?.takeIf(::isAllowedExternalUri)
-                    ?.let { LaunchQueue(listOf(AudioPlaybackService.mediaItem(it.toString())), 0) }
+                // Its name is a query to the app that owns it: made after the start (startLaunchQueue), not here.
+                intent.data?.takeIf(::isAllowedExternalUri)?.let {
+                    LaunchQueue(listOf(AudioPlaybackService.mediaItem(it.toString(), it.lastPathSegment.orEmpty())), 0)
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -559,6 +561,22 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         player.setMediaItems(queue.items, queue.startIndex, 0L)
         player.prepare()
         player.play()
+        // An external song's name, off the main thread, into its item once known (title, notification, queue).
+        val external = queue.items.singleOrNull()?.mediaId
+            ?.takeIf { it.startsWith("${ContentResolver.SCHEME_CONTENT}:") } ?: return
+        lifecycleScope.launch {
+            val title = withContext(Dispatchers.IO) {
+                AudioPlaybackService.mediaItem(external).mediaMetadata.displayTitle?.toString()
+            }
+            val item = player.currentMediaItem?.takeIf { controller === player && it.mediaId == external }
+            if (item == null || title.isNullOrEmpty() || item.mediaMetadata.displayTitle?.toString() == title) {
+                return@launch
+            }
+            player.replaceMediaItem(
+                player.currentMediaItemIndex,
+                item.buildUpon().setMediaMetadata(item.mediaMetadata.buildUpon().setDisplayTitle(title).build()).build()
+            )
+        }
     }
 
     /**
