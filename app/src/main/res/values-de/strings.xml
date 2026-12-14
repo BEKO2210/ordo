@@ -611,6 +611,8 @@
     <string name="text_editor_reload_message">Soll wirklich neu geladen werden? Alle nicht gespeicherten Änderungen gehen verloren.</string>
     <string name="text_editor_encoding">Kodierung</string>
     <string name="text_editor_close_message">Sollen alle ungespeicherten Änderungen verworfen werden?</string>
+    <string name="text_editor_lossy_save_message">Einige Zeichen dieser Datei lassen sich in der gewählten Kodierung nicht speichern. Beim Speichern werden sie ersetzt, das kann die Datei beschädigen.</string>
+    <string name="text_editor_save_anyway">Trotzdem speichern</string>
 
     <string name="ftp_server_title">FTP-Server</string>
     <string name="ftp_server_unencrypted_warning">Die Übertragung ist unverschlüsselt. Nur in vertrauenswürdigen Netzen nutzen und den Server nach Gebrauch ausschalten.</string>

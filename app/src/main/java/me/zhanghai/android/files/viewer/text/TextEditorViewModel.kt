@@ -36,6 +36,10 @@ import me.zhanghai.android.files.util.toError
 import me.zhanghai.android.files.util.toLoading
 import java.io.IOException
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.Charset
+import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 
 class TextEditorViewModel(
@@ -115,10 +119,11 @@ class TextEditorViewModel(
                         is DataState.Success -> {
                             _textState.value = _textState.value.toLoading()
                             try {
-                                val text = withContext(Dispatchers.Default) {
-                                    String(bytesState.data, encoding)
+                                val (text, lossy) = withContext(Dispatchers.Default) {
+                                    decodeText(bytesState.data, encoding)
                                 }
                                 currentCoroutineContext().ensureActive()
+                                isDecodedLossy = lossy
                                 _textState.value = DataState.Success(text)
                             } catch (e: CancellationException) {
                                 e.printStackTrace()
@@ -132,6 +137,12 @@ class TextEditorViewModel(
                 }
         }
     }
+
+    private var isDecodedLossy = false
+
+    /** True when saving [text] would not write back what was read or typed (see [decodeText]). */
+    fun savingLosesText(text: String): Boolean =
+        isDecodedLossy || !encodes(encoding.value, text)
 
     val isTextChanged = MutableStateFlow(false)
 
@@ -229,3 +240,21 @@ class TextEditorViewModel(
         }
     }
 }
+
+/**
+ * The text and whether it is lossy: bytes that are not valid in [charset] (a binary file, another
+ * encoding) become U+FFFD, so saving would write something else than the file held.
+ */
+internal fun decodeText(bytes: ByteArray, charset: Charset): Pair<String, Boolean> =
+    try {
+        charset.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
+            .decode(ByteBuffer.wrap(bytes)).toString() to false
+    } catch (e: CharacterCodingException) {
+        String(bytes, charset) to true
+    }
+
+/** False when [charset] cannot store every character of [text]; saving would write "?" instead. */
+internal fun encodes(charset: Charset, text: String): Boolean =
+    charset.canEncode() && charset.newEncoder().canEncode(text)

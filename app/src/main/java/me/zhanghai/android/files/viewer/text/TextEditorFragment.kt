@@ -40,7 +40,7 @@ import me.zhanghai.android.files.util.viewModels
 import java.nio.charset.Charset
 
 class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
-    ConfirmCloseDialogFragment.Listener {
+    ConfirmCloseDialogFragment.Listener, ConfirmLossySaveDialogFragment.Listener {
     private val args by args<Args>()
     private lateinit var argsFile: Path
 
@@ -257,10 +257,18 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         viewModel.reload()
     }
 
-    private fun save() {
+    private fun save(lossyConfirmed: Boolean = false) {
         if (!canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)) return
         val text = binding.textEdit.text.toString()
+        if (!lossyConfirmed && viewModel.savingLosesText(text)) {
+            ConfirmLossySaveDialogFragment.show(this)
+            return
+        }
         viewModel.writeFile(argsFile, text, requireContext())
+    }
+
+    override fun saveAnyway() {
+        save(true)
     }
 
     private fun onWriteFileStateChanged(state: ActionState<Pair<Path, String>, Unit>) {
