@@ -231,6 +231,7 @@ Issues:
 
 ## Änderungen seit v1\.0\.8
 
+- [\#412 1\.1\.0 hardening: editor toolbar, export, crop, gallery and review findings](https://github.com/BEKO2210/ordo/pull/412)
 - [\#410 Device tests: drawer knows Ordo Bilder, seven suites wait instead of racing](https://github.com/BEKO2210/ordo/pull/410)
 - [\#408 Release package name and app label back to Ordo](https://github.com/BEKO2210/ordo/pull/408)
 - [\#407 Ordo 1\.1\.0 – Ordo Bilder: version and release notes](https://github.com/BEKO2210/ordo/pull/407)
