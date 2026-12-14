@@ -1468,7 +1468,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 player.prepare()
                 if (permanently) {
                     Toast.makeText(this@VideoPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
-                } else {
+                } else if (!isFinishing && !isDestroyed) {
+                    // Back was pressed meanwhile: a dialog on the closing screen would leak its window.
                     trashFailedDialog(this@VideoPlayerActivity, path, e.toString()) {
                         deleteCurrent(mediaId, path, true)
                     }.show()

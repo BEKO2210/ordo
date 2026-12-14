@@ -617,7 +617,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 }
                 if (permanently) {
                     Toast.makeText(this@AudioPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
-                } else {
+                } else if (!isFinishing && !isDestroyed) {
+                    // Back was pressed meanwhile: a dialog on the closing screen would leak its window.
                     trashFailedDialog(this@AudioPlayerActivity, path, e.toString()) {
                         deleteCurrent(mediaId, path, true)
                     }.show()
