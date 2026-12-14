@@ -2680,18 +2680,40 @@ class WriteFileJob(
     private val file: Path,
     private val content: ByteArray,
     private val listener: ((Boolean) -> Unit)?,
-    private val externalFileStorageRoots: List<String>? = null
+    private val externalFileStorageRoots: List<String>? = null,
+    /** [writeStamp] of the file when it was read; another one means it changed since. */
+    private val loadedStamp: Pair<FileTime, Long>? = null
 ) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
         var successful = false
         try {
-            successful = write(file, content, externalFileStorageRoots)
+            successful = (loadedStamp == null || file.writeStamp() == loadedStamp ||
+                confirmOverwriteChanged(file)) && write(file, content, externalFileStorageRoots)
         } finally {
             listener?.let { mainExecutor.execute { it(successful) } }
         }
     }
 }
+
+/** Modification time and size, to notice a file changed by another app; null when unreadable. */
+internal fun Path.writeStamp(): Pair<FileTime, Long>? =
+    try {
+        readAttributes(BasicFileAttributes::class.java).let { it.lastModifiedTime() to it.size() }
+    } catch (e: Exception) {
+        null
+    }
+
+private fun FileJob.confirmOverwriteChanged(file: Path): Boolean =
+    showErrorDialog(
+        getString(R.string.file_job_write_changed_title),
+        getString(R.string.file_job_write_changed_message_format, getFileName(file)),
+        null,
+        false,
+        getString(R.string.replace),
+        getString(android.R.string.cancel),
+        null
+    ).action == FileJobErrorAction.POSITIVE
 
 /**
  * Runs [writeTemp], then [commit] to move the finished temporary file over the original, so a

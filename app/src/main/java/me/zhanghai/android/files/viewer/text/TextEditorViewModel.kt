@@ -11,6 +11,7 @@ import android.os.Parcelable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java8.nio.file.Path
+import java8.nio.file.attribute.FileTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filejob.writeStamp
 import me.zhanghai.android.files.provider.common.readAllBytes
 import me.zhanghai.android.files.provider.common.size
 import me.zhanghai.android.files.trash.Trash
@@ -85,7 +87,10 @@ class TextEditorViewModel(
     private suspend fun mapFileToBytesState(file: Path) {
         _bytesState.value = _bytesState.value.toLoading()
         try {
+            var stamp: Pair<FileTime, Long>? = null
             val bytes = runInterruptible(Dispatchers.IO) {
+                // Before reading: a change during the read then shows as a change, never as none.
+                stamp = file.writeStamp()
                 if (externalFileStorageRoots != null) {
                     readExternalFile(file, externalFileStorageRoots)
                 } else {
@@ -97,6 +102,7 @@ class TextEditorViewModel(
                 }
             }
             currentCoroutineContext().ensureActive()
+            loadedStamp = stamp
             _bytesState.value = DataState.Success(bytes)
         } catch (e: CancellationException) {
             e.printStackTrace()
@@ -104,6 +110,8 @@ class TextEditorViewModel(
             _bytesState.value = _bytesState.value.toError(e)
         }
     }
+
+    private var loadedStamp: Pair<FileTime, Long>? = null
 
     val encoding = MutableStateFlow(StandardCharsets.UTF_8)
 
@@ -158,26 +166,30 @@ class TextEditorViewModel(
             val bytes = withContext(Dispatchers.Default) {
                 text.toByteArray(encoding.value)
             }
-            val listener = { successful: Boolean ->
-                if (successful) {
-                    loadJob?.cancel()?.also { loadJob = null }
-                    reloadJob?.cancel()?.also { reloadJob = null }
-                    _bytesState.value = DataState.Success(bytes)
-                }
-                _writeFileState.value = if (successful) {
-                    ActionState.Success(argument, Unit)
-                } else {
-                    // The error will be toasted by service so we should never show it in UI, but we
-                    // need a non-null value here.
-                    ActionState.Error(argument, Throwable())
+            val listener: (Boolean) -> Unit = { successful ->
+                viewModelScope.launch {
+                    if (successful) {
+                        // Our own save is not a change by another app; Save stays off until this is read.
+                        loadedStamp = withContext(Dispatchers.IO) { path.writeStamp() }
+                        loadJob?.cancel()?.also { loadJob = null }
+                        reloadJob?.cancel()?.also { reloadJob = null }
+                        _bytesState.value = DataState.Success(bytes)
+                    }
+                    _writeFileState.value = if (successful) {
+                        ActionState.Success(argument, Unit)
+                    } else {
+                        // The error will be toasted by service so we should never show it in UI, but we
+                        // need a non-null value here.
+                        ActionState.Error(argument, Throwable())
+                    }
                 }
             }
             if (externalFileStorageRoots != null) {
                 FileJobService.writeExternalText(
-                    path, bytes, externalFileStorageRoots, context, listener
+                    path, bytes, externalFileStorageRoots, context, loadedStamp, listener
                 )
             } else {
-                FileJobService.write(path, bytes, context, listener)
+                FileJobService.write(path, bytes, context, loadedStamp, listener)
             }
         }
     }
