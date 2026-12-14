@@ -68,20 +68,23 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private suspend fun load() {
-        _state.value = _state.value?.copy(isLoading = true, error = false)
-        val result = withContext(Dispatchers.IO) { runCatching { repository.load() } }
-        _state.value = result.fold(
-            onSuccess = {
+        // A change in the photo library reloads quietly; the circle only shows while there is nothing to show yet
+        // (a pull to refresh shows its own).
+        if (_state.value?.images.isNullOrEmpty()) _state.value = _state.value?.copy(isLoading = true, error = false)
+        val result = withContext(Dispatchers.IO) {
+            runCatching {
+                val images = repository.load()
                 val zone = ZoneId.systemDefault()
+                // Grouping tens of thousands of photos stays off the main thread too.
                 GalleryState(
-                    it,
-                    groupGalleryImages(it, LocalDate.now(zone), zone),
-                    groupGalleryAlbums(it),
+                    images,
+                    groupGalleryImages(images, LocalDate.now(zone), zone),
+                    groupGalleryAlbums(images),
                     isLoading = false
                 )
-            },
-            onFailure = { GalleryState(isLoading = false, error = true) }
-        )
+            }
+        }
+        _state.value = result.getOrElse { GalleryState(isLoading = false, error = true) }
     }
 
     override fun onCleared() {

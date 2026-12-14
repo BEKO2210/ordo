@@ -42,7 +42,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java8.nio.file.Paths
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
@@ -141,6 +144,8 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             }
         }
         binding.recyclerView.layoutManager = layoutManager
+        // The timeline fills a moment after the view (grouped off the main thread): keep the scroll position until then.
+        adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         binding.recyclerView.adapter = adapter
         setupSelectionBar()
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
@@ -387,6 +392,8 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         updateSelectionBar()
     }
 
+    private var renderJob: Job? = null
+
     private fun openAlbum(album: GalleryAlbum) {
         viewModel.query = ""
         parentFragmentManager.commit {
@@ -397,21 +404,35 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
 
     private fun render(state: GalleryState, scrollToTop: Boolean = false) {
         if (_binding == null) return
-        val zone = ZoneId.systemDefault()
-        val today = LocalDate.now(zone)
-        val baseImages = albumKey?.let { key -> state.images.filter { it.albumKey == key } } ?: state.images
-        val filtered = filterGalleryImages(baseImages, viewModel.query, today, zone)
-        val showTimeline = albumKey != null || viewModel.query.isNotBlank() || viewModel.tabPosition == TAB_TIMELINE
-        if (showTimeline) {
-            adapter.sections = groupGalleryImages(filtered, today, zone)
-            adapter.selectedUris = selectedImages.keys
-            if (binding.recyclerView.adapter !== adapter) binding.recyclerView.adapter = adapter
-            displayedItemCount = filtered.size
-        } else {
+        val query = viewModel.query
+        val showTimeline = albumKey != null || query.isNotBlank() || viewModel.tabPosition == TAB_TIMELINE
+        renderJob?.cancel()
+        if (!showTimeline) {
             albumAdapter.albums = state.albums
             if (binding.recyclerView.adapter !== albumAdapter) binding.recyclerView.adapter = albumAdapter
             displayedItemCount = state.albums.size
+            finishRender(state, showTimeline, scrollToTop)
+            return
         }
+        // Filtering and grouping tens of thousands of photos per keystroke would stutter on the main thread.
+        renderJob = viewLifecycleOwner.lifecycleScope.launch {
+            val (sections, count) = withContext(Dispatchers.Default) {
+                val zone = ZoneId.systemDefault()
+                val today = LocalDate.now(zone)
+                val baseImages = albumKey?.let { key -> state.images.filter { it.albumKey == key } } ?: state.images
+                val filtered = filterGalleryImages(baseImages, query, today, zone)
+                groupGalleryImages(filtered, today, zone) to filtered.size
+            }
+            if (_binding == null) return@launch
+            adapter.sections = sections
+            adapter.selectedUris = selectedImages.keys
+            if (binding.recyclerView.adapter !== adapter) binding.recyclerView.adapter = adapter
+            displayedItemCount = count
+            finishRender(state, showTimeline, scrollToTop)
+        }
+    }
+
+    private fun finishRender(state: GalleryState, showTimeline: Boolean, scrollToTop: Boolean) {
         val widthDp = (binding.recyclerView.width / resources.displayMetrics.density).toInt()
             .takeIf { it > 0 } ?: resources.configuration.screenWidthDp
         layoutManager.spanCount = if (showTimeline) galleryColumns(widthDp) else albumColumns(widthDp)
