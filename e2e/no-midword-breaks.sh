@@ -80,15 +80,21 @@ sleep 2; back; back
 drawer() {
     local i; for i in 1 2 3; do
         # Waited for: on a budget tablet the library was still coming back when the tap was tried (W90, a15g-5).
-        ui wait "Navigationsmenü öffnen|Open navigation drawer" 4 >/dev/null &&
-            ui tap "Navigationsmenü öffnen|Open navigation drawer" >/dev/null && return 0
-        ui has "Nach oben|Navigate up" && back 1   # else still on its way back: wait once more
+        if ui wait "Navigationsmenü öffnen|Open navigation drawer" 4 >/dev/null; then
+            ui tap "Navigationsmenü öffnen|Open navigation drawer" >/dev/null
+            # The menu's rows must show: a tap while the library was still settling went unanswered (Tab S9 Ultra,
+            # farm 1.1.1: the library stayed in front with its menu closed).
+            E2E_SEE=3 ui see titleText && return 0
+        else
+            ui has "Nach oben|Navigate up" && back 1   # else still on its way back: wait once more
+        fi
     done
     return 1
 }
 drawer
 # On a landscape phone Settings lies below the menu's window: swiped into sight within the menu's list (titleText rows).
-check "Ordo Musik's settings open" eval 'scroll_to "Einstellungen|Settings" 4 titleText && ui tap "Einstellungen|Settings" && ui wait "Farben aus dem Cover|Colours from the cover" 5'
+# Its first row is the extra folders; the colour switch lies below the fold on a landscape phone and is scrolled to.
+check "Ordo Musik's settings open" eval 'scroll_to "Einstellungen|Settings" 4 titleText && ui tap "Einstellungen|Settings" && ui wait "Zusätzliche Musikordner|Additional music folders" 5 && scroll_to "Farben aus dem Cover|Colours from the cover" 3'
 sleep 1; back; sleep 1
 # The video player: controls, the locked screen's "hold to unlock", the speed sheet and the player's sheets.
 if command -v ffmpeg >/dev/null; then

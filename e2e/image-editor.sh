@@ -342,7 +342,8 @@ check "Discard writes no recipe" eval '[ -z "$(sidecar b.png)" ]'
 check "Discard leaves the PNG untouched" test "$(mv_sum $DIR/b.png)" = "$SUM_B"
 check_or_abort "the PNG opens again" open_editor b.png image/png
 tool "Licht|Light" >/dev/null; chip "Belichtung|Exposure" >/dev/null
-for i in 1 2 3; do ui tap plus >/dev/null; done
+# A held + (about +0.1 EV) and not three taps: a tap is 0.01 EV since 1.1.1, too little for "brighter" on the export below.
+hold_plus
 back 1.5
 ui wait "Änderungen speichern?|Save changes?" 4 >/dev/null; ui tap "Speichern|Save" >/dev/null; sleep 1.5
 check "Save in the dialog writes the recipe and leaves" eval 'in_recipe b.png "\"type\":\"exposure\"" && ! on editor.image.ImageEditorActivity'
