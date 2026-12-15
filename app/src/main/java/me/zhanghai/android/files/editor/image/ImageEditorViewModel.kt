@@ -46,12 +46,15 @@ data class ImageEditorUiState(
     // The saved edit could not be read (damaged, or from a newer version): the original is shown instead.
     val savedRecipeUnreadable: Boolean = false,
     val looks: List<LookPreview> = emptyList(),
+    val savedLooks: List<SavedLookPreview> = emptyList(),
     val lookBasePreview: Bitmap? = null,
     val histogram: Histogram? = null,
     val clippingOverlay: ClippingOverlay? = null
 )
 
 data class LookPreview(val lutId: String, val key: String?, val title: String, val bitmap: Bitmap?)
+
+data class SavedLookPreview(val look: SavedLook, val bitmap: Bitmap?)
 
 class ImageEditorViewModel(application: Application) : AndroidViewModel(application) {
     private val mutableUiState = MutableStateFlow(ImageEditorUiState())
@@ -60,6 +63,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     private lateinit var sourceFile: File
     private lateinit var store: EditRecipeStore
     private lateinit var lutStore: LutStore
+    private lateinit var savedLookStore: SavedLookStore
+    private var savedLooks: List<SavedLookPreview> = emptyList()
     private lateinit var editor: ImageEditorState
     private lateinit var sourcePreview: Bitmap
     private lateinit var originalHistogram: Histogram
@@ -83,6 +88,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         sourceFile = file
         store = EditRecipeStore(File(getApplication<Application>().applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath())
         lutStore = LutStore(File(getApplication<Application>().applicationInfo.dataDir, "no_backup/image-edit-luts")) // path only: initialize runs on the main thread
+        savedLookStore = SavedLookStore(File(getApplication<Application>().applicationInfo.dataDir, "no_backup/image-edit-looks"))
         viewModelScope.launch {
             try {
                 val loaded = withContext(Dispatchers.IO) {
@@ -94,6 +100,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                         null
                     }
                     val builtIns = lutStore.ensureBuiltInLooks()
+                    savedLooks = savedLookStore.list().map { SavedLookPreview(it, null) }
                     val recipe = loadedRecipe?.recipe ?: EditRecipe(emptyList())
                     looks = builtIns.map { LookPreview(it.lutId, it.key, it.key, null) }
                     recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.let { operation ->
@@ -215,11 +222,13 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         val baseRecipe = lookPreviewBaseRecipe(editor.recipe)
         val sameBase = baseRecipe == lookPreviewRecipe
         if (sameBase && lookBasePreview != null &&
-            looks.all { lookPreviewCache[it.lutId] != null }) {
+            looks.all { lookPreviewCache[it.lutId] != null } &&
+            savedLooks.all { lookPreviewCache[savedLookKey(it.look)] != null }) {
             val cached = looks.map { it.copy(bitmap = lookPreviewCache[it.lutId]) }
             looks = cached
+            savedLooks = savedLooks.map { it.copy(bitmap = lookPreviewCache[savedLookKey(it.look)]) }
             mutableUiState.update { it.copy(
-                looks = cached, lookBasePreview = lookBasePreview
+                looks = cached, savedLooks = savedLooks, lookBasePreview = lookBasePreview
             ) }
             return
         }
@@ -235,6 +244,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             val dimensions = RecipeRenderer.outputSize(ImageSize(sourcePreview.width, sourcePreview.height), baseRecipe)
             val size = fitInside(dimensions.width, dimensions.height, LOOK_PREVIEW_EDGE)
             val lookList = looks
+            val savedList = savedLooks
+            val sourceSize = ImageSize(sourcePreview.width, sourcePreview.height)
             val rendered = withContext(Dispatchers.Default) {
                 val renderContext = kotlin.coroutines.coroutineContext
                 val base = cachedBase ?: BitmapRecipeRenderer.render(
@@ -247,15 +258,29 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                         shouldCancel = { !renderContext.isActive }, lutResolver = lutStore)
                     look.copy(bitmap = bitmap)
                 }
-                base to choices
+                // shortcut: an own Look is previewed on the edit without its LUT, like the built-in ones; a Look
+                // without a LUT applied to an edit with one shows that LUT on the picture but not on the tile.
+                val saved = savedList.map { preview ->
+                    val bitmap = cachedLooks[savedLookKey(preview.look)] ?: BitmapRecipeRenderer.render(
+                        sourcePreview, applyLook(baseRecipe, preview.look.recipe, sourceSize),
+                        ImageSize(size.first, size.second),
+                        shouldCancel = { !renderContext.isActive }, lutResolver = lutStore)
+                    preview.copy(bitmap = bitmap)
+                }
+                Triple(base, choices, saved)
             }
             lookPreviewRecipe = baseRecipe
             lookBasePreview = rendered.first
             if (!sameBase) lookPreviewCache.clear()
             rendered.second.forEach { look -> look.bitmap?.let { lookPreviewCache[look.lutId] = it } }
+            rendered.third.forEach { look -> look.bitmap?.let { lookPreviewCache[savedLookKey(look.look)] = it } }
             looks = rendered.second
+            // Looks saved, renamed or deleted meanwhile keep their place; only the pictures come from this render.
+            savedLooks = savedLooks.map { current ->
+                current.copy(bitmap = lookPreviewCache[savedLookKey(current.look)])
+            }
             mutableUiState.update { it.copy(
-                looks = rendered.second, lookBasePreview = rendered.first
+                looks = rendered.second, savedLooks = savedLooks, lookBasePreview = rendered.first
             ) }
         }
     }
@@ -279,6 +304,44 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 prepareLookPreviews()
             }
             onComplete(imported.isSuccess)
+        }
+    }
+
+    /** Whether the edit holds anything an own Look could keep. */
+    fun canSaveLook(): Boolean = ::editor.isInitialized && lookRecipe(editor.recipe).operations.isNotEmpty()
+
+    /** Saves the edit's picture-independent steps as a Look named [name]; [onComplete] gets whether it worked. */
+    fun saveLook(name: String, onComplete: (Boolean) -> Unit = {}) {
+        if (!::editor.isInitialized) return onComplete(false)
+        val recipe = editor.recipe
+        changeSavedLooks(onComplete) { savedLookStore.save(name, recipe) }
+    }
+
+    fun renameLook(id: String, name: String, onComplete: (Boolean) -> Unit = {}) =
+        changeSavedLooks(onComplete) { savedLookStore.rename(id, name) }
+
+    fun deleteLook(id: String, onComplete: (Boolean) -> Unit = {}) =
+        changeSavedLooks(onComplete) { savedLookStore.delete(id) }
+
+    fun applySavedLook(look: SavedLook) {
+        if (!::editor.isInitialized) return
+        editor.setAll(look.recipe.operations)
+        publishAndRender()
+    }
+
+    private fun changeSavedLooks(onComplete: (Boolean) -> Unit, change: () -> Unit) {
+        if (!::savedLookStore.isInitialized) return onComplete(false)
+        viewModelScope.launch {
+            val listed = withContext(Dispatchers.IO) {
+                runCatching { change(); savedLookStore.list() }
+            }
+            listed.onSuccess { list ->
+                // A renamed Look keeps its picture; the name is not part of the cache key.
+                savedLooks = list.map { SavedLookPreview(it, lookPreviewCache[savedLookKey(it)]) }
+                mutableUiState.update { it.copy(savedLooks = savedLooks) }
+                if (lookPreviewsActive) prepareLookPreviews()
+            }
+            onComplete(listed.isSuccess)
         }
     }
 
@@ -420,7 +483,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     ) = copy(
         preview = preview, originalPreview = originalPreview, recipe = editor.recipe,
         dirty = editor.isDirty, canUndo = editor.canUndo, canRedo = editor.canRedo,
-        loading = preview == null, error = false, unknownOperations = unknown, looks = looks,
+        loading = preview == null, error = false, unknownOperations = unknown, looks = looks, savedLooks = savedLooks,
         lookBasePreview = lookBasePreview,
         histogram = analysis?.histogram ?: histogram,
         clippingOverlay = analysis?.clippingOverlay ?: clippingOverlay
@@ -521,6 +584,9 @@ internal fun pictureDecodeRequest(application: android.content.Context, file: Fi
         // Callers recycle the result: it must never be the instance in Coil's memory cache.
         .memoryCachePolicy(coil.request.CachePolicy.DISABLED)
         .build()
+
+/** Cache key of an own Look's preview tile: its id and steps, so an edited file is drawn again. */
+private fun savedLookKey(look: SavedLook) = "saved:${look.id}:${look.recipe.hashCode()}"
 
 private fun fitInside(width: Int, height: Int, edge: Int): Pair<Int, Int> {
     val scale = minOf(1f, edge.toFloat() / maxOf(width, height))

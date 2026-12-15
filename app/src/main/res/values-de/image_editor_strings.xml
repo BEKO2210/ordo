@@ -22,6 +22,12 @@
     <string name="image_editor_look_mono">Schwarzweiß</string>
     <string name="image_editor_look_film">Film</string>
     <string name="image_editor_look_none">Ohne</string>
+    <string name="image_editor_save_look">Look speichern</string>
+    <string name="image_editor_look_name">Name</string>
+    <string name="image_editor_look_saved">Look gespeichert</string>
+    <string name="image_editor_look_save_error">Der Look konnte nicht gespeichert werden.</string>
+    <string name="image_editor_look_options">Umbenennen oder löschen</string>
+    <string name="image_editor_look_delete_confirm">Look „%1$s“ löschen?</string>
     <string name="image_editor_exposure">Belichtung</string>
     <string name="image_editor_contrast">Kontrast</string>
     <string name="image_editor_levels">Tonwerte</string>

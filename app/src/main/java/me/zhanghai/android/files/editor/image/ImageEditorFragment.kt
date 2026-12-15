@@ -987,6 +987,8 @@ class ImageEditorFragment : Fragment() {
             looks.forEach {
                 add("${it.lutId}:${it.title}:${System.identityHashCode(it.bitmap)}:${it.lutId == selectedLutId}")
             }
+            add("save:${model.canSaveLook()}")
+            state.savedLooks.forEach { add("${it.look.id}:${it.look.name}:${System.identityHashCode(it.bitmap)}") }
         }
         if (signature == renderedLookSignature && binding.specialControl.childCount > 0) return
         renderedLookSignature = signature
@@ -1031,6 +1033,39 @@ class ImageEditorFragment : Fragment() {
             }
             configureRuler()
         }
+        // Own Looks come first, behind the tile that saves one; a long press renames or deletes them.
+        addTile(
+            getString(R.string.image_editor_save_look), SAVE_LOOK_TAG, null,
+            AppCompatResources.getDrawable(requireContext(), R.drawable.image_editor_save_look_icon_24dp)
+        ) {
+            showLookNameDialog(R.string.image_editor_save_look, "") { name ->
+                model.saveLook(name) { saved ->
+                    showToast(if (saved) R.string.image_editor_look_saved else R.string.image_editor_look_save_error)
+                }
+            }
+        }
+        row.children.last().apply {
+            // Nothing picture-independent to keep yet (only a crop, say): the tile rests.
+            isEnabled = model.canSaveLook()
+            alpha = if (isEnabled) 1f else .38f
+        }
+        state.savedLooks.forEach { saved ->
+            addTile(saved.look.name, SAVED_LOOK_TAG + saved.look.id, saved.bitmap) {
+                model.applySavedLook(saved.look)
+                selectedLutId = current<LutOperation>()?.lutId
+                row.children.filterIsInstance<LookTileView>().forEach { child ->
+                    child.lookSelected = child.tag == (selectedLutId ?: NO_LOOK_TAG)
+                }
+                configureRuler()
+            }
+            row.children.last().apply {
+                setOnLongClickListener { showSavedLookMenu(this, saved.look); true }
+                ViewCompat.replaceAccessibilityAction(
+                    this, androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                    getString(R.string.image_editor_look_options), null
+                )
+            }
+        }
         looks.forEach { look ->
             val label = look.key?.let(::lookLabel) ?: look.title
             addTile(label, look.lutId, look.bitmap) {
@@ -1060,6 +1095,58 @@ class ImageEditorFragment : Fragment() {
             binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
+    }
+
+    private fun showSavedLookMenu(anchor: View, look: SavedLook) {
+        PopupMenu(requireContext(), anchor).apply {
+            menu.add(0, MENU_RENAME_LOOK, 0, R.string.rename)
+            menu.add(0, MENU_DELETE_LOOK, 1, R.string.delete)
+            setOnMenuItemClickListener { item ->
+                if (item.itemId == MENU_RENAME_LOOK) {
+                    showLookNameDialog(R.string.rename, look.name) { name ->
+                        model.renameLook(look.id, name) { if (!it) showToast(R.string.image_editor_look_save_error) }
+                    }
+                } else {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setMessage(getString(R.string.image_editor_look_delete_confirm, look.name))
+                        .setPositiveButton(R.string.delete) { _, _ ->
+                            model.deleteLook(look.id) { if (!it) showToast(R.string.image_editor_look_save_error) }
+                        }
+                        .setNegativeButton(R.string.image_editor_cancel, null)
+                        .show()
+                }
+                true
+            }
+        }.show()
+    }
+
+    /** Asks for a Look name; OK stays off while the name is blank. */
+    private fun showLookNameDialog(title: Int, initial: String, onName: (String) -> Unit) {
+        val edit = com.google.android.material.textfield.TextInputEditText(requireContext()).apply {
+            setText(initial)
+            setSingleLine()
+            filters = arrayOf(android.text.InputFilter.LengthFilter(MAX_LOOK_NAME_LENGTH))
+        }
+        val layout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
+            hint = getString(R.string.image_editor_look_name)
+            addView(edit)
+            setPadding(dp(24), dp(8), dp(24), 0)
+        }
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(title)
+            .setView(layout)
+            .setPositiveButton(R.string.save) { _, _ -> onName(edit.text.toString().trim()) }
+            .setNegativeButton(R.string.image_editor_cancel, null)
+            .show()
+        val save = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+        save.isEnabled = initial.isNotBlank()
+        edit.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) { save.isEnabled = !s.isNullOrBlank() }
+        })
+        edit.requestFocus()
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
     }
 
     private fun lookLabel(key: String): String = getString(when (key) {
@@ -1820,6 +1907,10 @@ class ImageEditorFragment : Fragment() {
         private const val KEY_PANEL_BOTTOM = "image_editor_panel_bottom"
         private const val NO_LOOK_TAG = "no-look"
         private const val IMPORT_LOOK_TAG = "import-look"
+        private const val SAVE_LOOK_TAG = "save-look"
+        private const val SAVED_LOOK_TAG = "saved-look:"
+        private const val MENU_RENAME_LOOK = 6
+        private const val MENU_DELETE_LOOK = 7
         private const val MENU_LINEAR = 1
         private const val MENU_RADIAL = 2
         private const val MENU_BRUSH = 3

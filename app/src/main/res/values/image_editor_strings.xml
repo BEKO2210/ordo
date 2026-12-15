@@ -22,6 +22,12 @@
     <string name="image_editor_look_mono">Black &amp; white</string>
     <string name="image_editor_look_film">Film</string>
     <string name="image_editor_look_none">None</string>
+    <string name="image_editor_save_look">Save look</string>
+    <string name="image_editor_look_name">Name</string>
+    <string name="image_editor_look_saved">Look saved</string>
+    <string name="image_editor_look_save_error">The look could not be saved.</string>
+    <string name="image_editor_look_options">Rename or delete</string>
+    <string name="image_editor_look_delete_confirm">Delete the look “%1$s”?</string>
     <string name="image_editor_exposure">Exposure</string>
     <string name="image_editor_contrast">Contrast</string>
     <string name="image_editor_levels">Levels</string>
