@@ -17,7 +17,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -120,10 +119,6 @@ class LocalePreferenceTest {
         }
     }
 
-    @Ignore(
-        "bug: LocalePreference.kt:58 NPEs on supportedLocales when android:localeConfig is missing " +
-            "(API < 33). Expected: entries start with system default and entry value \"\"."
-    )
     @Config(sdk = [32])
     @Test
     fun api32BuildsASystemDefaultEntry() {
