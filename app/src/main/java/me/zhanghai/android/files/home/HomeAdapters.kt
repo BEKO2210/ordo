@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.home
 
 import android.graphics.Color
+import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.doOnLayout
@@ -35,6 +36,7 @@ import me.zhanghai.android.files.databinding.HomeRecentItemBinding
 import me.zhanghai.android.files.databinding.HomeStorageItemBinding
 import me.zhanghai.android.files.databinding.HomeQuickAccessItemBinding
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.ui.WordBreaks
 import me.zhanghai.android.files.ui.fitActionRow
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
@@ -119,7 +121,11 @@ class RecentFileAdapter(
             }
             binding.nameText.isSingleLine = nameLines == 1
             binding.nameText.maxLines = nameLines
-            binding.nameText.text = item.name
+            // Two lines wrap after a dot, dash or underscore, never inside a word ("…_092.hp|rof"); a recycled view
+            // may still carry the middle ellipsis keepWordsWhole gave an earlier name.
+            binding.nameText.ellipsize = TextUtils.TruncateAt.END
+            binding.nameText.text = WordBreaks.breakableName(item.name)
+            WordBreaks.keepWordsWhole(binding.nameText)
             binding.root.setOnClickListener { onClick(item) }
             binding.root.setOnLongClickListener {
                 onLongClick(it, item)
