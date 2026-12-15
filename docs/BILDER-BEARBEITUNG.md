@@ -88,7 +88,7 @@ Ergebnisse sind neue Dateien neben dem Original, kein Rezeptschritt: `<name>-fre
 
 Die Modelle hat Ordo selbst aus den Gewichten der Autoren nach ONNX umgewandelt (Gewichte in FP16 gespeichert, gerechnet in FP32) und gegen die PyTorch-Ausgabe auf einem Referenzbild geprüft. Sie liegen mit Lizenzdateien und Modellkarte in `Beko2210/ordo-models` auf Hugging Face, an einen Commit gebunden, und werden beim ersten Gebrauch wie das Befehlsmodell über `DownloadManager` geladen (Größe im Dialog, Fortschritt, Abbrechen, standardmäßig nur WLAN) und danach in den app-privaten Speicher (`noBackupFilesDir/image-ai-models`) kopiert; geprüft wird per SHA-256 diese Kopie, und nur sie lädt ONNX Runtime, sodass eine später ausgetauschte Datei im geteilten Download-Ordner nie gelesen wird (`editor/image/ai/ImageAiModel.kt`). „KI-Modelle entfernen“ im Werkzeug löscht alle.
 
-Modelle (Commit `1d784d06c5cf771f1d225a839d0e64a2f2b6f9b9`, Abweichung zu PyTorch FP32 auf `skimage.data.astronaut()`, gemessen bei der Umwandlung am 15.12.2026; „FP16“ heißt FP16-Gewichte mit FP32-Rechnung):
+Modelle (Commit `65f23e73768d07624c2ff65827fa5c7db0123ff3`, Abweichung zu PyTorch FP32 auf `skimage.data.astronaut()`, gemessen bei der Umwandlung am 15.12.2026; „FP16“ heißt FP16-Gewichte mit FP32-Rechnung):
 
 | Modell | Datei | Bytes | Gewichte | max. / mittl. Abweichung | ab RAM |
 |---|---|---|---|---|---|
@@ -100,7 +100,7 @@ Modelle (Commit `1d784d06c5cf771f1d225a839d0e64a2f2b6f9b9`, Abweichung zu PyTorc
 | LaMa 512 | `lama/lama-512.onnx` | 103 891 900 | FP16 | 0,0046 / 0,000043 | 8 GB |
 | Real-ESRGAN general-x4v3 | `realesrgan/realesr-general-x4v3.onnx` | 2 452 346 | FP16 | 0,0040 / 0,000066 | alle |
 
-Spitzenspeicher je Modell und Lauf auf dem Desktop (ONNX Runtime CPU, nur Anhaltspunkt): BiRefNet rund 2,0 GB, LaMa 977 MB, MI-GAN 673 MB, MobileSAM-Encoder 414 MB, Real-ESRGAN bei 512 Pixeln Eingabe 325 MB, u2netp 269 MB.
+Spitzenspeicher je Modell und Lauf auf dem Desktop (ONNX Runtime CPU, nur Anhaltspunkt): BiRefNet rund 1,9 GB (Knoten so sortiert, dass ONNX Runtime die 49 Faltungen eines `aspp_deforms`-Blocks nicht alle vor dem Addieren hält; in der Exportreihenfolge ohne NCHWc wie auf ARM 5,2 GB, Ausgabe bitgleich), LaMa 977 MB, MI-GAN 673 MB, MobileSAM-Encoder 414 MB, Real-ESRGAN bei 512 Pixeln Eingabe 325 MB, u2netp 269 MB.
 
 Zeit und Spitzenspeicher auf dem A15 und dem Tab sind noch nicht gemessen; hier stehen keine Gerätewerte.
 

@@ -40,7 +40,7 @@ enum class ImageAiModel(val parts: List<Part>, val minRam: Long = 0, val xnnpack
         "5aa0b5fb27d7944c43fbe385130427edd05a63f91271f4df916e94b4df222c5b"))),
     /** Automatic cut-out, finer edges (MIT); 1024 × 1024 in one pass needs a 6 GB device. */
     BIREFNET_LITE(listOf(part("birefnet-lite.onnx", "birefnet-lite/birefnet-lite.onnx", 183_123_818L,
-        "91cf74d9fecd34e006d6a024741ccb169ac2898035483921c6ba8ebcf181fd16")), RAM_6_GB, xnnpack = false),
+        "cbc3d218e255e17bcaaebf09f2268341e95ec0e77c3670f9542729dffc1a777c")), RAM_6_GB, xnnpack = false),
     /** Object eraser (MIT, weights under LICENSE-WEIGHTS), 512 × 512 around the painted area. */
     MI_GAN(listOf(part("migan-512.onnx", "migan/migan-512.onnx", 14_134_376L,
         "54dfe0dac683d698cb86ac1501721d7fb154e11fe5b919db7f222a49f61e75b9"))),
@@ -72,7 +72,7 @@ private const val RAM_6_GB = 5_000_000_000L
 private const val RAM_8_GB = 7_000_000_000L
 
 private const val REPO = "https://huggingface.co/Beko2210/ordo-models/resolve/"
-private const val COMMIT = "1d784d06c5cf771f1d225a839d0e64a2f2b6f9b9"
+private const val COMMIT = "65f23e73768d07624c2ff65827fa5c7db0123ff3"
 
 private fun part(fileName: String, path: String, size: Long, sha256: String) =
     Part(fileName, size, sha256, "$REPO$COMMIT/$path")
