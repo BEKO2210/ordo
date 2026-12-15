@@ -677,6 +677,7 @@
     <string name="home_permission_message">允许访问存储空间，以显示你的文件、分类和存储空间用量。</string>
     <string name="home_permission_action">允许访问</string>
     <string name="home_category_images">图片</string>
+    <string name="home_screenshots">屏幕截图</string>
     <string name="gallery_today">今天</string>
     <string name="gallery_yesterday">昨天</string>
     <string name="gallery_timeline">时间线</string>

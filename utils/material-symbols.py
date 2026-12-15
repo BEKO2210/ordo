@@ -168,6 +168,7 @@ ICONS = {
     "save_icon_control_normal_24dp": "save",
     "sd_card_icon_white_24dp": "sd_card",
     "search_icon_control_normal_24dp": "search",
+    "screenshot_icon_white_24dp": "screenshot_monitor",
     "settings_icon_white_24dp": "settings",
     "share_icon_control_normal_24dp": "share",
     "shared_directory_icon_white_24dp": "folder_shared",

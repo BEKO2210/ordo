@@ -29,6 +29,9 @@ zeigt das neueste Bild, den Ordnernamen und die Bildzahl. Camera/DCIM steht zuer
 folgen die übrigen Alben nach dem Zeitpunkt ihres neuesten Bildes. Ein Album verwendet dieselbe datierte Ansicht
 wie die Zeitleiste. Der Betrachter wischt nur durch die Bilder dieses Albums.
 
+Die Startseite zeigt zusätzlich eine Kachel **Screenshots**, wenn `DCIM/Screenshots` oder `Pictures/Screenshots`
+vorhanden ist. Sie öffnet den ersten vorhandenen Ordner; `DCIM/Screenshots` hat Vorrang.
+
 ## Suche
 
 Die Suche im Werkzeugbalken filtert ohne Beachtung von Großschreibung und Akzenten nach einem Teil des Dateinamens.

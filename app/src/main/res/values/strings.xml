@@ -833,6 +833,7 @@
     <string name="home_permission_message">Allow storage access to show your files, categories, and storage usage.</string>
     <string name="home_permission_action">Allow access</string>
     <string name="home_category_images">Images</string>
+    <string name="home_screenshots">Screenshots</string>
     <string name="gallery_today">Today</string>
     <string name="gallery_yesterday">Yesterday</string>
     <string name="gallery_timeline">Timeline</string>

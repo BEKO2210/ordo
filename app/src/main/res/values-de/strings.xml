@@ -704,6 +704,7 @@
     <string name="home_permission_message">Erlaube den Speicherzugriff, um Dateien, Kategorien und die Speicherbelegung anzuzeigen.</string>
     <string name="home_permission_action">Zugriff erlauben</string>
     <string name="home_category_images">Bilder</string>
+    <string name="home_screenshots">Screenshots</string>
     <string name="gallery_today">Heute</string>
     <string name="gallery_yesterday">Gestern</string>
     <string name="gallery_timeline">Zeitleiste</string>

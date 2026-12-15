@@ -51,6 +51,7 @@ data class HomeState(
     val categories: List<CategorySummary> = HomeCategory.entries.map { CategorySummary(it, 0, 0) },
     val storages: List<StorageSummary> = emptyList(),
     val quickAccess: List<QuickAccessItem> = emptyList(),
+    val screenshotDirectory: Path? = null,
     val isLoading: Boolean = true,
     val appCount: Int? = null,
     val trashCount: Int? = null,
@@ -64,7 +65,7 @@ data class HomeState(
 fun HomeState.withSections(loaded: HomeState): HomeState =
     copy(
         recentFiles = loaded.recentFiles, categories = loaded.categories, storages = loaded.storages,
-        quickAccess = loaded.quickAccess, isLoading = false
+        quickAccess = loaded.quickAccess, screenshotDirectory = loaded.screenshotDirectory, isLoading = false
     )
 
 /** The slow part of a reload, applied without touching what [withSections] showed meanwhile. */
