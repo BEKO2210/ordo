@@ -7,6 +7,8 @@ package me.zhanghai.android.files.viewer
 
 import android.content.Context
 import androidx.appcompat.app.AlertDialog
+import androidx.media3.common.C
+import androidx.media3.common.Player
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.net.URI
 import java8.nio.file.Path
@@ -80,4 +82,15 @@ internal suspend fun deleteViewerFile(path: Path, permanently: Boolean) {
     withContext(NonCancellable + Dispatchers.IO) {
         if (permanently) path.delete() else Trash.moveToTrash(path)
     }
+}
+
+/**
+ * Takes the deleted current item at [index] out of [player]'s queue; the item after it becomes current, as the next
+ * button would choose it (shuffle order, "repeat all" wraps). Removed alone, the player picks by its repeat mode: with
+ * "repeat one" it finds no next item and went back to the first (farm 1.1.1).
+ */
+internal fun removeDeletedCurrent(player: Player, index: Int) {
+    val next = player.nextMediaItemIndex
+    if (next != C.INDEX_UNSET) player.seekToDefaultPosition(next)
+    player.removeMediaItem(index)
 }
