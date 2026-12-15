@@ -29,10 +29,18 @@ clean_up() {
     a shell am force-stop "$PKG"
     a shell "rm -rf $DIR $DL/$PLAIN $DL/$ENTRY"
     a shell run-as "$PKG" rm -f "files/$SECRET" >/dev/null 2>&1
+    [ -n "${OTHER_OFF:-}" ] && a shell pm enable "$OTHER_OFF" >/dev/null 2>&1
     rm -rf "$tmp"
 }
 trap clean_up EXIT
 wake; grant
+# A second Ordo on the device (the store build beside Ordo Dev) puts the same German entries into the sheet, and One UI
+# may show only one of them: the other copy is switched off for this suite and on again at the end.
+OTHER=com.beko2210.ordo
+if [ "$PKG" != "$OTHER" ] && a shell pm path "$OTHER" 2>/dev/null | grep -q package: \
+    && a shell pm disable-user --user 0 "$OTHER" 2>/dev/null | grep -q disabled; then
+    OTHER_OFF=$OTHER
+fi
 a shell "rm -rf $DIR $DL/$PLAIN $DL/$ENTRY; mkdir -p $DIR"
 
 # Built here and pushed (a() gives adb no stdin). Random bytes: a text-like copy could hide a broken transfer.
