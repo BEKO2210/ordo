@@ -79,11 +79,13 @@ class EditRecipeBatchJobTest : FileJobTestBase() {
     @Test
     fun anUnreadableSavedEditIsNeverReplaced() {
         val picture = png("newer.png")
-        val sidecar = File(folder.root, "newer.png.ordo-edit.json").apply { writeText("{\"version\":2,\"operations\":[]}") }
+        // A recipe from a newer Ordo: one version past what this build reads (version 2 is readable since #356).
+        val newer = "{\"version\":${EditRecipe.CURRENT_VERSION + 1},\"operations\":[]}"
+        val sidecar = File(folder.root, "newer.png.ordo-edit.json").apply { writeText(newer) }
 
         EditRecipeBatchJob(listOf(RecipeBatchTarget("newer.png", picture)), recipe, false, false).runJobOk()
 
-        assertEquals("{\"version\":2,\"operations\":[]}", sidecar.readText())
+        assertEquals(newer, sidecar.readText())
     }
 
     @Test
