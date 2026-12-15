@@ -74,7 +74,11 @@ private const val COMMIT = "1d784d06c5cf771f1d225a839d0e64a2f2b6f9b9"
 private fun part(fileName: String, path: String, size: Long, sha256: String) =
     Part(fileName, size, sha256, "$REPO$COMMIT/$path")
 
-/** Download, check and removal of [ImageAiModel]s; the same steps as [CommandModel], in their own preferences. */
+/**
+ * Download, check and removal of [ImageAiModel]s; the same steps as [CommandModel], in their own preferences. The
+ * download lands in shared app storage, which other apps or restore tools may write to; ONNX Runtime only ever reads
+ * the copy in app-private storage whose hash was checked after copying, so a file swapped later is never parsed.
+ */
 object ImageAiModels {
     private const val PREFS = "image_ai_models"
     private const val KEY_DOWNLOAD = "download"
@@ -83,7 +87,13 @@ object ImageAiModels {
 
     private fun key(part: Part, name: String) = "$name:${part.fileName}:${part.sha256}"
 
-    fun file(context: Context, part: Part): File =
+    /** The checked, app-private copy that sessions load. */
+    fun file(context: Context, part: Part): File = File(internalDir(context), part.fileName)
+
+    private fun internalDir(context: Context) = File(context.noBackupFilesDir, "image-ai-models")
+
+    /** Where DownloadManager writes; never loaded from. */
+    private fun downloadFile(context: Context, part: Part): File =
         File(context.getExternalFilesDir("models") ?: File(context.filesDir, "models"), part.fileName)
 
     /** 64-bit and the runtime loads; false on 32-bit devices, where the app ships no ONNX Runtime. */
@@ -95,35 +105,37 @@ object ImageAiModels {
 
     fun fits(context: Context, model: ImageAiModel) = model.fits(ramBytes(context), is64Bit)
 
+    /** Free room for the checked copy in app-private storage (the download is deleted once it is copied). */
     fun freeBytes(context: Context): Long = try {
-        StatFs(file(context, ImageAiModel.REAL_ESRGAN.parts[0]).parentFile!!.apply { mkdirs() }.path).availableBytes
+        StatFs(internalDir(context).apply { mkdirs() }.path).availableBytes
     } catch (e: IllegalArgumentException) {
         0L
     }
 
-    /** Bytes still to download: parts already complete on disk do not count. */
+    /** Bytes still to download: parts already copied in full do not count. */
     fun missingBytes(context: Context, model: ImageAiModel): Long =
         model.parts.filter { file(context, it).length() != it.size }.sumOf { it.size }
 
-    /** Downloaded bytes of every model, for "remove". */
+    /** Bytes of every model on the device, for "remove". */
     fun downloadedBytes(context: Context): Long = ImageAiModel.entries.flatMap { it.parts }
         .sumOf { file(context, it).takeIf(File::exists)?.length() ?: 0L }
 
     fun state(context: Context, model: ImageAiModel): State {
         // A model of an earlier app version would only take up space.
         val current = ImageAiModel.entries.flatMap { it.parts }.map { it.fileName }.toSet()
-        file(context, model.parts[0]).parentFile
-            ?.listFiles { other -> other.name.endsWith(".onnx") && other.name !in current }?.forEach { it.delete() }
+        listOfNotNull(internalDir(context), downloadFile(context, model.parts[0]).parentFile).forEach { dir ->
+            dir.listFiles { other -> other.name.endsWith(".onnx") && other.name !in current }?.forEach { it.delete() }
+        }
         return CommandModel.combine(model.parts.map { partState(context, it) }, model.parts)
     }
 
     private fun partState(context: Context, part: Part): State {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val file = file(context, part)
-        if (prefs.getBoolean(key(part, KEY_VERIFIED), false)) {
-            if (file.length() == part.size && prefs.getString(key(part, KEY_STAMP), null) == stamp(file)) return State.Ready
-            prefs.edit().putBoolean(key(part, KEY_VERIFIED), false).apply()
-        }
+        val internal = file(context, part)
+        val verified = prefs.getBoolean(key(part, KEY_VERIFIED), false) &&
+            prefs.getString(key(part, KEY_STAMP), null) == stamp(internal)
+        localState(part, internal.length(), verified, downloadFile(context, part).length(), downloading = false)
+            ?.let { return it }
         val id = prefs.getLong(key(part, KEY_DOWNLOAD), -1)
         if (id != -1L) {
             context.getSystemService(DownloadManager::class.java).query(DownloadManager.Query().setFilterById(id))
@@ -143,9 +155,22 @@ object ImageAiModels {
                     }
                 }
         }
-        // No download entry (never started, cleared, cancelled): a complete file is still worth a hash check.
-        return if (file.length() == part.size) State.Verifying else State.Missing
+        return localState(part, internal.length(), verified, downloadFile(context, part).length(), downloading = true)
+            ?: State.Missing
     }
+
+    /**
+     * What the files alone say: ready only for a complete app-private copy whose hash was checked; a complete download
+     * or an unchecked copy still needs the check. Null when the download service has to be asked ([downloading] false)
+     * or nothing is there.
+     */
+    internal fun localState(part: Part, internalLength: Long, verified: Boolean, downloadLength: Long, downloading: Boolean): State? =
+        when {
+            verified && internalLength == part.size -> State.Ready
+            internalLength == part.size -> State.Verifying
+            downloading && downloadLength == part.size -> State.Verifying
+            else -> null
+        }
 
     /** False when the system download service refused a job. Wi-Fi only unless [mobileData]. */
     fun startDownload(context: Context, model: ImageAiModel, mobileData: Boolean): Boolean {
@@ -159,9 +184,9 @@ object ImageAiModels {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs.getLong(key(part, KEY_DOWNLOAD), -1).takeIf { it != -1L }?.let { manager.remove(it) }
         prefs.edit().remove(key(part, KEY_DOWNLOAD)).putBoolean(key(part, KEY_VERIFIED), false).commit()
-        val file = file(context, part)
-        if (file.length() == part.size) return true // complete already; state() sends it to the hash check
-        file.delete()
+        val download = downloadFile(context, part)
+        if (download.length() == part.size) return true // complete already; state() sends it to the check
+        download.delete()
         return try {
             val request = DownloadManager.Request(Uri.parse(part.url))
                 .setTitle("Ordo KI")
@@ -178,7 +203,7 @@ object ImageAiModels {
         }
     }
 
-    /** Stops a running download of [model] and deletes what it fetched so far; finished parts stay. */
+    /** Stops a running download of [model] and deletes what it fetched so far; checked parts stay. */
     fun cancel(context: Context, model: ImageAiModel) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         model.parts.filter { partState(context, it) != State.Ready }.forEach { part ->
@@ -186,11 +211,11 @@ object ImageAiModels {
                 context.getSystemService(DownloadManager::class.java).remove(it)
             }
             prefs.edit().remove(key(part, KEY_DOWNLOAD)).commit()
-            file(context, part).delete()
+            downloadFile(context, part).delete()
         }
     }
 
-    /** Hashes the downloaded files; a wrong file is deleted so the next attempt starts clean. */
+    /** Moves each finished download into app-private storage and checks the copy; a wrong file is deleted. */
     suspend fun verify(context: Context, model: ImageAiModel): Boolean = verifyLock.withLock {
         withContext(Dispatchers.IO) { model.parts.all { verifyLocked(context, it) } }
     }
@@ -198,31 +223,60 @@ object ImageAiModels {
     private val verifyLock = Mutex()
 
     private fun verifyLocked(context: Context, part: Part): Boolean {
-        val file = file(context, part)
+        val internal = file(context, part)
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (prefs.getBoolean(key(part, KEY_VERIFIED), false) && prefs.getString(key(part, KEY_STAMP), null) == stamp(file)) {
+        if (prefs.getBoolean(key(part, KEY_VERIFIED), false) && prefs.getString(key(part, KEY_STAMP), null) == stamp(internal)) {
             return true
         }
-        val ok = try {
-            file.length() == part.size && sha256(file) == part.sha256
-        } catch (e: IOException) {
-            false
-        }
+        val download = downloadFile(context, part)
+        val ok = checkedCopy(part, internal) || adopt(part, download, internal)
+        download.delete()
         prefs.edit().remove(key(part, KEY_DOWNLOAD)).putBoolean(key(part, KEY_VERIFIED), ok)
-            .putString(key(part, KEY_STAMP), stamp(file)).apply()
-        if (!ok) file.delete()
+            .putString(key(part, KEY_STAMP), stamp(internal)).apply()
         return ok
     }
 
-    /** Deletes every picture model and its downloads; the command model next to them stays. */
+    /** Deletes every picture model, its downloads and the checked copies; the command model next to them stays. */
     suspend fun removeAll(context: Context) = withContext(Dispatchers.IO) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs.all.filterKeys { it.startsWith("$KEY_DOWNLOAD:") }.values.forEach {
             (it as? Long)?.takeIf { id -> id != -1L }?.let { id -> context.getSystemService(DownloadManager::class.java).remove(id) }
         }
         prefs.edit().clear().commit()
-        file(context, ImageAiModel.REAL_ESRGAN.parts[0]).parentFile
+        internalDir(context).deleteRecursively()
+        downloadFile(context, ImageAiModel.REAL_ESRGAN.parts[0]).parentFile
             ?.listFiles { other -> other.name.endsWith(".onnx") }?.forEach { it.delete() }
+    }
+
+    /** True when [internal] is complete and matches [part]'s hash; a wrong copy is deleted. */
+    internal fun checkedCopy(part: Part, internal: File): Boolean {
+        if (internal.length() != part.size) return false
+        val ok = try {
+            sha256(internal) == part.sha256
+        } catch (e: IOException) {
+            false
+        }
+        if (!ok) internal.delete()
+        return ok
+    }
+
+    /**
+     * Copies [download] into [internal] (through a temporary file) and checks the copy, not the download: what is hashed
+     * is exactly what will be loaded, whatever happens to the download meanwhile.
+     */
+    internal fun adopt(part: Part, download: File, internal: File): Boolean {
+        if (download.length() != part.size) return false
+        internal.parentFile?.mkdirs()
+        val temporary = File(internal.path + ".part")
+        try {
+            download.inputStream().use { input -> temporary.outputStream().use { input.copyTo(it, 1 shl 20) } }
+        } catch (e: IOException) {
+            temporary.delete()
+            return false
+        }
+        if (!checkedCopy(part, temporary)) return false
+        internal.delete()
+        return temporary.renameTo(internal) || run { temporary.delete(); false }
     }
 
     private fun stamp(file: File): String = "${file.length()}:${file.lastModified()}"

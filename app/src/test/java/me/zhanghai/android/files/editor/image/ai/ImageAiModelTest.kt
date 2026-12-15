@@ -5,10 +5,18 @@
 
 package me.zhanghai.android.files.editor.image.ai
 
+import me.zhanghai.android.files.ai.CommandModel.Part
+import me.zhanghai.android.files.ai.CommandModel.State
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.security.MessageDigest
 
 /** The picture models' download parts and which device gets which model. */
 class ImageAiModelTest {
@@ -59,5 +67,49 @@ class ImageAiModelTest {
     @Test
     fun nothingRunsWithoutTheSixtyFourBitRuntime() {
         ImageAiModel.entries.forEach { assertFalse(it.fits(16_000_000_000L, is64Bit = false)) }
+    }
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val bytes = ByteArray(4096) { (it * 31).toByte() }
+    private val part = Part("test.onnx", bytes.size.toLong(),
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }, "https://example.org/test.onnx")
+
+    @Test
+    fun aDownloadThatWasNotMovedIsNeverReady() {
+        // Only the download in shared storage: it still needs the copy and the check.
+        assertEquals(State.Verifying, ImageAiModels.localState(part, 0, verified = false, downloadLength = part.size, downloading = true))
+        assertNull(ImageAiModels.localState(part, 0, verified = false, downloadLength = part.size, downloading = false))
+        // A copy without a check, or a check of another file, is not ready either.
+        assertEquals(State.Verifying, ImageAiModels.localState(part, part.size, verified = false, downloadLength = 0, downloading = false))
+        assertEquals(State.Ready, ImageAiModels.localState(part, part.size, verified = true, downloadLength = 0, downloading = false))
+        assertNull(ImageAiModels.localState(part, part.size - 1, verified = true, downloadLength = 0, downloading = false))
+    }
+
+    @Test
+    fun theCheckedCopyIsWhatGetsLoaded() {
+        val download = folder.newFile("download.onnx").apply { writeBytes(bytes) }
+        val internal = File(folder.root, "internal/test.onnx")
+        assertTrue(ImageAiModels.adopt(part, download, internal))
+        assertTrue(internal.readBytes().contentEquals(bytes))
+        // Swapping the download afterwards changes nothing that is loaded.
+        download.writeBytes(ByteArray(bytes.size))
+        assertTrue(ImageAiModels.checkedCopy(part, internal))
+    }
+
+    @Test
+    fun aWrongFileIsDeletedAndDownloadedAgain() {
+        val tampered = bytes.copyOf().also { it[100] = (it[100] + 1).toByte() }
+        val download = folder.newFile("download.onnx").apply { writeBytes(tampered) }
+        val internal = File(folder.root, "internal/test.onnx")
+        assertFalse(ImageAiModels.adopt(part, download, internal))
+        assertFalse(internal.exists())
+        assertFalse(File(internal.path + ".part").exists())
+        // An app-private copy with the wrong hash is not kept: missing again, so the next attempt downloads it.
+        internal.writeBytes(tampered)
+        assertFalse(ImageAiModels.checkedCopy(part, internal))
+        assertFalse(internal.exists())
+        assertNotEquals(State.Ready, ImageAiModels.localState(part, internal.length(), verified = false, downloadLength = 0, downloading = true))
     }
 }
