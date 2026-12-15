@@ -53,7 +53,7 @@ Für Profis
 • Root- und Shizuku-Zugriff, Linux-Rechte, symbolische Links und SELinux-Kontext
 
 Auf echten Geräten getestet
-Vor jedem Release: 1.266 automatische Tests und 95 Testskripte auf Handys und Tablets.
+Vor jedem Release: 2.609 automatische Tests und 106 Testskripte auf Handys und Tablets.
 
 Deine Daten
 Dateien bleiben auf dem Gerät, außer Fernseher, dein Server oder der FTP-Server. Ins Netz nur auf deine Anforderung: auch Computersuche, KI-Modell, Stimmmodell und Adresssuche.

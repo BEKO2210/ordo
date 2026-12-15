@@ -57,7 +57,7 @@ Make it yours
 • Optional own “Ordo Music”, “Ordo Video” and “Ordo Images” icons on your home screen
 
 Tested on real devices
-Each release passes 1,266 automated tests and 95 test scripts on phones and tablets.
+Each release passes 2,609 automated tests and 106 test scripts on phones and tablets.
 
 Your privacy
 Files stay on the device except via a TV, your server or the FTP server. Online only when you ask: also computer search, the AI model, the speech model and Show address.
