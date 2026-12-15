@@ -19,6 +19,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.net.Uri
 import android.util.Log
+import android.util.Size
 import android.view.Display
 import android.view.SurfaceView
 import android.view.View
@@ -54,9 +55,11 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.video.VideoFrameMetadataListener
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.preference.PreferenceManager
 import java.text.NumberFormat
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -169,6 +172,8 @@ class VideoPicture(
         private set
 
     private var videoFormat: Format? = null
+    // The surface's buffer for Stretch while the pass runs (shapeFrame); null: the layout's size.
+    private var shapedBuffer: Size? = null
     private var videoDecoder: String? = null
     private var audioFormat: Format? = null
     private var audioDecoder: String? = null
@@ -351,6 +356,14 @@ class VideoPicture(
         player.setVideoChangeFrameRateStrategy(plan.media3Strategy)
         frameRate?.setRate(plan.ownRate)
         val (width, height) = displaySize(format)
+        if (engaged) {
+            val buffer = shapeFrame(playerView, width, height)
+            // A paused frame is not drawn again into a new buffer by itself.
+            if (buffer != shapedBuffer) {
+                shapedBuffer = buffer
+                redrawIfPaused(player)
+            }
+        }
         // What Detail plus gets: the picture at its display aspect (Media3 applies the pixel aspect ratio first).
         detailSourceSize = width to height
         // Pinch zoom (#102) enlarges the view up to 5x; the pass only needs what the screen area can show.
@@ -1365,6 +1378,27 @@ class VideoPicture(
         NumberFormat.getInstance().apply { maximumFractionDigits = 3 }.format(value.toDouble())
 
     companion object {
+        /**
+         * With the pass Media3 reports no video size (MediaCodecVideoRenderer, b/292111083): PlayerView's frame then
+         * filled the view in every picture format and the pass's last copy fitted the picture into it, so Fit, Fill
+         * and Stretch looked the same (A15, Tab S9). The frame gets the picture's [width] : [height] here; Stretch also
+         * gives the surface's buffer the picture's shape (returned), which the screen stretches over the frame.
+         */
+        internal fun shapeFrame(playerView: PlayerView, width: Int, height: Int): Size? {
+            if (width <= 0 || height <= 0) return null
+            playerView.findViewById<AspectRatioFrameLayout>(androidx.media3.ui.R.id.exo_content_frame)
+                ?.setAspectRatio(width.toFloat() / height)
+            val holder = (playerView.videoSurfaceView as? SurfaceView)?.holder ?: return null
+            val scale = minOf(playerView.width.toFloat() / width, playerView.height.toFloat() / height)
+            if (playerView.resizeMode != AspectRatioFrameLayout.RESIZE_MODE_FILL || scale <= 0f) {
+                holder.setSizeFromLayout()
+                return null
+            }
+            val buffer = Size((width * scale).roundToInt(), (height * scale).roundToInt())
+            holder.setFixedSize(buffer.width, buffer.height)
+            return buffer
+        }
+
         /** Set when the GPU failed the pipeline: no further attempt until the process restarts. */
         @Volatile
         private var failedInProcess = false
