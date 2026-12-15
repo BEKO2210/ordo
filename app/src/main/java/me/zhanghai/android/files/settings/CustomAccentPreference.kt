@@ -10,6 +10,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.StrictMode
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.KeyEvent
@@ -40,6 +41,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.colorpicker.ColorPreviewView
 import me.zhanghai.android.files.theme.custom.CustomAccent
 import me.zhanghai.android.files.ui.MaterialPreferenceDialogFragmentCompat
+import me.zhanghai.android.files.util.withDiskAccessAllowed
 
 /**
  * An accent colour of the user's own beside Ordo's presets (AccentPreference): the row opens a dialog with colour pairs
@@ -109,9 +111,10 @@ internal fun customAccentSeed(preference: Preference, accentKey: String): Int? {
 
 /** The accent Ordo really shows for [seed] in [context]'s light or dark theme: Material adjusts its brightness. */
 internal fun resultingAccent(context: Context, seed: Int): Int {
-    val recoloured = DynamicColors.wrapContextIfAvailable(
-        context, DynamicColorsOptions.Builder().setContentBasedSource(seed).build()
-    )
+    // Material writes the recoloured resource table to a memory file (ColorResourcesLoaderCreator), not to the disk.
+    val recoloured = StrictMode::class.withDiskAccessAllowed {
+        DynamicColors.wrapContextIfAvailable(context, DynamicColorsOptions.Builder().setContentBasedSource(seed).build())
+    }
     return MaterialColors.getColor(recoloured, androidx.appcompat.R.attr.colorPrimary, seed)
 }
 

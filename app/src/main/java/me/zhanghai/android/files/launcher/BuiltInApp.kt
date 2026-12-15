@@ -9,6 +9,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
+import android.os.StrictMode
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -19,6 +20,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.defaultSharedPreferences
+import me.zhanghai.android.files.util.withDiskAccessAllowed
 
 /**
  * Ordo's built-in apps that can get their own launcher icon. An app has one `<activity-alias>` per [IconColor] in the
@@ -241,16 +243,19 @@ object LauncherIcons {
 
     private fun apply(context: Context, switches: List<Pair<String, Boolean>>): Boolean =
         try {
-            for ((alias, on) in switches) {
-                context.packageManager.setComponentEnabledSetting(
-                    component(context, alias),
-                    if (on) {
-                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                    } else {
-                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                    },
-                    PackageManager.DONT_KILL_APP
-                )
+            // The package manager reads the disk inside the binder call (A15, 15.12.2026); that read is not Ordo's.
+            StrictMode::class.withDiskAccessAllowed {
+                for ((alias, on) in switches) {
+                    context.packageManager.setComponentEnabledSetting(
+                        component(context, alias),
+                        if (on) {
+                            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                        } else {
+                            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                        },
+                        PackageManager.DONT_KILL_APP
+                    )
+                }
             }
             true
         } catch (e: Exception) {
