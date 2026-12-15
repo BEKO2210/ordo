@@ -21,6 +21,11 @@
     <string name="image_editor_vignette">暈影</string>
     <string name="image_editor_grain">顆粒</string>
     <string name="image_editor_sharpen">銳化</string>
+    <string name="image_editor_vignette_midpoint">中點</string>
+    <string name="image_editor_vignette_feather">羽化</string>
+    <string name="image_editor_grain_size">顆粒大小</string>
+    <string name="image_editor_sharpen_radius">半徑</string>
+    <string name="image_editor_sharpen_masking">遮罩</string>
     <string name="image_editor_auto">自動</string>
     <string name="image_editor_histogram">色階分佈圖</string>
     <string name="image_editor_highlights_clipped">亮部剪裁：%1$s</string>

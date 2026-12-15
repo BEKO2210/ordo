@@ -61,7 +61,11 @@ private fun EditOperation.toJsonObject(): JSONObject = when (this) {
     is ToneOperation -> objectOf("type" to type, "blacks" to blacks, "highlights" to highlights, "shadows" to shadows, "whites" to whites)
     is VignetteOperation -> objectOf("type" to type, "amount" to amount, "feather" to feather, "midpoint" to midpoint)
     is GrainOperation -> objectOf("type" to type, "amount" to amount, "size" to size)
-    is SharpenOperation -> objectOf("type" to type, "amount" to amount)
+    // Radius and masking only when changed, so a recipe from before they existed is written back unchanged.
+    is SharpenOperation -> objectOf("type" to type, "amount" to amount).apply {
+        if (masking != 0f) put("masking", masking)
+        if (radius != 1f) put("radius", radius)
+    }
     is LocalAdjustmentOperation -> objectOf(
         "type" to type,
         "adjustments" to JSONArray().also { array -> adjustments.forEach { array.put(it.toJsonObject()) } },
@@ -122,7 +126,9 @@ private fun parseOperation(value: JSONObject): EditOperation = when (val type = 
     "tone" -> ToneOperation(value.float("highlights"), value.float("shadows"), value.float("whites"), value.float("blacks"))
     "vignette" -> VignetteOperation(value.float("amount"), value.float("midpoint"), value.float("feather"))
     "grain" -> GrainOperation(value.float("amount"), value.float("size"))
-    "sharpen" -> SharpenOperation(value.float("amount"))
+    "sharpen" -> SharpenOperation(
+        value.float("amount"), value.optDouble("radius", 1.0).toFloat(), value.optDouble("masking", 0.0).toFloat()
+    )
     "local_adjustment" -> LocalAdjustmentOperation(
         parseMask(value.getJSONObject("mask")),
         value.getJSONArray("adjustments").let { array ->
@@ -221,7 +227,7 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
     }
 }
 
-    // Sharpening reads nine upstream pixels per output pixel; chained copies would multiply that work.
+    // Sharpening reads up to 49 upstream pixels per output pixel; chained copies would multiply that work.
     require(operations.count { it is SharpenOperation } <= 1) { "Edit recipe has more than one sharpen step" }
     fun unit(value: Float, name: String) = require(value.isFinite() && value in -1f..1f) { "$name out of range" }
     operations.forEach { operation ->
@@ -232,7 +238,10 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
                 require(operation.midpoint.isFinite() && operation.midpoint in 0f..1f && operation.feather.isFinite() && operation.feather in 0f..1f) { "Vignette shape out of range" }
             }
             is GrainOperation -> require(operation.amount.isFinite() && operation.amount in 0f..1f && operation.size.isFinite() && operation.size in 1f..4f) { "Grain out of range" }
-            is SharpenOperation -> require(operation.amount.isFinite() && operation.amount in 0f..1f) { "Sharpen out of range" }
+            is SharpenOperation -> require(
+                operation.amount.isFinite() && operation.amount in 0f..1f &&
+                    operation.masking.isFinite() && operation.masking in 0f..1f
+            ) { "Sharpen out of range" }
             else -> Unit
         }
     }

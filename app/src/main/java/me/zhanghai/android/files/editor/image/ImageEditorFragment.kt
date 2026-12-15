@@ -478,7 +478,10 @@ class ImageEditorFragment : Fragment() {
                 Adjustment.EXPOSURE, Adjustment.CONTRAST, Adjustment.HIGHLIGHTS, Adjustment.SHADOWS,
                 Adjustment.WHITES, Adjustment.BLACKS, Adjustment.LEVELS
             ))
-            Tool.EFFECTS -> showAdjustments(listOf(Adjustment.VIGNETTE, Adjustment.GRAIN, Adjustment.SHARPEN))
+            Tool.EFFECTS -> showAdjustments(listOf(
+                Adjustment.VIGNETTE, Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER, Adjustment.GRAIN,
+                Adjustment.GRAIN_SIZE, Adjustment.SHARPEN, Adjustment.SHARPEN_RADIUS, Adjustment.SHARPEN_MASKING
+            ))
             Tool.COLOR -> showAdjustments(listOf(Adjustment.TEMPERATURE, Adjustment.TINT, Adjustment.SATURATION, Adjustment.VIBRANCE))
             Tool.HEAL -> showHealControls()
             Tool.LOCAL -> showLocalControls()
@@ -1256,7 +1259,15 @@ class ImageEditorFragment : Fragment() {
         binding.ruler.valueLabel = { formatValue(it) }
         binding.ruler.contentDescription = getString(spec.label)
         binding.ruler.value = currentValue(spec)
-        val rulerEnabled = spec != Adjustment.LUT_STRENGTH || selectedLutId != null
+        val lookMissing = spec == Adjustment.LUT_STRENGTH && selectedLutId == null
+        // A shape or size setting only shows on a picture that has its effect; until then it rests, dimmed.
+        val effectMissing = when (spec) {
+            Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER -> current<VignetteOperation>() == null
+            Adjustment.GRAIN_SIZE -> current<GrainOperation>() == null
+            Adjustment.SHARPEN_RADIUS, Adjustment.SHARPEN_MASKING -> current<SharpenOperation>() == null
+            else -> false
+        }
+        val rulerEnabled = !lookMissing && !effectMissing
         binding.ruler.isEnabled = rulerEnabled
         binding.minus.isEnabled = rulerEnabled
         binding.plus.isEnabled = rulerEnabled
@@ -1264,7 +1275,7 @@ class ImageEditorFragment : Fragment() {
         // With no Look chosen there is no strength to set: the row steps aside but keeps its height, so the panel
         // does not jump when a Look is picked.
         listOf(binding.rulerRow, binding.valueText).forEach { view ->
-            if (view.visibility != View.GONE) view.visibility = if (rulerEnabled) View.VISIBLE else View.INVISIBLE
+            if (view.visibility != View.GONE) view.visibility = if (lookMissing) View.INVISIBLE else View.VISIBLE
         }
         binding.minus.contentDescription = getString(R.string.image_editor_decrease, getString(spec.label))
         binding.plus.contentDescription = getString(R.string.image_editor_increase, getString(spec.label))
@@ -1372,9 +1383,15 @@ class ImageEditorFragment : Fragment() {
         Adjustment.SHADOWS -> (current<ToneOperation>() ?: ToneOperation()).copy(shadows = value)
         Adjustment.WHITES -> (current<ToneOperation>() ?: ToneOperation()).copy(whites = value)
         Adjustment.BLACKS -> (current<ToneOperation>() ?: ToneOperation()).copy(blacks = value)
-        Adjustment.VIGNETTE -> VignetteOperation(value)
-        Adjustment.GRAIN -> GrainOperation(value)
-        Adjustment.SHARPEN -> SharpenOperation(value)
+        // The shape and size settings stay as they are when the strength changes, and the other way round.
+        Adjustment.VIGNETTE -> (current<VignetteOperation>() ?: VignetteOperation(0f)).copy(amount = value)
+        Adjustment.VIGNETTE_MIDPOINT -> (current<VignetteOperation>() ?: VignetteOperation(0f)).copy(midpoint = value)
+        Adjustment.VIGNETTE_FEATHER -> (current<VignetteOperation>() ?: VignetteOperation(0f)).copy(feather = value)
+        Adjustment.GRAIN -> (current<GrainOperation>() ?: GrainOperation(0f)).copy(amount = value)
+        Adjustment.GRAIN_SIZE -> (current<GrainOperation>() ?: GrainOperation(0f)).copy(size = value)
+        Adjustment.SHARPEN -> (current<SharpenOperation>() ?: SharpenOperation(0f)).copy(amount = value)
+        Adjustment.SHARPEN_RADIUS -> (current<SharpenOperation>() ?: SharpenOperation(0f)).copy(radius = value)
+        Adjustment.SHARPEN_MASKING -> (current<SharpenOperation>() ?: SharpenOperation(0f)).copy(masking = value)
         Adjustment.HUE, Adjustment.LIGHTNESS -> hslOperation(spec, value)
         Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER ->
             error("Mask settings are local")
@@ -1421,6 +1438,11 @@ class ImageEditorFragment : Fragment() {
         Adjustment.VIGNETTE -> current<VignetteOperation>()?.amount ?: 0f
         Adjustment.GRAIN -> current<GrainOperation>()?.amount ?: 0f
         Adjustment.SHARPEN -> current<SharpenOperation>()?.amount ?: 0f
+        Adjustment.VIGNETTE_MIDPOINT -> current<VignetteOperation>()?.midpoint ?: spec.neutral
+        Adjustment.VIGNETTE_FEATHER -> current<VignetteOperation>()?.feather ?: spec.neutral
+        Adjustment.GRAIN_SIZE -> current<GrainOperation>()?.size ?: spec.neutral
+        Adjustment.SHARPEN_RADIUS -> current<SharpenOperation>()?.radius ?: spec.neutral
+        Adjustment.SHARPEN_MASKING -> current<SharpenOperation>()?.masking ?: spec.neutral
         Adjustment.HUE -> current<HslOperation>()?.ranges?.get(hslRange)?.hueDegrees ?: 0f
         Adjustment.LIGHTNESS -> current<HslOperation>()?.ranges?.get(hslRange)?.lightness ?: 0f
         Adjustment.BRUSH_SIZE -> localBrushSize
@@ -1455,7 +1477,9 @@ class ImageEditorFragment : Fragment() {
         Adjustment.STRAIGHTEN -> signedValue(value, 1) + "°"
         Adjustment.HUE -> signedValue(value, 0) + "°"
         Adjustment.LUT_STRENGTH, Adjustment.GRAIN, Adjustment.SHARPEN,
-        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER -> percentValue(value * 100f)
+        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER,
+        Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER, Adjustment.SHARPEN_MASKING -> percentValue(value * 100f)
+        Adjustment.GRAIN_SIZE, Adjustment.SHARPEN_RADIUS -> String.format("%.1f", value)
         Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS, Adjustment.VIGNETTE ->
             signedValue(value * 100f, 0)
         // Every slider moves one shown unit per step: exposure in hundredths of a stop, the others in whole points.
@@ -1752,6 +1776,11 @@ private enum class Adjustment(val label: Int, val minimum: Float, val maximum: F
     WHITES(R.string.image_editor_whites, -1f, 1f, .01f, 0f), BLACKS(R.string.image_editor_blacks, -1f, 1f, .01f, 0f),
     VIGNETTE(R.string.image_editor_vignette, -1f, 1f, .01f, 0f), GRAIN(R.string.image_editor_grain, 0f, 1f, .01f, 0f),
     SHARPEN(R.string.image_editor_sharpen, 0f, 1f, .01f, 0f),
+    VIGNETTE_MIDPOINT(R.string.image_editor_vignette_midpoint, 0f, 1f, .01f, .5f),
+    VIGNETTE_FEATHER(R.string.image_editor_vignette_feather, 0f, 1f, .01f, .5f),
+    GRAIN_SIZE(R.string.image_editor_grain_size, 1f, 4f, .1f, 1f),
+    SHARPEN_RADIUS(R.string.image_editor_sharpen_radius, 1f, 3f, .1f, 1f),
+    SHARPEN_MASKING(R.string.image_editor_sharpen_masking, 0f, 1f, .01f, 0f),
     BRUSH_SIZE(R.string.image_editor_brush_size, .01f, .5f, .01f, .15f),
     BRUSH_SOFTNESS(R.string.image_editor_softness, 0f, 1f, .01f, .5f),
     GRADIENT_FEATHER(R.string.image_editor_softness, 0f, 1f, .01f, .5f)

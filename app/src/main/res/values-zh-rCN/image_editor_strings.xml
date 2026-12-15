@@ -21,6 +21,11 @@
     <string name="image_editor_vignette">晕影</string>
     <string name="image_editor_grain">颗粒</string>
     <string name="image_editor_sharpen">锐化</string>
+    <string name="image_editor_vignette_midpoint">中点</string>
+    <string name="image_editor_vignette_feather">羽化</string>
+    <string name="image_editor_grain_size">颗粒大小</string>
+    <string name="image_editor_sharpen_radius">半径</string>
+    <string name="image_editor_sharpen_masking">蒙版</string>
     <string name="image_editor_auto">自动</string>
     <string name="image_editor_histogram">直方图</string>
     <string name="image_editor_highlights_clipped">高光剪切：%1$s</string>

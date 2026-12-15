@@ -100,9 +100,23 @@ data class GrainOperation(val amount: Float, val size: Float = 1f) : EditOperati
     }
 }
 
-/** Unsharp mask over the 3×3 neighbourhood, edges clamped. */
-data class SharpenOperation(val amount: Float) : EditOperation {
+/**
+ * Unsharp mask over a box neighbourhood, edges clamped. [radius] runs from 1 (the 3×3 box) to 3 pixels; a fractional
+ * radius gives the outer ring a partial weight, so the blur grows smoothly. [masking] protects flat areas: detail
+ * smaller than a threshold that grows with it is sharpened less, so noise is not amplified while edges still are.
+ */
+data class SharpenOperation(val amount: Float, val radius: Float = 1f, val masking: Float = 0f) : EditOperation {
     override val type = "sharpen"
+    // Checked before the weights below are sized from it: a crafted radius must not allocate.
+    init { require(radius.isFinite() && radius in 1f..3f) { "Sharpen radius out of range" } }
+
+    /** How far the neighbourhood reaches; the renderer caches twice this many rows plus two. */
+    internal val extent: Int = if (radius % 1f == 0f) radius.toInt() else radius.toInt() + 1
+    // Weight per offset -extent..extent; 1 inside the radius, its fraction on the outer ring.
+    internal val weights = FloatArray(2 * extent + 1) { index ->
+        if (kotlin.math.abs(index - extent) <= radius.toInt()) 1f else radius - radius.toInt()
+    }
+    internal val totalWeight = weights.sum().let { it * it }
 
     override fun apply(input: PixelBuffer): PixelBuffer {
         if (amount == 0f) return input.copy(pixels = input.pixels.copyOf())
@@ -122,14 +136,23 @@ data class SharpenOperation(val amount: Float) : EditOperation {
     /** Shared by the buffer path and the renderer so both sum the neighbourhood in the same order. */
     internal inline fun sharpenPixel(source: FloatArray, destination: FloatArray, offset: Int, read: (Int, Int) -> FloatArray) {
         var red = 0f; var green = 0f; var blue = 0f
-        for (dy in -1..1) for (dx in -1..1) {
+        val reach = extent
+        val weights = weights
+        for (dy in -reach..reach) for (dx in -reach..reach) {
             val pixel = read(dx, dy)
-            red += pixel[0]; green += pixel[1]; blue += pixel[2]
+            val weight = weights[dy + reach] * weights[dx + reach]
+            red += pixel[0] * weight; green += pixel[1] * weight; blue += pixel[2] * weight
         }
-        val strength = amount * SHARPEN_STRENGTH
-        destination[offset] = source[0] + (source[0] - red / 9f) * strength
-        destination[offset + 1] = source[1] + (source[1] - green / 9f) * strength
-        destination[offset + 2] = source[2] + (source[2] - blue / 9f) * strength
+        red /= totalWeight; green /= totalWeight; blue /= totalWeight
+        var strength = amount * SHARPEN_STRENGTH
+        if (masking > 0f) {
+            val edge = kotlin.math.abs(linearLuminance(source[0], source[1], source[2]) - linearLuminance(red, green, blue))
+            val t = (edge / (masking * SHARPEN_MASK_RANGE)).coerceAtMost(1f)
+            strength *= t * t * (3f - 2f * t)
+        }
+        destination[offset] = source[0] + (source[0] - red) * strength
+        destination[offset + 1] = source[1] + (source[1] - green) * strength
+        destination[offset + 2] = source[2] + (source[2] - blue) * strength
         destination[offset + 3] = source[3]
     }
 }
@@ -149,3 +172,5 @@ private const val TONE_END_SHIFT = .12f
 private const val VIGNETTE_EV = 2f
 private const val GRAIN_STRENGTH = .1f
 internal const val SHARPEN_STRENGTH = 1.5f
+// Luminance detail (linear) below which full masking holds sharpening back; noise sits well under it, edges above.
+private const val SHARPEN_MASK_RANGE = .05f

@@ -80,6 +80,11 @@
     <string name="image_editor_vignette">Vignette</string>
     <string name="image_editor_grain">Grain</string>
     <string name="image_editor_sharpen">Sharpen</string>
+    <string name="image_editor_vignette_midpoint">Midpoint</string>
+    <string name="image_editor_vignette_feather">Feather</string>
+    <string name="image_editor_grain_size">Grain size</string>
+    <string name="image_editor_sharpen_radius">Radius</string>
+    <string name="image_editor_sharpen_masking">Masking</string>
     <string name="image_editor_auto">Auto</string>
     <string name="image_editor_histogram">Histogram</string>
     <string name="image_editor_highlights_clipped">Highlights clipped: %1$s</string>
