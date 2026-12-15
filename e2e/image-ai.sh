@@ -192,6 +192,9 @@ open_editor() {
 shot() { [ -z "${E2E_SHOTS:-}" ] || screenshot "$E2E_SHOTS/image-ai-$1.png" >/dev/null; }
 now() { date +%s%3N; }
 since() { awk -v t="$1" -v n="$(now)" 'BEGIN { printf "%.1f", (n - t) / 1000 }'; }
+# applog: the app's own times since the last `a logcat -c` (ImageEditorViewModel logs them under ImageAi). The clock
+# above also counts the screen reads around the dialog (~2.4 s per uiautomator dump), so "save" there is mostly them.
+applog() { a logcat -d -s ImageAi:I | tr -d '\r' | sed -n 's/^.*ImageAi *: //p' | paste -sd ';'; }
 # screen SPOT: "x y" on screen of a spot of the picture (pic.py where), inside the preview's fitCenter frame.
 screen() {
     local x1 y1 x2 y2
@@ -265,18 +268,19 @@ check "Tap to select is the first mode, with its hint" ui wait "Tipp an, was ble
 check "Save cut-out waits for a selection" ui disabled "$SAVE"
 check_or_abort "a tap on the vase asks to download MobileSAM" ask_after tap_vase
 check_or_abort "MobileSAM downloads and passes its check" download mobilesam-encoder.onnx mobilesam-decoder.onnx
-pss_start tap; t=$(now)
+a logcat -c; pss_start tap; t=$(now)
 check_or_abort "the tap selects the vase (Save cut-out turns on)" eventually 300 cutout_ready
 run=$(since "$t"); shot tap; t=$(now)
 ui tap "$SAVE" >/dev/null
 check_or_abort "the cut-out is saved" exported 180
 pss_stop; echo "INFO image-ai tap (MobileSAM): download+check $DL_SECS s, mask $run s, save $(since "$t") s, peak PSS $PEAK MB"
+echo "INFO image-ai tap app: $(applog)"
 verify "a-freigestellt.png: alpha, the vase kept, the wall clear" cutout a-freigestellt.png
 
 # ---- 2 Cut-out of the main subject (BiRefNet_lite or u2netp)
 check_or_abort "Find subject asks to download its model" ask_after chip "Motiv finden|Find subject"
 check_or_abort "$SUBJECT_MODEL downloads and passes its check" download "$SUBJECT_MODEL"
-pss_start subject; t=$(now)
+a logcat -c; pss_start subject; t=$(now)
 check_or_abort "the subject is found (Save cut-out turns on)" eventually 300 cutout_ready
 run=$(since "$t"); shot subject; t=$(now)
 if [ "$SUBJECT_MODEL" = u2netp.onnx ]; then
@@ -285,6 +289,7 @@ fi
 ui tap "$SAVE" >/dev/null
 check_or_abort "the subject cut-out is saved" exported 180
 pss_stop; echo "INFO image-ai subject (${SUBJECT_MODEL%.onnx}): download+check $DL_SECS s, mask $run s, save $(since "$t") s, peak PSS $PEAK MB"
+echo "INFO image-ai subject app: $(applog)"
 verify "a-freigestellt-2.png: alpha, the vase kept, the wall clear" cutout a-freigestellt-2.png
 
 # ---- 3 Object eraser (MI-GAN), 4 with Best quality (LaMa) where offered
@@ -295,9 +300,10 @@ erase_with() {
     shot "erase-${1%.onnx}"
     check_or_abort "Remove asks to download ${1%.onnx}" ask_after ui tap "Entfernen|Remove"
     check_or_abort "${1%.onnx} downloads and passes its check" download "$1"
-    pss_start "$1"; t=$(now)
+    a logcat -c; pss_start "$1"; t=$(now)
     check_or_abort "the ball is removed and the copy saved" exported 300
     pss_stop; echo "INFO image-ai eraser (${1%.onnx}): download+check $DL_SECS s, remove+save $(since "$t") s, peak PSS $PEAK MB"
+    echo "INFO image-ai eraser (${1%.onnx}) app: $(applog)"
     verify "$2: only the stroke's area changed, the ball is gone" erase "$2"
 }
 erase_with migan-512.onnx a-entfernt.jpg
@@ -314,9 +320,10 @@ fi
 check_or_abort "Upscale ×4 opens with its hint" eval 'chip "Vergrößern ×4|Upscale ×4" && ui wait "Speichert eine viermal so große Kopie, bis 32 Megapixel.|Saves a copy four times as large, up to 32 megapixels." 6'
 check_or_abort "Upscale asks to download Real-ESRGAN" ask_after ui tap "Vergrößern|Upscale"
 check_or_abort "Real-ESRGAN downloads and passes its check" download realesr-general-x4v3.onnx
-pss_start upscale; t=$(now)
+a logcat -c; pss_start upscale; t=$(now)
 check_or_abort "the upscaled copy is saved" exported 900
 pss_stop; echo "INFO image-ai upscale (Real-ESRGAN): download+check $DL_SECS s, upscale+save $(since "$t") s, peak PSS $PEAK MB"
+echo "INFO image-ai upscale app: $(applog)"
 verify "a-x4.jpg is four times the capped input and looks like the original" upscale a-x4.jpg
 
 # ---- 6 Remove AI models (in Tap mode: its panel has no other "Remove" button)

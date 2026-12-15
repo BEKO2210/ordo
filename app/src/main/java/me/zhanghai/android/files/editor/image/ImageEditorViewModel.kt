@@ -9,6 +9,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.SystemClock
+import android.util.Log
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -503,7 +504,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         mutableUiState.update { it.copy(aiBusy = true) }
         aiJob = viewModelScope.launch(Dispatchers.Default) {
             try {
+                val started = SystemClock.elapsedRealtime()
                 step()
+                Log.i(AI_TAG, "mask in ${SystemClock.elapsedRealtime() - started} ms")
             } catch (e: Exception) {
                 e.printStackTrace()
                 mutableUiState.update { it.copy(error = true) }
@@ -549,6 +552,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             val context = kotlin.coroutines.coroutineContext
             val shouldCancel = { !context.isActive }
             try {
+                val started = SystemClock.elapsedRealtime()
                 val header = sourceFile.readHeader()
                 // A capped size needs no more source than the export cap; a 50 MP original would only cost memory.
                 val decoded = decodeOriented(sourceFile,
@@ -565,6 +569,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 } finally {
                     decoded.recycle()
                 }
+                val rendered = SystemClock.elapsedRealtime()
                 val result = try {
                     step(edited, shouldCancel) { progress -> mutableUiState.update { it.copy(exportProgress = progress) } }
                 } catch (e: Throwable) {
@@ -572,6 +577,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                     throw e
                 }
                 if (result !== edited) edited.recycle()
+                val stepped = SystemClock.elapsedRealtime()
                 val format = if (png) ImageExportFormat.PNG else imageExportFormat(header, result.hasTransparentPixel())
                 val output = freeExportFile(
                     exportDirectory(sourceFile.parentFile,
@@ -587,6 +593,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                     result.recycle()
                 }
                 me.zhanghai.android.files.provider.linux.media.MediaScanner.scanPaths(listOf(output.path))
+                // The device test reads this: its own clock also counts the screen reads around the dialog.
+                Log.i(AI_TAG, "$suffix: decode+render ${rendered - started} ms, model ${stepped - rendered} ms, " +
+                    "write ${SystemClock.elapsedRealtime() - stepped} ms (${format.extension})")
                 mutableUiState.update { it.copy(exportProgress = null, exportedFile = output) }
             } catch (_: CancellationException) {
                 mutableUiState.update { it.copy(exportProgress = null) }
@@ -811,3 +820,5 @@ private const val LOOK_PREVIEW_EDGE = 96
 /** Beside the original when that folder takes files, otherwise [fallback] (created when missing). */
 internal fun exportDirectory(sourceDirectory: File?, fallback: File): File =
     if (sourceDirectory != null && sourceDirectory.canWrite()) sourceDirectory else fallback.also { it.mkdirs() }
+
+private const val AI_TAG = "ImageAi"
