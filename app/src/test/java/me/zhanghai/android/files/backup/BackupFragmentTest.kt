@@ -12,6 +12,7 @@ import android.os.Environment
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -433,6 +434,22 @@ class BackupFragmentTest {
         dialog.findViewById<EditText>(R.id.passwordEdit)!!.setText("secret")
         assertNull(dialog.findViewById<TextInputLayout>(R.id.passwordLayout)!!.error)
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(dialog.isShowing)
+        assertEquals(source, (BackupStatusLiveData.value as BackupStatus.RestoreChecking).source)
+    }
+
+    // The keyboard's Done key checks the password like the button: a floating keyboard covered the button (Tab
+    // S9 Ultra landscape, 15.12.2026).
+    @Test
+    fun passwordDialogChecksOnTheKeyboardsDoneKey() {
+        launch()
+        val source = Uri.parse("content://x/document/enc.zip")
+        post(BackupStatus.RestoreNeedsPassword(source))
+        val dialog = passwordDialog()
+        val edit = dialog.findViewById<EditText>(R.id.passwordEdit)!!
+        edit.setText("secret")
+        edit.onEditorAction(EditorInfo.IME_ACTION_DONE)
         shadowOf(Looper.getMainLooper()).idle()
         assertFalse(dialog.isShowing)
         assertEquals(source, (BackupStatusLiveData.value as BackupStatus.RestoreChecking).source)
