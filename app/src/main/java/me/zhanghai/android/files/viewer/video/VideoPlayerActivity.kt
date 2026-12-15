@@ -289,6 +289,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding = VideoPlayerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
         resumeStore = VideoResumeStore(this)
+        // Opened here off the main thread: the first save opened it on the main thread (StrictMode, A15: 116 ms).
+        lifecycleScope.launch(Dispatchers.IO) { watchedStore }
         resumeDirectly = savedInstanceState == null && intent.getBooleanExtra(EXTRA_RESUME, false)
         val queue = resolveLaunchQueue(savedInstanceState)
         if (queue == null) {
