@@ -149,7 +149,11 @@ class ImageEditorFragment : Fragment() {
                 R.id.action_redo -> model.redo()
                 R.id.action_save -> saveAndLeave()
                 R.id.action_reset -> model.reset()
-                R.id.action_export -> model.export()
+                R.id.action_export -> {
+                    exportOptionsDialog = showImageExportDialog(
+                        requireContext(), R.string.image_editor_export_copy, model::export
+                    )
+                }
                 R.id.action_panel_bottom -> {
                     it.isChecked = !it.isChecked
                     defaultSharedPreferences.edit { putBoolean(KEY_PANEL_BOTTOM, it.isChecked) }
@@ -2062,7 +2066,6 @@ class ImageEditorFragment : Fragment() {
         bar.progress = (progress * 100).toInt()
         if (exportDialog == null) exportDialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(model.uiState.value.exportTitle)
-            .apply { if (model.uiState.value.exportTitle == R.string.image_editor_exporting) setMessage(R.string.image_editor_export_format) }
             .setView(bar).setNegativeButton(R.string.image_editor_cancel) { _, _ -> model.cancelExport() }
             .setCancelable(false).show()
     }
@@ -2078,12 +2081,15 @@ class ImageEditorFragment : Fragment() {
     }
 
     private var exportedDialog: Dialog? = null
+    private var exportOptionsDialog: Dialog? = null
     private var shownLocalTypes: List<kotlin.reflect.KClass<*>> = emptyList()
 
     // A plain dialog outlives its window on rotation (WindowLeaked); the export result and progress stay and show
     // it again, "Save changes?" comes back from the saved state.
     override fun onDestroyView() {
         exportedDialog?.dismiss()
+        exportOptionsDialog?.dismiss()
+        exportOptionsDialog = null
         exportDialog?.dismiss()
         exportDialog = null
         leaveDialog?.dismiss()

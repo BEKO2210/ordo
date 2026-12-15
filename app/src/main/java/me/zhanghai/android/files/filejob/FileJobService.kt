@@ -23,6 +23,7 @@ import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.ImageExportOptions
 import me.zhanghai.android.files.home.HomeActivity
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
@@ -344,9 +345,10 @@ class FileJobService : Service() {
             recipe: EditRecipe,
             includeCropAndRotation: Boolean,
             exportCopies: Boolean,
-            context: Context
+            context: Context,
+            exportOptions: ImageExportOptions
         ) {
-            startJob(EditRecipeBatchJob(targets, recipe, includeCropAndRotation, exportCopies), context)
+            startJob(EditRecipeBatchJob(targets, recipe, includeCropAndRotation, exportCopies, exportOptions), context)
         }
 
         @MainThread

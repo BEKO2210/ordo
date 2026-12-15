@@ -12,6 +12,9 @@ import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ContrastOperation
 import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.editor.image.FlipOperation
+import me.zhanghai.android.files.editor.image.ImageExportFormat
+import me.zhanghai.android.files.editor.image.ImageExportOptions
+import me.zhanghai.android.files.editor.image.ImageExportSize
 import me.zhanghai.android.files.editor.image.RotateOperation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -92,6 +95,19 @@ class EditRecipeBatchJobTest : FileJobTestBase() {
 
         assertTrue(File(folder.root, "c-bearbeitet.png").isFile)
         assertTrue(original.contentEquals(picture.readBytes()))
+    }
+
+    @Test
+    fun batchUsesTheSelectedExportFormat() {
+        val picture = png("webp.png")
+
+        EditRecipeBatchJob(
+            listOf(RecipeBatchTarget("webp.png", picture)), recipe, false, true,
+            ImageExportOptions(ImageExportFormat.WEBP, ImageExportSize.ORIGINAL, true)
+        ).runJobOk()
+
+        assertTrue(File(folder.root, "webp-bearbeitet.webp").isFile)
+        assertFalse(File(folder.root, "webp-bearbeitet.png").exists())
     }
 
     @Test
