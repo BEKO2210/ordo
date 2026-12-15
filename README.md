@@ -208,10 +208,10 @@ The pictures of the Play listing, from `fastlane/metadata/android/en-US/images/`
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04_video.jpg" width="24%" alt="Phone: video">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05_ai.jpg" width="24%" alt="Phone: ai">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06_vault.jpg" width="24%" alt="Phone: vault">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07_storage.jpg" width="24%" alt="Phone: storage">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08_sound.jpg" width="24%" alt="Phone: sound">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05_pictures.jpg" width="24%" alt="Phone: pictures">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06_editor.jpg" width="24%" alt="Phone: editor">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07_ai.jpg" width="24%" alt="Phone: ai">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08_vault.jpg" width="24%" alt="Phone: vault">
 </p>
 <p align="center"><sub>7-inch tablet</sub></p>
 <p align="center">
@@ -221,7 +221,11 @@ The pictures of the Play listing, from `fastlane/metadata/android/en-US/images/`
 </p>
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/sevenInchScreenshots/04_video.jpg" width="32%" alt="7-inch tablet: video">
-  <img src="fastlane/metadata/android/en-US/images/sevenInchScreenshots/05_sound.jpg" width="32%" alt="7-inch tablet: sound">
+  <img src="fastlane/metadata/android/en-US/images/sevenInchScreenshots/05_pictures.jpg" width="32%" alt="7-inch tablet: pictures">
+  <img src="fastlane/metadata/android/en-US/images/sevenInchScreenshots/06_editor.jpg" width="32%" alt="7-inch tablet: editor">
+</p>
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/sevenInchScreenshots/07_sound.jpg" width="32%" alt="7-inch tablet: sound">
 </p>
 <p align="center"><sub>10-inch tablet</sub></p>
 <p align="center">
@@ -231,7 +235,11 @@ The pictures of the Play listing, from `fastlane/metadata/android/en-US/images/`
 </p>
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/tenInchScreenshots/04_video.jpg" width="32%" alt="10-inch tablet: video">
-  <img src="fastlane/metadata/android/en-US/images/tenInchScreenshots/05_sound.jpg" width="32%" alt="10-inch tablet: sound">
+  <img src="fastlane/metadata/android/en-US/images/tenInchScreenshots/05_pictures.jpg" width="32%" alt="10-inch tablet: pictures">
+  <img src="fastlane/metadata/android/en-US/images/tenInchScreenshots/06_editor.jpg" width="32%" alt="10-inch tablet: editor">
+</p>
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/tenInchScreenshots/07_sound.jpg" width="32%" alt="10-inch tablet: sound">
 </p>
 <!-- /AUTO:screenshots -->
 
