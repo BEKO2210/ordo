@@ -27,7 +27,7 @@ import java.security.MessageDigest
  * commit of Ordo's own Hugging Face repo, hash-checked, kept in the same models folder. Each was converted by us from the
  * authors' weights; source, licence and conversion are in the repo's model card (docs/BILDER-BEARBEITUNG.md, "KI-Werkzeuge").
  */
-enum class ImageAiModel(val parts: List<Part>, val minRam: Long = 0) {
+enum class ImageAiModel(val parts: List<Part>, val minRam: Long = 0, val xnnpack: Boolean = true) {
     /** Cut-out by tap (Apache-2.0): the encoder runs once per picture, the decoder once per tap. */
     MOBILE_SAM(listOf(
         part("mobilesam-encoder.onnx", "mobilesam/mobilesam-encoder.onnx", 16_583_097L,
@@ -40,18 +40,21 @@ enum class ImageAiModel(val parts: List<Part>, val minRam: Long = 0) {
         "5aa0b5fb27d7944c43fbe385130427edd05a63f91271f4df916e94b4df222c5b"))),
     /** Automatic cut-out, finer edges (MIT); 1024 × 1024 in one pass needs a 6 GB device. */
     BIREFNET_LITE(listOf(part("birefnet-lite.onnx", "birefnet-lite/birefnet-lite.onnx", 183_123_818L,
-        "91cf74d9fecd34e006d6a024741ccb169ac2898035483921c6ba8ebcf181fd16")), RAM_6_GB),
+        "91cf74d9fecd34e006d6a024741ccb169ac2898035483921c6ba8ebcf181fd16")), RAM_6_GB, xnnpack = false),
     /** Object eraser (MIT, weights under LICENSE-WEIGHTS), 512 × 512 around the painted area. */
     MI_GAN(listOf(part("migan-512.onnx", "migan/migan-512.onnx", 14_134_376L,
         "54dfe0dac683d698cb86ac1501721d7fb154e11fe5b919db7f222a49f61e75b9"))),
     /** Object eraser, "quality" (Apache-2.0); far larger, so only offered on 8 GB devices. */
     LAMA(listOf(part("lama-512.onnx", "lama/lama-512.onnx", 103_891_900L,
-        "2ce960747777dff35879a4be93e2b07291a3c6cf78025e15f189119591574449")), RAM_8_GB),
+        "2ce960747777dff35879a4be93e2b07291a3c6cf78025e15f189119591574449")), RAM_8_GB, xnnpack = false),
     /** Upscaling × 4 (BSD-3-Clause), tiled. */
     REAL_ESRGAN(listOf(part("realesr-general-x4v3.onnx", "realesrgan/realesr-general-x4v3.onnx", 2_452_346L,
         "b016f78513bba16d6858b77c976d5d5e66a527d0b203ee4da96ef7ec7ed11bc7")));
 
     val size get() = parts.sumOf { it.size }
+
+    /** The model loaded for a step; [xnnpack] is off for the big ones, see [OnnxModel]. */
+    fun load(context: Context, part: Int = 0) = OnnxModel(ImageAiModels.file(context, parts[part]), xnnpack)
 
     /** [ramBytes] is ActivityManager.MemoryInfo.totalMem; the runtime ships for 64-bit devices only. */
     fun fits(ramBytes: Long, is64Bit: Boolean) = is64Bit && ramBytes >= minRam

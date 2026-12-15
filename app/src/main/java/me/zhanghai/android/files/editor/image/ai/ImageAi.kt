@@ -29,16 +29,16 @@ object ImageAi {
             val input = FloatArray(3 * SAM_SIDE * SAM_SIDE)
             // The pad below and right of the picture is SAM's mean colour, which its normalization turns into zero.
             for (c in 0..2) input.fill(SAM_MEAN[c], c * SAM_SIDE * SAM_SIDE, (c + 1) * SAM_SIDE * SAM_SIDE)
-            val planes = argbToPlanes(pixelsOf(scaled(picture, width, height)), width, height)
+            val planes = argbToPlanes(scaledPixels(picture, width, height), width, height)
             for (c in 0..2) for (y in 0 until height) {
                 planes.copyInto(input, c * SAM_SIDE * SAM_SIDE + y * SAM_SIDE, c * width * height + y * width,
                     c * width * height + (y + 1) * width)
             }
-            embeddings = OnnxModel(ImageAiModels.file(context, ImageAiModel.MOBILE_SAM.parts[0])).use { encoder ->
+            embeddings = ImageAiModel.MOBILE_SAM.load(context, 0).use { encoder ->
                 encoder.run(mapOf("image" to (input to longArrayOf(1, 3, SAM_SIDE.toLong(), SAM_SIDE.toLong()))))
                     .getValue("embeddings")
             }
-            decoder = OnnxModel(ImageAiModels.file(context, ImageAiModel.MOBILE_SAM.parts[1]))
+            decoder = ImageAiModel.MOBILE_SAM.load(context, 1)
         }
 
         /** The mask (0..1, the picture's size) of what the taps at [points] (0..1) select. */
@@ -68,8 +68,8 @@ object ImageAi {
     /** Automatic cut-out of the main subject with [model] (u2netp or BiRefNet): a mask at the picture's size. */
     fun autoMask(context: Context, model: ImageAiModel, picture: Bitmap): FloatArray {
         val side = if (model == ImageAiModel.BIREFNET_LITE) 1024 else 320
-        val planes = argbToPlanes(pixelsOf(scaled(picture, side, side)), side, side)
-        val mask = OnnxModel(ImageAiModels.file(context, model.parts[0])).use {
+        val planes = argbToPlanes(scaledPixels(picture, side, side), side, side)
+        val mask = model.load(context).use {
             it.run(mapOf("image" to (planes to longArrayOf(1, 3, side.toLong(), side.toLong())))).getValue("mask")
         }
         return resizePlane(mask, side, side, picture.width, picture.height)
@@ -101,15 +101,15 @@ object ImageAi {
         val box = cropAroundMask(bounds, width, height)
         val mask = strokes.prepare(width, height)
         val crop = Bitmap.createBitmap(picture, box.left, box.top, box.width, box.height)
-        val planes = argbToPlanes(pixelsOf(scaled(crop, INPAINT_SIDE, INPAINT_SIDE)), INPAINT_SIDE, INPAINT_SIDE)
-        crop.recycle()
+        val planes = argbToPlanes(scaledPixels(crop, INPAINT_SIDE, INPAINT_SIDE), INPAINT_SIDE, INPAINT_SIDE)
+        if (crop !== picture) crop.recycle()
         // Every model pixel that touches paint is a hole: a soft brush edge must not leave half the object behind.
         val hole = FloatArray(INPAINT_SIDE * INPAINT_SIDE) { i ->
             val x = box.left + ((i % INPAINT_SIDE) + .5f) * box.width / INPAINT_SIDE
             val y = box.top + ((i / INPAINT_SIDE) + .5f) * box.height / INPAINT_SIDE
             if (mask.valueAtNormalized(x / width, y / height) > 0f) 1f else 0f
         }
-        val generated = OnnxModel(ImageAiModels.file(context, model.parts[0])).use {
+        val generated = model.load(context).use {
             it.run(mapOf(
                 "image" to (planes to longArrayOf(1, 3, INPAINT_SIDE.toLong(), INPAINT_SIDE.toLong())),
                 "mask" to (hole to longArrayOf(1, 1, INPAINT_SIDE.toLong(), INPAINT_SIDE.toLong()))
@@ -131,7 +131,7 @@ object ImageAi {
         val input = scaled(picture, width, height)
         val output = Bitmap.createBitmap(width * 4, height * 4, Bitmap.Config.ARGB_8888)
         try {
-            OnnxModel(ImageAiModels.file(context, ImageAiModel.REAL_ESRGAN.parts[0])).use { model ->
+            ImageAiModel.REAL_ESRGAN.load(context).use { model ->
                 upscaleTiled(width, height, 4, UPSCALE_TILE, UPSCALE_OVERLAP,
                     read = { box ->
                         IntArray(box.width * box.height).also {
@@ -158,8 +158,15 @@ object ImageAi {
         if (bitmap.width == width && bitmap.height == height) bitmap
         else Bitmap.createScaledBitmap(bitmap, width, height, true)
 
-    private fun pixelsOf(bitmap: Bitmap): IntArray =
-        IntArray(bitmap.width * bitmap.height).also { bitmap.getPixels(it, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height) }
+    /** The ARGB pixels of [bitmap] at [width] × [height]; a scaled copy is recycled at once, not left to the GC. */
+    private fun scaledPixels(bitmap: Bitmap, width: Int, height: Int): IntArray {
+        val scaled = scaled(bitmap, width, height)
+        try {
+            return IntArray(width * height).also { scaled.getPixels(it, 0, width, 0, 0, width, height) }
+        } finally {
+            if (scaled !== bitmap) scaled.recycle()
+        }
+    }
 
     private const val SAM_SIDE = 1024
     private val SAM_MEAN = floatArrayOf(123.675f / 255f, 116.28f / 255f, 103.53f / 255f)

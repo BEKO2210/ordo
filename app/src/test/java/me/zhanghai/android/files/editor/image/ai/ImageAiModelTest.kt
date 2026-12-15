@@ -51,6 +51,13 @@ class ImageAiModelTest {
     }
 
     @Test
+    fun theBigModelsStayOutOfXnnpacksArena() {
+        // ONNX Runtime keeps XNNPACK's arena for the whole process: BiRefNet left 4.6 GB in it on the Tab S9 Ultra.
+        ImageAiModel.entries.filter { it.minRam > 0 }.forEach { assertFalse(it.name, it.xnnpack) }
+        assertTrue(ImageAiModel.REAL_ESRGAN.xnnpack)
+    }
+
+    @Test
     fun memoryDecidesTheModels() {
         val fourGb = 3_700_000_000L
         val sixGb = 5_500_000_000L
