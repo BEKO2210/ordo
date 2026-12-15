@@ -142,13 +142,6 @@ class RootStrategyPreferenceTest {
         assertNotNull(shadowOf(application).latestPopupWindow)
     }
 
-    @Ignore(
-        "bug: RootStrategyPreference.kt:46 calls showDialog while a job is running, but " +
-            "ui/PreferenceFragmentCompat routes every ListPreference (SimpleMenuPreference is one) to " +
-            "MaterialListPreferenceDialogFragmentCompat. The registered confirmation DialogFragment never " +
-            "appears, and picking a row writes the new strategy immediately. Expected: Yes opens the menu " +
-            "without writing, Maybe later changes nothing."
-    )
     @Test
     fun clickWithARunningJobAsksBeforeOpeningTheMenu() {
         val preference = launch()
