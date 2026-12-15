@@ -81,9 +81,25 @@ hswipe() {
     sleep 0.5
 }
 # reveal TARGET ANCHOR: TARGET on screen, moving the row ANCHOR first left, then right (wrapping panels need no move).
+# vswipe LABEL up|down: inside the vertical tool rail a landscape phone shows beside the picture (no toolScroll row).
+vswipe() {
+    local x1 y1 x2 y2 x h
+    guard
+    read -r x1 y1 x2 y2 < <(ui bounds "$1" | head -1)
+    [ -n "${y2:-}" ] || return 1
+    h=$((y2 - y1)); x=$(((x1 + x2) / 2))
+    if [ "$2" = up ]; then a shell input swipe "$x" $((y1 + h * 8 / 10)) "$x" $((y1 + h * 2 / 10)) 350
+    else a shell input swipe "$x" $((y1 + h * 2 / 10)) "$x" $((y1 + h * 8 / 10)) 350; fi
+    sleep 0.5
+}
 reveal() {
     local i
     ui has "$1" && return 0
+    if [ "$2" = toolScroll ] && ! ui has toolScroll && ui has "Werkzeuge|Tools"; then
+        for i in 1 2 3 4; do vswipe "Werkzeuge|Tools" up; ui has "$1" && return 0; done
+        for i in 1 2 3 4 5 6 7 8; do vswipe "Werkzeuge|Tools" down; ui has "$1" && return 0; done
+        return 1
+    fi
     for i in 1 2 3 4; do hswipe "$2" left; ui has "$1" && return 0; done
     for i in 1 2 3 4 5 6 7 8; do hswipe "$2" right; ui has "$1" && return 0; done
     return 1
