@@ -7,6 +7,8 @@ package me.zhanghai.android.files.coil
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.util.Size
 import androidx.core.graphics.drawable.toDrawable
 import coil.ImageLoader
 import coil.decode.DecodeResult
@@ -38,8 +40,14 @@ class HeifAvifFallbackDecoder private constructor(
 
         FALLBACK_DECODES.withPermit { runInterruptible {
             val coder = Coder()
-            val (width, height) = options.fallbackBox(runCatching { coder.getSize(bytes) }.getOrNull())
-            val bitmap = coder.decodeSampled(bytes, width, height, scaleMode = options.scale.toAvifScaleMode())
+            val transform = readAvifTransform(bytes)
+            // The size and the decode are in coded orientation, the box Coil asks for is upright.
+            val sideways = transform != null && transform.quarterTurns % 2 == 1
+            val coded = runCatching { coder.getSize(bytes) }.getOrNull()
+            val (width, height) = options.fallbackBox(coded?.let { if (sideways) Size(it.height, it.width) else it })
+                .let { if (sideways) it.second to it.first else it }
+            var bitmap = coder.decodeSampled(bytes, width, height, scaleMode = options.scale.toAvifScaleMode())
+            if (transform != null) bitmap = bitmap.withAvifTransform(transform)
             DecodeResult(bitmap.toDrawable(options.context.resources), true)
         } }
     }
@@ -175,3 +183,15 @@ private const val FALLBACK_EDGE_CAP_PX = 4096
 private const val FALLBACK_MAX_PIXELS = 100_000_000L
 private const val PLATFORM_PROBE_EDGE_PX = 256
 private const val UNKNOWN_PLATFORM_PROBE_SAMPLE_SIZE = 64
+
+/** Turns [AvifTransform.quarterTurns] anticlockwise, then mirrors, as HEIF orders 'irot' before 'imir'. */
+internal fun Bitmap.withAvifTransform(transform: AvifTransform): Bitmap {
+    val matrix = Matrix().apply {
+        postRotate(-90f * transform.quarterTurns)
+        when (transform.mirrorAxis) {
+            0 -> postScale(-1f, 1f)
+            1 -> postScale(1f, -1f)
+        }
+    }
+    return Bitmap.createBitmap(this, 0, 0, width, height, matrix, false).also { if (it !== this) recycle() }
+}
