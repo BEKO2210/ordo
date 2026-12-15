@@ -1045,6 +1045,10 @@
     <string name="file_job_trash_error_title">Error while moving to trash</string>
     <string name="file_job_restore_trash_error_title">Error while restoring</string>
     <string name="file_job_restore_renamed_format">“%1$s” already exists here. Restored as “%2$s”.</string>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d file was restored under a new name because its name was already taken.</item>
+        <item quantity="other">%1$d files were restored under new names because their names were already taken.</item>
+    </plurals>
     <string name="settings_trash_title">Trash</string>
     <string name="settings_trash_enabled_title">Move deleted files to trash</string>
     <string name="settings_trash_enabled_summary">Files on internal storage and SD cards can be restored</string>

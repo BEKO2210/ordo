@@ -2976,11 +2976,25 @@ private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {
 }
 
 class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
+    private val renamed = mutableListOf<Pair<String, String>>()
+
     @Throws(IOException::class)
     override fun run() {
-        for (entry in entries) {
-            restore(entry)
-            throwIfInterrupted()
+        try {
+            for (entry in entries) {
+                restore(entry)
+                throwIfInterrupted()
+            }
+        } finally {
+            // A free name was picked instead of overwriting: say so, or the file seems lost. One toast for all, as
+            // Android drops queued toasts beyond five.
+            when (renamed.size) {
+                0 -> Unit
+                1 -> showToast(getString(R.string.file_job_restore_renamed_format, renamed[0].first, renamed[0].second))
+                else -> showToast(
+                    getQuantityString(R.plurals.file_job_restore_renamed_count, renamed.size, renamed.size)
+                )
+            }
         }
     }
 
@@ -2994,10 +3008,7 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
                     moveAtomically(Paths.get(entry.file.path), target)
                     entry.infoFile.delete()
                 }
-                // A free name was picked instead of overwriting: say so, or the file seems lost.
-                if (target.toString() != entry.originalPath) {
-                    showToast(getString(R.string.file_job_restore_renamed_format, entry.name, target.fileName.toString()))
-                }
+                if (target.toString() != entry.originalPath) renamed += entry.name to target.fileName.toString()
                 return
             } catch (e: InterruptedIOException) {
                 throw e

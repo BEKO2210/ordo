@@ -85,6 +85,24 @@ class RestoreFileJobTest : FileJobTestBase() {
     }
 
     @Test
+    fun severalRenamedFilesAreAnnouncedInOneToast() {
+        // Android keeps at most five queued toasts: one per file lost the rest (#411).
+        val entries = listOf("a.txt", "b.txt", "c.txt").map { name ->
+            file("docs/$name", "newer")
+            trashed(name, "trashed")
+        }
+
+        RestoreTrashJob(entries).runJob()
+        android.os.Looper.getMainLooper().let { org.robolectric.Shadows.shadowOf(it).idle() }
+
+        assertEquals(1, org.robolectric.shadows.ShadowToast.shownToastCount())
+        assertEquals(
+            "3 files were restored under new names because their names were already taken.",
+            org.robolectric.shadows.ShadowToast.getTextOfLatestToast()
+        )
+    }
+
+    @Test
     fun restoreFromTrashThatFailsIsSkippedOrCancelled() {
         val gone = trashed("gone.txt", "x").apply { file.delete() }
         val second = trashed("b.txt", "b")
