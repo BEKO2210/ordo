@@ -29,6 +29,10 @@
     <string name="image_editor_detail">細節</string>
     <string name="image_editor_noise_luminance">降噪</string>
     <string name="image_editor_noise_color">顏色降噪</string>
+    <string name="image_editor_grading">調色</string>
+    <string name="image_editor_midtones">中間調</string>
+    <string name="image_editor_grading_balance">平衡</string>
+    <string name="image_editor_grading_blend">混合</string>
     <string name="image_editor_auto">自動</string>
     <string name="image_editor_histogram">色階分佈圖</string>
     <string name="image_editor_highlights_clipped">亮部剪裁：%1$s</string>

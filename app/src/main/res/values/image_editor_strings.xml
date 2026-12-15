@@ -88,6 +88,10 @@
     <string name="image_editor_detail">Detail</string>
     <string name="image_editor_noise_luminance">Reduce noise</string>
     <string name="image_editor_noise_color">Reduce color noise</string>
+    <string name="image_editor_grading">Grading</string>
+    <string name="image_editor_midtones">Midtones</string>
+    <string name="image_editor_grading_balance">Balance</string>
+    <string name="image_editor_grading_blend">Blend</string>
     <string name="image_editor_auto">Auto</string>
     <string name="image_editor_histogram">Histogram</string>
     <string name="image_editor_highlights_clipped">Highlights clipped: %1$s</string>

@@ -404,6 +404,17 @@ internal fun EditOperation.preparePixelOperation(
             }
         }
     }
+    is ColorGradingOperation -> {
+        val tints = tints()
+        val rgb = FloatArray(3)
+        PreparedPixelOperation { source, destination ->
+            source.copyInto(destination)
+            if (!isIdentity) {
+                grade(source[0], source[1], source[2], tints, rgb)
+                rgb.copyInto(destination)
+            }
+        }
+    }
     else -> PreparedPixelOperation { source, destination -> applyPixel(source, destination) }
 }
 

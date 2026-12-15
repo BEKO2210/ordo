@@ -88,6 +88,10 @@
     <string name="image_editor_detail">Details</string>
     <string name="image_editor_noise_luminance">Rauschen mindern</string>
     <string name="image_editor_noise_color">Farbrauschen mindern</string>
+    <string name="image_editor_grading">Tonung</string>
+    <string name="image_editor_midtones">Mitteltöne</string>
+    <string name="image_editor_grading_balance">Balance</string>
+    <string name="image_editor_grading_blend">Übergang</string>
     <string name="image_editor_auto">Auto</string>
     <string name="image_editor_histogram">Histogramm</string>
     <string name="image_editor_highlights_clipped">Lichter abgeschnitten: %1$s</string>

@@ -67,6 +67,12 @@ private fun EditOperation.toJsonObject(): JSONObject = when (this) {
         if (radius != 1f) put("radius", radius)
     }
     is NoiseReductionOperation -> objectOf("type" to type, "color" to color, "luminance" to luminance)
+    is ColorGradingOperation -> objectOf(
+        "type" to type, "balance" to balance, "blend" to blend,
+        "highlights_amount" to highlightsAmount, "highlights_hue" to highlightsHue,
+        "midtones_amount" to midtonesAmount, "midtones_hue" to midtonesHue,
+        "shadows_amount" to shadowsAmount, "shadows_hue" to shadowsHue
+    )
     is LocalAdjustmentOperation -> objectOf(
         "type" to type,
         "adjustments" to JSONArray().also { array -> adjustments.forEach { array.put(it.toJsonObject()) } },
@@ -131,6 +137,11 @@ private fun parseOperation(value: JSONObject): EditOperation = when (val type = 
         value.float("amount"), value.optDouble("radius", 1.0).toFloat(), value.optDouble("masking", 0.0).toFloat()
     )
     "noise_reduction" -> NoiseReductionOperation(value.float("luminance"), value.float("color"))
+    "color_grading" -> ColorGradingOperation(
+        value.float("shadows_hue"), value.float("shadows_amount"), value.float("midtones_hue"),
+        value.float("midtones_amount"), value.float("highlights_hue"), value.float("highlights_amount"),
+        value.float("balance"), value.float("blend")
+    )
     "local_adjustment" -> LocalAdjustmentOperation(
         parseMask(value.getJSONObject("mask")),
         value.getJSONArray("adjustments").let { array ->
@@ -249,6 +260,15 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
                 operation.luminance.isFinite() && operation.luminance in 0f..1f &&
                     operation.color.isFinite() && operation.color in 0f..1f
             ) { "Noise reduction out of range" }
+            is ColorGradingOperation -> with(operation) {
+                listOf(shadowsHue, midtonesHue, highlightsHue).forEach {
+                    require(it.isFinite() && it in 0f..360f) { "Grading hue out of range" }
+                }
+                listOf(shadowsAmount, midtonesAmount, highlightsAmount, blend).forEach {
+                    require(it.isFinite() && it in 0f..1f) { "Grading amount out of range" }
+                }
+                unit(balance, "Grading balance")
+            }
             else -> Unit
         }
     }

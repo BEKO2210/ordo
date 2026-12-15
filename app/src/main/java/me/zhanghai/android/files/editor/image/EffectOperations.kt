@@ -157,6 +157,84 @@ data class SharpenOperation(val amount: Float, val radius: Float = 1f, val maski
     }
 }
 
+/**
+ * Three-way colour grading: a tint per tone band (hue in degrees 0..360, amount 0..1). [balance] (-1..1) moves the
+ * split between shadows and highlights, positive lets the highlight tint reach darker tones; [blend] (0..1) widens the
+ * overlap between the bands. The tint only changes colour: every pixel keeps its luminance.
+ */
+data class ColorGradingOperation(
+    val shadowsHue: Float = 0f,
+    val shadowsAmount: Float = 0f,
+    val midtonesHue: Float = 0f,
+    val midtonesAmount: Float = 0f,
+    val highlightsHue: Float = 0f,
+    val highlightsAmount: Float = 0f,
+    val balance: Float = 0f,
+    val blend: Float = .5f
+) : EditOperation {
+    override val type = "color_grading"
+    val isIdentity get() = shadowsAmount == 0f && midtonesAmount == 0f && highlightsAmount == 0f
+
+    /** Grades one pixel into [out]; shared by the buffer path and the renderer. */
+    internal fun grade(red: Float, green: Float, blue: Float, tints: FloatArray, out: FloatArray) {
+        out[0] = red; out[1] = green; out[2] = blue
+        val luminance = linearLuminance(red, green, blue)
+        if (luminance <= 0f) return
+        // Square roots space the tones about as the eye does and are cheap; the bands sit on this scale.
+        val tone = sqrt(luminance)
+        // Shadows hand over to midtones around pivot - .2, midtones to highlights around pivot + .2; blend sets how
+        // gradually, never so wide that the two hand-overs overlap.
+        val pivot = .5f - .25f * balance
+        val width = .02f + .18f * blend
+        val shadows = 1f - smoothStep(pivot - GRADING_BAND_OFFSET - width, pivot - GRADING_BAND_OFFSET + width, tone)
+        val highlights = smoothStep(pivot + GRADING_BAND_OFFSET - width, pivot + GRADING_BAND_OFFSET + width, tone)
+        val midtones = 1f - shadows - highlights
+        for (channel in 0..2) {
+            val shift = shadows * tints[channel] + midtones * tints[3 + channel] + highlights * tints[6 + channel]
+            val root = sqrt(out[channel].coerceAtLeast(0f)) + shift
+            out[channel] = root.coerceAtLeast(0f).let { it * it }
+        }
+        val graded = linearLuminance(out[0], out[1], out[2])
+        if (graded > 0f) {
+            val keep = luminance / graded
+            for (channel in 0..2) out[channel] *= keep
+        }
+    }
+
+    /** Per band, the tint direction scaled by its amount: a full-saturation hue minus its own luminance. */
+    internal fun tints(): FloatArray {
+        val tints = FloatArray(9)
+        listOf(shadowsHue to shadowsAmount, midtonesHue to midtonesAmount, highlightsHue to highlightsAmount)
+            .forEachIndexed { band, (hue, amount) ->
+                val rgb = hueToRgb(hue)
+                val luminance = linearLuminance(rgb[0], rgb[1], rgb[2])
+                for (channel in 0..2) tints[band * 3 + channel] = (rgb[channel] - luminance) * amount * GRADING_STRENGTH
+            }
+        return tints
+    }
+
+    override fun apply(input: PixelBuffer): PixelBuffer {
+        if (isIdentity) return input.copy(pixels = input.pixels.copyOf())
+        val tints = tints()
+        return input.mapRgb { r, g, b -> FloatArray(3).also { grade(r, g, b, tints, it) } }
+    }
+}
+
+/** Fully saturated colour of [hue] degrees, components 0..1. */
+internal fun hueToRgb(hue: Float): FloatArray {
+    val h = ((hue % 360f) + 360f) % 360f / 60f
+    val x = 1f - kotlin.math.abs(h % 2f - 1f)
+    return when (h.toInt()) {
+        0 -> floatArrayOf(1f, x, 0f); 1 -> floatArrayOf(x, 1f, 0f); 2 -> floatArrayOf(0f, 1f, x)
+        3 -> floatArrayOf(0f, x, 1f); 4 -> floatArrayOf(x, 0f, 1f); else -> floatArrayOf(1f, 0f, x)
+    }
+}
+
+private fun smoothStep(edge0: Float, edge1: Float, value: Float): Float {
+    val t = ((value - edge0) / (edge1 - edge0)).coerceIn(0f, 1f)
+    return t * t * (3f - 2f * t)
+}
+
 internal fun linearLuminance(r: Float, g: Float, b: Float) = 0.2126f * r + 0.7152f * g + 0.0722f * b
 
 /** Integer hash to a value in -1..1; the same cell always yields the same grain. */
@@ -171,6 +249,9 @@ private const val TONE_BAND_EV = .8f
 private const val TONE_END_SHIFT = .12f
 private const val VIGNETTE_EV = 2f
 private const val GRAIN_STRENGTH = .1f
+// Shift of the square-rooted channels at full amount; strong but short of turning grey into a pure hue.
+private const val GRADING_STRENGTH = .2f
+private const val GRADING_BAND_OFFSET = .2f
 internal const val SHARPEN_STRENGTH = 1.5f
 // Luminance detail (linear) below which full masking holds sharpening back; noise sits well under it, edges above.
 private const val SHARPEN_MASK_RANGE = .05f

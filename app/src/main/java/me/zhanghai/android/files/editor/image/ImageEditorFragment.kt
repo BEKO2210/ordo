@@ -78,6 +78,7 @@ class ImageEditorFragment : Fragment() {
     private var tool = Tool.LIGHT
     private var adjustment = Adjustment.EXPOSURE
     private var hslRange = 0
+    private var gradingBand = 0
     private var curveChannel = 0
     private var exportDialog: Dialog? = null
     private var showingOriginal = false
@@ -470,7 +471,7 @@ class ImageEditorFragment : Fragment() {
             model.uiState.value.preview != null
         updateClippingVisibility()
         binding.specialControl.removeAllViews()
-        binding.specialControl.isVisible = selected == Tool.CURVES || selected == Tool.HSL ||
+        binding.specialControl.isVisible = selected == Tool.CURVES || selected == Tool.HSL || selected == Tool.GRADING ||
             selected == Tool.CROP || selected == Tool.LOOKS || selected == Tool.LOCAL
         when (selected) {
             Tool.CROP -> showCropControls()
@@ -491,6 +492,7 @@ class ImageEditorFragment : Fragment() {
             Tool.LOCAL -> showLocalControls()
             Tool.CURVES -> showCurves()
             Tool.HSL -> showHsl()
+            Tool.GRADING -> showGrading()
             Tool.LOOKS -> showLooks()
         }
     }
@@ -1221,6 +1223,30 @@ class ImageEditorFragment : Fragment() {
         configureRuler()
     }
 
+    /** A tint per tone band: the band chips choose which tint the strength and hue steppers set. */
+    private fun showGrading() {
+        binding.rulerRow.isVisible = true
+        binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        val items = listOf(
+            Adjustment.GRADING_AMOUNT, Adjustment.GRADING_HUE, Adjustment.GRADING_BALANCE, Adjustment.GRADING_BLEND
+        )
+        choices(items.map { it.label }) { index -> adjustment = items[index]; configureRuler() }
+        adjustment = items.first()
+        val bands = ChipGroup(requireContext()).apply {
+            isSingleLine = !isSidePanel
+            isSingleSelection = true
+            isSelectionRequired = true
+        }
+        addChoices(bands, listOf(
+            getString(R.string.image_editor_shadows), getString(R.string.image_editor_midtones),
+            getString(R.string.image_editor_highlights)
+        ), gradingBand) { band -> gradingBand = band; configureRuler() }
+        binding.specialControl.addView(bands, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        configureRuler()
+    }
+
     private fun choices(labels: List<Int>, selected: (Int) -> Unit) {
         choicesText(labels.map(::getString), 0, selected)
     }
@@ -1269,6 +1295,9 @@ class ImageEditorFragment : Fragment() {
             Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER -> current<VignetteOperation>() == null
             Adjustment.GRAIN_SIZE -> current<GrainOperation>() == null
             Adjustment.SHARPEN_RADIUS, Adjustment.SHARPEN_MASKING -> current<SharpenOperation>() == null
+            // A hue without strength would vanish again; the band's strength comes first.
+            Adjustment.GRADING_HUE -> gradingValue(current<ColorGradingOperation>(), Adjustment.GRADING_AMOUNT) == 0f
+            Adjustment.GRADING_BALANCE, Adjustment.GRADING_BLEND -> current<ColorGradingOperation>() == null
             else -> false
         }
         val rulerEnabled = !lookMissing && !effectMissing
@@ -1398,9 +1427,35 @@ class ImageEditorFragment : Fragment() {
         Adjustment.SHARPEN_MASKING -> (current<SharpenOperation>() ?: SharpenOperation(0f)).copy(masking = value)
         Adjustment.NOISE_LUMINANCE -> (current<NoiseReductionOperation>() ?: NoiseReductionOperation()).copy(luminance = value)
         Adjustment.NOISE_COLOR -> (current<NoiseReductionOperation>() ?: NoiseReductionOperation()).copy(color = value)
+        Adjustment.GRADING_AMOUNT, Adjustment.GRADING_HUE, Adjustment.GRADING_BALANCE, Adjustment.GRADING_BLEND ->
+            gradingOperation(spec, value)
         Adjustment.HUE, Adjustment.LIGHTNESS -> hslOperation(spec, value)
         Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER ->
             error("Mask settings are local")
+    }
+
+    private fun gradingOperation(spec: Adjustment, value: Float): ColorGradingOperation {
+        val old = current<ColorGradingOperation>() ?: ColorGradingOperation()
+        return when (spec) {
+            Adjustment.GRADING_BALANCE -> old.copy(balance = value)
+            Adjustment.GRADING_BLEND -> old.copy(blend = value)
+            Adjustment.GRADING_HUE -> when (gradingBand) {
+                0 -> old.copy(shadowsHue = value); 1 -> old.copy(midtonesHue = value); else -> old.copy(highlightsHue = value)
+            }
+            else -> when (gradingBand) {
+                0 -> old.copy(shadowsAmount = value); 1 -> old.copy(midtonesAmount = value); else -> old.copy(highlightsAmount = value)
+            }
+        }
+    }
+
+    private fun gradingValue(operation: ColorGradingOperation?, spec: Adjustment): Float {
+        val grading = operation ?: ColorGradingOperation()
+        return when (spec) {
+            Adjustment.GRADING_BALANCE -> grading.balance
+            Adjustment.GRADING_BLEND -> grading.blend
+            Adjustment.GRADING_HUE -> listOf(grading.shadowsHue, grading.midtonesHue, grading.highlightsHue)[gradingBand]
+            else -> listOf(grading.shadowsAmount, grading.midtonesAmount, grading.highlightsAmount)[gradingBand]
+        }
     }
 
     private fun hslOperation(spec: Adjustment, value: Float): HslOperation {
@@ -1451,6 +1506,8 @@ class ImageEditorFragment : Fragment() {
         Adjustment.SHARPEN_MASKING -> current<SharpenOperation>()?.masking ?: spec.neutral
         Adjustment.NOISE_LUMINANCE -> current<NoiseReductionOperation>()?.luminance ?: 0f
         Adjustment.NOISE_COLOR -> current<NoiseReductionOperation>()?.color ?: 0f
+        Adjustment.GRADING_AMOUNT, Adjustment.GRADING_HUE, Adjustment.GRADING_BALANCE, Adjustment.GRADING_BLEND ->
+            gradingValue(current<ColorGradingOperation>(), spec)
         Adjustment.HUE -> current<HslOperation>()?.ranges?.get(hslRange)?.hueDegrees ?: 0f
         Adjustment.LIGHTNESS -> current<HslOperation>()?.ranges?.get(hslRange)?.lightness ?: 0f
         Adjustment.BRUSH_SIZE -> localBrushSize
@@ -1487,7 +1544,10 @@ class ImageEditorFragment : Fragment() {
         Adjustment.LUT_STRENGTH, Adjustment.GRAIN, Adjustment.SHARPEN,
         Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER,
         Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER, Adjustment.SHARPEN_MASKING,
-        Adjustment.NOISE_LUMINANCE, Adjustment.NOISE_COLOR -> percentValue(value * 100f)
+        Adjustment.NOISE_LUMINANCE, Adjustment.NOISE_COLOR, Adjustment.GRADING_AMOUNT,
+        Adjustment.GRADING_BLEND -> percentValue(value * 100f)
+        Adjustment.GRADING_HUE -> String.format("%.0f°", value)
+        Adjustment.GRADING_BALANCE -> signedValue(value * 100f, 0)
         Adjustment.GRAIN_SIZE, Adjustment.SHARPEN_RADIUS -> String.format("%.1f", value)
         Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS, Adjustment.VIGNETTE ->
             signedValue(value * 100f, 0)
@@ -1770,6 +1830,7 @@ private enum class Tool(val label: Int, val icon: Int) {
     LOCAL(R.string.image_editor_local, R.drawable.image_editor_local_icon_24dp),
     CURVES(R.string.image_editor_curves, R.drawable.image_editor_curves_icon_24dp),
     HSL(R.string.image_editor_hsl, R.drawable.image_editor_hsl_icon_24dp),
+    GRADING(R.string.image_editor_grading, R.drawable.image_editor_grading_icon_24dp),
     LOOKS(R.string.image_editor_looks, R.drawable.image_editor_looks_icon_24dp),
     EFFECTS(R.string.image_editor_effects, R.drawable.image_editor_effects_icon_24dp),
     DETAIL(R.string.image_editor_detail, R.drawable.image_editor_detail_icon_24dp)
@@ -1793,6 +1854,10 @@ private enum class Adjustment(val label: Int, val minimum: Float, val maximum: F
     SHARPEN_MASKING(R.string.image_editor_sharpen_masking, 0f, 1f, .01f, 0f),
     NOISE_LUMINANCE(R.string.image_editor_noise_luminance, 0f, 1f, .01f, 0f),
     NOISE_COLOR(R.string.image_editor_noise_color, 0f, 1f, .01f, 0f),
+    GRADING_AMOUNT(R.string.image_editor_strength, 0f, 1f, .01f, 0f),
+    GRADING_HUE(R.string.image_editor_hue, 0f, 360f, 1f, 0f),
+    GRADING_BALANCE(R.string.image_editor_grading_balance, -1f, 1f, .01f, 0f),
+    GRADING_BLEND(R.string.image_editor_grading_blend, 0f, 1f, .01f, .5f),
     BRUSH_SIZE(R.string.image_editor_brush_size, .01f, .5f, .01f, .15f),
     BRUSH_SOFTNESS(R.string.image_editor_softness, 0f, 1f, .01f, .5f),
     GRADIENT_FEATHER(R.string.image_editor_softness, 0f, 1f, .01f, .5f)
