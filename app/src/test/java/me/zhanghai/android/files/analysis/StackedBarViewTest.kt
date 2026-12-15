@@ -362,11 +362,6 @@ class StackedBarViewTest {
         assertColor(render(view), 40, 20, Color.RED)
     }
 
-    @Ignore(
-        "bug: StackedBarView.kt:142 replay() calls setParts without the key, so the key becomes null. " +
-            "After setParts(red 50 of 100, key volume) has settled and replay() has finished, " +
-            "setParts(red 80 of 100, same key) starts onProgress at 0 instead of the old share 0.625"
-    )
     @Test
     fun replayKeepsTheKeySoTheNextNumbersMoveInPlace() {
         motion("full")
