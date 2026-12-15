@@ -48,6 +48,7 @@ import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
+import me.zhanghai.android.files.editor.image.showImageExportDialog
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
 import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.MimeType
@@ -119,6 +120,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private var recipeLoadJob: Job? = null
     private var shareJob: Job? = null
     private var shareChoiceDialog: Dialog? = null
+    private var shareOptionsDialog: Dialog? = null
     private var shareProgressDialog: Dialog? = null
 
     private lateinit var adapter: ImageViewerAdapter
@@ -562,7 +564,10 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             .setPositiveButton(R.string.share) { _, _ ->
                 // Rendering reads the file directly, past the provider's checks: never for Ordo's own private files.
                 if (edited && !requireContext().isAppPrivatePath(path)) {
-                    editedShareModel.render(path.toFile(), recipe)
+                    // The same choices as "Export a copy".
+                    shareOptionsDialog = showImageExportDialog(requireContext(), R.string.share) { options ->
+                        editedShareModel.render(path.toFile(), recipe, options)
+                    }
                 } else shareOriginal(path)
             }
             .setOnDismissListener { shareChoiceDialog = null }
@@ -606,6 +611,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     // A plain dialog outlives its window on rotation (WindowLeaked); a running render shows its progress again.
     override fun onDestroyView() {
         shareChoiceDialog?.dismiss()
+        shareOptionsDialog?.dismiss()
         shareProgressDialog?.dismiss()
         shareProgressDialog = null
         super.onDestroyView()

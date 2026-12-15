@@ -313,13 +313,13 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         mutableUiState.update { if (it.exportedFile != null || it.error) it.copy(exportedFile = null, error = false) else it }
     }
 
-    fun export() {
+    fun export(options: ImageExportOptions) {
         exportJob?.cancel()
         mutableUiState.update { it.copy(exportProgress = 0f, exportedFile = null) }
         exportJob = viewModelScope.launch(Dispatchers.IO) {
             try {
                 val output = exportEditedPicture(
-                    getApplication(), sourceFile, editor.recipe, lutStore,
+                    getApplication(), sourceFile, editor.recipe, lutStore, options,
                     // A read-only source folder (SD card, another app's folder) cannot take the copy: use Pictures instead of failing.
                     output = { extension -> freeExportFile(
                         exportDirectory(sourceFile.parentFile,
@@ -465,7 +465,7 @@ internal fun freeExportFile(directory: File, name: String, extension: String): F
         .first { !it.exists() }
 
 /**
- * The full-size edited copy of [sourceFile] in its own format (JPEG, PNG stays PNG), written to the file [output] names
+ * The edited copy of [sourceFile] in the format, size and metadata of [options], written to the file [output] names
  * for the extension. Shared by "Export a copy" and the viewer's Share of the edited version.
  */
 internal suspend fun exportEditedPicture(
@@ -473,6 +473,7 @@ internal suspend fun exportEditedPicture(
     sourceFile: File,
     recipe: EditRecipe,
     lutStore: LutStore,
+    options: ImageExportOptions,
     output: (extension: String) -> File,
     onProgress: (Float) -> Unit,
     onMissingLut: (String) -> Unit = {}
@@ -481,12 +482,13 @@ internal suspend fun exportEditedPicture(
     // Full resolution for what Android decodes itself; the native fallback formats keep their safe cap.
     val exportEdge = if (probeFallbackImageFormat(header) != null) EXPORT_EDGE_CAP else null
     val bitmap = decodePictureOriented(application, sourceFile, exportEdge)
-    val format = imageExportFormat(header, bitmap.hasTransparentPixel())
+    val format = options.format.forPicture(bitmap.hasTransparentPixel())
     val outputFile = output(format.extension)
     val exportContext = kotlin.coroutines.coroutineContext
     try {
         BitmapRecipeRenderer.export(
             bitmap, recipe, sourceFile, outputFile, format, sourceIsOriented = true,
+            maxEdge = options.size.maxEdge, stripMetadata = options.stripMetadata,
             shouldCancel = { !exportContext.isActive }, onProgress = onProgress, lutResolver = lutStore,
             onMissingLut = onMissingLut
         )

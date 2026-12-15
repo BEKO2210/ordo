@@ -48,7 +48,16 @@
     <string name="image_editor_cancel">Abbrechen</string>
     <string name="image_editor_open">Öffnen</string>
     <string name="image_editor_exporting">Bild wird exportiert</string>
-    <string name="image_editor_export_format">Export als JPEG (PNG bleibt PNG).</string>
+    <string name="image_export_format">Format</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Größe</string>
+    <string name="image_export_original_size">Originalgröße</string>
+    <string name="image_export_long_edge_4096">Lange Kante 4096 px</string>
+    <string name="image_export_long_edge_2048">Lange Kante 2048 px</string>
+    <string name="image_export_long_edge_1080">Lange Kante 1080 px</string>
+    <string name="image_export_strip_metadata">Standort und Kameradaten entfernen</string>
     <string name="image_editor_exported">Kopie exportiert</string>
     <string name="image_editor_error">Das Bild konnte nicht bearbeitet werden.</string>
     <string name="image_editor_source_missing">Das Bild gibt es nicht mehr. Deine Änderungen bleiben offen, lassen sich aber nicht speichern.</string>

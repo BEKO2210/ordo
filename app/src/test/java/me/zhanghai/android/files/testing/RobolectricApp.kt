@@ -39,7 +39,9 @@ fun useRobolectricApplication() {
         set(null, RuntimeEnvironment.getApplication())
     }
     runCatching { FileSystemProvider.installDefaultProvider(LinuxFileSystemProvider) }
-    if (Security.getProvider(FakeAndroidKeyStore.NAME) == null) {
+    // Security is JVM-wide: a stand-in another Robolectric sandbox registered is a foreign class here, so replace it.
+    if (Security.getProvider(FakeAndroidKeyStore.NAME) !is FakeAndroidKeyStore) {
+        Security.removeProvider(FakeAndroidKeyStore.NAME)
         Security.addProvider(FakeAndroidKeyStore())
     }
 }
