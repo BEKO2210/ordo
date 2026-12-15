@@ -1,1 +1,1 @@
-Dateimanager, Musik- und Video-Player in einer App. Offline, privat, werbefrei.
+Dateien, Bilder, Musik und Video in einer App. Offline, privat, werbefrei.
