@@ -81,7 +81,9 @@ private fun addPrimaryStorageVolume() {
 
 /** Runs the main looper until [condition] holds; work on Dispatchers.IO finishes on real threads meanwhile. */
 fun idleMainUntil(condition: () -> Boolean) {
-    repeat(500) {
+    // A deadline, not a count: the GitHub runner's two cores need well over the 5 s a fast machine does.
+    val deadline = System.nanoTime() + 20_000_000_000L
+    while (System.nanoTime() < deadline) {
         shadowOf(Looper.getMainLooper()).idle()
         if (condition()) {
             return
