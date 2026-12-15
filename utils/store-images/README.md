@@ -49,7 +49,8 @@ A shot whose raw file is missing is left out with a note, so a set can be built 
   numbers and standard folder names.
 - `PARTS="home files vault ai music video pictures editor storage"` picks the screens, `SONG="Artist - Title"` the song
   in the player. A set is made again from all its raw shots, so take every part a set uses before `compose.py`.
-- `pictures` opens the album `Pictures/OrdoDemo` in Ordo Bilder (the albums tab itself shows the device's folders) and
+- `pictures` opens the album `Pictures/OrdoDemo` in Ordo Bilder through its launcher entry, so switch Ordo Bilder on in
+  Settings › Built-in apps first (the albums tab itself shows the device's folders), and
   dates its pictures to today, yesterday and five days ago; `editor` opens its photo with a saved edit in the editor.
 - `phone` on a tablet: 1080×2280 at 420 dpi gives Ordo's real phone layout. `seven`: 600 dp wide.
 - Media volume stays at 0 (e2e/lib.sh).

@@ -122,7 +122,12 @@ if part pictures; then
     done
     a shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 4
     a shell am force-stop "$PKG"
-    a shell am start -W -n "$PKG/me.zhanghai.android.files.gallery.ImagesLauncherActivity" >/dev/null; sleep 3; guard
+    # The gallery activity is not exported (#411): only Ordo Bilder's launcher alias (one per icon colour) starts it,
+    # and only while Ordo Bilder is switched on in Settings > Built-in apps.
+    IMAGES=$(a shell "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $PKG" \
+        | tr -d '\r' | grep -o "[^ ]*launcher\.Images[A-Za-z]*" | head -1)
+    [ -n "$IMAGES" ] || echo "Ordo Bilder is off: switch it on in Settings > Built-in apps"
+    a shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$IMAGES" >/dev/null; sleep 3; guard
     ui tap "Alben|Albums" >/dev/null; sleep 2; scroll_to OrdoDemo 6 >/dev/null
     ui tap OrdoDemo >/dev/null || echo "not found: OrdoDemo"; sleep 3; shot pictures
 fi
