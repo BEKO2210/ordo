@@ -64,6 +64,7 @@ ICONS = {
     "tag_genre_icon_white_24dp": "category",
     "tag_lyrics_icon_white_24dp": "lyrics",
     "tag_edit_icon_white_24dp": "edit",
+    "broken_image_icon_24dp": "broken_image",
     "audio_icon_white_24dp": "music_note",
     "audio_output_icon_24dp": "cast",
     "cast_tv_icon_24dp": "tv",
