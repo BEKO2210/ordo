@@ -11,7 +11,6 @@
 # is put back to what it was.
 . "$(dirname "$0")/lib.sh" "$@"
 DIR=/storage/emulated/0/Pictures/ordo-e2e-gallery
-GALLERY=me.zhanghai.android.files.gallery.ImagesLauncherActivity
 PREFS="shared_prefs/${PKG}_preferences.xml"
 tmp=$(mktemp -d)
 CLIP_BEFORE=$(a shell "run-as $PKG grep -c image_edit_recipe_clipboard $PREFS 2>/dev/null" | tr -d '\r ')
@@ -59,7 +58,12 @@ row_has() { desc_of "$1" | grep -Eq "$2"; }
 overflow() { ui tap "Weitere Optionen|More options" >/dev/null && sleep 0.8; }
 exists() { [ "$(a shell "test -e '$1' && echo y" | tr -d '\r')" = y ]; }
 
-a shell am start -W -n "$PKG/$GALLERY" >/dev/null
+# The gallery activity is not exported (#411): start Ordo Bilder through its launcher alias (one per icon colour),
+# which exists only while Ordo Bilder is switched on in Settings > Built-in apps.
+IMAGES=$(a shell "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $PKG" \
+    | tr -d '\r' | grep -o "[^ ]*launcher\.Images[A-Za-z]*" | head -1)
+[ -n "$IMAGES" ] || echo "Ordo Bilder is off: switch it on in Settings > Built-in apps"
+a shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$IMAGES" >/dev/null
 check_or_abort "Ordo Bilder opens its gallery" wait_on gallery.ImagesLauncherActivity 8
 guard
 check "the timeline and albums tabs are there" eval 'ui wait "Zeitleiste|Timeline" 6 && ui has "Alben|Albums"'
