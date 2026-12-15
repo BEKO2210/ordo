@@ -38,6 +38,8 @@ open_dir() {
 
 row_menu() {
     local name=$1
+    # The list may stand at its end (the subfolder sorts first, above the fold of a landscape phone): back up first.
+    local i; for i in 1 2 3 4; do ui has "$name" nameText && break; scroll_in down nameText || break; done
     scroll_to "$name" 10 nameText || return 1
     read -r _ fy1 _ fy2 < <(ui bounds "$name" nameText | head -1)
     local mid=$(((fy1 + fy2) / 2)) best=999999 x y
@@ -54,6 +56,12 @@ open_properties() {
     scroll_to "$PROPS" 6 || return 1
     ui tap "$PROPS" >/dev/null; sleep 1
     ui has "$TAB_BASIC"
+}
+
+# shown_in_dialog CMD...: CMD holds, or holds once the tab's content is scrolled on; a landscape phone (A15) shows
+# only name and folder of the General tab, and only CRC32 and MD5 of the checksums, above the fold.
+shown_in_dialog() {
+    local i; for i in 1 2 3 4; do "$@" && return 0; scroll_in up >/dev/null 2>&1 || return 1; done; "$@"
 }
 
 props_tab() { ui tap "$1" >/dev/null; sleep 1.2; ui has "$1"; }
@@ -73,7 +81,7 @@ checksums_match() {
     sha=$(a shell "sha256sum '$path'" | awk '{print $1}')
     props_tab "$TAB_SUM" >/dev/null || return 1
     check "MD5 in properties matches adb for $(basename "$path")" eventually 120 eval "ui texts | grep -qi '$md5'"
-    check "SHA-256 in properties matches adb for $(basename "$path")" eventually 120 eval "ui texts | grep -qi '$sha'"
+    check "SHA-256 in properties matches adb for $(basename "$path")" eventually 120 shown_in_dialog eval "ui texts | grep -qi '$sha'"
 }
 
 perm_dialogs_cancel() {
@@ -103,7 +111,7 @@ check_file() {
     check "basic tab opens for $name" props_tab "$TAB_BASIC"
     ui texts | grep -q "$name" || fail "basic tab shows the name $name"
   if [ "$want_md5" = 1 ]; then
-      shows_number "$bytes" || fail "basic tab shows the size $bytes for $name"
+      shown_in_dialog shows_number "$bytes" || fail "basic tab shows the size $bytes for $name"
   fi
     rotate_dialog
     perm_dialogs_cancel "$path"
