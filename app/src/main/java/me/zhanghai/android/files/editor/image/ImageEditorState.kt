@@ -139,6 +139,24 @@ class ImageEditorState(
         redo.clear()
     }
 
+    /**
+     * Moves the layer at [index] one place up the stack ([direction] 1, rendered later, so on top) or down (-1),
+     * swapping it with its neighbouring layer; returns the layer's new index, or [index] when it is already at that end.
+     */
+    fun moveLocal(index: Int, direction: Int): Int {
+        endChange()
+        require(recipe.operations.getOrNull(index) is LocalAdjustmentOperation && (direction == 1 || direction == -1))
+        val layers = recipe.operations.indices.filter { recipe.operations[it] is LocalAdjustmentOperation }
+        val other = layers.getOrNull(layers.indexOf(index) + direction) ?: return index
+        val before = recipe
+        val operations = recipe.operations.toMutableList()
+        operations[index] = operations[other].also { operations[other] = operations[index] }
+        recipe = EditRecipe(operations)
+        undo += before
+        redo.clear()
+        return other
+    }
+
     /** Removes the operation with [type], recording the removal as one undoable change. */
     fun remove(type: String) {
         endChange()
@@ -381,6 +399,7 @@ private class FrameChange(private val from: Frame, private val to: Frame) {
             is LinearGradientMask -> LinearGradientMask(clamped(mask.start), clamped(mask.end), mask.invert)
                 .takeIf { it.start != it.end }
             is RadialGradientMask -> radial(mask)
+            WholePictureMask -> mask
         }?.let { operation.copy(mask = it) }
         else -> operation
     }

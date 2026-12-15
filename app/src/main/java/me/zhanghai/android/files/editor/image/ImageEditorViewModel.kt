@@ -188,6 +188,14 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         publishAndRender()
     }
 
+    /** Moves a layer up or down the stack; returns its new index. */
+    fun moveLocal(index: Int, direction: Int): Int {
+        if (!::editor.isInitialized) return index
+        val moved = editor.moveLocal(index, direction)
+        publishAndRender()
+        return moved
+    }
+
     fun removeLocal(index: Int) {
         if (!::editor.isInitialized) return
         editor.removeLocal(index)

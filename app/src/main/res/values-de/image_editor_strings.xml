@@ -101,6 +101,7 @@
     <string name="image_editor_clarity">Klarheit</string>
     <string name="image_editor_texture">Struktur</string>
     <string name="image_editor_dehaze">Dunst entfernen</string>
+    <string name="image_editor_whole_picture">Ganzes Bild</string>
     <string name="image_editor_auto">Auto</string>
     <string name="image_editor_histogram">Histogramm</string>
     <string name="image_editor_highlights_clipped">Lichter abgeschnitten: %1$s</string>

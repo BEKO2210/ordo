@@ -44,6 +44,11 @@ data class BrushStroke(
 
 data class BrushMask(val strokes: List<BrushStroke> = emptyList()) : Mask
 
+/** No mask: the layer covers the whole picture (recipe version 2). */
+object WholePictureMask : Mask {
+    override fun toString() = "WholePictureMask"
+}
+
 data class HealOperation(val strokes: List<BrushStroke> = emptyList()) : EditOperation {
     override val type = "heal"
 
@@ -51,13 +56,24 @@ data class HealOperation(val strokes: List<BrushStroke> = emptyList()) : EditOpe
         RecipeRenderer.render(input, EditRecipe(listOf(this)))
 }
 
+/**
+ * A layer: a group of adjustments, limited by its [mask] and blended in at [opacity] (0..1). A hidden layer stays in the
+ * recipe but changes nothing. Opacity, hiding and [WholePictureMask] need recipe version 2; without them the layer is
+ * the local adjustment of version 1.
+ */
 data class LocalAdjustmentOperation(
     val mask: Mask,
-    val adjustments: List<EditOperation>
+    val adjustments: List<EditOperation>,
+    val opacity: Float = 1f,
+    val visible: Boolean = true
 ) : EditOperation {
     override val type = "local_adjustment"
 
+    /** Whether this layer uses anything a version-1 recipe cannot hold. */
+    val needsVersion2 get() = opacity != 1f || !visible || mask is WholePictureMask
+
     override fun apply(input: PixelBuffer): PixelBuffer {
+        if (!visible) return input.copy(pixels = input.pixels.copyOf())
         val prepared = adjustments.map { it.preparePixelOperation() }
         val preparedMask = mask.prepare(input.width, input.height)
         val output = FloatArray(input.pixels.size)
@@ -72,7 +88,7 @@ data class LocalAdjustmentOperation(
                 operation.apply(source, destination)
                 source = destination.also { destination = if (destination === first) second else first }
             }
-            val amount = preparedMask.valueAt(x, y)
+            val amount = preparedMask.valueAt(x, y) * opacity
             val offset = (y * input.width + x) * 4
             for (channel in 0..2) output[offset + channel] =
                 original[channel] + (source[channel] - original[channel]) * amount
@@ -136,6 +152,10 @@ internal fun Mask.prepare(width: Int, height: Int, brushGridLongSide: Int = MAX_
             }
         }
         is BrushMask -> PreparedBrushMask(this, width, height, brushGridLongSide)
+        WholePictureMask -> object : PreparedMask {
+            override fun valueAt(x: Int, y: Int) = 1f
+            override fun valueAtNormalized(x: Float, y: Float) = 1f
+        }
     }
 }
 

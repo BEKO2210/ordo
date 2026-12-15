@@ -42,6 +42,7 @@
     <string name="image_editor_clarity">清晰度</string>
     <string name="image_editor_texture">紋理</string>
     <string name="image_editor_dehaze">去朦朧</string>
+    <string name="image_editor_whole_picture">整張圖片</string>
     <string name="image_editor_auto">自動</string>
     <string name="image_editor_histogram">色階分佈圖</string>
     <string name="image_editor_highlights_clipped">亮部剪裁：%1$s</string>

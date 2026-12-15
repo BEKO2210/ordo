@@ -9,22 +9,31 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.abs
 
+/**
+ * Version 2 adds layers (opacity, hiding, a layer over the whole picture) to the local adjustments of version 1. A
+ * version-1 file is read as the same recipe: its local adjustments are layers at full opacity. A recipe is written with
+ * the lowest version that holds it, so an edit without the new layer settings stays a version-1 file, readable by
+ * earlier app versions; those refuse a version-2 file instead of silently dropping its layers.
+ */
 data class EditRecipe(val operations: List<EditOperation>, val version: Int = CURRENT_VERSION) {
     init { require(version == CURRENT_VERSION) }
 
+    /** The version this recipe is written as. */
+    val fileVersion get() = if (operations.any { it is LocalAdjustmentOperation && it.needsVersion2 }) 2 else 1
+
     fun toJson(): String {
-        return operations.joinToString(prefix = "{\"version\":$version,\"operations\":[", postfix = "]}") {
+        return operations.joinToString(prefix = "{\"version\":$fileVersion,\"operations\":[", postfix = "]}") {
             canonicalJson(it.toJsonObject())
         }
     }
 
     companion object {
-        const val CURRENT_VERSION = 1
+        const val CURRENT_VERSION = 2
 
         fun parse(json: String): LoadedRecipe {
             val root = JSONObject(json)
             val version = root.getInt("version")
-            require(version == CURRENT_VERSION) { "Unsupported edit recipe version: $version" }
+            require(version in 1..CURRENT_VERSION) { "Unsupported edit recipe version: $version" }
             val operations = root.getJSONArray("operations")
             val parsed = ArrayList<EditOperation>(operations.length())
             val unknown = ArrayList<String>()
@@ -35,7 +44,11 @@ data class EditRecipe(val operations: List<EditOperation>, val version: Int = CU
                 if (operation is UnknownOperation) unknown += operation.operationType
             }
             requireSafeLimits(parsed)
-            return LoadedRecipe(EditRecipe(parsed, version), unknown)
+            // Version 1 holds nothing of version 2, so it migrates unchanged; a version-1 file using it is crafted.
+            require(version == 2 || parsed.none { it is LocalAdjustmentOperation && it.needsVersion2 }) {
+                "Layer settings need recipe version 2"
+            }
+            return LoadedRecipe(EditRecipe(parsed), unknown)
         }
     }
 }
@@ -74,11 +87,15 @@ private fun EditOperation.toJsonObject(): JSONObject = when (this) {
         "midtones_amount" to midtonesAmount, "midtones_hue" to midtonesHue,
         "shadows_amount" to shadowsAmount, "shadows_hue" to shadowsHue
     )
+    // Opacity and visibility only when changed, so a plain local adjustment stays as version 1 wrote it.
     is LocalAdjustmentOperation -> objectOf(
         "type" to type,
         "adjustments" to JSONArray().also { array -> adjustments.forEach { array.put(it.toJsonObject()) } },
         "mask" to mask.toJsonObject()
-    )
+    ).apply {
+        if (opacity != 1f) put("opacity", opacity)
+        if (!visible) put("visible", false)
+    }
     is UnknownOperation -> JSONObject(canonicalJson)
 }
 
@@ -103,6 +120,7 @@ private fun Mask.toJsonObject(): JSONObject = when (this) {
         "invert" to invert, "radius_x" to radiusX, "radius_y" to radiusY,
         "rotation_degrees" to rotationDegrees
     )
+    WholePictureMask -> objectOf("type" to "whole_picture")
     is BrushMask -> objectOf(
         "type" to "brush",
         "strokes" to JSONArray().also { array -> strokes.forEach { stroke ->
@@ -148,7 +166,9 @@ private fun parseOperation(value: JSONObject): EditOperation = when (val type = 
         parseMask(value.getJSONObject("mask")),
         value.getJSONArray("adjustments").let { array ->
             List(array.length()) { index -> parseOperation(array.getJSONObject(index)) }
-        }
+        },
+        value.optDouble("opacity", 1.0).toFloat(),
+        value.optBoolean("visible", true)
     )
     else -> UnknownOperation(type, canonicalJson(value))
 }
@@ -164,6 +184,7 @@ private fun parseMask(value: JSONObject): Mask = when (val type = value.getStrin
         value.optBoolean("invert")
     )
     "brush" -> BrushMask(parseBrushStrokes(value.getJSONArray("strokes")))
+    "whole_picture" -> WholePictureMask
     else -> throw IllegalArgumentException("Unknown local adjustment mask: $type")
 }
 
@@ -295,6 +316,7 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
             "Local adjustment repeats or holds too many values"
         }
         requireSafeMask(local.mask)
+        require(local.opacity.isFinite() && local.opacity in 0f..1f) { "Layer opacity out of range" }
     }
     // Nested values count against the whole recipe's budget, and brush points across all masks are bounded together:
     // the renderer may test every point for a pixel, so the total, not the per-stroke count, sets the worst case.
@@ -343,6 +365,7 @@ private fun requireSafeMask(mask: Mask) {
             require(mask.strokes.size <= MAX_BRUSH_STROKES) { "Brush mask has too many strokes" }
             mask.strokes.forEach { requireSafeBrushStroke(it, 1f) }
         }
+        WholePictureMask -> Unit
     }
 }
 

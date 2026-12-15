@@ -284,13 +284,14 @@ class LocalMaskOverlayView @JvmOverloads constructor(
                 is LinearGradientMask -> drawLinearMask(canvas, current, bounds)
                 is RadialGradientMask -> drawRadialMask(canvas, current, bounds)
                 is BrushMask -> drawBrushMask(canvas, if (showMask) current else BrushMask(), bounds)
+                WholePictureMask -> Unit
             }
             canvas.restore()
         }
         when (current) {
             is LinearGradientMask -> drawLineHandles(canvas, current, bounds)
             is RadialGradientMask -> drawRadialHandles(canvas, current, bounds)
-            is BrushMask -> Unit
+            is BrushMask, WholePictureMask -> Unit
         }
     }
 
@@ -505,7 +506,7 @@ class LocalMaskOverlayView @JvmOverloads constructor(
                 listOf(center, PointF(center.x + cos(radians).toFloat() * value.radiusX * bounds.width(), center.y + sin(radians).toFloat() * value.radiusX * bounds.width()),
                     PointF(center.x - sin(radians).toFloat() * value.radiusY * bounds.height(), center.y + cos(radians).toFloat() * value.radiusY * bounds.height()))
             }
-            is BrushMask -> emptyList()
+            is BrushMask, WholePictureMask -> emptyList()
         }
         return handles.indices.minByOrNull { hypot(x - handles[it].x, y - handles[it].y) }
             ?.takeIf { hypot(x - handles[it].x, y - handles[it].y) <= 32f * density } ?: -1
@@ -525,7 +526,7 @@ class LocalMaskOverlayView @JvmOverloads constructor(
                 rotationDegrees = Math.toDegrees(kotlin.math.atan2(dy, dx).toDouble()).toFloat()
             ) else value.copy(radiusY = (hypot(dx, dy) / bounds.height()).coerceIn(.01f, 1f))
         }
-        is BrushMask -> value
+        is BrushMask, WholePictureMask -> value
     }
 
     private fun workingStroke(): BrushStroke? = workingPoints.takeIf { it.isNotEmpty() }?.let {

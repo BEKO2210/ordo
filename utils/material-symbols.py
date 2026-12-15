@@ -47,6 +47,7 @@ ICONS = {
     "image_editor_detail_icon_24dp": "details",
     "image_editor_grading_icon_24dp": "tonality",
     "image_editor_save_look_icon_24dp": "bookmark_add",
+    "image_editor_whole_picture_icon_24dp": "image",
     "assistant_icon_white_24dp": "wand_stars",
     "send_icon_white_24dp": "arrow_upward",
     "alarm_icon_white_24dp": "alarm",

@@ -682,12 +682,14 @@ class ImageEditorFragment : Fragment() {
         is LinearGradientMask -> R.string.image_editor_linear_gradient
         is RadialGradientMask -> R.string.image_editor_radial_gradient
         is BrushMask -> R.string.image_editor_brush
+        WholePictureMask -> R.string.image_editor_whole_picture
     }
 
     private fun localMaskIcon(mask: Mask): Int = when (mask) {
         is LinearGradientMask -> R.drawable.image_editor_gradient_icon_24dp
         is RadialGradientMask -> R.drawable.image_editor_radial_icon_24dp
         is BrushMask -> R.drawable.image_editor_brush_icon_24dp
+        WholePictureMask -> R.drawable.image_editor_whole_picture_icon_24dp
     }
 
     private fun localPinButton(number: Int, kind: Int, mask: Mask, selected: Boolean) =
@@ -798,7 +800,7 @@ class ImageEditorFragment : Fragment() {
                 is RadialGradientMask -> menu.add(0, MENU_INVERT, 0, R.string.image_editor_invert)
                     .setCheckable(true).setChecked(mask.invert)
                     .setIcon(R.drawable.image_editor_invert_icon_24dp)
-                is BrushMask -> Unit
+                is BrushMask, WholePictureMask -> Unit
             }
             menu.add(0, MENU_DELETE, 1, R.string.image_editor_delete_local)
                 .setIcon(R.drawable.delete_icon_control_normal_24dp)
@@ -809,7 +811,7 @@ class ImageEditorFragment : Fragment() {
                         val mask = when (val currentMask = local.mask) {
                             is LinearGradientMask -> currentMask.copy(invert = !currentMask.invert)
                             is RadialGradientMask -> currentMask.copy(invert = !currentMask.invert)
-                            is BrushMask -> return@setOnMenuItemClickListener false
+                            is BrushMask, WholePictureMask -> return@setOnMenuItemClickListener false
                         }
                         model.updateLocal(index, local.copy(mask = mask))
                         true
