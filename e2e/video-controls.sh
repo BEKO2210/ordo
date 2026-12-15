@@ -23,9 +23,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Horizontal white lines over the test pattern: its bars are vertical, so on a landscape phone (A15, 19.5:9) Fill and
+# Stretch, which scale the width alike and differ only in height, looked the same in the middle (difference 0.8 < 1.5).
 for n in 01-a 02-b; do
     ffmpeg -v error -f lavfi -i "testsrc=size=1280x720:rate=30:duration=40" -f lavfi -i "sine=frequency=440:duration=40" \
-        -c:v libx264 -preset veryfast -g 30 -pix_fmt yuv420p -c:a aac -shortest "$tmp/$n.mp4" || echo "FAIL ffmpeg could not make $n.mp4"
+        -vf "drawgrid=w=iw:h=ih/8:t=6:c=white" -c:v libx264 -preset veryfast -g 30 -pix_fmt yuv420p -c:a aac -shortest "$tmp/$n.mp4" || echo "FAIL ffmpeg could not make $n.mp4"
 done
 a shell "rm -rf $DIR; mkdir -p $DIR"
 for n in 01-a 02-b; do push_checked "$tmp/$n.mp4" "$DIR/$n.mp4" || { echo "ABORT: push failed"; exit 3; }; done
