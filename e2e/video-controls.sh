@@ -66,8 +66,11 @@ done
 controls
 
 # Picture format: three presses, three looks, the third is the first again.
-shot() { screenshot "$tmp/$1.png" >/dev/null; }
+# A shot that could not be taken says so (SKIP shot), instead of passing for an unchanged picture.
+shot() { rm -f "$tmp/$1.png"; screenshot "$tmp/$1.png"; }
+# differs A B: 0 when the two shots differ in the picture's middle, 1 when they look the same, 2 when one is missing.
 differs() {
+    [ -s "$tmp/$1.png" ] && [ -s "$tmp/$2.png" ] || return 2
     python3 -I - "$tmp/$1.png" "$tmp/$2.png" <<'PY'
 import sys
 from PIL import Image, ImageChops, ImageStat
@@ -77,11 +80,18 @@ box = (w // 6, h // 4, w * 5 // 6, h * 3 // 4)
 sys.exit(0 if sum(ImageStat.Stat(ImageChops.difference(a.crop(box), b.crop(box))).mean) > 1.5 else 1)
 PY
 }
-shot fit; ui tap resize >/dev/null; sleep 1.5; shot fill; ui tap resize >/dev/null; sleep 1.5; shot stretch
+# The paused frame is drawn again after the layout change (through the picture pass a moment later): up to 6 s.
+# Unchanged after 6 s: the shots stay in the failure folder, to tell an unchanged picture from a missing shot.
+keep_shots() { [ -n "${E2E_FAILDUMP:-}" ] && mkdir -p "$E2E_FAILDUMP" && for f in "$tmp"/*.png; do cp "$f" "$E2E_FAILDUMP/video-controls-format-$(basename "$f")"; done; }
+shot_changed() {
+    local i; for i in 1 2 3 4 5 6; do sleep 1; shot "$2" >/dev/null; differs "$1" "$2" && return 0; done
+    keep_shots; return 1
+}
+shot fit
+ui tap resize >/dev/null; check "Fill looks different from Fit" shot_changed fit fill
+ui tap resize >/dev/null; check "Stretch looks different from Fill" shot_changed fill stretch
 ui tap resize >/dev/null; sleep 1.5; shot fit2
-check "Fill looks different from Fit" differs fit fill
-check "Stretch looks different from Fill" differs fill stretch
-check "the third press is Fit again" eval '! differs fit fit2'
+check "the third press is Fit again" eval 'differs fit fit2; [ $? = 1 ]'
 
 # Repeat: Stop -> Repeat this video -> Play next automatically -> Stop. The setting is saved by name.
 end_now() { a shell "run-as $PKG grep -o 'key_video_end\">[A-Z]*' $PREFS 2>/dev/null" | tr -d '\r' | sed 's/.*>//'; }

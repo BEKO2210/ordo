@@ -103,6 +103,7 @@ import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 import me.zhanghai.android.files.viewer.confirmDeleteDialog
 import me.zhanghai.android.files.viewer.deletablePath
 import me.zhanghai.android.files.viewer.deleteViewerFile
+import me.zhanghai.android.files.viewer.removeDeletedCurrent
 import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -1484,7 +1485,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 finish()
                 return@launch
             }
-            player.removeMediaItem(index)
+            removeDeletedCurrent(player, index)
             player.prepare()
             player.play()
         }
