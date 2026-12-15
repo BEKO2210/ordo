@@ -40,6 +40,7 @@ ICONS = {
     "ai_storage_icon_white_24dp": "hard_drive",
     "palette_icon_white_24dp": "palette",
     "image_editor_heal_icon_24dp": "healing",
+    "image_editor_ai_icon_24dp": "wand_shine",
     "image_editor_local_icon_24dp": "lasso_select",
     "image_editor_curves_icon_24dp": "line_curve",
     "image_editor_looks_icon_24dp": "style",

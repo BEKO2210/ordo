@@ -76,6 +76,34 @@ Vorschau und Export dekodieren über den gemeinsamen Coil-Loader, sodass HEIC/HE
 
 Es gibt keinen Zufall und keine parallele Reduktion. Reihenfolge, Float-Rechnung, bilineare Nachbarschaft und JSON-Feldfolge sind fest. Die JVM-Tests vergleichen Rendering mit unterschiedlichen Kachelhöhen sowie zwei Läufe byteweise.
 
+## KI-Werkzeuge
+
+Das Werkzeug „KI“ (#339) hat vier Teile: „Antippen“ stellt frei, was angetippt wird (MobileSAM; jedes Antippen erweitert die Auswahl), „Motiv finden“ stellt das Hauptmotiv automatisch frei (BiRefNet_lite auf Geräten mit mindestens 6 GB Arbeitsspeicher, sonst u2netp; das Bedienfeld sagt das), „Objekt entfernen“ füllt eine übermalte Fläche (MI-GAN; „Beste Qualität“ mit LaMa nur auf Geräten mit 8 GB) und „Vergrößern ×4“ (Real-ESRGAN `realesr-general-x4v3`). Die Modelle laufen mit ONNX Runtime (CPU mit XNNPACK) nur auf 64-Bit-Geräten; auf 32-Bit-Geräten sagt das Werkzeug, dass es fehlt.
+
+Ergebnisse sind neue Dateien neben dem Original, kein Rezeptschritt: `<name>-freigestellt.png` (Alpha aus der Maske), `<name>-entfernt.<ext>` und `<name>-x4.<ext>`, jeweils mit den Metadaten des Originals wie beim Export. Gründe: ein Modellergebnis ist kein Wert, der auf jedem Gerät und in jeder App-Version gleich rendert (Gleitkomma-Reihenfolge, Modellversion), und es für jede Vorschau neu zu rechnen würde Sekunden kosten. Das Rezept des Originals bleibt unberührt; die KI arbeitet auf dem bearbeiteten Bild (Rezept angewendet), wie es der Export schreiben würde.
+
+- Freistellen: Der Encoder läuft einmal auf der Vorschau (lange Seite auf 1024 skaliert, Rest mit SAMs Mittelfarbe aufgefüllt), danach nur der Decoder je Antippen. Die Maske hat Vorschaugröße und wird beim Speichern bilinear auf die volle Größe gebracht.
+- Objekt entfernen: Pinsel wie „Heilen“ (Striche bleiben außerhalb des Rezepts). Das Modell sieht ein Quadrat um die Striche, 1,75 × ihre längere Seite, mindestens 256 Pixel, auf 512 × 512 skaliert; zurück kommen nur die übermalten Pixel, weich nach der Pinselabdeckung, alles andere bleibt bitgenau.
+- Vergrößern: Eingabe höchstens 2 MP (größere Bilder werden vorher verkleinert), Ausgabe also höchstens 32 MP, auf jedem Gerät. Kacheln zu 192 Pixeln lesen 16 Pixel Rand je Seite mit und behalten nur ihren eigenen Teil; der JVM-Test zeigt mit einem Ersatzmodell, das einen Pixel weit schaut, dass gekachelt und am Stück bitgleich sind (ohne Rand nicht).
+
+Die Modelle hat Ordo selbst aus den Gewichten der Autoren nach ONNX umgewandelt (Gewichte in FP16 gespeichert, gerechnet in FP32) und gegen die PyTorch-Ausgabe auf einem Referenzbild geprüft. Sie liegen mit Lizenzdateien und Modellkarte in `Beko2210/ordo-models` auf Hugging Face, an einen Commit gebunden, und werden beim ersten Gebrauch wie das Befehlsmodell über `DownloadManager` geladen (Größe im Dialog, Fortschritt, Abbrechen, standardmäßig nur WLAN) und per SHA-256 geprüft (`editor/image/ai/ImageAiModel.kt`). „KI-Modelle entfernen“ im Werkzeug löscht alle.
+
+Modelle (Commit `1d784d06c5cf771f1d225a839d0e64a2f2b6f9b9`, Abweichung zu PyTorch FP32 auf `skimage.data.astronaut()`, gemessen bei der Umwandlung am 15.12.2026; „FP16“ heißt FP16-Gewichte mit FP32-Rechnung):
+
+| Modell | Datei | Bytes | Gewichte | max. / mittl. Abweichung | ab RAM |
+|---|---|---|---|---|---|
+| MobileSAM Encoder | `mobilesam/mobilesam-encoder.onnx` | 16 583 097 | FP16 | 0,00099 / 0,000066 | alle |
+| MobileSAM Decoder | `mobilesam/mobilesam-decoder.onnx` | 16 501 737 | FP32 | Maske IoU 1,0 | alle |
+| u2netp | `u2netp/u2netp.onnx` | 4 608 208 | FP32 (FP16: 0,074) | 0,00007, IoU 1,0 | alle |
+| BiRefNet_lite | `birefnet-lite/birefnet-lite.onnx` | 183 123 818 | FP32 (FP16: 0,0395) | 0,00007, IoU 1,0 | 6 GB |
+| MI-GAN 512 | `migan/migan-512.onnx` | 14 134 376 | FP16 | 0,0043 / 0,00011 | alle |
+| LaMa 512 | `lama/lama-512.onnx` | 103 891 900 | FP16 | 0,0046 / 0,000043 | 8 GB |
+| Real-ESRGAN general-x4v3 | `realesrgan/realesr-general-x4v3.onnx` | 2 452 346 | FP16 | 0,0040 / 0,000066 | alle |
+
+Spitzenspeicher je Modell und Lauf auf dem Desktop (ONNX Runtime CPU, nur Anhaltspunkt): BiRefNet rund 2,0 GB, LaMa 977 MB, MI-GAN 673 MB, MobileSAM-Encoder 414 MB, Real-ESRGAN bei 512 Pixeln Eingabe 325 MB, u2netp 269 MB.
+
+Zeit und Spitzenspeicher auf dem A15 und dem Tab sind noch nicht gemessen; hier stehen keine Gerätewerte.
+
 ## Noch offen für die Oberfläche
 
 Die Oberfläche bindet den app-privaten Rezeptordner unter `noBackupFilesDir/image-edit-recipes` an und meldet unbekannte Operationen. Geräte-Messungen für Laufzeit und Peak-Speicher sowie Format-/EXIF-Gerätetests sind vor einer Freigabe weiterhin erforderlich; es werden hier keine Gerätewerte behauptet. SVG und animierte Bilder sind im Editor noch nicht als bearbeitbare Einzelbilder festgelegt.
