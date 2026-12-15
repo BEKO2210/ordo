@@ -18,6 +18,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashStorageTest
@@ -56,6 +57,8 @@ class OpenFileActivityLaunchTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
+        // As the app does at start: without it NightModeHelper keeps every activity of every test (3 MB each).
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         @Suppress("DEPRECATION")
         root = Environment.getExternalStorageDirectory().path
         File(root).mkdirs()

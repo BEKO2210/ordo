@@ -38,6 +38,7 @@ import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Success
@@ -108,6 +109,8 @@ class FileListFragmentTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
+        // As the app does at start: without it NightModeHelper keeps every activity of every test (3 MB each).
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         if (FileSystemProvider.installedProviders().none { it.scheme == SCHEME }) {
             FileSystemProvider.installProvider(NioTestFileSystem().provider())
         }
@@ -154,7 +157,16 @@ class FileListFragmentTest {
             // The paste state is shared by all lists of the process.
             runCatching { viewModel.clearPasteState() }
             controller.pause().stop().destroy()
+            // The fades wait for their end in GlobalScope; unfinished they would hold the activity after the test.
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
         }
+    }
+
+    /** Runs the jobs the list handed to FileJobService (Robolectric does not start services), so none is left over. */
+    private fun runStartedJobs() {
+        val service = Robolectric.buildService(FileJobService::class.java).create()
+        idleMainUntil { FileJobService.runningJobCount == 0 }
+        service.destroy()
     }
 
     private fun nio(file: File): Path = Paths.get(URI.create("$SCHEME://${file.absolutePath}"))
@@ -414,6 +426,9 @@ class FileListFragmentTest {
 
         val service = shadowOf(activity.application).nextStartedService
         assertEquals(FileJobService::class.java.name, service?.component?.className)
+        runStartedJobs()
+        assertEquals("x", File(docs, "a.txt").readText())
+        assertTrue(File(rootDir, "a.txt").exists())
     }
 
     @Test
@@ -569,7 +584,8 @@ class FileListFragmentTest {
         val service = shadowOf(activity.application).nextStartedService
         assertEquals(FileJobService::class.java.name, service?.component?.className)
         assertTrue(viewModel.pasteState.files.isEmpty())
-        // Nothing moved on disk yet: the job runs in the service.
+        runStartedJobs()
+        assertEquals("x", File(docs, "a.txt").readText())
         assertTrue(File(rootDir, "a.txt").exists())
     }
 

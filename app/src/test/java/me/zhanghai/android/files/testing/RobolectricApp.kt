@@ -24,6 +24,7 @@ import javax.crypto.SecretKey
 import android.security.keystore.KeyGenParameterSpec
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.provider.linux.LinuxFileSystemProvider
+import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import org.junit.Assert.fail
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -39,6 +40,9 @@ fun useRobolectricApplication() {
         set(null, RuntimeEnvironment.getApplication())
     }
     runCatching { FileSystemProvider.installDefaultProvider(LinuxFileSystemProvider) }
+    // Loaded on the main thread as AppInitializers does: first touched by a job on a worker thread (BackupJob ->
+    // LinuxPath.isRootRequired), its init fails and the object stays broken for every later test of the sandbox.
+    StorageVolumeListLiveData.value
     if (Security.getProvider(FakeAndroidKeyStore.NAME) == null) {
         Security.addProvider(FakeAndroidKeyStore())
     }
