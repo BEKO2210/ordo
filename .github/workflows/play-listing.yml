@@ -1,5 +1,6 @@
 # Sends the store listing texts in fastlane/metadata/android/<lang>/ to Google Play. Manual only,
-# never on push. Images and screenshots are not in the repo yet, so they are left untouched on Play.
+# never on push. Icon, feature graphic and screenshots in images/ go up only when `images` is ticked; Play then
+# replaces each language's screenshots with the ones in the repo.
 name: Play store listing
 
 on:
@@ -13,6 +14,10 @@ on:
         description: 'A versionCode that is live in the closed test (fastlane needs one release to attach to)'
         type: string
         required: true
+      images:
+        description: 'Also replace icon, feature graphic and screenshots with fastlane/metadata/android/<lang>/images'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,7 +38,7 @@ jobs:
       - name: Install fastlane
         run: gem install fastlane -v 2.241.2 --no-document
 
-      - name: Upload listing texts
+      - name: Upload listing
         env:
           SUPPLY_PACKAGE_NAME: com.beko2210.ordo
           SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -45,6 +50,6 @@ jobs:
           SUPPLY_SKIP_UPLOAD_APK: 'true'
           SUPPLY_SKIP_UPLOAD_AAB: 'true'
           SUPPLY_SKIP_UPLOAD_CHANGELOGS: 'true'
-          SUPPLY_SKIP_UPLOAD_IMAGES: 'true'
-          SUPPLY_SKIP_UPLOAD_SCREENSHOTS: 'true'
+          SUPPLY_SKIP_UPLOAD_IMAGES: ${{ !inputs.images }}
+          SUPPLY_SKIP_UPLOAD_SCREENSHOTS: ${{ !inputs.images }}
         run: fastlane supply
