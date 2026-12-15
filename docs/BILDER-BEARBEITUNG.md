@@ -102,7 +102,7 @@ Modelle (Commit `65f23e73768d07624c2ff65827fa5c7db0123ff3`, Abweichung zu PyTorc
 
 Spitzenspeicher je Modell und Lauf auf dem Desktop (ONNX Runtime CPU, nur Anhaltspunkt): BiRefNet rund 1,9 GB (Knoten so sortiert, dass ONNX Runtime die 49 Faltungen eines `aspp_deforms`-Blocks nicht alle vor dem Addieren hält; in der Exportreihenfolge ohne NCHWc wie auf ARM 5,2 GB, Ausgabe bitgleich), LaMa 977 MB, MI-GAN 673 MB, MobileSAM-Encoder 414 MB, Real-ESRGAN bei 512 Pixeln Eingabe 325 MB, u2netp 269 MB.
 
-Zeit und Spitzenspeicher auf dem A15 und dem Tab sind noch nicht gemessen; hier stehen keine Gerätewerte.
+Gemessen auf dem Galaxy Tab S9 Ultra (`e2e/image-ai.sh`, 15.12.2026, Hochformat): Modellzeit in der App und Spitzen-PSS der App je Schritt: MobileSAM 1,8 s / 692 MB, BiRefNet 9,0 s / 2138 MB, MI-GAN 0,9 s / 765 MB, LaMa 4,1 s / 1369 MB, Real-ESRGAN ×4 57 s / 818 MB. Nach jedem Schritt fällt der Speicher zurück. Schreiben des Ergebnisses 53–269 ms. Auf dem A15 ist noch nicht gemessen.
 
 ## Noch offen für die Oberfläche
 
