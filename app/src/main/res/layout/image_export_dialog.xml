@@ -23,12 +23,12 @@
         <RadioGroup
             android:id="@+id/imageExportFormat"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content">
 
-            <RadioButton android:id="@+id/imageExportJpeg" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:text="@string/image_export_jpeg" />
-            <RadioButton android:id="@+id/imageExportPng" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:text="@string/image_export_png" />
-            <RadioButton android:id="@+id/imageExportWebp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:text="@string/image_export_webp" />
+            <RadioButton android:id="@+id/imageExportAuto" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/image_export_auto" />
+            <RadioButton android:id="@+id/imageExportJpeg" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/image_export_jpeg" />
+            <RadioButton android:id="@+id/imageExportPng" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/image_export_png" />
+            <RadioButton android:id="@+id/imageExportWebp" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/image_export_webp" />
         </RadioGroup>
 
         <TextView

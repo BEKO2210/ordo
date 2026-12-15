@@ -13,7 +13,8 @@ enum class ImageExportSize(val maxEdge: Int?) {
 }
 
 data class ImageExportOptions(
-    val format: ImageExportFormat = ImageExportFormat.JPEG,
+    /** null: Automatic, see [forPicture]. */
+    val format: ImageExportFormat? = null,
     val size: ImageExportSize = ImageExportSize.ORIGINAL,
     /** Location and camera details leave the copy; date, author and description stay. */
     val stripMetadata: Boolean = true
@@ -27,14 +28,16 @@ object ImageExportOptionsStore {
     )
 
     fun write(options: ImageExportOptions) {
-        Settings.IMAGE_EXPORT_FORMAT.putValue(options.format.name)
+        Settings.IMAGE_EXPORT_FORMAT.putValue(options.format?.name ?: AUTOMATIC)
         Settings.IMAGE_EXPORT_SIZE.putValue(options.size.name)
         Settings.IMAGE_EXPORT_STRIP_METADATA.putValue(options.stripMetadata)
     }
 }
 
+private const val AUTOMATIC = "AUTO"
+
 internal fun decodeImageExportOptions(format: String, size: String, stripMetadata: Boolean) = ImageExportOptions(
-    enumValues<ImageExportFormat>().firstOrNull { it.name == format } ?: ImageExportFormat.JPEG,
+    enumValues<ImageExportFormat>().firstOrNull { it.name == format },
     enumValues<ImageExportSize>().firstOrNull { it.name == size } ?: ImageExportSize.ORIGINAL,
     stripMetadata
 )

@@ -21,20 +21,28 @@ internal val ImageExportFormat.extension: String
  * parts black; every other decoded editor source is exported as broadly compatible JPEG.
  */
 internal fun imageExportFormat(header: ByteArray, transparent: Boolean = false): ImageExportFormat =
-    if (transparent ||
-        header.size >= PNG_SIGNATURE.size && PNG_SIGNATURE.indices.all { header[it] == PNG_SIGNATURE[it] }) {
+    if (transparent || header.isPngHeader()) {
         ImageExportFormat.PNG
     } else {
         ImageExportFormat.JPEG
     }
 
+internal fun ByteArray.isPngHeader(): Boolean =
+    size >= PNG_SIGNATURE.size && PNG_SIGNATURE.indices.all { this[it] == PNG_SIGNATURE[it] }
+
 private val PNG_SIGNATURE = byteArrayOf(
     0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A
 )
 
-/** The chosen format, but PNG for a [transparent] picture instead of JPEG, which would turn its clear parts black. */
-internal fun ImageExportFormat.forPicture(transparent: Boolean): ImageExportFormat =
-    if (this == ImageExportFormat.JPEG && transparent) ImageExportFormat.PNG else this
+/**
+ * The chosen format; null is Automatic, the default: a [png] source stays lossless PNG, every other one becomes JPEG.
+ * JPEG, chosen or automatic, gives way to PNG for a [transparent] picture (an AI cut-out, WebP, AVIF, HEIC), as it
+ * would turn its clear parts black.
+ */
+internal fun ImageExportFormat?.forPicture(transparent: Boolean, png: Boolean): ImageExportFormat {
+    val format = this ?: if (png) ImageExportFormat.PNG else ImageExportFormat.JPEG
+    return if (format == ImageExportFormat.JPEG && transparent) ImageExportFormat.PNG else format
+}
 
 /** Whether any pixel is not fully opaque; a bitmap without an alpha channel is not read. */
 internal fun Bitmap.hasTransparentPixel(): Boolean {

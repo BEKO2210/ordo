@@ -1167,7 +1167,7 @@
     <string name="pref_key_audio_player_sound_settings" translatable="false">audio_player_sound_settings</string>
     <string name="pref_default_value_audio_player_sound_settings" translatable="false">{}</string>
     <string name="pref_key_image_export_format" translatable="false">image_export_format</string>
-    <string name="pref_default_value_image_export_format" translatable="false">JPEG</string>
+    <string name="pref_default_value_image_export_format" translatable="false">AUTO</string>
     <string name="pref_key_image_export_size" translatable="false">image_export_size</string>
     <string name="pref_default_value_image_export_size" translatable="false">ORIGINAL</string>
     <string name="pref_key_image_export_strip_metadata" translatable="false">image_export_strip_metadata</string>

@@ -20,7 +20,7 @@
 #    The recipe holds two local_adjustment entries: linear (invert true) and brush (an erase stroke), no radial one.
 #  5 Leaving and exporting: Back on a changed picture asks "Save changes?"; Cancel stays, Discard leaves without a recipe,
 #    Save writes it. Share on the now edited picture asks "Edited" or "Original" (closed with Back, nothing is sent).
-#    "Export a copy" writes b-bearbeitet.png (PNG signature, other bytes, brighter than b.png) and a-bearbeitet.jpg (JPEG signature); the "Open" button of the finished dialog opens the copy in the viewer. "Panel at
+#    "Export a copy" (its dialog left at Automatic) writes b-bearbeitet.png (PNG signature, other bytes, brighter than b.png) and a-bearbeitet.jpg (JPEG signature); the "Open" button of the finished dialog opens the copy in the viewer. "Panel at
 #    the bottom" is toggled (and put back) where the window has a side panel; elsewhere it prints SKIP.
 # The suite checks the sidecar next to the picture because Save closes the editor; it has no screenshot checks.
 . "$(dirname "$0")/lib.sh" "$@"
@@ -372,6 +372,8 @@ check "Back closes the question without a share sheet" eval 'on viewer.image.Ima
 check_or_abort "the PNG opens a third time" open_editor b.png image/png
 check "the toolbar offers Export a copy beside Save" ui wait "Als Kopie exportieren|Export a copy" 3
 ui tap "Als Kopie exportieren|Export a copy" >/dev/null
+# The export dialog: format (Automatic keeps a PNG as PNG and makes JPEG of a JPEG), size and metadata.
+check "the export dialog offers Automatic" eval 'ui wait imageExportAuto 5 && ui tap button1 >/dev/null'
 check "the export finishes with its dialog" ui wait "Kopie exportiert|Copy exported" 40
 ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
 magic() { a shell "head -c 8 '$1' | od -An -tx1" | tr -d ' \r\n'; }
@@ -391,6 +393,7 @@ check "the copy is as large as the original and brighter" brighter
 a shell "rm -f '$DIR/b-bearbeitet.png'"
 check_or_abort "the JPEG opens in the editor for its copy" open_editor a.jpg image/jpeg
 ui tap "Als Kopie exportieren|Export a copy" >/dev/null
+ui wait button1 5 && ui tap button1 >/dev/null
 check "the JPEG export finishes" ui wait "Kopie exportiert|Copy exported" 40
 ui tap "Öffnen|Open" >/dev/null; sleep 2
 check "Open shows the copy in the viewer" eval 'on viewer.image.ImageViewerActivity && ui wait "a-bearbeitet.jpg" 6'

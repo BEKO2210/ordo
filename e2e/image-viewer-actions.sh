@@ -81,8 +81,9 @@ check "the overflow lists Delete" ui has "Löschen|Delete"
 check "the overflow offers Copy settings (a recipe is next to the picture)" ui wait "Einstellungen kopieren|Copy settings" 5
 ui tap "Teilen|Share" >/dev/null
 check "the overflow's Share asks too" ui wait "Welche Fassung teilen?|Share which version?" 6
-# The edited version is rendered first (a progress dialog may show), then the chooser opens.
+# The edited version asks for the export choices, is rendered (a progress dialog may show), then the chooser opens.
 ui tap button1 >/dev/null
+check "the edited version asks for format and size" eval 'ui wait imageExportAuto 5 && ui tap button1 >/dev/null'
 check "the overflow's Share opens the chooser with the edited version" system_focus 30
 a shell input keyevent KEYCODE_BACK; sleep 1.5; guard
 

@@ -16,6 +16,7 @@ class ImageExportOptionsTest {
             decodeImageExportOptions("WEBP", "EDGE_2048", false)
         )
         assertEquals(ImageExportOptions(), decodeImageExportOptions("future", "future", true))
+        assertEquals(null, decodeImageExportOptions("AUTO", "ORIGINAL", true).format)
     }
 
     @Test fun requestedLongEdgePreservesRatioAndNeverUpscales() {

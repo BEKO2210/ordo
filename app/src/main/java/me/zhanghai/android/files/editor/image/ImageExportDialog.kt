@@ -26,6 +26,7 @@ fun showImageExportDialog(
     val sizeGroup = view.findViewById<RadioGroup>(R.id.imageExportSize)
     val stripMetadata = view.findViewById<CheckBox>(R.id.imageExportStripMetadata)
     formatGroup.check(when (saved.format) {
+        null -> R.id.imageExportAuto
         ImageExportFormat.JPEG -> R.id.imageExportJpeg
         ImageExportFormat.PNG -> R.id.imageExportPng
         ImageExportFormat.WEBP -> R.id.imageExportWebp
@@ -46,7 +47,8 @@ fun showImageExportDialog(
                 when (formatGroup.checkedRadioButtonId) {
                     R.id.imageExportPng -> ImageExportFormat.PNG
                     R.id.imageExportWebp -> ImageExportFormat.WEBP
-                    else -> ImageExportFormat.JPEG
+                    R.id.imageExportJpeg -> ImageExportFormat.JPEG
+                    else -> null
                 },
                 when (sizeGroup.checkedRadioButtonId) {
                     R.id.imageExport4096 -> ImageExportSize.EDGE_4096

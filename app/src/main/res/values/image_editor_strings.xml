@@ -55,6 +55,7 @@
     <string name="image_editor_open">Open</string>
     <string name="image_editor_exporting">Exporting picture</string>
     <string name="image_export_format">Format</string>
+    <string name="image_export_auto">Automatic (PNG for PNG and transparent pictures, otherwise JPEG)</string>
     <string name="image_export_jpeg">JPEG</string>
     <string name="image_export_png">PNG</string>
     <string name="image_export_webp">WebP</string>

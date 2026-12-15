@@ -113,7 +113,7 @@ class EditRecipeBatchJob(
         store.save(file.toPath(), merged)
         if (exportCopies) {
             val output = try {
-                exportCopy(file, merged, onExportProgress)
+                exportCopy(file, merged, bounds.outMimeType == "image/png", onExportProgress)
             } catch (e: Throwable) {
                 if (e is CancellationException) throw e
                 // The settings are saved by now: say that only the copy failed.
@@ -125,13 +125,13 @@ class EditRecipeBatchJob(
         return true
     }
 
-    private fun exportCopy(file: File, recipe: EditRecipe, onExportProgress: (Float) -> Unit): File {
+    private fun exportCopy(file: File, recipe: EditRecipe, png: Boolean, onExportProgress: (Float) -> Unit): File {
         val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path)) {
             getString(R.string.image_recipe_decode_error)
         }
         var output: File? = null
         try {
-            val format = exportOptions.format.forPicture(bitmap.hasTransparentPixel())
+            val format = exportOptions.format.forPicture(bitmap.hasTransparentPixel(), png)
             // A read-only folder (SD card, another app's) cannot take the copy: Pictures does, as in the editor.
             output = freeExportFile(
                 exportDirectory(file.parentFile, Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)),

@@ -37,7 +37,7 @@ class ImageExportDialogTest {
 
         val first = showImageExportDialog(context, R.string.share) { chosen = it }
         fun AlertDialog.choice(id: Int) = findViewById<CompoundButton>(id)!!
-        assertTrue(first.choice(R.id.imageExportJpeg).isChecked)
+        assertTrue(first.choice(R.id.imageExportAuto).isChecked)
         assertTrue(first.choice(R.id.imageExportOriginal).isChecked)
         assertTrue(first.choice(R.id.imageExportStripMetadata).isChecked)
         first.choice(R.id.imageExportWebp).performClick()
