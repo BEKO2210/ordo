@@ -192,7 +192,6 @@ class TreemapViewTest {
     }
 
     // The app never hands the map a zero area (AnalysisChart.extents keeps a minimum); with one, the tiles are NaN.
-    @Ignore("bug: TreemapView.kt:139-142 divides by a total area of 0, the tiles become NaN and TalkBack gets no element for them")
     @Test
     fun aZeroAreaFolderStillHasADescription() {
         val view = placed(300, 200, attach = true)
