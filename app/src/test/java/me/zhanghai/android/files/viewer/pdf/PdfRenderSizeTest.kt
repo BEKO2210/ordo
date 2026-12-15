@@ -30,4 +30,19 @@ class PdfRenderSizeTest {
         assertTrue(width >= 1 && height >= 1)
         assertEquals(1 to 1, pdfRenderSize(10_000, 1, 1))
     }
+
+    @Test
+    fun anUprightPageInLandscapeIsRenderedForTheWidthItIsShownAt() {
+        // A4 on the A15: upright it fills the 1080 px width; in landscape it fits the 1080 px height, 763 px wide.
+        assertEquals(1080, pdfFitWidth(595, 842, 1080, 2340))
+        assertEquals(763, pdfFitWidth(595, 842, 2340, 1080))
+        val (width, height) = pdfRenderSize(595, 842, 2 * pdfFitWidth(595, 842, 2340, 1080))
+        assertTrue(width.toLong() * height < 4_000_000L)
+    }
+
+    @Test
+    fun aWidePageInLandscapeFillsTheWidthItCan() {
+        assertEquals(1528, pdfFitWidth(842, 595, 2340, 1080))
+        assertEquals(1, pdfFitWidth(0, 0, 0, 0))
+    }
 }
