@@ -27,19 +27,24 @@ import me.zhanghai.android.files.ai.CommandModel.State
 fun Fragment.withImageAiModel(model: ImageAiModel, title: Int, action: () -> Unit) {
     val context = requireContext().applicationContext
     viewLifecycleOwner.lifecycleScope.launch {
-        when (val state = withContext(Dispatchers.IO) { ImageAiModels.state(context, model) }) {
+        // The model files, the download service and the free space are all disk reads: off the main thread.
+        val (state, missing, free) = withContext(Dispatchers.IO) {
+            Triple(ImageAiModels.state(context, model), ImageAiModels.missingBytes(context, model),
+                ImageAiModels.freeBytes(context))
+        }
+        when (state) {
             State.Ready -> action()
-            State.Missing, is State.Failed -> askToDownload(model, title, state as? State.Failed, action)
+            State.Missing, is State.Failed -> askToDownload(model, title, state as? State.Failed, missing, free, action)
             else -> followDownload(model, title, action)
         }
     }
 }
 
-private fun Fragment.askToDownload(model: ImageAiModel, title: Int, failed: State.Failed?, action: () -> Unit) {
-    val context = requireContext().applicationContext
-    val missing = ImageAiModels.missingBytes(context, model)
+private fun Fragment.askToDownload(
+    model: ImageAiModel, title: Int, failed: State.Failed?, missing: Long, free: Long, action: () -> Unit
+) {
     val size = Formatter.formatShortFileSize(requireContext(), missing)
-    if (ImageAiModels.freeBytes(context) < missing + SPARE_SPACE) {
+    if (free < missing + SPARE_SPACE) {
         MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(R.string.ai_download_no_space)
             .setPositiveButton(android.R.string.ok, null).show()
         return
@@ -64,11 +69,14 @@ private fun Fragment.askToDownload(model: ImageAiModel, title: Int, failed: Stat
 
 private fun Fragment.start(model: ImageAiModel, title: Int, mobileData: Boolean, action: () -> Unit) {
     if (!isAdded) return
-    if (ImageAiModels.startDownload(requireContext().applicationContext, model, mobileData)) {
-        followDownload(model, title, action)
-    } else {
-        MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(R.string.ai_download_failed)
-            .setPositiveButton(android.R.string.ok, null).show()
+    val context = requireContext().applicationContext
+    viewLifecycleOwner.lifecycleScope.launch {
+        if (ImageAiModels.startDownload(context, model, mobileData)) {
+            followDownload(model, title, action)
+        } else {
+            MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(R.string.ai_download_failed)
+                .setPositiveButton(android.R.string.ok, null).show()
+        }
     }
 }
 
@@ -88,7 +96,7 @@ private fun Fragment.followDownload(model: ImageAiModel, title: Int, action: () 
     val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle(title).setView(content)
         .setNegativeButton(R.string.image_editor_cancel) { _, _ ->
             cancelled = true
-            ImageAiModels.cancel(context, model)
+            viewLifecycleOwner.lifecycleScope.launch { ImageAiModels.cancel(context, model) }
         }
         .setCancelable(false)
         .show()

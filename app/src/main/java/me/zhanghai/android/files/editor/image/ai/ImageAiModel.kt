@@ -176,11 +176,12 @@ object ImageAiModels {
         }
 
     /** False when the system download service refused a job. Wi-Fi only unless [mobileData]. */
-    fun startDownload(context: Context, model: ImageAiModel, mobileData: Boolean): Boolean {
-        val parts = model.parts
-        return CommandModel.toStart(parts.map { partState(context, it) }, parts, mobileData)
-            .all { startDownload(context, it, mobileData) }
-    }
+    suspend fun startDownload(context: Context, model: ImageAiModel, mobileData: Boolean): Boolean =
+        withContext(Dispatchers.IO) {
+            val parts = model.parts
+            CommandModel.toStart(parts.map { partState(context, it) }, parts, mobileData)
+                .all { startDownload(context, it, mobileData) }
+        }
 
     private fun startDownload(context: Context, part: Part, mobileData: Boolean): Boolean {
         val manager = context.getSystemService(DownloadManager::class.java)
@@ -207,7 +208,7 @@ object ImageAiModels {
     }
 
     /** Stops a running download of [model] and deletes what it fetched so far; checked parts stay. */
-    fun cancel(context: Context, model: ImageAiModel) {
+    suspend fun cancel(context: Context, model: ImageAiModel) = withContext(Dispatchers.IO) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         model.parts.filter { partState(context, it) != State.Ready }.forEach { part ->
             prefs.getLong(key(part, KEY_DOWNLOAD), -1).takeIf { it != -1L }?.let {
