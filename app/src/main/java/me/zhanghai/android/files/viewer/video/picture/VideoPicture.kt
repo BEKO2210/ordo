@@ -19,7 +19,6 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.net.Uri
 import android.util.Log
-import android.util.Size
 import android.view.Display
 import android.view.SurfaceView
 import android.view.View
@@ -49,6 +48,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.effect.GlEffect
 import androidx.media3.effect.LanczosResample
+import androidx.media3.effect.Presentation
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
@@ -59,7 +59,6 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.preference.PreferenceManager
 import java.text.NumberFormat
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -172,8 +171,6 @@ class VideoPicture(
         private set
 
     private var videoFormat: Format? = null
-    // The surface's buffer for Stretch while the pass runs (shapeFrame); null: the layout's size.
-    private var shapedBuffer: Size? = null
     private var videoDecoder: String? = null
     private var audioFormat: Format? = null
     private var audioDecoder: String? = null
@@ -356,14 +353,7 @@ class VideoPicture(
         player.setVideoChangeFrameRateStrategy(plan.media3Strategy)
         frameRate?.setRate(plan.ownRate)
         val (width, height) = displaySize(format)
-        if (engaged) {
-            val buffer = shapeFrame(playerView, width, height)
-            // A paused frame is not drawn again into a new buffer by itself.
-            if (buffer != shapedBuffer) {
-                shapedBuffer = buffer
-                redrawIfPaused(player)
-            }
-        }
+        if (engaged) shapeFrame(playerView, width, height)
         // What Detail plus gets: the picture at its display aspect (Media3 applies the pixel aspect ratio first).
         detailSourceSize = width to height
         // Pinch zoom (#102) enlarges the view up to 5x; the pass only needs what the screen area can show.
@@ -412,10 +402,14 @@ class VideoPicture(
                 player.prepare()
             }
             Pipeline.APPLY -> setEffects(player, decision, surfaceWidth, surfaceHeight)
-            Pipeline.CLEAR -> if (appliedKey != CLEARED) {
-                appliedKey = CLEARED
-                player.setVideoEffects(emptyList())
-                redrawIfPaused(player)
+            Pipeline.CLEAR -> {
+                val stretch = stretchEffect(playerView.resizeMode, surfaceWidth, surfaceHeight)
+                val key = if (stretch == null) CLEARED else listOf(CLEARED, surfaceWidth, surfaceHeight)
+                if (appliedKey != key) {
+                    appliedKey = key
+                    player.setVideoEffects(listOfNotNull(stretch))
+                    redrawIfPaused(player)
+                }
             }
             // Not in the picture-in-picture window (#100): it would leave it; it happens once the window closes.
             Pipeline.RECREATE -> if (!inPip) {
@@ -438,7 +432,8 @@ class VideoPicture(
             @Suppress("DEPRECATION")
             val target = HdrToneMap.target(display()?.hdrCapabilities?.desiredMaxLuminance ?: 0f)
             // Per video: a new video starts with its own peak, not the last one's.
-            val key = listOf(hlg, target, player.currentMediaItem?.mediaId, width, height)
+            val stretch = stretchEffect(playerView.resizeMode, width, height)
+            val key = listOf(hlg, target, player.currentMediaItem?.mediaId, width, height, stretch != null)
             if (appliedKey == key) return
             appliedKey = key
             hdrTarget = target
@@ -447,7 +442,7 @@ class VideoPicture(
             steadySince = SystemClock.elapsedRealtime()
             // Always timed: over HdrToneMap.budgetMs Android's own mapping takes over (tick).
             val effect = HdrToneMapEffect(hlg, target, hdrLive, width, height)
-            player.setVideoEffects(listOf(MeteredEffect(effect, PictureMeter.PASS_HDR, meter)))
+            player.setVideoEffects(listOfNotNull(MeteredEffect(effect, PictureMeter.PASS_HDR, meter), stretch))
             if (redraw) redrawIfPaused(player)
             startTicker()
             return
@@ -474,7 +469,8 @@ class VideoPicture(
         // The network already sharpens: CAS at half strength, or the edges would be sharpened twice.
         val base = if (decision.on) PicturePolicy.shaderParams(decision.level, decision.scale) else PicturePolicy.ADJUST_ONLY
         val params = if (model != null) base.copy(sharpness = base.sharpness / 2) else base
-        val key = listOf(params, width, height, decision.on, deinterlaceOn, model, meter.measuring)
+        val stretch = stretchEffect(playerView.resizeMode, width, height)
+        val key = listOf(params, width, height, decision.on, deinterlaceOn, model, meter.measuring, stretch != null)
         if (appliedKey == key) return
         appliedKey = key
         this.model = model
@@ -491,7 +487,8 @@ class VideoPicture(
             DeinterlaceEffect.takeIf { deinterlaceOn },
             model?.let { metered(DetailPlusEffect(it), PictureMeter.PASS_DETAIL, always = true) },
             metered(LanczosResample.scaleToFit(width, height), PictureMeter.PASS_LANCZOS).takeIf { decision.on },
-            metered(PictureEnhanceEffect(params, live), PictureMeter.PASS_ENHANCE)
+            metered(PictureEnhanceEffect(params, live), PictureMeter.PASS_ENHANCE),
+            stretch
         ))
         if (redraw) redrawIfPaused(player)
         startTicker()
@@ -1381,23 +1378,25 @@ class VideoPicture(
         /**
          * With the pass Media3 reports no video size (MediaCodecVideoRenderer, b/292111083): PlayerView's frame then
          * filled the view in every picture format and the pass's last copy fitted the picture into it, so Fit, Fill
-         * and Stretch looked the same (A15, Tab S9). The frame gets the picture's [width] : [height] here; Stretch also
-         * gives the surface's buffer the picture's shape (returned), which the screen stretches over the frame.
+         * and Stretch looked the same (A15, Tab S9). The frame gets the picture's [width] : [height] here.
          */
-        internal fun shapeFrame(playerView: PlayerView, width: Int, height: Int): Size? {
-            if (width <= 0 || height <= 0) return null
+        internal fun shapeFrame(playerView: PlayerView, width: Int, height: Int) {
+            if (width <= 0 || height <= 0) return
             playerView.findViewById<AspectRatioFrameLayout>(androidx.media3.ui.R.id.exo_content_frame)
                 ?.setAspectRatio(width.toFloat() / height)
-            val holder = (playerView.videoSurfaceView as? SurfaceView)?.holder ?: return null
-            val scale = minOf(playerView.width.toFloat() / width, playerView.height.toFloat() / height)
-            if (playerView.resizeMode != AspectRatioFrameLayout.RESIZE_MODE_FILL || scale <= 0f) {
-                holder.setSizeFromLayout()
-                return null
-            }
-            val buffer = Size((width * scale).roundToInt(), (height * scale).roundToInt())
-            holder.setFixedSize(buffer.width, buffer.height)
-            return buffer
         }
+
+        /**
+         * Stretch: the frame is the whole view and Media3's last copy keeps the picture's aspect (LAYOUT_SCALE_TO_FIT),
+         * so the pass itself stretches it to the surface's [width] × [height]. A fixed buffer size instead left the
+         * paused frame drawn for the old size (Tab S9, 15.12.2026).
+         */
+        internal fun stretchEffect(resizeMode: Int, width: Int, height: Int): GlEffect? =
+            if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FILL && width > 0 && height > 0) {
+                Presentation.createForWidthAndHeight(width, height, Presentation.LAYOUT_STRETCH_TO_FIT)
+            } else {
+                null
+            }
 
         /** Set when the GPU failed the pipeline: no further attempt until the process restarts. */
         @Volatile
