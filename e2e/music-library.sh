@@ -278,7 +278,18 @@ check_or_abort "the favourites show it" eval 'open_menu && nav_row "Favoriten|Fa
 check "the favourites keep the tab row, their tab in view" ui has "Favoriten|Favorites"
 # The menu still stands at Favourites: on a landscape phone Library is scrolled off its top (A15, rc1d).
 # open_menu reads the screen afresh: the menu that opened Favourites may still be sliding shut in the last read.
-check "the menu returns to the library" eval 'sleep 1; open_menu && nav_row "Bibliothek|Library" && ui tap "Bibliothek|Library" && ui wait "Alben|Albums" 5'
+# A15 landscape (farm r111a, twice): this ended on the Playlists tab with the menu shut, cause not yet seen. The menu
+# as opened and the screen after the swipes are logged, so the next failure shows which step went astray.
+menu_to_library() {
+    local opened
+    sleep 1; open_menu || return 1
+    opened=$(ui texts)
+    if nav_row "Bibliothek|Library"; then ui tap "Bibliothek|Library" titleText && ui wait "Alben|Albums" 5 && return 0; fi
+    echo "DIAG menu as opened:"; head -30 <<<"$opened" | sed 's/^/  /'
+    echo "DIAG after the menu's swipes:"; ui texts | head -30 | sed 's/^/  /'
+    return 1
+}
+check "the menu returns to the library" menu_to_library
 
 # The tag editor: a new title for the MP3 and the FLAC; the library shows it and the song still plays.
 # A field of the editor's page, scrolled to downwards, then upwards (the page may keep its scroll across a rotation).
