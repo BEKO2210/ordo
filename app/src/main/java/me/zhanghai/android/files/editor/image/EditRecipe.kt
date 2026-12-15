@@ -66,6 +66,7 @@ private fun EditOperation.toJsonObject(): JSONObject = when (this) {
         if (masking != 0f) put("masking", masking)
         if (radius != 1f) put("radius", radius)
     }
+    is NoiseReductionOperation -> objectOf("type" to type, "color" to color, "luminance" to luminance)
     is LocalAdjustmentOperation -> objectOf(
         "type" to type,
         "adjustments" to JSONArray().also { array -> adjustments.forEach { array.put(it.toJsonObject()) } },
@@ -129,6 +130,7 @@ private fun parseOperation(value: JSONObject): EditOperation = when (val type = 
     "sharpen" -> SharpenOperation(
         value.float("amount"), value.optDouble("radius", 1.0).toFloat(), value.optDouble("masking", 0.0).toFloat()
     )
+    "noise_reduction" -> NoiseReductionOperation(value.float("luminance"), value.float("color"))
     "local_adjustment" -> LocalAdjustmentOperation(
         parseMask(value.getJSONObject("mask")),
         value.getJSONArray("adjustments").let { array ->
@@ -229,6 +231,7 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
 
     // Sharpening reads up to 49 upstream pixels per output pixel; chained copies would multiply that work.
     require(operations.count { it is SharpenOperation } <= 1) { "Edit recipe has more than one sharpen step" }
+    require(operations.count { it is NoiseReductionOperation } <= 1) { "Edit recipe has more than one noise reduction" }
     fun unit(value: Float, name: String) = require(value.isFinite() && value in -1f..1f) { "$name out of range" }
     operations.forEach { operation ->
         when (operation) {
@@ -242,6 +245,10 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
                 operation.amount.isFinite() && operation.amount in 0f..1f &&
                     operation.masking.isFinite() && operation.masking in 0f..1f
             ) { "Sharpen out of range" }
+            is NoiseReductionOperation -> require(
+                operation.luminance.isFinite() && operation.luminance in 0f..1f &&
+                    operation.color.isFinite() && operation.color in 0f..1f
+            ) { "Noise reduction out of range" }
             else -> Unit
         }
     }

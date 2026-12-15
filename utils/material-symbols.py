@@ -44,6 +44,7 @@ ICONS = {
     "image_editor_curves_icon_24dp": "line_curve",
     "image_editor_looks_icon_24dp": "style",
     "image_editor_effects_icon_24dp": "vignette",
+    "image_editor_detail_icon_24dp": "details",
     "assistant_icon_white_24dp": "wand_stars",
     "send_icon_white_24dp": "arrow_upward",
     "alarm_icon_white_24dp": "alarm",

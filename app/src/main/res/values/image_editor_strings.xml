@@ -85,6 +85,9 @@
     <string name="image_editor_grain_size">Grain size</string>
     <string name="image_editor_sharpen_radius">Radius</string>
     <string name="image_editor_sharpen_masking">Masking</string>
+    <string name="image_editor_detail">Detail</string>
+    <string name="image_editor_noise_luminance">Reduce noise</string>
+    <string name="image_editor_noise_color">Reduce color noise</string>
     <string name="image_editor_auto">Auto</string>
     <string name="image_editor_histogram">Histogram</string>
     <string name="image_editor_highlights_clipped">Highlights clipped: %1$s</string>

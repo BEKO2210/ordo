@@ -26,6 +26,9 @@
     <string name="image_editor_grain_size">顆粒大小</string>
     <string name="image_editor_sharpen_radius">半徑</string>
     <string name="image_editor_sharpen_masking">遮罩</string>
+    <string name="image_editor_detail">細節</string>
+    <string name="image_editor_noise_luminance">降噪</string>
+    <string name="image_editor_noise_color">顏色降噪</string>
     <string name="image_editor_auto">自動</string>
     <string name="image_editor_histogram">色階分佈圖</string>
     <string name="image_editor_highlights_clipped">亮部剪裁：%1$s</string>

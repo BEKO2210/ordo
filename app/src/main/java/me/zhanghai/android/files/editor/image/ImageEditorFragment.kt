@@ -480,7 +480,11 @@ class ImageEditorFragment : Fragment() {
             ))
             Tool.EFFECTS -> showAdjustments(listOf(
                 Adjustment.VIGNETTE, Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER, Adjustment.GRAIN,
-                Adjustment.GRAIN_SIZE, Adjustment.SHARPEN, Adjustment.SHARPEN_RADIUS, Adjustment.SHARPEN_MASKING
+                Adjustment.GRAIN_SIZE
+            ))
+            Tool.DETAIL -> showAdjustments(listOf(
+                Adjustment.SHARPEN, Adjustment.SHARPEN_RADIUS, Adjustment.SHARPEN_MASKING, Adjustment.NOISE_LUMINANCE,
+                Adjustment.NOISE_COLOR
             ))
             Tool.COLOR -> showAdjustments(listOf(Adjustment.TEMPERATURE, Adjustment.TINT, Adjustment.SATURATION, Adjustment.VIBRANCE))
             Tool.HEAL -> showHealControls()
@@ -1392,6 +1396,8 @@ class ImageEditorFragment : Fragment() {
         Adjustment.SHARPEN -> (current<SharpenOperation>() ?: SharpenOperation(0f)).copy(amount = value)
         Adjustment.SHARPEN_RADIUS -> (current<SharpenOperation>() ?: SharpenOperation(0f)).copy(radius = value)
         Adjustment.SHARPEN_MASKING -> (current<SharpenOperation>() ?: SharpenOperation(0f)).copy(masking = value)
+        Adjustment.NOISE_LUMINANCE -> (current<NoiseReductionOperation>() ?: NoiseReductionOperation()).copy(luminance = value)
+        Adjustment.NOISE_COLOR -> (current<NoiseReductionOperation>() ?: NoiseReductionOperation()).copy(color = value)
         Adjustment.HUE, Adjustment.LIGHTNESS -> hslOperation(spec, value)
         Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER ->
             error("Mask settings are local")
@@ -1443,6 +1449,8 @@ class ImageEditorFragment : Fragment() {
         Adjustment.GRAIN_SIZE -> current<GrainOperation>()?.size ?: spec.neutral
         Adjustment.SHARPEN_RADIUS -> current<SharpenOperation>()?.radius ?: spec.neutral
         Adjustment.SHARPEN_MASKING -> current<SharpenOperation>()?.masking ?: spec.neutral
+        Adjustment.NOISE_LUMINANCE -> current<NoiseReductionOperation>()?.luminance ?: 0f
+        Adjustment.NOISE_COLOR -> current<NoiseReductionOperation>()?.color ?: 0f
         Adjustment.HUE -> current<HslOperation>()?.ranges?.get(hslRange)?.hueDegrees ?: 0f
         Adjustment.LIGHTNESS -> current<HslOperation>()?.ranges?.get(hslRange)?.lightness ?: 0f
         Adjustment.BRUSH_SIZE -> localBrushSize
@@ -1478,7 +1486,8 @@ class ImageEditorFragment : Fragment() {
         Adjustment.HUE -> signedValue(value, 0) + "°"
         Adjustment.LUT_STRENGTH, Adjustment.GRAIN, Adjustment.SHARPEN,
         Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER,
-        Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER, Adjustment.SHARPEN_MASKING -> percentValue(value * 100f)
+        Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER, Adjustment.SHARPEN_MASKING,
+        Adjustment.NOISE_LUMINANCE, Adjustment.NOISE_COLOR -> percentValue(value * 100f)
         Adjustment.GRAIN_SIZE, Adjustment.SHARPEN_RADIUS -> String.format("%.1f", value)
         Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS, Adjustment.VIGNETTE ->
             signedValue(value * 100f, 0)
@@ -1762,7 +1771,8 @@ private enum class Tool(val label: Int, val icon: Int) {
     CURVES(R.string.image_editor_curves, R.drawable.image_editor_curves_icon_24dp),
     HSL(R.string.image_editor_hsl, R.drawable.image_editor_hsl_icon_24dp),
     LOOKS(R.string.image_editor_looks, R.drawable.image_editor_looks_icon_24dp),
-    EFFECTS(R.string.image_editor_effects, R.drawable.image_editor_effects_icon_24dp)
+    EFFECTS(R.string.image_editor_effects, R.drawable.image_editor_effects_icon_24dp),
+    DETAIL(R.string.image_editor_detail, R.drawable.image_editor_detail_icon_24dp)
 }
 
 private enum class Adjustment(val label: Int, val minimum: Float, val maximum: Float, val step: Float, val neutral: Float) {
@@ -1781,6 +1791,8 @@ private enum class Adjustment(val label: Int, val minimum: Float, val maximum: F
     GRAIN_SIZE(R.string.image_editor_grain_size, 1f, 4f, .1f, 1f),
     SHARPEN_RADIUS(R.string.image_editor_sharpen_radius, 1f, 3f, .1f, 1f),
     SHARPEN_MASKING(R.string.image_editor_sharpen_masking, 0f, 1f, .01f, 0f),
+    NOISE_LUMINANCE(R.string.image_editor_noise_luminance, 0f, 1f, .01f, 0f),
+    NOISE_COLOR(R.string.image_editor_noise_color, 0f, 1f, .01f, 0f),
     BRUSH_SIZE(R.string.image_editor_brush_size, .01f, .5f, .01f, .15f),
     BRUSH_SOFTNESS(R.string.image_editor_softness, 0f, 1f, .01f, .5f),
     GRADIENT_FEATHER(R.string.image_editor_softness, 0f, 1f, .01f, .5f)

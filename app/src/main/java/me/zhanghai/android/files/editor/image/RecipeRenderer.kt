@@ -131,6 +131,7 @@ private fun Node.then(
     is VignetteOperation -> if (operation.amount == 0f) this else VignetteNode(this, operation)
     is GrainOperation -> if (operation.amount == 0f) this else GrainNode(this, operation)
     is SharpenOperation -> if (operation.amount == 0f) this else SharpenNode(this, operation)
+    is NoiseReductionOperation -> if (operation.isIdentity) this else NoiseReductionNode(this, operation)
     is UnknownOperation -> this
     else -> ColorNode(this, operation, lutResolver, onMissingLut)
 }
@@ -1039,6 +1040,22 @@ private class SharpenNode(private val previous: Node, private val operation: Sha
             row((iy + dy).coerceIn(0, size.height - 1)).copyInto(neighbour, 0, nx * 4, nx * 4 + 4)
             neighbour
         }
+    }
+}
+
+private class NoiseReductionNode(private val previous: Node, operation: NoiseReductionOperation) : Node {
+    override val size = previous.size
+    private val pixel = FloatArray(4)
+    private val reducer = NoiseReducer(operation, size.width, size.height) { y, row ->
+        for (x in 0 until size.width) {
+            previous.read(x.toDouble(), y.toDouble(), pixel)
+            pixel.copyInto(row, x * 4)
+        }
+    }
+
+    override fun read(x: Double, y: Double, destination: FloatArray) {
+        if (x < 0.0 || y < 0.0 || x >= size.width || y >= size.height) { destination.fill(0f); return }
+        reducer.read(x.toInt(), y.toInt(), destination)
     }
 }
 

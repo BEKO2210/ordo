@@ -26,6 +26,9 @@
     <string name="image_editor_grain_size">颗粒大小</string>
     <string name="image_editor_sharpen_radius">半径</string>
     <string name="image_editor_sharpen_masking">蒙版</string>
+    <string name="image_editor_detail">细节</string>
+    <string name="image_editor_noise_luminance">降噪</string>
+    <string name="image_editor_noise_color">颜色降噪</string>
     <string name="image_editor_auto">自动</string>
     <string name="image_editor_histogram">直方图</string>
     <string name="image_editor_highlights_clipped">高光剪切：%1$s</string>
