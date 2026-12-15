@@ -272,6 +272,14 @@ def crawl(name, setup):
                 if now and now["checked"] != was_checked:
                     tap(now)  # back as it was
                     check_state(f"{what} (restored)")
+            # Repeat cycles three saved modes: two more presses put it back. Left at "Repeat this video", later suites
+            # never saw the end screen and a delete in the player went to the first video (farm 1.1.1).
+            if ok and n["id"] == "repeat":
+                for _ in range(2):
+                    now = next((m for m in dump() if m["id"] == "repeat"), None)
+                    if now:
+                        tap(now)
+                check_state(f"{what} (restored)")
             if not ok or signature(dump()) != home_sig:
                 for _ in range(3):
                     if front().startswith(PKG + "/") and signature(dump()) == home_sig:
