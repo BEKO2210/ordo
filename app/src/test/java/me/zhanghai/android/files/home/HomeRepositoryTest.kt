@@ -6,9 +6,15 @@
 package me.zhanghai.android.files.home
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class HomeRepositoryTest {
+    @get:Rule
+    val temporaryFolder = TemporaryFolder()
+
     private val roots = listOf("/storage/emulated/0", "/storage/1234-5678")
 
     @Test
@@ -26,5 +32,27 @@ class HomeRepositoryTest {
         val newest = newestFiles(rows, 3, { it.second }) { checked += it.first; !it.first.startsWith("dir") }
         assertEquals(listOf("file1000", "file999", "file998"), newest.map { it.first })
         assertEquals(listOf("dir-newest", "file1000", "file999", "file998"), checked)
+    }
+
+    @Test
+    fun screenshotDirectoryPrefersDcimAndFallsBackToPictures() {
+        val root = temporaryFolder.root
+        val pictures = java.io.File(root, "Pictures/Screenshots").apply { mkdirs() }
+        val dcim = java.io.File(root, "DCIM/Screenshots").apply { mkdirs() }
+
+        assertEquals(dcim, findScreenshotDirectory(root))
+        dcim.delete()
+        assertEquals(pictures, findScreenshotDirectory(root))
+    }
+
+    @Test
+    fun screenshotDirectoryMustExistAsDirectory() {
+        val root = temporaryFolder.root
+        java.io.File(root, "DCIM/Screenshots").apply {
+            parentFile.mkdirs()
+            writeText("not a folder")
+        }
+
+        assertNull(findScreenshotDirectory(root))
     }
 }

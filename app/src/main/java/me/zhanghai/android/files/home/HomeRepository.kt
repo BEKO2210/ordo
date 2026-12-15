@@ -43,6 +43,8 @@ class HomeRepository(private val context: Context) {
     // quickAccess must be read on the main thread: its LiveData sources initialize with setValue().
     // Still loading: the app and trash counts follow from [loadCounts].
     fun load(quickAccess: List<QuickAccessItem>, storages: List<StorageSummary>): HomeState {
+        @Suppress("DEPRECATION")
+        val screenshotDirectory = findScreenshotDirectory(Environment.getExternalStorageDirectory())?.let { Paths.get(it.path) }
         val rows = queryRows()
         val recentFiles = newestFiles(rows, RECENT_COUNT, { it.modified }) { java.io.File(it.data).isFile }.map {
             val path = Paths.get(it.data)
@@ -61,7 +63,10 @@ class HomeRepository(private val context: Context) {
         val visibleQuickAccess = quickAccess.filter { item ->
             !item.hideIfEmpty || java.io.File(item.path.toString()).list()?.isNotEmpty() == true
         }
-        return HomeState(recentFiles, summaries, storages, visibleQuickAccess, true)
+        return HomeState(
+            recentFiles = recentFiles, categories = summaries, storages = storages,
+            quickAccess = visibleQuickAccess, screenshotDirectory = screenshotDirectory, isLoading = true
+        )
     }
 
     // A large trash takes seconds to measure, so these come after the tiles and recent files.
@@ -224,3 +229,9 @@ class HomeRepository(private val context: Context) {
  */
 internal fun <T> newestFiles(rows: List<T>, count: Int, modified: (T) -> Long, isFile: (T) -> Boolean): List<T> =
     rows.asSequence().sortedByDescending(modified).filter(isFile).take(count).toList()
+
+internal fun findScreenshotDirectory(storageRoot: java.io.File): java.io.File? =
+    listOf("DCIM/Screenshots", "Pictures/Screenshots")
+        .asSequence()
+        .map { java.io.File(storageRoot, it) }
+        .firstOrNull { it.isDirectory }
