@@ -33,7 +33,7 @@ class HeifAvifFallbackDecoder private constructor(
 ) : Decoder {
     // A probe permit is held through the decode, so at most four whole files are in memory at once.
     override suspend fun decode(): DecodeResult? = FALLBACK_PROBES.withPermit {
-        val bytes = runInterruptible { source.source.source().readBoundedBytes().takeUnless(::platformCanDecode) }
+        val bytes = runInterruptible { source.source.source().readForNativeDecode() }
             ?: return@withPermit null
 
         FALLBACK_DECODES.withPermit { runInterruptible {
@@ -67,7 +67,7 @@ class JxlFallbackDecoder private constructor(
 ) : Decoder {
     // A probe permit is held through the decode, so at most four whole files are in memory at once.
     override suspend fun decode(): DecodeResult? = FALLBACK_PROBES.withPermit {
-        val bytes = runInterruptible { source.source.source().readBoundedBytes().takeUnless(::platformCanDecode) }
+        val bytes = runInterruptible { source.source.source().readForNativeDecode() }
             ?: return@withPermit null
 
         FALLBACK_DECODES.withPermit { runInterruptible {
@@ -144,6 +144,14 @@ private fun BufferedSource.readFormatHeader(): ByteArray {
     val peek = peek()
     peek.request(FORMAT_PROBE_BYTES)
     return peek.readByteArray(minOf(peek.buffer.size, FORMAT_PROBE_BYTES))
+}
+
+/** The whole file, when the platform cannot decode it; null leaves the source untouched for Coil's own decoder. */
+internal fun BufferedSource.readForNativeDecode(): ByteArray? {
+    val bytes = readBoundedBytes().takeUnless(::platformCanDecode) ?: return null
+    // The peek left the whole file in the source's buffer too; no other decoder reads it now.
+    buffer.clear()
+    return bytes
 }
 
 /** The whole file goes to the native decoder, so a huge or endless source is refused instead of filling the heap. */
