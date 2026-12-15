@@ -445,4 +445,53 @@
         <name>Combo Studio (Ordo's colour pairs; CC0 1.0, public domain)</name>
         <url>https://combo.it-handwerk-stuttgart.de</url>
     </notice>
+
+    <notice>
+        <name>ONNX Runtime (runs the picture AI models)</name>
+        <url>https://github.com/microsoft/onnxruntime</url>
+        <copyright>Copyright (c) Microsoft Corporation</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>MobileSAM (cut-out by tap; model downloaded on demand, converted by Ordo)</name>
+        <url>https://github.com/ChaoningZhang/MobileSAM</url>
+        <copyright>Copyright the MobileSAM authors; mask decoder from Segment Anything, Copyright Meta Platforms, Inc.</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>U-2-Net, u2netp (automatic cut-out; model downloaded on demand, converted by Ordo)</name>
+        <url>https://github.com/xuebinqin/U-2-Net</url>
+        <copyright>Copyright Xuebin Qin and the U-2-Net authors</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>BiRefNet_lite (automatic cut-out; model downloaded on demand, converted by Ordo)</name>
+        <url>https://github.com/ZhengPeng7/BiRefNet</url>
+        <copyright>Copyright (c) 2024 ZhengPeng</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>MI-GAN (object eraser; model downloaded on demand, converted by Ordo)</name>
+        <url>https://github.com/Picsart-AI-Research/MI-GAN</url>
+        <copyright>Copyright (c) 2024 Picsart AI Research (PAIR); code and weights (LICENSE-WEIGHTS) under the MIT License</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>LaMa (object eraser, best quality; model downloaded on demand, converted by Ordo)</name>
+        <url>https://github.com/advimman/lama</url>
+        <copyright>Copyright the LaMa authors (Samsung AI Center Moscow)</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Real-ESRGAN, realesr-general-x4v3 (upscaling; model downloaded on demand, converted by Ordo)</name>
+        <url>https://github.com/xinntao/Real-ESRGAN</url>
+        <copyright>Copyright (c) 2021, Xintao Wang</copyright>
+        <license>BSD 3-Clause License</license>
+    </notice>
 </notices>

@@ -62,3 +62,6 @@
 
 # SMBJ-RPC
 -dontwarn java.rmi.UnmarshalException
+
+# ONNX Runtime creates its Java objects from native code (picture AI in the editor).
+-keep class ai.onnxruntime.** { *; }
