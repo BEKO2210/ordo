@@ -20,7 +20,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -113,11 +112,6 @@ class RootStrategyPreferenceTest {
         assertEquals("1", activity.defaultPrefs().getString(STRATEGY_KEY, null))
     }
 
-    @Ignore(
-        "bug: RootStrategyPreference.kt:61 declares its DialogFragment as a private class; " +
-            "FragmentTransaction.doAddOp throws IllegalStateException 'must be a public static class to be " +
-            "properly recreated from instance state' as soon as it is added or restored after process death."
-    )
     @Test
     fun confirmationYesOpensTheMenuAndNoLeavesTheValue() {
         val preference = launch()
