@@ -25,7 +25,6 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.graphics.Rect
-import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.ViewGroup
@@ -37,7 +36,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.menu.MenuBuilder
-import androidx.appcompat.view.menu.MenuPopupHelper
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.pm.ShortcutInfoCompat
@@ -1420,24 +1418,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
             override fun onMenuModeChange(builder: MenuBuilder) {}
         })
-        val helper = MenuPopupHelper(
-            requireContext(), snapshot, selectionBar, true, androidx.appcompat.R.attr.popupMenuStyle
-        )
-        helper.gravity = Gravity.END
-        val barOnScreen = IntArray(2)
-        val buttonOnScreen = IntArray(2)
-        selectionBar.getLocationOnScreen(barOnScreen)
-        anchor.getLocationOnScreen(buttonOnScreen)
-        // popupMenuStyle has overlapAnchor false, so y = 0 flips the menu above the bar instead of over it.
-        helper.show(
-            SelectionMorePopup.showX(
-                barOnScreen[0], buttonOnScreen[0], buttonOnScreen[0] + anchor.width,
-                selectionBar.layoutDirection == View.LAYOUT_DIRECTION_RTL
-            ),
-            0
-        )
-        // Last item ("Select all") stays at the bar when the list is taller than the space above it.
-        helper.listView?.isStackFromBottom = true
+        SelectionMorePopup.show(snapshot, selectionBar, anchor)
     }
 
     private fun onOverlayActionModeMenuItemClicked(item: MenuItem): Boolean =

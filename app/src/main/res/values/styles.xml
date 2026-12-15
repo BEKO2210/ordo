@@ -35,6 +35,17 @@
         <item name="android:paddingBottom">8dp</item>
         <item name="android:clipToPadding">false</item>
     </style>
+    <!--
+      ~ The selection bar's More menu: ListPopupWindow counts a list's own padding twice once the menu is taller than
+      ~ the space above the bar, the window then fits neither above nor below and is pushed over the bar (A15 landscape).
+      -->
+    <style name="ThemeOverlay.Ordo.SelectionMorePopup" parent="">
+        <item name="dropDownListViewStyle">@style/Widget.MaterialFiles.ListView.DropDown.Flush</item>
+    </style>
+    <style name="Widget.MaterialFiles.ListView.DropDown.Flush">
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+    </style>
 
     <style name="Widget.MaterialFiles.NavigationView" parent="Widget.MaterialComponents.NavigationView">
         <item name="itemHorizontalPadding">@dimen/navigation_item_horizontal_padding</item>
