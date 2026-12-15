@@ -14,7 +14,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -107,7 +106,6 @@ class PersistentDrawerLayoutBehaviorTest {
         expectFailure<IllegalStateException> { layout.measure(exactly(300), exactly(200)) }
     }
 
-    @Ignore("bug: closeDrawer(animate=false) sets offset=0 before moveDrawerToOffset, which then returns early; drawer stays VISIBLE at old position until next layout")
     @Test
     fun nonAnimatedCloseHidesDrawerImmediately() {
         val layout = PersistentDrawerLayout(RuntimeEnvironment.getApplication())

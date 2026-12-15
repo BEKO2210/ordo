@@ -14,7 +14,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -108,7 +107,6 @@ class PersistentBarLayoutBehaviorTest {
         expectFailure<IllegalStateException> { layout.measure(exactly(300), exactly(200)) }
     }
 
-    @Ignore("bug: hideBar(animate=false) sets offset=0 before moveBarToOffset, which then returns early; bar stays VISIBLE at old position until next layout")
     @Test
     fun nonAnimatedHideHidesBarImmediately() {
         val layout = PersistentBarLayout(RuntimeEnvironment.getApplication())
