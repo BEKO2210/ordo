@@ -794,6 +794,8 @@ internal fun pictureDecodeRequest(application: android.content.Context, file: Fi
         .allowHardware(false)
         // Callers recycle the result: it must never be the instance in Coil's memory cache.
         .memoryCachePolicy(coil.request.CachePolicy.DISABLED)
+        // Never looked up (cache off), but without it Coil's FileKeyer reads lastModified() on the main thread.
+        .memoryCacheKey("picture-decode:${file.path}:$maxEdge")
         .build()
 
 /** Cache key of an own Look's preview tile: its id and steps, so an edited file is drawn again. */
