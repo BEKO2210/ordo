@@ -1241,6 +1241,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
         }
         binding.playerView.resizeMode = resizeMode
+        picture?.resizeModeChanged()
         val name = getString(resizeModeName(resizeMode))
         ViewCompat.setStateDescription(binding.resize, name)
         showHint(name, Gravity.CENTER)

@@ -282,6 +282,9 @@ class VideoPicture(
         }
     }
 
+    /** The picture format button changed [PlayerView.getResizeMode]: the pass draws it ([formatEffect]). */
+    fun resizeModeChanged() = scheduleEvaluate()
+
     /** The ⋮ toggle: compare with and without. Switching it on again also forgets "too slow". */
     fun toggle(): Boolean {
         switchedOn = !switchedOn
@@ -353,7 +356,6 @@ class VideoPicture(
         player.setVideoChangeFrameRateStrategy(plan.media3Strategy)
         frameRate?.setRate(plan.ownRate)
         val (width, height) = displaySize(format)
-        if (engaged) shapeFrame(playerView, width, height)
         // What Detail plus gets: the picture at its display aspect (Media3 applies the pixel aspect ratio first).
         detailSourceSize = width to height
         // Pinch zoom (#102) enlarges the view up to 5x; the pass only needs what the screen area can show.
@@ -403,11 +405,11 @@ class VideoPicture(
             }
             Pipeline.APPLY -> setEffects(player, decision, surfaceWidth, surfaceHeight)
             Pipeline.CLEAR -> {
-                val stretch = stretchEffect(playerView.resizeMode, surfaceWidth, surfaceHeight)
-                val key = if (stretch == null) CLEARED else listOf(CLEARED, surfaceWidth, surfaceHeight)
+                val shape = formatEffect(playerView.resizeMode, surfaceWidth, surfaceHeight)
+                val key = if (shape == null) CLEARED else listOf(CLEARED, playerView.resizeMode, surfaceWidth, surfaceHeight)
                 if (appliedKey != key) {
                     appliedKey = key
-                    player.setVideoEffects(listOfNotNull(stretch))
+                    player.setVideoEffects(listOfNotNull(shape))
                     redrawIfPaused(player)
                 }
             }
@@ -432,8 +434,8 @@ class VideoPicture(
             @Suppress("DEPRECATION")
             val target = HdrToneMap.target(display()?.hdrCapabilities?.desiredMaxLuminance ?: 0f)
             // Per video: a new video starts with its own peak, not the last one's.
-            val stretch = stretchEffect(playerView.resizeMode, width, height)
-            val key = listOf(hlg, target, player.currentMediaItem?.mediaId, width, height, stretch != null)
+            val shape = formatEffect(playerView.resizeMode, width, height)
+            val key = listOf(hlg, target, player.currentMediaItem?.mediaId, width, height, playerView.resizeMode)
             if (appliedKey == key) return
             appliedKey = key
             hdrTarget = target
@@ -442,7 +444,7 @@ class VideoPicture(
             steadySince = SystemClock.elapsedRealtime()
             // Always timed: over HdrToneMap.budgetMs Android's own mapping takes over (tick).
             val effect = HdrToneMapEffect(hlg, target, hdrLive, width, height)
-            player.setVideoEffects(listOfNotNull(MeteredEffect(effect, PictureMeter.PASS_HDR, meter), stretch))
+            player.setVideoEffects(listOfNotNull(MeteredEffect(effect, PictureMeter.PASS_HDR, meter), shape))
             if (redraw) redrawIfPaused(player)
             startTicker()
             return
@@ -469,8 +471,8 @@ class VideoPicture(
         // The network already sharpens: CAS at half strength, or the edges would be sharpened twice.
         val base = if (decision.on) PicturePolicy.shaderParams(decision.level, decision.scale) else PicturePolicy.ADJUST_ONLY
         val params = if (model != null) base.copy(sharpness = base.sharpness / 2) else base
-        val stretch = stretchEffect(playerView.resizeMode, width, height)
-        val key = listOf(params, width, height, decision.on, deinterlaceOn, model, meter.measuring, stretch != null)
+        val shape = formatEffect(playerView.resizeMode, width, height)
+        val key = listOf(params, width, height, decision.on, deinterlaceOn, model, meter.measuring, playerView.resizeMode)
         if (appliedKey == key) return
         appliedKey = key
         this.model = model
@@ -488,7 +490,7 @@ class VideoPicture(
             model?.let { metered(DetailPlusEffect(it), PictureMeter.PASS_DETAIL, always = true) },
             metered(LanczosResample.scaleToFit(width, height), PictureMeter.PASS_LANCZOS).takeIf { decision.on },
             metered(PictureEnhanceEffect(params, live), PictureMeter.PASS_ENHANCE),
-            stretch
+            shape
         ))
         if (redraw) redrawIfPaused(player)
         startTicker()
@@ -1376,27 +1378,21 @@ class VideoPicture(
 
     companion object {
         /**
-         * With the pass Media3 reports no video size (MediaCodecVideoRenderer, b/292111083): PlayerView's frame then
-         * filled the view in every picture format and the pass's last copy fitted the picture into it, so Fit, Fill
-         * and Stretch looked the same (A15, Tab S9). The frame gets the picture's [width] : [height] here.
+         * The picture format while the pass runs, drawn by the pass at the surface's [width] × [height]: Fill crops,
+         * Stretch stretches, Fit needs nothing. Media3 reports no video size with the pass (MediaCodecVideoRenderer,
+         * b/292111083), so PlayerView's frame and the surface fill the view in every format and Media3's last copy fits
+         * the picture into it (LAYOUT_SCALE_TO_FIT): Fit, Fill and Stretch looked the same (A15, Tab S9). Resizing the
+         * frame instead left the paused frame drawn for the previous surface size (Tab S9, 15.12.2026).
          */
-        internal fun shapeFrame(playerView: PlayerView, width: Int, height: Int) {
-            if (width <= 0 || height <= 0) return
-            playerView.findViewById<AspectRatioFrameLayout>(androidx.media3.ui.R.id.exo_content_frame)
-                ?.setAspectRatio(width.toFloat() / height)
-        }
-
-        /**
-         * Stretch: the frame is the whole view and Media3's last copy keeps the picture's aspect (LAYOUT_SCALE_TO_FIT),
-         * so the pass itself stretches it to the surface's [width] × [height]. A fixed buffer size instead left the
-         * paused frame drawn for the old size (Tab S9, 15.12.2026).
-         */
-        internal fun stretchEffect(resizeMode: Int, width: Int, height: Int): GlEffect? =
-            if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FILL && width > 0 && height > 0) {
-                Presentation.createForWidthAndHeight(width, height, Presentation.LAYOUT_STRETCH_TO_FIT)
-            } else {
-                null
+        internal fun formatEffect(resizeMode: Int, width: Int, height: Int): GlEffect? {
+            if (width <= 0 || height <= 0) return null
+            val layout = when (resizeMode) {
+                AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP
+                AspectRatioFrameLayout.RESIZE_MODE_FILL -> Presentation.LAYOUT_STRETCH_TO_FIT
+                else -> return null
             }
+            return Presentation.createForWidthAndHeight(width, height, layout)
+        }
 
         /** Set when the GPU failed the pipeline: no further attempt until the process restarts. */
         @Volatile
