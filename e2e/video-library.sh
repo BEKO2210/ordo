@@ -98,6 +98,7 @@ check "with S01E01 watched, Continue watching offers the next episode" scroll_ba
 # settings ("Am Ende"), and back to "Anhalten" afterwards.
 end_mode() {
     ui tap actionSettings >/dev/null
+    ui wait "Am Ende|At the end" 3 >/dev/null || scroll_to "Am Ende|At the end" 4 >/dev/null # below the fold: A15 landscape
     ui tap "Am Ende|At the end" >/dev/null
     ui tap "$1" >/dev/null; sleep 1.5 # deliberate: the choice is taken over before the next step leaves the screen
     back 1.5

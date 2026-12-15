@@ -581,7 +581,16 @@ mv_paste_bar() {
     grep -qiE "^($label)\|action_paste\|" <<<"$t" && grep -qE "^$2 (selected|ausgewählt)\|" <<<"$t"
 }
 # mv_more LABEL: the selection bar's overflow entry (Copy to…, Move to…, Select all).
-mv_more() { ui tap selectionMoreButton >/dev/null; sleep 0.5; ui tap "$1" >/dev/null; sleep 1.5; }
+mv_more() { ui tap selectionMoreButton >/dev/null; sleep 0.5; more_entry "$1"; ui tap "$1" >/dev/null; sleep 1.5; }
+# more_entry LABEL: brings LABEL into view in the open selection More menu. On a landscape phone the menu is taller
+# than the space above the bar; it scrolls and opens at its last entries (A15, 15.12.2026), so the first ones
+# (Folder colour, Compress, Rename) lie above: swipe down first, then up.
+more_entry() {
+    local i
+    ui has "$1" && return 0
+    for i in 1 2 3 4; do scroll_in down || break; ui has "$1" && return 0; done
+    scroll_to "$1" 4
+}
 # mv_row_menu NAME: opens the row menu (the ⋮ button) of the row named NAME. The button has no id of its own per
 # row: it is the menuButton whose vertical span holds the row's name.
 mv_row_menu() {

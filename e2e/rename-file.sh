@@ -39,7 +39,7 @@ open_rename() {
     reveal "$1" || return 1
     ui longtap "$1" nameText >/dev/null; sleep 1
     ui tap selectionMoreButton >/dev/null
-    scroll_to "Umbenennen|Rename" 6 || return 1
+    more_entry "Umbenennen|Rename" || return 1
     ui tap "Umbenennen|Rename" >/dev/null
     ui wait nameEdit 6 >/dev/null || return 1
     sleep 1 # deliberate: the keyboard comes up with the dialog
