@@ -10,7 +10,9 @@ import androidx.media3.common.util.Size
 import androidx.media3.effect.Presentation
 import androidx.media3.ui.AspectRatioFrameLayout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -35,6 +37,26 @@ class VideoPictureFrameTest {
     @Test
     fun stretchFillsTheSurfaceUnscaled() {
         assertEquals(1f, scaleX(AspectRatioFrameLayout.RESIZE_MODE_FILL), 0.001f)
+    }
+
+    @Test
+    fun theClearedPassStillDrawsThePictureFormat() {
+        // Too slow (Tab S9, 15.12.2026): the effects are cleared but the pipeline stays, so the format stays its job.
+        val fit = VideoPicture.clearedPass(AspectRatioFrameLayout.RESIZE_MODE_FIT, 2960, 1848)
+        val fill = VideoPicture.clearedPass(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, 2960, 1848)
+        val stretch = VideoPicture.clearedPass(AspectRatioFrameLayout.RESIZE_MODE_FILL, 2960, 1848)
+        assertEquals(emptyList<Any>(), fit.second)
+        assertTrue(fill.second.single() is Presentation)
+        assertTrue(stretch.second.single() is Presentation)
+        // Each press changes the key, so the effects are set again.
+        assertEquals(3, setOf(fit.first, fill.first, stretch.first).size)
+    }
+
+    @Test
+    fun theRedrawSeekIsARealSeek() {
+        // ExoPlayer ignores a seek to the millisecond it is at: the paused frame was never drawn again.
+        for (position in listOf(0L, 1L, 9_033L)) assertNotEquals(position, VideoPicture.redrawSeekMs(position))
+        assertEquals(9_032L, VideoPicture.redrawSeekMs(9_033L))
     }
 
     /** Fills the whole surface (nothing left for Media3's fitting copy) with this horizontal scale. */

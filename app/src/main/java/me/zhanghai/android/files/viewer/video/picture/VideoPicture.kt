@@ -405,11 +405,11 @@ class VideoPicture(
             }
             Pipeline.APPLY -> setEffects(player, decision, surfaceWidth, surfaceHeight)
             Pipeline.CLEAR -> {
-                val shape = formatEffect(playerView.resizeMode, surfaceWidth, surfaceHeight)
-                val key = if (shape == null) CLEARED else listOf(CLEARED, playerView.resizeMode, surfaceWidth, surfaceHeight)
+                val (key, effects) = clearedPass(playerView.resizeMode, surfaceWidth, surfaceHeight)
                 if (appliedKey != key) {
                     appliedKey = key
-                    player.setVideoEffects(listOfNotNull(shape))
+                    if (Log.isLoggable(PICTURE_LOG_TAG, Log.DEBUG)) Log.d(PICTURE_LOG_TAG, "effects: cleared, format $effects")
+                    player.setVideoEffects(effects)
                     redrawIfPaused(player)
                 }
             }
@@ -650,13 +650,13 @@ class VideoPicture(
     }
 
     /**
-     * New effects only reach the next decoded frame; paused (comparing with the ⋮ toggle), the shown frame is decoded
-     * again by seeking to where it is. Media3's REDRAW would need its replayable frame cache, which ExoPlayer's video
-     * renderer does not switch on.
+     * New effects only reach the next decoded frame; paused (comparing with the ⋮ toggle, the picture format), the
+     * shown frame is decoded again by seeking next to where it is ([redrawSeekMs]). Media3's REDRAW would need its
+     * replayable frame cache, which ExoPlayer's video renderer does not switch on.
      */
     private fun redrawIfPaused(player: ExoPlayer) {
         if (!player.isPlaying && player.playbackState == Player.STATE_READY) {
-            player.seekTo(player.currentPosition)
+            player.seekTo(redrawSeekMs(player.currentPosition))
         }
     }
 
@@ -1393,6 +1393,23 @@ class VideoPicture(
             }
             return Presentation.createForWidthAndHeight(width, height, layout)
         }
+
+        /**
+         * The pass while the picture effects are cleared (CLEAR, the pipeline stays): only the picture format, keyed by
+         * it, so a format press sets the effects again.
+         */
+        internal fun clearedPass(resizeMode: Int, width: Int, height: Int): Pair<Any, List<GlEffect>> {
+            val shape = formatEffect(resizeMode, width, height) ?: return CLEARED to emptyList()
+            return listOf(CLEARED, resizeMode, width, height) to listOf(shape)
+        }
+
+        /**
+         * A seek to the very millisecond the player is at does nothing (ExoPlayerImplInternal.seekToInternal: "Seek will
+         * be performed to the current position"), so the paused frame was never drawn again. One millisecond before
+         * it: exact seeks show the first frame at or after the target, the same frame or (paused between two frames,
+         * at most) the next one.
+         */
+        internal fun redrawSeekMs(positionMs: Long): Long = if (positionMs > 0) positionMs - 1 else 1
 
         /** Set when the GPU failed the pipeline: no further attempt until the process restarts. */
         @Volatile
