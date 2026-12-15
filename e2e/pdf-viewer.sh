@@ -29,7 +29,8 @@ for f in e2e-pages.pdf e2e-broken.pdf; do push_checked "$tmp/$f" "$DIR/$f" || { 
 
 wake; grant; a logcat -b crash -c
 a shell am force-stop "$PKG"
-# Most of the screen is white where a page is shown: the pager's own grey would not pass.
+# The middle of the screen is mostly white where a page is shown: the pager's own grey would not pass. Only the middle
+# fifth of the width counts: in landscape an upright page fits the height and covers a third of the width (A15).
 white_share() {
     screenshot "$tmp/s.png" || return 1
     python3 -I - "$tmp/s.png" <<'PY'
@@ -37,7 +38,7 @@ import sys
 from PIL import Image
 im = Image.open(sys.argv[1]).convert("L")
 w, h = im.size
-box = im.crop((w // 10, h // 5, w * 9 // 10, h * 4 // 5))
+box = im.crop((w * 2 // 5, h // 5, w * 3 // 5, h * 4 // 5))
 pixels = list(box.getdata())
 sys.exit(0 if sum(1 for p in pixels if p > 235) / len(pixels) > 0.4 else 1)
 PY
