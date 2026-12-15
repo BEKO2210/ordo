@@ -271,7 +271,7 @@ class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
                             info.isChecked = host.isSelected
                         }
                     })
-                    setOnClickListener { hexEdit.setText(CustomAccent.toHex(color)) }
+                    setOnClickListener { putPairHex(hexEdit, CustomAccent.toHex(color)) }
                 }
                 row.addView(target)
                 swatches += Triple(color, target, swatch)
@@ -313,4 +313,16 @@ class CustomAccentDialogFragment : MaterialPreferenceDialogFragmentCompat() {
         private const val MAX_CELL_WIDTH_DP = 72
         private const val DIALOG_INSET_DP = 24
     }
+}
+
+/**
+ * A tapped pair puts its hex code in the field. The field gives up the focus (and the keyboard) first: focused, it
+ * scrolled its cursor into view on the new text and the tapped pair out of it (A15 landscape, 15.12.2026).
+ */
+internal fun putPairHex(field: EditText, hex: String) {
+    if (field.hasFocus()) {
+        field.context.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(field.windowToken, 0)
+        field.clearFocus()
+    }
+    field.setText(hex)
 }
