@@ -229,7 +229,8 @@ internal fun Context.appPrivateUriRejected(
     val authority = parsed?.takeIf { it.scheme.equals("content", ignoreCase = true) }?.authority
     // Before externalImageUriRejected, which refuses all of the data directory and so open_cache too.
     if (allowOwnShare && authority.equals(BuildConfig.FILE_PROVIDIER_AUTHORITY, ignoreCase = true)) {
-        return !AppPrivateStorage.ownShareAccepted(parsed?.path, AppPrivateStorage.openCache(this), roots, names)
+        return uri !in HandedOutUris ||
+            !AppPrivateStorage.ownShareAccepted(parsed?.path, AppPrivateStorage.openCache(this), roots, names)
     }
     return externalImageUriRejected(uri, roots, names) ||
         ownContentAuthorityRejected(authority, ownProviderAuthorities(), BuildConfig.FILE_PROVIDIER_AUTHORITY) ||
