@@ -295,7 +295,6 @@ class DonutViewTest {
 
     // The slice is still "selected" while it lowers; select(key) for that same slice returns early (DonutView.kt, select)
     // and never lifts it again, though a tap on it has already told the listener it is selected.
-    @Ignore("bug: DonutView.select(key) is ignored while that slice is still coming down, so it ends lowered")
     @Test
     fun selectingTheSliceThatIsComingDownLiftsItAgain() {
         motion("full")
