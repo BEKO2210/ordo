@@ -9,7 +9,6 @@ import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
 import me.zhanghai.android.files.R
 import org.junit.Assert.assertEquals
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -34,7 +33,6 @@ class CrossfadeSubtitleToolbarTest {
         assertEquals("Updated", toolbar.subtitle)
     }
 
-    @Ignore("bug: setting an existing subtitle to null leaves the previous subtitle visible")
     @Test
     fun settingSubtitleToNullClearsIt() {
         val activityController = Robolectric.buildActivity(AppCompatActivity::class.java)

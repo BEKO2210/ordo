@@ -15,7 +15,6 @@ import me.zhanghai.android.files.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -25,7 +24,6 @@ import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
 class LicensesDialogFragmentTest {
-    @Ignore("bug: licenses.xml:259 uses license 'MIT and libpng licenses', which LicenseResolver does not know; LicensesDialogFragment.onCreate throws IllegalStateException, so the licenses dialog crashes")
     @Test
     fun licensesDialogShowsWebContentAndSurvivesActivityRecreation() {
         val controller = Robolectric.buildActivity(AppCompatActivity::class.java)
@@ -48,6 +46,13 @@ class LicensesDialogFragmentTest {
         assertNotNull(
             recreatedActivity.supportFragmentManager.findFragmentByTag("licenses") as LicensesDialogFragment
         )
+    }
+
+    @Test
+    fun allNoticesInLicensesXmlParse() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val notices = de.psdev.licensesdialog.NoticesXmlParser.parse(context.resources.openRawResource(R.raw.licenses))
+        assertTrue(notices.notices.isNotEmpty())
     }
 
     private fun titleOf(dialog: AlertDialog): CharSequence? =

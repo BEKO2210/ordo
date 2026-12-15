@@ -253,10 +253,24 @@
     </notice>
 
     <notice>
-        <name>Little CMS, giflib and libpng (bundled by jxl-coder)</name>
-        <url>https://github.com/awxkee/jxl-coder</url>
-        <copyright>Copyright their respective contributors</copyright>
-        <license>MIT and libpng licenses</license>
+        <name>Little CMS (bundled by jxl-coder)</name>
+        <url>https://github.com/mm2/Little-CMS</url>
+        <copyright>Copyright (c) Marti Maria Saguer</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>giflib (bundled by jxl-coder)</name>
+        <url>https://giflib.sourceforge.net</url>
+        <copyright>Copyright (c) Eric S. Raymond and the giflib contributors</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <!-- The licenses library has no libpng license, so its terms are named in the copyright text. -->
+    <notice>
+        <name>libpng (bundled by jxl-coder)</name>
+        <url>http://www.libpng.org/pub/png/libpng.html</url>
+        <copyright>Copyright (c) The PNG Reference Library Authors, under the libpng License (permissive, see http://www.libpng.org/pub/png/src/libpng-LICENSE.txt)</copyright>
     </notice>
 
     <notice>
