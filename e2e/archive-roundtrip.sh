@@ -70,7 +70,7 @@ select_sources() {
 }
 open_dialog() {
     ui tap selectionMoreButton >/dev/null; sleep 1.2
-    scroll_to "Komprimieren|Compress" 3 >/dev/null
+    more_entry "Komprimieren|Compress" >/dev/null
     ui tap "Komprimieren|Compress" >/dev/null
     ui see nameEdit
 }
@@ -101,7 +101,7 @@ extract_into() {
     open_dir "$SRC" "$1" || return 1
     ui longtap "$1" >/dev/null; sleep 0.8
     ui tap selectionMoreButton >/dev/null; sleep 1.2
-    scroll_to "Extrahieren|Extract" 3 >/dev/null
+    more_entry "Extrahieren|Extract" >/dev/null
     ui tap "Extrahieren|Extract" >/dev/null; sleep 1
     tap_row "$2"; sleep 1.2
     ui see "Hier entpacken|Extract here" && ui tap "Hier entpacken|Extract here" >/dev/null

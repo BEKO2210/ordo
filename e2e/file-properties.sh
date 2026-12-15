@@ -32,7 +32,8 @@ command -v ffmpeg >/dev/null || { echo "SKIP: ffmpeg required on the host"; exit
 open_dir() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$DIR" -t inode/directory \
         -n "$PKG/$LIST" >/dev/null
-    ui wait prop-plain.txt 12 >/dev/null
+    # The subfolder sorts first; prop-plain.txt is below the fold of a landscape phone (A15).
+    ui wait "$SUB" 12 >/dev/null
 }
 
 row_menu() {

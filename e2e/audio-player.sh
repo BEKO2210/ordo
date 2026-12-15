@@ -64,8 +64,17 @@ check "Sound opens from the player toolbar" paused_ui tap actionSound
 check "the equalizer and deliberate-drag guidance are visible" paused_ui wait "Equalizer" 5
 sleep 1 # the sheet is still sliding up: a tap now would land where the switch is about to leave
 # The sheet is long: scroll down until the row appears. Six effect cards sit before playback; on a landscape phone
-# eleven swipes from the fine-tune card ended at the volume card (A15 farm 1.1.1), so up to sixteen.
-scrolled_to() { local i; for i in $(seq 16); do paused_ui has "$1" && return 0; swipe_up; done; return 1; }
+# sixteen swipes from the fine-tune card ended at the speed card (A15 landscape, 15.12.2026): it swipes on until the
+# row appears or the sheet no longer moves (its end), at most thirty times.
+scrolled_to() {
+    local i seen= now
+    for i in $(seq 30); do
+        paused_ui has "$1" && return 0
+        now=$(ui texts); [ "$now" = "$seen" ] && return 1; seen=$now
+        swipe_up
+    done
+    return 1
+}
 # On a landscape phone the curve alone fills the sheet and the header (switch, status) scrolls away with it: the
 # sheet opens again at its top to reach them.
 # A reopened sheet starts with Fine-tune collapsed again (fine_open remembers whether its band rows are shown).
