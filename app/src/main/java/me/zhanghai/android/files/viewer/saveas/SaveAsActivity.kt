@@ -74,7 +74,9 @@ class SaveAsActivity : AppActivity() {
             return true
         }
         return withContext(Dispatchers.IO) {
-            runCatching { uris.any { appPrivateUriRejected(it) } || isAppPrivatePath(path) }.getOrDefault(true)
+            runCatching {
+                uris.any { appPrivateUriRejected(it, allowOwnShare = true) } || isAppPrivatePath(path)
+            }.getOrDefault(true)
         }
     }
 
