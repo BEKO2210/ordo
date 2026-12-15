@@ -38,7 +38,6 @@ class FileListViewModelTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
-        useFakePrimaryStorage()
         oldContent = Settings.FILE_LIST_SEARCH_CONTENT.valueCompat
         // Content search walks the folder with plain file-system calls; the plain search needs a remote provider.
         Settings.FILE_LIST_SEARCH_CONTENT.putValue(true)

@@ -6,13 +6,6 @@
 package me.zhanghai.android.files.filelist
 
 import android.os.Bundle
-import android.os.storage.StorageManager
-import android.os.storage.StorageVolume
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.mockkStatic
-import io.mockk.unmockkStatic
-import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.Assert.assertEquals
@@ -24,7 +17,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class BreadcrumbLiveDataTest {
@@ -35,7 +27,6 @@ class BreadcrumbLiveDataTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
-        useFakePrimaryStorage()
     }
 
     @Test
@@ -61,24 +52,5 @@ class BreadcrumbLiveDataTest {
         val atParent = breadcrumb.value!!
         assertEquals(atChild.paths, atParent.paths)
         assertEquals(atChild.selectedIndex - 1, atParent.selectedIndex)
-    }
-}
-
-/**
- * Robolectric has no primary storage volume, and the navigation list (read by the breadcrumb) needs one the first
- * time it is touched. One internal volume, as on a phone; the lists keep it for the rest of the test JVM.
- */
-internal fun useFakePrimaryStorage() {
-    val volume = mockk<StorageVolume>(relaxed = true)
-    every { volume.isPrimary } returns true
-    every { volume.isRemovable } returns false
-    mockkStatic("me.zhanghai.android.files.compat.StorageVolumeCompatKt")
-    try {
-        every { any<StorageVolume>().pathCompat } returns "/storage/emulated/0"
-        val storageManager = RuntimeEnvironment.getApplication().getSystemService(StorageManager::class.java)
-        shadowOf(storageManager).addStorageVolume(volume)
-        Class.forName("me.zhanghai.android.files.navigation.NavigationRootMapLiveData")
-    } finally {
-        unmockkStatic("me.zhanghai.android.files.compat.StorageVolumeCompatKt")
     }
 }

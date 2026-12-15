@@ -119,6 +119,11 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
+            // Each Robolectric SDK (and instrumentedPackages) config keeps its own sandbox with a full android-all;
+            // the default 512 MB runs out once several are loaded in one test JVM.
+            all {
+                maxHeapSize = "2g"
+            }
         }
     }
 }

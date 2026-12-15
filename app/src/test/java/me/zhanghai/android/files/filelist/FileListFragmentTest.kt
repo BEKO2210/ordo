@@ -11,10 +11,7 @@ import android.app.AppOpsManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.os.Environment
 import android.os.Looper
-import android.os.Process
-import android.os.storage.StorageManager
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
@@ -36,7 +33,6 @@ import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.settings.Settings
-import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -65,7 +61,6 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.fakes.RoboMenuItem
 import org.robolectric.shadows.ShadowEnvironment
 import org.robolectric.shadows.ShadowToast
-import org.robolectric.shadows.StorageVolumeBuilder
 
 /**
  * The file list on real folders: FileListActivity hosts the fragment, the folders live in a temporary directory and
@@ -133,22 +128,6 @@ class FileListFragmentTest {
         Settings.FILE_LIST_SEARCH_REGEX.putValue(false)
         Settings.FILE_LIST_SEARCH_CONTENT.putValue(false)
         rootDir = temp.newFolder("root")
-        addPrimaryStorageVolume()
-    }
-
-    // The navigation drawer and the breadcrumbs name the primary volume; Robolectric has none.
-    private fun addPrimaryStorageVolume() {
-        @Suppress("DEPRECATION")
-        val volume = StorageVolumeBuilder(
-            "primary", Environment.getExternalStorageDirectory(), "Internal storage", Process.myUserHandle(),
-            Environment.MEDIA_MOUNTED
-        ).setIsPrimary(true).setIsEmulated(true).build()
-        val storageManager = RuntimeEnvironment.getApplication().getSystemService(StorageManager::class.java)
-        shadowOf(storageManager).addStorageVolume(volume)
-        // The list is loaded once per JVM; a test before this one may have loaded it without the volume.
-        StorageVolumeListLiveData::class.java.getDeclaredMethod("loadValue")
-            .apply { isAccessible = true }
-            .invoke(StorageVolumeListLiveData)
     }
 
     @After
