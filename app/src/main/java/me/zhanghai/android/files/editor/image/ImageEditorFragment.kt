@@ -232,9 +232,10 @@ class ImageEditorFragment : Fragment() {
     }
 
     /** Edge to edge like the other screens: the bar below the status bar, the panel above the buttons. */
-    /** True while the panel stands beside the picture: rows wrap there instead of scrolling sideways. */
+    /** True while the panel stands beside a tall enough picture: rows wrap there instead of scrolling sideways. */
     private val isSidePanel: Boolean
-        get() = binding.workArea != null && !panelAtBottom
+        get() = binding.workArea != null && !panelAtBottom &&
+            sidePanelHasRoom(resources.configuration.screenHeightDp)
 
     private val panelAtBottom: Boolean
         get() = defaultSharedPreferences.getBoolean(KEY_PANEL_BOTTOM, false)
@@ -300,6 +301,18 @@ class ImageEditorFragment : Fragment() {
                 workArea.addView(rail, LinearLayout.LayoutParams(dp(88), LinearLayout.LayoutParams.MATCH_PARENT))
             }
             binding.toolScroll.isVisible = false
+        } else {
+            toolRail?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            toolRow.orientation = LinearLayout.HORIZONTAL
+            toolRow.setPadding(dp(8), 0, dp(8), 0)
+            binding.toolScroll.addView(toolRow, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT
+            ))
+            binding.toolScroll.isVisible = true
+        }
+        // A landscape phone keeps the rail but is too low for the title, wrapped chips and the upright wheel: the
+        // wheel got no height at all (A15, 15.12.2026). It keeps the scrolling chip row and the flat wheel.
+        if (isSidePanel) {
             val title = panelTitle ?: TextView(requireContext()).apply {
                 setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleLarge)
                 setTextColor(requireContext().getColorByAttr(android.R.attr.textColorPrimary))
@@ -318,14 +331,7 @@ class ImageEditorFragment : Fragment() {
             // The wheel stands upright and fills the panel's height: + above, − below, like a desktop jog wheel.
             arrangeRuler(upright = true)
         } else {
-            toolRail?.let { (it.parent as? ViewGroup)?.removeView(it) }
             panelTitle?.let { (it.parent as? ViewGroup)?.removeView(it) }
-            toolRow.orientation = LinearLayout.HORIZONTAL
-            toolRow.setPadding(dp(8), 0, dp(8), 0)
-            binding.toolScroll.addView(toolRow, FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT
-            ))
-            binding.toolScroll.isVisible = true
             choiceRow.isSingleLine = true
             binding.choiceScroll.addView(choiceRow, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT
@@ -1760,3 +1766,9 @@ private enum class Adjustment(val label: Int, val minimum: Float, val maximum: F
 private val HSL_COLORS = IntArray(8) { index ->
     Color.HSVToColor(floatArrayOf(index * 45f, 0.8f, 1f))
 }
+
+/**
+ * The desktop side panel (title, chips wrapped into lines, upright wheel) needs about 680 dp of window height. A
+ * landscape phone (~410 dp) keeps the bottom panel's scrolling rows beside the picture.
+ */
+internal fun sidePanelHasRoom(screenHeightDp: Int): Boolean = screenHeightDp >= 680
