@@ -93,9 +93,12 @@ check "ASS files may keep their own styles" ui has "Stil der Datei|Styles of the
 scroll_to "Größer|Larger" 8
 check "the size has its − and + steps" ui has "Größer|Larger"
 # One step larger shows 110 % and is kept; one step smaller puts it back.
-was=$(ui texts | awk -F'|' '$1 ~ /^[0-9]+[^0-9]*%$/ { print $1; exit }')
+size_value() { ui texts | awk -F'|' '$1 ~ /^[0-9]+[^0-9]*%$/ { print $1; exit }'; }
+# The row's buttons can show at the window's lower edge while the value between them is still below it (A15 farm 1.1.1).
+[ -n "$(size_value)" ] || scroll_in up
+was=$(size_value)
 ui tap "Größer|Larger" >/dev/null
-now=$(ui texts | awk -F'|' '$1 ~ /^[0-9]+[^0-9]*%$/ { print $1; exit }')
+now=$(size_value)
 check "a step changes the size (${was:-?} -> ${now:-?})" test -n "$was" -a "$was" != "$now"
 ui tap "Kleiner|Smaller" >/dev/null
 scroll_to "Kontur|Outline" 3
