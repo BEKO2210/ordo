@@ -9,7 +9,6 @@ export E2E_FAST=0
 
 SETTINGS=settings.SettingsActivity
 NIGHT_TITLE="Nachtmodus|Night mode"
-MOTION_TITLE="Animationen|Motion"
 AI="KI-Assistent|AI assistant"
 
 # A run that stopped inside a page or with the search open leaves that state in the task: start from the overview.
@@ -33,7 +32,8 @@ sleep 1
 check "a setting of another page is found" ui see "$NIGHT_TITLE" titleText
 check "the hit names its page" ui has "Aussehen|Appearance" pageText
 ui tap "$NIGHT_TITLE" titleText >/dev/null
-check "the hit opens its page with the setting on it" ui see "$MOTION_TITLE"
+# The page's own row (id title; a hit is titleText). Not "Motion": a landscape phone shows it below the fold.
+check "the hit opens its page with the setting on it" ui see "$NIGHT_TITLE" title
 check "the page shows the setting" ui has "$NIGHT_TITLE"
 guard
 

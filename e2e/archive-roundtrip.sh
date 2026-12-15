@@ -54,9 +54,19 @@ above_bar() {
     [ -n "$y" ] && [ "$y" -lt "${top:-99999}" ]
 }
 tap_row() { above_bar "$1" || { scroll_in up >/dev/null; sleep 0.5; above_bar "$1"; } && ui tap "$1" nameText >/dev/null; }
+# find_row NAME: the row on screen, scrolled to in either direction (the sort order is whatever the device has).
+find_row() {
+    local i
+    ui has "$1" nameText && return 0
+    scroll_to "$1" 6 >/dev/null && return 0
+    for i in 1 2 3 4 5 6 7 8; do scroll_in down >/dev/null; ui has "$1" nameText && return 0; done
+    return 1
+}
+# Without the selection a tap opens the row: ordo-b.bin went to "Open with" when the long tap missed (A15, 15.12.2026).
 select_sources() {
-    ui longtap ordo-a.txt nameText >/dev/null; sleep 0.8
-    tap_row ordo-b.bin && tap_row ordo-sub && ui see selectionMoreButton
+    find_row ordo-a.txt && ui longtap ordo-a.txt nameText >/dev/null && ui see selectionMoreButton || return 1
+    sleep 0.8
+    find_row ordo-b.bin && tap_row ordo-b.bin && find_row ordo-sub && tap_row ordo-sub && ui see selectionMoreButton
 }
 open_dialog() {
     ui tap selectionMoreButton >/dev/null; sleep 1.2
@@ -235,7 +245,8 @@ check "a subfolder inside the ZIP opens" ui see ordo-c.txt
 back 1.5
 check "Back leaves the subfolder" ui see ordo-sub
 back 1.5; back 1.5
-check "Back leaves the ZIP for the folder it lies in" eval 'ui see ordo-pack.zip && ui has ordodup.zip'
+# The folder runs past a phone's screen: the rows are scrolled to (A15, 15.12.2026).
+check "Back leaves the ZIP for the folder it lies in" eval 'ui see "out-zip|out-txz|out-sevenz|out-pw|out-pw2" nameText && find_row ordo-pack.zip && find_row ordodup.zip'
 guard
 extract_into ordo-pack.zip out-zip
 check "Extract here puts every file out with its MD5" eventually 30 out_equal "$SRC/out-zip"

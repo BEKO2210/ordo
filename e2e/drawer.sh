@@ -65,7 +65,8 @@ menu_top
 prev=""
 collected=""
 started=0
-for _ in $(seq 1 24); do
+# 60, not 24: folders other suites left behind made the menu longer than 24 short swipes (A15 landscape, 15.12.2026).
+for _ in $(seq 1 60); do
     now=$(titles)
     # The first read has nothing to compare with; an empty dump must not look like the end.
     [ "$started" = 1 ] && [ "$now" = "$prev" ] && break

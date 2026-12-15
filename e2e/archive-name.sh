@@ -31,7 +31,9 @@ open_archive_for_all() {
     ui tap "Alles auswählen|Select all" >/dev/null
     ui tap selectionMoreButton >/dev/null
     ui tap "Komprimieren|Compress" >/dev/null
-    ui wait "Archiv erstellen|Create archive" 5
+    ui wait "Archiv erstellen|Create archive" 5 || return 1
+    # Ordo remembers the last type; another suite may have left .tar.xz (A15, 15.12.2026), and the names here are ZIPs.
+    ui tap zipRadio >/dev/null
 }
 clear_name() {
     ui tap nameEdit >/dev/null

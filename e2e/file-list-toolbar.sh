@@ -8,12 +8,13 @@
 # into the search field), "Add bookmark" puts the folder into the drawer and into Settings > Bookmark folders, where it
 # is removed again, "New window" opens the folder in a second window and Back returns to the first.
 # Not pressed on purpose: "Create shortcut" (the launcher's own dialog), "Open in terminal" and "Share" (other apps).
-# WRITES: creates /storage/emulated/0/ordo-e2e-toolbar and removes it at the end; the "show hidden files" setting and
+# WRITES: creates /storage/emulated/0/ordoe2etoolbar and removes it at the end; the "show hidden files" setting and
 # the bookmark are put back.
 . "$(dirname "$0")/lib.sh" "$@"
 export E2E_FAST=0
-DIR=/storage/emulated/0/ordo-e2e-toolbar
-NAME=ordo-e2e-toolbar
+# No "-" in the typed paths: the Tab S9 Ultra's keyboard typed it as a space (15.12.2026).
+DIR=/storage/emulated/0/ordoe2etoolbar
+NAME=ordoe2etoolbar
 SETTINGS=me.zhanghai.android.files.settings.SettingsActivity
 MORE="Weitere Optionen|More options"
 HIDDEN="Versteckte Dateien anzeigen|Show hidden files"
@@ -94,14 +95,14 @@ check "and stays in the folder" ui has visible.txt nameText
 bar_pick "$GO_TO"
 check_or_abort "'Go to' opens a dialog with the path" ui wait nameEdit 6
 check "the field holds the current folder" test "$(edit_text nameEdit)" = "$DIR"
-clear_field; type_name "$DIR/nonexistent-folder"
+clear_field; check "the typed path is in the field" type_name "$DIR/nonexistent"
 ime_off
 ui tap button2 >/dev/null
 check "Cancel closes the dialog" ui waitgone nameEdit 5
 check "Cancel stays in the folder" ui has visible.txt nameText
 bar_pick "$GO_TO"
 ui wait nameEdit 6 >/dev/null
-clear_field; type_name "$DIR/sub"
+clear_field; check "the typed subfolder path is in the field" type_name "$DIR/sub"
 ime_off
 ui tap button1 >/dev/null
 check "OK opens the typed folder" ui see inner.txt nameText

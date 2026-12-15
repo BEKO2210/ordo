@@ -18,6 +18,7 @@ ui tap selectionMoreButton >/dev/null; sleep 1.2; guard
 # The last entry of the menu, "Select all", sits just above the bar, never over it.
 read -r sx1 _ sx2 sy2 < <(ui bounds "Alles auswählen|Select all" | head -1)
 check "the menu opens in the lower half" test "${sy2:-0}" -gt $((H / 2))
+echo "INFO menu bottom ${sy2:-?}, bar top ${by1:-?}, screen ${W}x$H" # the numbers a failure needs (A15 landscape)
 check "the menu ends at the bar, not below it" test "${sy2:-0}" -le "${by1:-0}"
 # On the button's side: in LTR the menu's right edge and the button's right edge are on the same half.
 mid() { echo $((($1 + $2) / 2)); }
