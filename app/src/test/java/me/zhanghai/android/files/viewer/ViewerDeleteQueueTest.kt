@@ -8,6 +8,7 @@ package me.zhanghai.android.files.viewer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,6 +24,9 @@ class ViewerDeleteQueueTest {
             player.setMediaItems(listOf("a", "b", "c").map { MediaItem.Builder().setUri("file:///x/$it").setMediaId(it).build() }, start, 0L)
             player.repeatMode = repeatMode
             player.shuffleModeEnabled = shuffle
+            // A fixed shuffled order (b, a, c): a random one put b last in a third of the runs, where repeat one has
+            // no next title at all (nextMediaItemIndex -1).
+            if (shuffle) player.setShuffleOrder(DefaultShuffleOrder(intArrayOf(1, 0, 2), 0L))
             val next = player.getMediaItemAt(player.nextMediaItemIndex).mediaId
             removeDeletedCurrent(player, start)
             return listOf(player.currentMediaItem?.mediaId, next, player.mediaItemCount.toString())
