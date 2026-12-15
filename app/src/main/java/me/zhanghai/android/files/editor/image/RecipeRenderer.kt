@@ -132,6 +132,7 @@ private fun Node.then(
     is GrainOperation -> if (operation.amount == 0f) this else GrainNode(this, operation)
     is SharpenOperation -> if (operation.amount == 0f) this else SharpenNode(this, operation)
     is NoiseReductionOperation -> if (operation.isIdentity) this else NoiseReductionNode(this, operation)
+    is LocalContrastOperation -> if (operation.isIdentity) this else LocalContrastNode(this, operation)
     is UnknownOperation -> this
     else -> ColorNode(this, operation, lutResolver, onMissingLut)
 }
@@ -1056,6 +1057,26 @@ private class NoiseReductionNode(private val previous: Node, operation: NoiseRed
     override fun read(x: Double, y: Double, destination: FloatArray) {
         if (x < 0.0 || y < 0.0 || x >= size.width || y >= size.height) { destination.fill(0f); return }
         reducer.read(x.toInt(), y.toInt(), destination)
+    }
+}
+
+/** Reads the whole picture beneath once, up front, for its blurred maps; then one read per pixel. */
+private class LocalContrastNode(private val previous: Node, operation: LocalContrastOperation) : Node {
+    override val size = previous.size
+    private val maps = run {
+        val pixel = FloatArray(4)
+        LocalContrastMaps(operation, size) { y, row ->
+            for (x in 0 until size.width) {
+                previous.read(x.toDouble(), y.toDouble(), pixel)
+                pixel.copyInto(row, x * 4)
+            }
+        }
+    }
+
+    override fun read(x: Double, y: Double, destination: FloatArray) {
+        previous.read(x, y, destination)
+        if (x < 0.0 || y < 0.0 || x >= size.width || y >= size.height) return
+        maps.adjust(x.toInt(), y.toInt(), destination)
     }
 }
 

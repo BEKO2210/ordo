@@ -67,6 +67,7 @@ private fun EditOperation.toJsonObject(): JSONObject = when (this) {
         if (radius != 1f) put("radius", radius)
     }
     is NoiseReductionOperation -> objectOf("type" to type, "color" to color, "luminance" to luminance)
+    is LocalContrastOperation -> objectOf("type" to type, "clarity" to clarity, "dehaze" to dehaze, "texture" to texture)
     is ColorGradingOperation -> objectOf(
         "type" to type, "balance" to balance, "blend" to blend,
         "highlights_amount" to highlightsAmount, "highlights_hue" to highlightsHue,
@@ -137,6 +138,7 @@ private fun parseOperation(value: JSONObject): EditOperation = when (val type = 
         value.float("amount"), value.optDouble("radius", 1.0).toFloat(), value.optDouble("masking", 0.0).toFloat()
     )
     "noise_reduction" -> NoiseReductionOperation(value.float("luminance"), value.float("color"))
+    "local_contrast" -> LocalContrastOperation(value.float("clarity"), value.float("texture"), value.float("dehaze"))
     "color_grading" -> ColorGradingOperation(
         value.float("shadows_hue"), value.float("shadows_amount"), value.float("midtones_hue"),
         value.float("midtones_amount"), value.float("highlights_hue"), value.float("highlights_amount"),
@@ -243,6 +245,8 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
     // Sharpening reads up to 49 upstream pixels per output pixel; chained copies would multiply that work.
     require(operations.count { it is SharpenOperation } <= 1) { "Edit recipe has more than one sharpen step" }
     require(operations.count { it is NoiseReductionOperation } <= 1) { "Edit recipe has more than one noise reduction" }
+    // Each reads the whole picture beneath it once more for its blurred maps.
+    require(operations.count { it is LocalContrastOperation } <= 1) { "Edit recipe has more than one local contrast step" }
     fun unit(value: Float, name: String) = require(value.isFinite() && value in -1f..1f) { "$name out of range" }
     operations.forEach { operation ->
         when (operation) {
@@ -260,6 +264,7 @@ internal fun requireSafeLimits(operations: List<EditOperation>) {
                 operation.luminance.isFinite() && operation.luminance in 0f..1f &&
                     operation.color.isFinite() && operation.color in 0f..1f
             ) { "Noise reduction out of range" }
+            is LocalContrastOperation -> listOf(operation.clarity, operation.texture, operation.dehaze).forEach { unit(it, "Local contrast") }
             is ColorGradingOperation -> with(operation) {
                 listOf(shadowsHue, midtonesHue, highlightsHue).forEach {
                     require(it.isFinite() && it in 0f..360f) { "Grading hue out of range" }

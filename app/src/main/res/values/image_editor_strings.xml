@@ -92,6 +92,9 @@
     <string name="image_editor_midtones">Midtones</string>
     <string name="image_editor_grading_balance">Balance</string>
     <string name="image_editor_grading_blend">Blend</string>
+    <string name="image_editor_clarity">Clarity</string>
+    <string name="image_editor_texture">Texture</string>
+    <string name="image_editor_dehaze">Dehaze</string>
     <string name="image_editor_auto">Auto</string>
     <string name="image_editor_histogram">Histogram</string>
     <string name="image_editor_highlights_clipped">Highlights clipped: %1$s</string>

@@ -33,6 +33,9 @@
     <string name="image_editor_midtones">中间调</string>
     <string name="image_editor_grading_balance">平衡</string>
     <string name="image_editor_grading_blend">混合</string>
+    <string name="image_editor_clarity">清晰度</string>
+    <string name="image_editor_texture">纹理</string>
+    <string name="image_editor_dehaze">去朦胧</string>
     <string name="image_editor_auto">自动</string>
     <string name="image_editor_histogram">直方图</string>
     <string name="image_editor_highlights_clipped">高光剪切：%1$s</string>

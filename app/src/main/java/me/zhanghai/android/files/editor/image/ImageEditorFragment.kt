@@ -480,8 +480,8 @@ class ImageEditorFragment : Fragment() {
                 Adjustment.WHITES, Adjustment.BLACKS, Adjustment.LEVELS
             ))
             Tool.EFFECTS -> showAdjustments(listOf(
-                Adjustment.VIGNETTE, Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER, Adjustment.GRAIN,
-                Adjustment.GRAIN_SIZE
+                Adjustment.CLARITY, Adjustment.TEXTURE, Adjustment.DEHAZE, Adjustment.VIGNETTE,
+                Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER, Adjustment.GRAIN, Adjustment.GRAIN_SIZE
             ))
             Tool.DETAIL -> showAdjustments(listOf(
                 Adjustment.SHARPEN, Adjustment.SHARPEN_RADIUS, Adjustment.SHARPEN_MASKING, Adjustment.NOISE_LUMINANCE,
@@ -1427,6 +1427,9 @@ class ImageEditorFragment : Fragment() {
         Adjustment.SHARPEN_MASKING -> (current<SharpenOperation>() ?: SharpenOperation(0f)).copy(masking = value)
         Adjustment.NOISE_LUMINANCE -> (current<NoiseReductionOperation>() ?: NoiseReductionOperation()).copy(luminance = value)
         Adjustment.NOISE_COLOR -> (current<NoiseReductionOperation>() ?: NoiseReductionOperation()).copy(color = value)
+        Adjustment.CLARITY -> (current<LocalContrastOperation>() ?: LocalContrastOperation()).copy(clarity = value)
+        Adjustment.TEXTURE -> (current<LocalContrastOperation>() ?: LocalContrastOperation()).copy(texture = value)
+        Adjustment.DEHAZE -> (current<LocalContrastOperation>() ?: LocalContrastOperation()).copy(dehaze = value)
         Adjustment.GRADING_AMOUNT, Adjustment.GRADING_HUE, Adjustment.GRADING_BALANCE, Adjustment.GRADING_BLEND ->
             gradingOperation(spec, value)
         Adjustment.HUE, Adjustment.LIGHTNESS -> hslOperation(spec, value)
@@ -1506,6 +1509,9 @@ class ImageEditorFragment : Fragment() {
         Adjustment.SHARPEN_MASKING -> current<SharpenOperation>()?.masking ?: spec.neutral
         Adjustment.NOISE_LUMINANCE -> current<NoiseReductionOperation>()?.luminance ?: 0f
         Adjustment.NOISE_COLOR -> current<NoiseReductionOperation>()?.color ?: 0f
+        Adjustment.CLARITY -> current<LocalContrastOperation>()?.clarity ?: 0f
+        Adjustment.TEXTURE -> current<LocalContrastOperation>()?.texture ?: 0f
+        Adjustment.DEHAZE -> current<LocalContrastOperation>()?.dehaze ?: 0f
         Adjustment.GRADING_AMOUNT, Adjustment.GRADING_HUE, Adjustment.GRADING_BALANCE, Adjustment.GRADING_BLEND ->
             gradingValue(current<ColorGradingOperation>(), spec)
         Adjustment.HUE -> current<HslOperation>()?.ranges?.get(hslRange)?.hueDegrees ?: 0f
@@ -1549,7 +1555,8 @@ class ImageEditorFragment : Fragment() {
         Adjustment.GRADING_HUE -> String.format("%.0f°", value)
         Adjustment.GRADING_BALANCE -> signedValue(value * 100f, 0)
         Adjustment.GRAIN_SIZE, Adjustment.SHARPEN_RADIUS -> String.format("%.1f", value)
-        Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS, Adjustment.VIGNETTE ->
+        Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS, Adjustment.VIGNETTE,
+        Adjustment.CLARITY, Adjustment.TEXTURE, Adjustment.DEHAZE ->
             signedValue(value * 100f, 0)
         // Every slider moves one shown unit per step: exposure in hundredths of a stop, the others in whole points.
         Adjustment.EXPOSURE -> signedValue(value - adjustment.neutral, 2)
@@ -1853,6 +1860,9 @@ private enum class Adjustment(val label: Int, val minimum: Float, val maximum: F
     SHARPEN_RADIUS(R.string.image_editor_sharpen_radius, 1f, 3f, .1f, 1f),
     SHARPEN_MASKING(R.string.image_editor_sharpen_masking, 0f, 1f, .01f, 0f),
     NOISE_LUMINANCE(R.string.image_editor_noise_luminance, 0f, 1f, .01f, 0f),
+    CLARITY(R.string.image_editor_clarity, -1f, 1f, .01f, 0f),
+    TEXTURE(R.string.image_editor_texture, -1f, 1f, .01f, 0f),
+    DEHAZE(R.string.image_editor_dehaze, -1f, 1f, .01f, 0f),
     NOISE_COLOR(R.string.image_editor_noise_color, 0f, 1f, .01f, 0f),
     GRADING_AMOUNT(R.string.image_editor_strength, 0f, 1f, .01f, 0f),
     GRADING_HUE(R.string.image_editor_hue, 0f, 360f, 1f, 0f),

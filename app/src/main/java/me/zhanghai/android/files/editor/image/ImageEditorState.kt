@@ -206,6 +206,7 @@ internal fun EditOperation.isNeutral(): Boolean = when (this) {
     is SharpenOperation -> amount == 0f
     is NoiseReductionOperation -> isIdentity
     is ColorGradingOperation -> isIdentity
+    is LocalContrastOperation -> isIdentity
     is LocalAdjustmentOperation -> false
     is HealOperation -> strokes.isEmpty()
     is RotateOperation -> quarterTurns % 4 == 0 && angleDegrees == 0f
