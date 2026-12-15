@@ -102,6 +102,12 @@
     <string name="image_editor_texture">Struktur</string>
     <string name="image_editor_dehaze">Dunst entfernen</string>
     <string name="image_editor_whole_picture">Ganzes Bild</string>
+    <string name="image_editor_layer_opacity">Deckkraft</string>
+    <string name="image_editor_layer_hide">Ausblenden</string>
+    <string name="image_editor_layer_show">Einblenden</string>
+    <string name="image_editor_layer_hidden">Ausgeblendet</string>
+    <string name="image_editor_layer_up">Nach oben</string>
+    <string name="image_editor_layer_down">Nach unten</string>
     <string name="image_editor_auto">Auto</string>
     <string name="image_editor_histogram">Histogramm</string>
     <string name="image_editor_highlights_clipped">Lichter abgeschnitten: %1$s</string>

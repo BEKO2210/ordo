@@ -43,6 +43,12 @@
     <string name="image_editor_texture">纹理</string>
     <string name="image_editor_dehaze">去朦胧</string>
     <string name="image_editor_whole_picture">整张图片</string>
+    <string name="image_editor_layer_opacity">不透明度</string>
+    <string name="image_editor_layer_hide">隐藏</string>
+    <string name="image_editor_layer_show">显示</string>
+    <string name="image_editor_layer_hidden">已隐藏</string>
+    <string name="image_editor_layer_up">上移</string>
+    <string name="image_editor_layer_down">下移</string>
     <string name="image_editor_auto">自动</string>
     <string name="image_editor_histogram">直方图</string>
     <string name="image_editor_highlights_clipped">高光剪切：%1$s</string>

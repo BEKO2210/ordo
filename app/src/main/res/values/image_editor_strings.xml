@@ -102,6 +102,12 @@
     <string name="image_editor_texture">Texture</string>
     <string name="image_editor_dehaze">Dehaze</string>
     <string name="image_editor_whole_picture">Whole picture</string>
+    <string name="image_editor_layer_opacity">Opacity</string>
+    <string name="image_editor_layer_hide">Hide</string>
+    <string name="image_editor_layer_show">Show</string>
+    <string name="image_editor_layer_hidden">Hidden</string>
+    <string name="image_editor_layer_up">Move up</string>
+    <string name="image_editor_layer_down">Move down</string>
     <string name="image_editor_auto">Auto</string>
     <string name="image_editor_histogram">Histogram</string>
     <string name="image_editor_highlights_clipped">Highlights clipped: %1$s</string>

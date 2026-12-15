@@ -576,6 +576,11 @@ class ImageEditorFragment : Fragment() {
             pinList.addView(localPinButton(
                 displayIndex + 1, kind, operation.mask, indexed.index == selectedLocalIndex
             ).apply {
+                // A hidden layer stays in the row, faded, and says so.
+                if (!operation.visible) {
+                    alpha = .5f
+                    stateDescription = getString(R.string.image_editor_layer_hidden)
+                }
                 setOnClickListener {
                     selectedLocalIndex = indexed.index
                     showLocalControls()
@@ -592,7 +597,8 @@ class ImageEditorFragment : Fragment() {
             listOf(
                 Triple(MENU_LINEAR, R.string.image_editor_linear_gradient, R.drawable.image_editor_gradient_icon_24dp),
                 Triple(MENU_RADIAL, R.string.image_editor_radial_gradient, R.drawable.image_editor_radial_icon_24dp),
-                Triple(MENU_BRUSH, R.string.image_editor_brush, R.drawable.image_editor_brush_icon_24dp)
+                Triple(MENU_BRUSH, R.string.image_editor_brush, R.drawable.image_editor_brush_icon_24dp),
+                Triple(MENU_WHOLE, R.string.image_editor_whole_picture, R.drawable.image_editor_whole_picture_icon_24dp)
             ).forEach { (kind, label, icon) ->
                 contextRow.addView(maskTypeButton(kind, label, icon), LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
@@ -616,7 +622,7 @@ class ImageEditorFragment : Fragment() {
         val local = currentLocal()
         if (local != null) {
             contextRow.addView(contextDivider())
-            contextRow.addView(maskVisibilityButton())
+            if (local.mask !is WholePictureMask) contextRow.addView(maskVisibilityButton())
             if (local.mask is BrushMask) contextRow.addView(brushModeButtons())
             contextRow.addView(iconButton(
                 R.drawable.image_editor_more_vert_icon_24dp,
@@ -655,6 +661,7 @@ class ImageEditorFragment : Fragment() {
         ).toMutableList()
         if (local.mask is BrushMask) adjustmentChoices += listOf(Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS)
         if (local.mask is RadialGradientMask) adjustmentChoices += Adjustment.GRADIENT_FEATHER
+        adjustmentChoices += Adjustment.OPACITY
         val adjustmentRow = ChipGroup(requireContext()).apply {
             isSingleLine = !isSidePanel
             isSingleSelection = true
@@ -744,9 +751,13 @@ class ImageEditorFragment : Fragment() {
                 .setIcon(R.drawable.image_editor_radial_icon_24dp)
             menu.add(0, MENU_BRUSH, 2, R.string.image_editor_brush)
                 .setIcon(R.drawable.image_editor_brush_icon_24dp)
+            menu.add(0, MENU_WHOLE, 3, R.string.image_editor_whole_picture)
+                .setIcon(R.drawable.image_editor_whole_picture_icon_24dp)
             setForceShowIcon(true)
             setOnMenuItemClickListener { item ->
-                if (item.itemId !in MENU_LINEAR..MENU_BRUSH) return@setOnMenuItemClickListener false
+                if (item.itemId !in MENU_LINEAR..MENU_BRUSH && item.itemId != MENU_WHOLE) {
+                    return@setOnMenuItemClickListener false
+                }
                 addLocal(item.itemId)
                 true
             }
@@ -758,6 +769,7 @@ class ImageEditorFragment : Fragment() {
         val mask = when (kind) {
             MENU_LINEAR -> LinearGradientMask(MaskPoint(.25f, .5f), MaskPoint(.75f, .5f))
             MENU_RADIAL -> RadialGradientMask(MaskPoint(.5f, .5f), .35f, .35f, feather = .5f)
+            MENU_WHOLE -> WholePictureMask
             else -> BrushMask()
         }
         selectedLocalIndex = model.addLocal(LocalAdjustmentOperation(mask, listOf(ExposureOperation(0f))))
@@ -802,7 +814,15 @@ class ImageEditorFragment : Fragment() {
                     .setIcon(R.drawable.image_editor_invert_icon_24dp)
                 is BrushMask, WholePictureMask -> Unit
             }
-            menu.add(0, MENU_DELETE, 1, R.string.image_editor_delete_local)
+            val layers = model.uiState.value.recipe.operations.indices
+                .filter { model.uiState.value.recipe.operations[it] is LocalAdjustmentOperation }
+            menu.add(0, MENU_LAYER_VISIBLE, 1, if (local.visible) R.string.image_editor_layer_hide else R.string.image_editor_layer_show)
+                .setIcon(if (local.visible) R.drawable.image_editor_visibility_off_icon_24dp else R.drawable.image_editor_visibility_icon_24dp)
+            menu.add(0, MENU_LAYER_UP, 2, R.string.image_editor_layer_up)
+                .setIcon(R.drawable.image_editor_layer_up_icon_24dp).isEnabled = index != layers.last()
+            menu.add(0, MENU_LAYER_DOWN, 3, R.string.image_editor_layer_down)
+                .setIcon(R.drawable.image_editor_layer_down_icon_24dp).isEnabled = index != layers.first()
+            menu.add(0, MENU_DELETE, 4, R.string.image_editor_delete_local)
                 .setIcon(R.drawable.delete_icon_control_normal_24dp)
             setForceShowIcon(true)
             setOnMenuItemClickListener { item ->
@@ -814,6 +834,16 @@ class ImageEditorFragment : Fragment() {
                             is BrushMask, WholePictureMask -> return@setOnMenuItemClickListener false
                         }
                         model.updateLocal(index, local.copy(mask = mask))
+                        true
+                    }
+                    MENU_LAYER_VISIBLE -> {
+                        model.updateLocal(index, local.copy(visible = !local.visible))
+                        showLocalControls()
+                        true
+                    }
+                    MENU_LAYER_UP, MENU_LAYER_DOWN -> {
+                        selectedLocalIndex = model.moveLocal(index, if (item.itemId == MENU_LAYER_UP) 1 else -1)
+                        showLocalControls()
                         true
                     }
                     MENU_DELETE -> {
@@ -1465,6 +1495,10 @@ class ImageEditorFragment : Fragment() {
             return
         }
         val local = currentLocal() ?: return
+        if (spec == Adjustment.OPACITY) {
+            updateCurrentLocal(local.copy(opacity = value), final)
+            return
+        }
         if (spec == Adjustment.GRADIENT_FEATHER) {
             val radial = local.mask as? RadialGradientMask ?: return
             updateCurrentLocal(local.copy(mask = radial.copy(feather = value)), final)
@@ -1522,7 +1556,7 @@ class ImageEditorFragment : Fragment() {
         Adjustment.GRADING_AMOUNT, Adjustment.GRADING_HUE, Adjustment.GRADING_BALANCE, Adjustment.GRADING_BLEND ->
             gradingOperation(spec, value)
         Adjustment.HUE, Adjustment.LIGHTNESS -> hslOperation(spec, value)
-        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER ->
+        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER, Adjustment.OPACITY ->
             error("Mask settings are local")
     }
 
@@ -1571,6 +1605,7 @@ class ImageEditorFragment : Fragment() {
                 Adjustment.BRUSH_SIZE -> localBrushSize
                 Adjustment.BRUSH_SOFTNESS -> localBrushSoftness
                 Adjustment.GRADIENT_FEATHER -> (currentLocal()?.mask as? RadialGradientMask)?.feather ?: .5f
+                Adjustment.OPACITY -> currentLocal()?.opacity ?: 1f
                 else -> spec.neutral
             }
         }
@@ -1608,6 +1643,7 @@ class ImageEditorFragment : Fragment() {
         Adjustment.BRUSH_SIZE -> localBrushSize
         Adjustment.BRUSH_SOFTNESS -> localBrushSoftness
         Adjustment.GRADIENT_FEATHER -> .5f
+        Adjustment.OPACITY -> 1f
         }
     }
 
@@ -1637,7 +1673,7 @@ class ImageEditorFragment : Fragment() {
         Adjustment.STRAIGHTEN -> signedValue(value, 1) + "°"
         Adjustment.HUE -> signedValue(value, 0) + "°"
         Adjustment.LUT_STRENGTH, Adjustment.GRAIN, Adjustment.SHARPEN,
-        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER,
+        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER, Adjustment.OPACITY,
         Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER, Adjustment.SHARPEN_MASKING,
         Adjustment.NOISE_LUMINANCE, Adjustment.NOISE_COLOR, Adjustment.GRADING_AMOUNT,
         Adjustment.GRADING_BLEND -> percentValue(value * 100f)
@@ -1918,6 +1954,10 @@ class ImageEditorFragment : Fragment() {
         private const val MENU_BRUSH = 3
         private const val MENU_INVERT = 4
         private const val MENU_DELETE = 5
+        private const val MENU_WHOLE = 8
+        private const val MENU_LAYER_VISIBLE = 9
+        private const val MENU_LAYER_UP = 10
+        private const val MENU_LAYER_DOWN = 11
         fun newInstance(path: String) = ImageEditorFragment().apply { arguments = Bundle().apply { putString(ARG_PATH, path) } }
     }
 }
@@ -1963,7 +2003,8 @@ private enum class Adjustment(val label: Int, val minimum: Float, val maximum: F
     GRADING_BLEND(R.string.image_editor_grading_blend, 0f, 1f, .01f, .5f),
     BRUSH_SIZE(R.string.image_editor_brush_size, .01f, .5f, .01f, .15f),
     BRUSH_SOFTNESS(R.string.image_editor_softness, 0f, 1f, .01f, .5f),
-    GRADIENT_FEATHER(R.string.image_editor_softness, 0f, 1f, .01f, .5f)
+    GRADIENT_FEATHER(R.string.image_editor_softness, 0f, 1f, .01f, .5f),
+    OPACITY(R.string.image_editor_layer_opacity, 0f, 1f, .01f, 1f)
 }
 
 private val HSL_COLORS = IntArray(8) { index ->
