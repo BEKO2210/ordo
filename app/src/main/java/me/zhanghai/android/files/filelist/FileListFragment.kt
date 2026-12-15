@@ -1929,9 +1929,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                             OpenFileAsDialogActivity::class.createIntent()
                                 .putArgs(OpenFileAsDialogFragment.Args(path))
                         )
+                        // The system chooser shows only the first two extra entries (MAX_EXTRA_INITIAL_INTENTS):
+                        // for a text file Ordo's editor takes Edit's place (Edit's own chooser offered the editor too).
                         if (mimeType.isTextEditorType()) {
-                            initialIntents += Intent(it)
-                                .setClass(requireContext(), TextEditorInternalActivity::class.java)
+                            initialIntents[0] =
+                                Intent(it).setClass(requireContext(), TextEditorInternalActivity::class.java)
                         }
                         it.withChooser(*initialIntents.toTypedArray())
                             .withoutExportedTextEditor(requireContext())
