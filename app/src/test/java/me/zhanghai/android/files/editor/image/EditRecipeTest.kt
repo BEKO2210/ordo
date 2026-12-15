@@ -75,7 +75,7 @@ class EditRecipeTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun futureRecipeVersionIsRejected() {
-        EditRecipe.parse("""{"version":2,"operations":[]}""")
+        EditRecipe.parse("""{"version":3,"operations":[]}""")
     }
 
     @Test

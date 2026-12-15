@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.database.Cursor
 import android.graphics.Color
+import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.RectF
 import android.net.Uri
@@ -57,6 +58,9 @@ import com.google.android.material.snackbar.Snackbar
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.databinding.ImageEditorFragmentBinding
+import me.zhanghai.android.files.editor.image.ai.ImageAiModel
+import me.zhanghai.android.files.editor.image.ai.ImageAiModels
+import me.zhanghai.android.files.editor.image.ai.withImageAiModel
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
@@ -73,11 +77,13 @@ class ImageEditorFragment : Fragment() {
     private lateinit var cropOverlay: CropOverlayView
     private lateinit var localOverlay: LocalMaskOverlayView
     private lateinit var clippingOverlay: ClippingOverlayView
+    private lateinit var cutoutOverlay: ClippingOverlayView
     private lateinit var histogramView: HistogramView
     private var clippingVisible = false
     private var tool = Tool.LIGHT
     private var adjustment = Adjustment.EXPOSURE
     private var hslRange = 0
+    private var gradingBand = 0
     private var curveChannel = 0
     private var exportDialog: Dialog? = null
     private var showingOriginal = false
@@ -89,6 +95,9 @@ class ImageEditorFragment : Fragment() {
     private var localBrushErase = false
     private var localMaskVisible = true
     private var healBrushSize = .08f
+    private var aiMode = AiMode.TAP
+    private var aiBestQuality = false
+    private var aiSaveButton: View? = null
     private val openLut = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data ?: return@registerForActivityResult
         val name = displayName(uri) ?: return@registerForActivityResult showToast(R.string.image_editor_lut_import_error)
@@ -161,6 +170,33 @@ class ImageEditorFragment : Fragment() {
         applySystemBarInsets()
         clippingOverlay = ClippingOverlayView(requireContext()).apply { visibility = View.GONE }
         binding.previewContainer.addView(clippingOverlay, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        cutoutOverlay = ClippingOverlayView(requireContext()).apply {
+            visibility = View.GONE
+            contentDescription = getString(R.string.image_editor_ai_tap_hint)
+            var down = PointF()
+            setOnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> down = PointF(event.x, event.y)
+                    MotionEvent.ACTION_UP -> {
+                        val bounds = imageBounds
+                        // A tap, not a drag, on the picture itself.
+                        if (aiMode == AiMode.TAP && !bounds.isEmpty && bounds.contains(event.x, event.y) &&
+                            kotlin.math.hypot(event.x - down.x, event.y - down.y) < dp(16)) {
+                            val x = (event.x - bounds.left) / bounds.width()
+                            val y = (event.y - bounds.top) / bounds.height()
+                            view.performClick()
+                            withImageAiModel(ImageAiModel.MOBILE_SAM, R.string.image_editor_ai_tap) {
+                                model.cutoutTap(x, y)
+                            }
+                        }
+                    }
+                }
+                aiMode == AiMode.TAP
+            }
+        }
+        binding.previewContainer.addView(cutoutOverlay, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ))
         cropOverlay = CropOverlayView(requireContext()).apply { visibility = View.GONE }
@@ -460,6 +496,8 @@ class ImageEditorFragment : Fragment() {
 
     private fun showTool(selected: Tool) {
         tool = selected
+        // A cut-out belongs to its tool; leaving it frees the model.
+        if (selected != Tool.AI) model.clearCutout()
         // Pinch-zoom exists in Local and Heal only; every other tool shows the whole picture again.
         if (selected != Tool.LOCAL && selected != Tool.HEAL) {
             binding.preview.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
@@ -472,26 +510,220 @@ class ImageEditorFragment : Fragment() {
         model.setCropping(selected == Tool.CROP)
         model.setLookPreviewsActive(selected == Tool.LOOKS)
         cropOverlay.isVisible = selected == Tool.CROP && model.uiState.value.preview != null
-        localOverlay.isVisible = (selected == Tool.LOCAL || selected == Tool.HEAL) &&
-            model.uiState.value.preview != null
+        localOverlay.isVisible = brushOverlayActive && model.uiState.value.preview != null
         updateClippingVisibility()
         binding.specialControl.removeAllViews()
-        binding.specialControl.isVisible = selected == Tool.CURVES || selected == Tool.HSL ||
-            selected == Tool.CROP || selected == Tool.LOOKS || selected == Tool.LOCAL
+        binding.specialControl.isVisible = selected == Tool.CURVES || selected == Tool.HSL || selected == Tool.GRADING ||
+            selected == Tool.CROP || selected == Tool.LOOKS || selected == Tool.LOCAL || selected == Tool.AI
         when (selected) {
             Tool.CROP -> showCropControls()
             Tool.LIGHT -> showAdjustments(listOf(
                 Adjustment.EXPOSURE, Adjustment.CONTRAST, Adjustment.HIGHLIGHTS, Adjustment.SHADOWS,
                 Adjustment.WHITES, Adjustment.BLACKS, Adjustment.LEVELS
             ))
-            Tool.EFFECTS -> showAdjustments(listOf(Adjustment.VIGNETTE, Adjustment.GRAIN, Adjustment.SHARPEN))
+            Tool.EFFECTS -> showAdjustments(listOf(
+                Adjustment.CLARITY, Adjustment.TEXTURE, Adjustment.DEHAZE, Adjustment.VIGNETTE,
+                Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER, Adjustment.GRAIN, Adjustment.GRAIN_SIZE
+            ))
+            Tool.DETAIL -> showAdjustments(listOf(
+                Adjustment.SHARPEN, Adjustment.SHARPEN_RADIUS, Adjustment.SHARPEN_MASKING, Adjustment.NOISE_LUMINANCE,
+                Adjustment.NOISE_COLOR
+            ))
             Tool.COLOR -> showAdjustments(listOf(Adjustment.TEMPERATURE, Adjustment.TINT, Adjustment.SATURATION, Adjustment.VIBRANCE))
             Tool.HEAL -> showHealControls()
             Tool.LOCAL -> showLocalControls()
             Tool.CURVES -> showCurves()
             Tool.HSL -> showHsl()
+            Tool.GRADING -> showGrading()
             Tool.LOOKS -> showLooks()
+            Tool.AI -> showAiControls()
         }
+        updateCutoutVisibility()
+    }
+
+    private val brushOverlayActive
+        get() = tool == Tool.LOCAL || tool == Tool.HEAL || (tool == Tool.AI && aiMode == AiMode.ERASE)
+
+    private fun updateCutoutVisibility() {
+        cutoutOverlay.isVisible = tool == Tool.AI && (aiMode == AiMode.TAP || aiMode == AiMode.SUBJECT) &&
+            !showingOriginal && model.uiState.value.preview != null
+    }
+
+    /**
+     * The AI tool: cut-out by tap or of the main subject, object eraser and upscaling. Each writes a new file next to
+     * the original (see [ImageEditorViewModel.saveCutout]); models are downloaded on first use.
+     */
+    private fun showAiControls() {
+        binding.choiceRow.removeAllViews()
+        binding.specialControl.removeAllViews()
+        binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        binding.rulerRow.isVisible = false
+        binding.valueText.isVisible = false
+        aiSaveButton = null
+        val context = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            // Loading the runtime and reading the model folder stay off the main thread.
+            val (supported, ramBytes, downloaded) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                Triple(ImageAiModels.is64Bit, ImageAiModels.ramBytes(context), ImageAiModels.downloadedBytes(context))
+            }
+            if (tool != Tool.AI) return@launch
+            buildAiControls(supported, ramBytes, downloaded)
+        }
+    }
+
+    private fun buildAiControls(supported: Boolean, ramBytes: Long, downloaded: Long) {
+        binding.specialControl.removeAllViews()
+        val panel = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(4), dp(16), dp(4))
+        }
+        binding.specialControl.addView(panel, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        fun hint(text: Int) = panel.addView(TextView(requireContext()).apply {
+            setText(text)
+            setTextColor(themedColor(com.google.android.material.R.attr.colorOnSurfaceVariant, android.R.attr.textColorSecondary))
+            setPadding(0, dp(4), 0, dp(4))
+        })
+        if (!supported) {
+            hint(R.string.image_editor_ai_unsupported)
+            return
+        }
+        choicesText(AiMode.entries.map { getString(it.label) }, aiMode.ordinal) { index ->
+            aiMode = AiMode.entries[index]
+            model.clearCutout()
+            showAiControls()
+            if (aiMode == AiMode.SUBJECT) findSubject(ramBytes)
+        }
+        val buttons = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        fun button(label: Int, filled: Boolean = false, onClick: () -> Unit) = MaterialButton(
+            requireContext(), null,
+            if (filled) com.google.android.material.R.attr.materialButtonStyle
+            else com.google.android.material.R.attr.materialButtonOutlinedStyle
+        ).apply {
+            setText(label)
+            isAllCaps = false
+            setOnClickListener { onClick() }
+            buttons.addView(this, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) })
+        }
+        when (aiMode) {
+            AiMode.TAP, AiMode.SUBJECT -> {
+                if (aiMode == AiMode.TAP) {
+                    hint(R.string.image_editor_ai_tap_hint)
+                } else {
+                    hint(R.string.image_editor_ai_subject_hint)
+                    if (ImageAiModel.autoCutout(ramBytes, true) != ImageAiModel.BIREFNET_LITE) {
+                        hint(R.string.image_editor_ai_subject_small)
+                    }
+                }
+                aiSaveButton = button(R.string.image_editor_ai_save_cutout, filled = true) { model.saveCutout() }
+                    .apply { isEnabled = model.hasCutout }
+                button(R.string.image_editor_ai_clear) { model.clearCutout() }
+            }
+            AiMode.ERASE -> {
+                hint(R.string.image_editor_ai_erase_hint)
+                showAiBrush()
+                button(R.string.image_editor_ai_erase_run, filled = true) {
+                    val eraser = if (aiBestQuality) ImageAiModel.LAMA else ImageAiModel.MI_GAN
+                    if (model.eraseStrokes.strokes.isNotEmpty()) {
+                        withImageAiModel(eraser, R.string.image_editor_ai_erase) { model.erase(eraser) }
+                    }
+                }
+                button(R.string.image_editor_ai_clear) {
+                    model.eraseStrokes = BrushMask()
+                    localOverlay.mask = model.eraseStrokes
+                }
+                if (ImageAiModel.LAMA.fits(ramBytes, true)) {
+                    buttons.addView(com.google.android.material.materialswitch.MaterialSwitch(requireContext()).apply {
+                        setText(R.string.image_editor_ai_quality)
+                        isChecked = aiBestQuality
+                        setOnCheckedChangeListener { _, checked -> aiBestQuality = checked }
+                    })
+                } else {
+                    aiBestQuality = false
+                    hint(R.string.image_editor_ai_quality_needs_ram)
+                }
+            }
+            AiMode.UPSCALE -> {
+                hint(R.string.image_editor_ai_upscale_hint)
+                button(R.string.image_editor_ai_upscale_run, filled = true) {
+                    withImageAiModel(ImageAiModel.REAL_ESRGAN, R.string.image_editor_ai_upscale) { model.upscale() }
+                }
+            }
+        }
+        panel.addView(HorizontalScrollView(requireContext()).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(buttons)
+        })
+        if (downloaded > 0) {
+            panel.addView(MaterialButton(requireContext(), null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+                text = getString(R.string.image_editor_ai_remove_models,
+                    android.text.format.Formatter.formatShortFileSize(requireContext(), downloaded))
+                isAllCaps = false
+                setOnClickListener { confirmRemoveAiModels(downloaded) }
+            })
+        }
+        localOverlay.isVisible = brushOverlayActive && model.uiState.value.preview != null
+        updateCutoutVisibility()
+    }
+
+    private fun findSubject(ramBytes: Long) {
+        val auto = ImageAiModel.autoCutout(ramBytes, true)
+        withImageAiModel(auto, R.string.image_editor_ai_subject) { model.cutoutAuto(auto) }
+    }
+
+    /** The eraser paints like Heal: same brush, same size ruler, but the strokes stay out of the recipe. */
+    private fun showAiBrush() {
+        binding.rulerRow.isVisible = true
+        binding.valueText.isVisible = true
+        adjustment = Adjustment.BRUSH_SIZE
+        binding.ruler.minimum = .01f
+        binding.ruler.maximum = MAX_HEAL_SIZE
+        binding.ruler.step = .01f
+        binding.ruler.neutral = healBrushSize
+        binding.ruler.valueLabel = { formatValue(it) }
+        binding.ruler.contentDescription = getString(R.string.image_editor_brush_size)
+        binding.ruler.isEnabled = true
+        binding.valueText.alpha = 1f
+        binding.ruler.value = healBrushSize
+        binding.ruler.onValueChanged = { value, _ ->
+            healBrushSize = value.coerceIn(.01f, MAX_HEAL_SIZE)
+            localOverlay.brushSize = healBrushSize
+            updateValueText()
+        }
+        localOverlay.mask = model.eraseStrokes
+        localOverlay.showMask = true
+        localOverlay.brushSize = healBrushSize
+        localOverlay.brushSoftness = .5f
+        localOverlay.brushErase = false
+        localOverlay.maximumBrushStrokes = MAX_HEAL_STROKES
+        localOverlay.onBrushStrokeLimitReached = { showToast(R.string.image_editor_heal_limit_reached) }
+        localOverlay.brushPointBudget = MAX_BRUSH_POINTS_TOTAL
+        localOverlay.contentDescription = getString(R.string.image_editor_ai_erase_hint)
+        localOverlay.onMaskChanged = { mask, _ -> model.eraseStrokes = mask as BrushMask }
+        updateValueText()
+    }
+
+    private fun confirmRemoveAiModels(bytes: Long) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.ai_remove_title)
+            .setMessage(getString(R.string.ai_remove_text, android.text.format.Formatter.formatShortFileSize(requireContext(), bytes)))
+            .setNegativeButton(R.string.image_editor_cancel, null)
+            .setPositiveButton(R.string.ai_remove_confirm) { _, _ ->
+                model.clearCutout()
+                val context = requireContext().applicationContext
+                viewLifecycleOwner.lifecycleScope.launch {
+                    ImageAiModels.removeAll(context)
+                    showToast(R.string.ai_removed)
+                    if (tool == Tool.AI) showAiControls()
+                }
+            }
+            .show()
     }
 
     private fun showHealControls() {
@@ -573,6 +805,11 @@ class ImageEditorFragment : Fragment() {
             pinList.addView(localPinButton(
                 displayIndex + 1, kind, operation.mask, indexed.index == selectedLocalIndex
             ).apply {
+                // A hidden layer stays in the row, faded, and says so.
+                if (!operation.visible) {
+                    alpha = .5f
+                    stateDescription = getString(R.string.image_editor_layer_hidden)
+                }
                 setOnClickListener {
                     selectedLocalIndex = indexed.index
                     showLocalControls()
@@ -589,7 +826,8 @@ class ImageEditorFragment : Fragment() {
             listOf(
                 Triple(MENU_LINEAR, R.string.image_editor_linear_gradient, R.drawable.image_editor_gradient_icon_24dp),
                 Triple(MENU_RADIAL, R.string.image_editor_radial_gradient, R.drawable.image_editor_radial_icon_24dp),
-                Triple(MENU_BRUSH, R.string.image_editor_brush, R.drawable.image_editor_brush_icon_24dp)
+                Triple(MENU_BRUSH, R.string.image_editor_brush, R.drawable.image_editor_brush_icon_24dp),
+                Triple(MENU_WHOLE, R.string.image_editor_whole_picture, R.drawable.image_editor_whole_picture_icon_24dp)
             ).forEach { (kind, label, icon) ->
                 contextRow.addView(maskTypeButton(kind, label, icon), LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
@@ -613,7 +851,7 @@ class ImageEditorFragment : Fragment() {
         val local = currentLocal()
         if (local != null) {
             contextRow.addView(contextDivider())
-            contextRow.addView(maskVisibilityButton())
+            if (local.mask !is WholePictureMask) contextRow.addView(maskVisibilityButton())
             if (local.mask is BrushMask) contextRow.addView(brushModeButtons())
             contextRow.addView(iconButton(
                 R.drawable.image_editor_more_vert_icon_24dp,
@@ -652,6 +890,7 @@ class ImageEditorFragment : Fragment() {
         ).toMutableList()
         if (local.mask is BrushMask) adjustmentChoices += listOf(Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS)
         if (local.mask is RadialGradientMask) adjustmentChoices += Adjustment.GRADIENT_FEATHER
+        adjustmentChoices += Adjustment.OPACITY
         val adjustmentRow = ChipGroup(requireContext()).apply {
             isSingleLine = !isSidePanel
             isSingleSelection = true
@@ -679,12 +918,14 @@ class ImageEditorFragment : Fragment() {
         is LinearGradientMask -> R.string.image_editor_linear_gradient
         is RadialGradientMask -> R.string.image_editor_radial_gradient
         is BrushMask -> R.string.image_editor_brush
+        WholePictureMask -> R.string.image_editor_whole_picture
     }
 
     private fun localMaskIcon(mask: Mask): Int = when (mask) {
         is LinearGradientMask -> R.drawable.image_editor_gradient_icon_24dp
         is RadialGradientMask -> R.drawable.image_editor_radial_icon_24dp
         is BrushMask -> R.drawable.image_editor_brush_icon_24dp
+        WholePictureMask -> R.drawable.image_editor_whole_picture_icon_24dp
     }
 
     private fun localPinButton(number: Int, kind: Int, mask: Mask, selected: Boolean) =
@@ -739,9 +980,13 @@ class ImageEditorFragment : Fragment() {
                 .setIcon(R.drawable.image_editor_radial_icon_24dp)
             menu.add(0, MENU_BRUSH, 2, R.string.image_editor_brush)
                 .setIcon(R.drawable.image_editor_brush_icon_24dp)
+            menu.add(0, MENU_WHOLE, 3, R.string.image_editor_whole_picture)
+                .setIcon(R.drawable.image_editor_whole_picture_icon_24dp)
             setForceShowIcon(true)
             setOnMenuItemClickListener { item ->
-                if (item.itemId !in MENU_LINEAR..MENU_BRUSH) return@setOnMenuItemClickListener false
+                if (item.itemId !in MENU_LINEAR..MENU_BRUSH && item.itemId != MENU_WHOLE) {
+                    return@setOnMenuItemClickListener false
+                }
                 addLocal(item.itemId)
                 true
             }
@@ -753,6 +998,7 @@ class ImageEditorFragment : Fragment() {
         val mask = when (kind) {
             MENU_LINEAR -> LinearGradientMask(MaskPoint(.25f, .5f), MaskPoint(.75f, .5f))
             MENU_RADIAL -> RadialGradientMask(MaskPoint(.5f, .5f), .35f, .35f, feather = .5f)
+            MENU_WHOLE -> WholePictureMask
             else -> BrushMask()
         }
         selectedLocalIndex = model.addLocal(LocalAdjustmentOperation(mask, listOf(ExposureOperation(0f))))
@@ -795,9 +1041,17 @@ class ImageEditorFragment : Fragment() {
                 is RadialGradientMask -> menu.add(0, MENU_INVERT, 0, R.string.image_editor_invert)
                     .setCheckable(true).setChecked(mask.invert)
                     .setIcon(R.drawable.image_editor_invert_icon_24dp)
-                is BrushMask -> Unit
+                is BrushMask, WholePictureMask -> Unit
             }
-            menu.add(0, MENU_DELETE, 1, R.string.image_editor_delete_local)
+            val layers = model.uiState.value.recipe.operations.indices
+                .filter { model.uiState.value.recipe.operations[it] is LocalAdjustmentOperation }
+            menu.add(0, MENU_LAYER_VISIBLE, 1, if (local.visible) R.string.image_editor_layer_hide else R.string.image_editor_layer_show)
+                .setIcon(if (local.visible) R.drawable.image_editor_visibility_off_icon_24dp else R.drawable.image_editor_visibility_icon_24dp)
+            menu.add(0, MENU_LAYER_UP, 2, R.string.image_editor_layer_up)
+                .setIcon(R.drawable.image_editor_layer_up_icon_24dp).isEnabled = index != layers.last()
+            menu.add(0, MENU_LAYER_DOWN, 3, R.string.image_editor_layer_down)
+                .setIcon(R.drawable.image_editor_layer_down_icon_24dp).isEnabled = index != layers.first()
+            menu.add(0, MENU_DELETE, 4, R.string.image_editor_delete_local)
                 .setIcon(R.drawable.delete_icon_control_normal_24dp)
             setForceShowIcon(true)
             setOnMenuItemClickListener { item ->
@@ -806,9 +1060,19 @@ class ImageEditorFragment : Fragment() {
                         val mask = when (val currentMask = local.mask) {
                             is LinearGradientMask -> currentMask.copy(invert = !currentMask.invert)
                             is RadialGradientMask -> currentMask.copy(invert = !currentMask.invert)
-                            is BrushMask -> return@setOnMenuItemClickListener false
+                            is BrushMask, WholePictureMask -> return@setOnMenuItemClickListener false
                         }
                         model.updateLocal(index, local.copy(mask = mask))
+                        true
+                    }
+                    MENU_LAYER_VISIBLE -> {
+                        model.updateLocal(index, local.copy(visible = !local.visible))
+                        showLocalControls()
+                        true
+                    }
+                    MENU_LAYER_UP, MENU_LAYER_DOWN -> {
+                        selectedLocalIndex = model.moveLocal(index, if (item.itemId == MENU_LAYER_UP) 1 else -1)
+                        showLocalControls()
                         true
                     }
                     MENU_DELETE -> {
@@ -984,6 +1248,8 @@ class ImageEditorFragment : Fragment() {
             looks.forEach {
                 add("${it.lutId}:${it.title}:${System.identityHashCode(it.bitmap)}:${it.lutId == selectedLutId}")
             }
+            add("save:${model.canSaveLook()}")
+            state.savedLooks.forEach { add("${it.look.id}:${it.look.name}:${System.identityHashCode(it.bitmap)}") }
         }
         if (signature == renderedLookSignature && binding.specialControl.childCount > 0) return
         renderedLookSignature = signature
@@ -1028,6 +1294,39 @@ class ImageEditorFragment : Fragment() {
             }
             configureRuler()
         }
+        // Own Looks come first, behind the tile that saves one; a long press renames or deletes them.
+        addTile(
+            getString(R.string.image_editor_save_look), SAVE_LOOK_TAG, null,
+            AppCompatResources.getDrawable(requireContext(), R.drawable.image_editor_save_look_icon_24dp)
+        ) {
+            showLookNameDialog(R.string.image_editor_save_look, "") { name ->
+                model.saveLook(name) { saved ->
+                    showToast(if (saved) R.string.image_editor_look_saved else R.string.image_editor_look_save_error)
+                }
+            }
+        }
+        row.children.last().apply {
+            // Nothing picture-independent to keep yet (only a crop, say): the tile rests.
+            isEnabled = model.canSaveLook()
+            alpha = if (isEnabled) 1f else .38f
+        }
+        state.savedLooks.forEach { saved ->
+            addTile(saved.look.name, SAVED_LOOK_TAG + saved.look.id, saved.bitmap) {
+                model.applySavedLook(saved.look)
+                selectedLutId = current<LutOperation>()?.lutId
+                row.children.filterIsInstance<LookTileView>().forEach { child ->
+                    child.lookSelected = child.tag == (selectedLutId ?: NO_LOOK_TAG)
+                }
+                configureRuler()
+            }
+            row.children.last().apply {
+                setOnLongClickListener { showSavedLookMenu(this, saved.look); true }
+                ViewCompat.replaceAccessibilityAction(
+                    this, androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                    getString(R.string.image_editor_look_options), null
+                )
+            }
+        }
         looks.forEach { look ->
             val label = look.key?.let(::lookLabel) ?: look.title
             addTile(label, look.lutId, look.bitmap) {
@@ -1057,6 +1356,58 @@ class ImageEditorFragment : Fragment() {
             binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
+    }
+
+    private fun showSavedLookMenu(anchor: View, look: SavedLook) {
+        PopupMenu(requireContext(), anchor).apply {
+            menu.add(0, MENU_RENAME_LOOK, 0, R.string.rename)
+            menu.add(0, MENU_DELETE_LOOK, 1, R.string.delete)
+            setOnMenuItemClickListener { item ->
+                if (item.itemId == MENU_RENAME_LOOK) {
+                    showLookNameDialog(R.string.rename, look.name) { name ->
+                        model.renameLook(look.id, name) { if (!it) showToast(R.string.image_editor_look_save_error) }
+                    }
+                } else {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setMessage(getString(R.string.image_editor_look_delete_confirm, look.name))
+                        .setPositiveButton(R.string.delete) { _, _ ->
+                            model.deleteLook(look.id) { if (!it) showToast(R.string.image_editor_look_save_error) }
+                        }
+                        .setNegativeButton(R.string.image_editor_cancel, null)
+                        .show()
+                }
+                true
+            }
+        }.show()
+    }
+
+    /** Asks for a Look name; OK stays off while the name is blank. */
+    private fun showLookNameDialog(title: Int, initial: String, onName: (String) -> Unit) {
+        val edit = com.google.android.material.textfield.TextInputEditText(requireContext()).apply {
+            setText(initial)
+            setSingleLine()
+            filters = arrayOf(android.text.InputFilter.LengthFilter(MAX_LOOK_NAME_LENGTH))
+        }
+        val layout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
+            hint = getString(R.string.image_editor_look_name)
+            addView(edit)
+            setPadding(dp(24), dp(8), dp(24), 0)
+        }
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(title)
+            .setView(layout)
+            .setPositiveButton(R.string.save) { _, _ -> onName(edit.text.toString().trim()) }
+            .setNegativeButton(R.string.image_editor_cancel, null)
+            .show()
+        val save = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+        save.isEnabled = initial.isNotBlank()
+        edit.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) { save.isEnabled = !s.isNullOrBlank() }
+        })
+        edit.requestFocus()
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
     }
 
     private fun lookLabel(key: String): String = getString(when (key) {
@@ -1220,6 +1571,30 @@ class ImageEditorFragment : Fragment() {
         configureRuler()
     }
 
+    /** A tint per tone band: the band chips choose which tint the strength and hue steppers set. */
+    private fun showGrading() {
+        binding.rulerRow.isVisible = true
+        binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        val items = listOf(
+            Adjustment.GRADING_AMOUNT, Adjustment.GRADING_HUE, Adjustment.GRADING_BALANCE, Adjustment.GRADING_BLEND
+        )
+        choices(items.map { it.label }) { index -> adjustment = items[index]; configureRuler() }
+        adjustment = items.first()
+        val bands = ChipGroup(requireContext()).apply {
+            isSingleLine = !isSidePanel
+            isSingleSelection = true
+            isSelectionRequired = true
+        }
+        addChoices(bands, listOf(
+            getString(R.string.image_editor_shadows), getString(R.string.image_editor_midtones),
+            getString(R.string.image_editor_highlights)
+        ), gradingBand) { band -> gradingBand = band; configureRuler() }
+        binding.specialControl.addView(bands, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        configureRuler()
+    }
+
     private fun choices(labels: List<Int>, selected: (Int) -> Unit) {
         choicesText(labels.map(::getString), 0, selected)
     }
@@ -1262,7 +1637,18 @@ class ImageEditorFragment : Fragment() {
         binding.ruler.valueLabel = { formatValue(it) }
         binding.ruler.contentDescription = getString(spec.label)
         binding.ruler.value = currentValue(spec)
-        val rulerEnabled = spec != Adjustment.LUT_STRENGTH || selectedLutId != null
+        val lookMissing = spec == Adjustment.LUT_STRENGTH && selectedLutId == null
+        // A shape or size setting only shows on a picture that has its effect; until then it rests, dimmed.
+        val effectMissing = when (spec) {
+            Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER -> current<VignetteOperation>() == null
+            Adjustment.GRAIN_SIZE -> current<GrainOperation>() == null
+            Adjustment.SHARPEN_RADIUS, Adjustment.SHARPEN_MASKING -> current<SharpenOperation>() == null
+            // A hue without strength would vanish again; the band's strength comes first.
+            Adjustment.GRADING_HUE -> gradingValue(current<ColorGradingOperation>(), Adjustment.GRADING_AMOUNT) == 0f
+            Adjustment.GRADING_BALANCE, Adjustment.GRADING_BLEND -> current<ColorGradingOperation>() == null
+            else -> false
+        }
+        val rulerEnabled = !lookMissing && !effectMissing
         binding.ruler.isEnabled = rulerEnabled
         binding.minus.isEnabled = rulerEnabled
         binding.plus.isEnabled = rulerEnabled
@@ -1270,7 +1656,7 @@ class ImageEditorFragment : Fragment() {
         // With no Look chosen there is no strength to set: the row steps aside but keeps its height, so the panel
         // does not jump when a Look is picked.
         listOf(binding.rulerRow, binding.valueText).forEach { view ->
-            if (view.visibility != View.GONE) view.visibility = if (rulerEnabled) View.VISIBLE else View.INVISIBLE
+            if (view.visibility != View.GONE) view.visibility = if (lookMissing) View.INVISIBLE else View.VISIBLE
         }
         binding.minus.contentDescription = getString(R.string.image_editor_decrease, getString(spec.label))
         binding.plus.contentDescription = getString(R.string.image_editor_increase, getString(spec.label))
@@ -1322,7 +1708,7 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun setValue(spec: Adjustment, value: Float, final: Boolean) {
-        if (tool == Tool.HEAL) {
+        if (tool == Tool.HEAL || tool == Tool.AI) {
             healBrushSize = value.coerceIn(.01f, MAX_HEAL_SIZE)
             localOverlay.brushSize = healBrushSize
             binding.ruler.value = healBrushSize
@@ -1338,6 +1724,10 @@ class ImageEditorFragment : Fragment() {
             return
         }
         val local = currentLocal() ?: return
+        if (spec == Adjustment.OPACITY) {
+            updateCurrentLocal(local.copy(opacity = value), final)
+            return
+        }
         if (spec == Adjustment.GRADIENT_FEATHER) {
             val radial = local.mask as? RadialGradientMask ?: return
             updateCurrentLocal(local.copy(mask = radial.copy(feather = value)), final)
@@ -1378,12 +1768,49 @@ class ImageEditorFragment : Fragment() {
         Adjustment.SHADOWS -> (current<ToneOperation>() ?: ToneOperation()).copy(shadows = value)
         Adjustment.WHITES -> (current<ToneOperation>() ?: ToneOperation()).copy(whites = value)
         Adjustment.BLACKS -> (current<ToneOperation>() ?: ToneOperation()).copy(blacks = value)
-        Adjustment.VIGNETTE -> VignetteOperation(value)
-        Adjustment.GRAIN -> GrainOperation(value)
-        Adjustment.SHARPEN -> SharpenOperation(value)
+        // The shape and size settings stay as they are when the strength changes, and the other way round.
+        Adjustment.VIGNETTE -> (current<VignetteOperation>() ?: VignetteOperation(0f)).copy(amount = value)
+        Adjustment.VIGNETTE_MIDPOINT -> (current<VignetteOperation>() ?: VignetteOperation(0f)).copy(midpoint = value)
+        Adjustment.VIGNETTE_FEATHER -> (current<VignetteOperation>() ?: VignetteOperation(0f)).copy(feather = value)
+        Adjustment.GRAIN -> (current<GrainOperation>() ?: GrainOperation(0f)).copy(amount = value)
+        Adjustment.GRAIN_SIZE -> (current<GrainOperation>() ?: GrainOperation(0f)).copy(size = value)
+        Adjustment.SHARPEN -> (current<SharpenOperation>() ?: SharpenOperation(0f)).copy(amount = value)
+        Adjustment.SHARPEN_RADIUS -> (current<SharpenOperation>() ?: SharpenOperation(0f)).copy(radius = value)
+        Adjustment.SHARPEN_MASKING -> (current<SharpenOperation>() ?: SharpenOperation(0f)).copy(masking = value)
+        Adjustment.NOISE_LUMINANCE -> (current<NoiseReductionOperation>() ?: NoiseReductionOperation()).copy(luminance = value)
+        Adjustment.NOISE_COLOR -> (current<NoiseReductionOperation>() ?: NoiseReductionOperation()).copy(color = value)
+        Adjustment.CLARITY -> (current<LocalContrastOperation>() ?: LocalContrastOperation()).copy(clarity = value)
+        Adjustment.TEXTURE -> (current<LocalContrastOperation>() ?: LocalContrastOperation()).copy(texture = value)
+        Adjustment.DEHAZE -> (current<LocalContrastOperation>() ?: LocalContrastOperation()).copy(dehaze = value)
+        Adjustment.GRADING_AMOUNT, Adjustment.GRADING_HUE, Adjustment.GRADING_BALANCE, Adjustment.GRADING_BLEND ->
+            gradingOperation(spec, value)
         Adjustment.HUE, Adjustment.LIGHTNESS -> hslOperation(spec, value)
-        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER ->
+        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER, Adjustment.OPACITY ->
             error("Mask settings are local")
+    }
+
+    private fun gradingOperation(spec: Adjustment, value: Float): ColorGradingOperation {
+        val old = current<ColorGradingOperation>() ?: ColorGradingOperation()
+        return when (spec) {
+            Adjustment.GRADING_BALANCE -> old.copy(balance = value)
+            Adjustment.GRADING_BLEND -> old.copy(blend = value)
+            Adjustment.GRADING_HUE -> when (gradingBand) {
+                0 -> old.copy(shadowsHue = value); 1 -> old.copy(midtonesHue = value); else -> old.copy(highlightsHue = value)
+            }
+            else -> when (gradingBand) {
+                0 -> old.copy(shadowsAmount = value); 1 -> old.copy(midtonesAmount = value); else -> old.copy(highlightsAmount = value)
+            }
+        }
+    }
+
+    private fun gradingValue(operation: ColorGradingOperation?, spec: Adjustment): Float {
+        val grading = operation ?: ColorGradingOperation()
+        return when (spec) {
+            Adjustment.GRADING_BALANCE -> grading.balance
+            Adjustment.GRADING_BLEND -> grading.blend
+            Adjustment.GRADING_HUE -> listOf(grading.shadowsHue, grading.midtonesHue, grading.highlightsHue)[gradingBand]
+            else -> listOf(grading.shadowsAmount, grading.midtonesAmount, grading.highlightsAmount)[gradingBand]
+        }
     }
 
     private fun hslOperation(spec: Adjustment, value: Float): HslOperation {
@@ -1394,7 +1821,7 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun currentValue(spec: Adjustment): Float {
-        if (tool == Tool.HEAL) return healBrushSize
+        if (tool == Tool.HEAL || tool == Tool.AI) return healBrushSize
         if (tool == Tool.LOCAL) {
             val values = currentLocal()?.adjustments.orEmpty()
             return when (spec) {
@@ -1407,6 +1834,7 @@ class ImageEditorFragment : Fragment() {
                 Adjustment.BRUSH_SIZE -> localBrushSize
                 Adjustment.BRUSH_SOFTNESS -> localBrushSoftness
                 Adjustment.GRADIENT_FEATHER -> (currentLocal()?.mask as? RadialGradientMask)?.feather ?: .5f
+                Adjustment.OPACITY -> currentLocal()?.opacity ?: 1f
                 else -> spec.neutral
             }
         }
@@ -1427,11 +1855,24 @@ class ImageEditorFragment : Fragment() {
         Adjustment.VIGNETTE -> current<VignetteOperation>()?.amount ?: 0f
         Adjustment.GRAIN -> current<GrainOperation>()?.amount ?: 0f
         Adjustment.SHARPEN -> current<SharpenOperation>()?.amount ?: 0f
+        Adjustment.VIGNETTE_MIDPOINT -> current<VignetteOperation>()?.midpoint ?: spec.neutral
+        Adjustment.VIGNETTE_FEATHER -> current<VignetteOperation>()?.feather ?: spec.neutral
+        Adjustment.GRAIN_SIZE -> current<GrainOperation>()?.size ?: spec.neutral
+        Adjustment.SHARPEN_RADIUS -> current<SharpenOperation>()?.radius ?: spec.neutral
+        Adjustment.SHARPEN_MASKING -> current<SharpenOperation>()?.masking ?: spec.neutral
+        Adjustment.NOISE_LUMINANCE -> current<NoiseReductionOperation>()?.luminance ?: 0f
+        Adjustment.NOISE_COLOR -> current<NoiseReductionOperation>()?.color ?: 0f
+        Adjustment.CLARITY -> current<LocalContrastOperation>()?.clarity ?: 0f
+        Adjustment.TEXTURE -> current<LocalContrastOperation>()?.texture ?: 0f
+        Adjustment.DEHAZE -> current<LocalContrastOperation>()?.dehaze ?: 0f
+        Adjustment.GRADING_AMOUNT, Adjustment.GRADING_HUE, Adjustment.GRADING_BALANCE, Adjustment.GRADING_BLEND ->
+            gradingValue(current<ColorGradingOperation>(), spec)
         Adjustment.HUE -> current<HslOperation>()?.ranges?.get(hslRange)?.hueDegrees ?: 0f
         Adjustment.LIGHTNESS -> current<HslOperation>()?.ranges?.get(hslRange)?.lightness ?: 0f
         Adjustment.BRUSH_SIZE -> localBrushSize
         Adjustment.BRUSH_SOFTNESS -> localBrushSoftness
         Adjustment.GRADIENT_FEATHER -> .5f
+        Adjustment.OPACITY -> 1f
         }
     }
 
@@ -1461,8 +1902,15 @@ class ImageEditorFragment : Fragment() {
         Adjustment.STRAIGHTEN -> signedValue(value, 1) + "°"
         Adjustment.HUE -> signedValue(value, 0) + "°"
         Adjustment.LUT_STRENGTH, Adjustment.GRAIN, Adjustment.SHARPEN,
-        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER -> percentValue(value * 100f)
-        Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS, Adjustment.VIGNETTE ->
+        Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER, Adjustment.OPACITY,
+        Adjustment.VIGNETTE_MIDPOINT, Adjustment.VIGNETTE_FEATHER, Adjustment.SHARPEN_MASKING,
+        Adjustment.NOISE_LUMINANCE, Adjustment.NOISE_COLOR, Adjustment.GRADING_AMOUNT,
+        Adjustment.GRADING_BLEND -> percentValue(value * 100f)
+        Adjustment.GRADING_HUE -> String.format("%.0f°", value)
+        Adjustment.GRADING_BALANCE -> signedValue(value * 100f, 0)
+        Adjustment.GRAIN_SIZE, Adjustment.SHARPEN_RADIUS -> String.format("%.1f", value)
+        Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS, Adjustment.VIGNETTE,
+        Adjustment.CLARITY, Adjustment.TEXTURE, Adjustment.DEHAZE ->
             signedValue(value * 100f, 0)
         // Every slider moves one shown unit per step: exposure in hundredths of a stop, the others in whole points.
         Adjustment.EXPOSURE -> signedValue(value - adjustment.neutral, 2)
@@ -1536,6 +1984,7 @@ class ImageEditorFragment : Fragment() {
             } else null)
         }
         updateClippingVisibility()
+        updateCutoutVisibility()
         updateCropBounds()
     }
 
@@ -1545,12 +1994,15 @@ class ImageEditorFragment : Fragment() {
             binding.preview.post { updateCropBounds() }
         }
         cropOverlay.isVisible = tool == Tool.CROP && state.preview != null
-        localOverlay.isVisible = (tool == Tool.LOCAL || tool == Tool.HEAL) && state.preview != null
+        localOverlay.isVisible = brushOverlayActive && state.preview != null
         clippingOverlay.overlay = state.clippingOverlay
+        cutoutOverlay.overlay = state.cutoutOverlay
+        updateCutoutVisibility()
+        aiSaveButton?.isEnabled = state.cutoutOverlay != null
         histogramView.histogram = state.histogram
         updateHistogramDescription(state.histogram)
         updateClippingVisibility()
-        binding.loading.isVisible = state.loading
+        binding.loading.isVisible = state.loading || state.aiBusy
         // Nothing to compare before the first change.
         binding.toolbar.menu.findItem(R.id.action_compare)?.isEnabled = state.recipe.operations.isNotEmpty()
         if (showingOriginal && state.recipe.operations.isEmpty()) setShowingOriginal(false)
@@ -1609,7 +2061,8 @@ class ImageEditorFragment : Fragment() {
         val bar = exportDialog?.findViewById<ProgressBar>(android.R.id.progress) ?: ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal).apply { id = android.R.id.progress; max = 100 }
         bar.progress = (progress * 100).toInt()
         if (exportDialog == null) exportDialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.image_editor_exporting).setMessage(R.string.image_editor_export_format)
+            .setTitle(model.uiState.value.exportTitle)
+            .apply { if (model.uiState.value.exportTitle == R.string.image_editor_exporting) setMessage(R.string.image_editor_export_format) }
             .setView(bar).setNegativeButton(R.string.image_editor_cancel) { _, _ -> model.cancelExport() }
             .setCancelable(false).show()
     }
@@ -1662,6 +2115,7 @@ class ImageEditorFragment : Fragment() {
             cropOverlay.imageBounds = RectF()
             localOverlay.imageBounds = RectF()
             clippingOverlay.imageBounds = RectF()
+            cutoutOverlay.imageBounds = RectF()
             return
         }
         cropOverlay.imageBounds = RectF(
@@ -1675,6 +2129,7 @@ class ImageEditorFragment : Fragment() {
         }
         localOverlay.imageBounds = RectF(cropOverlay.imageBounds)
         clippingOverlay.imageBounds = RectF(cropOverlay.imageBounds)
+        cutoutOverlay.imageBounds = RectF(cropOverlay.imageBounds)
     }
 
     private fun updateClippingVisibility() {
@@ -1726,11 +2181,19 @@ class ImageEditorFragment : Fragment() {
         private const val KEY_PANEL_BOTTOM = "image_editor_panel_bottom"
         private const val NO_LOOK_TAG = "no-look"
         private const val IMPORT_LOOK_TAG = "import-look"
+        private const val SAVE_LOOK_TAG = "save-look"
+        private const val SAVED_LOOK_TAG = "saved-look:"
+        private const val MENU_RENAME_LOOK = 6
+        private const val MENU_DELETE_LOOK = 7
         private const val MENU_LINEAR = 1
         private const val MENU_RADIAL = 2
         private const val MENU_BRUSH = 3
         private const val MENU_INVERT = 4
         private const val MENU_DELETE = 5
+        private const val MENU_WHOLE = 8
+        private const val MENU_LAYER_VISIBLE = 9
+        private const val MENU_LAYER_UP = 10
+        private const val MENU_LAYER_DOWN = 11
         fun newInstance(path: String) = ImageEditorFragment().apply { arguments = Bundle().apply { putString(ARG_PATH, path) } }
     }
 }
@@ -1743,8 +2206,18 @@ private enum class Tool(val label: Int, val icon: Int) {
     LOCAL(R.string.image_editor_local, R.drawable.image_editor_local_icon_24dp),
     CURVES(R.string.image_editor_curves, R.drawable.image_editor_curves_icon_24dp),
     HSL(R.string.image_editor_hsl, R.drawable.image_editor_hsl_icon_24dp),
+    GRADING(R.string.image_editor_grading, R.drawable.image_editor_grading_icon_24dp),
     LOOKS(R.string.image_editor_looks, R.drawable.image_editor_looks_icon_24dp),
-    EFFECTS(R.string.image_editor_effects, R.drawable.image_editor_effects_icon_24dp)
+    EFFECTS(R.string.image_editor_effects, R.drawable.image_editor_effects_icon_24dp),
+    DETAIL(R.string.image_editor_detail, R.drawable.image_editor_detail_icon_24dp),
+    AI(R.string.image_editor_ai, R.drawable.image_editor_ai_icon_24dp)
+}
+
+private enum class AiMode(val label: Int) {
+    TAP(R.string.image_editor_ai_tap),
+    SUBJECT(R.string.image_editor_ai_subject),
+    ERASE(R.string.image_editor_ai_erase),
+    UPSCALE(R.string.image_editor_ai_upscale)
 }
 
 private enum class Adjustment(val label: Int, val minimum: Float, val maximum: Float, val step: Float, val neutral: Float) {
@@ -1758,9 +2231,24 @@ private enum class Adjustment(val label: Int, val minimum: Float, val maximum: F
     WHITES(R.string.image_editor_whites, -1f, 1f, .01f, 0f), BLACKS(R.string.image_editor_blacks, -1f, 1f, .01f, 0f),
     VIGNETTE(R.string.image_editor_vignette, -1f, 1f, .01f, 0f), GRAIN(R.string.image_editor_grain, 0f, 1f, .01f, 0f),
     SHARPEN(R.string.image_editor_sharpen, 0f, 1f, .01f, 0f),
+    VIGNETTE_MIDPOINT(R.string.image_editor_vignette_midpoint, 0f, 1f, .01f, .5f),
+    VIGNETTE_FEATHER(R.string.image_editor_vignette_feather, 0f, 1f, .01f, .5f),
+    GRAIN_SIZE(R.string.image_editor_grain_size, 1f, 4f, .1f, 1f),
+    SHARPEN_RADIUS(R.string.image_editor_sharpen_radius, 1f, 3f, .1f, 1f),
+    SHARPEN_MASKING(R.string.image_editor_sharpen_masking, 0f, 1f, .01f, 0f),
+    NOISE_LUMINANCE(R.string.image_editor_noise_luminance, 0f, 1f, .01f, 0f),
+    CLARITY(R.string.image_editor_clarity, -1f, 1f, .01f, 0f),
+    TEXTURE(R.string.image_editor_texture, -1f, 1f, .01f, 0f),
+    DEHAZE(R.string.image_editor_dehaze, -1f, 1f, .01f, 0f),
+    NOISE_COLOR(R.string.image_editor_noise_color, 0f, 1f, .01f, 0f),
+    GRADING_AMOUNT(R.string.image_editor_strength, 0f, 1f, .01f, 0f),
+    GRADING_HUE(R.string.image_editor_hue, 0f, 360f, 1f, 0f),
+    GRADING_BALANCE(R.string.image_editor_grading_balance, -1f, 1f, .01f, 0f),
+    GRADING_BLEND(R.string.image_editor_grading_blend, 0f, 1f, .01f, .5f),
     BRUSH_SIZE(R.string.image_editor_brush_size, .01f, .5f, .01f, .15f),
     BRUSH_SOFTNESS(R.string.image_editor_softness, 0f, 1f, .01f, .5f),
-    GRADIENT_FEATHER(R.string.image_editor_softness, 0f, 1f, .01f, .5f)
+    GRADIENT_FEATHER(R.string.image_editor_softness, 0f, 1f, .01f, .5f),
+    OPACITY(R.string.image_editor_layer_opacity, 0f, 1f, .01f, 1f)
 }
 
 private val HSL_COLORS = IntArray(8) { index ->

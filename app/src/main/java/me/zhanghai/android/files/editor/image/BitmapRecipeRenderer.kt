@@ -99,15 +99,28 @@ object BitmapRecipeRenderer {
         val orientedRecipe = EditRecipe(orientationOperations + recipe.operations)
         val rendered = render(bitmap, orientedRecipe, tileHeight = tileHeight, shouldCancel = shouldCancel,
             onProgress = onProgress, lutResolver = lutResolver, onMissingLut = onMissingLut)
-        val renderedWidth = rendered.width
-        val renderedHeight = rendered.height
         try {
-            FileOutputStream(outputFile).use { output ->
-                val compressFormat = if (format == ImageExportFormat.JPEG) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG
-                check(rendered.compress(compressFormat, if (format == ImageExportFormat.JPEG) jpegQuality else 100, output))
-            }
+            write(rendered, sourceExif, outputFile, format, jpegQuality)
         } finally {
             rendered.recycle()
+        }
+    }
+
+    /**
+     * Writes a finished, upright [bitmap] (an AI result) as a copy of [sourceFile], with its common metadata: the same
+     * last step as [export], without rendering the pixels again.
+     */
+    fun write(bitmap: Bitmap, sourceFile: File, outputFile: File, format: ImageExportFormat, jpegQuality: Int = 95) {
+        require(sourceFile.canonicalFile != outputFile.canonicalFile) { "Export must not replace the original" }
+        write(bitmap, runCatching { ExifInterface(sourceFile) }.getOrNull(), outputFile, format, jpegQuality)
+    }
+
+    private fun write(rendered: Bitmap, sourceExif: ExifInterface?, outputFile: File, format: ImageExportFormat, jpegQuality: Int) {
+        val renderedWidth = rendered.width
+        val renderedHeight = rendered.height
+        FileOutputStream(outputFile).use { output ->
+            val compressFormat = if (format == ImageExportFormat.JPEG) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG
+            check(rendered.compress(compressFormat, if (format == ImageExportFormat.JPEG) jpegQuality else 100, output))
         }
         val outputExif = ExifInterface(outputFile)
         sourceExif?.let { exif ->

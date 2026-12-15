@@ -126,11 +126,14 @@ private fun Node.then(
         repeat(((operation.quarterTurns % 4) + 4) % 4) { node = QuarterRotateNode(node) }
         if (abs(operation.angleDegrees % 360f) > 0.000001f) FreeRotateNode(node, operation.angleDegrees, operation.cropToFit) else node
     }
-    is LocalAdjustmentOperation -> LocalAdjustmentNode(this, operation, lutResolver, onMissingLut)
+    is LocalAdjustmentOperation ->
+        if (operation.visible) LocalAdjustmentNode(this, operation, lutResolver, onMissingLut) else this
     is HealOperation -> HealNode(this, operation)
     is VignetteOperation -> if (operation.amount == 0f) this else VignetteNode(this, operation)
     is GrainOperation -> if (operation.amount == 0f) this else GrainNode(this, operation)
     is SharpenOperation -> if (operation.amount == 0f) this else SharpenNode(this, operation)
+    is NoiseReductionOperation -> if (operation.isIdentity) this else NoiseReductionNode(this, operation)
+    is LocalContrastOperation -> if (operation.isIdentity) this else LocalContrastNode(this, operation)
     is UnknownOperation -> this
     else -> ColorNode(this, operation, lutResolver, onMissingLut)
 }
@@ -1005,21 +1008,20 @@ private class GrainNode(private val previous: Node, private val operation: Grain
     }
 }
 
-private const val SHARPEN_CACHED_ROWS = 4
-
 private class SharpenNode(private val previous: Node, private val operation: SharpenOperation) : Node {
     override val size = previous.size
-    // The renderer walks the picture row by row, so a few cached rows of the previous node serve the whole 3×3
-    // neighbourhood; without them every upstream node would run ten times per pixel. Four rows, not three: a
-    // bilinear reader behind this node alternates between two centre rows, which touch four rows together.
-    private val rows = Array(SHARPEN_CACHED_ROWS) { FloatArray(size.width * 4) }
-    private val rowIndex = IntArray(SHARPEN_CACHED_ROWS) { Int.MIN_VALUE }
+    // The renderer walks the picture row by row, so a few cached rows of the previous node serve the whole
+    // neighbourhood; without them every upstream node would run once per neighbour. One row more than the
+    // neighbourhood is tall: a bilinear reader behind this node alternates between two centre rows.
+    private val cachedRows = 2 * operation.extent + 2
+    private val rows = Array(cachedRows) { FloatArray(size.width * 4) }
+    private val rowIndex = IntArray(cachedRows) { Int.MIN_VALUE }
     private val pixel = FloatArray(4)
     private val sourcePixel = FloatArray(4)
     private val neighbour = FloatArray(4)
 
     private fun row(y: Int): FloatArray {
-        val slot = y % SHARPEN_CACHED_ROWS
+        val slot = y % cachedRows
         if (rowIndex[slot] != y) {
             val row = rows[slot]
             for (x in 0 until size.width) {
@@ -1043,6 +1045,42 @@ private class SharpenNode(private val previous: Node, private val operation: Sha
     }
 }
 
+private class NoiseReductionNode(private val previous: Node, operation: NoiseReductionOperation) : Node {
+    override val size = previous.size
+    private val pixel = FloatArray(4)
+    private val reducer = NoiseReducer(operation, size.width, size.height) { y, row ->
+        for (x in 0 until size.width) {
+            previous.read(x.toDouble(), y.toDouble(), pixel)
+            pixel.copyInto(row, x * 4)
+        }
+    }
+
+    override fun read(x: Double, y: Double, destination: FloatArray) {
+        if (x < 0.0 || y < 0.0 || x >= size.width || y >= size.height) { destination.fill(0f); return }
+        reducer.read(x.toInt(), y.toInt(), destination)
+    }
+}
+
+/** Reads the whole picture beneath once, up front, for its blurred maps; then one read per pixel. */
+private class LocalContrastNode(private val previous: Node, operation: LocalContrastOperation) : Node {
+    override val size = previous.size
+    private val maps = run {
+        val pixel = FloatArray(4)
+        LocalContrastMaps(operation, size) { y, row ->
+            for (x in 0 until size.width) {
+                previous.read(x.toDouble(), y.toDouble(), pixel)
+                pixel.copyInto(row, x * 4)
+            }
+        }
+    }
+
+    override fun read(x: Double, y: Double, destination: FloatArray) {
+        previous.read(x, y, destination)
+        if (x < 0.0 || y < 0.0 || x >= size.width || y >= size.height) return
+        maps.adjust(x.toInt(), y.toInt(), destination)
+    }
+}
+
 private class LocalAdjustmentNode(
     private val previous: Node,
     operation: LocalAdjustmentOperation,
@@ -1054,6 +1092,7 @@ private class LocalAdjustmentNode(
     private val first = FloatArray(4)
     private val second = FloatArray(4)
     private val mask = operation.mask.prepareCached(size.width, size.height)
+    private val opacity = operation.opacity
     private val adjustments = operation.adjustments.map {
         it.preparePixelOperation(lutResolver, onMissingLut)
     }
@@ -1066,9 +1105,10 @@ private class LocalAdjustmentNode(
             operation.apply(source, adjusted)
             source = adjusted.also { adjusted = if (adjusted === first) second else first }
         }
+        // Times 1 for a full-opacity layer: exactly the version-1 local adjustment.
         val amount = mask.valueAtNormalized(
             ((x + .5) / size.width).toFloat(), ((y + .5) / size.height).toFloat()
-        )
+        ) * opacity
         for (channel in 0..2) destination[channel] =
             sourcePixel[channel] + (source[channel] - sourcePixel[channel]) * amount
         destination[3] = sourcePixel[3]
