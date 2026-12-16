@@ -12,6 +12,7 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.os.Bundle
+import android.os.StrictMode
 import androidx.annotation.StyleRes
 import androidx.appcompat.app.AppCompatActivity
 import me.zhanghai.android.files.R
@@ -25,6 +26,7 @@ import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.util.withDiskAccessAllowed
 
 object CustomThemeHelper {
     private val activityBaseThemes = mutableMapOf<Activity, Int>()
@@ -116,10 +118,13 @@ object CustomThemeHelper {
     private fun applyCustomAccent(activity: Activity): Boolean {
         val color = CustomAccent.resolve(CustomAccent.VALUE, customColor(activity).valueCompat) ?: return false
         var applied = false
-        DynamicColors.applyToActivityIfAvailable(
-            activity,
-            DynamicColorsOptions.Builder().setContentBasedSource(color).setOnAppliedCallback { applied = true }.build()
-        )
+        // Material writes the recoloured resource table to a memory file (ColorResourcesLoaderCreator), not to the disk.
+        StrictMode::class.withDiskAccessAllowed {
+            DynamicColors.applyToActivityIfAvailable(
+                activity,
+                DynamicColorsOptions.Builder().setContentBasedSource(color).setOnAppliedCallback { applied = true }.build()
+            )
+        }
         if (!applied) return false
         // Material has recoloured the whole theme from the colour. Ordo keeps its own surfaces (and the black night
         // mode): put its theme back on top, then take only the accent roles from Material's colours.

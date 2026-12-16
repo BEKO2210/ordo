@@ -7,6 +7,8 @@ package me.zhanghai.android.files.coil
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.util.Size
 import androidx.core.graphics.drawable.toDrawable
 import coil.ImageLoader
 import coil.decode.DecodeResult
@@ -33,13 +35,19 @@ class HeifAvifFallbackDecoder private constructor(
 ) : Decoder {
     // A probe permit is held through the decode, so at most four whole files are in memory at once.
     override suspend fun decode(): DecodeResult? = FALLBACK_PROBES.withPermit {
-        val bytes = runInterruptible { source.source.source().readBoundedBytes().takeUnless(::platformCanDecode) }
+        val bytes = runInterruptible { source.source.source().readForNativeDecode() }
             ?: return@withPermit null
 
         FALLBACK_DECODES.withPermit { runInterruptible {
             val coder = Coder()
-            val (width, height) = options.fallbackBox(runCatching { coder.getSize(bytes) }.getOrNull())
-            val bitmap = coder.decodeSampled(bytes, width, height, scaleMode = options.scale.toAvifScaleMode())
+            val transform = readAvifTransform(bytes)
+            // The size and the decode are in coded orientation, the box Coil asks for is upright.
+            val sideways = transform != null && transform.quarterTurns % 2 == 1
+            val coded = runCatching { coder.getSize(bytes) }.getOrNull()
+            val (width, height) = options.fallbackBox(coded?.let { if (sideways) Size(it.height, it.width) else it })
+                .let { if (sideways) it.second to it.first else it }
+            var bitmap = coder.decodeSampled(bytes, width, height, scaleMode = options.scale.toAvifScaleMode())
+            if (transform != null) bitmap = bitmap.withAvifTransform(transform)
             DecodeResult(bitmap.toDrawable(options.context.resources), true)
         } }
     }
@@ -67,7 +75,7 @@ class JxlFallbackDecoder private constructor(
 ) : Decoder {
     // A probe permit is held through the decode, so at most four whole files are in memory at once.
     override suspend fun decode(): DecodeResult? = FALLBACK_PROBES.withPermit {
-        val bytes = runInterruptible { source.source.source().readBoundedBytes().takeUnless(::platformCanDecode) }
+        val bytes = runInterruptible { source.source.source().readForNativeDecode() }
             ?: return@withPermit null
 
         FALLBACK_DECODES.withPermit { runInterruptible {
@@ -146,6 +154,14 @@ private fun BufferedSource.readFormatHeader(): ByteArray {
     return peek.readByteArray(minOf(peek.buffer.size, FORMAT_PROBE_BYTES))
 }
 
+/** The whole file, when the platform cannot decode it; null leaves the source untouched for Coil's own decoder. */
+internal fun BufferedSource.readForNativeDecode(): ByteArray? {
+    val bytes = readBoundedBytes().takeUnless(::platformCanDecode) ?: return null
+    // The peek left the whole file in the source's buffer too; no other decoder reads it now.
+    buffer.clear()
+    return bytes
+}
+
 /** The whole file goes to the native decoder, so a huge or endless source is refused instead of filling the heap. */
 private fun BufferedSource.readBoundedBytes(): ByteArray {
     val peek = peek()
@@ -167,3 +183,15 @@ private const val FALLBACK_EDGE_CAP_PX = 4096
 private const val FALLBACK_MAX_PIXELS = 100_000_000L
 private const val PLATFORM_PROBE_EDGE_PX = 256
 private const val UNKNOWN_PLATFORM_PROBE_SAMPLE_SIZE = 64
+
+/** Turns [AvifTransform.quarterTurns] anticlockwise, then mirrors, as HEIF orders 'irot' before 'imir'. */
+internal fun Bitmap.withAvifTransform(transform: AvifTransform): Bitmap {
+    val matrix = Matrix().apply {
+        postRotate(-90f * transform.quarterTurns)
+        when (transform.mirrorAxis) {
+            0 -> postScale(-1f, 1f)
+            1 -> postScale(1f, -1f)
+        }
+    }
+    return Bitmap.createBitmap(this, 0, 0, width, height, matrix, false).also { if (it !== this) recycle() }
+}

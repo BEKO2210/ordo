@@ -95,7 +95,8 @@ check "Favorites.m3u8 no longer holds it" eventually 6 eval '! a shell "cat $PLA
 # Sound sheet and its sleep timer.
 paused_ui tap actionSound >/dev/null
 check_or_abort "the sound sheet opens" ui wait "Equalizer" 6
-check "the sleep card reaches 15 min" scroll_to sleepOption1 12
+# On a landscape phone (A15) twelve swipes from the top ended at the balance card; the sleep card is six cards on.
+check "the sleep card reaches 15 min" scroll_to sleepOption1 30
 ui tap sleepOption1 >/dev/null; sleep 1.5
 check "15 min starts the timer (min left)" eval 'ui texts | grep -Eq "(Noch [0-9]+ Min\.|[0-9]+ min left)"'
 ui tap sleepOption0 >/dev/null; sleep 1.5

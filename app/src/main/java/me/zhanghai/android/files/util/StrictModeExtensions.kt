@@ -21,3 +21,16 @@ fun <R> KClass<StrictMode>.withoutPenaltyDeathOnNetwork(block: () -> R): R {
         StrictMode.setThreadPolicy(oldThreadPolicy)
     }
 }
+
+/**
+ * For a platform or library call that touches the disk on its own, not Ordo's code: One UI's system services read
+ * inside a binder call, Material writes its colour table to a memory file.
+ */
+inline fun <R> KClass<StrictMode>.withDiskAccessAllowed(block: () -> R): R {
+    val oldThreadPolicy = StrictMode.allowThreadDiskWrites()
+    return try {
+        block()
+    } finally {
+        StrictMode.setThreadPolicy(oldThreadPolicy)
+    }
+}

@@ -85,6 +85,7 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getParcelableSafe
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.isMaterial3Theme
+import me.zhanghai.android.files.util.setOnEditorConfirmActionListener
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.Vault
@@ -662,6 +663,10 @@ class BackupFragment : Fragment() {
                 }
                 FileJobService.inspectBackup(source, password, requireContext())
                 dialog.dismiss()
+            }
+            // The keyboard's Done key checks too: a floating keyboard can cover the button.
+            passwordBinding.passwordEdit.setOnEditorConfirmActionListener {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             }
             passwordBinding.passwordEdit.requestFocus()
         }

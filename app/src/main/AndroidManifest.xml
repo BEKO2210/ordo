@@ -609,12 +609,13 @@
 
         <!--
           Ordo Bilder: the gallery as its own app with its own task, name and icon. The alias is what the launcher
-          shows; it is disabled here and only the switch in Settings > Built-in apps enables it.
+          shows; it is disabled here and only the switch in Settings > Built-in apps enables it. Only the aliases are
+          exported: other apps cannot open the gallery while Ordo Bilder is switched off.
           -->
         <activity
             android:name="me.zhanghai.android.files.gallery.ImagesLauncherActivity"
             android:documentLaunchMode="intoExisting"
-            android:exported="true"
+            android:exported="false"
             android:icon="@mipmap/ic_launcher_images"
             android:label="@string/launcher_images_label"
             android:roundIcon="@mipmap/ic_launcher_images"

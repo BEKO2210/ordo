@@ -431,6 +431,13 @@ class AudioPlaybackService : MediaSessionService() {
 
             override fun setPlayWhenReady(playWhenReady: Boolean) = if (playWhenReady) play() else pause()
 
+            // "Play next" with shuffle on: the songs follow the current one in the shuffle order too.
+            override fun addMediaItems(index: Int, mediaItems: List<MediaItem>) {
+                val next = index == player.currentMediaItemIndex + 1
+                super.addMediaItems(index, mediaItems)
+                if (next) keepPlayNextInShuffle(player, index, mediaItems.size)
+            }
+
             // The file name is only the display title until the file's own title tag is read; the system media
             // controls prefer the display title, so they showed "song.mp3" instead of the song's name.
             override fun getMediaMetadata(): MediaMetadata {

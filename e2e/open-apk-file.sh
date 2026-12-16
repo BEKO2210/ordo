@@ -55,7 +55,8 @@ check "rotation keeps OpenApkDialog" apk_dialog
 a shell settings put system user_rotation "${OLD_ROT:-0}"; sleep 1
 
 ui tap "$VIEW" button2 >/dev/null
-check_or_abort "view contents opens the APK archive" eventually 8 eval 'ui texts | grep -qE "META-INF|AndroidManifest"'
+# The APK as last breadcrumb is the open archive; its META-INF folder can sit below a landscape phone's fold (A15).
+check_or_abort "view contents opens the APK archive" eventually 8 eval 'ui texts | grep -qE "^$APK\|text\||^(META-INF|AndroidManifest)"'
 back; sleep 1; guard
 check "view contents did not replace the APK bytes" test "$sum" = "$(a shell "md5sum '$DIR/$APK'" | awk '{print $1}')"
 

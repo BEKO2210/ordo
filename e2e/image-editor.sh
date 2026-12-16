@@ -81,9 +81,25 @@ hswipe() {
     sleep 0.5
 }
 # reveal TARGET ANCHOR: TARGET on screen, moving the row ANCHOR first left, then right (wrapping panels need no move).
+# vswipe LABEL up|down: inside the vertical tool rail a landscape phone shows beside the picture (no toolScroll row).
+vswipe() {
+    local x1 y1 x2 y2 x h
+    guard
+    read -r x1 y1 x2 y2 < <(ui bounds "$1" | head -1)
+    [ -n "${y2:-}" ] || return 1
+    h=$((y2 - y1)); x=$(((x1 + x2) / 2))
+    if [ "$2" = up ]; then a shell input swipe "$x" $((y1 + h * 8 / 10)) "$x" $((y1 + h * 2 / 10)) 350
+    else a shell input swipe "$x" $((y1 + h * 2 / 10)) "$x" $((y1 + h * 8 / 10)) 350; fi
+    sleep 0.5
+}
 reveal() {
     local i
     ui has "$1" && return 0
+    if [ "$2" = toolScroll ] && ! ui has toolScroll && ui has "Werkzeuge|Tools"; then
+        for i in 1 2 3 4; do vswipe "Werkzeuge|Tools" up; ui has "$1" && return 0; done
+        for i in 1 2 3 4 5 6 7 8; do vswipe "Werkzeuge|Tools" down; ui has "$1" && return 0; done
+        return 1
+    fi
     for i in 1 2 3 4; do hswipe "$2" left; ui has "$1" && return 0; done
     for i in 1 2 3 4 5 6 7 8; do hswipe "$2" right; ui has "$1" && return 0; done
     return 1
@@ -342,7 +358,8 @@ check "Discard writes no recipe" eval '[ -z "$(sidecar b.png)" ]'
 check "Discard leaves the PNG untouched" test "$(mv_sum $DIR/b.png)" = "$SUM_B"
 check_or_abort "the PNG opens again" open_editor b.png image/png
 tool "Licht|Light" >/dev/null; chip "Belichtung|Exposure" >/dev/null
-for i in 1 2 3; do ui tap plus >/dev/null; done
+# A held + (about +0.1 EV) and not three taps: a tap is 0.01 EV since 1.1.1, too little for "brighter" on the export below.
+hold_plus
 back 1.5
 ui wait "Änderungen speichern?|Save changes?" 4 >/dev/null; ui tap "Speichern|Save" >/dev/null; sleep 1.5
 check "Save in the dialog writes the recipe and leaves" eval 'in_recipe b.png "\"type\":\"exposure\"" && ! on editor.image.ImageEditorActivity'

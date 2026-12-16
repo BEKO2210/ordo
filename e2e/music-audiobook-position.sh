@@ -73,9 +73,11 @@ open_file "$BOOK_DIR" book.wav
 check_or_abort "the long file opens in the player" on viewer.audio.AudioPlayerActivity
 media_wait PLAY 6
 check "the first start is at the beginning" between "$(pos)" -1 15000
+# The wave flows while the book plays and uiautomator waits for a still screen (empty dumps, farm 1.1.1): every screen
+# read below happens paused. The bar seeks paused too.
+media_key PAUSE 2
 # The slider hides its own node from uiautomator: it lies between the artist line (or the pills under it) and the times.
 seek_three_quarters
-media_key PAUSE 2
 stored=$(pos)
 # Three quarters of 21 min is 945 s; the slider's inset leaves a few seconds either way.
 check "a tap on the bar seeks into the file (${stored:-?} ms)" between "$stored" 800000 1100000
@@ -88,16 +90,16 @@ media_key PAUSE 2
 back 2
 opened=$SECONDS
 open_file "$BOOK_DIR" book.wav
-# The notice shows for 6 s from the moment the book is current, so it is read first; the book plays on meanwhile,
-# and the position check allows exactly the seconds that passed since the book was opened.
+# The notice shows for 6 s from the moment the book is current: paused as soon as it plays, then read; the position
+# check allows exactly the seconds that passed since the book was opened.
 clock_of() { printf '%d:%02d' $(($1 / 60000)) $(($1 % 60000 / 1000)); }
 # The notice shows the position the book was resumed at, which may round one second either side of the stored one.
 notice_at="($(clock_of $((stored - 1000)))|$(clock_of "$stored")|$(clock_of $((stored + 1000))))"
-check "it says where it continues, at the stored time $notice_at" \
-    eventually 6 on_screen "(Continues at|Weiter bei) $notice_at"
 media_wait PLAY 6
-now=$(pos)
 media_key PAUSE 2
+check "it says where it continues, at the stored time $notice_at" \
+    eventually 4 on_screen "(Continues at|Weiter bei) $notice_at"
+now=$(pos)
 check "after other playback the book goes on where it stopped ($stored -> $now ms, $((SECONDS - opened)) s after opening)" \
     near "$now" "$stored" "$((SECONDS - opened))"
 # The same after the app was killed.
@@ -111,21 +113,22 @@ media_wait PLAY 6
 again=$(pos)
 check "after the app was killed the book goes on at the stored position ($again ms)" \
     near "$again" "$now" "$((SECONDS - opened))"
-# From the beginning: the snackbar's action seeks to 0 and playback goes on from there.
+# From the beginning: the snackbar's action seeks to 0 and playback goes on from there (played again after the tap).
+media_key PAUSE 2
 check_or_abort "the notice offers from the beginning and its action is tapped" \
     ui tap "Von vorn|From the beginning"
 check_or_abort "the tapped resume notice closes" ui waitgone "Von vorn|From the beginning" 3
 sleep 1.5
 zero=$(pos)
 check "from the beginning goes to 0 (${zero:-?} ms)" between "$zero" -1 15000
-sleep 3
+media_key PLAY 3; sleep 3 # deliberate: the playing time is the point
 later=$(pos)
 check "playback goes on from the beginning (${zero:-?} -> ${later:-?} ms)" \
     between "$later" "${zero:-}" 30000
 # The queue moving on by itself starts the next file at 0, although it has a stored position: seek the book again,
 # pause, then let the 12-s file in front of it (same folder, sorts first) run into it.
-seek_three_quarters
 media_key PAUSE 2
+seek_three_quarters
 stored_again=$(pos)
 check "the book has a stored position again (${stored_again:-?} ms)" between "$stored_again" 800000 1100000
 sleep 3
@@ -134,8 +137,9 @@ open_file "$BOOK_DIR" a-intro.wav
 media_wait PLAY 6
 sleep 16
 next=$(pos)
-# uiautomator can miss a busy player screen once; the session check below is the hard one.
-check "the long file follows by itself" eventually 8 on_screen "book\\.wav"
+# The title from the media session: the playing screen's dump stays empty while the wave flows (farm 1.1.1).
+session_title() { a shell dumpsys media_session | grep -A30 "package=$PKG" | grep -m1 -o 'description=.*' | tr -d '\r'; }
+check "the long file follows by itself" eventually 8 eval 'session_title | grep -qF book'
 check "the long file is playing after the automatic transition" playing
 check "it starts at its beginning, not at its stored position (${next:-?} ms)" between "$next" -1 60000
 media_key PAUSE 1

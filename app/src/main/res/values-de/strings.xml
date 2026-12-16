@@ -913,6 +913,10 @@
     <string name="file_job_trash_error_title">Fehler beim Verschieben in den Papierkorb</string>
     <string name="file_job_restore_trash_error_title">Fehler beim Wiederherstellen</string>
     <string name="file_job_restore_renamed_format">„%1$s“ gibt es hier schon. Wiederhergestellt als „%2$s“.</string>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d Datei wurde unter neuem Namen wiederhergestellt, weil ihr Name schon vergeben war.</item>
+        <item quantity="other">%1$d Dateien wurden unter neuem Namen wiederhergestellt, weil ihre Namen schon vergeben waren.</item>
+    </plurals>
     <string name="settings_trash_title">Papierkorb</string>
     <string name="settings_trash_enabled_title">Gelöschtes in den Papierkorb</string>
     <string name="settings_trash_enabled_summary">Dateien im internen Speicher und auf SD-Karten lassen sich wiederherstellen</string>

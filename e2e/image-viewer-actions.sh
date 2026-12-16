@@ -3,7 +3,8 @@
 # farm: timeout=900
 # Picture viewer, every button, WRITES: creates /storage/emulated/0/ordo-e2e-viewer with 01-a.jpg, 02-b.jpg and 03-c.png
 # (Pillow on the host) and removes it again. Opened from the folder list, the viewer shows the title and the "1/3" count;
-# a sideways swipe goes to the next picture and back; the bottom bar's Share opens the system chooser (Back returns);
+# a sideways swipe goes to the next picture and back; Share asks "Edited" or "Original" (the first picture has a recipe)
+# and then opens the system chooser, with the original from the bottom bar and the edit from the overflow (Back returns);
 # the bottom bar's and the overflow's Edit open the editor, which Back closes without a question while nothing changed;
 # Delete asks and Cancel keeps the file; the overflow lists Edit, Share and Delete and, with a recipe next to the picture,
 # Copy settings; Paste settings opens its dialog (Cancel closes it) and its Paste writes the recipe next to the
@@ -39,9 +40,9 @@ a shell am force-stop "$PKG"
 overflow() { ui tap "Weitere Optionen|More options" >/dev/null && sleep 0.8; }
 exists() { [ "$(a shell "test -e '$1' && echo y" | tr -d '\r')" = y ]; }
 in_recipe() { eventually 15 eval "a shell \"cat '$DIR/$1.ordo-edit.json' 2>/dev/null\" | grep -q '$2'"; }
-# The system took the focus away from Ordo (the share chooser, the file picker).
+# The system took the focus away from Ordo (the share chooser, the file picker); $1 half-seconds at most (default 6).
 system_focus() {
-    local i; for i in 1 2 3 4 5 6; do
+    local i; for i in $(seq "${1:-6}"); do
         a shell dumpsys window | grep -m1 mCurrentFocus | grep -qv "$PKG" && return 0; sleep 0.5
     done
     return 1
@@ -64,9 +65,13 @@ check "a swipe to the left shows the second picture (2/3)" ui wait "02-b.jpg" 5
 a shell input swipe $((W * 2 / 10)) $((H / 2)) $((W * 8 / 10)) $((H / 2)) 300; sleep 1.2
 check "a swipe to the right goes back (1/3)" ui wait "1/3" 5
 
-# Share: the system chooser takes the focus; Back brings the viewer back.
+# Share: the first picture has a recipe, so Share asks which version first (Edited is preselected); after the choice the
+# system chooser takes the focus; Back brings the viewer back.
 ui tap "Teilen|Share" >/dev/null
-check "the bottom bar's Share opens the system chooser" system_focus
+check "the bottom bar's Share asks which version" ui wait "Welche Fassung teilen?|Share which version?" 6
+check "it offers Edited and Original" eval 'ui has "Bearbeitet|Edited" && ui has "Original"'
+ui tap "Original" >/dev/null; sleep 0.5; ui tap button1 >/dev/null
+check "the bottom bar's Share opens the system chooser with the original" system_focus
 a shell input keyevent KEYCODE_BACK; sleep 1.5; guard
 check "Back from the chooser returns to the viewer" on viewer.image.ImageViewerActivity
 overflow
@@ -75,7 +80,10 @@ check "the overflow lists Share" ui has "Teilen|Share"
 check "the overflow lists Delete" ui has "Löschen|Delete"
 check "the overflow offers Copy settings (a recipe is next to the picture)" ui wait "Einstellungen kopieren|Copy settings" 5
 ui tap "Teilen|Share" >/dev/null
-check "the overflow's Share opens the chooser too" system_focus
+check "the overflow's Share asks too" ui wait "Welche Fassung teilen?|Share which version?" 6
+# The edited version is rendered first (a progress dialog may show), then the chooser opens.
+ui tap button1 >/dev/null
+check "the overflow's Share opens the chooser with the edited version" system_focus 30
 a shell input keyevent KEYCODE_BACK; sleep 1.5; guard
 
 # Edit, from the overflow and from the bottom bar; without a change Back closes the editor with no question.

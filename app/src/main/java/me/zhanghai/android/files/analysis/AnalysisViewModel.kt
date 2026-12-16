@@ -104,9 +104,12 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
         handle[AnalysisActivity.EXTRA_ROOT] = root.path
         job?.cancel()
         val id = guard.next()
-        // Runs on the main thread in posting order, so a stale or late progress never overwrites Done.
+        // Runs on the main thread in posting order. A scan that ends before withContext(IO) suspends sets Done or
+        // Failed inline, ahead of its queued progress, so a late progress only ever replaces Scanning.
         fun post(state: AnalysisState) {
-            viewModelScope.launch { if (guard.isCurrent(id)) _state.value = state }
+            viewModelScope.launch {
+                if (guard.isCurrent(id) && _state.value is AnalysisState.Scanning) _state.value = state
+            }
         }
         selectedPaths.clear()
         pages.clear()

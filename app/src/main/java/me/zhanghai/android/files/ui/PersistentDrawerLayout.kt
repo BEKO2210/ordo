@@ -364,7 +364,6 @@ class PersistentDrawerLayout @JvmOverloads constructor(
                 rightDragger.smoothSlideViewTo(drawerView, width, drawerView.top)
             }
         } else {
-            childLayoutParams.offset = 0f
             moveDrawerToOffset(drawerView, 0f)
             updateContentViewsWindowInsets()
             measureContentViews()

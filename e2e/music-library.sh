@@ -218,7 +218,8 @@ check "the library is still in front" on viewer.audio.MusicLauncherActivity
 MENU="Navigationsmenü öffnen|Open navigation drawer"
 # From 840 dp width (a tablet in landscape, a Tab S9 Ultra even upright) the menu is a pane that is always there;
 # the button would close it. Otherwise the button slides it in.
-open_menu() { ui has "Bibliothek|Library" titleText && return 0; ui tap "$MENU" && sleep 1; }
+# A fresh read: the last one (under 2 s old) can still show the menu that is sliding shut (A15 landscape, 15.12.2026).
+open_menu() { rm -f "$DUMP"; ui has "Bibliothek|Library" titleText && return 0; ui tap "$MENU" && sleep 1; }
 # The menu's entries by their id: Playlists and Favourites are also tabs, still in the screen dump behind the menu.
 check "the side menu is open or opens" open_menu
 check "the side menu names Ordo Musik" ui wait "Ordo Musik|Ordo Music" 5
@@ -276,8 +277,19 @@ check_or_abort "the favourites show it" eval 'open_menu && nav_row "Favoriten|Fa
 # Favourites and playlists are tabs of the library: the tab row stays, the selected tab scrolled into view (phones).
 check "the favourites keep the tab row, their tab in view" ui has "Favoriten|Favorites"
 # The menu still stands at Favourites: on a landscape phone Library is scrolled off its top (A15, rc1d).
-# A second first: the menu that opened Favourites may still be sliding shut, and open_menu then took it for open.
-check "the menu returns to the library" eval 'sleep 1; open_menu && nav_row "Bibliothek|Library" && ui tap "Bibliothek|Library" && ui wait "Alben|Albums" 5'
+# open_menu reads the screen afresh: the menu that opened Favourites may still be sliding shut in the last read.
+# A15 landscape (farm r111a, twice): this ended on the Playlists tab with the menu shut, cause not yet seen. The menu
+# as opened and the screen after the swipes are logged, so the next failure shows which step went astray.
+menu_to_library() {
+    local opened
+    sleep 1; open_menu || return 1
+    opened=$(ui texts)
+    if nav_row "Bibliothek|Library"; then ui tap "Bibliothek|Library" titleText && ui wait "Alben|Albums" 5 && return 0; fi
+    echo "DIAG menu as opened:"; head -30 <<<"$opened" | sed 's/^/  /'
+    echo "DIAG after the menu's swipes:"; ui texts | head -30 | sed 's/^/  /'
+    return 1
+}
+check "the menu returns to the library" menu_to_library
 
 # The tag editor: a new title for the MP3 and the FLAC; the library shows it and the song still plays.
 # A field of the editor's page, scrolled to downwards, then upwards (the page may keep its scroll across a rotation).

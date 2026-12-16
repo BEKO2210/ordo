@@ -94,6 +94,14 @@ class CubeLutTest {
         }
     }
 
+    @Test
+    fun valuesBeyondTheDeclaredSizeStopTheParseAtTheFirstSurplusLine() {
+        // A size-2 cube has eight lines of data; a crafted file must not be collected to the end first (#411).
+        val text = "LUT_3D_SIZE 2\n" + "0.5 0.5 0.5\n".repeat(100_000)
+        val error = assertThrows(IllegalArgumentException::class.java) { CubeLutParser.parse(text.toByteArray()) }
+        assertTrue(error.message, error.message!!.endsWith("line 10"))
+    }
+
     @Test(timeout = 60_000)
     fun aFullSize65CubeWithSixDecimalsIsAccepted() {
         val text = StringBuilder("LUT_3D_SIZE 65\n")

@@ -90,6 +90,7 @@ import me.zhanghai.android.files.viewer.audio.lyrics.LyricsRepository
 import me.zhanghai.android.files.viewer.confirmDeleteDialog
 import me.zhanghai.android.files.viewer.deletablePath
 import me.zhanghai.android.files.viewer.deleteViewerFile
+import me.zhanghai.android.files.viewer.removeDeletedCurrent
 import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.util.startActivitySafe
 
@@ -631,7 +632,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         val index = player.currentMediaItemIndex
         val position = player.currentPosition
         val hasNext = player.hasNextMediaItem()
-        player.removeMediaItem(index)
+        removeDeletedCurrent(player, index)
         lifecycleScope.launch {
             try {
                 deleteViewerFile(path, permanently)

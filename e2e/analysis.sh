@@ -32,12 +32,15 @@ first_of() { for name in "$@"; do ui has "$name" && { echo "$name"; return 0; };
 
 # in_reach ID: scrolled on until the view's middle is above the lowest tenth of the screen. On a landscape tablet with
 # button navigation the button was in the dump but behind the navigation bar, and the tap missed (W90, a15g-5).
+# With gesture navigation the bar is a thin strip: the page could end with the button in the lowest tenth, above it
+# (A15, 15.12.2026). So the top of a navigation bar along the bottom edge counts; the lowest tenth where none is.
 in_reach() {
-    local i _ t _ b H
-    read -r _ H < <(screen_size)
+    local i _ t _ b W H nav
+    read -r W H < <(screen_size)
+    nav=$(a shell dumpsys window | grep -m1 -oE "type=navigationBars frame=\[0,[0-9]+\]\[$W,$H\]" | sed -E 's/.*\[0,([0-9]+)\].*/\1/')
     for i in 1 2 3; do
         read -r _ t _ b < <(ui bounds "$1" | head -1)
-        [ -n "$b" ] && [ $(((t + b) / 2)) -lt $((H * 9 / 10)) ] && return 0
+        [ -n "$b" ] && [ $(((t + b) / 2)) -lt "${nav:-$((H * 9 / 10))}" ] && return 0
         scroll_in up scrollView || return 1
     done
     return 1

@@ -94,14 +94,15 @@ restore() {   # restore PASSWORD
     scroll_to "$(basename "$zip")" 4 >/dev/null; pui tap "$(basename "$zip")" title >/dev/null
     wait_on backup.BackupActivity 6 || close_picker; guard
     sleep 1 # deliberate: the password field takes the focus; the text is typed blind
-    a shell input text "$1"; ui tap button1 >/dev/null; guard
+    # Enter, not the button: a floating keyboard covered "Check backup" (Tab S9 Ultra landscape, 15.12.2026).
+    a shell input text "$1"; a shell input keyevent KEYCODE_ENTER; guard
 }
 restore falsch123
 check "a wrong password is told apart" ui see "Passwort erneut eingeben|Enter password again" statusButton
 check "a wrong password writes nothing" a shell "test ! -e $DIR/a.txt"
 st; sleep 2 # deliberate: the password question comes back; the keys are typed blind
 a shell "input keyevent 123; for i in \$(seq 12); do input keyevent 67; done"
-a shell input text $PW; ui tap button1 >/dev/null
+a shell input text $PW; a shell input keyevent KEYCODE_ENTER
 check "the right password shows the preview" ui see "Bereit zum Wiederherstellen|Ready to restore" statusTitle; guard
 st
 check "the restore is done" ui see "Wiederherstellung fertig|Restore done" statusTitle; guard

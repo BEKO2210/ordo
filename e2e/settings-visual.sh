@@ -170,6 +170,8 @@ apply_custom() {
     ui tap "$CUSTOM_TITLE" title >/dev/null
     ui wait hexEdit 8 >/dev/null || return 1
     if [ -n "${1:-}" ]; then
+        # The pairs sit below the hex field: on a landscape phone the dialog's own scroll area has to bring them up.
+        scroll_to "$1" 4 hexEdit >/dev/null
         ui tap "$1" >/dev/null || return 1
         # The tapped pair must be the chosen one before it is applied.
         ui checked "$1" || return 1

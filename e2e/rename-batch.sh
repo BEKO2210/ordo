@@ -49,12 +49,12 @@ pick_all() {
     sel=$order
     ui longtap nameText >/dev/null; sleep 1
     ui tap selectionMoreButton >/dev/null
-    scroll_to "Alles auswählen|Select all" 6 || return 1
+    more_entry "Alles auswählen|Select all" || return 1
     ui tap "Alles auswählen|Select all" >/dev/null; sleep 1
 }
 open_batch() {
     ui tap selectionMoreButton >/dev/null
-    scroll_to "Umbenennen|Rename" 6 || return 1
+    more_entry "Umbenennen|Rename" || return 1
     ui tap "Umbenennen|Rename" >/dev/null
     ui wait patternEdit 6 >/dev/null || return 1
     sleep 1 # deliberate: the keyboard comes up with the dialog

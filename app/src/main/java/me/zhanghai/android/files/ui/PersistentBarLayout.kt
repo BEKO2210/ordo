@@ -366,7 +366,6 @@ class PersistentBarLayout @JvmOverloads constructor(
                 bottomDragger.smoothSlideViewTo(barView, barView.left, height)
             }
         } else {
-            childLayoutParams.offset = 0f
             moveBarToOffset(barView, 0f)
             updateContentViewsWindowInsets()
             measureContentViews()

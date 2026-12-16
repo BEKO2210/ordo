@@ -67,7 +67,9 @@ object CubeLutParser {
         var size: Int? = null
         var domainMinimum = floatArrayOf(0f, 0f, 0f)
         var domainMaximum = floatArrayOf(1f, 1f, 1f)
-        val values = ArrayList<Float>()
+        // Allocated once the size is known; a value beyond it ends the parse instead of being collected first.
+        var values: FloatArray? = null
+        var count = 0
         var dataStarted = false
         text.lineSequence().forEachIndexed { index, sourceLine ->
             val line = sourceLine.substringBefore('#').trim()
@@ -109,9 +111,11 @@ object CubeLutParser {
                     if (keyword == "DOMAIN_MIN") domainMinimum = parsed else domainMaximum = parsed
                 }
                 else -> {
-                    require(size != null) { "LUT data before LUT_3D_SIZE at line ${index + 1}" }
-                    val parsed = parseTriple(line, index)
-                    values.addAll(parsed.toList())
+                    val cubeSize = requireNotNull(size) { "LUT data before LUT_3D_SIZE at line ${index + 1}" }
+                    val target = values ?: FloatArray(cubeSize * cubeSize * cubeSize * 3).also { values = it }
+                    require(count < target.size) { "More LUT values than LUT_3D_SIZE allows at line ${index + 1}" }
+                    parseTriple(line, index).copyInto(target, count)
+                    count += 3
                     dataStarted = true
                 }
             }
@@ -119,8 +123,8 @@ object CubeLutParser {
         val cubeSize = requireNotNull(size) { "Missing LUT_3D_SIZE" }
         require((0..2).all { domainMaximum[it] > domainMinimum[it] }) { "Invalid LUT domain" }
         val expected = cubeSize * cubeSize * cubeSize * 3
-        require(values.size == expected) { "Expected $expected LUT values, found ${values.size}" }
-        return CubeLut(cubeSize, values.toFloatArray(), domainMinimum, domainMaximum, title)
+        require(count == expected) { "Expected $expected LUT values, found $count" }
+        return CubeLut(cubeSize, values!!, domainMinimum, domainMaximum, title)
     }
 
     private fun parseTriple(line: String, index: Int): FloatArray {

@@ -246,10 +246,9 @@ class PdfViewerActivity : AppActivity() {
             val view = holder.view
             view.setImageDrawable(null)
             view.tag = position
-            // Rendered at twice the screen width so zoomed text stays sharp.
-            val width = resources.displayMetrics.widthPixels * 2
+            val metrics = resources.displayMetrics
             lifecycleScope.launch {
-                val bitmap = withContext(Dispatchers.IO) { render(position, width) }
+                val bitmap = withContext(Dispatchers.IO) { render(position, metrics.widthPixels, metrics.heightPixels) }
                 if (view.tag == position) {
                     view.setImageBitmap(bitmap)
                 }
@@ -257,9 +256,11 @@ class PdfViewerActivity : AppActivity() {
         }
 
         // PdfRenderer allows one open page at a time, so rendering is serialized.
-        private fun render(index: Int, width: Int): Bitmap =
+        private fun render(index: Int, screenWidth: Int, screenHeight: Int): Bitmap =
             synchronized(renderer) {
                 renderer.openPage(index).use { page ->
+                    // Twice the width the fitted page is shown at, so zoomed text stays sharp.
+                    val width = 2 * pdfFitWidth(page.width, page.height, screenWidth, screenHeight)
                     val (bitmapWidth, bitmapHeight) = pdfRenderSize(page.width, page.height, width)
                     Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888).also {
                         it.eraseColor(Color.WHITE)
@@ -288,3 +289,11 @@ internal fun pdfRenderSize(
     }
     return width.toInt() to height.toInt()
 }
+
+/**
+ * The width a page fills when it fits the screen. In landscape an upright page fits the height, a third of the
+ * width: twice the screen width made a 16 MP (64 MB) bitmap per page on the A15 where 3 MP show the same.
+ */
+internal fun pdfFitWidth(pageWidth: Int, pageHeight: Int, screenWidth: Int, screenHeight: Int): Int =
+    minOf(screenWidth.toLong(), screenHeight.toLong() * pageWidth / pageHeight.coerceAtLeast(1))
+        .toInt().coerceAtLeast(1)
