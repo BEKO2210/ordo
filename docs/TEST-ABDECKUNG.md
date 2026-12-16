@@ -24,7 +24,7 @@ Robolectric-Tests (siehe unten). Untergrenze = `floor(Messwert) - 2`.
 | `player` | 50,69 % | 48 % |
 | `launcher` | 28,04 % | 26 % |
 | `viewer` | 20,13 % | 18 % |
-| `documents` | 18,83 % | 16 % |
+| `documents` | 93,63 % | 91 % |
 | `provider.common` | 14,77 % | 12 % |
 
 `filejob` gemessen am 09.12.2026 (Branch test/r107-filejob-jobs, ganze Suite). Robolectric-Tests lassen die Jobs
