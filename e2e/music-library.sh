@@ -219,7 +219,13 @@ MENU="Navigationsmenü öffnen|Open navigation drawer"
 # From 840 dp width (a tablet in landscape, a Tab S9 Ultra even upright) the menu is a pane that is always there;
 # the button would close it. Otherwise the button slides it in.
 # A fresh read: the last one (under 2 s old) can still show the menu that is sliding shut (A15 landscape, 15.12.2026).
-open_menu() { rm -f "$DUMP"; ui has "Bibliothek|Library" titleText && return 0; ui tap "$MENU" && sleep 1; }
+open_menu() {
+    rm -f "$DUMP"; ui has "Bibliothek|Library" titleText && return 0
+    # A menu still open with Library scrolled off its top lies over the button, and the tap took the menu row there
+    # (A15 landscape: Playlists instead of the menu). Only a menu that stays counts as open; one sliding shut is not.
+    ui has titleText && ! ui waitgone titleText 2 >/dev/null 2>&1 && return 0
+    ui tap "$MENU" >/dev/null && ui wait titleText 3 >/dev/null
+}
 # The menu's entries by their id: Playlists and Favourites are also tabs, still in the screen dump behind the menu.
 check "the side menu is open or opens" open_menu
 check "the side menu names Ordo Musik" ui wait "Ordo Musik|Ordo Music" 5

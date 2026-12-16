@@ -113,7 +113,8 @@ sheet_pick() {
         fi
         [ "$i" = 3 ] && { pui tap "Mehr|More" >/dev/null 2>&1; sleep 1.5; continue; }
         # The fixed swipe does not move the sheet on a landscape phone: every other try swipes inside its scroller.
-        if [ $((i % 2)) = 0 ] && scroll_in up >/dev/null 2>&1; then sleep 0.3; continue; fi
+        # Portrait keeps the fixed swipe only: there the deepest scroller is not the sheet (A15 portrait, 1.1.2 farm).
+        if [ "$W" -gt "$H" ] && [ $((i % 2)) = 0 ] && scroll_in up >/dev/null 2>&1; then sleep 0.3; continue; fi
         a shell input swipe $((W / 2)) $((H * 4 / 5)) $((W / 2)) $((H / 2)) 400; sleep 0.8
     done
     return 1

@@ -44,7 +44,28 @@ pick() {
     local n
     sel=$(printf '%s\n' "$order" | grep -xFf <(printf '%s\n' "$@"))
     find_row "$1" && ui longtap "$1" nameText >/dev/null; sleep 1
-    for n in "${@:2}"; do find_row "$n" && ui tap "$n" nameText >/dev/null; done
+    # find_row's swipe may start on the bar and move nothing: free_row, which swipes above it, has the last word.
+    for n in "${@:2}"; do find_row "$n"; free_row "$n" && ui tap "$n" nameText >/dev/null; done
+}
+# The list runs on behind the selection bar: on a landscape phone a row's middle can sit on the bar, and the tap hit
+# Move there (A15, 16.12.2026). free_row NAME pushes the list up, swiping only above the bar, until it is clear of it.
+above_bar() {
+    local top y
+    top=$(ui bounds selectionBar | awk '{ print $2; exit }')
+    y=$(ui bounds "$1" nameText | awk '{ print int(($2 + $4) / 2); exit }')
+    [ -n "$y" ] && [ "$y" -lt "${top:-99999}" ]
+}
+free_row() {
+    local _ x1 y1 x2 y2 top
+    for _ in 1 2 3 4; do
+        above_bar "$1" && return 0
+        read -r x1 y1 x2 y2 < <(ui scrollbounds recyclerView); [ -n "${y2:-}" ] || return 1
+        top=$(ui bounds selectionBar | awk '{ print $2; exit }')
+        [ -n "$top" ] && [ "$top" -lt "$y2" ] && y2=$top
+        a shell input swipe $(((x1 + x2) / 2)) $((y1 + (y2 - y1) * 3 / 4)) $(((x1 + x2) / 2)) $((y1 + (y2 - y1) / 4)) 400
+        sleep 0.5
+    done
+    above_bar "$1"
 }
 pick_all() {
     sel=$order

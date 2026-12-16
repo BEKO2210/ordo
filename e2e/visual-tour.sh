@@ -29,12 +29,6 @@ NIGHT_TIME="Zeitbasiert|Based on time"
 NIGHT_BATTERY="Basierend auf dem Batteriesparmodus|Based on battery saver"
 PROPERTIES="Eigenschaften|Properties"
 
-read -r W H < <(screen_size)
-if [ "$W" -gt "$H" ]; then ORIENT=landscape; else ORIENT=portrait; fi
-SHOTS=${E2E_SHOTS:-$HOME/.cache/ordo-e2e/shots/${SERIAL//[^A-Za-z0-9._-]/_}-$ORIENT}
-mkdir -p "$SHOTS" || { echo "ABORT: cannot create $SHOTS"; exit 1; }
-echo "INFO pictures go to $SHOTS ($ORIENT)"
-
 NIGHT_BEFORE="" NIGHT_CHANGED=0
 tmp=$(mktemp -d)
 
@@ -127,7 +121,8 @@ folder() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     guard
-    wait_on filelist.FileListActivity 8 && { [ -z "${2:-}" ] || ui wait "$2" 10 >/dev/null; }
+    # A landscape phone shows about three rows: FILE is scrolled to (tour-note.txt and tour-song.wav sort last).
+    wait_on filelist.FileListActivity 8 && { [ -z "${2:-}" ] || { ui wait nameText 10 >/dev/null && find_row "$2"; }; }
 }
 # viewer ACTIVITY MIME FILE: a VIEW intent for one of the test files, straight to the viewer.
 viewer() {
@@ -139,10 +134,6 @@ viewer() {
 }
 # The side menu's tool entries sit at its end; the entry is tapped only when it lies fully between the status bar
 # and the navigation bar (as in e2e/drawer.sh).
-NAV=$(a shell dumpsys window | grep -m1 -oE "type=navigationBars frame=\[0,[0-9]+\]\[$W,$H\]" | sed -E 's/.*\[0,([0-9]+)\].*/\1/')
-NAV=${NAV:-$H}
-TOP=$(a shell dumpsys window | grep -m1 -oE "type=statusBars frame=\[0,0\]\[$W,[0-9]+\]" | sed -E 's/.*,([0-9]+)\]$/\1/')
-TOP=${TOP:-0}
 menu_scroll() { a shell input swipe $((W / 6)) $((H * $1 / 100)) $((W / 6)) $((H * $2 / 100)) 400; sleep 1; }
 tap_entry() {
     local x1 y1 x2 y2
@@ -201,7 +192,7 @@ s_create() {
         ui see "Neue Datei|New file"
 }
 s_settings() { a shell am force-stop "$PKG"; a shell am start -W -n "$PKG/$SETTINGS" >/dev/null; guard; ui see "$APPEARANCE"; }
-s_appearance() { s_settings && ui tap "$APPEARANCE" >/dev/null && ui see "$NIGHT_TITLE"; }
+s_appearance() { s_settings && ui tap "$APPEARANCE" >/dev/null && { ui see "$NIGHT_TITLE" || scroll_to "$NIGHT_TITLE"; }; }
 s_apps() { tool "Apps" apps.AppsActivity && ui wait nameText 20 >/dev/null; }
 s_app_detail() { s_apps && ui tap nameText >/dev/null && ui see "App-Info|App info"; }
 s_analysis() { tool "Speicher analysieren|Analyze storage" analysis.AnalysisActivity && ui wait usageHero 120 >/dev/null && sleep 2; }
@@ -285,6 +276,17 @@ tour() {
 
 # --- read the night mode, then one pass per theme
 check_or_abort "the night mode dialog opens" open_night
+# Size and bars only now, with Ordo in front: a phone's launcher is held upright, so read before Ordo it gave portrait
+# on a landscape run, and the side menu's swipes then went below the screen (A15 landscape, 16.12.2026).
+read -r W H < <(screen_size)
+if [ "$W" -gt "$H" ]; then ORIENT=landscape; else ORIENT=portrait; fi
+SHOTS=${E2E_SHOTS:-$HOME/.cache/ordo-e2e/shots/${SERIAL//[^A-Za-z0-9._-]/_}-$ORIENT}
+mkdir -p "$SHOTS" || { echo "ABORT: cannot create $SHOTS"; exit 1; }
+echo "INFO pictures go to $SHOTS ($ORIENT)"
+NAV=$(a shell dumpsys window | grep -m1 -oE "type=navigationBars frame=\[0,[0-9]+\]\[$W,$H\]" | sed -E 's/.*\[0,([0-9]+)\].*/\1/')
+NAV=${NAV:-$H}
+TOP=$(a shell dumpsys window | grep -m1 -oE "type=statusBars frame=\[0,0\]\[$W,[0-9]+\]" | sed -E 's/.*,([0-9]+)\]$/\1/')
+TOP=${TOP:-0}
 NIGHT_BEFORE=$(night_selected) || { fail "night mode has a selected option"; NIGHT_BEFORE=""; }
 back
 [ -n "$NIGHT_BEFORE" ] || finish

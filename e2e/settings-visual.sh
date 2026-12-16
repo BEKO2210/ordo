@@ -170,9 +170,10 @@ apply_custom() {
     ui tap "$CUSTOM_TITLE" title >/dev/null
     ui wait hexEdit 8 >/dev/null || return 1
     if [ -n "${1:-}" ]; then
-        # The pairs sit below the hex field: on a landscape phone the dialog's own scroll area has to bring them up.
-        # Once the hex field has scrolled away it no longer names the scroller: then the dialog's deepest one is swiped.
-        if ! scroll_to "$1" 4 hexEdit >/dev/null && ! scroll_to "$1" 4 >/dev/null; then
+        # The pairs sit below the hex field: on a landscape phone the dialog's own scroll area (id scroll) has to bring
+        # them up. Not this file's scroll_to: it swipes the screen's middle, which is the dialog's button bar there.
+        local i; for i in 1 2 3 4 5 6; do ui has "$1" && break; scroll_in up scroll >/dev/null || break; done
+        if ! ui has "$1"; then
             local d=${E2E_FAILDUMP:-$HOME/.cache/ordo-e2e}; mkdir -p "$d"
             ui texts > "$d/settings-visual-custom-pair.txt" 2>/dev/null
             a shell "uiautomator dump /data/local/tmp/ordo-diag.xml >/dev/null 2>&1; cat /data/local/tmp/ordo-diag.xml; rm -f /data/local/tmp/ordo-diag.xml" \

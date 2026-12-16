@@ -64,7 +64,8 @@ open_dialog() {
     ui tap selectionMoreButton >/dev/null; sleep 1.2
     more_entry "Komprimieren|Compress" >/dev/null
     ui tap "Komprimieren|Compress" >/dev/null
-    ui see nameEdit
+    # The name field opens with the keyboard; on a landscape phone it is full screen and takes the tap on a type radio.
+    ui see nameEdit && hide_ime
 }
 # The name field is prefilled with the parent folder's name: always cleared first. "%s" is a space ("input text" refuses
 # a text of only blanks). lib.sh's type_name reads the field back.
@@ -81,7 +82,7 @@ dialog_gone() { ! ui has nameEdit; }
 make_archive() {
     open_dir "$SRC" && select_sources && open_dialog || return 1
     ui tap "$1" >/dev/null
-    if [ -n "${3:-}" ]; then ui tap passwordEdit >/dev/null; a shell input text "$3"; fi
+    if [ -n "${3:-}" ]; then ui tap passwordEdit >/dev/null; a shell input text "$3"; hide_ime; fi
     enter_name "$2"
     hide_ime; ui tap button1 >/dev/null
     eventually 10 dialog_gone || return 1
