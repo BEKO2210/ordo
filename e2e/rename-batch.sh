@@ -38,12 +38,13 @@ begin() {
     open_dir "$S"; ui wait nameText 10 >/dev/null || return 1
     order=$(list_order)
 }
-# pick NAME...: the first by long press, the others by tap; $sel is those names in list order.
+# pick NAME...: the first by long press, the others by tap; $sel is those names in list order. Each row is scrolled to
+# first: a landscape phone shows about three rows.
 pick() {
     local n
     sel=$(printf '%s\n' "$order" | grep -xFf <(printf '%s\n' "$@"))
-    ui longtap "$1" nameText >/dev/null; sleep 1
-    for n in "${@:2}"; do ui tap "$n" nameText >/dev/null; done
+    find_row "$1" && ui longtap "$1" nameText >/dev/null; sleep 1
+    for n in "${@:2}"; do find_row "$n" && ui tap "$n" nameText >/dev/null; done
 }
 pick_all() {
     sel=$order

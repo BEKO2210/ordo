@@ -178,8 +178,12 @@ check_or_abort "tool HSL opens" tool "HSL"
 for c in "Farbton|Hue" "Sättigung|Saturation" "Helligkeit|Lightness"; do
     check "HSL: ${c%%|*} chip can be pressed" chip "$c"
 done
+# The eight swatches scroll sideways on a landscape phone: each is brought on screen through whichever one is visible.
+SWATCH_ANY=""
+for d in 0 45 90 135 180 225 270 315; do SWATCH_ANY="$SWATCH_ANY|Farbtonbereich bei $d°|Hue range at $d°"; done
+SWATCH_ANY=${SWATCH_ANY#|}
 for d in 0 45 90 135 180 225 270 315; do
-    check "HSL: the swatch at $d° can be pressed" ui tap "Farbtonbereich bei $d°|Hue range at $d°"
+    check "HSL: the swatch at $d° can be pressed" eval 'reveal "Farbtonbereich bei $d°|Hue range at $d°" "$SWATCH_ANY" && ui tap "Farbtonbereich bei $d°|Hue range at $d°"'
 done
 check "HSL: Hue of the last swatch moves with +, +, -" moves "Farbton|Hue"
 check_or_abort "tool Heal opens" tool "Heilen|Heal"

@@ -43,7 +43,7 @@ open_night() {
     a shell am force-stop "$PKG"
     a shell am start -W -n "$PKG/$SETTINGS" >/dev/null; guard
     ui wait "$APPEARANCE" 8 >/dev/null && ui tap "$APPEARANCE" >/dev/null &&
-        ui wait "$NIGHT_TITLE" 8 >/dev/null && scroll_to "$NIGHT_TITLE" && ui tap "$NIGHT_TITLE" >/dev/null &&
+        { ui wait "$NIGHT_TITLE" 8 >/dev/null || scroll_to "$NIGHT_TITLE"; } && ui tap "$NIGHT_TITLE" >/dev/null &&
         ui wait choice_root 6 >/dev/null
 }
 night_selected() {

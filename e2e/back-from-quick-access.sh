@@ -11,6 +11,21 @@ SUB=ordo-e2e-sub
 trap 'a shell rm -rf "$DIR" >/dev/null' EXIT
 # The Pictures tile is hidden while the folder is empty: the test folder keeps it on screen.
 a shell mkdir -p "$DIR/$SUB"
+# The tile also needs the standard folder Pictures switched on (Settings > Storage & folders > Standard folders); it was
+# off on the A15 (16.12.2026). On for the test, put back at the end, through the same settings rows a user taps.
+PICS="Bilder|Pictures"
+std_list() {
+    a shell am force-stop "$PKG"
+    a shell am start -W -n "$PKG/me.zhanghai.android.files.settings.SettingsActivity" >/dev/null; guard
+    ui wait "Aussehen|Appearance" 8 >/dev/null && scroll_to "Speicher & Ordner|Storage & folders" &&
+        ui tap "Speicher & Ordner|Storage & folders" >/dev/null &&
+        { ui wait "Standardordner|Standard folders" 8 >/dev/null || scroll_to "Standardordner|Standard folders"; } &&
+        ui tap "Standardordner|Standard folders" >/dev/null &&
+        wait_on settings.StandardDirectoryListActivity 6 && scroll_to "$PICS"
+}
+pics_was=on
+wake
+if std_list && ! ui checked "$PICS"; then pics_was=off; ui tap "$PICS" >/dev/null; sleep 1; fi
 launch
 # tap_in LIST TARGET: tap the TARGET text that lies inside LIST ("Bilder" is also a category card).
 tap_in() {
@@ -53,4 +68,5 @@ check "back from the test folder shows Pictures" ui see ordo-e2e-back nameText
 back 2
 check "back on Pictures, where the tile opened, returns home" on home.HomeActivity
 if [ "$quick_was" = hidden ]; then more; ui tap "$QUICK" title >/dev/null; sleep 1.5; fi # deliberate: as above
+if [ "$pics_was" = off ] && std_list; then ui tap "$PICS" >/dev/null; sleep 1; fi
 finish

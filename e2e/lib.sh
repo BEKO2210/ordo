@@ -382,7 +382,7 @@ video_menu() {
         ui has "Weitere Optionen|More options" || { read -r W H < <(screen_size); a shell input tap $((W / 2)) $((H / 2)); sleep 1; }
         ui tap "Weitere Optionen|More options" >/dev/null; sleep 1
         ui wait "$1" 3 >/dev/null && break
-        scroll_to "$1" 3 >/dev/null && break # the "More" sheet scrolls on a phone (cards in one column)
+        scroll_to "$1" 6 >/dev/null && break # the "More" sheet scrolls on a phone (cards in one column)
         video_menu_diag "no-entry-try$try"
         # A menu without the entry: Back only closes an open bottom sheet, never the player behind it.
         ui has "Weitere Optionen|More options" || { ui has design_bottom_sheet && back 1; }
@@ -436,6 +436,14 @@ open_dir() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     guard
+}
+# find_row NAME: the row on screen, scrolled to in either direction (the sort order is whatever the device has).
+find_row() {
+    local i
+    ui has "$1" nameText && return 0
+    scroll_to "$1" 6 >/dev/null && return 0
+    for i in 1 2 3 4 5 6 7 8; do scroll_in down >/dev/null; ui has "$1" nameText && return 0; done
+    return 1
 }
 screen_names() { ui texts | awk -F'|' '$2 == "nameText" { print $1 }'; }
 # list_order: the names of the open folder in the order the user sees them, top to bottom (rows scrolled through).
@@ -509,7 +517,7 @@ rot_save() {
     case $AUTO0 in [01]) ;; *) AUTO0=1 ;; esac
 }
 rotate_other() {
-    local other=1; [ "${ROT0:-0}" = 1 ] && other=0
+    local other=1; case ${ROT0:-0} in 1 | 3) other=0 ;; esac
     a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation "$other"
     rm -f "$DUMP"; sleep 2 # deliberate: the activity is recreated and the dialog is put back
 }
