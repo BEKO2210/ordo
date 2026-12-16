@@ -158,9 +158,12 @@ for c in "Temperatur|Temperature" "Tönung|Tint" "Sättigung|Saturation" "Dynami
     check "Color: ${c%%|*} moves with +, +, -" moves "$c"
 done
 check_or_abort "tool Effects opens" tool "Effekte|Effects"
-for c in "Vignette" "Körnung|Grain" "Schärfen|Sharpen"; do
+for c in "Vignette" "Körnung|Grain"; do
     check "Effects: ${c%%|*} moves with +, +, -" moves "$c"
 done
+# Sharpening has its own tool since the detail controls (radius, masking, noise) came in.
+check_or_abort "tool Detail opens" tool "Details|Detail"
+check "Detail: Schärfen moves with +, +, -" moves "Schärfen|Sharpen"
 check_or_abort "tool Curves opens" tool "Kurven|Curves"
 for c in RGB R G B; do check "Curves: the $c chip can be pressed" chip "$c"; done
 chip RGB >/dev/null

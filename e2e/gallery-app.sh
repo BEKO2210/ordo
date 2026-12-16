@@ -64,7 +64,9 @@ IMAGES=$(a shell "cmd package query-activities --brief -a android.intent.action.
     | tr -d '\r' | grep -o "[^ ]*launcher\.Images[A-Za-z]*" | head -1)
 [ -n "$IMAGES" ] || echo "Ordo Bilder is off: switch it on in Settings > Built-in apps"
 a shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$IMAGES" >/dev/null
-check_or_abort "Ordo Bilder opens its gallery" wait_on gallery.ImagesLauncherActivity 8
+# Started through the alias, the activity carries the alias's name (launcher.Images<Colour>), not ImagesLauncherActivity.
+GALLERY=launcher.${IMAGES##*launcher.}
+check_or_abort "Ordo Bilder opens its gallery" wait_on "$GALLERY" 8
 guard
 check "the timeline and albums tabs are there" eval 'ui wait "Zeitleiste|Timeline" 6 && ui has "Alben|Albums"'
 check_or_abort "the timeline lists the first picture" eventually 12 row_shown g1-alpha.jpg
@@ -104,7 +106,7 @@ check "Cancel clears the selection" eval '! ui has "Abbrechen|Cancel" && ! row_h
 check_or_abort "a tap on a picture opens the viewer" eval 'tap_row g1-alpha.jpg; wait_on viewer.image.ImageViewerActivity 8'
 overflow; ui tap "Einstellungen kopieren|Copy settings" >/dev/null; sleep 1
 back 1.5
-check "Back returns to the gallery" on gallery.ImagesLauncherActivity
+check "Back returns to the gallery" on "$GALLERY"
 check_or_abort "a long press on the second picture selects it" eval 'long_row g2-beta.jpg; ui wait "1 ausgewählt|1 selected" 5'
 check "the selection bar offers Paste settings" ui wait "Einstellungen einfügen|Paste settings" 4
 ui tap "Einstellungen einfügen|Paste settings" >/dev/null
@@ -119,7 +121,7 @@ check "the overflow offers Show as list" ui wait "Als Liste anzeigen|Show as lis
 ui tap "Als Liste anzeigen|Show as list" >/dev/null
 check "it opens the file list" wait_on filelist.FileListActivity 8
 back 1.5
-check "Back returns to the gallery" on gallery.ImagesLauncherActivity
+check "Back returns to the gallery" on "$GALLERY"
 back 1.5
-check "Back leaves Ordo Bilder" eval '! on gallery.ImagesLauncherActivity'
+check "Back leaves Ordo Bilder" eval '! on "$GALLERY"'
 finish
