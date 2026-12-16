@@ -16,6 +16,7 @@ Robolectric-Tests (siehe unten). Untergrenze = `floor(Messwert) - 2`.
 
 | Paket | Zeilenabdeckung | Untergrenze |
 | --- | ---: | ---: |
+| `documents` | 93,63 % | 91 % |
 | `backup` | 91,04 % | 89 % |
 | `vault` | 90,38 % | 88 % |
 | `trash` | 87,88 % | 85 % |
@@ -24,7 +25,6 @@ Robolectric-Tests (siehe unten). Untergrenze = `floor(Messwert) - 2`.
 | `player` | 50,69 % | 48 % |
 | `viewer` | 49,77 % | 47 % |
 | `launcher` | 28,04 % | 26 % |
-| `documents` | 93,63 % | 91 % |
 | `provider.common` | 14,77 % | 12 % |
 
 `filejob` gemessen am 09.12.2026 (Branch test/r107-filejob-jobs, ganze Suite). Robolectric-Tests lassen die Jobs
