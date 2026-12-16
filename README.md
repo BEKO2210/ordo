@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.1"><img alt="release 1.1.1" src="https://img.shields.io/badge/release-1.1.1-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.2"><img alt="release 1.1.2" src="https://img.shields.io/badge/release-1.1.2-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,19 +37,19 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.1.1**
-> - Picture editor: every slider moves in steps of 1, dragging follows the finger, zero clicks into place
-> - Export has its own button next to Save; copies show in other gallery apps at once
-> - Share: choose the edited picture or the original
-> - Faster picture viewer and gallery
-> - Safer text editor, vault, backup, trash, archives and FTP
+> **New in 1.1.2**
+> - On-device AI: cut out the subject, remove objects, upscale ×4 (models download once, pictures stay on the phone)
+> - New sliders: clarity, texture, dehaze, noise, colour for shadows, midtones and highlights
+> - Layers with opacity, save your own Looks
+> - Export: choose format, size and location data
+> - Screenshots on the home screen
 > - Many fixes
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.1.1 · [release v1.1.1](https://github.com/BEKO2210/ordo/releases/tag/v1.1.1) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.1.2 · [release v1.1.2](https://github.com/BEKO2210/ordo/releases/tag/v1.1.2) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
