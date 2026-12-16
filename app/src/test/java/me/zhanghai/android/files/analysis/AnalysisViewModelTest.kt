@@ -80,6 +80,14 @@ class AnalysisViewModelTest {
     }
 
     @Test
+    fun progressQueuedBehindAnInlineDoneDoesNotTurnItBackIntoScanning() {
+        // A tiny scan can end before withContext(IO) suspends; Done is then set inline while the scan's last progress
+        // still waits on the main looper. Rarely hit on a fast machine, often on two cores: repeat it.
+        val root = folder.newFolder("tiny")
+        repeat(200) { awaitDone(viewModel(root)) }
+    }
+
+    @Test
     fun scanFillsLargeDuplicatesOldApksAndEmptyFolders() {
         val root = folder.newFolder("full")
         seed(root)

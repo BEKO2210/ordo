@@ -393,8 +393,11 @@ class ScanProgressViewTest {
         subtle.reset()
         subtle.update(ScanProgress(6, 600, kinds(600), "DCIM"))
         run(subtle, 400)
-        assertEquals("6", render(subtle).text.first().text)
-        assertTrue(count(render(subtle).bitmap, Color.RED) > 0)
+        // Kept from now: once attached, the view's own ticker adds real-time frames in every later idle, and drawn
+        // again under "full" it would show the halo and particles too.
+        val subtleShot = render(subtle)
+        assertEquals("6", subtleShot.text.first().text)
+        assertTrue(count(subtleShot.bitmap, Color.RED) > 0)
 
         motion("full")
         val full = placed(400, 520, attach = true)
@@ -404,7 +407,7 @@ class ScanProgressViewTest {
         run(full, 300)
         assertEquals("6", render(full).text.first().text)
         assertTrue(count(render(full).bitmap, Color.RED) > 0)
-        assertTrue(painted(render(full).bitmap) >= painted(render(subtle).bitmap))
+        assertTrue(painted(render(full).bitmap) >= painted(subtleShot.bitmap))
     }
 
     private fun motion(value: String) {
