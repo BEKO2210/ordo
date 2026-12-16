@@ -21,9 +21,9 @@ Robolectric-Tests (siehe unten). Untergrenze = `floor(Messwert) - 2`.
 | `backup` | 91,04 % | 89 % |
 | `vault` | 90,38 % | 88 % |
 | `trash` | 87,88 % | 85 % |
+| `player` | 84,25 % | 82 % |
 | `filejob` | 62,64 % | 60 % |
 | `ai` | 56,91 % | 54 % |
-| `player` | 50,69 % | 48 % |
 | `viewer` | 49,77 % | 47 % |
 | `provider.common` | 14,77 % | 12 % |
 
@@ -74,3 +74,10 @@ Hintergrund (ProcessLifecycleOwner), eine vom System verweigerte Umschaltung und
 Der HTML-Bericht entsteht mit `./gradlew :app:koverHtmlReportDebug` unter
 `app/build/reports/kover/debug/html`. Der XML-Bericht liegt unter
 `app/build/reports/kover/debug/report.xml`.
+
+`player` gemessen am 17.12.2026 (Branch test/cov-player, ganze Suite). Robolectric-Tests starten den
+Wiedergabedienst und prüfen Warteschlange, Modi, Sleep-Timer, Hörbuch-Fortsetzung und welche Controller die
+Warteschlange ändern dürfen; ein WAV über einen Content-Provider spielt dabei echt (Kopfhörer ab und wieder an,
+Ausblenden beim Pausieren). Dazu Audiofokus, Plattform-Equalizer, das Kopfhörer-Sheet, Cast-Player und
+Geräte-Suche. Offen bleiben vor allem der Cast-Verbindungsaufbau mit echter Geräteprüfung (`CastManager`),
+`PathDataSource` über den Linux-Provider mit nativem Code und die Bit-perfekt-Ausgabe an einem USB-DAC.
