@@ -112,6 +112,10 @@ sheet_pick() {
             return 0
         fi
         [ "$i" = 3 ] && { pui tap "Mehr|More" >/dev/null 2>&1; sleep 1.5; continue; }
+        # Android 16's sheet (intentresolver) shows the apps in one sideways row that ends with More: slide it along.
+        if [ "$i" -lt 3 ] && ! ui has "Mehr|More" && read -r x1 y1 x2 y2 < <(ui bounds text1 | tail -n 1) && [ -n "${y2:-}" ]; then
+            a shell input swipe $((W * 9 / 10)) $(((y1 + y2) / 2)) $((W / 10)) $(((y1 + y2) / 2)) 500; sleep 1; continue
+        fi
         # The fixed swipe does not move the sheet on a landscape phone: every other try swipes inside its scroller.
         # Portrait keeps the fixed swipe only: there the deepest scroller is not the sheet (A15 portrait, 1.1.2 farm).
         if [ "$W" -gt "$H" ] && [ $((i % 2)) = 0 ] && scroll_in up >/dev/null 2>&1; then sleep 0.3; continue; fi
