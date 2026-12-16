@@ -16,6 +16,7 @@ Robolectric-Tests (siehe unten). Untergrenze = `floor(Messwert) - 2`.
 
 | Paket | Zeilenabdeckung | Untergrenze |
 | --- | ---: | ---: |
+| `launcher` | 99,31 % | 97 % |
 | `documents` | 93,63 % | 91 % |
 | `backup` | 91,04 % | 89 % |
 | `vault` | 90,38 % | 88 % |
@@ -24,7 +25,6 @@ Robolectric-Tests (siehe unten). Untergrenze = `floor(Messwert) - 2`.
 | `ai` | 56,91 % | 54 % |
 | `player` | 50,69 % | 48 % |
 | `viewer` | 49,77 % | 47 % |
-| `launcher` | 28,04 % | 26 % |
 | `provider.common` | 14,77 % | 12 % |
 
 `filejob` gemessen am 09.12.2026 (Branch test/r107-filejob-jobs, ganze Suite). Robolectric-Tests lassen die Jobs
@@ -37,6 +37,10 @@ die Konflikt- und Fehlerdialoge nach Skript. Der Testheap ist dafür auf 1 GB an
 echtem ExoPlayer (Ordner-Token, Tresor-Video, Tasten, Knöpfe, alle Sheets, Neuaufbau), die Musikbibliothek auf einem
 MediaStore-Ersatz, den Musikplayer mit dem Klang-Sheet und die leere Videobibliothek. Dateiinhalte, Dateiinfos und
 die Videoliste lesen über den Linux-Provider mit nativem Code und bleiben Gerätetests.
+
+`launcher` gemessen am 17.12.2026 (Branch test/cov-launcher, ganze Suite). Robolectric-Tests schalten die
+Icon-Aliase über den echten Komponentenstatus, prüfen den verzögerten Farbwechsel von Ordos eigenem Icon bis zum
+Hintergrund (ProcessLifecycleOwner), eine vom System verweigerte Umschaltung und die Long-Press-Einträge.
 
 ## Bekannte Lücken
 
