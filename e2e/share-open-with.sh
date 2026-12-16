@@ -104,7 +104,7 @@ share_selected() {
 sheet_pick() {
     local i b x1 y1 x2 y2
     read -r W H < <(screen_size)
-    for i in $(seq 1 10); do
+    for i in $(seq 1 16); do
         if E2E_SEE=3 ui see "$1" && b=$(ui bounds "$1") && [ -n "$b" ]; then
             if [ "${2:-}" = last ]; then b=$(tail -n 1 <<<"$b"); else b=$(head -n 1 <<<"$b"); fi
             read -r x1 y1 x2 y2 <<<"$b"
@@ -112,6 +112,8 @@ sheet_pick() {
             return 0
         fi
         [ "$i" = 3 ] && { pui tap "Mehr|More" >/dev/null 2>&1; sleep 1.5; continue; }
+        # The fixed swipe does not move the sheet on a landscape phone: every other try swipes inside its scroller.
+        if [ $((i % 2)) = 0 ] && scroll_in up >/dev/null 2>&1; then sleep 0.3; continue; fi
         a shell input swipe $((W / 2)) $((H * 4 / 5)) $((W / 2)) $((H / 2)) 400; sleep 0.8
     done
     return 1

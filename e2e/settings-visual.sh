@@ -171,7 +171,14 @@ apply_custom() {
     ui wait hexEdit 8 >/dev/null || return 1
     if [ -n "${1:-}" ]; then
         # The pairs sit below the hex field: on a landscape phone the dialog's own scroll area has to bring them up.
-        scroll_to "$1" 4 hexEdit >/dev/null
+        # Once the hex field has scrolled away it no longer names the scroller: then the dialog's deepest one is swiped.
+        if ! scroll_to "$1" 4 hexEdit >/dev/null && ! scroll_to "$1" 4 >/dev/null; then
+            local d=${E2E_FAILDUMP:-$HOME/.cache/ordo-e2e}; mkdir -p "$d"
+            ui texts > "$d/settings-visual-custom-pair.txt" 2>/dev/null
+            a shell "uiautomator dump /data/local/tmp/ordo-diag.xml >/dev/null 2>&1; cat /data/local/tmp/ordo-diag.xml; rm -f /data/local/tmp/ordo-diag.xml" \
+                > "$d/settings-visual-custom-pair.xml" 2>/dev/null
+            echo "INFO custom colour pair $1 not on screen: $d/settings-visual-custom-pair.{txt,xml}"
+        fi
         ui tap "$1" >/dev/null || return 1
         # The tapped pair must be the chosen one before it is applied.
         ui checked "$1" || return 1
