@@ -1,10 +1,10 @@
-Ordo 1.1.1 – genauer und stabiler:
-• Bildeditor: Alle Regler in 1er-Schritten, Ziehen folgt dem Finger, Einrasten bei 0
-• Exportieren als eigenes Symbol neben Speichern; Kopien erscheinen sofort in anderen Galerie-Apps
-• Teilen: bearbeitetes Bild oder Original wählbar
-• Schnellerer Bildbetrachter und Galerie
-• Mehr Sicherheit bei Texteditor, Tresor, Sicherung, Papierkorb, Archiven und FTP
+Ordo 1.1.2 – Bildeditor mit KI:
+• KI auf dem Gerät: Motiv freistellen, Objekte entfernen, ×4 vergrößern (Modelle einmal laden, Bilder bleiben auf dem Handy)
+• Neue Regler: Klarheit, Struktur, Dunst, Rauschen, Farbe für Schatten, Mitten und Lichter
+• Ebenen mit Deckkraft, eigene Looks speichern
+• Export: Format, Größe und Standortdaten wählbar
+• Screenshots auf dem Startbildschirm
 • Viele Korrekturen
 
 Bisher:
-1.1.0: Ordo Bilder mit Galerie und Bildeditor.
+1.1.1: genauere Regler, Teilen und Export.

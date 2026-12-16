@@ -1,5 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
+# farm: timeout=1500
 # --write: file properties dialog for a folder, text file, image, audio, video and APK — every tab, sizes, dates and
 # checksums against adb, permission dialogs opened and cancelled. Creates /storage/emulated/0/ordo-e2e-properties.
 . "$(dirname "$0")/lib.sh" "$@"
@@ -23,6 +24,7 @@ PNG=$(mktemp)
 tmp=$(mktemp -d)
 OLD_ROT=$(a shell settings get system user_rotation | tr -d '\r')
 OLD_AUTO=$(a shell settings get system accelerometer_rotation | tr -d '\r')
+rot_save # rotate_dialog turns to the other orientation of the one the run starts in
 trap 'a shell settings put system user_rotation "${OLD_ROT:-0}" >/dev/null 2>&1
     a shell settings put system accelerometer_rotation "${OLD_AUTO:-1}" >/dev/null 2>&1
     a shell "rm -rf $DIR"; rm -f "$PNG"; rm -rf "$tmp"' EXIT
@@ -69,9 +71,9 @@ props_tab() { ui tap "$1" >/dev/null; sleep 1.2; ui has "$1"; }
 props_ok() { ui tap "OK|OK" button1 >/dev/null 2>&1 || back 1; sleep 0.5; guard; }
 
 rotate_dialog() {
-    a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation 1; sleep 2
+    rotate_other
     ui has "$TAB_BASIC" || ui has message
-    a shell settings put system user_rotation "${OLD_ROT:-0}"; sleep 1
+    rotate_back
 }
 
 checksums_match() {

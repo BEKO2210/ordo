@@ -8,6 +8,7 @@ package me.zhanghai.android.files.editor.image
 import android.app.Application
 import coil.size.Precision
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -27,5 +28,12 @@ class RecipeSourceDecodeTest {
     fun maxEdgeNeverUpscales() {
         val request = pictureDecodeRequest(RuntimeEnvironment.getApplication(), File("picture.jpg"), 2048)
         assertEquals(Precision.INEXACT, request.precision)
+    }
+
+    /** An explicit key keeps Coil's FileKeyer (File.lastModified, a disk read) off the main thread. */
+    @Test
+    fun hasExplicitMemoryCacheKey() {
+        val request = pictureDecodeRequest(RuntimeEnvironment.getApplication(), File("picture.jpg"), 2048)
+        assertNotNull(request.memoryCacheKey)
     }
 }

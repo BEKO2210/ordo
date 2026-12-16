@@ -583,7 +583,13 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 }
             }
         }
+        val screenshotTile = state.screenshotDirectory?.let { path ->
+            HomeTile(
+                R.drawable.screenshot_icon_white_24dp, R.string.home_screenshots, R.color.home_images, null
+            ) { startActivity(FileListActivity.createViewIntent(path)) }
+        }
         return categoryTiles + listOfNotNull(
+            screenshotTile,
             HomeTile(
                 R.drawable.apps_icon_white_24dp, R.string.navigation_apps, R.color.home_apps,
                 state.appCount?.let {

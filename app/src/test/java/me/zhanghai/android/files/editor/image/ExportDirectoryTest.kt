@@ -44,4 +44,14 @@ class ExportDirectoryTest {
         val fallback = File(folder.root, "Pictures")
         assertEquals(fallback, exportDirectory(null, fallback))
     }
+
+    @Test
+    fun copiesNeverReplaceAnEarlierOne() {
+        val directory = folder.newFolder("copies")
+        assertEquals("bild-bearbeitet.jpg", freeExportFile(directory, "bild", "jpg").name)
+        // The AI tools write their results as copies too, named by what they did; the original and its edit stay.
+        File(directory, "bild-x4.jpg").createNewFile()
+        assertEquals("bild-x4-2.jpg", freeExportFile(directory, "bild", "jpg", "x4").name)
+        assertEquals("bild-freigestellt.png", freeExportFile(directory, "bild", "png", "freigestellt").name)
+    }
 }

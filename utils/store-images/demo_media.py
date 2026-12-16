@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Demo media for the Play screenshots: no personal files ever appear in a store image.
 
-Usage: demo_media.py <out dir> [songs] [videos] [files]   (all three without a choice)
+Usage: demo_media.py <out dir> [songs] [videos] [files] [pictures]   (all four without a choice)
 Writes <out>/Music/OrdoDemo/*.mp3 (fictional albums with the covers of art/covers, silent audio of real song length,
 one synced .lrc), <out>/Documents/OrdoDemo/ (a trip folder with the photos of art/photos and a folder of private
-papers for the vault shot, each with English and German names) and <out>/Movies/OrdoDemo/ with clips of the Blender open movies "Tears of Steel" (CC BY 3.0,
+papers for the vault shot, each with English and German names), <out>/Pictures/OrdoDemo/ (the photos and covers of
+art/ as camera pictures for Ordo Bilder, one with a saved edit) and <out>/Movies/OrdoDemo/ with clips of the Blender open movies "Tears of Steel" (CC BY 3.0,
 (c) Blender Foundation | mango.blender.org) and the "Sintel" trailer (CC BY 3.0, (c) Blender Foundation |
 durian.blender.org), the official ToS subtitles (en, de) shifted to the clip, and an HDR10 (PQ, BT.2020) version
 for the HDR shot. Needs ffmpeg with libx264, libx265 and zscale, and network access to download.blender.org.
@@ -139,6 +140,27 @@ def videos():
                     f"{base}/durian/trailer/sintel_trailer-1080p.mp4"], check=True)
 
 
-for part in sys.argv[2:] or ("songs", "videos", "files"):  # files needs the videos
+# Ordo Bilder: art/ as camera pictures. capture.sh dates them by number (IMG_31* today, IMG_30* yesterday, IMG_29*
+# five days ago), so the timeline shows three days. EDITED carries a saved edit: the gallery marks it, and the editor
+# opens on it with changed Light values.
+PICTURES = (["photos/" + k for k in PHOTOS], [f"covers/{a[0]}" for a in ALBUMS[:4]], [f"covers/{a[0]}" for a in ALBUMS[4:]])
+EDITED = f"IMG_31{list(PHOTOS).index('cliffs') + 1:02d}.jpg"  # the cliffs at sunset
+EDIT = ('{"version":1,"operations":[{"type":"exposure","ev":0.3},{"type":"contrast","factor":1.12},'
+        '{"type":"tone","highlights":-0.35,"shadows":0.4,"whites":0.1,"blacks":-0.1},'
+        '{"type":"vibrance_saturation","vibrance":0.35,"saturation":0.05},'
+        '{"type":"vignette","amount":-0.3,"midpoint":0.5,"feather":0.5}]}')
+
+
+def pictures():
+    pics = os.path.join(out, "Pictures", "OrdoDemo")
+    os.makedirs(pics, exist_ok=True)
+    for day, names in zip((31, 30, 29), PICTURES):
+        for no, name in enumerate(names, 1):
+            Image.open(os.path.join(ART, name + ".jpg")).save(os.path.join(pics, f"IMG_{day}{no:02d}.jpg"), quality=90)
+    assert os.path.isfile(os.path.join(pics, EDITED))
+    open(os.path.join(pics, EDITED + ".ordo-edit.json"), "w").write(EDIT)
+
+
+for part in sys.argv[2:] or ("songs", "videos", "files", "pictures"):  # files needs the videos
     globals()[part]()
 print("ok", out)

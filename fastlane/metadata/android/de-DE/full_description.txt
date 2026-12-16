@@ -1,57 +1,62 @@
-Ordo ist Dateimanager, Musik-Player und Video-Player in einer privaten App. Alles läuft auf deinem Handy, auch offline. Ordo ist komplett kostenlos: ohne Werbung, ohne Tracking, ohne In-App-Käufe. Ordo ist Open Source (GNU GPL 3.0, auf Basis von Material Files): https://github.com/BEKO2210/ordo
+Ordo ist Dateimanager, Galerie mit Bildbearbeitung, Musik- und Video-Player in einer privaten App. Alles läuft auf deinem Handy, auch offline. Komplett kostenlos, ohne Werbung, Tracking, Analyse oder In-App-Käufe. Open Source (GNU GPL 3.0, auf Basis von Material Files): https://github.com/BEKO2210/ordo
 
 Dateien
-• Startseite mit zuletzt verwendeten Dateien, Kategorien und Speicher auf einen Blick
-• Suche nach Namen oder nach Text in Dateien
+• Startseite mit letzten Dateien, Kategorien und Speicher auf einen Blick
+• Suche nach Namen oder Text in Dateien
 • Ordner in eigenen Farben
-• Kopieren, verschieben, umbenennen und teilen; viele Dateien auf einmal umbenennen
-• ZIP-, TAR- und 7z-Archive erstellen und entpacken; eingebaute Ansicht für Bilder, PDF und Text
+• Kopieren, verschieben, teilen und umbenennen, auch viele auf einmal
+• ZIP-, TAR- und 7z-Archive erstellen und entpacken; eingebaute Ansicht für PDF und Text
 • Speicheranalyse: große Dateien, Duplikate, alte APKs, lange nicht genutzte Dateien
-• Papierkorb: Gelöschtes lässt sich 30 Tage wiederherstellen
+• Papierkorb: 30 Tage wiederherstellbar
 • App-Verwaltung: APK sichern, deinstallieren
 
+Ordo Bilder
+• Galerie mit Zeitleiste und Alben, Suche nach Name oder Datum
+• Bearbeiten: Licht, Farbe, Kurven, HSL, Looks, Effekte, Zuschnitt, Flecken entfernen, Verlauf und Pinsel für Teilbereiche
+• Das Original bleibt unverändert; Einstellungen auf viele Bilder übertragen, Kopie exportieren
+
 Ordo Musik
-• Deine Bibliothek nach Titeln, Alben, Interpreten, Ordnern, Playlists und Favoriten
-• Ein Player, der seine Farben vom Cover nimmt, mit Warteschlange und Steuerung auf dem Sperrbildschirm
-• Songtexte im Takt aus .lrc-Dateien oder aus dem Song selbst
+• Bibliothek nach Titeln, Alben, Interpreten, Ordnern, Playlists und Favoriten
+• Player in den Farben des Covers, mit Warteschlange und Sperrbildschirm-Steuerung
+• Songtexte im Takt, aus .lrc-Dateien oder dem Song
 • Hörbücher merken sich, wo du aufgehört hast
 • Klang: 10-Band-Equalizer auf der Kurve, Voreinstellungen, ReplayGain, Raumklang für Kopfhörer, Hall, Einschlaf-Timer
 • Kopfhörer-Korrektur für 500 Modelle
-• Hi-Res-Ausgabe an einen USB-DAC (ab Android 14)
-• Songinfos und Cover bearbeiten; abspielen auf Bluetooth, Cast-Geräten oder dem Fernseher
+• Hi-Res-Ausgabe an USB-DACs (ab Android 14)
+• Songinfos und Cover bearbeiten; abspielen auf Bluetooth, Cast-Geräten oder Fernseher
 
 Ordo Video
 • Weiterschauen, Serien nach Folgen, Wischgesten für Helligkeit, Lautstärke und Spulen
-• Software-Decoder für Formate, die dein Handy selbst nicht kann, etwa DivX, MPEG-2, VC-1, HEVC 10 Bit
-• HDR-Filme passend umgerechnet für normale Bildschirme
-• Detail plus: schärferes Hochskalieren kleiner Videos, wo dein Gerät schnell genug ist
-• Dialog freistellen: macht Stimmen deutlicher, mit einem KI-Modell auf dem Gerät (optionaler Download, 8 MB)
-• Untertitel aus Dateien oder aus dem Video, mit Verzögerung, Lese-Hilfe und gut lesbarem Stil
+• Software-Decoder für Formate, die dein Handy nicht kann, etwa DivX, MPEG-2, VC-1, HEVC 10 Bit
+• HDR-Filme umgerechnet für normale Bildschirme
+• Detail plus: kleine Videos schärfer hochskaliert, wo dein Gerät schnell genug ist
+• Dialog freistellen: deutlichere Stimmen per KI auf dem Gerät (optional, 8 MB)
+• Untertitel aus Dateien oder dem Video, mit Verzögerung, Lese-Hilfe und gut lesbarem Stil
 • Bild-in-Bild, Einschlaf-Timer, A-B-Schleife, Wiedergabetempo
-• Filme aus deinen Netzwerkfreigaben streamen oder auf den Fernseher schicken
+• Filme aus Netzwerkfreigaben streamen oder an den Fernseher senden
 
 In deinen eigenen Worten
-Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zeigt erst den Plan und handelt erst, wenn du bestätigst. Ein Tipp macht es rückgängig.
+Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zeigt den Plan und handelt erst, wenn du bestätigst. Ein Tipp macht es rückgängig.
 • Verschieben, kopieren, in Unterordner sortieren oder in den Papierkorb legen, auf Deutsch oder Englisch
-• Die KI läuft komplett auf deinem Handy. Deine Befehle und Dateinamen verlassen es nicht.
+• Die KI läuft nur auf deinem Handy; Befehle und Dateinamen verlassen es nicht.
 • Löschen heißt immer Papierkorb. Systemordner sind geschützt.
-• Beim Einrichten lädt Ordo das Sprachmodell einmalig herunter (rund 2,6 GB, standardmäßig nur über WLAN). Danach arbeitet die KI offline.
-• Braucht ein 64-Bit-Handy mit aktuellem Arm-Chip (Dot-Product, Armv8.2), mindestens 10 GB RAM (Handys mit 12 GB) und rund 3,1 GB freien Speicher
+• Das Sprachmodell (rund 2,6 GB) lädt Ordo einmal herunter, standardmäßig nur über WLAN. Danach arbeitet die KI offline.
+• Braucht einen aktuellen 64-Bit-Arm-Chip (Armv8.2, Dot-Product), mindestens 10 GB RAM (Handys mit 12 GB) und rund 3,1 GB freien Speicher
 
 Dateien schützen
-• Tresor: Dateien werden mit AES-256-GCM verschlüsselt und mit deiner Bildschirmsperre geöffnet
-• Sicherung: Ordner und Tresor als ZIP-Datei auf einen USB-Stick oder an jeden Ort, den dein Handy anbietet – auf Wunsch mit Passwort
+• Tresor: mit AES-256-GCM verschlüsselt, geöffnet mit deiner Bildschirmsperre
+• Sicherung: Ordner und Tresor als ZIP auf einen USB-Stick oder jeden Speicherort deines Handys, auf Wunsch mit Passwort
 • Wiederherstellen, ohne vorhandene Dateien zu ersetzen
 
 Für Profis
-• FTP, SFTP, SMB und WebDAV sowie ein eingebauter FTP-Server
+• FTP, SFTP, SMB, WebDAV und ein eingebauter FTP-Server
 • Root- und Shizuku-Zugriff, Linux-Rechte, symbolische Links und SELinux-Kontext
 
 Auf echten Geräten getestet
-Vor jedem Release besteht Ordo 1.266 automatische Tests und 95 Testskripte auf Handys und Tablets.
+Vor jedem Release: 2.610 automatische Tests und 106 Testskripte auf Handys und Tablets.
 
 Deine Daten
-Keine Werbung, keine Tracker, keine Analyse. Dateien bleiben auf dem Gerät, außer Fernseher, dein Server oder der FTP-Server. Ins Netz nur auf deine Anforderung: auch Computersuche, KI-Modell, Stimmmodell und Adresssuche.
+Dateien bleiben auf dem Gerät, außer Fernseher, dein Server oder der FTP-Server. Ins Netz nur auf deine Anforderung: auch Computersuche, KI-Modell, Stimmmodell und Adresssuche.
 
 Warum Ordo Zugriff auf alle Dateien braucht
 Ein Dateimanager muss die Dateien lesen und ändern können, die du mit ihm öffnest. An den Entwickler gehen sie nicht. Weg gehen sie bei Server, FTP-Server, Teilen und Fernseher.

@@ -219,7 +219,13 @@ MENU="Navigationsmenü öffnen|Open navigation drawer"
 # From 840 dp width (a tablet in landscape, a Tab S9 Ultra even upright) the menu is a pane that is always there;
 # the button would close it. Otherwise the button slides it in.
 # A fresh read: the last one (under 2 s old) can still show the menu that is sliding shut (A15 landscape, 15.12.2026).
-open_menu() { rm -f "$DUMP"; ui has "Bibliothek|Library" titleText && return 0; ui tap "$MENU" && sleep 1; }
+open_menu() {
+    rm -f "$DUMP"; ui has "Bibliothek|Library" titleText && return 0
+    # A menu still open with Library scrolled off its top lies over the button, and the tap took the menu row there
+    # (A15 landscape: Playlists instead of the menu). Only a menu that stays counts as open; one sliding shut is not.
+    ui has titleText && ! ui waitgone titleText 2 >/dev/null 2>&1 && return 0
+    ui tap "$MENU" >/dev/null && ui wait titleText 3 >/dev/null
+}
 # The menu's entries by their id: Playlists and Favourites are also tabs, still in the screen dump behind the menu.
 check "the side menu is open or opens" open_menu
 check "the side menu names Ordo Musik" ui wait "Ordo Musik|Ordo Music" 5
@@ -279,14 +285,24 @@ check "the favourites keep the tab row, their tab in view" ui has "Favoriten|Fav
 # The menu still stands at Favourites: on a landscape phone Library is scrolled off its top (A15, rc1d).
 # open_menu reads the screen afresh: the menu that opened Favourites may still be sliding shut in the last read.
 # A15 landscape (farm r111a, twice): this ended on the Playlists tab with the menu shut, cause not yet seen. The menu
-# as opened and the screen after the swipes are logged, so the next failure shows which step went astray.
+# as opened and the screen after the swipes are logged, so the next failure shows which step went astray. check hides
+# all output, so the record goes to $E2E_FAILDUMP (default ~/.cache/ordo-e2e) as music-library-menu.txt, also when the
+# menu did not open at all.
 menu_to_library() {
-    local opened
-    sleep 1; open_menu || return 1
-    opened=$(ui texts)
-    if nav_row "Bibliothek|Library"; then ui tap "Bibliothek|Library" titleText && ui wait "Alben|Albums" 5 && return 0; fi
-    echo "DIAG menu as opened:"; head -30 <<<"$opened" | sed 's/^/  /'
-    echo "DIAG after the menu's swipes:"; ui texts | head -30 | sed 's/^/  /'
+    local opened d=${E2E_FAILDUMP:-$HOME/.cache/ordo-e2e}
+    sleep 1
+    if open_menu; then
+        opened=$(ui texts)
+        if nav_row "Bibliothek|Library"; then ui tap "Bibliothek|Library" titleText && ui wait "Alben|Albums" 5 && return 0; fi
+    else
+        opened="(open_menu failed)"$'\n'$(ui texts)
+    fi
+    mkdir -p "$d"
+    {
+        echo "DIAG menu as opened:"; head -30 <<<"$opened" | sed 's/^/  /'
+        echo "DIAG after the menu's swipes:"; ui texts | head -30 | sed 's/^/  /'
+    } > "$d/music-library-menu.txt"
+    echo "INFO menu_to_library failed: $d/music-library-menu.txt"
     return 1
 }
 check "the menu returns to the library" menu_to_library

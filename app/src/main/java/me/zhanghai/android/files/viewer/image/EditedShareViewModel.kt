@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.ImageExportOptions
 import me.zhanghai.android.files.editor.image.LutStore
 import me.zhanghai.android.files.editor.image.exportEditedPicture
 import me.zhanghai.android.files.file.AppPrivateStorage
@@ -38,7 +39,7 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
     val state: StateFlow<State?> = mutableState.asStateFlow()
     private var job: Job? = null
 
-    fun render(source: File, recipe: EditRecipe) {
+    fun render(source: File, recipe: EditRecipe, options: ImageExportOptions) {
         job?.cancel()
         mutableState.value = State.Rendering(0f)
         job = viewModelScope.launch(Dispatchers.IO) {
@@ -46,7 +47,7 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
             mutableState.value = try {
                 State.Ready(exportEditedPicture(
                     app, source, recipe,
-                    LutStore(File(app.applicationInfo.dataDir, "no_backup/image-edit-luts")),
+                    LutStore(File(app.applicationInfo.dataDir, "no_backup/image-edit-luts")), options,
                     output = { extension ->
                         sharedEditFile(File(app.cacheDir, AppPrivateStorage.SHARED_EDITS_DIRECTORY),
                             source.nameWithoutExtension, extension)

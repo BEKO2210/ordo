@@ -4,7 +4,10 @@ Die Kachel **Bilder** auf der Startseite öffnet eine eigene Galerie mit den Ber
 MediaStore-Ansicht für alle eingebundenen Speicher, zeigt die neuesten zuerst und lädt die Vorschaubilder über
 Ordos vorhandene Coil-Konfiguration. Gespeicherte Bildbearbeitungsrezepte werden auf die Vorschaubilder angewandt;
 bearbeitete Bilder tragen in der Zeitleiste das zugängliche Symbol **Bearbeitet**. Ohne lokale Datei-Auflösung
-(etwa bei einem Content-URI ohne MediaStore-Dateipfad) bleibt das Vorschaubild unverändert.
+(etwa bei einem Content-URI ohne MediaStore-Dateipfad) bleibt das Vorschaubild unverändert. Während ein Vorschaubild
+lädt, bleibt die Kachel eine ruhige Oberfläche; schlägt das Laden fehl (fehlende, unlesbare oder beschädigte Datei),
+zeigt dieselbe abgerundete Kachel ein zentriertes `broken_image`-Symbol in `onSurfaceVariant`, mit TalkBack-Hinweis
+**Vorschau nicht verfügbar**, ohne Dateinamen-Text in der Kachel.
 
 ## Zeitachse
 
@@ -28,6 +31,9 @@ Android 10 – `RELATIVE_PATH`; gleich benannte Ordner an verschiedenen Pfaden b
 zeigt das neueste Bild, den Ordnernamen und die Bildzahl. Camera/DCIM steht zuerst, danach Screenshots, anschließend
 folgen die übrigen Alben nach dem Zeitpunkt ihres neuesten Bildes. Ein Album verwendet dieselbe datierte Ansicht
 wie die Zeitleiste. Der Betrachter wischt nur durch die Bilder dieses Albums.
+
+Die Startseite zeigt zusätzlich eine Kachel **Screenshots**, wenn `DCIM/Screenshots` oder `Pictures/Screenshots`
+vorhanden ist. Sie öffnet den ersten vorhandenen Ordner; `DCIM/Screenshots` hat Vorrang.
 
 ## Suche
 

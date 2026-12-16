@@ -319,6 +319,14 @@ object Settings {
             R.string.pref_default_value_audio_player_sound_settings
         )
 
+    /** Last choices in the picture export dialog, shared by editor and batch export. */
+    val IMAGE_EXPORT_FORMAT: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_image_export_format, R.string.pref_default_value_image_export_format)
+    val IMAGE_EXPORT_SIZE: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_image_export_size, R.string.pref_default_value_image_export_size)
+    val IMAGE_EXPORT_STRIP_METADATA: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_image_export_strip_metadata, R.bool.pref_default_value_true)
+
     /** top or bottom: where the home screen's search bar sits. */
     val HOME_HEADER_POSITION: SettingLiveData<String> =
         StringSettingLiveData(

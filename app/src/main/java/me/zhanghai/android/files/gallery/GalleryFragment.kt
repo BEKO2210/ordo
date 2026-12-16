@@ -570,15 +570,20 @@ private class GalleryAdapter(
             val edited = row.image.thumbnailRecipe?.isEdited == true
             val editedLabel = if (edited) binding.root.context.getString(R.string.image_editor_edited) else null
             val selectedLabel = if (selected) binding.root.context.getString(R.string.gallery_selected) else null
-            binding.root.contentDescription = listOfNotNull(row.image.name, row.sectionTitle, editedLabel, selectedLabel)
+            val baseDescription = listOfNotNull(row.image.name, row.sectionTitle, editedLabel, selectedLabel)
                 .joinToString(", ")
+            binding.root.contentDescription = baseDescription
             binding.root.setOnClickListener { onClick(row.image) }
             binding.root.setOnLongClickListener { onLongClick(row.image) }
             binding.root.isSelected = selected
             binding.selectionOverlay.isVisible = selected
             binding.editedBadge.isVisible = edited
             binding.editedBadge.contentDescription = editedLabel
-            binding.imageView.loadGalleryThumbnail(row.image)
+            binding.imageView.loadGalleryThumbnail(row.image) {
+                binding.root.contentDescription = galleryThumbnailUnavailableContentDescription(
+                    binding.root.context, baseDescription
+                )
+            }
         }
     }
 
@@ -621,18 +626,22 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
             )
             val edited = album.cover.thumbnailRecipe?.isEdited == true
             val editedLabel = if (edited) context.getString(R.string.image_editor_edited) else null
-            binding.root.contentDescription = listOfNotNull(album.name, count, editedLabel).joinToString(", ")
+            val baseDescription = listOfNotNull(album.name, count, editedLabel).joinToString(", ")
+            binding.root.contentDescription = baseDescription
             binding.root.setOnClickListener { onClick(album) }
             binding.nameText.text = album.name
             binding.countText.text = count
             binding.editedBadge.isVisible = edited
             binding.editedBadge.contentDescription = editedLabel
-            binding.imageView.loadGalleryThumbnail(album.cover)
+            binding.imageView.loadGalleryThumbnail(album.cover) {
+                binding.root.contentDescription =
+                    galleryThumbnailUnavailableContentDescription(context, baseDescription)
+            }
         }
     }
 }
 
-private fun ImageView.loadGalleryThumbnail(image: GalleryImage) {
+private fun ImageView.loadGalleryThumbnail(image: GalleryImage, onUnavailable: () -> Unit = {}) {
     val imageContext = context
     // The modification time too: a picture rotated or overwritten in place keeps its date taken.
     val baseKey = "${image.uri}:${image.timestampMillis}:${image.dateModifiedSeconds}"
@@ -640,6 +649,8 @@ private fun ImageView.loadGalleryThumbnail(image: GalleryImage) {
     val cacheKey = recipeThumbnailCacheKey(baseKey, recipeThumbnail?.revision)
     load(Uri.parse(image.uri)) {
         crossfade(true)
+        placeholder(galleryThumbnailLoadingDrawable(imageContext))
+        error(galleryThumbnailErrorDrawable(imageContext))
         memoryCacheKey(cacheKey)
         diskCacheKey(cacheKey)
         recipeThumbnail?.recipe?.takeIf { it.operations.isNotEmpty() }?.let { recipe ->
@@ -649,5 +660,6 @@ private fun ImageView.loadGalleryThumbnail(image: GalleryImage) {
                     java.io.File(imageContext.applicationInfo.dataDir, "no_backup/image-edit-luts"))))
             allowHardware(false)
         }
+        listener(onError = { _, _ -> onUnavailable() })
     }
 }

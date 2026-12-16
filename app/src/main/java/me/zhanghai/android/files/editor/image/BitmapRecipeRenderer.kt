@@ -7,6 +7,7 @@ package me.zhanghai.android.files.editor.image
 
 import android.graphics.Bitmap
 import android.graphics.Matrix
+import android.os.Build
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.FileOutputStream
@@ -84,6 +85,8 @@ object BitmapRecipeRenderer {
         format: ImageExportFormat,
         sourceIsOriented: Boolean = false,
         jpegQuality: Int = 95,
+        maxEdge: Int? = null,
+        stripMetadata: Boolean = false,
         tileHeight: Int = 64,
         shouldCancel: () -> Boolean = { false },
         onProgress: (Float) -> Unit = {},
@@ -97,27 +100,78 @@ object BitmapRecipeRenderer {
             exifOrientationOperations(sourceExif.rotationDegrees, sourceExif.isFlipped)
         }
         val orientedRecipe = EditRecipe(orientationOperations + recipe.operations)
-        val rendered = render(bitmap, orientedRecipe, tileHeight = tileHeight, shouldCancel = shouldCancel,
-            onProgress = onProgress, lutResolver = lutResolver, onMissingLut = onMissingLut)
-        val renderedWidth = rendered.width
-        val renderedHeight = rendered.height
+        // Full size first, as for Original: a requested size would cache the whole source and sample it bilinearly.
+        val rendered = scaleToLongEdge(render(bitmap, orientedRecipe, tileHeight = tileHeight, shouldCancel = shouldCancel,
+            onProgress = onProgress, lutResolver = lutResolver, onMissingLut = onMissingLut), maxEdge)
         try {
-            FileOutputStream(outputFile).use { output ->
-                val compressFormat = if (format == ImageExportFormat.JPEG) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG
-                check(rendered.compress(compressFormat, if (format == ImageExportFormat.JPEG) jpegQuality else 100, output))
-            }
+            write(rendered, sourceExif, outputFile, format, jpegQuality, stripMetadata)
         } finally {
             rendered.recycle()
         }
+    }
+
+    /**
+     * Writes a finished, upright [bitmap] (an AI result) as a copy of [sourceFile], with its common metadata: the same
+     * last step as [export], without rendering the pixels again.
+     */
+    fun write(bitmap: Bitmap, sourceFile: File, outputFile: File, format: ImageExportFormat, jpegQuality: Int = 95) {
+        require(sourceFile.canonicalFile != outputFile.canonicalFile) { "Export must not replace the original" }
+        write(bitmap, runCatching { ExifInterface(sourceFile) }.getOrNull(), outputFile, format, jpegQuality)
+    }
+
+    private fun write(
+        rendered: Bitmap,
+        sourceExif: ExifInterface?,
+        outputFile: File,
+        format: ImageExportFormat,
+        jpegQuality: Int,
+        stripMetadata: Boolean = false
+    ) {
+        val renderedWidth = rendered.width
+        val renderedHeight = rendered.height
+        FileOutputStream(outputFile).use { output ->
+            val compressFormat = when (format) {
+                ImageExportFormat.JPEG -> Bitmap.CompressFormat.JPEG
+                ImageExportFormat.PNG -> Bitmap.CompressFormat.PNG
+                ImageExportFormat.WEBP -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Bitmap.CompressFormat.WEBP_LOSSY
+                } else {
+                    // Before Android 11 WEBP is lossy below quality 100.
+                    @Suppress("DEPRECATION") Bitmap.CompressFormat.WEBP
+                }
+            }
+            val quality = if (format == ImageExportFormat.PNG) 100 else jpegQuality
+            check(rendered.compress(compressFormat, quality, output))
+        }
         val outputExif = ExifInterface(outputFile)
         sourceExif?.let { exif ->
-            EXIF_TAGS.forEach { tag -> exif.getAttribute(tag)?.let { outputExif.setAttribute(tag, it) } }
+            EXIF_TAGS.filterNot { stripMetadata && it in LOCATION_AND_CAMERA_TAGS }
+                .forEach { tag -> exif.getAttribute(tag)?.let { outputExif.setAttribute(tag, it) } }
         }
         outputExif.setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL.toString())
         outputExif.setAttribute(ExifInterface.TAG_IMAGE_WIDTH, renderedWidth.toString())
         outputExif.setAttribute(ExifInterface.TAG_IMAGE_LENGTH, renderedHeight.toString())
         outputExif.saveAttributes()
     }
+}
+
+/**
+ * [bitmap] (recycled when replaced) with its long edge brought down to [maxEdge]. Halving with filtering first
+ * averages every source pixel; one bilinear step from 8000 to 1080 px would skip most of them and alias.
+ */
+private fun scaleToLongEdge(bitmap: Bitmap, maxEdge: Int?): Bitmap {
+    val target = exportSizeFor(ImageSize(bitmap.width, bitmap.height), maxEdge) ?: return bitmap
+    var current = bitmap
+    while (current.width / 2 >= target.width && current.height / 2 >= target.height) {
+        current = replaceScaled(current, current.width / 2, current.height / 2)
+    }
+    return replaceScaled(current, target.width, target.height)
+}
+
+private fun replaceScaled(bitmap: Bitmap, width: Int, height: Int): Bitmap {
+    val scaled = Bitmap.createScaledBitmap(bitmap, width, height, true)
+    if (scaled !== bitmap) bitmap.recycle()
+    return scaled
 }
 
 private class BitmapSource(private val bitmap: Bitmap, cacheAllPixels: Boolean) : LinearPixelSource {
@@ -202,4 +256,12 @@ private val EXIF_TAGS = listOf(
     ExifInterface.TAG_GPS_LONGITUDE_REF, ExifInterface.TAG_GPS_ALTITUDE, ExifInterface.TAG_GPS_ALTITUDE_REF,
     ExifInterface.TAG_GPS_TIMESTAMP, ExifInterface.TAG_GPS_DATESTAMP, ExifInterface.TAG_LENS_MAKE,
     ExifInterface.TAG_LENS_MODEL
+)
+
+/** What the "remove location and camera details" switch keeps out of the copy. */
+private val LOCATION_AND_CAMERA_TAGS = EXIF_TAGS.filter { it.startsWith("GPS") } + listOf(
+    ExifInterface.TAG_MAKE, ExifInterface.TAG_MODEL, ExifInterface.TAG_SOFTWARE, ExifInterface.TAG_LENS_MAKE,
+    ExifInterface.TAG_LENS_MODEL, ExifInterface.TAG_EXPOSURE_TIME, ExifInterface.TAG_F_NUMBER,
+    ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY, ExifInterface.TAG_FOCAL_LENGTH, ExifInterface.TAG_FLASH,
+    ExifInterface.TAG_WHITE_BALANCE
 )

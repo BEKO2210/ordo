@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.1"><img alt="Version 1.1.1" src="https://img.shields.io/badge/Version-1.1.1-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.2"><img alt="Version 1.1.2" src="https://img.shields.io/badge/Version-1.1.2-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,25 +37,25 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.1.1**
-> - Bildeditor: Alle Regler in 1er-Schritten, Ziehen folgt dem Finger, Einrasten bei 0
-> - Exportieren als eigenes Symbol neben Speichern; Kopien erscheinen sofort in anderen Galerie-Apps
-> - Teilen: bearbeitetes Bild oder Original wählbar
-> - Schnellerer Bildbetrachter und Galerie
-> - Mehr Sicherheit bei Texteditor, Tresor, Sicherung, Papierkorb, Archiven und FTP
+> **Neu in 1.1.2**
+> - KI auf dem Gerät: Motiv freistellen, Objekte entfernen, ×4 vergrößern (Modelle einmal laden, Bilder bleiben auf dem Handy)
+> - Neue Regler: Klarheit, Struktur, Dunst, Rauschen, Farbe für Schatten, Mitten und Lichter
+> - Ebenen mit Deckkraft, eigene Looks speichern
+> - Export: Format, Größe und Standortdaten wählbar
+> - Screenshots auf dem Startbildschirm
 > - Viele Korrekturen
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.1.1 · [Release v1.1.1](https://github.com/BEKO2210/ordo/releases/tag/v1.1.1) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.1.2 · [Release v1.1.2](https://github.com/BEKO2210/ordo/releases/tag/v1.1.2) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
 Was als Nächstes kommt, steht in der [aus GitHub erzeugten Roadmap](docs/ROADMAP.md). Die Recherche hinter Musik- und Video-Player und dem geplanten PDF-Leser und den Editoren steht in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md).
 
-Lokale Bilder lassen sich im Betrachter nicht-destruktiv bearbeiten: Zuschnitt und Drehung, das Heilen kleiner Flecken, Licht, Farbe, lokale Pinsel- oder Verlaufsanpassungen, Kurven, HSL und Looks werden als kleines Rezept gespeichert, das Original bleibt unangetastet. Der Heilen-Pinsel füllt bis zu 64 kleine übermalte Bereiche aus passenden Pixeln der Umgebung; sein Durchmesser ist auf 15 Prozent der kürzeren Bildseite begrenzt. Lokale Masken begrenzen Belichtung, Kontrast, Weißabgleich, Sättigung und Dynamik auf einen Teil des zugeschnittenen und gedrehten Bildrahmens. Eine kompakte Maskenzeile verwendet nummerierte Typ-Pins, ein Hinzufügen-Menü, einen sichtbaren Überlagerungs-Umschalter und ein Malen-/Radieren-Paar; Umkehren und Löschen liegen in den Optionen des gewählten Bereichs, nach dem Löschen gibt es Rückgängig. Looks umfassen Bildkacheln für „Ohne“, sechs eingebaute Stile und importierte 3D-`.cube`-LUTs mit einstellbarer Stärke. Einstellungen lassen sich im Editor oder Betrachter kopieren und auf ein Bild oder eine Mehrfachauswahl in Dateiliste und Galerie einfügen. Zuschnitt und Drehung sind optional; ortsgebundene Heilstriche werden nie auf ein anderes Bild eingefügt, und ein Auftrag kann zusätzlich Kopien exportieren. Systemleisten verdecken die Vorschau nicht; auf Telefonen sitzt das Bedienfeld unten, im Querformat auf breiten Bildschirmen rechts. Betrachter sowie Vorschauen in Dateiliste und Galerie wenden gespeicherte Änderungen an; bearbeitete Bilder sind in der Galerie markiert. Details stehen in [docs/BILDER-BEARBEITUNG.md](docs/BILDER-BEARBEITUNG.md).
+Lokale Bilder lassen sich im Betrachter nicht-destruktiv bearbeiten: Zuschnitt und Drehung, das Heilen kleiner Flecken, Licht, Farbe, lokale Pinsel- oder Verlaufsanpassungen, Kurven, HSL und Looks werden als kleines Rezept gespeichert, das Original bleibt unangetastet. Der Heilen-Pinsel füllt bis zu 64 kleine übermalte Bereiche aus passenden Pixeln der Umgebung; sein Durchmesser ist auf 15 Prozent der kürzeren Bildseite begrenzt. Lokale Masken begrenzen Belichtung, Kontrast, Weißabgleich, Sättigung und Dynamik auf einen Teil des zugeschnittenen und gedrehten Bildrahmens. Eine kompakte Maskenzeile verwendet nummerierte Typ-Pins, ein Hinzufügen-Menü, einen sichtbaren Überlagerungs-Umschalter und ein Malen-/Radieren-Paar; Umkehren und Löschen liegen in den Optionen des gewählten Bereichs, nach dem Löschen gibt es Rückgängig. Looks umfassen Bildkacheln für „Ohne“, sechs eingebaute Stile und importierte 3D-`.cube`-LUTs mit einstellbarer Stärke. Bearbeitete Kopien lassen sich automatisch (PNG für PNG- und transparente Bilder, sonst JPEG) oder als JPEG, PNG oder verlustbehaftetes WebP in Originalgröße oder mit 4096, 2048 beziehungsweise 1080 Pixel langer Kante ohne Hochskalieren exportieren; Standort- und Kameradaten werden standardmäßig entfernt. Das Teilen eines bearbeiteten Bilds im Betrachter bietet dieselbe Auswahl. Einstellungen lassen sich im Editor oder Betrachter kopieren und auf ein Bild oder eine Mehrfachauswahl in Dateiliste und Galerie einfügen. Zuschnitt und Drehung sind optional; ortsgebundene Heilstriche werden nie auf ein anderes Bild eingefügt, und ein Auftrag kann zusätzlich Kopien mit denselben gemerkten Exportoptionen exportieren. Systemleisten verdecken die Vorschau nicht; auf Telefonen sitzt das Bedienfeld unten, im Querformat auf breiten Bildschirmen rechts. Betrachter sowie Vorschauen in Dateiliste und Galerie wenden gespeicherte Änderungen an; bearbeitete Bilder sind in der Galerie markiert. Das Werkzeug „KI“ stellt Angetipptes oder das Hauptmotiv frei, entfernt übermalte Objekte und vergrößert ×4, alles auf dem Gerät (nur 64 Bit); jedes Modell wird beim ersten Gebrauch einmal von einer festen Revision geladen und per SHA-256 geprüft, und jedes Ergebnis landet als neue Kopie neben dem Original. Solange ein Vorschaubild lädt, bleibt die Galerie-Kachel eine ruhige Fläche; schlägt das Laden fehl, erscheint dasselbe abgerundete Kachelformat mit einem zentrierten Symbol für ein beschädigtes Bild und dem TalkBack-Hinweis „Vorschau nicht verfügbar“. Details stehen in [docs/BILDER-BEARBEITUNG.md](docs/BILDER-BEARBEITUNG.md) und [docs/GALLERY.md](docs/GALLERY.md).
 
 Licht und Kurven zeigen ein Live-Luminanz-/RGB-Histogramm mit zugänglichen Clipping-Warnungen und rot-blauer Clipping-Anzeige. Auto leitet aus dem Originalhistogramm eine zurückhaltende Lichtkorrektur als einen Rückgängig-Schritt ab.
 
@@ -205,10 +205,10 @@ Die Bilder des Play-Eintrags, aus `fastlane/metadata/android/de-DE/images/`.
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/04_video.jpg" width="24%" alt="Handy: video">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/05_ai.jpg" width="24%" alt="Handy: ai">
-  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/06_vault.jpg" width="24%" alt="Handy: vault">
-  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/07_storage.jpg" width="24%" alt="Handy: storage">
-  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/08_sound.jpg" width="24%" alt="Handy: sound">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/05_pictures.jpg" width="24%" alt="Handy: pictures">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/06_editor.jpg" width="24%" alt="Handy: editor">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/07_ai.jpg" width="24%" alt="Handy: ai">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/08_vault.jpg" width="24%" alt="Handy: vault">
 </p>
 <p align="center"><sub>7-Zoll-Tablet</sub></p>
 <p align="center">
@@ -218,7 +218,11 @@ Die Bilder des Play-Eintrags, aus `fastlane/metadata/android/de-DE/images/`.
 </p>
 <p align="center">
   <img src="fastlane/metadata/android/de-DE/images/sevenInchScreenshots/04_video.jpg" width="32%" alt="7-Zoll-Tablet: video">
-  <img src="fastlane/metadata/android/de-DE/images/sevenInchScreenshots/05_sound.jpg" width="32%" alt="7-Zoll-Tablet: sound">
+  <img src="fastlane/metadata/android/de-DE/images/sevenInchScreenshots/05_pictures.jpg" width="32%" alt="7-Zoll-Tablet: pictures">
+  <img src="fastlane/metadata/android/de-DE/images/sevenInchScreenshots/06_editor.jpg" width="32%" alt="7-Zoll-Tablet: editor">
+</p>
+<p align="center">
+  <img src="fastlane/metadata/android/de-DE/images/sevenInchScreenshots/07_sound.jpg" width="32%" alt="7-Zoll-Tablet: sound">
 </p>
 <p align="center"><sub>10-Zoll-Tablet</sub></p>
 <p align="center">
@@ -228,7 +232,11 @@ Die Bilder des Play-Eintrags, aus `fastlane/metadata/android/de-DE/images/`.
 </p>
 <p align="center">
   <img src="fastlane/metadata/android/de-DE/images/tenInchScreenshots/04_video.jpg" width="32%" alt="10-Zoll-Tablet: video">
-  <img src="fastlane/metadata/android/de-DE/images/tenInchScreenshots/05_sound.jpg" width="32%" alt="10-Zoll-Tablet: sound">
+  <img src="fastlane/metadata/android/de-DE/images/tenInchScreenshots/05_pictures.jpg" width="32%" alt="10-Zoll-Tablet: pictures">
+  <img src="fastlane/metadata/android/de-DE/images/tenInchScreenshots/06_editor.jpg" width="32%" alt="10-Zoll-Tablet: editor">
+</p>
+<p align="center">
+  <img src="fastlane/metadata/android/de-DE/images/tenInchScreenshots/07_sound.jpg" width="32%" alt="10-Zoll-Tablet: sound">
 </p>
 <!-- /AUTO:screenshots -->
 
@@ -239,56 +247,62 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 
 **Dateien**
 
-- Startseite mit zuletzt verwendeten Dateien, Kategorien und Speicher auf einen Blick
-- Suche nach Namen oder nach Text in Dateien
+- Startseite mit letzten Dateien, Kategorien und Speicher auf einen Blick
+- Suche nach Namen oder Text in Dateien
 - Ordner in eigenen Farben
-- Kopieren, verschieben, umbenennen und teilen; viele Dateien auf einmal umbenennen
-- ZIP-, TAR- und 7z-Archive erstellen und entpacken; eingebaute Ansicht für Bilder, PDF und Text
+- Kopieren, verschieben, teilen und umbenennen, auch viele auf einmal
+- ZIP-, TAR- und 7z-Archive erstellen und entpacken; eingebaute Ansicht für PDF und Text
 - Speicheranalyse: große Dateien, Duplikate, alte APKs, lange nicht genutzte Dateien
-- Papierkorb: Gelöschtes lässt sich 30 Tage wiederherstellen
+- Papierkorb: 30 Tage wiederherstellbar
 - App-Verwaltung: APK sichern, deinstallieren
+
+**Ordo Bilder**
+
+- Galerie mit Zeitleiste und Alben, Suche nach Name oder Datum
+- Bearbeiten: Licht, Farbe, Kurven, HSL, Looks, Effekte, Zuschnitt, Flecken entfernen, Verlauf und Pinsel für Teilbereiche
+- Das Original bleibt unverändert; Einstellungen auf viele Bilder übertragen, Kopie exportieren
 
 **Ordo Musik**
 
-- Deine Bibliothek nach Titeln, Alben, Interpreten, Ordnern, Playlists und Favoriten
-- Ein Player, der seine Farben vom Cover nimmt, mit Warteschlange und Steuerung auf dem Sperrbildschirm
-- Songtexte im Takt aus .lrc-Dateien oder aus dem Song selbst
+- Bibliothek nach Titeln, Alben, Interpreten, Ordnern, Playlists und Favoriten
+- Player in den Farben des Covers, mit Warteschlange und Sperrbildschirm-Steuerung
+- Songtexte im Takt, aus .lrc-Dateien oder dem Song
 - Hörbücher merken sich, wo du aufgehört hast
 - Klang: 10-Band-Equalizer auf der Kurve, Voreinstellungen, ReplayGain, Raumklang für Kopfhörer, Hall, Einschlaf-Timer
 - Kopfhörer-Korrektur für 500 Modelle
-- Hi-Res-Ausgabe an einen USB-DAC (ab Android 14)
-- Songinfos und Cover bearbeiten; abspielen auf Bluetooth, Cast-Geräten oder dem Fernseher
+- Hi-Res-Ausgabe an USB-DACs (ab Android 14)
+- Songinfos und Cover bearbeiten; abspielen auf Bluetooth, Cast-Geräten oder Fernseher
 
 **Ordo Video**
 
 - Weiterschauen, Serien nach Folgen, Wischgesten für Helligkeit, Lautstärke und Spulen
-- Software-Decoder für Formate, die dein Handy selbst nicht kann, etwa DivX, MPEG-2, VC-1, HEVC 10 Bit
-- HDR-Filme passend umgerechnet für normale Bildschirme
-- Detail plus: schärferes Hochskalieren kleiner Videos, wo dein Gerät schnell genug ist
-- Dialog freistellen: macht Stimmen deutlicher, mit einem KI-Modell auf dem Gerät (optionaler Download, 8 MB)
-- Untertitel aus Dateien oder aus dem Video, mit Verzögerung, Lese-Hilfe und gut lesbarem Stil
+- Software-Decoder für Formate, die dein Handy nicht kann, etwa DivX, MPEG-2, VC-1, HEVC 10 Bit
+- HDR-Filme umgerechnet für normale Bildschirme
+- Detail plus: kleine Videos schärfer hochskaliert, wo dein Gerät schnell genug ist
+- Dialog freistellen: deutlichere Stimmen per KI auf dem Gerät (optional, 8 MB)
+- Untertitel aus Dateien oder dem Video, mit Verzögerung, Lese-Hilfe und gut lesbarem Stil
 - Bild-in-Bild, Einschlaf-Timer, A-B-Schleife, Wiedergabetempo
-- Filme aus deinen Netzwerkfreigaben streamen oder auf den Fernseher schicken
+- Filme aus Netzwerkfreigaben streamen oder an den Fernseher senden
 
 **In deinen eigenen Worten**
 
-Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zeigt erst den Plan und handelt erst, wenn du bestätigst. Ein Tipp macht es rückgängig.
+Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zeigt den Plan und handelt erst, wenn du bestätigst. Ein Tipp macht es rückgängig.
 
 - Verschieben, kopieren, in Unterordner sortieren oder in den Papierkorb legen, auf Deutsch oder Englisch
-- Die KI läuft komplett auf deinem Handy. Deine Befehle und Dateinamen verlassen es nicht.
+- Die KI läuft nur auf deinem Handy; Befehle und Dateinamen verlassen es nicht.
 - Löschen heißt immer Papierkorb. Systemordner sind geschützt.
-- Beim Einrichten lädt Ordo das Sprachmodell einmalig herunter (rund 2,6 GB, standardmäßig nur über WLAN). Danach arbeitet die KI offline.
-- Braucht ein 64-Bit-Handy mit aktuellem Arm-Chip (Dot-Product, Armv8.2), mindestens 10 GB RAM (Handys mit 12 GB) und rund 3,1 GB freien Speicher
+- Das Sprachmodell (rund 2,6 GB) lädt Ordo einmal herunter, standardmäßig nur über WLAN. Danach arbeitet die KI offline.
+- Braucht einen aktuellen 64-Bit-Arm-Chip (Armv8.2, Dot-Product), mindestens 10 GB RAM (Handys mit 12 GB) und rund 3,1 GB freien Speicher
 
 **Dateien schützen**
 
-- Tresor: Dateien werden mit AES-256-GCM verschlüsselt und mit deiner Bildschirmsperre geöffnet
-- Sicherung: Ordner und Tresor als ZIP-Datei auf einen USB-Stick oder an jeden Ort, den dein Handy anbietet – auf Wunsch mit Passwort
+- Tresor: mit AES-256-GCM verschlüsselt, geöffnet mit deiner Bildschirmsperre
+- Sicherung: Ordner und Tresor als ZIP auf einen USB-Stick oder jeden Speicherort deines Handys, auf Wunsch mit Passwort
 - Wiederherstellen, ohne vorhandene Dateien zu ersetzen
 
 **Für Profis**
 
-- FTP, SFTP, SMB und WebDAV sowie ein eingebauter FTP-Server
+- FTP, SFTP, SMB, WebDAV und ein eingebauter FTP-Server
 - Root- und Shizuku-Zugriff, Linux-Rechte, symbolische Links und SELinux-Kontext
 <!-- /AUTO:features -->
 
@@ -299,6 +313,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 - Startseite mit zuletzt verwendeten Dateien, Kategorien (Bilder, Videos, Audio, Dokumente, Downloads, APKs,
   Archive) und Speicher auf einen Blick. Im kurzen Querformat eine Zeile „Zuletzt“, damit die Kategorien sichtbar bleiben.
+- Eine Kachel „Screenshots“ öffnet den ersten vorhandenen Ordner `DCIM/Screenshots` oder `Pictures/Screenshots`.
 - Die Startseite hält sich selbst aktuell: neue, geänderte oder gelöschte Dateien erscheinen von allein, 50 neue
   Dateien auf einmal laden sie einmal neu (gemessen im Emulator, 16.11.2026), beim langen Kopieren wartet sie nach jedem
   Neuladen 3 s, damit der Speicher nicht pausenlos gelesen wird, und im Hintergrund läuft nichts.
@@ -561,7 +576,7 @@ Unit-Tests:
 ```
 
 <!-- AUTO:tests -->
-Gerätetests: 106 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 18 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) und 88 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `ai-preview-setting`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `audio-controls`, `video-controls`). Unit-Tests: 2537 Tests in 459 Testklassen in `app/src/test`.
+Gerätetests: 106 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 18 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) und 88 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `ai-preview-setting`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `audio-controls`, `video-controls`). Unit-Tests: 2621 Tests in 472 Testklassen in `app/src/test`.
 <!-- /AUTO:tests -->
 
 ## Ausblick

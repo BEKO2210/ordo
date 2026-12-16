@@ -9,31 +9,41 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ImageExportFormatTest {
-    @Test
-    fun pngStaysPng() {
-        val header = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
-        val format = imageExportFormat(header)
-        assertEquals(ImageExportFormat.PNG, format)
-        assertEquals("png", format.extension)
+    @Test fun extensionsMatchEverySelectableFormat() {
+        assertEquals("jpg", ImageExportFormat.JPEG.extension)
+        assertEquals("png", ImageExportFormat.PNG.extension)
+        assertEquals("webp", ImageExportFormat.WEBP.extension)
     }
 
-    @Test
-    fun otherInputFormatsBecomeJpeg() {
-        listOf(
-            byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()),
-            byteArrayOf(0, 0, 0, 12, 0x66, 0x74, 0x79, 0x70, 0x61, 0x76, 0x69, 0x66),
-            byteArrayOf(0xFF.toByte(), 0x0A)
-        ).forEach { header ->
-            val format = imageExportFormat(header)
-            assertEquals(ImageExportFormat.JPEG, format)
-            assertEquals("jpg", format.extension)
-        }
+    @Test fun onlyJpegGivesWayToTransparency() {
+        assertEquals(ImageExportFormat.PNG, ImageExportFormat.JPEG.forPicture(transparent = true, png = false))
+        assertEquals(ImageExportFormat.JPEG, ImageExportFormat.JPEG.forPicture(transparent = false, png = false))
+        assertEquals(ImageExportFormat.WEBP, ImageExportFormat.WEBP.forPicture(transparent = true, png = true))
+        assertEquals(ImageExportFormat.PNG, ImageExportFormat.PNG.forPicture(transparent = false, png = false))
     }
 
-    @Test(timeout = 10_000)
-    fun aTransparentPictureBecomesPngWhateverItsFormat() {
-        val webp = byteArrayOf(0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50)
-        assertEquals(ImageExportFormat.PNG, imageExportFormat(webp, transparent = true))
-        assertEquals(ImageExportFormat.JPEG, imageExportFormat(webp, transparent = false))
+    // The default: an AI cut-out (-freigestellt.png) or any PNG must not lose its transparency or become lossy.
+    @Test fun automaticKeepsPngAndTransparentPicturesAsPngAndMakesJpegOfTheRest() {
+        val automatic: ImageExportFormat? = ImageExportOptions().format
+        assertEquals(null, automatic)
+        assertEquals(ImageExportFormat.PNG, automatic.forPicture(transparent = false, png = true))
+        assertEquals(ImageExportFormat.PNG, automatic.forPicture(transparent = true, png = true))
+        assertEquals(ImageExportFormat.PNG, automatic.forPicture(transparent = true, png = false))
+        assertEquals(ImageExportFormat.JPEG, automatic.forPicture(transparent = false, png = false))
+    }
+
+    @Test fun anExplicitJpegOfAnOpaquePngStaysJpeg() {
+        assertEquals(ImageExportFormat.JPEG, ImageExportFormat.JPEG.forPicture(transparent = false, png = true))
+    }
+
+    @Test fun pngHeaderIsRecognised() {
+        val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0)
+        val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte())
+        assertEquals(true, png.isPngHeader())
+        assertEquals(false, jpeg.isPngHeader())
+        assertEquals(false, png.copyOf(4).isPngHeader())
+        assertEquals(ImageExportFormat.PNG, imageExportFormat(png))
+        assertEquals(ImageExportFormat.JPEG, imageExportFormat(jpeg))
+        assertEquals(ImageExportFormat.PNG, imageExportFormat(jpeg, transparent = true))
     }
 }

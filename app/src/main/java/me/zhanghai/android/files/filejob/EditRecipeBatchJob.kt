@@ -19,13 +19,14 @@ import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.LutStore
-import me.zhanghai.android.files.editor.image.ImageExportFormat
+import me.zhanghai.android.files.editor.image.ImageExportOptions
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.RecipeBatchStore
 import me.zhanghai.android.files.editor.image.applyRecipeBatch
 import me.zhanghai.android.files.editor.image.ImageSize
 import me.zhanghai.android.files.editor.image.exportDirectory
 import me.zhanghai.android.files.editor.image.extension
+import me.zhanghai.android.files.editor.image.forPicture
 import me.zhanghai.android.files.editor.image.freeExportFile
 import me.zhanghai.android.files.editor.image.hasTransparentPixel
 import me.zhanghai.android.files.editor.image.pasteOnto
@@ -39,7 +40,8 @@ class EditRecipeBatchJob(
     private val targets: List<RecipeBatchTarget>,
     private val recipe: EditRecipe,
     private val includeCropAndRotation: Boolean,
-    private val exportCopies: Boolean
+    private val exportCopies: Boolean,
+    private val exportOptions: ImageExportOptions = ImageExportOptions()
 ) : FileJob() {
     override fun run() {
         val privateDirectory = File(service.noBackupFilesDir, "image-edit-recipes").toPath()
@@ -129,8 +131,7 @@ class EditRecipeBatchJob(
         }
         var output: File? = null
         try {
-            // A transparent WebP stays transparent: as JPEG its clear parts would turn black.
-            val format = if (png || bitmap.hasTransparentPixel()) ImageExportFormat.PNG else ImageExportFormat.JPEG
+            val format = exportOptions.format.forPicture(bitmap.hasTransparentPixel(), png)
             // A read-only folder (SD card, another app's) cannot take the copy: Pictures does, as in the editor.
             output = freeExportFile(
                 exportDirectory(file.parentFile, Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)),
@@ -138,6 +139,7 @@ class EditRecipeBatchJob(
             )
             BitmapRecipeRenderer.export(
                 bitmap, recipe, file, output, format,
+                maxEdge = exportOptions.size.maxEdge, stripMetadata = exportOptions.stripMetadata,
                 shouldCancel = { Thread.currentThread().isInterrupted },
                 onProgress = onExportProgress,
                 // A pasted look must reach the exported copy too.

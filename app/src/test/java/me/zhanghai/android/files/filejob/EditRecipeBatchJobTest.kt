@@ -12,6 +12,9 @@ import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ContrastOperation
 import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.editor.image.FlipOperation
+import me.zhanghai.android.files.editor.image.ImageExportFormat
+import me.zhanghai.android.files.editor.image.ImageExportOptions
+import me.zhanghai.android.files.editor.image.ImageExportSize
 import me.zhanghai.android.files.editor.image.RotateOperation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -76,11 +79,13 @@ class EditRecipeBatchJobTest : FileJobTestBase() {
     @Test
     fun anUnreadableSavedEditIsNeverReplaced() {
         val picture = png("newer.png")
-        val sidecar = File(folder.root, "newer.png.ordo-edit.json").apply { writeText("{\"version\":2,\"operations\":[]}") }
+        // A recipe from a newer Ordo: one version past what this build reads (version 2 is readable since #356).
+        val newer = "{\"version\":${EditRecipe.CURRENT_VERSION + 1},\"operations\":[]}"
+        val sidecar = File(folder.root, "newer.png.ordo-edit.json").apply { writeText(newer) }
 
         EditRecipeBatchJob(listOf(RecipeBatchTarget("newer.png", picture)), recipe, false, false).runJobOk()
 
-        assertEquals("{\"version\":2,\"operations\":[]}", sidecar.readText())
+        assertEquals(newer, sidecar.readText())
     }
 
     @Test
@@ -92,6 +97,19 @@ class EditRecipeBatchJobTest : FileJobTestBase() {
 
         assertTrue(File(folder.root, "c-bearbeitet.png").isFile)
         assertTrue(original.contentEquals(picture.readBytes()))
+    }
+
+    @Test
+    fun batchUsesTheSelectedExportFormat() {
+        val picture = png("webp.png")
+
+        EditRecipeBatchJob(
+            listOf(RecipeBatchTarget("webp.png", picture)), recipe, false, true,
+            ImageExportOptions(ImageExportFormat.WEBP, ImageExportSize.ORIGINAL, true)
+        ).runJobOk()
+
+        assertTrue(File(folder.root, "webp-bearbeitet.webp").isFile)
+        assertFalse(File(folder.root, "webp-bearbeitet.png").exists())
     }
 
     @Test

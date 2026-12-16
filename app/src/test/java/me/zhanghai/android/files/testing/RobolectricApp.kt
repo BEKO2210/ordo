@@ -49,7 +49,9 @@ fun useRobolectricApplication() {
     // sandbox. Older SDK sandboxes (e.g. @Config(sdk = [32])) cannot build it at all; tests there do not reach storage
     // volumes.
     runCatching { addPrimaryStorageVolume() }
-    if (Security.getProvider(FakeAndroidKeyStore.NAME) == null) {
+    // Security is JVM-wide: a stand-in another Robolectric sandbox registered is a foreign class here, so replace it.
+    if (Security.getProvider(FakeAndroidKeyStore.NAME) !is FakeAndroidKeyStore) {
+        Security.removeProvider(FakeAndroidKeyStore.NAME)
         Security.addProvider(FakeAndroidKeyStore())
     }
     // Jobs queued for a service a test never created (Robolectric starts none) would run in the next test that does.

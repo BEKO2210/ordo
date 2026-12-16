@@ -32,10 +32,14 @@ fun Fragment.showRecipePasteDialog(
         .setMultiChoiceItems(choices, checked) { _, which, isChecked -> checked[which] = isChecked }
         .setNegativeButton(android.R.string.cancel, null)
         .setPositiveButton(R.string.image_recipe_paste) { _, _ ->
-            FileJobService.pasteImageRecipe(
-                targets, recipe, checked[0], checked.getOrElse(1) { false }, context
-            )
-            onStarted()
+            val exportCopies = checked.getOrElse(1) { false }
+            val start = { options: ImageExportOptions ->
+                FileJobService.pasteImageRecipe(
+                    targets, recipe, checked[0], exportCopies, context, options
+                )
+                onStarted()
+            }
+            if (exportCopies) showImageExportDialog(context, R.string.image_editor_export_copy, start) else start(ImageExportOptions())
         }
         .show()
 }
