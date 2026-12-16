@@ -43,7 +43,6 @@ pixels = list(box.getdata())
 sys.exit(0 if sum(1 for p in pixels if p > 235) / len(pixels) > 0.4 else 1)
 PY
 }
-read -r W H < <(screen_size)
 swipe_page() {
     a shell input swipe $((W * ${1} / 10)) $((H / 2)) $((W * ${2} / 10)) $((H / 2)) 300; sleep 1.3
 }
@@ -54,6 +53,9 @@ guard
 check_or_abort "the folder lists the PDF" ui wait e2e-pages.pdf 10
 ui tap e2e-pages.pdf >/dev/null
 check_or_abort "a tap opens the PDF viewer" wait_on viewer.pdf.PdfViewerActivity 8
+# The size only now, with the viewer in front: read before, an upright launcher gave portrait, and the swipes at H / 2
+# went below a landscape screen (A15, 16.12.2026).
+read -r W H < <(screen_size)
 guard
 check "the title is the file name" ui wait e2e-pages.pdf 6
 check "it says page 1 of 3" ui wait "Seite 1 von 3|Page 1 of 3" 6
