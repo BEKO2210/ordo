@@ -8,11 +8,15 @@ package me.zhanghai.android.files.player
 import android.content.Context
 import android.content.Intent
 import android.content.ContentResolver
+import android.media.session.MediaController
+import android.view.KeyEvent
+import androidx.core.content.IntentCompat
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaButtonReceiver
 import java.net.URI
 import java8.nio.file.Files
 import java8.nio.file.Paths
+import me.zhanghai.android.files.viewer.video.background.VideoBackground
 
 /**
  * Media3's media button receiver, except that a Play key with nothing to resume (no saved queue, or none of its files
@@ -21,6 +25,19 @@ import java8.nio.file.Paths
  */
 @UnstableApi
 class OrdoMediaButtonReceiver : MediaButtonReceiver() {
+    override fun onReceive(context: Context, intent: Intent?) {
+        // Android forgets the media button session when Ordo releases it, even while another Ordo session plays
+        // (MediaSessionStack.removeSession), and sends the keys here: they belong to the open video (#303).
+        val key = intent?.takeIf { it.action == Intent.ACTION_MEDIA_BUTTON }
+            ?.let { IntentCompat.getParcelableExtra(it, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) }
+        val video = VideoBackground.mediaKeySession
+        if (key != null && video != null) {
+            MediaController(context, video.platformToken).dispatchMediaButtonEvent(key)
+        } else {
+            super.onReceive(context, intent)
+        }
+    }
+
     override fun shouldStartForegroundService(context: Context, intent: Intent): Boolean =
         PlaybackStateStore(context).read()?.paths?.any(::mediaButtonQueueItemExists) == true
 }
