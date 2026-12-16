@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.editor.image.ai
 
+import me.zhanghai.android.files.ai.CommandModel
 import me.zhanghai.android.files.ai.CommandModel.Part
 import me.zhanghai.android.files.ai.CommandModel.State
 import org.junit.Assert.assertEquals
@@ -100,11 +101,11 @@ class ImageAiModelTest {
     fun theCheckedCopyIsWhatGetsLoaded() {
         val download = folder.newFile("download.onnx").apply { writeBytes(bytes) }
         val internal = File(folder.root, "internal/test.onnx")
-        assertTrue(ImageAiModels.adopt(part, download, internal))
+        assertTrue(CommandModel.adopt(part, download, internal))
         assertTrue(internal.readBytes().contentEquals(bytes))
         // Swapping the download afterwards changes nothing that is loaded.
         download.writeBytes(ByteArray(bytes.size))
-        assertTrue(ImageAiModels.checkedCopy(part, internal))
+        assertTrue(CommandModel.checkedCopy(part, internal))
     }
 
     @Test
@@ -112,12 +113,12 @@ class ImageAiModelTest {
         val tampered = bytes.copyOf().also { it[100] = (it[100] + 1).toByte() }
         val download = folder.newFile("download.onnx").apply { writeBytes(tampered) }
         val internal = File(folder.root, "internal/test.onnx")
-        assertFalse(ImageAiModels.adopt(part, download, internal))
+        assertFalse(CommandModel.adopt(part, download, internal))
         assertFalse(internal.exists())
         assertFalse(File(internal.path + ".part").exists())
         // An app-private copy with the wrong hash is not kept: missing again, so the next attempt downloads it.
         internal.writeBytes(tampered)
-        assertFalse(ImageAiModels.checkedCopy(part, internal))
+        assertFalse(CommandModel.checkedCopy(part, internal))
         assertFalse(internal.exists())
         assertNotEquals(State.Ready, ImageAiModels.localState(part, internal.length(), verified = false, downloadLength = 0, downloading = true))
     }
