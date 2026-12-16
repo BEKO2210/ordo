@@ -19,8 +19,6 @@ import me.zhanghai.android.files.ai.CommandModel
 import me.zhanghai.android.files.ai.CommandModel.Part
 import me.zhanghai.android.files.ai.CommandModel.State
 import java.io.File
-import java.io.IOException
-import java.security.MessageDigest
 
 /**
  * The picture editor's on-device models, downloaded on demand like the command model ([CommandModel]): pinned to one
@@ -236,7 +234,7 @@ object ImageAiModels {
             return true
         }
         val download = downloadFile(context, part)
-        val ok = checkedCopy(part, internal) || adopt(part, download, internal)
+        val ok = CommandModel.checkedCopy(part, internal) || CommandModel.adopt(part, download, internal)
         download.delete()
         prefs.edit().remove(key(part, KEY_DOWNLOAD)).putBoolean(key(part, KEY_VERIFIED), ok)
             .putString(key(part, KEY_STAMP), stamp(internal)).apply()
@@ -255,49 +253,5 @@ object ImageAiModels {
             ?.listFiles { other -> other.name.endsWith(".onnx") }?.forEach { it.delete() }
     }
 
-    /** True when [internal] is complete and matches [part]'s hash; a wrong copy is deleted. */
-    internal fun checkedCopy(part: Part, internal: File): Boolean {
-        if (internal.length() != part.size) return false
-        val ok = try {
-            sha256(internal) == part.sha256
-        } catch (e: IOException) {
-            false
-        }
-        if (!ok) internal.delete()
-        return ok
-    }
-
-    /**
-     * Copies [download] into [internal] (through a temporary file) and checks the copy, not the download: what is hashed
-     * is exactly what will be loaded, whatever happens to the download meanwhile.
-     */
-    internal fun adopt(part: Part, download: File, internal: File): Boolean {
-        if (download.length() != part.size) return false
-        internal.parentFile?.mkdirs()
-        val temporary = File(internal.path + ".part")
-        try {
-            download.inputStream().use { input -> temporary.outputStream().use { input.copyTo(it, 1 shl 20) } }
-        } catch (e: IOException) {
-            temporary.delete()
-            return false
-        }
-        if (!checkedCopy(part, temporary)) return false
-        internal.delete()
-        return temporary.renameTo(internal) || run { temporary.delete(); false }
-    }
-
     private fun stamp(file: File): String = "${file.length()}:${file.lastModified()}"
-
-    private fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(1 shl 20)
-            while (true) {
-                val n = input.read(buffer)
-                if (n < 0) break
-                digest.update(buffer, 0, n)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
 }
