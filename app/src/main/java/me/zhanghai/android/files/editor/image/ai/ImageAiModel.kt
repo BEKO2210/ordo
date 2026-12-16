@@ -35,9 +35,12 @@ enum class ImageAiModel(val parts: List<Part>, val minRam: Long = 0, val xnnpack
         part("mobilesam-decoder.onnx", "mobilesam/mobilesam-decoder.onnx", 16_501_737L,
         "b2f74183732e1bd499ec8087d8338f4bcd46272dde4d927831ad6488ccd622c0")
     )),
-    /** Automatic cut-out for devices below [BIREFNET_LITE]'s memory (Apache-2.0). */
+    /**
+     * Automatic cut-out for devices below [BIREFNET_LITE]'s memory (Apache-2.0). Not on XNNPACK: its NHWC layout pass
+     * fails on this graph (ORT_FAIL in ApiValueInfo::PermuteDims, Galaxy A15); the plain CPU runs the small model.
+     */
     U2NETP(listOf(part("u2netp.onnx", "u2netp/u2netp.onnx", 4_608_208L,
-        "5aa0b5fb27d7944c43fbe385130427edd05a63f91271f4df916e94b4df222c5b"))),
+        "5aa0b5fb27d7944c43fbe385130427edd05a63f91271f4df916e94b4df222c5b")), xnnpack = false),
     /** Automatic cut-out, finer edges (MIT); 1024 × 1024 in one pass needs a 6 GB device. */
     BIREFNET_LITE(listOf(part("birefnet-lite.onnx", "birefnet-lite/birefnet-lite.onnx", 183_123_818L,
         "cbc3d218e255e17bcaaebf09f2268341e95ec0e77c3670f9542729dffc1a777c")), RAM_6_GB, xnnpack = false),

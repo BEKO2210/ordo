@@ -55,6 +55,8 @@ class ImageAiModelTest {
         // ONNX Runtime keeps XNNPACK's arena for the whole process: BiRefNet left 4.6 GB in it on the Tab S9 Ultra.
         ImageAiModel.entries.filter { it.minRam > 0 }.forEach { assertFalse(it.name, it.xnnpack) }
         assertTrue(ImageAiModel.REAL_ESRGAN.xnnpack)
+        // XNNPACK's layout pass cannot load u2netp (ORT_FAIL in PermuteDims on the Galaxy A15).
+        assertFalse(ImageAiModel.U2NETP.xnnpack)
     }
 
     @Test
