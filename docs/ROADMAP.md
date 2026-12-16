@@ -233,6 +233,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.1
 
+- [\#430 Ordo Bilder: editor features, on\-device AI, export options, store listing](https://github.com/BEKO2210/ordo/pull/430)
 - [\#429 Hardening: farm fixes, \#411 items, coverage tests](https://github.com/BEKO2210/ordo/pull/429)
 
 ## Testabdeckung auf dem Weg zu 2.0
