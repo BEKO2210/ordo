@@ -22,8 +22,8 @@ Robolectric-Tests (siehe unten). Untergrenze = `floor(Messwert) - 2`.
 | `filejob` | 62,64 % | 60 % |
 | `ai` | 56,91 % | 54 % |
 | `player` | 50,69 % | 48 % |
+| `viewer` | 49,77 % | 47 % |
 | `launcher` | 28,04 % | 26 % |
-| `viewer` | 20,13 % | 18 % |
 | `documents` | 18,83 % | 16 % |
 | `provider.common` | 14,77 % | 12 % |
 
@@ -32,6 +32,11 @@ synchron auf echten temporären Ordnern laufen: Ein java.nio-Testdateisystem (`N
 Linux-Provider mit nativem Code, und eine kleine Testnaht (`FileJob.prompts`, in der App immer `null`) beantwortet
 die Konflikt- und Fehlerdialoge nach Skript. Der Testheap ist dafür auf 1 GB angehoben (`app/build.gradle`). Alle
 übrigen Pakete liegen unter 15 % und sind überwiegend Oberfläche.
+
+`viewer` gemessen am 17.12.2026 (Branch test/cov-viewer, ganze Suite). Robolectric-Tests öffnen den Videoplayer mit
+echtem ExoPlayer (Ordner-Token, Tresor-Video, Tasten, Knöpfe, alle Sheets, Neuaufbau), die Musikbibliothek auf einem
+MediaStore-Ersatz, den Musikplayer mit dem Klang-Sheet und die leere Videobibliothek. Dateiinhalte, Dateiinfos und
+die Videoliste lesen über den Linux-Provider mit nativem Code und bleiben Gerätetests.
 
 ## Bekannte Lücken
 
