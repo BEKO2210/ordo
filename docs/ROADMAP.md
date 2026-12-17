@@ -12,12 +12,12 @@ Stand der neuesten Quelldaten: **2026-12-17**.
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
-Fortschritt: `░░░░░ 0/1`
+Fortschritt: `▓▓▓▓▓ 1/1`
 
 Small fixes after 1.0.8
 
 Offene Issues:
-- [\#303 Video: media keys \(headset pause\) do not reach the playing video](https://github.com/BEKO2210/ordo/issues/303) · offen
+- Keine.
 
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
@@ -52,26 +52,26 @@ Issues:
 
 ## [1\.1\.1 – Härtung](https://github.com/BEKO2210/ordo/milestone/14)
 
-Fortschritt: `▓▓░░░ 6/11`
+Fortschritt: `▓▓▓░░ 8/11`
 
 Nach Ordo Bilder: alle Ansichten komplett härten, verbessern und debuggen (Sichtprüfung jeder Ansicht auf A15, S21, Tab, Pixel; Abstände, Typografie, Umbrüche, Fortschrittsanzeigen, Abstürze).
 
 Issues:
 - [\#340 Bilder phase 5: hardening](https://github.com/BEKO2210/ordo/issues/340) · offen · `enhancement`
-- [\#359 Bilder: measure the batch paste/export with 500 pictures](https://github.com/BEKO2210/ordo/issues/359) · offen · `enhancement`
+- [\#359 Bilder: measure the batch paste/export with 500 pictures](https://github.com/BEKO2210/ordo/issues/359) · geschlossen · `enhancement`
 - [\#387 Galerie: Platzhalter für fehlende oder fehlgeschlagene Vorschaubilder](https://github.com/BEKO2210/ordo/issues/387) · geschlossen · `enhancement`
 - [\#388 Analyse: Karten in Karten, einheitliche Zeilen, keine Umbrüche mitten im Wort](https://github.com/BEKO2210/ordo/issues/388) · geschlossen · `enhancement`
 - [\#389 Analyse: Fortschritt bleibt beim ersten Lauf bei „Duplikate“ 35 % stehen und springt dann auf 100 %](https://github.com/BEKO2210/ordo/issues/389) · geschlossen · `bug`
 - [\#390 Härtung 1\.1\.1: jede Ansicht prüfen, verbessern, debuggen](https://github.com/BEKO2210/ordo/issues/390) · offen · `enhancement`
 - [\#393 Analyse: Ordner doppelt \(„Camera“ zweimal, „Android \(1\)“ und „Android \(2\)“ mit gleicher Größe\)](https://github.com/BEKO2210/ordo/issues/393) · geschlossen · `bug`
 - [\#394 Analyse: Monatsbeschriftung „Neu pro Monat“ überlappt \(JanFebMär…\)](https://github.com/BEKO2210/ordo/issues/394) · geschlossen · `bug`
-- [\#405 e2e: file\-search\-options and settings\-more green on a device](https://github.com/BEKO2210/ordo/issues/405) · offen
+- [\#405 e2e: file\-search\-options and settings\-more green on a device](https://github.com/BEKO2210/ordo/issues/405) · geschlossen
 - [\#409 Music covers: Coil reads the file date on the main thread](https://github.com/BEKO2210/ordo/issues/409) · geschlossen
 - [\#411 1\.1\.0 review: findings for 1\.1\.1](https://github.com/BEKO2210/ordo/issues/411) · offen
 
 ## [1\.1\.5 – Ordo Bilder Pro](https://github.com/BEKO2210/ordo/milestone/15)
 
-Fortschritt: `▓▓░░░ 5/9`
+Fortschritt: `▓▓▓░░ 7/9`
 
 Editor depth after the 1.1.0 release: effect fine controls, export choices, noise reduction, colour grading, own Looks, clarity/texture/dehaze, layers, on-device AI.
 
@@ -81,9 +81,9 @@ Issues:
 - [\#356 Bilder editor: layers with opacity](https://github.com/BEKO2210/ordo/issues/356) · geschlossen · `enhancement`
 - [\#368 Bilder editor: clarity, texture and dehaze](https://github.com/BEKO2210/ordo/issues/368) · geschlossen
 - [\#371 Bilder editor: save own Looks from the current edit](https://github.com/BEKO2210/ordo/issues/371) · geschlossen
-- [\#372 Bilder editor: colour grading for shadows, midtones and highlights](https://github.com/BEKO2210/ordo/issues/372) · offen
+- [\#372 Bilder editor: colour grading for shadows, midtones and highlights](https://github.com/BEKO2210/ordo/issues/372) · geschlossen
 - [\#374 Bilder editor: noise reduction](https://github.com/BEKO2210/ordo/issues/374) · geschlossen
-- [\#375 Bilder export: format, size and metadata choices](https://github.com/BEKO2210/ordo/issues/375) · offen
+- [\#375 Bilder export: format, size and metadata choices](https://github.com/BEKO2210/ordo/issues/375) · geschlossen
 - [\#385 Bilder editor: Feinparameter für Effekte \(Vignette Mitte/Kante, Körnung Größe, Schärfen Radius/Maskierung\)](https://github.com/BEKO2210/ordo/issues/385) · geschlossen · `enhancement`
 
 ## [1\.2\.0 – PDF](https://github.com/BEKO2210/ordo/milestone/4)
