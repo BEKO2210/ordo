@@ -127,6 +127,10 @@ android {
                 maxHeapSize = "2g"
                 // A failure in CI shows its message, not only the exception's class and line.
                 testLogging { exceptionFormat = "full" }
+                // Test files lie outside the storage volumes, so the app asks for root and runs the host's su. On the
+                // GitHub runner su waits its 15 s timeout per call, under one lock, and starves Dispatchers.IO for the
+                // tests after it (CI, 17.12.2026). Without su on the PATH root fails at once, as on a phone without it.
+                environment "PATH", "/nonexistent"
             }
         }
     }
