@@ -234,25 +234,25 @@ Issues:
 
 ## Änderungen seit v1\.1\.2
 
-- Keine zusammengeführten Pull Requests.
+- [\#431 Ordo 1\.1\.3: video media keys, AI model in app storage, editor checks, coverage](https://github.com/BEKO2210/ordo/pull/431)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
-**5 von 11 Paketen bei ≥ 80 %.** Die Werte sind die Mindestgrenzen aus `utils/coverage-check.py`; das Ziel für 2.0 liegt überall bei 100 %.
+**9 von 11 Paketen bei ≥ 80 %.** Die Werte sind die Mindestgrenzen aus `utils/coverage-check.py`; das Ziel für 2.0 liegt überall bei 100 %.
 
 | Paket | Mindestgrenze | Ziel 2.0 |
 | --- | ---: | ---: |
-| `ai` | 54 % | 100 % |
+| `ai` | 86 % | 100 % |
 | `backup` | 89 % | 100 % |
-| `documents` | 16 % | 100 % |
+| `documents` | 91 % | 100 % |
 | `filejob` | 81 % | 100 % |
-| `launcher` | 26 % | 100 % |
-| `player` | 48 % | 100 % |
+| `launcher` | 97 % | 100 % |
+| `player` | 82 % | 100 % |
 | `provider/archive` | 91 % | 100 % |
 | `provider/common` | 78 % | 100 % |
 | `trash` | 85 % | 100 % |
 | `vault` | 88 % | 100 % |
-| `viewer` | 18 % | 100 % |
+| `viewer` | 75 % | 100 % |
 
 ## Noch nicht geplant
 
