@@ -28,13 +28,18 @@ class OrdoMediaButtonReceiver : MediaButtonReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         // Android forgets the media button session when Ordo releases it, even while another Ordo session plays
         // (MediaSessionStack.removeSession), and sends the keys here: they belong to the open video (#303).
-        val key = intent?.takeIf { it.action == Intent.ACTION_MEDIA_BUTTON }
-            ?.let { IntentCompat.getParcelableExtra(it, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) }
-        val video = VideoBackground.mediaKeySession
-        if (key != null && video != null) {
+        if (!sendToVideo(context, intent)) super.onReceive(context, intent)
+    }
+
+    companion object {
+        /** Hands [intent]'s media key to the open video; false when it is no key or no video is open (#303). */
+        fun sendToVideo(context: Context, intent: Intent?): Boolean {
+            val key = intent?.takeIf { it.action == Intent.ACTION_MEDIA_BUTTON }
+                ?.let { IntentCompat.getParcelableExtra(it, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) }
+                ?: return false
+            val video = VideoBackground.mediaKeySession ?: return false
             MediaController(context, video.platformToken).dispatchMediaButtonEvent(key)
-        } else {
-            super.onReceive(context, intent)
+            return true
         }
     }
 

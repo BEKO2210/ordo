@@ -20,9 +20,12 @@ not() { ! "$@"; }
 menu_open() {
     local i
     for i in 1 2 3; do
-        # Not ime_off: its Back can collapse the search. The overflow is in the toolbar, also with the keyboard up;
-        # where the tap cannot find it, the menu key opens the same menu.
-        ui tap "$MORE" >/dev/null 2>&1 || a shell input keyevent KEYCODE_MENU
+        # Not ime_off: its Back can collapse the search. The menu key first: with hits listed, "More options" also
+        # names each row's own menu button, and a tap opened a file's menu (Tab S9, 17.12.2026).
+        a shell input keyevent KEYCODE_MENU
+        ui wait "$CONTENT" 3 >/dev/null 2>&1 && return 0
+        ui has "$CONTENT" || { ui has "Umbenennen|Rename" && back; }
+        ui tap "$MORE" >/dev/null 2>&1
         ui wait "$CONTENT" 3 >/dev/null 2>&1 && return 0
         sleep 1
     done

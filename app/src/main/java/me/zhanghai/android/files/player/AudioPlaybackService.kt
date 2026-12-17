@@ -865,6 +865,16 @@ class AudioPlaybackService : MediaSessionService() {
         ): Boolean =
             controller.packageName == packageName && !session.isMediaNotificationController(controller)
 
+        // After a song, Android can keep this session as the media button session while a video plays: its keys
+        // then arrive here, not at OrdoMediaButtonReceiver, and belong to the video (Tab S9, 17.12.2026, #303). The
+        // buttons of the music notification come the same way and stay with the music.
+        override fun onMediaButtonEvent(
+            session: MediaSession,
+            controllerInfo: MediaSession.ControllerInfo,
+            intent: Intent
+        ): Boolean = !session.isMediaNotificationController(controllerInfo) &&
+            OrdoMediaButtonReceiver.sendToVideo(this@AudioPlaybackService, intent)
+
         override fun onConnect(
             session: MediaSession,
             controller: MediaSession.ControllerInfo
