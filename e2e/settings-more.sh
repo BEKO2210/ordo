@@ -63,7 +63,8 @@ open_music() {
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.audio.MusicLauncherActivity" >/dev/null
     sleep 2; guard
     ui wait "Navigationsmenü öffnen|Open navigation drawer" 8 >/dev/null || return 1
-    ui tap "Navigationsmenü öffnen|Open navigation drawer" >/dev/null; sleep 1
+    # A tablet keeps the menu open beside the library (persistent drawer): there the button would close it.
+    ui has "Einstellungen|Settings" titleText || { ui tap "Navigationsmenü öffnen|Open navigation drawer" >/dev/null; sleep 1; }
     scroll_to "Einstellungen|Settings" 6 titleText >/dev/null && ui tap "Einstellungen|Settings" titleText >/dev/null || return 1
     ui wait "$COVER" 8 >/dev/null
     guard
