@@ -270,6 +270,48 @@ class AudioPlayerSessionTest {
         assertEquals(1, activity.supportFragmentManager.fragments.count { it is PlayerQueueSheet })
     }
 
+    @Test
+    fun theSeekBarSeeksOnATapOrAHoldButNotOnASwipe() {
+        val activity = launchShared()
+        val player = activity.player()
+        player.pause()
+        waitFor("paused with a length") { !player.isPlaying && player.duration > 0 }
+        val bar = activity.findViewById<PlayerSeekSlider>(R.id.seekBar)
+        fun at(share: Float) = bar.trackSidePadding + bar.trackWidth * share
+        fun inRange(share: Float) = (player.currentPosition - player.duration * share).let { kotlin.math.abs(it) } <
+            player.duration / 10
+
+        // A swipe that starts on the bar is a scroll of the screen.
+        player.seekTo(0)
+        waitFor("at the start") { player.currentPosition == 0L }
+        var down = android.os.SystemClock.uptimeMillis()
+        touch(bar, android.view.MotionEvent.ACTION_DOWN, at(0.2f), down)
+        touch(bar, android.view.MotionEvent.ACTION_MOVE, at(0.5f), down)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(PlayerSeekSlider.HOLD_MS * 2))
+        touch(bar, android.view.MotionEvent.ACTION_UP, at(0.5f), down)
+        idle()
+        assertEquals(0L, player.currentPosition)
+
+        // A quick tap seeks where it lifted.
+        down = android.os.SystemClock.uptimeMillis()
+        touch(bar, android.view.MotionEvent.ACTION_DOWN, at(0.8f), down)
+        touch(bar, android.view.MotionEvent.ACTION_UP, at(0.8f), down)
+        waitFor("at 80 %") { inRange(0.8f) }
+
+        // Held still, the thumb is grabbed (and widens), follows the finger and seeks on the lift.
+        val restWidth = bar.thumbWidth
+        down = android.os.SystemClock.uptimeMillis()
+        touch(bar, android.view.MotionEvent.ACTION_DOWN, at(0.3f), down)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(PlayerSeekSlider.HOLD_MS + 20))
+        assertTrue(bar.isGrabbed)
+        assertEquals(restWidth * 2, bar.thumbWidth)
+        touch(bar, android.view.MotionEvent.ACTION_MOVE, at(0.4f), down)
+        touch(bar, android.view.MotionEvent.ACTION_UP, at(0.4f), down)
+        assertFalse(bar.isGrabbed)
+        assertEquals(restWidth, bar.thumbWidth)
+        waitFor("at 40 %") { inRange(0.4f) }
+    }
+
     private fun touch(view: View, action: Int, x: Float, downTime: Long = android.os.SystemClock.uptimeMillis()) {
         val now = android.os.SystemClock.uptimeMillis()
         val event = android.view.MotionEvent.obtain(downTime, now, action, x, view.height / 2f, 0)
