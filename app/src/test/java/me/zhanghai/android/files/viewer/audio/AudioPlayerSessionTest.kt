@@ -270,6 +270,182 @@ class AudioPlayerSessionTest {
         assertEquals(1, activity.supportFragmentManager.fragments.count { it is PlayerQueueSheet })
     }
 
+    private fun soundSheet(): Pair<AudioPlayerActivity, View> {
+        val intent = AudioPlayerActivity.withSoundSheet(
+            AudioPlayerActivity.createSessionIntent(context).setData(song("Abend"))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+            sleepTimer = false
+        )
+        val controller = Robolectric.buildActivity(AudioPlayerActivity::class.java, intent).setup()
+        controllers += controller
+        val activity = controller.get()
+        waitFor("the song playing") { activity.queuePlayer()?.isPlaying == true }
+        val sheet = activity.supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG) as AudioSoundSettingsSheet
+        return activity to sheet.requireView()
+    }
+
+    @Test
+    fun everyEffectCardSwitchesOnAndStepsItsValue() {
+        val saved = me.zhanghai.android.files.player.AudioSettingsStore.read()
+        try {
+            val (_, sheet) = soundSheet()
+            val cards = listOf(
+                R.id.bassCard, R.id.crossfeedCard, R.id.widthCard, R.id.reverbCard, R.id.warmthCard, R.id.clarityCard,
+                R.id.highsCard
+            )
+            for (id in cards) {
+                val card = sheet.findViewById<View>(id)
+                val name = sheet.resources.getResourceEntryName(id)
+                card.findViewById<android.widget.CompoundButton>(R.id.toggle).isChecked = true
+                idle()
+                val stepper = card.findViewById<View>(R.id.stepper)
+                val value = stepper.findViewById<TextView>(R.id.stepValue)
+                // From the lowest step up once and back: every value has a step above it.
+                repeat(6) { stepper.findViewById<View>(R.id.stepMinus).performClick() }
+                idle()
+                val lowest = value.text.toString()
+                stepper.findViewById<View>(R.id.stepPlus).performClick()
+                idle()
+                assertTrue("$name: $lowest", value.text.toString() != lowest)
+                stepper.findViewById<View>(R.id.stepMinus).performClick()
+                idle()
+                assertEquals(name, lowest, value.text.toString())
+            }
+            val stored = me.zhanghai.android.files.player.AudioSettingsStore.read()
+            assertTrue(stored.bassBoostEnabled && stored.crossfeedEnabled && stored.widthEnabled && stored.reverbEnabled)
+            assertTrue(stored.warmthEnabled && stored.clarityEnabled && stored.highsEnabled)
+        } finally {
+            me.zhanghai.android.files.player.AudioSettingsStore.write(saved)
+        }
+    }
+
+    @Test
+    fun aWideLandscapeScreenSplitsTheSoundSheetIntoTwoPanes() {
+        org.robolectric.RuntimeEnvironment.setQualifiers("w900dp-h500dp-land")
+        val (_, sheet) = soundSheet()
+        val left = sheet.findViewById<View>(R.id.klangLeftPane)
+        val right = sheet.findViewById<View>(R.id.klangRightPane)
+        assertTrue(left != null && right != null)
+        // The equalizer on the left, the effects on the right.
+        assertTrue((right as android.view.ViewGroup).findViewById<View>(R.id.bassCard) != null)
+        assertTrue((left as android.view.ViewGroup).findViewById<View>(R.id.bassCard) == null)
+    }
+
+    @Test
+    fun theSeekBarSeeksOnATapOrAHoldButNotOnASwipe() {
+        val activity = launchShared()
+        val player = activity.player()
+        player.pause()
+        waitFor("paused with a length") { !player.isPlaying && player.duration > 0 }
+        val bar = activity.findViewById<PlayerSeekSlider>(R.id.seekBar)
+        fun at(share: Float) = bar.trackSidePadding + bar.trackWidth * share
+        fun inRange(share: Float) = (player.currentPosition - player.duration * share).let { kotlin.math.abs(it) } <
+            player.duration / 10
+
+        // A swipe that starts on the bar is a scroll of the screen.
+        player.seekTo(0)
+        waitFor("at the start") { player.currentPosition == 0L }
+        var down = android.os.SystemClock.uptimeMillis()
+        touch(bar, android.view.MotionEvent.ACTION_DOWN, at(0.2f), down)
+        touch(bar, android.view.MotionEvent.ACTION_MOVE, at(0.5f), down)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(PlayerSeekSlider.HOLD_MS * 2))
+        touch(bar, android.view.MotionEvent.ACTION_UP, at(0.5f), down)
+        idle()
+        assertEquals(0L, player.currentPosition)
+
+        // A quick tap seeks where it lifted.
+        down = android.os.SystemClock.uptimeMillis()
+        touch(bar, android.view.MotionEvent.ACTION_DOWN, at(0.8f), down)
+        touch(bar, android.view.MotionEvent.ACTION_UP, at(0.8f), down)
+        waitFor("at 80 %") { inRange(0.8f) }
+
+        // Held still, the thumb is grabbed (and widens), follows the finger and seeks on the lift.
+        val restWidth = bar.thumbWidth
+        down = android.os.SystemClock.uptimeMillis()
+        touch(bar, android.view.MotionEvent.ACTION_DOWN, at(0.3f), down)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(PlayerSeekSlider.HOLD_MS + 20))
+        assertTrue(bar.isGrabbed)
+        assertEquals(restWidth * 2, bar.thumbWidth)
+        touch(bar, android.view.MotionEvent.ACTION_MOVE, at(0.4f), down)
+        touch(bar, android.view.MotionEvent.ACTION_UP, at(0.4f), down)
+        assertFalse(bar.isGrabbed)
+        assertEquals(restWidth, bar.thumbWidth)
+        waitFor("at 40 %") { inRange(0.4f) }
+    }
+
+    private fun touch(view: View, action: Int, x: Float, downTime: Long = android.os.SystemClock.uptimeMillis()) {
+        val now = android.os.SystemClock.uptimeMillis()
+        val event = android.view.MotionEvent.obtain(downTime, now, action, x, view.height / 2f, 0)
+        view.dispatchTouchEvent(event)
+        event.recycle()
+    }
+
+    private fun AudioPlayerActivity.textView(text: Int): TextView? {
+        fun find(view: View): TextView? = when {
+            view is TextView && view.text.toString() == getString(text) -> view
+            view is android.view.ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { find(view.getChildAt(it)) }
+            else -> null
+        }
+        return find(window.decorView)
+    }
+
+    private fun doubleTap(view: View, x: Float) {
+        repeat(2) {
+            val down = android.os.SystemClock.uptimeMillis()
+            touch(view, android.view.MotionEvent.ACTION_DOWN, x, down)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+            touch(view, android.view.MotionEvent.ACTION_UP, x, down)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(40))
+        }
+    }
+
+    @Test
+    fun aDoubleTapOnTheCoverJumpsTenSecondsAndSaysSo() {
+        val activity = launchShared()
+        val player = activity.player()
+        player.pause()
+        player.seekTo(15_000)
+        waitFor("paused at 15 s") { !player.isPlaying && player.currentPosition == 15_000L && player.duration > 0 }
+        val cover = activity.findViewById<View>(R.id.artworkCard)
+        doubleTap(cover, cover.width * 0.9f)
+        waitFor("10 s ahead") { player.currentPosition == 25_000L }
+        // A bubble on that side names the jump.
+        assertTrue(activity.textView(R.string.audio_player_seek_forward) != null)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        doubleTap(cover, cover.width * 0.1f)
+        waitFor("back at 15 s") { player.currentPosition == 15_000L }
+        assertTrue(activity.textView(R.string.audio_player_seek_back) != null)
+    }
+
+    @Test
+    fun aSwipeAcrossTheCoverChangesTheSong() {
+        val activity = launchShared()
+        activity.addSongs("Zwei")
+        val player = activity.player()
+        val cover = activity.findViewById<View>(R.id.artworkCard)
+        fun swipe(from: Float, to: Float) {
+            val down = android.os.SystemClock.uptimeMillis()
+            touch(cover, android.view.MotionEvent.ACTION_DOWN, cover.width * from, down)
+            for (step in 1..5) {
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+                touch(cover, android.view.MotionEvent.ACTION_MOVE, cover.width * (from + (to - from) * step / 5), down)
+            }
+            touch(cover, android.view.MotionEvent.ACTION_UP, cover.width * to, down)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
+        }
+        swipe(0.9f, 0.1f)
+        waitFor("the next song") { player.currentMediaItemIndex == 1 }
+        waitFor("previous allowed") { player.isCommandAvailable(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM) }
+        // The cover is back in its place for the new song.
+        waitFor("the cover settled") { cover.translationX == 0f && cover.alpha == 1f }
+        swipe(0.1f, 0.9f)
+        waitFor("the first song again") { player.currentMediaItemIndex == 0 }
+        // A short drag springs back and changes nothing.
+        swipe(0.5f, 0.4f)
+        assertEquals(0, player.currentMediaItemIndex)
+        waitFor("the cover settled") { cover.translationX == 0f }
+    }
+
     companion object {
         private const val AUTHORITY = "test.songs"
         private lateinit var wav: File
