@@ -48,6 +48,7 @@ class VideoPlayerFileTest {
     val temp = TemporaryFolder()
 
     private val controllers = mutableListOf<ActivityController<VideoPlayerActivity>>()
+    private val locale = java.util.Locale.getDefault()
 
     @Before
     fun setUp() {
@@ -61,6 +62,7 @@ class VideoPlayerFileTest {
     @After
     fun tearDown() {
         controllers.forEach { runCatching { it.pause().stop().destroy() } }
+        java.util.Locale.setDefault(locale)
     }
 
     private fun waitFor(what: String, condition: () -> Boolean) {
@@ -157,6 +159,44 @@ class VideoPlayerFileTest {
         assertTrue(urlaub.exists())
         // The question paused the film.
         assertFalse(activity.player()!!.playWhenReady)
+    }
+
+    private fun sheetView(text: String): View {
+        fun find(view: View): View? = when {
+            view is TextView && view.text.toString() == text -> view
+            view is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { find(view.getChildAt(it)) }
+            else -> null
+        }
+        var view = find(ShadowDialog.getLatestDialog().window!!.decorView) ?: error("\"$text\" not in the sheet")
+        while (!view.isClickable) view = view.parent as View
+        return view
+    }
+
+    @Test
+    fun theSubtitleSheetChoosesAFileStepsTheDelayAndOpensThePicker() {
+        val urlaub = film("Urlaub.mp4")
+        File(temp.root, "Urlaub.de.srt").writeText("1\n00:00:00,000 --> 00:00:05,000\nHallo\n")
+        java.util.Locale.setDefault(java.util.Locale.US)
+        val activity = launch(urlaub)
+        val subtitles = VideoPlayerActivity::class.java.getDeclaredField("subtitles").apply { isAccessible = true }
+            .get(activity) as me.zhanghai.android.files.viewer.video.subtitles.VideoSubtitles
+        waitFor("the subtitle file found") { subtitles.choices().size == 2 }
+        activity.moreMenu().performIdentifierAction(R.id.actionSubtitles, 0)
+        idle()
+        sheetView("German · Urlaub.de.srt").performClick()
+        waitFor("the file on screen") { subtitles.activeFile != null }
+
+        // The delay's steps, in the device's number format.
+        sheetView("+1 s").performClick()
+        idle()
+        assertEquals(1_000L, subtitles.delayMs)
+        sheetView("−0.1 s").performClick()
+        idle()
+        assertEquals(900L, subtitles.delayMs)
+
+        sheetView(activity.getString(R.string.video_subtitles_load)).performClick()
+        idle()
+        assertEquals(Intent.ACTION_OPEN_DOCUMENT, shadowOf(activity).nextStartedActivityForResult.intent.action)
     }
 
     companion object {

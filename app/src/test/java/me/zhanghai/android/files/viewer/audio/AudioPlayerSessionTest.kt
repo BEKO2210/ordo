@@ -270,6 +270,67 @@ class AudioPlayerSessionTest {
         assertEquals(1, activity.supportFragmentManager.fragments.count { it is PlayerQueueSheet })
     }
 
+    private fun soundSheet(): Pair<AudioPlayerActivity, View> {
+        val intent = AudioPlayerActivity.withSoundSheet(
+            AudioPlayerActivity.createSessionIntent(context).setData(song("Abend"))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+            sleepTimer = false
+        )
+        val controller = Robolectric.buildActivity(AudioPlayerActivity::class.java, intent).setup()
+        controllers += controller
+        val activity = controller.get()
+        waitFor("the song playing") { activity.queuePlayer()?.isPlaying == true }
+        val sheet = activity.supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG) as AudioSoundSettingsSheet
+        return activity to sheet.requireView()
+    }
+
+    @Test
+    fun everyEffectCardSwitchesOnAndStepsItsValue() {
+        val saved = me.zhanghai.android.files.player.AudioSettingsStore.read()
+        try {
+            val (_, sheet) = soundSheet()
+            val cards = listOf(
+                R.id.bassCard, R.id.crossfeedCard, R.id.widthCard, R.id.reverbCard, R.id.warmthCard, R.id.clarityCard,
+                R.id.highsCard
+            )
+            for (id in cards) {
+                val card = sheet.findViewById<View>(id)
+                val name = sheet.resources.getResourceEntryName(id)
+                card.findViewById<android.widget.CompoundButton>(R.id.toggle).isChecked = true
+                idle()
+                val stepper = card.findViewById<View>(R.id.stepper)
+                val value = stepper.findViewById<TextView>(R.id.stepValue)
+                // From the lowest step up once and back: every value has a step above it.
+                repeat(6) { stepper.findViewById<View>(R.id.stepMinus).performClick() }
+                idle()
+                val lowest = value.text.toString()
+                stepper.findViewById<View>(R.id.stepPlus).performClick()
+                idle()
+                assertTrue("$name: $lowest", value.text.toString() != lowest)
+                stepper.findViewById<View>(R.id.stepMinus).performClick()
+                idle()
+                assertEquals(name, lowest, value.text.toString())
+            }
+            val stored = me.zhanghai.android.files.player.AudioSettingsStore.read()
+            assertTrue(stored.bassBoostEnabled && stored.crossfeedEnabled && stored.widthEnabled && stored.reverbEnabled)
+            assertTrue(stored.warmthEnabled && stored.clarityEnabled && stored.highsEnabled)
+        } finally {
+            me.zhanghai.android.files.player.AudioSettingsStore.write(saved)
+        }
+    }
+
+    @Test
+    fun aWideLandscapeScreenSplitsTheSoundSheetIntoTwoPanes() {
+        org.robolectric.RuntimeEnvironment.setQualifiers("w900dp-h500dp-land")
+        val (_, sheet) = soundSheet()
+        val left = sheet.findViewById<View>(R.id.klangLeftPane)
+        val right = sheet.findViewById<View>(R.id.klangRightPane)
+        assertTrue(left != null && right != null)
+        // The equalizer on the left, the effects on the right.
+        assertTrue((right as android.view.ViewGroup).findViewById<View>(R.id.bassCard) != null)
+        assertTrue((left as android.view.ViewGroup).findViewById<View>(R.id.bassCard) == null)
+    }
+
     @Test
     fun theSeekBarSeeksOnATapOrAHoldButNotOnASwipe() {
         val activity = launchShared()
