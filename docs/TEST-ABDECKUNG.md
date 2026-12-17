@@ -20,9 +20,9 @@ Robolectric-Tests (siehe unten). Untergrenze = `floor(Messwert) - 2`.
 | `documents` | 93,63 % | 91 % |
 | `backup` | 91,04 % | 89 % |
 | `vault` | 90,38 % | 88 % |
+| `ai` | 88,47 % | 86 % |
 | `trash` | 87,88 % | 85 % |
 | `filejob` | 62,64 % | 60 % |
-| `ai` | 56,91 % | 54 % |
 | `player` | 50,69 % | 48 % |
 | `viewer` | 49,77 % | 47 % |
 | `provider.common` | 14,77 % | 12 % |
@@ -42,10 +42,16 @@ die Videoliste lesen über den Linux-Provider mit nativem Code und bleiben Gerä
 Icon-Aliase über den echten Komponentenstatus, prüfen den verzögerten Farbwechsel von Ordos eigenem Icon bis zum
 Hintergrund (ProcessLifecycleOwner), eine vom System verweigerte Umschaltung und die Long-Press-Einträge.
 
+`ai` gemessen am 17.12.2026 (Branch test/cov-ai, ganze Suite). Robolectric-Tests öffnen das Befehls-Sheet auf einer
+echten Activity: vorgegebene Pläne bis Vorschau, Ausführen und Rückgängig, Filter-Chips, Rückfragen, Ablehnungen und
+die Ergebnisliste; Modellantworten kommen wie bei DebugAiActivity von außen. Der Download läuft gegen Robolectrics
+DownloadManager, das fertige Modell ist eine Sparse-Datei mit gespeichertem Prüfstempel. Ohne llama.cpp auf der JVM
+bleiben Laden und Antworten des Modells sowie die Zeichenansichten (AuroraView, Teile von AiOrbView) Gerätetests.
+
 ## Bekannte Lücken
 
-- `ai`: Android-Ansichten, Sheet-Lebenszyklus und der lokale Modellaufruf brauchen weiterhin Geräte- bzw.
-  Integrationstests; die JVM-Suite deckt vor allem Planen, Prüfen, Zählen und Ausführen ab.
+- `ai`: Der lokale Modellaufruf (llama.cpp, gespeicherter Prompt-Zustand) und die Zeichenansichten brauchen
+  weiterhin Gerätetests.
 - `filejob`: Kopieren, Verschieben (auch auf ein zweites Volume, also Kopieren und Löschen), Löschen, Umbenennen,
   Anlegen, Speichern, Schreiben, Rechte, Besitzer, Gruppe, SELinux-Kontext, Tresor und Papierkorb (Zurücklegen,
   Löschen in den Papierkorb) laufen auf echten Dateien, mit jeder Antwort der Dialoge (Überspringen, Ersetzen,
