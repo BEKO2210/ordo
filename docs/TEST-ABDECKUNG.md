@@ -26,7 +26,7 @@ Messung vom 17.12.2026 (Branch integrate/1.1.3, ganze Suite, 2765 Tests, OpenJDK
 | `trash` | 85,52 % | 85 % |
 | `player` | 84,22 % | 82 % |
 | `filejob` | 83,53 % | 81 % |
-| `viewer` | 66,61 % | 64 % |
+| `viewer` | 77,30 % | 75 % |
 
 `filejob` gemessen am 09.12.2026 (Branch test/r107-filejob-jobs, ganze Suite). Robolectric-Tests lassen die Jobs
 synchron auf echten temporären Ordnern laufen: Ein java.nio-Testdateisystem (`NioTestFileSystem`) ersetzt den
@@ -41,9 +41,16 @@ die Videoliste lesen über den Linux-Provider mit nativem Code und bleiben Gerä
 (Branch test/cov-viewer2, ganze Suite, 2907 Tests): Bildbetrachter, Texteditor und Entpacken lesen echte Dateien über
 `NioTestFileSystem`, der Tag-Editor schreibt die Fixture-Songs, Musikplayer, Warteschlange, Mini-Player und
 Schlaf-Timer laufen gegen den echten `AudioPlaybackService` (über Robolectrics Bind-Service verbunden), dazu
-Klang-Bilder, Equalizer-Kurve und Balance mit nativer Grafik, Video-Info und das Cast-Sheet. Offen bleiben die
-GL-Bildeffekte (`viewer/video/picture`), Cast mit einem echten Empfänger, Löschen und Bearbeiten von Linux-Pfaden
-und der PDF-Renderer (auf der JVM nicht verfügbar).
+Klang-Bilder, Equalizer-Kurve und Balance mit nativer Grafik, Video-Info und das Cast-Sheet. Dritte Runde am selben
+Tag (Branch test/cov-viewer3, ganze Suite, 2993 Tests): Untertiteldateien auf echtem ExoPlayer (Zeichensatz,
+Verzögerung, Geräuschbeschreibungen, Lesehilfe, Sheet), der Signalweg mit den Formaten, die Media3 meldet, und den
+Messwerten, Profi-Spulen (Zoom, Einzelbild, A-B), Wischgesten und Fehlermeldungen des Videoplayers, Ton- und
+Netzwerk-Sheet, die Videositzung über einen echten MediaController, der Videoplayer auf `NioTestFileSystem`-Dateien
+(Weiterschauen, Video-Info, Löschen), Playlists der Musikbibliothek, Seekbar und Cover-Gesten des Musikplayers sowie
+Zeichenansichten mit nativer Grafik. Offen bleiben die GL-Bildeffekte (`viewer/video/picture`, auch die
+Pipeline-Entscheidung, die echte Videospuren braucht), Cast mit einem echten Empfänger, die Videobibliothek mit
+Einträgen (sie liest Dateiinfos über den Linux-Provider), Löschen und Bearbeiten von Linux-Pfaden und der PDF-Renderer
+(auf der JVM nicht verfügbar).
 
 `launcher` gemessen am 17.12.2026 (Branch test/cov-launcher, ganze Suite). Robolectric-Tests schalten die
 Icon-Aliase über den echten Komponentenstatus, prüfen den verzögerten Farbwechsel von Ordos eigenem Icon bis zum
