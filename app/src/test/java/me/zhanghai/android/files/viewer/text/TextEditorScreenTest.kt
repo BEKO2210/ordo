@@ -105,10 +105,13 @@ class TextEditorScreenTest {
     private fun dialogMessage(): String =
         latestDialog().findViewById<TextView>(android.R.id.message)!!.text.toString()
 
-    /** Runs the write the editor handed to FileJobService (Robolectric starts no service). */
-    private fun runStartedJobs() {
+    /**
+     * Runs the write the editor handed to FileJobService (Robolectric starts no service). The service stays until
+     * [done] too: on the slow CI runner the editor's result came after a job count of 0 (17.12.2026).
+     */
+    private fun runStartedJobs(done: () -> Boolean = { true }) {
         val service = Robolectric.buildService(FileJobService::class.java).create()
-        idleMainUntil { FileJobService.runningJobCount == 0 }
+        idleMainUntil { FileJobService.runningJobCount == 0 && done() }
         service.destroy()
         idle()
     }
@@ -129,8 +132,7 @@ class TextEditorScreenTest {
         idle()
         assertEquals("*notes.txt", activity.title.toString())
         activity.action(R.id.action_save)
-        runStartedJobs()
-        waitFor("the saved title") { activity.title.toString() == "notes.txt" }
+        runStartedJobs { activity.title.toString() == "notes.txt" }
         assertEquals("neu äöü", file.readText())
         assertEquals(activity.getString(R.string.text_editor_save_success), ShadowToast.getTextOfLatestToast())
     }
