@@ -21,11 +21,11 @@ Messung vom 17.12.2026 (Branch integrate/1.1.3, ganze Suite, 2765 Tests, OpenJDK
 | `provider.archive` | 92,86 % | 91 % |
 | `backup` | 91,23 % | 89 % |
 | `vault` | 90,14 % | 88 % |
+| `ai` | 88,47 % | 86 % |
 | `provider.common` | 85,66 % | 78 % |
 | `trash` | 85,52 % | 85 % |
 | `player` | 84,22 % | 82 % |
 | `filejob` | 83,53 % | 81 % |
-| `ai` | 58,72 % | 54 % |
 | `viewer` | 49,85 % | 47 % |
 
 `filejob` gemessen am 09.12.2026 (Branch test/r107-filejob-jobs, ganze Suite). Robolectric-Tests lassen die Jobs
@@ -43,10 +43,16 @@ die Videoliste lesen über den Linux-Provider mit nativem Code und bleiben Gerä
 Icon-Aliase über den echten Komponentenstatus, prüfen den verzögerten Farbwechsel von Ordos eigenem Icon bis zum
 Hintergrund (ProcessLifecycleOwner), eine vom System verweigerte Umschaltung und die Long-Press-Einträge.
 
+`ai` gemessen am 17.12.2026 (Branch test/cov-ai, ganze Suite). Robolectric-Tests öffnen das Befehls-Sheet auf einer
+echten Activity: vorgegebene Pläne bis Vorschau, Ausführen und Rückgängig, Filter-Chips, Rückfragen, Ablehnungen und
+die Ergebnisliste; Modellantworten kommen wie bei DebugAiActivity von außen. Der Download läuft gegen Robolectrics
+DownloadManager, das fertige Modell ist eine Sparse-Datei mit gespeichertem Prüfstempel. Ohne llama.cpp auf der JVM
+bleiben Laden und Antworten des Modells sowie die Zeichenansichten (AuroraView, Teile von AiOrbView) Gerätetests.
+
 ## Bekannte Lücken
 
-- `ai`: Android-Ansichten, Sheet-Lebenszyklus und der lokale Modellaufruf brauchen weiterhin Geräte- bzw.
-  Integrationstests; die JVM-Suite deckt vor allem Planen, Prüfen, Zählen und Ausführen ab.
+- `ai`: Der lokale Modellaufruf (llama.cpp, gespeicherter Prompt-Zustand) und die Zeichenansichten brauchen
+  weiterhin Gerätetests.
 - `filejob`: Kopieren, Verschieben (auch auf ein zweites Volume, also Kopieren und Löschen), Löschen, Umbenennen,
   Anlegen, Speichern, Schreiben, Rechte, Besitzer, Gruppe, SELinux-Kontext, Tresor und Papierkorb (Zurücklegen,
   Löschen in den Papierkorb) laufen auf echten Dateien, mit jeder Antwort der Dialoge (Überspringen, Ersetzen,

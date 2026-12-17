@@ -16,9 +16,10 @@ ROOT = "me/zhanghai/android/files/"
 # trash, vault and backup on 09.12.2026 with the Robolectric screen tests, filejob with the Robolectric job runs,
 # provider/common and provider/archive with the JVM provider tests; filejob and provider/archive raised 11.12.2026,
 # viewer 17.12.2026 with the Robolectric player and library screen tests, launcher 17.12.2026 with the Robolectric
-# icon switch tests, player 17.12.2026 with the Robolectric playback service, cast and sound tests
+# icon switch tests, player 17.12.2026 with the Robolectric playback service, cast and sound tests, ai 17.12.2026 with
+# the Robolectric command sheet, download and debug entry tests
 BOUNDS = {
-    "ai": 54, "player": 82, "launcher": 97, "trash": 85, "viewer": 47, "vault": 88, "documents": 91,
+    "ai": 86, "player": 82, "launcher": 97, "trash": 85, "viewer": 47, "vault": 88, "documents": 91,
     "backup": 89, "provider/common": 78, "provider/archive": 91, "filejob": 81,
 }
 
