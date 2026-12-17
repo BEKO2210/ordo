@@ -270,6 +270,24 @@ class AudioPlayerSessionTest {
         assertEquals(1, activity.supportFragmentManager.fragments.count { it is PlayerQueueSheet })
     }
 
+    @Test
+    fun theOpenQueueFollowsTheNewControllerAfterScreenOffAndOn() {
+        val activity = launchShared("Eins")
+        val list = activity.openQueue()
+        var changes = 0
+        list.adapter!!.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
+            override fun onChanged() { changes++ }
+        })
+        // Screen off and on (#411): the sheet starts again before the activity's new controller has connected.
+        controllers.single().pause().stop()
+        controllers.single().start().resume()
+        waitFor("the new controller") { activity.queuePlayer() != null }
+        changes = 0
+        activity.addSongs("Zwei")
+        waitFor("the list told about the new song") { changes > 0 }
+        assertEquals(2, list.adapter!!.itemCount)
+    }
+
     companion object {
         private const val AUTHORITY = "test.songs"
         private lateinit var wav: File
