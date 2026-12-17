@@ -71,7 +71,8 @@ form_top
 form_to ordo-e2e-restore titleText; ui checked ordo-e2e-restore || form_tap ordo-e2e-restore titleText
 # On a short screen (W90) the protection card starts under the bottom bar: a tap on its visible sliver hit the
 # system's Home button. Each row is scrolled above the bar first (form_tap).
-form_tap sdRow
+# The target rows stand above the folders: back up first, or a landscape tablet never sees them (Tab S9 17.12.2026).
+form_top; form_tap sdRow
 form_tap encryptRow
 form_tap passwordEdit; a shell input text $PW
 form_tap passwordRepeatEdit; a shell input text $PW; hide_keyboard
