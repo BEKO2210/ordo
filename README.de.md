@@ -49,7 +49,7 @@
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.1.2 · [Release v1.1.2](https://github.com/BEKO2210/ordo/releases/tag/v1.1.2) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.1.3 · [Release v1.1.2](https://github.com/BEKO2210/ordo/releases/tag/v1.1.2) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.

@@ -36,8 +36,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // CI passes -PversionCodeOverride so every Play upload gets a higher number (docs/PLAY-AUTO-UPLOAD.md).
-        versionCode project.findProperty('versionCodeOverride')?.toInteger() ?: 50
-        versionName '1.1.2'
+        versionCode project.findProperty('versionCodeOverride')?.toInteger() ?: 51
+        versionName '1.1.3'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         // Ordo's Custom Web Receiver (docs/cast/index.html) in the Cast console; casting falls back to Google's
@@ -125,6 +125,12 @@ android {
             // the default 512 MB runs out once several are loaded in one test JVM.
             all {
                 maxHeapSize = "2g"
+                // A failure in CI shows its message, not only the exception's class and line.
+                testLogging { exceptionFormat = "full" }
+                // Test files lie outside the storage volumes, so the app asks for root and runs the host's su. On the
+                // GitHub runner su waits its 15 s timeout per call, under one lock, and starves Dispatchers.IO for the
+                // tests after it (CI, 17.12.2026). Without su on the PATH root fails at once, as on a phone without it.
+                environment "PATH", "/nonexistent"
             }
         }
     }

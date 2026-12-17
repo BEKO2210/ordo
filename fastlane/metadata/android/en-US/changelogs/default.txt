@@ -1,10 +1,8 @@
-Ordo 1.1.2 – picture editor with AI:
-• On-device AI: cut out the subject, remove objects, upscale ×4 (models download once, pictures stay on the phone)
-• New sliders: clarity, texture, dehaze, noise, colour for shadows, midtones and highlights
-• Layers with opacity, save your own Looks
-• Export: choose format, size and location data
-• Screenshots on the home screen
-• Many fixes
+Ordo 1.1.3 – fixes:
+• Video: the headset button and media keys now control the playing video, not the music
+• The AI language model now lives in protected app storage (moved once, no new download)
+• Picture editor: colour grading and export tested more thoroughly
+• More fixes
 
 So far:
-1.1.1: finer sliders, share and export.
+1.1.2: picture editor with on-device AI.

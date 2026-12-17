@@ -71,7 +71,8 @@ form_top
 form_to ordo-e2e-restore titleText; ui checked ordo-e2e-restore || form_tap ordo-e2e-restore titleText
 # On a short screen (W90) the protection card starts under the bottom bar: a tap on its visible sliver hit the
 # system's Home button. Each row is scrolled above the bar first (form_tap).
-form_tap sdRow
+# The target rows stand above the folders: back up first, or a landscape tablet never sees them (Tab S9 17.12.2026).
+form_top; form_tap sdRow
 form_tap encryptRow
 form_tap passwordEdit; a shell input text $PW
 form_tap passwordRepeatEdit; a shell input text $PW; hide_keyboard
@@ -110,8 +111,8 @@ check "the restored files are the backed up ones" test "$(sums)" = "$before"
 check "the changed file is never replaced" test "$(a shell "cat $DIR/b.txt" | tr -d '\r')" = geaendert-laenger
 check "its backed up version comes back beside it" \
     test "$(a shell "md5sum '$DIR/b (restored).txt'" | awk '{print $1}')" = "$b_sum"
-st
-open_backup >/dev/null; wait_on backup.BackupActivity 5; guard
+st   # after a restore "done" only resets the screen, it stays open
+on backup.BackupActivity || open_backup >/dev/null; wait_on backup.BackupActivity 5; guard
 restore $PW
 # Without this the next check passed even when the second restore never ran (W90, 20.11.2026).
 check "the second restore shows the preview" ui see "Bereit zum Wiederherstellen|Ready to restore" statusTitle

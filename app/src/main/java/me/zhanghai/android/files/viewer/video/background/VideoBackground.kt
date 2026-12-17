@@ -91,6 +91,11 @@ object VideoBackground {
     var taskId: Int = -1
         internal set
 
+    /** The video screen in front or still playing as sound only, a Tresor video too: where media keys go (#303). */
+    @Volatile
+    var mediaKeySession: MediaSession? = null
+        internal set
+
     /**
      * [VideoActions] for Ordo's own code (later automation): [controller] is a MediaController connected to
      * [session]'s token, e.g. `MediaController.Builder(context, session.token).buildAsync()`. Playing a file or folder
@@ -237,6 +242,7 @@ class VideoBackgroundController(
         activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 // The screen in front is the active player; the service takes its session (onStartCommand).
+                VideoBackground.mediaKeySession = session
                 if (!vault) {
                     VideoBackground.session = session
                     VideoBackground.taskId = activity.taskId
@@ -276,6 +282,8 @@ class VideoBackgroundController(
         if (keep) {
             soundOnly = true
             setVideoDisabled(true)
+        } else if (VideoBackground.mediaKeySession === session) {
+            VideoBackground.mediaKeySession = null
         }
         return keep
     }
@@ -318,6 +326,7 @@ class VideoBackgroundController(
         sleepTimer.release()
         if (pipSupported) runCatching { activity.unregisterReceiver(pipReceiver) }
         // A second player may have taken over meanwhile: only the active one ends the service.
+        if (VideoBackground.mediaKeySession === session) VideoBackground.mediaKeySession = null
         if (VideoBackground.session === session) {
             VideoBackground.session = null
             activity.stopService(Intent(activity, VideoPlaybackService::class.java))

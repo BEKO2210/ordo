@@ -26,7 +26,7 @@ COVER_OFF="Der Player nutzt die unten gewählte Akzentfarbe|The player uses the 
 EFFECTS="Visuelle Effekte|Visual effects"
 EFFECT_OPTS=("Maximal (etwas mehr Akku)|Maximal (a little more battery)" "Ausgewogen|Balanced" "Sparsam (schont den Akku)|Saver (easy on the battery)")
 MUSIC_FOLDERS="Zusätzliche Musikordner|Additional music folders"
-MUSIC_FOLDERS_ADD="Ordner hinzufügen|Add folder"
+MUSIC_FOLDERS_ADD="Ordner hinzufügen|ORDNER HINZUFÜGEN|Add folder|ADD FOLDER"
 ICON_COLORS="Icon-Farbe von Ordo Musik|Ordo Music’s icon colour"
 BUILT_IN="Eingebaute Apps|Built-in apps"
 black0=; anim0=; cover0=; effects0=
@@ -63,7 +63,8 @@ open_music() {
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.audio.MusicLauncherActivity" >/dev/null
     sleep 2; guard
     ui wait "Navigationsmenü öffnen|Open navigation drawer" 8 >/dev/null || return 1
-    ui tap "Navigationsmenü öffnen|Open navigation drawer" >/dev/null; sleep 1
+    # A tablet keeps the menu open beside the library (persistent drawer): there the button would close it.
+    ui has "Einstellungen|Settings" titleText || { ui tap "Navigationsmenü öffnen|Open navigation drawer" >/dev/null; sleep 1; }
     scroll_to "Einstellungen|Settings" 6 titleText >/dev/null && ui tap "Einstellungen|Settings" titleText >/dev/null || return 1
     ui wait "$COVER" 8 >/dev/null
     guard

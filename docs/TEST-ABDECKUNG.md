@@ -11,21 +11,22 @@ Filter, Paketfilter in mehreren Regeln überschreiben einander (der Bericht enth
 Von der Instrumentierung ausgenommen sind `org.apache.ftpserver.*`, `org.apache.mina.*`,
 `me.zhanghai.android.files.ftpserver.*`, `provider.root.*` und `provider.linux.*` (Begründung in `app/build.gradle`).
 
-Messung vom 03.12.2026 (main nach 1.0.1, OpenJDK 21); `trash`, `vault` und `backup` vom 09.12.2026 mit den
-Robolectric-Tests (siehe unten). Untergrenze = `floor(Messwert) - 2`.
+Messung vom 17.12.2026 (Branch integrate/1.1.3, ganze Suite, 2765 Tests, OpenJDK 21). Untergrenze =
+`floor(Messwert) - 2` zum Zeitpunkt der Anhebung; `provider.common` und `trash` stehen noch auf älteren Grenzen.
 
 | Paket | Zeilenabdeckung | Untergrenze |
 | --- | ---: | ---: |
-| `backup` | 91,04 % | 89 % |
-| `vault` | 90,38 % | 88 % |
-| `trash` | 87,88 % | 85 % |
-| `filejob` | 62,64 % | 60 % |
-| `ai` | 56,91 % | 54 % |
-| `player` | 50,69 % | 48 % |
-| `launcher` | 28,04 % | 26 % |
-| `viewer` | 20,13 % | 18 % |
-| `documents` | 18,83 % | 16 % |
-| `provider.common` | 14,77 % | 12 % |
+| `launcher` | 99,31 % | 97 % |
+| `documents` | 93,63 % | 91 % |
+| `provider.archive` | 92,86 % | 91 % |
+| `backup` | 91,23 % | 89 % |
+| `vault` | 90,14 % | 88 % |
+| `ai` | 88,47 % | 86 % |
+| `provider.common` | 85,66 % | 78 % |
+| `trash` | 85,52 % | 85 % |
+| `player` | 84,22 % | 82 % |
+| `filejob` | 83,53 % | 81 % |
+| `viewer` | 77,30 % | 75 % |
 
 `filejob` gemessen am 09.12.2026 (Branch test/r107-filejob-jobs, ganze Suite). Robolectric-Tests lassen die Jobs
 synchron auf echten temporären Ordnern laufen: Ein java.nio-Testdateisystem (`NioTestFileSystem`) ersetzt den
@@ -33,10 +34,38 @@ Linux-Provider mit nativem Code, und eine kleine Testnaht (`FileJob.prompts`, in
 die Konflikt- und Fehlerdialoge nach Skript. Der Testheap ist dafür auf 1 GB angehoben (`app/build.gradle`). Alle
 übrigen Pakete liegen unter 15 % und sind überwiegend Oberfläche.
 
+`viewer` gemessen am 17.12.2026 (Branch test/cov-viewer, ganze Suite). Robolectric-Tests öffnen den Videoplayer mit
+echtem ExoPlayer (Ordner-Token, Tresor-Video, Tasten, Knöpfe, alle Sheets, Neuaufbau), die Musikbibliothek auf einem
+MediaStore-Ersatz, den Musikplayer mit dem Klang-Sheet und die leere Videobibliothek. Dateiinhalte, Dateiinfos und
+die Videoliste lesen über den Linux-Provider mit nativem Code und bleiben Gerätetests. Zweite Runde am selben Tag
+(Branch test/cov-viewer2, ganze Suite, 2907 Tests): Bildbetrachter, Texteditor und Entpacken lesen echte Dateien über
+`NioTestFileSystem`, der Tag-Editor schreibt die Fixture-Songs, Musikplayer, Warteschlange, Mini-Player und
+Schlaf-Timer laufen gegen den echten `AudioPlaybackService` (über Robolectrics Bind-Service verbunden), dazu
+Klang-Bilder, Equalizer-Kurve und Balance mit nativer Grafik, Video-Info und das Cast-Sheet. Dritte Runde am selben
+Tag (Branch test/cov-viewer3, ganze Suite, 2993 Tests): Untertiteldateien auf echtem ExoPlayer (Zeichensatz,
+Verzögerung, Geräuschbeschreibungen, Lesehilfe, Sheet), der Signalweg mit den Formaten, die Media3 meldet, und den
+Messwerten, Profi-Spulen (Zoom, Einzelbild, A-B), Wischgesten und Fehlermeldungen des Videoplayers, Ton- und
+Netzwerk-Sheet, die Videositzung über einen echten MediaController, der Videoplayer auf `NioTestFileSystem`-Dateien
+(Weiterschauen, Video-Info, Löschen), Playlists der Musikbibliothek, Seekbar und Cover-Gesten des Musikplayers sowie
+Zeichenansichten mit nativer Grafik. Offen bleiben die GL-Bildeffekte (`viewer/video/picture`, auch die
+Pipeline-Entscheidung, die echte Videospuren braucht), Cast mit einem echten Empfänger, die Videobibliothek mit
+Einträgen (sie liest Dateiinfos über den Linux-Provider), Löschen und Bearbeiten von Linux-Pfaden und der PDF-Renderer
+(auf der JVM nicht verfügbar).
+
+`launcher` gemessen am 17.12.2026 (Branch test/cov-launcher, ganze Suite). Robolectric-Tests schalten die
+Icon-Aliase über den echten Komponentenstatus, prüfen den verzögerten Farbwechsel von Ordos eigenem Icon bis zum
+Hintergrund (ProcessLifecycleOwner), eine vom System verweigerte Umschaltung und die Long-Press-Einträge.
+
+`ai` gemessen am 17.12.2026 (Branch test/cov-ai, ganze Suite). Robolectric-Tests öffnen das Befehls-Sheet auf einer
+echten Activity: vorgegebene Pläne bis Vorschau, Ausführen und Rückgängig, Filter-Chips, Rückfragen, Ablehnungen und
+die Ergebnisliste; Modellantworten kommen wie bei DebugAiActivity von außen. Der Download läuft gegen Robolectrics
+DownloadManager, das fertige Modell ist eine Sparse-Datei mit gespeichertem Prüfstempel. Ohne llama.cpp auf der JVM
+bleiben Laden und Antworten des Modells sowie die Zeichenansichten (AuroraView, Teile von AiOrbView) Gerätetests.
+
 ## Bekannte Lücken
 
-- `ai`: Android-Ansichten, Sheet-Lebenszyklus und der lokale Modellaufruf brauchen weiterhin Geräte- bzw.
-  Integrationstests; die JVM-Suite deckt vor allem Planen, Prüfen, Zählen und Ausführen ab.
+- `ai`: Der lokale Modellaufruf (llama.cpp, gespeicherter Prompt-Zustand) und die Zeichenansichten brauchen
+  weiterhin Gerätetests.
 - `filejob`: Kopieren, Verschieben (auch auf ein zweites Volume, also Kopieren und Löschen), Löschen, Umbenennen,
   Anlegen, Speichern, Schreiben, Rechte, Besitzer, Gruppe, SELinux-Kontext, Tresor und Papierkorb (Zurücklegen,
   Löschen in den Papierkorb) laufen auf echten Dateien, mit jeder Antwort der Dialoge (Überspringen, Ersetzen,
@@ -65,3 +94,10 @@ die Konflikt- und Fehlerdialoge nach Skript. Der Testheap ist dafür auf 1 GB an
 Der HTML-Bericht entsteht mit `./gradlew :app:koverHtmlReportDebug` unter
 `app/build/reports/kover/debug/html`. Der XML-Bericht liegt unter
 `app/build/reports/kover/debug/report.xml`.
+
+`player` gemessen am 17.12.2026 (Branch test/cov-player, ganze Suite). Robolectric-Tests starten den
+Wiedergabedienst und prüfen Warteschlange, Modi, Sleep-Timer, Hörbuch-Fortsetzung und welche Controller die
+Warteschlange ändern dürfen; ein WAV über einen Content-Provider spielt dabei echt (Kopfhörer ab und wieder an,
+Ausblenden beim Pausieren). Dazu Audiofokus, Plattform-Equalizer, das Kopfhörer-Sheet, Cast-Player und
+Geräte-Suche. Offen bleiben vor allem der Cast-Verbindungsaufbau mit echter Geräteprüfung (`CastManager`),
+`PathDataSource` über den Linux-Provider mit nativem Code und die Bit-perfekt-Ausgabe an einem USB-DAC.

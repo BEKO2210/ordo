@@ -130,7 +130,8 @@ class CastPlayer(
             wantsPlay = false
         }
         if (castState == Player.STATE_ENDED) {
-            val next = nextMediaItemIndex
+            // nextMediaItemIndex treats repeat-one as off (it serves the Next button); a song that ends plays again.
+            val next = if (repeat == Player.REPEAT_MODE_ONE) index else nextMediaItemIndex
             if (next != C.INDEX_UNSET) load(next, 0L, true) else wantsPlay = false
         }
         invalidateState()
