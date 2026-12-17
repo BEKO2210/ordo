@@ -12,6 +12,9 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.media3.common.Player
+import androidx.core.view.isVisible
+import java8.nio.file.spi.FileSystemProvider
+import me.zhanghai.android.files.filejob.NioTestFileSystem
 import androidx.media3.session.MediaSessionService
 import androidx.recyclerview.widget.RecyclerView
 import java.io.File
@@ -101,6 +104,15 @@ class AudioPlayerSessionTest {
 
     private fun AudioPlayerActivity.player(): Player = queuePlayer()!!
 
+    private fun AudioPlayerActivity.lyricsView(): PlayerLyricsView {
+        fun find(view: View): PlayerLyricsView? {
+            if (view is PlayerLyricsView) return view
+            if (view is android.view.ViewGroup) for (i in 0 until view.childCount) find(view.getChildAt(i))?.let { return it }
+            return null
+        }
+        return find(window.decorView)!!
+    }
+
     private fun AudioPlayerActivity.addSongs(vararg names: String) {
         player().addMediaItems(names.map { AudioPlaybackService.mediaItem(song(it).toString(), "$it.wav") })
         waitFor("the queue") { player().mediaItemCount == names.size + 1 }
@@ -187,6 +199,66 @@ class AudioPlayerSessionTest {
         assertTrue(list.row(activity.player().currentMediaItemIndex).isSelected)
         list.row(2).performClick()
         waitFor("the third song") { activity.player().currentMediaItemIndex == 2 }
+    }
+
+    @Test
+    fun aSidecarLrcOffersTheLyricsAndBackClosesThem() {
+        if (FileSystemProvider.installedProviders().none { it.scheme == "nio-test" }) {
+            FileSystemProvider.installProvider(NioTestFileSystem().provider())
+        }
+        val folder = java.nio.file.Files.createTempDirectory("lyrics").toFile()
+        val song = File(folder, "Lied.wav").apply { writeBytes(wav.readBytes()) }
+        File(folder, "Lied.lrc").writeText("[00:00.50]Erste Zeile\n[00:20.00]Zweite Zeile")
+        val activity = launchShared()
+        val player = activity.player()
+        // Read through a test file system: Ordo's own Linux provider needs Android's native code.
+        player.setMediaItem(AudioPlaybackService.mediaItem("nio-test://${song.absolutePath}"))
+        player.prepare()
+        player.play()
+        val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+        waitFor("the lyrics offered") { toolbar.menu.findItem(R.id.actionLyrics).isVisible }
+        toolbar.menu.performIdentifierAction(R.id.actionLyrics, 0)
+        idle()
+        val lyrics = activity.lyricsView()
+        assertTrue(lyrics.isVisible)
+        val lines = (lyrics.getChildAt(0) as RecyclerView).adapter!!
+        assertEquals(2, lines.itemCount)
+        activity.onBackPressedDispatcher.onBackPressed()
+        idle()
+        assertFalse(activity.isFinishing)
+        waitFor("the lyrics closed") { !lyrics.isVisible }
+        folder.deleteRecursively()
+    }
+
+    @Test
+    fun theSleepTimerFromTheSoundSheetRunsInTheSession() {
+        val intent = AudioPlayerActivity.withSoundSheet(
+            AudioPlayerActivity.createSessionIntent(context).setData(song("Abend"))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+            sleepTimer = true
+        )
+        val controller = Robolectric.buildActivity(AudioPlayerActivity::class.java, intent).setup()
+        controllers += controller
+        val activity = controller.get()
+        waitFor("the song playing") { activity.queuePlayer()?.isPlaying == true }
+        val sheet = activity.supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG) as AudioSoundSettingsSheet
+        val fifteen = sheet.requireView().findViewById<com.google.android.material.button.MaterialButton>(R.id.sleepOption1)
+        fifteen.performClick()
+        var status: AudioPlayerActivity.SoundStatus? = null
+        waitFor("the timer running") {
+            activity.querySoundStatus { status = it }
+            status?.sleepActive == true
+        }
+        assertEquals(15, status!!.sleepMinutes)
+        assertFalse(status!!.sleepAtEndOfTrack)
+        waitFor("the button checked") { fifteen.isChecked }
+        // "Off" ends it again.
+        sheet.requireView().findViewById<View>(R.id.sleepOption0).performClick()
+        status = null
+        waitFor("the timer off") {
+            activity.querySoundStatus { status = it }
+            status?.sleepActive == false
+        }
     }
 
     @Test

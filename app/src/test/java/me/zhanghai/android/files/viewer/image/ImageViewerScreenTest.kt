@@ -4,6 +4,7 @@ package me.zhanghai.android.files.viewer.image
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
+import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -16,6 +17,9 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -203,6 +207,46 @@ class ImageViewerScreenTest {
         waitFor("the error") { activity.page(0)?.findViewById<TextView>(R.id.errorText)?.isShown == true }
         val error = activity.page(0)!!.findViewById<TextView>(R.id.errorText).text.toString()
         assertTrue(error, error.contains("gone.png"))
+    }
+
+    @Test
+    fun anEditedPictureShowsTheEditAndHoldingShowsTheOriginal() {
+        val file = picture("a.png")
+        EditRecipeStore(temp.newFolder("recipes").toPath()).save(file.toPath(), EditRecipe(listOf(ExposureOperation(1f))))
+        val activity = launchPictures(file)
+        val chip = { activity.page(0)?.findViewById<View>(R.id.editedChip) }
+        waitFor("the edit") { chip()?.isShown == true }
+        val edited = activity.page(0)!!.findViewById<View>(R.id.editedImage)
+        assertEquals(1f, edited.alpha)
+        val down = android.os.SystemClock.uptimeMillis()
+        edited.dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, 10f, 10f, 0))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
+        assertEquals(0f, edited.alpha)
+        assertFalse(chip()!!.isShown)
+        edited.dispatchTouchEvent(MotionEvent.obtain(down, down + 400, MotionEvent.ACTION_UP, 10f, 10f, 0))
+        assertEquals(1f, edited.alpha)
+        assertTrue(chip()!!.isShown)
+        // The original file is untouched: the edit is only a recipe beside it.
+        assertTrue(file.readBytes().contentEquals(PNG))
+    }
+
+    @Test
+    fun aPanoramaGoesToTheTiledViewAndAFailureThereShowsWhy() {
+        // 9000 x 1000: too wide for one bitmap at full size, so the tiled decoder takes it (and here cannot read it).
+        val file = temp.newFile("wide.png").apply { writeBytes(pngHeader(9000, 1000)) }
+        val activity = launchPictures(file)
+        waitFor("the error") { activity.page(0)?.findViewById<TextView>(R.id.errorText)?.isShown == true }
+        assertFalse(activity.page(0)!!.findViewById<View>(R.id.image).isShown)
+    }
+
+    /** A PNG signature and header chunk claiming [width] x [height]; no pixel data. */
+    private fun pngHeader(width: Int, height: Int): ByteArray {
+        val chunk = java.nio.ByteBuffer.allocate(17).put("IHDR".toByteArray()).putInt(width).putInt(height)
+            .put(8).put(6).put(0).put(0).put(0).array()
+        val crc = java.util.zip.CRC32().apply { update(chunk) }.value.toInt()
+        return java.nio.ByteBuffer.allocate(8 + 4 + 17 + 4)
+            .put(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A))
+            .putInt(13).put(chunk).putInt(crc).array()
     }
 
     @Test
