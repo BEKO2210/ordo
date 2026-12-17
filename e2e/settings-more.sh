@@ -26,7 +26,7 @@ COVER_OFF="Der Player nutzt die unten gewählte Akzentfarbe|The player uses the 
 EFFECTS="Visuelle Effekte|Visual effects"
 EFFECT_OPTS=("Maximal (etwas mehr Akku)|Maximal (a little more battery)" "Ausgewogen|Balanced" "Sparsam (schont den Akku)|Saver (easy on the battery)")
 MUSIC_FOLDERS="Zusätzliche Musikordner|Additional music folders"
-MUSIC_FOLDERS_ADD="Ordner hinzufügen|Add folder"
+MUSIC_FOLDERS_ADD="Ordner hinzufügen|ORDNER HINZUFÜGEN|Add folder|ADD FOLDER"
 ICON_COLORS="Icon-Farbe von Ordo Musik|Ordo Music’s icon colour"
 BUILT_IN="Eingebaute Apps|Built-in apps"
 black0=; anim0=; cover0=; effects0=

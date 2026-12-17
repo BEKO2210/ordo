@@ -110,8 +110,8 @@ check "the restored files are the backed up ones" test "$(sums)" = "$before"
 check "the changed file is never replaced" test "$(a shell "cat $DIR/b.txt" | tr -d '\r')" = geaendert-laenger
 check "its backed up version comes back beside it" \
     test "$(a shell "md5sum '$DIR/b (restored).txt'" | awk '{print $1}')" = "$b_sum"
-st
-open_backup >/dev/null; wait_on backup.BackupActivity 5; guard
+st   # after a restore "done" only resets the screen, it stays open
+on backup.BackupActivity || open_backup >/dev/null; wait_on backup.BackupActivity 5; guard
 restore $PW
 # Without this the next check passed even when the second restore never ran (W90, 20.11.2026).
 check "the second restore shows the preview" ui see "Bereit zum Wiederherstellen|Ready to restore" statusTitle
