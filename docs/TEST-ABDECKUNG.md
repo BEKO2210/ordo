@@ -26,7 +26,7 @@ Messung vom 17.12.2026 (Branch integrate/1.1.3, ganze Suite, 2765 Tests, OpenJDK
 | `trash` | 85,52 % | 85 % |
 | `player` | 84,22 % | 82 % |
 | `filejob` | 83,53 % | 81 % |
-| `viewer` | 49,85 % | 47 % |
+| `viewer` | 66,61 % | 64 % |
 
 `filejob` gemessen am 09.12.2026 (Branch test/r107-filejob-jobs, ganze Suite). Robolectric-Tests lassen die Jobs
 synchron auf echten temporären Ordnern laufen: Ein java.nio-Testdateisystem (`NioTestFileSystem`) ersetzt den
@@ -37,7 +37,13 @@ die Konflikt- und Fehlerdialoge nach Skript. Der Testheap ist dafür auf 1 GB an
 `viewer` gemessen am 17.12.2026 (Branch test/cov-viewer, ganze Suite). Robolectric-Tests öffnen den Videoplayer mit
 echtem ExoPlayer (Ordner-Token, Tresor-Video, Tasten, Knöpfe, alle Sheets, Neuaufbau), die Musikbibliothek auf einem
 MediaStore-Ersatz, den Musikplayer mit dem Klang-Sheet und die leere Videobibliothek. Dateiinhalte, Dateiinfos und
-die Videoliste lesen über den Linux-Provider mit nativem Code und bleiben Gerätetests.
+die Videoliste lesen über den Linux-Provider mit nativem Code und bleiben Gerätetests. Zweite Runde am selben Tag
+(Branch test/cov-viewer2, ganze Suite, 2907 Tests): Bildbetrachter, Texteditor und Entpacken lesen echte Dateien über
+`NioTestFileSystem`, der Tag-Editor schreibt die Fixture-Songs, Musikplayer, Warteschlange, Mini-Player und
+Schlaf-Timer laufen gegen den echten `AudioPlaybackService` (über Robolectrics Bind-Service verbunden), dazu
+Klang-Bilder, Equalizer-Kurve und Balance mit nativer Grafik, Video-Info und das Cast-Sheet. Offen bleiben die
+GL-Bildeffekte (`viewer/video/picture`), Cast mit einem echten Empfänger, Löschen und Bearbeiten von Linux-Pfaden
+und der PDF-Renderer (auf der JVM nicht verfügbar).
 
 `launcher` gemessen am 17.12.2026 (Branch test/cov-launcher, ganze Suite). Robolectric-Tests schalten die
 Icon-Aliase über den echten Komponentenstatus, prüfen den verzögerten Farbwechsel von Ordos eigenem Icon bis zum
