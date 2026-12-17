@@ -11,21 +11,22 @@ Filter, Paketfilter in mehreren Regeln überschreiben einander (der Bericht enth
 Von der Instrumentierung ausgenommen sind `org.apache.ftpserver.*`, `org.apache.mina.*`,
 `me.zhanghai.android.files.ftpserver.*`, `provider.root.*` und `provider.linux.*` (Begründung in `app/build.gradle`).
 
-Messung vom 03.12.2026 (main nach 1.0.1, OpenJDK 21); `trash`, `vault` und `backup` vom 09.12.2026 mit den
-Robolectric-Tests (siehe unten). Untergrenze = `floor(Messwert) - 2`.
+Messung vom 17.12.2026 (Branch integrate/1.1.3, ganze Suite, 2765 Tests, OpenJDK 21). Untergrenze =
+`floor(Messwert) - 2` zum Zeitpunkt der Anhebung; `provider.common` und `trash` stehen noch auf älteren Grenzen.
 
 | Paket | Zeilenabdeckung | Untergrenze |
 | --- | ---: | ---: |
 | `launcher` | 99,31 % | 97 % |
 | `documents` | 93,63 % | 91 % |
-| `backup` | 91,04 % | 89 % |
-| `vault` | 90,38 % | 88 % |
-| `trash` | 87,88 % | 85 % |
-| `player` | 84,25 % | 82 % |
-| `filejob` | 62,64 % | 60 % |
-| `ai` | 56,91 % | 54 % |
-| `viewer` | 49,77 % | 47 % |
-| `provider.common` | 14,77 % | 12 % |
+| `provider.archive` | 92,86 % | 91 % |
+| `backup` | 91,23 % | 89 % |
+| `vault` | 90,14 % | 88 % |
+| `provider.common` | 85,66 % | 78 % |
+| `trash` | 85,52 % | 85 % |
+| `player` | 84,22 % | 82 % |
+| `filejob` | 83,53 % | 81 % |
+| `ai` | 58,72 % | 54 % |
+| `viewer` | 49,85 % | 47 % |
 
 `filejob` gemessen am 09.12.2026 (Branch test/r107-filejob-jobs, ganze Suite). Robolectric-Tests lassen die Jobs
 synchron auf echten temporären Ordnern laufen: Ein java.nio-Testdateisystem (`NioTestFileSystem`) ersetzt den

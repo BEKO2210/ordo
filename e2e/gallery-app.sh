@@ -23,6 +23,7 @@ cleanup() {
     local f; for f in g1-alpha.jpg g2-beta.jpg g3-gamma.png g4-broken.jpg; do scan "$DIR/$f"; done
     a shell "rm -rf $DIR"
     for f in g1-alpha.jpg g2-beta.jpg g3-gamma.png g4-broken.jpg; do scan "$DIR/$f"; done
+    [ -n "${SWITCHED_ON:-}" ] && a shell "pm disable $PKG/$SWITCHED_ON" >/dev/null 2>&1
     rm -rf "$tmp"
 }
 trap cleanup EXIT
@@ -64,9 +65,18 @@ exists() { [ "$(a shell "test -e '$1' && echo y" | tr -d '\r')" = y ]; }
 
 # The gallery activity is not exported (#411): start Ordo Bilder through its launcher alias (one per icon colour),
 # which exists only while Ordo Bilder is switched on in Settings > Built-in apps.
-IMAGES=$(a shell "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $PKG" \
-    | tr -d '\r' | grep -o "[^ ]*launcher\.Images[A-Za-z]*" | head -1)
-[ -n "$IMAGES" ] || echo "Ordo Bilder is off: switch it on in Settings > Built-in apps"
+images_alias() {
+    a shell "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $PKG" \
+        | tr -d '\r' | grep -o "[^ ]*launcher\.Images[A-Za-z]*" | head -1
+}
+IMAGES=$(images_alias)
+# Off by default (a fresh install, Tab S9 17.12.2026): switch the plain alias on for this run and off again afterwards.
+if [ -z "$IMAGES" ]; then
+    SWITCHED_ON=me.zhanghai.android.files.launcher.ImagesAlias
+    a shell "pm enable $PKG/$SWITCHED_ON" >/dev/null 2>&1
+    IMAGES=$(images_alias)
+    [ -n "$IMAGES" ] || { echo "SKIP Ordo Bilder is off and the shell may not switch it on here"; exit 0; }
+fi
 a shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$IMAGES" >/dev/null
 # Started through the alias, the activity carries the alias's name (launcher.Images<Colour>), not ImagesLauncherActivity.
 GALLERY=launcher.${IMAGES##*launcher.}
