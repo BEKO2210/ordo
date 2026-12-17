@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.ai
 
+import android.app.DownloadManager
 import android.content.Context
 import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.ai.CommandModel.Part
@@ -16,6 +17,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowDownloadManager
 import java.io.File
 import java.security.MessageDigest
 
@@ -98,6 +101,146 @@ class CommandModelTest {
         CommandModel.state(context, CommandDesign.Today)
         stale.forEach { assertFalse(it.path, it.exists()) }
         assertTrue(current.exists())
+    }
+
+    private val withPart = CommandDesign.WithAdapter(CommandDesign.Today, part)
+    private val prefs get() = context.getSharedPreferences("command_model", Context.MODE_PRIVATE)
+    private val manager get() = context.getSystemService(DownloadManager::class.java)
+
+    /** The DownloadManager entry the app stored for [part], as the system service reports it. */
+    private fun request(of: Part = part): ShadowDownloadManager.ShadowRequest =
+        shadowOf(shadowOf(manager).getRequest(prefs.getLong("download_id:${of.fileName}:${of.sha256}", -1))!!)
+
+    @Test
+    fun aStartedDownloadIsFollowedThroughTheSystemService() {
+        assertEquals(State.Missing, CommandModel.partState(context, part))
+        assertTrue(CommandModel.startDownload(context, false, withPart))
+        // The model itself is huge and missing too: both were queued, Wi-Fi only.
+        assertEquals(2, shadowOf(manager).requestCount)
+        assertFalse(request().allowedOverMetered)
+        assertEquals(part.url, request().uri.toString())
+        request().status = DownloadManager.STATUS_RUNNING
+        request().bytesSoFar = 1000
+        assertEquals(State.Downloading(1000, part.size, paused = false, waitingForWifi = false),
+            CommandModel.partState(context, part))
+        request().status = DownloadManager.STATUS_PAUSED
+        assertEquals(true, (CommandModel.partState(context, part) as State.Downloading).paused)
+        request().status = DownloadManager.STATUS_FAILED
+        assertEquals(State.Failed(noSpace = false), CommandModel.partState(context, part))
+        request().status = DownloadManager.STATUS_SUCCESSFUL
+        assertEquals(State.Verifying, CommandModel.partState(context, part))
+    }
+
+    @Test
+    fun aRunningDownloadKeepsItsBytesAndAFailedOneIsRequeued() {
+        assertTrue(CommandModel.startDownload(context, false, withPart))
+        val first = request()
+        first.status = DownloadManager.STATUS_RUNNING
+        // Pressed again while it runs: the same job goes on.
+        assertTrue(CommandModel.startDownload(context, true, withPart))
+        assertEquals(first.id, request().id)
+        first.status = DownloadManager.STATUS_FAILED
+        assertTrue(CommandModel.startDownload(context, true, withPart))
+        assertTrue(request().allowedOverMetered)
+        // The old job is gone from the system, so its result cannot come back for the new one.
+        assertEquals(null, shadowOf(manager).getRequest(first.id))
+    }
+
+    @Test
+    fun aCompleteDownloadIsNotFetchedAgain() {
+        putDownload(bytes)
+        assertTrue(CommandModel.startDownload(context, false, withPart))
+        // Only the (missing) model was queued; the adapter waits for its hash check.
+        assertEquals(1, shadowOf(manager).requestCount)
+        assertTrue(download.exists())
+        assertEquals(CommandModel.SIZE, CommandModel.missingBytes(context, withPart))
+    }
+
+    @Test
+    fun aDownloadOfAnOlderModelFileIsForgotten() {
+        val old = manager.enqueue(android.app.DownloadManager.Request(android.net.Uri.parse("https://example.org/old.gguf")))
+        prefs.edit().putLong("download_id", old).putString("download_for", "qwen-old.gguf").commit()
+        shadowOf(shadowOf(manager).getRequest(old)).status = DownloadManager.STATUS_FAILED
+        // Not "failed": that result was for another file.
+        assertEquals(State.Missing, CommandModel.partState(context, CommandModel.MODEL))
+        assertEquals(null, shadowOf(manager).getRequest(old))
+        assertFalse(prefs.contains("download_id"))
+    }
+
+    @Test
+    fun aClearedDownloadEntryStillGetsItsFileChecked() {
+        prefs.edit().putLong("download_id:${part.fileName}:$sha", 4711).putString("download_for:${part.fileName}:$sha",
+            part.fileName).commit()
+        assertEquals(State.Missing, CommandModel.partState(context, part))
+        putDownload(bytes)
+        assertEquals(State.Verifying, CommandModel.partState(context, part))
+    }
+
+    @Test
+    fun aCheckedFileThatChangedIsHashedAgain() {
+        putDownload(bytes)
+        assertTrue(CommandModel.verifyLocked(context, part))
+        assertEquals(State.Ready, CommandModel.partState(context, part))
+        // Same size, other bytes, other time: never taken as checked.
+        internal.writeBytes(bytes.copyOf().also { it[0] = (it[0] + 1).toByte() })
+        internal.setLastModified(internal.lastModified() + 10_000)
+        assertEquals(State.Verifying, CommandModel.partState(context, part))
+        assertFalse(CommandModel.verifyLocked(context, part))
+        assertFalse(internal.exists())
+        assertEquals(State.Missing, CommandModel.partState(context, part))
+    }
+
+    @Test
+    fun aRejectedAdapterShowsAsFailedUntilItIsDownloadedAgain() {
+        putDownload(bytes)
+        assertTrue(CommandModel.verifyLocked(context, part))
+        CommandModel.rejectAdapter(context, part)
+        assertFalse(internal.exists())
+        assertEquals(State.Failed(noSpace = false), CommandModel.partState(context, part))
+        // Retrying clears the mark.
+        CommandModel.startDownload(context, false, withPart)
+        assertTrue(CommandModel.partState(context, part) !is State.Failed)
+    }
+
+    @Test
+    fun notFoundIsOnlySaidForAnAddOn() {
+        assertEquals(State.Failed(noSpace = false, notFound = true), CommandModel.failed(part, 404))
+        assertEquals(State.Failed(noSpace = false, notFound = false), CommandModel.failed(CommandModel.MODEL, 404))
+        assertEquals(State.Failed(noSpace = true), CommandModel.failed(CommandModel.MODEL,
+            DownloadManager.ERROR_INSUFFICIENT_SPACE))
+    }
+
+    @Test
+    fun verifyNeedsEveryPart() {
+        putDownload(bytes)
+        val design = withPart
+        // The adapter is fine, the model is missing: not ready.
+        assertFalse(runBlocking { CommandModel.verify(context, design) })
+        assertEquals(State.Missing, CommandModel.state(context, design))
+    }
+
+    @Test
+    fun removeCancelsRunningDownloads() {
+        val design = withPart
+        CommandModel.startDownload(context, false, design)
+        assertEquals(2, shadowOf(manager).requestCount)
+        runBlocking { CommandModel.remove(context) }
+        assertEquals(0, shadowOf(manager).requestCount)
+        assertTrue(prefs.all.isEmpty())
+    }
+
+    @Test
+    fun theDeviceCheckCountsWhatIsAlreadyThere() {
+        val empty = CommandModel.check(context, CommandDesign.Today)
+        putDownload(bytes)
+        val design = withPart
+        val check = CommandModel.check(context, design)
+        assertEquals(CommandModel.needBytes(listOf(CommandModel.MODEL, part)), check.needBytes)
+        assertTrue(check.freeBytes >= bytes.size)
+        assertFalse(check.ramOk)
+        // No llama.cpp on the JVM: never offered.
+        assertFalse(check.ok)
+        assertFalse(empty.ok)
     }
 
     @Test
