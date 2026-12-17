@@ -169,7 +169,8 @@ class AudioPlaybackService : MediaSessionService() {
 
     private val noisyReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && player.isPlaying) {
+            // playWhenReady, not isPlaying: while buffering, the music would otherwise go on aloud afterwards.
+            if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && player.playWhenReady) {
                 pausedForDisconnectedHeadphones = true
                 // At once, no fade: the speaker must not keep playing aloud for another 120 ms.
                 fader.immediate { player.pause() }
