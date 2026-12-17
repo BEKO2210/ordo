@@ -215,6 +215,8 @@ class VideoPlayerScreenTest {
     fun theCentreButtonsPlayAndJump() {
         val activity = launchFilms("a.mp4")
         val player = activity.player()!!
+        // VideoPicture prepares after probing the film (up to 400 ms): an idle player's button can only mean "play".
+        waitFor("the player prepared") { player.playbackState != Player.STATE_IDLE }
         activity.click(R.id.playPause)
         assertFalse(player.playWhenReady)
         activity.click(R.id.playPause)

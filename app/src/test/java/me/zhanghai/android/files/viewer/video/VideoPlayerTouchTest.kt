@@ -59,6 +59,8 @@ class VideoPlayerTouchTest {
             .get(activity) as VideoControls
         root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
         controls.gestureInsets = IntArray(4)
+        // VideoPicture prepares after probing the film: until then play/pause can only mean "play".
+        waitFor("the player prepared") { player.playbackState != Player.STATE_IDLE }
         idleFor(VideoControls.DOUBLE_TAP_MS * 2)
     }
 
