@@ -23,7 +23,7 @@ cleanup() {
     local f; for f in g1-alpha.jpg g2-beta.jpg g3-gamma.png g4-broken.jpg; do scan "$DIR/$f"; done
     a shell "rm -rf $DIR"
     for f in g1-alpha.jpg g2-beta.jpg g3-gamma.png g4-broken.jpg; do scan "$DIR/$f"; done
-    [ -n "${SWITCHED_ON:-}" ] && a shell "pm disable $PKG/$SWITCHED_ON" >/dev/null 2>&1
+    [ -n "${SWITCHED_ON:-}" ] && images_switch
     rm -rf "$tmp"
 }
 trap cleanup EXIT
@@ -69,13 +69,23 @@ images_alias() {
     a shell "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $PKG" \
         | tr -d '\r' | grep -o "[^ ]*launcher\.Images[A-Za-z]*" | head -1
 }
+# The shell may not switch an app component (SecurityException, Tab S9 17.12.2026): the switch in Settings > Built-in
+# apps does it, as a user would (as in launcher-icons.sh).
+images_switch() {
+    a shell am start -W -n "$PKG/me.zhanghai.android.files.settings.SettingsActivity" >/dev/null; guard
+    ui tap "Eingebaute Apps|Built-in apps" >/dev/null; ui wait "Ordo Bilder|Ordo Images" 8 >/dev/null; guard
+    local before; before=$(images_alias)
+    ui tap "Ordo Bilder|Ordo Images" title >/dev/null
+    local end=$((SECONDS + 8)); while [ "$(images_alias)" = "$before" ] && [ $SECONDS -lt $end ]; do sleep 0.5; done
+    a shell am force-stop "$PKG"
+}
 IMAGES=$(images_alias)
-# Off by default (a fresh install, Tab S9 17.12.2026): switch the plain alias on for this run and off again afterwards.
+# Off by default (a fresh install): switched on for this run and off again afterwards.
 if [ -z "$IMAGES" ]; then
-    SWITCHED_ON=me.zhanghai.android.files.launcher.ImagesAlias
-    a shell "pm enable $PKG/$SWITCHED_ON" >/dev/null 2>&1
+    SWITCHED_ON=1
+    images_switch
     IMAGES=$(images_alias)
-    [ -n "$IMAGES" ] || { echo "SKIP Ordo Bilder is off and the shell may not switch it on here"; exit 0; }
+    check_or_abort "Ordo Bilder is switched on in Settings" test -n "$IMAGES"
 fi
 a shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$IMAGES" >/dev/null
 # Started through the alias, the activity carries the alias's name (launcher.Images<Colour>), not ImagesLauncherActivity.
