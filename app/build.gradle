@@ -125,6 +125,8 @@ android {
             // the default 512 MB runs out once several are loaded in one test JVM.
             all {
                 maxHeapSize = "2g"
+                // A failure in CI shows its message, not only the exception's class and line.
+                testLogging { exceptionFormat = "full" }
             }
         }
     }

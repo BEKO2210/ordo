@@ -58,7 +58,13 @@ class VideoPlayerScreenTest {
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
     /** Idles the main thread until [condition] holds: the stores load and the player works on threads of their own. */
-    private fun waitFor(what: String, condition: () -> Boolean) = check(eventually(condition)) { "timed out waiting for $what" }
+    private fun waitFor(what: String, condition: () -> Boolean) =
+        check(eventually(condition)) { "timed out waiting for $what\n${busyWorkers()}" }
+
+    // CI only (full suite in one JVM, 17.12.2026): the player sometimes never came. Shows what holds the coroutine workers.
+    private fun busyWorkers() = Thread.getAllStackTraces().filterKeys { it.name.startsWith("DefaultDispatcher") }
+        .map { (thread, stack) -> "${thread.name} ${thread.state}: ${stack.take(6).joinToString(" < ")}" }
+        .joinToString("\n")
 
     // The clock moves with the main looper: the player's thread waits on it.
     private fun eventually(condition: () -> Boolean): Boolean {
