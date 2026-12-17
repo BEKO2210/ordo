@@ -270,6 +270,79 @@ class AudioPlayerSessionTest {
         assertEquals(1, activity.supportFragmentManager.fragments.count { it is PlayerQueueSheet })
     }
 
+    private fun touch(view: View, action: Int, x: Float, downTime: Long = android.os.SystemClock.uptimeMillis()) {
+        val now = android.os.SystemClock.uptimeMillis()
+        val event = android.view.MotionEvent.obtain(downTime, now, action, x, view.height / 2f, 0)
+        view.dispatchTouchEvent(event)
+        event.recycle()
+    }
+
+    private fun AudioPlayerActivity.textView(text: Int): TextView? {
+        fun find(view: View): TextView? = when {
+            view is TextView && view.text.toString() == getString(text) -> view
+            view is android.view.ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { find(view.getChildAt(it)) }
+            else -> null
+        }
+        return find(window.decorView)
+    }
+
+    private fun doubleTap(view: View, x: Float) {
+        repeat(2) {
+            val down = android.os.SystemClock.uptimeMillis()
+            touch(view, android.view.MotionEvent.ACTION_DOWN, x, down)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+            touch(view, android.view.MotionEvent.ACTION_UP, x, down)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(40))
+        }
+    }
+
+    @Test
+    fun aDoubleTapOnTheCoverJumpsTenSecondsAndSaysSo() {
+        val activity = launchShared()
+        val player = activity.player()
+        player.pause()
+        player.seekTo(15_000)
+        waitFor("paused at 15 s") { !player.isPlaying && player.currentPosition == 15_000L && player.duration > 0 }
+        val cover = activity.findViewById<View>(R.id.artworkCard)
+        doubleTap(cover, cover.width * 0.9f)
+        waitFor("10 s ahead") { player.currentPosition == 25_000L }
+        // A bubble on that side names the jump.
+        assertTrue(activity.textView(R.string.audio_player_seek_forward) != null)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        doubleTap(cover, cover.width * 0.1f)
+        waitFor("back at 15 s") { player.currentPosition == 15_000L }
+        assertTrue(activity.textView(R.string.audio_player_seek_back) != null)
+    }
+
+    @Test
+    fun aSwipeAcrossTheCoverChangesTheSong() {
+        val activity = launchShared()
+        activity.addSongs("Zwei")
+        val player = activity.player()
+        val cover = activity.findViewById<View>(R.id.artworkCard)
+        fun swipe(from: Float, to: Float) {
+            val down = android.os.SystemClock.uptimeMillis()
+            touch(cover, android.view.MotionEvent.ACTION_DOWN, cover.width * from, down)
+            for (step in 1..5) {
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+                touch(cover, android.view.MotionEvent.ACTION_MOVE, cover.width * (from + (to - from) * step / 5), down)
+            }
+            touch(cover, android.view.MotionEvent.ACTION_UP, cover.width * to, down)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
+        }
+        swipe(0.9f, 0.1f)
+        waitFor("the next song") { player.currentMediaItemIndex == 1 }
+        waitFor("previous allowed") { player.isCommandAvailable(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM) }
+        // The cover is back in its place for the new song.
+        waitFor("the cover settled") { cover.translationX == 0f && cover.alpha == 1f }
+        swipe(0.1f, 0.9f)
+        waitFor("the first song again") { player.currentMediaItemIndex == 0 }
+        // A short drag springs back and changes nothing.
+        swipe(0.5f, 0.4f)
+        assertEquals(0, player.currentMediaItemIndex)
+        waitFor("the cover settled") { cover.translationX == 0f }
+    }
+
     companion object {
         private const val AUTHORITY = "test.songs"
         private lateinit var wav: File
