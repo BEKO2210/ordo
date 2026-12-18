@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.3"><img alt="release 1.1.3" src="https://img.shields.io/badge/release-1.1.3-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.4"><img alt="release 1.1.4" src="https://img.shields.io/badge/release-1.1.4-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,17 +37,16 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.1.3**
-> - Video: the headset button and media keys now control the playing video, not the music
-> - The AI language model now lives in protected app storage (moved once, no new download)
-> - Picture editor: colour grading and export tested more thoroughly
+> **New in 1.1.4**
+> - Photos: swipe a photo up to see its details (date, size, resolution, camera, place) and rename it right there
+> - Large pictures need less memory while they open
 > - More fixes
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.1.3 · [release v1.1.3](https://github.com/BEKO2210/ordo/releases/tag/v1.1.3) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.1.4 · [release v1.1.4](https://github.com/BEKO2210/ordo/releases/tag/v1.1.4) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).

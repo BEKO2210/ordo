@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.3"><img alt="Version 1.1.3" src="https://img.shields.io/badge/Version-1.1.3-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.4"><img alt="Version 1.1.4" src="https://img.shields.io/badge/Version-1.1.4-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,17 +37,16 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.1.3**
-> - Video: Kopfhörertaste und Medientasten steuern jetzt das laufende Video, nicht mehr die Musik
-> - KI-Sprachmodell liegt jetzt im geschützten App-Speicher (wird einmal übernommen, kein neuer Download)
-> - Bildeditor: Tonung und Export noch gründlicher geprüft
+> **Neu in 1.1.4**
+> - Fotos: Foto nach oben wischen zeigt die Details (Datum, Größe, Auflösung, Kamera, Ort) – und den Namen änderst du direkt dort
+> - Große Bilder brauchen beim Öffnen weniger Speicher
 > - Weitere Korrekturen
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.1.3 · [Release v1.1.3](https://github.com/BEKO2210/ordo/releases/tag/v1.1.3) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.1.4 · [Release v1.1.4](https://github.com/BEKO2210/ordo/releases/tag/v1.1.4) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
