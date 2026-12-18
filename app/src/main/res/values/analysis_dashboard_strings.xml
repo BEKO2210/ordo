@@ -26,6 +26,8 @@
     <string name="analysis_cleanup_trash">Trash</string>
     <string name="analysis_cleanup_thumbnails">Thumbnail cache</string>
     <string name="analysis_cleanup_thumbnails_hint">Your gallery makes them again when needed</string>
+    <string name="analysis_cleanup_system_trash">Android trash</string>
+    <string name="analysis_cleanup_system_trash_hint">Deleted in other apps; Android empties it after 30 days</string>
     <string name="analysis_cleanup_empty_folders">Empty folders</string>
     <string name="analysis_view">View</string>
     <string name="analysis_suggestions_title">Suggestions</string>

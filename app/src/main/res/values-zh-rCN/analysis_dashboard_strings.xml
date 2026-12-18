@@ -21,6 +21,8 @@
     <string name="analysis_cleanup_trash">回收站</string>
     <string name="analysis_cleanup_thumbnails">缩略图缓存</string>
     <string name="analysis_cleanup_thumbnails_hint">图库会在需要时重新生成</string>
+    <string name="analysis_cleanup_system_trash">Android 回收站</string>
+    <string name="analysis_cleanup_system_trash_hint">在其他应用中删除，Android 会在 30 天后清空</string>
     <string name="analysis_cleanup_empty_folders">空文件夹</string>
     <string name="analysis_view">查看</string>
     <string name="analysis_suggestions_title">建议</string>

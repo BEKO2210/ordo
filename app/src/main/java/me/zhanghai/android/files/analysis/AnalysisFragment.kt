@@ -309,6 +309,7 @@ class AnalysisFragment : Fragment() {
             "old" -> result.old
             "apks" -> result.apks
             "thumbnails" -> StorageAnalysis.thumbnailFiles(result.root, result.files)
+            StorageInsights.SYSTEM_TRASH -> StorageAnalysis.systemTrashFiles(result.root, result.files)
             StorageInsights.EMPTY_FOLDERS -> result.emptyFolders
             "duplicates" -> StorageAnalysis.allButNewest(result.duplicates)
             else -> emptyList()
