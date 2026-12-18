@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-18**.
 
 ## Aktuelle Version
 
-[v1\.1\.3](https://github.com/BEKO2210/ordo/releases/tag/v1.1.3) – Ordo 1\.1\.3 (2026-12-18)
+[v1\.1\.4](https://github.com/BEKO2210/ordo/releases/tag/v1.1.4) – Ordo 1\.1\.4 (2026-12-18)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -169,6 +169,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.1\.4](https://github.com/BEKO2210/ordo/releases/tag/v1.1.4) (2026-12-18) – Ordo 1\.1\.4: Ordo 1\.1\.4 – new:
 - [v1\.1\.3](https://github.com/BEKO2210/ordo/releases/tag/v1.1.3) (2026-12-18) – Ordo 1\.1\.3: Ordo 1\.1\.3 – fixes:
 - [v1\.1\.2](https://github.com/BEKO2210/ordo/releases/tag/v1.1.2) (2026-12-17) – Ordo 1\.1\.2: Ordo 1\.1\.2 – picture editor with AI:
 - [v1\.1\.1](https://github.com/BEKO2210/ordo/releases/tag/v1.1.1) (2026-12-14) – Ordo 1\.1\.1: Ordo 1\.1\.1 – more precise, more solid:
@@ -233,10 +234,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.1\.3
+## Änderungen seit v1\.1\.4
 
-- [\#436 Ordo 1\.1\.4: photo details on swipe up, lighter picture decoding](https://github.com/BEKO2210/ordo/pull/436)
-- [\#433 Website: history 1\.1\.3](https://github.com/BEKO2210/ordo/pull/433)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
