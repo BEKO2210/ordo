@@ -52,6 +52,7 @@ import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.createViewLocation
 import me.zhanghai.android.files.util.getResourceIdByAttr
+import me.zhanghai.android.files.util.hideSoftInput
 import me.zhanghai.android.files.util.isValidNewFileName
 import me.zhanghai.android.files.util.startActivitySafe
 
@@ -153,7 +154,7 @@ class ImageDetailsSheet : BottomSheetDialogFragment() {
 
     private fun followSheet(sheet: View, animate: Boolean) {
         val parent = sheet.parent as? View ?: return
-        viewer?.fitAboveDetails(parent.height - sheet.top, animate)
+        viewer?.fitAboveDetails(visibleSheetHeight(parent.height, sheet.top, sheet.height), animate)
     }
 
     /** Shows the viewer's current picture: on opening, and again when a rename gave it a new path. */
@@ -282,6 +283,8 @@ class ImageDetailsSheet : BottomSheetDialogFragment() {
         }
         renaming = true
         updateRenameIcon()
+        binding.nameEdit.hideSoftInput()
+        binding.nameEdit.clearFocus()
         pathsModel.rename(path, newName)
     }
 
@@ -329,3 +332,7 @@ internal fun detailsNameError(base: String, newName: String): Int? =
         !newName.isValidNewFileName -> R.string.file_name_error_invalid
         else -> null
     }
+
+/** The part of the sheet on screen. The layout listener runs before the behavior offsets the sheet, at top 0. */
+internal fun visibleSheetHeight(parentHeight: Int, sheetTop: Int, sheetHeight: Int): Int =
+    minOf(sheetHeight, parentHeight - sheetTop).coerceAtLeast(0)

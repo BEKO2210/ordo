@@ -51,4 +51,23 @@ class ImageViewerDetailsTest {
         assertEquals(R.string.file_name_error_invalid, detailsNameError("x".repeat(260), detailsNewName("x".repeat(260), "jpg")))
         assertNull(detailsNameError("Holiday", detailsNewName("Holiday", "jpg")))
     }
+
+    @Test
+    fun theSheetLaidOutAtTopZeroCountsOnlyItsOwnHeight() {
+        // The photo shrank to nothing on the S21: the layout pass reported the sheet at top 0.
+        assertEquals(1090, visibleSheetHeight(2400, 0, 1090))
+        assertEquals(1090, visibleSheetHeight(2400, 1310, 1090))
+        assertEquals(400, visibleSheetHeight(2400, 2000, 1090))
+        assertEquals(0, visibleSheetHeight(2400, 2500, 1090))
+    }
+
+    @Test
+    fun aPictureThatFitsAboveTheSheetMovesUpWithoutShrinking() {
+        // 2400 tall pager, toolbar to 256, sheet 1090: room 1054 centred at 783.
+        assertEquals(1f to -417f, detailsFit(2400f, 256f, 1090f, 720f))
+        val (scale, shift) = detailsFit(2400f, 256f, 1090f, 2108f)
+        assertEquals(0.5f, scale, 0.001f)
+        assertEquals(-417f, shift, 0.001f)
+        assertEquals(1f to 0f, detailsFit(2400f, 256f, 0f, 720f))
+    }
 }

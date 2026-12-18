@@ -412,6 +412,18 @@ class ImageViewerAdapter(
                     binding.largeImage.scale <= binding.largeImage.minScale * FIT_SCALE_TOLERANCE
                 else -> true
             }
+
+        /** Height of the picture on screen, or null before it is shown. */
+        val shownHeight: Float?
+            get() = when {
+                binding.editedImage.isVisible -> binding.editedImage.displayRect?.height()
+                binding.image.isVisible -> binding.image.displayRect?.height()
+                binding.largeImage.isVisible && binding.largeImage.isReady -> with(binding.largeImage) {
+                    val turned = appliedOrientation == 90 || appliedOrientation == 270
+                    (if (turned) sWidth else sHeight) * scale
+                }
+                else -> null
+            }
     }
 
     private class ImageInfo(

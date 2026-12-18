@@ -9,6 +9,7 @@ import android.app.Dialog
 import android.content.Intent
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.LayoutInflater
@@ -235,6 +236,10 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             // ViewPager saves its position and will restore it later.
             setCurrentItem(args.position, false)
             setPageTransformer(DepthPageTransformer)
+            // A rename swaps the page and the pager takes the focus; its default highlight greyed the whole picture.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                getChildAt(0).defaultFocusHighlightEnabled = false
+            }
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
                     updateTitle()
@@ -463,11 +468,12 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         return owned
     }
 
-    private fun isCurrentPageAtFitScale(): Boolean {
-        val recyclerView = binding.viewPager.getChildAt(0) as? RecyclerView ?: return true
-        val holder = recyclerView.findViewHolderForAdapterPosition(binding.viewPager.currentItem)
-            as? ImageViewerAdapter.ViewHolder ?: return true
-        return holder.isAtFitScale
+    private fun isCurrentPageAtFitScale(): Boolean = currentHolder()?.isAtFitScale ?: true
+
+    private fun currentHolder(): ImageViewerAdapter.ViewHolder? {
+        val recyclerView = binding.viewPager.getChildAt(0) as? RecyclerView ?: return null
+        return recyclerView.findViewHolderForAdapterPosition(binding.viewPager.currentItem)
+            as? ImageViewerAdapter.ViewHolder
     }
 
     private fun showDetails() {
@@ -486,17 +492,18 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         val pager = binding.viewPager
         if (pager.height <= 0) return
         val top = binding.appBarLayout.bottom.coerceIn(0, pager.height - 1).toFloat()
-        val scale = if (sheetHeight <= 0) 1f else
-            ((pager.height - sheetHeight - top) / (pager.height - top)).coerceIn(0f, 1f)
+        val shownHeight = currentHolder()?.shownHeight?.takeIf { it > 0f } ?: (pager.height - top)
+        val (scale, shift) = detailsFit(pager.height.toFloat(), top, sheetHeight.toFloat(), shownHeight)
         pager.pivotX = pager.width / 2f
-        pager.pivotY = top
+        pager.pivotY = pager.height / 2f
         pager.animate().cancel()
         if (animate && Motion.any) {
-            pager.animate().scaleX(scale).scaleY(scale).setDuration(mediumAnimTime.toLong())
+            pager.animate().scaleX(scale).scaleY(scale).translationY(shift).setDuration(mediumAnimTime.toLong())
                 .setInterpolator(FastOutSlowInInterpolator()).start()
         } else {
             pager.scaleX = scale
             pager.scaleY = scale
+            pager.translationY = shift
         }
     }
 
@@ -739,3 +746,14 @@ internal fun shouldKeepImageViewerState(openedPaths: List<*>, currentPaths: List
 
 /** The list saved after a delete, else the one the intent carried: state is saved only after a delete. */
 internal fun <T> restoredImageViewerPaths(saved: List<T>?, opened: List<T>): List<T> = saved ?: opened
+
+/**
+ * Scale and vertical shift that move the centred picture into the room between the toolbar and the details sheet,
+ * shrinking it only when it does not fit there, as the phone's own gallery does. A closed sheet (0) gives (1, 0).
+ */
+internal fun detailsFit(pagerHeight: Float, top: Float, sheetHeight: Float, shownHeight: Float): Pair<Float, Float> {
+    if (sheetHeight <= 0f) return 1f to 0f
+    val room = (pagerHeight - sheetHeight - top).coerceAtLeast(0f)
+    val scale = if (shownHeight <= 0f) 1f else (room / shownHeight).coerceIn(0f, 1f)
+    return scale to (top + room / 2f - pagerHeight / 2f)
+}
