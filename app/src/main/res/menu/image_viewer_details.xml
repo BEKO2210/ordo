@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The details sheet without the swipe up (TalkBack, keyboards); also in the Tresor, where image_viewer is left out. -->
+<menu
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_details"
+        android:orderInCategory="90"
+        android:title="@string/image_viewer_details"
+        app:showAsAction="never" />
+</menu>

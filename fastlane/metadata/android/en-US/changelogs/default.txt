@@ -1,8 +1,7 @@
-Ordo 1.1.3 – fixes:
-• Video: the headset button and media keys now control the playing video, not the music
-• The AI language model now lives in protected app storage (moved once, no new download)
-• Picture editor: colour grading and export tested more thoroughly
+Ordo 1.1.4 – new:
+• Photos: swipe a photo up to see its details (date, size, resolution, camera, place) and rename it right there
+• Large pictures need less memory while they open
 • More fixes
 
 So far:
-1.1.2: picture editor with on-device AI.
+1.1.3: fixes for video, AI and the picture editor.

@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.fileproperties.image
 
+import android.content.Context
 import android.content.Intent
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
@@ -88,7 +89,7 @@ class FilePropertiesImageTabFragment : FilePropertiesTabFragment() {
                         )
                     )
                 }
-                val equipment = getEquipment(exifInfo.make, exifInfo.model)
+                val equipment = requireContext().getEquipment(exifInfo.make, exifInfo.model)
                 if (equipment != null) {
                     addItemView(R.string.file_properties_image_equipment, equipment)
                 }
@@ -102,7 +103,7 @@ class FilePropertiesImageTabFragment : FilePropertiesTabFragment() {
                 if (exifInfo.shutterSpeedValue != null) {
                     addItemView(
                         R.string.file_properties_image_shutter_speed,
-                        getShutterSpeedText(exifInfo.shutterSpeedValue)
+                        requireContext().getShutterSpeedText(exifInfo.shutterSpeedValue)
                     )
                 }
                 if (exifInfo.focalLength != null) {
@@ -136,33 +137,6 @@ class FilePropertiesImageTabFragment : FilePropertiesTabFragment() {
         }
     }
 
-    private fun getEquipment(make: String?, model: String?): String? =
-        when {
-            make != null && model != null -> {
-                if (model.startsWith(make, true)) {
-                    model
-                } else {
-                    getString(R.string.file_properties_image_equipment_format, make, model)
-                }
-            }
-            make != null -> make
-            model != null -> model
-            else -> null
-        }
-
-    // @see com.android.documentsui.inspector.MediaView.formatShutterSpeed
-    private fun getShutterSpeedText(value: Double): String =
-        if (value <= 0) {
-            val shutterSpeed = 2.0.pow(-1 * value)
-            ((shutterSpeed * 10.0).roundToInt() / 10.0).toString()
-        } else {
-            val approximateDenominator = 2.0.pow(value).toInt() + 1
-            getString(
-                R.string.file_properties_image_shutter_speed_with_denominator_format,
-                approximateDenominator
-            )
-        }
-
     companion object {
         fun isAvailable(file: FileItem): Boolean = file.mimeType.isImage
     }
@@ -173,3 +147,30 @@ class FilePropertiesImageTabFragment : FilePropertiesTabFragment() {
         val mimeType: MimeType
     ) : ParcelableArgs
 }
+
+internal fun Context.getEquipment(make: String?, model: String?): String? =
+    when {
+        make != null && model != null -> {
+            if (model.startsWith(make, true)) {
+                model
+            } else {
+                getString(R.string.file_properties_image_equipment_format, make, model)
+            }
+        }
+        make != null -> make
+        model != null -> model
+        else -> null
+    }
+
+// @see com.android.documentsui.inspector.MediaView.formatShutterSpeed
+internal fun Context.getShutterSpeedText(value: Double): String =
+    if (value <= 0) {
+        val shutterSpeed = 2.0.pow(-1 * value)
+        ((shutterSpeed * 10.0).roundToInt() / 10.0).toString()
+    } else {
+        val approximateDenominator = 2.0.pow(value).toInt() + 1
+        getString(
+            R.string.file_properties_image_shutter_speed_with_denominator_format,
+            approximateDenominator
+        )
+    }

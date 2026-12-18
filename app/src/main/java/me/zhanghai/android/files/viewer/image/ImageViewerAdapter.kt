@@ -402,6 +402,28 @@ class ImageViewerAdapter(
     class ViewHolder(val binding: ImageViewerItemBinding) : RecyclerView.ViewHolder(binding.root) {
         var loadJob: Job? = null
         var cacheCopy: File? = null
+
+        /** False while the picture is zoomed in: a vertical drag then pans it instead of opening the details. */
+        val isAtFitScale: Boolean
+            get() = when {
+                binding.editedImage.isVisible -> binding.editedImage.scale <= binding.editedImage.minimumScale * FIT_SCALE_TOLERANCE
+                binding.image.isVisible -> binding.image.scale <= binding.image.minimumScale * FIT_SCALE_TOLERANCE
+                binding.largeImage.isVisible && binding.largeImage.isReady ->
+                    binding.largeImage.scale <= binding.largeImage.minScale * FIT_SCALE_TOLERANCE
+                else -> true
+            }
+
+        /** Height of the picture on screen, or null before it is shown. */
+        val shownHeight: Float?
+            get() = when {
+                binding.editedImage.isVisible -> binding.editedImage.displayRect?.height()
+                binding.image.isVisible -> binding.image.displayRect?.height()
+                binding.largeImage.isVisible && binding.largeImage.isReady -> with(binding.largeImage) {
+                    val turned = appliedOrientation == 90 || appliedOrientation == 270
+                    (if (turned) sWidth else sHeight) * scale
+                }
+                else -> null
+            }
     }
 
     private class ImageInfo(
@@ -461,3 +483,5 @@ private const val VIEWER_CACHE_DIRECTORY = "image_viewer_cache"
 private const val FORMAT_PROBE_BYTES = 64
 internal const val FALLBACK_IMAGE_EDGE_CAP_PX = 4096
 private const val EDITED_PREVIEW_EDGE = 2048
+// A zoom that settled a hair above the fit after a fling still counts as the fit.
+private const val FIT_SCALE_TOLERANCE = 1.01f
