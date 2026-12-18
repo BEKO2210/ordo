@@ -28,5 +28,6 @@ class ExifInfo(
     val software: String?,
     val description: String?,
     val artist: String?,
-    val copyright: String?
+    val copyright: String?,
+    val lensModel: String?
 )

@@ -9,12 +9,14 @@ import android.app.Dialog
 import android.content.Intent
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -38,6 +40,7 @@ import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import me.zhanghai.android.files.BuildConfig
@@ -58,6 +61,7 @@ import me.zhanghai.android.files.filejob.RecipeBatchTarget
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.ui.DepthPageTransformer
+import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.setGlassAmount
 import me.zhanghai.android.files.ui.setUpGlass
 import me.zhanghai.android.files.util.ParcelableArgs
@@ -87,6 +91,7 @@ import kotlinx.parcelize.WriteWith
 import java.io.File
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import kotlin.math.abs
 
 class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private val editImage = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -231,6 +236,10 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             // ViewPager saves its position and will restore it later.
             setCurrentItem(args.position, false)
             setPageTransformer(DepthPageTransformer)
+            // A rename swaps the page and the pager takes the focus; its default highlight greyed the whole picture.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                getChildAt(0).defaultFocusHighlightEnabled = false
+            }
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
                     updateTitle()
@@ -340,6 +349,8 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         }
 
         updateTitle()
+        // A sheet restored after a rotation may have asked before the pager had its position back.
+        detailsSheet?.bind()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -360,6 +371,8 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         if (argsPaths.none { VaultProvider.isVault(it) }) {
             inflater.inflate(R.menu.image_viewer, menu)
         }
+        // Everywhere, the Tresor too: the menu is the way to the details without the swipe (TalkBack).
+        inflater.inflate(R.menu.image_viewer_details, menu)
     }
 
     override fun onPrepareOptionsMenu(menu: Menu) {
@@ -408,8 +421,91 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                 share()
                 true
             }
+            R.id.action_details -> {
+                showDetails()
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
+
+    private var swipeDownX = 0f
+    private var swipeDownY = 0f
+    private var swipe = SWIPE_IGNORED
+
+    /**
+     * Every touch of the window, before the pages see it. True while a swipe up owns the gesture: it opened the
+     * details, and the pages got a cancel so they neither pan nor take it as a tap.
+     */
+    internal fun onDetailsSwipeTouch(event: MotionEvent): Boolean {
+        if (!::binding.isInitialized || view == null || !::paths.isInitialized || paths.isEmpty()) return false
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                swipeDownX = event.rawX
+                swipeDownY = event.rawY
+                swipe = SWIPE_TRACKING
+                return false
+            }
+            // A second finger zooms.
+            MotionEvent.ACTION_POINTER_DOWN -> if (swipe == SWIPE_TRACKING) swipe = SWIPE_IGNORED
+            MotionEvent.ACTION_MOVE -> if (swipe == SWIPE_TRACKING &&
+                binding.viewPager.scrollState == ViewPager2.SCROLL_STATE_IDLE &&
+                isDetailsSwipe(
+                    event.rawX - swipeDownX, event.rawY - swipeDownY,
+                    DETAILS_SWIPE_DP * resources.displayMetrics.density, isCurrentPageAtFitScale()
+                )
+            ) {
+                swipe = SWIPE_OPENED
+                val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
+                requireActivity().window.superDispatchTouchEvent(cancel)
+                cancel.recycle()
+                showDetails()
+            }
+        }
+        val owned = swipe == SWIPE_OPENED
+        if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+            swipe = SWIPE_IGNORED
+        }
+        return owned
+    }
+
+    private fun isCurrentPageAtFitScale(): Boolean = currentHolder()?.isAtFitScale ?: true
+
+    private fun currentHolder(): ImageViewerAdapter.ViewHolder? {
+        val recyclerView = binding.viewPager.getChildAt(0) as? RecyclerView ?: return null
+        return recyclerView.findViewHolderForAdapterPosition(binding.viewPager.currentItem)
+            as? ImageViewerAdapter.ViewHolder
+    }
+
+    private fun showDetails() {
+        if (childFragmentManager.isStateSaved || detailsSheet != null) return
+        ImageDetailsSheet().show(childFragmentManager, ImageDetailsSheet.TAG)
+    }
+
+    private val detailsSheet: ImageDetailsSheet?
+        get() = childFragmentManager.findFragmentByTag(ImageDetailsSheet.TAG) as? ImageDetailsSheet
+
+    /**
+     * The picture shrinks into the room above the details sheet, below the toolbar, as in a phone's own gallery;
+     * 0 brings it back to full size.
+     */
+    internal fun fitAboveDetails(sheetHeight: Int, animate: Boolean) {
+        val pager = binding.viewPager
+        if (pager.height <= 0) return
+        val top = binding.appBarLayout.bottom.coerceIn(0, pager.height - 1).toFloat()
+        val shownHeight = currentHolder()?.shownHeight?.takeIf { it > 0f } ?: (pager.height - top)
+        val (scale, shift) = detailsFit(pager.height.toFloat(), top, sheetHeight.toFloat(), shownHeight)
+        pager.pivotX = pager.width / 2f
+        pager.pivotY = pager.height / 2f
+        pager.animate().cancel()
+        if (animate && Motion.any) {
+            pager.animate().scaleX(scale).scaleY(scale).translationY(shift).setDuration(mediumAnimTime.toLong())
+                .setInterpolator(FastOutSlowInInterpolator()).start()
+        } else {
+            pager.scaleX = scale
+            pager.scaleY = scale
+            pager.translationY = shift
+        }
+    }
 
     private fun confirmDelete() {
         ConfirmDeleteDialogFragment.show(currentPath, this)
@@ -438,6 +534,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         updateTitle()
         updateBottomBar()
         loadCurrentRecipe()
+        detailsSheet?.bind()
         setDisplayedImageHasGainmap(adapter.hasGainmap(currentPath))
         // Work around blank screen due to ViewPager2.PageTransformer not being called (and thus the
         // next item keeps its 0 alpha) when we have offscreenPageLimit = 1.
@@ -617,7 +714,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         super.onDestroyView()
     }
 
-    private val currentPath: Path
+    internal val currentPath: Path
         get() = paths[binding.viewPager.currentItem]
 
     private fun setDisplayedImageHasGainmap(hasGainmap: Boolean) {
@@ -631,9 +728,32 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private class State(val paths: @WriteWith<ParcelableListParceler> List<Path>) : ParcelableState
 }
 
+/**
+ * True when a one-finger drag by ([dx], [dy]) from the touch-down opens the details: up by at least [threshold], twice
+ * as far up as sideways (a diagonal stays a page turn), and only at the fit scale, as a zoomed picture pans instead.
+ */
+internal fun isDetailsSwipe(dx: Float, dy: Float, threshold: Float, atFitScale: Boolean): Boolean =
+    atFitScale && -dy >= threshold && -dy >= 2 * abs(dx)
+
+private const val DETAILS_SWIPE_DP = 48
+private const val SWIPE_IGNORED = 0
+private const val SWIPE_TRACKING = 1
+private const val SWIPE_OPENED = 2
+
 /** True when the open list is no longer the one the intent carried, so the saved state must keep it. */
 internal fun shouldKeepImageViewerState(openedPaths: List<*>, currentPaths: List<*>): Boolean =
     currentPaths != openedPaths
 
 /** The list saved after a delete, else the one the intent carried: state is saved only after a delete. */
 internal fun <T> restoredImageViewerPaths(saved: List<T>?, opened: List<T>): List<T> = saved ?: opened
+
+/**
+ * Scale and vertical shift that move the centred picture into the room between the toolbar and the details sheet,
+ * shrinking it only when it does not fit there, as the phone's own gallery does. A closed sheet (0) gives (1, 0).
+ */
+internal fun detailsFit(pagerHeight: Float, top: Float, sheetHeight: Float, shownHeight: Float): Pair<Float, Float> {
+    if (sheetHeight <= 0f) return 1f to 0f
+    val room = (pagerHeight - sheetHeight - top).coerceAtLeast(0f)
+    val scale = if (shownHeight <= 0f) 1f else (room / shownHeight).coerceIn(0f, 1f)
+    return scale to (top + room / 2f - pagerHeight / 2f)
+}

@@ -7,7 +7,10 @@ package me.zhanghai.android.files.viewer.image
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java8.nio.file.FileAlreadyExistsException
+import java8.nio.file.LinkOption
 import java8.nio.file.Path
+import java8.nio.file.StandardCopyOption
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -18,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.provider.common.delete
+import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.trash.Trash
 
 /**
@@ -33,6 +37,12 @@ class ImageViewerPathsViewModel : ViewModel() {
 
     private val _deleteError = MutableSharedFlow<DeleteError>(extraBufferCapacity = 1)
     val deleteError: SharedFlow<DeleteError> = _deleteError
+
+    /** [exists]: another file already has the name, else [message] says what went wrong. */
+    class RenameError(val path: Path, val message: String, val exists: Boolean)
+
+    private val _renameError = MutableSharedFlow<RenameError>(extraBufferCapacity = 1)
+    val renameError: SharedFlow<RenameError> = _renameError
 
     fun ensure(initial: List<Path>) {
         if (_paths.value == null) _paths.value = initial
@@ -61,6 +71,31 @@ class ImageViewerPathsViewModel : ViewModel() {
             }
             withContext(NonCancellable) {
                 _paths.value = _paths.value?.filter { it != path }
+            }
+        }
+    }
+
+    /**
+     * The same move as the file list's rename (RenameFileJob): atomic, never over an existing file, and the provider
+     * tells MediaStore. Off the main thread like [delete]; the list then names the new path in the same place.
+     */
+    fun rename(path: Path, newName: String) {
+        viewModelScope.launch {
+            val newPath = try {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    path.resolveSibling(newName).also {
+                        path.moveTo(it, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _renameError.tryEmit(RenameError(path, e.toString(), e is FileAlreadyExistsException))
+                return@launch
+            }
+            withContext(NonCancellable) {
+                _paths.value = _paths.value?.map { if (it == path) newPath else it }
             }
         }
     }

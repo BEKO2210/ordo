@@ -79,4 +79,8 @@
     <string name="image_editor_ai_download_progress">%1$s / %2$s</string>
     <string name="image_editor_ai_download_not_found">模型暫時無法取得，請稍後再試。</string>
     <string name="image_editor_ai_remove_models">移除 AI 模型（%1$s）</string>
+    <string name="image_viewer_details">詳細資訊</string>
+    <string name="image_viewer_details_lens">鏡頭</string>
+    <string name="image_viewer_details_exposure">曝光</string>
+    <string name="image_viewer_details_show_on_map">在地圖上顯示</string>
 </resources>
