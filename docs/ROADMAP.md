@@ -236,7 +236,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.4
 
-- Keine zusammengeführten Pull Requests.
+- [\#437 docs\(site\): history entry for 1\.1\.4](https://github.com/BEKO2210/ordo/pull/437)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
