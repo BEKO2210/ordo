@@ -6,10 +6,12 @@ import android.net.Uri
 import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.textfield.TextInputLayout
 import java.io.File
 import java.net.URI
 import java.time.Duration
@@ -247,6 +249,86 @@ class ImageViewerScreenTest {
         return java.nio.ByteBuffer.allocate(8 + 4 + 17 + 4)
             .put(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A))
             .putInt(13).put(chunk).putInt(crc).array()
+    }
+
+    private fun ImageViewerActivity.detailsSheet(): ImageDetailsSheet? =
+        (supportFragmentManager.fragments.single { it is ImageViewerFragment } as ImageViewerFragment)
+            .childFragmentManager.findFragmentByTag(ImageDetailsSheet.TAG) as ImageDetailsSheet?
+
+    private fun ImageViewerActivity.openDetails(): android.app.Dialog {
+        toolbar().menu.performIdentifierAction(R.id.action_details, 0)
+        waitFor("the details") { detailsSheet()?.dialog?.isShowing == true }
+        return detailsSheet()!!.dialog!!
+    }
+
+    private fun android.app.Dialog.nameLayout(): TextInputLayout = findViewById(R.id.nameLayout)
+
+    private fun android.app.Dialog.renameTo(base: String) {
+        findViewById<TextView>(R.id.nameEdit).text = base
+        nameLayout().findViewById<View>(com.google.android.material.R.id.text_input_end_icon).performClick()
+    }
+
+    @Test
+    fun theDetailsItemShowsTheNameWithoutItsExtensionAndTheSize() {
+        val dialog = launchPictures(picture("a.png")).openDetails()
+        assertEquals("a", dialog.findViewById<TextView>(R.id.nameEdit).text.toString())
+        assertEquals(".png", dialog.nameLayout().suffixText.toString())
+        val rows = dialog.findViewById<ViewGroup>(R.id.rows)
+        waitFor("the rows") { rows.childCount > 0 }
+        val texts = (0 until rows.childCount).map { i ->
+            rows.getChildAt(i).findViewById<TextView>(R.id.value).text.toString()
+        }
+        assertTrue(texts.toString(), texts.any { it.startsWith("1 × 1") })
+    }
+
+    @Test
+    fun aSwipeUpOpensTheDetailsAndASidewaysDragDoesNot() {
+        val activity = launchPictures(picture("a.png"), picture("b.png"))
+        val down = android.os.SystemClock.uptimeMillis()
+        fun drag(toX: Float, toY: Float) {
+            activity.dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, 150f, 400f, 0))
+            activity.dispatchTouchEvent(MotionEvent.obtain(down, down + 50, MotionEvent.ACTION_MOVE, toX, toY, 0))
+            activity.dispatchTouchEvent(MotionEvent.obtain(down, down + 100, MotionEvent.ACTION_UP, toX, toY, 0))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        }
+        drag(250f, 350f)
+        assertNull(activity.detailsSheet())
+        drag(155f, 250f)
+        waitFor("the details") { activity.detailsSheet()?.dialog?.isShowing == true }
+    }
+
+    @Test
+    fun renamingInTheDetailsKeepsThePictureAndRetitlesIt() {
+        val file = picture("a.png")
+        val activity = launchPictures(picture("first.png"), file, position = 1)
+        activity.openDetails().renameTo("Holiday")
+        waitFor("the new title") { activity.title.toString() == "Holiday.png" }
+        assertFalse(file.exists())
+        assertTrue(File(temp.root, "Holiday.png").exists())
+        assertEquals(1, activity.pager()!!.currentItem)
+        assertEquals("2/2", activity.toolbar().subtitle.toString())
+        // The sheet follows the new path.
+        val dialog = activity.detailsSheet()!!.dialog!!
+        assertEquals("Holiday", dialog.findViewById<TextView>(R.id.nameEdit).text.toString())
+        assertFalse(dialog.nameLayout().isEndIconVisible)
+    }
+
+    @Test
+    fun aNameThatIsTakenShowsAnErrorAndKeepsTheOldName() {
+        val file = picture("a.png")
+        val other = picture("b.png")
+        val activity = launchPictures(file)
+        val dialog = activity.openDetails()
+        dialog.renameTo("b")
+        waitFor("the error") { dialog.nameLayout().error != null }
+        assertEquals(
+            activity.getString(R.string.file_name_error_already_exists), dialog.nameLayout().error.toString()
+        )
+        assertTrue(file.exists())
+        assertTrue(other.readBytes().contentEquals(PNG))
+        assertEquals("a.png", activity.title.toString())
+        dialog.renameTo("")
+        assertEquals(activity.getString(R.string.file_name_error_empty), dialog.nameLayout().error.toString())
     }
 
     @Test

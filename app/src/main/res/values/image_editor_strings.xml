@@ -150,4 +150,9 @@
     <string name="image_editor_ai_download_progress">%1$s of %2$s</string>
     <string name="image_editor_ai_download_not_found">The model is not available right now. Please try again later.</string>
     <string name="image_editor_ai_remove_models">Remove AI models (%1$s)</string>
+    <string name="image_viewer_details">Details</string>
+    <string name="image_viewer_details_lens">Lens</string>
+    <string name="image_viewer_details_exposure">Exposure</string>
+    <string name="image_viewer_details_show_on_map">Show on map</string>
+    <string name="image_viewer_details_resolution_format" translatable="false">%1$d × %2$d · %3$.1f MP</string>
 </resources>

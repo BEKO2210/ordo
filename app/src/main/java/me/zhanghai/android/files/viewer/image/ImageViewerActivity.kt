@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import androidx.fragment.app.commitNow
@@ -96,6 +97,13 @@ class ImageViewerActivity : AppActivity() {
         updateViewerColorMode()
 
         super.onPause()
+    }
+
+    // Seen before any page: the pictures claim the touch (PhotoView, the tiled view), so only here is a swipe up visible.
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val viewer = supportFragmentManager.fragments.firstOrNull { it is ImageViewerFragment } as ImageViewerFragment?
+        if (viewer?.onDetailsSwipeTouch(event) == true) return true
+        return super.dispatchTouchEvent(event)
     }
 
     internal fun setDisplayedImageHasGainmap(hasGainmap: Boolean) {
