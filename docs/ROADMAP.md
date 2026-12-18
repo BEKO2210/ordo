@@ -235,6 +235,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.3
 
+- [\#436 Ordo 1\.1\.4: photo details on swipe up, lighter picture decoding](https://github.com/BEKO2210/ordo/pull/436)
 - [\#433 Website: history 1\.1\.3](https://github.com/BEKO2210/ordo/pull/433)
 
 ## Testabdeckung auf dem Weg zu 2.0
