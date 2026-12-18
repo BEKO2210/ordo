@@ -444,6 +444,8 @@ class AudioPlayerSessionTest {
         swipe(0.5f, 0.4f)
         assertEquals(0, player.currentMediaItemIndex)
         waitFor("the cover settled") { cover.translationX == 0f }
+    }
+
     @Test
     fun theOpenQueueFollowsTheNewControllerAfterScreenOffAndOn() {
         val activity = launchShared("Eins")
