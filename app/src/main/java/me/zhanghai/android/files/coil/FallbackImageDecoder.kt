@@ -156,17 +156,18 @@ private fun BufferedSource.readFormatHeader(): ByteArray {
 
 /** The whole file, when the platform cannot decode it; null leaves the source untouched for Coil's own decoder. */
 internal fun BufferedSource.readForNativeDecode(): ByteArray? {
-    val bytes = readBoundedBytes().takeUnless(::platformCanDecode) ?: return null
-    // The peek left the whole file in the source's buffer too; no other decoder reads it now.
-    buffer.clear()
-    return bytes
+    val bytes = readBoundedBytes()
+    if (!platformCanDecode(bytes)) return bytes
+    // Coil's own decoder reads this source next, so the file goes back into its (now empty) buffer.
+    buffer.write(bytes)
+    return null
 }
 
 /** The whole file goes to the native decoder, so a huge or endless source is refused instead of filling the heap. */
 private fun BufferedSource.readBoundedBytes(): ByteArray {
-    val peek = peek()
-    if (peek.request(MAX_FALLBACK_INPUT_BYTES + 1)) throw IOException("Picture file too large to decode")
-    return peek.readByteArray()
+    if (request(MAX_FALLBACK_INPUT_BYTES + 1)) throw IOException("Picture file too large to decode")
+    // Consuming (not peeking) moves the buffered file into the array segment by segment: it is held once, not twice.
+    return readByteArray()
 }
 
 // Coil's decode limit does not cover these native decoders, and each holds the whole file plus a full decode: a
