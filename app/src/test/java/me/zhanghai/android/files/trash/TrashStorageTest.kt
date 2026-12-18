@@ -11,6 +11,7 @@ import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -22,6 +23,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -257,6 +259,21 @@ class TrashStorageTest {
         Settings.TRASH_ENABLED.putValue(false)
         assertFalse(Trash.isEnabled)
         assertEquals(DeleteOffer.PERMANENT, Trash.deleteOffer(listOf(inside)))
+    }
+
+    @Test
+    fun androidsOwnTrashIsDeletedPermanentlyAndNeverMoved() {
+        Settings.TRASH_OFFER_PERMANENT.putValue(false)
+        for (path in listOf("/storage/emulated/0/.trash-storage/DCIM/Camera/.trashed-1790000000-a.jpg",
+            "/storage/1A2B-3C4D/.trash-storage/Pictures/.trashed-1790000000-b.jpg")) {
+            val system = Paths.get(path)
+            assertFalse(path, Trash.canTrash(system))
+            assertEquals(path, DeleteOffer.PERMANENT, Trash.deleteOffer(listOf(system)))
+            assertEquals(path, DeleteOffer.PERMANENT, Trash.deleteOffer(listOf(Paths.get("$root/DCIM/a.jpg"), system)))
+            // Refused before anything is written: Android forbids moving out of its trash.
+            assertThrows(IOException::class.java) { Trash.moveToTrash(system) }
+        }
+        assertEquals(DeleteOffer.TRASH, Trash.deleteOffer(listOf(Paths.get("/storage/emulated/0/DCIM/a.jpg"))))
     }
 
     @Test

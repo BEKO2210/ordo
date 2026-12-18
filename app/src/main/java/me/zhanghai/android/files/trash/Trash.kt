@@ -59,6 +59,8 @@ fun deleteOffer(trashEnabled: Boolean, canTrash: Boolean, offerPermanent: Boolea
 object Trash {
     const val DIRECTORY_NAME = ".OrdoTrash"
     const val INFO_SUFFIX = ".info"
+    /** Android's own trash (MediaStore, Android 17): what other apps deleted. Nothing may be moved out of it. */
+    const val SYSTEM_TRASH_DIRECTORY = ".trash-storage"
     private const val KEY_PATH = "path"
     private const val KEY_DELETED_AT = "deletedAt"
     private val PROTECTED_DIRECTORIES =
@@ -88,6 +90,13 @@ object Trash {
     fun isSharedMedia(path: String): Boolean {
         val root = ROOT_REGEX.matchEntire(path)?.groupValues?.get(1) ?: return false
         return path.substring(root.length + 1).startsWith("Android/media/", true)
+    }
+
+    /** Whether [path] lies in [SYSTEM_TRASH_DIRECTORY] of a shared volume; such files can only be deleted for good. */
+    fun isSystemTrash(path: String): Boolean {
+        val root = ROOT_REGEX.matchEntire(path)?.groupValues?.get(1) ?: return false
+        val relative = path.substring(root.length + 1)
+        return relative.equals(SYSTEM_TRASH_DIRECTORY, true) || relative.startsWith("$SYSTEM_TRASH_DIRECTORY/", true)
     }
 
     // Info files live on shared storage, so other apps could forge them; restore only to safe paths.
@@ -120,7 +129,8 @@ object Trash {
         return if (isPrimary) path.fileSystem.getPath(resolved) else path
     }
 
-    fun canTrash(path: Path): Boolean = path.isLinuxPath && rootOf(realPath(path).toString()) != null
+    fun canTrash(path: Path): Boolean =
+        path.isLinuxPath && realPath(path).toString().let { rootOf(it) != null && !isSystemTrash(it) }
 
     fun deleteOffer(paths: Iterable<Path>): DeleteOffer =
         deleteOffer(isEnabled, isEnabled && paths.all(::canTrash), Settings.TRASH_OFFER_PERMANENT.valueCompat)
@@ -133,7 +143,8 @@ object Trash {
     @Throws(IOException::class)
     private fun prepare(path: Path, now: Long = System.currentTimeMillis()): Path {
         val pathString = path.toString()
-        val root = rootOf(pathString) ?: throw IOException("Not trashable: $pathString")
+        val root = rootOf(pathString)?.takeUnless { isSystemTrash(pathString) }
+            ?: throw IOException("Not trashable: $pathString")
         val filesDir = filesDir(root)
         val infoDir = infoDir(root)
         if (!filesDir.isDirectory && !filesDir.mkdirs() || !infoDir.isDirectory && !infoDir.mkdirs()) {
