@@ -30,4 +30,26 @@ class ImageExportOptionsTest {
         assertNull(exportSizeFor(ImageSize(1080, 600), 1080))
         assertNull(exportSizeFor(ImageSize(800, 600), null))
     }
+
+    @Test fun decodeStepKeepsTheLongEdgeAtLeastTheRequestedOne() {
+        // 200 MP, 16384 x 12288: 4096 is reached at a quarter, 1080 at an eighth (2048 >= 1080 > 1024).
+        assertEquals(4, exportSampleSize(ImageSize(16384, 12288), 4096))
+        assertEquals(8, exportSampleSize(ImageSize(16384, 12288), 1080))
+        assertEquals(8, exportSampleSize(ImageSize(12288, 16384), 2048))
+        // Just short of twice the edge: halving would go below it.
+        assertEquals(1, exportSampleSize(ImageSize(2047, 100), 1024))
+        assertEquals(2, exportSampleSize(ImageSize(2048, 100), 1024))
+        // Already small enough, or full size: no step.
+        assertEquals(1, exportSampleSize(ImageSize(800, 600), 1080))
+        assertEquals(1, exportSampleSize(ImageSize(12000, 8000), null))
+    }
+
+    @Test(expected = ExportTooLargeException::class)
+    fun fullSizeAboveTheCapIsRefused() {
+        exportSampleSize(ImageSize(16384, 12288), null)
+    }
+
+    @Test fun aSizeLimitTakesEvenTheLargestPicture() {
+        assertEquals(64, exportSampleSize(ImageSize(100_000, 100_000), 1080))
+    }
 }

@@ -2056,6 +2056,7 @@ class ImageEditorFragment : Fragment() {
             }
         }
         if (state.error) { showToast(R.string.image_editor_error); model.consumeMessages() }
+        if (state.exportTooLarge) { showToast(R.string.image_export_too_large); model.consumeMessages() }
         if (state.exportProgress != null) showExportProgress(state.exportProgress) else exportDialog?.dismiss().also { exportDialog = null }
         // One-time results: shown once, then cleared, or every later state change would show them again.
         state.exportedFile?.let { if (exportedDialog == null) showExported(it) }

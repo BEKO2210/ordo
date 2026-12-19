@@ -72,6 +72,10 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var recursiveDelete = false
 
+    /** Wraps every stream opened for writing, e.g. to fail mid-write like a dropped network connection. */
+    @Volatile
+    var wrapOutput: (Path, OutputStream) -> OutputStream = { _, stream -> stream }
+
     fun path(file: File): Path = getPath(file.absolutePath)
 
     override fun provider(): FileSystemProvider = provider
@@ -105,7 +109,7 @@ internal class NioTestFileSystem : FileSystem() {
         // shortcut: opening without TRUNCATE_EXISTING still truncates; no job writes into the middle of a file.
         override fun newOutputStream(path: Path, vararg options: OpenOption): OutputStream {
             io { NioFiles.newOutputStream(path.nio, *options.nio()).close() }
-            return FileOutputStream(path.toString(), StandardOpenOption.APPEND in options)
+            return wrapOutput(path, FileOutputStream(path.toString(), StandardOpenOption.APPEND in options))
         }
 
         override fun newByteChannel(

@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.editor.image
 
+import java.io.IOException
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 
@@ -48,4 +49,26 @@ internal fun exportSizeFor(size: ImageSize, maxEdge: Int?): ImageSize? {
     if (maxEdge == null || longEdge <= maxEdge) return null
     fun scaled(edge: Int) = if (edge == longEdge) maxEdge else maxOf(1, ((edge.toLong() * maxEdge + longEdge / 2) / longEdge).toInt())
     return ImageSize(scaled(size.width), scaled(size.height))
+}
+
+/** Above this a full-size export is refused: source and result would each take about 400 MB of memory. */
+internal const val EXPORT_FULL_SIZE_MAX_PIXELS = 100_000_000L
+
+/** A picture too large to export at full size: a smaller export size works. */
+class ExportTooLargeException : IOException("Picture too large to export at full size")
+
+/**
+ * The power-of-two decode step for exporting [size] with [maxEdge]: the largest that keeps the long edge at least
+ * [maxEdge], so the export still scales down with filtering. Full size above [EXPORT_FULL_SIZE_MAX_PIXELS] is refused.
+ */
+@Throws(ExportTooLargeException::class)
+internal fun exportSampleSize(size: ImageSize, maxEdge: Int?): Int {
+    if (maxEdge == null) {
+        if (size.width.toLong() * size.height > EXPORT_FULL_SIZE_MAX_PIXELS) throw ExportTooLargeException()
+        return 1
+    }
+    val longEdge = maxOf(size.width, size.height)
+    var sample = 1
+    while (longEdge / (sample * 2) >= maxEdge) sample *= 2
+    return sample
 }
