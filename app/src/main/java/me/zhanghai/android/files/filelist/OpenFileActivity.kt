@@ -122,6 +122,8 @@ class OpenFileActivity : AppActivity() {
                     ImageViewerActivity.putExtras(this, listOf(path), 0)
                 } else if (mimeType == MimeType.PDF) {
                     setClass(this@OpenFileActivity, PdfViewerActivity::class.java)
+                    // The path was checked above, so the PDF viewer may open this provider URI.
+                    FileListOrigin.stamp(this)
                 } else if (mimeType.isPlayableAudio) {
                     setClass(this@OpenFileActivity, AudioPlayerActivity::class.java)
                     AudioPlayerActivity.putExtras(this, listOf(path), 0)
@@ -130,6 +132,11 @@ class OpenFileActivity : AppActivity() {
                     VideoPlayerActivity.putExtras(this, listOf(path), 0)
                 }
             }
+        }
+        if (intent.component == null && !isOwnStart) {
+            // Another app could register as the viewer of this type and so get a read grant to any file it names.
+            showToast(R.string.file_open_unavailable)
+            return
         }
         startActivitySafe(intent)
     }

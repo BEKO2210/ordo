@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.documents
 
 import java.io.File
+import me.zhanghai.android.files.file.AppPrivateStorage
 
 /**
  * Document ids of [OrdoDocumentsProvider] and the only way back from an id to a file. An id is never trusted: it is
@@ -88,6 +89,8 @@ object OrdoDocumentIds {
      * ignoring case.
      */
     fun isPrivate(file: File): Boolean {
+        // The central list too: /proc (/proc/self/root reaches every path), /sys, /dev and /data_mirror.
+        if (AppPrivateStorage.isSystemPath(file.path)) return true
         val parts = file.path.split('/').filter { it.isNotEmpty() }.map { it.lowercase() }
         if (parts.firstOrNull() == "data") return true
         return parts.zipWithNext().any { (parent, child) -> parent == "android" && child in PRIVATE_IN_ANDROID }

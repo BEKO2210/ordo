@@ -1915,6 +1915,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     // PDFs open in Ordo's own viewer; "Open with" still offers every other app.
                     if (!withChooser && mimeType.value == "application/pdf") {
                         setClass(requireContext(), PdfViewerActivity::class.java)
+                        FileListOrigin.stamp(this)
                     } else if (!withChooser && mimeType.isPlayableAudio) {
                         setClass(requireContext(), AudioPlayerActivity::class.java)
                     } else if (!withChooser && mimeType.isVideo) {

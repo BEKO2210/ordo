@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.viewer.pdf
 
+import android.content.ContentResolver
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
@@ -31,6 +33,7 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
+import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
@@ -53,10 +56,16 @@ class PdfViewerActivity : AppActivity() {
     /** True after the window was focused. A background recreate never sets this, so its onStop keeps [vaultStoppedAt]. */
     private var vaultInFront = false
 
+    /** Stamped by Ordo's own screens ([FileListOrigin]); kept in the saved state, which no other app writes. */
+    private var isOwnStart = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         vaultStoppedAt = savedInstanceState?.getLong(STATE_VAULT_STOPPED_AT) ?: 0L
+        isOwnStart = savedInstanceState?.getBoolean(STATE_OWN_START)
+            ?: FileListOrigin.consume(intent.getStringExtra(FileListOrigin.EXTRA))
+        intent.removeExtra(FileListOrigin.EXTRA)
 
         // Same as VaultActivity: screenshots stay empty outside debug builds. Set before the open,
         // so a vault PDF that fails to render is still covered.
@@ -96,7 +105,8 @@ class PdfViewerActivity : AppActivity() {
         lifecycleScope.launch {
             var opened: OpenedPdf? = null
             try {
-                val uri = intent.data ?: throw IllegalArgumentException("Missing PDF URI")
+                val uri = intent.data?.takeIf { isOwnStart || isAllowedExternalUri(it) }
+                    ?: throw IllegalArgumentException("Missing or refused PDF URI")
                 val result = withContext(Dispatchers.IO) { openPdf(uri).also { opened = it } }
                 binding.toolbar.title = result.title
                 fileDescriptor = result.fileDescriptor
@@ -193,7 +203,25 @@ class PdfViewerActivity : AppActivity() {
         super.onSaveInstanceState(outState)
 
         outState.putLong(STATE_VAULT_STOPPED_AT, vaultStoppedAt)
+        outState.putBoolean(STATE_OWN_START, isOwnStart)
     }
+
+    // The same rule as AudioPlayerActivity: a caller never gets to point Ordo at a file through Ordo's own access.
+    private fun isAllowedExternalUri(uri: Uri): Boolean {
+        val authority = uri.authority
+        return uri.scheme == ContentResolver.SCHEME_CONTENT
+            && !authority.isNullOrEmpty()
+            // "userId@authority" would slip past the own-authority check.
+            && '@' !in authority
+            && !isOwnAuthority(authority)
+            && intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0
+    }
+
+    private fun isOwnAuthority(authority: String): Boolean =
+        authority.startsWith(BuildConfig.APPLICATION_ID)
+            || authority.startsWith(packageName)
+            || authority == getString(R.string.file_provider_authority)
+            || authority == getString(R.string.app_provider_authority)
 
     private fun markVaultInFront() {
         if (isFinishing) return
@@ -297,3 +325,5 @@ internal fun pdfRenderSize(
 internal fun pdfFitWidth(pageWidth: Int, pageHeight: Int, screenWidth: Int, screenHeight: Int): Int =
     minOf(screenWidth.toLong(), screenHeight.toLong() * pageWidth / pageHeight.coerceAtLeast(1))
         .toInt().coerceAtLeast(1)
+
+private const val STATE_OWN_START = "own_start"

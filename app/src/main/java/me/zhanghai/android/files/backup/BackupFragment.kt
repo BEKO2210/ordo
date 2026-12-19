@@ -32,8 +32,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
-import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
-import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
@@ -89,6 +87,7 @@ import me.zhanghai.android.files.util.setOnEditorConfirmActionListener
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.vaultAuthenticators
 
 class BackupFragment : Fragment() {
     private lateinit var binding: BackupFragmentBinding
@@ -574,7 +573,7 @@ class BackupFragment : Fragment() {
             biometricPrompt.authenticate(
                 BiometricPrompt.PromptInfo.Builder()
                     .setTitle(getString(R.string.backup_vault_prompt_title))
-                    .setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
+                    .setAllowedAuthenticators(vaultAuthenticators())
                     .build()
             )
         } else {
