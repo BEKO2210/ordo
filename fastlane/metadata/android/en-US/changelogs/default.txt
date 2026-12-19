@@ -1,8 +1,8 @@
-Ordo 1.1.5 – new:
-• Gallery: no more crash when opening a photo right after deleting one; search, AI and analysis lists drop deleted files at once
-• Android 17: photos in Android's own trash are deleted for good without an error, and Storage analysis shows that trash as its own cleanup item
-• When Android removes an emptied folder, Ordo goes up one level
+Ordo 1.1.6 – new:
+• Gallery: no more crash when opening a photo right after deleting one
+• Search, AI and Storage analysis lists drop deleted files at once
+• A photo that is gone says so in plain words
 • More fixes
 
 So far:
-1.1.4: swipe a photo up for its details.
+1.1.5: Android 17's own trash is deleted for good without an error.

@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.5"><img alt="Version 1.1.5" src="https://img.shields.io/badge/Version-1.1.5-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.6"><img alt="Version 1.1.6" src="https://img.shields.io/badge/Version-1.1.6-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,17 +37,17 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.1.5**
-> - Galerie: kein Absturz mehr beim Öffnen eines Fotos direkt nach dem Löschen; Suche, KI- und Analyse-Listen nehmen gelöschte Dateien sofort heraus
-> - Android 17: Fotos aus dem Android-Papierkorb löschst du ohne Fehlermeldung endgültig, die Analyse zeigt ihn als eigenen Aufräum-Punkt
-> - Entfernt Android einen geleerten Ordner, geht Ordo eine Ebene hoch
+> **Neu in 1.1.6**
+> - Galerie: kein Absturz mehr beim Öffnen eines Fotos direkt nach dem Löschen
+> - Suche, KI- und Analyse-Listen nehmen gelöschte Dateien sofort heraus
+> - Ein Foto, das es nicht mehr gibt, sagt das in klaren Worten
 > - Weitere Korrekturen
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.1.5 · [Release v1.1.5](https://github.com/BEKO2210/ordo/releases/tag/v1.1.5) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.1.6 · [Release v1.1.6](https://github.com/BEKO2210/ordo/releases/tag/v1.1.6) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
