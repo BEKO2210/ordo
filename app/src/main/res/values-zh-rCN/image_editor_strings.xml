@@ -83,4 +83,5 @@
     <string name="image_viewer_details_lens">镜头</string>
     <string name="image_viewer_details_exposure">曝光</string>
     <string name="image_viewer_details_show_on_map">在地图上显示</string>
+    <string name="image_export_too_large">图片过大，无法以原始尺寸导出。请选择较小的尺寸。</string>
 </resources>

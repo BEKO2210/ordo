@@ -98,4 +98,22 @@ class ExportEditedPictureTest {
             assertEquals(case.name, "2026:12:15 10:00:00", exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL))
         }
     }
+
+    @Test
+    fun aFullSizeExportOfAHugePictureIsRefusedBeforeDecodingAndWritesNoFile() {
+        // A small PNG claiming 12000 × 9000 (108 MP) in its header: only that size is read before the refusal.
+        val huge = File(folder.root, "huge.png").apply {
+            val bytes = java.io.ByteArrayOutputStream().also {
+                Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
+            }.toByteArray()
+            java.nio.ByteBuffer.wrap(bytes).putInt(16, 12000).putInt(20, 9000)
+                .putInt(29, java.util.zip.CRC32().apply { update(bytes, 12, 17) }.value.toInt())
+            writeBytes(bytes)
+        }
+
+        val refused = runCatching { export(huge, ImageExportOptions(ImageExportFormat.PNG, ImageExportSize.ORIGINAL, true)) }
+
+        assertEquals(ExportTooLargeException::class.java, refused.exceptionOrNull()?.javaClass)
+        assertEquals(listOf("huge.png"), folder.root.list()!!.filter { it.startsWith("huge") })
+    }
 }

@@ -3,7 +3,7 @@ package me.zhanghai.android.files.provider.common
 import java.io.IOException
 import java.io.OutputStream
 
-open class DelegateOutputStream(private val outputStream: OutputStream) : OutputStream() {
+open class DelegateOutputStream(internal val outputStream: OutputStream) : OutputStream() {
     @Throws(IOException::class)
     override fun write(b: Int) {
         outputStream.write(b)

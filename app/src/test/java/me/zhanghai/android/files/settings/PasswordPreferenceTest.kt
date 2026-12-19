@@ -13,8 +13,10 @@ import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.robolectric.RuntimeEnvironment
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -101,6 +103,34 @@ class PasswordPreferenceTest {
         confirmed.editText().setText("")
         confirmed.clickButton(AlertDialog.BUTTON_POSITIVE)
         assertEquals(notSet(), preference.summary.toString())
+    }
+
+    @Test
+    fun aPasswordShorterThanEightCharactersIsRefusedInline() {
+        val preference = launch()
+        preference.setText("secret12")
+        idleMain()
+        val dialog = clickForDialog(preference)
+        val edit = dialog.editText()
+        val ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE)!!
+
+        edit.setText("short")
+        idleMain()
+        assertEquals(activity.getString(R.string.backup_password_short_error), edit.error?.toString())
+        assertFalse(ok.isEnabled)
+        // Even a forced OK keeps the old password.
+        assertFalse(preference.callChangeListener("short"))
+        assertEquals("secret12", preference.text)
+
+        edit.setText("long-enough")
+        idleMain()
+        assertNull(edit.error)
+        assertTrue(ok.isEnabled)
+        dialog.clickButton(AlertDialog.BUTTON_POSITIVE)
+        assertEquals("long-enough", preference.text)
+        // Empty still means "make one when the server starts".
+        assertTrue(PasswordPreference.isAcceptable(""))
+        assertFalse(PasswordPreference.isAcceptable("🔐🔐🔐🔐"))
     }
 
     @Test

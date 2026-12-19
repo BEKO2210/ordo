@@ -52,8 +52,12 @@ class RestoreTest {
     @Test
     fun rejectsAbsoluteAndTraversalPaths() {
         assertRejected("/DCIM/photo.jpg")
+        assertRejected("/evil.txt")
         assertRejected("C:/DCIM/photo.jpg")
+        assertRejected("D:/Windows/evil.txt")
+        assertRejected("../evil.txt")
         assertRejected("DCIM/../Secrets/file.txt")
+        assertRejected("DCIM/../../outside.txt")
         assertRejected("DCIM/./photo.jpg")
         assertRejected("DCIM//photo.jpg")
     }

@@ -18,6 +18,7 @@ import me.zhanghai.android.files.app.NotificationIds
 import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ExportTooLargeException
 import me.zhanghai.android.files.editor.image.LutStore
 import me.zhanghai.android.files.editor.image.ImageExportOptions
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
@@ -25,6 +26,7 @@ import me.zhanghai.android.files.editor.image.RecipeBatchStore
 import me.zhanghai.android.files.editor.image.applyRecipeBatch
 import me.zhanghai.android.files.editor.image.ImageSize
 import me.zhanghai.android.files.editor.image.exportDirectory
+import me.zhanghai.android.files.editor.image.exportSampleSize
 import me.zhanghai.android.files.editor.image.extension
 import me.zhanghai.android.files.editor.image.forPicture
 import me.zhanghai.android.files.editor.image.freeExportFile
@@ -113,7 +115,8 @@ class EditRecipeBatchJob(
         store.save(file.toPath(), merged)
         if (exportCopies) {
             val output = try {
-                exportCopy(file, merged, bounds.outMimeType == "image/png", onExportProgress)
+                exportCopy(file, ImageSize(bounds.outWidth, bounds.outHeight), merged, bounds.outMimeType == "image/png",
+                    onExportProgress)
             } catch (e: Throwable) {
                 if (e is CancellationException) throw e
                 // The settings are saved by now: say that only the copy failed.
@@ -125,8 +128,21 @@ class EditRecipeBatchJob(
         return true
     }
 
-    private fun exportCopy(file: File, recipe: EditRecipe, png: Boolean, onExportProgress: (Float) -> Unit): File {
-        val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path)) {
+    private fun exportCopy(
+        file: File,
+        size: ImageSize,
+        recipe: EditRecipe,
+        png: Boolean,
+        onExportProgress: (Float) -> Unit
+    ): File {
+        // A smaller export decodes only what it needs: a 200 MP photo at full size would take 800 MB, twice.
+        val sampleSize = try {
+            exportSampleSize(size, exportOptions.size.maxEdge)
+        } catch (e: ExportTooLargeException) {
+            throw IOException(getString(R.string.image_export_too_large), e)
+        }
+        val decodeOptions = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+        val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path, decodeOptions)) {
             getString(R.string.image_recipe_decode_error)
         }
         var output: File? = null

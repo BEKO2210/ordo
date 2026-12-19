@@ -8,6 +8,7 @@ package me.zhanghai.android.files.app
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.net.Uri
+import android.os.Build
 import android.os.StrictMode
 
 /**
@@ -20,7 +21,12 @@ class StrictModeProvider : ContentProvider() {
         StrictMode.setThreadPolicy(
             StrictMode.ThreadPolicy.Builder(StrictMode.getThreadPolicy()).detectAll().penaltyLog().build()
         )
-        StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder(StrictMode.getVmPolicy()).detectAll().penaltyLog().build())
+        val vmPolicyBuilder =
+            StrictMode.VmPolicy.Builder(StrictMode.getVmPolicy()).detectAll().penaltyLog()
+        if (Build.VERSION.SDK_INT >= 37) {
+            vmPolicyBuilder.detectImplicitUriPermissionGrant()
+        }
+        StrictMode.setVmPolicy(vmPolicyBuilder.build())
         return true
     }
 

@@ -36,7 +36,7 @@ internal object LinuxCopyMove {
     private val SLASH = '/'.code.toByte()
 
     @Throws(IOException::class)
-    fun copy(source: ByteString, target: ByteString, copyOptions: CopyOptions) {
+    fun copy(source: ByteString, target: ByteString, copyOptions: CopyOptions, sync: Boolean = false) {
         if (copyOptions.atomicMove) {
             throw UnsupportedOperationException(StandardCopyOption.ATOMIC_MOVE.toString())
         }
@@ -77,20 +77,8 @@ internal object LinuxCopyMove {
                 throw e.toFileSystemException(source.toString())
             }
             try {
-                val (dest, destFd) = if (copyOptions.replaceExisting) {
-                    openExclusivePart(target, sourceStat.st_mode)
-                } else {
-                    try {
-                        target to Syscall.open(
-                            target,
-                            OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL,
-                            sourceStat.st_mode
-                        )
-                    } catch (e: SyscallException) {
-                        e.maybeThrowInvalidFileNameException(target.toString())
-                        throw e.toFileSystemException(target.toString())
-                    }
-                }
+                // Also a new file: a killed copy must not leave a truncated file under the real name.
+                val (dest, destFd) = openExclusivePart(target, sourceStat.st_mode)
                 var successful = false
                 try {
                     val progressIntervalMillis = copyOptions.progressIntervalMillis
@@ -117,6 +105,10 @@ internal object LinuxCopyMove {
                         }
                     }
                     progressListener?.invoke(copiedSize)
+                    // A move removes the source next: the copy must be on disk first.
+                    if (sync) {
+                        destFd.sync()
+                    }
                     successful = true
                 } finally {
                     try {
@@ -127,21 +119,17 @@ internal object LinuxCopyMove {
                         if (!successful) {
                             try {
                                 Syscall.remove(dest)
-                                if (copyOptions.replaceExisting) {
-                                    partFileJournal?.forget(dest.toString())
-                                }
+                                partFileJournal?.forget(dest.toString())
                             } catch (e: SyscallException) {
                                 e.printStackTrace()
                             }
                         }
                     }
                 }
-                if (copyOptions.replaceExisting) {
-                    try {
-                        renamePartOverTarget(dest, target, true)
-                    } finally {
-                        partFileJournal?.forget(dest.toString())
-                    }
+                try {
+                    renamePartOverTarget(dest, target, copyOptions.replaceExisting)
+                } finally {
+                    partFileJournal?.forget(dest.toString())
                 }
             } finally {
                 try {
@@ -319,7 +307,7 @@ internal object LinuxCopyMove {
                 copyOptions.progressListener
             )
         }
-        copy(source, target, copyOptions)
+        copy(source, target, copyOptions, sync = true)
         try {
             Syscall.remove(source)
         } catch (e: SyscallException) {
@@ -403,6 +391,16 @@ internal object LinuxCopyMove {
         target: ByteString,
         replaceExisting: Boolean
     ) {
+        // shortcut: checked, then renamed, as move() does; a file created in between is replaced. renameat2()
+        // with RENAME_NOREPLACE would close that gap once the syscall layer has it.
+        if (!replaceExisting && runCatching { Syscall.lstat(target) }.isSuccess) {
+            try {
+                Syscall.remove(temp)
+            } catch (e: SyscallException) {
+                e.printStackTrace()
+            }
+            throw FileAlreadyExistsException(target.toString())
+        }
         try {
             Syscall.rename(temp, target)
             return

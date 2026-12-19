@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.6"><img alt="Version 1.1.6" src="https://img.shields.io/badge/Version-1.1.6-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.7"><img alt="Version 1.1.7" src="https://img.shields.io/badge/Version-1.1.7-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,17 +37,19 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.1.6**
-> - Galerie: kein Absturz mehr beim Öffnen eines Fotos direkt nach dem Löschen
-> - Suche, KI- und Analyse-Listen nehmen gelöschte Dateien sofort heraus
-> - Ein Foto, das es nicht mehr gibt, sagt das in klaren Worten
-> - Weitere Korrekturen
+> **Neu in 1.1.7**
+> - Verschieben, Kopieren und Speichern schützen deine Daten, auch wenn die Verbindung abbricht oder ein USB-Stick gezogen wird
+> - Rückgängig direkt nach dem Verschieben in den Papierkorb
+> - KI-Befehle: alle betroffenen Dateien vor dem Bestätigen ansehen
+> - Freiwilliger Absturzbericht, den du liest und selbst sendest
+> - Galerie: kein Absturz mehr nach dem Löschen eines Fotos
+> - Sicherheits- und Stabilitätskorrekturen
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.1.6 · [Release v1.1.6](https://github.com/BEKO2210/ordo/releases/tag/v1.1.6) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.1.7 · [Release v1.1.7](https://github.com/BEKO2210/ordo/releases/tag/v1.1.7) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
@@ -333,6 +335,10 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 - Papierkorb: Gelöschtes lässt sich 30 Tage lang wiederherstellen. Die Löschfrage bietet „In den Papierkorb“ und
   „Endgültig löschen“; ein Schalter in den Einstellungen blendet das endgültige Löschen aus. Lässt sich eine Datei
   nicht in den Papierkorb verschieben, kannst du sie trotzdem endgültig löschen
+- Nach dem Verschieben in den Papierkorb bietet die Dateiliste oder der Bildbetrachter **Rückgängig** in einer
+  Material-Snackbar. Wiederhergestellt werden nur die erfolgreichen Papierkorb-Einträge dieser Aktion; bei belegten
+  Namen gelten die vorhandenen Wiederherstellungsregeln. Endgültiges Löschen hat kein Undo. Ausschneiden und
+  Einfügen bietet diese Snackbar noch nicht. Siehe [Papierkorb-Undo](docs/TRASH-UNDO.md).
 - Speicheranalyse für internen Speicher, SD-Karte und USB-Stick. Während sie läuft, füllt sich ein Ring mit den
   gefundenen Dateiarten und die Zahlen zählen hoch; am Ende wird der Ring zum Diagramm der Übersicht. Die Übersicht
   zeigt deine Dateien, System und freien Platz, deine Dateien nach Art als antippbaren Ring, was sich sicher frei

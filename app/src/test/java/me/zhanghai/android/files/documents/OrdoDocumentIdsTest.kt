@@ -70,6 +70,20 @@ class OrdoDocumentIdsTest {
     }
 
     @Test
+    fun systemFoldersStayPrivateEvenUnderARootBookmark() {
+        // /proc/self/... is Ordo's own process (environ, fd, root); /data_mirror mirrors every app's data.
+        val everything = listOf(File("/"))
+        for (path in listOf(
+            "/proc/self/environ", "/proc/self/root/data/data/com.example/f", "/proc/1/maps",
+            "/data_mirror/data_ce/null/0/com.example/files/f", "/sys/kernel", "/dev/null"
+        )) {
+            assertNull(path, OrdoDocumentIds.fileOf("path:$path", everything))
+        }
+        assertEquals(emptyList<File>(), OrdoDocumentIds.bases(listOf(File("/proc/self"), File("/proc"))))
+        assertEquals(everything, OrdoDocumentIds.bases(everything))
+    }
+
+    @Test
     fun aHiddenFileIsNeverOpenedByItsId() {
         val hidden = File(music, ".nomedia").apply { writeText("") }
         val inHiddenFolder = File(music, ".thumbnails/a.jpg").apply { parentFile!!.mkdirs(); writeText("x") }

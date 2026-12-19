@@ -5,8 +5,15 @@
 
 package me.zhanghai.android.files.filejob
 
+import android.app.Notification
+import android.app.NotificationManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.util.Base64
 import java.io.File
+import java.nio.ByteBuffer
+import java.util.zip.CRC32
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ContrastOperation
@@ -20,6 +27,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.GraphicsMode
 
 /** The batch paste writes recipes beside supported pictures only, keeps crop/rotation out unless asked, never stops early. */
@@ -126,6 +134,44 @@ class EditRecipeBatchJobTest : FileJobTestBase() {
         val pictures = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)
         assertTrue(File(pictures, "d-bearbeitet.png").isFile)
         assertEquals(listOf("d.png"), directory.list()!!.toList())
+    }
+
+    @Test
+    fun aSmallerExportDecodesOnlyWhatItNeeds() {
+        val picture = File(folder.root, "big.png").apply {
+            outputStream().use { Bitmap.createBitmap(2400, 1600, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+
+        EditRecipeBatchJob(
+            listOf(RecipeBatchTarget("big.png", picture)), EditRecipe(listOf(ExposureOperation(1f))), false, true,
+            ImageExportOptions(ImageExportFormat.PNG, ImageExportSize.EDGE_1080, true)
+        ).runJobOk()
+
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(File(folder.root, "big-bearbeitet.png").path, bounds)
+        assertEquals(1080 to 720, bounds.outWidth to bounds.outHeight)
+    }
+
+    @Test
+    fun aFullSizeExportOfAHugePictureIsRefusedWithoutAFile() {
+        // The 1×1 PNG claiming 12000 × 9000 (108 MP): only its size is read before the refusal.
+        val picture = png("huge.png").apply {
+            val bytes = readBytes()
+            ByteBuffer.wrap(bytes).putInt(16, 12000).putInt(20, 9000)
+                .putInt(29, CRC32().apply { update(bytes, 12, 17) }.value.toInt())
+            writeBytes(bytes)
+        }
+
+        EditRecipeBatchJob(
+            listOf(RecipeBatchTarget("huge.png", picture)), recipe, false, true,
+            ImageExportOptions(ImageExportFormat.PNG, ImageExportSize.ORIGINAL, true)
+        ).runJobOk()
+
+        assertEquals(emptyList<String>(), folder.root.list()!!.filter { it.startsWith("huge-") })
+        val result = shadowOf(controller.get().getSystemService(NotificationManager::class.java)).allNotifications
+            .single { it.extras.getCharSequence(Notification.EXTRA_TITLE) == string(R.string.image_recipe_batch_result_title) }
+        val details = result.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString()
+        assertTrue(details, details.contains(string(R.string.image_export_too_large)))
     }
 
     private companion object {

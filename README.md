@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.6"><img alt="release 1.1.6" src="https://img.shields.io/badge/release-1.1.6-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.7"><img alt="release 1.1.7" src="https://img.shields.io/badge/release-1.1.7-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,17 +37,19 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.1.6**
-> - Gallery: no more crash when opening a photo right after deleting one
-> - Search, AI and Storage analysis lists drop deleted files at once
-> - A photo that is gone says so in plain words
-> - More fixes
+> **New in 1.1.7**
+> - Moving, copying and saving keep your data safe even when a connection drops, a USB stick is pulled or the app is closed
+> - Undo right after moving items to the trash
+> - AI commands: see every affected file before you confirm
+> - Optional crash report you read and send yourself – nothing leaves the phone without your tap
+> - Gallery: no more crash after deleting a photo
+> - Security and stability fixes
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.1.6 · [release v1.1.6](https://github.com/BEKO2210/ordo/releases/tag/v1.1.6) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.1.7 · [release v1.1.7](https://github.com/BEKO2210/ordo/releases/tag/v1.1.7) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
@@ -341,6 +343,9 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 - Trash: deleted files can be restored for 30 days. The delete question offers “Move to trash” and “Delete
   permanently”; a switch in the settings hides the permanent choice. If a file can’t be moved to the trash, you
   can still delete it permanently
+- Deleting to trash from the file list or image viewer offers **Undo** in a Material Snackbar. It restores only
+  that action's successful trash entries, using the existing restore rules when a name is occupied. Permanent
+  deletion has no Undo. Cut-and-paste moves do not yet offer this Snackbar. See [trash Undo](docs/TRASH-UNDO.md).
 - Storage analysis for internal storage, SD cards and USB drives. While it scans, a ring fills with the file types
   it finds and the numbers count up; at the end the ring becomes the chart of the overview. The overview shows your
   files, system and free space, your files by type as a ring you can tap, what is safe to free, suggestions you can
@@ -487,6 +492,8 @@ then checks the plan itself before showing it:
 - System folders, hidden folders, `Android/data` and the camera folder are off limits unless the user names the
   camera folder explicitly. Paths are compared after resolving `..` and links.
 - Unknown or ambiguous folders lead to a question, never to a guess.
+- Before confirming, “Show all N files” opens a scrollable list with every file's name, size and parent folder.
+  Closing the list returns to the preview without running the command; the confirm button keeps the full count.
 - “Delete the duplicates” only ever selects the extra copies (same content); the oldest copy of each stays.
 - Deleting a whole top-level folder such as Download, or more than 50 files, needs a second tap that shows the
   number of files and their size.
@@ -587,6 +594,7 @@ and cloud storage. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md) (Germa
 
 Bug reports and pull requests are welcome. Please keep changes small, follow the code around them, and add a unit
 test for new logic. Report security problems as described in [SECURITY.md](SECURITY.md), not in a public issue.
+The layout of the code is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Ordo is fully translated into English, German, Simplified Chinese and Traditional Chinese (Taiwan). Other languages
 come from Material Files and do not cover the newer screens yet.

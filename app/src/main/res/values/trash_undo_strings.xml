@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trash_undo_action">Undo</string>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d item moved to trash</item>
+        <item quantity="other">%1$d items moved to trash</item>
+    </plurals>
+</resources>

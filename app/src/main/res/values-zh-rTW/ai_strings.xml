@@ -29,8 +29,11 @@
     <plurals name="ai_summary">
         <item quantity="other">%1$d 個檔案 · %2$s</item>
     </plurals>
-    <plurals name="ai_more_files">
-        <item quantity="other">以及另外 %d 個</item>
+    <plurals name="ai_show_all_files">
+        <item quantity="other">查看全部 %1$d 個檔案</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="other">受影響的檔案（%1$d）</item>
     </plurals>
     <string name="ai_note_trash">將移到資源回收筒，%d 天內可還原。</string>
     <string name="ai_note_new_folder">將建立資料夾「%s」。</string>

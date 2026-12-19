@@ -155,4 +155,5 @@
     <string name="image_viewer_details_exposure">Exposure</string>
     <string name="image_viewer_details_show_on_map">Show on map</string>
     <string name="image_viewer_details_resolution_format" translatable="false">%1$d × %2$d · %3$.1f MP</string>
+    <string name="image_export_too_large">The picture is too large to export at its original size. Choose a smaller size.</string>
 </resources>

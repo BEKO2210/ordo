@@ -59,4 +59,14 @@ class WriteLocalReplacingTest : FileJobTestBase() {
 
         assertEquals("new", target.readText())
     }
+
+    @Test
+    fun theTemporaryFileIsSyncedBeforeItReplacesTheFile() {
+        val save = File("src/main/java/me/zhanghai/android/files/filejob/FileJobs.kt").readText()
+            .substringAfter("internal fun writeLocalReplacing(")
+            .substringBefore("private fun FileJob.write(")
+        val sync = save.indexOf(".fd.sync()")
+        assertTrue(sync >= 0)
+        assertTrue(sync < save.indexOf("temp.moveTo(target"))
+    }
 }

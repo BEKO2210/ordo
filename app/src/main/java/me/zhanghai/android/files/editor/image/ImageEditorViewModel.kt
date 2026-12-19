@@ -7,6 +7,7 @@ package me.zhanghai.android.files.editor.image
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
@@ -47,6 +48,8 @@ data class ImageEditorUiState(
     val exportProgress: Float? = null,
     val exportedFile: File? = null,
     val error: Boolean = false,
+    /** The export was refused: the picture is too large for its original size. */
+    val exportTooLarge: Boolean = false,
     val unknownOperations: Boolean = false,
     // The saved edit could not be read (damaged, or from a newer version): the original is shown instead.
     val savedRecipeUnreadable: Boolean = false,
@@ -392,7 +395,11 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     /** The export result and a failure are shown once; the fragment clears them after showing. */
     fun consumeMessages() {
         // Atomic: export progress and results are written from other threads at the same time.
-        mutableUiState.update { if (it.exportedFile != null || it.error) it.copy(exportedFile = null, error = false) else it }
+        mutableUiState.update {
+            if (it.exportedFile != null || it.error || it.exportTooLarge) {
+                it.copy(exportedFile = null, error = false, exportTooLarge = false)
+            } else it
+        }
     }
 
     fun export(options: ImageExportOptions) {
@@ -416,6 +423,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 mutableUiState.update { it.copy(exportProgress = null, exportedFile = output) }
             } catch (_: CancellationException) {
                 mutableUiState.update { it.copy(exportProgress = null) }
+            } catch (_: ExportTooLargeException) {
+                mutableUiState.update { it.copy(exportProgress = null, exportTooLarge = true) }
             } catch (_: Exception) {
                 mutableUiState.update { it.copy(exportProgress = null, error = true) }
             } catch (_: OutOfMemoryError) {
@@ -753,8 +762,15 @@ internal suspend fun exportEditedPicture(
     onMissingLut: (String) -> Unit = {}
 ): File {
     val header = sourceFile.readHeader()
-    // Full resolution for what Android decodes itself; the native fallback formats keep their safe cap.
-    val exportEdge = if (probeFallbackImageFormat(header) != null) EXPORT_EDGE_CAP else null
+    // What Android decodes itself is decoded at the chosen size, never twice at full size; full size is refused above
+    // EXPORT_FULL_SIZE_MAX_PIXELS. The native fallback formats keep their safe cap.
+    val exportEdge = if (probeFallbackImageFormat(header) != null) EXPORT_EDGE_CAP else {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(sourceFile.path, bounds)
+        // An unknown size (-1 × -1) is left to the decoder.
+        exportSampleSize(ImageSize(bounds.outWidth, bounds.outHeight), options.size.maxEdge)
+        options.size.maxEdge
+    }
     val bitmap = decodePictureOriented(application, sourceFile, exportEdge)
     val format = options.format.forPicture(bitmap.hasTransparentPixel(), header.isPngHeader())
     val outputFile = output(format.extension)

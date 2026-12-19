@@ -39,8 +39,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 • Move, copy, sort into subfolders or move to the trash, in English or German
 • The AI runs only on your phone; commands and file names never leave it.
 • Deleting always means the trash. System folders are protected.
-• Setup downloads the language model once (about 2.6 GB, over Wi-Fi by default), then it works offline.
-• Needs a recent 64-bit Arm chip (Armv8.2 dot product), at least 10 GB of RAM (phones sold with 12 GB) and about 3.1 GB of free space
+• AI commands need an arm64 phone (Armv8.2 dot product), at least 10 GB of RAM (phones sold with 12 GB), a one-time 2.6 GB download over Wi-Fi and about 5.7 GB free; then they work offline, and everything else runs from Android 7.
 
 Keep files safe
 • Vault: encrypted with AES-256-GCM, opened with your screen lock
@@ -57,7 +56,7 @@ Make it yours
 • Optional own “Ordo Music”, “Ordo Video” and “Ordo Images” icons on your home screen
 
 Tested on real devices
-Each release passes 2,610 automated tests and 106 test scripts on phones and tablets.
+Each release passes 3,000+ automated tests and 100+ test scripts on phones and tablets.
 
 Your privacy
 Files stay on the device except via a TV, your server or the FTP server. Online only when you ask: also computer search, the AI model, the speech model and Show address.

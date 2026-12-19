@@ -247,4 +247,13 @@
     <string name="launcher_navigation_summary">Welche eingebauten Apps das Seitenmenü zeigt</string>
     <string name="launcher_navigation_none">Keine</string>
     <string name="navigation_images_subtitle">Galerie und Editor</string>
+    <string name="settings_offer_crash_reports_title">Absturzberichte anbieten</string>
+    <string name="settings_offer_crash_reports_summary">Wurde Ordo unerwartet geschlossen, einmal fragen, ob ein Bericht per E-Mail gehen soll. Ohne deinen Tipp wird nichts gesendet.</string>
+    <string name="crash_report_title">Ordo wurde unerwartet geschlossen</string>
+    <string name="crash_report_message">Bericht senden? Er enthält App-Version, Handymodell, Android-Version und die Fehlerdetails, aber keine Dateien. Du kannst ihn vorher lesen; er geht per E-Mail.</string>
+    <string name="crash_report_show">Bericht anzeigen</string>
+    <string name="crash_report_send">Senden</string>
+    <string name="crash_report_not_now">Nicht jetzt</string>
+    <string name="crash_report_never">Nicht mehr fragen</string>
+    <string name="crash_report_subject">Ordo-Absturzbericht</string>
 </resources>

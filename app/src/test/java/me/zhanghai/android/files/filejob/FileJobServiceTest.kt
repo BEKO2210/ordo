@@ -15,12 +15,16 @@ import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.resetFileJobService
+import me.zhanghai.android.files.testing.runStartedFileJobs
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.clearVault
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.Robolectric
@@ -111,6 +115,39 @@ class FileJobServiceTest : FileJobTestBase() {
         controller = Robolectric.buildService(FileJobService::class.java).create()
         awaitIdle()
         idleMainUntil { created.exists() }
+    }
+
+    @Test
+    fun failedJobAssertionStillDestroysTheServiceBeforeTheNextJob() {
+        controller.destroy()
+        val failure = AssertionError("failed job assertion")
+        assertSame(failure, assertThrows(AssertionError::class.java) {
+            runStartedFileJobs { throw failure }
+        })
+
+        val created = File(folder.root, "after-failure.txt")
+        FileJobService.create(created.path(), false, context)
+        val started = shadowOf(RuntimeEnvironment.getApplication()).nextStartedService
+        assertEquals(FileJobService::class.java.name, started?.component?.className)
+        assertFalse(created.exists())
+        runStartedFileJobs()
+        assertTrue(created.exists())
+    }
+
+    @Test
+    fun resettingQueuedDeleteClearsPendingPathsWithoutRunningItOrOfferingUndo() {
+        controller.destroy()
+        val original = file("still-here.txt")
+        var offeredUndo = false
+        FileJobService.delete(listOf(original.path()), context, finished = { offeredUndo = true })
+        assertEquals(setOf(original.path()), PendingDeletes.paths)
+
+        resetFileJobService()
+        runStartedFileJobs()
+
+        assertTrue(original.exists())
+        assertTrue(PendingDeletes.paths.isEmpty())
+        assertFalse(offeredUndo)
     }
 
     @Test

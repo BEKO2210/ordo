@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import me.zhanghai.android.files.settings.FolderColors
+import me.zhanghai.android.files.ai.CommandRunner
 
 import android.app.PendingIntent
 import android.content.Intent
@@ -25,6 +26,7 @@ import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.util.UUID
 import java.io.IOException
@@ -85,6 +87,7 @@ import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
 import me.zhanghai.android.files.player.isPlayableAudio
@@ -95,6 +98,8 @@ import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringBuilder
+import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixFileType
@@ -1167,6 +1172,11 @@ class DeleteFileJob(
     private val paths: List<Path>,
     private val permanently: Boolean = false
 ) : FileJob() {
+    private val trashed = mutableListOf<CommandRunner.Trashed>()
+
+    /** Read after the job finishes, including a partial success before cancellation. */
+    internal fun trashJournal() = CommandRunner.Journal("delete", emptyList(), trashed.toList(), 0)
+
     @Throws(IOException::class)
     override fun run() {
         val (trashPaths, permanentPaths) = if (!permanently && Trash.isEnabled) {
@@ -1202,7 +1212,8 @@ class DeleteFileJob(
     @Throws(IOException::class)
     private fun moveToTrash(path: Path, actionAllInfo: ActionAllInfo): Boolean {
         try {
-            Trash.moveToTrash(path)
+            val entry = Trash.moveToTrashEntry(path)
+            trashed += CommandRunner.Trashed(File(entry.originalPath), entry)
             return true
         } catch (e: InterruptedIOException) {
             throw e
@@ -1440,10 +1451,16 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
             }
 
             @Throws(IOException::class)
-            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult =
-                handleVisitFailed(
+            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
+                val result = handleVisitFailed(
                     file, exception, this, transferInfo, actionAllInfo, CopyMoveType.MOVE
                 )
+                // Skipped (not moved by a retry): its folders must stay, a recursive delete would take it along.
+                if (!Files.notExists(file, LinkOption.NOFOLLOW_LINKS)) {
+                    retainDirectoryAndParents(file, source, retainedDirectories)
+                }
+                return result
+            }
 
             @Throws(IOException::class)
             override fun postVisitDirectory(
@@ -1454,11 +1471,16 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                     throw exception
                 }
                 if (shouldDeleteMovedDirectory(directory, retainedDirectories)) {
-                    val directoryInTarget = directoryTargets.of(directory)
-                    delete(
-                        directory, null, actionAllInfo, directoryInTarget,
-                        targetCreated = directory.toString() in createdDirectories
-                    )
+                    // SAF and WebDAV delete a folder with its content: only an empty one may go.
+                    if (isEmptyDirectory(directory)) {
+                        val directoryInTarget = directoryTargets.of(directory)
+                        delete(
+                            directory, null, actionAllInfo, directoryInTarget,
+                            targetCreated = directory.toString() in createdDirectories
+                        )
+                    } else {
+                        retainDirectoryAndParents(directory, source, retainedDirectories)
+                    }
                 }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
@@ -1485,6 +1507,16 @@ private class DirectoryTargets(private val source: Path, private val target: Pat
 
 internal fun shouldDeleteMovedDirectory(directory: Path, retainedDirectories: Set<String>): Boolean =
     directory.toString() !in retainedDirectories
+
+/** False also when the folder cannot be listed: then it is kept. */
+private fun isEmptyDirectory(directory: Path): Boolean =
+    try {
+        directory.newDirectoryStream().use { !it.iterator().hasNext() }
+    } catch (e: IOException) {
+        if (e is InterruptedIOException) throw e
+        e.printStackTrace()
+        false
+    }
 
 internal fun retainDirectoryAndParents(
     directory: Path,
@@ -1856,6 +1888,7 @@ class OpenFileJob(
                         VideoPlayerActivity.putExtras(this, listOf(file), 0)
                     } else if (!withChooser && mimeType.value == "application/pdf") {
                         setClass(service, PdfViewerActivity::class.java)
+                        FileListOrigin.stamp(this)
                     } else if (!withChooser && mimeType.isTextEditorType()) {
                         setClass(service, TextEditorInternalActivity::class.java)
                     }
@@ -2766,6 +2799,12 @@ internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
     writeReplacing(
         {
             writeTo(temp)
+            // Without it f2fs may keep the rename but not the content after a power loss: a 0-byte file.
+            try {
+                FileOutputStream(temp.toFile(), true).use { it.fd.sync() }
+            } catch (e: FileNotFoundException) {
+                // Only root can open it here; its root write stays unsynced.
+            }
             try {
                 target.getMode()?.let { temp.setMode(it) }
             } catch (e: IOException) {
@@ -2776,6 +2815,37 @@ internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
         { temp.moveTo(target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING) },
         { temp.deleteIfExists() }
     )
+}
+
+/**
+ * Replaces a file on a network or SAF path through a part file ([ForeignCopyMove.copyReplacing]): a connection
+ * lost mid-write leaves the original. A folder that refuses new files may still hold a writable file: that one is
+ * written in place, as in [writeLocalReplacing].
+ */
+@Throws(IOException::class)
+internal fun writeForeignReplacing(file: Path, writeTo: (Path) -> Unit) {
+    var partCreated = false
+    try {
+        ForeignCopyMove.copyReplacing(file, CopyOptions(true, false, false, false, PROGRESS_INTERVAL_MILLIS, null)) {
+                part, _ ->
+            part.createFile()
+            partCreated = true
+            // The original's mode before any byte is written: a private (0600) file on SFTP must not sit readable
+            // under the server's default mode while it is written. SMB, WebDAV and SAF have no modes.
+            try {
+                file.getMode()?.let { part.setMode(it) }
+            } catch (e: IOException) {
+            } catch (e: UnsupportedOperationException) {
+            }
+            writeTo(part)
+        }
+    } catch (e: AccessDeniedException) {
+        if (partCreated) throw e
+        writeTo(file)
+    } catch (e: UnsupportedOperationException) {
+        if (partCreated) throw e
+        writeTo(file)
+    }
 }
 
 @Throws(IOException::class)
@@ -2807,7 +2877,7 @@ private fun FileJob.write(
             } else if (file.isLinuxPath) {
                 writeLocalReplacing(file, writeTo)
             } else {
-                writeTo(file)
+                writeForeignReplacing(file, writeTo)
             }
         } catch (e: InterruptedIOException) {
             throw e
@@ -2977,6 +3047,7 @@ private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {
 
 class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
     private val renamed = mutableListOf<Pair<String, String>>()
+    internal val restoredPaths = mutableListOf<Path>()
 
     @Throws(IOException::class)
     override fun run() {
@@ -3008,6 +3079,7 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
                     moveAtomically(Paths.get(entry.file.path), target)
                     entry.infoFile.delete()
                 }
+                restoredPaths.add(target)
                 if (target.toString() != entry.originalPath) renamed += entry.name to target.fileName.toString()
                 return
             } catch (e: InterruptedIOException) {

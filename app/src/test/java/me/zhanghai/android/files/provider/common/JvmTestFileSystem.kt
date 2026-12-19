@@ -6,7 +6,10 @@
 package me.zhanghai.android.files.provider.common
 
 import java.io.File
+import java.io.FileDescriptor
+import java.io.FileOutputStream
 import java.io.IOException
+import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.net.URI
 import java.nio.ByteBuffer
@@ -63,6 +66,12 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
     /** Makes closing a written file fail, as a network upload reports a failure on close. */
     internal var failCloseAfterWrite = false
 
+    /** Makes every delete fail, as a dropped connection does. */
+    internal var failDelete = false
+
+    /** Writes through a FileOutputStream whose descriptor cannot be synced. */
+    internal var failSync = false
+
     override fun getScheme(): String = "jvmtest"
 
     override fun newFileSystem(uri: URI, env: Map<String, *>): FileSystem = fileSystem
@@ -95,6 +104,17 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
         )
     }
 
+    override fun newOutputStream(path: Path, vararg options: OpenOption): OutputStream {
+        val stream = super.newOutputStream(path, *options)
+        if (!failSync) return stream
+        return object : FileOutputStream(FileDescriptor()) {
+            override fun write(b: Int) = stream.write(b)
+            override fun write(b: ByteArray) = stream.write(b)
+            override fun write(b: ByteArray, off: Int, len: Int) = stream.write(b, off, len)
+            override fun close() = stream.close()
+        }
+    }
+
     override fun newDirectoryStream(
         directory: Path,
         filter: DirectoryStream.Filter<in Path>
@@ -115,6 +135,7 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
     }
 
     override fun delete(path: Path) {
+        if (failDelete) throw IOException("Delete failed: $path")
         mapped { HostFiles.delete(path.hostFile().toPath()) }
     }
 

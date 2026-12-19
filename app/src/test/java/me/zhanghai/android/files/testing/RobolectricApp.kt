@@ -25,7 +25,6 @@ import javax.crypto.KeyGenerator
 import javax.crypto.KeyGeneratorSpi
 import javax.crypto.SecretKey
 import java8.nio.file.spi.FileSystemProvider
-import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.provider.linux.LinuxFileSystemProvider
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import org.junit.Assert.fail
@@ -54,9 +53,7 @@ fun useRobolectricApplication() {
         Security.removeProvider(FakeAndroidKeyStore.NAME)
         Security.addProvider(FakeAndroidKeyStore())
     }
-    // Jobs queued for a service a test never created (Robolectric starts none) would run in the next test that does.
-    (FileJobService::class.java.getDeclaredField("pendingJobs").apply { isAccessible = true }.get(null)
-        as MutableList<*>).clear()
+    resetFileJobService()
 }
 
 /**

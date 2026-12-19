@@ -40,8 +40,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 • Verschieben, kopieren, in Unterordner sortieren oder in den Papierkorb legen, auf Deutsch oder Englisch
 • Die KI läuft nur auf deinem Handy; Befehle und Dateinamen verlassen es nicht.
 • Löschen heißt immer Papierkorb. Systemordner sind geschützt.
-• Das Sprachmodell (rund 2,6 GB) lädt Ordo einmal herunter, standardmäßig nur über WLAN. Danach arbeitet die KI offline.
-• Braucht einen aktuellen 64-Bit-Arm-Chip (Armv8.2, Dot-Product), mindestens 10 GB RAM (Handys mit 12 GB) und rund 3,1 GB freien Speicher
+• Die KI-Befehle brauchen ein arm64-Handy (Armv8.2, Dot-Product) mit mindestens 10 GB RAM (Handys mit 12 GB), einen einmaligen Download von rund 2,6 GB über WLAN und rund 5,7 GB frei; danach laufen sie offline, und alles andere läuft ab Android 7.
 
 Dateien schützen
 • Tresor: mit AES-256-GCM verschlüsselt, geöffnet mit deiner Bildschirmsperre
@@ -53,7 +52,7 @@ Für Profis
 • Root- und Shizuku-Zugriff, Linux-Rechte, symbolische Links und SELinux-Kontext
 
 Auf echten Geräten getestet
-Vor jedem Release: 2.610 automatische Tests und 106 Testskripte auf Handys und Tablets.
+Vor jedem Release: 3.000+ automatische Tests und 100+ Testskripte auf Handys und Tablets.
 
 Deine Daten
 Dateien bleiben auf dem Gerät, außer Fernseher, dein Server oder der FTP-Server. Ins Netz nur auf deine Anforderung: auch Computersuche, KI-Modell, Stimmmodell und Adresssuche.
