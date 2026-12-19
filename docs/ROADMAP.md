@@ -237,6 +237,8 @@ Issues:
 
 ## Änderungen seit v1\.1\.5
 
+- [\#444 Trash keeps every restore record; empty removes orphans; FTP stop; stable test counts](https://github.com/BEKO2210/ordo/pull/444)
+- [\#454 Ordo 1\.1\.7: data safety, undo, crash reports, security hardening](https://github.com/BEKO2210/ordo/pull/454)
 - [\#442 Ordo 1\.1\.6](https://github.com/BEKO2210/ordo/pull/442)
 - [\#443 docs: what's new 1\.1\.5](https://github.com/BEKO2210/ordo/pull/443)
 
