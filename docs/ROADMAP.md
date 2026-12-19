@@ -270,3 +270,4 @@ Issues:
 - [\#450 Privacy\-friendly crash reports without a tracker library](https://github.com/BEKO2210/ordo/issues/450) · offen
 - [\#451 Android 17/18 readiness: implicit URI grants, local network permission, background starts, 16 KB RELRO](https://github.com/BEKO2210/ordo/issues/451) · offen
 - [\#452 Undo snackbar after delete/move \(backed by the trash\)](https://github.com/BEKO2210/ordo/issues/452) · offen
+- [\#453 Backup: vault files are less protected in a backup than on the device](https://github.com/BEKO2210/ordo/issues/453) · offen
