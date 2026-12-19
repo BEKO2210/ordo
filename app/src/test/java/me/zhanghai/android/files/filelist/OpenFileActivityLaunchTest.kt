@@ -151,6 +151,24 @@ class OpenFileActivityLaunchTest {
     }
 
     @Test
+    fun aTypeWithoutAnOrdoViewerGoesToAnotherAppOnlyForOrdo() {
+        val file = shared("Download/report.docx")
+
+        // Another app registered for .docx would get a read grant to any file a caller names.
+        openAndWait(file)
+        assertNull(started())
+        assertTrue(unavailableToastShown())
+        assertTrue(activity.isFinishing)
+
+        openAndWait(file, own = true)
+        val intent = started()!!
+        assertNull(intent.component)
+        assertEquals(Intent.ACTION_VIEW, intent.action)
+        assertEquals(Paths.get(file.canonicalPath).fileProviderUri, intent.data)
+        assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+    }
+
+    @Test
     fun aFileOutsideSharedStorageIsRefusedWithAMessage() {
         val outside = File.createTempFile("private", ".txt").apply { deleteOnExit() }
 

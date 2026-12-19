@@ -18,6 +18,7 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.time.Duration
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
@@ -49,6 +50,8 @@ class PdfViewerScreenTest {
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         document = temp.newFile("Rechnung.pdf")
         Robolectric.setupContentProvider(DocumentProvider::class.java, AUTHORITY)
+        Robolectric.setupContentProvider(DocumentProvider::class.java, ownAuthority())
+        opens = 0
     }
 
     @After
@@ -65,8 +68,12 @@ class PdfViewerScreenTest {
         }
     }
 
-    private fun launch(data: Uri?): PdfViewerActivity {
+    // Another app hands over its document with a read grant, as a share or "open with" does.
+    private fun launch(data: Uri?, flags: Int = Intent.FLAG_GRANT_READ_URI_PERMISSION, own: Boolean = false):
+        PdfViewerActivity {
         val intent = Intent(RuntimeEnvironment.getApplication(), PdfViewerActivity::class.java).setData(data)
+            .addFlags(flags)
+        if (own) FileListOrigin.stamp(intent)
         return Robolectric.buildActivity(PdfViewerActivity::class.java, intent).setup().also { controllers += it }.get()
     }
 
@@ -83,6 +90,39 @@ class PdfViewerScreenTest {
     fun aDocumentThatCannotBeOpenedShowsTheError() {
         val activity = launch(Uri.parse("content://$AUTHORITY/missing.pdf"))
         waitFor("the error") { activity.showsError() }
+    }
+
+    @Test
+    fun anotherAppsGrantedDocumentIsOpened() {
+        launch(Uri.parse("content://$AUTHORITY/${document.name}"))
+        waitFor("the open") { opens == 1 }
+    }
+
+    @Test
+    fun anotherAppCannotPointTheViewerAtOrdosOwnProviderOrWithoutAGrant() {
+        for (activity in listOf(
+            launch(Uri.parse("content://${ownAuthority()}/${document.name}")),
+            launch(Uri.parse("content://$AUTHORITY/${document.name}"), flags = 0),
+            launch(Uri.fromFile(document))
+        )) {
+            waitFor("the error") { activity.showsError() }
+        }
+        assertEquals(0, opens)
+    }
+
+    @Test
+    fun ordosOwnStartOpensItsOwnProvider() {
+        launch(Uri.parse("content://${ownAuthority()}/${document.name}"), flags = 0, own = true)
+        waitFor("the open") { opens == 1 }
+
+        // A forged or reused stamp counts as another app.
+        val forged = Intent(RuntimeEnvironment.getApplication(), PdfViewerActivity::class.java)
+            .setData(Uri.parse("content://${ownAuthority()}/${document.name}"))
+            .putExtra(FileListOrigin.EXTRA, "forged")
+        val activity2 = Robolectric.buildActivity(PdfViewerActivity::class.java, forged).setup()
+            .also { controllers += it }.get()
+        waitFor("the error") { activity2.showsError() }
+        assertEquals(1, opens)
     }
 
     @Test
@@ -105,6 +145,7 @@ class PdfViewerScreenTest {
         ): Cursor = MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME)).apply { addRow(arrayOf(uri.lastPathSegment)) }
 
         override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+            opens++
             if (uri.lastPathSegment != document.name) throw FileNotFoundException(uri.toString())
             return ParcelFileDescriptor.open(document, ParcelFileDescriptor.MODE_READ_ONLY)
         }
@@ -118,5 +159,9 @@ class PdfViewerScreenTest {
     companion object {
         private const val AUTHORITY = "test.documents"
         lateinit var document: File
+        @Volatile var opens = 0
+
+        /** Starts with Ordo's package name, as Ordo's own providers do. */
+        private fun ownAuthority() = RuntimeEnvironment.getApplication().packageName + ".test"
     }
 }

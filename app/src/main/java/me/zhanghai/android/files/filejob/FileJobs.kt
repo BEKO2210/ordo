@@ -85,6 +85,7 @@ import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
 import me.zhanghai.android.files.player.isPlayableAudio
@@ -1856,6 +1857,7 @@ class OpenFileJob(
                         VideoPlayerActivity.putExtras(this, listOf(file), 0)
                     } else if (!withChooser && mimeType.value == "application/pdf") {
                         setClass(service, PdfViewerActivity::class.java)
+                        FileListOrigin.stamp(this)
                     } else if (!withChooser && mimeType.isTextEditorType()) {
                         setClass(service, TextEditorInternalActivity::class.java)
                     }
