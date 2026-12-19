@@ -64,6 +64,7 @@ import com.leinardi.android.speeddial.SpeedDialView
 import eightbitlab.com.blurview.BlurView
 import java.io.IOException
 import java8.nio.file.Files
+import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java.net.URI
@@ -964,6 +965,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun onFileListChanged(stateful: Stateful<List<FileItem>>) {
+        // Android removes an emptied folder in its own trash (and other apps remove folders too): go up instead
+        // of showing the raw exception.
+        if (isVanishedFolder((stateful as? Failure)?.throwable, viewModel.currentPath.toString()) &&
+            viewModel.navigateUp()) {
+            return
+        }
         val files = stateful.value
         val isSearching = viewModel.searchState.isSearching
         // A directory pick opened for one archive keeps that name. The count, and the
@@ -2460,3 +2467,7 @@ internal fun shouldFinishLostShow(
     showToken: String?,
     requestFound: Boolean
 ): Boolean = restored && action == null && !showToken.isNullOrEmpty() && !requestFound
+
+/** The open folder itself is gone (not a file inside it). */
+internal fun isVanishedFolder(throwable: Throwable?, currentPath: String): Boolean =
+    throwable is NoSuchFileException && throwable.file == currentPath

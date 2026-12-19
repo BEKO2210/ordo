@@ -1,7 +1,7 @@
-Ordo 1.1.4 – neu:
-• Fotos: Foto nach oben wischen zeigt die Details (Datum, Größe, Auflösung, Kamera, Ort) – und den Namen änderst du direkt dort
-• Große Bilder brauchen beim Öffnen weniger Speicher
+Ordo 1.1.5 – neu:
+• Android 17: Fotos, die du in anderen Apps gelöscht hast (Android-Papierkorb), löschst du jetzt ohne Fehlermeldung endgültig – und die Speicheranalyse zeigt diesen Papierkorb als eigenen Aufräum-Punkt
+• Entfernt Android einen geleerten Ordner, geht Ordo eine Ebene hoch statt einen Fehler zu zeigen
 • Weitere Korrekturen
 
 Bisher:
-1.1.3: Korrekturen für Video, KI und Bildeditor.
+1.1.4: Foto nach oben wischen zeigt die Details, Umbenennen direkt dort.
