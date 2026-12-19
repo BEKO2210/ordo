@@ -215,4 +215,6 @@
     <bool name="pref_visible_wallpaper_colors">false</bool>
     <string name="pref_key_folder_color">key_folder_color</string>
     <string name="pref_default_value_folder_color">theme</string>
+    <string name="pref_key_offer_crash_reports">key_offer_crash_reports</string>
+    <bool name="pref_default_value_offer_crash_reports">true</bool>
 </resources>

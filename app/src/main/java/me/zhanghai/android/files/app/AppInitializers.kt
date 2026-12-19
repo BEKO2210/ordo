@@ -16,6 +16,7 @@ import jcifs.context.SingletonContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.coil.initializeCoil
 import me.zhanghai.android.files.compat.PreferenceManagerCompat
+import me.zhanghai.android.files.crash.CrashReports
 import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
@@ -41,6 +42,7 @@ import me.zhanghai.android.files.provider.smb.client.Client as SmbClient
 import me.zhanghai.android.files.provider.webdav.client.Client as WebDavClient
 
 val appInitializers = listOf(
+    ::installCrashReports,
     ::preloadStartPreferences,
     ::disableHiddenApiChecks,
     ::initializeWebViewDebugging,
@@ -73,6 +75,10 @@ private fun preloadStartPreferences() {
         // The platform's MIME table is read from disk on its first use, often a file list on the main thread.
         MimeTypeMap.getSingleton().getMimeTypeFromExtension("txt")
     }, "PreloadPreferences").start()
+}
+
+private fun installCrashReports() {
+    CrashReports.install(application)
 }
 
 private fun disableHiddenApiChecks() {

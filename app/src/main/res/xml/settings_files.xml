@@ -68,4 +68,12 @@
         android:icon="@drawable/cloud_icon_white_24dp"
         android:title="@string/settings_read_remote_files_for_thumbnail_title"
         android:defaultValue="@bool/pref_default_value_read_remote_files_for_thumbnail" />
+
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_offer_crash_reports"
+        android:icon="@drawable/error_icon_white_24dp"
+        android:title="@string/settings_offer_crash_reports_title"
+        android:summary="@string/settings_offer_crash_reports_summary"
+        android:defaultValue="@bool/pref_default_value_offer_crash_reports"
+        app:singleLineTitle="false" />
 </PreferenceScreen>

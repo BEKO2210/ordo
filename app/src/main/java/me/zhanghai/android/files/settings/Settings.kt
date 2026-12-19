@@ -44,6 +44,12 @@ object Settings {
             R.string.pref_key_show_home_on_start, R.bool.pref_default_value_show_home_on_start
         )
 
+    // Whether Ordo asks on the next start to email a crash report (crash/CrashReports.kt).
+    val OFFER_CRASH_REPORTS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_offer_crash_reports, R.bool.pref_default_value_offer_crash_reports
+        )
+
     val FILE_LIST_PERSISTENT_DRAWER_OPEN: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
             R.string.pref_key_file_list_persistent_drawer_open,

@@ -238,4 +238,13 @@
     <string name="launcher_navigation_summary">側邊選單顯示哪些內建應用程式</string>
     <string name="launcher_navigation_none">無</string>
     <string name="navigation_images_subtitle">圖庫和編輯器</string>
+    <string name="settings_offer_crash_reports_title">提供當機報告</string>
+    <string name="settings_offer_crash_reports_summary">Ordo 意外關閉後，詢問一次是否以電子郵件傳送報告。未經你輕觸，不會傳送任何內容。</string>
+    <string name="crash_report_title">Ordo 意外關閉</string>
+    <string name="crash_report_message">要傳送報告嗎？報告包含應用程式版本、手機型號、Android 版本和錯誤詳細資料，不含任何檔案。你可以先檢視，再以電子郵件傳送。</string>
+    <string name="crash_report_show">顯示報告</string>
+    <string name="crash_report_send">傳送</string>
+    <string name="crash_report_not_now">以後再說</string>
+    <string name="crash_report_never">不再詢問</string>
+    <string name="crash_report_subject">Ordo 當機報告</string>
 </resources>

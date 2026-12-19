@@ -644,6 +644,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         viewModel.hidden = false
         reloadedOnStart = false
+        me.zhanghai.android.files.crash.CrashReports.offer(this)
     }
 
     private fun hasStorageAccess(): Boolean =
