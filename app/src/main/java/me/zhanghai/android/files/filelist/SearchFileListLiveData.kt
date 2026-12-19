@@ -47,9 +47,23 @@ class SearchFileListLiveData(
             value = loaded
             return@Listener
         }
+        dropMissing()
+    }
+
+    // Back from a viewer that deleted directly (not through a file job): the list checks its items on disk.
+    override fun onActive() {
+        super.onActive()
+        dropMissing()
+    }
+
+    private fun dropMissing() {
+        val loaded = loaded ?: return
         AsyncTask.THREAD_POOL_EXECUTOR.execute {
-            loaded.value?.forEach { if (!Files.exists(it.path, LinkOption.NOFOLLOW_LINKS)) gone.add(it.path) }
-            if (this.loaded === loaded) postValue(loaded)
+            var dropped = false
+            loaded.value?.forEach {
+                if (it.path !in gone && !Files.exists(it.path, LinkOption.NOFOLLOW_LINKS)) dropped = gone.add(it.path) || dropped
+            }
+            if (dropped && this.loaded === loaded) postValue(loaded)
         }
     }
 
