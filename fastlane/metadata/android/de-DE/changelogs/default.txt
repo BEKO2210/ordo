@@ -1,8 +1,8 @@
-Ordo 1.1.5 – neu:
-• Galerie: kein Absturz mehr beim Öffnen eines Fotos direkt nach dem Löschen; Suche, KI- und Analyse-Listen nehmen gelöschte Dateien sofort heraus
-• Android 17: Fotos aus dem Android-Papierkorb löschst du ohne Fehlermeldung endgültig, die Analyse zeigt ihn als eigenen Aufräum-Punkt
-• Entfernt Android einen geleerten Ordner, geht Ordo eine Ebene hoch
+Ordo 1.1.6 – neu:
+• Galerie: kein Absturz mehr beim Öffnen eines Fotos direkt nach dem Löschen
+• Suche, KI- und Analyse-Listen nehmen gelöschte Dateien sofort heraus
+• Ein Foto, das es nicht mehr gibt, sagt das in klaren Worten
 • Weitere Korrekturen
 
 Bisher:
-1.1.4: Foto nach oben wischen zeigt die Details.
+1.1.5: Den Android-17-Papierkorb löschst du ohne Fehlermeldung endgültig.
