@@ -39,6 +39,7 @@
 <!-- AUTO:new -->
 > **New in 1.1.5**
 > - Android 17: photos deleted in other apps (Android's own trash) are now deleted for good without an error, and Storage analysis shows that trash as its own cleanup item
+> - Gallery: no more crash when opening a photo right after deleting one; search, AI and analysis lists drop deleted files at once
 > - When Android removes an emptied folder, Ordo goes up one level instead of showing an error
 > - More fixes
 <!-- /AUTO:new -->

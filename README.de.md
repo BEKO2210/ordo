@@ -39,6 +39,7 @@
 <!-- AUTO:new -->
 > **Neu in 1.1.5**
 > - Android 17: Fotos, die du in anderen Apps gelöscht hast (Android-Papierkorb), löschst du jetzt ohne Fehlermeldung endgültig – und die Speicheranalyse zeigt diesen Papierkorb als eigenen Aufräum-Punkt
+> - Galerie: kein Absturz mehr beim Öffnen eines Fotos direkt nach dem Löschen; Suche, KI- und Analyse-Listen nehmen gelöschte Dateien sofort heraus
 > - Entfernt Android einen geleerten Ordner, geht Ordo eine Ebene hoch statt einen Fehler zu zeigen
 > - Weitere Korrekturen
 <!-- /AUTO:new -->
