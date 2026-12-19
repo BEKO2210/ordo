@@ -262,3 +262,8 @@ Issues:
 
 - [\#299 Launch: F\-Droid submission and awesome lists](https://github.com/BEKO2210/ordo/issues/299) · offen
 - [\#441 Trash: payload files without an info record stay in \.OrdoTrash/files](https://github.com/BEKO2210/ordo/issues/441) · offen
+- [\#445 AI commands: dangerous plans as a release gate, full file list before confirming](https://github.com/BEKO2210/ordo/issues/445) · offen
+- [\#446 Device tests for interrupted writes: full storage, lost NAS, removed SD card, killed process](https://github.com/BEKO2210/ordo/issues/446) · offen
+- [\#447 Vault \+ backup: restore on a second device, wrong password, damaged archive, cancel](https://github.com/BEKO2210/ordo/issues/447) · offen
+- [\#448 Explain AI command requirements before the download \(website first screen, store\)](https://github.com/BEKO2210/ordo/issues/448) · offen
+- [\#449 Per\-release quality report: commit, jobs run/skipped, test counts, devices, Android versions](https://github.com/BEKO2210/ordo/issues/449) · offen
