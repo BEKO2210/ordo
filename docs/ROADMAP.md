@@ -236,6 +236,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.4
 
+- [\#440 Ordo 1\.1\.5: gallery crash after delete, deleted files leave every list](https://github.com/BEKO2210/ordo/pull/440)
 - [\#439 Ordo 1\.1\.5](https://github.com/BEKO2210/ordo/pull/439)
 - [\#438 fix: Android 17's own trash \(\.trash\-storage\) is deleted permanently, and shown as its own cleanup item](https://github.com/BEKO2210/ordo/pull/438)
 - [\#437 docs\(site\): history entry for 1\.1\.4](https://github.com/BEKO2210/ordo/pull/437)
