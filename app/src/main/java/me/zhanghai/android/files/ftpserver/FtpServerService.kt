@@ -125,15 +125,11 @@ class FtpServerService : Service() {
     @WorkerThread
     private fun doStop() {
         val server = server ?: return
-        try {
-            server.stop()
-        } catch (e: Exception) {
-            // A failing stop must still leave the service stopped, not "running" with a dead server.
-            e.printStackTrace()
-        } finally {
-            this.server = null
-            postState(State.STOPPED)
-        }
+        // Fail closed: if stop() throws, the exception ends the process and with it the listening socket; reporting
+        // STOPPED here instead would leave a reachable server behind a "stopped" state.
+        server.stop()
+        this.server = null
+        postState(State.STOPPED)
     }
 
     companion object {
