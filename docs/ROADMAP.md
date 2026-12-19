@@ -237,6 +237,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.5
 
+- [\#442 Ordo 1\.1\.6](https://github.com/BEKO2210/ordo/pull/442)
 - [\#443 docs: what's new 1\.1\.5](https://github.com/BEKO2210/ordo/pull/443)
 
 ## Testabdeckung auf dem Weg zu 2.0
