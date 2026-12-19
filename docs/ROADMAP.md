@@ -267,3 +267,6 @@ Issues:
 - [\#447 Vault \+ backup: restore on a second device, wrong password, damaged archive, cancel](https://github.com/BEKO2210/ordo/issues/447) · offen
 - [\#448 Explain AI command requirements before the download \(website first screen, store\)](https://github.com/BEKO2210/ordo/issues/448) · offen
 - [\#449 Per\-release quality report: commit, jobs run/skipped, test counts, devices, Android versions](https://github.com/BEKO2210/ordo/issues/449) · offen
+- [\#450 Privacy\-friendly crash reports without a tracker library](https://github.com/BEKO2210/ordo/issues/450) · offen
+- [\#451 Android 17/18 readiness: implicit URI grants, local network permission, background starts, 16 KB RELRO](https://github.com/BEKO2210/ordo/issues/451) · offen
+- [\#452 Undo snackbar after delete/move \(backed by the trash\)](https://github.com/BEKO2210/ordo/issues/452) · offen
