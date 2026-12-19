@@ -208,7 +208,8 @@ class ImageViewerScreenTest {
         val activity = launchPictures(missing)
         waitFor("the error") { activity.page(0)?.findViewById<TextView>(R.id.errorText)?.isShown == true }
         val error = activity.page(0)!!.findViewById<TextView>(R.id.errorText).text.toString()
-        assertTrue(error, error.contains("gone.png"))
+        // A missing picture says so in plain words, not with the raw exception.
+        assertEquals(activity.getString(R.string.file_open_unavailable), error)
     }
 
     @Test
