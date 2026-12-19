@@ -154,4 +154,5 @@
     <string name="image_viewer_details_lens">Objektiv</string>
     <string name="image_viewer_details_exposure">Belichtung</string>
     <string name="image_viewer_details_show_on_map">Auf der Karte zeigen</string>
+    <string name="image_export_too_large">Das Bild ist zu groß für den Export in Originalgröße. Wähle eine kleinere Größe.</string>
 </resources>

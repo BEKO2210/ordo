@@ -95,6 +95,8 @@ import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringBuilder
+import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixFileType
@@ -2778,6 +2780,36 @@ internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
     )
 }
 
+/**
+ * Replaces a file on a network or SAF path through a part file ([ForeignCopyMove.copyReplacing]): a connection
+ * lost mid-write leaves the original. A folder that refuses new files may still hold a writable file: that one is
+ * written in place, as in [writeLocalReplacing].
+ */
+@Throws(IOException::class)
+internal fun writeForeignReplacing(file: Path, writeTo: (Path) -> Unit) {
+    var partCreated = false
+    try {
+        ForeignCopyMove.copyReplacing(file, CopyOptions(true, false, false, false, PROGRESS_INTERVAL_MILLIS, null)) {
+                part, _ ->
+            part.createFile()
+            partCreated = true
+            writeTo(part)
+            try {
+                file.getMode()?.let { part.setMode(it) }
+            } catch (e: IOException) {
+            } catch (e: UnsupportedOperationException) {
+                // Best effort, as for a local file: an SFTP script stays executable, SAF has no modes.
+            }
+        }
+    } catch (e: AccessDeniedException) {
+        if (partCreated) throw e
+        writeTo(file)
+    } catch (e: UnsupportedOperationException) {
+        if (partCreated) throw e
+        writeTo(file)
+    }
+}
+
 @Throws(IOException::class)
 private fun FileJob.write(
     file: Path,
@@ -2807,7 +2839,7 @@ private fun FileJob.write(
             } else if (file.isLinuxPath) {
                 writeLocalReplacing(file, writeTo)
             } else {
-                writeTo(file)
+                writeForeignReplacing(file, writeTo)
             }
         } catch (e: InterruptedIOException) {
             throw e
