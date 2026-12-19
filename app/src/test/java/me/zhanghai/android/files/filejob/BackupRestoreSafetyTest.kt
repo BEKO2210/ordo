@@ -46,6 +46,7 @@ import org.junit.Before
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 /**
  * Issue #447: backup restore and vault backup must not lose or overwrite user data.
@@ -92,6 +93,7 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
         unmockkStatic(Paths::class)
         unmockkStatic(Os::class)
         unmockkObject(NioUtilsCompat)
+        ShadowZipReadArchive.clearRestoreReadGates()
         BackupStatusLiveData.value = BackupStatus.Idle
         storage.listFiles()?.forEach { it.deleteRecursively() }
         clearVault()
@@ -232,7 +234,8 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
     @Test
     fun existingFileStaysByteIdenticalAndConflictUsesRestoredSuffix() {
         val existing = Random(3).nextBytes(12_345)
-        val fromBackup = Random(4).nextBytes(12_345)
+        // Restore skips same-sized files; a different size forces the " (restored)" conflict path.
+        val fromBackup = Random(4).nextBytes(12_346)
         File(storage, "Photos/pic.bin").apply {
             parentFile!!.mkdirs()
             writeBytes(existing)
@@ -255,7 +258,10 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
         )
         val job = RestoreBackupJob(source, null, 2, "done".length + big.size.toLong(), 0)
         BackupStatusLiveData.value = BackupStatus.RestoreRunning(job.id, 0, null)
-        val finishedLatch = CountDownLatch(1)
+        val releaseBlocked = CountDownLatch(1)
+        ShadowZipReadArchive.blockReadsForEntry = "Docs/late.bin"
+        ShadowZipReadArchive.enteredBlockedEntry = CountDownLatch(1)
+        ShadowZipReadArchive.releaseBlockedEntry = releaseBlocked
         val doneLatch = CountDownLatch(1)
         val thread = Thread {
             try {
@@ -265,18 +271,16 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
             }
         }
         thread.start()
-        val deadline = System.currentTimeMillis() + 15_000
-        while (System.currentTimeMillis() < deadline) {
-            val file = File(storage, "DCIM/finished.jpg")
-            if (file.isFile && file.readText() == "done") {
-                finishedLatch.countDown()
-                break
-            }
-            Thread.sleep(20)
+        try {
+            assertTrue(
+                "second entry read should start before cancel",
+                ShadowZipReadArchive.enteredBlockedEntry!!.await(5, TimeUnit.SECONDS)
+            )
+            thread.interrupt()
+            assertTrue(doneLatch.await(10, TimeUnit.SECONDS))
+        } finally {
+            releaseBlocked.countDown()
         }
-        assertTrue("first entry should finish before cancel", finishedLatch.await(1, TimeUnit.SECONDS))
-        thread.interrupt()
-        assertTrue(doneLatch.await(10, TimeUnit.SECONDS))
 
         val failed = status() as BackupStatus.RestoreFailed
         assertEquals(string(R.string.restore_error_cancelled), failed.message)
@@ -311,6 +315,7 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
             parentFile!!.mkdirs()
             writeBytes(exported)
         }
+        ShadowToast.reset()
         MoveToVaultJob(listOf(reimport.path())).runJobOk()
 
         val entry = Vault.store.entries().single()
