@@ -194,7 +194,7 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
             comments = mapOf("Docs/two.txt" to "size=99")
         )
 
-        val failed = restore(source, null, 2, first.size + 99) as BackupStatus.RestoreFailed
+        val failed = restore(source, null, 2, (first.size + 99).toLong()) as BackupStatus.RestoreFailed
 
         assertEquals(string(R.string.restore_error_corrupt_archive), failed.message)
         assertArrayEquals(first, File(storage, "DCIM/one.jpg").readBytes())
