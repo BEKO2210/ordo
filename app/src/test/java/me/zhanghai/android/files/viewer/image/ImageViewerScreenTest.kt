@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
+import androidx.lifecycle.ViewModelProvider
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.textfield.TextInputLayout
 import io.mockk.every
@@ -28,9 +29,11 @@ import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.filejob.NioTestFileSystem
-import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
+import me.zhanghai.android.files.testing.resetFileJobService
+import me.zhanghai.android.files.testing.resetSnackbarManager
+import me.zhanghai.android.files.testing.runStartedFileJobs
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
@@ -64,6 +67,7 @@ class ImageViewerScreenTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
+        resetSnackbarManager()
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         if (FileSystemProvider.installedProviders().none { it.scheme == SCHEME }) {
             FileSystemProvider.installProvider(NioTestFileSystem().provider())
@@ -72,10 +76,15 @@ class ImageViewerScreenTest {
 
     @After
     fun tearDown() {
-        controllers.forEach { runCatching { it.pause().stop().destroy() } }
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
-        unmockkObject(Trash)
-        unmockkStatic(Paths::class)
+        try {
+            controllers.forEach { runCatching { it.pause().stop().destroy() } }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+            resetFileJobService()
+        } finally {
+            resetSnackbarManager()
+            unmockkObject(Trash)
+            unmockkStatic(Paths::class)
+        }
     }
 
     private fun waitFor(what: String, condition: () -> Boolean) {
@@ -222,20 +231,25 @@ class ImageViewerScreenTest {
         }
         assertFalse(recreated.isFinishing)
         file.writeText("new occupant")
+        // The conflict name contains a space. Passing it through nio()'s raw URI.create
+        // throws before RestoreTrashJob can move the file; use the filesystem directly.
+        val fileSystem = nio(file).fileSystem
         mockkStatic(Paths::class)
-        every { Paths.get(any<String>(), *anyVararg<String>()) } answers { nio(File(firstArg<String>())) }
-        recreated.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick()
-        val service = Robolectric.buildService(FileJobService::class.java).create()
-        try {
-            waitFor("restored page") { recreated.title.toString() == "last (1).png" }
-            assertEquals(1, recreated.pager()!!.adapter!!.itemCount)
-            assertFalse(recreated.isFinishing)
-            assertEquals("new occupant", file.readText())
-            assertTrue(File(temp.root, "last (1).png").readBytes().contentEquals(PNG))
-            assertFalse(entry.file.exists())
-        } finally {
-            service.destroy()
-        }
+        every { Paths.get(any<String>(), *anyVararg<String>()) } answers { fileSystem.getPath(firstArg()) }
+        val recreatedFragment = recreated.supportFragmentManager.fragments.filterIsInstance<ImageViewerFragment>().single()
+        val model = ViewModelProvider(recreatedFragment)[ImageViewerPathsViewModel::class.java]
+        assertTrue(recreated.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick())
+        assertEquals(1, model.trashUndo.state.value!!.restoring)
+        runStartedFileJobs()
+        waitFor("restored page") { recreated.title.toString() == "last (1).png" }
+        assertEquals(1, recreated.pager()!!.adapter!!.itemCount)
+        assertFalse(recreated.isFinishing)
+        assertTrue(recreated.findViewById<View>(R.id.bottomBar).isShown)
+        assertEquals("new occupant", file.readText())
+        assertTrue(File(temp.root, "last (1).png").readBytes().contentEquals(PNG))
+        assertFalse(entry.file.exists())
+        assertFalse(entry.infoFile.exists())
+        assertFalse(model.trashUndo.state.value!!.keepsViewerOpen)
     }
 
     @Test
