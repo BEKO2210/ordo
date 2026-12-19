@@ -81,7 +81,7 @@ class ShowFileListLiveData(
             return@Listener
         }
         AsyncTask.THREAD_POOL_EXECUTOR.execute {
-            loaded.value?.forEach { if (!Files.exists(it.path, LinkOption.NOFOLLOW_LINKS)) gone += it.path }
+            loaded.value?.forEach { if (!Files.exists(it.path, LinkOption.NOFOLLOW_LINKS)) gone.add(it.path) }
             if (this.loaded === loaded) postValue(loaded)
         }
     }
