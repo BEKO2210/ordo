@@ -177,8 +177,8 @@ fun Uri.createInstallPackageIntent(): Intent =
 fun Uri.createCaptureImage(): Intent =
     Intent(MediaStore.ACTION_IMAGE_CAPTURE)
         .putExtra(MediaStore.EXTRA_OUTPUT, this)
-        .setClipData(ClipData.newUri(application.contentResolver, MediaStore.EXTRA_OUTPUT, this))
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        .apply { clipData = ClipData.newUri(application.contentResolver, MediaStore.EXTRA_OUTPUT, this@createCaptureImage) }
 
 /** Outgoing share/capture intents must grant read access explicitly (Android 17+). */
 private fun Intent.withExplicitOutgoingStreamUriGrants(): Intent =

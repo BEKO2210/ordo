@@ -25,8 +25,8 @@ object Terminal {
             .setComponent(componentName)
             .setAction(Intent.ACTION_SEND)
             .putExtra(Intent.EXTRA_STREAM, stream)
-            .setClipData(ClipData.newRawUri("", stream))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .apply { clipData = ClipData.newRawUri("", stream) }
         context.startActivitySafe(intent)
     }
 }
