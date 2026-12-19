@@ -1,8 +1,9 @@
-Ordo 1.1.6 – neu:
-• Galerie: kein Absturz mehr beim Öffnen eines Fotos direkt nach dem Löschen
-• Suche, KI- und Analyse-Listen nehmen gelöschte Dateien sofort heraus
-• Ein Foto, das es nicht mehr gibt, sagt das in klaren Worten
-• Weitere Korrekturen
+Ordo 1.1.7 – sicherer mit deinen Dateien:
+• Verschieben, Kopieren und Speichern schützen deine Daten, auch wenn die Verbindung abbricht oder ein USB-Stick gezogen wird
+• Rückgängig direkt nach dem Verschieben in den Papierkorb
+• KI-Befehle: alle betroffenen Dateien vor dem Bestätigen ansehen
+• Freiwilliger Absturzbericht, den du liest und selbst sendest
+• Sicherheits- und Stabilitätskorrekturen
 
 Bisher:
-1.1.5: Den Android-17-Papierkorb löschst du ohne Fehlermeldung endgültig.
+1.1.6: kein Galerie-Absturz mehr nach dem Löschen eines Fotos.

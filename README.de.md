@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.6"><img alt="Version 1.1.6" src="https://img.shields.io/badge/Version-1.1.6-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.7"><img alt="Version 1.1.7" src="https://img.shields.io/badge/Version-1.1.7-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,17 +37,18 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.1.6**
-> - Galerie: kein Absturz mehr beim Öffnen eines Fotos direkt nach dem Löschen
-> - Suche, KI- und Analyse-Listen nehmen gelöschte Dateien sofort heraus
-> - Ein Foto, das es nicht mehr gibt, sagt das in klaren Worten
-> - Weitere Korrekturen
+> **Neu in 1.1.7**
+> - Verschieben, Kopieren und Speichern schützen deine Daten, auch wenn die Verbindung abbricht oder ein USB-Stick gezogen wird
+> - Rückgängig direkt nach dem Verschieben in den Papierkorb
+> - KI-Befehle: alle betroffenen Dateien vor dem Bestätigen ansehen
+> - Freiwilliger Absturzbericht, den du liest und selbst sendest
+> - Sicherheits- und Stabilitätskorrekturen
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.1.6 · [Release v1.1.6](https://github.com/BEKO2210/ordo/releases/tag/v1.1.6) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.1.7 · [Release v1.1.7](https://github.com/BEKO2210/ordo/releases/tag/v1.1.7) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.

@@ -1,8 +1,9 @@
-Ordo 1.1.6 – new:
-• Gallery: no more crash when opening a photo right after deleting one
-• Search, AI and Storage analysis lists drop deleted files at once
-• A photo that is gone says so in plain words
-• More fixes
+Ordo 1.1.7 – safer with your files:
+• Moving, copying and saving keep your data safe even when a connection drops, a USB stick is pulled or the app is closed
+• Undo right after moving items to the trash
+• AI commands: see every affected file before you confirm
+• Optional crash report you read and send yourself – nothing leaves the phone without your tap
+• Security and stability fixes
 
 So far:
-1.1.5: Android 17's own trash is deleted for good without an error.
+1.1.6: no more gallery crash after deleting a photo.
