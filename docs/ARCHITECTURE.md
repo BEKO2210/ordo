@@ -164,7 +164,7 @@ CommandSheetFragment.submit
 
 `analysis/StorageAnalysis.scan` walks one volume with `java.io.File`. It does not enter `.OrdoTrash`. Unreadable directories are skipped. Progress is reported on a clock. Hidden files are kept in the scan and left out of the large-file, old-file and duplicate suggestions (`isHidden`). `systemTrashFiles` lists `.trash-storage` separately. `isJunkFolder` is the rule for offering an empty folder. It refuses the volume root, hidden folders, anything under `Android`, and the standard media folders.
 
-`AnalysisActivity` / `AnalysisFragment` / `AnalysisViewModel` show that scan. The charts are `DonutView`, `StackedBarView` and `TreemapView`; the monthly growth chart in `AnalysisChart.kt` uses MPAndroidChart.
+`AnalysisActivity` / `AnalysisFragment` / `AnalysisViewModel` show that scan. The charts are `DonutView`, `StackedBarView` and `TreemapView`; the monthly growth chart is MPAndroidChart, set up in `AnalysisDashboard.kt` (`AnalysisChart.kt` holds shared chart helpers).
 
 ## Invariants
 
