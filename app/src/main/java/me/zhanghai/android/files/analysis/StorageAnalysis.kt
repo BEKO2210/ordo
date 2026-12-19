@@ -135,6 +135,11 @@ object StorageAnalysis {
             it.path.contains("/.thumbnails/", true) && !it.path.removePrefix("$root/").startsWith("Android/", true)
         }.sortedByDescending { it.size }
 
+    /** What other apps deleted into Android's own trash ([Trash.SYSTEM_TRASH_DIRECTORY]); Android empties it itself. */
+    fun systemTrashFiles(root: String, files: List<ScannedFile>): List<ScannedFile> =
+        files.filter { it.path.startsWith("$root/${Trash.SYSTEM_TRASH_DIRECTORY}/", true) }
+            .sortedByDescending { it.size }
+
     fun largeFiles(files: List<ScannedFile>, minSize: Long = LARGE_FILE_SIZE): List<ScannedFile> =
         files.filter { !it.isHidden && it.size >= minSize }.sortedByDescending { it.size }
 

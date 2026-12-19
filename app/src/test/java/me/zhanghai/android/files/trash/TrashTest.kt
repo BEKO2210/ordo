@@ -43,6 +43,19 @@ class TrashTest {
     }
 
     @Test
+    fun isSystemTrash_onlyAndroidsTrashAtAVolumeRoot() {
+        assertTrue(Trash.isSystemTrash("/storage/emulated/0/.trash-storage"))
+        assertTrue(Trash.isSystemTrash("/storage/emulated/0/.trash-storage/DCIM/Camera/.trashed-1790000000-a.jpg"))
+        assertTrue(Trash.isSystemTrash("/storage/emulated/10/.trash-storage/Download/.trashed-1790000000-b.pdf"))
+        assertTrue(Trash.isSystemTrash("/storage/1A2B-3C4D/.trash-storage/Pictures/.trashed-1790000000-c.jpg"))
+        assertTrue(Trash.isSystemTrash("/storage/1A2B-3C4D/.Trash-Storage/x"))
+        assertFalse(Trash.isSystemTrash("/storage/emulated/0/.trash-storagex/a"))
+        assertFalse(Trash.isSystemTrash("/storage/emulated/0/DCIM/.trash-storage/a"))
+        assertFalse(Trash.isSystemTrash("/storage/emulated/0/DCIM/a.jpg"))
+        assertFalse(Trash.isSystemTrash("/data/local/tmp/.trash-storage/a"))
+    }
+
+    @Test
     fun resolveAlias_primaryStorageAliases() {
         val root = "/storage/emulated/0"
         for (alias in listOf("/sdcard", "/mnt/sdcard", "/storage/self/primary")) {

@@ -508,7 +508,8 @@ class AnalysisDashboard(
 
     private fun bindCleanup(insights: StorageInsights) {
         val colors = mapOf("duplicates" to R.color.chart_cleanup_duplicates, "apks" to R.color.chart_cleanup_apks,
-            "thumbnails" to R.color.chart_cleanup_thumbnails, "trash" to R.color.chart_cleanup_trash)
+            "thumbnails" to R.color.chart_cleanup_thumbnails, "trash" to R.color.chart_cleanup_trash,
+            StorageInsights.SYSTEM_TRASH to R.color.chart_cleanup_trash)
         // Empty folders free no space: their row counts them instead.
         val empty = StorageInsights.EMPTY_FOLDERS
         val items = insights.cleanup.filter { it.second > 0 || it.first == empty && insights.emptyFolders > 0 }
@@ -529,7 +530,11 @@ class AnalysisDashboard(
             val name = context.getString(cleanupLabel(type))
             val value = if (type == empty) context.resources.getQuantityString(R.plurals.analysis_folder_count,
                 insights.emptyFolders, insights.emptyFolders) else size(bytes)
-            val hint = if (type == "thumbnails") context.getString(R.string.analysis_cleanup_thumbnails_hint) else null
+            val hint = when (type) {
+                "thumbnails" -> context.getString(R.string.analysis_cleanup_thumbnails_hint)
+                StorageInsights.SYSTEM_TRASH -> context.getString(R.string.analysis_cleanup_system_trash_hint)
+                else -> null
+            }
             val row = analysisRow(
                 swatch(colors[type]?.let(::color)), name, value, hint = hint,
                 action = context.getString(R.string.analysis_view), reserveAction = true
@@ -587,7 +592,8 @@ class AnalysisDashboard(
             val kind = StorageInsights.folderKind(name)
             val row = meterRow(
                 if (kind == "apps") R.drawable.android_icon_white_24dp else R.drawable.directory_icon_white_24dp,
-                if (kind == "hidden") R.color.chart_system else R.color.home_analysis,
+                if (kind == "hidden" || kind == StorageInsights.SYSTEM_TRASH) R.color.chart_system
+                else R.color.home_analysis,
                 folderLabel(context, name), folder.size, own, folder.path
             ) { onOpen(AnalysisPage.Folder(folder.path)) }
             binding.folderList.addView(row)
@@ -838,6 +844,7 @@ class AnalysisDashboard(
             "apks" -> R.string.analysis_cleanup_apks
             "trash" -> R.string.analysis_cleanup_trash
             "thumbnails" -> R.string.analysis_cleanup_thumbnails
+            StorageInsights.SYSTEM_TRASH -> R.string.analysis_cleanup_system_trash
             StorageInsights.EMPTY_FOLDERS -> R.string.analysis_cleanup_empty_folders
             else -> R.string.analysis_tab_folders
         }
@@ -846,6 +853,7 @@ class AnalysisDashboard(
         fun folderLabel(context: Context, name: String): String = when (StorageInsights.folderKind(name)) {
             "apps" -> context.getString(R.string.analysis_folder_apps, name)
             "hidden" -> context.getString(R.string.analysis_folder_hidden, name)
+            StorageInsights.SYSTEM_TRASH -> context.getString(R.string.analysis_cleanup_system_trash)
             else -> name
         }
     }

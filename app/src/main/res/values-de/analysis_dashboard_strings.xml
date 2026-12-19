@@ -26,6 +26,8 @@
     <string name="analysis_cleanup_trash">Papierkorb</string>
     <string name="analysis_cleanup_thumbnails">Vorschau-Cache</string>
     <string name="analysis_cleanup_thumbnails_hint">Die Galerie erstellt sie bei Bedarf neu</string>
+    <string name="analysis_cleanup_system_trash">Android-Papierkorb</string>
+    <string name="analysis_cleanup_system_trash_hint">In anderen Apps gelöscht, Android leert ihn nach 30 Tagen</string>
     <string name="analysis_cleanup_empty_folders">Leere Ordner</string>
     <string name="analysis_view">Ansehen</string>
     <string name="analysis_suggestions_title">Vorschläge</string>

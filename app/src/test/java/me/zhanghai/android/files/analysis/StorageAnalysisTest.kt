@@ -217,6 +217,21 @@ class StorageAnalysisTest {
     }
 
     @Test
+    fun systemTrash_neverDuplicateLargeOrOld_butListedOnItsOwn() {
+        // A photo deleted in another app sits in Android's trash with the same content as the original.
+        val original = f("/r/DCIM/Camera/a.jpg", 100, 1)
+        val trashed = f("/r/.trash-storage/DCIM/Camera/.trashed-1790000000-a.jpg", 100, 5)
+        val video = f("/r/.trash-storage/Movies/.trashed-1790000000-b.mp4", 900, 1)
+        val files = listOf(original, trashed, video)
+        assertEquals(0, StorageAnalysis.duplicates(files, { "x" }, { "x" }).size)
+        assertEquals(listOf(original.path), StorageAnalysis.largeFiles(files, 1).map { it.path })
+        assertEquals(listOf(original.path), StorageAnalysis.oldFiles(files, 1000 * day).map { it.path })
+        assertEquals(listOf(video.path, trashed.path), StorageAnalysis.systemTrashFiles("/r", files).map { it.path })
+        // Only the volume's own Android trash, not a folder of that name deeper down.
+        assertEquals(0, StorageAnalysis.systemTrashFiles("/r", listOf(f("/r/Backup/.trash-storage/c", 5))).size)
+    }
+
+    @Test
     fun thumbnailFiles_cachesOnlyAndNeverAppData() {
         val files = listOf(f("/r/DCIM/.thumbnails/a.jpg", 10), f("/r/Pictures/.thumbnails/.thumbdata3", 900),
             f("/r/Movies/.Thumbnails/b.jpg", 20), f("/r/DCIM/Camera/c.jpg", 500),
