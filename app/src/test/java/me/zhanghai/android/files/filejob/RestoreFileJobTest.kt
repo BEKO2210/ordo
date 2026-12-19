@@ -217,7 +217,7 @@ class RestoreFileJobTest : FileJobTestBase() {
         mockkObject(Trash)
         every { Trash.isEnabled } returns true
         every { Trash.canTrash(any()) } returns true
-        every { Trash.moveToTrash(any()) } throws IOException("Trash is full")
+        every { Trash.moveToTrashEntry(any()) } throws IOException("Trash is full")
     }
 
     @Test
@@ -225,12 +225,14 @@ class RestoreFileJobTest : FileJobTestBase() {
         mockkObject(Trash)
         every { Trash.isEnabled } returns true
         every { Trash.canTrash(any()) } returns true
-        every { Trash.moveToTrash(any()) } answers { firstArg() }
+        every { Trash.moveToTrashEntry(any()) } answers {
+            TrashEntry("test", folder.root.path, firstArg<java8.nio.file.Path>().toString(), 1)
+        }
         val doc = file("docs/a.txt")
 
         DeleteFileJob(listOf(doc.path())).runJobOk()
 
-        verify { Trash.moveToTrash(doc.path()) }
+        verify { Trash.moveToTrashEntry(doc.path()) }
         assertTrue(doc.exists())
     }
 

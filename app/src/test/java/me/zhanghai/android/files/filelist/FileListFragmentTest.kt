@@ -21,6 +21,11 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.mockkStatic
+import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
 import java.io.File
 import java.net.URI
 import java.time.Duration
@@ -33,7 +38,12 @@ import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.resetFileJobService
+import me.zhanghai.android.files.testing.resetSnackbarManager
+import me.zhanghai.android.files.testing.runStartedFileJobs
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.Failure
@@ -104,6 +114,7 @@ class FileListFragmentTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
+        resetSnackbarManager()
         // As the app does at start: without it NightModeHelper keeps every activity of every test (3 MB each).
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         if (FileSystemProvider.installedProviders().none { it.scheme == SCHEME }) {
@@ -132,21 +143,25 @@ class FileListFragmentTest {
 
     @After
     fun tearDown() {
-        if (::controller.isInitialized) {
-            // The paste state is shared by all lists of the process.
-            runCatching { viewModel.clearPasteState() }
-            controller.pause().stop().destroy()
-            // The fades wait for their end in GlobalScope; unfinished they would hold the activity after the test.
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        try {
+            if (::controller.isInitialized) {
+                // The paste state is shared by all lists of the process.
+                runCatching { viewModel.clearPasteState() }
+                controller.pause().stop().destroy()
+                // The fades wait for their end in GlobalScope; unfinished they would hold the activity after the test.
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+            }
+        } finally {
+            try {
+                resetFileJobService()
+            } finally {
+                resetSnackbarManager()
+            }
         }
     }
 
     /** Runs the jobs the list handed to FileJobService (Robolectric does not start services), so none is left over. */
-    private fun runStartedJobs() {
-        val service = Robolectric.buildService(FileJobService::class.java).create()
-        idleMainUntil { FileJobService.runningJobCount == 0 }
-        service.destroy()
-    }
+    private fun runStartedJobs() = runStartedFileJobs()
 
     private fun nio(file: File): Path = Paths.get(URI.create("$SCHEME://${file.absolutePath}"))
 
@@ -612,6 +627,66 @@ class FileListFragmentTest {
         assertEquals(listOf(ConfirmDeleteFilesDialogFragment::class.java), childDialogs().map { it.javaClass })
         assertEquals(null, shadowOf(activity.application).nextStartedService)
         assertTrue(File(rootDir, "a.txt").exists())
+    }
+
+    @Test
+    fun confirmedTrashOffersUndoAcrossRotationAndRestoredItemsReappear() {
+        val original = file("a.txt")
+        // Resolve before mocking Paths: a nested mocked call inside every { ... } records a
+        // chained mock instead of matching the real path handed to DeleteFileJob.
+        val originalPath = nio(original)
+        val fileSystem = originalPath.fileSystem
+        launch()
+        mockkObject(Trash)
+        mockkStatic(Paths::class)
+        try {
+            every { Trash.isEnabled } returns true
+            every { Trash.canTrash(any()) } returns true
+            every { Paths.get(any<String>(), *anyVararg<String>()) } answers { fileSystem.getPath(firstArg()) }
+            val entry = TrashEntry("this-action", rootDir.path, original.path, 1)
+            every { Trash.moveToTrashEntry(originalPath) } answers {
+                entry.file.parentFile!!.mkdirs()
+                entry.infoFile.parentFile!!.mkdirs()
+                assertTrue(original.renameTo(entry.file))
+                entry.infoFile.writeText("info")
+                entry
+            }
+            fragment.deleteFiles(fileItemSetOf(adapter.getItem(0)), permanently = false)
+            runStartedJobs()
+            idleMainUntil { names().isEmpty() && viewModel.trashUndo.state.value!!.journal != null }
+            assertFalse(original.exists())
+            assertEquals("x", entry.file.readText())
+            assertEquals(original.path, viewModel.trashUndo.state.value!!.journal!!.trashed.single().original.path)
+            controller.recreate()
+            idleMainUntil {
+                activity.findViewById<TextView>(com.google.android.material.R.id.snackbar_action)?.isShown == true
+            }
+            val message = activity.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
+            assertEquals("1 item moved to trash", message.text.toString())
+            assertTrue(activity.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick())
+            assertEquals(1, viewModel.trashUndo.state.value!!.restoring)
+            runStartedJobs()
+            idleMainUntil { names() == listOf("a.txt") }
+            assertEquals("x", original.readText())
+            assertFalse(entry.file.exists())
+            assertFalse(entry.infoFile.exists())
+            assertFalse(viewModel.trashUndo.state.value!!.keepsViewerOpen)
+        } finally {
+            unmockkObject(Trash)
+            unmockkStatic(Paths::class)
+        }
+    }
+
+    @Test
+    fun confirmedPermanentDeleteDoesNotOfferUndo() {
+        val original = file("permanent.txt")
+        launch()
+        fragment.deleteFiles(fileItemSetOf(adapter.getItem(0)), permanently = true)
+        runStartedJobs()
+        idleMainUntil { names().isEmpty() }
+        assertFalse(original.exists())
+        assertEquals(null, viewModel.trashUndo.state.value!!.journal)
+        assertEquals(null, activity.findViewById<View>(com.google.android.material.R.id.snackbar_action))
     }
 
     @Test

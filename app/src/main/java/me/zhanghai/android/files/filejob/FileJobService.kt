@@ -12,12 +12,15 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.IBinder
+import android.os.Handler
+import android.os.Looper
 import androidx.annotation.MainThread
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import java8.nio.file.Path
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ai.CommandRunner
 import me.zhanghai.android.files.app.NotificationIds
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
@@ -211,14 +214,28 @@ class FileJobService : Service() {
             startJob(CreateFileJob(path, createDirectory), context)
         }
 
-        fun delete(paths: List<Path>, context: Context, permanently: Boolean = false) {
+        fun delete(
+            paths: List<Path>, context: Context, permanently: Boolean = false,
+            finished: ((CommandRunner.Journal) -> Unit)? = null
+        ) {
             val job = DeleteFileJob(paths, permanently)
+            if (finished != null) job.onFinished = {
+                val journal = job.trashJournal()
+                Handler(Looper.getMainLooper()).post { finished(journal) }
+            }
             startJob(job, context)
             PendingDeletes.start(job, paths)
         }
 
-        fun restoreFromTrash(entries: List<TrashEntry>, context: Context) {
-            startJob(RestoreTrashJob(entries), context)
+        fun restoreFromTrash(
+            entries: List<TrashEntry>, context: Context, finished: ((List<Path>) -> Unit)? = null
+        ) {
+            val job = RestoreTrashJob(entries)
+            if (finished != null) job.onFinished = {
+                val restored = job.restoredPaths.toList()
+                Handler(Looper.getMainLooper()).post { finished(restored) }
+            }
+            startJob(job, context)
         }
 
         fun moveToVault(paths: List<Path>, context: Context) {

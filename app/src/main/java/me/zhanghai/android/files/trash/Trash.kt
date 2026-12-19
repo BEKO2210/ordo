@@ -141,7 +141,7 @@ object Trash {
 
     // Writes the info file first, so a crash mid-move never leaves a trashed file without origin.
     @Throws(IOException::class)
-    private fun prepare(path: Path, now: Long = System.currentTimeMillis()): Path {
+    private fun prepare(path: Path, now: Long = System.currentTimeMillis()): TrashEntry {
         val pathString = path.toString()
         val root = rootOf(pathString)?.takeUnless { isSystemTrash(pathString) }
             ?: throw IOException("Not trashable: $pathString")
@@ -157,21 +157,26 @@ object Trash {
             // On disk before the rename: after a power cut the file must not sit in the trash without its origin.
             it.fd.sync()
         }
-        return Paths.get(File(filesDir, id).path)
+        return TrashEntry(id, root, pathString, now)
     }
 
     /** Returns where the file now lives in the trash; its file name is the entry id. */
     @Throws(IOException::class)
-    fun moveToTrash(path: Path): Path {
+    fun moveToTrash(path: Path): Path = Paths.get(moveToTrashEntry(path).file.path)
+
+    /** The exact entry created by this move, including the resolved original path. */
+    @Throws(IOException::class)
+    fun moveToTrashEntry(path: Path): TrashEntry {
         val path = realPath(path)
-        val trashPath = prepare(path)
+        val entry = prepare(path)
+        val trashPath = Paths.get(entry.file.path)
         FolderColors.duringFileOperation {
             try {
                 path.moveTo(trashPath, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
             } catch (e: IOException) {
                 // Only a move that left nothing in the trash may drop the record; otherwise the file is stranded (#441).
-                if (!File(trashPath.toString()).exists()) {
-                    File(infoDir(rootOf(path.toString())!!), trashPath.fileName.toString() + INFO_SUFFIX).delete()
+                if (!entry.file.exists()) {
+                    entry.infoFile.delete()
                 }
                 throw e
             }
@@ -182,7 +187,7 @@ object Trash {
                 e.printStackTrace()
             }
         }
-        return trashPath
+        return entry
     }
 
     /** Trashed files whose record is gone (#441): the list cannot show them, so emptying the trash removes them too. */

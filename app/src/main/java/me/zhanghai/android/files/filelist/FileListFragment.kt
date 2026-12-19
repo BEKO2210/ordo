@@ -60,6 +60,7 @@ import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import me.zhanghai.android.files.trash.bind
 import com.leinardi.android.speeddial.SpeedDialView
 import eightbitlab.com.blurview.BlurView
 import java.io.IOException
@@ -590,6 +591,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             ImageRecipeChanges.updates.collect { refresh() }
         }
         viewModel.pasteStateLiveData.observe(viewLifecycleOwner) { onPasteStateChanged(it) }
+        viewModel.trashUndo.bind(viewLifecycleOwner, binding.contentLayout)
         Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
@@ -1591,7 +1593,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     override fun deleteFiles(files: FileItemSet, permanently: Boolean) {
-        FileJobService.delete(makePathListForJob(files), requireContext(), permanently)
+        FileJobService.delete(
+            makePathListForJob(files), requireContext(), permanently, viewModel.trashUndo::offer
+        )
         viewModel.selectFiles(files, false)
     }
 

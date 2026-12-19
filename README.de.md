@@ -333,6 +333,10 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 - Papierkorb: Gelöschtes lässt sich 30 Tage lang wiederherstellen. Die Löschfrage bietet „In den Papierkorb“ und
   „Endgültig löschen“; ein Schalter in den Einstellungen blendet das endgültige Löschen aus. Lässt sich eine Datei
   nicht in den Papierkorb verschieben, kannst du sie trotzdem endgültig löschen
+- Nach dem Verschieben in den Papierkorb bietet die Dateiliste oder der Bildbetrachter **Rückgängig** in einer
+  Material-Snackbar. Wiederhergestellt werden nur die erfolgreichen Papierkorb-Einträge dieser Aktion; bei belegten
+  Namen gelten die vorhandenen Wiederherstellungsregeln. Endgültiges Löschen hat kein Undo. Ausschneiden und
+  Einfügen bietet diese Snackbar noch nicht. Siehe [Papierkorb-Undo](docs/TRASH-UNDO.md).
 - Speicheranalyse für internen Speicher, SD-Karte und USB-Stick. Während sie läuft, füllt sich ein Ring mit den
   gefundenen Dateiarten und die Zahlen zählen hoch; am Ende wird der Ring zum Diagramm der Übersicht. Die Übersicht
   zeigt deine Dateien, System und freien Platz, deine Dateien nach Art als antippbaren Ring, was sich sicher frei

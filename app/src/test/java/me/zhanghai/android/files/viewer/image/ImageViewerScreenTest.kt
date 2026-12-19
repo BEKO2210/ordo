@@ -10,8 +10,14 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
+import androidx.lifecycle.ViewModelProvider
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.textfield.TextInputLayout
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.mockkStatic
+import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
 import java.io.File
 import java.net.URI
 import java.time.Duration
@@ -23,6 +29,11 @@ import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.trash.TrashEntry
+import me.zhanghai.android.files.testing.resetFileJobService
+import me.zhanghai.android.files.testing.resetSnackbarManager
+import me.zhanghai.android.files.testing.runStartedFileJobs
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
@@ -56,6 +67,7 @@ class ImageViewerScreenTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
+        resetSnackbarManager()
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         if (FileSystemProvider.installedProviders().none { it.scheme == SCHEME }) {
             FileSystemProvider.installProvider(NioTestFileSystem().provider())
@@ -64,8 +76,15 @@ class ImageViewerScreenTest {
 
     @After
     fun tearDown() {
-        controllers.forEach { runCatching { it.pause().stop().destroy() } }
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        try {
+            controllers.forEach { runCatching { it.pause().stop().destroy() } }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+            resetFileJobService()
+        } finally {
+            resetSnackbarManager()
+            unmockkObject(Trash)
+            unmockkStatic(Paths::class)
+        }
     }
 
     private fun waitFor(what: String, condition: () -> Boolean) {
@@ -173,6 +192,80 @@ class ImageViewerScreenTest {
         latestDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         waitFor("the viewer closed") { activity.isFinishing }
         assertFalse(second.exists())
+        assertNull(activity.findViewById<View>(com.google.android.material.R.id.snackbar_action))
+    }
+
+    private fun enableTrash(file: File): TrashEntry {
+        mockkObject(Trash)
+        every { Trash.isEnabled } returns true
+        every { Trash.canTrash(any()) } returns true
+        val entry = TrashEntry("viewer-action", temp.root.path, file.path, 1)
+        every { Trash.moveToTrashEntry(nio(file)) } answers {
+            entry.file.parentFile!!.mkdirs()
+            entry.infoFile.parentFile!!.mkdirs()
+            check(file.renameTo(entry.file))
+            entry.infoFile.writeText("info")
+            entry
+        }
+        return entry
+    }
+
+    @Test
+    fun lastTrashedPictureKeepsUndoAfterRotationAndDisplaysTheRestoredConflictName() {
+        val file = picture("last.png")
+        val entry = enableTrash(file)
+        val activity = launchPictures(file)
+        val fragment = activity.supportFragmentManager.fragments.filterIsInstance<ImageViewerFragment>().single()
+        fragment.delete(nio(file), permanently = false)
+        waitFor("empty viewer with undo") {
+            activity.pager()?.adapter?.itemCount == 0 &&
+                activity.findViewById<View>(com.google.android.material.R.id.snackbar_action)?.isShown == true
+        }
+        assertFalse(activity.isFinishing)
+        assertFalse(activity.findViewById<View>(R.id.bottomBar).isShown)
+        val controller = controllers.last()
+        controller.recreate()
+        val recreated = controller.get()
+        waitFor("undo after rotation") {
+            recreated.findViewById<View>(com.google.android.material.R.id.snackbar_action)?.isShown == true
+        }
+        assertFalse(recreated.isFinishing)
+        file.writeText("new occupant")
+        // The conflict name contains a space. Passing it through nio()'s raw URI.create
+        // throws before RestoreTrashJob can move the file; use the filesystem directly.
+        val fileSystem = nio(file).fileSystem
+        mockkStatic(Paths::class)
+        every { Paths.get(any<String>(), *anyVararg<String>()) } answers { fileSystem.getPath(firstArg()) }
+        val recreatedFragment = recreated.supportFragmentManager.fragments.filterIsInstance<ImageViewerFragment>().single()
+        val model = ViewModelProvider(recreatedFragment)[ImageViewerPathsViewModel::class.java]
+        assertTrue(recreated.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick())
+        assertEquals(1, model.trashUndo.state.value!!.restoring)
+        runStartedFileJobs()
+        waitFor("restored page") { recreated.title.toString() == "last (1).png" }
+        assertEquals(1, recreated.pager()!!.adapter!!.itemCount)
+        assertFalse(recreated.isFinishing)
+        assertTrue(recreated.findViewById<View>(R.id.bottomBar).isShown)
+        assertEquals("new occupant", file.readText())
+        assertTrue(File(temp.root, "last (1).png").readBytes().contentEquals(PNG))
+        assertFalse(entry.file.exists())
+        assertFalse(entry.infoFile.exists())
+        assertFalse(model.trashUndo.state.value!!.keepsViewerOpen)
+    }
+
+    @Test
+    fun lastTrashedPictureClosesWhenTheSnackbarExpires() {
+        val file = picture("last.png")
+        val entry = enableTrash(file)
+        val activity = launchPictures(file)
+        activity.supportFragmentManager.fragments.filterIsInstance<ImageViewerFragment>().single()
+            .delete(nio(file), permanently = false)
+        waitFor("undo") {
+            activity.findViewById<View>(com.google.android.material.R.id.snackbar_action)?.isShown == true
+        }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        assertTrue(activity.isFinishing)
+        assertTrue(entry.file.exists())
+        assertFalse(file.exists())
     }
 
     @Test

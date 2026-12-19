@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import me.zhanghai.android.files.settings.FolderColors
+import me.zhanghai.android.files.ai.CommandRunner
 
 import android.app.PendingIntent
 import android.content.Intent
@@ -1171,6 +1172,11 @@ class DeleteFileJob(
     private val paths: List<Path>,
     private val permanently: Boolean = false
 ) : FileJob() {
+    private val trashed = mutableListOf<CommandRunner.Trashed>()
+
+    /** Read after the job finishes, including a partial success before cancellation. */
+    internal fun trashJournal() = CommandRunner.Journal("delete", emptyList(), trashed.toList(), 0)
+
     @Throws(IOException::class)
     override fun run() {
         val (trashPaths, permanentPaths) = if (!permanently && Trash.isEnabled) {
@@ -1206,7 +1212,8 @@ class DeleteFileJob(
     @Throws(IOException::class)
     private fun moveToTrash(path: Path, actionAllInfo: ActionAllInfo): Boolean {
         try {
-            Trash.moveToTrash(path)
+            val entry = Trash.moveToTrashEntry(path)
+            trashed += CommandRunner.Trashed(File(entry.originalPath), entry)
             return true
         } catch (e: InterruptedIOException) {
             throw e
@@ -3040,6 +3047,7 @@ private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {
 
 class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
     private val renamed = mutableListOf<Pair<String, String>>()
+    internal val restoredPaths = mutableListOf<Path>()
 
     @Throws(IOException::class)
     override fun run() {
@@ -3071,6 +3079,7 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
                     moveAtomically(Paths.get(entry.file.path), target)
                     entry.infoFile.delete()
                 }
+                restoredPaths.add(target)
                 if (target.toString() != entry.originalPath) renamed += entry.name to target.fileName.toString()
                 return
             } catch (e: InterruptedIOException) {

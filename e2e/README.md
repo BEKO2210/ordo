@@ -3,6 +3,9 @@
 Ordo is tested on real devices before every release. Every walk-through that once found a bug lives here as a
 script, so the same bug cannot come back unnoticed.
 
+The pending manual A15 regression for file-list and image-viewer trash Undo is in
+[`trash-undo-review.md`](trash-undo-review.md). It is not part of the automatic runner.
+
 ```bash
 e2e/run.sh <adb serial>            # read-only tests
 e2e/run.sh --write <adb serial>    # plus tests that create and delete their own files

@@ -23,6 +23,10 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.trash.TrashEntry
+import me.zhanghai.android.files.trash.TrashUndo
+import me.zhanghai.android.files.ai.CommandRunner
+import java.io.File
 
 /**
  * The open image list. A rotation destroys the view before a delete on that view can update it;
@@ -31,6 +35,9 @@ import me.zhanghai.android.files.trash.Trash
 class ImageViewerPathsViewModel : ViewModel() {
     private val _paths = MutableStateFlow<List<Path>?>(null)
     val paths: StateFlow<List<Path>?> = _paths
+    val trashUndo = TrashUndo { restored ->
+        _paths.value = (_paths.value.orEmpty() + restored).distinct()
+    }
 
     /** [trashMove]: the move to the trash failed, so the permanent delete is still open as the way out. */
     class DeleteError(val path: Path, val message: String, val trashMove: Boolean)
@@ -51,13 +58,14 @@ class ImageViewerPathsViewModel : ViewModel() {
     fun delete(path: Path, permanently: Boolean) {
         viewModelScope.launch {
             var trashMove = false
+            var trashed: TrashEntry? = null
             try {
                 // NonCancellable: a rotation used to cancel withContext after the file was already
                 // gone, and the list update never ran.
                 withContext(NonCancellable + Dispatchers.IO) {
                     trashMove = !permanently && Trash.isEnabled && Trash.canTrash(path)
                     if (trashMove) {
-                        Trash.moveToTrash(path)
+                        trashed = Trash.moveToTrashEntry(path)
                     } else {
                         path.delete()
                     }
@@ -70,6 +78,11 @@ class ImageViewerPathsViewModel : ViewModel() {
                 return@launch
             }
             withContext(NonCancellable) {
+                trashed?.let { entry ->
+                    trashUndo.offer(CommandRunner.Journal(
+                        "delete", emptyList(), listOf(CommandRunner.Trashed(File(entry.originalPath), entry)), 0
+                    ))
+                }
                 _paths.value = _paths.value?.filter { it != path }
             }
         }
