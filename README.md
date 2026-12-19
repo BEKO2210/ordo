@@ -341,6 +341,9 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 - Trash: deleted files can be restored for 30 days. The delete question offers “Move to trash” and “Delete
   permanently”; a switch in the settings hides the permanent choice. If a file can’t be moved to the trash, you
   can still delete it permanently
+- Deleting to trash from the file list or image viewer offers **Undo** in a Material Snackbar. It restores only
+  that action's successful trash entries, using the existing restore rules when a name is occupied. Permanent
+  deletion has no Undo. Cut-and-paste moves do not yet offer this Snackbar. See [trash Undo](docs/TRASH-UNDO.md).
 - Storage analysis for internal storage, SD cards and USB drives. While it scans, a ring fills with the file types
   it finds and the numbers count up; at the end the ring becomes the chart of the overview. The overview shows your
   files, system and free space, your files by type as a ring you can tap, what is safe to free, suggestions you can

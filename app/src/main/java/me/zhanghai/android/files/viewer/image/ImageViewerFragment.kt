@@ -80,6 +80,7 @@ import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.viewer.trashFailedDialog
+import me.zhanghai.android.files.trash.bind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -154,7 +155,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
 
-        if (paths.isEmpty()) {
+        if (paths.isEmpty() && !pathsModel.trashUndo.state.value!!.keepsViewerOpen) {
             // TODO: Show a toast.
             finish()
             return
@@ -242,6 +243,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             }
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
+                    if (position !in paths.indices) return
                     updateTitle()
                     updateBottomBar()
                     setDisplayedImageHasGainmap(this@ImageViewerFragment.adapter.hasGainmap(paths[position]))
@@ -250,6 +252,10 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             })
         }
         loadCurrentRecipe()
+        pathsModel.trashUndo.bind(viewLifecycleOwner, binding.root) {
+            val updated = pathsModel.paths.value.orEmpty()
+            if (updated != paths || updated.isEmpty()) onPathsChanged(updated)
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             pathsModel.paths.filterNotNull().collect { updated ->
                 if (updated == paths) return@collect
@@ -377,6 +383,10 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
 
     override fun onPrepareOptionsMenu(menu: Menu) {
         super.onPrepareOptionsMenu(menu)
+        if (::paths.isInitialized && paths.isEmpty()) {
+            menu.clear()
+            return
+        }
         menu.findItem(R.id.action_edit_image)?.isVisible = ::paths.isInitialized && paths.isNotEmpty()
             && currentPath.isLinuxPath && !currentPath.isArchivePath
         menu.findItem(R.id.action_copy_image_settings)?.isVisible = currentRecipe != null
@@ -522,7 +532,19 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         paths = updated.toMutableList()
         if (!::adapter.isInitialized || view == null) return
         if (paths.isEmpty()) {
-            finish()
+            if (!pathsModel.trashUndo.state.value!!.keepsViewerOpen) {
+                finish()
+                return
+            }
+            recipeLoadJob?.cancel()
+            currentRecipe = null
+            detailsSheet?.dismissAllowingStateLoss()
+            adapter.replace(paths)
+            binding.bottomBar.isVisible = false
+            requireActivity().title = resources.getQuantityString(R.plurals.trash_undo_message, 1, 1)
+            binding.toolbar.subtitle = null
+            requireActivity().invalidateOptionsMenu()
+            setDisplayedImageHasGainmap(false)
             return
         }
         adapter.replace(paths)
@@ -582,6 +604,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     }
 
     private fun updateTitle() {
+        if (paths.isEmpty()) return
         val path = currentPath
         requireActivity().title = path.fileName.toString()
         val size = paths.size
@@ -613,7 +636,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                 showToast(e.message ?: getString(R.string.image_editor_error))
                 null
             }
-            if (path == currentPath) {
+            if (path == paths.getOrNull(binding.viewPager.currentItem)) {
                 currentRecipe = recipe
                 requireActivity().invalidateOptionsMenu()
             }

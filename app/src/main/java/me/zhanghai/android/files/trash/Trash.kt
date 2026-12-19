@@ -141,7 +141,7 @@ object Trash {
 
     // Writes the info file first, so a crash mid-move never leaves a trashed file without origin.
     @Throws(IOException::class)
-    private fun prepare(path: Path, now: Long = System.currentTimeMillis()): Path {
+    private fun prepare(path: Path, now: Long = System.currentTimeMillis()): TrashEntry {
         val pathString = path.toString()
         val root = rootOf(pathString)?.takeUnless { isSystemTrash(pathString) }
             ?: throw IOException("Not trashable: $pathString")
@@ -157,23 +157,27 @@ object Trash {
             // On disk before the rename: after a power cut the file must not sit in the trash without its origin.
             it.fd.sync()
         }
-        return Paths.get(File(filesDir, id).path)
+        return TrashEntry(id, root, pathString, now)
     }
 
     /** Returns where the file now lives in the trash; its file name is the entry id. */
     @Throws(IOException::class)
-    fun moveToTrash(path: Path): Path {
+    fun moveToTrash(path: Path): Path = Paths.get(moveToTrashEntry(path).file.path)
+
+    /** The exact entry created by this move, including the resolved original path. */
+    @Throws(IOException::class)
+    fun moveToTrashEntry(path: Path): TrashEntry {
         val path = realPath(path)
-        val trashPath = prepare(path)
+        val entry = prepare(path)
+        val trashPath = Paths.get(entry.file.path)
         try {
             FolderColors.duringFileOperation {
                 path.moveTo(trashPath, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
                 FolderColors.move(path, trashPath)
             }
-            return trashPath
+            return entry
         } catch (e: IOException) {
-            File(infoDir(rootOf(path.toString())!!), trashPath.fileName.toString() + INFO_SUFFIX)
-                .delete()
+            entry.infoFile.delete()
             throw e
         }
     }

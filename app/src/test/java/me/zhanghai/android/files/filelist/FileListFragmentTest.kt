@@ -21,6 +21,11 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.mockkStatic
+import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
 import java.io.File
 import java.net.URI
 import java.time.Duration
@@ -33,6 +38,8 @@ import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -612,6 +619,56 @@ class FileListFragmentTest {
         assertEquals(listOf(ConfirmDeleteFilesDialogFragment::class.java), childDialogs().map { it.javaClass })
         assertEquals(null, shadowOf(activity.application).nextStartedService)
         assertTrue(File(rootDir, "a.txt").exists())
+    }
+
+    @Test
+    fun confirmedTrashOffersUndoAcrossRotationAndRestoredItemsReappear() {
+        val original = file("a.txt")
+        launch()
+        mockkObject(Trash)
+        mockkStatic(Paths::class)
+        try {
+            every { Trash.isEnabled } returns true
+            every { Trash.canTrash(any()) } returns true
+            every { Paths.get(any<String>(), *anyVararg<String>()) } answers { nio(File(firstArg<String>())) }
+            val entry = TrashEntry("this-action", rootDir.path, original.path, 1)
+            every { Trash.moveToTrashEntry(nio(original)) } answers {
+                entry.file.parentFile!!.mkdirs()
+                entry.infoFile.parentFile!!.mkdirs()
+                assertTrue(original.renameTo(entry.file))
+                entry.infoFile.writeText("info")
+                entry
+            }
+            fragment.deleteFiles(fileItemSetOf(adapter.getItem(0)), permanently = false)
+            runStartedJobs()
+            idleMainUntil { names().isEmpty() && viewModel.trashUndo.state.value!!.journal != null }
+            controller.recreate()
+            idleMainUntil {
+                activity.findViewById<TextView>(com.google.android.material.R.id.snackbar_action)?.isShown == true
+            }
+            val message = activity.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
+            assertEquals("1 item moved to trash", message.text.toString())
+            activity.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick()
+            runStartedJobs()
+            idleMainUntil { names() == listOf("a.txt") }
+            assertTrue(original.exists())
+            assertFalse(entry.file.exists())
+        } finally {
+            unmockkObject(Trash)
+            unmockkStatic(Paths::class)
+        }
+    }
+
+    @Test
+    fun confirmedPermanentDeleteDoesNotOfferUndo() {
+        val original = file("permanent.txt")
+        launch()
+        fragment.deleteFiles(fileItemSetOf(adapter.getItem(0)), permanently = true)
+        runStartedJobs()
+        idleMainUntil { names().isEmpty() }
+        assertFalse(original.exists())
+        assertEquals(null, viewModel.trashUndo.state.value!!.journal)
+        assertEquals(null, activity.findViewById<View>(com.google.android.material.R.id.snackbar_action))
     }
 
     @Test

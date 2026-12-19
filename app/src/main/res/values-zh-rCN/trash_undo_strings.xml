@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trash_undo_action">撤销</string>
+    <plurals name="trash_undo_message">
+        <item quantity="other">已将 %1$d 个项目移至回收站</item>
+    </plurals>
+</resources>
