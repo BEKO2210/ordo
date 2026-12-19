@@ -42,6 +42,7 @@
 > - Rückgängig direkt nach dem Verschieben in den Papierkorb
 > - KI-Befehle: alle betroffenen Dateien vor dem Bestätigen ansehen
 > - Freiwilliger Absturzbericht, den du liest und selbst sendest
+> - Galerie: kein Absturz mehr nach dem Löschen eines Fotos
 > - Sicherheits- und Stabilitätskorrekturen
 <!-- /AUTO:new -->
 

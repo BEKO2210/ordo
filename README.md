@@ -42,6 +42,7 @@
 > - Undo right after moving items to the trash
 > - AI commands: see every affected file before you confirm
 > - Optional crash report you read and send yourself – nothing leaves the phone without your tap
+> - Gallery: no more crash after deleting a photo
 > - Security and stability fixes
 <!-- /AUTO:new -->
 

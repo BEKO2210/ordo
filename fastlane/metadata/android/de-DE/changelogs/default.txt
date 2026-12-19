@@ -3,7 +3,8 @@ Ordo 1.1.7 – sicherer mit deinen Dateien:
 • Rückgängig direkt nach dem Verschieben in den Papierkorb
 • KI-Befehle: alle betroffenen Dateien vor dem Bestätigen ansehen
 • Freiwilliger Absturzbericht, den du liest und selbst sendest
+• Galerie: kein Absturz mehr nach dem Löschen eines Fotos
 • Sicherheits- und Stabilitätskorrekturen
 
 Bisher:
-1.1.6: kein Galerie-Absturz mehr nach dem Löschen eines Fotos.
+1.1.5: Android-17-Papierkorb ohne Fehlermeldung leeren.
