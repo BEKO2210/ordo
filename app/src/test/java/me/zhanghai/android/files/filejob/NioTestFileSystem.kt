@@ -64,6 +64,14 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var beforeRead: (Path) -> Unit = {}
 
+    /** Called before a folder is listed, e.g. to make it unreadable. */
+    @Volatile
+    var beforeList: (Path) -> Unit = {}
+
+    /** Deletes a folder with its content, as SAF and WebDAV do. */
+    @Volatile
+    var recursiveDelete = false
+
     fun path(file: File): Path = getPath(file.absolutePath)
 
     override fun provider(): FileSystemProvider = provider
@@ -122,6 +130,7 @@ internal class NioTestFileSystem : FileSystem() {
             directory: Path,
             filter: DirectoryStream.Filter<in Path>
         ): DirectoryStream<Path> {
+            beforeList(directory)
             val names = io { NioFiles.newDirectoryStream(directory.nio).use { stream -> stream.map { it.fileName.toString() } } }
             val children = names.map { directory.resolve(it) }.filter { filter.accept(it) }
             return object : DirectoryStream<Path> {
@@ -142,7 +151,7 @@ internal class NioTestFileSystem : FileSystem() {
             ByteStringPath(io { NioFiles.readSymbolicLink(link.nio) }.toString().toByteString())
 
         override fun delete(path: Path) {
-            io { NioFiles.delete(path.nio) }
+            if (recursiveDelete) File(path.toString()).deleteRecursively() else io { NioFiles.delete(path.nio) }
         }
 
         override fun copy(source: Path, target: Path, vararg options: CopyOption) {

@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import java.io.File
+import java8.nio.file.AccessDeniedException
 import kotlin.random.Random
 import me.zhanghai.android.files.R
 import org.junit.Assert.assertArrayEquals
@@ -124,5 +125,46 @@ class MoveFileJobTest : FileJobTestBase() {
             assertArrayEquals(bytes, file.readBytes())
         }
         assertFalse(Thread.interrupted())
+    }
+
+    /** A folder that cannot be listed and is skipped must survive a volume that deletes folders with their content. */
+    private fun moveKeepsASkippedUnreadableFolder(action: FileJobErrorAction, all: Boolean) {
+        val source = dir("src")
+        file("a/b/x.txt", "x", source)
+        file("a/y.txt", "y", source)
+        val target = dir("target")
+        fs.recursiveDelete = true
+        fs.beforeList = { if (it.toString().endsWith("/src/a/b")) throw AccessDeniedException(it.toString()) }
+        val prompts = ScriptedPrompts().apply { answerErrors(action, all) }
+
+        MoveFileJob(listOf(source.path()), otherVolume.path(target)).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals("x", File(source, "a/b/x.txt").readText())
+        assertEquals("y", File(target, "src/a/y.txt").readText())
+        assertFalse(File(source, "a/y.txt").exists())
+    }
+
+    @Test
+    fun skipKeepsAnUnreadableFolder() = moveKeepsASkippedUnreadableFolder(FileJobErrorAction.NEGATIVE, false)
+
+    @Test
+    fun skipAllKeepsAnUnreadableFolder() = moveKeepsASkippedUnreadableFolder(FileJobErrorAction.NEGATIVE, true)
+
+    @Test
+    fun backKeepsAnUnreadableFolder() = moveKeepsASkippedUnreadableFolder(FileJobErrorAction.CANCELED, false)
+
+    @Test
+    fun aFileAddedToTheSourceDuringAMoveStays() {
+        val source = dir("src")
+        file("a.txt", "a", source)
+        val target = dir("target")
+        fs.recursiveDelete = true
+        fs.beforeRead = { File(source, "new.txt").takeIf { !it.exists() }?.writeText("new") }
+
+        MoveFileJob(listOf(source.path()), otherVolume.path(target)).runJobOk()
+
+        assertEquals("a", File(target, "src/a.txt").readText())
+        assertEquals("new", File(source, "new.txt").readText())
     }
 }

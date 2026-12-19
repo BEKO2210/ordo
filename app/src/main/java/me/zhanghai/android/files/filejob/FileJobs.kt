@@ -25,6 +25,7 @@ import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.util.UUID
 import java.io.IOException
@@ -1440,10 +1441,16 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
             }
 
             @Throws(IOException::class)
-            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult =
-                handleVisitFailed(
+            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
+                val result = handleVisitFailed(
                     file, exception, this, transferInfo, actionAllInfo, CopyMoveType.MOVE
                 )
+                // Skipped (not moved by a retry): its folders must stay, a recursive delete would take it along.
+                if (!Files.notExists(file, LinkOption.NOFOLLOW_LINKS)) {
+                    retainDirectoryAndParents(file, source, retainedDirectories)
+                }
+                return result
+            }
 
             @Throws(IOException::class)
             override fun postVisitDirectory(
@@ -1454,11 +1461,16 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                     throw exception
                 }
                 if (shouldDeleteMovedDirectory(directory, retainedDirectories)) {
-                    val directoryInTarget = directoryTargets.of(directory)
-                    delete(
-                        directory, null, actionAllInfo, directoryInTarget,
-                        targetCreated = directory.toString() in createdDirectories
-                    )
+                    // SAF and WebDAV delete a folder with its content: only an empty one may go.
+                    if (isEmptyDirectory(directory)) {
+                        val directoryInTarget = directoryTargets.of(directory)
+                        delete(
+                            directory, null, actionAllInfo, directoryInTarget,
+                            targetCreated = directory.toString() in createdDirectories
+                        )
+                    } else {
+                        retainDirectoryAndParents(directory, source, retainedDirectories)
+                    }
                 }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
@@ -1485,6 +1497,16 @@ private class DirectoryTargets(private val source: Path, private val target: Pat
 
 internal fun shouldDeleteMovedDirectory(directory: Path, retainedDirectories: Set<String>): Boolean =
     directory.toString() !in retainedDirectories
+
+/** False also when the folder cannot be listed: then it is kept. */
+private fun isEmptyDirectory(directory: Path): Boolean =
+    try {
+        directory.newDirectoryStream().use { !it.iterator().hasNext() }
+    } catch (e: IOException) {
+        if (e is InterruptedIOException) throw e
+        e.printStackTrace()
+        false
+    }
 
 internal fun retainDirectoryAndParents(
     directory: Path,
@@ -2766,6 +2788,12 @@ internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
     writeReplacing(
         {
             writeTo(temp)
+            // Without it f2fs may keep the rename but not the content after a power loss: a 0-byte file.
+            try {
+                FileOutputStream(temp.toFile(), true).use { it.fd.sync() }
+            } catch (e: FileNotFoundException) {
+                // Only root can open it here; its root write stays unsynced.
+            }
             try {
                 target.getMode()?.let { temp.setMode(it) }
             } catch (e: IOException) {
