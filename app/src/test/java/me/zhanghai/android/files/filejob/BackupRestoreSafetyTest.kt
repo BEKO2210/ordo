@@ -318,8 +318,10 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
         ShadowToast.reset()
         MoveToVaultJob(listOf(reimport.path())).runJobOk()
 
-        val entry = Vault.store.entries().single()
-        assertArrayEquals(bytes, Vault.store.open(entry).use { it.readBytes() })
+        // The backup leaves the original vault entry; the re-import adds a second one with the same bytes.
+        val entries = Vault.store.entries()
+        assertEquals(2, entries.size)
+        entries.forEach { assertArrayEquals(bytes, Vault.store.open(it).use { stream -> stream.readBytes() }) }
         assertFalse(reimport.exists())
     }
 
