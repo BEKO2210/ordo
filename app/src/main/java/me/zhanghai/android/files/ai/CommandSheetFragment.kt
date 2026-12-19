@@ -27,6 +27,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isInvisible
@@ -89,6 +90,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private var files: List<File> = emptyList()
     // Size and time of [files] when the preview was made: the runner skips a file that changed since.
     private var seen: Map<String, Pair<Long, Long>> = emptyMap()
+    private var filesDialog: AlertDialog? = null
     private lateinit var design: CommandDesign
     private var pendingDesignState: Bundle? = null
     private var designBound = false
@@ -266,6 +268,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     override fun onDestroyView() {
         // Do not keep the cores busy for an answer nobody will see.
         if (job?.isCompleted == false) CommandEngine.cancel()
+        filesDialog?.dismiss()
+        filesDialog = null
         super.onDestroyView()
         _binding = null
     }
@@ -801,14 +805,18 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         bindFilters(outcome)
         binding.summaryText.text = context.quantity(
             R.plurals.ai_summary, files.size, files.size,
-            files.sumOf { it.length() }.asFileSize().formatHumanReadable(context)
+            files.sumOf { seen.getValue(it.path).first }.asFileSize().formatHumanReadable(context)
         )
-        val shown = files.take(FILES_SHOWN).joinToString("\n") { it.name }
-        binding.fileListText.text = if (files.size > FILES_SHOWN) {
-            val more = files.size - FILES_SHOWN
-            shown + "\n" + context.quantity(R.plurals.ai_more_files, more, more)
-        } else {
-            shown
+        binding.fileListText.text = files.take(FILES_SHOWN).joinToString("\n") { it.name }
+        binding.showAllFilesButton.text = context.quantity(R.plurals.ai_show_all_files, files.size, files.size)
+        binding.showAllFilesButton.isVisible = files.isNotEmpty()
+        binding.showAllFilesButton.setOnClickListener {
+            filesDialog?.dismiss()
+            filesDialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                .setTitle(context.quantity(R.plurals.ai_preview_files_title, files.size, files.size))
+                .setAdapter(CommandPreviewFilesAdapter(files, seen), null)
+                .setPositiveButton(R.string.close, null)
+                .show()
         }
         val note = listOfNotNull(netNote, when {
             plan.action == "delete" -> getString(
