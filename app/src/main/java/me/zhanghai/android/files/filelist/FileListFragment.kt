@@ -692,6 +692,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (!viewModel.isStorageAccessRequested) {
             ensureNotificationPermission()
         }
+        me.zhanghai.android.files.crash.CrashReports.offer(this)
         maybeShowRateHint()
     }
 

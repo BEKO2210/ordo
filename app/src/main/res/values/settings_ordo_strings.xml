@@ -253,4 +253,13 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
     </string-array>
+    <string name="settings_offer_crash_reports_title">Offer crash reports</string>
+    <string name="settings_offer_crash_reports_summary">After Ordo closed unexpectedly, ask once whether to email a report. Nothing is sent without your tap.</string>
+    <string name="crash_report_title">Ordo was closed unexpectedly</string>
+    <string name="crash_report_message">Send a report? It contains the app version, the phone model, the Android version and the error details, but no files. You can read it first; it goes by email.</string>
+    <string name="crash_report_show">Show report</string>
+    <string name="crash_report_send">Send</string>
+    <string name="crash_report_not_now">Not now</string>
+    <string name="crash_report_never">Don\'t ask again</string>
+    <string name="crash_report_subject">Ordo crash report</string>
 </resources>
