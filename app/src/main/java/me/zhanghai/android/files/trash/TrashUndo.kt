@@ -63,7 +63,8 @@ fun TrashUndo.bind(owner: LifecycleOwner, anchor: View, onStateChanged: () -> Un
                 val count = journal.trashed.size
                 snackbar = Snackbar.make(
                     anchor, anchor.resources.getQuantityString(R.plurals.trash_undo_message, count, count),
-                    Snackbar.LENGTH_LONG
+                    // Long enough to reach the action (Material: 4-10 s for a snackbar with an action).
+                    UNDO_DURATION_MILLIS
                 ).setTextMaxLines(3).setAction(R.string.trash_undo_action) {
                     undo(journal, anchor.context)
                 }.addCallback(object : Snackbar.Callback() {
@@ -86,3 +87,5 @@ fun TrashUndo.bind(owner: LifecycleOwner, anchor: View, onStateChanged: () -> Un
         override fun onDestroy(owner: LifecycleOwner) = hide()
     })
 }
+
+private const val UNDO_DURATION_MILLIS = 6000
