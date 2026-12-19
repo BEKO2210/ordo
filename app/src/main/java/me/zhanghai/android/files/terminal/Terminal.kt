@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.terminal
 
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -19,10 +20,13 @@ object Terminal {
                 .firstOrNull { it.activityInfo.name.endsWith(".TermHere") }?.activityInfo
                 ?.let { ComponentName(it.packageName, it.name) }
                 ?: ComponentName("jackpal.androidterm", "jackpal.androidterm.TermHere")
+        val stream = termHereUri(path)
         val intent = Intent()
             .setComponent(componentName)
             .setAction(Intent.ACTION_SEND)
-            .putExtra(Intent.EXTRA_STREAM, termHereUri(path))
+            .putExtra(Intent.EXTRA_STREAM, stream)
+            .setClipData(ClipData.newRawUri("", stream))
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         context.startActivitySafe(intent)
     }
 }

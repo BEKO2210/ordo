@@ -23,6 +23,7 @@ import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -155,5 +156,7 @@ class OpenShareFileJobTest : FileJobTestBase() {
         val send = intent.getParcelableExtraSafe<Intent>(Intent.EXTRA_INTENT)!!
         assertEquals(Intent.ACTION_SEND_MULTIPLE, send.action)
         assertEquals("image/jpeg", send.type)
+        assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertNotNull(send.clipData)
     }
 }

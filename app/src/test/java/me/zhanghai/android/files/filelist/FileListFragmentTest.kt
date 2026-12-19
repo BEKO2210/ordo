@@ -658,6 +658,9 @@ class FileListFragmentTest {
             setOf(nio(File(rootDir, "a.txt")).fileProviderUri, nio(File(rootDir, "b.txt")).fileProviderUri),
             streams.toSet()
         )
+        assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertNotNull(send.clipData)
+        assertEquals(2, send.clipData!!.itemCount)
         assertTrue(selectedNames().isEmpty())
     }
 

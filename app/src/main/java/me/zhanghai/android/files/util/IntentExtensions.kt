@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.util
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -153,6 +154,7 @@ fun Collection<Uri>.createSendStreamIntent(mimeTypes: Collection<MimeType>): Int
             @Suppress("DEPRECATION")
             removeFlagsCompat(Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET)
         }
+        .withExplicitOutgoingStreamUriGrants()
 
 fun Uri.createDocumentsUiViewDirectoryIntent(): Intent =
     createViewIntent(MimeType.DIRECTORY)
@@ -175,3 +177,34 @@ fun Uri.createInstallPackageIntent(): Intent =
 fun Uri.createCaptureImage(): Intent =
     Intent(MediaStore.ACTION_IMAGE_CAPTURE)
         .putExtra(MediaStore.EXTRA_OUTPUT, this)
+        .setClipData(ClipData.newUri(application.contentResolver, MediaStore.EXTRA_OUTPUT, this))
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+
+/** Outgoing share/capture intents must grant read access explicitly (Android 17+). */
+private fun Intent.withExplicitOutgoingStreamUriGrants(): Intent =
+    apply {
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        ensureShareStreamsInClipData()
+    }
+
+private fun Intent.ensureShareStreamsInClipData() {
+    if (clipData != null) {
+        return
+    }
+    val resolver = application.contentResolver
+    @Suppress("DEPRECATION")
+    when (action) {
+        Intent.ACTION_SEND -> {
+            val stream = getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: return
+            clipData = ClipData.newUri(resolver, "", stream)
+        }
+        Intent.ACTION_SEND_MULTIPLE -> {
+            val streams = getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM) ?: return
+            if (streams.isEmpty()) {
+                return
+            }
+            clipData = ClipData.newUri(resolver, "", streams.first())
+            streams.drop(1).forEach { clipData!!.addItem(ClipData.Item(it)) }
+        }
+    }
+}

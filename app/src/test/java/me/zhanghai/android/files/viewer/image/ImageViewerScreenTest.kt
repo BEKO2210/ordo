@@ -28,6 +28,7 @@ import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -150,6 +151,8 @@ class ImageViewerScreenTest {
         val stream = send.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)!!
         assertEquals("content", stream.scheme)
         assertTrue(stream.toString(), stream.toString().contains("a.png"))
+        assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertNotNull(send.clipData)
     }
 
     @Test
