@@ -4,6 +4,11 @@ Ziel: Ein kleines Modell auf dem Gerät macht aus einem getippten oder diktierte
 (`move`, `copy`, `delete`, `organize` oder `none`). Das Modell fasst nie Dateien an. Die App prüft den Plan,
 zeigt eine Vorschau und führt erst nach Bestätigung aus.
 
+Die Vorschau zeigt bis zu fünf Dateinamen. „Alle N Dateien anzeigen“ öffnet vor der Bestätigung einen
+scrollbaren Material-Dialog mit Name, Größe aus der Vorschau und vollständigem übergeordnetem Ordner jeder
+Datei. Die Schaltfläche ist auch bei kürzeren Listen verfügbar. Die Liste verwendet wiederverwendbare Zeilen;
+„Schließen“ kehrt zur Vorschau zurück und führt nichts aus. Die Bestätigung zeigt weiterhin die Gesamtzahl.
+
 ## Aufbau
 
 - Prüfstand: `utils/command-bench/bench.py` (nur Standardbibliothek, `--selftest` prüft die Bewertung).

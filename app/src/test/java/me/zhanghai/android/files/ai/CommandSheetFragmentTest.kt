@@ -147,8 +147,15 @@ class CommandSheetFragmentTest {
         open(moveSheet())
         waitFor("the preview") { shown(R.id.previewCard) }
         assertEquals("a.pdf", text(R.id.fileListText))
+        assertTrue(shown(R.id.showAllFilesButton))
+        assertEquals(context.resources.getQuantityString(R.plurals.ai_show_all_files, 1, 1), text(R.id.showAllFilesButton))
         chips(R.id.filterChips).single().performCloseIconClick()
         waitFor("the wider preview") { text(R.id.fileListText).lines().size == 2 }
+        assertEquals(context.resources.getQuantityString(R.plurals.ai_show_all_files, 2, 2), text(R.id.showAllFilesButton))
+        click(R.id.showAllFilesButton)
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals(2, dialog.listView.adapter.count)
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
         assertFalse(shown(R.id.filterChips))
         // "Edit" goes back to the command, with the text kept.
         click(R.id.editButton)
@@ -164,12 +171,51 @@ class CommandSheetFragmentTest {
         open(CommandSheetFragment.withPlan("Sortiere Download nach Typ", CommandPlan("organize", "Download", groupBy = "type")))
         waitFor("the preview") { shown(R.id.previewCard) }
         assertEquals(context.getString(R.string.ai_action_organize), text(R.id.actionTitle))
-        assertEquals(6, text(R.id.fileListText).lines().size)
+        assertEquals(5, text(R.id.fileListText).lines().size)
         click(R.id.confirmButton)
         waitFor("the result") { snackbarText() != null }
         val folders = File(root, "Download").listFiles()!!.filter { it.isDirectory }
         assertEquals(2, folders.size)
         assertEquals(7, folders.sumOf { it.list()!!.size })
+    }
+
+    @Test
+    fun allNineFilesCanBeReviewedAndClosedWithoutConfirming() {
+        val pdfs = (1..9).map { file("Download/file$it.pdf") }
+        folder("Documents")
+        open(moveSheet())
+        waitFor("the preview") { shown(R.id.previewCard) }
+        val confirm = context.getString(R.string.ai_confirm_format, context.getString(R.string.ai_action_move), 9)
+        assertEquals(confirm, text(R.id.confirmButton))
+        assertEquals(5, text(R.id.fileListText).lines().size)
+        val button = find<TextView>(R.id.showAllFilesButton)!!
+        assertEquals(context.resources.getQuantityString(R.plurals.ai_show_all_files, 9, 9), button.text.toString())
+        assertTrue(button.isClickable)
+        assertTrue(button.minimumHeight >= 48 * context.resources.displayMetrics.density)
+
+        click(R.id.showAllFilesButton)
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val adapter = dialog.listView.adapter
+        assertEquals(9, adapter.count)
+        assertEquals(pdfs.map { it.path }, (0 until adapter.count).map { (adapter.getItem(it) as File).path })
+        assertFalse(dialog.getButton(DialogInterface.BUTTON_NEGATIVE).isVisible)
+        assertFalse(dialog.getButton(DialogInterface.BUTTON_NEUTRAL).isVisible)
+        assertEquals(context.getString(R.string.close), dialog.getButton(DialogInterface.BUTTON_POSITIVE).text.toString())
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertFalse(dialog.isShowing)
+        assertTrue(shown(R.id.previewCard))
+        assertEquals(confirm, text(R.id.confirmButton))
+        assertTrue(pdfs.all { it.exists() })
+        assertTrue(File(root, "Documents").list()!!.isEmpty())
+
+        // A dialog must not outlive the command sheet that owns its preview.
+        click(R.id.showAllFilesButton)
+        val reopened = ShadowDialog.getLatestDialog() as AlertDialog
+        sheet.dismiss()
+        waitFor("the dismissed sheet") { !sheet.isAdded }
+        assertFalse(reopened.isShowing)
     }
 
     @Test

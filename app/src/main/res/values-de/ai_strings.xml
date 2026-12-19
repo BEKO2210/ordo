@@ -36,9 +36,13 @@
         <item quantity="one">%1$d Datei · %2$s</item>
         <item quantity="other">%1$d Dateien · %2$s</item>
     </plurals>
-    <plurals name="ai_more_files">
-        <item quantity="one">und %d weitere Datei</item>
-        <item quantity="other">und %d weitere</item>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">%1$d Datei anzeigen</item>
+        <item quantity="other">Alle %1$d Dateien anzeigen</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Betroffene Datei (%1$d)</item>
+        <item quantity="other">Betroffene Dateien (%1$d)</item>
     </plurals>
     <string name="ai_note_trash">Landet im Papierkorb und lässt sich %d Tage lang wiederherstellen.</string>
     <string name="ai_note_new_folder">Der Ordner „%s“ wird neu angelegt.</string>
