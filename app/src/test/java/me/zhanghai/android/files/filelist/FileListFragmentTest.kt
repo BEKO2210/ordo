@@ -283,6 +283,20 @@ class FileListFragmentTest {
     }
 
     @Test
+    fun aFolderRemovedWhileOpenGoesUpInsteadOfShowingTheError() {
+        val gone = folder("gone")
+        launch(FileListActivity.createViewIntent(nio(gone)))
+        assertEquals(nio(gone), viewModel.currentPath)
+
+        assertTrue(gone.delete())
+        viewModel.reload()
+        idleMainUntil { viewModel.currentPath == nio(rootDir) && viewModel.fileListStateful is Success }
+
+        assertFalse(fragment.requireView().findViewById<View>(R.id.errorText).isVisible)
+        assertEquals(string(R.string.file_list_folder_gone), ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
     fun anUnreadableFolderShowsAccessDenied() {
         val locked = folder("locked")
         file("inside.txt", dir = locked)
