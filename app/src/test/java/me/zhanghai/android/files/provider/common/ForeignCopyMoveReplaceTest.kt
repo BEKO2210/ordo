@@ -110,4 +110,42 @@ class ForeignCopyMoveReplaceTest {
         }
         assertFalse(targetFile.exists())
     }
+
+    @Test(timeout = 10_000)
+    fun aFailedNewFileCopyLeavesNothingUnderTheRealNameEvenWhenDeleteFails() {
+        val sourceFile = folder.newFile("source.txt").apply { writeText("new") }
+        val targetFile = File(folder.root, "target.txt")
+        val targetFileSystem = JvmTestFileSystems.newFileSystem()
+        targetFileSystem.testProvider.failCloseAfterWrite = true
+        targetFileSystem.testProvider.failDelete = true
+        assertThrows(IOException::class.java) {
+            ForeignCopyMove.copy(path(sourceFile), targetFileSystem.getPath(targetFile.absolutePath))
+        }
+        assertFalse(targetFile.exists())
+    }
+
+    @Test(timeout = 10_000)
+    fun aMoveKeepsTheSourceWhenTheTargetCannotBeSynced() {
+        val sourceFile = folder.newFile("source.txt").apply { writeText("new") }
+        val targetFile = File(folder.root, "target.txt")
+        val targetFileSystem = JvmTestFileSystems.newFileSystem()
+        targetFileSystem.testProvider.failSync = true
+        assertThrows(IOException::class.java) {
+            ForeignCopyMove.move(path(sourceFile), targetFileSystem.getPath(targetFile.absolutePath))
+        }
+        assertEquals("new", sourceFile.readText())
+        assertFalse(targetFile.exists())
+        assertEquals(emptyList<String>(), leftovers())
+    }
+
+    @Test(timeout = 10_000)
+    fun aCopyDoesNotWaitForSync() {
+        val sourceFile = folder.newFile("source.txt").apply { writeText("new") }
+        val targetFile = File(folder.root, "target.txt")
+        val targetFileSystem = JvmTestFileSystems.newFileSystem()
+        targetFileSystem.testProvider.failSync = true
+        ForeignCopyMove.copy(path(sourceFile), targetFileSystem.getPath(targetFile.absolutePath))
+        assertEquals("new", targetFile.readText())
+        assertEquals(emptyList<String>(), leftovers())
+    }
 }

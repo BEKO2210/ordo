@@ -103,16 +103,17 @@ class ForeignCopyMoveTest {
     }
 
     @Test
-    fun newFileCopyDoesNotMoveOverAParallelTarget() {
-        val copy = File("src/main/java/me/zhanghai/android/files/provider/common/ForeignCopyMove.kt")
+    fun newFileCopyWritesAPartFileAndMovesItWithoutReplacing() {
+        val source = File("src/main/java/me/zhanghai/android/files/provider/common/ForeignCopyMove.kt")
             .readText()
+        val copy = source
             .substringAfter("private fun copyRegularFileToPart")
             .substringBefore("private const val NAME_MAX")
-        assertTrue(copy.contains("!copyOptions.replaceExisting -> target"))
+        assertFalse(copy.contains("!copyOptions.replaceExisting -> target"))
         assertTrue(copy.contains("CREATE_NEW"))
-        assertFalse(copy.contains("replaceWithPart(dest, target, copyOptions.replaceExisting)"))
-        assertTrue(copy.contains("if (copyOptions.replaceExisting)"))
-        assertTrue(copy.contains("replaceWithPart(dest, target, true)"))
+        assertTrue(copy.contains("replaceWithPart(dest, target, copyOptions.replaceExisting)"))
+        val withoutReplace = source.substringAfter("private fun replaceWithPart").substringBefore("var backup")
+        assertTrue(withoutReplace.contains("moveWithoutReplace(temp, target)"))
     }
 
     @Test
