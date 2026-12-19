@@ -163,6 +163,23 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
             result.files, insights, result.emptyFolders)
     }
 
+    /** The folder of the file or folder last opened from a page; deletes made there come back as missing files. */
+    var openedFolder: String? = null
+
+    // Back from the viewer or the file list: files deleted there leave every list, like a delete made here.
+    fun dropMissingInOpened() {
+        val folder = openedFolder ?: return
+        openedFolder = null
+        val done = _state.value as? AnalysisState.Done ?: return
+        viewModelScope.launch {
+            val missing = withContext(Dispatchers.IO) {
+                done.result.files.filter { it.path.startsWith("$folder/") && !File(it.path).exists() }
+                    .mapTo(HashSet()) { it.path }
+            }
+            if (missing.isNotEmpty()) removeDeleted(missing)
+        }
+    }
+
     private var removeJob: Job? = null
 
     // Deleted files leave every list at once, so sizes and duplicate groups stay correct.

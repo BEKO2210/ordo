@@ -48,6 +48,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.coil.RecipeThumbnailTransformation
 import me.zhanghai.android.files.coil.recipeThumbnailCacheKey
@@ -313,15 +314,22 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             position -= start
         }
         val uri = Uri.parse(image.uri)
+        // Our own viewer reads the path extras; a grant flag made Android 17 throw when the media row was gone
+        // (just deleted or trashed elsewhere) and crashed the gallery.
         val intent = Intent(Intent.ACTION_VIEW, uri, requireContext(), ImageViewerActivity::class.java)
             .setDataAndType(uri, image.mimeType)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         ImageViewerActivity.putExtras(
             intent,
             window.map { image -> image.filePath?.let { Paths.get(it) } ?: Paths.get(URI.create(image.uri)) },
             position
         )
-        startActivity(intent)
+        try {
+            startActivity(intent)
+        } catch (e: SecurityException) {
+            e.printStackTrace()
+            showToast(R.string.file_open_unavailable)
+            viewModel.reload()
+        }
     }
 
     private fun onImageClick(image: GalleryImage) {

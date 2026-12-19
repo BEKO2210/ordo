@@ -371,6 +371,11 @@ class AnalysisFragment : Fragment() {
     }
 
     @Deprecated("Deprecated in Java")
+    override fun onStart() {
+        super.onStart()
+        viewModel.dropMissingInOpened()
+    }
+
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.analysis, menu)
     }
@@ -393,7 +398,10 @@ class AnalysisFragment : Fragment() {
                 true
             }
             R.id.action_open_folder -> {
-                (page as? AnalysisPage.Folder)?.let { startActivity(FileListActivity.createViewIntent(Paths.get(it.path))) }
+                (page as? AnalysisPage.Folder)?.let {
+                    viewModel.openedFolder = it.path
+                    startActivity(FileListActivity.createViewIntent(Paths.get(it.path)))
+                }
                 true
             }
             R.id.action_select_all_but_newest -> {
@@ -552,6 +560,7 @@ class AnalysisFragment : Fragment() {
                 if (viewModel.selectedPaths.isNotEmpty()) {
                     toggle(file, holder)
                 } else {
+                    viewModel.openedFolder = if (isFolder) file.path else file.path.substringBeforeLast('/')
                     startActivitySafe(if (isFolder) FileListActivity.createViewIntent(Paths.get(file.path))
                     else OpenFileActivity.createOwnIntent(Paths.get(file.path), mimeType))
                 }

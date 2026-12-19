@@ -5,6 +5,11 @@
 
 package me.zhanghai.android.files.filelist
 
+import java8.nio.file.LinkOption
+import java8.nio.file.Files
+import me.zhanghai.android.files.filejob.PendingDeletes
+import me.zhanghai.android.files.filejob.filterList
+import me.zhanghai.android.files.filejob.withoutPendingDeletes
 import android.os.AsyncTask
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.FileItem
@@ -30,12 +35,51 @@ class SearchFileListLiveData(
     @Volatile
     private var generation = 0
 
+
+    // A delete from this list, or from a viewer opened from it, takes the item away at once; when the job is done the
+    // files on disk decide. The search itself is not run again for that.
+    @Volatile
+    private var loaded: Stateful<List<FileItem>>? = null
+    private val gone = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Path, Boolean>())
+    private val pendingDeletesListener = PendingDeletes.Listener { finished ->
+        val loaded = loaded ?: return@Listener
+        if (!finished) {
+            value = loaded
+            return@Listener
+        }
+        dropMissing()
+    }
+
+    // Back from a viewer that deleted directly (not through a file job): the list checks its items on disk.
+    override fun onActive() {
+        super.onActive()
+        dropMissing()
+    }
+
+    private fun dropMissing() {
+        val loaded = loaded ?: return
+        AsyncTask.THREAD_POOL_EXECUTOR.execute {
+            var dropped = false
+            loaded.value?.forEach {
+                if (it.path !in gone && !Files.exists(it.path, LinkOption.NOFOLLOW_LINKS)) dropped = gone.add(it.path) || dropped
+            }
+            if (dropped && this.loaded === loaded) postValue(loaded)
+        }
+    }
+
+    override fun setValue(value: Stateful<List<FileItem>>?) {
+        loaded = value
+        super.setValue(value?.withoutPendingDeletes { it.path }?.filterList { it.path !in gone })
+    }
+
     init {
         loadValue()
+        PendingDeletes.addListener(pendingDeletesListener)
     }
 
     fun loadValue() {
         future?.cancel(true)
+        gone.clear()
         val generation = ++this.generation
         value = Loading(emptyList())
         future = (AsyncTask.THREAD_POOL_EXECUTOR as ExecutorService).submit<Unit> {
@@ -78,6 +122,7 @@ class SearchFileListLiveData(
     override fun close() {
         ++generation
         future?.cancel(true)
+        PendingDeletes.removeListener(pendingDeletesListener)
     }
 
     companion object {
