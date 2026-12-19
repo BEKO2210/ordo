@@ -5,6 +5,3 @@ Ordo 1.1.7 – safer with your files:
 • Optional crash report you read and send yourself – nothing leaves the phone without your tap
 • Gallery: no more crash after deleting a photo
 • Security and stability fixes
-
-So far:
-1.1.5: Android 17's own trash is deleted without an error.
