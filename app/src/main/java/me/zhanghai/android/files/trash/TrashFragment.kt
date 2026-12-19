@@ -140,7 +140,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                 true
             }
             R.id.action_empty -> {
-                confirmDelete(adapter.items.map { it.entry }, R.plurals.trash_empty_message_format)
+                confirmDelete(adapter.items.map { it.entry }, R.plurals.trash_empty_message_format, withOrphans = true)
                 true
             }
             else -> @Suppress("DEPRECATION") super.onOptionsItemSelected(item)
@@ -149,11 +149,12 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
     private fun selectedEntries(): List<TrashEntry> =
         adapter.items.map { it.entry }.filter { it.id in viewModel.selectedIds }
 
-    private fun confirmDelete(entries: List<TrashEntry>, messageRes: Int) {
+    private fun confirmDelete(entries: List<TrashEntry>, messageRes: Int, withOrphans: Boolean = false) {
         if (entries.isEmpty()) {
             return
         }
-        viewModel.pendingDeletePaths = entries.flatMap { listOf(it.file.path, it.infoFile.path) }
+        viewModel.pendingDeletePaths = entries.flatMap { listOf(it.file.path, it.infoFile.path) } +
+            (if (withOrphans) Trash.orphans().map { it.path } else emptyList())
         ConfirmDeleteTrashEntriesDialogFragment.show(entries.size, messageRes, this)
     }
 
