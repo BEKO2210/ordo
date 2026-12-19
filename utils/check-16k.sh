@@ -14,21 +14,29 @@ readelf=$(ls "$sdk"/ndk/*/toolchains/llvm/prebuilt/*/bin/llvm-readelf | tail -1)
 zipalign=$(ls "$sdk"/build-tools/*/zipalign | sort -V | tail -1)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 unzip -q "$f" '*lib/arm64-v8a/*.so' -d "$tmp"
-# Page-sizes guide: RELRO compliant when there is no GNU_RELRO, its end (VirtAddr+MemSiz) is 16 KB
-# aligned, or it ends exactly at its containing LOAD segment (no writable .data/.bss after it).
+# Page-sizes guide ("Check the RELRO security flag"): compliant when there is no GNU_RELRO, its end
+# (VirtAddr+MemSiz) is 16 KB aligned, or no writable data shares the 16 KB page after it: nothing of the
+# containing LOAD segment lies past the RELRO end, and no other writable LOAD starts before the next
+# 16 KB boundary (lld pads RELRO MemSiz past its LOAD end, as in the guide's example 4).
 check_relro() {
     awk '
-        $1 == "GNU_RELRO" { rv = strtonum($3); rm = strtonum($6); has = 1 }
-        $1 == "LOAD" { n++; lv[n] = strtonum($3); lm[n] = strtonum($6) }
+        # Portable hex parsing: mawk has no strtonum.
+        function hex(s,   i, v) { s = tolower(s); sub(/^0x/, "", s); v = 0
+            for (i = 1; i <= length(s); i++) v = v * 16 + index("0123456789abcdef", substr(s, i, 1)) - 1
+            return v }
+        $1 == "GNU_RELRO" { rv = hex($3); rm = hex($6); has = 1 }
+        $1 == "LOAD" { n++; lv[n] = hex($3); lm[n] = hex($6); lw[n] = ($7 ~ /W/) }
         END {
             if (!has) exit 0
             re = rv + rm
             if (re % 16384 == 0) exit 0
+            page = re - re % 16384 + 16384
             for (i = 1; i <= n; i++) {
                 le = lv[i] + lm[i]
-                if (rv >= lv[i] && re <= le && le == re) exit 0
+                if (lv[i] <= rv && rv < le && le > re) exit 1
+                if (lw[i] && lv[i] >= re && lv[i] < page) exit 1
             }
-            exit 1
+            exit 0
         }
     '
 }
