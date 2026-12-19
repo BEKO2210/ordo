@@ -836,6 +836,7 @@
     <string name="home_category_images">Images</string>
     <string name="home_screenshots">Screenshots</string>
     <string name="gallery_today">Today</string>
+    <string name="gallery_image_gone">This photo no longer exists</string>
     <string name="gallery_yesterday">Yesterday</string>
     <string name="gallery_timeline">Timeline</string>
     <string name="gallery_albums">Albums</string>

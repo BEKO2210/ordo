@@ -680,6 +680,7 @@
     <string name="home_category_images">圖片</string>
     <string name="home_screenshots">螢幕截圖</string>
     <string name="gallery_today">今天</string>
+    <string name="gallery_image_gone">此相片已不存在</string>
     <string name="gallery_yesterday">昨天</string>
     <string name="gallery_timeline">時間軸</string>
     <string name="gallery_albums">相簿</string>
