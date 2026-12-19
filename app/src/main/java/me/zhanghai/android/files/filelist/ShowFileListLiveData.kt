@@ -5,11 +5,18 @@
 
 package me.zhanghai.android.files.filelist
 
+import java8.nio.file.LinkOption
+import java8.nio.file.Files
+import me.zhanghai.android.files.filejob.PendingDeletes
+import me.zhanghai.android.files.filejob.filterList
+import me.zhanghai.android.files.filejob.withoutPendingDeletes
 import android.content.Intent
+import android.os.AsyncTask
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import android.os.Environment
+import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ai.CommandFiles
@@ -61,12 +68,37 @@ class ShowFileListLiveData(
     private var future: Future<Unit>? = null
     private val handler = Handler(Looper.getMainLooper())
 
+
+    // A delete from this list, or from a viewer opened from it, takes the item away at once; when the job is done the
+    // files on disk decide. The search itself is not run again for that.
+    @Volatile
+    private var loaded: Stateful<List<FileItem>>? = null
+    private val gone = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Path, Boolean>())
+    private val pendingDeletesListener = PendingDeletes.Listener { finished ->
+        val loaded = loaded ?: return@Listener
+        if (!finished) {
+            value = loaded
+            return@Listener
+        }
+        AsyncTask.THREAD_POOL_EXECUTOR.execute {
+            loaded.value?.forEach { if (!Files.exists(it.path, LinkOption.NOFOLLOW_LINKS)) gone += it.path }
+            if (this.loaded === loaded) postValue(loaded)
+        }
+    }
+
+    override fun setValue(value: Stateful<List<FileItem>>?) {
+        loaded = value
+        super.setValue(value?.withoutPendingDeletes { it.path }?.filterList { it.path !in gone })
+    }
+
     init {
         loadValue()
+        PendingDeletes.addListener(pendingDeletesListener)
     }
 
     fun loadValue() {
         future?.cancel(true)
+        gone.clear()
         value = Loading(value?.value)
         future = executor.submit<Unit> {
             val result = try {
@@ -93,6 +125,7 @@ class ShowFileListLiveData(
 
     override fun close() {
         future?.cancel(true)
+        PendingDeletes.removeListener(pendingDeletesListener)
     }
 
     private companion object {

@@ -371,6 +371,11 @@ class AnalysisFragment : Fragment() {
     }
 
     @Deprecated("Deprecated in Java")
+    override fun onStart() {
+        super.onStart()
+        viewModel.dropMissingInOpened()
+    }
+
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.analysis, menu)
     }
@@ -552,6 +557,7 @@ class AnalysisFragment : Fragment() {
                 if (viewModel.selectedPaths.isNotEmpty()) {
                     toggle(file, holder)
                 } else {
+                    viewModel.openedFolder = if (isFolder) file.path else file.path.substringBeforeLast('/')
                     startActivitySafe(if (isFolder) FileListActivity.createViewIntent(Paths.get(file.path))
                     else OpenFileActivity.createOwnIntent(Paths.get(file.path), mimeType))
                 }

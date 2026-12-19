@@ -48,6 +48,7 @@ import me.zhanghai.android.files.editor.image.ImageSize
 import me.zhanghai.android.files.editor.image.LutStore
 import me.zhanghai.android.files.coil.FallbackImageFormat
 import me.zhanghai.android.files.coil.probeFallbackImageFormat
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.ImageViewerItemBinding
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeType
@@ -373,7 +374,12 @@ class ImageViewerAdapter(
 
     private fun showError(binding: ImageViewerItemBinding, throwable: Throwable) {
         binding.progress.fadeOutUnsafe()
-        binding.errorText.text = throwable.toString()
+        // A photo deleted meanwhile (swiped to after a delete elsewhere) says so in plain words.
+        binding.errorText.text = if (isMissingFile(throwable)) {
+            binding.root.context.getString(R.string.file_open_unavailable)
+        } else {
+            throwable.toString()
+        }
         binding.errorText.fadeInUnsafe(true)
         binding.image.isVisible = false
         binding.largeImage.isVisible = false
@@ -485,3 +491,9 @@ internal const val FALLBACK_IMAGE_EDGE_CAP_PX = 4096
 private const val EDITED_PREVIEW_EDGE = 2048
 // A zoom that settled a hair above the fit after a fling still counts as the fit.
 private const val FIT_SCALE_TOLERANCE = 1.01f
+
+internal fun isMissingFile(throwable: Throwable): Boolean =
+    generateSequence(throwable) { it.cause }.take(8).any {
+        it is java8.nio.file.NoSuchFileException || it is java.nio.file.NoSuchFileException ||
+            it is java.io.FileNotFoundException
+    }

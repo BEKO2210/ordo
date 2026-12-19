@@ -327,7 +327,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             startActivity(intent)
         } catch (e: SecurityException) {
             e.printStackTrace()
-            showToast(R.string.gallery_image_gone)
+            showToast(R.string.file_open_unavailable)
             viewModel.reload()
         }
     }

@@ -561,6 +561,7 @@
     <string name="save_as_error">保存时发生错误</string>
     <string name="file_list_pick_private">Ordo 的私有文件无法提供给其他应用</string>
     <string name="file_list_folder_gone">此文件夹已不存在</string>
+    <string name="file_open_unavailable">此文件已不存在</string>
     <string name="save_as_success_format">已将“%1$s”保存到“%2$s”</string>
     <string name="text_editor_title">文本编辑器</string>
     <string name="text_editor_title_format">%1$s</string>
@@ -680,7 +681,6 @@
     <string name="home_category_images">图片</string>
     <string name="home_screenshots">屏幕截图</string>
     <string name="gallery_today">今天</string>
-    <string name="gallery_image_gone">此照片已不存在</string>
     <string name="gallery_yesterday">昨天</string>
     <string name="gallery_timeline">时间线</string>
     <string name="gallery_albums">相册</string>

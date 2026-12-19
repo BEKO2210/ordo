@@ -265,6 +265,10 @@ fun Context.startActivitySafe(intent: Intent, options: Bundle? = null) {
         startActivity(intent, options)
     } catch (e: ActivityNotFoundException) {
         showToast(R.string.activity_not_found)
+    } catch (e: SecurityException) {
+        // A content URI we can no longer grant (the file was deleted or trashed) must not crash.
+        e.printStackTrace()
+        showToast(R.string.file_open_unavailable)
     }
 }
 
