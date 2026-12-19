@@ -165,17 +165,30 @@ object Trash {
     fun moveToTrash(path: Path): Path {
         val path = realPath(path)
         val trashPath = prepare(path)
-        try {
-            FolderColors.duringFileOperation {
+        FolderColors.duringFileOperation {
+            try {
                 path.moveTo(trashPath, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
-                FolderColors.move(path, trashPath)
+            } catch (e: IOException) {
+                // Only a move that left nothing in the trash may drop the record; otherwise the file is stranded (#441).
+                if (!File(trashPath.toString()).exists()) {
+                    File(infoDir(rootOf(path.toString())!!), trashPath.fileName.toString() + INFO_SUFFIX).delete()
+                }
+                throw e
             }
-            return trashPath
-        } catch (e: IOException) {
-            File(infoDir(rootOf(path.toString())!!), trashPath.fileName.toString() + INFO_SUFFIX)
-                .delete()
-            throw e
+            // The file is in the trash now: a folder colour that fails to follow must not cost its restore record.
+            try {
+                FolderColors.move(path, trashPath)
+            } catch (e: IOException) {
+                e.printStackTrace()
+            }
         }
+        return trashPath
+    }
+
+    /** Trashed files whose record is gone (#441): the list cannot show them, so emptying the trash removes them too. */
+    fun orphans(): List<File> = roots().flatMap { root ->
+        val records = infoDir(root).list()?.toHashSet() ?: emptySet<String>()
+        filesDir(root).listFiles()?.filter { it.name + INFO_SUFFIX !in records } ?: emptyList()
     }
 
     fun formatInfo(originalPath: String, deletedAt: Long): Properties =

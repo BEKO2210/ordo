@@ -9,13 +9,17 @@ import android.os.Environment
 import android.os.Looper
 import io.mockk.every
 import io.mockk.mockkObject
+import io.mockk.mockkStatic
 import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
+import me.zhanghai.android.files.provider.common.moveTo
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java8.nio.file.Paths
+import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -65,6 +69,38 @@ class TrashStorageTest {
             entry.file.writeText(content)
             entry.infoFile.outputStream().use { Trash.formatInfo(originalPath, deletedAt).store(it, null) }
         }
+
+    @Test
+    fun aRecordlessPayloadIsAnOrphanAndARecordedOneIsNot() {
+        val kept = trashFile("kept.txt", 1_000)
+        val orphan = File(kept.file.parentFile, "2000-deadbeef").apply { writeText("lost") }
+
+        assertEquals(listOf(orphan.path), Trash.orphans().map { it.path })
+    }
+
+    @Test
+    fun aFolderColourThatFailsToFollowKeepsTheRestoreRecord() {
+        val file = File(root, "photo.jpg").apply { writeText("pixels") }
+        mockkObject(FolderColors)
+        // The real move needs the native syscall library; a plain rename stands in for it here.
+        mockkStatic("me.zhanghai.android.files.provider.common.PathExtensionsKt")
+        try {
+            every { any<java8.nio.file.Path>().moveTo(any(), *anyVararg()) } answers {
+                assertTrue(File(firstArg<java8.nio.file.Path>().toString()).renameTo(File(secondArg<java8.nio.file.Path>().toString())))
+            }
+            every { FolderColors.move(any(), any()) } throws IOException("colour store busy")
+
+            val trashed = Trash.moveToTrash(Paths.get(file.path))
+
+            assertFalse(file.exists())
+            assertTrue(File(trashed.toString()).exists())
+            assertEquals(listOf("$root/photo.jpg"), Trash.entries().map { it.originalPath })
+            assertTrue(Trash.orphans().isEmpty())
+        } finally {
+            unmockkObject(FolderColors)
+            unmockkStatic("me.zhanghai.android.files.provider.common.PathExtensionsKt")
+        }
+    }
 
     @Test
     fun entriesAreListedNewestFirst() {
