@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.4"><img alt="release 1.1.4" src="https://img.shields.io/badge/release-1.1.4-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.5"><img alt="release 1.1.5" src="https://img.shields.io/badge/release-1.1.5-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,16 +37,16 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.1.4**
-> - Photos: swipe a photo up to see its details (date, size, resolution, camera, place) and rename it right there
-> - Large pictures need less memory while they open
+> **New in 1.1.5**
+> - Android 17: photos deleted in other apps (Android's own trash) are now deleted for good without an error, and Storage analysis shows that trash as its own cleanup item
+> - When Android removes an emptied folder, Ordo goes up one level instead of showing an error
 > - More fixes
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.1.4 · [release v1.1.4](https://github.com/BEKO2210/ordo/releases/tag/v1.1.4) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.1.5 · [release v1.1.5](https://github.com/BEKO2210/ordo/releases/tag/v1.1.5) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).

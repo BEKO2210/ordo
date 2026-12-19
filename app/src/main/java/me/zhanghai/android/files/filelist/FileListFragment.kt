@@ -64,6 +64,7 @@ import com.leinardi.android.speeddial.SpeedDialView
 import eightbitlab.com.blurview.BlurView
 import java.io.IOException
 import java8.nio.file.Files
+import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java.net.URI
@@ -963,7 +964,25 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateViewSortMenuItems()
     }
 
+    private var loadedPath: Path? = null
+
     private fun onFileListChanged(stateful: Stateful<List<FileItem>>) {
+        // Android removes an emptied folder in its own trash (and other apps remove folders too): a folder that
+        // was open goes up instead of showing the raw exception. A path that never existed keeps the error.
+        val currentPath = viewModel.currentPath
+        if (stateful is Success) {
+            loadedPath = currentPath
+        } else if (loadedPath == currentPath && !isVirtualList && !viewModel.searchState.isSearching &&
+            isVanishedFolder((stateful as? Failure)?.throwable, currentPath.toString())) {
+            // Opened on this folder from elsewhere: the parent becomes the place where back leaves.
+            val backStop = backStopPath
+            if (backStop == currentPath) backStopPath = currentPath.parent
+            if (viewModel.navigateUp()) {
+                showToast(R.string.file_list_folder_gone)
+                return
+            }
+            backStopPath = backStop
+        }
         val files = stateful.value
         val isSearching = viewModel.searchState.isSearching
         // A directory pick opened for one archive keeps that name. The count, and the
@@ -2460,3 +2479,7 @@ internal fun shouldFinishLostShow(
     showToken: String?,
     requestFound: Boolean
 ): Boolean = restored && action == null && !showToken.isNullOrEmpty() && !requestFound
+
+/** The open folder itself is gone (not a file inside it). */
+internal fun isVanishedFolder(throwable: Throwable?, currentPath: String): Boolean =
+    throwable is NoSuchFileException && throwable.file == currentPath
