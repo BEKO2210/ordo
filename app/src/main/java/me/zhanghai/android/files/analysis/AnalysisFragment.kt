@@ -398,7 +398,10 @@ class AnalysisFragment : Fragment() {
                 true
             }
             R.id.action_open_folder -> {
-                (page as? AnalysisPage.Folder)?.let { startActivity(FileListActivity.createViewIntent(Paths.get(it.path))) }
+                (page as? AnalysisPage.Folder)?.let {
+                    viewModel.openedFolder = it.path
+                    startActivity(FileListActivity.createViewIntent(Paths.get(it.path)))
+                }
                 true
             }
             R.id.action_select_all_but_newest -> {
