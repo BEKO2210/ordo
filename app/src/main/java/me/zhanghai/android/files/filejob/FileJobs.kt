@@ -2793,13 +2793,14 @@ internal fun writeForeignReplacing(file: Path, writeTo: (Path) -> Unit) {
                 part, _ ->
             part.createFile()
             partCreated = true
-            writeTo(part)
+            // The original's mode before any byte is written: a private (0600) file on SFTP must not sit readable
+            // under the server's default mode while it is written. SMB, WebDAV and SAF have no modes.
             try {
                 file.getMode()?.let { part.setMode(it) }
             } catch (e: IOException) {
             } catch (e: UnsupportedOperationException) {
-                // Best effort, as for a local file: an SFTP script stays executable, SAF has no modes.
             }
+            writeTo(part)
         }
     } catch (e: AccessDeniedException) {
         if (partCreated) throw e
