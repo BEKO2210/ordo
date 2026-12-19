@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-18**.
+Stand der neuesten Quelldaten: **2026-12-19**.
 
 ## Aktuelle Version
 
@@ -236,6 +236,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.4
 
+- [\#438 fix: Android 17's own trash \(\.trash\-storage\) is deleted permanently, and shown as its own cleanup item](https://github.com/BEKO2210/ordo/pull/438)
 - [\#437 docs\(site\): history entry for 1\.1\.4](https://github.com/BEKO2210/ordo/pull/437)
 
 ## Testabdeckung auf dem Weg zu 2.0
