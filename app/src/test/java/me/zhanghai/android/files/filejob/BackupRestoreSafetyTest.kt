@@ -32,6 +32,8 @@ import java8.nio.file.Paths
 import kotlin.random.Random
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.backup.BACKUP_VAULT_FOLDER
+import me.zhanghai.android.files.backup.BACKUP_VAULT_INDEX
+import me.zhanghai.android.files.backup.parseVaultIndex
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
 import me.zhanghai.android.files.compat.NioUtilsCompat
@@ -300,13 +302,18 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
 
         val target = File(folder.root, "vault-export.zip").apply { writeBytes(ByteArray(0)) }
         every { Os.readlink(any()) } returns target.path
-        val backupJob = BackupJob(listOf(File(storage, "DCIM").path()), includeVault = true, Uri.fromFile(target), null)
+        val backupJob = BackupJob(
+            listOf(File(storage, "DCIM").path()), includeVault = true, Uri.fromFile(target), "long password"
+        )
         BackupStatusLiveData.value = BackupStatus.Running(backupJob.id, -1, null)
         backupJob.runJobOk()
         assertTrue(status() is BackupStatus.Done)
 
-        val vaultEntry = "$BACKUP_VAULT_FOLDER/DCIM/secret.bin"
         val exported = ZipFile(target).use { zip ->
+            // The entry name is a number; the index leads from the original path back to it.
+            val index = zip.getInputStream(zip.getEntry(BACKUP_VAULT_INDEX)).use { it.readBytes().decodeToString() }
+            val vaultEntry = parseVaultIndex(index).entries.single { it.value == "DCIM/secret.bin" }.key
+            assertEquals("$BACKUP_VAULT_FOLDER/1", vaultEntry)
             zip.getInputStream(zip.getEntry(vaultEntry)).use { it.readBytes() }
         }
         assertArrayEquals(bytes, exported)

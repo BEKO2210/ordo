@@ -939,10 +939,11 @@
     <string name="backup_protection_title">Protection</string>
     <string name="backup_encrypt">Encrypt with a password</string>
     <string name="backup_encrypt_summary">Only you can open the backup</string>
-    <string name="backup_encrypt_vault_summary">Needed because the vault is included</string>
+    <string name="backup_encrypt_vault_summary">Needed for the vault: its own encryption stays on this device. In the backup, only this password protects it.</string>
     <string name="backup_password_hint">Password</string>
     <string name="backup_password_repeat_hint">Repeat password</string>
     <string name="backup_password_short_error">The password needs at least 8 characters.</string>
+    <string name="backup_password_short_vault_error">With the vault, the password needs at least 12 characters. That makes it much harder to guess.</string>
     <string name="backup_password_mismatch_error">The passwords don’t match.</string>
     <string name="backup_password_notice">Remember the password well. Without it nobody can open the backup, not even you. File names stay readable.</string>
     <string name="backup_start_action">Back up now</string>

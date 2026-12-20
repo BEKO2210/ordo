@@ -57,6 +57,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.backup.BACKUP_VAULT_FOLDER
+import me.zhanghai.android.files.backup.BACKUP_VAULT_INDEX
 import me.zhanghai.android.files.backup.BackupSourceException
 import me.zhanghai.android.files.backup.BackupSourceStream
 import me.zhanghai.android.files.backup.BackupStatus
@@ -75,6 +76,7 @@ import me.zhanghai.android.files.backup.markBackupUnfinished
 import me.zhanghai.android.files.backup.resolveRestoreFile
 import me.zhanghai.android.files.backup.restoreEntryPath
 import me.zhanghai.android.files.backup.uniqueEntryName
+import me.zhanghai.android.files.backup.vaultIndexText
 import me.zhanghai.android.files.backup.backupTargetPaths
 import me.zhanghai.android.files.backup.withoutNestedFolders
 import me.zhanghai.android.files.compat.mainExecutorCompat
@@ -3322,7 +3324,9 @@ class RestorePreviewJob(
                         throw UnsafeRestoreArchiveException()
                     }
                     if (entryPath.isVault) {
-                        vaultFileCount = incrementRestoreCount(vaultFileCount)
+                        if (entryPath.relativePath != BACKUP_VAULT_INDEX) {
+                            vaultFileCount = incrementRestoreCount(vaultFileCount)
+                        }
                     } else {
                         fileCount = incrementRestoreCount(fileCount)
                         size = addRestoreSize(size, entry.size)
@@ -3392,7 +3396,9 @@ class RestoreBackupJob(
                             throw UnsafeRestoreArchiveException()
                         }
                         if (entryPath.isVault) {
-                            seenVaultFileCount = incrementRestoreCount(seenVaultFileCount)
+                            if (entryPath.relativePath != BACKUP_VAULT_INDEX) {
+                                seenVaultFileCount = incrementRestoreCount(seenVaultFileCount)
+                            }
                             readAndVerifyEntry(archive, entry.size)
                             continue
                         }
@@ -3857,7 +3863,9 @@ class BackupJob(
                                 }
                             }
                         }
-                        ++fileCount
+                        if (source.name != BACKUP_VAULT_INDEX) {
+                            ++fileCount
+                        }
                     }
                 }
                 // People unplug the drive right after "done", so the data must be on it by then.
@@ -3970,17 +3978,30 @@ class BackupJob(
             })
         }
         if (includeVault) {
+            // Only the password keeps the vault's files and their names secret once they leave the device.
+            if (password == null) {
+                throw IOException("The vault is only backed up with a password")
+            }
+            // Entry names are not encrypted: the files get numbers, their paths go into the encrypted index.
+            val vaultPaths = mutableListOf<String>()
+            val vaultSources = mutableListOf<BackupSource>()
             for (entry in Vault.store.entries()) {
-                val entryName =
-                    "$BACKUP_VAULT_FOLDER/${backupEntryName(entry.originalPath, storageRoot)}"
-                if (!isRestorableBackupEntry(entryName, isVault = true)) {
-                    skipped += entryName
+                val path = backupEntryName(entry.originalPath, storageRoot)
+                if (!isRestorableBackupEntry("$BACKUP_VAULT_FOLDER/$path", isVault = true)) {
+                    skipped += "$BACKUP_VAULT_FOLDER/$path"
                     continue
                 }
-                val name = uniqueEntryName(entryName, usedNames)
-                sources += BackupSource(name, entry.size, FileTime.fromMillis(entry.addedAt)) {
-                    Vault.store.open(entry)
-                }
+                vaultPaths += path
+                vaultSources += BackupSource(
+                    "$BACKUP_VAULT_FOLDER/${vaultPaths.size}", entry.size, FileTime.fromMillis(entry.addedAt)
+                ) { Vault.store.open(entry) }
+            }
+            if (vaultSources.isNotEmpty()) {
+                val index = vaultIndexText(vaultPaths).toByteArray()
+                sources += BackupSource(
+                    BACKUP_VAULT_INDEX, index.size.toLong(), FileTime.fromMillis(System.currentTimeMillis())
+                ) { index.inputStream() }
+                sources += vaultSources
             }
         }
         return sources

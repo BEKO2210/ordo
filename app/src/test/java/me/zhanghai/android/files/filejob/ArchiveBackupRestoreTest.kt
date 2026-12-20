@@ -27,6 +27,9 @@ import java.io.FileOutputStream
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.backup.BACKUP_VAULT_FOLDER
+import me.zhanghai.android.files.backup.BACKUP_VAULT_INDEX
+import me.zhanghai.android.files.backup.parseVaultIndex
+import me.zhanghai.android.files.backup.vaultIndexText
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
 import me.zhanghai.android.files.backup.deleteUnfinishedBackup
@@ -162,7 +165,9 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
     private fun pickedTarget(): Uri = Uri.fromFile(target.apply { writeBytes(ByteArray(0)) })
 
     private fun runBackup(vararg folders: File, includeVault: Boolean = false): BackupJob {
-        val job = BackupJob(folders.map { it.path() }, includeVault, pickedTarget(), null)
+        val job = BackupJob(
+            folders.map { it.path() }, includeVault, pickedTarget(), if (includeVault) "long password" else null
+        )
         BackupStatusLiveData.value = BackupStatus.Running(job.id, -1, null)
         job.runJobOk()
         return job
@@ -227,18 +232,60 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
     }
 
     @Test
-    fun backupIncludesTheVaultUnderItsOwnFolder() {
+    fun backupNamesVaultFilesByNumberAndKeepsTheirPathsInTheIndex() {
         file("DCIM/a.jpg", "a", storage)
         Vault.store.add(File(storage, "DCIM/secret.jpg").path, "s".byteInputStream())
+        Vault.store.add(File(storage, "Docs/tax.pdf").path, "t".byteInputStream())
 
         runBackup(File(storage, "DCIM"), includeVault = true)
 
+        val entries = unzip(target)
         assertEquals(
-            mapOf(
-                "$BACKUP_VAULT_FOLDER/" to "/", "DCIM/a.jpg" to "a", "$BACKUP_VAULT_FOLDER/DCIM/secret.jpg" to "s"
+            setOf(
+                "$BACKUP_VAULT_FOLDER/", "DCIM/a.jpg", BACKUP_VAULT_INDEX, "$BACKUP_VAULT_FOLDER/1",
+                "$BACKUP_VAULT_FOLDER/2"
             ),
-            unzip(target)
+            entries.keys
         )
+        // No entry name gives a vault file away; the index leads each number back to its file.
+        assertFalse(entries.keys.any { "secret" in it || "tax" in it })
+        assertEquals(
+            mapOf("DCIM/secret.jpg" to "s", "Docs/tax.pdf" to "t"),
+            parseVaultIndex(entries.getValue(BACKUP_VAULT_INDEX)).entries.associate {
+                it.value to entries.getValue(it.key)
+            }
+        )
+        // The index is no file of the user.
+        assertEquals(3, (status() as BackupStatus.Done).fileCount)
+    }
+
+    @Test
+    fun vaultIsNeverBackedUpWithoutAPassword() {
+        file("DCIM/a.jpg", "a", storage)
+        Vault.store.add(File(storage, "DCIM/secret.jpg").path, "s".byteInputStream())
+        val job = BackupJob(listOf(File(storage, "DCIM").path()), true, pickedTarget(), null)
+        BackupStatusLiveData.value = BackupStatus.Running(job.id, -1, null)
+
+        job.runJobOk()
+
+        assertTrue(status() is BackupStatus.Failed)
+        assertEquals(0L, target.length())
+    }
+
+    @Test
+    fun checkAndRestoreCountNumberedVaultFilesWithoutTheirIndex() {
+        val source = ordoBackup(
+            "DCIM/a.jpg" to "aaa", BACKUP_VAULT_INDEX to vaultIndexText(listOf("DCIM/s.jpg", "Docs/t.pdf")),
+            "$BACKUP_VAULT_FOLDER/1" to "s", "$BACKUP_VAULT_FOLDER/2" to "t"
+        )
+
+        val preview = check(source) as BackupStatus.RestorePreview
+        assertEquals(listOf(1, 2), listOf(preview.fileCount, preview.vaultFileCount))
+        assertEquals(3L, preview.size)
+
+        val done = restore(source, 1, 3, 2) as BackupStatus.RestoreDone
+        assertEquals(listOf(1, 0, 0, 2), listOf(done.restored, done.skipped, done.failed, done.vaultSkipped))
+        assertEquals(listOf("DCIM"), storage.list()!!.toList())
     }
 
     @Test

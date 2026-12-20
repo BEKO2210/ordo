@@ -26,6 +26,22 @@ class RestoreTest {
     }
 
     @Test
+    fun vaultIndexLeadsEachNumberedEntryBackToItsPath() {
+        val paths = listOf("DCIM/Camera/photo.jpg", "Docs/Steuer 2026.pdf", "DCIM/Camera/photo.jpg")
+        val index = parseVaultIndex(vaultIndexText(paths))
+
+        assertEquals(paths, (1..3).map { index["$BACKUP_VAULT_FOLDER/$it"] })
+        assertTrue(index.keys.all { restoreEntryPath(it).isVault })
+        assertTrue(restoreEntryPath(BACKUP_VAULT_INDEX).isVault)
+        assertEquals(emptyMap<String, String>(), parseVaultIndex(vaultIndexText(emptyList())))
+    }
+
+    @Test
+    fun vaultFilesOfBackupsBeforeTheIndexAreStillRecognized() {
+        assertTrue(restoreEntryPath("$BACKUP_VAULT_FOLDER/DCIM/photo.jpg").isVault)
+    }
+
+    @Test
     fun recognizesBothVaultFolderNamesFromExistingBackups() {
         assertTrue(restoreEntryPath("Vault/photo.jpg", isLegacyBackup = true).isVault)
         assertTrue(restoreEntryPath("Tresor/photo.jpg", isLegacyBackup = true).isVault)

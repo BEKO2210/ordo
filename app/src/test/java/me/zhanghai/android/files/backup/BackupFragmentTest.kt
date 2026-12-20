@@ -587,9 +587,18 @@ class BackupFragmentTest {
             assertTrue(view<View>(R.id.passwordFields).isVisible())
 
             chooseOtherTarget()
+            // Eleven characters are enough for folders, but not for the vault.
             view<EditText>(R.id.passwordEdit).setText("long enough")
             view<EditText>(R.id.passwordRepeatEdit).setText("long enough")
             view<View>(R.id.startButton).performClick()
+            assertEquals(
+                string(R.string.backup_password_short_vault_error),
+                view<TextInputLayout>(R.id.passwordLayout).error
+            )
+            view<EditText>(R.id.passwordEdit).setText("long enough!")
+            view<EditText>(R.id.passwordRepeatEdit).setText("long enough!")
+            view<View>(R.id.startButton).performClick()
+            assertNull(view<TextInputLayout>(R.id.passwordLayout).error)
             // Without a screen lock nobody could confirm that the vault may leave the device.
             assertEquals(string(R.string.vault_no_screen_lock_title), text(R.id.errorText))
             assertNull(nextStartedActivity())
