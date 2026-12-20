@@ -46,6 +46,8 @@ class HomeRepository(private val context: Context) {
         @Suppress("DEPRECATION")
         val screenshotDirectory = findScreenshotDirectory(Environment.getExternalStorageDirectory())?.let { Paths.get(it.path) }
         val rows = queryRows()
+        val (screenshotCount, screenshotSize) = screenshotDirectory
+            ?.let { filesUnder(it.toString(), rows, { row -> row.data }) { row -> row.size } } ?: (0L to 0L)
         val recentFiles = newestFiles(rows, RECENT_COUNT, { it.modified }) { java.io.File(it.data).isFile }.map {
             val path = Paths.get(it.data)
             val attributes = try {
@@ -65,7 +67,8 @@ class HomeRepository(private val context: Context) {
         }
         return HomeState(
             recentFiles = recentFiles, categories = summaries, storages = storages,
-            quickAccess = visibleQuickAccess, screenshotDirectory = screenshotDirectory, isLoading = true
+            quickAccess = visibleQuickAccess, screenshotDirectory = screenshotDirectory,
+            screenshotCount = screenshotCount, screenshotSize = screenshotSize, isLoading = true
         )
     }
 
@@ -229,6 +232,12 @@ class HomeRepository(private val context: Context) {
  */
 internal fun <T> newestFiles(rows: List<T>, count: Int, modified: (T) -> Long, isFile: (T) -> Boolean): List<T> =
     rows.asSequence().sortedByDescending(modified).filter(isFile).take(count).toList()
+
+/** Count and total size of the [rows] that lie in [directory] or below it: the numbers of the Screenshots tile. */
+internal fun <T> filesUnder(directory: String, rows: List<T>, data: (T) -> String, size: (T) -> Long): Pair<Long, Long> {
+    val inside = rows.filter { data(it).startsWith("$directory/") }
+    return inside.size.toLong() to inside.sumOf(size)
+}
 
 internal fun findScreenshotDirectory(storageRoot: java.io.File): java.io.File? =
     listOf("DCIM/Screenshots", "Pictures/Screenshots")
