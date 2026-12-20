@@ -86,8 +86,17 @@ class LookTileView @JvmOverloads constructor(
         selectable.recycle()
         previewCard.addView(image, LayoutParams(dp(60), dp(60)))
         addView(previewCard, LayoutParams(dp(60), dp(60)))
-        addView(label, LayoutParams(LayoutParams.MATCH_PARENT, dp(36)))
+        // Two lines at any font size: 36 dp is their height at the default size.
+        label.minHeight = dp(36)
+        addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
+
+    /** 80 dp, or as wide as the label's longest word needs at a large font, so no name breaks inside a word. */
+    val tileWidth: Int
+        get() = maxOf(
+            dp(80),
+            label.text.split(' ').maxOf { label.paint.measureText(it) }.toInt() + dp(8)
+        )
 
     fun bind(text: CharSequence, bitmap: Bitmap?, placeholder: Drawable? = null) {
         label.text = text

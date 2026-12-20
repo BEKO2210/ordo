@@ -36,7 +36,8 @@
             app:popupTheme="?actionBarPopupTheme" />
     </eightbitlab.com.blurview.BlurView>
 
-    <!-- The glass action bar: the picture shows through, blurred, like the home screen's bars. -->
+    <!-- The glass action bar: the picture shows through, blurred, like the home screen's bars. One row at any width
+         and font size: labels that do not fit give way to their icons (ImageViewerFragment.fitBottomBar). -->
     <eightbitlab.com.blurview.BlurView
         android:id="@+id/bottomBar"
         android:layout_width="wrap_content"
@@ -59,6 +60,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
+                android:maxLines="1"
+                app:iconGravity="textStart"
                 android:text="@string/share"
                 android:textColor="?android:textColorPrimary"
                 app:icon="@drawable/share_icon_control_normal_24dp"
@@ -71,6 +74,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="4dp"
                 android:minHeight="48dp"
+                android:maxLines="1"
+                app:iconGravity="textStart"
                 android:text="@string/edit"
                 app:icon="@drawable/edit_icon" />
 
@@ -80,6 +85,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
+                android:maxLines="1"
+                app:iconGravity="textStart"
                 android:text="@string/delete"
                 android:textColor="?android:textColorPrimary"
                 app:icon="@drawable/delete_icon_white_24dp"

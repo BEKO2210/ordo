@@ -31,9 +31,12 @@ import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
+import me.zhanghai.android.files.testing.ZOOMED_PHONE
+import me.zhanghai.android.files.testing.layoutProblems
 import me.zhanghai.android.files.testing.resetFileJobService
 import me.zhanghai.android.files.testing.resetSnackbarManager
 import me.zhanghai.android.files.testing.runStartedFileJobs
+import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
@@ -52,6 +55,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 
 /**
@@ -154,6 +159,24 @@ class ImageViewerScreenTest {
         assertTrue(menu.findItem(R.id.action_delete).isVisible)
         assertFalse(menu.findItem(R.id.action_edit_image).isVisible)
         assertFalse(menu.findItem(R.id.action_copy_image_settings).isVisible)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = ZOOMED_PHONE)
+    fun aZoomedPhoneWithALargeFontKeepsTheBottomBarOneRow() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        val activity = launchPictures(picture("a.png"))
+        settleLayout(activity)
+        val bar = activity.findViewById<ViewGroup>(R.id.bottomBar)
+        assertEquals("", layoutProblems(bar).joinToString("\n"))
+        val share = activity.findViewById<View>(R.id.shareButton)
+        val delete = activity.findViewById<View>(R.id.deleteButton)
+        assertTrue(share.isShown && share.width > 0)
+        assertTrue(delete.isShown && delete.width > 0)
+        // One row: the buttons and the bar's 6 dp above and below, not twice that with an empty half.
+        assertTrue("bar ${bar.height} px", bar.height <= share.height + 13 * activity.resources.displayMetrics.density)
+        assertTrue(bar.left >= 0 && bar.right <= (bar.parent as View).width)
     }
 
     @Test
