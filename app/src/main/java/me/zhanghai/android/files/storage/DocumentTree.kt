@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Environment
 import androidx.annotation.DrawableRes
+import java.util.concurrent.ConcurrentHashMap
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
@@ -51,8 +52,14 @@ data class DocumentTree(
                 super.iconRes
             }
 
+    // The breadcrumb, the navigation drawer and the storage list ask for this on the main thread at every bind; the
+    // name comes from another app's DocumentsProvider (IPC, possibly a cold process or the network), so once per tree.
+    // shortcut: a tree's folder renamed in the other app keeps its old name until Ordo restarts; drop the entry on a
+    // rename once providers notify us.
     override fun getDefaultName(context: Context): String =
-        uri.storageVolume?.getDescriptionCompat(context) ?: uri.displayName
+        uri.storageVolume?.getDescriptionCompat(context)
+            // Only a name the provider gave is kept; a failed query is tried again at the next bind.
+            ?: (displayNames[uri] ?: uri.displayName?.also { displayNames[uri] = it })
             ?: uri.value.lastPathSegment ?: uri.value.toString()
 
     override val description: String
@@ -67,4 +74,8 @@ data class DocumentTree(
     override fun createEditIntent(): Intent =
         EditDocumentTreeDialogActivity::class.createIntent()
             .putArgs(EditDocumentTreeDialogFragment.Args(this))
+
+    companion object {
+        private val displayNames = ConcurrentHashMap<DocumentTreeUri, String>()
+    }
 }

@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.util.extraPathList
+import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.putArgs
 
 class ImageViewerActivity : AppActivity() {
@@ -171,10 +172,8 @@ class ImageViewerActivity : AppActivity() {
         return roots
     }
 
-    private fun vaultUris(): List<String?> = buildList {
-        add(intent.dataString)
-        runCatching { intent.extraPathList }.getOrNull()?.map { it.toString() }?.let { addAll(it) }
-    }
+    // Strings only: building the paths of content: URIs queries their app on the main thread.
+    private fun vaultUris(): List<String?> = intent.extraPathUriStrings
 
     companion object {
         private val EXTRA_POSITION = "${ImageViewerActivity::class.java.name}.extra.POSITION"

@@ -49,10 +49,13 @@ internal class ArchiveFileSystem(
 
     private val lock = Any()
 
+    @Volatile
     private var isOpen = true
 
+    @Volatile
     private var passwords = listOf<String>()
 
+    @Volatile
     private var isRefreshNeeded = true
 
     private var entries: Map<Path, ReadArchive.Entry>? = null
@@ -110,22 +113,22 @@ internal class ArchiveFileSystem(
             entry.symbolicLinkTarget.orEmpty()
         }
 
+    // Without the lock, like refresh(): the password dialog calls this on the main thread. Readers take a snapshot of
+    // the immutable list; the dialog is its only caller, so two writers never race.
     fun addPassword(password: String) {
-        synchronized(lock) {
-            if (!isOpen) {
-                throw ClosedFileSystemException()
-            }
-            passwords += password
+        if (!isOpen) {
+            throw ClosedFileSystemException()
         }
+        passwords += password
     }
 
+    // Without the lock: a reader holds it for a whole archive read (minutes on a slow NAS), and the file list
+    // refreshes from the main thread.
     fun refresh() {
-        synchronized(lock) {
-            if (!isOpen) {
-                throw ClosedFileSystemException()
-            }
-            isRefreshNeeded = true
+        if (!isOpen) {
+            throw ClosedFileSystemException()
         }
+        isRefreshNeeded = true
     }
 
     @Throws(IOException::class)
@@ -134,14 +137,20 @@ internal class ArchiveFileSystem(
             throw ClosedFileSystemException()
         }
         if (isRefreshNeeded) {
-            val entriesAndTree = try {
-                ArchiveReader.readEntries(archiveFile, passwords, rootDirectory)
-            } catch (e: ArchiveException) {
-                throw e.toFileSystemOrInterruptedIOException(file)
-            }
-            entries = entriesAndTree.first
-            tree = entriesAndTree.second
+            // Cleared before reading, so a refresh() arriving during the read makes the next access read again.
             isRefreshNeeded = false
+            try {
+                val entriesAndTree = try {
+                    ArchiveReader.readEntries(archiveFile, passwords, rootDirectory)
+                } catch (e: ArchiveException) {
+                    throw e.toFileSystemOrInterruptedIOException(file)
+                }
+                entries = entriesAndTree.first
+                tree = entriesAndTree.second
+            } catch (t: Throwable) {
+                isRefreshNeeded = true
+                throw t
+            }
         }
     }
 
@@ -160,7 +169,7 @@ internal class ArchiveFileSystem(
         }
     }
 
-    override fun isOpen(): Boolean = synchronized(lock) { isOpen }
+    override fun isOpen(): Boolean = isOpen
 
     override fun isReadOnly(): Boolean = true
 

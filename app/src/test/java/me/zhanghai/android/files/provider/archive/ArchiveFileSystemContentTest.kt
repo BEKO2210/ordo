@@ -12,6 +12,9 @@ import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.AccessMode
 import java8.nio.file.ClosedFileSystemException
@@ -309,6 +312,50 @@ class ArchiveFileSystemContentTest {
         fileSystem.refresh()
         assertThrows(FileSystemException::class.java) { list(root) }
         assertTrue(channels.last().isClosed)
+    }
+
+    @Test
+    fun refreshAndPasswordDoNotWaitForASlowArchiveRead() {
+        val opened = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        var opens = 0
+        val archiveFile = mockPath {
+            every { newByteChannel(any(), any<Set<OpenOption>>(), *anyVararg()) } answers {
+                // The first read hangs like an archive on a dropped NAS, while holding the file system's lock.
+                if (opens++ == 0) {
+                    opened.countDown()
+                    release.await(10, TimeUnit.SECONDS)
+                }
+                BytesChannel(fakeArchive(fakeEntry("a.txt", data = "a".toByteArray())))
+            }
+        }
+        val fileSystem = track(ArchiveFileSystem(provider, archiveFile))
+        val root = fileSystem.rootDirectory
+        val reader = Executors.newSingleThreadExecutor()
+        try {
+            val listing = reader.submit<Set<String>> { list(root) }
+            assertTrue(opened.await(10, TimeUnit.SECONDS))
+            // What the main thread calls on pull-to-refresh and in the password dialog returns at once.
+            val mainThreadCalls = Executors.newSingleThreadExecutor()
+            try {
+                mainThreadCalls.submit {
+                    fileSystem.refresh()
+                    fileSystem.addPassword("secret")
+                    assertTrue(fileSystem.isOpen)
+                }.get(2, TimeUnit.SECONDS)
+            } finally {
+                mainThreadCalls.shutdownNow()
+            }
+            release.countDown()
+            assertEquals(setOf("/a.txt"), listing.get(10, TimeUnit.SECONDS))
+        } finally {
+            release.countDown()
+            reader.shutdownNow()
+        }
+        // The refresh that arrived during the read is not lost: the next listing reads the archive again.
+        val readsBefore = opens
+        assertEquals(setOf("/a.txt"), list(root))
+        assertTrue(opens > readsBefore)
     }
 
     private fun open(vararg entries: FakeLibArchive.Entry): ArchivePath {

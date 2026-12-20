@@ -252,6 +252,10 @@ class TrashFragmentTest {
         launch(3)
         @Suppress("DEPRECATION")
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_empty))
+        // The trash folders are listed off the main thread (#441 orphans), then the question shows.
+        idleMainUntil {
+            viewModel.pendingDeletePaths.isNotEmpty() && fragment.childFragmentManager.fragments.isNotEmpty()
+        }
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(
             entries.flatMap { listOf(it.file.path, it.infoFile.path) }.toSet(), viewModel.pendingDeletePaths.toSet()

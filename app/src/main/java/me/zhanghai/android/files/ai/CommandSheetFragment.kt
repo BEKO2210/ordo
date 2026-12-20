@@ -94,6 +94,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private lateinit var design: CommandDesign
     private var pendingDesignState: Bundle? = null
     private var designBound = false
+    private var downloadStart: Job? = null
     // What the net left out or doubts about the current plan, said in the preview or under the list (net designs).
     private var netNote: String? = null
 
@@ -286,8 +287,18 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         binding.checkList.isVisible = !commandSetupCompact(heightDp)
     }
 
-    private fun showSetup(modelState: CommandModel.State) {
+    private suspend fun showSetup(modelState: CommandModel.State) {
         val context = requireContext()
+        // Off the main thread and before anything shows: loads the llama library, reads /proc/cpuinfo and stats both
+        // model folders. Only needed when no download runs yet.
+        val appContext = context.applicationContext
+        val setupCheck = if (modelState == CommandModel.State.Missing || modelState is CommandModel.State.Failed) {
+            withContext(Dispatchers.IO) {
+                CommandModel.check(appContext, design) to CommandModel.missingBytes(appContext, design)
+            }
+        } else {
+            null
+        }
         binding.titleText.setText(R.string.ai_setup_title)
         binding.subtitleText.setText(R.string.ai_setup_subtitle)
         binding.headerOrb.isVisible = false
@@ -296,11 +307,11 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         show(binding.setupLayout)
         // A download that already runs (or a file waiting for its check) always gets followed,
         // whatever the free space says now.
-        if (modelState != CommandModel.State.Missing && modelState !is CommandModel.State.Failed) {
+        if (setupCheck == null) {
             followDownload()
             return
         }
-        val check = CommandModel.check(context, design)
+        val (check, missingBytes) = setupCheck
         bindCheck(binding.checkRam, check.ramOk, getString(
             R.string.ai_check_ram, gigabytes(check.ramBytes), gigabytes(CommandModel.MIN_RAM)
         ))
@@ -340,16 +351,21 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             binding.mobileDataButton.isVisible = false
             return
         }
-        binding.setupButton.text = getString(R.string.ai_setup_download, gigabytes(CommandModel.missingBytes(context, design)))
+        binding.setupButton.text = getString(R.string.ai_setup_download, gigabytes(missingBytes))
         binding.mobileDataButton.isVisible = true
     }
 
     private fun startDownload(mobileData: Boolean) {
         val context = requireContext().applicationContext
-        if (CommandModel.startDownload(context, mobileData, design)) {
-            followDownload()
-        } else {
-            downloadStopped(R.string.ai_download_failed)
+        // DownloadManager IPC and synchronous preference commits: never on the main thread. One start at a time, as a
+        // double tap must not enqueue a part twice.
+        if (downloadStart?.isActive == true) return
+        downloadStart = viewLifecycleOwner.lifecycleScope.launch {
+            if (withContext(Dispatchers.IO) { CommandModel.startDownload(context, mobileData, design) }) {
+                followDownload()
+            } else {
+                downloadStopped(R.string.ai_download_failed)
+            }
         }
     }
 
