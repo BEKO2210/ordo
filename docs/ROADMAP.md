@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-20**.
 
 ## Aktuelle Version
 
-[v1\.1\.5](https://github.com/BEKO2210/ordo/releases/tag/v1.1.5) – Ordo 1\.1\.5 (2026-12-19)
+[v1\.1\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.1.6) – Ordo 1\.1\.6 (2026-12-20)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -169,6 +169,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.1\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.1.6) (2026-12-20) – Ordo 1\.1\.6: Ordo 1\.1\.6 – new:
 - [v1\.1\.5](https://github.com/BEKO2210/ordo/releases/tag/v1.1.5) (2026-12-19) – Ordo 1\.1\.5: Ordo 1\.1\.5 – new:
 - [v1\.1\.4](https://github.com/BEKO2210/ordo/releases/tag/v1.1.4) (2026-12-18) – Ordo 1\.1\.4: Ordo 1\.1\.4 – new:
 - [v1\.1\.3](https://github.com/BEKO2210/ordo/releases/tag/v1.1.3) (2026-12-18) – Ordo 1\.1\.3: Ordo 1\.1\.3 – fixes:
@@ -235,13 +236,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.1\.5
+## Änderungen seit v1\.1\.6
 
-- [\#455 fix\(undo\): keep Rückgängig clear of the \+ button](https://github.com/BEKO2210/ordo/pull/455)
-- [\#444 Trash keeps every restore record; empty removes orphans; FTP stop; stable test counts](https://github.com/BEKO2210/ordo/pull/444)
-- [\#454 Ordo 1\.1\.7: data safety, undo, crash reports, security hardening](https://github.com/BEKO2210/ordo/pull/454)
-- [\#442 Ordo 1\.1\.6](https://github.com/BEKO2210/ordo/pull/442)
-- [\#443 docs: what's new 1\.1\.5](https://github.com/BEKO2210/ordo/pull/443)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
