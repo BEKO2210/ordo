@@ -61,7 +61,9 @@ import me.zhanghai.android.files.filejob.RecipeBatchTarget
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.ui.DepthPageTransformer
+import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.ui.fitIconLabels
 import me.zhanghai.android.files.ui.setGlassAmount
 import me.zhanghai.android.files.ui.setUpGlass
 import me.zhanghai.android.files.util.ParcelableArgs
@@ -182,6 +184,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                 rightMargin = margin + bars.right
                 bottomMargin = margin + bars.bottom
             }
+            fitBottomBar()
             // The status bar alone: on API 24-29 systemBars() includes the caption bar, which never counts as visible.
             val visible = insets.isVisible(WindowInsetsCompat.Type.statusBars())
             if (systemBarsVisible != visible) {
@@ -202,6 +205,9 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             insets
         }
         ViewCompat.requestApplyInsets(binding.root)
+        binding.root.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) fitBottomBar()
+        }
         insetsController.show(WindowInsetsCompat.Type.systemBars())
         setUpGlassBars()
         adapter = ImageViewerAdapter(
@@ -590,7 +596,26 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         }
         binding.shareButton.setOnClickListener { share() }
         binding.deleteButton.setOnClickListener { confirmDelete() }
+        val share = IconLabelButton(binding.shareButton)
+        val delete = IconLabelButton(binding.deleteButton)
+        // Edit is the bar's main action and keeps its word longest.
+        bottomBarIconOnlySteps = listOf(
+            listOf(share, delete), listOf(share, delete, IconLabelButton(binding.editButton))
+        )
         updateBottomBar()
+    }
+
+    private var bottomBarIconOnlySteps: List<List<IconLabelButton>>? = null
+
+    /**
+     * One row with every button at any width and font size. A label that did not fit used to wrap letter by letter
+     * in the last few pixels: the bar grew to twice its height and Delete was squeezed out of it.
+     */
+    private fun fitBottomBar() {
+        val steps = bottomBarIconOnlySteps ?: return
+        if (binding.root.width == 0) return
+        val margins = binding.bottomBar.layoutParams as ViewGroup.MarginLayoutParams
+        fitIconLabels(binding.bottomBar, binding.root.width - margins.leftMargin - margins.rightMargin, steps)
     }
 
     private fun updateBottomBar() {
@@ -601,6 +626,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         binding.deleteButton.isVisible = !inVault
         binding.editButton.isVisible = currentPath.isLinuxPath && !currentPath.isArchivePath
         binding.bottomBar.isVisible = binding.shareButton.isVisible || binding.editButton.isVisible
+        fitBottomBar()
     }
 
     private fun updateTitle() {

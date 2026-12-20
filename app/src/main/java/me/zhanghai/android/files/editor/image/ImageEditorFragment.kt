@@ -21,6 +21,7 @@ import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -42,6 +43,7 @@ import androidx.core.view.children
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.core.view.updatePaddingRelative
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -137,6 +139,7 @@ class ImageEditorFragment : Fragment() {
         binding.toolbar.setNavigationContentDescription(androidx.appcompat.R.string.abc_action_bar_up_description)
         binding.toolbar.setNavigationOnClickListener { leave() }
         binding.toolbar.inflateMenu(R.menu.image_editor)
+        binding.toolbar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitToolbarActions() }
         binding.toolbar.menu.findItem(R.id.action_panel_bottom)?.apply {
             // Only wide landscape windows have a side panel to choose against.
             isVisible = binding.workArea != null
@@ -228,6 +231,7 @@ class ImageEditorFragment : Fragment() {
             model.autoAdjust()
             configureRuler()
         }
+        binding.valueRow?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> balanceValueText() }
         localOverlay.onPanZoom = { scale, focusX, focusY, dx, dy ->
             val preview = binding.preview
             val matrix = android.graphics.Matrix(preview.imageMatrix)
@@ -409,6 +413,42 @@ class ImageEditorFragment : Fragment() {
             }
             row.setPadding(dp(8), 0, dp(8), 0)
         }
+    }
+
+    private var toolbarIcons = -1
+
+    /**
+     * "Save" stays one whole word: the icon actions that do not fit beside it move into the ⋮ menu, the least used
+     * first. Five forced actions left it a sliver on a zoomed phone ("Sp/eic") and pushed the ⋮ off the bar.
+     */
+    private fun fitToolbarActions() {
+        val toolbar = binding.toolbar
+        val save = toolbar.findViewById<TextView>(R.id.action_save) ?: return
+        val label = save.transformationMethod?.getTransformation(save.text, save) ?: save.text
+        val saveWidth = save.paint.measureText(label.toString()).toInt() + save.paddingLeft + save.paddingRight + dp(2)
+        // The actions start where the title would: after the navigation button or the content inset, whichever is wider.
+        val icons = editorToolbarIconCount(
+            toolbar.width - toolbar.paddingLeft - toolbar.paddingRight, saveWidth, dp(48),
+            maxOf(toolbar.currentContentInsetStart, dp(56))
+        )
+        if (icons == toolbarIcons) return
+        toolbarIcons = icons
+        TOOLBAR_ICONS.forEachIndexed { index, id ->
+            toolbar.menu.findItem(id)?.setShowAsAction(
+                if (index < icons) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER
+            )
+        }
+    }
+
+    /** Centres the value over the ruler while it fits between Auto and Auto's mirror image; else it takes the room. */
+    private fun balanceValueText() {
+        val row = binding.valueRow ?: return
+        val auto = if (binding.autoButton.isVisible) binding.autoButton.width else 0
+        val mirror = (auto + row.paddingEnd - row.paddingStart).coerceAtLeast(0)
+        val label = binding.valueText.paint.measureText(binding.valueText.text.toString())
+        val room = row.width - row.paddingStart - row.paddingEnd - auto - mirror
+        val start = if (label <= room) mirror else 0
+        if (binding.valueText.paddingStart != start) binding.valueText.updatePaddingRelative(start = start)
     }
 
     private fun applySystemBarInsets() {
@@ -827,15 +867,30 @@ class ImageEditorFragment : Fragment() {
         if (locals.isEmpty()) {
             // Nothing to pin yet: the three mask types stand in the middle, one tap each.
             contextRow.gravity = Gravity.CENTER
-            listOf(
+            val tiles = listOf(
                 Triple(MENU_LINEAR, R.string.image_editor_linear_gradient, R.drawable.image_editor_gradient_icon_24dp),
                 Triple(MENU_RADIAL, R.string.image_editor_radial_gradient, R.drawable.image_editor_radial_icon_24dp),
                 Triple(MENU_BRUSH, R.string.image_editor_brush, R.drawable.image_editor_brush_icon_24dp),
                 Triple(MENU_WHOLE, R.string.image_editor_whole_picture, R.drawable.image_editor_whole_picture_icon_24dp)
-            ).forEach { (kind, label, icon) ->
-                contextRow.addView(maskTypeButton(kind, label, icon), LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
-                ).apply { marginStart = dp(4); marginEnd = dp(4) })
+            ).map { (kind, label, icon) -> maskTypeButton(kind, label, icon) }
+            // Side by side while every word fits its tile; two rows of two on a narrow screen or with a large font.
+            val panelWidth = (binding.controls.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels) -
+                binding.specialControl.paddingStart - binding.specialControl.paddingEnd
+            val widestWord = tiles.maxOf { tile ->
+                tile.text.toString().split(' ').maxOf { tile.paint.measureText(it) }
+            }
+            val perRow = if (widestWord <= panelWidth / tiles.size - dp(16)) tiles.size else 2
+            contextRow.orientation = LinearLayout.VERTICAL
+            tiles.chunked(perRow).forEachIndexed { index, rowTiles ->
+                val tileRow = LinearLayout(requireContext())
+                rowTiles.forEach { tile ->
+                    tileRow.addView(tile, LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+                    ).apply { marginStart = dp(4); marginEnd = dp(4) })
+                }
+                contextRow.addView(tileRow, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { if (index > 0) topMargin = dp(8) })
             }
         } else {
             val addButton = iconButton(
@@ -848,6 +903,7 @@ class ImageEditorFragment : Fragment() {
             pinList.addView(addButton, LinearLayout.LayoutParams(dp(48), dp(48)))
             contextRow.addView(HorizontalScrollView(requireContext()).apply {
                 isHorizontalScrollBarEnabled = false
+                fadeScrolledEdge()
                 addView(pinList)
             }, LinearLayout.LayoutParams(0, dp(56), 1f))
         }
@@ -1200,6 +1256,15 @@ class ImageEditorFragment : Fragment() {
         )
     }
 
+    /**
+     * A scrolling row that ends at the divider before fixed buttons: its content fades out there. Cut hard, the
+     * "Original" chip looked as if the rotate button lay on top of it.
+     */
+    private fun HorizontalScrollView.fadeScrolledEdge() {
+        isHorizontalFadingEdgeEnabled = true
+        setFadingEdgeLength(dp(24))
+    }
+
     private fun contextDivider() = View(requireContext()).apply {
         setBackgroundColor(themedColor(
             com.google.android.material.R.attr.colorOutlineVariant,
@@ -1286,7 +1351,7 @@ class ImageEditorFragment : Fragment() {
                 lookSelected = tagValue == (selectedLutId ?: NO_LOOK_TAG)
                 setOnClickListener { action() }
             }
-            row.addView(tile, LinearLayout.LayoutParams(dp(80), dp(100)).apply {
+            row.addView(tile, LinearLayout.LayoutParams(tile.tileWidth, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 marginEnd = dp(8)
             })
         }
@@ -1465,6 +1530,7 @@ class ImageEditorFragment : Fragment() {
         } else {
             row.addView(HorizontalScrollView(requireContext()).apply {
                 isHorizontalScrollBarEnabled = false
+                fadeScrolledEdge()
                 addView(aspects)
             }, LinearLayout.LayoutParams(0, dp(56), 1f))
         }
@@ -1585,7 +1651,8 @@ class ImageEditorFragment : Fragment() {
         choices(items.map { it.label }) { index -> adjustment = items[index]; configureRuler() }
         adjustment = items.first()
         val bands = ChipGroup(requireContext()).apply {
-            isSingleLine = !isSidePanel
+            // Not in a scrolling row: a band that does not fit the line wraps instead of leaving the panel.
+            isSingleLine = false
             isSingleSelection = true
             isSelectionRequired = true
         }
@@ -1895,6 +1962,7 @@ class ImageEditorFragment : Fragment() {
     private fun updateValueText() {
         val value = formatValue(binding.ruler.value)
         binding.valueText.text = getString(R.string.image_editor_value, getString(adjustment.label), value)
+        balanceValueText()
         binding.ruler.stateDescription = value
         // At an end of the range the step button in that direction rests.
         val halfStep = binding.ruler.step / 2f
@@ -2267,3 +2335,16 @@ private val HSL_COLORS = IntArray(8) { index ->
  * landscape phone (~410 dp) keeps the bottom panel's scrolling rows beside the picture.
  */
 internal fun sidePanelHasRoom(screenHeightDp: Int): Boolean = screenHeightDp >= 680
+
+/**
+ * The toolbar's icon actions in the order they are kept; the rest wait in the ⋮ menu. Compare goes first: holding
+ * the picture shows the original as well.
+ */
+private val TOOLBAR_ICONS = intArrayOf(R.id.action_undo, R.id.action_redo, R.id.action_export, R.id.action_compare)
+
+/**
+ * How many of the four icon actions fit a toolbar [width] pixels wide beside Back ([navigationWidth]), the whole
+ * word "Save" ([saveWidth]) and the ⋮ button (one more [iconWidth]).
+ */
+internal fun editorToolbarIconCount(width: Int, saveWidth: Int, iconWidth: Int, navigationWidth: Int): Int =
+    ((width - navigationWidth - saveWidth - iconWidth) / iconWidth).coerceIn(0, 4)

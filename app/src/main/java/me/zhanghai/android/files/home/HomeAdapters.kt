@@ -9,7 +9,6 @@ import android.graphics.Color
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.core.view.doOnLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isInvisible
@@ -37,7 +36,6 @@ import me.zhanghai.android.files.databinding.HomeStorageItemBinding
 import me.zhanghai.android.files.databinding.HomeQuickAccessItemBinding
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.ui.WordBreaks
-import me.zhanghai.android.files.ui.fitActionRow
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import java.util.Locale
@@ -188,7 +186,6 @@ class StorageAdapter(
     override fun getItemCount() = items.size
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(items[position])
     inner class ViewHolder(private val binding: HomeStorageItemBinding) : RecyclerView.ViewHolder(binding.root) {
-        private val icons = listOf(binding.openButton.icon, binding.analyzeButton.icon)
         fun bind(item: StorageSummary) {
             val context = binding.root.context
             // Storage belongs to no file type, so it wears the chosen accent like its bar.
@@ -227,9 +224,6 @@ class StorageAdapter(
             binding.analyzeButton.setOnClickListener { onAnalyze(item) }
             binding.root.setOnClickListener { onClick(item) }
             binding.openButton.setOnClickListener { onClick(item) }
-            binding.actionsRow.doOnLayout {
-                fitActionRow(binding.actionsRow, listOf(binding.openButton, binding.analyzeButton), icons)
-            }
         }
     }
 }
