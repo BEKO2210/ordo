@@ -608,17 +608,13 @@ class CurveEditorView @JvmOverloads constructor(context: Context, attrs: Attribu
                 active = nearest(event.x, event.y)
                 if (active < 0) {
                     val added = CurvePoint(fractionX(event.x).coerceIn(.01f, .99f), fractionY(event.y))
-                    val candidate = (points + added).sortedBy { it.x }
-                    if (candidate.zipWithNext().all { it.first.y <= it.second.y }) { points = candidate; active = points.indexOf(added); onPointsChanged?.invoke(points, false) }
+                    insertCurvePoint(points, added)?.let { points = it; active = it.indexOf(added); onPointsChanged?.invoke(points, false) }
                 }
                 downAt = SystemClock.uptimeMillis(); parent.requestDisallowInterceptTouchEvent(true); return true
             }
             MotionEvent.ACTION_MOVE -> {
                 if (active <= 0 || active >= points.lastIndex) return true
-                val list = points.toMutableList()
-                val before = list[active - 1]; val after = list[active + 1]
-                list[active] = CurvePoint(fractionX(event.x).coerceIn(before.x + .01f, after.x - .01f), fractionY(event.y).coerceIn(before.y, after.y))
-                points = list; onPointsChanged?.invoke(points, false); return true
+                points = moveCurvePoint(points, active, fractionX(event.x), fractionY(event.y)); onPointsChanged?.invoke(points, false); return true
             }
             MotionEvent.ACTION_UP -> {
                 if (active in 1 until points.lastIndex && SystemClock.uptimeMillis() - downAt >= 500) points = points.toMutableList().also { it.removeAt(active) }

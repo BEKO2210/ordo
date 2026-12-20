@@ -736,6 +736,7 @@
     <string name="text_editor_encoding">Encoding</string>
     <string name="text_editor_close_message">Are you sure you want to discard unsaved changes to this document?</string>
     <string name="text_editor_lossy_save_message">Some characters in this file can’t be stored in the chosen encoding. Saving replaces them and can damage the file.</string>
+    <string name="text_editor_encode_failed">This encoding can’t save the text. Choose another encoding and save again.</string>
     <string name="text_editor_save_anyway">Save anyway</string>
 
     <string name="ftp_server_title">FTP server</string>

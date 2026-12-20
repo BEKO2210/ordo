@@ -41,6 +41,7 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.Charset
+import java.nio.charset.CoderMalfunctionError
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 
@@ -163,8 +164,13 @@ class TextEditorViewModel(
             check(_writeFileState.value.isReady)
             val argument = path to text
             _writeFileState.value = ActionState.Running(argument)
-            val bytes = withContext(Dispatchers.Default) {
-                text.toByteArray(encoding.value)
+            val bytes = try {
+                withContext(Dispatchers.Default) {
+                    text.toByteArray(encoding.value)
+                }
+            } catch (e: CoderMalfunctionError) {
+                _writeFileState.value = ActionState.Error(argument, e)
+                return@launch
             }
             val listener: (Boolean) -> Unit = { successful ->
                 viewModelScope.launch {
@@ -259,14 +265,23 @@ class TextEditorViewModel(
  */
 internal fun decodeText(bytes: ByteArray, charset: Charset): Pair<String, Boolean> =
     try {
-        charset.newDecoder()
-            .onMalformedInput(CodingErrorAction.REPORT)
-            .onUnmappableCharacter(CodingErrorAction.REPORT)
-            .decode(ByteBuffer.wrap(bytes)).toString() to false
-    } catch (e: CharacterCodingException) {
-        String(bytes, charset) to true
+        try {
+            charset.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+                .decode(ByteBuffer.wrap(bytes)).toString() to false
+        } catch (e: CharacterCodingException) {
+            String(bytes, charset) to true
+        }
+    } catch (e: CoderMalfunctionError) {
+        // A broken platform decoder is an Error and would end the app; it is just an unreadable encoding.
+        throw CharacterCodingException().apply { initCause(e) }
     }
 
 /** False when [charset] cannot store every character of [text]; saving would write "?" instead. */
 internal fun encodes(charset: Charset, text: String): Boolean =
-    charset.canEncode() && charset.newEncoder().canEncode(text)
+    try {
+        charset.canEncode() && charset.newEncoder().canEncode(text)
+    } catch (e: CoderMalfunctionError) {
+        false
+    }
