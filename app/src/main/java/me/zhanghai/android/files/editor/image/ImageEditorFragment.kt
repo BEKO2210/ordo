@@ -113,7 +113,8 @@ class ImageEditorFragment : Fragment() {
                 showToast(R.string.image_editor_lut_import_error)
                 return@launch
             }
-            model.importLut(uri, name) { if (!it) showToast(R.string.image_editor_lut_import_error) }
+            // The model outlives this fragment: a configuration change can land before it answers.
+            model.importLut(uri, name) { if (!it && isAdded) showToast(R.string.image_editor_lut_import_error) }
         }
     }
 
@@ -1379,7 +1380,7 @@ class ImageEditorFragment : Fragment() {
         ) {
             showLookNameDialog(R.string.image_editor_save_look, "") { name ->
                 model.saveLook(name) { saved ->
-                    showToast(if (saved) R.string.image_editor_look_saved else R.string.image_editor_look_save_error)
+                    if (isAdded) showToast(if (saved) R.string.image_editor_look_saved else R.string.image_editor_look_save_error)
                 }
             }
         }
@@ -1443,13 +1444,13 @@ class ImageEditorFragment : Fragment() {
             setOnMenuItemClickListener { item ->
                 if (item.itemId == MENU_RENAME_LOOK) {
                     showLookNameDialog(R.string.rename, look.name) { name ->
-                        model.renameLook(look.id, name) { if (!it) showToast(R.string.image_editor_look_save_error) }
+                        model.renameLook(look.id, name) { if (!it && isAdded) showToast(R.string.image_editor_look_save_error) }
                     }
                 } else {
                     MaterialAlertDialogBuilder(requireContext())
                         .setMessage(getString(R.string.image_editor_look_delete_confirm, look.name))
                         .setPositiveButton(R.string.delete) { _, _ ->
-                            model.deleteLook(look.id) { if (!it) showToast(R.string.image_editor_look_save_error) }
+                            model.deleteLook(look.id) { if (!it && isAdded) showToast(R.string.image_editor_look_save_error) }
                         }
                         .setNegativeButton(R.string.image_editor_cancel, null)
                         .show()
