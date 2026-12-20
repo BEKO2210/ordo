@@ -1,4 +1,4 @@
-Ordo 1.1.7 – safer with your files:
+Ordo 1.1.8 – safer with your files:
 • Moving, copying and saving keep your data safe even when a connection drops, a USB stick is pulled or the app is closed
 • Undo right after moving items to the trash
 • AI commands: see every affected file before you confirm

@@ -1,4 +1,4 @@
-Ordo 1.1.7 – sicherer mit deinen Dateien:
+Ordo 1.1.8 – sicherer mit deinen Dateien:
 • Verschieben, Kopieren und Speichern schützen deine Daten, auch wenn die Verbindung abbricht oder ein USB-Stick gezogen wird
 • Rückgängig direkt nach dem Verschieben in den Papierkorb
 • KI-Befehle: alle betroffenen Dateien vor dem Bestätigen ansehen
