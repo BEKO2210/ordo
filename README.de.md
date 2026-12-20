@@ -259,6 +259,7 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 **Ordo Bilder**
 
 - Galerie mit Zeitleiste und Alben, Suche nach Name oder Datum
+- Galerie-Mehrfachauswahl per langem Druck: Teilen, Löschen, Einstellungen einfügen (mit kopiertem Rezept), Abbrechen. Teilen öffnet die Android-Auswahl mit allen ausgewählten Originalen. Löschen nutzt die Papierkorb-Aufträge der Dateiliste mit Rückgängig; laufende Löschungen verschwinden sofort aus dem Raster. Reine MediaStore-URIs erfordern eine ausdrückliche Bestätigung zum endgültigen Löschen; geeignete lokale Bilder einer gemischten Auswahl landen weiterhin in Ordos Papierkorb. Einzelheiten: [Galerie-Aktionen](docs/GALLERY.md#mehrfachauswahl).
 - Bearbeiten: Licht, Farbe, Kurven, HSL, Looks, Effekte, Zuschnitt, Flecken entfernen, Verlauf und Pinsel für Teilbereiche
 - Das Original bleibt unverändert; Einstellungen auf viele Bilder übertragen, Kopie exportieren
 
