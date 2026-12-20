@@ -446,6 +446,8 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 Ordo macht aus einem Satz eine Dateiaktion – verschieben, kopieren, in Unterordner aufräumen oder in den
 Papierkorb legen – und zeigt vorher eine Vorschau. Das Sprachmodell läuft **auf dem Handy** mit
 [llama.cpp](https://github.com/ggml-org/llama.cpp); Befehle und Dateinamen verlassen das Gerät nie.
+Ordnerpfade wie `Download/Rechnungen` gelten ab dem internen Speicher, ohne Rücksicht auf Groß- und
+Kleinschreibung und auch mit dem Anfang `Interner Speicher` oder `sdcard`.
 
 <p align="center">
   <img src="docs/media/ai-command.gif" width="300" alt="Ein Befehl wird getippt, die KI-Kugel denkt, die Vorschau zeigt 9 Fotos zum Verschieben, danach die Rückgängig-Leiste">

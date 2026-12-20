@@ -278,6 +278,10 @@ class TrashFragmentTest {
         assertFalse(menuItemVisible(R.id.action_select_all))
         @Suppress("DEPRECATION")
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_empty))
+        // The trash folders are listed off the main thread, then the question shows.
+        idleMainUntil {
+            viewModel.pendingDeletePaths.isNotEmpty() && fragment.childFragmentManager.fragments.isNotEmpty()
+        }
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(listOf(orphan.path), viewModel.pendingDeletePaths)
         val dialog = latestAlertDialog()
@@ -302,6 +306,9 @@ class TrashFragmentTest {
         latestAlertDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
         @Suppress("DEPRECATION")
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_empty))
+        idleMainUntil {
+            viewModel.pendingDeletePaths.isNotEmpty() && fragment.childFragmentManager.fragments.isNotEmpty()
+        }
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(listOf(entry.file.path, entry.infoFile.path, orphan.path), viewModel.pendingDeletePaths)
         assertEquals(
