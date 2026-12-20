@@ -591,7 +591,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             ImageRecipeChanges.updates.collect { refresh() }
         }
         viewModel.pasteStateLiveData.observe(viewLifecycleOwner) { onPasteStateChanged(it) }
-        viewModel.trashUndo.bind(viewLifecycleOwner, binding.contentLayout)
+        viewModel.trashUndo.bind(viewLifecycleOwner, binding.contentLayout, binding.speedDialView)
         Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {

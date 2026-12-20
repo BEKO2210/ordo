@@ -42,7 +42,12 @@ class TrashUndo(private val onRestored: (List<Path>) -> Unit = {}) {
 }
 
 /** Rebind after rotation; stopping a view dismisses its snackbar without discarding the journal. */
-fun TrashUndo.bind(owner: LifecycleOwner, anchor: View, onStateChanged: () -> Unit = {}) {
+fun TrashUndo.bind(
+    owner: LifecycleOwner,
+    anchor: View,
+    above: View? = null,
+    onStateChanged: () -> Unit = {}
+) {
     var snackbar: Snackbar? = null
     var showing: CommandRunner.Journal? = null
 
@@ -74,7 +79,10 @@ fun TrashUndo.bind(owner: LifecycleOwner, anchor: View, onStateChanged: () -> Un
                         showing = null
                         dismiss(journal)
                     }
-                }).also { it.show() }
+                }).apply {
+                    // Keep the undo action clear of a floating button instead of sliding under it.
+                    if (above?.isShown == true) anchorView = above
+                }.also { it.show() }
             }
         }
         onStateChanged()
