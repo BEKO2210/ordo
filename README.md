@@ -448,6 +448,8 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 Ordo turns a sentence into a file operation – move, copy, tidy up into subfolders, or move to the trash – and
 shows a preview before anything happens. The language model runs **on the phone** with
 [llama.cpp](https://github.com/ggml-org/llama.cpp); commands and file names never leave the device.
+Folder paths such as `Download/Invoices` are resolved relative to internal storage, including case-insensitive
+names and the `Interner Speicher` or `sdcard` prefix.
 
 <p align="center">
   <img src="docs/media/ai-command.gif" width="300" alt="A command typed into Ordo, the AI sphere thinking, the preview of 9 photos to move, and the undo snackbar">

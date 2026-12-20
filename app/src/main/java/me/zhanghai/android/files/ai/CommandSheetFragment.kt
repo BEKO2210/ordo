@@ -625,7 +625,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                     // chat, or something no file command does: say what Ordo can do, "show" included
                     showMessage(R.string.ai_refused_unsupported_title, getString(R.string.ai_net_none))
                 } else {
-                    evaluate(outcome.plan, paths = true)
+                    evaluate(outcome.plan)
                 }
             }
             is NetOutcome.Ask -> showNetAsk(outcome)
@@ -690,12 +690,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }), title)
     }
 
-    private suspend fun evaluate(plan: CommandPlan, paths: Boolean = false) {
+    private suspend fun evaluate(plan: CommandPlan) {
         if (plan.action == "show") {
             showResults(plan)
             return
         }
-        when (val outcome = withContext(Dispatchers.IO) { CommandCheck.check(text, plan, null, root, paths) }) {
+        when (val outcome = withContext(Dispatchers.IO) { CommandCheck.check(text, plan, null, root) }) {
             is Outcome.Ready -> {
                 if (outcome.plan.action == "delete" && !Trash.isEnabled) {
                     showMessage(
@@ -724,11 +724,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             if (outcome.forDestination) R.string.ai_ask_destination else R.string.ai_ask_source,
             getString(if (outcome.candidates.isEmpty()) R.string.ai_ask_text else R.string.ai_ask_which)
         )
-        val folders = outcome.candidates.ifEmpty {
-            root.listFiles()
-                ?.filter { it.isDirectory && !it.name.startsWith(".") && it.name != "Android" }
-                ?.sortedBy { it.name.lowercase() } ?: emptyList()
-        }
+        val folderName = if (outcome.forDestination) outcome.plan.destination else outcome.plan.source
+        val folders = outcome.candidates.ifEmpty { CommandCheck.askFolders(folderName, root) }
         folders.forEachIndexed { i, folder ->
             binding.folderChips.addView(glassChip(display(folder)).apply {
                 setChipIconResource(R.drawable.directory_icon_white_24dp)
