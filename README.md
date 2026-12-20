@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.7"><img alt="release 1.1.7" src="https://img.shields.io/badge/release-1.1.7-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.8"><img alt="release 1.1.8" src="https://img.shields.io/badge/release-1.1.8-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,7 +37,7 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.1.7**
+> **New in 1.1.8**
 > - Moving, copying and saving keep your data safe even when a connection drops, a USB stick is pulled or the app is closed
 > - Undo right after moving items to the trash
 > - AI commands: see every affected file before you confirm
@@ -49,7 +49,7 @@
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.1.7 · [release v1.1.7](https://github.com/BEKO2210/ordo/releases/tag/v1.1.7) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.1.8 · [release v1.1.8](https://github.com/BEKO2210/ordo/releases/tag/v1.1.8) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
