@@ -494,6 +494,32 @@ fun moveCropCorner(crop: NormalizedCrop, corner: Int, x: Float, y: Float): Norma
     }
 }
 
+/** Smallest x distance the curve editor leaves between a touched point and its neighbours. */
+const val MINIMUM_CURVE_GAP = .01f
+
+private fun isEditorCurve(points: List<CurvePoint>) =
+    points.size <= MAX_CURVE_POINTS && isValidCurve(points)
+
+/** [points] with [added] put in by x, or null when that would not be a curve [CurvesOperation] accepts. */
+fun insertCurvePoint(points: List<CurvePoint>, added: CurvePoint): List<CurvePoint>? {
+    val candidate = (points + added).sortedBy { it.x }
+    val index = candidate.indexOf(added)
+    // A tap straight above or below a point has its x: sorting alone would emit two points on one x.
+    val hasGap = listOfNotNull(candidate.getOrNull(index - 1), candidate.getOrNull(index + 1))
+        .all { abs(it.x - added.x) >= MINIMUM_CURVE_GAP - 1e-6f } // 1f - .99f is a hair under .01f
+    return candidate.takeIf { hasGap && isEditorCurve(it) }
+}
+
+/** [points] with the inner point [index] moved to ([x], [y]), held between its neighbours; unchanged if impossible. */
+fun moveCurvePoint(points: List<CurvePoint>, index: Int, x: Float, y: Float): List<CurvePoint> {
+    if (index !in 1 until points.lastIndex) return points
+    val before = points[index - 1]; val after = points[index + 1]
+    val low = before.x + MINIMUM_CURVE_GAP; val high = after.x - MINIMUM_CURVE_GAP
+    // Neighbours of a stored recipe may sit closer than two gaps: then only y follows the finger.
+    val moved = CurvePoint(if (low <= high) x.coerceIn(low, high) else points[index].x, y.coerceIn(before.y, after.y))
+    return points.toMutableList().also { it[index] = moved }.takeIf(::isEditorCurve) ?: points
+}
+
 fun rulerValueForPosition(position: Float, width: Float, minimum: Float, maximum: Float, step: Float): Float {
     require(width > 0f && maximum > minimum && step > 0f)
     val raw = minimum + position.coerceIn(0f, width) / width * (maximum - minimum)

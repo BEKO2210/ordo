@@ -37,6 +37,7 @@ import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.isReady
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.viewModels
+import java.nio.charset.CoderMalfunctionError
 import java.nio.charset.Charset
 
 class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
@@ -302,8 +303,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                     viewModel.isTextChanged.value = false
                 }
             }
-            // The error will be toasted by service so we should never show it in UI.
-            is ActionState.Error -> viewModel.finishWritingFile()
+            // The service toasts write errors; an encoder failure happens before the service and needs its own.
+            is ActionState.Error -> {
+                if (state.throwable is CoderMalfunctionError) showToast(R.string.text_editor_encode_failed)
+                viewModel.finishWritingFile()
+            }
         }
     }
 

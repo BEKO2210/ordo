@@ -615,6 +615,7 @@
     <string name="text_editor_encoding">Kodierung</string>
     <string name="text_editor_close_message">Sollen alle ungespeicherten Änderungen verworfen werden?</string>
     <string name="text_editor_lossy_save_message">Einige Zeichen dieser Datei lassen sich in der gewählten Kodierung nicht speichern. Beim Speichern werden sie ersetzt, das kann die Datei beschädigen.</string>
+    <string name="text_editor_encode_failed">Mit dieser Kodierung lässt sich der Text nicht speichern. Wähle eine andere Kodierung und speichere erneut.</string>
     <string name="text_editor_save_anyway">Trotzdem speichern</string>
 
     <string name="ftp_server_title">FTP-Server</string>

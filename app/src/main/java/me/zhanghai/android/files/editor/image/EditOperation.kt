@@ -140,7 +140,8 @@ data class CurvesOperation(val master: List<CurvePoint> = IDENTITY_CURVE, val re
 }
 
 val IDENTITY_CURVE = listOf(CurvePoint(0f, 0f), CurvePoint(1f, 1f))
-private fun validateCurve(points: List<CurvePoint>) { require(points.size >= 2 && points.zipWithNext().all { it.first.x < it.second.x && it.first.y <= it.second.y }) }
+internal fun isValidCurve(points: List<CurvePoint>) = points.size >= 2 && points.zipWithNext().all { it.first.x < it.second.x && it.first.y <= it.second.y }
+private fun validateCurve(points: List<CurvePoint>) { require(isValidCurve(points)) }
 
 /** Fritsch-Carlson monotone cubic Hermite interpolation. */
 internal fun curveReference(value: Float, points: List<CurvePoint>): Float = CurveEvaluator(points).evaluate(value)
