@@ -509,6 +509,8 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun updateToolWidths() {
+        // Posted and layout callbacks can run after a configuration change detached this fragment.
+        if (!isAdded) return
         val row = binding.toolRow
         if (row.orientation == LinearLayout.VERTICAL) {
             // The rail: every tool as wide as the rail, one under the other.
@@ -2191,6 +2193,8 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun updateCropBounds() {
+        // Posted and layout callbacks can run after a configuration change detached this fragment.
+        if (!isAdded) return
         val preview = binding.preview
         val drawable = preview.drawable
         if (drawable == null || drawable.intrinsicWidth <= 0 || drawable.intrinsicHeight <= 0) {
