@@ -60,7 +60,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:hyphenationFrequency="none"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textAppearance="?textAppearanceCaption"
                 android:textColor="?android:textColorSecondary" />
         </LinearLayout>

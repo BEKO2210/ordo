@@ -514,7 +514,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     // manager rebuilds all item views, which would restart the storage bars and flicker.
     private fun applyHomeLayout() {
         val widthDp = homeWidthDp()
-        binding.categoryList.setColumns(homeCategoryColumns(widthDp))
+        val categoryColumns = homeCategoryColumns(widthDp, resources.configuration.fontScale)
+        if (tileAdapter.columns != categoryColumns) {
+            tileAdapter.columns = categoryColumns
+            binding.categoryList.layoutManager = tileAdapter.createLayoutManager(requireContext())
+        }
         val recentColumns = homeRecentColumns(widthDp)
         recentAdapter.nameLines = homeRecentNameLines(widthDp)
         if (recentAdapter.columns != recentColumns) {
@@ -585,7 +589,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         val screenshotTile = state.screenshotDirectory?.let { path ->
             HomeTile(
-                R.drawable.screenshot_icon_white_24dp, R.string.home_screenshots, R.color.home_images, null
+                R.drawable.screenshot_icon_white_24dp, R.string.home_screenshots, R.color.home_images,
+                summary(state.screenshotCount.toInt(), state.screenshotSize)
             ) { startActivity(FileListActivity.createViewIntent(path)) }
         }
         return categoryTiles + listOfNotNull(
