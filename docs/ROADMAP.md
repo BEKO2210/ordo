@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-19**.
+Stand der neuesten Quelldaten: **2026-12-20**.
 
 ## Aktuelle Version
 
@@ -237,6 +237,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.5
 
+- [\#455 fix\(undo\): keep Rückgängig clear of the \+ button](https://github.com/BEKO2210/ordo/pull/455)
 - [\#444 Trash keeps every restore record; empty removes orphans; FTP stop; stable test counts](https://github.com/BEKO2210/ordo/pull/444)
 - [\#454 Ordo 1\.1\.7: data safety, undo, crash reports, security hardening](https://github.com/BEKO2210/ordo/pull/454)
 - [\#442 Ordo 1\.1\.6](https://github.com/BEKO2210/ordo/pull/442)
@@ -267,9 +268,6 @@ Issues:
 - [\#445 AI commands: dangerous plans as a release gate, full file list before confirming](https://github.com/BEKO2210/ordo/issues/445) · offen
 - [\#446 Device tests for interrupted writes: full storage, lost NAS, removed SD card, killed process](https://github.com/BEKO2210/ordo/issues/446) · offen
 - [\#447 Vault \+ backup: restore on a second device, wrong password, damaged archive, cancel](https://github.com/BEKO2210/ordo/issues/447) · offen
-- [\#448 Explain AI command requirements before the download \(website first screen, store\)](https://github.com/BEKO2210/ordo/issues/448) · offen
 - [\#449 Per\-release quality report: commit, jobs run/skipped, test counts, devices, Android versions](https://github.com/BEKO2210/ordo/issues/449) · offen
-- [\#450 Privacy\-friendly crash reports without a tracker library](https://github.com/BEKO2210/ordo/issues/450) · offen
 - [\#451 Android 17/18 readiness: implicit URI grants, local network permission, background starts, 16 KB RELRO](https://github.com/BEKO2210/ordo/issues/451) · offen
-- [\#452 Undo snackbar after delete/move \(backed by the trash\)](https://github.com/BEKO2210/ordo/issues/452) · offen
 - [\#453 Backup: vault files are less protected in a backup than on the device](https://github.com/BEKO2210/ordo/issues/453) · offen
