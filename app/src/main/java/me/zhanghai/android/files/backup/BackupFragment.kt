@@ -550,10 +550,16 @@ class BackupFragment : Fragment() {
             return false
         }
         val password = password ?: return true
-        val isShort = password.length < PASSWORD_MIN_LENGTH
+        val isVaultChecked = isVaultChecked
+        val isShort = password.length <
+            if (isVaultChecked) PASSWORD_VAULT_MIN_LENGTH else PASSWORD_MIN_LENGTH
         val isMismatch = !isShort && password != binding.passwordRepeatEdit.text.toString()
         binding.passwordLayout.error =
-            if (isShort) getString(R.string.backup_password_short_error) else null
+            when {
+                !isShort -> null
+                isVaultChecked -> getString(R.string.backup_password_short_vault_error)
+                else -> getString(R.string.backup_password_short_error)
+            }
         binding.passwordRepeatLayout.error =
             if (isMismatch) getString(R.string.backup_password_mismatch_error) else null
         when {
@@ -965,6 +971,8 @@ class BackupFragment : Fragment() {
         private const val STATE_PENDING_TARGET = "pendingTarget"
 
         private const val PASSWORD_MIN_LENGTH = 8
+        // The ZIP format derives its key cheaply, so guessing the vault's password offline must take longer.
+        private const val PASSWORD_VAULT_MIN_LENGTH = 12
 
         private const val SKIPPED_NAMES_MAX = 5
 

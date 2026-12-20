@@ -23,6 +23,23 @@ val LEGACY_BACKUP_VAULT_FOLDER_NAMES = setOf("Vault", "Tresor")
 fun isBackupFormatMarker(name: String, isDirectory: Boolean): Boolean =
     isDirectory && name.removeSuffix("/") == BACKUP_VAULT_FOLDER
 
+/**
+ * Entry names can be read without the password, so vault files are named by a running number. This entry, whose
+ * content is encrypted like every file's, holds the path each number came from, one "1<tab>DCIM/a.jpg" per line.
+ * shortcut: a vault file that an older backup named ".ordo-vault/index" is left out of the vault file count,
+ * upgrade if that count ever decides more than a notice.
+ */
+const val BACKUP_VAULT_INDEX = "$BACKUP_VAULT_FOLDER/index"
+
+fun vaultIndexText(paths: List<String>): String =
+    paths.withIndex().joinToString("") { (index, path) -> "${index + 1}\t$path\n" }
+
+/** The entry name of each vault file to the path it came from. */
+fun parseVaultIndex(text: String): Map<String, String> =
+    text.lineSequence().filter { it.isNotEmpty() }.associate {
+        "$BACKUP_VAULT_FOLDER/${it.substringBefore('\t')}" to it.substringAfter('\t')
+    }
+
 data class RestoreEntryPath(val relativePath: String, val isVault: Boolean)
 
 /**
