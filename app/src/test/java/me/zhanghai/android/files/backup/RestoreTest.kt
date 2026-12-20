@@ -187,6 +187,24 @@ class RestoreTest {
         )
     }
 
+    @Test
+    fun vaultFilePathComesFromTheIndexOrFromTheEntryName() {
+        val index = parseVaultIndex(vaultIndexText(listOf("DCIM/s.jpg")))
+        assertEquals("DCIM/s.jpg", vaultFileRestorePath("$BACKUP_VAULT_FOLDER/1", index))
+        // Backups without index named the entry after the path, in the vault folder of their time.
+        assertEquals("DCIM/s.jpg", vaultFileRestorePath("$BACKUP_VAULT_FOLDER/DCIM/s.jpg", null))
+        assertEquals("Docs/t.pdf", vaultFileRestorePath("Tresor/Docs/t.pdf", null))
+        // Taking a file out of the vault writes to this path, so it is held to the rules of every entry.
+        for (path in listOf("../escape", "/etc/passwd", "Android/data/app/x", "")) {
+            assertThrows(IllegalArgumentException::class.java) {
+                vaultFileRestorePath("$BACKUP_VAULT_FOLDER/1", mapOf("$BACKUP_VAULT_FOLDER/1" to path))
+            }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            vaultFileRestorePath("$BACKUP_VAULT_FOLDER/Android/data/app/x", null)
+        }
+    }
+
     private fun assertRejected(name: String) {
         assertThrows(IllegalArgumentException::class.java) { restoreEntryPath(name) }
     }

@@ -862,9 +862,18 @@
     <string name="restore_preview_destination_format">Die Dateien kommen zurück in ihre ursprünglichen Ordner unter %1$s.</string>
     <string name="restore_conflict_rule">Vorhandene Dateien werden nie ersetzt. Eine Datei am selben Ort mit derselben Größe wird übersprungen. Bei anderer Größe erhält die wiederhergestellte Datei den Zusatz „(restored)“ vor der Endung.</string>
     <plurals name="restore_vault_not_supported_format">
-        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie wird nicht wiederhergestellt, weil in dieser Sicherung Angaben für einen sicheren Wiederaufbau des Tresors fehlen.</item>
-        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie werden nicht wiederhergestellt, weil in dieser Sicherung Angaben für einen sicheren Wiederaufbau des Tresors fehlen.</item>
+        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie wurde ausgelassen, weil der Tresor nicht entsperrt wurde. Stelle die Sicherung erneut wieder her und entsperre den Tresor, um sie zurückzuholen.</item>
+        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie wurden ausgelassen, weil der Tresor nicht entsperrt wurde. Stelle die Sicherung erneut wieder her und entsperre den Tresor, um sie zurückzuholen.</item>
     </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie kommt zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Ohne Entsperren werden nur die übrigen Dateien wiederhergestellt.</item>
+        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie kommen zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Ohne Entsperren werden nur die übrigen Dateien wiederhergestellt.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d Datei ist wieder im Tresor.</item>
+        <item quantity="other">%1$d Dateien sind wieder im Tresor.</item>
+    </plurals>
+    <string name="restore_vault_prompt_title">Tresor für die Wiederherstellung entsperren</string>
     <string name="restore_confirm_action">Jetzt wiederherstellen</string>
     <string name="restore_choose_another_action">Andere auswählen</string>
     <string name="restore_cancel_action">Wiederherstellung abbrechen</string>

@@ -244,7 +244,9 @@ class BackupFragment : Fragment() {
                 override fun onAuthenticationSucceeded(
                     result: BiometricPrompt.AuthenticationResult
                 ) {
-                    pickTarget()
+                    // Read from the status, so the answer still finds its restore after a rotation.
+                    val preview = BackupStatusLiveData.value as? BackupStatus.RestorePreview
+                    if (preview != null) startRestore(preview, true) else pickTarget()
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
@@ -253,6 +255,12 @@ class BackupFragment : Fragment() {
                         errorCode != BiometricPrompt.ERROR_CANCELED &&
                         errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
                         showToast(errString)
+                    }
+                    // Without the unlock the other files still come back. A prompt the system closed (the app
+                    // went to the background) is no answer: the preview stays.
+                    val preview = BackupStatusLiveData.value as? BackupStatus.RestorePreview
+                    if (preview != null && errorCode != BiometricPrompt.ERROR_CANCELED) {
+                        startRestore(preview, false)
                     }
                 }
             }
@@ -823,7 +831,11 @@ class BackupFragment : Fragment() {
                     ),
                     getString(R.string.restore_conflict_rule)
                 )
-                vaultNotice(status.vaultFileCount)?.let { details += it }
+                if (status.vaultFileCount > 0) {
+                    details += context.getQuantityString(
+                        R.plurals.restore_vault_preview_format, status.vaultFileCount, status.vaultFileCount
+                    )
+                }
                 binding.statusDetail.text = details.joinToString("\n\n")
                 binding.cancelButton.isVisible = true
                 binding.cancelButton.setText(R.string.restore_choose_another_action)
@@ -834,10 +846,17 @@ class BackupFragment : Fragment() {
                 binding.statusButton.isVisible = true
                 binding.statusButton.setText(R.string.restore_confirm_action)
                 binding.statusButton.setOnClickListener {
-                    FileJobService.restoreBackup(
-                        status.source, status.password, status.fileCount, status.size,
-                        status.vaultFileCount, requireContext()
-                    )
+                    // Vault files go back into the vault, so the vault is unlocked first, as for a backup of it.
+                    if (status.vaultFileCount > 0 && isDeviceSecure) {
+                        biometricPrompt.authenticate(
+                            BiometricPrompt.PromptInfo.Builder()
+                                .setTitle(getString(R.string.restore_vault_prompt_title))
+                                .setAllowedAuthenticators(vaultAuthenticators())
+                                .build()
+                        )
+                    } else {
+                        startRestore(status, false)
+                    }
                 }
             }
             is BackupStatus.RestoreRunning -> {
@@ -887,6 +906,11 @@ class BackupFragment : Fragment() {
                 }
                 if (status.failed > 0) {
                     details += getString(R.string.restore_done_failed_detail)
+                }
+                if (status.vaultRestored > 0) {
+                    details += context.getQuantityString(
+                        R.plurals.restore_vault_done_format, status.vaultRestored, status.vaultRestored
+                    )
                 }
                 vaultNotice(status.vaultSkipped)?.let { details += it }
                 binding.statusDetail.text = details.joinToString("\n\n")
@@ -956,6 +980,13 @@ class BackupFragment : Fragment() {
         binding.statusIcon.scaleY = 0.6f
         binding.statusIcon.animate().scaleX(1f).scaleY(1f).setDuration(350)
             .setInterpolator(OvershootInterpolator()).start()
+    }
+
+    private fun startRestore(preview: BackupStatus.RestorePreview, restoreVault: Boolean) {
+        FileJobService.restoreBackup(
+            preview.source, preview.password, preview.fileCount, preview.size, preview.vaultFileCount,
+            restoreVault, requireContext()
+        )
     }
 
     private fun vaultNotice(count: Int): String? =
