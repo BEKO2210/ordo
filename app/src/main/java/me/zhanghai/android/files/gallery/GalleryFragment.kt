@@ -683,8 +683,7 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
 
 private fun ImageView.loadGalleryThumbnail(image: GalleryImage, onUnavailable: () -> Unit = {}) {
     val imageContext = context
-    // The modification time too: a picture rotated or overwritten in place keeps its date taken.
-    val baseKey = "${image.uri}:${image.timestampMillis}:${image.dateModifiedSeconds}"
+    val baseKey = galleryThumbnailBaseKey(image)
     val recipeThumbnail = image.thumbnailRecipe
     val cacheKey = recipeThumbnailCacheKey(baseKey, recipeThumbnail?.revision)
     load(Uri.parse(image.uri)) {
@@ -693,6 +692,8 @@ private fun ImageView.loadGalleryThumbnail(image: GalleryImage, onUnavailable: (
         error(galleryThumbnailErrorDrawable(imageContext))
         memoryCacheKey(cacheKey)
         diskCacheKey(cacheKey)
+        // An edited picture is rendered from the file as before; all others take Android's thumbnail.
+        if (recipeThumbnail?.isEdited != true) fetcherFactory(galleryThumbnailFetcherFactory(image))
         recipeThumbnail?.recipe?.takeIf { it.operations.isNotEmpty() }?.let { recipe ->
             transformations(RecipeThumbnailTransformation(recipe, recipeThumbnail.revision,
                 // The same folder as noBackupFilesDir, built as a path: that getter touches the disk on every bind.

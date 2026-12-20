@@ -20,13 +20,78 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class FallbackReadTest {
+    @org.junit.Before
+    fun forgetProbes() = PLATFORM_DECODES.clear()
+
+    private val png by lazy {
+        ByteArrayOutputStream().also {
+            Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
+        }.toByteArray()
+    }
+
+    @Test
+    fun aFormatAndroidDecodedOnceIsDecodedWithoutTheProbe() = kotlinx.coroutines.runBlocking {
+        assertNull(Buffer().write(png).readForNativeDecode("HEIF:heic"))
+        val file = Random(5).nextBytes(10_000)
+
+        val result = Buffer().write(file).decodePlatformFirst(
+            "HEIF:heic", { "platform:" + it.readByteArray().size }, { "native" }
+        )
+
+        assertEquals("platform:10000", result)
+    }
+
+    @Test
+    fun aKeptYesStillFallsBackWhenAndroidFailsOnThisFile() = kotlinx.coroutines.runBlocking {
+        // A 10-bit AVIF has the brand "avif" like the 8-bit one Android decoded before.
+        assertNull(Buffer().write(png).readForNativeDecode("AVIF:avif"))
+        val file = Random(5).nextBytes(10_000)
+        var nativeInput: ByteArray? = null
+
+        val result = Buffer().write(file).decodePlatformFirst(
+            "AVIF:avif",
+            { it.readByteArray(4_000); throw IllegalStateException("BitmapFactory returned a null bitmap") },
+            { nativeInput = it; "native" }
+        )
+
+        assertEquals("native", result)
+        // The whole file, also the part the failed decode had read.
+        assertArrayEquals(file, nativeInput)
+    }
+
+    @Test
+    fun anUnknownFormatIsProbedAndLeftToCoilWhenAndroidDecodesIt() = kotlinx.coroutines.runBlocking {
+        val source = Buffer().write(png)
+
+        assertNull(source.decodePlatformFirst<String>("HEIF:mif1", { error("not known yet") }, { error("decodable") }))
+        assertArrayEquals(png, source.readByteArray())
+        assertEquals("native", Buffer().write(Random(5).nextBytes(100)).decodePlatformFirst(
+            "HEIF:heix", { error("not known yet") }, { "native" }
+        ))
+    }
+
+    @Test
+    fun aFileAndroidCannotDecodeDoesNotCondemnItsFormat() {
+        assertArrayEquals(byteArrayOf(1, 2, 3), Buffer().write(byteArrayOf(1, 2, 3)).readForNativeDecode("AVIF:avif"))
+
+        assertNull(Buffer().write(png).readForNativeDecode("AVIF:avif"))
+    }
+
+    @Test
+    fun theProbeKeyTellsBrandsApart() {
+        fun header(brand: String) = byteArrayOf(0, 0, 0, 24) + "ftyp${brand}".toByteArray() + ByteArray(12)
+        assertEquals("HEIF:heic", platformProbeKey(FallbackImageFormat.HEIF, header("heic")))
+        assertEquals("HEIF:heix", platformProbeKey(FallbackImageFormat.HEIF, header("heix")))
+        assertEquals("AVIF:avif", platformProbeKey(FallbackImageFormat.AVIF, header("avif")))
+        assertEquals("JPEG_XL", platformProbeKey(FallbackImageFormat.JPEG_XL, byteArrayOf(0xFF.toByte(), 0x0A)))
+    }
     @Test
     fun aFileForTheNativeDecoderIsHeldOnceNotTwice() {
         // Bytes Android cannot decode: they go to the native decoder, and the source's buffered copy is let go (#411).
         val file = Random(3).nextBytes(300_000)
         val source = Buffer().write(file)
 
-        assertArrayEquals(file, source.readForNativeDecode())
+        assertArrayEquals(file, source.readForNativeDecode("TEST"))
         assertEquals(0L, source.buffer.size)
     }
 
@@ -38,7 +103,7 @@ class FallbackReadTest {
         }.toByteArray()
         val source = Buffer().write(png)
 
-        assertNull(source.readForNativeDecode())
+        assertNull(source.readForNativeDecode("TEST"))
         assertArrayEquals(png, source.readByteArray())
     }
 }

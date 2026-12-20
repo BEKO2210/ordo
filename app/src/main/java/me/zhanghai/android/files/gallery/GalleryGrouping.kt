@@ -23,7 +23,9 @@ data class GalleryImage(
     val volumeName: String = "",
     val thumbnailRecipe: RecipeThumbnailInfo? = null,
     /** The file behind the MediaStore entry when it is readable; the viewer then offers editing, delete and the rest. */
-    val filePath: String? = null
+    val filePath: String? = null,
+    /** With the modification time, what tells a changed file from the one a thumbnail was made of. */
+    val sizeBytes: Long = 0
 ) {
     val timestampMillis: Long
         get() = dateTakenMillis.takeIf { it > 0 } ?: dateModifiedSeconds * 1000
