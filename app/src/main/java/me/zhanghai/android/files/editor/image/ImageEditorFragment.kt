@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.editor.image
 
 import android.app.Dialog
+import android.content.ContentResolver
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.database.Cursor
@@ -66,7 +67,9 @@ import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 import java8.nio.file.Paths
@@ -100,12 +103,16 @@ class ImageEditorFragment : Fragment() {
     private var aiSaveButton: View? = null
     private val openLut = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data ?: return@registerForActivityResult
-        val name = displayName(uri) ?: return@registerForActivityResult showToast(R.string.image_editor_lut_import_error)
-        if (!name.endsWith(".cube", ignoreCase = true)) {
-            showToast(R.string.image_editor_lut_import_error)
-            return@registerForActivityResult
+        val resolver = requireContext().contentResolver
+        lifecycleScope.launch {
+            // A cloud provider can answer this query over the network.
+            val name = withContext(Dispatchers.IO) { displayName(resolver, uri) }
+            if (name == null || !name.endsWith(".cube", ignoreCase = true)) {
+                showToast(R.string.image_editor_lut_import_error)
+                return@launch
+            }
+            model.importLut(uri, name) { if (!it) showToast(R.string.image_editor_lut_import_error) }
         }
-        model.importLut(uri, name) { if (!it) showToast(R.string.image_editor_lut_import_error) }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View =
@@ -2170,8 +2177,8 @@ class ImageEditorFragment : Fragment() {
             .setNeutralButton(R.string.image_editor_cancel, null).show()
     }
 
-    private fun displayName(uri: Uri): String? {
-        val cursor: Cursor = requireContext().contentResolver.query(uri,
+    private fun displayName(resolver: ContentResolver, uri: Uri): String? {
+        val cursor: Cursor = resolver.query(uri,
             arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null) ?: return null
         return cursor.use {
             if (!it.moveToFirst()) null else it.getString(0)

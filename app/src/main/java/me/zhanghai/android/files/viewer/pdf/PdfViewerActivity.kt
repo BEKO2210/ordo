@@ -34,7 +34,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
 import me.zhanghai.android.files.filelist.FileListOrigin
-import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
 import me.zhanghai.android.files.viewer.image.isVaultContentUri
@@ -236,16 +236,10 @@ class PdfViewerActivity : AppActivity() {
         fileDescriptor?.close()
     }
 
-    private fun vaultUris(): List<String?> = buildList {
-        add(intent.dataString)
-        runCatching { intent.extraPath?.toString() }.getOrNull()?.let { add(it) }
-    }
+    // Strings only: building the path of a content: URI queries its app on the main thread (onCreate, onStart, onStop).
+    private fun vaultUris(): List<String?> = intent.extraPathUriStrings
 
-    private fun isVaultDocument(): Boolean {
-        if (isVaultContentUri(intent.dataString, packageName)) return true
-        val path = runCatching { intent.extraPath?.toString() }.getOrNull()
-        return isVaultContentUri(path, packageName)
-    }
+    private fun isVaultDocument(): Boolean = intent.extraPathUriStrings.any { isVaultContentUri(it, packageName) }
 
     private data class OpenedPdf(
         val title: String, val fileDescriptor: ParcelFileDescriptor, val renderer: PdfRenderer

@@ -153,12 +153,15 @@ object CastManager {
             }
             handler.post {
                 if (attempt != currentAttempt) {
-                    result.getOrNull()?.first?.close()
+                    // Closing waits for the accept thread: never on the main thread, like end().
+                    val staleServer = result.getOrNull()?.first
+                    Thread({ staleServer?.close() }, "cast-end").start()
                     return@post
                 }
                 result.onSuccess { (newServer, receiver) -> startCasting(newServer, receiver) }
                     .onFailure {
-                        newClient.close()
+                        // A socket write (the CLOSE messages): on the main thread it would block or be refused.
+                        Thread({ newClient.close() }, "cast-end").start()
                         client = null
                         device = null
                         if (it is IdentityChanged) confirmation = target
@@ -181,7 +184,7 @@ object CastManager {
         val local = localPlayer
         val client = client
         if (session == null || local == null || client == null) {
-            newServer.close()
+            Thread({ newServer.close() }, "cast-end").start()
             end(stopReceiver = true)
             return
         }

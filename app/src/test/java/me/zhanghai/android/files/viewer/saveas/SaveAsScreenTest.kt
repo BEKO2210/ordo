@@ -13,7 +13,6 @@ import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,7 +58,8 @@ class SaveAsScreenTest {
     @Test
     fun withoutASourceItSaysSoAndCloses() {
         val activity = Robolectric.buildActivity(SaveAsActivity::class.java, intent(null)).setup().get()
-        assertTrue(activity.isFinishing)
+        // The source path is built off the main thread (a content: path asks its app for the name).
+        waitFor("the refusal") { activity.isFinishing }
         assertEquals(activity.getString(R.string.save_as_error), ShadowToast.getTextOfLatestToast())
     }
 
