@@ -1,7 +1,7 @@
-Ordo 1.1.8 – safer with your files:
-• Moving, copying and saving keep your data safe even when a connection drops, a USB stick is pulled or the app is closed
-• Undo right after moving items to the trash
-• AI commands: see every affected file before you confirm
-• Optional crash report you read and send yourself – nothing leaves the phone without your tap
-• Gallery: no more crash after deleting a photo
-• Security and stability fixes
+Ordo 1.1.9 – steady in every situation:
+• Gallery: share or delete several photos at once, with undo
+• Large font and display zoom: viewer, editor and home screen stay complete
+• A backup restores vault files back into the vault; their names stay hidden in the backup
+• Home: tiles always line up, Screenshots shows count and size
+• Gallery loads faster
+• Crashes in the picture and text editor fixed, no hanging on slow storage

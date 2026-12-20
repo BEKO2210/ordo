@@ -1,7 +1,7 @@
-Ordo 1.1.8 – sicherer mit deinen Dateien:
-• Verschieben, Kopieren und Speichern schützen deine Daten, auch wenn die Verbindung abbricht oder ein USB-Stick gezogen wird
-• Rückgängig direkt nach dem Verschieben in den Papierkorb
-• KI-Befehle: alle betroffenen Dateien vor dem Bestätigen ansehen
-• Freiwilliger Absturzbericht, den du liest und selbst sendest
-• Galerie: kein Absturz mehr nach dem Löschen eines Fotos
-• Sicherheits- und Stabilitätskorrekturen
+Ordo 1.1.9 – stabiler in jeder Lage:
+• Galerie: mehrere Fotos auf einmal teilen oder löschen, mit Rückgängig
+• Große Schrift und Bildschirmzoom: Bildansicht, Editor und Start bleiben vollständig
+• Backup stellt Tresordateien wieder im Tresor her; ihre Namen bleiben im Backup verborgen
+• Start: Kacheln immer symmetrisch, Screenshots mit Anzahl und Größe
+• Galerie lädt schneller
+• Abstürze im Bildeditor und Texteditor behoben, kein Hängen bei langsamen Speichern
