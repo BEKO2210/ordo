@@ -995,9 +995,18 @@
     <string name="restore_preview_destination_format">Files go back to their original folders under %1$s.</string>
     <string name="restore_conflict_rule">Existing files are never replaced. A file at the same path with the same size is skipped. If its size differs, the restored file gets “(restored)” before its extension.</string>
     <plurals name="restore_vault_not_supported_format">
-        <item quantity="one">The backup also contains %1$d vault file. It will not be restored because this backup does not contain enough information to rebuild the vault safely.</item>
-        <item quantity="other">The backup also contains %1$d vault files. They will not be restored because this backup does not contain enough information to rebuild the vault safely.</item>
+        <item quantity="one">The backup also contains %1$d vault file. It was left out because the vault was not unlocked. Restore the backup again and unlock the vault to bring it back.</item>
+        <item quantity="other">The backup also contains %1$d vault files. They were left out because the vault was not unlocked. Restore the backup again and unlock the vault to bring them back.</item>
     </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">The backup also contains %1$d vault file. It goes back into the vault, encrypted for this device. Ordo asks you to unlock the vault first. If you don’t, only the other files are restored.</item>
+        <item quantity="other">The backup also contains %1$d vault files. They go back into the vault, encrypted for this device. Ordo asks you to unlock the vault first. If you don’t, only the other files are restored.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d file is back in the vault.</item>
+        <item quantity="other">%1$d files are back in the vault.</item>
+    </plurals>
+    <string name="restore_vault_prompt_title">Unlock vault for the restore</string>
     <string name="restore_confirm_action">Restore now</string>
     <string name="restore_choose_another_action">Choose another</string>
     <string name="restore_cancel_action">Cancel restore</string>

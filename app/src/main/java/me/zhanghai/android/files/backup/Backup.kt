@@ -56,11 +56,13 @@ sealed class BackupStatus {
     /** [progress] is in percent; [fileName] is null before the first normal file is read. */
     class RestoreRunning(val jobId: Int, val progress: Int, val fileName: String?) : BackupStatus()
 
+    /** The counts include the [vaultRestored] files that went back into the vault; [vaultSkipped] were left out. */
     class RestoreDone(
         val restored: Int,
         val skipped: Int,
         val failed: Int,
-        val vaultSkipped: Int
+        val vaultSkipped: Int,
+        val vaultRestored: Int = 0
     ) : BackupStatus()
 
     class RestoreFailed(

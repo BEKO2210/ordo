@@ -274,9 +274,10 @@ class FileJobService : Service() {
             fileCount: Int,
             size: Long,
             vaultFileCount: Int,
+            restoreVault: Boolean,
             context: Context
         ) {
-            val job = RestoreBackupJob(source, password, fileCount, size, vaultFileCount)
+            val job = RestoreBackupJob(source, password, fileCount, size, vaultFileCount, restoreVault)
             BackupStatusLiveData.value = BackupStatus.RestoreRunning(job.id, 0, null)
             startJob(job, context)
         }

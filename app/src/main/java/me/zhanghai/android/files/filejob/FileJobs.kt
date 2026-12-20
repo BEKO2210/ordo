@@ -25,13 +25,18 @@ import androidx.annotation.AnyRes
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
+import java.io.FilterInputStream
 import java.util.UUID
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
+import java.io.OutputStream
+import java.security.DigestInputStream
+import java.security.MessageDigest
 import java.nio.channels.Channels
 import java.nio.charset.StandardCharsets
 import java8.nio.channels.FileChannel
@@ -58,6 +63,7 @@ import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.backup.BACKUP_VAULT_FOLDER
 import me.zhanghai.android.files.backup.BACKUP_VAULT_INDEX
+import me.zhanghai.android.files.backup.BACKUP_VAULT_INDEX_MAX_SIZE
 import me.zhanghai.android.files.backup.BackupSourceException
 import me.zhanghai.android.files.backup.BackupSourceStream
 import me.zhanghai.android.files.backup.BackupStatus
@@ -74,7 +80,9 @@ import me.zhanghai.android.files.backup.isRestorableBackupEntry
 import me.zhanghai.android.files.backup.markBackupFinished
 import me.zhanghai.android.files.backup.markBackupUnfinished
 import me.zhanghai.android.files.backup.resolveRestoreFile
+import me.zhanghai.android.files.backup.parseVaultIndex
 import me.zhanghai.android.files.backup.restoreEntryPath
+import me.zhanghai.android.files.backup.vaultFileRestorePath
 import me.zhanghai.android.files.backup.uniqueEntryName
 import me.zhanghai.android.files.backup.vaultIndexText
 import me.zhanghai.android.files.backup.backupTargetPaths
@@ -3277,8 +3285,6 @@ class RestorePreviewJob(
                         getString(
                             when {
                                 passwordError -> R.string.restore_error_wrong_password
-                                e is EmptyRestoreArchiveException && e.vaultFileCount > 0 ->
-                                    R.string.restore_error_vault_only
                                 e is EmptyRestoreArchiveException -> R.string.restore_error_empty
                                 e is UnsafeRestoreArchiveException || e is IllegalArgumentException ||
                                     e is ArithmeticException -> R.string.restore_error_unsafe_archive
@@ -3288,8 +3294,7 @@ class RestorePreviewJob(
                                     R.string.restore_error_corrupt_archive
                                 else -> R.string.restore_error_read_archive
                             }
-                        ),
-                        vaultSkipped = (e as? EmptyRestoreArchiveException)?.vaultFileCount ?: 0
+                        )
                     )
                 )
             }
@@ -3303,6 +3308,7 @@ class RestorePreviewJob(
                 var fileCount = 0
                 var size = 0L
                 var vaultFileCount = 0
+                var vaultIndex: Map<String, String>? = null
                 var sawEntry = false
                 var isLegacyBackup = true
                 while (true) {
@@ -3324,17 +3330,21 @@ class RestorePreviewJob(
                         throw UnsafeRestoreArchiveException()
                     }
                     if (entryPath.isVault) {
-                        if (entryPath.relativePath != BACKUP_VAULT_INDEX) {
-                            vaultFileCount = incrementRestoreCount(vaultFileCount)
+                        if (entry.isVaultIndex) {
+                            vaultIndex = readVaultIndex(archive, entry)
+                            continue
                         }
+                        // Checked here too, so a vault file with an unsafe path is refused before anything is written.
+                        vaultFileRestorePath(entryPath.relativePath, vaultIndex)
+                        vaultFileCount = incrementRestoreCount(vaultFileCount)
                     } else {
                         fileCount = incrementRestoreCount(fileCount)
                         size = addRestoreSize(size, entry.size)
                     }
                     readAndVerifyEntry(archive, entry.size)
                 }
-                if (!sawEntry || fileCount == 0) {
-                    throw EmptyRestoreArchiveException(vaultFileCount)
+                if (!sawEntry || fileCount == 0 && vaultFileCount == 0) {
+                    throw EmptyRestoreArchiveException()
                 }
                 return RestoreArchiveInfo(fileCount, size, vaultFileCount, false)
             }
@@ -3356,17 +3366,25 @@ class RestorePreviewJob(
     }
 }
 
-/** Restores only normal files from an archive that [RestorePreviewJob] already validated. */
+/**
+ * Restores an archive that [RestorePreviewJob] already validated: normal files to shared storage, and with
+ * [restoreVault] (the user unlocked the vault) the vault files back into the vault. Without it they are left out.
+ */
 class RestoreBackupJob(
     private val source: Uri,
     private val password: String?,
     private val expectedFileCount: Int,
     private val expectedSize: Long,
-    private val vaultFileCount: Int
+    private val vaultFileCount: Int,
+    private val restoreVault: Boolean = false
 ) : FileJob() {
     private var restored = 0
     private var skipped = 0
     private var failed = 0
+    private var vaultRestored = 0
+    private var vaultEntries: MutableList<VaultEntry>? = null
+    private val vaultSkipped: Int
+        get() = if (restoreVault) 0 else vaultFileCount
     private var processedSize = 0L
     private var normalFileCount = 0
     private var seenVaultFileCount = 0
@@ -3380,6 +3398,7 @@ class RestoreBackupJob(
                 ReadArchive(it, listOfNotNull(password)).use { archive ->
                     var isFirstEntry = true
                     var isLegacyBackup = true
+                    var vaultIndex: Map<String, String>? = null
                     while (true) {
                         throwIfInterrupted()
                         val entry = archive.readEntry(StandardCharsets.UTF_8) ?: break
@@ -3396,10 +3415,20 @@ class RestoreBackupJob(
                             throw UnsafeRestoreArchiveException()
                         }
                         if (entryPath.isVault) {
-                            if (entryPath.relativePath != BACKUP_VAULT_INDEX) {
-                                seenVaultFileCount = incrementRestoreCount(seenVaultFileCount)
+                            if (entry.isVaultIndex) {
+                                vaultIndex = readVaultIndex(archive, entry)
+                                continue
                             }
-                            readAndVerifyEntry(archive, entry.size)
+                            seenVaultFileCount = incrementRestoreCount(seenVaultFileCount)
+                            if (seenVaultFileCount > vaultFileCount) {
+                                throw ChangedRestoreArchiveException()
+                            }
+                            val path = vaultFileRestorePath(entryPath.relativePath, vaultIndex)
+                            if (restoreVault) {
+                                restoreVaultEntry(archive, entry, path)
+                            } else {
+                                readAndVerifyEntry(archive, entry.size)
+                            }
                             continue
                         }
                         normalFileCount = incrementRestoreCount(normalFileCount)
@@ -3418,7 +3447,7 @@ class RestoreBackupJob(
             val runningJobId = (BackupStatusLiveData.value as? BackupStatus.RestoreRunning)?.jobId
             if (screenStillShowsJob(runningJobId, id)) {
                 BackupStatusLiveData.postValue(
-                    BackupStatus.RestoreDone(restored, skipped, failed, vaultFileCount)
+                    BackupStatus.RestoreDone(restored, skipped, failed, vaultSkipped, vaultRestored)
                 )
                 showToast(R.string.restore_done_title)
             }
@@ -3428,7 +3457,7 @@ class RestoreBackupJob(
                     postRestoreIfCurrent(
                         BackupStatus.RestoreFailed(
                             source, false, getString(R.string.file_job_timeout_message), restored,
-                            skipped, failed, vaultFileCount
+                            skipped, failed, vaultSkipped
                         )
                     )
                     return
@@ -3436,7 +3465,7 @@ class RestoreBackupJob(
                 postRestoreIfCurrent(
                     BackupStatus.RestoreFailed(
                         source, false, getString(R.string.restore_error_cancelled), restored,
-                        skipped, failed, vaultFileCount
+                        skipped, failed, vaultSkipped
                     )
                 )
                 return
@@ -3460,9 +3489,80 @@ class RestoreBackupJob(
                             else -> R.string.restore_error_write
                         }
                     ),
-                    restored, skipped, failed, vaultFileCount
+                    restored, skipped, failed, vaultSkipped
                 )
             )
+        }
+    }
+
+    /**
+     * Encrypts one vault file from the backup with this device's vault key, the way "Move to vault" does. The
+     * plain bytes go from the archive straight into the vault and never touch shared storage.
+     */
+    @Throws(IOException::class)
+    private fun restoreVaultEntry(archive: ReadArchive, entry: ReadArchive.Entry, relativePath: String) {
+        postProgressIfNeeded(relativePath.substringAfterLast('/'))
+        try {
+            val entries = vaultEntries ?: Vault.store.entries().toMutableList().also { vaultEntries = it }
+            val originalPath = File(Environment.getExternalStorageDirectory(), relativePath).path
+            // A file already in the vault under this path stays, and the restored one gets a name of its own.
+            val twins = mutableListOf<VaultEntry>()
+            val destination = chooseRestoreDestination(originalPath, entry.size) { candidate ->
+                val taken = entries.filter { it.originalPath == candidate }
+                twins += taken.filter { it.size == entry.size }
+                if (taken.isEmpty()) RestoreDestinationState.Missing else RestoreDestinationState.ExistingOther
+            } as RestoreDestination.Write
+            val digest = MessageDigest.getInstance("SHA-256")
+            // The vault gives an item its name only once all of it is written: a wrong password, a damaged entry
+            // or a cancel in the middle leaves nothing behind.
+            val added = Vault.store.add(
+                destination.relativePath,
+                DigestInputStream(SizeCheckedInputStream(archive.newDataInputStream(), entry.size), digest),
+                entry.lastModifiedTime?.toMillis() ?: System.currentTimeMillis()
+            )
+            val hash = digest.digest()
+            // Restoring the same backup twice adds no second copy: only a file with other content is kept as well.
+            if (twins.any { hasContent(it, hash) }) {
+                Vault.store.delete(added)
+                ++skipped
+            } else {
+                entries += added
+                ++restored
+                ++vaultRestored
+            }
+        } catch (e: Exception) {
+            // What is wrong with the backup stops the restore; a vault that cannot take the file counts as failed.
+            if (e !is IOException || e is ArchiveException || e is CorruptRestoreArchiveException ||
+                e is InterruptedIOException) {
+                throw e
+            }
+            e.printStackTrace()
+            ++failed
+        }
+    }
+
+    @Throws(InterruptedIOException::class)
+    private fun hasContent(entry: VaultEntry, hash: ByteArray): Boolean {
+        val digest = MessageDigest.getInstance("SHA-256")
+        return try {
+            Vault.store.open(entry).use { input ->
+                val buffer = ByteArray(RESTORE_BUFFER_SIZE)
+                while (true) {
+                    throwIfInterrupted()
+                    val length = input.read(buffer)
+                    if (length < 0) {
+                        break
+                    }
+                    digest.update(buffer, 0, length)
+                }
+            }
+            digest.digest().contentEquals(hash)
+        } catch (e: InterruptedIOException) {
+            throw e
+        } catch (e: IOException) {
+            // A vault file that cannot be read is no reason to drop the one from the backup.
+            e.printStackTrace()
+            false
         }
     }
 
@@ -3589,7 +3689,7 @@ private data class RestoreArchiveInfo(
 private class UnsafeRestoreArchiveException(cause: Throwable? = null) : IOException(cause)
 private class CorruptRestoreArchiveException : IOException()
 private class ChangedRestoreArchiveException : IOException()
-private class EmptyRestoreArchiveException(val vaultFileCount: Int) : IOException()
+private class EmptyRestoreArchiveException : IOException()
 
 private fun Exception.isArchivePasswordError(): Boolean =
     this is ArchiveException && (
@@ -3607,8 +3707,38 @@ private fun FileJob.openRestoreChannel(source: Uri): FileChannel {
     return FileChannel::class.open(descriptor, "r")
 }
 
+private val ReadArchive.Entry.isVaultIndex: Boolean
+    get() = name == BACKUP_VAULT_INDEX && size <= BACKUP_VAULT_INDEX_MAX_SIZE
+
 @Throws(IOException::class)
-private fun FileJob.readAndVerifyEntry(archive: ReadArchive, expectedSize: Long) {
+private fun FileJob.readVaultIndex(archive: ReadArchive, entry: ReadArchive.Entry): Map<String, String> =
+    parseVaultIndex(
+        ByteArrayOutputStream().also { readAndVerifyEntry(archive, entry.size, it) }.toByteArray().decodeToString()
+    )
+
+/** Ends with an error when the entry's data is not as long as announced, so nobody takes a cut file for a whole one. */
+private class SizeCheckedInputStream(input: InputStream, private val expectedSize: Long) : FilterInputStream(input) {
+    private var size = 0L
+
+    override fun read(): Int {
+        val buffer = ByteArray(1)
+        return if (read(buffer, 0, 1) < 0) -1 else buffer[0].toInt() and 0xFF
+    }
+
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        val read = super.read(buffer, offset, length)
+        if (read >= 0) {
+            size = addRestoreSize(size, read.toLong())
+        }
+        if (if (read < 0) size != expectedSize else size > expectedSize) {
+            throw CorruptRestoreArchiveException()
+        }
+        return read
+    }
+}
+
+@Throws(IOException::class)
+private fun FileJob.readAndVerifyEntry(archive: ReadArchive, expectedSize: Long, output: OutputStream? = null) {
     var size = 0L
     val input = archive.newDataInputStream()
     val buffer = ByteArray(RESTORE_BUFFER_SIZE)
@@ -3619,6 +3749,11 @@ private fun FileJob.readAndVerifyEntry(archive: ReadArchive, expectedSize: Long)
             break
         }
         size = addRestoreSize(size, length.toLong())
+        // Stops here, so an entry that claims to be small is never collected beyond that size.
+        if (size > expectedSize) {
+            throw CorruptRestoreArchiveException()
+        }
+        output?.write(buffer, 0, length)
     }
     if (size != expectedSize) {
         throw CorruptRestoreArchiveException()

@@ -40,6 +40,20 @@ fun parseVaultIndex(text: String): Map<String, String> =
         "$BACKUP_VAULT_FOLDER/${it.substringBefore('\t')}" to it.substringAfter('\t')
     }
 
+/** An index is a few lines per vault file; anything larger is a vault file of that name from a backup without index. */
+const val BACKUP_VAULT_INDEX_MAX_SIZE = 16L * 1024 * 1024
+
+/**
+ * Where under shared storage the vault file in entry [name] came from: [index] knows the numbered entries, and
+ * backups without one named the entry after the path. The path is checked like every entry's, because taking the
+ * file out of the vault later writes it there.
+ */
+fun vaultFileRestorePath(name: String, index: Map<String, String>?): String {
+    val path = index?.get(name) ?: name.substringAfter('/')
+    restoreEntryPath(path)
+    return path
+}
+
 data class RestoreEntryPath(val relativePath: String, val isVault: Boolean)
 
 /**
