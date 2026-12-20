@@ -183,6 +183,10 @@ internal suspend fun <T : Any> BufferedSource.decodePlatformFirst(
 ): T? {
     var platformFailed = false
     if (probeKey in PLATFORM_DECODES) {
+        // The same cap as the probe path: the peek below buffers what it reads, so an endless source must stop here.
+        if (runInterruptible { request(MAX_FALLBACK_INPUT_BYTES + 1) }) {
+            throw IOException("Picture file too large to decode")
+        }
         try {
             // A peek keeps what the decode reads in this source's buffer.
             return platform(peek())

@@ -9,9 +9,12 @@ import android.graphics.Bitmap
 import java.io.ByteArrayOutputStream
 import kotlin.random.Random
 import okio.Buffer
+import okio.buffer
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -57,6 +60,29 @@ class FallbackReadTest {
         assertEquals("native", result)
         // The whole file, also the part the failed decode had read.
         assertArrayEquals(file, nativeInput)
+    }
+
+    @Test
+    fun aKeptYesStillRefusesAnEndlessSource() = kotlinx.coroutines.runBlocking {
+        assertNull(Buffer().write(png).readForNativeDecode("HEIF:heic"))
+        // Never ends: without the cap the platform decode would buffer it until the heap is gone.
+        val endless = object : okio.Source {
+            override fun read(sink: Buffer, byteCount: Long): Long {
+                val count = minOf(byteCount, 8192L)
+                sink.write(ByteArray(count.toInt()))
+                return count
+            }
+            override fun timeout() = okio.Timeout.NONE
+            override fun close() {}
+        }
+        var platformCalled = false
+
+        val failure = runCatching {
+            endless.buffer().decodePlatformFirst("HEIF:heic", { platformCalled = true; "platform" }, { "native" })
+        }.exceptionOrNull()
+
+        assertTrue(failure is java.io.IOException)
+        assertFalse(platformCalled)
     }
 
     @Test
