@@ -530,6 +530,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
 
     private fun onPathsChanged(updated: List<Path>) {
         paths = updated.toMutableList()
+        // Keep pending focus in the model when the view is gone so a late restore cannot crash here.
         if (!::adapter.isInitialized || view == null) return
         if (paths.isEmpty()) {
             if (!pathsModel.trashUndo.state.value!!.keepsViewerOpen) {
@@ -550,8 +551,11 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         adapter.replace(paths)
         // ViewPager only asynchronously sets current item to 0, which isn't a desirable behavior
         // for us and will make updateTitle() crash for index out of bounds.
-        if (binding.viewPager.currentItem > paths.lastIndex) {
-            binding.viewPager.currentItem = paths.lastIndex
+        val focus = pathsModel.takeFocusPage()
+        if (focus != null) {
+            binding.viewPager.setCurrentItem(focus.coerceIn(0, paths.lastIndex), false)
+        } else if (binding.viewPager.currentItem > paths.lastIndex) {
+            binding.viewPager.setCurrentItem(paths.lastIndex, false)
         }
         updateTitle()
         updateBottomBar()
