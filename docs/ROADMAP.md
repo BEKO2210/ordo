@@ -71,12 +71,12 @@ Issues:
 
 ## [1\.1\.5 – Ordo Bilder Pro](https://github.com/BEKO2210/ordo/milestone/15)
 
-Fortschritt: `▓▓▓░░ 7/9`
+Fortschritt: `▓▓▓▓░ 8/9`
 
 Editor depth after the 1.1.0 release: effect fine controls, export choices, noise reduction, colour grading, own Looks, clarity/texture/dehaze, layers, on-device AI.
 
 Issues:
-- [\#338 Bilder phase 3: masks, healing, layers, LUTs, batch](https://github.com/BEKO2210/ordo/issues/338) · offen · `enhancement`
+- [\#338 Bilder phase 3: masks, healing, layers, LUTs, batch](https://github.com/BEKO2210/ordo/issues/338) · geschlossen · `enhancement`
 - [\#339 Bilder phase 4: on\-device AI \(cut\-out, object eraser, upscaling\)](https://github.com/BEKO2210/ordo/issues/339) · offen · `enhancement`
 - [\#356 Bilder editor: layers with opacity](https://github.com/BEKO2210/ordo/issues/356) · geschlossen · `enhancement`
 - [\#368 Bilder editor: clarity, texture and dehaze](https://github.com/BEKO2210/ordo/issues/368) · geschlossen
