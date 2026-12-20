@@ -51,4 +51,16 @@ class BookmarkDirectoriesTest {
         assertEquals("Third", Settings.BOOKMARK_DIRECTORIES.valueCompat.first().name)
         assertEquals("Second", Settings.BOOKMARK_DIRECTORIES.valueCompat.last().name)
     }
+
+    @Test
+    fun theSameFolderIsBookmarkedOnlyOnce() {
+        val folder = Paths.get("/storage/emulated/0/Download")
+        val first = BookmarkDirectory(null, folder)
+
+        repeat(5) { BookmarkDirectories.add(BookmarkDirectory(null, folder)) }
+        BookmarkDirectories.add(BookmarkDirectory("Other name", folder))
+
+        assertEquals(1, Settings.BOOKMARK_DIRECTORIES.valueCompat.size)
+        assertEquals(first.path, Settings.BOOKMARK_DIRECTORIES.valueCompat.single().path)
+    }
 }
