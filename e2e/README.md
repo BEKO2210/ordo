@@ -22,6 +22,10 @@ look, verifies the import action, saves and checks the
 Flow `33-gallery-edited-thumbnail.yaml` makes the same edit from the gallery, checks the edited badge after
 returning to the gallery, then resets and verifies that the badge is gone.
 
+The manual regression [gallery-selection-review.md](gallery-selection-review.md) covers the S21 gallery selection
+bar finding: sharing one/many images, trash/Undo, URI-only deletion, mixed selections and accessible action order.
+It is pending Claude's device verification.
+
 Media controls (every button of the picture editor, the viewer, the PDF viewer, Ordo Bilder, the music player and the
 video player's bottom bar) are walked by `image-editor.sh`, `image-viewer-actions.sh`, `pdf-viewer.sh`, `gallery-app.sh`,
 `audio-controls.sh` and `video-controls.sh`; each verifies the effect (the recipe next to the picture, the exported copy's
