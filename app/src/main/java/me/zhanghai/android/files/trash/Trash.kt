@@ -192,8 +192,11 @@ object Trash {
 
     /** Trashed files whose record is gone (#441): the list cannot show them, so emptying the trash removes them too. */
     fun orphans(): List<File> = roots().flatMap { root ->
+        // Payloads before records: a file trashed meanwhile got its record first, so it never looks orphaned here.
+        val files = filesDir(root).listFiles() ?: return@flatMap emptyList()
         val records = infoDir(root).list()?.toHashSet() ?: emptySet<String>()
-        filesDir(root).listFiles()?.filter { it.name + INFO_SUFFIX !in records } ?: emptyList()
+        // exists(): restored between the two listings, payload and record are both gone.
+        files.filter { it.name + INFO_SUFFIX !in records && it.exists() }
     }
 
     fun formatInfo(originalPath: String, deletedAt: Long): Properties =
@@ -301,7 +304,10 @@ object Trash {
     }
 
     fun isExpired(entry: TrashEntry, retentionDays: Int, now: Long): Boolean =
-        retentionDays > 0 && now - entry.deletedAt > retentionDays * 24L * 60 * 60 * 1000
+        isExpired(entry.deletedAt, retentionDays, now)
+
+    private fun isExpired(deletedAt: Long, retentionDays: Int, now: Long): Boolean =
+        retentionDays > 0 && now - deletedAt > retentionDays * 24L * 60 * 60 * 1000
 
     /** Held while an entry is purged or restored, so a restore never gets a folder the purge has half deleted. */
     val entryLock = Any()
@@ -316,6 +322,18 @@ object Trash {
                     if (entry.file.exists() && entry.file.deleteRecursively()) {
                         FolderColors.delete(Paths.get(entry.file.path))
                         entry.infoFile.delete()
+                    }
+                }
+            }
+        }
+        // Orphans (#441) have no record; their name still starts with the time they were trashed. A payload
+        // without such a name has no known age and waits for "Empty trash".
+        for (orphan in orphans()) {
+            val deletedAt = orphan.name.substringBefore('-').toLongOrNull() ?: continue
+            if (isExpired(deletedAt, retentionDays, now)) {
+                synchronized(entryLock) {
+                    if (orphan.deleteRecursively()) {
+                        FolderColors.delete(Paths.get(orphan.path))
                     }
                 }
             }

@@ -123,7 +123,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
     override fun onPrepareOptionsMenu(menu: Menu) {
         val hasItems = adapter.items.isNotEmpty()
         menu.findItem(R.id.action_select_all).isVisible = hasItems
-        menu.findItem(R.id.action_empty).isVisible = hasItems
+        menu.findItem(R.id.action_empty).isVisible = hasItems || viewModel.hasOrphans
     }
 
     @Deprecated("Deprecated in Java")
@@ -150,12 +150,13 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
         adapter.items.map { it.entry }.filter { it.id in viewModel.selectedIds }
 
     private fun confirmDelete(entries: List<TrashEntry>, messageRes: Int, withOrphans: Boolean = false) {
-        if (entries.isEmpty()) {
+        val orphans = if (withOrphans) Trash.orphans().map { it.path } else emptyList()
+        if (entries.isEmpty() && orphans.isEmpty()) {
             return
         }
-        viewModel.pendingDeletePaths = entries.flatMap { listOf(it.file.path, it.infoFile.path) } +
-            (if (withOrphans) Trash.orphans().map { it.path } else emptyList())
-        ConfirmDeleteTrashEntriesDialogFragment.show(entries.size, messageRes, this)
+        viewModel.pendingDeletePaths = entries.flatMap { listOf(it.file.path, it.infoFile.path) } + orphans
+        // Orphans count too: the question names everything that is about to go.
+        ConfirmDeleteTrashEntriesDialogFragment.show(entries.size + orphans.size, messageRes, this)
     }
 
     override fun deleteTrashEntries() {
