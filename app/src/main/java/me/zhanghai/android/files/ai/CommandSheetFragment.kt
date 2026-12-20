@@ -1262,6 +1262,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         binding.commandEdit.requestFocus()
         binding.commandEdit.setSelection(binding.commandEdit.length())
         binding.commandEdit.post {
+            if (!isAdded) return@post
             requireContext().getSystemService(InputMethodManager::class.java)
                 .showSoftInput(binding.commandEdit, InputMethodManager.SHOW_IMPLICIT)
         }

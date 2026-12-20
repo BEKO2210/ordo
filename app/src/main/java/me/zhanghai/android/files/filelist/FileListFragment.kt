@@ -714,7 +714,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 if (!withContext(Dispatchers.IO) { RateOrdo.isDueNow(appContext) }) return@launch
                 Snackbar.make(binding.contentLayout, R.string.rate_hint_text, Snackbar.LENGTH_LONG)
                     .apply { miniBinding?.root?.takeIf { it.isVisible }?.let { anchorView = it } }
-                    .setAction(R.string.rate_hint_action) { RateOrdo.openStore(requireContext()) }
+                    .setAction(R.string.rate_hint_action) { RateOrdo.openStore(it.context) }
                     .show()
                 withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { RateOrdo.markShown(appContext) }
             } finally {
