@@ -1,7 +1,7 @@
-Ordo 1.1.9 – steady in every situation:
-• Gallery: share or delete several photos at once, with undo
-• Large font and display zoom: viewer, editor and home screen stay complete
-• A backup restores vault files back into the vault; their names stay hidden in the backup
-• Home: tiles always line up, Screenshots shows count and size
-• Gallery loads faster
-• Crashes in the picture and text editor fixed, no hanging on slow storage
+Ordo 1.2.0 – safer AI commands:
+• The AI checks every plan against your real folders: time ranges, subfolders and exceptions are understood correctly
+• Questions never change anything, unclear commands ask back
+• New: find and show files, e.g. “Show me videos over 1 GB”
+• Faster AI answers on the device
+• USB drive and SD card are named in your app language, the USB drive has its own icon
+• Stability fixes

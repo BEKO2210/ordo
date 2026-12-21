@@ -1,7 +1,7 @@
-Ordo 1.1.9 – stabiler in jeder Lage:
-• Galerie: mehrere Fotos auf einmal teilen oder löschen, mit Rückgängig
-• Große Schrift und Bildschirmzoom: Bildansicht, Editor und Start bleiben vollständig
-• Backup stellt Tresordateien wieder im Tresor her; ihre Namen bleiben im Backup verborgen
-• Start: Kacheln immer symmetrisch, Screenshots mit Anzahl und Größe
-• Galerie lädt schneller
-• Abstürze im Bildeditor und Texteditor behoben, kein Hängen bei langsamen Speichern
+Ordo 1.2.0 – sicherere KI-Befehle:
+• Die KI prüft jeden Plan gegen deine echten Ordner: Zeitangaben, Unterordner und Ausnahmen werden richtig verstanden
+• Fragen ändern nie etwas, unklare Befehle fragen nach
+• Neu: Dateien finden und anzeigen lassen, z. B. „Zeig mir Videos über 1 GB“
+• Schnellere Antworten der KI auf dem Gerät
+• USB-Stick und SD-Karte heißen in deiner App-Sprache, der USB-Stick hat ein eigenes Symbol
+• Stabilitätskorrekturen

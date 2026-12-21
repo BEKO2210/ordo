@@ -12,7 +12,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.9"><img alt="release 1.1.9" src="https://img.shields.io/badge/release-1.1.9-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.2.0"><img alt="release 1.2.0" src="https://img.shields.io/badge/release-1.2.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -34,17 +34,17 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Current version 1.1.9 · [release v1.1.9](https://github.com/BEKO2210/ordo/releases/tag/v1.1.9) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.2.0 · [release v1.2.0](https://github.com/BEKO2210/ordo/releases/tag/v1.2.0) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <!-- AUTO:new -->
-> **New in 1.1.9**
-> - Gallery: share or delete several photos at once, with undo
-> - Large font and display zoom: viewer, editor and home screen stay complete
-> - A backup restores vault files back into the vault; their names stay hidden in the backup
-> - Home: tiles always line up, Screenshots shows count and size
-> - Gallery loads faster
-> - Crashes in the picture and text editor fixed, no hanging on slow storage
+> **New in 1.2.0**
+> - The AI checks every plan against your real folders: time ranges, subfolders and exceptions are understood correctly
+> - Questions never change anything, unclear commands ask back
+> - New: find and show files, e.g. “Show me videos over 1 GB”
+> - Faster AI answers on the device
+> - USB drive and SD card are named in your app language, the USB drive has its own icon
+> - Stability fixes
 <!-- /AUTO:new -->
 
 ## What Ordo can do

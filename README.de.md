@@ -12,7 +12,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.9"><img alt="Version 1.1.9" src="https://img.shields.io/badge/Version-1.1.9-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.2.0"><img alt="Version 1.2.0" src="https://img.shields.io/badge/Version-1.2.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -34,17 +34,17 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Aktuelle Version 1.1.9 · [Release v1.1.9](https://github.com/BEKO2210/ordo/releases/tag/v1.1.9) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.2.0 · [Release v1.2.0](https://github.com/BEKO2210/ordo/releases/tag/v1.2.0) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <!-- AUTO:new -->
-> **Neu in 1.1.9**
-> - Galerie: mehrere Fotos auf einmal teilen oder löschen, mit Rückgängig
-> - Große Schrift und Bildschirmzoom: Bildansicht, Editor und Start bleiben vollständig
-> - Backup stellt Tresordateien wieder im Tresor her; ihre Namen bleiben im Backup verborgen
-> - Start: Kacheln immer symmetrisch, Screenshots mit Anzahl und Größe
-> - Galerie lädt schneller
-> - Abstürze im Bildeditor und Texteditor behoben, kein Hängen bei langsamen Speichern
+> **Neu in 1.2.0**
+> - Die KI prüft jeden Plan gegen deine echten Ordner: Zeitangaben, Unterordner und Ausnahmen werden richtig verstanden
+> - Fragen ändern nie etwas, unklare Befehle fragen nach
+> - Neu: Dateien finden und anzeigen lassen, z. B. „Zeig mir Videos über 1 GB“
+> - Schnellere Antworten der KI auf dem Gerät
+> - USB-Stick und SD-Karte heißen in deiner App-Sprache, der USB-Stick hat ein eigenes Symbol
+> - Stabilitätskorrekturen
 <!-- /AUTO:new -->
 
 ## Was Ordo kann
