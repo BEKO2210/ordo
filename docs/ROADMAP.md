@@ -239,6 +239,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.9
 
+- [\#466 fix\(ai\): nested folder paths named in the command text](https://github.com/BEKO2210/ordo/pull/466)
 - [\#464 docs: README polish \(hero, USB/SD, star history\)](https://github.com/BEKO2210/ordo/pull/464)
 - [\#465 docs: what's new for 1\.1\.9](https://github.com/BEKO2210/ordo/pull/465)
 
