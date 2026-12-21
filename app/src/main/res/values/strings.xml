@@ -1126,6 +1126,8 @@
     <string name="file_list_paste_action_move_here">Move here</string>
     <string name="file_list_paste_action_copy_here">Copy here</string>
     <string name="home_storage_internal">Internal storage</string>
+    <string name="storage_volume_usb">USB drive</string>
+    <string name="storage_volume_sd">SD card</string>
     <string name="file_action_copy_to">Copy to…</string>
     <string name="file_action_move_to">Move to…</string>
     <plurals name="home_apps_summary">

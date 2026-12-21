@@ -228,7 +228,7 @@ class StorageAdapter(
             val context = binding.root.context
             // Storage belongs to no file type, so it wears the chosen accent like its bar.
             binding.iconImage.setTintedCircleIconColor(
-                if (item.removable) R.drawable.sd_card_icon_white_24dp else R.drawable.device_icon_white_24dp,
+                item.iconRes,
                 context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
             )
             binding.nameText.text = item.name
