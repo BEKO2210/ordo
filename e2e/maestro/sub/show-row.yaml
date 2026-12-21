@@ -1,0 +1,37 @@
+appId: com.beko2210.ordo.dev
+name: "Sub: bring the file row ${ROW} into view (env ROW, a name or regex)"
+---
+# The fixture list is longer than a phone screen (Galaxy S21: 384 x 854 dp); rows below or above the fold must be
+# scrolled in before they are tapped or asserted. Nothing happens when the row is already on screen. A row that
+# still is not there after both directions fails the flow at the assertion.
+- runFlow:
+    when:
+      notVisible:
+        id: "nameText"
+        text: "${ROW}"
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "nameText"
+            text: "${ROW}"
+          direction: DOWN
+          centerElement: true
+          timeout: 8000
+          optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: "nameText"
+        text: "${ROW}"
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "nameText"
+            text: "${ROW}"
+          direction: UP
+          centerElement: true
+          timeout: 8000
+          optional: true
+- assertVisible:
+    id: "nameText"
+    text: "${ROW}"

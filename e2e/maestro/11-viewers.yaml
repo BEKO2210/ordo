@@ -2,6 +2,10 @@ appId: com.beko2210.ordo.dev
 name: Image, PDF and text fixtures open in their viewers; text edit is saved
 ---
 - runFlow: sub/open-e2e.yaml
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-image.png"
 - tapOn:
     id: "nameText"
     text: "e2e-image.png"
@@ -10,6 +14,10 @@ name: Image, PDF and text fixtures open in their viewers; text edit is saved
     text: "e2e-doc.pdf"
 - takeScreenshot: flow11-image-viewer
 - back
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-doc.pdf"
 - tapOn:
     id: "nameText"
     text: "e2e-doc.pdf"
@@ -18,6 +26,10 @@ name: Image, PDF and text fixtures open in their viewers; text edit is saved
     text: "e2e-image.png"
 - takeScreenshot: flow11-pdf-viewer
 - back
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-text.txt"
 - tapOn:
     id: "nameText"
     text: "e2e-text.txt"
@@ -42,6 +54,10 @@ name: Image, PDF and text fixtures open in their viewers; text edit is saved
     commands:
       - pressKey: Back
 - tapOn: "Nach oben"
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-text.txt"
 - assertVisible:
     id: "nameText"
     text: "e2e-text.txt"

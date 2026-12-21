@@ -17,4 +17,9 @@ name: "Sub: open /sdcard/Download/OrdoE2E via Gehe zu"
 - eraseText: 80
 - inputText: "/storage/emulated/0/Download/OrdoE2E"
 - tapOn: "OK"
-- assertVisible: "e2e-text.txt"
+# The fixture list is longer than a phone screen: e2e-text.txt may sit below the fold (S21), so scroll it in
+# instead of asserting blindly. Opening the right folder is still proved by that fixture.
+- runFlow:
+    file: show-row.yaml
+    env:
+      ROW: "e2e-text.txt"

@@ -26,8 +26,18 @@ name: Image editor crop aspects, rotate, flip, straighten, undo, redo, compare, 
 - assertVisible: ".*3°.*"
 - tapOn: "Rückgängig|Undo"
 - tapOn: "Wiederholen|Redo"
-# Compare: the button switches to the original and back.
+# Compare: the button switches to the original and back. On a narrow phone it can sit in the overflow menu.
+- runFlow:
+    when:
+      notVisible: "Vorher/Nachher vergleichen|Compare before and after"
+    commands:
+      - tapOn: "Weitere Optionen|More options"
 - tapOn: "Vorher/Nachher vergleichen|Compare before and after"
+- runFlow:
+    when:
+      notVisible: "Vorher/Nachher vergleichen|Compare before and after"
+    commands:
+      - tapOn: "Weitere Optionen|More options"
 - tapOn: "Vorher/Nachher vergleichen|Compare before and after"
 - tapOn: "Farbe|Color"
 - tapOn: "Temperatur|Temperature"
