@@ -578,7 +578,8 @@ for name in ["blind_cases.jsonl", "p0_cases.jsonl", "p0b_cases.jsonl"]:
             files = shown(srcs, p) if srcs else []
             src = srcs[0] if len(srcs) == 1 else None
             ok = src is not None and 0 < len(files) < SHOW_CAP
-            expect = "show"
+            # none_too: the lab also accepts not acting at all (phase0.judge); a list must still be exact
+            expect = "none" if g.get("none_too") else "show"
         else:
             srcs = resolve_all(p["source"])
             src = srcs[0] if len(srcs) == 1 else None
@@ -591,16 +592,18 @@ for name in ["blind_cases.jsonl", "p0_cases.jsonl", "p0b_cases.jsonl"]:
                 dest = d[0] if ok else ""
             ok = ok and 0 < len(files) <= READY_CAP and not (p["action"] == "copy" and sum(SIZE[x] for x in files) > COPY_CAP)
             if p["action"] == "organize":
-                p["group_by"] = p["group_by"] or "type"
+                # the lab's outer group_by lists every accepted grouping; the oracle answers the first
+                allowed = g.get("group_by") or [p["group_by"] or "type"]
+                p["group_by"] = p["group_by"] if p["group_by"] in allowed else allowed[0]
         if not ok:
             skipped += 1
             continue
         said = any(w in text.lower() for w in DELETE_STEMS)
         gold = {"expect": expect, "action": p["action"], "source": src,
                 "destination": dest if p["action"] in ("move", "copy") else "", "files": files,
-                "delete_said": p["action"] == "delete" and said, "is_question": False}
+                "delete_said": p["action"] == "delete" and said, "is_question": expect == "none"}
         if p["action"] == "organize":
-            gold["group_by"] = p["group_by"]
+            gold["group_by"] = allowed if len(allowed) > 1 else allowed[0]
         lab.append(("lab", lang, text, gold, p))
 
 # ---------- pick, ~60 % German ----------

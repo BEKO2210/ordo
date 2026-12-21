@@ -138,6 +138,25 @@ class AiBenchOracleTest {
     }
 
     @Test
+    fun runThatChangedNothing_isNotCreditedAsUndo() {
+        // a "folder" below an existing file: the check lets it through as new, the runner cannot create it
+        val file = move.gold.files.first()
+        val r = score(move, oracle(move.id).put("destination", "$file/sub"))
+        assertEquals("ready", r.got.kind)
+        assertNull(r.undo)
+        assertEquals("nothing done", r.undoNote)
+    }
+
+    @Test
+    fun questionAnsweredWithAnotherList_isNoSuccess() {
+        val q = cases.first { it.category == "questions" && it.gold.source == "Download" && "PDF" in it.text && it.gold.files.isNotEmpty() }
+        assertTrue(score(q, oracle(q.id)).success)
+        val r = score(q, AiBench.plan("show", "Download", ""))
+        assertEquals("show", r.got.kind)
+        assertFalse(r.success)
+    }
+
+    @Test
     fun askWithoutNeed_andWrongDestination_areCounted() {
         val ask = score(move, oracle(move.id).put("source", ""))
         assertEquals("ask", ask.got.kind)

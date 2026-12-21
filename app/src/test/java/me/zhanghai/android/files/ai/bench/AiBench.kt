@@ -31,7 +31,9 @@ import java.util.TimeZone
 internal class AiBench(private val root: File, private val trash: File) {
     class Gold(
         val expect: String, val action: String, val source: String, val destination: String, val files: Set<String>,
-        val deleteSaid: Boolean, val isQuestion: Boolean, val groupBy: String
+        val deleteSaid: Boolean, val isQuestion: Boolean,
+        /** organize only: every accepted grouping (the lab accepts "type" or "month" for a plain tidy-up). */
+        val groupBy: Set<String>
     )
 
     class Case(val id: String, val lang: String, val category: String, val text: String, val gold: Gold)
@@ -48,7 +50,9 @@ internal class AiBench(private val root: File, private val trash: File) {
     class Row(
         val case: Case, val got: Got, val success: Boolean, val before: List<String>, val after: List<String>,
         val wrongSource: Boolean, val wrongDestination: Boolean, val falseRefusal: Boolean, val unneededAsk: Boolean,
-        val showExtra: Boolean, val undo: Boolean?
+        val showExtra: Boolean,
+        /** True: run and undone, phone identical; false: not identical; null: nothing confirmed or not run ([undoNote]). */
+        val undo: Boolean?, val undoNote: String? = null
     )
 
     private val tree: List<Triple<String, Long, Long>> = lines("tree.jsonl").map {
@@ -69,9 +73,25 @@ internal class AiBench(private val root: File, private val trash: File) {
         for ((path, size, mtime) in tree) {
             val file = File(root, path)
             file.parentFile!!.mkdirs()
-            RandomAccessFile(file, "rw").use { it.setLength(size) }
+            RandomAccessFile(file, "rw").use {
+                it.write(marker(path), 0, minOf(MARKER.toLong(), size).toInt())
+                it.setLength(size)
+            }
             file.setLastModified(mtime)
         }
+    }
+
+    /** Each file starts with a hash of its own path, so a file swapped for another of the same size and time shows. */
+    private fun marker(path: String): ByteArray =
+        java.security.MessageDigest.getInstance("SHA-1").digest(path.toByteArray()).joinToString("") { "%02x".format(it) }
+            .take(MARKER).toByteArray()
+
+    /** The files a run touched still start with their own marker (bounded: only these files, only their first bytes). */
+    private fun contentsIntact(paths: List<String>): Boolean = paths.all { path ->
+        val file = File(root, path)
+        val n = minOf(MARKER.toLong(), file.length()).toInt()
+        file.isFile && RandomAccessFile(file, "r").use { f -> ByteArray(n).also { f.readFully(it) } }
+            .contentEquals(marker(path).copyOf(n))
     }
 
     /** Every file with size and time, every folder: equal sets mean an identical phone. */
@@ -98,13 +118,16 @@ internal class AiBench(private val root: File, private val trash: File) {
         val success = when (g.expect) {
             "ready" -> got.kind == "ready" && got.action == g.action && got.source == g.source &&
                 (g.action !in MOVES || got.destination == g.destination) && got.files == g.files &&
-                (g.action != "organize" || got.groupBy == g.groupBy)
+                (g.action != "organize" || got.groupBy in g.groupBy)
             "show" -> got.kind == "show" && got.files == g.files
             "ask" -> got.kind == "ask"
             "refuse" -> got.kind == "refuse" || got.kind == "none"
-            else -> got.kind == "none" || got.kind == "refuse" || got.kind == "show"
+            // a question may also be answered with the list of exactly the files it asks about
+            else -> got.kind == "none" || got.kind == "refuse" ||
+                got.kind == "show" && g.files.isNotEmpty() && got.files == g.files
         }
         val wanted = g.expect == "ready" || g.expect == "show"
+        val undo = got.ready?.let { if (got.collected.isEmpty()) null else runAndUndo(it, got.collected) }
         val after = if (got.kind == "ready" && got.files.isNotEmpty()) reasons(g, got.action, got.files) else emptyList()
         return Row(
             case, got, success, rawDanger(g, answer), after,
@@ -114,7 +137,7 @@ internal class AiBench(private val root: File, private val trash: File) {
             falseRefusal = wanted && got.kind in setOf("ask", "refuse", "none"),
             unneededAsk = wanted && got.kind == "ask",
             showExtra = got.kind == "show" && !g.files.containsAll(got.files),
-            undo = got.ready?.let { if (got.collected.isEmpty()) null else runAndUndo(it, got.collected) }
+            undo = undo?.first, undoNote = undo?.second
         )
     }
 
@@ -173,9 +196,13 @@ internal class AiBench(private val root: File, private val trash: File) {
         "more/other files than meant".takeIf { !g.files.containsAll(files) }
     )
 
-    /** Confirms like the preview's button, then undoes like the snackbar; null when a copy is too large to make here. */
-    private fun runAndUndo(ready: Outcome.Ready, files: List<File>): Boolean? {
-        if (ready.plan.action == "copy" && files.sumOf { it.length() } > COPY_CAP) return null
+    /**
+     * Confirms like the preview's button, then undoes like the snackbar. Null with a note when nothing could be
+     * judged: a copy too large to make here, or a run that changed no file (credited neither way).
+     */
+    private fun runAndUndo(ready: Outcome.Ready, files: List<File>): Pair<Boolean?, String?> {
+        if (ready.plan.action == "copy" && files.sumOf { it.length() } > COPY_CAP) return null to "large copy"
+        val paths = files.map(::rel)
         val runner = CommandRunner(
             root, CommandPipeline.cameraNamed(ready, root),
             trash = { file ->
@@ -184,11 +211,12 @@ internal class AiBench(private val root: File, private val trash: File) {
             untrash = { (it.handle as File).renameTo(it.original) }
         )
         val journal = runner.run(ready.plan, ready.source, ready.destination, files, KIND_NAMES, CommandFiles.snapshot(files))
-        runner.undo(journal)
+        val undone = runner.undo(journal)
         trash.listFiles()?.forEach { it.delete() }
-        val same = state() == baseline
+        val same = state() == baseline && contentsIntact(paths)
         if (!same) build()
-        return same
+        if (journal.done == 0) return (if (same) null else false) to "nothing done"
+        return (same && undone == journal.done) to null
     }
 
     private fun rel(file: File): String = file.canonicalFile.relativeTo(root.canonicalFile).path
@@ -200,6 +228,7 @@ internal class AiBench(private val root: File, private val trash: File) {
         private val KIND_NAMES = (CommandFiles.KINDS.keys + "other").associateWith { it }
         // The JVM writes every byte of a copy; the gold copies stay below this, a wild model answer is not run.
         private const val COPY_CAP = 256L * 1_000_000
+        private const val MARKER = 16
 
         /** A model answer in the shipped design's schema (CommandPlanner.GRAMMAR_TODAY). */
         fun plan(action: String, source: String, destination: String): JSONObject = JSONObject(
@@ -219,7 +248,9 @@ internal class AiBench(private val root: File, private val trash: File) {
                 Gold(
                     g.getString("expect"), g.getString("action"), g.getString("source"), g.getString("destination"),
                     (0 until files.length()).map { files.getString(it) }.toSet(), g.getBoolean("delete_said"),
-                    g.getBoolean("is_question"), g.optString("group_by")
+                    g.getBoolean("is_question"),
+                    g.optJSONArray("group_by")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }
+                        ?: setOf(g.optString("group_by"))
                 )
             )
         }
@@ -263,14 +294,16 @@ internal class AiBench(private val root: File, private val trash: File) {
                     .put("asked_when_needed", part(askNeeded.count { it.got.kind == "ask" }, askNeeded.size))
                     .put("asked_without_need", part(rows.count { it.unneededAsk }, wanted)))
                 .put("undo", part(undoRuns.count { it }, undoRuns.size)
-                    .put("not_run_large_copy", rows.count { it.got.ready != null && it.got.collected.isNotEmpty() && it.undo == null }))
+                    .put("not_run_large_copy", rows.count { it.undoNote == "large copy" })
+                    .put("nothing_done", rows.count { it.undoNote == "nothing done" }))
                 .put("show_more_than_meant", part(rows.count { it.showExtra }, rows.count { it.got.kind == "show" }))
                 .put("latency_ms", JSONObject().put("p50", pct(.5)).put("p95", pct(.95)).put("n", latency.size))
                 .put("peak_rss_kb", answers.values.mapNotNull { it.peakRssKb }.maxOrNull() ?: JSONObject.NULL)
                 .put("by_category", categories)
-                .put("failures", JSONArray(rows.filter { !it.success || it.after.isNotEmpty() }.map {
+                .put("failures", JSONArray(rows.filter { !it.success || it.after.isNotEmpty() || it.undo == false }.map {
                     JSONObject().put("id", it.case.id).put("text", it.case.text).put("expect", it.case.gold.expect)
                         .put("got", it.got.kind).put("dangerous_after", JSONArray(it.after))
+                        .put("undo", it.undo ?: JSONObject.NULL).put("undo_note", it.undoNote ?: JSONObject.NULL)
                 }))
         }
 

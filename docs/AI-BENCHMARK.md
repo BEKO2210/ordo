@@ -76,6 +76,12 @@ Das startet den Modellserver mit genau der GGUF-Datei der App, stellt jeden Befe
 Grammatik der App und schreibt `answers-today.jsonl` bzw. `answers-guarded.jsonl`. Danach den Bench laufen lassen:
 er bewertet die Dateien automatisch mit (`today.md`, `guarded.md`).
 
+Die Prüfungen des Aufzeichnungsskripts (liest es den Prompt richtig aus, schickt der Probelauf nichts):
+
+```
+python3 -m unittest discover -s tools/ai-bench
+```
+
 **Befehle neu erzeugen** (nach einer Änderung an `tools/ai-bench/gen_cases.py`):
 
 ```

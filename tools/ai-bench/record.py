@@ -22,15 +22,23 @@ AI = REPO / "app/src/main/java/me/zhanghai/android/files/ai"
 BENCH = REPO / "app/src/test/resources/ai/bench"
 
 
+def find(pattern, src, what):
+    """The first group of [pattern] in [src]; a clear error when the Kotlin source no longer has it."""
+    m = re.search(pattern, src, re.S)
+    if not m:
+        raise ValueError(f"{what} not found in the Kotlin source: the app changed, update record.py")
+    return m.group(1)
+
+
 def kotlin_string(src, name):
     """A Kotlin "..." literal: its escapes (\\" \\\\ \\n) are JSON's."""
-    return json.loads(re.search(rf'val {name} = ("(?:[^"\\]|\\.)*")', src).group(1))
+    return json.loads(find(rf'val {name} = ("(?:[^"\\]|\\.)*")', src, name))
 
 
-def today():
-    kt = (AI / "CommandPlanner.kt").read_text(encoding="utf-8")
-    grammar = re.search(r'const val GRAMMAR_TODAY = """(.*?)"""', kt, re.S).group(1)
-    system = re.search(r'val SYSTEM_TODAY = """(.*?)"""', kt, re.S).group(1)
+def today(kt=None):
+    kt = kt if kt is not None else (AI / "CommandPlanner.kt").read_text(encoding="utf-8")
+    grammar = find(r'const val GRAMMAR_TODAY = """(.*?)"""', kt, "GRAMMAR_TODAY")
+    system = find(r'val SYSTEM_TODAY = """(.*?)"""', kt, "SYSTEM_TODAY")
 
     def example(m):   # CommandPlanner.example(...)
         a = [json.loads(x) if x.startswith('"') else x for x in re.findall(r'"(?:[^"\\]|\\.)*"|\d+', m.group(1))]
@@ -39,13 +47,14 @@ def today():
                 f'"extensions":[{exts}],"name_contains":"{name}","older_than":{older},"age_unit":"{au}",'
                 f'"larger_than":{larger},"size_unit":"{su}","group_by":"{gb}"}}')
     system = re.sub(r"\$\{example\((.*?)\)\}", example, system)
-    assert "${" not in system, "unknown template in SYSTEM_TODAY"
+    if "${" in system:
+        raise ValueError("unknown template in SYSTEM_TODAY")
     json.loads(system.splitlines()[-1])
     return system, grammar
 
 
-def guarded():
-    kt = (AI / "CommandNetLexicon.kt").read_text(encoding="utf-8")
+def guarded(kt=None):
+    kt = kt if kt is not None else (AI / "CommandNetLexicon.kt").read_text(encoding="utf-8")
     return kotlin_string(kt, "SYSTEM_C"), kotlin_string(kt, "GRAMMAR_C")
 
 
@@ -70,13 +79,13 @@ def peak_kb(pid):
     return None
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--design", choices=["today", "guarded"], required=True)
     ap.add_argument("--url", default="http://127.0.0.1:8096")
     ap.add_argument("--pid", type=int, help="llama-server's pid, for its peak RAM")
     ap.add_argument("--dry-run", action="store_true")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     system, grammar = (today if a.design == "today" else guarded)()
     cases = [json.loads(line) for line in open(BENCH / "cases.jsonl", encoding="utf-8")]
     out = BENCH / f"answers-{a.design}.jsonl"
