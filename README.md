@@ -263,7 +263,7 @@ cd ordo
 ./gradlew testDebugUnitTest
 ```
 
-APKs are written to `app/build/outputs/apk/`. This source tree declares `versionName 1.1.9` and default `versionCode 51`; Play CI can supply `versionCodeOverride` ([release workflow](docs/PLAY-AUTO-UPLOAD.md)).
+APKs are written to `app/build/outputs/apk/`. This source tree declares `versionName 1.2.0` and default `versionCode 52`; Play CI can supply `versionCodeOverride` ([release workflow](docs/PLAY-AUTO-UPLOAD.md)).
 
 Changes to app behaviour also update the README and relevant docs. Add unit tests for new logic; `DocsConsistencyTest` checks the documented model, requirements, actions, settings, images and version against the code. Device regression suites are documented in [e2e/README.md](e2e/README.md).
 

@@ -258,7 +258,7 @@ cd ordo
 ./gradlew testDebugUnitTest
 ```
 
-Die APKs liegen unter `app/build/outputs/apk/`. Dieser Quellstand legt `versionName 1.1.9` und als Standard `versionCode 51` fest; die Play-CI kann `versionCodeOverride` übergeben ([Release-Ablauf](docs/PLAY-AUTO-UPLOAD.md)).
+Die APKs liegen unter `app/build/outputs/apk/`. Dieser Quellstand legt `versionName 1.2.0` und als Standard `versionCode 52` fest; die Play-CI kann `versionCodeOverride` übergeben ([Release-Ablauf](docs/PLAY-AUTO-UPLOAD.md)).
 
 Änderungen am App-Verhalten aktualisieren auch README und passende Dokumentation. Neue Logik bekommt Unit-Tests; `DocsConsistencyTest` gleicht dokumentiertes Modell, Voraussetzungen, Aktionen, Einstellungen, Bilder und Version mit dem Code ab. Gerätetests sind in [e2e/README.md](e2e/README.md) dokumentiert.
 
