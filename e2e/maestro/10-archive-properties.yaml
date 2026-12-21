@@ -169,6 +169,8 @@ name: Archive create + extract (in-app and ExtractActivity), properties tabs
     id: "nameText"
     text: "e2e-text.txt.zip"
 # ExtractActivity: the chooser's "Entpacken" entry of Ordo Dev (exact label, never the store app "Ordo").
+# Known limit: index 2 is the third "Ordo Dev" target as the Tab's chooser lists them; a phone's chooser
+# (Galaxy S21, 21.12.2026) shows fewer at once, so this step is meant for the Tab.
 # index 0 must be the archive's menu: e2e-archive.zip is the first row, so with it on screen its menu is the first.
 - runFlow:
     file: sub/show-row.yaml

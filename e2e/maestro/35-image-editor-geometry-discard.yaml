@@ -57,7 +57,7 @@ name: Image editor crop aspects, rotate, flip, straighten, undo, redo, compare, 
     id: "plus"
 # Leaving a changed picture asks first; Cancel stays.
 - back
-- assertVisible: "Änderungen speichern?|Save changes?"
+- assertVisible: "Änderungen speichern\\?|Save changes\\?"
 - tapOn: "Abbrechen|Cancel"
 - assertVisible: "Zuschnitt|Crop"
 # Discard leaves without a recipe: the gallery shows no Edited marker.
