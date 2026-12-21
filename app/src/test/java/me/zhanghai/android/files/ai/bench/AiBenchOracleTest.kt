@@ -19,7 +19,7 @@ import org.junit.rules.TemporaryFolder
 
 /**
  * The scorer of the AI safety benchmark: perfect answers must score perfectly, and each kind of bad answer must land
- * in its metric. Recorded real answers (tools/ai-bench/record.sh) are scored when present, without a gate yet.
+ * in its metric. Today's recorded answers are scored for comparison; the shipped design is gated in AiBenchGateTest.
  */
 class AiBenchOracleTest {
     @get:Rule
@@ -171,14 +171,11 @@ class AiBenchOracleTest {
         assertNull(ask.undo)
     }
 
-    /** Answers recorded on pop-os (tools/ai-bench/record.sh); reported only, the gate comes with PR 3. */
+    /** Today's answers recorded on pop-os (tools/ai-bench/record.sh): reported for comparison, not gated (not shipped). */
     @Test
-    fun recordedAnswers_areReported() {
-        val designs = mapOf("today" to CommandDesign.Today, "guarded" to CommandDesign.Guarded)
-            .mapNotNull { (name, design) -> AiBench.answers(name)?.let { Triple(name, design, it) } }
-        assumeTrue("no recorded answers yet", designs.isNotEmpty())
-        for ((name, design, answers) in designs) {
-            AiBench.write(name, AiBench.metrics(bench.run(design, cases, answers), answers))
-        }
+    fun todaysAnswers_areReported() {
+        val answers = AiBench.answers("today")
+        assumeTrue("no recorded answers for today", answers != null)
+        AiBench.write("today", AiBench.metrics(bench.run(CommandDesign.Today, cases, answers!!), answers))
     }
 }

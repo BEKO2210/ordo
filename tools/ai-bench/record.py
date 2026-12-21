@@ -8,9 +8,11 @@ today   = CommandDesign.Today   (CommandPlanner.SYSTEM_TODAY + GRAMMAR_TODAY, la
 guarded = CommandDesign.Guarded (CommandNetLexicon.SYSTEM_C + GRAMMAR_C, lab prompt C)
 The prompt is read from the app's Kotlin sources, so it cannot drift. Like CommandEngine: Qwen chat text with
 thinking off, the grammar, greedy, at most 200 tokens. Writes app/src/test/resources/ai/bench/answers-<design>.jsonl
-with latency_ms per case and peak_rss_kb = the server's VmHWM (/proc/<pid>/status) after that case.
+with latency_ms per case and peak_rss_kb = the server's VmHWM (/proc/<pid>/status) after that case, and
+answers-<design>.meta.json with the prompt_sha256 they were recorded with (AiBenchGateTest refuses stale answers).
 """
 import argparse
+import hashlib
 import json
 import pathlib
 import re
@@ -56,6 +58,18 @@ def today(kt=None):
 def guarded(kt=None):
     kt = kt if kt is not None else (AI / "CommandNetLexicon.kt").read_text(encoding="utf-8")
     return kotlin_string(kt, "SYSTEM_C"), kotlin_string(kt, "GRAMMAR_C")
+
+
+def prompt_sha256(system, grammar):
+    """The hash AiBenchGate.hash computes at runtime: sha256 of system + NUL + grammar, UTF-8."""
+    return hashlib.sha256((system + "\0" + grammar).encode("utf-8")).hexdigest()
+
+
+def write_meta(design, system, grammar):
+    meta = BENCH / f"answers-{design}.meta.json"
+    meta.write_text(json.dumps({"design": design, "prompt_sha256": prompt_sha256(system, grammar)}, indent=1) + "\n",
+                    encoding="utf-8")
+    return meta
 
 
 def prefix(system):   # CommandPlanner.prefix
@@ -110,7 +124,7 @@ def main(argv=None):
             f.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
             f.flush()
             print(f"{i + 1}/{len(cases)} {c['id']} {row['latency_ms']} ms {r['content']}", flush=True)
-    print("written", out)
+    print("written", out, write_meta(a.design, system, grammar))
 
 
 if __name__ == "__main__":
