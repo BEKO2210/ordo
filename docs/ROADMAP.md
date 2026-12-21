@@ -239,7 +239,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.9
 
-- Keine zusammengeführten Pull Requests.
+- [\#465 docs: what's new for 1\.1\.9](https://github.com/BEKO2210/ordo/pull/465)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
