@@ -15,7 +15,8 @@
         android:layout_height="wrap_content" android:background="?colorAppBarSurface">
         <androidx.appcompat.widget.Toolbar android:id="@+id/toolbar"
             android:layout_width="match_parent" android:layout_height="?actionBarSize"
-            android:theme="?actionBarTheme" app:popupTheme="?actionBarPopupTheme" />
+            android:theme="?actionBarTheme" app:popupTheme="?actionBarPopupTheme"
+            app:contentInsetStartWithNavigation="0dp" />
     </FrameLayout>
     <FrameLayout android:id="@+id/previewContainer" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1">

@@ -136,7 +136,19 @@ class ImageEditorZoomTest {
 
     @Test
     @Config(qualifiers = "de-w411dp-h891dp-xxhdpi")
-    fun anOrdinaryPhoneKeepsAllFourIconActions() {
+    fun anOrdinaryPhoneKeepsAllFourIconActions() = assertAllFourIconActions()
+
+    /**
+     * The Galaxy S21's width: the bar uses the empty title space, so nothing is squeezed whether "Compare" fits beside
+     * Save (on the device it does) or waits in the menu (Robolectric's fonts are a little wider).
+     */
+    @Test
+    @Config(qualifiers = "de-w384dp-h854dp-xxhdpi")
+    fun aGalaxyS21BarIsWhole() {
+        assertEquals("", toolbarProblems(launch(1f)).joinToString("\n"))
+    }
+
+    private fun assertAllFourIconActions() {
         val activity = launch(1f)
         assertEquals("", toolbarProblems(activity).joinToString("\n"))
         val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)

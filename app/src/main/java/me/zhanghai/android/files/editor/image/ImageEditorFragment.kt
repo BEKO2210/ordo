@@ -424,6 +424,8 @@ class ImageEditorFragment : Fragment() {
     }
 
     private var toolbarIcons = -1
+    private var toolbarWidth = -1
+    private var toolbarCap = 4
 
     /**
      * "Save" stays one whole word: the icon actions that do not fit beside it move into the ⋮ menu, the least used
@@ -432,13 +434,39 @@ class ImageEditorFragment : Fragment() {
     private fun fitToolbarActions() {
         val toolbar = binding.toolbar
         val save = toolbar.findViewById<TextView>(R.id.action_save) ?: return
-        val label = save.transformationMethod?.getTransformation(save.text, save) ?: save.text
-        val saveWidth = save.paint.measureText(label.toString()).toInt() + save.paddingLeft + save.paddingRight + dp(2)
-        // The actions start where the title would: after the navigation button or the content inset, whichever is wider.
-        val icons = editorToolbarIconCount(
-            toolbar.width - toolbar.paddingLeft - toolbar.paddingRight, saveWidth, dp(48),
-            maxOf(toolbar.currentContentInsetStart, dp(56))
-        )
+        val width = toolbar.width - toolbar.paddingLeft - toolbar.paddingRight
+        if (width <= 0) return
+        if (width != toolbarWidth) {
+            // A new width starts from an estimate; the laid-out bar corrects it below.
+            toolbarWidth = width
+            toolbarCap = 4
+            val label = save.transformationMethod?.getTransformation(save.text, save) ?: save.text
+            val saveWidth = save.paint.measureText(label.toString()).toInt() + save.paddingLeft + save.paddingRight +
+                dp(2)
+            toolbarIcons = -1
+            applyToolbarIcons(editorToolbarIconCount(width, saveWidth, dp(48), dp(56)))
+            return
+        }
+        // The bar has no title, so the layouts drop the title inset after Back (it held 72 dp and squeezed the ⋮ on a
+        // 384 dp phone). The real layout decides the last few dp (font metrics differ): a squeezed ⋮ gives one icon
+        // back to the menu for good at this width; a gap after Back that holds one more icon takes one out of it.
+        val menuView = toolbar.children.firstOrNull { it is androidx.appcompat.widget.ActionMenuView } as? ViewGroup
+            ?: return
+        val overflow = menuView.children.firstOrNull { it.id == View.NO_ID }
+        val navigation = toolbar.children.firstOrNull { it is android.widget.ImageButton && it.isShown }
+        val squeezed = overflow != null && overflow.width in 1 until overflow.minimumWidth ||
+            menuView.right > toolbar.width - toolbar.paddingRight
+        val gap = menuView.left - (navigation?.right ?: (toolbar.paddingLeft + dp(56)))
+        val icons = when {
+            squeezed && toolbarIcons > 0 -> (toolbarIcons - 1).also { toolbarCap = it }
+            !squeezed && gap >= dp(48) + dp(4) && toolbarIcons < toolbarCap -> toolbarIcons + 1
+            else -> toolbarIcons
+        }
+        applyToolbarIcons(icons)
+    }
+
+    private fun applyToolbarIcons(icons: Int) {
+        val toolbar = binding.toolbar
         if (icons == toolbarIcons) return
         toolbarIcons = icons
         TOOLBAR_ICONS.forEachIndexed { index, id ->
@@ -446,6 +474,8 @@ class ImageEditorFragment : Fragment() {
                 if (index < icons) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER
             )
         }
+        // A changed menu does not always lay the toolbar out again: check the result once it is drawn.
+        toolbar.post { if (isAdded) fitToolbarActions() }
     }
 
     /** Centres the value over the ruler while it fits between Auto and Auto's mirror image; else it takes the room. */
