@@ -569,7 +569,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             binding.cancelButton.isVisible = true
             binding.thinkingOrb.thinking = true
             // Net designs: what Ordo cannot do or cannot know is answered before the model.
-            val folders = if (design === CommandDesign.Today) emptyList() else withContext(Dispatchers.IO) { folderNames() }
+            val folders = withContext(Dispatchers.IO) { CommandPipeline.folders(design, root) }
             val now = LocalDateTime.now()
             // one count per decision: each source listed once, closing the sheet stops it
             val running = currentCoroutineContext()[Job]
@@ -594,7 +594,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 val answer = model()
                 net = withContext(Dispatchers.IO) { netDecide(answer, folders, now, counter) }
                 // The rules read folder names after "aus/nach"; the shipped design has no rules and needs none.
-                if (net == null) CommandPlan.parse(answer)?.let { design.fix(text, it, folders) } else null
+                if (net == null) CommandPipeline.plan(design, text, answer, folders) else null
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -612,13 +612,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
-    /**
-     * The net design's answer (null for the older designs). A command the net cannot read at all (a date that does
-     * not exist, a number too large: the lab's Python stops there too) is asked back, never guessed.
-     */
+    /** The net design's answer (null for the older designs), see [CommandPipeline.decide]. */
     private fun netDecide(answer: String?, folders: List<String>, now: LocalDateTime, counter: CommandNetCount): NetOutcome? = try {
         val started = SystemClock.elapsedRealtime()
-        design.decide(text, answer, folders, now, counter::count).also {
+        CommandPipeline.decide(design, text, answer, folders, now, counter::count) {
+            Log.w(TAG, "net could not read the command", it)
+        }.also {
             // e2e/ai-guarded.sh reads the counting time; no command text in the log
             if (BuildConfig.DEBUG && answer != null && it != null) {
                 Log.i(TAG, "net decision in ${SystemClock.elapsedRealtime() - started} ms, ${counter.listings} folders listed")
@@ -627,9 +626,6 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     } catch (e: CancellationException) {
         if (BuildConfig.DEBUG) Log.i(TAG, "net counting stopped: the sheet was closed")
         throw e
-    } catch (e: RuntimeException) {
-        Log.w(TAG, "net could not read the command", e)
-        NetOutcome.Ask("model", emptyList())
     }
 
     private suspend fun onNet(outcome: NetOutcome) {
@@ -693,6 +689,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
 
     /** Something Ordo cannot do or cannot know: the hint style of the older designs. */
     private fun showNetRefusal(reason: String) {
+        if (reason == CommandPipeline.PROTECTED) return showRefused(Reason.PROTECTED_FOLDER)
         val title = if (reason == "memory") R.string.ai_hint_title else R.string.ai_refused_unsupported_title
         hint(getString(when (reason) {
             "memory" -> R.string.ai_net_refuse_memory
@@ -1014,10 +1011,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun runner(context: Context, outcome: Outcome.Ready) = CommandRunner(
-        // The check already refused every protected folder except a camera folder the user named,
-        // so a folder that is only allowed with the camera exception means the camera was named.
-        root, cameraNamed = CommandCheck.isProtected(outcome.source, root, false) ||
-            outcome.destination?.let { CommandCheck.isProtected(it, root, false) } == true,
+        root, cameraNamed = CommandPipeline.cameraNamed(outcome, root),
         trash = { file ->
             // Delete only ever means trash; with the trash switched off nothing is removed.
             if (!Trash.isEnabled) null else try {
@@ -1216,24 +1210,6 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                     .setInterpolator(android.view.animation.OvershootInterpolator(2.2f)).start()
             }
         }
-    }
-
-    /** Folder paths below the storage, relative to it, for the rules' "aus X" / "nach Y" (hidden ones never). */
-    private fun folderNames(): List<String> {
-        val out = mutableListOf<String>()
-        val rootPath = root.path
-        fun walk(dir: File, depth: Int) {
-            if (depth > 8 || out.size >= 20_000) return
-            for (child in dir.listFiles() ?: return) {
-                if (!child.isDirectory || child.name.startsWith(".")) continue
-                val relative = child.path.removePrefix("$rootPath/")
-                if (relative == "Android/data" || relative == "Android/obb") continue
-                out += relative
-                walk(child, depth + 1)
-            }
-        }
-        walk(root, 0)
-        return out.sorted()
     }
 
     // ---- Helpers -----------------------------------------------------------------------------
