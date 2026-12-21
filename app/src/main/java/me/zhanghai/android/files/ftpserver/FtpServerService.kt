@@ -52,6 +52,8 @@ class FtpServerService : Service() {
         super.onDestroy()
 
         executeStop()
+        // executeStop returns early when already stopping or stopped.
+        notification.stopForeground()
         executorService.shutdown()
     }
 
