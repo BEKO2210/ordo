@@ -3,13 +3,14 @@
 # README-Screenshots für Ordo 1.1.9
 
 Stand: 21.12.2026. Die READMEs verwenden ausschließlich vorhandene Aufnahmen aus
-`docs/screenshots/` und `docs/media/`; die bisherigen Badges bleiben erhalten. Es wurden für diese
-Überarbeitung keine Screenshots aufgenommen und keine Geräte oder Emulatoren angesprochen.
+`docs/screenshots/` und `docs/media/`; die bisherigen Badges bleiben erhalten. Am 21.12.2026 hat `utils/readme-shots.sh`
+(Emulator, nur Beispieldaten) Startseite, Speicher, Dateien, Analyse, Backup, Tresor, Galerie (`gallery`,
+`gallery-selection`) und Bildeditor (`editor-light`, `-color`, `-curves`, `-local`, `-looks`) neu aufgenommen.
 Neue Aufnahmen und Gerätetests übernimmt ausschließlich Claude.
 
 ## Fehlende Aufnahmen
 
-- [ ] **Galerie mit Mehrfachauswahl** — je eine deutsche und englische Aufnahme mit mehreren markierten
+- [x] **Galerie mit Mehrfachauswahl** (ohne `gallery-undo`) — je eine deutsche und englische Aufnahme mit mehreren markierten
   Bildern, sichtbarer Auswahlzahl und den Aktionen Teilen, Löschen und Abbrechen. Eine ergänzende Aufnahme
   soll Rückgängig nach einer Papierkorb-Löschung zeigen. Das bisherige `files.png` zeigt nur das Dateiraster,
   nicht die Galerie; es bleibt in den READMEs entsprechend beschriftet. Vorgeschlagene Dateien:

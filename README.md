@@ -67,9 +67,15 @@ Start with recent files, categories and storage at a glance. Browse internal sto
 Adjust light, colour, curves and HSL; crop, apply Looks, heal small spots or use brush and gradient masks. Edits are saved separately from the original. Copy settings to other pictures and export a new copy with format, size and metadata choices. HEIC/HEIF, AVIF and JPEG XL are supported alongside common image formats.
 
 <p align="center">
-  <img src="docs/screenshots/en/files.png" width="30%" alt="Picture files in the file manager grid">
+  <img src="docs/screenshots/en/gallery.png" width="30%" alt="Ordo Images timeline">
+  <img src="docs/screenshots/en/gallery-selection.png" width="30%" alt="Three pictures selected with Share, Delete and Cancel">
+  <img src="docs/screenshots/en/editor-light.png" width="30%" alt="Editor: exposure with histogram">
 </p>
-<p align="center"><sub>Existing screenshot: pictures in the file grid. New gallery and editor views are tracked in the <a href="docs/README-SHOTS-TODO.md">screenshot list</a>.</sub></p>
+<p align="center">
+  <img src="docs/screenshots/en/editor-curves.png" width="30%" alt="Editor: RGB curves">
+  <img src="docs/screenshots/en/editor-local.png" width="30%" alt="Editor: radial gradient mask">
+  <img src="docs/screenshots/en/editor-looks.png" width="30%" alt="Editor: Looks with strength">
+</p>
 
 [Gallery actions](docs/GALLERY.md) · [Picture editing](docs/BILDER-BEARBEITUNG.md) (technical guides in German)
 

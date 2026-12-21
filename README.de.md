@@ -67,9 +67,15 @@ Zuletzt verwendete Dateien, Kategorien und Speicher auf einen Blick: Hier beginn
 Passe Licht, Farben, Kurven und HSL an, schneide zu, wende Looks an, heile kleine Stellen oder nutze Pinsel- und Verlaufsmasken. Die Bearbeitung wird getrennt vom Original gespeichert. Übertrage Einstellungen auf andere Bilder und exportiere eine Kopie mit wählbarem Format, Größe und Metadaten. Neben gängigen Bildformaten werden HEIC/HEIF, AVIF und JPEG XL unterstützt.
 
 <p align="center">
-  <img src="docs/screenshots/de/files.png" width="30%" alt="Bilddateien im Raster des Dateimanagers">
+  <img src="docs/screenshots/de/gallery.png" width="30%" alt="Zeitleiste in Ordo Bilder">
+  <img src="docs/screenshots/de/gallery-selection.png" width="30%" alt="Drei Bilder ausgewählt mit Teilen, Löschen und Abbrechen">
+  <img src="docs/screenshots/de/editor-light.png" width="30%" alt="Editor: Belichtung mit Histogramm">
 </p>
-<p align="center"><sub>Vorhandene Aufnahme: Bilder im Dateiraster. Neue Ansichten von Galerie und Editor stehen auf der <a href="docs/README-SHOTS-TODO.md">Screenshot-Liste</a>.</sub></p>
+<p align="center">
+  <img src="docs/screenshots/de/editor-curves.png" width="30%" alt="Editor: RGB-Kurven">
+  <img src="docs/screenshots/de/editor-local.png" width="30%" alt="Editor: radialer Verlauf als Maske">
+  <img src="docs/screenshots/de/editor-looks.png" width="30%" alt="Editor: Looks mit Stärke">
+</p>
 
 [Galerieaktionen](docs/GALLERY.md) · [Bildbearbeitung](docs/BILDER-BEARBEITUNG.md)
 
