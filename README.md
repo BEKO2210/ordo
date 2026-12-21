@@ -1,8 +1,10 @@
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/featureGraphic.png" width="100%" alt="Ordo — files, pictures, music and video in one Android app">
+</p>
+
 <h1 align="center">Ordo</h1>
 
-<p align="center"><b>English</b> · <a href="README.de.md">Deutsch</a></p>
-
-<p align="center"><strong>Your files. Your media. Room for everything.</strong><br>An open-source Android file manager with photo editing, music, video and optional on-device AI.</p>
+<p align="center"><strong>Your files. Your media. Room for everything.</strong></p>
 
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=com.beko2210.ordo"><img alt="Available on Google Play" height="44" src="https://img.shields.io/badge/Available%20on-Google%20Play-34A853?style=for-the-badge&logo=googleplay&logoColor=white"></a>
@@ -16,9 +18,10 @@
 <!-- /AUTO:badges -->
   <img alt="No ads, no tracking" src="https://img.shields.io/badge/ads%20%26%20tracking-none-2563EB">
   <img alt="On-device AI" src="https://img.shields.io/badge/AI-on--device-0E7490">
-  <a href="https://play.google.com/store/apps/details?id=com.beko2210.ordo"><img alt="Google Play: available" src="https://img.shields.io/badge/Google%20Play-available-34A853"></a>
-  <a href="https://beko2210.github.io/ordo/privacy.html"><img alt="Privacy policy" src="https://img.shields.io/badge/privacy-policy-555"></a>
+  <a href="https://github.com/BEKO2210/ordo"><img alt="GitHub stars" src="https://img.shields.io/github/stars/BEKO2210/ordo?style=flat&logo=github"></a>
 </p>
+
+<p align="center"><b>English</b> · <a href="README.de.md">Deutsch</a></p>
 
 <p align="center"><a href="#what-ordo-can-do">Features</a> · <a href="#privacy">Privacy</a> · <a href="#on-device-ai">On-device AI</a> · <a href="#installation">Install</a> · <a href="#for-developers">Developers</a></p>
 
@@ -46,25 +49,27 @@ Current version 1.1.9 · [release v1.1.9](https://github.com/BEKO2210/ordo/relea
 
 ## What Ordo can do
 
-### Find your files. Keep them in order.
+### Everything has its place.
 
-Start with recent files, categories and storage at a glance. Browse internal storage, SD cards and USB drives, or connect your own FTP, SFTP, SMB and WebDAV servers.
-
-- Search by name or by text inside files; choose a list or a grid.
-- Copy, move, rename and share; rename several files together or work with archives.
-- Use the trash to restore eligible deleted files for 30 days. Permanent deletion asks for confirmation.
-- Open PDFs and text, manage installed apps, or pick a file for another app through Android's file picker.
+Recent files, categories and storage stay close. Search by name or by text inside files, then copy, move, rename, share or archive what you find. Ordo also opens PDFs and text, manages installed apps and connects to FTP, SFTP, SMB and WebDAV servers.
 
 <p align="center">
-  <img src="docs/screenshots/en/home-dark.png" width="30%" alt="Home in dark mode">
-  <img src="docs/screenshots/en/storage.png" width="30%" alt="Storage locations and usage">
+  <img src="docs/screenshots/en/home-dark.png" width="30%" alt="Home screen in dark mode">
+  <img src="docs/screenshots/en/files.png" width="30%" alt="Files and folders in a clean grid">
+  <img src="docs/screenshots/en/pick.png" width="30%" alt="Android file picker powered by Ordo">
 </p>
 
-### Browse pictures. Edit without losing the original.
+### USB sticks and SD cards
 
-**Ordo Images** brings your pictures together in a timeline and folder albums, with search by name or date. Long-press to select several pictures, then share or delete them together. Eligible local files go to the trash when it is enabled, with Undo; pictures available only through a content URI need confirmation for permanent deletion.
+Ordo shows internal, USB and SD-card storage on Home, including usage. Open each location, copy files to and from it, or choose a USB stick as a backup destination.
 
-Adjust light, colour, curves and HSL; crop, apply Looks, heal small spots or use brush and gradient masks. Edits are saved separately from the original. Copy settings to other pictures and export a new copy with format, size and metadata choices. HEIC/HEIF, AVIF and JPEG XL are supported alongside common image formats.
+<p align="center">
+  <img src="docs/screenshots/en/usb.png" width="95%" alt="Internal, USB and SD-card storage with usage">
+</p>
+
+### Your pictures. Your edit. Your original.
+
+**Ordo Images** combines a searchable timeline and folder albums with a non-destructive editor. Select several pictures to share or delete; adjust light, colour, curves and HSL; crop, heal and mask; then copy the look or export a new file. HEIC/HEIF, AVIF and JPEG XL work alongside common formats.
 
 <p align="center">
   <img src="docs/screenshots/en/gallery.png" width="30%" alt="Ordo Images timeline">
@@ -79,67 +84,57 @@ Adjust light, colour, curves and HSL; crop, apply Looks, heal small spots or use
 
 [Gallery actions](docs/GALLERY.md) · [Picture editing](docs/BILDER-BEARBEITUNG.md) (technical guides in German)
 
-### See what takes up space.
+### See where the space went.
 
-Storage analysis groups files by type and shows where large folders live. Review large files, duplicates, old APKs and long-unused files before choosing what to remove.
+Storage analysis makes large folders and file types visible. Review large files, duplicates, old APKs and long-unused files before deciding what to remove.
 
 <p align="center">
+  <img src="docs/screenshots/en/storage.png" width="30%" alt="Storage locations and usage">
   <img src="docs/screenshots/en/analysis.png" width="30%" alt="Storage usage by type">
   <img src="docs/screenshots/en/cleanup.png" width="30%" alt="Cleanup suggestions to review">
 </p>
 
-### Music for albums, playlists and long listens.
+### Every album. Every film.
 
-**Ordo Music** organises songs, albums, artists, folders, playlists and favourites. The player takes its colours from the cover, shows synced lyrics and keeps your queue close at hand. Audiobooks and podcasts remember where you stopped.
-
-Shape the sound with a 10-band equalizer, presets and ReplayGain, or wind down with a fading sleep timer. Playback continues with background and lock-screen controls.
+**Ordo Music** organises songs, albums, artists, folders, playlists and favourites; audiobooks and podcasts remember your position. Its cover-aware player keeps lyrics and the queue close, while a 10-band equalizer, presets, ReplayGain and a fading sleep timer shape every session. **Ordo Video** plays local files and network shares, remembers your position, groups series episodes and supports subtitles, multiple audio tracks, picture-in-picture, Chromecast and Google TV.
 
 <p align="center">
   <img src="docs/screenshots/en/library-albums.png" width="30%" alt="Music library with album covers">
   <img src="docs/screenshots/en/player.png" width="30%" alt="Player with cover art and playback controls">
+  <img src="docs/screenshots/en/play-on.png" width="30%" alt="Playback destinations for speakers and TVs">
 </p>
 
-[Music and audio](docs/AUDIO-PLAYER.md)
+[Music and audio](docs/AUDIO-PLAYER.md) · [Video player](docs/VIDEO-PLAYER.md) · [Network playback](docs/VIDEO-NETWORK.md)
 
-### Video that picks up where you left off.
+### Private stays private.
 
-**Ordo Video** plays local files and network shares, remembers your position and groups series episodes. Choose subtitles and audio tracks, adjust playback speed, use picture-in-picture or send a film to Chromecast or Google TV. Videos from the vault play directly from the encrypted file.
-
-<p align="center">
-  <img src="docs/media/shots/en-video.webp" width="90%" alt="Ordo Video playing a film with subtitles">
-</p>
-
-[Video player](docs/VIDEO-PLAYER.md) · [Network playback](docs/VIDEO-NETWORK.md)
-
-### A vault for private files. A backup you can restore.
-
-The vault protects files with **AES-256-GCM** and opens with your device's screen lock. Back up folders and vault files to a ZIP on a USB drive or a destination offered by Android's storage picker, including Google Drive when available through its app.
-
-**Vault backups require a password.** Their original file names are hidden in the archive, and restoring puts the files back into the vault. Password protection is optional for backups of ordinary folders. Restore does not replace existing files.
+The vault protects files with **AES-256-GCM** and your device screen lock. Back up folders and vault files as ZIP archives to USB or another destination from Android's storage picker. Vault backups require a password, hide original names and restore files to the vault; ordinary-folder backups can use a password too, and restore never replaces existing files.
 
 <p align="center">
   <img src="docs/screenshots/en/vault.png" width="30%" alt="Unlocked vault with sample documents">
   <img src="docs/screenshots/en/backup.png" width="30%" alt="Backup sources and destination">
+  <img src="docs/screenshots/en/pick.png" width="30%" alt="Storage picker for choosing a destination">
 </p>
-<p align="center"><sub>Existing vault and backup screens; updated password and restore views are on the <a href="docs/README-SHOTS-TODO.md">screenshot list</a>.</sub></p>
 
-### Make room for your way of working.
+### Made to feel like yours.
 
-Choose light, dark or true black, accent colours and folder colours. Set motion to **Full**, **Subtle** or **Off**, and put the home search bar at the **Top** or **Bottom**. Wider screens get roomier grids and a two-column storage analysis. Music, Video and Images can each have their own launcher icon.
+Choose light, dark or true black, accent and folder colours, motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video and Images can each have their own launcher icon.
 
 <p align="center">
+  <img src="docs/screenshots/en/settings.png" width="30%" alt="Ordo settings overview">
   <img src="docs/screenshots/en/appearance.png" width="30%" alt="Appearance settings">
   <img src="docs/screenshots/en/icon-colours.png" width="30%" alt="Launcher icon colours">
 </p>
 
-<details>
-<summary>See the tablet layout</summary>
+### More screen. More context.
+
+On wider screens, Ordo uses roomier grids and a two-column storage analysis so more stays visible at once.
 
 <p align="center">
-  <img src="docs/screenshots/en/tablet-analysis.png" width="95%" alt="Storage analysis on a tablet">
+  <img src="docs/screenshots/en/tablet-home.png" width="30%" alt="Ordo home on a tablet">
+  <img src="docs/screenshots/en/tablet-analysis.png" width="30%" alt="Storage analysis on a tablet">
+  <img src="docs/screenshots/en/tablet-albums.png" width="30%" alt="Music albums on a tablet">
 </p>
-
-</details>
 
 <details>
 <summary>Full feature list from the Play description</summary>
@@ -233,9 +228,8 @@ Type a request in English or German, such as **“Move all MP3s from Download to
 The language model runs locally through [llama.cpp](https://github.com/ggml-org/llama.cpp). Commands and file names are processed on the device. Existing files are not overwritten; protected folders are checked, and unclear folder names lead to a question. Review the preview: model output can be wrong.
 
 <p align="center">
-  <img src="docs/media/clips/en-ai-command.webp" width="36%" alt="AI demo: preview a move, confirm it and undo it">
+  <img src="docs/screenshots/en/ai.png" width="30%" alt="On-device AI command ready for review">
 </p>
-<p align="center"><sub>Emulator recording with a fixed model answer in a debug build. Preview, checks, move and Undo use the real app flow.</sub></p>
 
 | AI command setup | Requirement |
 | --- | --- |
@@ -282,10 +276,14 @@ Device tests: 107 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 
 
 </details>
 
-The existing README screenshots use sample data. [Missing screenshots and capture notes](docs/README-SHOTS-TODO.md) track the views still needed for 1.1.9.
-
 ### Credits and licence
 
 Thanks to Hai Zhang and the [Material Files](https://github.com/zhanghai/MaterialFiles) contributors for the file-system, archive and server foundation. Ordo also uses [llama.cpp](https://github.com/ggml-org/llama.cpp), [Qwen3.5](https://huggingface.co/Qwen), [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet), [Tink](https://github.com/tink-crypto/tink-java), [BlurView](https://github.com/Dimezis/BlurView) and Google's [Material Symbols](https://github.com/google/material-design-icons).
 
 **[GPL-3.0-or-later](LICENSE)** · Copyright © 2018 Hai Zhang · Copyright © 2026 Belkis Aslani.
+
+## Star History
+
+<a href="https://star-history.com/#BEKO2210/ordo&Date"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=BEKO2210/ordo&type=Date&theme=dark"><img alt="Star History Chart" src="https://api.star-history.com/svg?repos=BEKO2210/ordo&type=Date"></picture></a>
+
+If Ordo helps you, give the repository a star — it helps others find it too.
