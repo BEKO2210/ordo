@@ -3,7 +3,8 @@
 
 Only text between <!-- AUTO:name --> and <!-- /AUTO:name --> is touched; everything else is written by hand.
 Sources: app/build.gradle (version, minSdk, targetSdk), fastlane/metadata/android/<locale>/ (changelog, Play
-description, screenshots), the SPDX lines in app/src/main (license), e2e/run.sh and app/src/test (tests).
+description), docs/screenshots (curated hero), the SPDX lines in app/src/main (license), e2e/run.sh and
+app/src/test (tests).
 Usage: python3 utils/readme/generate.py [repo root]. Every block of both files is rendered before anything is
 written, so a missing source fails without leaving a half README.
 """
@@ -25,8 +26,8 @@ LANGS = {
         new='New in {v}',
         status='Current version {v} · [release v{v}]({url}) · Android {min} and later '
                '(minSdk {mins}, targetSdk {tgts} = Android {tgt}) · [{lic}](LICENSE)',
-        phone='Phone', tablet7='7-inch tablet', tablet10='10-inch tablet',
-        shots_note='The pictures of the Play listing, from `fastlane/metadata/android/{loc}/images/`.',
+        shots_lang='en', shots_alt=('Home with categories and recent files',
+                                   'Storage analysis by file type', 'Music player in dark mode'),
         features_note='From the Play listing, `fastlane/metadata/android/{loc}/full_description.txt`.',
         tests='Device tests: {n} scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: {ro} read-only '
               '({ro_list}) and {w} more with `--write` ({w_list}). Unit tests: {c} tests in {u} test '
@@ -36,8 +37,8 @@ LANGS = {
         new='Neu in {v}',
         status='Aktuelle Version {v} · [Release v{v}]({url}) · ab Android {min} '
                '(minSdk {mins}, targetSdk {tgts} = Android {tgt}) · [{lic}](LICENSE)',
-        phone='Handy', tablet7='7-Zoll-Tablet', tablet10='10-Zoll-Tablet',
-        shots_note='Die Bilder des Play-Eintrags, aus `fastlane/metadata/android/{loc}/images/`.',
+        shots_lang='de', shots_alt=('Startseite mit Kategorien und zuletzt verwendeten Dateien',
+                                   'Speicheranalyse nach Dateityp', 'Musik-Player im dunklen Design'),
         features_note='Aus dem Play-Eintrag, `fastlane/metadata/android/{loc}/full_description.txt`.',
         tests='Gerätetests: {n} Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: {ro} nur '
               'lesend ({ro_list}) und {w} weitere mit `--write` ({w_list}). Unit-Tests: {c} Tests in {u} '
@@ -113,19 +114,15 @@ def features(root, loc):
     return '\n'.join(out).rstrip()
 
 
-def gallery(root, loc, kind, label, per_row, width):
-    rel = f'fastlane/metadata/android/{loc}/images/{kind}'
-    files = sorted(p.name for p in (root / rel).glob('*') if p.suffix.lower() in ('.png', '.jpg', '.jpeg'))
-    if not files:
-        return []
-    rows = [f'<p align="center"><sub>{label}</sub></p>']
-    for i in range(0, len(files), per_row):
-        rows.append('<p align="center">')
-        for f in files[i:i + per_row]:
-            name = re.sub(r'^\d+_', '', f.rsplit('.', 1)[0]).replace('_', ' ')
-            rows.append(f'  <img src="{rel}/{f}" width="{width}" alt="{label}: {name}">')
-        rows.append('</p>')
-    return rows
+def gallery(root, t):
+    rows = ['<p align="center">']
+    for name, alt in zip(('home', 'analysis', 'player-dark'), t['shots_alt']):
+        rel = f'docs/screenshots/{t["shots_lang"]}/{name}.png'
+        if not (root / rel).is_file():
+            raise SourceError(f'missing screenshot: {rel}')
+        rows.append(f'  <img src="{rel}" width="30%" alt="{alt}">')
+    rows.append('</p>')
+    return '\n'.join(rows)
 
 
 def tests(root, t):
@@ -148,13 +145,6 @@ def render(root, t, g, lic):
     url = f'https://github.com/{REPO}/releases/tag/v{v}'
     shield = lambda s: s.replace('-', '--').replace(' ', '%20')
     log = f'fastlane/metadata/android/{loc}/changelogs/default.txt'
-    shots = []
-    for kind, label, per_row, width in (('phoneScreenshots', t['phone'], 4, '24%'),
-                                        ('sevenInchScreenshots', t['tablet7'], 3, '32%'),
-                                        ('tenInchScreenshots', t['tablet10'], 3, '32%')):
-        shots += gallery(root, loc, kind, label, per_row, width)
-    if not shots:
-        raise SourceError(f'no screenshots in fastlane/metadata/android/{loc}/images/')
     return {
         'badges': '\n'.join([
             f'  <a href="{url}"><img alt="{t["release"]} {v}" src="https://img.shields.io/badge/'
@@ -167,7 +157,7 @@ def render(root, t, g, lic):
         'status': t['status'].format(v=v, url=url, min=android(g['mins']), mins=g['mins'], tgts=g['tgts'],
                                      tgt=android(g['tgts']), lic=lic),
         'features': t['features_note'].format(loc=loc) + '\n\n' + features(root, loc),
-        'screenshots': t['shots_note'].format(loc=loc) + '\n\n' + '\n'.join(shots),
+        'screenshots': gallery(root, t),
         'tests': tests(root, t),
     }
 

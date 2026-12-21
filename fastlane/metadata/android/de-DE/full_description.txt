@@ -44,7 +44,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 Dateien schützen
 • Tresor: mit AES-256-GCM verschlüsselt, geöffnet mit deiner Bildschirmsperre
-• Sicherung: Ordner und Tresor als ZIP auf einen USB-Stick oder jeden Speicherort deines Handys, auf Wunsch mit Passwort
+• Sicherung: Ordner und Tresor als ZIP auf USB oder andere Speicher; Passwort für Tresordateien Pflicht, sonst optional
 • Wiederherstellen, ohne vorhandene Dateien zu ersetzen
 
 Für Profis
