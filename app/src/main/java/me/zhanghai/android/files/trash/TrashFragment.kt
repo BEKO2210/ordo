@@ -23,11 +23,16 @@ import androidx.core.view.isVisible
 import androidx.core.view.setPadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
 import coil.transform.RoundedCornersTransformation
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.VideoFrameFetcher
@@ -123,7 +128,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
     override fun onPrepareOptionsMenu(menu: Menu) {
         val hasItems = adapter.items.isNotEmpty()
         menu.findItem(R.id.action_select_all).isVisible = hasItems
-        menu.findItem(R.id.action_empty).isVisible = hasItems
+        menu.findItem(R.id.action_empty).isVisible = hasItems || viewModel.hasOrphans
     }
 
     @Deprecated("Deprecated in Java")
@@ -140,7 +145,14 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                 true
             }
             R.id.action_empty -> {
-                confirmDelete(adapter.items.map { it.entry }, R.plurals.trash_empty_message_format, withOrphans = true)
+                val entries = adapter.items.map { it.entry }
+                viewLifecycleOwner.lifecycleScope.launch {
+                    // Lists every volume's trash folders, up to thousands of entries on an SD card or USB drive.
+                    val orphans = withContext(Dispatchers.IO) { Trash.orphans().map { it.path } }
+                    viewLifecycleOwner.withStarted {
+                        confirmDelete(entries, R.plurals.trash_empty_message_format, orphans)
+                    }
+                }
                 true
             }
             else -> @Suppress("DEPRECATION") super.onOptionsItemSelected(item)
@@ -149,13 +161,13 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
     private fun selectedEntries(): List<TrashEntry> =
         adapter.items.map { it.entry }.filter { it.id in viewModel.selectedIds }
 
-    private fun confirmDelete(entries: List<TrashEntry>, messageRes: Int, withOrphans: Boolean = false) {
-        if (entries.isEmpty()) {
+    private fun confirmDelete(entries: List<TrashEntry>, messageRes: Int, orphans: List<String> = emptyList()) {
+        if (entries.isEmpty() && orphans.isEmpty()) {
             return
         }
-        viewModel.pendingDeletePaths = entries.flatMap { listOf(it.file.path, it.infoFile.path) } +
-            (if (withOrphans) Trash.orphans().map { it.path } else emptyList())
-        ConfirmDeleteTrashEntriesDialogFragment.show(entries.size, messageRes, this)
+        viewModel.pendingDeletePaths = entries.flatMap { listOf(it.file.path, it.infoFile.path) } + orphans
+        // Orphans count too: the question names everything that is about to go.
+        ConfirmDeleteTrashEntriesDialogFragment.show(entries.size + orphans.size, messageRes, this)
     }
 
     override fun deleteTrashEntries() {

@@ -20,6 +20,17 @@ class HomeLayoutTest {
         assertEquals(3, homeCategoryColumns(599))
     }
 
+    @Test fun homeCategoryColumns_phoneTooNarrowForATitleIsTwo() {
+        assertEquals(2, homeCategoryColumns(320))
+        assertEquals(2, homeCategoryColumns(320, 1.3f))
+        assertEquals(3, homeCategoryColumns(360, 1f))
+        assertEquals(2, homeCategoryColumns(360, 1.3f))
+        assertEquals(3, homeCategoryColumns(412, 1.15f))
+        assertEquals(3, homeCategoryColumns(599, 1.3f))
+        // Tablets keep their own rule.
+        assertEquals(homeCategoryColumns(700), homeCategoryColumns(700, 2f))
+    }
+
     @Test fun homeCategoryColumns_tabletSteps() {
         assertEquals(3, homeCategoryColumns(600))
         assertEquals(4, homeCategoryColumns(839))
@@ -33,6 +44,44 @@ class HomeLayoutTest {
             for (columns in listOf(homeCategoryColumns(width), homeRecentColumns(width))) {
                 val tileWidth = (width - 2 * 13) / columns - 2 * 8
                 assertTrue("$width dp with $columns columns gives $tileWidth dp", tileWidth >= 148)
+            }
+        }
+    }
+
+    private fun spans(count: Int, columns: Int) = (0 until count).map { homeTileSpanSize(it, count, columns) }
+    private fun strips(count: Int, columns: Int) = (0 until count).filter { homeTileIsStrip(it, count, columns) }
+
+    @Test fun homeTileSpans_fullRowsStaySquare() {
+        assertEquals(6, homeTileSpanCount(3))
+        assertEquals(List(9) { 2 }, spans(9, 3))
+        assertEquals(emptyList<Int>(), strips(9, 3))
+        assertEquals(60, homeTileSpanCount(6))
+        assertEquals(List(12) { 10 }, spans(12, 6))
+        assertEquals(emptyList<Int>(), strips(12, 6))
+        assertEquals(emptyList<Int>(), spans(0, 3))
+    }
+
+    @Test fun homeTileSpans_lastRowSharesTheFullWidthAsStrips() {
+        // Today's phone: 3 x 3 squares, then the trash across the whole width.
+        assertEquals(List(9) { 2 } + 6, spans(10, 3))
+        assertEquals(listOf(9), strips(10, 3))
+        assertEquals(List(6) { 2 } + listOf(3, 3), spans(8, 3))
+        assertEquals(listOf(6, 7), strips(8, 3))
+        assertEquals(List(6) { 2 } + 6, spans(7, 3))
+        assertEquals(listOf(6), strips(7, 3))
+        assertEquals(List(6) { 10 } + List(5) { 12 }, spans(11, 6))
+        assertEquals((6..10).toList(), strips(11, 6))
+        assertEquals(listOf(6), spans(1, 3))
+        assertEquals(listOf(0), strips(1, 3))
+    }
+
+    @Test fun homeTileSpans_everyRowFillsTheSpanCount() {
+        for (columns in 3..6) {
+            for (count in 0..40) {
+                val all = spans(count, columns)
+                val full = count / columns * columns
+                all.take(full).chunked(columns).forEach { assertEquals(homeTileSpanCount(columns), it.sum()) }
+                if (count > full) assertEquals(homeTileSpanCount(columns), all.drop(full).sum())
             }
         }
     }

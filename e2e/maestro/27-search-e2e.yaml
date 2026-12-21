@@ -6,6 +6,10 @@ name: Search inside OrdoE2E filters the fixtures live
     id: "action_search"
 # No Enter: on 09.12. a submitted "e2e-" showed "Keine Dateien" while the live filter matched.
 - inputText: "e2e-text"
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-text.txt"
 - assertVisible:
     id: "nameText"
     text: "e2e-text.txt"
@@ -21,6 +25,10 @@ name: Search inside OrdoE2E filters the fixtures live
     times: 3
     commands:
       - back
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-doc.pdf"
 - assertVisible:
     id: "nameText"
     text: "e2e-doc.pdf"

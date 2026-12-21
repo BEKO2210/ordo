@@ -9,6 +9,8 @@ import android.app.ApplicationExitInfo.REASON_ANR
 import android.app.ApplicationExitInfo.REASON_CRASH
 import android.app.ApplicationExitInfo.REASON_CRASH_NATIVE
 import android.app.ApplicationExitInfo.REASON_LOW_MEMORY
+import android.app.ApplicationExitInfo.REASON_MEMORY_LIMITER
+import android.app.ApplicationExitInfo.REASON_OTHER
 import android.app.ApplicationExitInfo.REASON_USER_REQUESTED
 import me.zhanghai.android.files.crash.CrashReports.ExitInfo
 import org.junit.Assert.assertEquals
@@ -71,5 +73,21 @@ class CrashReportsTest {
             "1970-01-01 00:00:00 UTC ANR: Input dispatching timed out",
             CrashReports.exitLine(ExitInfo(0, REASON_ANR, "Input dispatching timed out"))
         )
+    }
+
+    @Test
+    fun theMemoryLimitKillIsReportedOnEveryAndroid17() {
+        val exits = listOf(
+            ExitInfo(300, REASON_MEMORY_LIMITER, null),
+            ExitInfo(200, REASON_OTHER, "MemoryLimiter:AnonSwap 2048MB"),
+            ExitInfo(100, REASON_OTHER, "something else")
+        )
+        val new = CrashReports.newExits(exits, 0, emptyList())
+        assertEquals(listOf(200L, 300L), new.map { it.timestamp })
+        assertEquals(
+            "1970-01-01 00:00:00 UTC Memory limit: MemoryLimiter:AnonSwap 2048MB",
+            CrashReports.exitLine(exits[1].copy(timestamp = 0))
+        )
+        assertEquals("1970-01-01 00:00:00 UTC Memory limit", CrashReports.exitLine(exits[0].copy(timestamp = 0)))
     }
 }

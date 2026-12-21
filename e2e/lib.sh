@@ -285,7 +285,14 @@ finish() {
     wait_leak_analysis
     local found rc=0; found=$(debug_findings) || rc=1
     grep '^INFO ' <<<"$found"; found=$(grep -v '^INFO ' <<<"$found")   # short disk reads: logged, not failed
-    if [ "$rc" = 0 ] && [ -z "$found" ]; then pass "no StrictMode violation or leak"; else fail "StrictMode violation or leak"; sed 's/^/    /' <<<"$found"; fi
+    if [ "$rc" = 0 ] && [ -z "$found" ]; then pass "no StrictMode violation or leak"; else
+        fail "StrictMode violation or leak"; sed 's/^/    /' <<<"$found"
+        # The summary names only the first Ordo frame; keep the whole stacks to find the real caller.
+        local dump="${E2E_FAILDUMP:-${TMPDIR:-/tmp}}/$(basename "$0" .sh)-strictmode-$(date +%H%M%S).txt"
+        mkdir -p "$(dirname "$dump")"
+        a logcat -d -v threadtime ${LOG_START:+-T "$LOG_START"} -s StrictMode:D LeakCanary:D > "$dump" 2>&1 &&
+            echo "INFO full StrictMode/LeakCanary log: $dump"
+    fi
     [ "$FAILS" = 0 ] && exit 0
     exit 1
 }

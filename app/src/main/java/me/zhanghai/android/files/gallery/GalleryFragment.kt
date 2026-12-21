@@ -41,6 +41,7 @@ import java.net.URI
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -71,9 +72,13 @@ import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
 import me.zhanghai.android.files.filejob.RecipeBatchTarget
+import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.trash.bind
+import me.zhanghai.android.files.util.startActivitySafe
 
 class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
-    ShowRequestStoragePermissionRationaleDialogFragment.Listener {
+    ShowRequestStoragePermissionRationaleDialogFragment.Listener,
+    ConfirmDeleteGalleryImagesDialogFragment.Listener {
     private val viewModel by activityViewModels<GalleryViewModel>()
     private var _binding: GalleryFragmentBinding? = null
     private val binding get() = _binding!!
@@ -149,6 +154,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         binding.recyclerView.adapter = adapter
         setupSelectionBar()
+        viewModel.trashUndo.bind(viewLifecycleOwner, binding.root, binding.root.findViewById(R.id.selectionBar))
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller, true)
@@ -351,18 +357,44 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         val bar = binding.root.findViewById<View>(R.id.selectionBar)
         bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateGalleryBottomPadding() }
         bar.findViewById<MaterialButton>(R.id.selectionMoveButton).isVisible = false
-        bar.findViewById<MaterialButton>(R.id.selectionShareButton).isVisible = false
-        bar.findViewById<MaterialButton>(R.id.selectionDeleteButton).isVisible = false
+        bar.findViewById<MaterialButton>(R.id.selectionShareButton).apply {
+            setText(R.string.share)
+            setIconResource(R.drawable.share_icon_control_normal_24dp)
+            setOnClickListener { selectedImages.values.createGalleryShareIntent()?.let { startActivitySafe(it) } }
+        }
+        bar.findViewById<MaterialButton>(R.id.selectionDeleteButton).apply {
+            setText(R.string.delete)
+            setIconResource(R.drawable.delete_icon_control_normal_24dp)
+            setOnClickListener {
+                ConfirmDeleteGalleryImagesDialogFragment.show(selectedImages.values.map { it.path }, this@GalleryFragment)
+            }
+        }
         bar.findViewById<MaterialButton>(R.id.selectionCopyButton).apply {
             setText(R.string.image_recipe_paste)
+            maxLines = 2
             setIconResource(R.drawable.edit_icon)
             setOnClickListener { pasteToSelection() }
+            // Reorder only this instance of the shared file-list layout: share, delete, paste, cancel.
+            (parent as ViewGroup).let { actions ->
+                actions.removeView(this)
+                actions.addView(this, actions.indexOfChild(actions.findViewById(R.id.selectionMoreButton)))
+            }
         }
         bar.findViewById<MaterialButton>(R.id.selectionMoreButton).apply {
             setText(android.R.string.cancel)
             setIconResource(R.drawable.close_icon_white_24dp)
             setOnClickListener { clearSelection() }
         }
+        for (id in listOf(R.id.selectionShareButton, R.id.selectionDeleteButton,
+            R.id.selectionCopyButton, R.id.selectionMoreButton)) {
+            bar.findViewById<MaterialButton>(id).apply { contentDescription = text }
+        }
+        updateSelectionBar()
+    }
+
+    override fun deleteGalleryImages(paths: List<Path>, permanently: Boolean) {
+        FileJobService.delete(paths, requireContext(), permanently, viewModel.trashUndo::offer)
+        clearSelection()
     }
 
     private fun updateSelectionBar() {
@@ -651,8 +683,7 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
 
 private fun ImageView.loadGalleryThumbnail(image: GalleryImage, onUnavailable: () -> Unit = {}) {
     val imageContext = context
-    // The modification time too: a picture rotated or overwritten in place keeps its date taken.
-    val baseKey = "${image.uri}:${image.timestampMillis}:${image.dateModifiedSeconds}"
+    val baseKey = galleryThumbnailBaseKey(image)
     val recipeThumbnail = image.thumbnailRecipe
     val cacheKey = recipeThumbnailCacheKey(baseKey, recipeThumbnail?.revision)
     load(Uri.parse(image.uri)) {
@@ -661,6 +692,8 @@ private fun ImageView.loadGalleryThumbnail(image: GalleryImage, onUnavailable: (
         error(galleryThumbnailErrorDrawable(imageContext))
         memoryCacheKey(cacheKey)
         diskCacheKey(cacheKey)
+        // An edited picture is rendered from the file as before; all others take Android's thumbnail.
+        if (recipeThumbnail?.isEdited != true) fetcherFactory(galleryThumbnailFetcherFactory(image))
         recipeThumbnail?.recipe?.takeIf { it.operations.isNotEmpty() }?.let { recipe ->
             transformations(RecipeThumbnailTransformation(recipe, recipeThumbnail.revision,
                 // The same folder as noBackupFilesDir, built as a path: that getter touches the disk on every bind.

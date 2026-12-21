@@ -102,6 +102,89 @@ class TrashStorageTest {
         }
     }
 
+    /** [Trash.moveToTrash] of [file] with a move that does [move] instead of the native rename. */
+    private fun moveToTrashWith(file: File, move: (File, File) -> Unit): Result<java8.nio.file.Path> {
+        mockkStatic("me.zhanghai.android.files.provider.common.PathExtensionsKt")
+        try {
+            every { any<java8.nio.file.Path>().moveTo(any(), *anyVararg()) } answers {
+                move(File(firstArg<java8.nio.file.Path>().toString()), File(secondArg<java8.nio.file.Path>().toString()))
+            }
+            return runCatching { Trash.moveToTrash(Paths.get(file.path)) }
+        } finally {
+            unmockkStatic("me.zhanghai.android.files.provider.common.PathExtensionsKt")
+        }
+    }
+
+    @Test
+    fun aMoveThatFailsAfterThePayloadArrivedKeepsTheRecord() {
+        val file = File(root, "report.pdf").apply { writeText("pages") }
+
+        val result = moveToTrashWith(file) { from, to ->
+            assertTrue(from.renameTo(to))
+            throw IOException("I/O error after rename")
+        }
+
+        assertTrue(result.exceptionOrNull() is IOException)
+        // The file is in the trash, so it must stay listed and restorable: no orphan (#441).
+        val entry = Trash.entries().single()
+        assertEquals("$root/report.pdf", entry.originalPath)
+        assertEquals("pages", entry.file.readText())
+        assertTrue(Trash.orphans().isEmpty())
+    }
+
+    @Test
+    fun aMoveThatFailsBeforeAnythingArrivedLeavesTheFileInPlaceAndNoRecord() {
+        val file = File(root, "report.pdf").apply { writeText("pages") }
+        try {
+            val result = moveToTrashWith(file) { _, _ -> throw IOException("No space left on device") }
+
+            assertTrue(result.exceptionOrNull() is IOException)
+            assertEquals("pages", file.readText())
+            assertTrue(Trash.infoDir(root).list()!!.isEmpty())
+            assertTrue(Trash.filesDir(root).list()!!.isEmpty())
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
+    fun purgeDeletesExpiredOrphansAndKeepsEverythingElse() {
+        val day = 24L * 60 * 60 * 1000
+        val now = 100 * day
+        val kept = trashFile("kept.txt", now - 29 * day)
+        val filesDir = kept.file.parentFile!!
+        val expiredOrphan = File(filesDir, "${now - 31 * day}-deadbeef").apply { writeText("lost") }
+        val expiredOrphanFolder = File(filesDir, "${now - 40 * day}-cafebabe").apply {
+            File(this, "sub").mkdirs()
+            File(this, "sub/a.jpg").writeText("a")
+        }
+        val freshOrphan = File(filesDir, "${now - 29 * day}-0badf00d").apply { writeText("recent") }
+        // No trash time in the name: its age is unknown, only "Empty trash" removes it.
+        val unnamedOrphan = File(filesDir, "stray.bin").apply { writeText("stray") }
+
+        Trash.purgeExpired(now)
+
+        assertFalse(expiredOrphan.exists())
+        assertFalse(expiredOrphanFolder.exists())
+        assertTrue(freshOrphan.exists())
+        assertTrue(unnamedOrphan.exists())
+        assertTrue(kept.file.exists())
+        assertTrue(kept.infoFile.exists())
+        assertEquals(listOf("kept.txt"), Trash.entries().map { it.name })
+        assertEquals(setOf(freshOrphan.path, unnamedOrphan.path), Trash.orphans().map { it.path }.toSet())
+    }
+
+    @Test
+    fun purgeKeepsOrphansWhenRetentionIsOff() {
+        val orphan = File(Trash.filesDir(root), "0-deadbeef").apply {
+            parentFile!!.mkdirs()
+            writeText("lost")
+        }
+        Settings.TRASH_RETENTION_DAYS.putValue("0")
+        Trash.purgeExpired(Long.MAX_VALUE / 2)
+        assertTrue(orphan.exists())
+    }
+
     @Test
     fun entriesAreListedNewestFirst() {
         trashFile("old.txt", 1_000)

@@ -35,9 +35,24 @@ import java.io.File
 class ImageViewerPathsViewModel : ViewModel() {
     private val _paths = MutableStateFlow<List<Path>?>(null)
     val paths: StateFlow<List<Path>?> = _paths
+
+    /** Index of the path last moved to trash; consumed when undo inserts it back into the pager list. */
+    private var pendingTrashIndex: Int? = null
+    private var focusPageAfterPathsUpdate: Int? = null
+
     val trashUndo = TrashUndo { restored ->
-        _paths.value = (_paths.value.orEmpty() + restored).distinct()
+        val current = _paths.value.orEmpty()
+        // A reload may already have brought the file back: never show it twice.
+        val missing = restored.filter { it !in current }
+        val indices = missing.map { pendingTrashIndex ?: current.size }
+        pendingTrashIndex = null
+        if (missing.isEmpty()) return@TrashUndo
+        val (merged, focus) = mergeRestoredImagePaths(current, missing, indices)
+        focusPageAfterPathsUpdate = focus
+        _paths.value = merged
     }
+
+    fun takeFocusPage(): Int? = focusPageAfterPathsUpdate.also { focusPageAfterPathsUpdate = null }
 
     /** [trashMove]: the move to the trash failed, so the permanent delete is still open as the way out. */
     class DeleteError(val path: Path, val message: String, val trashMove: Boolean)
@@ -78,12 +93,14 @@ class ImageViewerPathsViewModel : ViewModel() {
                 return@launch
             }
             withContext(NonCancellable) {
+                val list = _paths.value.orEmpty()
                 trashed?.let { entry ->
+                    pendingTrashIndex = list.indexOf(path).takeIf { it >= 0 }
                     trashUndo.offer(CommandRunner.Journal(
                         "delete", emptyList(), listOf(CommandRunner.Trashed(File(entry.originalPath), entry)), 0
                     ))
                 }
-                _paths.value = _paths.value?.filter { it != path }
+                _paths.value = list.filter { it != path }
             }
         }
     }

@@ -6,6 +6,8 @@
 package me.zhanghai.android.files.filejob
 
 import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -17,6 +19,7 @@ import android.os.Looper
 import androidx.annotation.MainThread
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.ServiceCompat
 import java8.nio.file.Path
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.R
@@ -24,6 +27,7 @@ import me.zhanghai.android.files.ai.CommandRunner
 import me.zhanghai.android.files.app.NotificationIds
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
+import me.zhanghai.android.files.compat.stopForegroundCompat
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.ImageExportOptions
@@ -57,6 +61,10 @@ class FileJobService : Service() {
         wakeWifiLock = WakeWifiLock(FileJobService::class.java.simpleName)
         notificationManager = ForegroundNotificationManager(this)
         instance = this
+        // Restarted after its process was killed, the system still holds this service as foreground
+        // with the old notification, and ignores an app's cancel() for that one.
+        stopForegroundCompat(ServiceCompat.STOP_FOREGROUND_REMOVE)
+        cancelStaleNotifications(this)
 
         // On a worker thread: a part file on a network share may take a timeout to reach. Safe next
         // to the jobs started below, as the journal never deletes what this process is writing.
@@ -140,6 +148,8 @@ class FileJobService : Service() {
             runningJobs.removeFirst { it.key.id == id }?.let { stopJobLocked(it.key, it.value) }
             updateWakeWifiLockLocked()
         }
+        // Not left to the worker: one stuck in a read that ignores the interrupt would keep it up.
+        notificationManager.cancel(id)
     }
 
     /** A task that never starts never reaches its finally, so the claim winner runs the listener. */
@@ -160,6 +170,7 @@ class FileJobService : Service() {
             }
             updateWakeWifiLockLocked()
         }
+        notificationManager.destroy()
     }
 
     // Synchronize on runningJobs to avoid the potential race condition that the lock is
@@ -172,6 +183,21 @@ class FileJobService : Service() {
         private var instance: FileJobService? = null
 
         private val pendingJobs = mutableListOf<FileJob>()
+
+        /**
+         * Only while no [FileJobService] runs, when every progress notification is a leftover: one
+         * a job posted with notify() next to the foreground one outlives a killed process.
+         */
+        fun cancelStaleNotifications(context: Context) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            for (leftover in manager.activeNotifications) {
+                val notification = leftover.notification
+                if (notification.flags and Notification.FLAG_ONGOING_EVENT != 0
+                    && notification.category == NotificationCompat.CATEGORY_PROGRESS) {
+                    manager.cancel(leftover.tag, leftover.id)
+                }
+            }
+        }
 
         val runningJobCount: Int
             @MainThread
@@ -274,9 +300,10 @@ class FileJobService : Service() {
             fileCount: Int,
             size: Long,
             vaultFileCount: Int,
+            restoreVault: Boolean,
             context: Context
         ) {
-            val job = RestoreBackupJob(source, password, fileCount, size, vaultFileCount)
+            val job = RestoreBackupJob(source, password, fileCount, size, vaultFileCount, restoreVault)
             BackupStatusLiveData.value = BackupStatus.RestoreRunning(job.id, 0, null)
             startJob(job, context)
         }

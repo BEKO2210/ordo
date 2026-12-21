@@ -84,6 +84,76 @@ class GalleryThumbnailTest {
         assertTrue(errorResult.drawable === error)
     }
 
+    // A content URI as in the gallery, not "media": Robolectric fakes that provider (Coil turns a file URI into a File, which the tile's fetcher is not asked for).
+    private fun execute(file: File?, load: (Int, Int) -> android.graphics.Bitmap?): coil.request.ImageResult {
+        val uri = android.net.Uri.parse("content://ordo.test/images/${nextId++}")
+        if (file != null) {
+            org.robolectric.Shadows.shadowOf(RuntimeEnvironment.getApplication().contentResolver)
+                .registerInputStream(uri, file.inputStream())
+        }
+        val request = ImageRequest.Builder(context)
+            .data(uri)
+            .size(64, 64)
+            .fetcherFactory(coil.fetch.Fetcher.Factory<android.net.Uri> { _, options, _ ->
+                GalleryThumbnailFetcher(options) { width, height, _ -> load(width, height) }
+            })
+            .memoryCachePolicy(CachePolicy.DISABLED)
+            .build()
+        val result = GlobalScope.async(Dispatchers.Default) { Coil.imageLoader(context).execute(request) }
+        idleMainUntil { result.isCompleted }
+        return runBlocking { result.await() }
+    }
+
+    private var nextId = 1
+
+    private fun pngFile(): File = File.createTempFile("gallery", ".png").apply {
+        deleteOnExit()
+        outputStream().use {
+            android.graphics.Bitmap.createBitmap(100, 100, android.graphics.Bitmap.Config.ARGB_8888)
+                .compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    @Test
+    fun aTileTakesTheSystemThumbnailInsteadOfDecodingTheFile() {
+        val thumbnail = android.graphics.Bitmap.createBitmap(128, 96, android.graphics.Bitmap.Config.ARGB_8888)
+        var asked: Pair<Int, Int>? = null
+        // Nothing behind the URI: only the thumbnail can have made this picture.
+        val result = execute(null) { width, height ->
+            asked = width to height
+            thumbnail
+        } as coil.request.SuccessResult
+
+        assertTrue((result.drawable as android.graphics.drawable.BitmapDrawable).bitmap === thumbnail)
+        // Twice the tile: Android fits the picture into the box, the tile is filled.
+        assertEquals(128 to 128, asked)
+    }
+
+    @Test
+    fun withoutASystemThumbnailTheFileIsDecodedAsBefore() {
+        val result = execute(pngFile()) { _, _ -> null }
+
+        assertTrue((result as? ErrorResult)?.throwable?.stackTraceToString(), result is coil.request.SuccessResult)
+    }
+
+    @Test
+    fun aThumbnailTooSmallForTheTileGivesWayToTheFile() {
+        val small = android.graphics.Bitmap.createBitmap(128, 40, android.graphics.Bitmap.Config.ARGB_8888)
+        val result = execute(pngFile()) { _, _ -> small } as coil.request.SuccessResult
+
+        assertFalse((result.drawable as android.graphics.drawable.BitmapDrawable).bitmap === small)
+    }
+
+    @Test
+    fun aChangedFileGetsANewThumbnailKey() {
+        val image = GalleryImage("content://media/external/images/media/7", "a.jpg", "image/jpeg", 1000, 50, sizeBytes = 300)
+
+        assertEquals(galleryThumbnailBaseKey(image), galleryThumbnailBaseKey(image.copy()))
+        // Overwritten in place: the date taken stays, time or size change.
+        assertFalse(galleryThumbnailBaseKey(image) == galleryThumbnailBaseKey(image.copy(dateModifiedSeconds = 51)))
+        assertFalse(galleryThumbnailBaseKey(image) == galleryThumbnailBaseKey(image.copy(sizeBytes = 301)))
+    }
+
     @Test
     fun unavailableDescriptionIsLocalised() {
         assertEquals(

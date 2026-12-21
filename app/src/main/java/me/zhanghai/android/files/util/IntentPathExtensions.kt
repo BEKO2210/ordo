@@ -37,6 +37,20 @@ var Intent.extraPath: Path?
         putExtra(EXTRA_PATH_URI, value?.toUri()?.toString())
     }
 
+/**
+ * Every URI [extraPathList] and [extraPath] are built from, as strings and without building the paths: a content: path
+ * asks its app's provider for the file name, on the main thread when an activity starts.
+ */
+val Intent.extraPathUriStrings: List<String>
+    get() {
+        @Suppress("UNCHECKED_CAST")
+        val extraPathUris = (getSerializableExtra(EXTRA_PATH_URI_LIST) as List<URI>?).orEmpty().map { it.toString() }
+        return extraPathUris + listOfNotNull(
+            getStringExtra(EXTRA_PATH_URI), dataString,
+            getParcelableExtraSafe<Uri>(DocumentsContractCompat.EXTRA_INITIAL_URI)?.toString()
+        )
+    }
+
 val Intent.saveAsPath: Path?
     get() {
         val uri =

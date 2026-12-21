@@ -49,6 +49,34 @@ Deutsche und englische Monatsnamen werden erkannt; numerische Formen funktionier
 Ungültige Datumsangaben bleiben eine normale Namenssuche. Treffer erscheinen in derselben datierten Ansicht und
 bilden zugleich die Wischliste des Betrachters.
 
+## Mehrfachauswahl
+
+Langer Druck auf ein Bild startet die Auswahl. Die gemeinsame Aktionsleiste der Dateiliste zeigt in der Galerie
+**Teilen**, **Löschen**, **Einstellungen einfügen** (nur mit kopiertem Rezept) und **Abbrechen**, in dieser Reihenfolge.
+Die beschrifteten Schaltflächen verwenden den vorhandenen Stil mit mindestens 64 dp Höhe und vollständigen
+TalkBack-Beschriftungen. Einstellungen einfügen darf zweizeilig sein.
+
+Teilen verwendet den Teilen-Helfer der Dateiliste: ein Bild mit `ACTION_SEND`, mehrere mit `ACTION_SEND_MULTIPLE`,
+jeweils mit allen ausgewählten Originalen, `ClipData`, ausdrücklicher Lesefreigabe und Android-Auswahldialog.
+Lokale Dateien erhalten Ordo-Provider-URIs; Bilder ohne Dateipfad werden über ihre MediaStore-URI geteilt.
+
+Löschen fragt wie die Dateiliste nach und läuft über `FileJobService.delete`. Bei eingeschaltetem Papierkorb gehen
+geeignete lokale Dateien in Ordos Papierkorb. `TrashUndo` bietet **Rückgängig**; eine sichtbare Auswahlleiste wird
+beim Anzeigen der Snackbar als Anker verwendet. Nach der Bestätigung ist die Auswahl leer. Laufende Löschungen
+werden sofort aus Raster, Datumsgruppen und Alben ausgeblendet. Nach Abschluss wird neu gelesen, sodass
+übersprungene oder fehlgeschlagene Löschungen wieder erscheinen. Wiederherstellungen lösen ebenfalls eine
+Aktualisierung aus; veraltete Leseergebnisse vor dem Auftragsende werden verworfen.
+
+Ohne lokalen Dateipfad verwendet Löschen denselben Content-Pfad wie der Bildbetrachter. Solche Bilder können
+nicht in Ordos Papierkorb verschoben werden: Die Bestätigung nennt ausdrücklich die Anzahl der endgültig zu
+löschenden Bilder und dass dies nicht rückgängig gemacht werden kann. Bei gemischter Auswahl nennt sie die
+Papierkorb- und die endgültige Teilmenge getrennt; die lokalen Bilder bleiben wiederherstellbar. Fehlende
+Löschrechte werden über die vorhandenen FileJob-Fehlerdialoge gemeldet. Auch bei ausgeschaltetem Papierkorb
+wird endgültiges Löschen ausdrücklich bestätigt. Die Einstellung für die zusätzliche Aktion **Endgültig löschen**
+wird für vollständig papierkorbfähige Auswahlen übernommen.
+
+Der manuelle Regressionstest steht in [e2e/gallery-selection-review.md](../e2e/gallery-selection-review.md).
+
 ## Formate
 
 Die Galerie und die Dateiliste verwenden denselben Coil-Loader. Für HEIC/HEIF, AVIF und JPEG XL prüft er den

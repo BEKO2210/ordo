@@ -244,7 +244,9 @@ class BackupFragment : Fragment() {
                 override fun onAuthenticationSucceeded(
                     result: BiometricPrompt.AuthenticationResult
                 ) {
-                    pickTarget()
+                    // Read from the status, so the answer still finds its restore after a rotation.
+                    val preview = BackupStatusLiveData.value as? BackupStatus.RestorePreview
+                    if (preview != null) startRestore(preview, true) else pickTarget()
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
@@ -253,6 +255,12 @@ class BackupFragment : Fragment() {
                         errorCode != BiometricPrompt.ERROR_CANCELED &&
                         errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
                         showToast(errString)
+                    }
+                    // Without the unlock the other files still come back. A prompt the system closed (the app
+                    // went to the background) is no answer: the preview stays.
+                    val preview = BackupStatusLiveData.value as? BackupStatus.RestorePreview
+                    if (preview != null && errorCode != BiometricPrompt.ERROR_CANCELED) {
+                        startRestore(preview, false)
                     }
                 }
             }
@@ -550,10 +558,16 @@ class BackupFragment : Fragment() {
             return false
         }
         val password = password ?: return true
-        val isShort = password.length < PASSWORD_MIN_LENGTH
+        val isVaultChecked = isVaultChecked
+        val isShort = password.length <
+            if (isVaultChecked) PASSWORD_VAULT_MIN_LENGTH else PASSWORD_MIN_LENGTH
         val isMismatch = !isShort && password != binding.passwordRepeatEdit.text.toString()
         binding.passwordLayout.error =
-            if (isShort) getString(R.string.backup_password_short_error) else null
+            when {
+                !isShort -> null
+                isVaultChecked -> getString(R.string.backup_password_short_vault_error)
+                else -> getString(R.string.backup_password_short_error)
+            }
         binding.passwordRepeatLayout.error =
             if (isMismatch) getString(R.string.backup_password_mismatch_error) else null
         when {
@@ -817,7 +831,11 @@ class BackupFragment : Fragment() {
                     ),
                     getString(R.string.restore_conflict_rule)
                 )
-                vaultNotice(status.vaultFileCount)?.let { details += it }
+                if (status.vaultFileCount > 0) {
+                    details += context.getQuantityString(
+                        R.plurals.restore_vault_preview_format, status.vaultFileCount, status.vaultFileCount
+                    )
+                }
                 binding.statusDetail.text = details.joinToString("\n\n")
                 binding.cancelButton.isVisible = true
                 binding.cancelButton.setText(R.string.restore_choose_another_action)
@@ -828,10 +846,17 @@ class BackupFragment : Fragment() {
                 binding.statusButton.isVisible = true
                 binding.statusButton.setText(R.string.restore_confirm_action)
                 binding.statusButton.setOnClickListener {
-                    FileJobService.restoreBackup(
-                        status.source, status.password, status.fileCount, status.size,
-                        status.vaultFileCount, requireContext()
-                    )
+                    // Vault files go back into the vault, so the vault is unlocked first, as for a backup of it.
+                    if (status.vaultFileCount > 0 && isDeviceSecure) {
+                        biometricPrompt.authenticate(
+                            BiometricPrompt.PromptInfo.Builder()
+                                .setTitle(getString(R.string.restore_vault_prompt_title))
+                                .setAllowedAuthenticators(vaultAuthenticators())
+                                .build()
+                        )
+                    } else {
+                        startRestore(status, false)
+                    }
                 }
             }
             is BackupStatus.RestoreRunning -> {
@@ -881,6 +906,11 @@ class BackupFragment : Fragment() {
                 }
                 if (status.failed > 0) {
                     details += getString(R.string.restore_done_failed_detail)
+                }
+                if (status.vaultRestored > 0) {
+                    details += context.getQuantityString(
+                        R.plurals.restore_vault_done_format, status.vaultRestored, status.vaultRestored
+                    )
                 }
                 vaultNotice(status.vaultSkipped)?.let { details += it }
                 binding.statusDetail.text = details.joinToString("\n\n")
@@ -952,6 +982,13 @@ class BackupFragment : Fragment() {
             .setInterpolator(OvershootInterpolator()).start()
     }
 
+    private fun startRestore(preview: BackupStatus.RestorePreview, restoreVault: Boolean) {
+        FileJobService.restoreBackup(
+            preview.source, preview.password, preview.fileCount, preview.size, preview.vaultFileCount,
+            restoreVault, requireContext()
+        )
+    }
+
     private fun vaultNotice(count: Int): String? =
         count.takeIf { it > 0 }?.let {
             requireContext().getQuantityString(
@@ -965,6 +1002,8 @@ class BackupFragment : Fragment() {
         private const val STATE_PENDING_TARGET = "pendingTarget"
 
         private const val PASSWORD_MIN_LENGTH = 8
+        // The ZIP format derives its key cheaply, so guessing the vault's password offline must take longer.
+        private const val PASSWORD_VAULT_MIN_LENGTH = 12
 
         private const val SKIPPED_NAMES_MAX = 5
 

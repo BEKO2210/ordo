@@ -164,7 +164,7 @@ object CrashReports {
     @RequiresApi(Build.VERSION_CODES.R)
     internal fun newExits(exits: List<ExitInfo>, lastSeen: Long, reportTimes: List<Long>): List<ExitInfo> {
         val new = exits.filter { exit ->
-            exit.timestamp > lastSeen && exitName(exit.reason) != null &&
+            exit.timestamp > lastSeen && exitName(exit) != null &&
                 !(exit.reason == ApplicationExitInfo.REASON_CRASH &&
                     reportTimes.any { exit.timestamp - it in 0..SAME_CRASH_MS })
         }.sortedBy { it.timestamp }
@@ -173,14 +173,19 @@ object CrashReports {
 
     @RequiresApi(Build.VERSION_CODES.R)
     internal fun exitLine(exit: ExitInfo): String =
-        "${utc(exit.timestamp)} ${exitName(exit.reason)}" + exit.description?.let { ": $it" }.orEmpty()
+        "${utc(exit.timestamp)} ${exitName(exit)}" + exit.description?.let { ": $it" }.orEmpty()
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun exitName(reason: Int): String? = when (reason) {
+    private fun exitName(exit: ExitInfo): String? = when (exit.reason) {
         ApplicationExitInfo.REASON_ANR -> "ANR"
         ApplicationExitInfo.REASON_CRASH -> "Crash"
         ApplicationExitInfo.REASON_CRASH_NATIVE -> "Native crash"
         ApplicationExitInfo.REASON_LOW_MEMORY -> "Low memory"
+        // Android 17's app memory limit (llama.cpp, ONNX): its own reason from API 37.2, before that REASON_OTHER
+        // with "MemoryLimiter:AnonSwap" in the description.
+        ApplicationExitInfo.REASON_MEMORY_LIMITER -> "Memory limit"
+        ApplicationExitInfo.REASON_OTHER ->
+            if (exit.description?.contains("MemoryLimiter") == true) "Memory limit" else null
         else -> null
     }
 }

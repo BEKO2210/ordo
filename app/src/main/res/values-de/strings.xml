@@ -615,6 +615,7 @@
     <string name="text_editor_encoding">Kodierung</string>
     <string name="text_editor_close_message">Sollen alle ungespeicherten Änderungen verworfen werden?</string>
     <string name="text_editor_lossy_save_message">Einige Zeichen dieser Datei lassen sich in der gewählten Kodierung nicht speichern. Beim Speichern werden sie ersetzt, das kann die Datei beschädigen.</string>
+    <string name="text_editor_encode_failed">Mit dieser Kodierung lässt sich der Text nicht speichern. Wähle eine andere Kodierung und speichere erneut.</string>
     <string name="text_editor_save_anyway">Trotzdem speichern</string>
 
     <string name="ftp_server_title">FTP-Server</string>
@@ -807,10 +808,11 @@
     <string name="backup_protection_title">Schutz</string>
     <string name="backup_encrypt">Mit Passwort verschlüsseln</string>
     <string name="backup_encrypt_summary">Nur du kannst die Sicherung öffnen</string>
-    <string name="backup_encrypt_vault_summary">Nötig, weil der Tresor mitgesichert wird</string>
+    <string name="backup_encrypt_vault_summary">Nötig für den Tresor: Seine Verschlüsselung bleibt auf dem Gerät. In der Sicherung schützt ihn nur dieses Passwort.</string>
     <string name="backup_password_hint">Passwort</string>
     <string name="backup_password_repeat_hint">Passwort wiederholen</string>
     <string name="backup_password_short_error">Das Passwort braucht mindestens 8 Zeichen.</string>
+    <string name="backup_password_short_vault_error">Mit dem Tresor braucht das Passwort mindestens 12 Zeichen. So lässt es sich viel schwerer erraten.</string>
     <string name="backup_password_mismatch_error">Die Passwörter stimmen nicht überein.</string>
     <string name="backup_password_notice">Merke dir das Passwort gut. Ohne es kann niemand die Sicherung öffnen, auch du nicht. Die Dateinamen bleiben lesbar.</string>
     <string name="backup_start_action">Jetzt sichern</string>
@@ -861,9 +863,18 @@
     <string name="restore_preview_destination_format">Die Dateien kommen zurück in ihre ursprünglichen Ordner unter %1$s.</string>
     <string name="restore_conflict_rule">Vorhandene Dateien werden nie ersetzt. Eine Datei am selben Ort mit derselben Größe wird übersprungen. Bei anderer Größe erhält die wiederhergestellte Datei den Zusatz „(restored)“ vor der Endung.</string>
     <plurals name="restore_vault_not_supported_format">
-        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie wird nicht wiederhergestellt, weil in dieser Sicherung Angaben für einen sicheren Wiederaufbau des Tresors fehlen.</item>
-        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie werden nicht wiederhergestellt, weil in dieser Sicherung Angaben für einen sicheren Wiederaufbau des Tresors fehlen.</item>
+        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie wurde ausgelassen, weil der Tresor nicht entsperrt wurde. Stelle die Sicherung erneut wieder her und entsperre den Tresor, um sie zurückzuholen.</item>
+        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie wurden ausgelassen, weil der Tresor nicht entsperrt wurde. Stelle die Sicherung erneut wieder her und entsperre den Tresor, um sie zurückzuholen.</item>
     </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie kommt zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Ohne Entsperren werden nur die übrigen Dateien wiederhergestellt.</item>
+        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie kommen zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Ohne Entsperren werden nur die übrigen Dateien wiederhergestellt.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d Datei ist wieder im Tresor.</item>
+        <item quantity="other">%1$d Dateien sind wieder im Tresor.</item>
+    </plurals>
+    <string name="restore_vault_prompt_title">Tresor für die Wiederherstellung entsperren</string>
     <string name="restore_confirm_action">Jetzt wiederherstellen</string>
     <string name="restore_choose_another_action">Andere auswählen</string>
     <string name="restore_cancel_action">Wiederherstellung abbrechen</string>

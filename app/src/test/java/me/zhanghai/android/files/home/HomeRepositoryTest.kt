@@ -35,6 +35,16 @@ class HomeRepositoryTest {
     }
 
     @Test
+    fun filesUnderCountsOnlyTheFolderAndWhatLiesBelow() {
+        val rows = listOf(
+            "/s/DCIM/Screenshots/a.png" to 100L, "/s/DCIM/Screenshots/sub/b.png" to 20L,
+            "/s/DCIM/Screenshots2/c.png" to 7L, "/s/DCIM/Camera/d.jpg" to 3L
+        )
+        assertEquals(2L to 120L, filesUnder("/s/DCIM/Screenshots", rows, { it.first }) { it.second })
+        assertEquals(0L to 0L, filesUnder("/s/Pictures/Screenshots", rows, { it.first }) { it.second })
+    }
+
+    @Test
     fun screenshotDirectoryPrefersDcimAndFallsBackToPictures() {
         val root = temporaryFolder.root
         val pictures = java.io.File(root, "Pictures/Screenshots").apply { mkdirs() }

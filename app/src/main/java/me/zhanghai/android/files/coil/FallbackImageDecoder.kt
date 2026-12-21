@@ -31,13 +31,12 @@ import kotlin.math.max
  */
 class HeifAvifFallbackDecoder private constructor(
     private val source: SourceResult,
-    private val options: Options
+    private val options: Options,
+    private val probeKey: String
 ) : Decoder {
     // A probe permit is held through the decode, so at most four whole files are in memory at once.
     override suspend fun decode(): DecodeResult? = FALLBACK_PROBES.withPermit {
-        val bytes = runInterruptible { source.source.source().readForNativeDecode() }
-            ?: return@withPermit null
-
+        source.source.source().decodePlatformFirst(probeKey, { platformDecode(it, options) }) { bytes ->
         FALLBACK_DECODES.withPermit { runInterruptible {
             val coder = Coder()
             val transform = readAvifTransform(bytes)
@@ -49,7 +48,7 @@ class HeifAvifFallbackDecoder private constructor(
             var bitmap = coder.decodeSampled(bytes, width, height, scaleMode = options.scale.toAvifScaleMode())
             if (transform != null) bitmap = bitmap.withAvifTransform(transform)
             DecodeResult(bitmap.toDrawable(options.context.resources), true)
-        } }
+        } } }
     }
 
     class Factory : Decoder.Factory {
@@ -59,9 +58,10 @@ class HeifAvifFallbackDecoder private constructor(
             imageLoader: ImageLoader
         ): Decoder? {
             val header = result.source.source().readFormatHeader()
-            return when (probeFallbackImageFormat(header)) {
+            val format = probeFallbackImageFormat(header) ?: return null
+            return when (format) {
                 FallbackImageFormat.HEIF, FallbackImageFormat.AVIF ->
-                    HeifAvifFallbackDecoder(result, options)
+                    HeifAvifFallbackDecoder(result, options, platformProbeKey(format, header))
                 else -> null
             }
         }
@@ -71,18 +71,17 @@ class HeifAvifFallbackDecoder private constructor(
 /** Coil 2 decoder for JPEG XL, with the same platform-first contract as the HEIF/AVIF decoder. */
 class JxlFallbackDecoder private constructor(
     private val source: SourceResult,
-    private val options: Options
+    private val options: Options,
+    private val probeKey: String
 ) : Decoder {
     // A probe permit is held through the decode, so at most four whole files are in memory at once.
     override suspend fun decode(): DecodeResult? = FALLBACK_PROBES.withPermit {
-        val bytes = runInterruptible { source.source.source().readForNativeDecode() }
-            ?: return@withPermit null
-
+        source.source.source().decodePlatformFirst(probeKey, { platformDecode(it, options) }) { bytes ->
         FALLBACK_DECODES.withPermit { runInterruptible {
             val (width, height) = options.fallbackBox(runCatching { JxlCoder.getSize(bytes) }.getOrNull())
             val bitmap = JxlCoder.decodeSampled(bytes, width, height, scaleMode = options.scale.toJxlScaleMode())
             DecodeResult(bitmap.toDrawable(options.context.resources), true)
-        } }
+        } } }
     }
 
     class Factory : Decoder.Factory {
@@ -93,7 +92,7 @@ class JxlFallbackDecoder private constructor(
         ): Decoder? {
             val header = result.source.source().readFormatHeader()
             return if (probeFallbackImageFormat(header) == FallbackImageFormat.JPEG_XL) {
-                JxlFallbackDecoder(result, options)
+                JxlFallbackDecoder(result, options, platformProbeKey(FallbackImageFormat.JPEG_XL, header))
             } else null
         }
     }
@@ -155,9 +154,11 @@ private fun BufferedSource.readFormatHeader(): ByteArray {
 }
 
 /** The whole file, when the platform cannot decode it; null leaves the source untouched for Coil's own decoder. */
-internal fun BufferedSource.readForNativeDecode(): ByteArray? {
+internal fun BufferedSource.readForNativeDecode(probeKey: String, platformFailed: Boolean = false): ByteArray? {
     val bytes = readBoundedBytes()
-    if (!platformCanDecode(bytes)) return bytes
+    // A "no" is not kept: it may be one broken file, and the bytes are needed for the native decode anyway.
+    if (platformFailed || !platformCanDecode(bytes)) return bytes
+    PLATFORM_DECODES += probeKey
     // Coil's own decoder reads this source next, so the file goes back into its (now empty) buffer.
     buffer.write(bytes)
     return null
@@ -169,6 +170,51 @@ private fun BufferedSource.readBoundedBytes(): ByteArray {
     // Consuming (not peeking) moves the buffered file into the array segment by segment: it is held once, not twice.
     return readByteArray()
 }
+
+/**
+ * Android decoded this kind of file before in this process: it decodes this one right away, without the probe (#411).
+ * The kept "yes" only saves the probe, never the fallback: when that decode fails (a 10-bit AVIF where 8-bit works),
+ * the file is still whole and goes to the native decoder as before. Null leaves the source to Coil's own decoder.
+ */
+internal suspend fun <T : Any> BufferedSource.decodePlatformFirst(
+    probeKey: String,
+    platform: suspend (BufferedSource) -> T,
+    native: suspend (ByteArray) -> T
+): T? {
+    var platformFailed = false
+    if (probeKey in PLATFORM_DECODES) {
+        // The same cap as the probe path: the peek below buffers what it reads, so an endless source must stop here.
+        if (runInterruptible { request(MAX_FALLBACK_INPUT_BYTES + 1) }) {
+            throw IOException("Picture file too large to decode")
+        }
+        try {
+            // A peek keeps what the decode reads in this source's buffer.
+            return platform(peek())
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            platformFailed = true
+        }
+    }
+    val bytes = runInterruptible { readForNativeDecode(probeKey, platformFailed) } ?: return null
+    return native(bytes)
+}
+
+private suspend fun platformDecode(source: BufferedSource, options: Options): DecodeResult =
+    coil.decode.BitmapFactoryDecoder(coil.decode.ImageSource(source, options.context), options).decode()
+
+/**
+ * What a "yes" of the platform probe is kept under: the format and, for HEIF/AVIF, the major brand, since a device may
+ * decode 8-bit "heic" but not 10-bit "heix".
+ */
+internal fun platformProbeKey(format: FallbackImageFormat, header: ByteArray): String =
+    if (format == FallbackImageFormat.JPEG_XL || header.size < 12) {
+        format.name
+    } else {
+        "${format.name}:${String(header, 8, 4, Charsets.ISO_8859_1)}"
+    }
+
+internal val PLATFORM_DECODES: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
 // Coil's decode limit does not cover these native decoders, and each holds the whole file plus a full decode: a
 // folder of large JPEG XL files decodes two at a time instead of all at once. The platform probe stays unlimited.

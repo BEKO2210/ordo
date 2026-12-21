@@ -736,6 +736,7 @@
     <string name="text_editor_encoding">Encoding</string>
     <string name="text_editor_close_message">Are you sure you want to discard unsaved changes to this document?</string>
     <string name="text_editor_lossy_save_message">Some characters in this file can’t be stored in the chosen encoding. Saving replaces them and can damage the file.</string>
+    <string name="text_editor_encode_failed">This encoding can’t save the text. Choose another encoding and save again.</string>
     <string name="text_editor_save_anyway">Save anyway</string>
 
     <string name="ftp_server_title">FTP server</string>
@@ -939,10 +940,11 @@
     <string name="backup_protection_title">Protection</string>
     <string name="backup_encrypt">Encrypt with a password</string>
     <string name="backup_encrypt_summary">Only you can open the backup</string>
-    <string name="backup_encrypt_vault_summary">Needed because the vault is included</string>
+    <string name="backup_encrypt_vault_summary">Needed for the vault: its own encryption stays on this device. In the backup, only this password protects it.</string>
     <string name="backup_password_hint">Password</string>
     <string name="backup_password_repeat_hint">Repeat password</string>
     <string name="backup_password_short_error">The password needs at least 8 characters.</string>
+    <string name="backup_password_short_vault_error">With the vault, the password needs at least 12 characters. That makes it much harder to guess.</string>
     <string name="backup_password_mismatch_error">The passwords don’t match.</string>
     <string name="backup_password_notice">Remember the password well. Without it nobody can open the backup, not even you. File names stay readable.</string>
     <string name="backup_start_action">Back up now</string>
@@ -993,9 +995,18 @@
     <string name="restore_preview_destination_format">Files go back to their original folders under %1$s.</string>
     <string name="restore_conflict_rule">Existing files are never replaced. A file at the same path with the same size is skipped. If its size differs, the restored file gets “(restored)” before its extension.</string>
     <plurals name="restore_vault_not_supported_format">
-        <item quantity="one">The backup also contains %1$d vault file. It will not be restored because this backup does not contain enough information to rebuild the vault safely.</item>
-        <item quantity="other">The backup also contains %1$d vault files. They will not be restored because this backup does not contain enough information to rebuild the vault safely.</item>
+        <item quantity="one">The backup also contains %1$d vault file. It was left out because the vault was not unlocked. Restore the backup again and unlock the vault to bring it back.</item>
+        <item quantity="other">The backup also contains %1$d vault files. They were left out because the vault was not unlocked. Restore the backup again and unlock the vault to bring them back.</item>
     </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">The backup also contains %1$d vault file. It goes back into the vault, encrypted for this device. Ordo asks you to unlock the vault first. If you don’t, only the other files are restored.</item>
+        <item quantity="other">The backup also contains %1$d vault files. They go back into the vault, encrypted for this device. Ordo asks you to unlock the vault first. If you don’t, only the other files are restored.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d file is back in the vault.</item>
+        <item quantity="other">%1$d files are back in the vault.</item>
+    </plurals>
+    <string name="restore_vault_prompt_title">Unlock vault for the restore</string>
     <string name="restore_confirm_action">Restore now</string>
     <string name="restore_choose_another_action">Choose another</string>
     <string name="restore_cancel_action">Cancel restore</string>

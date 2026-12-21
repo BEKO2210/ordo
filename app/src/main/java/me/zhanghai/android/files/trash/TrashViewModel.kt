@@ -28,6 +28,10 @@ class TrashViewModel : ViewModel() {
     // The files and .info files the open delete confirmation is about (too many for the dialog's arguments).
     var pendingDeletePaths: List<String> = emptyList()
 
+    /** Trashed files without a record (#441): not in [items], but "Empty trash" must still be offered for them. */
+    var hasOrphans = false
+        private set
+
     private var reloadJob: Job? = null
 
     init {
@@ -39,12 +43,13 @@ class TrashViewModel : ViewModel() {
         // A slower earlier load must not put back entries that were restored or deleted since.
         reloadJob?.cancel()
         reloadJob = viewModelScope.launch {
-            val items = withContext(Dispatchers.IO) {
+            val (items, orphaned) = withContext(Dispatchers.IO) {
                 Trash.entries().map {
                     val file = it.file
                     TrashItem(it, file.isDirectory, file.walkTopDown().filter { it.isFile }.sumOf { it.length() })
-                }
+                } to Trash.orphans().isNotEmpty()
             }
+            hasOrphans = orphaned
             selectedIds.retainAll(items.map { it.entry.id }.toSet())
             _items.value = items
             _isLoading.value = false

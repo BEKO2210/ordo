@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.8"><img alt="release 1.1.8" src="https://img.shields.io/badge/release-1.1.8-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.9"><img alt="release 1.1.9" src="https://img.shields.io/badge/release-1.1.9-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,19 +37,19 @@
 </p>
 
 <!-- AUTO:new -->
-> **New in 1.1.8**
-> - Moving, copying and saving keep your data safe even when a connection drops, a USB stick is pulled or the app is closed
-> - Undo right after moving items to the trash
-> - AI commands: see every affected file before you confirm
-> - Optional crash report you read and send yourself – nothing leaves the phone without your tap
-> - Gallery: no more crash after deleting a photo
-> - Security and stability fixes
+> **New in 1.1.9**
+> - Gallery: share or delete several photos at once, with undo
+> - Large font and display zoom: viewer, editor and home screen stay complete
+> - A backup restores vault files back into the vault; their names stay hidden in the backup
+> - Home: tiles always line up, Screenshots shows count and size
+> - Gallery loads faster
+> - Crashes in the picture and text editor fixed, no hanging on slow storage
 <!-- /AUTO:new -->
 
 ## Status
 
 <!-- AUTO:status -->
-Current version 1.1.8 · [release v1.1.8](https://github.com/BEKO2210/ordo/releases/tag/v1.1.8) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.1.9 · [release v1.1.9](https://github.com/BEKO2210/ordo/releases/tag/v1.1.9) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
@@ -65,6 +65,7 @@ Light and Curves show a live luminance/RGB histogram with accessible clipping wa
 
 - Home screen with recent files that open directly (and say when a file is gone); long-press a file for Show in folder, Open with, share, copy, move, rename, delete and properties. A confirmed delete removes that card at once, and the card comes back if the delete fails or is cancelled, or when a later file job puts the file back, such as restoring it from the trash. The menu is discarded if that card changes while it loads; rename conflicts are handled by the background file job.
 - The Images tile opens a newest-first gallery with Timeline and Albums tabs. Albums represent picture folders and show their newest picture and count. Search accepts file names and dates (day, month, year, today/yesterday, or a range); results keep the dated grid. Its date fast scroll jumps through the timeline; open a picture to swipe through the current timeline, album, or search result order, or choose Show as list for the file view. While a thumbnail loads, the tile stays a calm surface; if the preview cannot be read, the same rounded tile shows a centred broken-image pictogram (TalkBack: Preview unavailable) instead of an empty cell.
+- Long-press pictures to select them: the gallery bar offers Share, Delete, Paste settings (when copied), and Cancel. Sharing sends every selected original through Android's chooser. Deleting uses the file list's trash jobs and Undo; the grid hides pending deletions immediately. Pictures available only as MediaStore URIs require an explicit permanent-delete confirmation; in a mixed selection, eligible local pictures still go to Ordo's trash. See [gallery actions](docs/GALLERY.md#mehrfachauswahl).
 - HEIC/HEIF, AVIF and JPEG XL use Android's image decoder first and bundled native fallback decoders when the device cannot decode their contents; this applies to the viewer, editor, file-list thumbnails and the gallery.
 - On Android 14 and later, the picture viewer automatically displays Ultra HDR JPEGs in HDR and returns to SDR for other pictures or while it is in the background. Older Android versions show the compatible SDR image.
 - List or grid in three sizes; search by name or by text inside files
@@ -448,6 +449,8 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 Ordo turns a sentence into a file operation – move, copy, tidy up into subfolders, or move to the trash – and
 shows a preview before anything happens. The language model runs **on the phone** with
 [llama.cpp](https://github.com/ggml-org/llama.cpp); commands and file names never leave the device.
+Folder paths such as `Download/Invoices` are resolved relative to internal storage, including case-insensitive
+names and the `Interner Speicher` or `sdcard` prefix.
 
 <p align="center">
   <img src="docs/media/ai-command.gif" width="300" alt="A command typed into Ordo, the AI sphere thinking, the preview of 9 photos to move, and the undo snackbar">

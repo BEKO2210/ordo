@@ -19,7 +19,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.filejob.PendingDeletes
 import me.zhanghai.android.files.home.AutoReload
+import me.zhanghai.android.files.home.RecentDeleteFilter
+import me.zhanghai.android.files.trash.TrashUndo
 
 data class GalleryState(
     val images: List<GalleryImage> = emptyList(),
@@ -33,6 +36,7 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     private val repository = GalleryRepository(application)
     private val _state = MutableLiveData(GalleryState())
     val state: LiveData<GalleryState> = _state
+    val trashUndo = TrashUndo { reload() }
     var query: String = ""
     var tabPosition: Int = 0
     private val auto = AutoReload(
@@ -43,8 +47,21 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
         override fun onChange(selfChange: Boolean) = auto.signal()
         override fun onChange(selfChange: Boolean, uri: android.net.Uri?) = auto.signal()
     }
+    private val deletes = RecentDeleteFilter<GalleryImage> { it.path }
+    private val pendingDeletesListener = PendingDeletes.Listener { finished ->
+        val visible = if (finished) deletes.onFinished(PendingDeletes.paths) else deletes.onPending(PendingDeletes.paths)
+        _state.value = _state.value!!.withVisibleImages(visible)
+    }
+    private val jobFinishedListener = PendingDeletes.FinishListener { mayChangeFiles ->
+        if (mayChangeFiles) {
+            deletes.noteJobFinished()
+            reload()
+        }
+    }
 
     init {
+        PendingDeletes.addListener(pendingDeletesListener)
+        PendingDeletes.addFinishListener(jobFinishedListener)
         reload()
     }
 
@@ -68,6 +85,7 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private suspend fun load() {
+        val generation = deletes.generation
         // A change in the photo library reloads quietly; the circle only shows while there is nothing to show yet
         // (a pull to refresh shows its own).
         if (_state.value?.images.isNullOrEmpty()) _state.value = _state.value?.copy(isLoading = true, error = false)
@@ -84,10 +102,15 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
                 )
             }
         }
-        _state.value = result.getOrElse { GalleryState(isLoading = false, error = true) }
+        if (generation != deletes.generation) return
+        val loaded = result.getOrElse { GalleryState(isLoading = false, error = true) }
+        val visible = deletes.onLoaded(loaded.images, PendingDeletes.paths, generation) ?: return
+        _state.value = loaded.withVisibleImages(visible)
     }
 
     override fun onCleared() {
+        PendingDeletes.removeListener(pendingDeletesListener)
+        PendingDeletes.removeFinishListener(jobFinishedListener)
         watchChanges(false)
     }
 

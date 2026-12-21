@@ -15,6 +15,10 @@ name: File list view/sort, hidden toggle, breadcrumbs, speed dial new folder + f
     id: "action_view_sort"
 - tapOn: "Raster"
 # Grid labels contain zero-width break hints.
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-.*text.*"
 - assertVisible:
     id: "nameText"
     text: "e2e-.*text.*"
@@ -41,6 +45,10 @@ name: File list view/sort, hidden toggle, breadcrumbs, speed dial new folder + f
 - tapOn:
     id: "action_view_sort"
 - tapOn: "Nur für diesen Ordner"
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-text.txt"
 - assertVisible:
     id: "nameText"
     text: "e2e-text.txt"
@@ -61,6 +69,10 @@ name: File list view/sort, hidden toggle, breadcrumbs, speed dial new folder + f
     element: "OrdoE2E"
     direction: DOWN
 - tapOn: "OrdoE2E"
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-text.txt"
 - assertVisible:
     id: "nameText"
     text: "e2e-text.txt"
@@ -84,12 +96,24 @@ name: File list view/sort, hidden toggle, breadcrumbs, speed dial new folder + f
 - takeScreenshot: flow08-new-file-dialog
 - inputText: "e2e-neu-datei.txt"
 - tapOn: "OK"
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-neu-datei.txt"
 - assertVisible:
     id: "nameText"
     text: "e2e-neu-datei.txt"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-neu-ordner"
 - longPressOn:
     id: "nameText"
     text: "e2e-neu-ordner"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-neu-datei.txt"
 - tapOn:
     id: "nameText"
     text: "e2e-neu-datei.txt"

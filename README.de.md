@@ -19,7 +19,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.8"><img alt="Version 1.1.8" src="https://img.shields.io/badge/Version-1.1.8-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.1.9"><img alt="Version 1.1.9" src="https://img.shields.io/badge/Version-1.1.9-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -37,19 +37,19 @@
 </p>
 
 <!-- AUTO:new -->
-> **Neu in 1.1.8**
-> - Verschieben, Kopieren und Speichern schützen deine Daten, auch wenn die Verbindung abbricht oder ein USB-Stick gezogen wird
-> - Rückgängig direkt nach dem Verschieben in den Papierkorb
-> - KI-Befehle: alle betroffenen Dateien vor dem Bestätigen ansehen
-> - Freiwilliger Absturzbericht, den du liest und selbst sendest
-> - Galerie: kein Absturz mehr nach dem Löschen eines Fotos
-> - Sicherheits- und Stabilitätskorrekturen
+> **Neu in 1.1.9**
+> - Galerie: mehrere Fotos auf einmal teilen oder löschen, mit Rückgängig
+> - Große Schrift und Bildschirmzoom: Bildansicht, Editor und Start bleiben vollständig
+> - Backup stellt Tresordateien wieder im Tresor her; ihre Namen bleiben im Backup verborgen
+> - Start: Kacheln immer symmetrisch, Screenshots mit Anzahl und Größe
+> - Galerie lädt schneller
+> - Abstürze im Bildeditor und Texteditor behoben, kein Hängen bei langsamen Speichern
 <!-- /AUTO:new -->
 
 ## Stand
 
 <!-- AUTO:status -->
-Aktuelle Version 1.1.8 · [Release v1.1.8](https://github.com/BEKO2210/ordo/releases/tag/v1.1.8) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.1.9 · [Release v1.1.9](https://github.com/BEKO2210/ordo/releases/tag/v1.1.9) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 Ordo lädst du bei [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo) herunter.
@@ -259,6 +259,7 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 **Ordo Bilder**
 
 - Galerie mit Zeitleiste und Alben, Suche nach Name oder Datum
+- Galerie-Mehrfachauswahl per langem Druck: Teilen, Löschen, Einstellungen einfügen (mit kopiertem Rezept), Abbrechen. Teilen öffnet die Android-Auswahl mit allen ausgewählten Originalen. Löschen nutzt die Papierkorb-Aufträge der Dateiliste mit Rückgängig; laufende Löschungen verschwinden sofort aus dem Raster. Reine MediaStore-URIs erfordern eine ausdrückliche Bestätigung zum endgültigen Löschen; geeignete lokale Bilder einer gemischten Auswahl landen weiterhin in Ordos Papierkorb. Einzelheiten: [Galerie-Aktionen](docs/GALLERY.md#mehrfachauswahl).
 - Bearbeiten: Licht, Farbe, Kurven, HSL, Looks, Effekte, Zuschnitt, Flecken entfernen, Verlauf und Pinsel für Teilbereiche
 - Das Original bleibt unverändert; Einstellungen auf viele Bilder übertragen, Kopie exportieren
 
@@ -445,6 +446,8 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 Ordo macht aus einem Satz eine Dateiaktion – verschieben, kopieren, in Unterordner aufräumen oder in den
 Papierkorb legen – und zeigt vorher eine Vorschau. Das Sprachmodell läuft **auf dem Handy** mit
 [llama.cpp](https://github.com/ggml-org/llama.cpp); Befehle und Dateinamen verlassen das Gerät nie.
+Ordnerpfade wie `Download/Rechnungen` gelten ab dem internen Speicher, ohne Rücksicht auf Groß- und
+Kleinschreibung und auch mit dem Anfang `Interner Speicher` oder `sdcard`.
 
 <p align="center">
   <img src="docs/media/ai-command.gif" width="300" alt="Ein Befehl wird getippt, die KI-Kugel denkt, die Vorschau zeigt 9 Fotos zum Verschieben, danach die Rückgängig-Leiste">

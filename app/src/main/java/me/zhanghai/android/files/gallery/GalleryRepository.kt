@@ -9,8 +9,12 @@ import android.content.ContentUris
 import android.content.Context
 import android.os.Build
 import android.provider.MediaStore
+import java.io.File
+import java8.nio.file.Path
 import java8.nio.file.Paths
+import me.zhanghai.android.files.coil.RecipeThumbnailInfo
 import me.zhanghai.android.files.coil.readRecipeThumbnail
+import me.zhanghai.android.files.editor.image.EditRecipeStore
 
 class GalleryRepository(private val context: Context) {
     fun load(): List<GalleryImage> {
@@ -28,22 +32,28 @@ class GalleryRepository(private val context: Context) {
             add(MediaStore.Images.Media.BUCKET_ID)
             add(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
             add(MediaStore.Images.Media.DATA)
+            add(MediaStore.Images.Media.SIZE)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 add(MediaStore.MediaColumns.RELATIVE_PATH)
                 add(MediaStore.MediaColumns.VOLUME_NAME)
             }
         }.toTypedArray()
         val projectionWithoutData = projection.filterNot { it == MediaStore.Images.Media.DATA }.toTypedArray()
+        val selection = galleryRowsSelection(Build.VERSION.SDK_INT)
         val stableOrder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             "${MediaStore.MediaColumns.VOLUME_NAME} ASC, ${MediaStore.Images.Media._ID} DESC"
         } else {
             "${MediaStore.Images.Media._ID} DESC"
         }
         val cursor = try {
-            context.contentResolver.query(collection, projection, null, null, stableOrder)
+            context.contentResolver.query(collection, projection, selection, null, stableOrder)
         } catch (_: IllegalArgumentException) {
-            context.contentResolver.query(collection, projectionWithoutData, null, null, stableOrder)
+            context.contentResolver.query(collection, projectionWithoutData, selection, null, stableOrder)
         }
+        // "no_backup" as a path, like the thumbnail loader: one listing tells whether any private recipe exists.
+        val folders = GalleryFolderIndex(
+            !File(context.applicationInfo.dataDir, "no_backup/image-edit-recipes").list().isNullOrEmpty()
+        )
         val missingPaths = mutableListOf<String>()
         val missingIds = mutableListOf<Long>()
         val images = buildList {
@@ -56,6 +66,7 @@ class GalleryRepository(private val context: Context) {
                 val bucketIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_ID)
                 val bucketNameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
                 val dataColumn = cursor.getColumnIndex(MediaStore.Images.Media.DATA)
+                val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.SIZE)
                 val relativePathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH)
                 } else {
@@ -75,17 +86,16 @@ class GalleryRepository(private val context: Context) {
                         collection
                     }
                     val data = if (dataColumn >= 0) cursor.getString(dataColumn) else null
-                    val filePath = sharedStoragePath(data)
+                    val row = folders.row(data)
                     // MediaStore keeps rows of files moved to the trash or deleted by another app for a while: skip
                     // them like the home screen does, and ask for a rescan.
-                    if (filePath == null && !data.isNullOrBlank() && !java.io.File(data).exists()) {
-                        missingPaths += data
+                    if (row.missing) {
+                        missingPaths += data!!
                         missingIds += id
                         continue
                     }
-                    val thumbnailRecipe = filePath?.let {
-                        runCatching { Paths.get(it) }.getOrNull()?.let(::readRecipeThumbnail)
-                    }
+                    val filePath = row.filePath
+                    val thumbnailRecipe = row.recipe
                     add(
                         GalleryImage(
                             ContentUris.withAppendedId(imageCollection, id).toString(),
@@ -98,7 +108,8 @@ class GalleryRepository(private val context: Context) {
                             if (relativePathColumn >= 0) cursor.getString(relativePathColumn).orEmpty() else "",
                             if (volumeColumn >= 0) cursor.getString(volumeColumn).orEmpty() else "",
                             thumbnailRecipe,
-                            filePath
+                            filePath,
+                            cursor.getLong(sizeColumn)
                         )
                     )
                 }
@@ -106,6 +117,59 @@ class GalleryRepository(private val context: Context) {
         }
         if (missingPaths.isNotEmpty()) me.zhanghai.android.files.home.StaleMedia.forget(missingPaths, missingIds)
         return images
+    }
+}
+
+/** Pending and trashed rows are not pictures to show; the columns exist from Android 10 and 11. */
+internal fun galleryRowsSelection(sdk: Int): String? = when {
+    sdk >= Build.VERSION_CODES.R ->
+        "${MediaStore.MediaColumns.IS_PENDING} = 0 AND ${MediaStore.MediaColumns.IS_TRASHED} = 0"
+    sdk >= Build.VERSION_CODES.Q -> "${MediaStore.MediaColumns.IS_PENDING} = 0"
+    else -> null
+}
+
+/** What one MediaStore row needs from the disk: [missing] rows are left out. */
+internal class GalleryRowFile(val filePath: String?, val missing: Boolean, val recipe: RecipeThumbnailInfo?)
+
+/**
+ * Answers per row what used to cost about ten file checks each (#411): every folder is listed once per load, and the
+ * listing tells whether the picture is still there and whether an edit recipe lies beside it. Only a row the listing
+ * does not settle (folder not listable, name not in it) is checked on the disk as before.
+ */
+internal class GalleryFolderIndex(
+    private val hasPrivateRecipes: Boolean,
+    private val isShared: (String) -> Boolean = ::isSharedStoragePath,
+    private val readRecipe: (Path) -> RecipeThumbnailInfo? = ::readRecipeThumbnail
+) {
+    private class Folder(val sharedPath: String?, val names: Set<String>, val writable: Boolean)
+
+    private val folders = HashMap<String, Folder>()
+
+    fun row(data: String?): GalleryRowFile {
+        if (data.isNullOrBlank()) return GalleryRowFile(null, false, null)
+        val file = File(data)
+        val folder = file.parent?.let { folders.getOrPut(it) { readFolder(File(it)) } }
+        val listed = folder != null && file.name in folder.names
+        val filePath = if (listed) folder!!.sharedPath?.let { "$it/${file.name}" } else sharedStoragePath(data)
+        // The listing compares names exactly, shared storage ignores case: a name not found is asked for on the disk.
+        if (filePath == null && !listed && !file.exists()) return GalleryRowFile(null, true, null)
+        // As readRecipeThumbnail looks: the file beside the picture, else a private one when the folder is read-only.
+        val mayHaveRecipe = !listed || file.name + EditRecipeStore.SUFFIX in folder!!.names ||
+            hasPrivateRecipes && !folder.writable
+        val recipe = if (filePath != null && mayHaveRecipe) {
+            runCatching { Paths.get(filePath) }.getOrNull()?.let(readRecipe)
+        } else {
+            null
+        }
+        return GalleryRowFile(filePath, false, recipe)
+    }
+
+    private fun readFolder(folder: File): Folder {
+        // Canonical once per folder, not per picture: shared storage has no links to files.
+        val canonical = runCatching { folder.canonicalPath }.getOrNull()
+        return Folder(
+            canonical?.takeIf(isShared), folder.list()?.toHashSet() ?: emptySet(), folder.canWrite()
+        )
     }
 }
 

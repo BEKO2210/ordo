@@ -349,4 +349,37 @@ class ImageEditorStateTest {
         // What remains is a valid recipe that saves and loads.
         assertEquals(state.recipe, EditRecipe.parse(state.recipe.toJson()).recipe)
     }
+
+    /** Monkey crash 1.1.8: a tap straight above a curve point gave two points on one x. */
+    @Test
+    fun curveEditingNeverLeavesTheCurveInvariant() {
+        val curve = listOf(CurvePoint(0f, 0f), CurvePoint(.5f, .2f), CurvePoint(1f, 1f))
+        val sameX = CurvePoint(.5f, .6f)
+        // What the view used to emit, and why that ended the app.
+        assertThrows(IllegalArgumentException::class.java) {
+            CurvesOperation(master = (curve + sameX).sortedBy { it.x })
+        }
+        assertNull(insertCurvePoint(curve, sameX))
+        assertNull(insertCurvePoint(curve, CurvePoint(.505f, .6f)))
+        assertNull(insertCurvePoint(curve, CurvePoint(.3f, .5f)))
+        assertNull(insertCurvePoint(curve, CurvePoint(Float.NaN, .5f)))
+        assertEquals(4, insertCurvePoint(curve, CurvePoint(.7f, .6f))!!.size)
+
+        // Neighbours closer than two gaps (possible in a stored recipe): x stays, nothing throws.
+        val tight = listOf(CurvePoint(0f, 0f), CurvePoint(.5f, .5f), CurvePoint(.505f, .5f), CurvePoint(.51f, .5f), CurvePoint(1f, 1f))
+        assertEquals(.505f, moveCurvePoint(tight, 2, .9f, .9f)[2].x)
+        assertSame(curve, moveCurvePoint(curve, 0, .5f, .5f))
+        assertSame(curve, moveCurvePoint(curve, 1, Float.NaN, .5f))
+
+        val random = java.util.Random(61)
+        var points = IDENTITY_CURVE
+        repeat(20_000) {
+            val x = random.nextFloat() * 1.4f - .2f; val y = random.nextFloat() * 1.4f - .2f
+            points = if (random.nextBoolean()) insertCurvePoint(points, CurvePoint(x.coerceIn(.01f, .99f), y.coerceIn(0f, 1f))) ?: points
+            else moveCurvePoint(points, random.nextInt(points.size + 2) - 1, x, y)
+            if (points.size > 2 && random.nextInt(8) == 0) points = points.toMutableList().also { it.removeAt(1 + random.nextInt(points.size - 2)) }
+            CurvesOperation(master = points)
+            assertTrue(points.size <= MAX_CURVE_POINTS)
+        }
+    }
 }

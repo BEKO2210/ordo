@@ -5,20 +5,23 @@
 
 package me.zhanghai.android.files.home
 
+import android.content.Context
 import android.graphics.Color
 import android.text.TextUtils
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
-import androidx.core.view.doOnLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import android.content.res.ColorStateList
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
@@ -32,12 +35,12 @@ import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.HomeCategoryItemBinding
+import me.zhanghai.android.files.databinding.HomeCategoryStripItemBinding
 import me.zhanghai.android.files.databinding.HomeRecentItemBinding
 import me.zhanghai.android.files.databinding.HomeStorageItemBinding
 import me.zhanghai.android.files.databinding.HomeQuickAccessItemBinding
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.ui.WordBreaks
-import me.zhanghai.android.files.ui.fitActionRow
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import java.util.Locale
@@ -148,23 +151,56 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
             notifyDataSetChanged()
         }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = ViewHolder(
-        HomeCategoryItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-    )
+    // Columns of the grid the tiles lie in; decides which tiles of an incomplete last row become strips.
+    var columns = 0
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+
+    /** The grid for [columns]: full rows one column per tile, an incomplete last row across the whole width. */
+    fun createLayoutManager(context: Context) = GridLayoutManager(context, homeTileSpanCount(columns)).apply {
+        spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+            override fun getSpanSize(position: Int): Int = homeTileSpanSize(position, itemCount, columns)
+        }
+    }
+
+    override fun getItemViewType(position: Int): Int =
+        if (columns > 0 && homeTileIsStrip(position, items.size, columns)) VIEW_TYPE_STRIP else VIEW_TYPE_TILE
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        return if (viewType == VIEW_TYPE_STRIP) {
+            val binding = HomeCategoryStripItemBinding.inflate(inflater, parent, false)
+            ViewHolder(binding.root, binding.iconImage, binding.nameText, binding.descriptionText)
+        } else {
+            val binding = HomeCategoryItemBinding.inflate(inflater, parent, false)
+            ViewHolder(binding.root, binding.iconImage, binding.nameText, binding.descriptionText)
+        }
+    }
 
     override fun getItemCount() = items.size
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(items[position])
 
-    inner class ViewHolder(private val binding: HomeCategoryItemBinding) :
-        RecyclerView.ViewHolder(binding.root) {
+    class ViewHolder(
+        root: View,
+        private val iconImage: ImageView,
+        private val nameText: TextView,
+        private val descriptionText: TextView
+    ) : RecyclerView.ViewHolder(root) {
         fun bind(item: HomeTile) {
-            binding.iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
-            binding.nameText.setText(item.titleRes)
-            binding.descriptionText.text = item.summary
-            binding.descriptionText.isInvisible = item.summary == null
-            binding.root.setOnClickListener { item.onClick() }
+            iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
+            nameText.setText(item.titleRes)
+            descriptionText.text = item.summary
+            descriptionText.isInvisible = item.summary == null
+            itemView.setOnClickListener { item.onClick() }
         }
+    }
+
+    private companion object {
+        const val VIEW_TYPE_TILE = 0
+        const val VIEW_TYPE_STRIP = 1
     }
 }
 
@@ -188,7 +224,6 @@ class StorageAdapter(
     override fun getItemCount() = items.size
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(items[position])
     inner class ViewHolder(private val binding: HomeStorageItemBinding) : RecyclerView.ViewHolder(binding.root) {
-        private val icons = listOf(binding.openButton.icon, binding.analyzeButton.icon)
         fun bind(item: StorageSummary) {
             val context = binding.root.context
             // Storage belongs to no file type, so it wears the chosen accent like its bar.
@@ -227,9 +262,6 @@ class StorageAdapter(
             binding.analyzeButton.setOnClickListener { onAnalyze(item) }
             binding.root.setOnClickListener { onClick(item) }
             binding.openButton.setOnClickListener { onClick(item) }
-            binding.actionsRow.doOnLayout {
-                fitActionRow(binding.actionsRow, listOf(binding.openButton, binding.analyzeButton), icons)
-            }
         }
     }
 }

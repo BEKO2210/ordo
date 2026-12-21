@@ -117,7 +117,7 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
         chart.clear()
         _state.value = AnalysisState.Scanning(ScanProgress(0, 0, LongArray(StorageInsights.KINDS.size), ""))
         job = viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
+            val (result, readable) = withContext(Dispatchers.IO) {
                 var last: ScanProgress? = null
                 val emptyFolders = mutableListOf<ScannedFile>()
                 val files = StorageAnalysis.scan(root, { !isActive }, emptyFolders) {
@@ -139,10 +139,10 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
                     StorageAnalysis.oldFiles(files, System.currentTimeMillis()),
                     StorageAnalysis.apkFiles(files), StorageAnalysis.folderSizes(root.path, files), files,
                     emptyFolders = emptyFolders
-                ))
+                )) to StorageAnalysis.isReadable(root) // lists the root: SD card or USB, never on the main thread
             }
             if (guard.isCurrent(id)) {
-                _state.value = if (StorageAnalysis.isReadable(root)) AnalysisState.Done(result) else AnalysisState.Failed
+                _state.value = if (readable) AnalysisState.Done(result) else AnalysisState.Failed
             }
         }
     }

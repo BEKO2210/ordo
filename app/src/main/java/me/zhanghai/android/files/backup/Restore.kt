@@ -23,6 +23,40 @@ val LEGACY_BACKUP_VAULT_FOLDER_NAMES = setOf("Vault", "Tresor")
 fun isBackupFormatMarker(name: String, isDirectory: Boolean): Boolean =
     isDirectory && name.removeSuffix("/") == BACKUP_VAULT_FOLDER
 
+/**
+ * Entry names can be read without the password, so vault files are named by a running number. This entry, whose
+ * content is encrypted like every file's, holds the path each number came from, one "1<tab>DCIM/a.jpg" per line.
+ * shortcut: a vault file that an older backup named ".ordo-vault/index" is left out of the vault file count,
+ * upgrade if that count ever decides more than a notice.
+ */
+const val BACKUP_VAULT_INDEX = "$BACKUP_VAULT_FOLDER/index"
+
+fun vaultIndexText(paths: List<String>): String =
+    paths.withIndex().joinToString("") { (index, path) -> "${index + 1}\t$path\n" }
+
+/** The entry name of each vault file to the path it came from. */
+fun parseVaultIndex(text: String): Map<String, String> =
+    text.lineSequence().filter { it.isNotEmpty() }.associate {
+        "$BACKUP_VAULT_FOLDER/${it.substringBefore('\t')}" to it.substringAfter('\t')
+    }
+
+/** An index is a few lines per vault file; anything larger is a vault file of that name from a backup without index. */
+const val BACKUP_VAULT_INDEX_MAX_SIZE = 16L * 1024 * 1024
+
+/**
+ * Where under shared storage the vault file in entry [name] came from: [index] knows the numbered entries, and
+ * backups without one named the entry after the path. The path is checked like every entry's, because taking the
+ * file out of the vault later writes it there.
+ */
+fun vaultFileRestorePath(name: String, index: Map<String, String>?): String {
+    // Backups written before the alias fix named a vault file moved from "/sdcard/…" as "sdcard/…".
+    // shortcut: a vault file that really came from a top-level folder named "sdcard" goes one level up; such a
+    // folder is far rarer than these backups. Upgrade by recording the storage root in the index if one appears.
+    val path = (index?.get(name) ?: name.substringAfter('/')).removePrefix("sdcard/")
+    restoreEntryPath(path)
+    return path
+}
+
 data class RestoreEntryPath(val relativePath: String, val isVault: Boolean)
 
 /**
