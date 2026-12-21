@@ -123,7 +123,7 @@ class ZoomLayoutTest {
             layoutManager = LinearLayoutManager(activity)
             adapter = StorageAdapter({}, {}).apply {
                 val root = Paths.get("/storage/emulated/0")
-                items = listOf(StorageSummary("Interner Speicher", root, 56L shl 30, 113L shl 30, false))
+                items = listOf(StorageSummary("Interner Speicher", root, 56L shl 30, 113L shl 30, R.drawable.device_icon_white_24dp))
             }
         }
         activity.setContentView(list)

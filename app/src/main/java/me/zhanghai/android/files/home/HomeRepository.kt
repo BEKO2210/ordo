@@ -21,6 +21,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.getDescriptionCompat
+import me.zhanghai.android.files.compat.getIconRes
 import me.zhanghai.android.files.compat.isRemovableCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
@@ -195,7 +196,7 @@ class HomeRepository(private val context: Context) {
             StorageSummary(
                 volume.getDescriptionCompat(context),
                 Paths.get(directory.path),
-                (total - free).coerceAtLeast(0), total, volume.isRemovableCompat
+                (total - free).coerceAtLeast(0), total, volume.getIconRes(context)
             )
         }.distinctBy { it.path }
     }
