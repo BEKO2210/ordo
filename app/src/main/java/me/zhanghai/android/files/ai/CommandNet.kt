@@ -193,7 +193,10 @@ internal object CommandNet {
         val sb = StringBuilder()
         var last = 0
         while (m.find()) {
-            sb.append(t, last, m.start()).append(compound(m.group()))
+            // Folder paths are identifiers, not prose: splitting a component such as "Urlaubsbilder" makes the
+            // later folder lookup see a different path. Keep every component touching a slash byte-for-byte.
+            val inPath = m.start() > 0 && t[m.start() - 1] == '/' || m.end() < t.length && t[m.end()] == '/'
+            sb.append(t, last, m.start()).append(if (inPath) m.group() else compound(m.group()))
             last = m.end()
         }
         return sb.append(t, last, t.length).toString()
@@ -516,6 +519,15 @@ internal object CommandNet {
     fun resolveFolder(name: String, folders: List<String>, leaves: Map<String, List<String>>): Found {
         var n = rx("^(den |dem |der |die |the |meine[nm]? |my )?(ordner |folder )?").sub(lower(pyStrip(name).trim('/')), "")
         n = pyStrip(rx("[ -]?(ordner|folder)$").sub(n, ""))
+        for (root in listOf("sdcard", "interner speicher", "internal storage")) {
+            if (n.startsWith("$root/")) {
+                n = n.substring(root.length + 1)
+                break
+            }
+        }
+        // A text path is resolved only against [folders], but reject traversal explicitly so it can never acquire
+        // a meaning if the folder index changes later. CommandCheck repeats the canonical in-root check afterward.
+        if (n.split('/').any { it == ".." }) return Found(null, emptyList(), "missing")
         if (n.isEmpty() || n in X.HERE_WORDS) return Found(null, emptyList(), "missing")
         val fs = HashMap<String, String>()
         for (f in folders) fs[lower(f)] = f

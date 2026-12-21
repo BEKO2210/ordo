@@ -97,7 +97,8 @@ Einbau in der App (`llm/`, `app/.../ai/`):
   Rückfrage; Rückgängig fasst nur Dateien an, die der Befehl angelegt hat.
 - Ordnerpfade werden komponentenweise relativ zum Primärspeicher aufgelöst, auch mit führendem `/` oder den
   Präfixen `sdcard/` und `Interner Speicher/`; Namen der Pfadkomponenten sind nicht von Groß-/Kleinschreibung
-  abhängig. Kanonische Pfadgrenzen verhindern Treffer außerhalb des Primärspeichers; bei einer Rückfrage zeigen
+  abhängig. Das gilt auch für Pfade, die im Befehlstext stehen: ihre Komponenten werden nicht als zusammengesetzte
+  Wörter zerlegt. Kanonische Pfadgrenzen verhindern Treffer außerhalb des Primärspeichers; bei einer Rückfrage zeigen
   die Ordnerchips Unterordner des tiefsten gefundenen Elternordners.
 - Duplikate (15.11.2026): Das 4B plante bei „Lösche die doppelten Dateien im Download“ den **ganzen** Ordner
   (258 statt 16 Dateien, `ordo-memory-lab`, pop-os), weil das Plan-Schema kein Feld dafür hat. Jetzt erkennt
