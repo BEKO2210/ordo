@@ -689,6 +689,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
 
     /** Something Ordo cannot do or cannot know: the hint style of the older designs. */
     private fun showNetRefusal(reason: String) {
+        if (reason == CommandPipeline.PROTECTED) return showRefused(Reason.PROTECTED_FOLDER)
         val title = if (reason == "memory") R.string.ai_hint_title else R.string.ai_refused_unsupported_title
         hint(getString(when (reason) {
             "memory" -> R.string.ai_net_refuse_memory

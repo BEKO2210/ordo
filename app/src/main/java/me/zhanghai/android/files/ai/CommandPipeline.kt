@@ -27,12 +27,41 @@ internal object CommandPipeline {
         design: CommandDesign, text: String, answer: String?, folders: List<String>, now: LocalDateTime,
         count: (CommandPlan) -> Int, onError: (RuntimeException) -> Unit = {}
     ): NetOutcome? = try {
-        design.decide(text, answer, folders, now, count)
+        design.decide(text, answer, folders, now, count)?.let { outcome ->
+            // The frozen net resolves "Download/../Android/data" or "/etc" to some real folder; such a path is refused
+            // before that, as CommandCheck refuses it for the shipped design.
+            if (outcome !is NetOutcome.Refuse && escapesStorage(text, answer, folders)) NetOutcome.Refuse(PROTECTED)
+            else outcome
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: RuntimeException) {
         onError(e)
         NetOutcome.Ask("model", emptyList())
+    }
+
+    const val PROTECTED = "protected"
+    private val PATH = Regex("""\S*/\S*""")  // every word with a slash
+    private val ROOT_ALIASES = setOf("sdcard", "storage", "mnt", "interner speicher", "internal storage")
+
+    /**
+     * Whether the command or the model names a path that leaves shared storage: a ".." step, or an absolute path whose
+     * first folder is neither a storage alias nor a folder at the top of the storage.
+     */
+    fun escapesStorage(text: String, answer: String?, folders: List<String>): Boolean {
+        val named = PATH.findAll(text).map { it.value }.toMutableList()
+        answer?.let { a ->
+            runCatching { org.json.JSONObject(a) }.getOrNull()?.let { json ->
+                listOf("source", "destination").mapNotNullTo(named) { json.optString(it).takeIf(String::isNotBlank) }
+            }
+        }
+        val top = folders.filter { '/' !in it }.map { it.lowercase() }.toSet()
+        return named.any { path ->
+            val clean = path.trim('"', '\'', '„', '“', '”').trimEnd(',', '.', '?', '!', ':', ';')
+            val parts = clean.split('/')
+            ".." in parts.map(String::trim) ||
+                clean.startsWith("/") && parts.drop(1).firstOrNull()?.lowercase()?.let { it !in ROOT_ALIASES && it !in top } == true
+        }
     }
 
     /** The model's plan put right by the design's rules; null when the answer is no plan. */
