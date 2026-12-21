@@ -138,7 +138,7 @@ private fun createNotificationChannels() {
 }
 
 private fun removeStaleServiceNotifications() {
-    FileJobService.removeStaleNotifications(application)
+    FileJobService.cancelStaleNotifications(application)
 }
 
 private fun purgeExpiredTrash() {

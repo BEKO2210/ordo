@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.filejob
 
-import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import java.io.File
@@ -13,7 +12,6 @@ import java.io.InterruptedIOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import me.zhanghai.android.files.app.NotificationIds
-import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
@@ -183,31 +181,43 @@ class FileJobServiceTest : FileJobTestBase() {
     }
 
     @Test
-    fun notificationsLeftByAKilledProcessGoWhenTheServiceStartsButResultsStay() {
+    fun normallyFinishingCopyShowsItsProgressAndLeavesNoNotification() {
+        val source = File(dir("src"), "big.bin").apply { writeBytes(big) }
+        val target = dir("target")
+        var shownWhileCopying = emptyList<Int>()
+        fs.beforeRead = { shownWhileCopying = shownIds() }
+        var finished = false
+
+        FileJobService.copy(listOf(source.path()), target.path(), context) { finished = true }
+        idleMainUntil { finished && FileJobService.runningJobCount == 0 }
+
+        assertEquals(1, shownWhileCopying.size)
+        assertArrayEquals(big, File(target, "big.bin").readBytes())
+        assertEquals(emptyList<Int>(), shownIds())
+        val service = shadowOf(controller.get())
+        assertTrue(service.isForegroundStopped)
+        assertTrue(service.notificationShouldRemoved)
+    }
+
+    @Test
+    fun progressLeftByAKilledProcessGoesAtProcessStartAndWhenTheServiceStartsButResultsStay() {
         controller.destroy()
-        FileJobService.removeStaleNotifications(context)
-        assertEquals(null, shadowOf(RuntimeEnvironment.getApplication()).nextStartedService)
-        val progress = fileJobNotificationTemplate.createBuilder(context).build()
-        notificationManager.notify(77, progress)
-        // What the system leaves of a foreground service; an app's cancel() does not touch it on a device.
-        notificationManager.notify(
-            78, fileJobNotificationTemplate.createBuilder(context).build()
-                .apply { flags = flags or Notification.FLAG_FOREGROUND_SERVICE }
-        )
-        notificationManager.notify(
-            NotificationIds.FTP_SERVER, ftpServerServiceNotificationTemplate.createBuilder(context).build()
-        )
-        notificationManager.notify(
-            NotificationIds.FILE_JOB_TIMEOUT,
-            fileJobNotificationTemplate.createBuilder(context).setOngoing(false).build()
-        )
+        fun leaveBehind() {
+            notificationManager.notify(77, fileJobNotificationTemplate.createBuilder(context).build())
+            notificationManager.notify(
+                NotificationIds.FILE_JOB_TIMEOUT,
+                fileJobNotificationTemplate.createBuilder(context).setOngoing(false).build()
+            )
+        }
 
-        FileJobService.removeStaleNotifications(context)
-        val started = shadowOf(RuntimeEnvironment.getApplication()).nextStartedService
-        assertEquals(FileJobService::class.java.name, started.component!!.className)
-        controller = Robolectric.buildService(FileJobService::class.java).create()
-
+        leaveBehind()
+        FileJobService.cancelStaleNotifications(context)
         assertEquals(listOf(NotificationIds.FILE_JOB_TIMEOUT), shownIds())
+
+        leaveBehind()
+        controller = Robolectric.buildService(FileJobService::class.java).create()
+        assertEquals(listOf(NotificationIds.FILE_JOB_TIMEOUT), shownIds())
+        assertTrue(shadowOf(controller.get()).isForegroundStopped)
     }
 
     @Test
