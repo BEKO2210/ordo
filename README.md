@@ -118,7 +118,7 @@ The vault protects files with **AES-256-GCM** and your device screen lock. Back 
 
 ### Made to feel like yours.
 
-Choose light, dark or true black, accent and folder colours, three motion levels, and a top or bottom search bar. Music, Video and Images can each have their own launcher icon.
+Choose light, dark or true black, accent and folder colours, motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video and Images can each have their own launcher icon.
 
 <p align="center">
   <img src="docs/screenshots/en/settings.png" width="30%" alt="Ordo settings overview">

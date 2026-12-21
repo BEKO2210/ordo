@@ -118,7 +118,7 @@ Der Tresor schützt Dateien mit **AES-256-GCM** und deiner Gerätesperre. Sicher
 
 ### So, wie es zu dir passt.
 
-Wähle helles, dunkles oder tiefschwarzes Design, Akzent- und Ordnerfarben, drei Animationsstufen und eine Suchleiste oben oder unten. Musik, Video und Bilder können eigene App-Symbole erhalten.
+Wähle helles, dunkles oder tiefschwarzes Design, Akzent- und Ordnerfarben, Animationen **Voll**, **Dezent** oder **Aus** und die Suchleiste **Oben** oder **Unten**. Musik, Video und Bilder können eigene App-Symbole erhalten.
 
 <p align="center">
   <img src="docs/screenshots/de/settings.png" width="30%" alt="Übersicht der Ordo-Einstellungen">
