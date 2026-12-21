@@ -239,6 +239,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.9
 
+- [\#471 fix\(storage\): USB icon in the folder tree list](https://github.com/BEKO2210/ordo/pull/471)
 - [\#469 feat\(ai\): Guarded as default \+ AI safety release gate — Refs \#445](https://github.com/BEKO2210/ordo/pull/469)
 - [\#470 fix\(storage\): USB and SD names follow the app language, USB icon — Fixes \#463](https://github.com/BEKO2210/ordo/pull/470)
 - [\#468 feat\(ai\): safety benchmark core \(cases, scorer, metrics\) — Refs \#445](https://github.com/BEKO2210/ordo/pull/468)
