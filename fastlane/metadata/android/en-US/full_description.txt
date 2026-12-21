@@ -43,7 +43,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 Keep files safe
 • Vault: encrypted with AES-256-GCM, opened with your screen lock
-• Backup: folders and the vault as a ZIP file to a USB drive or any storage your phone offers, with an optional password
+• Backup: folders and vault as ZIP to USB or other storage; password required for vault files, optional for ordinary folders
 • Restore without replacing existing files
 
 For power users

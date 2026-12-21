@@ -35,6 +35,9 @@ class RepoFixture(unittest.TestCase):
             self.put(f'{base}/images/phoneScreenshots/01_home.jpg', '')
         for name in ('README.md', 'README.de.md'):
             self.put(name, readme())
+        for lang in ('en', 'de'):
+            for name in ('home', 'analysis', 'player-dark'):
+                self.put(f'docs/screenshots/{lang}/{name}.png', '')
 
     def put(self, rel, text):
         path = self.root / rel
@@ -59,14 +62,17 @@ class GenerateTest(RepoFixture):
         self.assertIn('**Find**\n\n- one\n- two', out)
         self.assertIn('**Ask**\n\nSay it.\n\n- three', out)
         self.assertNotIn('Privacy', out)
-        self.assertIn('fastlane/metadata/android/en-US/images/phoneScreenshots/01_home.jpg', out)
+        self.assertIn('docs/screenshots/en/home.png', out)
+        self.assertNotIn('phoneScreenshots', out)
         self.assertIn('GPL--3.0--or--later', out)
         self.assertIn('2 scripts', out)
 
     def test_german_readme_uses_german_sources(self):
         out = generate.generate(self.root)[self.root / 'README.de.md']
         self.assertIn('> **Neu in 1.2.3**\n> - change de-DE', out)
-        self.assertIn('android/de-DE/images/phoneScreenshots', out)
+        self.assertIn('docs/screenshots/de/home.png', out)
+        self.assertIn('Musik-Player im dunklen Design', out)
+        self.assertNotIn('docs/screenshots/en/', out)
         self.assertNotIn('en-US', out)
 
     def test_idempotent(self):
@@ -111,10 +117,12 @@ class GenerateTest(RepoFixture):
         with self.assertRaisesRegex(generate.SourceError, 'e2e/cast.sh'):
             generate.generate(self.root)
 
-    def test_no_screenshots_fails(self):
-        (self.root / 'fastlane/metadata/android/en-US/images/phoneScreenshots/01_home.jpg').unlink()
-        with self.assertRaisesRegex(generate.SourceError, 'no screenshots'):
+    def test_missing_hero_screenshot_fails_even_with_play_images(self):
+        (self.root / 'docs/screenshots/en/player-dark.png').unlink()
+        before = {name: self.text(name) for name in ('README.md', 'README.de.md')}
+        with self.assertRaisesRegex(generate.SourceError, 'missing screenshot: docs/screenshots/en/player-dark.png'):
             generate.generate(self.root)
+        self.assertEqual({name: self.text(name) for name in before}, before)
 
 
 class RealRepoTest(unittest.TestCase):
