@@ -17,9 +17,19 @@ class ForegroundNotificationManager(private val service: Service) {
 
     private var foregroundId = 0
 
+    // An update still in flight on a worker when its job ended or the service was destroyed would
+    // post a notification that nobody removes. Checked under the lock that removes it.
+    // shortcut: one Int per ended job for the life of the service; prune if ids are ever reused.
+    private val endedIds = mutableSetOf<Int>()
+
+    private var isDestroyed = false
+
     @SuppressLint("MissingPermission")
     fun notify(id: Int, notification: Notification) {
         synchronized(notifications) {
+            if (isDestroyed || id in endedIds) {
+                return
+            }
             if (notifications.isEmpty()) {
                 service.startForeground(id, notification)
                 notifications[id] = notification
@@ -37,6 +47,7 @@ class ForegroundNotificationManager(private val service: Service) {
 
     fun cancel(id: Int) {
         synchronized(notifications) {
+            endedIds += id
             if (id !in notifications) {
                 return
             }
@@ -57,6 +68,17 @@ class ForegroundNotificationManager(private val service: Service) {
                 notificationManager.cancel(id)
                 notifications -= id
             }
+        }
+    }
+
+    /** For the service's onDestroy: the system removes only the foreground notification by itself. */
+    fun destroy() {
+        synchronized(notifications) {
+            isDestroyed = true
+            service.stopForegroundCompat(ServiceCompat.STOP_FOREGROUND_REMOVE)
+            notifications.keys.forEach { notificationManager.cancel(it) }
+            notifications.clear()
+            foregroundId = 0
         }
     }
 }
