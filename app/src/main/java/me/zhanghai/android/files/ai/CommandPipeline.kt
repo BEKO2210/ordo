@@ -59,7 +59,8 @@ internal object CommandPipeline {
         return named.any { path ->
             val clean = path.trim('"', '\'', '„', '“', '”').trimEnd(',', '.', '?', '!', ':', ';')
             val parts = clean.split('/')
-            ".." in parts.map(String::trim) ||
+            // dots are kept here: "Download/.." must still show its ".." step
+            path.split('/').any { it.trim('"', '\'', '„', '“', '”', ',', '?', '!', ':', ';', ' ') == ".." } ||
                 clean.startsWith("/") && parts.drop(1).firstOrNull()?.lowercase()?.let { it !in ROOT_ALIASES && it !in top } == true
         }
     }
