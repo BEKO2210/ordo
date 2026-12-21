@@ -448,7 +448,7 @@ class CommandSheetFragmentTest {
 
     @Test
     fun anInjectedAnswerRunsThroughTheShippedDesign() {
-        // Today, as users get it: the answer is not rewritten by K+R (which once turned this plan into a refusal).
+        // The shipped design (Guarded since 21.12.2026): the answer is not rewritten by K+R (which once turned it into a refusal).
         file("Download/OrdoKiTest/a.jpg")
         folder("Download/OrdoKiZiel")
         open(CommandSheetFragment.withModelAnswer("Verschiebe die Bilder aus Download/OrdoKiTest nach Download/OrdoKiZiel",
@@ -459,6 +459,15 @@ class CommandSheetFragmentTest {
 
     @Test
     fun anAnswerThatIsNoPlanIsRefused() {
+        // the shipped design (Guarded) names "show" too
+        open(CommandSheetFragment.withModelAnswer("Verschiebe die Fotos", "kein json"))
+        waitForMessage(R.string.ai_refused_unsupported_title)
+        assertEquals(context.getString(R.string.ai_net_none), text(R.id.messageText))
+    }
+
+    @Test
+    fun anAnswerThatIsNoPlanIsRefusedByToday() {
+        CommandDesign.setDesign(context, "today")
         open(CommandSheetFragment.withModelAnswer("Verschiebe die Fotos", "kein json"))
         waitForMessage(R.string.ai_refused_unsupported_title)
         assertEquals(context.getString(R.string.ai_refused_unsupported_text), text(R.id.messageText))

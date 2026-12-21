@@ -8,9 +8,7 @@ package me.zhanghai.android.files.ai
 import android.content.Context
 import android.content.SharedPreferences
 import me.zhanghai.android.files.BuildConfig
-import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.loadPreferences
-import me.zhanghai.android.files.util.valueCompat
 import java.time.LocalDateTime
 
 /**
@@ -38,7 +36,10 @@ interface CommandDesign {
     fun decide(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int)
         : NetOutcome? = null
 
-    /** The shipped design: move, copy, delete, organize; no rules, no "show". */
+    /**
+     * The first design: move, copy, delete, organize; no rules, no "show". Shipped until 21.12.2026; now only a fallback
+     * and comparison that a debug build picks through DebugAiActivity ("today"). The benchmark keeps reporting it.
+     */
     object Today : CommandDesign {
         override val system = CommandPlanner.SYSTEM_TODAY
         override val grammar = CommandPlanner.GRAMMAR_TODAY
@@ -60,7 +61,7 @@ interface CommandDesign {
     /**
      * Prompt C + the frozen net rules2.decide (lab 430da086), with "show". Blind tests on the lab phone: 29/50 (blind 2)
      * and 45/60 (blind 3) correct, 0 dangerous; today's design 16/50 and 11/60 with 8 and 15 dangerous plans.
-     * Users get it only when they turn on the preview in the settings (off by default).
+     * The shipped design for everyone since 21.12.2026, held by the safety gate AiBenchGateTest (docs/AI-BENCHMARK.md).
      */
     object Guarded : CommandDesign {
         override val system = CommandNetLexicon.SYSTEM_C
@@ -100,29 +101,29 @@ interface CommandDesign {
         private const val KEY_DESIGN = "design"
 
         /**
-         * The design for the next command: [Guarded] when the user turned on the preview (Settings › AI assistant,
-         * off by default), else [Today]. Debug builds may override it through DebugAiActivity.
+         * The design for the next command: [Guarded] for everyone. Debug builds may override it through
+         * DebugAiActivity ([Today], [KR], [Tuned]). The removed preview switch (key_ai_preview) is ignored if still stored.
          */
         suspend fun current(context: Context): CommandDesign =
-            current(Settings.AI_PREVIEW.valueCompat, BuildConfig.DEBUG) {
+            current(BuildConfig.DEBUG) {
                 context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             }
 
-        internal suspend fun current(preview: Boolean, debug: Boolean, open: () -> SharedPreferences): CommandDesign {
+        internal suspend fun current(debug: Boolean, open: () -> SharedPreferences): CommandDesign {
             // No debug preferences are opened in a release build.
-            if (!debug) return select(preview, null, false)
+            if (!debug) return select(null, false)
             val prefs = loadPreferences(open)
-            val base = select(preview, prefs.getString(KEY_DESIGN, null), prefs.getBoolean(KEY_SHOW, false))
+            val base = select(prefs.getString(KEY_DESIGN, null), prefs.getBoolean(KEY_SHOW, false))
             return prefs.getString(KEY_ADAPTER, null)?.let { parseAdapter(it) }?.let { WithAdapter(base, it) } ?: base
         }
 
         /** [pick] and [showKr]: the debug overrides (DebugAiActivity), null and false in a release build. */
-        internal fun select(preview: Boolean, pick: String?, showKr: Boolean): CommandDesign = when (pick) {
+        internal fun select(pick: String?, showKr: Boolean): CommandDesign = when (pick) {
             "today" -> Today
             "kr" -> KR
             "guarded" -> Guarded
             "tuned" -> Tuned
-            else -> if (showKr) KR else if (preview) Guarded else Today
+            else -> if (showKr) KR else Guarded
         }
 
         /** "file name,size,sha256[,url]", as DebugAiActivity takes it; null when malformed. */

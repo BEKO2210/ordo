@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
-# The real 4B model in the app, end to end, with the shipped design (CommandDesign.Today): wand, typed commands, plan
+# The real 4B model in the app, end to end, with the first design (CommandDesign.Today, picked through DebugAiActivity; Guarded is the default since 21.12.2026, see ai-guarded.sh): wand, typed commands, plan
 # previews, one confirmed move, the "same file as in the preview" check and the saved prompt state (size, times, same
 # answer with and without it, a damaged state is refused). Emulator and debug build only (it reads the app's private
 # state through run-as and the answers from the debug log); SKIP elsewhere. Not part of run.sh: one run takes
@@ -19,6 +19,7 @@ if a shell am start -W -n "$PKG/$DEBUG" --ez show_design false 2>&1 | grep -q "d
     echo "SKIP: not a debug build (no DebugAiActivity)"; exit 0
 fi
 [ -f "${MODEL:-}" ] || { echo "SKIP: MODEL=<path to Qwen3.5-4B-Q4_0.gguf> not set"; exit 0; }
+a shell am start -W -n "$PKG/$DEBUG" --es design today >/dev/null
 
 run_as() { a shell run-as "$PKG" "$@"; }
 log() { a logcat -d -s CommandEngine:I | tr -d '\r'; }
@@ -64,7 +65,7 @@ not_logged() { ! log | grep -qE "$1"; }
 wake; grant
 a shell cmd locale set-app-locales "$PKG" --locales de-DE >/dev/null 2>&1
 # Back to the system language at the end, also after an abort.
-trap 'a shell cmd locale set-app-locales "$PKG" --locales "" >/dev/null 2>&1' EXIT
+trap 'a shell cmd locale set-app-locales "$PKG" --locales "" >/dev/null 2>&1; a shell am start -n "$PKG/$DEBUG" --es design "" >/dev/null 2>&1' EXIT
 a shell "rm -rf $T $Z; rm -f $D/ordoai_*; mkdir -p $T $Z $D
     echo a > $T/ordoai_rechnung.pdf; echo b > $T/ordoai_vertrag.pdf; echo c > $T/ordoai_notiz.txt
     echo d > $D/ordoai_handbuch.pdf; echo e > $D/ordoai_spiel.apk; echo f > $D/ordoai_foto.jpg"

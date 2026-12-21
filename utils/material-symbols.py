@@ -218,7 +218,6 @@ ICONS = {
     "settings_motion_icon_white_24dp": "animation",
     "settings_list_motion_icon_white_24dp": "format_list_bulleted",
     "settings_language_icon_white_24dp": "translate",
-    "settings_preview_icon_white_24dp": "science",
     "settings_speed_icon_white_24dp": "bolt",
     "settings_home_icon_white_24dp": "home",
     "settings_ellipsize_icon_white_24dp": "short_text",

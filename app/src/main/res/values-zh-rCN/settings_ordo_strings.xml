@@ -63,8 +63,6 @@
         <item>精简——仅过渡动画</item>
         <item>关闭</item>
     </string-array>
-    <string name="settings_ai_preview_title">试用新命令（预览版）</string>
-    <string name="settings_ai_preview_summary">可查找并显示文件（“显示……”“……在哪里”），理解日期和大小，不确定时会询问你。这是预览版，可能出错。未经你确认，不会做任何更改。下次打开 AI 命令时生效。</string>
     <string name="settings_ai_speed_title">速度</string>
     <string-array name="settings_ai_speed_entries">
         <item>极速——最快，保持就绪的时间更长</item>
