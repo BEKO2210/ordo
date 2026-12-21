@@ -238,6 +238,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.8
 
+- [\#461 docs: README refresh for 1\.1\.9](https://github.com/BEKO2210/ordo/pull/461)
 - [\#460 Ordo 1\.1\.9 – stability release](https://github.com/BEKO2210/ordo/pull/460)
 - [\#458 docs: what's new for 1\.1\.8](https://github.com/BEKO2210/ordo/pull/458)
 
