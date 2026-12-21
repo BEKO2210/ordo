@@ -262,3 +262,4 @@ Issues:
 ## Noch nicht geplant
 
 - [\#299 Launch: F\-Droid submission and awesome lists](https://github.com/BEKO2210/ordo/issues/299) · offen
+- [\#463 Storage names follow the device language, not the app language \(USB drive, SD card\)](https://github.com/BEKO2210/ordo/issues/463) · offen · `bug`
