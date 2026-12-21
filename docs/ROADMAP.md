@@ -239,6 +239,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.9
 
+- [\#468 feat\(ai\): safety benchmark core \(cases, scorer, metrics\) — Refs \#445](https://github.com/BEKO2210/ordo/pull/468)
 - [\#467 fix\(ai\): injected model answers run through the selected design](https://github.com/BEKO2210/ordo/pull/467)
 - [\#466 fix\(ai\): nested folder paths named in the command text](https://github.com/BEKO2210/ordo/pull/466)
 - [\#464 docs: README polish \(hero, USB/SD, star history\)](https://github.com/BEKO2210/ordo/pull/464)
