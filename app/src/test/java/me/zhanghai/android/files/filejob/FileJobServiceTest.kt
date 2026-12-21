@@ -5,15 +5,12 @@
 
 package me.zhanghai.android.files.filejob
 
-import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import java.io.File
-import java.io.InterruptedIOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import me.zhanghai.android.files.app.NotificationIds
-import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
@@ -103,111 +100,6 @@ class FileJobServiceTest : FileJobTestBase() {
         assertEquals(emptyMap<String, String>(), tree(target))
         assertArrayEquals(big, source.readBytes())
         controller = Robolectric.buildService(FileJobService::class.java).create()
-    }
-
-    private val notificationManager: NotificationManager
-        get() = context.getSystemService(NotificationManager::class.java)
-
-    private fun shownIds() = notificationManager.activeNotifications.map { it.id }
-
-    /** Reports progress, stays in a read that does not see the interrupt, then reports once more. */
-    private class StubbornJob : FileJob() {
-        val posted = CountDownLatch(1)
-        val release = CountDownLatch(1)
-        val postedLate = CountDownLatch(1)
-
-        override fun run() {
-            progress()
-            posted.countDown()
-            while (true) {
-                try {
-                    release.await()
-                    break
-                } catch (e: InterruptedException) {
-                    // Like a blocking read on a dead network share.
-                }
-            }
-            progress()
-            postedLate.countDown()
-            throw InterruptedIOException()
-        }
-
-        fun progress() = postNotification("Copying", null, null, null, 0, 0, true, true)
-    }
-
-    private fun start(job: FileJob) {
-        FileJobService::class.java.getDeclaredMethod("startJob", FileJob::class.java).apply { isAccessible = true }
-            .invoke(controller.get(), job)
-    }
-
-    @Test
-    fun cancelRemovesTheNotificationAtOnceAndDropsTheProgressStillInFlight() {
-        val job = StubbornJob()
-        start(job)
-        assertTrue(job.posted.await(5, TimeUnit.SECONDS))
-        assertEquals(listOf(job.id), shownIds())
-
-        FileJobReceiver().onReceive(context, FileJobReceiver.createIntent(job.id))
-        assertEquals(emptyList<Int>(), shownIds())
-        job.release.countDown()
-        assertTrue(job.postedLate.await(5, TimeUnit.SECONDS))
-
-        assertEquals(emptyList<Int>(), shownIds())
-    }
-
-    @Test
-    fun destroyedServiceLeavesNoNotificationWhileAJobStillReportsProgress() {
-        val job = StubbornJob()
-        start(job)
-        assertTrue(job.posted.await(5, TimeUnit.SECONDS))
-
-        controller.destroy()
-        assertEquals(emptyList<Int>(), shownIds())
-        job.release.countDown()
-        assertTrue(job.postedLate.await(5, TimeUnit.SECONDS))
-
-        assertEquals(emptyList<Int>(), shownIds())
-        controller = Robolectric.buildService(FileJobService::class.java).create()
-    }
-
-    @Test
-    fun finishedJobDropsAProgressUpdateThatComesLate() {
-        val job = StubbornJob()
-        job.release.countDown()
-        job.runOn(controller.get())
-        assertEquals(emptyList<Int>(), shownIds())
-
-        job.progress()
-
-        assertEquals(emptyList<Int>(), shownIds())
-    }
-
-    @Test
-    fun notificationsLeftByAKilledProcessGoWhenTheServiceStartsButResultsStay() {
-        controller.destroy()
-        FileJobService.removeStaleNotifications(context)
-        assertEquals(null, shadowOf(RuntimeEnvironment.getApplication()).nextStartedService)
-        val progress = fileJobNotificationTemplate.createBuilder(context).build()
-        notificationManager.notify(77, progress)
-        // What the system leaves of a foreground service; an app's cancel() does not touch it on a device.
-        notificationManager.notify(
-            78, fileJobNotificationTemplate.createBuilder(context).build()
-                .apply { flags = flags or Notification.FLAG_FOREGROUND_SERVICE }
-        )
-        notificationManager.notify(
-            NotificationIds.FTP_SERVER, ftpServerServiceNotificationTemplate.createBuilder(context).build()
-        )
-        notificationManager.notify(
-            NotificationIds.FILE_JOB_TIMEOUT,
-            fileJobNotificationTemplate.createBuilder(context).setOngoing(false).build()
-        )
-
-        FileJobService.removeStaleNotifications(context)
-        val started = shadowOf(RuntimeEnvironment.getApplication()).nextStartedService
-        assertEquals(FileJobService::class.java.name, started.component!!.className)
-        controller = Robolectric.buildService(FileJobService::class.java).create()
-
-        assertEquals(listOf(NotificationIds.FILE_JOB_TIMEOUT), shownIds())
     }
 
     @Test

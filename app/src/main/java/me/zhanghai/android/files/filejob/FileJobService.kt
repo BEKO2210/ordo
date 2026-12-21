@@ -6,8 +6,6 @@
 package me.zhanghai.android.files.filejob
 
 import android.annotation.SuppressLint
-import android.app.Notification
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -16,11 +14,9 @@ import android.net.Uri
 import android.os.IBinder
 import android.os.Handler
 import android.os.Looper
-import android.service.notification.StatusBarNotification
 import androidx.annotation.MainThread
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.app.ServiceCompat
 import java8.nio.file.Path
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.R
@@ -28,9 +24,7 @@ import me.zhanghai.android.files.ai.CommandRunner
 import me.zhanghai.android.files.app.NotificationIds
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
-import me.zhanghai.android.files.compat.stopForegroundCompat
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.ftpserver.FtpServerService
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.ImageExportOptions
 import me.zhanghai.android.files.home.HomeActivity
@@ -63,7 +57,6 @@ class FileJobService : Service() {
         wakeWifiLock = WakeWifiLock(FileJobService::class.java.simpleName)
         notificationManager = ForegroundNotificationManager(this)
         instance = this
-        removeStaleNotifications()
 
         // On a worker thread: a part file on a network share may take a timeout to reach. Safe next
         // to the jobs started below, as the journal never deletes what this process is writing.
@@ -147,30 +140,6 @@ class FileJobService : Service() {
             runningJobs.removeFirst { it.key.id == id }?.let { stopJobLocked(it.key, it.value) }
             updateWakeWifiLockLocked()
         }
-        // Not left to the worker: one stuck in a read that ignores the interrupt would keep it up.
-        notificationManager.cancel(id)
-    }
-
-    /**
-     * A killed process leaves its progress and FTP notifications behind; a new service knows nothing
-     * of them. The system ignores cancel() for one still flagged as foreground service, so those are
-     * taken over first and go with the foreground state.
-     */
-    private fun removeStaleNotifications() {
-        val stale = staleNotifications(this)
-        for (leftover in stale) {
-            if (leftover.notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0) {
-                try {
-                    startForeground(leftover.id, leftover.notification)
-                } catch (e: Exception) {
-                    // Not allowed from the background; cancel() below is all that is left.
-                    e.printStackTrace()
-                }
-            }
-        }
-        stopForegroundCompat(ServiceCompat.STOP_FOREGROUND_REMOVE)
-        val manager = getSystemService(NotificationManager::class.java)
-        stale.forEach { manager.cancel(it.tag, it.id) }
     }
 
     /** A task that never starts never reaches its finally, so the claim winner runs the listener. */
@@ -191,7 +160,6 @@ class FileJobService : Service() {
             }
             updateWakeWifiLockLocked()
         }
-        notificationManager.destroy()
     }
 
     // Synchronize on runningJobs to avoid the potential race condition that the lock is
@@ -204,34 +172,6 @@ class FileJobService : Service() {
         private var instance: FileJobService? = null
 
         private val pendingJobs = mutableListOf<FileJob>()
-
-        /** Only valid while no [FileJobService] runs: then every progress notification is a leftover. */
-        @MainThread
-        private fun staleNotifications(context: Context): List<StatusBarNotification> =
-            context.getSystemService(NotificationManager::class.java).activeNotifications.filter {
-                val notification = it.notification
-                val isProgress = notification.flags and Notification.FLAG_ONGOING_EVENT != 0
-                    && notification.category == NotificationCompat.CATEGORY_PROGRESS
-                isProgress || (it.id == NotificationIds.FTP_SERVER && it.tag == null
-                    && FtpServerService.stateLiveData.value == FtpServerService.State.STOPPED)
-            }
-
-        /** At process start nothing runs yet, so what a killed process left is removed. */
-        @MainThread
-        fun removeStaleNotifications(context: Context) {
-            val stale = staleNotifications(context)
-            if (stale.isEmpty()) {
-                return
-            }
-            try {
-                // onCreate removes them, also those the system would not let cancel() touch.
-                context.startService(Intent(context, FileJobService::class.java))
-            } catch (e: IllegalStateException) {
-                // Process started in the background.
-                val manager = context.getSystemService(NotificationManager::class.java)
-                stale.forEach { manager.cancel(it.tag, it.id) }
-            }
-        }
 
         val runningJobCount: Int
             @MainThread
