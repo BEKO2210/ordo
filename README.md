@@ -225,7 +225,7 @@ Vault keys stay in Android Keystore. App data is excluded from Android cloud bac
 
 Type a request in English or German, such as **“Move all MP3s from Download to Music.”** Ordo can **move**, **copy**, **tidy up** into subfolders or move files to the **trash**. It checks the proposed operation and shows a preview before you confirm. You can inspect the complete file list and undo the operation afterwards.
 
-The language model runs locally through [llama.cpp](https://github.com/ggml-org/llama.cpp). Commands and file names are processed on the device. Existing files are not overwritten; protected folders are checked, and unclear folder names lead to a question. Review the preview: model output can be wrong.
+The language model runs locally through [llama.cpp](https://github.com/ggml-org/llama.cpp). Commands and file names are processed on the device. Existing files are not overwritten; protected folders are checked, and unclear folder names lead to a question. Nested folder paths named in a command, including `/Download/…`, `sdcard/…` and `Internal storage/…`, are resolved below internal storage. Review the preview: model output can be wrong.
 
 <p align="center">
   <img src="docs/screenshots/en/ai.png" width="30%" alt="On-device AI command ready for review">

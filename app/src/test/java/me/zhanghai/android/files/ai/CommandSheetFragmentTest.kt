@@ -379,6 +379,38 @@ class CommandSheetFragmentTest {
     }
 
     @Test
+    fun theGuardedDesignKeepsNestedSourceAndDestinationNamedInTheText() {
+        CommandDesign.setDesign(context, "guarded")
+        repeat(3) { file("Download/OrdoKiTest/foto$it.jpg") }
+        folder("Download/OrdoKiZiel")
+        open(CommandSheetFragment.withModelAnswer(
+            "Verschiebe die Bilder aus Download/OrdoKiTest nach Download/OrdoKiZiel",
+            """{"action":"move","source":"Download/OrdoKiTest","destination":"Download/OrdoKiZiel","kinds":["image"]}"""
+        ))
+
+        waitFor("the nested-folder preview") { shown(R.id.previewCard) }
+        assertEquals("foto0.jpg\nfoto1.jpg\nfoto2.jpg", text(R.id.fileListText))
+        assertTrue(text(R.id.routeText), text(R.id.routeText).contains("Download/OrdoKiTest"))
+        assertTrue(text(R.id.routeText), text(R.id.routeText).contains("Download/OrdoKiZiel"))
+    }
+
+    @Test
+    fun theGuardedDesignKeepsNestedSourceNamedInTheTextWithATopLevelDestination() {
+        CommandDesign.setDesign(context, "guarded")
+        repeat(3) { file("Download/OrdoKiTest/foto$it.jpg") }
+        folder("Pictures")
+        open(CommandSheetFragment.withModelAnswer(
+            "Verschiebe die Bilder aus Download/OrdoKiTest nach Pictures",
+            """{"action":"move","source":"Download/OrdoKiTest","destination":"Pictures","kinds":["image"]}"""
+        ))
+
+        waitFor("the nested-source preview") { shown(R.id.previewCard) }
+        assertEquals("foto0.jpg\nfoto1.jpg\nfoto2.jpg", text(R.id.fileListText))
+        assertTrue(text(R.id.routeText), text(R.id.routeText).contains("Download/OrdoKiTest"))
+        assertTrue(text(R.id.routeText), text(R.id.routeText).contains("Pictures"))
+    }
+
+    @Test
     fun theOlderDesignsOpenAScreenForStorageQuestions() {
         open(CommandSheetFragment.withModelAnswer("Was kann ich löschen?", "{}"))
         waitFor("the analysis") { !sheet.isAdded }
