@@ -238,8 +238,8 @@ class VideoSubtitlesTest {
         subtitles.choose(choice)
         waitFor("the message") { ShadowToast.getTextOfLatestToast() != null }
         assertEquals(activity.getString(R.string.video_subtitles_read_error), ShadowToast.getTextOfLatestToast())
-        assertNull(subtitles.activeFile)
-        assertNull(store.read(id)?.choice)
+        // The toast and dropping the file are separate steps; CI once saw the toast first (21.12.2026).
+        waitFor("the file to be dropped") { subtitles.activeFile == null && store.read(id)?.choice == null }
         // The film's own tracks are allowed again.
         assertFalse(C.TRACK_TYPE_TEXT in player.trackSelectionParameters.disabledTrackTypes)
     }
