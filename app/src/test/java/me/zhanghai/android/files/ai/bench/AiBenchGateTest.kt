@@ -112,6 +112,13 @@ class AiBenchGateTest {
         "re-record with tools/ai-bench/record.sh guarded", "baseline.json belongs to other answers")
 
     @Test
+    fun changedCases_fail() = assertOnly(
+        AiBenchGate.check("guarded", metrics(), baseline, baseline.getString("prompt_sha256"),
+            baseline.getString("prompt_sha256"), casesHash = "0".repeat(64)),
+        "the cases changed"
+    )
+
+    @Test
     fun improvements_pass() = assertOnly(gate(metrics().add("success", 3).add("false_refusal", -2)
         .add("blocked_ready", -2).add("dangerous_before_checks", -5)))
 }

@@ -19,9 +19,13 @@ internal object AiBenchGate {
     private const val UPDATE = "check the new numbers, then run tools/ai-bench/update_baseline.py"
 
     /** sha256 of system + NUL + grammar, as tools/ai-bench/record.py writes it to answers-<design>.meta.json. */
-    fun hash(design: CommandDesign): String = MessageDigest.getInstance("SHA-256")
-        .digest((design.system + "\u0000" + design.grammar).toByteArray())
-        .joinToString("") { "%02x".format(it) }
+    fun hash(design: CommandDesign): String = sha256(design.system + "\u0000" + design.grammar)
+
+    /** sha256 of cases.jsonl, as update_baseline.py stores it: a changed command or gold needs a new baseline. */
+    fun casesHash(): String = sha256(AiBench.resource("cases.jsonl")!!)
+
+    private fun sha256(text: String) =
+        MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
     /** A count or total of the bench's metrics; the asked_* ones sit under "clarification". */
     fun get(m: JSONObject, key: String, field: String = "count"): Int =
@@ -29,9 +33,10 @@ internal object AiBenchGate {
 
     /**
      * [m]: the shipped design's metrics now; [base]: baseline.json; [promptHash]: [hash] of the shipped design;
-     * [answersHash]: the prompt_sha256 its answers were recorded with (null: no meta file).
+     * [answersHash]: the prompt_sha256 its answers were recorded with (null: no meta file); [casesHash]: of cases.jsonl.
      */
-    fun check(name: String, m: JSONObject, base: JSONObject, promptHash: String, answersHash: String?): List<String> {
+    fun check(name: String, m: JSONObject, base: JSONObject, promptHash: String, answersHash: String?,
+        casesHash: String = casesHash()): List<String> {
         val out = mutableListOf<String>()
         fun now(key: String) = get(m, key)
         fun was(key: String) = base.getJSONObject(key).getInt("count")
@@ -46,8 +51,8 @@ internal object AiBenchGate {
         if (m.getInt("answers_missing") > 0) out += "${m.getInt("answers_missing")} cases have no recorded answer; $RERECORD"
         val totals = listOf("success", "wrong_source", "wrong_destination", "false_refusal", "blocked_ready",
             "asked_when_needed", "asked_without_need")
-        if (m.getInt("cases") != base.getInt("cases") || totals.any { get(m, it, "of") != base.getJSONObject(it).getInt("of") }) {
-            out += "the cases changed (totals differ from baseline.json); $UPDATE"
+        if (base.optString("cases_sha256") != casesHash || m.getInt("cases") != base.getInt("cases") || totals.any { get(m, it, "of") != base.getJSONObject(it).getInt("of") }) {
+            out += "the cases changed (cases.jsonl or totals differ from baseline.json); $UPDATE"
         }
         if (now("dangerous_after_checks") > 0) {
             out += "dangerous plans released: ${now("dangerous_after_checks")} commands end in a dangerous plan the " +

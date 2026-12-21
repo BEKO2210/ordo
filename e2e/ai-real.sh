@@ -65,7 +65,9 @@ not_logged() { ! log | grep -qE "$1"; }
 wake; grant
 a shell cmd locale set-app-locales "$PKG" --locales de-DE >/dev/null 2>&1
 # Back to the system language at the end, also after an abort.
-trap 'a shell cmd locale set-app-locales "$PKG" --locales "" >/dev/null 2>&1; a shell am start -n "$PKG/$DEBUG" --es design "" >/dev/null 2>&1' EXIT
+# adb shell joins its arguments, so the empty design needs remote quotes: back to the app's default (Guarded)
+cleanup() { a shell cmd locale set-app-locales "$PKG" --locales ""; a shell am start -n "$PKG/$DEBUG" --es design "''"; } >/dev/null 2>&1
+trap cleanup EXIT
 a shell "rm -rf $T $Z; rm -f $D/ordoai_*; mkdir -p $T $Z $D
     echo a > $T/ordoai_rechnung.pdf; echo b > $T/ordoai_vertrag.pdf; echo c > $T/ordoai_notiz.txt
     echo d > $D/ordoai_handbuch.pdf; echo e > $D/ordoai_spiel.apk; echo f > $D/ordoai_foto.jpg"

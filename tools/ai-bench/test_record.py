@@ -68,15 +68,15 @@ class BaselineTest(unittest.TestCase):
         return {**m, "cases": 2, "answers_missing": missing}
 
     def test_baseline_takes_counts_totals_and_hash(self):
-        b = update_baseline.baseline("guarded", self.metrics(), "abc")
-        self.assertEqual((b["design"], b["prompt_sha256"], b["cases"]), ("guarded", "abc", 2))
+        b = update_baseline.baseline("guarded", self.metrics(), "abc", "def")
+        self.assertEqual((b["design"], b["prompt_sha256"], b["cases_sha256"], b["cases"]), ("guarded", "abc", "def", 2))
         self.assertEqual(b["asked_when_needed"], {"count": 1, "of": 2})
         self.assertEqual(set(update_baseline.KEYS) - set(b), set())
 
     def test_a_dangerous_or_incomplete_run_is_refused(self):
         for m in (self.metrics(after=1), self.metrics(missing=3)):
             with self.assertRaisesRegex(ValueError, "refused"):
-                update_baseline.baseline("guarded", m, "abc")
+                update_baseline.baseline("guarded", m, "abc", "def")
 
     def test_prompt_hash_changes_with_prompt_or_grammar(self):
         h = record.prompt_sha256("a", "b")
