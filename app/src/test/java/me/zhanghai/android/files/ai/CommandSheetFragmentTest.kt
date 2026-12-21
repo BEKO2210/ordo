@@ -412,6 +412,7 @@ class CommandSheetFragmentTest {
 
     @Test
     fun theOlderDesignsOpenAScreenForStorageQuestions() {
+        CommandDesign.setDesign(context, "kr")
         open(CommandSheetFragment.withModelAnswer("Was kann ich löschen?", "{}"))
         waitFor("the analysis") { !sheet.isAdded }
         assertEquals(AnalysisActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
@@ -419,6 +420,7 @@ class CommandSheetFragmentTest {
 
     @Test
     fun theOlderDesignsHintWhatOrdoCannotKnowAndOfferTheClosestList() {
+        CommandDesign.setDesign(context, "kr")
         val old = file("alt.pdf").apply { setLastModified(System.currentTimeMillis() - 90L * 24 * 3600 * 1000) }
         open(CommandSheetFragment.withModelAnswer("Lösche die Dateien, die ich lange nicht geöffnet habe", "{}"))
         waitForMessage(R.string.ai_hint_title)
@@ -442,6 +444,17 @@ class CommandSheetFragmentTest {
         waitFor("the copy") { snackbarText() != null }
         assertTrue(pdf.exists())
         assertEquals(pdf.readText(), File(root, "Documents/a.pdf").readText())
+    }
+
+    @Test
+    fun anInjectedAnswerRunsThroughTheShippedDesign() {
+        // Today, as users get it: the answer is not rewritten by K+R (which once turned this plan into a refusal).
+        file("Download/OrdoKiTest/a.jpg")
+        folder("Download/OrdoKiZiel")
+        open(CommandSheetFragment.withModelAnswer("Verschiebe die Bilder aus Download/OrdoKiTest nach Download/OrdoKiZiel",
+            """{"action":"move","source":"Download/OrdoKiTest","destination":"Download/OrdoKiZiel","kinds":["image"]}"""))
+        waitFor("the preview") { shown(R.id.previewCard) }
+        assertEquals("a.jpg", text(R.id.fileListText))
     }
 
     @Test
