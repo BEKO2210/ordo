@@ -172,8 +172,16 @@ internal fun hasZipEnd(tail: ByteArray): Boolean =
     }
 
 /** Entry names mirror the folders on the device, so a restored backup looks familiar. */
-fun backupEntryName(path: String, storageRoot: String): String =
-    path.removePrefix("$storageRoot/").removePrefix("/")
+fun backupEntryName(path: String, storageRoot: String): String {
+    // The vault keeps the path a file was moved from, which may be an alias of the storage root ("/sdcard/…"):
+    // without mapping it, the backup named it "sdcard/…" and the restore put it into a folder called "sdcard".
+    val alias = STORAGE_ROOT_ALIASES.firstOrNull { path == it || path.startsWith("$it/") }
+    val canonical = if (alias != null) storageRoot + path.removePrefix(alias) else path
+    return canonical.removePrefix("$storageRoot/").removePrefix("/")
+}
+
+/** Paths Android offers for the primary shared storage besides /storage/emulated/<user>. */
+internal val STORAGE_ROOT_ALIASES = listOf("/sdcard", "/storage/self/primary", "/mnt/sdcard")
 
 /**
  * Only names the restore accepts go into a backup, so every backup Ordo writes can be restored, and only vault files

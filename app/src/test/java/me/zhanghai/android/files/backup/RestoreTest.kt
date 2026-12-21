@@ -37,6 +37,14 @@ class RestoreTest {
     }
 
     @Test
+    fun vaultFilesNamedFromTheSdcardAliasGoBackToTheirFolder() {
+        val index = parseVaultIndex(vaultIndexText(listOf("sdcard/Download/a.txt", "Download/b.txt")))
+        assertEquals("Download/a.txt", vaultFileRestorePath("$BACKUP_VAULT_FOLDER/1", index))
+        assertEquals("Download/b.txt", vaultFileRestorePath("$BACKUP_VAULT_FOLDER/2", index))
+        assertEquals("Download/c.txt", vaultFileRestorePath("$BACKUP_VAULT_FOLDER/sdcard/Download/c.txt", null))
+    }
+
+    @Test
     fun vaultFilesOfBackupsBeforeTheIndexAreStillRecognized() {
         assertTrue(restoreEntryPath("$BACKUP_VAULT_FOLDER/DCIM/photo.jpg").isVault)
     }

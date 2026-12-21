@@ -49,7 +49,10 @@ const val BACKUP_VAULT_INDEX_MAX_SIZE = 16L * 1024 * 1024
  * file out of the vault later writes it there.
  */
 fun vaultFileRestorePath(name: String, index: Map<String, String>?): String {
-    val path = index?.get(name) ?: name.substringAfter('/')
+    // Backups written before the alias fix named a vault file moved from "/sdcard/…" as "sdcard/…".
+    // shortcut: a vault file that really came from a top-level folder named "sdcard" goes one level up; such a
+    // folder is far rarer than these backups. Upgrade by recording the storage root in the index if one appears.
+    val path = (index?.get(name) ?: name.substringAfter('/')).removePrefix("sdcard/")
     restoreEntryPath(path)
     return path
 }
