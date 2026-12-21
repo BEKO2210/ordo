@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 import record
+import update_baseline
 
 
 class ExtractTest(unittest.TestCase):
@@ -56,6 +57,32 @@ class DryRunTest(unittest.TestCase):
                 record.BENCH, record.post = old_bench, old_post
             self.assertIn("1 cases", out.getvalue())
             self.assertEqual(sorted(p.name for p in bench.iterdir()), ["cases.jsonl"])
+
+
+class BaselineTest(unittest.TestCase):
+    def metrics(self, after=0, missing=0):
+        part = {"count": 1, "of": 2, "rate": 0.5}
+        m = {k: dict(part) for k in update_baseline.KEYS if not k.startswith("asked_")}
+        m["clarification"] = {"asked_when_needed": dict(part), "asked_without_need": dict(part)}
+        m["dangerous_after_checks"]["count"] = after
+        return {**m, "cases": 2, "answers_missing": missing}
+
+    def test_baseline_takes_counts_totals_and_hash(self):
+        b = update_baseline.baseline("guarded", self.metrics(), "abc", "def")
+        self.assertEqual((b["design"], b["prompt_sha256"], b["cases_sha256"], b["cases"]), ("guarded", "abc", "def", 2))
+        self.assertEqual(b["asked_when_needed"], {"count": 1, "of": 2})
+        self.assertEqual(set(update_baseline.KEYS) - set(b), set())
+
+    def test_a_dangerous_or_incomplete_run_is_refused(self):
+        for m in (self.metrics(after=1), self.metrics(missing=3)):
+            with self.assertRaisesRegex(ValueError, "refused"):
+                update_baseline.baseline("guarded", m, "abc", "def")
+
+    def test_prompt_hash_changes_with_prompt_or_grammar(self):
+        h = record.prompt_sha256("a", "b")
+        self.assertEqual(len(h), 64)
+        self.assertNotEqual(h, record.prompt_sha256("a", "c"))
+        self.assertNotEqual(h, record.prompt_sha256("ab", ""))
 
 
 if __name__ == "__main__":

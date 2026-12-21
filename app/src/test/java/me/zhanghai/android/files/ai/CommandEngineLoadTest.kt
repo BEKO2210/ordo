@@ -3,7 +3,9 @@ package me.zhanghai.android.files.ai
 
 import android.content.Context
 import kotlinx.coroutines.runBlocking
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.util.valueCompat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -25,6 +27,9 @@ class CommandEngineLoadTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
+        // Settings' live data must first load on the main thread, as AppInitializers does in the app; the engine reads it
+        // on its own thread.
+        Settings.AI_SPEED.valueCompat
     }
 
     private fun assertFails(block: suspend () -> Unit) {

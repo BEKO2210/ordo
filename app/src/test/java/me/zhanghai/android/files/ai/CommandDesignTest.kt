@@ -3,10 +3,9 @@ package me.zhanghai.android.files.ai
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.preference.PreferenceManager
 import kotlinx.coroutines.runBlocking
-import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -16,7 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
-/** Which design the next command gets: the preview setting, and in debug builds the DebugAiActivity overrides. */
+/** Which design the next command gets: Guarded for everyone, and in debug builds the DebugAiActivity overrides. */
 @RunWith(RobolectricTestRunner::class)
 class CommandDesignTest {
     private val context: Context = RuntimeEnvironment.getApplication()
@@ -25,21 +24,20 @@ class CommandDesignTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
-        Settings.AI_PREVIEW.putValue(false)
-    }
-
-    @After
-    fun tearDown() {
-        Settings.AI_PREVIEW.putValue(false)
     }
 
     private fun current() = runBlocking { CommandDesign.current(context) }
 
     @Test
-    fun thePreviewSettingPicksTheGuardedDesign() {
-        assertSame(CommandDesign.Today, current())
-        Settings.AI_PREVIEW.putValue(true)
+    fun guardedIsTheDefault_andAnOldPreviewValueIsIgnored() {
         assertSame(CommandDesign.Guarded, current())
+        // the removed "Try new commands (preview)" switch, still stored after an update
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+            .putBoolean("key_ai_preview", false).commit()
+        assertSame(CommandDesign.Guarded, current())
+        CommandDesign.setDesign(context, "today")
+        assertSame(CommandDesign.Today, current())
+        CommandDesign.setDesign(context, "")
     }
 
     @Test
@@ -50,7 +48,7 @@ class CommandDesignTest {
         CommandDesign.setShowEnabled(context, true)
         assertSame(CommandDesign.KR, current())
         CommandDesign.setShowEnabled(context, false)
-        assertSame(CommandDesign.Today, current())
+        assertSame(CommandDesign.Guarded, current())
     }
 
     @Test
@@ -70,8 +68,7 @@ class CommandDesignTest {
     @Test
     fun aReleaseBuildNeverOpensTheDebugPreferences() {
         val open: () -> SharedPreferences = { throw AssertionError("opened the debug preferences") }
-        assertSame(CommandDesign.Today, runBlocking { CommandDesign.current(preview = false, debug = false, open = open) })
-        assertSame(CommandDesign.Guarded, runBlocking { CommandDesign.current(preview = true, debug = false, open = open) })
+        assertSame(CommandDesign.Guarded, runBlocking { CommandDesign.current(debug = false, open = open) })
     }
 
     @Test

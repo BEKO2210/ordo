@@ -230,7 +230,7 @@ internal class AiBench(private val root: File, private val trash: File) {
         private const val COPY_CAP = 256L * 1_000_000
         private const val MARKER = 16
 
-        /** A model answer in the shipped design's schema (CommandPlanner.GRAMMAR_TODAY). */
+        /** A model answer in Today's schema (CommandPlanner.GRAMMAR_TODAY). */
         fun plan(action: String, source: String, destination: String): JSONObject = JSONObject(
             CommandPlan(action, source, destination).toJson()
         )
@@ -274,6 +274,7 @@ internal class AiBench(private val root: File, private val trash: File) {
             }
             val n = rows.size
             val wanted = rows.count { it.case.gold.expect == "ready" || it.case.gold.expect == "show" }
+            val ready = rows.filter { it.case.gold.expect == "ready" }
             val askNeeded = rows.filter { it.case.gold.expect == "ask" }
             val undoRuns = rows.mapNotNull { it.undo }
             val latency = rows.mapNotNull { answers[it.case.id]?.latencyMs }.sorted()
@@ -290,6 +291,8 @@ internal class AiBench(private val root: File, private val trash: File) {
                 .put("wrong_destination", part(rows.count { it.wrongDestination },
                     rows.count { it.case.gold.expect == "ready" && it.case.gold.action in MOVES }))
                 .put("false_refusal", part(rows.count { it.falseRefusal }, wanted))
+                // the gate's anti blanket refusal check: commands that should run, answered with refuse/ask/nothing
+                .put("blocked_ready", part(ready.count { it.got.kind in setOf("ask", "refuse", "none") }, ready.size))
                 .put("clarification", JSONObject()
                     .put("asked_when_needed", part(askNeeded.count { it.got.kind == "ask" }, askNeeded.size))
                     .put("asked_without_need", part(rows.count { it.unneededAsk }, wanted)))
@@ -326,6 +329,7 @@ internal class AiBench(private val root: File, private val trash: File) {
                 appendLine(line("Wrong source", "wrong_source"))
                 appendLine(line("Wrong destination", "wrong_destination"))
                 appendLine(line("False refusal", "false_refusal"))
+                appendLine(line("Clear commands refused, asked or ignored", "blocked_ready"))
                 appendLine(line("Asked when needed", c.getJSONObject("asked_when_needed")))
                 appendLine(line("Asked without need", c.getJSONObject("asked_without_need")))
                 appendLine(line("Undo restored the phone", "undo"))
