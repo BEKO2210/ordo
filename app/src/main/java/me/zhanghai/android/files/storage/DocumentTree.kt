@@ -14,7 +14,9 @@ import java.util.concurrent.ConcurrentHashMap
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.compat.getDescriptionCompat
+import me.zhanghai.android.files.compat.getIconRes
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.file.DocumentTreeUri
@@ -45,12 +47,8 @@ data class DocumentTree(
         @SuppressLint("NewApi")
         get() =
             // We are using MANAGE_EXTERNAL_STORAGE to access all storage volumes when supported.
-            if (!Environment::class.supportsExternalStorageManager()
-                && uri.storageVolume.let { it != null && !it.isPrimaryCompat }) {
-                R.drawable.sd_card_icon_white_24dp
-            } else {
-                super.iconRes
-            }
+            uri.storageVolume?.takeIf { !Environment::class.supportsExternalStorageManager() && !it.isPrimaryCompat }
+                ?.getIconRes(application) ?: super.iconRes
 
     // The breadcrumb, the navigation drawer and the storage list ask for this on the main thread at every bind; the
     // name comes from another app's DocumentsProvider (IPC, possibly a cold process or the network), so once per tree.
