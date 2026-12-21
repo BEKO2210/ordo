@@ -18,10 +18,12 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.apps.AppsActivity
 import me.zhanghai.android.files.backup.BackupActivity
 import me.zhanghai.android.files.about.AboutActivity
 import me.zhanghai.android.files.compat.getDescriptionCompat
+import me.zhanghai.android.files.compat.getIconRes
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.file.JavaFile
@@ -207,7 +209,7 @@ private class StorageVolumeItem(
 
     override val iconRes: Int
         @DrawableRes
-        get() = R.drawable.sd_card_icon_white_24dp
+        get() = storageVolume.getIconRes(application)
 
     override fun getTitle(context: Context): String = storageVolume.getDescriptionCompat(context)
 

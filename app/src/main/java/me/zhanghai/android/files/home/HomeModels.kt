@@ -38,7 +38,7 @@ data class StorageSummary(
     val path: Path,
     val used: Long,
     val total: Long,
-    val removable: Boolean
+    @DrawableRes val iconRes: Int
 )
 data class QuickAccessItem(
     val name: String,

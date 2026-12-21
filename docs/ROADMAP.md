@@ -239,6 +239,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.9
 
+- [\#470 fix\(storage\): USB and SD names follow the app language, USB icon — Fixes \#463](https://github.com/BEKO2210/ordo/pull/470)
 - [\#468 feat\(ai\): safety benchmark core \(cases, scorer, metrics\) — Refs \#445](https://github.com/BEKO2210/ordo/pull/468)
 - [\#467 fix\(ai\): injected model answers run through the selected design](https://github.com/BEKO2210/ordo/pull/467)
 - [\#466 fix\(ai\): nested folder paths named in the command text](https://github.com/BEKO2210/ordo/pull/466)
@@ -266,4 +267,3 @@ Issues:
 ## Noch nicht geplant
 
 - [\#299 Launch: F\-Droid submission and awesome lists](https://github.com/BEKO2210/ordo/issues/299) · offen
-- [\#463 Storage names follow the device language, not the app language \(USB drive, SD card\)](https://github.com/BEKO2210/ordo/issues/463) · offen · `bug`

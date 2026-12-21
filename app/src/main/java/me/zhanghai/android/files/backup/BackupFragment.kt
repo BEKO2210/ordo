@@ -61,7 +61,9 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.createOpenDocumentTreeIntentCompat
 import me.zhanghai.android.files.compat.directoryCompat
+import me.zhanghai.android.files.compat.RemovableKind
 import me.zhanghai.android.files.compat.getDescriptionCompat
+import me.zhanghai.android.files.compat.getRemovableKind
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.isRemovableCompat
 import me.zhanghai.android.files.compat.stateCompat
@@ -370,7 +372,7 @@ class BackupFragment : Fragment() {
                 device.getInterface(it).interfaceClass == UsbConstants.USB_CLASS_MASS_STORAGE
             }
         }
-        val split = splitRemovable(removable.map { it.getDescriptionCompat(context) }, massStorage)
+        val split = splitRemovable(removable.map { it.getRemovableKind(context) }, massStorage)
         val usb = split.usb?.let { removable[it] }
         val sd = split.sd?.let { removable[it] }
         return UsbScan(
@@ -1012,15 +1014,14 @@ class BackupFragment : Fragment() {
         class RemovableSplit(val usb: Int?, val sd: Int?)
 
         /**
-         * Which mounted removable volume is the USB drive and which the SD card, by the label Android gives them
-         * ("SanDisk USB drive", "SD-Karte"). An unlabelled one counts as USB only while a USB drive is plugged in.
+         * Which mounted removable volume is the USB drive and which the SD card, by their kind. One of unknown kind
+         * counts as USB only while a USB drive is plugged in.
          */
-        internal fun splitRemovable(descriptions: List<String>, massStorage: Boolean): RemovableSplit {
-            var usb = descriptions.indexOfFirst { it.contains("USB", ignoreCase = true) }.takeIf { it >= 0 }
-            val sdLabel = Regex("\\bSD\\b", RegexOption.IGNORE_CASE)
-            var sd = descriptions.indices.firstOrNull { it != usb && sdLabel.containsMatchIn(descriptions[it]) }
-            if (usb == null && massStorage) usb = descriptions.indices.firstOrNull { it != sd }
-            if (sd == null) sd = descriptions.indices.firstOrNull { it != usb }
+        internal fun splitRemovable(kinds: List<RemovableKind?>, massStorage: Boolean): RemovableSplit {
+            var usb = kinds.indexOf(RemovableKind.USB).takeIf { it >= 0 }
+            var sd = kinds.indices.firstOrNull { it != usb && kinds[it] == RemovableKind.SD }
+            if (usb == null && massStorage) usb = kinds.indices.firstOrNull { it != sd }
+            if (sd == null) sd = kinds.indices.firstOrNull { it != usb }
             return RemovableSplit(usb, sd)
         }
 
