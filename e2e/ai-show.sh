@@ -29,6 +29,9 @@ if ! is_debuggable; then
     echo "SKIP: not a debug build (no DebugAiActivity)"; exit 0
 fi
 a shell am start -W -n "$PKG/$DEBUG" --ez show_design false >/dev/null 2>&1
+# "show", the hints and the storage questions are K+R's; injected answers run through the picked design.
+a shell am start -W -n "$PKG/$DEBUG" --es design kr >/dev/null 2>&1
+trap 'a shell am start -n "$PKG/$DEBUG" --es design "" >/dev/null 2>&1' EXIT
 a shell "rm -rf $DIR; mkdir -p $DIR && dd if=/dev/zero of=$DIR/big_ordoe2e.mp4 bs=1024 count=2048 2>/dev/null &&
     dd if=/dev/zero of=$DIR/small_ordoe2e.mp4 bs=1024 count=10 2>/dev/null && echo note > $DIR/keep_ordoe2e.txt"
 

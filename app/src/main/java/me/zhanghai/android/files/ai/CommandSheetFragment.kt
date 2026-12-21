@@ -173,8 +173,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         // lists and hints run without the model. BuildConfig.DEBUG is a constant, so release builds drop this.
         val injected = if (BuildConfig.DEBUG) arguments?.getString(ARG_MODEL_ANSWER) else null
         if (injected != null && state == null) {
-            // The net designs take the answer as it is; the older ones are tested with K+R as before.
-            if (design.decide("", null, emptyList(), LocalDateTime.now()) { 0 } == null) design = CommandDesign.KR
+            // The answer runs through the selected design exactly as a model answer would (Today, Guarded, Tuned or
+            // K+R when DebugAiActivity picks it), so a device check covers the path users get.
             text = arguments?.getString(ARG_TEXT).orEmpty()
             binding.commandEdit.setText(text)
             binding.removeModelButton.isVisible = false
