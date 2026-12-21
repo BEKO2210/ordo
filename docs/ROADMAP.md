@@ -239,6 +239,7 @@ Issues:
 
 ## Änderungen seit v1\.1\.9
 
+- [\#464 docs: README polish \(hero, USB/SD, star history\)](https://github.com/BEKO2210/ordo/pull/464)
 - [\#465 docs: what's new for 1\.1\.9](https://github.com/BEKO2210/ordo/pull/465)
 
 ## Testabdeckung auf dem Weg zu 2.0
