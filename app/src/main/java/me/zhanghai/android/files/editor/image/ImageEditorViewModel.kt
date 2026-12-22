@@ -588,15 +588,16 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 if (result !== edited) edited.recycle()
                 val stepped = SystemClock.elapsedRealtime()
                 val format = if (png) ImageExportFormat.PNG else imageExportFormat(header, result.hasTransparentPixel())
-                val output = freeExportFile(
-                    exportDirectory(sourceFile.parentFile,
-                        android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
-                    sourceFile.nameWithoutExtension, format.extension, suffix
-                )
+                var output: File? = null
                 try {
+                    output = freeExportFile(
+                        exportDirectory(sourceFile.parentFile,
+                            android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
+                        sourceFile.nameWithoutExtension, format.extension, suffix
+                    )
                     BitmapRecipeRenderer.write(result, sourceFile, output, format)
                 } catch (e: Throwable) {
-                    output.delete() // no half-written copy after a full disk
+                    output?.delete() // no half-written copy after a full disk
                     throw e
                 } finally {
                     result.recycle()
@@ -774,9 +775,10 @@ internal suspend fun exportEditedPicture(
     }
     val bitmap = decodePictureOriented(application, sourceFile, exportEdge)
     val format = options.format.forPicture(bitmap.hasTransparentPixel(), header.isPngHeader())
-    val outputFile = output(format.extension)
     val exportContext = kotlin.coroutines.coroutineContext
+    var outputFile: File? = null
     try {
+        outputFile = output(format.extension)
         BitmapRecipeRenderer.export(
             bitmap, recipe, sourceFile, outputFile, format, sourceIsOriented = true,
             maxEdge = options.size.maxEdge, stripMetadata = options.stripMetadata,
@@ -784,7 +786,7 @@ internal suspend fun exportEditedPicture(
             onMissingLut = onMissingLut
         )
     } catch (e: Throwable) {
-        outputFile.delete() // no half-written copy after a cancel or a full disk
+        outputFile?.delete() // no half-written copy after a cancel or a full disk
         throw e
     } finally {
         bitmap.recycle()

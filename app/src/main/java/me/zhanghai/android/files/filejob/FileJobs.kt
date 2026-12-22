@@ -146,6 +146,7 @@ import me.zhanghai.android.files.provider.common.resolveForeign
 import me.zhanghai.android.files.provider.common.restoreSeLinuxContext
 import me.zhanghai.android.files.provider.common.setGroup
 import me.zhanghai.android.files.provider.common.setMode
+import me.zhanghai.android.files.provider.common.size
 import me.zhanghai.android.files.provider.common.setOwner
 import me.zhanghai.android.files.provider.common.setSeLinuxContext
 import me.zhanghai.android.files.provider.common.toByteString
@@ -2858,6 +2859,8 @@ internal fun writeForeignReplacing(file: Path, writeTo: (Path) -> Unit) {
     }
 }
 
+private const val WRITE_IN_PLACE_MAX_SIZE = 16L * 1024 * 1024
+
 /**
  * Writes over [file] itself, where no temporary file can be made. Opening it empties it, so its content is read first
  * and put back when the write fails; a file that cannot be read is not touched.
@@ -2865,6 +2868,8 @@ internal fun writeForeignReplacing(file: Path, writeTo: (Path) -> Unit) {
 // shortcut: held in memory, as the editor holds the text; a process killed in the middle still leaves half a file.
 @Throws(IOException::class)
 private fun writeInPlace(file: Path, writeTo: (Path) -> Unit) {
+    // The editor opens far less; a file another app has made this large since is not worth running out of memory for.
+    if (file.size() > WRITE_IN_PLACE_MAX_SIZE) throw IOException("Too large to be written in place: $file")
     val original = file.newInputStream().use { it.readBytes() }
     try {
         writeTo(file)
