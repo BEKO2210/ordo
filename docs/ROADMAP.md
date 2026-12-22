@@ -69,14 +69,14 @@ Issues:
 
 ## [1\.1\.9 – Stabilität](https://github.com/BEKO2210/ordo/milestone/16)
 
-Fortschritt: `▓░░░░ 2/10`
+Fortschritt: `▓░░░░ 3/10`
 
 Only bug fixes and stability: every logic package tested (≥ 80 %), nothing hangs, device tests for interrupted writes, vault and backup. No new features (exception: gallery delete/share).
 
 Issues:
 - [\#298 Hardening: logic packages to at least 80 % line coverage](https://github.com/BEKO2210/ordo/issues/298) · offen
 - [\#340 Bilder phase 5: hardening](https://github.com/BEKO2210/ordo/issues/340) · offen · `enhancement`
-- [\#411 1\.1\.0 review: findings for 1\.1\.1](https://github.com/BEKO2210/ordo/issues/411) · offen
+- [\#411 1\.1\.0 review: findings for 1\.1\.1](https://github.com/BEKO2210/ordo/issues/411) · geschlossen
 - [\#441 Trash: payload files without an info record stay in \.OrdoTrash/files](https://github.com/BEKO2210/ordo/issues/441) · geschlossen
 - [\#445 AI commands: dangerous plans as a release gate, full file list before confirming](https://github.com/BEKO2210/ordo/issues/445) · offen
 - [\#446 Device tests for interrupted writes: full storage, lost NAS, removed SD card, killed process](https://github.com/BEKO2210/ordo/issues/446) · offen
@@ -240,6 +240,7 @@ Issues:
 
 ## Änderungen seit v1\.2\.0
 
+- [\#482 release: Ordo 1\.2\.2](https://github.com/BEKO2210/ordo/pull/482)
 - [\#483 test: raise the coverage limits to today's CI measurement \(\#298\)](https://github.com/BEKO2210/ordo/pull/483)
 - [\#479 release: Ordo 1\.2\.1](https://github.com/BEKO2210/ordo/pull/479)
 - [\#310 test\(e2e\): real\-file corpus suite and full video/audio format matrices](https://github.com/BEKO2210/ordo/pull/310)
@@ -272,3 +273,5 @@ Issues:
 
 - [\#299 Launch: F\-Droid submission and awesome lists](https://github.com/BEKO2210/ordo/issues/299) · offen
 - [\#480 External review 22\.12\.2026: data safety, server trust and AI findings](https://github.com/BEKO2210/ordo/issues/480) · offen
+- [\#485 Audit 22\.12\.2026: large selections, main\-thread diff, services, cast, image AI](https://github.com/BEKO2210/ordo/issues/485) · offen
+- [\#486 Audit 22\.12\.2026: data safety in SAF, WebDAV writing, channels and archives](https://github.com/BEKO2210/ordo/issues/486) · offen
