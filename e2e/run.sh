@@ -15,10 +15,12 @@ tests="first-run smoke settings-visual settings-search category-search back-navi
 #                        by hand or `e2e/farm.sh --write --only image-ai` (farm: devices with "net")
 #   monkey               twenty minutes of random input; only through FARM_NIGHT=1 e2e/farm.sh
 #   filejob-safety       force-stops the app in the middle of file jobs; only through FARM_NIGHT=1 (or E2E_FILEJOB=1 alone)
+#   real-files           needs the external downloaded corpus at CORPUS; lead-operated on the Galaxy A15
+#   video-formats        full codec/container/quality matrix takes about an hour; lead-operated in ONLY= parts
 #   file-search-options, settings-more  new (14.12.2026), not yet green on a device: the search menu step and the
 #                        Ordo Music page step still miss on the A15; run by hand until they pass
 #   termux-open          replaces and removes Termux (TERMUX_APK=); emulator or E2E_GRANT=1
-not_in_runner="ai-guarded ai-real image-ai monkey filejob-safety file-search-options settings-more termux-open"
+not_in_runner="ai-guarded ai-real image-ai monkey filejob-safety file-search-options settings-more real-files video-formats termux-open"
 failed=0
 for t in $tests; do
     echo "== $t"

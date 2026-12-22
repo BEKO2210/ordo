@@ -71,7 +71,6 @@ want_plain=$(local_md5 $PLAIN)
 want_entry=$(local_md5 $ENTRY)
 note_before=$(device_md5 "$DIR/$NOTE")
 
-pui() { E2E_TAP_ANY=1 ui "$@"; }
 open_dir() {
     a shell am force-stop "$PKG"
     a shell am start -W -a android.intent.action.VIEW -t inode/directory \
@@ -79,7 +78,6 @@ open_dir() {
         --es "$PKG.extra.PATH_URI" "file://$DIR" >/dev/null
     ui wait "$PLAIN" 10 >/dev/null
 }
-sheet_open() { top | grep -qiE "chooser|resolver"; }
 # The row's own menu button: the one whose centre lies inside the row of the file name.
 row_menu() {
     local y1 y2 bx1 by1 bx2 by2
@@ -98,49 +96,6 @@ row_menu() {
 share_selected() {
     ui longtap "$1" >/dev/null; sleep 1.5; guard
     ui tap selectionShareButton >/dev/null
-}
-# Pick a target on the system sheet by its label (the first match, or the last with "last"); the sheet may have to be
-# scrolled. One UI's sheet lists a few apps and puts the rest behind "More".
-sheet_pick() {
-    local i b x1 y1 x2 y2
-    read -r W H < <(screen_size)
-    for i in $(seq 1 16); do
-        if E2E_SEE=3 ui see "$1" && b=$(ui bounds "$1") && [ -n "$b" ]; then
-            if [ "${2:-}" = last ]; then b=$(tail -n 1 <<<"$b"); else b=$(head -n 1 <<<"$b"); fi
-            read -r x1 y1 x2 y2 <<<"$b"
-            a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 0.5
-            return 0
-        fi
-        [ "$i" = 3 ] && { pui tap "Mehr|More" >/dev/null 2>&1; sleep 1.5; continue; }
-        # Android 16's sheet (intentresolver) shows the apps in one sideways row that ends with More: slide it along.
-        if [ "$i" -lt 3 ] && ! ui has "Mehr|More" && read -r x1 y1 x2 y2 < <(ui bounds text1 | tail -n 1) && [ -n "${y2:-}" ]; then
-            a shell input swipe $((W * 9 / 10)) $(((y1 + y2) / 2)) $((W / 10)) $(((y1 + y2) / 2)) 500; sleep 1; continue
-        fi
-        # The fixed swipe does not move the sheet on a landscape phone: every other try swipes inside its scroller.
-        # Portrait keeps the fixed swipe only: there the deepest scroller is not the sheet (A15 portrait, 1.1.2 farm).
-        if [ "$W" -gt "$H" ] && [ $((i % 2)) = 0 ] && scroll_in up >/dev/null 2>&1; then sleep 0.3; continue; fi
-        a shell input swipe $((W / 2)) $((H * 4 / 5)) $((W / 2)) $((H / 2)) 400; sleep 0.8
-    done
-    return 1
-}
-# pick_own LABEL REOPEN...: like sheet_pick, but the entry must open this Ordo ($PKG). A second copy on the device (the
-# store build next to Ordo Dev) offers the same entries under the same German names (Tab S9 Ultra, farm 1.1.1: its
-# "Save as" opened and asked for all-files access). Then Back leaves that copy, REOPEN opens the sheet again and the
-# last entry of that name is taken instead of the first.
-pick_own() {
-    local label=$1 which t=""; shift
-    for which in first last; do
-        if [ "$which" = last ]; then
-            echo "INFO \"$label\" opened $t, another copy of Ordo: Back, then the other entry of that name"
-            for _ in 1 2 3 4; do case "$(top)" in "$PKG"/*) break ;; esac; a shell input keyevent KEYCODE_BACK; sleep 1; done
-            "$@" && eventually 15 sheet_open || return 1
-        fi
-        sheet_pick "$label" "$which" || return 1
-        # The chooser starts the target before it closes: the next activity in front is the one the entry opened.
-        eventually 8 eval 't=$(top); [ -n "$t" ] && ! grep -qiE "chooser|resolver" <<<"$t"' || return 1
-        case "$t" in "$PKG"/*) return 0 ;; esac
-    done
-    return 1
 }
 share_plain() { open_dir && share_selected "$PLAIN"; }
 share_entry() { open_dir; ui tap ordo-e2e-share.zip >/dev/null; eventually 10 eval 'ui has "$ENTRY"' && share_selected "$ENTRY"; }

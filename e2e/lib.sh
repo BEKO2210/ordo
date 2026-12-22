@@ -5,6 +5,7 @@ set -uo pipefail
 SERIAL=${1:?usage: $0 <adb serial>}
 export ADB=${ADB:-$(command -v adb || echo "$HOME/Android/Sdk/platform-tools/adb")}
 export PKG=${PKG:-com.beko2210.ordo} # ui.py reads it for its screenshot guard
+export LC_NUMERIC=C # with a German locale awk reads /proc/uptime's 491005.23 as 491005: positions were up to 1 s off
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 FAILS=0
 # Debug builds report StrictMode violations and LeakCanary leaks to logcat only; finish() reads what came after this point.
@@ -46,6 +47,9 @@ crash_report() {
     '
 }
 crashes() { crash_report | grep -Fc "Process: $PKG,"; }
+# Counted on the device: pulling the whole buffer over Wi-Fi took 25 s per call (Tab, 22.12.2026). By tag, because adbd
+# logs this very command and a search through all lines would count itself.
+playback_errors() { a shell "logcat -d -s ExoPlayerImplInternal | grep -c 'Playback error'" | tr -d '\r'; }
 # focus_window: the focused window (an activity, or a dialog, menu or sheet in a window of its own).
 focus_window() { a shell "dumpsys window 2>/dev/null | grep -m1 mCurrentFocus" 2>/dev/null; }
 # back [S]: Back, then up to S seconds (default 1.5) for what it closes. It returns early only once the focused window
@@ -564,6 +568,69 @@ media_volume() { a shell cmd media_session volume --stream 3 --get 2>/dev/null |
 [ "$(media_volume)" = 0 ] || a shell 'for i in $(seq 25); do input keyevent KEYCODE_VOLUME_DOWN; done'
 [ "$(media_volume)" = 0 ] || a shell cmd media_session volume --stream 3 --set 0 >/dev/null 2>&1
 [ "$(media_volume)" = 0 ] || { echo "ABORT: media volume is $(media_volume), not 0"; exit 2; }
+
+# ---- The system's share sheet and "Open with" chooser.
+pui() { E2E_TAP_ANY=1 ui "$@"; } # taps outside Ordo: only for the system sheet
+sheet_open() { top | grep -qiE "chooser|resolver"; }
+# Pick a target on the system sheet by its label (the first match, or the last with "last"); the sheet may have to be
+# scrolled. One UI's sheet lists a few apps and puts the rest behind "More".
+# open_own_group: several matching screens of one app are folded into one entry that carries only the app's name (an
+# entry of its own has a second line, text2). Taps Ordo's; the chooser then lists what is inside.
+open_own_group() {
+    local name=Ordo n x1 y1 x2 y2
+    case "$PKG" in *.dev) name="Ordo Dev" ;; esac
+    n=$(ui texts | awk -F'|' -v name="$name" '
+        $2 == "text1" { if (open) exit; open = 0; if ($1 == name) { n++; open = 1 } }
+        $2 == "text2" { open = 0 }
+        END { if (open) print n }')
+    [ -n "$n" ] && read -r x1 y1 x2 y2 < <(ui bounds "$name" text1 | sed -n "${n}p") && [ -n "${y2:-}" ] || return 1
+    a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 1
+}
+sheet_pick() {
+    local i b x1 y1 x2 y2
+    read -r W H < <(screen_size)
+    for i in $(seq 1 16); do
+        if E2E_SEE=3 ui see "$1" && b=$(ui bounds "$1") && [ -n "$b" ]; then
+            if [ "${2:-}" = last ]; then b=$(tail -n 1 <<<"$b"); else b=$(head -n 1 <<<"$b"); fi
+            read -r x1 y1 x2 y2 <<<"$b"
+            a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 0.5
+            return 0
+        fi
+        [ "$i" = 1 ] && open_own_group && continue
+        [ "$i" = 3 ] && { pui tap "Mehr|More" >/dev/null 2>&1; sleep 1.5; continue; }
+        # Android 16's sheet (intentresolver) shows the apps in one sideways row that ends with More: slide it along.
+        if [ "$i" -lt 3 ] && ! ui has "Mehr|More" && read -r x1 y1 x2 y2 < <(ui bounds text1 | tail -n 1) && [ -n "${y2:-}" ]; then
+            a shell input swipe $((W * 9 / 10)) $(((y1 + y2) / 2)) $((W / 10)) $(((y1 + y2) / 2)) 500; sleep 1; continue
+        fi
+        # The fixed swipe does not move the sheet on a landscape phone: every other try swipes inside its scroller.
+        # Portrait keeps the fixed swipe only: there the deepest scroller is not the sheet (A15 portrait, 1.1.2 farm).
+        if [ "$W" -gt "$H" ] && [ $((i % 2)) = 0 ] && scroll_in up >/dev/null 2>&1; then sleep 0.3; continue; fi
+        a shell input swipe $((W / 2)) $((H * 4 / 5)) $((W / 2)) $((H / 2)) 400; sleep 0.8
+    done
+    return 1
+}
+# pick_own LABEL REOPEN...: like sheet_pick, but the entry must open this Ordo ($PKG). A second copy on the device (the
+# store build next to Ordo Dev) offers the same entries under the same German names (Tab S9 Ultra, farm 1.1.1: its
+# "Save as" opened and asked for all-files access). Then Back leaves that copy, REOPEN opens the sheet again and the
+# last entry of that name is taken instead of the first. OWN_SCREEN=viewer… names the screen to expect, for a sheet opened
+# from the file list: the other copy may close again at once, and this Ordo's list is then in front.
+pick_own() {
+    local label=$1 which t=""; shift
+    for which in first last; do
+        if [ "$which" = last ]; then
+            echo "INFO \"$label\" opened $t, another copy of Ordo: Back, then the other entry of that name"
+            for _ in 1 2 3 4; do case "$(top)" in "$PKG"/*) break ;; esac; a shell input keyevent KEYCODE_BACK; sleep 1; done
+            "$@" && eventually 15 sheet_open || return 1
+        fi
+        sheet_pick "$label" "$which" || return 1
+        # A resolver with "Just once" and "Always" only selects on the tap. Never "Always": that would set a default.
+        pui tap button_once >/dev/null 2>&1
+        # The chooser starts the target before it closes: the next activity in front is the one the entry opened.
+        eventually 8 eval 't=$(top); [ -n "$t" ] && ! grep -qiE "chooser|resolver" <<<"$t"' || return 1
+        case "$t" in "$PKG"/*) [ -z "${OWN_SCREEN:-}" ] || wait_on "$OWN_SCREEN" 3 && return 0 ;; esac
+    done
+    return 1
+}
 
 # ---- Move/copy walk-throughs (move-*.sh). The files are made and judged with adb; the screen only starts the jobs.
 # mv_open DIR: opens that folder in Ordo (a fresh task, so a picker or paste bar of a run before is gone).
