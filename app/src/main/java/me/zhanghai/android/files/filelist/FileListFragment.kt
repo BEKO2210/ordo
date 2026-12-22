@@ -1418,13 +1418,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val commandView = TextView(context).apply {
             text = command
             typeface = Typeface.MONOSPACE
+            setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
             setTextIsSelectable(true)
         }
         val horizontalPadding = dpToDimensionPixelSize(24)
         MaterialAlertDialogBuilder(context)
             .setTitle(titleRes)
             .setMessage(messageRes)
-            .setView(commandView, horizontalPadding, 0, horizontalPadding, 0)
+            .setView(commandView, horizontalPadding, dpToDimensionPixelSize(16), horizontalPadding, 0)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.termux_error_copy_and_open) { _, _ ->
                 clipboardManager.primaryText = command
