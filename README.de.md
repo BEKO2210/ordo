@@ -12,7 +12,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.2.3"><img alt="Version 1.2.3" src="https://img.shields.io/badge/Version-1.2.3-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.3.0"><img alt="Version 1.3.0" src="https://img.shields.io/badge/Version-1.3.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -34,17 +34,17 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Aktuelle Version 1.2.3 · [Release v1.2.3](https://github.com/BEKO2210/ordo/releases/tag/v1.2.3) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.3.0 · [Release v1.3.0](https://github.com/BEKO2210/ordo/releases/tag/v1.3.0) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <!-- AUTO:new -->
-> **Neu in 1.2.3**
-> - Ersetzen in Cloud- und SD-Karten-Ordnern: Geht etwas schief, bleibt die alte Datei erhalten
-> - Passwörter deiner Server werden verschlüsselt gespeichert
-> - WebDAV: Große Dateien kommen auf Apache-Servern vollständig an
-> - Tausende Dateien auf einmal auswählen, ohne Absturz
-> - KI: Löschen mit „außer“ klappt jetzt, im Zweifel fragt sie nach
-> - Abstürze und Hänger behoben
+> **Neu in 1.3.0**
+> - Startseite mit gleich großen, farbigen Kacheln und dem freien Speicher auf einen Blick
+> - Farbwelten: 1.000.000 Farbkombinationen, auf jeder bleibt die Schrift lesbar
+> - Dateiliste mit größeren Vorschaubildern und Farbe je Dateiart
+> - Lieder ohne Cover bekommen ein eigenes Bild
+> - „Im Ordner anzeigen“ für Bilder, Musik und Videos
+> - Lieber wie bisher? Einstellungen > Aussehen > Design > Klassisch
 <!-- /AUTO:new -->
 
 ## Was Ordo kann

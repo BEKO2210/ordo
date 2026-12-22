@@ -35,6 +35,23 @@ und die Barrierefreiheit hängt an diesen Stufen. Ihr Verhältnis zueinander lie
 In jeder Zeile gibt es genau zwei Ebenen: Titel 16 sp (bodyLarge), Info-Text 12 sp (bodySmall, gedämpfte Farbe)
 direkt darunter, höchstens zwei Zeilen, nie unter einem Bedienelement. Silbentrennung ist aus; ein Wort wird nie geteilt.
 
+## Das neue Design (1.3.0)
+
+Umschaltbar unter Einstellungen > Aussehen > Design; „Klassisch“ ist das Aussehen bis 1.2.3 und bleibt es, Pixel für
+Pixel. Neuer Code fragt `Settings.isNewDesign` und lässt den klassischen Weg unberührt. Bausteine in `design/`:
+
+- **Gleich groß und symmetrisch.** Kacheln einer Gruppe haben eine Größe, jede Reihe ist voll (`homeGoldenColumns`),
+  der Inhalt steht auf der Mittelachse, links und rechts bleibt gleich viel Rand.
+- **Farbe je Dateiart** (`Kind`): ein heller Ton oben fließt in einen tiefen, auf dem weiße Schrift 4,5 : 1 hat
+  (`KindTileTest`). Dieselbe Farbe auf der Startseite, in der Dateiliste und im Speicherbalken.
+- **Farbwelten** (`ColourWorld`): eine Nummer aus dem Katalog von Combo Studio (`ComboCatalogue`, dieselben Paare wie auf
+  der Webseite) gibt fünf Töne und den Akzent. Helligkeit und Sättigung setzt Ordo selbst, die Farbtöne meiden Oliv und
+  Senf (`ColourWorldTest`). Neue Regeln dort immer an einem Bogen mit vielen Nummern ansehen.
+- **Titelschrift** `font/ordo_display`: Roboto Flex, breit und fett, OFL 1.1, nur für Titel.
+- **Blätter von unten** statt Klappmenüs (`FileActionSheet`, `ViewSortSheet`), gebaut aus den vorhandenen Menüs, damit
+  keine Aktion fehlt.
+- **Cover aus dem Titel** (`TitleCoverDrawable`) für Musik ohne Bild.
+
 ## Grenzen
 
 - Fremde Bausteine (Android-Systemdialoge, Material-Standardzeilen der Einstellungen) behalten ihre Maße, solange sie

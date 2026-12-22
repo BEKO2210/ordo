@@ -1,7 +1,7 @@
-Ordo 1.2.3 – your files are even better protected:
-• Replacing in cloud and SD card folders: if something goes wrong, the old file stays
-• Passwords of your servers are stored encrypted
-• WebDAV: large files arrive complete on Apache servers
-• Select thousands of files at once without a crash
-• AI: deleting with “except” works now, and it asks when in doubt
-• Crashes and hangs fixed
+Ordo 1.3.0 – the new design:
+• Home screen with even, colourful tiles and your free storage at a glance
+• Colour worlds: 1,000,000 colour combinations, text stays readable on every one
+• File list with larger previews and a colour for each kind of file
+• Songs without a cover get a picture of their own
+• “Show in folder” for pictures, music and videos
+• Prefer the old look? Settings > Appearance > Design > Classic
