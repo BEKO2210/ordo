@@ -72,6 +72,9 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
     /** The delete works, but its answer is lost, as when a server drops the connection right after. */
     internal var failAfterDelete = false
 
+    /** Runs before every delete; may throw what the delete then reports. */
+    internal var beforeDelete: (() -> Unit)? = null
+
     /** Writes through a FileOutputStream whose descriptor cannot be synced. */
     internal var failSync = false
 
@@ -138,6 +141,7 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
     }
 
     override fun delete(path: Path) {
+        beforeDelete?.invoke()
         if (failDelete) throw IOException("Delete failed: $path")
         mapped { HostFiles.delete(path.hostFile().toPath()) }
         if (failAfterDelete) throw IOException("No answer: $path")

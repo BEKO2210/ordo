@@ -3796,6 +3796,7 @@ private class RestoreEntrySink private constructor(
         }
         Files.move(Paths.get(temporary.path), targetPath)
         finished = true
+        partFileJournal?.forget(temporary.path)
         if (lastModifiedMillis != null) {
             target.setLastModified(lastModifiedMillis)
         }
@@ -3813,6 +3814,8 @@ private class RestoreEntrySink private constructor(
         // This is an Ordo-created partial file, never an existing user file.
         if (!temporary.delete() && temporary.exists()) {
             IOException("Could not remove partial restore file $temporary").printStackTrace()
+        } else {
+            partFileJournal?.forget(temporary.path)
         }
     }
 
@@ -3830,17 +3833,22 @@ private class RestoreEntrySink private constructor(
                 RestoreDestinationState.Missing) {
                 throw FileAlreadyExistsException(target.path)
             }
-            val temporary = File.createTempFile(".ordo-restore-", ".part", target.parentFile)
-            if (!isCanonicallyInsideStorage(temporary, storageRoot)) {
-                temporary.delete()
-                throw IOException("Temporary file left shared storage")
-            }
+            val temporary = File(
+                target.parentFile,
+                ForeignCopyMove.RESTORE_PART_PREFIX + UUID.randomUUID() + ForeignCopyMove.RESTORE_PART_SUFFIX
+            )
+            // Recorded before it exists, so the next start can remove it if the process is killed meanwhile.
+            partFileJournal?.record(temporary.path)
             return try {
+                if (!temporary.createNewFile() || !isCanonicallyInsideStorage(temporary, storageRoot)) {
+                    throw IOException("Temporary file left shared storage")
+                }
                 RestoreEntrySink(
                     FileOutputStream(temporary), temporary, target, storageRoot, relativePath
                 )
             } catch (e: IOException) {
                 temporary.delete()
+                partFileJournal?.forget(temporary.path)
                 throw e
             }
         }

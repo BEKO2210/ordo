@@ -161,6 +161,8 @@ internal object ForeignCopyMove {
 
     /** After a failed delete of [source]: takes the copy back only where [LinuxCopyMove.mayRemoveCopy] allows it. */
     private fun removeCopyIfSafe(source: Path, target: Path, targetWasFree: Boolean, cause: Exception) {
+        // What was copied is gone, even if another file has taken its name since.
+        if (cause is NoSuchFileException) return
         val sourceIsThere = source.exists(LinkOption.NOFOLLOW_LINKS)
         if (!LinuxCopyMove.mayRemoveCopy(targetWasFree, sourceIsThere)) return
         try {
@@ -260,6 +262,11 @@ internal object ForeignCopyMove {
         (name.startsWith(".") && name.endsWith(".ordo-part")
             && name.length > ".ordo-part".length + 1)
             || (name.startsWith(".ordo-part-") && name.length > ".ordo-part-".length)
+            || (name.startsWith(RESTORE_PART_PREFIX) && name.endsWith(RESTORE_PART_SUFFIX))
+
+    /** The part files of a backup's restore (RestoreEntrySink). */
+    internal const val RESTORE_PART_PREFIX = ".ordo-restore-"
+    internal const val RESTORE_PART_SUFFIX = ".part"
 
     internal fun backupFile(target: Path): Path = sidecarFile(target, "bak", null)
 

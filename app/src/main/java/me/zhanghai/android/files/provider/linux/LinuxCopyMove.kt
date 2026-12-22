@@ -312,7 +312,8 @@ internal object LinuxCopyMove {
             Syscall.remove(source)
         } catch (e: SyscallException) {
             val sourceIsThere = runCatching { Syscall.lstat(source) }.isSuccess
-            if (mayRemoveCopy(targetStat == null, sourceIsThere)) {
+            // ENOENT: what was copied is gone, even if another file has taken its name since.
+            if (e.errno != OsConstants.ENOENT && mayRemoveCopy(targetStat == null, sourceIsThere)) {
                 try {
                     Syscall.remove(target)
                 } catch (e2: SyscallException) {

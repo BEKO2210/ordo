@@ -10,6 +10,7 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import java.io.File
 import java.io.IOException
+import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -190,6 +191,22 @@ class ForeignCopyMoveReplaceTest {
             )
         }
         assertFalse(sourceFile.exists())
+        assertEquals("only copy", targetFile.readText())
+    }
+
+    @Test(timeout = 10_000)
+    fun theCopyStaysWhenAnotherFileTookTheNameOfTheVanishedSource() {
+        val sourceFile = folder.newFile("source.txt").apply { writeText("only copy") }
+        val targetFile = File(folder.root, "target.txt")
+        fileSystem.testProvider.beforeDelete = {
+            sourceFile.writeText("somebody else's")
+            throw NoSuchFileException(sourceFile.path)
+        }
+        assertThrows(NoSuchFileException::class.java) {
+            ForeignCopyMove.move(
+                path(sourceFile), JvmTestFileSystems.newFileSystem().getPath(targetFile.absolutePath)
+            )
+        }
         assertEquals("only copy", targetFile.readText())
     }
 

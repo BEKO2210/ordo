@@ -56,6 +56,8 @@ class ForeignCopyMoveTest {
 
     @Test
     fun isPartFileNameMatchesHiddenPartFiles() {
+        assertTrue(ForeignCopyMove.isPartFileName(".ordo-restore-1b2c.part"))
+        assertFalse(ForeignCopyMove.isPartFileName(".ordo-restore-notes.txt"))
         assertTrue(ForeignCopyMove.isPartFileName(".clip.mp4.ordo-part"))
         assertTrue(ForeignCopyMove.isPartFileName(".ordo-part-deadbeef"))
         assertFalse(ForeignCopyMove.isPartFileName("clip.mp4"))
