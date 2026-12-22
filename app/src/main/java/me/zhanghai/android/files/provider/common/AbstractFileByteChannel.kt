@@ -86,8 +86,13 @@ abstract class AbstractFileByteChannel(
                 onAppend(source)
                 position = onSize()
             } else {
-                onWrite(position, source)
-                position += remaining - source.remaining()
+                try {
+                    onWrite(position, source)
+                    position += remaining - source.remaining()
+                } finally {
+                    // What was read ahead may lie under or behind what was written.
+                    readBuffer.reset(position)
+                }
             }
             return remaining
         }
@@ -143,6 +148,7 @@ abstract class AbstractFileByteChannel(
             }
             onTruncate(size)
             position = position.coerceAtMost(size)
+            readBuffer.reset(position)
         }
         return this
     }
@@ -263,10 +269,14 @@ abstract class AbstractFileByteChannel(
             if (newBufferPosition in 0..buffer.limit()) {
                 buffer.position(newBufferPosition.toInt())
             } else {
-                cancelPendingRead()
-                buffer.limit(0)
-                bufferedPosition = newPosition
+                reset(newPosition)
             }
+        }
+
+        fun reset(newPosition: Long) {
+            cancelPendingRead()
+            buffer.limit(0)
+            bufferedPosition = newPosition
         }
 
         override fun close() {

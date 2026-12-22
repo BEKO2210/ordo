@@ -213,6 +213,10 @@ class FileProvider : ContentProvider() {
         if (path.isLinuxPath && modeBits and ParcelFileDescriptor.MODE_READ_ONLY != modeBits) {
             throw FileNotFoundException("Unsupported mode for this file")
         }
+        // Android 7 can only hand out a pipe to read from. Said before the open below empties the file.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O && modeBits != ParcelFileDescriptor.MODE_READ_ONLY) {
+            throw FileNotFoundException("Unsupported mode on this Android version")
+        }
         val options = modeBits.toOpenOptions().let {
             // Same rule as openLocal: a local name is never created here.
             if (path.isLinuxPath) it - StandardOpenOption.CREATE else it

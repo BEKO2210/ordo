@@ -6,11 +6,13 @@
 package me.zhanghai.android.files.provider.document
 
 import android.net.Uri
+import java8.nio.file.AtomicMoveNotSupportedException
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileSystemException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.provider.document.resolver.DocumentResolver
 import java.io.IOException
@@ -37,13 +39,15 @@ internal object DocumentCopyMove {
                 throw FileAlreadyExistsException(target.toString())
             }
             refuseFileFolderReplace(source, target)
-            try {
-                DocumentResolver.remove(target)
-            } catch (e: ResolverException) {
-                throw e.toFileSystemException(target.toString())
-            }
+            // Keeps the target until the new copy is complete.
+            return ForeignCopyMove.replaceAside(null, target) { copyToFreeName(source, target, copyOptions) }
         }
-        return try {
+        return copyToFreeName(source, target, copyOptions)
+    }
+
+    @Throws(IOException::class)
+    private fun copyToFreeName(source: DocumentPath, target: DocumentPath, copyOptions: CopyOptions): Uri =
+        try {
             DocumentResolver.copy(
                 source, target, copyOptions.progressIntervalMillis, copyOptions.progressListener
             )
@@ -51,7 +55,6 @@ internal object DocumentCopyMove {
             (e.cause as? InterruptedIOException)?.let { throw it }
             throw e.toFileSystemException(source.toString(), target.toString())
         }
-    }
 
     @Throws(IOException::class)
     fun move(source: DocumentPath, target: DocumentPath, copyOptions: CopyOptions): Uri {
@@ -70,22 +73,26 @@ internal object DocumentCopyMove {
                 throw FileAlreadyExistsException(target.toString())
             }
             refuseFileFolderReplace(source, target)
-            try {
-                DocumentResolver.remove(target)
-            } catch (e: ResolverException) {
-                throw e.toFileSystemException(target.toString())
-            }
+            // Keeps the target until the source is in its place.
+            return ForeignCopyMove.replaceAside(source, target) { moveToFreeName(source, target, copyOptions) }
         }
-        return try {
+        return moveToFreeName(source, target, copyOptions)
+    }
+
+    @Throws(IOException::class)
+    private fun moveToFreeName(source: DocumentPath, target: DocumentPath, copyOptions: CopyOptions): Uri =
+        try {
             DocumentResolver.move(
                 source, target, copyOptions.atomicMove, copyOptions.progressIntervalMillis,
                 copyOptions.progressListener
             )
         } catch (e: ResolverException) {
             (e.cause as? InterruptedIOException)?.let { throw it }
+            if (copyOptions.atomicMove && e.cause is UnsupportedOperationException) {
+                throw AtomicMoveNotSupportedException(source.toString(), target.toString(), e.message)
+            }
             throw e.toFileSystemException(source.toString(), target.toString())
         }
-    }
 
     private fun refuseFileFolderReplace(source: DocumentPath, target: DocumentPath) {
         val sourceIsDirectory = try {

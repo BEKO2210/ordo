@@ -75,7 +75,10 @@ class AbortedTransferTest {
                                     }
                                     "RETR" -> {
                                         send("150 Here it comes")
-                                        dataServer.accept().use { it.getOutputStream().write(content, 0, sentSize) }
+                                        // A client that has seen enough closes its end; the session goes on.
+                                        runCatching {
+                                            dataServer.accept().use { it.getOutputStream().write(content, 0, sentSize) }
+                                        }
                                         send(reply)
                                     }
                                     else -> send("200 OK")

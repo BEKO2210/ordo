@@ -212,6 +212,43 @@ class ForeignCopyMoveReplaceTest {
         assertEquals("only copy", targetFile.readText())
     }
 
+    /** Somebody else's file takes the name while the copy runs: it stays, and the copy's part file goes. */
+    @Test(timeout = 10_000)
+    fun aNewFileThatAppearsDuringTheCopyIsNotReplaced() {
+        val source = folder.newFile("source.txt").apply { writeText("mine") }
+        val target = File(folder.newFolder("target"), "file.txt")
+        val sourceFileSystem = JvmTestFileSystems.newFileSystem()
+        sourceFileSystem.testProvider.openInput = {
+            target.writeText("somebody else's")
+            source.inputStream()
+        }
+        assertThrows(java8.nio.file.FileAlreadyExistsException::class.java) {
+            ForeignCopyMove.copy(sourceFileSystem.getPath(source.absolutePath), path(target))
+        }
+        assertEquals("somebody else's", target.readText())
+        assertEquals(listOf("file.txt"), target.parentFile!!.list()!!.toList())
+    }
+
+    /** The same file through a linked folder: "replace it with itself" must not end in deleting it. */
+    @Test(timeout = 10_000)
+    fun movingAFileOntoItselfUnderAnotherPathKeepsIt() {
+        val file = folder.newFile("file.txt").apply { writeText("only copy") }
+        val link = File(folder.root, "link")
+        java.nio.file.Files.createSymbolicLink(link.toPath(), folder.root.toPath())
+        val alias = File(link, "file.txt")
+        assertThrows(IOException::class.java) {
+            ForeignCopyMove.moveReplacing(path(alias), path(file), 9, options())
+        }
+        assertEquals("only copy", file.readText())
+        assertThrows(IOException::class.java) {
+            ForeignCopyMove.move(
+                path(alias), JvmTestFileSystems.newFileSystem().getPath(file.absolutePath), *options().toArray()
+            )
+        }
+        assertEquals("only copy", file.readText())
+        assertEquals(emptyList<String>(), leftovers())
+    }
+
     @Test(timeout = 10_000)
     fun anOlderBackupBesideAMissingTargetIsNotDeleted() {
         val source = folder.newFile("source.txt").apply { writeText("new") }

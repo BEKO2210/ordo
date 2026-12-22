@@ -181,6 +181,11 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
                     else -> null
                 }
             }.toTypedArray()
+            // The host's atomic move replaces silently; Ordo's providers never do.
+            if (StandardCopyOption.REPLACE_EXISTING !in options &&
+                HostFiles.exists(target.hostFile().toPath(), HostLinkOption.NOFOLLOW_LINKS)) {
+                throw java.nio.file.FileAlreadyExistsException(target.toString())
+            }
             HostFiles.move(source.hostFile().toPath(), target.hostFile().toPath(), *hostOptions)
         }
     }

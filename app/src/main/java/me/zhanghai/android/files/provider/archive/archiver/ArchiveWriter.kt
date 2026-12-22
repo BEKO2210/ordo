@@ -9,6 +9,8 @@ import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.backup.BackupSourceException
+import me.zhanghai.android.files.backup.BackupSourceStream
 import me.zhanghai.android.files.provider.common.PosixFileAttributes
 import me.zhanghai.android.files.provider.common.PosixFileMode
 import me.zhanghai.android.files.provider.common.PosixFileType
@@ -66,7 +68,14 @@ class ArchiveWriter @Throws(IOException::class) constructor(
         ).use { archive.writeEntry(it) }
         if (type == PosixFileType.REGULAR_FILE) {
             file.newInputStream(LinkOption.NOFOLLOW_LINKS).use { inputStream ->
-                inputStream.copyTo(archive.newDataOutputStream(), intervalMillis, listener)
+                // The archive takes exactly the size announced above: a file that grows meanwhile is cut there instead of
+                // being written forever, and one that shrinks fails instead of being stored short.
+                BackupSourceStream(inputStream, size, name)
+                    .copyTo(archive.newDataOutputStream(), intervalMillis, listener)
+                if (size == 0L && inputStream.read() != -1) {
+                    // Some apps do not know the size of what they hand out.
+                    throw BackupSourceException(name, IOException("The size of the file is unknown"))
+                }
             }
         } else {
             listener?.invoke(attributes.size())

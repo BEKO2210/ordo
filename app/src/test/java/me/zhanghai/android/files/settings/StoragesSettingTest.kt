@@ -25,6 +25,7 @@ import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.storage.WebDavServer
 import me.zhanghai.android.files.testing.FakeAndroidKeyStore
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.asBase64
 import me.zhanghai.android.files.util.toBase64
 import me.zhanghai.android.files.util.toByteArray
@@ -34,6 +35,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -54,6 +56,9 @@ class StoragesSettingTest {
         4, "DAV", WebDavAuthority(WebDavProtocol.DAVS, "dav.example", 443, "u"), AccessTokenAuthentication("geheim-token"), "d"
     )
     private val all = listOf(FileSystemRoot(null, true), ftp, smb, sftp, webDav)
+
+    @Before
+    fun setUp() = useRobolectricApplication()
 
     @After
     fun tearDown() {

@@ -105,20 +105,6 @@ class ForeignCopyMoveTest {
     }
 
     @Test
-    fun newFileCopyWritesAPartFileAndMovesItWithoutReplacing() {
-        val source = File("src/main/java/me/zhanghai/android/files/provider/common/ForeignCopyMove.kt")
-            .readText()
-        val copy = source
-            .substringAfter("private fun copyRegularFileToPart")
-            .substringBefore("private const val NAME_MAX")
-        assertFalse(copy.contains("!copyOptions.replaceExisting -> target"))
-        assertTrue(copy.contains("CREATE_NEW"))
-        assertTrue(copy.contains("replaceWithPart(dest, target, copyOptions.replaceExisting)"))
-        val withoutReplace = source.substringAfter("private fun replaceWithPart").substringBefore("var backup")
-        assertTrue(withoutReplace.contains("moveWithoutReplace(temp, target)"))
-    }
-
-    @Test
     fun uniquePartFilesDoNotReuseANameAnotherCopyWouldDelete() {
         val target = Paths.get("/nas/share/clip.mp4")
         val names = (1..32).map { ForeignCopyMove.uniquePartFile(target).toString() }.toSet()
