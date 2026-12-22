@@ -240,6 +240,7 @@ Issues:
 
 ## Änderungen seit v1\.2\.0
 
+- [\#483 test: raise the coverage limits to today's CI measurement \(\#298\)](https://github.com/BEKO2210/ordo/pull/483)
 - [\#479 release: Ordo 1\.2\.1](https://github.com/BEKO2210/ordo/pull/479)
 - [\#310 test\(e2e\): real\-file corpus suite and full video/audio format matrices](https://github.com/BEKO2210/ordo/pull/310)
 - [\#313 test\(e2e\): flows 10 and 15 on the Pixel chooser and narrow tab rows](https://github.com/BEKO2210/ordo/pull/313)
@@ -251,19 +252,19 @@ Issues:
 
 ## Testabdeckung auf dem Weg zu 2.0
 
-**9 von 11 Paketen bei ≥ 80 %.** Die Werte sind die Mindestgrenzen aus `utils/coverage-check.py`; das Ziel für 2.0 liegt überall bei 100 %.
+**10 von 11 Paketen bei ≥ 80 %.** Die Werte sind die Mindestgrenzen aus `utils/coverage-check.py`; das Ziel für 2.0 liegt überall bei 100 %.
 
 | Paket | Mindestgrenze | Ziel 2.0 |
 | --- | ---: | ---: |
-| `ai` | 86 % | 100 % |
+| `ai` | 87 % | 100 % |
 | `backup` | 89 % | 100 % |
 | `documents` | 91 % | 100 % |
-| `filejob` | 81 % | 100 % |
+| `filejob` | 82 % | 100 % |
 | `launcher` | 97 % | 100 % |
-| `player` | 82 % | 100 % |
+| `player` | 83 % | 100 % |
 | `provider/archive` | 91 % | 100 % |
-| `provider/common` | 78 % | 100 % |
-| `trash` | 85 % | 100 % |
+| `provider/common` | 84 % | 100 % |
+| `trash` | 92 % | 100 % |
 | `vault` | 88 % | 100 % |
 | `viewer` | 75 % | 100 % |
 
