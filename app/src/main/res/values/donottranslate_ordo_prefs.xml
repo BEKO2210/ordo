@@ -199,6 +199,8 @@
     </string-array>
     <string name="pref_key_design">key_design</string>
     <string name="pref_default_value_design">golden</string>
+    <string name="pref_key_colour_world">key_colour_world</string>
+    <integer name="pref_default_value_colour_world">0</integer>
     <string-array name="pref_entry_values_design">
         <item>golden</item>
         <item>classic</item>

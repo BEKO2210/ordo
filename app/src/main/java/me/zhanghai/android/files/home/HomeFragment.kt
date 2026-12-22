@@ -34,6 +34,7 @@ import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import me.zhanghai.android.files.design.ColourWorldSheet
 import me.zhanghai.android.files.viewer.audio.MiniPlayer
 import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
 import androidx.recyclerview.widget.GridLayoutManager
@@ -199,6 +200,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         )
         popupMenu.inflate(R.menu.home)
         menu = popupMenu.menu
+        menu.findItem(R.id.action_colour_world).isVisible = Settings.isNewDesign
         binding.moreButton.setOnClickListener { popupMenu.show() }
         popupMenu.setOnMenuItemClickListener {
             when (it.itemId) {
@@ -216,6 +218,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                     replayBars = true
                     viewModel.reload()
                 }
+                R.id.action_colour_world -> ColourWorldSheet.show(requireContext())
                 R.id.action_settings -> startActivity(SettingsActivity::class.createIntent())
                 R.id.action_legal -> startActivity(LegalActivity::class.createIntent())
                 else -> return@setOnMenuItemClickListener false

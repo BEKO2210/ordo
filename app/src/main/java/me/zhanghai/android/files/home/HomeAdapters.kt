@@ -225,7 +225,7 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
                 iconImage.setImageResource(item.iconRes)
                 val context = itemView.context
                 itemView.background =
-                    KindTileDrawable(tileTone(context, item.colorRes), radius = context.dpToDimension(21f))
+                    KindTileDrawable(kindOf(item.colorRes).tone(context), radius = context.dpToDimension(21f))
             } else {
                 iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
             }

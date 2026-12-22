@@ -15,7 +15,6 @@ import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.view.forEach
 import androidx.core.view.isVisible
-import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.util.getColorByAttr
@@ -85,11 +84,7 @@ object FileActionSheet {
         }
         menu.forEach { if (it.isVisible && it.itemId !in PRIMARY) add(list, R.layout.file_action_sheet_item, it) }
         primary.isVisible = primary.childCount > 0
-        dialog.setContentView(view)
-        // Open to its full height: half a list would hide actions the popup showed.
-        dialog.behavior.skipCollapsed = true
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.show()
+        dialog.showSheet(context, view)
         return dialog
     }
 }

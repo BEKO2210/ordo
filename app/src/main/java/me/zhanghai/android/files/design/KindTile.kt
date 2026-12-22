@@ -47,18 +47,35 @@ class KindTone(@ColorInt val light: Int, @ColorInt val deep: Int) {
     }
 }
 
-/** What a file without a picture wears in the new design, the same as its category on the home screen. */
-fun MimeTypeIcon.tone(context: Context): KindTone = when (this) {
-    MimeTypeIcon.IMAGE -> KindTone.of(context, R.color.tile_image_light, R.color.tile_image)
-    MimeTypeIcon.VIDEO -> KindTone.of(context, R.color.tile_video_light, R.color.tile_video)
-    MimeTypeIcon.AUDIO -> KindTone.of(context, R.color.tile_audio_light, R.color.tile_audio)
-    MimeTypeIcon.ARCHIVE -> KindTone.of(context, R.color.tile_archive_light, R.color.tile_archive)
-    MimeTypeIcon.APK -> KindTone.of(context, R.color.tile_app_light, R.color.tile_app)
-    MimeTypeIcon.DOCUMENT, MimeTypeIcon.EBOOK, MimeTypeIcon.PDF, MimeTypeIcon.PRESENTATION,
-    MimeTypeIcon.SPREADSHEET, MimeTypeIcon.TEXT, MimeTypeIcon.WORD, MimeTypeIcon.EXCEL,
-    MimeTypeIcon.POWERPOINT -> KindTone.of(context, R.color.tile_document_light, R.color.tile_document)
-    else -> KindTone.of(context, R.color.tile_other_light, R.color.tile_other)
+/** The kinds of files that have a colour of their own in the new design; [step] is their place in a [ColourWorld]. */
+enum class Kind(@ColorRes private val light: Int, @ColorRes private val deep: Int, private val step: Int) {
+    // The steps follow the home tiles' rows and columns, so the colours flow along the diagonal.
+    IMAGE(R.color.tile_image_light, R.color.tile_image, 0),
+    VIDEO(R.color.tile_video_light, R.color.tile_video, 1),
+    AUDIO(R.color.tile_audio_light, R.color.tile_audio, 2),
+    DOCUMENT(R.color.tile_document_light, R.color.tile_document, 1),
+    DOWNLOAD(R.color.tile_download_light, R.color.tile_download, 2),
+    APP(R.color.tile_app_light, R.color.tile_app, 3),
+    ARCHIVE(R.color.tile_archive_light, R.color.tile_archive, 2),
+    TOOLS(R.color.tile_tools_light, R.color.tile_tools, 3),
+    OTHER(R.color.tile_other_light, R.color.tile_other, 4);
+
+    fun tone(context: Context, world: ColourWorld? = ColourWorld.current): KindTone =
+        world?.tone(step) ?: KindTone.of(context, light, deep)
 }
+
+val MimeTypeIcon.kind: Kind
+    get() = when (this) {
+        MimeTypeIcon.IMAGE -> Kind.IMAGE
+        MimeTypeIcon.VIDEO -> Kind.VIDEO
+        MimeTypeIcon.AUDIO -> Kind.AUDIO
+        MimeTypeIcon.ARCHIVE -> Kind.ARCHIVE
+        MimeTypeIcon.APK -> Kind.APP
+        MimeTypeIcon.DOCUMENT, MimeTypeIcon.EBOOK, MimeTypeIcon.PDF, MimeTypeIcon.PRESENTATION,
+        MimeTypeIcon.SPREADSHEET, MimeTypeIcon.TEXT, MimeTypeIcon.WORD, MimeTypeIcon.EXCEL,
+        MimeTypeIcon.POWERPOINT -> Kind.DOCUMENT
+        else -> Kind.OTHER
+    }
 
 /** What an icon is drawn in on [tile]: white where it stands out (3:1), else near black. */
 @ColorInt

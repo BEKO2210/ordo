@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Trying out the colour worlds of the new design (ColourWorldSheet). -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="17dp"
+        android:paddingBottom="@dimen/phi_21">
+
+        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:gravity="center"
+            android:text="@string/colour_world_title"
+            android:textAppearance="@style/TextAppearance.Ordo.Display" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/phi_3"
+            android:layout_marginBottom="@dimen/phi_13"
+            android:gravity="center"
+            android:text="@string/colour_world_text"
+            android:textAppearance="?textAppearanceBodyMedium"
+            android:textColor="?colorOnSurfaceVariant" />
+
+        <GridLayout
+            android:id="@+id/worldTiles"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="3"
+            android:importantForAccessibility="noHideDescendants" />
+
+        <LinearLayout
+            android:id="@+id/worldPicks"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/phi_13"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            android:layout_marginTop="@dimen/phi_13"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/worldBack"
+                style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                android:layout_width="@dimen/phi_55"
+                android:layout_height="@dimen/phi_55"
+                android:contentDescription="@string/colour_world_back"
+                app:icon="@drawable/design_back_icon_24dp" />
+
+            <TextView
+                android:id="@+id/worldNumber"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:minHeight="@dimen/phi_55"
+                android:textAppearance="@style/TextAppearance.Ordo.Display" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/worldShuffle"
+                style="@style/Widget.Material3.Button.IconButton.Filled"
+                android:layout_width="@dimen/phi_55"
+                android:layout_height="@dimen/phi_55"
+                android:contentDescription="@string/colour_world_shuffle"
+                app:icon="@drawable/design_dice_icon_24dp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/worldApply"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            android:layout_marginTop="@dimen/phi_13"
+            android:minHeight="@dimen/phi_55"
+            android:text="@string/colour_world_apply" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/worldReset"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            android:minHeight="48dp"
+            android:text="@string/colour_world_ordo" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

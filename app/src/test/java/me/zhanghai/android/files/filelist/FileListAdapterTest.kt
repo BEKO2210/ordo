@@ -25,6 +25,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -181,6 +182,10 @@ class FileListAdapterTest {
             assertEquals(design, first, listener.deletedFile)
         }
     }
+
+    // The settings outlive a test class.
+    @After
+    fun restoreDesign() = Settings.DESIGN.putValue("golden")
 
     private fun adapter(viewType: FileViewType): FileListAdapter =
         FileListAdapter(listener).apply {

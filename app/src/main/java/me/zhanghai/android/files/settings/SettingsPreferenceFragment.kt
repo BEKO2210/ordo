@@ -401,6 +401,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         Settings.WALLPAPER_COLORS.observe(viewLifecycleOwner, this::onWallpaperColorsChanged)
         Settings.MUSIC_ACCENT.observe(viewLifecycleOwner, this::onAccentChanged)
         Settings.VIDEO_ACCENT.observe(viewLifecycleOwner, this::onAccentChanged)
+        Settings.DESIGN.observe(viewLifecycleOwner, this::onAccentChanged)
         Settings.MUSIC_COVER_COLORS.observe(viewLifecycleOwner, this::onMusicCoverColorsChanged)
     }
 

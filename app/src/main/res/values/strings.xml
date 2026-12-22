@@ -330,6 +330,16 @@
     <string name="file_list_paste_copy_title_format">%1$,d selected</string>
     <string name="file_list_paste_extract_title_format">Extracting %1$,d</string>
     <string name="file_list_paste_action_extract_here">Extract here</string>
+    <string name="colour_world_title">Colour world</string>
+    <string name="colour_world_ordo">Ordo colours</string>
+    <string name="colour_world_number">No. %1$s</string>
+    <string name="colour_world_text">One of 1,000,000. White text is readable on every one.</string>
+    <string name="colour_world_shuffle">Shuffle</string>
+    <string name="colour_world_back">Back to the one before</string>
+    <string name="colour_world_apply">Use this</string>
+    <string name="colour_world_enter">Enter a number</string>
+    <string name="colour_world_enter_hint">1 to 1,000,000, the same as on Combo Studio</string>
+    <string name="colour_world_number_description">Colour world %1$s, tap to enter a number</string>
     <string name="file_list_view_title">View</string>
     <string name="file_list_sort_title">Sort by</string>
     <string name="file_list_empty_title">Room for something new</string>

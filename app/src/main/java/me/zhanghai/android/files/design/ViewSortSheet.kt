@@ -17,7 +17,6 @@ import androidx.annotation.DrawableRes
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.materialswitch.MaterialSwitch
 import me.zhanghai.android.files.R
@@ -100,10 +99,7 @@ object ViewSortSheet {
             switches.addView(switch)
         }
         updates.forEach { it() }
-        dialog.setContentView(sheet)
-        dialog.behavior.skipCollapsed = true
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.show()
+        dialog.showSheet(context, sheet)
         return dialog
     }
 

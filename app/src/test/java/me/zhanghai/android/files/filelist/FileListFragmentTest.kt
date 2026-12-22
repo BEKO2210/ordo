@@ -266,7 +266,8 @@ class FileListFragmentTest {
                 quantity(R.plurals.file_list_subtitle_file_count_format, 2),
             subtitle()
         )
-        assertEquals(string(R.string.file_list_title), activity.title.toString())
+        // The new design names the folder, see theClassicDesignKeepsItsTitleSortMenuAndEmptyView.
+        assertEquals(rootDir.name, activity.title.toString())
         assertEquals("a.txt", row("a.txt").findViewById<TextView>(R.id.nameText).text.toString())
         assertFalse(fragment.requireView().findViewById<View>(R.id.emptyView).isVisible)
         assertFalse(selectionBar.isVisible)
@@ -277,9 +278,29 @@ class FileListFragmentTest {
         launch()
 
         assertEquals(0, adapter.itemCount)
-        assertTrue(fragment.requireView().findViewById<View>(R.id.emptyView).isVisible)
+        assertTrue(fragment.requireView().findViewById<View>(R.id.goldenEmpty).isVisible)
+        assertTrue(fragment.requireView().findViewById<View>(R.id.goldenEmptyButton).isVisible)
+        assertFalse(fragment.requireView().findViewById<View>(R.id.emptyView).isVisible)
         assertFalse(fragment.requireView().findViewById<View>(R.id.errorText).isVisible)
         assertEquals(string(R.string.empty), subtitle())
+    }
+
+    /** Whoever switches back gets the look before 1.3.0. */
+    @Test
+    fun theClassicDesignKeepsItsTitleSortMenuAndEmptyView() {
+        Settings.DESIGN.putValue("classic")
+        try {
+            launch()
+
+            assertEquals(string(R.string.file_list_title), activity.title.toString())
+            val view = fragment.requireView()
+            assertTrue(view.findViewById<View>(R.id.emptyView).isVisible)
+            assertFalse(view.findViewById<View>(R.id.goldenEmpty).isVisible)
+            assertFalse(view.findViewById<View>(R.id.goldenHeader).isVisible)
+            assertEquals(0, view.findViewById<View>(R.id.recyclerView).paddingTop)
+        } finally {
+            Settings.DESIGN.putValue("golden")
+        }
     }
 
     @Test

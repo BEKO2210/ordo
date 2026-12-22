@@ -8,9 +8,6 @@ package me.zhanghai.android.files.design
 import android.graphics.Color
 import androidx.core.graphics.ColorUtils
 import me.zhanghai.android.files.file.FolderColor
-import me.zhanghai.android.files.file.MimeTypeIcon
-import me.zhanghai.android.files.home.HomeCategory
-import me.zhanghai.android.files.home.tileTone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,9 +27,9 @@ class KindTileTest {
 
     private fun assertWhiteOnEveryKind() {
         val context = RuntimeEnvironment.getApplication()
-        val tones = MimeTypeIcon.entries.associate { it.name to it.tone(context) } +
-            HomeCategory.entries.associate { "home ${it.name}" to tileTone(context, it.colorRes) }
-        for ((name, tone) in tones) {
+        for (kind in Kind.entries) {
+            val name = kind.name
+            val tone = kind.tone(context, world = null)
             assertEquals(name, Color.WHITE, onTile(tone.at(0.5f)))
             // The name on a home tile stands just below its middle.
             val contrast = ColorUtils.calculateContrast(Color.WHITE, tone.at(0.55f))

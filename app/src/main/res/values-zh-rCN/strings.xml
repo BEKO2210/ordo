@@ -282,6 +282,16 @@
     <string name="file_list_paste_copy_title_format">复制 %1$,d</string>
     <string name="file_list_paste_extract_title_format">提取 %1$,d</string>
     <string name="file_list_paste_action_extract_here">提取到此处</string>
+    <string name="colour_world_title">色彩世界</string>
+    <string name="colour_world_ordo">Ordo 配色</string>
+    <string name="colour_world_number">%1$s 号</string>
+    <string name="colour_world_text">共 1,000,000 种，每一种上的文字都清晰易读。</string>
+    <string name="colour_world_shuffle">随机</string>
+    <string name="colour_world_back">返回上一个</string>
+    <string name="colour_world_apply">使用</string>
+    <string name="colour_world_enter">输入编号</string>
+    <string name="colour_world_enter_hint">1 到 1,000,000，与 Combo Studio 相同</string>
+    <string name="colour_world_number_description">色彩世界 %1$s，点按可输入编号</string>
     <string name="file_list_view_title">视图</string>
     <string name="file_list_sort_title">排序方式</string>
     <string name="file_list_empty_title">这里还有空间</string>

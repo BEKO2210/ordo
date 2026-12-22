@@ -18,6 +18,11 @@
         android:entryValues="@array/pref_entry_values_design"
         app:useSimpleSummaryProvider="true" />
 
+    <me.zhanghai.android.files.settings.ColourWorldPreference
+        android:key="@string/pref_key_colour_world"
+        android:icon="@drawable/design_world_icon_24dp"
+        android:title="@string/colour_world_title" />
+
     <SwitchPreferenceCompat
         android:key="@string/pref_key_wallpaper_colors"
         android:icon="@drawable/settings_wallpaper_icon_white_24dp"

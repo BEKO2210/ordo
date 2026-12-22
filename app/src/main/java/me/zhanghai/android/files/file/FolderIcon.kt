@@ -10,7 +10,7 @@ import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.KindTileDrawable
 import me.zhanghai.android.files.design.KindTone
-import me.zhanghai.android.files.design.tone
+import me.zhanghai.android.files.design.kind
 import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.getColorByAttr
@@ -64,7 +64,7 @@ private class FolderIconBinding(private val view: ImageView) : View.OnAttachStat
                     tint?.defaultColor ?: view.context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
                 )
             } else {
-                tile.tone(view.context)
+                tile.kind.tone(view.context)
             }
             view.imageTintList = null
             view.setImageDrawable(KindTileDrawable(tone, AppCompatResources.getDrawable(view.context, tile.resourceId)))

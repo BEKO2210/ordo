@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.home
 
-import android.content.Context
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -19,9 +19,7 @@ import androidx.core.widget.TextViewCompat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.StackedBarView
 import me.zhanghai.android.files.databinding.HomeFragmentBinding
-import me.zhanghai.android.files.design.KindTone
-import me.zhanghai.android.files.design.tone
-import me.zhanghai.android.files.file.MimeTypeIcon
+import me.zhanghai.android.files.design.Kind
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.util.getColorByAttr
 
@@ -49,6 +47,10 @@ class GoldenHome(
             card.updateLayoutParams<ViewGroup.MarginLayoutParams> { setMargins(margin, margin, margin, margin) }
             card.radius = resources.getDimension(R.dimen.phi_radius_l)
         }
+        val accent = binding.root.context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+        binding.vaultIcon.setTintedCircleIconColor(R.drawable.lock_icon_white_24dp, accent)
+        binding.cloudIcon.setTintedCircleIconColor(R.drawable.cloud_icon_white_24dp, accent)
+        binding.assistantButton.imageTintList = ColorStateList.valueOf(accent)
         binding.storageTitle.isVisible = false
         binding.storageList.isVisible = false
         storages.isVisible = true
@@ -85,7 +87,7 @@ class GoldenHome(
         bar.setParts(
             parts?.map { (category, size) ->
                 val color = if (category != null) {
-                    tileTone(context, category.colorRes).at(0.35f)
+                    kindOf(category.colorRes).tone(context).at(0.35f)
                 } else {
                     context.getColorByAttr(com.google.android.material.R.attr.colorOutline)
                 }
@@ -109,15 +111,15 @@ internal fun storageParts(used: Long, categories: List<CategorySummary>): List<P
     return kinds.map { it.category to it.size } + (null to rest)
 }
 
-/** The tones white text is readable on, for the pale tint the classic tile uses. */
-internal fun tileTone(context: Context, @ColorRes classic: Int): KindTone = when (classic) {
-    R.color.home_images -> MimeTypeIcon.IMAGE.tone(context)
-    R.color.home_videos -> MimeTypeIcon.VIDEO.tone(context)
-    R.color.home_audio -> MimeTypeIcon.AUDIO.tone(context)
-    R.color.home_documents -> MimeTypeIcon.DOCUMENT.tone(context)
-    R.color.home_downloads -> KindTone.of(context, R.color.tile_download_light, R.color.tile_download)
-    R.color.home_apks -> MimeTypeIcon.APK.tone(context)
-    R.color.home_archives -> MimeTypeIcon.ARCHIVE.tone(context)
-    R.color.home_apps -> KindTone.of(context, R.color.tile_tools_light, R.color.tile_tools)
-    else -> MimeTypeIcon.GENERIC.tone(context)
+/** The kind behind the pale tint the classic tile uses. */
+internal fun kindOf(@ColorRes classic: Int): Kind = when (classic) {
+    R.color.home_images -> Kind.IMAGE
+    R.color.home_videos -> Kind.VIDEO
+    R.color.home_audio -> Kind.AUDIO
+    R.color.home_documents -> Kind.DOCUMENT
+    R.color.home_downloads -> Kind.DOWNLOAD
+    R.color.home_apks -> Kind.APP
+    R.color.home_archives -> Kind.ARCHIVE
+    R.color.home_apps -> Kind.TOOLS
+    else -> Kind.OTHER
 }

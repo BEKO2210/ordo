@@ -340,7 +340,6 @@ object Settings {
     val IMAGE_EXPORT_STRIP_METADATA: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_image_export_strip_metadata, R.bool.pref_default_value_true)
 
-    /** top or bottom: where the home screen's search bar sits. */
     /** "golden" (since 1.3.0) or "classic", the look before it; see [isNewDesign]. */
     val DESIGN: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_design, R.string.pref_default_value_design)
@@ -348,6 +347,11 @@ object Settings {
     val isNewDesign: Boolean
         get() = DESIGN.valueCompat != "classic"
 
+    /** The number of a pair in ComboCatalogue that colours the new design, 0 for Ordo's own colours; see ColourWorld. */
+    val COLOUR_WORLD: SettingLiveData<Int> =
+        IntegerSettingLiveData(R.string.pref_key_colour_world, R.integer.pref_default_value_colour_world)
+
+    /** top or bottom: where the home screen's search bar sits. */
     val HOME_HEADER_POSITION: SettingLiveData<String> =
         StringSettingLiveData(
             R.string.pref_key_home_header_position, R.string.pref_default_value_home_header_position
