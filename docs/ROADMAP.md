@@ -240,6 +240,7 @@ Issues:
 
 ## Änderungen seit v1\.2\.0
 
+- [\#479 release: Ordo 1\.2\.1](https://github.com/BEKO2210/ordo/pull/479)
 - [\#310 test\(e2e\): real\-file corpus suite and full video/audio format matrices](https://github.com/BEKO2210/ordo/pull/310)
 - [\#313 test\(e2e\): flows 10 and 15 on the Pixel chooser and narrow tab rows](https://github.com/BEKO2210/ordo/pull/313)
 - [\#476 feat\(terminal\): Termux support with chooser and default \(\#472\)](https://github.com/BEKO2210/ordo/pull/476)
