@@ -1383,6 +1383,7 @@
     <string name="file_job_space_try">Try anyway</string>
     <string name="file_job_interrupted_title_format">Copying to “%1$s” was interrupted</string>
     <string name="file_job_interrupted_message">Some files are missing there. Keep the originals and start again.</string>
+    <string name="file_job_reason_root">This folder belongs to Android itself. It can only be opened on a device with root access.</string>
     <string name="file_job_reason_in_use">Another app is still writing to this file. Wait until it is done, then try again.</string>
     <string name="file_job_reason_name">This name isn’t allowed there. Rename the file, then try again.</string>
     <string name="file_job_reason_full">The storage is full. Free up some space, then try again.</string>
@@ -1390,7 +1391,7 @@
     <string name="file_job_reason_drive">The drive doesn’t respond. Check that it is still plugged in, then try again.</string>
     <string name="file_job_reason_read_only">Nothing can be saved here, this place is read-only. Choose another one.</string>
     <string name="file_job_reason_access">Access isn’t allowed here. Choose another place, or check the permissions of the app or the server.</string>
-    <string name="file_job_reason_gone">The file is no longer there. It was moved or deleted meanwhile.</string>
+    <string name="file_job_reason_gone">This is no longer there. The file or folder was moved or deleted meanwhile.</string>
     <string name="file_job_reason_connection">The connection was lost. Check the Wi-Fi and the server, then try again.</string>
     <plurals name="file_job_done_copied_format">
         <item quantity="one">%1$,d file copied.</item>

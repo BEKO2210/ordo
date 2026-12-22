@@ -329,7 +329,8 @@ class FileListFragmentTest {
 
         val errorText = fragment.requireView().findViewById<TextView>(R.id.errorText)
         assertTrue(errorText.isVisible)
-        assertTrue(errorText.text.toString(), errorText.text.contains("NoSuchFileException"))
+        // In words, not as the name of an exception.
+        assertEquals(string(R.string.file_job_reason_gone), errorText.text.toString())
         assertEquals(string(R.string.error), subtitle())
         assertFalse(fragment.requireView().findViewById<View>(R.id.emptyView).isVisible)
         assertEquals(nio(missing), viewModel.currentPath)
@@ -362,7 +363,7 @@ class FileListFragmentTest {
 
             val errorText = fragment.requireView().findViewById<TextView>(R.id.errorText)
             assertTrue(errorText.isVisible)
-            assertTrue(errorText.text.toString(), errorText.text.contains("AccessDeniedException"))
+            assertEquals(string(R.string.file_job_reason_access), errorText.text.toString())
         } finally {
             locked.setReadable(true, false)
             locked.setExecutable(true, false)
@@ -826,13 +827,15 @@ class FileListFragmentTest {
     }
 
     @Test
-    fun shareOfTheCurrentFolderFromTheMenu() {
+    fun theMenuOffersNothingThatCannotWork() {
         launch()
 
-        option(R.id.action_share)
-
-        val send = startedActivity().target()
-        assertEquals(Intent.ACTION_SEND, send.action)
+        val menu = fragment.requireView().findViewById<Toolbar>(R.id.toolbar).menu
+        // A folder shared as "1 file" was of no use to any app.
+        assertTrue(menu.findItem(R.id.action_share) == null)
+        // No terminal app is installed here.
+        fragment.onPrepareOptionsMenu(menu)
+        assertFalse(menu.findItem(R.id.action_open_in_terminal).isVisible)
     }
 
     // Sort and view

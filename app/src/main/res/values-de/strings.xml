@@ -1244,6 +1244,7 @@
     <string name="file_job_space_try">Trotzdem versuchen</string>
     <string name="file_job_interrupted_title_format">Kopieren nach „%1$s“ wurde unterbrochen</string>
     <string name="file_job_interrupted_message">Dort fehlen noch Dateien. Behalte die Originale und starte es noch einmal.</string>
+    <string name="file_job_reason_root">Dieser Ordner gehört zu Android selbst. Er lässt sich nur auf einem Gerät mit Root-Zugriff öffnen.</string>
     <string name="file_job_reason_in_use">Eine andere App schreibt noch in diese Datei. Warte, bis sie fertig ist, und versuche es dann erneut.</string>
     <string name="file_job_reason_name">Dieser Name ist dort nicht erlaubt. Benenne die Datei um und versuche es dann erneut.</string>
     <string name="file_job_reason_full">Der Speicher ist voll. Schaffe etwas Platz und versuche es dann erneut.</string>
@@ -1251,7 +1252,7 @@
     <string name="file_job_reason_drive">Das Laufwerk antwortet nicht. Prüfe, ob es noch eingesteckt ist, und versuche es dann erneut.</string>
     <string name="file_job_reason_read_only">Hier lässt sich nichts speichern, der Ort ist schreibgeschützt. Wähle einen anderen.</string>
     <string name="file_job_reason_access">Der Zugriff ist hier nicht erlaubt. Wähle einen anderen Ort oder prüfe die Rechte der App oder des Servers.</string>
-    <string name="file_job_reason_gone">Die Datei ist nicht mehr da. Sie wurde inzwischen verschoben oder gelöscht.</string>
+    <string name="file_job_reason_gone">Das ist nicht mehr da. Die Datei oder der Ordner wurde inzwischen verschoben oder gelöscht.</string>
     <string name="file_job_reason_connection">Die Verbindung ist abgebrochen. Prüfe WLAN und Server und versuche es dann erneut.</string>
     <plurals name="file_job_done_copied_format">
         <item quantity="one">%1$,d Datei kopiert.</item>

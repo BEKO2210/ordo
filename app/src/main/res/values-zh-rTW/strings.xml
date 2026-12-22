@@ -1162,6 +1162,7 @@
     <string name="file_job_space_try">仍要嘗試</string>
     <string name="file_job_interrupted_title_format">複製到「%1$s」時中斷</string>
     <string name="file_job_interrupted_message">那裡還缺少一些檔案。請保留原始檔案並重新開始。</string>
+    <string name="file_job_reason_root">此資料夾屬於 Android 系統，只能在具有 root 權限的裝置上開啟。</string>
     <string name="file_job_reason_in_use">另一個應用程式仍在寫入此檔案。請等待完成後再試一次。</string>
     <string name="file_job_reason_name">該位置不允許使用此名稱。請重新命名檔案後再試一次。</string>
     <string name="file_job_reason_full">儲存空間已滿。請釋出一些空間後再試一次。</string>
@@ -1169,7 +1170,7 @@
     <string name="file_job_reason_drive">磁碟機沒有回應。請檢查其是否仍已插入，然後再試一次。</string>
     <string name="file_job_reason_read_only">此位置為唯讀，無法儲存。請選擇其他位置。</string>
     <string name="file_job_reason_access">此處不允許存取。請選擇其他位置，或檢查應用程式或伺服器的權限。</string>
-    <string name="file_job_reason_gone">檔案已不存在，可能已被移動或刪除。</string>
+    <string name="file_job_reason_gone">已不存在。該檔案或資料夾已被移動或刪除。</string>
     <string name="file_job_reason_connection">連線已中斷。請檢查 Wi-Fi 和伺服器，然後再試一次。</string>
     <plurals name="file_job_done_copied_format">
         <item quantity="other">已複製 %1$,d 個檔案。</item>

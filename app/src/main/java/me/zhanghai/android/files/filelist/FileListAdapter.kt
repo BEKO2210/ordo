@@ -535,6 +535,9 @@ class FileListAdapter(
         menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
         menu.findItem(R.id.action_archive).isVisible = !isArchivePath
         menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
+        // A folder is no file to hand to another app: "Open with" offered to edit it, "Share" sent it as one file.
+        menu.findItem(R.id.action_open_with).isVisible = !isDirectory
+        menu.findItem(R.id.action_share).isVisible = !isDirectory
     }
 
     // Formatting a date is one of the slower steps of binding a row (measured: about 0.2 ms of 1.2). Its text only

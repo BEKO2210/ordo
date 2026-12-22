@@ -21,6 +21,7 @@ import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.ReadOnlyFileSystemException
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
+import me.zhanghai.android.files.provider.remote.RemoteFileSystemException
 
 /** What went wrong and what helps, in words for everybody. An error without such words keeps its technical text. */
 internal fun Throwable.toUserMessage(context: Context): String =
@@ -32,6 +33,7 @@ internal fun Throwable.userMessageRes(): Int? {
     val errno = causes.firstNotNullOfOrNull { (it as? SyscallException)?.errno ?: (it as? ErrnoException)?.errno }
     return when {
         causes.any { it is FileInUseException } -> R.string.file_job_reason_in_use
+        causes.any { it is RemoteFileSystemException } -> R.string.file_job_reason_root
         causes.any { it is InvalidFileNameException } -> R.string.file_job_reason_name
         // Java streams only carry the system's text.
         errno == OsConstants.ENOSPC || errno == OsConstants.EDQUOT
