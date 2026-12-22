@@ -677,6 +677,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             "unknown_folder" -> getString(R.string.ai_net_ask_unknown_folder, arg)
             "uncovered" -> getString(R.string.ai_net_ask_uncovered, arg)
             "no_reading" -> getString(R.string.ai_net_ask_no_reading, arg)
+            "exception" -> getString(R.string.ai_net_ask_exception)
             "vague_time" -> getString(R.string.ai_net_ask_vague_time, arg)
             "vague_size" -> getString(R.string.ai_net_ask_vague_size, arg)
             else -> getString(R.string.ai_net_ask_model)

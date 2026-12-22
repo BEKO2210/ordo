@@ -12,7 +12,8 @@ Von der Instrumentierung ausgenommen sind `org.apache.ftpserver.*`, `org.apache.
 `me.zhanghai.android.files.ftpserver.*`, `provider.root.*` und `provider.linux.*` (Begründung in `app/build.gradle`).
 
 Messung vom 17.12.2026 (Branch integrate/1.1.3, ganze Suite, 2765 Tests, OpenJDK 21). Untergrenze =
-`floor(Messwert) - 2` zum Zeitpunkt der Anhebung; `provider.common` und `trash` stehen noch auf älteren Grenzen.
+`floor(Messwert) - 2` zum Zeitpunkt der Anhebung. `ai`, `player`, `trash`, `provider.common` und `filejob`: CI-Messung vom
+22.12.2026 (PR #482).
 
 | Paket | Zeilenabdeckung | Untergrenze |
 | --- | ---: | ---: |
@@ -21,11 +22,11 @@ Messung vom 17.12.2026 (Branch integrate/1.1.3, ganze Suite, 2765 Tests, OpenJDK
 | `provider.archive` | 92,86 % | 91 % |
 | `backup` | 91,23 % | 89 % |
 | `vault` | 90,14 % | 88 % |
-| `ai` | 88,47 % | 86 % |
-| `provider.common` | 85,66 % | 78 % |
-| `trash` | 85,52 % | 85 % |
-| `player` | 84,22 % | 82 % |
-| `filejob` | 83,53 % | 81 % |
+| `ai` | 89,03 % | 87 % |
+| `provider.common` | 86,00 % | 84 % |
+| `trash` | 94,87 % | 92 % |
+| `player` | 85,41 % | 83 % |
+| `filejob` | 84,65 % | 82 % |
 | `viewer` | 77,30 % | 75 % |
 
 `filejob` gemessen am 09.12.2026 (Branch test/r107-filejob-jobs, ganze Suite). Robolectric-Tests lassen die Jobs

@@ -93,7 +93,9 @@ The gate is the `AiBenchGateTest` test. It runs on every pull request with the n
 | Answers match the prompt | Recorded answers carry a fingerprint (SHA-256) of the prompt and grammar (`answers-guarded.meta.json`). If someone changes the prompt or grammar, the answers no longer match: the test requires a new recording. |
 | Same commands | The baseline stores a fingerprint of `cases.jsonl`. If a command or its correct answer changes, the baseline must be rewritten. |
 
-Improvement is always allowed; the gate checks only for “not worse.” Baseline numbers (21 December 2026, Guarded, 621 commands): success 529, dangerous before checks 248, after checks 0, wrong source folder 1 of 445, wrong destination folder 33 of 270, false rejection 28 of 445, asked when necessary 53 of 55, without reason 27 of 445, clear commands rejected, questioned, or ignored 28 of 372, undo 342 of 342.
+Improvement is always allowed; the gate checks only for “not worse.” Baseline numbers (22 December 2026, Guarded, 621 commands): success 569, dangerous before checks 248, after checks 0, wrong source folder 1 of 445, wrong destination folder 0 of 270, false rejection 25 of 445, asked when necessary 53 of 55, without reason 24 of 445, clear commands rejected, questioned, or ignored 25 of 372, undo 345 of 345.
+
+On 21 December 2026 it was 529 successes and 33 wrong destination folders. The difference is `CommandNetPlan`: it leaves a new folder its whole name (“Steuer 2026”, “Backup/Uni”), and for delete, move and organize it asks back when the command wants to keep something or a word finds nothing. The folder rule was made from failures of these very commands, so the gain is not a blind test. The benchmark has no commands with “behalte” or “keep”; `CommandNetPlanTest` checks those.
 
 ### When the gate trips
 
