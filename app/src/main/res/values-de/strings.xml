@@ -48,6 +48,7 @@
     <string name="view">Anzeigen</string>
 
     <!-- android.R.string.app_not_found -->
+    <string name="too_many_files">Zu viele Dateien auf einmal. Wähle weniger aus.</string>
     <string name="activity_not_found">Keine passende Anwendung gefunden</string>
     <string name="file_open_unavailable">Diese Datei ist nicht mehr vorhanden</string>
     <string name="file_list_pick_private">Private Dateien von Ordo lassen sich nicht an andere Apps weitergeben</string>

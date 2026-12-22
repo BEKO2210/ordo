@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.os.TransactionTooLargeException
 import android.view.animation.Animation
 import android.view.animation.Interpolator
 import android.widget.Toast
@@ -180,6 +181,10 @@ fun Fragment.startActivitySafe(intent: Intent, options: Bundle? = null) {
         // A content URI we can no longer grant (the file was deleted or trashed) must not crash.
         e.printStackTrace()
         showToast(R.string.file_open_unavailable)
+    } catch (e: RuntimeException) {
+        // More than Android passes between apps, such as thousands of files to share.
+        if (e.cause !is TransactionTooLargeException) throw e
+        showToast(R.string.too_many_files)
     }
 }
 
@@ -192,5 +197,9 @@ fun Fragment.startActivityForResultSafe(intent: Intent, requestCode: Int, option
         // A content URI we can no longer grant (the file was deleted or trashed) must not crash.
         e.printStackTrace()
         showToast(R.string.file_open_unavailable)
+    } catch (e: RuntimeException) {
+        // More than Android passes between apps, such as thousands of files to share.
+        if (e.cause !is TransactionTooLargeException) throw e
+        showToast(R.string.too_many_files)
     }
 }

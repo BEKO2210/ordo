@@ -130,4 +130,65 @@ class ListDifferTest {
         assertTrue(updates.events.any { it.startsWith("rem:") || it.startsWith("ins:") || it.startsWith("chg:") })
         assertEquals(listOf(null, "y", null), differ.list)
     }
+
+    /** Applies the updates to a copy of the old list, as a RecyclerView does with its rows. */
+    private class Replay(val rows: MutableList<Row?>) : ListUpdateCallback {
+        var updates = 0
+        override fun onInserted(position: Int, count: Int) {
+            ++updates
+            rows.addAll(position, List(count) { null })
+        }
+        override fun onRemoved(position: Int, count: Int) {
+            ++updates
+            rows.subList(position, position + count).clear()
+        }
+        override fun onMoved(fromPosition: Int, toPosition: Int) = rows.add(toPosition, rows.removeAt(fromPosition))
+        override fun onChanged(position: Int, count: Int, payload: Any?) {
+            ++updates
+            for (index in position until position + count) rows[index] = null
+        }
+    }
+
+    // Rows left alone must be the right ones; new and changed ones are bound again.
+    private fun assertUpdates(oldList: List<Row>, newList: List<Row>) {
+        val replay = Replay(oldList.toMutableList())
+        val differ = ListDiffer(replay, rowCallback)
+        differ.list = oldList
+        replay.rows.apply { clear(); addAll(oldList) }
+        differ.list = newList
+        assertEquals(newList.size, replay.rows.size)
+        replay.rows.forEachIndexed { index, row -> if (row != null) assertEquals(newList[index], row) }
+        assertTrue(replay.rows.count { it != null } > 0)
+    }
+
+    @Test
+    fun largeListsAreUpdatedInOneWalk() {
+        val all = (0 until 3_000).map { Row(it, "row $it") }
+        val some = all.filter { it.id % 3 != 0 && it.id !in 100..400 }
+        assertUpdates(all, some)
+        assertUpdates(some, all)
+        assertUpdates(all, some.map { if (it.id % 7 == 0) it.copy(label = "changed") else it })
+        assertUpdates(some.map { if (it.id % 7 == 0) it.copy(label = "changed") else it }, all)
+        // Something came while something went: the general way.
+        assertUpdates(all, listOf(Row(-1, "new")) + some)
+    }
+
+    /** Half of 20,000 files deleted, every second one: seconds on the main thread before. */
+    @Test(timeout = 5_000)
+    fun deletingThousandsOfScatteredFilesIsFast() {
+        val all = (0 until 20_000).map { Row(it, "row $it") }
+        var compared = 0
+        val counting = ListDiffer(object : ListUpdateCallback {
+            override fun onInserted(position: Int, count: Int) = Unit
+            override fun onRemoved(position: Int, count: Int) = Unit
+            override fun onMoved(fromPosition: Int, toPosition: Int) = Unit
+            override fun onChanged(position: Int, count: Int, payload: Any?) = Unit
+        }, object : DiffUtil.ItemCallback<Row>() {
+            override fun areItemsTheSame(oldItem: Row, newItem: Row): Boolean = (oldItem.id == newItem.id).also { ++compared }
+            override fun areContentsTheSame(oldItem: Row, newItem: Row): Boolean = oldItem == newItem
+        })
+        counting.list = all
+        counting.list = all.filter { it.id % 2 == 0 }
+        assertTrue("$compared comparisons", compared <= 20_000)
+    }
 }

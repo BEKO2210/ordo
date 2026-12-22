@@ -17,6 +17,7 @@ import android.net.Uri
 import android.os.Build
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.os.TransactionTooLargeException
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
@@ -131,6 +132,7 @@ import me.zhanghai.android.files.terminal.TermuxProblem
 import me.zhanghai.android.files.terminal.terminalOpenDecision
 import me.zhanghai.android.files.terminal.termuxProblem
 import me.zhanghai.android.files.ui.AppBarLayoutExpandHackListener
+import me.zhanghai.android.files.util.ProcessMemory
 import me.zhanghai.android.files.util.dpToDimensionPixelOffset
 import me.zhanghai.android.files.ui.CoordinatorAppBarLayout
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
@@ -315,6 +317,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             pendingTransfer = savedInstanceState.getBoolean(STATE_TRANSFER_COPY) to
                 uris.map { Paths.get(URI.create(it)) }
         }
+        savedInstanceState?.getString(STATE_TRANSFER_TOKEN)?.let { token ->
+            @Suppress("UNCHECKED_CAST")
+            pendingTransfer = ProcessMemory.get(token) as Pair<Boolean, List<Path>>?
+        }
         // A rotation must not scroll back to and reselect the file the user already moved on from.
         focusHandled = savedInstanceState?.getBoolean(STATE_FOCUS_HANDLED) ?: false
     }
@@ -331,7 +337,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             viewModel.searchState.takeIf { it.isSearching }
                 ?.let { outState.putString(STATE_SEARCH_QUERY, it.query) }
         }
-        pendingTransfer?.let { (copy, paths) ->
+        pendingTransfer?.let { transfer ->
+            val (copy, paths) = transfer
+            if (paths.size > ProcessMemory.MAX_PARCELED_FILES) {
+                outState.putString(STATE_TRANSFER_TOKEN, ProcessMemory.put(transfer))
+                return@let
+            }
             outState.putBoolean(STATE_TRANSFER_COPY, copy)
             outState.putStringArrayList(STATE_TRANSFER_PATHS, ArrayList(paths.map { it.toUri().toString() }))
         }
@@ -1538,7 +1549,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         requireActivity().run {
             setResult(Activity.RESULT_OK, intent)
-            finish()
+            try {
+                finish()
+            } catch (e: RuntimeException) {
+                // The other app gets the list through Android, which passes only so much.
+                if (e.cause !is TransactionTooLargeException) throw e
+                setResult(Activity.RESULT_CANCELED)
+                showToast(R.string.too_many_files)
+            }
         }
     }
 
@@ -2598,6 +2616,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         private const val STATE_SEARCH_QUERY = "search_query"
         private const val STATE_FOCUS_HANDLED = "focus_handled"
         private const val STATE_TRANSFER_PATHS = "transfer_paths"
+        private const val STATE_TRANSFER_TOKEN = "transfer_token"
         private val SELECTION_BAR_ACTIONS = listOf(
             R.id.selectionMoveButton to R.id.action_cut,
             R.id.selectionCopyButton to R.id.action_copy,

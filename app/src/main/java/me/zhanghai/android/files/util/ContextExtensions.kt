@@ -16,6 +16,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.os.TransactionTooLargeException
 import android.os.Looper
 import android.os.StrictMode
 import android.util.TypedValue
@@ -269,6 +270,10 @@ fun Context.startActivitySafe(intent: Intent, options: Bundle? = null) {
         // A content URI we can no longer grant (the file was deleted or trashed) must not crash.
         e.printStackTrace()
         showToast(R.string.file_open_unavailable)
+    } catch (e: RuntimeException) {
+        // More than Android passes between apps, such as thousands of files to share.
+        if (e.cause !is TransactionTooLargeException) throw e
+        showToast(R.string.too_many_files)
     }
 }
 

@@ -41,6 +41,15 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
     override val listener: Listener
         get() = super.listener as Listener
 
+    override fun onStart() {
+        super.onStart()
+
+        // The files were too many to survive the end of the process.
+        if (args.files.isEmpty()) {
+            dismiss()
+        }
+    }
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState)
 

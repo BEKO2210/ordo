@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.DialogInterface
 import android.os.Looper
+import android.os.Parcel
 import android.os.Parcelable
 import android.view.View
 import android.widget.TextView
@@ -25,6 +26,7 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.util.ProcessMemory
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -107,6 +109,28 @@ class ConfirmDeleteFilesDialogFragmentTest {
         dirDialog.click(DialogInterface.BUTTON_POSITIVE)
         assertEquals(true, Host.last!!.second)
         assertEquals(listOf("Album"), Host.last!!.first.map { it.name })
+    }
+
+    /** Android ends the app when a saved state passes about 1 MB; thousands of files are more than that. */
+    @Test
+    fun aLargeSelectionStaysInTheProcessWhenItIsSaved() {
+        fun restored(files: FileItemSet): Pair<Int, FileItemSet> {
+            val parcel = Parcel.obtain()
+            files.writeToParcel(parcel, 0)
+            val size = parcel.dataSize()
+            parcel.setDataPosition(0)
+            return size to FileItemSet(parcel).also { parcel.recycle() }
+        }
+        val large = fileItemSetOf(*Array(3_000) { fileItem("/tmp/file $it.txt") })
+        val (size, copy) = restored(large)
+        assertTrue("$size bytes", size < 1_000)
+        assertEquals(large.map { it.path }, copy.map { it.path })
+        // The process has been ended since: nothing is there, and nothing must be deleted by accident.
+        repeat(20) { ProcessMemory.put(Any()) }
+        val parcel = Parcel.obtain().apply { writeString("a token of another process") }
+        parcel.setDataPosition(0)
+        assertTrue(FileItemSet(parcel).isEmpty())
+        parcel.recycle()
     }
 
     @Test
