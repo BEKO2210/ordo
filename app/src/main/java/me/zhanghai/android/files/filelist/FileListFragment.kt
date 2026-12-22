@@ -42,6 +42,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.menu.MenuBuilder
+import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.pm.ShortcutInfoCompat
@@ -654,6 +655,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         miniBinding = null
         miniFastScroller = null
         goldenHeader = null
+        emptyHidesSpeedDial = false
     }
 
     // What plays now: the bar above the system bar, the selection bar and the speed dial's button, with room for it
@@ -1004,6 +1006,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private var goldenHeader: GoldenHeader? = null
+    private var emptyHidesSpeedDial = false
 
     private fun setUpNewDesign() {
         val view = requireView()
@@ -1015,7 +1018,25 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         goldenHeader = header
         binding.recyclerView.updatePadding(top = header.height)
-        view.findViewById<View>(R.id.goldenEmptyButton).setOnClickListener { binding.speedDialView.open() }
+        view.findViewById<View>(R.id.goldenEmpty).updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = header.height
+        }
+        // On a phone on its side the words and the button matter more than the picture; a short one gets a smaller one.
+        view.findViewById<View>(R.id.goldenEmptyImage).apply {
+            isVisible = resources.configuration.screenHeightDp >= 480
+            if (resources.configuration.screenHeightDp < 700) {
+                updateLayoutParams { height = resources.getDimensionPixelSize(R.dimen.phi_89) }
+            }
+        }
+        view.findViewById<View>(R.id.goldenEmptyButton).setOnClickListener { button ->
+            PopupMenu(button.context, button).apply {
+                inflate(R.menu.file_list_speed_dial)
+                setOnMenuItemClickListener {
+                    if (it.itemId == R.id.action_create_file) showCreateFileDialog() else showCreateDirectoryDialog()
+                    true
+                }
+            }.show()
+        }
     }
 
     /** The new design names the open folder instead of saying "Files". */
@@ -1029,7 +1050,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     /** What to do next, where something can be created; a search or a category without a result only says so. */
     private fun updateGoldenEmpty(visible: Boolean) {
         val view = view ?: return
-        val canCreate = binding.speedDialView.isVisible && !viewModel.searchState.isSearching
+        val canCreate = !isVirtualList && !viewModel.searchState.isSearching
+        // The button in the middle says what the round one does; both would overlap on a small phone.
+        if (visible && canCreate) {
+            binding.speedDialView.isVisible = false
+            emptyHidesSpeedDial = true
+        } else if (emptyHidesSpeedDial) {
+            binding.speedDialView.isVisible = !isVirtualList
+            emptyHidesSpeedDial = false
+        }
         view.findViewById<TextView>(R.id.goldenEmptyTitle)
             .setText(if (canCreate) R.string.file_list_empty_title else R.string.file_list_empty)
         view.findViewById<View>(R.id.goldenEmptyText).isVisible = canCreate
@@ -1703,7 +1732,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 .setInterpolator(DecelerateInterpolator()).start()
         }
         selectionBar.isVisible = menu != null
-        binding.speedDialView.isVisible = menu == null && !isVirtualList
+        binding.speedDialView.isVisible = menu == null && !isVirtualList && !emptyHidesSpeedDial
         updateMiniPlacement()
         if (menu == null) {
             return

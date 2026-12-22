@@ -32,8 +32,10 @@ import coil.dispose
 import coil.load
 import me.zhanghai.android.files.databinding.HomeGoldenTileBinding
 import me.zhanghai.android.files.design.KindTileDrawable
+import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.MimeTypeIcon
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
@@ -125,6 +127,11 @@ class RecentFileAdapter(
                     dispose()
                     scaleType = ImageView.ScaleType.FIT_XY
                     bindFolderIcon(item.path, isDirectory, tile = tile)
+                    if (tile == MimeTypeIcon.AUDIO) {
+                        // Songs without a cover are told apart by the one painted from their title.
+                        val note = ContextCompat.getDrawable(context, R.drawable.audio_icon_white_24dp)
+                        setImageDrawable(TitleCoverDrawable(item.name, note))
+                    }
                     val picture = drawable
                     item.attributes?.let { attributes ->
                         load(item.path to attributes) {

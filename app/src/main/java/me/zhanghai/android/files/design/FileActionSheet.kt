@@ -13,6 +13,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
+import androidx.core.view.children
+import androidx.core.view.doOnLayout
 import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -44,6 +46,25 @@ object FileActionSheet {
         R.id.action_create_shortcut -> R.drawable.action_shortcut_icon_24dp
         R.id.action_folder_color -> R.drawable.palette_icon_white_24dp
         else -> R.drawable.information_icon_white_24dp
+    }
+
+    /** Side by side while every label fits on its line; on a narrow phone or with large text two by two. */
+    private fun wrapIfCut(primary: LinearLayout) {
+        val titles = primary.children.map { it.findViewById<TextView>(R.id.actionTitle) }.toList()
+        if (titles.size < 4 || titles.all { it.paint.measureText(it.text.toString()) <= it.width }) return
+        val buttons = primary.children.toList()
+        primary.post {
+            primary.removeAllViews()
+            primary.orientation = LinearLayout.VERTICAL
+            for (pair in buttons.chunked(2)) {
+                val row = LinearLayout(primary.context)
+                row.isBaselineAligned = false
+                row.dividerDrawable = primary.dividerDrawable
+                row.showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+                pair.forEach { row.addView(it) }
+                primary.addView(row)
+            }
+        }
     }
 
     /** [bindPreview] draws the file into the picture on top; [menu] says what is offered; [onAction] gets its id. */
@@ -82,6 +103,7 @@ object FileActionSheet {
         for (id in PRIMARY) {
             menu.findItem(id)?.takeIf { it.isVisible }?.let { add(primary, R.layout.file_action_sheet_primary, it) }
         }
+        primary.doOnLayout { wrapIfCut(primary) }
         menu.forEach { if (it.isVisible && it.itemId !in PRIMARY) add(list, R.layout.file_action_sheet_item, it) }
         primary.isVisible = primary.childCount > 0
         dialog.showSheet(context, view)

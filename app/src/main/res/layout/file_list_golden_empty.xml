@@ -9,10 +9,11 @@
     android:gravity="center_horizontal"
     android:orientation="vertical"
     android:paddingHorizontal="@dimen/phi_34"
-    android:paddingBottom="@dimen/phi_89"
+    android:paddingBottom="@dimen/phi_34"
     android:visibility="gone">
 
     <ImageView
+        android:id="@+id/goldenEmptyImage"
         android:layout_width="@dimen/phi_233"
         android:layout_height="@dimen/phi_144"
         android:layout_marginBottom="@dimen/phi_21"
