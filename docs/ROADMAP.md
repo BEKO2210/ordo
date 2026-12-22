@@ -241,6 +241,7 @@ Issues:
 
 ## Änderungen seit v1\.2\.2
 
+- [\#487 release: Ordo 1\.2\.3](https://github.com/BEKO2210/ordo/pull/487)
 - [\#481 docs: what's new in 1\.2\.2](https://github.com/BEKO2210/ordo/pull/481)
 
 ## Testabdeckung auf dem Weg zu 2.0
