@@ -1333,4 +1333,20 @@
     <string name="image_editor_state_off">Off</string>
     <string name="image_editor_local_pin">Local %1$d, %2$s</string>
     <string name="image_editor_local_pin_selected">Local %1$d, %2$s, selected</string>
+    <string name="settings_terminal_app_title">Terminal app</string>
+    <string name="terminal_app_ask">Ask every time</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="terminal_chooser_always_use">Always use this app</string>
+    <string name="terminal_chooser_open">Open</string>
+    <string name="termux_permission_title">Allow Termux commands</string>
+    <string name="termux_permission_message">Ordo needs permission to start a Termux session in this folder.</string>
+    <string name="termux_permission_settings_message">Allow Ordo to run Termux commands in app settings, then return here.</string>
+    <string name="termux_permission_required">Termux cannot be opened without permission to run commands.</string>
+    <string name="termux_allow_external_apps">Termux refused the command. Add allow-external-apps = true to ~/.termux/termux.properties.</string>
 </resources>

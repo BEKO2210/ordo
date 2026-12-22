@@ -1112,4 +1112,20 @@
     <plurals name="file_job_restore_renamed_count">
         <item quantity="other">已有同名文件，%1$d 个文件已以新名称恢复。</item>
     </plurals>
+    <string name="settings_terminal_app_title">终端应用</string>
+    <string name="terminal_app_ask">每次询问</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="terminal_chooser_always_use">始终使用此应用</string>
+    <string name="terminal_chooser_open">打开</string>
+    <string name="termux_permission_title">允许 Termux 命令</string>
+    <string name="termux_permission_message">Ordo 需要权限才能在此文件夹中启动 Termux 会话。</string>
+    <string name="termux_permission_settings_message">请在应用设置中允许 Ordo 运行 Termux 命令，然后返回此处。</string>
+    <string name="termux_permission_required">没有运行命令的权限，无法打开 Termux。</string>
+    <string name="termux_allow_external_apps">Termux 拒绝了该命令。请将 allow-external-apps = true 添加到 ~/.termux/termux.properties。</string>
 </resources>

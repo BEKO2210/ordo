@@ -29,6 +29,8 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.CheckBox
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContract
@@ -117,7 +119,11 @@ import me.zhanghai.android.files.player.audioQueue
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.terminal.Terminal
+import me.zhanghai.android.files.terminal.TerminalApp
+import me.zhanghai.android.files.terminal.TerminalOpenDecision
+import me.zhanghai.android.files.terminal.terminalOpenDecision
 import me.zhanghai.android.files.ui.AppBarLayoutExpandHackListener
+import me.zhanghai.android.files.util.dpToDimensionPixelOffset
 import me.zhanghai.android.files.ui.CoordinatorAppBarLayout
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
@@ -216,6 +222,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         RequestPermissionInSettingsContract(android.Manifest.permission.POST_NOTIFICATIONS),
         this::onRequestNotificationPermissionInSettingsResult
     )
+    private val requestTermuxPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(), this::onRequestTermuxPermissionResult
+    )
+    private val requestTermuxPermissionInSettingsLauncher = registerForActivityResult(
+        RequestPermissionInSettingsContract(Terminal.TERMUX_PERMISSION),
+        this::onRequestTermuxPermissionInSettingsResult
+    )
 
     private val args by args<Args>()
     private val argsPath by lazy { args.intent.extraPath }
@@ -269,6 +282,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private lateinit var layoutManager: GridLayoutManager
 
     private lateinit var adapter: FileListAdapter
+
+    private var pendingTermuxPath: String? = null
 
     private val debouncedSearchRunnable = DebouncedRunnable(Handler(Looper.getMainLooper()), 1000) {
         if (!isResumed || !viewModel.isSearchViewExpanded) {
@@ -1188,9 +1203,125 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun openInTerminal() {
         val path = currentPath
         if (path.isLinuxPath) {
-            Terminal.open(path.toFile().path, requireContext())
+            val filePath = path.toFile().path
+            when (val decision = terminalOpenDecision(
+                Settings.TERMINAL_APP.valueCompat, Terminal.installedApps(requireContext())
+            )) {
+                is TerminalOpenDecision.Open -> openInTerminal(decision.app, filePath)
+                is TerminalOpenDecision.Choose -> showTerminalChooser(decision.apps, filePath)
+                TerminalOpenDecision.FallbackToTermHere ->
+                    Terminal.openTermHere(filePath, requireContext())
+            }
         } else {
             // TODO
+        }
+    }
+
+    private fun showTerminalChooser(apps: List<TerminalApp>, path: String) {
+        var selectedIndex = 0
+        val alwaysUse = CheckBox(requireContext()).apply {
+            setText(R.string.terminal_chooser_always_use)
+        }
+        val alwaysUseFrame = FrameLayout(requireContext()).apply {
+            val side = requireContext().dpToDimensionPixelOffset(20)
+            setPaddingRelative(side, 0, side, 0)
+            addView(alwaysUse)
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.file_list_action_open_in_terminal)
+            .setSingleChoiceItems(apps.map(::terminalAppName).toTypedArray(), selectedIndex) {
+                    _, which ->
+                selectedIndex = which
+            }
+            .setView(alwaysUseFrame)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.terminal_chooser_open) { _, _ ->
+                val app = apps[selectedIndex]
+                if (alwaysUse.isChecked) {
+                    Settings.TERMINAL_APP.putValue(app)
+                }
+                openInTerminal(app, path)
+            }
+            .show()
+    }
+
+    private fun terminalAppName(app: TerminalApp): String = getString(
+        when (app) {
+            TerminalApp.TERMUX -> R.string.terminal_app_termux
+            TerminalApp.TERM_HERE -> R.string.terminal_app_term_here
+            TerminalApp.ASK -> R.string.terminal_app_ask
+        }
+    )
+
+    private fun openInTerminal(app: TerminalApp, path: String) {
+        when (app) {
+            TerminalApp.TERMUX -> openInTermuxWithPermission(path)
+            TerminalApp.TERM_HERE -> Terminal.openTermHere(path, requireContext())
+            TerminalApp.ASK -> showTerminalChooser(Terminal.installedApps(requireContext()), path)
+        }
+    }
+
+    private fun openInTermuxWithPermission(path: String) {
+        pendingTermuxPath = path
+        when {
+            requireContext().checkSelfPermissionCompat(Terminal.TERMUX_PERMISSION) ==
+                PackageManager.PERMISSION_GRANTED -> openInTermuxNow()
+            shouldShowRequestPermissionRationale(Terminal.TERMUX_PERMISSION) ->
+                showTermuxPermissionRationale()
+            else -> requestTermuxPermissionLauncher.launch(Terminal.TERMUX_PERMISSION)
+        }
+    }
+
+    private fun onRequestTermuxPermissionResult(isGranted: Boolean) {
+        if (isGranted) {
+            openInTermuxNow()
+        } else if (shouldShowRequestPermissionRationale(Terminal.TERMUX_PERMISSION)) {
+            showTermuxPermissionRationale()
+        } else {
+            showTermuxPermissionInSettingsRationale()
+        }
+    }
+
+    private fun showTermuxPermissionRationale() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.termux_permission_title)
+            .setMessage(R.string.termux_permission_message)
+            .setNegativeButton(android.R.string.cancel) { _, _ -> pendingTermuxPath = null }
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                requestTermuxPermissionLauncher.launch(Terminal.TERMUX_PERMISSION)
+            }
+            .show()
+    }
+
+    private fun showTermuxPermissionInSettingsRationale() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.termux_permission_title)
+            .setMessage(R.string.termux_permission_settings_message)
+            .setNegativeButton(android.R.string.cancel) { _, _ -> pendingTermuxPath = null }
+            .setPositiveButton(R.string.open_settings) { _, _ ->
+                requestTermuxPermissionInSettingsLauncher.launch(Unit)
+            }
+            .show()
+    }
+
+    private fun onRequestTermuxPermissionInSettingsResult(isGranted: Boolean) {
+        if (isGranted) {
+            openInTermuxNow()
+        } else {
+            pendingTermuxPath = null
+            Snackbar.make(
+                binding.contentLayout, R.string.termux_permission_required, Snackbar.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun openInTermuxNow() {
+        val path = pendingTermuxPath ?: return
+        pendingTermuxPath = null
+        if (!Terminal.openTermux(path, requireContext())) {
+            Snackbar.make(
+                binding.contentLayout, R.string.termux_allow_external_apps, Snackbar.LENGTH_LONG
+            ).show()
         }
     }
 
