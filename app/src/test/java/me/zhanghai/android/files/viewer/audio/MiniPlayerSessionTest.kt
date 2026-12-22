@@ -169,7 +169,8 @@ class MiniPlayerSessionTest {
         miniPlayer(lookup = { song })
         waitFor("the bar") { views.miniTitle.text.toString() == "Morgenlicht" }
         assertEquals("Ensemble", views.miniArtist.text.toString())
-        assertEquals("Platte", shown.last()!!.album)
+        // What the cover is painted from: the title in the new design.
+        assertEquals("Morgenlicht", shown.last()!!.album)
     }
 
     @Test

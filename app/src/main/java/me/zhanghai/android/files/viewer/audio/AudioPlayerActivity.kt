@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.viewer.audio
 
+import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
@@ -837,6 +838,10 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     }
 
     private fun showPlaceholder() {
+        if (OrdoSettings.isNewDesign) {
+            showTitleCover()
+            return
+        }
         updateBackgroundWash()
         binding.artworkCard.setCardBackgroundColor(
             themeColor(
@@ -862,6 +867,21 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 )
             )
         }
+    }
+
+    /** The title's own cover, which colours the screen like a real one. */
+    private fun showTitleCover() {
+        val note = ContextCompat.getDrawable(this, R.drawable.audio_icon_white_24dp)
+        val cover = TitleCoverDrawable(binding.title.text?.toString(), note)
+        binding.artwork.apply {
+            dispose()
+            setPadding(0, 0, 0, 0)
+            scaleType = ImageView.ScaleType.FIT_XY
+            ImageViewCompat.setImageTintList(this, null)
+            setImageDrawable(cover)
+        }
+        // A copy of its own: drawing it small for the colours would change the bounds of the one on screen.
+        updateArtworkWash(TitleCoverDrawable(binding.title.text?.toString()))
     }
 
     /**

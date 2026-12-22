@@ -56,6 +56,7 @@ object CustomThemeHelper {
         val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
         activity.setThemeCompat(customThemeRes)
         applyOverlays(activity)
+        if (Settings.isNewDesign) activity.theme.applyStyle(R.style.ThemeOverlay_Ordo_NewDesign, true)
         if (!Motion.any) {
             val noMotionOverlay = if (Settings.MATERIAL_DESIGN_3.valueCompat) {
                 R.style.ThemeOverlay_Ordo_Material3_NoMotion

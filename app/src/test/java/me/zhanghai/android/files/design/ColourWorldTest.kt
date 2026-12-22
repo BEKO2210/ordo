@@ -37,7 +37,7 @@ class ColourWorldTest {
     fun noToneIsMud() = forEveryTone { name, tone ->
         for (color in listOf(tone.light, tone.deep)) {
             val (l, c, h) = Oklch.of(color).let { Triple(it.l, it.c, it.h) }
-            assertTrue("$name: olive or mustard, hue $h", h <= 62 || h >= 138)
+            assertTrue("$name: olive or mustard, hue $h", h <= 50 || h >= 138)
             assertTrue("$name: dull, chroma $c of ${Oklch.maxChroma(l, h)}", c >= Oklch.maxChroma(l, h) * 0.7)
         }
     }

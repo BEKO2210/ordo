@@ -31,4 +31,15 @@
         <item name="chipIconTint">?colorPrimary</item>
         <item name="ensureMinTouchTargetSize">true</item>
     </style>
+
+    <!-- Titles of screens and dialogs speak in Ordo's own voice (CustomThemeHelper, new design only). -->
+    <style name="TextAppearance.Ordo.Display.Title">
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="ThemeOverlay.Ordo.NewDesign" parent="">
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Ordo.Display.Title</item>
+        <item name="textAppearanceHeadline6">@style/TextAppearance.Ordo.Display.Title</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Ordo.Display.Title</item>
+    </style>
 </resources>

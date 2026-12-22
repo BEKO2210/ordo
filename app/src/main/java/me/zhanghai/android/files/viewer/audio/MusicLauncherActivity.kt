@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.viewer.audio
 
+import androidx.core.content.res.ResourcesCompat
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
 import android.Manifest
@@ -542,6 +543,11 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         val group = shownGroup
         val searching = searchItem.isActionViewExpanded
         val collapsing = binding.content.collapsingToolbar
+        if (Settings.isNewDesign) {
+            val display = ResourcesCompat.getFont(this, R.font.ordo_display)
+            collapsing.setExpandedTitleTypeface(display)
+            collapsing.setCollapsedTitleTypeface(display)
+        }
         // The count is a view of its own in the toolbar: a title drawn by the collapsing bar is not reliably shown
         // (or read by TalkBack) while the search field steps aside.
         val count = binding.content.selectionCount
@@ -1402,7 +1408,9 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                         art.collage.isVisible = false
                         art.cover.loadCover(
                             me.zhanghai.android.files.coil.SongCover(song.path, song.artUri, song.dateModifiedMs, song.sizeBytes),
-                            placeholder(song.album, R.drawable.audio_icon_white_24dp)
+                            placeholder(
+                                if (Settings.isNewDesign) song.title else song.album, R.drawable.audio_icon_white_24dp
+                            )
                         )
                         art.bars.isVisible = current
                         art.bars.color = Color.WHITE

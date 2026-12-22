@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.design
 
+import android.util.LruCache
 import kotlin.math.abs
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.custom.ComboCatalogue
@@ -64,17 +65,18 @@ class ColourWorld private constructor(val id: Int) {
         const val TEXT_AT = 0.55f
 
         private const val FIRST_HUE = 145.0
-        private const val LAST_HUE = 415.0
+        private const val LAST_HUE = 403.0
 
         /** Some that show the range; the first ones of the sheet. */
         val PICKS = listOf(5000, 888888, 555, 60000, 123456, 246810, 1989)
 
-        private var latest: ColourWorld? = null
+        // Enough for the covers of a music library on screen (TitleCoverDrawable).
+        private val cache = LruCache<Int, ColourWorld>(64)
 
-        /** Computed once while it is in use; null for a number outside of the catalogue. */
+        /** Null for a number outside of the catalogue. */
         fun of(id: Int): ColourWorld? {
             if (id !in 1..ComboCatalogue.SIZE) return null
-            return latest?.takeIf { it.id == id } ?: ColourWorld(id).also { latest = it }
+            return cache[id] ?: ColourWorld(id).also { cache.put(id, it) }
         }
 
         /** The chosen world, or null for Ordo's own colours and in the classic design. */

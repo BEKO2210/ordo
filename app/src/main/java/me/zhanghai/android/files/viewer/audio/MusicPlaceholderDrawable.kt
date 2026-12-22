@@ -18,6 +18,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
+import me.zhanghai.android.files.design.TitleCoverDrawable
+import me.zhanghai.android.files.settings.Settings
 
 /**
  * The cover of an album, artist or folder without one: a calm gradient picked from the name, its initials and a small
@@ -27,6 +29,8 @@ class MusicPlaceholderDrawable(context: Context, name: String?, @DrawableRes gly
     private val colors = PALETTE[MusicLibrary.paletteIndex(name, PALETTE.size)]
     private val initials = MusicLibrary.initials(name)
     private val glyph = ContextCompat.getDrawable(context, glyphRes)!!.mutate().apply { setTint(GLYPH_COLOR) }
+    // The new design draws the name's own cover below the initials.
+    private val cover = if (Settings.isNewDesign) TitleCoverDrawable(name) else null
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
@@ -35,6 +39,7 @@ class MusicPlaceholderDrawable(context: Context, name: String?, @DrawableRes gly
     }
 
     override fun onBoundsChange(bounds: Rect) {
+        cover?.bounds = bounds
         fill.shader = LinearGradient(
             bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat(),
             colors.first.toInt(), colors.second.toInt(), Shader.TileMode.CLAMP
@@ -50,7 +55,7 @@ class MusicPlaceholderDrawable(context: Context, name: String?, @DrawableRes gly
     }
 
     override fun draw(canvas: Canvas) {
-        canvas.drawRect(bounds, fill)
+        if (cover != null) cover.draw(canvas) else canvas.drawRect(bounds, fill)
         if (initials.isNotEmpty()) {
             val y = bounds.exactCenterY() - (text.descent() + text.ascent()) / 2
             canvas.drawText(initials, bounds.exactCenterX(), y, text)
