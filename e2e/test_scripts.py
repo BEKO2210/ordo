@@ -123,6 +123,13 @@ class LogCheck(unittest.TestCase):
     def test_empty_log_is_quiet(self):
         self.assertEqual([], logcheck.findings(""))
 
+    def test_untagged_socket_is_info_only(self):
+        text = "\n".join((
+            "12-22 16:41:00.000  1  2 D StrictMode: StrictMode policy violation: " + logcheck.UNTAGGED + ": Untagged",
+            "12-22 16:41:00.000  1  2 D StrictMode: \tat me.zhanghai.android.files.provider.ftp.client.Client.x(Client.kt:1)"))
+        self.assertEqual([], logcheck.findings(text))
+        self.assertEqual(1, len(logcheck.report(text)))
+
     def test_short_disk_read_or_write_is_info_only(self):
         for kind in ("DiskRead", "DiskWrite"):
             short = STRICT.replace("~duration=150 ms", "~duration=99 ms").replace("DiskRead", kind)
