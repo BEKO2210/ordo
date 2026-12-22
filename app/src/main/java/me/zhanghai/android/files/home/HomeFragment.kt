@@ -620,6 +620,10 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         menu.findItem(
             if (Settings.HOME_RECENT_POSITION.valueCompat == "bottom") R.id.action_recent_bottom else R.id.action_recent_top
         ).isChecked = true
+        // Where a hidden section stands is no choice to offer.
+        val isRecentShown = Settings.HOME_RECENT_VIEW.valueCompat != RECENT_VIEW_HIDDEN
+        menu.findItem(R.id.action_recent_top).isEnabled = isRecentShown
+        menu.findItem(R.id.action_recent_bottom).isEnabled = isRecentShown
         menu.findItem(R.id.action_show_hidden_files).isChecked =
             Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         menu.findItem(R.id.action_show_quick_access).isChecked =
