@@ -5,16 +5,21 @@
 
 package me.zhanghai.android.files.design
 
-import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
 import android.graphics.Outline
-import android.graphics.drawable.GradientDrawable
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewOutlineProvider
-import android.widget.ImageView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.core.graphics.ColorUtils
+import kotlin.math.roundToInt
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.MimeTypeIcon
 
@@ -38,22 +43,42 @@ val MimeTypeIcon.tileColorRes: Int
 fun onTile(@ColorInt tile: Int): Int =
     if (ColorUtils.calculateContrast(Color.WHITE, tile) >= 4.5) Color.WHITE else 0xFF0B1218.toInt()
 
-/** The tile's own colour as a tint that fades with a disabled row. */
-fun tileTint(@ColorInt tile: Int): ColorStateList = ColorStateList(
-    arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
-    intArrayOf(ColorUtils.setAlphaComponent(tile, 0x61), tile)
-)
+/** A file or folder without a picture: its [icon] in the middle of a tile in the colour of its kind. */
+class KindTileDrawable(private val icon: Drawable, @ColorInt tile: Int) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = tile }
 
-/** Makes this view a square tile with its icon in the middle; its colours come from bindFolderIcon. */
-fun ImageView.setUpKindTile(sizePx: Int, iconPx: Int, radiusPx: Float) {
-    background = GradientDrawable().apply {
-        setColor(Color.WHITE)
-        cornerRadius = radiusPx
+    init {
+        icon.mutate().setTint(onTile(tile))
     }
-    val inset = (sizePx - iconPx) / 2
-    setPadding(inset, inset, inset, inset)
-    scaleType = ImageView.ScaleType.FIT_CENTER
+
+    override fun onBoundsChange(bounds: Rect) {
+        // The icon and the corners follow the tile by the golden ratio: 34/21/8, 55/34/13, 89/55/21.
+        val inset = (bounds.width() * (1 - 0.618f) / 2).roundToInt()
+        icon.setBounds(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset)
+    }
+
+    override fun draw(canvas: Canvas) {
+        val radius = tileRadius(bounds.width().toFloat())
+        canvas.drawRoundRect(RectF(bounds), radius, radius, paint)
+        icon.draw(canvas)
+    }
+
+    override fun setAlpha(alpha: Int) {
+        paint.alpha = alpha
+        icon.alpha = alpha
+        invalidateSelf()
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        paint.colorFilter = colorFilter
+        invalidateSelf()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }
+
+fun tileRadius(size: Float): Float = size * 0.236f
 
 fun View.clipToRoundRect(radiusPx: Float) {
     outlineProvider = object : ViewOutlineProvider() {

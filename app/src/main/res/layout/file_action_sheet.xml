@@ -30,8 +30,7 @@
                 android:layout_width="@dimen/phi_89"
                 android:layout_height="@dimen/phi_89"
                 android:importantForAccessibility="no"
-                android:background="?colorSurfaceContainerHigh"
-                android:scaleType="centerInside"
+                android:scaleType="fitCenter"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Ordo.Preview" />
 
             <LinearLayout

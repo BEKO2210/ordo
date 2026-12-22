@@ -4,21 +4,21 @@ package me.zhanghai.android.files.file
 import android.content.res.ColorStateList
 import android.view.View
 import android.widget.ImageView
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.onTile
+import me.zhanghai.android.files.design.KindTileDrawable
 import me.zhanghai.android.files.design.tileColorRes
-import me.zhanghai.android.files.design.tileTint
 import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.valueCompat
 
 /**
- * Updates only the tint, preserving thumbnails, selection, badges and the view's disabled alpha. With [tile], a view
- * prepared by setUpKindTile: the colour goes to the tile and the icon on it gets a readable one.
+ * Updates only the tint, preserving thumbnails, selection, badges and the view's disabled alpha. With [tile] it sets
+ * the image as well: that kind's icon on a tile in the colour.
  */
 fun ImageView.bindFolderIcon(
     path: Path?,
@@ -63,8 +63,8 @@ private class FolderIconBinding(private val view: ImageView) : View.OnAttachStat
                 !directory -> ContextCompat.getColor(view.context, tile.tileColorRes)
                 else -> tint?.defaultColor ?: view.context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
             }
-            view.backgroundTintList = tileTint(color)
-            view.imageTintList = ColorStateList.valueOf(onTile(color))
+            view.imageTintList = null
+            view.setImageDrawable(KindTileDrawable(AppCompatResources.getDrawable(view.context, tile.resourceId)!!, color))
         } else {
             view.imageTintList = tint
         }

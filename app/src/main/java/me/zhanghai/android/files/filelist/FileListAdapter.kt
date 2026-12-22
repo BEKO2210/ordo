@@ -25,7 +25,6 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
 import java8.nio.file.Path
-import kotlin.math.roundToInt
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.AppIconPackageName
@@ -37,7 +36,7 @@ import me.zhanghai.android.files.databinding.FileItemGridBinding
 import me.zhanghai.android.files.databinding.FileItemListBinding
 import me.zhanghai.android.files.design.FileActionSheet
 import me.zhanghai.android.files.design.clipToRoundRect
-import me.zhanghai.android.files.design.setUpKindTile
+import me.zhanghai.android.files.design.tileRadius
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
@@ -54,7 +53,6 @@ import me.zhanghai.android.files.ui.WordBreaks
 import me.zhanghai.android.files.ui.AspectRatioFrameLayout
 import me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
 import me.zhanghai.android.files.ui.CheckableItemBackground
-import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.layoutInflater
@@ -326,19 +324,11 @@ class FileListAdapter(
 
     /** The picture of [file], or its icon on the colour of its kind. */
     private fun bindPreview(view: ImageView, file: FileItem) {
-        val context = view.context
-        view.setUpKindTile(
-            context.dpToDimensionPixelSize(89), context.dpToDimensionPixelSize(55), context.dpToDimension(21f)
-        )
-        view.setImageResource(file.mimeType.iconRes)
         view.bindFolderIcon(file.path, file.attributes.isDirectory, tile = file.mimeType.icon)
         if (!file.supportsThumbnail) return
         view.load(file.path to file.attributes) {
             tag(RecipeThumbnailRequestTag::class.java, RecipeThumbnailRequestTag)
             listener { _, _ ->
-                view.background = null
-                view.setPadding(0, 0, 0, 0)
-                view.imageTintList = null
                 view.scaleType = ImageView.ScaleType.CENTER_CROP
             }
         }
@@ -369,10 +359,7 @@ class FileListAdapter(
                 height = iconSize
             }
             if (isNewDesign) {
-                // Radius and icon follow the tile by the golden ratio: 34/8/21, 55/13/34, 89/21/55.
-                val radius = context.dpToDimension(thumbnailSizeDp * 0.236f)
-                iconImage.setUpKindTile(thumbnailSize, (thumbnailSize * 0.618f).roundToInt(), radius)
-                thumbnailImage.clipToRoundRect(radius)
+                thumbnailImage.clipToRoundRect(tileRadius(thumbnailSize.toFloat()))
                 nameText.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             }
         } else if (size.isCompactGrid) {
