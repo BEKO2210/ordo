@@ -340,6 +340,13 @@ object Settings {
         BooleanSettingLiveData(R.string.pref_key_image_export_strip_metadata, R.bool.pref_default_value_true)
 
     /** top or bottom: where the home screen's search bar sits. */
+    /** "golden" (since 1.3.0) or "classic", the look before it; see [isNewDesign]. */
+    val DESIGN: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_design, R.string.pref_default_value_design)
+
+    val isNewDesign: Boolean
+        get() = DESIGN.valueCompat != "classic"
+
     val HOME_HEADER_POSITION: SettingLiveData<String> =
         StringSettingLiveData(
             R.string.pref_key_home_header_position, R.string.pref_default_value_home_header_position

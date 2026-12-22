@@ -52,6 +52,11 @@
         <item>Magenta</item>
         <item>Pink</item>
     </string-array>
+    <string name="settings_design_title">Design</string>
+    <string-array name="settings_design_entries">
+        <item>Neu: Farbe und Goldener Schnitt</item>
+        <item>Klassisch: ruhig und schlicht</item>
+    </string-array>
     <string name="settings_home_header_position_title">Suchleiste der Startseite</string>
     <string name="settings_home_hidden_tiles_title">Auf der Startseite ausblenden</string>
     <string name="settings_home_hidden_tiles_none">Alle Kategorien werden angezeigt</string>

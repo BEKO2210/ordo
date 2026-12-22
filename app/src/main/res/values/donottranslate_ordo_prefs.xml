@@ -197,6 +197,12 @@
         <item>@string/navigation_apps</item>
         <item>@string/navigation_trash</item>
     </string-array>
+    <string name="pref_key_design">key_design</string>
+    <string name="pref_default_value_design">golden</string>
+    <string-array name="pref_entry_values_design">
+        <item>golden</item>
+        <item>classic</item>
+    </string-array>
     <string name="pref_key_home_header_position">key_home_header_position</string>
     <string name="pref_default_value_home_header_position">top</string>
     <string-array name="pref_entry_values_home_header_position">

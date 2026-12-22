@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The actions of one file (FileActionSheet): the file, its four main actions, the others. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/phi_21"
+        android:paddingBottom="@dimen/phi_21">
+
+        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/phi_21"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/sheetPreview"
+                android:layout_width="@dimen/phi_89"
+                android:layout_height="@dimen/phi_89"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/phi_13"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/sheetName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:hyphenationFrequency="none"
+                    android:maxLines="3"
+                    android:ellipsize="middle"
+                    android:textAppearance="?textAppearanceTitleLarge"
+                    android:textColor="?colorOnSurface" />
+
+                <TextView
+                    android:id="@+id/sheetDescription"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/phi_3"
+                    android:hyphenationFrequency="none"
+                    android:textAppearance="?textAppearanceBodyMedium"
+                    android:textColor="?colorOnSurfaceVariant" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/sheetPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/phi_13"
+            android:baselineAligned="false"
+            android:divider="@drawable/design_gap_8"
+            android:orientation="horizontal"
+            android:showDividers="middle" />
+
+        <LinearLayout
+            android:id="@+id/sheetList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/design_group"
+            android:clipToOutline="true"
+            android:divider="@drawable/design_gap_3"
+            android:orientation="vertical"
+            android:showDividers="middle" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

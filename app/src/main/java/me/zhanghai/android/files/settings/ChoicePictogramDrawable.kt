@@ -45,7 +45,8 @@ class ChoicePictogramDrawable(
         AI_TURBO(420), AI_BALANCED(420), AI_ECO(420),
         TRASH_SHORT(480), TRASH_MEDIUM(480), TRASH_LONG(480), TRASH_NEVER(520),
         ELLIPSIZE_START(320), ELLIPSIZE_MIDDLE(320), ELLIPSIZE_END(320), ELLIPSIZE_MARQUEE(600),
-        APK_INSTALL(400), APK_VIEW(420), APK_ASK(460)
+        APK_INSTALL(400), APK_VIEW(420), APK_ASK(460),
+        DESIGN_GOLDEN(420), DESIGN_CLASSIC(250)
     }
 
     private val density = context.resources.displayMetrics.density
@@ -191,6 +192,8 @@ class ChoicePictogramDrawable(
             Kind.APK_INSTALL -> drawInstall(canvas)
             Kind.APK_VIEW -> drawOpenBox(canvas)
             Kind.APK_ASK -> drawAsk(canvas)
+            Kind.DESIGN_GOLDEN -> drawTiles(canvas, GOLDEN_TILES, accent)
+            Kind.DESIGN_CLASSIC -> drawTiles(canvas, CLASSIC_TILES, muted)
         }
         canvas.restore()
     }
@@ -328,6 +331,16 @@ class ChoicePictogramDrawable(
             // One quiet blink once the bars stand; only with full motion.
             val blink = if (time < 1f && decorate) 1f - 0.75f * sin(PI * seg(0.65f, 1f)).toFloat() else 1f
             drawSparkle(canvas, 43f, 14f, 5f, blink)
+        }
+    }
+
+    // The home screen of each design: tiles by rank in golden proportions, or nine of the same size.
+    private fun drawTiles(canvas: Canvas, tiles: Array<FloatArray>, color: Int) {
+        tiles.forEachIndexed { index, (left, top, right, bottom) ->
+            val start = index * 0.5f / tiles.size
+            val growth = emphasized(seg(start, start + 0.5f))
+            rect.set(left, bottom - (bottom - top) * growth, right, bottom)
+            canvas.drawRoundRect(rect, 2f, 2f, fillIn(color, if (kind == Kind.DESIGN_GOLDEN) 1f - index * 0.15f else 0.6f))
         }
     }
 
@@ -483,5 +496,12 @@ class ChoicePictogramDrawable(
 }
 
 private const val TILE_RADIUS_DP = 13f
+private val GOLDEN_TILES = arrayOf(
+    floatArrayOf(11f, 10f, 31f, 31f), floatArrayOf(33f, 10f, 45f, 23f), floatArrayOf(33f, 25f, 45f, 31f),
+    floatArrayOf(11f, 33f, 29f, 45f), floatArrayOf(31f, 33f, 45f, 45f)
+)
+private val CLASSIC_TILES = Array(9) {
+    floatArrayOf(11f + it % 3 * 12f, 11f + it / 3 * 12f, 21f + it % 3 * 12f, 21f + it / 3 * 12f)
+}
 private val HEIGHTS_OFF = floatArrayOf(12f, 12f, 12f)
 private val HEIGHTS_ON = floatArrayOf(12f, 20f, 28f)

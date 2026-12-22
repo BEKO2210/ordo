@@ -52,6 +52,11 @@
         <item>Magenta</item>
         <item>Pink</item>
     </string-array>
+    <string name="settings_design_title">Design</string>
+    <string-array name="settings_design_entries">
+        <item>New: colour and golden proportions</item>
+        <item>Classic: calm and plain</item>
+    </string-array>
     <string name="settings_home_header_position_title">Home search bar</string>
     <string name="settings_home_hidden_tiles_title">Hide on the home screen</string>
     <string name="settings_home_hidden_tiles_none">Every category is shown</string>
