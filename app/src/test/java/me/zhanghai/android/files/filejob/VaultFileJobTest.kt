@@ -62,9 +62,8 @@ class VaultFileJobTest : FileJobTestBase() {
     fun aFilmLeavesNoThumbnailOutsideTheVault() {
         mockkObject(VideoThumbnailFetcher.Companion)
         try {
-            MoveToVaultJob(listOf(File(folder.root, "a.txt").apply { writeText("a") }.path())).runJobOk()
-            verify(exactly = 0) { VideoThumbnailFetcher.clearCache() }
-            MoveToVaultJob(listOf(File(folder.root, "film.mp4").apply { writeText("film") }.path())).runJobOk()
+            // Named like source code, but a television recording to the thumbnails, which look at the content.
+            MoveToVaultJob(listOf(File(folder.root, "film.ts").apply { writeText("film") }.path())).runJobOk()
             verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
         } finally {
             unmockkObject(VideoThumbnailFetcher.Companion)

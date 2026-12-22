@@ -754,15 +754,8 @@ class BackupFragment : Fragment() {
                     R.plurals.backup_done_message_format, status.fileCount, status.fileCount,
                     status.size.asFileSize().formatHumanReadable(context)
                 )
-                val skippedCount = status.skipped.size
-                binding.statusDetail.text = if (skippedCount > 0) {
-                    var names = status.skipped.take(SKIPPED_NAMES_MAX).joinToString("\n")
-                    if (skippedCount > SKIPPED_NAMES_MAX) {
-                        names += "\n…"
-                    }
-                    context.getQuantityString(
-                        R.plurals.backup_done_skipped_format, skippedCount, skippedCount, names
-                    )
+                binding.statusDetail.text = if (status.skipped.isNotEmpty()) {
+                    skippedFilesText(context, status.skipped)
                 } else {
                     getString(R.string.backup_done_restore_hint)
                 }
@@ -1006,8 +999,6 @@ class BackupFragment : Fragment() {
         private const val PASSWORD_MIN_LENGTH = 8
         // The ZIP format derives its key cheaply, so guessing the vault's password offline must take longer.
         private const val PASSWORD_VAULT_MIN_LENGTH = 12
-
-        private const val SKIPPED_NAMES_MAX = 5
 
         private const val USB_POLL_INTERVAL_MILLIS = 1500L
 

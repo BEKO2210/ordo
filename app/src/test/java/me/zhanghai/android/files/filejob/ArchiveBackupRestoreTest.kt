@@ -260,6 +260,12 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
             assertEquals(listOf("$BACKUP_VAULT_FOLDER/${damaged.id}"), done.skipped)
             assertTrue("$BACKUP_VAULT_FOLDER/1" in unzip(target))
             assertFalse("$BACKUP_VAULT_FOLDER/2" in unzip(target))
+
+            // Nothing else to save: the damaged file is named, not "no files in the chosen folders".
+            clearVault()
+            ShadowToast.reset()
+            runBackup(File(storage, "Empty").apply { mkdirs() }, includeVault = true)
+            assertTrue(damaged.id in (status() as BackupStatus.Failed).message!!)
         } finally {
             // Not an entry any more, so clearVault() would leave it for the next test.
             Vault.store.delete(damaged)

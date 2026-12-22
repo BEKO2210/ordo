@@ -9,7 +9,8 @@ einen auswählst (dann gehen Titel oder Video, Cover oder Untertitel und der Tit
 Sprachmodell der KI-Befehle; einmal für das kleine Stimmmodell von „Dialog freistellen plus“, wenn du im Videoplayer
 auf „Laden“ tippst (Android hängt die Android-Version und das Modell des Handys an diese Anfrage); einmal für jedes
 Modell des Werkzeugs „KI“ im Bildeditor, wenn du es zum ersten Mal benutzt und bestätigst; und wenn du bei einem Foto
-oder Video auf „Adresse anzeigen“ tippst. Die Modelle kommen von Hugging Face; deine Bilder werden dabei nie hochgeladen.
+oder Video auf „Adresse anzeigen“ tippst. Das Stimmmodell kommt von GitHub, die anderen Modelle kommen von Hugging Face.
+Deine Bilder werden dabei nie hochgeladen.
 
 Die vollständige Erklärung steht in der App unter **Menü → Impressum & Datenschutz** und im Web:
 

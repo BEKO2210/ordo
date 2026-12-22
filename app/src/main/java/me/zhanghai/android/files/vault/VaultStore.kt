@@ -83,31 +83,27 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         }
     }
 
-    fun entries(): List<VaultEntry> =
-        directory.listFiles().orEmpty().mapNotNull { infoFile ->
-            if (!infoFile.name.endsWith(INFO_SUFFIX)) {
+    /** [unreadableIds] gets the files that are left out because their info is damaged or missing. */
+    fun entries(unreadableIds: MutableList<String> = mutableListOf()): List<VaultEntry> =
+        directory.listFiles().orEmpty().mapNotNull { file ->
+            val id = file.name
+            if (id.endsWith(INFO_SUFFIX) || id.endsWith(TEMP_SUFFIX) || !file.isFile) {
                 return@mapNotNull null
             }
-            val id = infoFile.name.removeSuffix(INFO_SUFFIX)
-            if (!File(directory, id).isFile) {
-                return@mapNotNull null
-            }
-            try {
+            val entry = try {
                 val properties = Properties()
-                decrypt(infoFile, infoFile.name).use { properties.load(it) }
+                decrypt(File(directory, id + INFO_SUFFIX), id + INFO_SUFFIX).use { properties.load(it) }
                 parseInfo(id, properties)
             } catch (e: IOException) {
                 e.printStackTrace()
                 null
             }
+            // Gone by now: it was deleted meanwhile, not damaged.
+            if (entry == null && file.exists()) {
+                unreadableIds += id
+            }
+            entry
         }.sortedByDescending { it.addedAt }
-
-    /** The files that [entries] left out because their info is damaged or missing. */
-    fun unreadableIds(entries: List<VaultEntry>): List<String> {
-        val ids = entries.mapTo(HashSet()) { it.id }
-        return directory.list().orEmpty()
-            .filter { !it.endsWith(INFO_SUFFIX) && !it.endsWith(TEMP_SUFFIX) && it !in ids }.sorted()
-    }
 
     fun delete(entry: VaultEntry): Boolean =
         File(directory, entry.id).delete() && File(directory, entry.id + INFO_SUFFIX).delete()

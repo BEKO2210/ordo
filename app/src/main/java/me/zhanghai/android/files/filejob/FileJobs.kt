@@ -84,6 +84,7 @@ import me.zhanghai.android.files.backup.markBackupUnfinished
 import me.zhanghai.android.files.backup.resolveRestoreFile
 import me.zhanghai.android.files.backup.parseVaultIndex
 import me.zhanghai.android.files.backup.restoreEntryPath
+import me.zhanghai.android.files.backup.skippedFilesText
 import me.zhanghai.android.files.backup.vaultFileRestorePath
 import me.zhanghai.android.files.backup.uniqueEntryName
 import me.zhanghai.android.files.backup.vaultIndexText
@@ -96,7 +97,6 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.fileProviderUri
-import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
@@ -3178,10 +3178,9 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
                     }
                     throw e
                 }
-                // Else a picture of the film would stay readable outside the vault.
-                if (MimeType.guessFromPath(path.toString()).isVideo) {
-                    VideoThumbnailFetcher.clearCache()
-                }
+                // Else a picture of a film would stay readable outside the vault. Not only for video names: a recording
+                // named ".ts" is recognized by its content.
+                VideoThumbnailFetcher.clearCache()
                 return
             } catch (e: InterruptedIOException) {
                 throw e
@@ -3940,7 +3939,9 @@ class BackupJob(
             if (sources.isEmpty()) {
                 throwIfInterrupted()
                 deleteTarget()
-                postIfCurrent(BackupStatus.Failed(null, false))
+                // Not "no files" when there are some that could not be read.
+                val message = skipped.takeIf { it.isNotEmpty() }?.let { skippedFilesText(service, it) }
+                postIfCurrent(BackupStatus.Failed(null, false, message))
                 return
             }
             val totalSize = sources.sumOf { it.size }.coerceAtLeast(1)
@@ -4166,9 +4167,10 @@ class BackupJob(
             // Entry names are not encrypted: the files get numbers, their paths go into the encrypted index.
             val vaultPaths = mutableListOf<String>()
             val vaultSources = mutableListOf<BackupSource>()
-            val entries = Vault.store.entries()
+            val unreadableIds = mutableListOf<String>()
+            val entries = Vault.store.entries(unreadableIds)
             // A damaged entry has no readable name; the user must still learn that it is not in the backup.
-            Vault.store.unreadableIds(entries).mapTo(skipped) { "$BACKUP_VAULT_FOLDER/$it" }
+            unreadableIds.mapTo(skipped) { "$BACKUP_VAULT_FOLDER/$it" }
             for (entry in entries) {
                 val path = backupEntryName(entry.originalPath, storageRoot)
                 if (!isRestorableBackupEntry("$BACKUP_VAULT_FOLDER/$path", isVault = true)) {

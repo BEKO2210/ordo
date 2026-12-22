@@ -147,7 +147,7 @@ check "the selection bar offers Cancel" ui has "Abbrechen|Cancel"
 # The bar once kept the status bar's height free above its buttons, over a row of pictures (22.12.2026).
 bar_is_tight() {
     local bar button; read -r _ bar _ _ < <(ui bounds selectionBar); read -r _ button _ _ < <(ui bounds selectionDeleteButton)
-    [ -n "$button" ] && [ $((button - bar)) -lt 40 ]
+    [ -n "$button" ] && [ $((button - bar)) -lt 8 ]
 }
 check "the selection bar has no blank strip above its buttons" bar_is_tight
 check "a tap adds a second picture" eval 'tap_row g2-beta.jpg; ui wait "2 ausgewählt|2 selected" 5'

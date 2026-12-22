@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.backup
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.ParcelFileDescriptor
@@ -16,10 +17,23 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
 import java.nio.ByteBuffer
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
+import me.zhanghai.android.files.util.getQuantityString
+
+private const val SKIPPED_NAMES_MAX = 5
+
+/** Says how many files are missing in a backup and names the first of them. */
+fun skippedFilesText(context: Context, skipped: List<String>): String {
+    var names = skipped.take(SKIPPED_NAMES_MAX).joinToString("\n")
+    if (skipped.size > SKIPPED_NAMES_MAX) {
+        names += "\n…"
+    }
+    return context.getQuantityString(R.plurals.backup_done_skipped_format, skipped.size, skipped.size, names)
+}
 
 sealed class BackupStatus {
     object Idle : BackupStatus()
