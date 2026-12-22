@@ -1,3 +1,5 @@
+<sub>Deutsch · [English](en/PLAY-BERECHTIGUNGEN.md)</sub>
+
 # Play-Berechtigungen für Ordo
 
 > Entwurf von Grok 4.7 (über Cursor), 15.11.2026. Stichprobe gegen die Quelle geprüft: „All files access“

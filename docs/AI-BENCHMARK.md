@@ -1,3 +1,5 @@
+<sub>Deutsch · [English](en/AI-BENCHMARK.md)</sub>
+
 # KI-Sicherheits-Benchmark (Issue #445)
 
 Der Benchmark prüft, ob der KI-Assistent von Ordo das tut, was gemeint war, und vor allem: ob er nie etwas

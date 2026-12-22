@@ -1,3 +1,5 @@
+<sub>Deutsch · [English](en/KI-BEFEHLE.md) · [简体中文](zh-CN/KI-BEFEHLE.md) · [繁體中文](zh-TW/KI-BEFEHLE.md)</sub>
+
 # KI-Befehle – Modellmessung (Schritt 1)
 
 Ziel: Ein kleines Modell auf dem Gerät macht aus einem getippten oder diktierten Satz einen Plan

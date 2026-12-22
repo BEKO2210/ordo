@@ -1,3 +1,5 @@
+<sub>Deutsch · [English](en/AUDIO-PLAYER.md) · [简体中文](zh-CN/AUDIO-PLAYER.md) · [繁體中文](zh-TW/AUDIO-PLAYER.md)</sub>
+
 # Ordos Musik-Player – erster Baustein
 
 Stand: 16.11.2026. Dieser Stand beschreibt den Code, nicht einen Gerätetest.
