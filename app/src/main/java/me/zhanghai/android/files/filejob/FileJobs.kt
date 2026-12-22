@@ -2788,7 +2788,7 @@ internal fun writeReplacing(writeTemp: () -> Unit, commit: () -> Unit, cleanup: 
 /**
  * Replaces a local file through a temporary file in its folder ([writeReplacing]). A link is
  * followed, so its target gets the text and the link stays; the file keeps its mode. A folder that
- * refuses new files may still hold a writable file: that one is written in place.
+ * refuses new files may still hold a writable file: that one is written in place ([writeInPlace]).
  */
 @Throws(IOException::class)
 internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
@@ -2803,7 +2803,7 @@ internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
     try {
         temp.createFile()
     } catch (e: AccessDeniedException) {
-        writeTo(target)
+        writeInPlace(target, writeTo)
         return
     }
     writeReplacing(
@@ -2830,7 +2830,7 @@ internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
 /**
  * Replaces a file on a network or SAF path through a part file ([ForeignCopyMove.copyReplacing]): a connection
  * lost mid-write leaves the original. A folder that refuses new files may still hold a writable file: that one is
- * written in place, as in [writeLocalReplacing].
+ * written in place ([writeInPlace]).
  */
 @Throws(IOException::class)
 internal fun writeForeignReplacing(file: Path, writeTo: (Path) -> Unit) {
@@ -2851,10 +2851,30 @@ internal fun writeForeignReplacing(file: Path, writeTo: (Path) -> Unit) {
         }
     } catch (e: AccessDeniedException) {
         if (partCreated) throw e
-        writeTo(file)
+        writeInPlace(file, writeTo)
     } catch (e: UnsupportedOperationException) {
         if (partCreated) throw e
+        writeInPlace(file, writeTo)
+    }
+}
+
+/**
+ * Writes over [file] itself, where no temporary file can be made. Opening it empties it, so its content is read first
+ * and put back when the write fails; a file that cannot be read is not touched.
+ */
+// shortcut: held in memory, as the editor holds the text; a process killed in the middle still leaves half a file.
+@Throws(IOException::class)
+private fun writeInPlace(file: Path, writeTo: (Path) -> Unit) {
+    val original = file.newInputStream().use { it.readBytes() }
+    try {
         writeTo(file)
+    } catch (e: Throwable) {
+        try {
+            file.newOutputStream().use { it.write(original) }
+        } catch (suppressed: Exception) {
+            e.addSuppressed(suppressed)
+        }
+        throw e
     }
 }
 

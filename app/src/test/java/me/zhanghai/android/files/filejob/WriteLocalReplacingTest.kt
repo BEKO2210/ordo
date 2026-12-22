@@ -6,10 +6,12 @@
 package me.zhanghai.android.files.filejob
 
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java8.nio.file.Path
 import me.zhanghai.android.files.provider.common.newOutputStream
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -58,6 +60,25 @@ class WriteLocalReplacingTest : FileJobTestBase() {
         save(target, "new")
 
         assertEquals("new", target.readText())
+    }
+
+    @Test(timeout = 60_000)
+    fun aFailedWriteInPlacePutsTheOriginalBack() {
+        val dir = dir("locked")
+        val target = file("a.txt", "original content", dir)
+        dir.setWritable(false)
+        assumeLocked(runCatching { File(dir, "probe").createNewFile() }.getOrDefault(false))
+
+        assertThrows(IOException::class.java) {
+            writeLocalReplacing(target.path()) { path ->
+                path.newOutputStream().use {
+                    it.write("ne".toByteArray())
+                    throw IOException("No space left on device")
+                }
+            }
+        }
+
+        assertEquals("original content", target.readText())
     }
 
     @Test

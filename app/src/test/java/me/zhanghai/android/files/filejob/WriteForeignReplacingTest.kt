@@ -59,4 +59,21 @@ class WriteForeignReplacingTest : FileJobTestBase() {
 
         assertEquals("new", target.readText())
     }
+
+    @Test(timeout = 60_000)
+    fun aFailedWriteInPlacePutsTheOriginalBack() {
+        val dir = dir("locked")
+        val target = file("a.txt", "original content", dir)
+        dir.setWritable(false)
+        assumeLocked(runCatching { java.io.File(dir, "probe").createNewFile() }.getOrDefault(false))
+        // Only the first stream fails: the disk was full for the new text, and writing the old one back works.
+        var streams = 0
+        fs.wrapOutput = { _, stream -> if (streams++ == 0) FailingAfter(stream, 3) else stream }
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        WriteFileJob(target.path(), "new content".toByteArray(), null).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals("original content", target.readText())
+    }
 }

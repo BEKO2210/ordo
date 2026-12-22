@@ -173,6 +173,25 @@ class TrashTest {
     }
 
     @Test
+    fun deleteTree_removesALinkButNotWhatItPointsTo() {
+        val root = kotlin.io.path.createTempDirectory().toFile()
+        try {
+            val outside = root.resolve("outside").apply { mkdirs() }
+            outside.resolve("keep.txt").writeText("keep")
+            val trashed = root.resolve("trashed").apply { resolve("sub").mkdirs() }
+            trashed.resolve("sub/a.txt").writeText("a")
+            java.nio.file.Files.createSymbolicLink(trashed.resolve("sub/link").toPath(), outside.toPath())
+
+            assertTrue(trashed.deleteTree())
+
+            assertFalse(trashed.exists())
+            assertEquals("keep", outside.resolve("keep.txt").readText())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun entrySize_sumsFolderContents() {
         val root = kotlin.io.path.createTempDirectory().toFile()
         try {

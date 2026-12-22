@@ -7,6 +7,7 @@ package me.zhanghai.android.files.ai
 
 import java.io.File
 import java.io.IOException
+import me.zhanghai.android.files.trash.isLink
 
 /**
  * Carries out a confirmed plan file by file and writes down exactly what happened, so undo only reverses
@@ -131,15 +132,9 @@ class CommandRunner(
     }
 
     private fun isSafeDir(dir: File): Boolean =
-        dir.isDirectory && !isLink(dir) && !CommandCheck.isProtected(dir, root, cameraNamed)
+        dir.isDirectory && !dir.isLink() && !CommandCheck.isProtected(dir, root, cameraNamed)
 
     /** A plain file, no link, still directly inside [source]. */
     private fun isSafeFile(file: File, source: File): Boolean =
-        file.isFile && !isLink(file) && file.canonicalFile.parentFile == source.canonicalFile
-
-    // The entry itself is a link when resolving it changes more than its parent folder.
-    private fun isLink(file: File): Boolean {
-        val parent = file.absoluteFile.parentFile ?: return false
-        return file.canonicalPath != File(parent.canonicalPath, file.name).path
-    }
+        file.isFile && !file.isLink() && file.canonicalFile.parentFile == source.canonicalFile
 }

@@ -6,16 +6,13 @@
 package me.zhanghai.android.files.provider.ftp.client
 
 import android.util.Base64
-import androidx.core.util.AtomicFile
-import me.zhanghai.android.files.app.application
-import java.io.File
+import me.zhanghai.android.files.provider.common.KnownServers
 import java.io.IOException
 import java.net.Socket
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
-import java.util.Properties
 import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLEngine
@@ -36,8 +33,7 @@ object TofuTrustManager : X509ExtendedTrustManager(), HostnameVerifier {
             .trustManagers.filterIsInstance<X509TrustManager>().first()
     }
 
-    private val file: File
-        get() = File(application.noBackupFilesDir, "ftps_known_certificates.properties")
+    private val servers = KnownServers("ftps_known_certificates.properties")
 
     override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String, socket: Socket?) {
         // hostString: the name or address as connected, never a reverse DNS lookup.
@@ -55,7 +51,11 @@ object TofuTrustManager : X509ExtendedTrustManager(), HostnameVerifier {
     @Synchronized
     private fun check(chain: Array<X509Certificate>, authType: String, host: String?) {
         // Pinned per host, not per port: FTPS data connections use a new port every time.
-        val known = load()
+        val known = try {
+            servers.load()
+        } catch (e: IOException) {
+            throw CertificateException("The remembered certificates cannot be read", e)
+        }
         val stored = host?.let { known.getProperty(it) }
         // A pinned self-signed certificate always wins: a CA certificate for some other name must not replace it.
         if (stored != null && stored != CA) {
@@ -80,24 +80,7 @@ object TofuTrustManager : X509ExtendedTrustManager(), HostnameVerifier {
             return
         }
         known.setProperty(host, fingerprint)
-        save(known)
-    }
-
-    private fun save(known: Properties) {
-        val atomic = AtomicFile(file)
-        val stream = try {
-            atomic.startWrite()
-        } catch (e: IOException) {
-            e.printStackTrace()
-            return
-        }
-        try {
-            known.store(stream, null)
-            atomic.finishWrite(stream)
-        } catch (e: IOException) {
-            atomic.failWrite(stream)
-            e.printStackTrace()
-        }
+        servers.save(known)
     }
 
     private const val CA = "CA"
@@ -108,7 +91,12 @@ object TofuTrustManager : X509ExtendedTrustManager(), HostnameVerifier {
      */
     @Synchronized
     override fun verify(hostname: String, session: SSLSession): Boolean {
-        val known = load()
+        val known = try {
+            servers.load()
+        } catch (e: IOException) {
+            e.printStackTrace()
+            return false
+        }
         val stored = known.getProperty(hostname)
         if (stored != null && stored != CA) {
             val leaf = try {
@@ -121,7 +109,7 @@ object TofuTrustManager : X509ExtendedTrustManager(), HostnameVerifier {
         val ok = HttpsURLConnection.getDefaultHostnameVerifier().verify(hostname, session)
         if (ok && stored == null) {
             known.setProperty(hostname, CA)
-            save(known)
+            servers.save(known)
         }
         return ok
     }
@@ -146,16 +134,6 @@ object TofuTrustManager : X509ExtendedTrustManager(), HostnameVerifier {
         throw CertificateException("Client certificates are not used")
 
     override fun getAcceptedIssuers(): Array<X509Certificate> = system.acceptedIssuers
-
-    private fun load(): Properties = Properties().apply {
-        if (file.exists()) {
-            try {
-                file.inputStream().use { load(it) }
-            } catch (e: IOException) {
-                e.printStackTrace()
-            }
-        }
-    }
 
     private fun fingerprint(certificate: X509Certificate): String =
         "SHA256:" + Base64.encodeToString(

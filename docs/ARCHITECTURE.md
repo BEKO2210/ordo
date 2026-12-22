@@ -88,7 +88,7 @@ Replacing a regular file does not open the final name for writing. `LinuxCopyMov
 
 `PendingDeletes` remembers the paths of a delete that has been confirmed and not finished. Lists drop those paths at once. When the job ends, success or not, `finish` drops them and listeners reload, so a skipped or failed delete shows again.
 
-`writeReplacing` in `FileJobs.kt` writes a temporary file and commits it over the original. A failed write leaves the original. The exception: in a folder that refuses new files, a writable file is written in place, and a write that fails there can leave it incomplete. `WriteFileJob` compares modification time and size with the stamp from when the file was read, and asks before replacing a file that changed.
+`writeReplacing` in `FileJobs.kt` writes a temporary file and commits it over the original. A failed write leaves the original. In a folder that refuses new files, a writable file is written in place: its content is read first and put back when the write fails. Only a process killed in the middle can leave it incomplete. `WriteFileJob` compares modification time and size with the stamp from when the file was read, and asks before replacing a file that changed.
 
 ## Trash
 

@@ -740,12 +740,13 @@ private fun clippingOverlayOf(width: Int, height: Int, pixels: IntArray): Clippi
 
 /**
  * `<name>-bearbeitet.<ext>`, or `-bearbeitet-2`, `-3` … when that exists: an export never replaces an earlier one. The AI
- * tools name their copies by their own [suffix].
+ * tools name their copies by their own [suffix]. The file is created empty right here, so an export running at the same
+ * time or another app cannot get the same name, and the caller may delete it when its export fails.
  */
 internal fun freeExportFile(directory: File, name: String, extension: String, suffix: String = "bearbeitet"): File =
     generateSequence(1) { it + 1 }
         .map { File(directory, if (it == 1) "$name-$suffix.$extension" else "$name-$suffix-$it.$extension") }
-        .first { !it.exists() }
+        .first { it.createNewFile() }
 
 /**
  * The edited copy of [sourceFile] in the format, size and metadata of [options], written to the file [output] names
