@@ -19,10 +19,11 @@ ROOT = "me/zhanghai/android/files/"
 # tag editor, extract and connected music session tests, and a third time with the subtitle, signal path, seeking,
 # session, sheet and file tests), launcher 17.12.2026 with the Robolectric
 # icon switch tests, player 17.12.2026 with the Robolectric playback service, cast and sound tests, ai 17.12.2026 with
-# the Robolectric command sheet, download and debug entry tests
+# the Robolectric command sheet, download and debug entry tests; ai, player, trash, provider/common and filejob raised
+# 22.12.2026 to what CI measured then
 BOUNDS = {
-    "ai": 86, "player": 82, "launcher": 97, "trash": 85, "viewer": 75, "vault": 88, "documents": 91,
-    "backup": 89, "provider/common": 78, "provider/archive": 91, "filejob": 81,
+    "ai": 87, "player": 83, "launcher": 97, "trash": 92, "viewer": 75, "vault": 88, "documents": 91,
+    "backup": 89, "provider/common": 84, "provider/archive": 91, "filejob": 82,
 }
 
 
