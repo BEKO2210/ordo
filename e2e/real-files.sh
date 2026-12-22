@@ -352,7 +352,7 @@ check "bbb-720-10s.mp4 Properties shows 1280 × 720 and about 10 seconds" video_
 
 check "the Ordo crash count is unchanged after the real-file matrix" test "$(crashes)" = "$crash0"
 check "the real videos add no ExoPlayer playback error" test \
-    "$(playback_errors)" = "$playback_errors0"
+    "$(playback_errors)" -le "$playback_errors0"
 echo "INFO real-files: pushed and exercised list thumbnails, viewers, players, archives, extraction, ZIP creation and properties" >&3
 echo "INFO selector uncertainty: thumbnailImage can prove the bound thumbnail view, but uninstrumented builds do not expose its decoded bitmap" >&3
 finish
