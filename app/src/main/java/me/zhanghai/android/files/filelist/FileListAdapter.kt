@@ -514,7 +514,12 @@ class FileListAdapter(
             holder.nameText.text = file.name
         }
         holder.descriptionText?.text = if (isDirectory) {
-            null
+            // Every row of the new design has its two lines, so the names keep one rhythm.
+            if (Settings.isNewDesign) {
+                formatDate(attributes.lastModifiedTime().toInstant(), holder.itemView.context)
+            } else {
+                null
+            }
         } else {
             val context = holder.descriptionText!!.context
             val lastModificationTime = formatDate(attributes.lastModifiedTime().toInstant(), context)

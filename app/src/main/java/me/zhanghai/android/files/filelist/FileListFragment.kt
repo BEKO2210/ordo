@@ -1028,6 +1028,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 updateLayoutParams { height = resources.getDimensionPixelSize(R.dimen.phi_89) }
             }
         }
+        val context = requireContext()
+        binding.speedDialView.mainFabClosedBackgroundColor =
+            context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+        binding.speedDialView.mainFabClosedIconColor =
+            context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary)
         view.findViewById<View>(R.id.goldenEmptyButton).setOnClickListener { button ->
             PopupMenu(button.context, button).apply {
                 inflate(R.menu.file_list_speed_dial)
@@ -1178,16 +1183,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun updateSpanCount() {
         val viewType = viewModel.viewType
-        layoutManager.spanCount = if (!viewType.isGrid) {
-            1
-        } else {
-            var widthDp = resources.configuration.screenWidthDp
-            val persistentDrawerLayout = binding.persistentDrawerLayout
-            if (persistentDrawerLayout != null &&
-                persistentDrawerLayout.isDrawerOpen(GravityCompat.START)) {
-                widthDp -= getDimensionDp(R.dimen.navigation_max_width).roundToInt()
-            }
-            viewType.size.gridSpanCount(widthDp)
+        var widthDp = resources.configuration.screenWidthDp
+        val persistentDrawerLayout = binding.persistentDrawerLayout
+        if (persistentDrawerLayout != null && persistentDrawerLayout.isDrawerOpen(GravityCompat.START)) {
+            widthDp -= getDimensionDp(R.dimen.navigation_max_width).roundToInt()
+        }
+        layoutManager.spanCount = when {
+            viewType.isGrid -> viewType.size.gridSpanCount(widthDp)
+            // One row across a tablet leaves the name and its menu far apart: two columns side by side.
+            Settings.isNewDesign && widthDp >= LIST_TWO_COLUMNS_MIN_WIDTH_DP -> 2
+            else -> 1
         }
         binding.recyclerView.invalidateItemDecorations()
     }
@@ -2679,6 +2684,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     companion object {
+        private const val LIST_TWO_COLUMNS_MIN_WIDTH_DP = 840
         private const val TERMUX_ERROR_WAIT_MILLIS = 1_500L
         private const val TERMUX_ALLOW_EXTERNAL_APPS_COMMAND =
             "mkdir -p ~/.termux && echo \"allow-external-apps = true\" >> " +
