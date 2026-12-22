@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-22**.
 
 ## Aktuelle Version
 
-[v1\.2\.2](https://github.com/BEKO2210/ordo/releases/tag/v1.2.2) – Ordo 1\.2\.2 (2026-12-22)
+[v1\.2\.3](https://github.com/BEKO2210/ordo/releases/tag/v1.2.3) – Ordo 1\.2\.3 (2026-12-22)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -168,6 +168,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.2\.3](https://github.com/BEKO2210/ordo/releases/tag/v1.2.3) (2026-12-22) – Ordo 1\.2\.3: Ordo 1\.2\.3 – your files are even better protected:
 - [v1\.2\.2](https://github.com/BEKO2210/ordo/releases/tag/v1.2.2) (2026-12-22) – Ordo 1\.2\.2: Ordo 1\.2\.2 – safer and more stable, now with Termux:
 - [v1\.2\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.2.0) (2026-12-22) – Ordo 1\.2\.0: Ordo 1\.2\.0 – safer AI commands:
 - [v1\.1\.9](https://github.com/BEKO2210/ordo/releases/tag/v1.1.9) (2026-12-21) – Ordo 1\.1\.9: Ordo 1\.1\.9 – steady in every situation:
@@ -239,10 +240,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.2\.2
+## Änderungen seit v1\.2\.3
 
-- [\#487 release: Ordo 1\.2\.3](https://github.com/BEKO2210/ordo/pull/487)
-- [\#481 docs: what's new in 1\.2\.2](https://github.com/BEKO2210/ordo/pull/481)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
