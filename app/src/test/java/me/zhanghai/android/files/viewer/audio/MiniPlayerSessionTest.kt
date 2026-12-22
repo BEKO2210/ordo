@@ -23,6 +23,7 @@ import me.zhanghai.android.files.player.AudioPlaybackServicePlayingTest
 import me.zhanghai.android.files.player.PlaybackStateStore
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.settings.Settings
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -161,16 +162,21 @@ class MiniPlayerSessionTest {
 
     @Test
     fun theLibrarysTagsWinOverTheFileName() {
-        play("track01")
-        val song = MusicSong(
-            path = "/sdcard/Music/track01.wav", title = "Morgenlicht", artist = "Ensemble", album = "Platte",
-            albumId = 1, durationMs = 30_000, track = 1, mimeType = "audio/wav", artUri = null
-        )
-        miniPlayer(lookup = { song })
-        waitFor("the bar") { views.miniTitle.text.toString() == "Morgenlicht" }
-        assertEquals("Ensemble", views.miniArtist.text.toString())
-        // What the cover is painted from: the title in the new design.
-        assertEquals("Morgenlicht", shown.last()!!.album)
+        Settings.DESIGN.putValue("golden")
+        try {
+            play("track01")
+            val song = MusicSong(
+                path = "/sdcard/Music/track01.wav", title = "Morgenlicht", artist = "Ensemble", album = "Platte",
+                albumId = 1, durationMs = 30_000, track = 1, mimeType = "audio/wav", artUri = null
+            )
+            miniPlayer(lookup = { song })
+            waitFor("the bar") { views.miniTitle.text.toString() == "Morgenlicht" }
+            assertEquals("Ensemble", views.miniArtist.text.toString())
+            // What the cover is painted from: the title in the new design.
+            assertEquals("Morgenlicht", shown.last()!!.album)
+        } finally {
+            Settings.DESIGN.putValue("classic")
+        }
     }
 
     @Test
