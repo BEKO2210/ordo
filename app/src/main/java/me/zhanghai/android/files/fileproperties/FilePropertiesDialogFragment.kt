@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.fileproperties
 
 import android.app.Dialog
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -17,6 +18,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.FilePropertiesDialogBinding
+import me.zhanghai.android.files.databinding.FilePropertiesHeaderBinding
+import me.zhanghai.android.files.design.bindFilePreview
+import me.zhanghai.android.files.design.shortDescription
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.filelist.name
 import me.zhanghai.android.files.fileproperties.apk.FilePropertiesApkTabFragment
@@ -26,7 +30,9 @@ import me.zhanghai.android.files.fileproperties.checksum.FilePropertiesChecksumT
 import me.zhanghai.android.files.fileproperties.image.FilePropertiesImageTabFragment
 import me.zhanghai.android.files.fileproperties.permission.FilePropertiesPermissionTabFragment
 import me.zhanghai.android.files.fileproperties.video.FilePropertiesVideoTabFragment
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.TabFragmentPagerAdapter
+import me.zhanghai.android.files.ui.WordBreaks
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.layoutInflater
@@ -45,11 +51,19 @@ class FilePropertiesDialogFragment : AppCompatDialogFragment() {
         MaterialAlertDialogBuilder(requireContext(), theme)
             .setTitle(getString(R.string.file_properties_title_format, args.file.name))
             .apply {
+                if (Settings.isNewDesign) setCustomTitle(createHeader(context))
                 binding = FilePropertiesDialogBinding.inflate(context.layoutInflater)
                 setView(binding.root)
             }
             .setPositiveButton(android.R.string.ok, null)
             .create()
+
+    private fun createHeader(context: Context): View =
+        FilePropertiesHeaderBinding.inflate(context.layoutInflater).apply {
+            headerPreview.bindFilePreview(args.file)
+            headerName.text = WordBreaks.breakableName(args.file.name)
+            headerDescription.text = args.file.shortDescription(context)
+        }.root
 
     // HACK: Work around child FragmentManager requiring a view.
     override fun onCreateView(

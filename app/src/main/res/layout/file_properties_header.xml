@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- What the properties are of: the file itself instead of a sentence (new design). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/phi_21"
+    android:paddingTop="@dimen/phi_21"
+    android:paddingBottom="@dimen/phi_8">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/headerPreview"
+        android:layout_width="@dimen/phi_89"
+        android:layout_height="@dimen/phi_89"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Ordo.Preview" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/phi_13"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/headerName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:hyphenationFrequency="none"
+            android:maxLines="3"
+            android:textAppearance="@style/TextAppearance.Ordo.Display.Section" />
+
+        <TextView
+            android:id="@+id/headerDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/phi_3"
+            android:textAppearance="?textAppearanceBodyMedium"
+            android:textColor="?colorOnSurfaceVariant" />
+    </LinearLayout>
+</LinearLayout>

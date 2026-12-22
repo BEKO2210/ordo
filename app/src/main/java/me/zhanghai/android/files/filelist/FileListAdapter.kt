@@ -35,7 +35,9 @@ import me.zhanghai.android.files.compat.isSingleLineCompat
 import me.zhanghai.android.files.databinding.FileItemGridBinding
 import me.zhanghai.android.files.databinding.FileItemListBinding
 import me.zhanghai.android.files.design.FileActionSheet
+import me.zhanghai.android.files.design.bindFilePreview
 import me.zhanghai.android.files.design.clipToRoundRect
+import me.zhanghai.android.files.design.shortDescription
 import me.zhanghai.android.files.design.tileRadius
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
@@ -244,7 +246,7 @@ class FileListAdapter(
         }
         val context = itemView.context
         FileActionSheet.show(
-            context, file.name, descriptionOf(file, context), popupMenu.menu, { bindPreview(it, file) }
+            context, file.name, file.shortDescription(context), popupMenu.menu, { it.bindFilePreview(file) }
         ) { onMenuAction(it, file) }
     }
 
@@ -313,26 +315,6 @@ class FileListAdapter(
             }
             else -> false
         }
-
-    private fun descriptionOf(file: FileItem, context: Context): String {
-        val attributes = file.attributes
-        val date = formatDate(attributes.lastModifiedTime().toInstant(), context)
-        if (attributes.isDirectory) return date
-        return attributes.fileSize.formatHumanReadable(context) +
-            context.getString(R.string.file_item_description_separator) + date
-    }
-
-    /** The picture of [file], or its icon on the colour of its kind. */
-    private fun bindPreview(view: ImageView, file: FileItem) {
-        view.bindFolderIcon(file.path, file.attributes.isDirectory, tile = file.mimeType.icon)
-        if (!file.supportsThumbnail) return
-        view.load(file.path to file.attributes) {
-            tag(RecipeThumbnailRequestTag::class.java, RecipeThumbnailRequestTag)
-            listener { _, _ ->
-                view.scaleType = ImageView.ScaleType.CENTER_CROP
-            }
-        }
-    }
 
     private fun ViewHolder.applyItemSize(viewType: FileViewType) {
         val context = itemView.context
