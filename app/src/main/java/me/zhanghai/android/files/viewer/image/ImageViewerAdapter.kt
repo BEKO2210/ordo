@@ -467,8 +467,8 @@ internal fun shouldUseLargeImageView(
 }
 
 /**
- * Null means Coil's Size.ORIGINAL. SVG is capped only when an edge is already larger than the cap;
- * a smaller target would scale the icon up (Coil's SvgDecoder uses the requested size as the bitmap).
+ * Null means Coil's Size.ORIGINAL. Oversized GIFs are capped. SVG is capped only when an edge is already larger
+ * than the cap; a smaller target would scale the icon up (Coil's SvgDecoder uses the requested size as the bitmap).
  */
 internal fun coilEdgeCapPx(
     width: Int,
@@ -481,6 +481,10 @@ internal fun coilEdgeCapPx(
     if (mimeType == "image/svg+xml") {
         val longEdge = max(width, height)
         return if (longEdge > UNKNOWN_IMAGE_EDGE_CAP_PX) UNKNOWN_IMAGE_EDGE_CAP_PX else null
+    }
+    if (mimeType == "image/gif" && width > 0 && height > 0 &&
+        width.toLong() * height * 4 > MAX_BITMAP_BYTES) {
+        return UNKNOWN_IMAGE_EDGE_CAP_PX
     }
     return if (width <= 0 || height <= 0) UNKNOWN_IMAGE_EDGE_CAP_PX else null
 }

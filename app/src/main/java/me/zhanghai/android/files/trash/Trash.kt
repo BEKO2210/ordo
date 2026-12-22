@@ -71,6 +71,17 @@ object Trash {
 
     private val PRIMARY_ALIASES = listOf("/sdcard", "/mnt/sdcard", "/storage/self/primary")
 
+    @Suppress("DEPRECATION")
+    private val primaryAliasResolver by lazy {
+        PrimaryAliasResolver(Environment.getExternalStorageDirectory().path, PRIMARY_ALIASES) { path ->
+            try {
+                File(path).canonicalPath
+            } catch (_: IOException) {
+                null
+            }
+        }
+    }
+
     val isEnabled: Boolean
         get() = Settings.TRASH_ENABLED.valueCompat
 
@@ -112,21 +123,13 @@ object Trash {
 
     // A file reached through an alias of the primary volume is trashed and recorded under its real path, so
     // restoring puts it back there. An alias that does not lead to that volume on this device stays as it is.
-    @Suppress("DEPRECATION")
     private fun realPath(path: Path): Path {
         val pathString = path.toString()
-        val primaryRoot = Environment.getExternalStorageDirectory().path
-        val resolved = resolveAlias(pathString, primaryRoot)
+        val resolved = if (path.isLinuxPath) primaryAliasResolver.resolve(pathString) else pathString
         if (!path.isLinuxPath || resolved == pathString) {
             return path
         }
-        val alias = pathString.substring(0, pathString.length - (resolved.length - primaryRoot.length))
-        val isPrimary = try {
-            File(alias).canonicalPath == File(primaryRoot).canonicalPath
-        } catch (e: IOException) {
-            false
-        }
-        return if (isPrimary) path.fileSystem.getPath(resolved) else path
+        return path.fileSystem.getPath(resolved)
     }
 
     fun canTrash(path: Path): Boolean =
@@ -338,5 +341,20 @@ object Trash {
                 }
             }
         }
+    }
+}
+
+internal class PrimaryAliasResolver(
+    private val primaryRoot: String,
+    aliases: List<String>,
+    canonicalPath: (String) -> String?
+) {
+    private val aliases = canonicalPath(primaryRoot)?.let { primaryCanonical ->
+        aliases.filter { canonicalPath(it) == primaryCanonical }
+    }.orEmpty()
+
+    fun resolve(path: String): String {
+        val alias = aliases.firstOrNull { path.startsWith("$it/") } ?: return path
+        return primaryRoot + path.substring(alias.length)
     }
 }

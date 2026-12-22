@@ -91,24 +91,31 @@ class HomeRepository(private val context: Context) {
 
     /** The files home lists under "Recent files", newest first: also what Ordo offers in the system file picker. */
     fun loadRecentFiles(limit: Int): List<java.io.File> =
-        queryRows().asSequence()
+        queryRows(checkExists = false, newestLimit = limit) { java.io.File(it.data).isFile }.asSequence()
             .sortedByDescending { it.modified }
             .map { java.io.File(it.data) }
-            .filter { it.isFile }
             .take(limit)
             .toList()
 
     /** The Audio category the home screen shows, restricted to what the player plays, recently modified first. */
     fun loadRecentAudio(limit: Int): List<Path> =
-        queryRows().asSequence()
-            .filter { HomeCategory.AUDIO in it.categories && isPlayableAudioMimeType(it.mimeType.orEmpty()) }
+        queryRows(checkExists = false, newestLimit = limit) {
+            HomeCategory.AUDIO in it.categories && isPlayableAudioMimeType(it.mimeType.orEmpty()) &&
+                java.io.File(it.data).exists()
+        }.asSequence()
             .sortedByDescending { it.modified }
             .take(limit)
             .map { Paths.get(it.data) }
             .toList()
 
     // [keep] runs before the existence check, so that costs one stat per file kept, not one per file on the device.
-    private fun queryRows(checkExists: Boolean = true, keep: (MediaRow) -> Boolean = { true }): List<MediaRow> {
+    // With [newestLimit], each volume is read newest first and only until that many rows are kept. The limit is not
+    // part of the query: folders, hidden and missing files are dropped here and must not use it up.
+    private fun queryRows(
+        checkExists: Boolean = true,
+        newestLimit: Int? = null,
+        keep: (MediaRow) -> Boolean = { true }
+    ): List<MediaRow> {
         val showHiddenFiles = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         val resolver = context.contentResolver
         @Suppress("DEPRECATION")
@@ -136,7 +143,8 @@ class HomeRepository(private val context: Context) {
                 projection += MediaStore.Files.FileColumns.RELATIVE_PATH
             }
             try {
-                resolver.query(uri, projection.toTypedArray(), null, null, null)?.use { cursor ->
+                val sortOrder = newestLimit?.let { "${MediaStore.Files.FileColumns.DATE_MODIFIED} DESC" }
+                resolver.query(uri, projection.toTypedArray(), null, null, sortOrder)?.use { cursor ->
                     val idIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns._ID)
                     val dataIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATA)
                     val nameIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DISPLAY_NAME)
@@ -145,21 +153,21 @@ class HomeRepository(private val context: Context) {
                     val modifiedIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATE_MODIFIED)
                     val relativeIndex = cursor.getColumnIndex(MediaStore.Files.FileColumns.RELATIVE_PATH)
                     buildList {
-                        while (cursor.moveToNext()) {
+                        while ((newestLimit == null || size < newestLimit) && cursor.moveToNext()) {
                             val data = cursor.getString(dataIndex) ?: continue
                             val name = cursor.getString(nameIndex) ?: data.substringAfterLast('/')
                             val mime = cursor.getString(mimeIndex)
                             val relative = if (relativeIndex >= 0) cursor.getString(relativeIndex) else {
                                 relativeDir(data, roots)
                             }
-                            add(
-                                MediaRow(
-                                    data, ContentUris.withAppendedId(uri, cursor.getLong(idIndex)),
-                                    name, mime, cursor.getLong(sizeIndex).coerceAtLeast(0),
-                                    cursor.getLong(modifiedIndex),
-                                    HomeCategory.classify(mime, name, relative)
-                                )
+                            val row = MediaRow(
+                                data, ContentUris.withAppendedId(uri, cursor.getLong(idIndex)),
+                                name, mime, cursor.getLong(sizeIndex).coerceAtLeast(0),
+                                cursor.getLong(modifiedIndex),
+                                HomeCategory.classify(mime, name, relative)
                             )
+                            // Filter before adding so a large MediaStore result is not copied several times below.
+                            if ((showHiddenFiles || !data.contains("/.")) && keep(row)) add(row)
                         }
                     }
                 }.orEmpty()
@@ -167,8 +175,6 @@ class HomeRepository(private val context: Context) {
                 emptyList()
             }
         }.distinctBy { it.data }
-            // Hidden files (".thumbnails", ".trash" …) only count when the user shows hidden files.
-            .filter { (showHiddenFiles || !it.data.contains("/.")) && keep(it) }
             .let { if (checkExists) dropMissing(it) else it }
     }
 

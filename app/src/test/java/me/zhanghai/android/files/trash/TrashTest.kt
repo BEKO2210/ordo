@@ -84,6 +84,26 @@ class TrashTest {
     }
 
     @Test
+    fun primaryAliasRootsAreCanonicalizedOnlyOnce() {
+        val calls = mutableListOf<String>()
+        val resolver = PrimaryAliasResolver(
+            "/storage/emulated/0", listOf("/sdcard", "/storage/self/primary", "/not-primary")
+        ) { path ->
+            calls += path
+            if (path == "/not-primary") path else "/storage/emulated/0"
+        }
+
+        assertEquals("/storage/emulated/0/DCIM/a.jpg", resolver.resolve("/sdcard/DCIM/a.jpg"))
+        assertEquals("/storage/emulated/0/Music/b.mp3", resolver.resolve("/storage/self/primary/Music/b.mp3"))
+        assertEquals("/not-primary/x", resolver.resolve("/not-primary/x"))
+        resolver.resolve("/sdcard/Download/c.pdf")
+        assertEquals(
+            listOf("/storage/emulated/0", "/sdcard", "/storage/self/primary", "/not-primary"),
+            calls
+        )
+    }
+
+    @Test
     fun parseInfo_rejectsForgedPaths() {
         val root = "/storage/emulated/0"
         for (path in listOf(
