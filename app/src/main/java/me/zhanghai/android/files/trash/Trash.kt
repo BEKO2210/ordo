@@ -346,15 +346,19 @@ object Trash {
 
 internal class PrimaryAliasResolver(
     private val primaryRoot: String,
-    aliases: List<String>,
-    canonicalPath: (String) -> String?
+    private val aliases: List<String>,
+    private val canonicalPath: (String) -> String?
 ) {
-    private val aliases = canonicalPath(primaryRoot)?.let { primaryCanonical ->
-        aliases.filter { canonicalPath(it) == primaryCanonical }
-    }.orEmpty()
+    // Only a match is kept: a lookup that failed, e.g. while the storage was not ready, is tried again.
+    private val primaryAliases = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     fun resolve(path: String): String {
         val alias = aliases.firstOrNull { path.startsWith("$it/") } ?: return path
+        if (alias !in primaryAliases) {
+            val primaryCanonical = canonicalPath(primaryRoot)
+            if (primaryCanonical == null || canonicalPath(alias) != primaryCanonical) return path
+            primaryAliases += alias
+        }
         return primaryRoot + path.substring(alias.length)
     }
 }

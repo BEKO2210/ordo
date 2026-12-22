@@ -96,7 +96,7 @@ Replacing a regular file does not open the final name for writing. `LinuxCopyMov
 
 Only a Linux path on shared storage can be trashed. `Android/data`, `Android/obb`, `Android/media` and `.OrdoTrash` itself cannot. `/sdcard`, `/mnt/sdcard` and `/storage/self/primary` are resolved to the primary volume when that alias really is the primary volume. Info files are not trusted: `parseInfo` rejects an id of `.` or `..` and an original path that is not a safe path on the same volume (`isValidOriginalPath`). Restore picks `name (n).ext` when the original path exists. `entryLock` is held for purge and restore of one entry.
 
-The three primary-volume aliases and the primary root are canonicalized once when alias resolution is first needed. Later `canTrash` and delete-offer checks resolve a path with the cached alias set and string operations only.
+An alias that leads to the primary volume is looked up on disk once and then cached; a failed lookup is tried again.
 
 Android's own trash is `.trash-storage` (`SYSTEM_TRASH_DIRECTORY`). `isSystemTrash` is true there. Those files are not moved into `.OrdoTrash`. `canTrash` is false, so delete offers permanent deletion.
 
