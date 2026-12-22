@@ -51,7 +51,7 @@
     </string-array>
     <string name="settings_design_title">外观设计</string>
     <string-array name="settings_design_entries">
-        <item>全新：色彩与黄金比例</item>
+        <item>全新：缤纷清晰</item>
         <item>经典：沉稳简洁</item>
     </string-array>
     <string name="settings_home_header_position_title">主页搜索栏</string>

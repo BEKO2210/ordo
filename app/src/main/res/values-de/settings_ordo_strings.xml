@@ -54,7 +54,7 @@
     </string-array>
     <string name="settings_design_title">Design</string>
     <string-array name="settings_design_entries">
-        <item>Neu: Farbe und Goldener Schnitt</item>
+        <item>Neu: farbig und klar</item>
         <item>Klassisch: ruhig und schlicht</item>
     </string-array>
     <string name="settings_home_header_position_title">Suchleiste der Startseite</string>

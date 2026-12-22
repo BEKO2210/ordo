@@ -192,8 +192,8 @@ class ChoicePictogramDrawable(
             Kind.APK_INSTALL -> drawInstall(canvas)
             Kind.APK_VIEW -> drawOpenBox(canvas)
             Kind.APK_ASK -> drawAsk(canvas)
-            Kind.DESIGN_GOLDEN -> drawTiles(canvas, GOLDEN_TILES, accent)
-            Kind.DESIGN_CLASSIC -> drawTiles(canvas, CLASSIC_TILES, muted)
+            Kind.DESIGN_GOLDEN -> drawTiles(canvas, HOME_TILES, accent)
+            Kind.DESIGN_CLASSIC -> drawTiles(canvas, HOME_TILES, muted)
         }
         canvas.restore()
     }
@@ -496,11 +496,7 @@ class ChoicePictogramDrawable(
 }
 
 private const val TILE_RADIUS_DP = 13f
-private val GOLDEN_TILES = arrayOf(
-    floatArrayOf(11f, 10f, 31f, 31f), floatArrayOf(33f, 10f, 45f, 23f), floatArrayOf(33f, 25f, 45f, 31f),
-    floatArrayOf(11f, 33f, 29f, 45f), floatArrayOf(31f, 33f, 45f, 45f)
-)
-private val CLASSIC_TILES = Array(9) {
+private val HOME_TILES = Array(9) {
     floatArrayOf(11f + it % 3 * 12f, 11f + it / 3 * 12f, 21f + it % 3 * 12f, 21f + it / 3 * 12f)
 }
 private val HEIGHTS_OFF = floatArrayOf(12f, 12f, 12f)
