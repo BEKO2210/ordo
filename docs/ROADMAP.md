@@ -242,7 +242,8 @@ Issues:
 
 ## Änderungen seit v1\.2\.3
 
-- Keine zusammengeführten Pull Requests.
+- [\#488 release: Ordo 1\.3\.0, the new design](https://github.com/BEKO2210/ordo/pull/488)
+- [\#489 docs: news page for 1\.2\.3](https://github.com/BEKO2210/ordo/pull/489)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
