@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 class TerminalTest {
     @Test(timeout = 60_000)
     fun termuxIntentStartsLoginInFolder() {
-        val context = RuntimeEnvironment.getApplication<android.app.Application>()
+        val context = RuntimeEnvironment.getApplication()
         val intent = termuxIntent("/storage/emulated/0/Projects", context, 42)
 
         assertEquals(
