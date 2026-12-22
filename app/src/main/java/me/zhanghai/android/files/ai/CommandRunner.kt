@@ -7,6 +7,8 @@ package me.zhanghai.android.files.ai
 
 import java.io.File
 import java.io.IOException
+import java.util.UUID
+import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.trash.isLink
 
 /**
@@ -14,13 +16,15 @@ import me.zhanghai.android.files.trash.isLink
  * what this command did. Every file and folder is checked again right before it is touched: the preview
  * may be minutes old and another app may have changed or replaced things since.
  */
-class CommandRunner(
+class CommandRunner internal constructor(
     private val root: File,
     private val cameraNamed: Boolean,
     /** Moves a file to the trash; returns how to put it back, or null when it could not be trashed. */
     private val trash: (File) -> Trashed?,
     /** Puts a trashed file back; true on success. */
-    private val untrash: (Trashed) -> Boolean
+    private val untrash: (Trashed) -> Boolean,
+    /** Remembers a copy in progress, so the half file of a killed one is deleted later. */
+    private val partFiles: PartFileJournal? = null
 ) {
     /** A file this command placed somewhere, with the size and time it had, to recognise it on undo. */
     data class Placed(val from: File, val to: File, val length: Long, val modified: Long)
@@ -115,16 +119,20 @@ class CommandRunner(
         if (target.exists()) return null
         val length = file.length()
         if (copy) {
+            // Under a name of its own until it is complete: a kill must not leave half a file under the real name.
+            val part = File(dir, ".ordo-part-${UUID.randomUUID()}")
+            partFiles?.record(part.path)
             try {
-                file.copyTo(target, overwrite = false)
-            } catch (e: kotlin.io.FileAlreadyExistsException) {
-                // It appeared after the check above; it belongs to somebody else and must stay untouched.
-                return null
+                file.copyTo(part)
+                part.setLastModified(file.lastModified())
+                // It may have appeared since the check above; it belongs to somebody else and must stay untouched.
+                if (part.length() != length || target.exists() || !part.renameTo(target)) return null
             } catch (e: IOException) {
-                target.delete()
                 return null
+            } finally {
+                part.delete()
+                partFiles?.forget(part.path)
             }
-            target.setLastModified(file.lastModified())
         } else if (!file.renameTo(target)) {
             return null
         }

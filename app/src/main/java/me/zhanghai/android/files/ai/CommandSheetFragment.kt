@@ -58,6 +58,7 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
@@ -1030,7 +1031,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             } else {
                 false
             }
-        }
+        },
+        partFiles = partFileJournal
     )
 
     /** Tells the media index about old and new places, so galleries and players stay right. */
