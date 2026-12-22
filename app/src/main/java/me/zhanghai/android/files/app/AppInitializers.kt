@@ -61,7 +61,8 @@ val appInitializers = listOf(
     ::deleteUnfinishedBackup,
     ::cleanUpExtractCopies,
     ::reconcileLauncherIcon,
-    ::putBackCutOffFiles
+    ::putBackCutOffFiles,
+    ::encryptServerPasswords
 )
 
 // Best-effort warming for activities and services (onboarding flag, playback queue, the video player's stores).
@@ -153,6 +154,12 @@ private fun putBackCutOffFiles() {
             e.printStackTrace()
         }
     }, "PutBackReplacedFiles").start()
+}
+
+// Versions before 1.2.3 stored them readable.
+private fun encryptServerPasswords() {
+    val storages = Settings.STORAGES
+    Thread({ storages.encryptOldPasswords() }, "EncryptServerPasswords").start()
 }
 
 private fun purgeExpiredTrash() {
