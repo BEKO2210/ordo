@@ -207,6 +207,8 @@ object Client {
 
     @Throws(IOException::class)
     fun deleteFile(path: Path) {
+        // Also when it fails: its answer may be lost, and a listed entry would claim the file is still there.
+        directoryFilesCache -= path
         useClient(path.authority) { client ->
             if (!client.deleteFile(path.remotePath)) {
                 client.throwNegativeReplyCodeException()
@@ -218,6 +220,7 @@ object Client {
 
     @Throws(IOException::class)
     fun deleteDirectory(path: Path) {
+        directoryFilesCache -= path
         useClient(path.authority) { client ->
             if (!client.removeDirectory(path.remotePath)) {
                 client.throwNegativeReplyCodeException()
@@ -362,6 +365,17 @@ object Client {
         private val client: FTPClient
     ) : DelegateInputStream(inputStream) {
         private var isClosed = false
+        private var isAtEnd = false
+
+        @Throws(IOException::class)
+        override fun read(): Int = super.read().also { if (it == -1) isAtEnd = true }
+
+        @Throws(IOException::class)
+        override fun read(b: ByteArray): Int = read(b, 0, b.size)
+
+        @Throws(IOException::class)
+        override fun read(b: ByteArray, off: Int, len: Int): Int =
+            super.read(b, off, len).also { if (it == -1) isAtEnd = true }
 
         @Throws(IOException::class)
         override fun close() {
@@ -371,6 +385,8 @@ object Client {
             try {
                 super.close()
                 if (!client.completePendingCommand()) {
+                    // An aborted transfer looks like the end of the file; only this reply tells them apart.
+                    if (isAtEnd) client.throwNegativeReplyCodeException()
                     // We may close the input stream before the file is fully read (may happen when
                     // decoding images) and it will result in an error reported here, but that's
                     // totally fine.

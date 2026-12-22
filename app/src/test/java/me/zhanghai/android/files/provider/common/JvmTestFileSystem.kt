@@ -9,6 +9,7 @@ import java.io.File
 import java.io.FileDescriptor
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.net.URI
@@ -78,6 +79,9 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
     /** Writes through a FileOutputStream whose descriptor cannot be synced. */
     internal var failSync = false
 
+    /** What reading a file delivers instead of its content, as over a network. */
+    internal var openInput: (() -> InputStream)? = null
+
     override fun getScheme(): String = "jvmtest"
 
     override fun newFileSystem(uri: URI, env: Map<String, *>): FileSystem = fileSystem
@@ -109,6 +113,9 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
             failCloseAfterWrite && parsed.write
         )
     }
+
+    override fun newInputStream(path: Path, vararg options: OpenOption): InputStream =
+        openInput?.invoke() ?: super.newInputStream(path, *options)
 
     override fun newOutputStream(path: Path, vararg options: OpenOption): OutputStream {
         val stream = super.newOutputStream(path, *options)

@@ -150,6 +150,8 @@ object Client {
 
     @Throws(ClientException::class)
     fun rmdir(path: Path) {
+        // Also when it fails: its answer may be lost, and a listed entry would claim the file is still there.
+        directoryFileAttributesCache -= path
         val client = getClient(path.authority)
         try {
             client.rmdir(path.remotePath)
@@ -217,6 +219,7 @@ object Client {
 
     @Throws(ClientException::class)
     fun unlink(path: Path) {
+        directoryFileAttributesCache -= path
         val client = getClient(path.authority)
         try {
             client.rm(path.remotePath)

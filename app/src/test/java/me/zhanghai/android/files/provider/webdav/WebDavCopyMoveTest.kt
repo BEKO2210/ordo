@@ -1,0 +1,81 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.provider.webdav
+
+import at.bitfire.dav4jvm.Response
+import at.bitfire.dav4jvm.exception.HttpException
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.mockkStatic
+import io.mockk.runs
+import io.mockk.unmockkAll
+import io.mockk.verify
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.webdav.client.Client
+import me.zhanghai.android.files.provider.webdav.client.isDirectory
+import me.zhanghai.android.files.provider.webdav.client.isSymbolicLink
+import me.zhanghai.android.files.provider.webdav.client.lastModifiedTime
+import me.zhanghai.android.files.provider.webdav.client.size
+import org.junit.After
+import org.junit.Assert.assertThrows
+import org.junit.Before
+import org.junit.Test
+
+/** The server refuses MOVE, so the file is copied and its source deleted. */
+class WebDavCopyMoveTest {
+    private val source = mockk<WebDavPath>(relaxed = true)
+    private val target = mockk<WebDavPath>(relaxed = true)
+    private val options = CopyOptions(false, false, false, true, 0, null)
+
+    @Before
+    fun setUp() {
+        mockkObject(Client)
+        mockkStatic("me.zhanghai.android.files.provider.webdav.client.ResponseExtensionsKt")
+        val response = mockk<Response>()
+        every { response.isDirectory } returns false
+        every { response.isSymbolicLink } returns false
+        every { response.lastModifiedTime } returns null
+        every { response.size } returns 3
+        every { Client.findProperties(source, any()) } returns response
+        every { Client.findPropertiesOrNull(target, any()) } returns null
+        every { Client.move(source, target) } throws HttpException(502, "Bad Gateway")
+        every { Client.put(target) } answers { ByteArrayOutputStream() }
+        every { Client.delete(any()) } just runs
+    }
+
+    @After
+    fun tearDown() {
+        unmockkAll()
+    }
+
+    /** A proxy's timeout says nothing about whether the server deleted the source. */
+    @Test(timeout = 10_000)
+    fun moveKeepsTheCopyWhenTheSourceMayBeGone() {
+        every { Client.get(source) } answers { ByteArrayInputStream(byteArrayOf(1, 2, 3)) }
+        every { Client.delete(source) } throws HttpException(504, "Gateway Timeout")
+        every {
+            source.fileSystem.provider().readAttributes(source, any<Class<BasicFileAttributes>>(), any())
+        } throws IOException("Connection lost")
+        assertThrows(IOException::class.java) { WebDavCopyMove.move(source, target, options) }
+        verify { Client.delete(source) }
+        verify(exactly = 0) { Client.delete(target) }
+        verify(exactly = 0) { target.fileSystem }
+    }
+
+    @Test(timeout = 10_000)
+    fun moveKeepsTheSourceWhenTheCopyIsShort() {
+        every { Client.get(source) } answers { ByteArrayInputStream(byteArrayOf(1, 2)) }
+        assertThrows(IOException::class.java) { WebDavCopyMove.move(source, target, options) }
+        verify(exactly = 0) { Client.delete(source) }
+        verify { Client.delete(target) }
+    }
+}

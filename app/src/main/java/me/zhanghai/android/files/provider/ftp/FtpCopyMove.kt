@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.provider.ftp
 
 import java8.nio.file.FileAlreadyExistsException
-import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
@@ -78,10 +77,11 @@ internal object FtpCopyMove {
                     var successful = false
                     try {
                         try {
-                            sourceInputStream.copyTo(
+                            val copiedSize = sourceInputStream.copyTo(
                                 targetOutputStream, copyOptions.progressIntervalMillis,
                                 copyOptions.progressListener
                             )
+                            ForeignCopyMove.requireWholeFile(source, sourceSize, copiedSize)
                         } finally {
                             try {
                                 targetOutputStream.close()
@@ -89,7 +89,12 @@ internal object FtpCopyMove {
                                 throw e.toFileSystemExceptionForFtp(target.toString())
                             }
                         }
-                        // Only after close: the server reports a failed upload there.
+                        try {
+                            sourceInputStream.close()
+                        } catch (e: IOException) {
+                            throw e.toFileSystemExceptionForFtp(source.toString())
+                        }
+                        // Only after both are closed: the server reports a failed transfer there.
                         successful = true
                     } finally {
                         if (!successful) {
@@ -183,14 +188,9 @@ internal object FtpCopyMove {
         try {
             Client.delete(source, sourceFile.isDirectory)
         } catch (e: IOException) {
-            if (e.toFileSystemExceptionForFtp(source.toString()) !is NoSuchFileException) {
-                try {
-                    Client.delete(target, sourceFile.isDirectory)
-                } catch (e2: IOException) {
-                    e.addSuppressed(e2.toFileSystemExceptionForFtp(target.toString()))
-                }
-            }
-            throw e.toFileSystemExceptionForFtp(source.toString())
+            val exception = e.toFileSystemExceptionForFtp(source.toString())
+            ForeignCopyMove.removeCopyIfSafe(source, target, true, exception)
+            throw exception
         }
     }
 }

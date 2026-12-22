@@ -285,6 +285,8 @@ object Client {
 
     @Throws(ClientException::class)
     fun delete(path: Path) {
+        // Also when it fails: its answer may be lost, and a listed entry would claim the file is still there.
+        directoryFileInformationCache -= path
         val sharePath = path.sharePath ?: throw ClientException("$path does not have a share path")
         val session = getSession(path.authority)
         val share = getDiskShare(session, sharePath.name)
