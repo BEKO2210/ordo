@@ -6,9 +6,15 @@
 package me.zhanghai.android.files.app
 
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.Application
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import androidx.annotation.MainThread
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
@@ -36,9 +42,63 @@ val backgroundActivityStartNotificationTemplate =
     )
 
 object BackgroundActivityStarter {
+    private const val EXTRA_QUESTION_ID = "me.zhanghai.android.files.extra.QUESTION_ID"
+
+    // Questions nobody has seen yet. A notification can be swiped away or forbidden, and Android drops a dialog that
+    // is started just when the user leaves; the job behind it would wait forever. They are asked again once Ordo is on
+    // screen. Main thread only.
+    private val openQuestions = linkedMapOf<Int, Intent>()
+
+    // Long enough for a dialog that was just started to appear.
+    private const val ASK_AGAIN_DELAY_MILLIS = 1500L
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private val askAgain = Runnable {
+        if (!isInForeground) return@Runnable
+        val questions = openQuestions.toMap()
+        openQuestions.clear()
+        for ((id, intent) in questions) {
+            notificationManager.cancel(id)
+            application.startActivitySafe(intent)
+        }
+    }
+
+    @MainThread
+    fun initialize(application: Application) {
+        application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+            // Opened from its notification: that is the answer to come, it must not be asked twice.
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+                openQuestions -= activity.intent?.getIntExtra(EXTRA_QUESTION_ID, 0) ?: 0
+            }
+
+            override fun onActivityStarted(activity: Activity) {}
+            override fun onActivityResumed(activity: Activity) {
+                mainHandler.removeCallbacks(askAgain)
+                mainHandler.postDelayed(askAgain, ASK_AGAIN_DELAY_MILLIS)
+            }
+
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivityStopped(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        })
+    }
+
+    /** The job that asked with [intent] no longer waits for an answer. */
+    fun cancel(intent: Intent) {
+        val id = intent.getIntExtra(EXTRA_QUESTION_ID, 0)
+        if (id == 0) return
+        mainHandler.post { openQuestions -= id }
+        notificationManager.cancel(id)
+    }
+
     fun startActivity(intent: Intent, title: CharSequence, text: CharSequence?, context: Context) {
         // TODO: Only use new task when in background?
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val id = intent.hashCode()
+        intent.putExtra(EXTRA_QUESTION_ID, id)
+        mainHandler.post { openQuestions[id] = intent }
         if (isInForeground) {
             context.startActivitySafe(intent)
         } else {
@@ -46,13 +106,12 @@ object BackgroundActivityStarter {
         }
     }
 
-    private val isInForeground: Boolean
+    val isInForeground: Boolean
         get() = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(
             Lifecycle.State.STARTED
         )
 
-    // We'll just throw exception for the file job if we don't have the permission to post
-    // notifications.
+    // Without the permission to post notifications this shows nothing, and [openQuestions] asks later.
     @SuppressLint("MissingPermission")
     private fun notifyStartActivity(
         intent: Intent,
@@ -60,8 +119,9 @@ object BackgroundActivityStarter {
         text: CharSequence?,
         context: Context
     ) {
+        val id = intent.getIntExtra(EXTRA_QUESTION_ID, 0)
         val pendingIntent = PendingIntent.getActivity(
-            context, intent.hashCode(), intent, PendingIntent.FLAG_ONE_SHOT or
+            context, id, intent, PendingIntent.FLAG_ONE_SHOT or
                 PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = backgroundActivityStartNotificationTemplate.createBuilder(context)
@@ -69,6 +129,6 @@ object BackgroundActivityStarter {
             .setContentText(text)
             .setContentIntent(pendingIntent)
             .build()
-        notificationManager.notify(intent.hashCode(), notification)
+        notificationManager.notify(id, notification)
     }
 }

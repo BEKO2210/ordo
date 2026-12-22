@@ -26,6 +26,7 @@ import java.io.OutputStream
 import java.io.SyncFailedException
 import java.util.concurrent.ThreadLocalRandom
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 
 internal object ForeignCopyMove {
     @Throws(IOException::class)
@@ -149,7 +150,22 @@ internal object ForeignCopyMove {
         }
         // Only a clear "no": an error while looking counts as a file that was there.
         val targetWasFree = target.notExists(LinkOption.NOFOLLOW_LINKS)
+        // Only of a local file: servers name the time of a file differently from one request to the next.
+        val sourceState = source.takeIf { it.isLinuxPath }?.let { fileState(it) }
         copy(source, target, *optionsForCopy, sync = true)
+        if (sourceState != null) {
+            val newSourceState = try {
+                fileState(source)
+            } catch (e: IOException) {
+                sourceState
+            }
+            if (newSourceState != sourceState) {
+                throw FileInUseException(source.toString()).also { removeCopyIfSafe(source, target, targetWasFree, it) }
+            }
+        }
+        if (target.isLinuxPath) {
+            LinuxCopyMove.syncDirectoryOf(target.toString())
+        }
         try {
             source.delete()
         } catch (e: IOException) {
@@ -160,6 +176,11 @@ internal object ForeignCopyMove {
             throw e
         }
     }
+
+    /** Size and time of a file, null for anything else: both change while a recording or a download writes to it. */
+    private fun fileState(path: Path): Pair<Long, FileTime>? =
+        path.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+            .takeIf { it.isRegularFile }?.let { it.size() to it.lastModifiedTime() }
 
     /** After a failed delete of [source]: takes the copy back only where [LinuxCopyMove.mayRemoveCopy] allows it. */
     internal fun removeCopyIfSafe(source: Path, target: Path, targetWasFree: Boolean, cause: Exception) {
@@ -223,6 +244,9 @@ internal object ForeignCopyMove {
                         if (sync) {
                             // Only for a move: a document provider may name a size it does not deliver.
                             requireWholeFile(source, sourceSize, copiedSize)
+                            syncIfLocal(outputStream)
+                        } else if (copyOptions.replaceExisting || LinuxCopyMove.isRemovable(target.toString())) {
+                            // The old file goes away next, or the stick may be pulled out once this looks done.
                             syncIfLocal(outputStream)
                         }
                     } finally {
@@ -332,6 +356,28 @@ internal object ForeignCopyMove {
                 throw e
             }
             replaceWithPart(null, part, target, true)
+        } finally {
+            partFileJournal?.forget(journalPath)
+        }
+    }
+
+    /** Lets [write] create a new file under a part name; it gets the name of [target] only once it is complete. */
+    @Throws(IOException::class)
+    fun createThroughPart(target: Path, write: (Path) -> Unit) {
+        if (target.exists(LinkOption.NOFOLLOW_LINKS)) {
+            throw FileAlreadyExistsException(target.toString())
+        }
+        val part = uniquePartFile(target)
+        val journalPath = part.toJournalString()
+        partFileJournal?.record(journalPath)
+        try {
+            try {
+                write(part)
+            } catch (e: Exception) {
+                deleteQuietly(part, e)
+                throw e
+            }
+            replaceWithPart(null, part, target, false)
         } finally {
             partFileJournal?.forget(journalPath)
         }

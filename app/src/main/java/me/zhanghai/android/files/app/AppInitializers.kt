@@ -62,6 +62,7 @@ val appInitializers = listOf(
     ::cleanUpExtractCopies,
     ::reconcileLauncherIcon,
     ::putBackCutOffFiles,
+    ::initializeOpenQuestions,
     ::encryptServerPasswords
 )
 
@@ -142,6 +143,11 @@ private fun createNotificationChannels() {
 
 private fun removeStaleServiceNotifications() {
     FileJobService.cancelStaleNotifications(application)
+    Thread({ FileJobService.notifyInterrupted(application) }, "InterruptedJobs").start()
+}
+
+private fun initializeOpenQuestions() {
+    BackgroundActivityStarter.initialize(application)
 }
 
 // Needs the file systems and the servers' passwords, both set up above.

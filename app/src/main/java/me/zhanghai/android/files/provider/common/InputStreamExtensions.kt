@@ -10,6 +10,9 @@ import java.io.InputStream
 import java.io.InterruptedIOException
 import java.io.OutputStream
 
+// What GNU cp uses. With 8 KiB an upload waits for the server's answer 32 times as often.
+private const val COPY_BUFFER_SIZE = 256 * 1024
+
 // Can handle ProgressCopyOption. Returns how many bytes were copied.
 @Throws(IOException::class)
 fun InputStream.copyTo(
@@ -17,7 +20,7 @@ fun InputStream.copyTo(
     intervalMillis: Long,
     listener: ((Long) -> Unit)?
 ): Long {
-    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    val buffer = ByteArray(COPY_BUFFER_SIZE)
     var lastProgressMillis = System.currentTimeMillis()
     var copiedSize = 0L
     var totalSize = 0L

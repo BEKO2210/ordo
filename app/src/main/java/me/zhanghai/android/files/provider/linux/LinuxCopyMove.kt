@@ -5,15 +5,21 @@
 
 package me.zhanghai.android.files.provider.linux
 
+import android.system.ErrnoException
+import android.system.Os
 import android.system.OsConstants
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileSystemException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.linux.syscall.Constants
+import me.zhanghai.android.files.provider.linux.syscall.StructStat
 import me.zhanghai.android.files.provider.linux.syscall.StructTimespec
 import me.zhanghai.android.files.provider.linux.syscall.Syscall
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
@@ -23,7 +29,8 @@ import java.io.InterruptedIOException
 import java.util.concurrent.ThreadLocalRandom
 
 internal object LinuxCopyMove {
-    private const val SEND_FILE_COUNT = 8 * 1024
+    // As Android's own FileUtils.copy().
+    private const val SEND_FILE_COUNT = 512 * 1024
 
     private val XATTR_NAME_PREFIX_USER = "user.".toByteString()
 
@@ -105,8 +112,9 @@ internal object LinuxCopyMove {
                         }
                     }
                     progressListener?.invoke(copiedSize)
-                    // A move removes the source next: the copy must be on disk first.
-                    if (sync) {
+                    // A move removes the source next, a replace the old file, and a stick may be pulled out once the
+                    // copy looks done: the content must be on disk first.
+                    if (sync || targetStat != null || isRemovable(target.toString())) {
                         destFd.sync()
                     }
                     successful = true
@@ -114,6 +122,8 @@ internal object LinuxCopyMove {
                     try {
                         Syscall.close(destFd)
                     } catch (e: SyscallException) {
+                        // A full disk may only show here.
+                        successful = false
                         throw e.toFileSystemException(dest.toString())
                     } finally {
                         if (!successful) {
@@ -308,6 +318,21 @@ internal object LinuxCopyMove {
             )
         }
         copy(source, target, copyOptions, sync = true)
+        if (OsConstants.S_ISREG(sourceStat.st_mode)) {
+            val newSourceStat = runCatching { Syscall.lstat(source) }.getOrNull()
+            if (newSourceStat != null && hasChanged(sourceStat, newSourceStat)) {
+                val exception = FileInUseException(source.toString())
+                if (mayRemoveCopy(targetStat == null, true)) {
+                    try {
+                        Syscall.remove(target)
+                    } catch (e: SyscallException) {
+                        exception.addSuppressed(e.toFileSystemException(target.toString()))
+                    }
+                }
+                throw exception
+            }
+        }
+        syncDirectoryOf(target.toString())
         try {
             Syscall.remove(source)
         } catch (e: SyscallException) {
@@ -321,6 +346,42 @@ internal object LinuxCopyMove {
                 }
             }
             throw e.toFileSystemException(source.toString())
+        }
+    }
+
+    /** A recording or a download still writes to it: what comes after the copy would be lost with the source. */
+    private fun hasChanged(old: StructStat, new: StructStat): Boolean =
+        old.st_size != new.st_size || old.st_mtim.tv_sec != new.st_mtim.tv_sec
+            || old.st_mtim.tv_nsec != new.st_mtim.tv_nsec
+
+    /** Whether [path] is on an SD card or a USB stick, which can be pulled out at any time. */
+    internal fun isRemovable(path: String): Boolean =
+        path.startsWith("/mnt/media_rw/") || (path.startsWith("/storage/")
+            && !path.startsWith("/storage/emulated/") && !path.startsWith("/storage/self/"))
+
+    /**
+     * Writes the name of [path] to disk. A synced file that was renamed may have its old name again after a power
+     * loss (up to a minute later on f2fs), and that is a part file, which the cleanup deletes: with the source of a
+     * move gone by then, nothing would be left.
+     */
+    @Throws(IOException::class)
+    internal fun syncDirectoryOf(path: String) {
+        val directory = path.substringBeforeLast('/', "").ifEmpty { "/" }
+        val fd = try {
+            Os.open(directory, OsConstants.O_RDONLY, 0)
+        } catch (e: ErrnoException) {
+            // Writable but not readable: nothing more can be done for the name.
+            return
+        }
+        try {
+            Os.fsync(fd)
+        } catch (e: ErrnoException) {
+            // EINVAL: this file system cannot sync a folder.
+            if (e.errno != OsConstants.EINVAL) {
+                throw FileSystemException(path, null, e.message).apply { initCause(e) }
+            }
+        } finally {
+            runCatching { Os.close(fd) }
         }
     }
 
@@ -350,6 +411,15 @@ internal object LinuxCopyMove {
             return directory + longName
         }
         return directory + PART_PREFIX + (id ?: Integer.toHexString(name.hashCode()).toByteString())
+    }
+
+    private fun asideFile(target: ByteString): ByteString {
+        val index = target.lastIndexOf(SLASH)
+        val directory = if (index >= 0) target.substring(0, index + 1) else ByteString.EMPTY
+        val name = if (index >= 0) target.substring(index + 1) else target
+        val suffix = (".ordo-bak-" + Integer.toHexString(ThreadLocalRandom.current().nextInt())).toByteString()
+        val longName = DOT + name + suffix
+        return directory + if (longName.length <= NAME_MAX) longName else suffix
     }
 
     internal fun isPartFileName(name: ByteString): Boolean {
@@ -430,9 +500,14 @@ internal object LinuxCopyMove {
                 throw e.toFileSystemException(temp.toString(), target.toString())
             }
         }
+        // This file system does not rename over a file: the old one steps aside, and comes back if the new one fails.
+        val aside = asideFile(target)
+        val journalRecord = PartFileJournal.replaceRecord(target.toString(), aside.toString())
+        replaceJournal?.record(journalRecord)
         try {
-            Syscall.remove(target)
+            Syscall.rename(target, aside)
         } catch (e: SyscallException) {
+            replaceJournal?.forget(journalRecord)
             if (e.errno != OsConstants.ENOENT) {
                 try {
                     Syscall.remove(temp)
@@ -446,6 +521,14 @@ internal object LinuxCopyMove {
             Syscall.rename(temp, target)
         } catch (e: SyscallException) {
             try {
+                Syscall.rename(aside, target)
+                replaceJournal?.forget(journalRecord)
+            } catch (e2: SyscallException) {
+                // Not now (the drive is gone): the record brings it back later.
+                replaceJournal?.release(journalRecord)
+                e.addSuppressed(e2.toFileSystemException(aside.toString(), target.toString()))
+            }
+            try {
                 Syscall.remove(temp)
             } catch (e2: SyscallException) {
                 e.addSuppressed(e2.toFileSystemException(temp.toString()))
@@ -453,5 +536,13 @@ internal object LinuxCopyMove {
             e.maybeThrowInvalidFileNameException(target.toString())
             throw e.toFileSystemException(temp.toString(), target.toString())
         }
+        try {
+            Syscall.remove(aside)
+        } catch (e: SyscallException) {
+            if (e.errno != OsConstants.ENOENT) {
+                e.printStackTrace()
+            }
+        }
+        replaceJournal?.forget(journalRecord)
     }
 }

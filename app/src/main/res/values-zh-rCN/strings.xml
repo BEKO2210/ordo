@@ -1155,4 +1155,38 @@
     <string name="termux_error_copy_and_open">复制并打开 Termux</string>
     <string name="termux_error_get_termux">获取 Termux</string>
     <string name="termux_error_copied">命令已复制</string>
+
+    <!-- Ordo: clear endings and reasons of file jobs -->
+    <string name="file_job_space_title">空间不足</string>
+    <string name="file_job_space_message_format">需要 %1$s，但仅剩 %2$s。请先删除一些内容或选择其他位置。</string>
+    <string name="file_job_space_try">仍然尝试</string>
+    <string name="file_job_interrupted_title_format">复制到“%1$s”时中断</string>
+    <string name="file_job_interrupted_message">那里还缺少一些文件。请保留原文件并重新开始。</string>
+    <string name="file_job_reason_in_use">另一个应用仍在写入此文件。请等待其完成后重试。</string>
+    <string name="file_job_reason_name">该位置不允许使用此名称。请重命名文件后重试。</string>
+    <string name="file_job_reason_full">存储空间已满。请释放一些空间后重试。</string>
+    <string name="file_job_reason_too_big">文件大于 4 GB。此驱动器格式为 FAT32，无法存放这么大的文件。</string>
+    <string name="file_job_reason_drive">驱动器没有响应。请检查其是否仍已插入，然后重试。</string>
+    <string name="file_job_reason_read_only">此位置为只读，无法保存。请选择其他位置。</string>
+    <string name="file_job_reason_access">此处不允许访问。请选择其他位置，或检查应用或服务器的权限。</string>
+    <string name="file_job_reason_gone">文件已不存在，可能已被移动或删除。</string>
+    <string name="file_job_reason_connection">连接已断开。请检查 Wi-Fi 和服务器，然后重试。</string>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="other">已复制 %1$,d 个文件。</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="other">已移动 %1$,d 个文件。</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="other">已解压 %1$,d 个文件。</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="other">已压缩 %1$,d 个文件。</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="other">已跳过 %1$,d 个。</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="other">已调整 %1$,d 个名称，因为该位置不允许某些字符。</item>
+    </plurals>
 </resources>

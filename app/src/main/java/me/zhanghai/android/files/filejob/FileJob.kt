@@ -5,11 +5,11 @@
 
 package me.zhanghai.android.files.filejob
 
-import me.zhanghai.android.files.util.showToast
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.Random
 import java.util.concurrent.atomic.AtomicBoolean
+import java8.nio.file.Path
 
 abstract class FileJob {
     val id = Random().nextInt()
@@ -40,21 +40,31 @@ abstract class FileJob {
 
     fun runOn(service: FileJobService) {
         this.service = service
+        // Null for jobs that leave nothing half done.
+        val target = unfinishedTarget
+        if (target != null) runningJobs.started(id, target)
         try {
             run()
             me.zhanghai.android.files.about.RateOrdo.recordSuccess(service)
-            // TODO: Toast
+            summary()?.let { service.showFinished(id, it, false) }
         } catch (e: InterruptedIOException) {
             // TODO
             e.printStackTrace()
         } catch (e: Exception) {
             e.printStackTrace()
-            service.showToast(e.toString())
+            service.showFinished(id, e.toUserMessage(service), true)
         } finally {
+            if (target != null) runningJobs.ended(id)
             service.notificationManager.cancel(id)
         }
     }
 
     @Throws(IOException::class)
     protected abstract fun run()
+
+    /** The folder that is incomplete when the process dies in the middle of this job. */
+    internal open val unfinishedTarget: Path? = null
+
+    /** What this job did, for the user who waited for it; null when the result is plain to see. */
+    internal open fun summary(): String? = null
 }

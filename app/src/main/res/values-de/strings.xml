@@ -1237,4 +1237,44 @@
     <string name="termux_error_copy_and_open">Kopieren und Termux öffnen</string>
     <string name="termux_error_get_termux">Termux herunterladen</string>
     <string name="termux_error_copied">Befehl kopiert</string>
+
+    <!-- Ordo: clear endings and reasons of file jobs -->
+    <string name="file_job_space_title">Der Platz reicht nicht</string>
+    <string name="file_job_space_message_format">Dafür werden %1$s gebraucht, frei sind nur %2$s. Lösche zuerst etwas oder wähle einen anderen Ort.</string>
+    <string name="file_job_space_try">Trotzdem versuchen</string>
+    <string name="file_job_interrupted_title_format">Kopieren nach „%1$s“ wurde unterbrochen</string>
+    <string name="file_job_interrupted_message">Dort fehlen noch Dateien. Behalte die Originale und starte es noch einmal.</string>
+    <string name="file_job_reason_in_use">Eine andere App schreibt noch in diese Datei. Warte, bis sie fertig ist, und versuche es dann erneut.</string>
+    <string name="file_job_reason_name">Dieser Name ist dort nicht erlaubt. Benenne die Datei um und versuche es dann erneut.</string>
+    <string name="file_job_reason_full">Der Speicher ist voll. Schaffe etwas Platz und versuche es dann erneut.</string>
+    <string name="file_job_reason_too_big">Die Datei ist größer als 4 GB. So große Dateien passen nicht auf dieses Laufwerk, weil es mit FAT32 formatiert ist.</string>
+    <string name="file_job_reason_drive">Das Laufwerk antwortet nicht. Prüfe, ob es noch eingesteckt ist, und versuche es dann erneut.</string>
+    <string name="file_job_reason_read_only">Hier lässt sich nichts speichern, der Ort ist schreibgeschützt. Wähle einen anderen.</string>
+    <string name="file_job_reason_access">Der Zugriff ist hier nicht erlaubt. Wähle einen anderen Ort oder prüfe die Rechte der App oder des Servers.</string>
+    <string name="file_job_reason_gone">Die Datei ist nicht mehr da. Sie wurde inzwischen verschoben oder gelöscht.</string>
+    <string name="file_job_reason_connection">Die Verbindung ist abgebrochen. Prüfe WLAN und Server und versuche es dann erneut.</string>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d Datei kopiert.</item>
+        <item quantity="other">%1$,d Dateien kopiert.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d Datei verschoben.</item>
+        <item quantity="other">%1$,d Dateien verschoben.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d Datei entpackt.</item>
+        <item quantity="other">%1$,d Dateien entpackt.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d Datei gepackt.</item>
+        <item quantity="other">%1$,d Dateien gepackt.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">%1$,d übersprungen.</item>
+        <item quantity="other">%1$,d übersprungen.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">%1$,d Name angepasst, weil manche Zeichen dort nicht erlaubt sind.</item>
+        <item quantity="other">%1$,d Namen angepasst, weil manche Zeichen dort nicht erlaubt sind.</item>
+    </plurals>
 </resources>
