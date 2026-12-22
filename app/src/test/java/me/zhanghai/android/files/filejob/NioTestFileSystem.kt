@@ -72,6 +72,14 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var recursiveDelete = false
 
+    /** Called after a file was deleted, e.g. to lose the server's answer. */
+    @Volatile
+    var afterDelete: (Path) -> Unit = {}
+
+    /** Wraps every stream opened for reading, e.g. to end it early. */
+    @Volatile
+    var wrapInput: (InputStream) -> InputStream = { it }
+
     /** Wraps every stream opened for writing, e.g. to fail mid-write like a dropped network connection. */
     @Volatile
     var wrapOutput: (Path, OutputStream) -> OutputStream = { _, stream -> stream }
@@ -103,7 +111,7 @@ internal class NioTestFileSystem : FileSystem() {
         override fun newInputStream(path: Path, vararg options: OpenOption): InputStream {
             beforeRead(path)
             io { NioFiles.newInputStream(path.nio, *options.nio()).close() }
-            return FileInputStream(path.toString())
+            return wrapInput(FileInputStream(path.toString()))
         }
 
         // shortcut: opening without TRUNCATE_EXISTING still truncates; no job writes into the middle of a file.
@@ -156,6 +164,7 @@ internal class NioTestFileSystem : FileSystem() {
 
         override fun delete(path: Path) {
             if (recursiveDelete) File(path.toString()).deleteRecursively() else io { NioFiles.delete(path.nio) }
+            afterDelete(path)
         }
 
         override fun copy(source: Path, target: Path, vararg options: CopyOption) {

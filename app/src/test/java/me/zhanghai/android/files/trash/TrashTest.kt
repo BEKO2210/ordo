@@ -166,10 +166,10 @@ class TrashTest {
     @Test
     fun isExpired() {
         val day = 24L * 60 * 60 * 1000
-        val entry = TrashEntry("1", "/r", "/r/a", 0L)
-        assertFalse(Trash.isExpired(entry, 30, 30 * day))
-        assertTrue(Trash.isExpired(entry, 30, 30 * day + 1))
-        assertFalse(Trash.isExpired(entry, 0, 1000 * day))
+        val entry = TrashEntry("1", "/r", "/r/a", 20_000 * day)
+        assertFalse(Trash.isExpired(entry, 30, 20_030 * day))
+        assertTrue(Trash.isExpired(entry, 30, 20_030 * day + 1))
+        assertFalse(Trash.isExpired(entry, 0, 21_000 * day))
     }
 
     @Test

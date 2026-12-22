@@ -82,6 +82,15 @@ class VideoThumbnailCacheTest {
         assertNull(restarted.read(key, false))
     }
 
+    @Test fun `a cleared cache is empty and still usable`() {
+        val cache = VideoThumbnailCache(temporary.newFolder())
+        cache.write("key", true, byteArrayOf(1))
+        cache.clear()
+        assertNull(cache.read("key", true))
+        cache.write("key", true, byteArrayOf(2))
+        assertArrayEquals(byteArrayOf(2), cache.read("key", true))
+    }
+
     @Test fun `disk cache evicts old entries when its byte budget is exhausted`() = runTest {
         val cache = VideoThumbnailCache(temporary.newFolder("bounded"), 8, StandardTestDispatcher(testScheduler))
         cache.write("old", true, ByteArray(6) { 1 })

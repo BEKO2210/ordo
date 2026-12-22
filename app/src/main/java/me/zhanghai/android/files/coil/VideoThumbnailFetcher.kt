@@ -124,6 +124,8 @@ internal class VideoThumbnailFetcher(
     companion object {
         private val work = VideoThumbnailWork()
         private val cache by lazy { VideoThumbnailCache(File(application.cacheDir, "video_thumbnails")) }
+
+        fun clearCache() = cache.clear()
     }
 }
 

@@ -5,8 +5,13 @@
 
 package me.zhanghai.android.files.filejob
 
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import io.mockk.verify
 import java.io.File
+import java.io.IOException
 import kotlin.random.Random
+import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.clearVault
 import org.junit.After
@@ -50,6 +55,47 @@ class VaultFileJobTest : FileJobTestBase() {
 
         assertEquals(1, prompts.errors.size)
         assertTrue(source.exists())
+        assertEquals(emptyList<Any>(), Vault.store.entries())
+    }
+
+    @Test
+    fun aFilmLeavesNoThumbnailOutsideTheVault() {
+        mockkObject(VideoThumbnailFetcher.Companion)
+        try {
+            MoveToVaultJob(listOf(File(folder.root, "a.txt").apply { writeText("a") }.path())).runJobOk()
+            verify(exactly = 0) { VideoThumbnailFetcher.clearCache() }
+            MoveToVaultJob(listOf(File(folder.root, "film.mp4").apply { writeText("film") }.path())).runJobOk()
+            verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
+        } finally {
+            unmockkObject(VideoThumbnailFetcher.Companion)
+        }
+    }
+
+    /** The server deleted the original, but its answer never came: the vault now has the only copy. */
+    @Test
+    fun theVaultCopyStaysWhenTheOriginalIsGoneAlthoughItsDeleteReportedAnError() {
+        val source = File(folder.root, "secret.txt").apply { writeText("only copy") }
+        fs.afterDelete = { throw IOException("Connection lost") }
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        MoveToVaultJob(listOf(source.path())).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertFalse(source.exists())
+        val entry = Vault.store.entries().single()
+        assertEquals("only copy", Vault.store.open(entry).use { it.readBytes().decodeToString() })
+    }
+
+    @Test
+    fun aShortReadKeepsTheOriginalAndLeavesNoVaultCopy() {
+        val source = File(folder.root, "secret.txt").apply { writeText("all of it") }
+        fs.wrapInput = { input -> input.use { it.readBytes().copyOf(3).inputStream() } }
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        MoveToVaultJob(listOf(source.path())).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals("all of it", source.readText())
         assertEquals(emptyList<Any>(), Vault.store.entries())
     }
 

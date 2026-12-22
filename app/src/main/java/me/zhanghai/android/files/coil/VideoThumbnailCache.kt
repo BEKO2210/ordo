@@ -100,6 +100,10 @@ internal class VideoThumbnailCache(
         }
     }
 
+    fun clear() {
+        cache.clear()
+    }
+
     companion object {
         const val MAX_BYTES = 64L * 1024 * 1024
     }

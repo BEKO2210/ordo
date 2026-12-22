@@ -102,6 +102,13 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
             }
         }.sortedByDescending { it.addedAt }
 
+    /** The files that [entries] left out because their info is damaged or missing. */
+    fun unreadableIds(entries: List<VaultEntry>): List<String> {
+        val ids = entries.mapTo(HashSet()) { it.id }
+        return directory.list().orEmpty()
+            .filter { !it.endsWith(INFO_SUFFIX) && !it.endsWith(TEMP_SUFFIX) && it !in ids }.sorted()
+    }
+
     fun delete(entry: VaultEntry): Boolean =
         File(directory, entry.id).delete() && File(directory, entry.id + INFO_SUFFIX).delete()
 

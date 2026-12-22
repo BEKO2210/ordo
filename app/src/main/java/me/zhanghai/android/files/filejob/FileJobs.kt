@@ -50,6 +50,7 @@ import java8.nio.file.FileVisitResult
 import java8.nio.file.FileVisitor
 import java8.nio.file.Files
 import java8.nio.file.LinkOption
+import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.SimpleFileVisitor
@@ -88,12 +89,14 @@ import me.zhanghai.android.files.backup.uniqueEntryName
 import me.zhanghai.android.files.backup.vaultIndexText
 import me.zhanghai.android.files.backup.backupTargetPaths
 import me.zhanghai.android.files.backup.withoutNestedFolders
+import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import me.zhanghai.android.files.compat.mainExecutorCompat
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
@@ -3161,13 +3164,23 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
     private fun moveToVault(path: Path) {
         while (true) {
             try {
-                val entry = path.newInputStream().use { Vault.store.add(path.toString(), it) }
+                val size = path.readAttributes(BasicFileAttributes::class.java).size()
+                var entry: VaultEntry? = null
                 try {
+                    path.newInputStream().use { entry = Vault.store.add(path.toString(), it) }
+                    ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
                     path.delete()
                 } catch (e: IOException) {
-                    // The original stays, so the copy must go or the file would exist twice.
-                    Vault.store.delete(entry)
+                    // The original stays, so the copy must go or the file would exist twice. But a server may have
+                    // deleted the original although its answer was lost: then this copy is the only one.
+                    if (e !is NoSuchFileException && path.exists(LinkOption.NOFOLLOW_LINKS)) {
+                        entry?.let { Vault.store.delete(it) }
+                    }
                     throw e
+                }
+                // Else a picture of the film would stay readable outside the vault.
+                if (MimeType.guessFromPath(path.toString()).isVideo) {
+                    VideoThumbnailFetcher.clearCache()
                 }
                 return
             } catch (e: InterruptedIOException) {
@@ -4153,7 +4166,10 @@ class BackupJob(
             // Entry names are not encrypted: the files get numbers, their paths go into the encrypted index.
             val vaultPaths = mutableListOf<String>()
             val vaultSources = mutableListOf<BackupSource>()
-            for (entry in Vault.store.entries()) {
+            val entries = Vault.store.entries()
+            // A damaged entry has no readable name; the user must still learn that it is not in the backup.
+            Vault.store.unreadableIds(entries).mapTo(skipped) { "$BACKUP_VAULT_FOLDER/$it" }
+            for (entry in entries) {
                 val path = backupEntryName(entry.originalPath, storageRoot)
                 if (!isRestorableBackupEntry("$BACKUP_VAULT_FOLDER/$path", isVault = true)) {
                     skipped += "$BACKUP_VAULT_FOLDER/$path"
