@@ -1,0 +1,53 @@
+<sub>[Deutsch](../GALLERY.md) · [English](../en/GALLERY.md) · [简体中文](../zh-CN/GALLERY.md) · [繁體中文](../zh-TW/GALLERY.md)</sub>
+
+# Image gallery
+
+The **Images** tile on the home screen opens a dedicated gallery with **Timeline** and **Albums** sections. It reads images from the shared MediaStore view for all mounted storage, shows the newest first, and loads thumbnails using Ordo's existing Coil configuration. Saved image-editing recipes are applied to thumbnails; edited images carry the accessible **Edited** icon in the timeline. Without a local file resolution (for example, a content URI without a MediaStore file path), the thumbnail remains unchanged. While a thumbnail loads, the tile remains a quiet surface; if loading fails (missing, unreadable, or damaged file), the same rounded tile shows a centered `broken_image` icon in `onSurfaceVariant`, with the TalkBack hint **Preview unavailable**, and no file-name text in the tile.
+
+## Timeline
+
+- `DATE_TAKEN` is authoritative. If the value is absent or `0`, the gallery uses `DATE_MODIFIED * 1000`.
+- Day boundaries follow the device's current time zone.
+- Today and yesterday have short headings. The following 30 days are grouped by day with weekday and date; older images appear under month headings.
+- Ordering is descending by the determined time. For equal times, MediaStore order remains stable.
+
+The column count follows the available width. When dragged, the existing fast-scroll bar shows the month of the visible section. An image opens the built-in image viewer; its swipe list has the same order. As in the normal file list, the list passed to the viewer is limited to a window of 200 images around the selected image, so Android's size limit for Activity data is not exceeded.
+
+## Albums
+
+Every image folder reported by MediaStore is an album. Its identity consists of `BUCKET_ID`, storage, and—from Android 10—`RELATIVE_PATH`; folders with the same name at different paths therefore remain separate. A card shows the newest image, folder name, and image count. Camera/DCIM comes first, then Screenshots, followed by the other albums ordered by the time of their newest image. An album uses the same dated view as the timeline. The viewer swipes only through images in that album.
+
+The home screen additionally shows a **Screenshots** tile if `DCIM/Screenshots` or `Pictures/Screenshots` exists. It opens the first folder found; `DCIM/Screenshots` takes precedence.
+
+## Search
+
+Search in the toolbar filters by part of the file name, ignoring case and accents. Recognized dates are instead evaluated as a local range in the device's current time zone:
+
+- Day: `10.12.2026`, `10. Dezember`, `heute`, `gestern`, and the English words
+- Month: `Dezember 2026` or `12/2026`
+- Year: `2025`
+- Range: `1.12.–10.12.2026`
+
+German and English month names are recognized; numeric forms work regardless of language. Invalid dates remain a normal name search. Results appear in the same dated view and also form the viewer's swipe list.
+
+## Multiple selection
+
+A long press on an image starts selection. In the gallery, the file list's shared action bar shows **Share**, **Delete**, **Paste settings** (only with a copied recipe), and **Cancel**, in that order. The labeled buttons use the existing style with a minimum height of 64 dp and complete TalkBack labels. Paste settings may use two lines.
+
+Sharing uses the file list's sharing helper: one image with `ACTION_SEND`, multiple images with `ACTION_SEND_MULTIPLE`, each with all selected originals, `ClipData`, explicit read permission, and the Android chooser. Local files receive Ordo provider URIs; images without a file path are shared through their MediaStore URI.
+
+Delete asks for confirmation as in the file list and runs through `FileJobService.delete`. With the recycle bin enabled, suitable local files go to Ordo's recycle bin. `TrashUndo` offers **Undo**; a visible selection bar is used as the Snackbar anchor. After confirmation, the selection is empty. Deletions in progress are immediately hidden from the grid, date groups, and albums. On completion, data is read again so skipped or failed deletions reappear. Restores also trigger a refresh; stale read results from before the job ended are discarded.
+
+Without a local file path, Delete uses the same content path as the image viewer. Such images cannot be moved to Ordo's recycle bin: the confirmation explicitly states the number of images that will be permanently deleted and that this cannot be undone. For a mixed selection, it names the recycle-bin and permanent subsets separately; the local images remain recoverable. Missing deletion permissions are reported through the existing FileJob error dialogs. Permanent deletion is also explicitly confirmed when the recycle bin is disabled. The setting for the additional **Delete permanently** action is honored for selections that are fully eligible for the recycle bin.
+
+The manual regression test is in [e2e/gallery-selection-review.md](../../e2e/gallery-selection-review.md).
+
+## Formats
+
+The gallery and file list use the same Coil loader. For HEIC/HEIF, AVIF, and JPEG XL, it inspects file contents rather than only the extension or MIME type. Android's platform decoder remains the first path; the native fallback is used only if a small sample cannot be decoded. The image viewer does not send these formats to the tile decoder, which does not support them, and limits fallback decoding to 4,096 pixels per edge.
+
+## Refresh and access
+
+While the gallery is visible, it observes MediaStore Images. Many notifications during copying or deletion are combined using the same throttled refresh as on the home screen. Without storage access, the familiar permission action appears instead of the gallery. The overflow-menu item **View as list** continues to open the existing image file list.
+
+The interface uses the shared theme attributes and inset helpers. It therefore follows light, dark, and black modes, as well as both the Material Components and Material 3 theme families.

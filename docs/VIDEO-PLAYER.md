@@ -1,3 +1,5 @@
+<sub>Deutsch · [English](en/VIDEO-PLAYER.md) · [简体中文](zh-CN/VIDEO-PLAYER.md) · [繁體中文](zh-TW/VIDEO-PLAYER.md)</sub>
+
 # Ordos Video-Player – Phase 1
 
 Stand: 19.11.2026. Dieser Stand beschreibt den Code, nicht einen Gerätetest. Plan und Quellen:
