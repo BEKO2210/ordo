@@ -269,3 +269,4 @@ Issues:
 ## Noch nicht geplant
 
 - [\#299 Launch: F\-Droid submission and awesome lists](https://github.com/BEKO2210/ordo/issues/299) · offen
+- [\#480 External review 22\.12\.2026: data safety, server trust and AI findings](https://github.com/BEKO2210/ordo/issues/480) · offen
