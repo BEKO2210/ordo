@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.viewer.audio
 
+import me.zhanghai.android.files.design.TitleCoverDrawable
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
 import android.animation.ArgbEvaluator
@@ -90,6 +92,7 @@ import me.zhanghai.android.files.viewer.audio.lyrics.LyricsRepository
 import me.zhanghai.android.files.viewer.confirmDeleteDialog
 import me.zhanghai.android.files.viewer.deletablePath
 import me.zhanghai.android.files.viewer.deleteViewerFile
+import me.zhanghai.android.files.viewer.ownPath
 import me.zhanghai.android.files.viewer.removeDeletedCurrent
 import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.util.startActivitySafe
@@ -274,6 +277,11 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             } else if (item.itemId == R.id.actionEditTags) {
                 currentFilePath()?.let {
                     editTagsLauncher.launch(MusicTagEditorActivity.createIntent(this, listOf(it)))
+                }
+                true
+            } else if (item.itemId == R.id.actionShowInFolder) {
+                ownPath(controller?.currentMediaItem?.mediaId)?.let {
+                    startActivitySafe(FileListActivity.createShowInFolderIntent(it))
                 }
                 true
             } else if (item.itemId == R.id.actionDelete) {
@@ -676,6 +684,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     private fun updateUi(player: Player) {
         val filePath = currentFilePath()
         binding.toolbar.menu.findItem(R.id.actionEditTags)?.isVisible = filePath != null
+        binding.toolbar.menu.findItem(R.id.actionShowInFolder)?.isVisible =
+            ownPath(player.currentMediaItem?.mediaId) != null
         binding.toolbar.menu.findItem(R.id.actionDelete)?.isVisible =
             deletablePath(player.currentMediaItem?.mediaId) != null
         if (filePath != favoritePath) {
@@ -828,6 +838,10 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     }
 
     private fun showPlaceholder() {
+        if (OrdoSettings.isNewDesign) {
+            showTitleCover()
+            return
+        }
         updateBackgroundWash()
         binding.artworkCard.setCardBackgroundColor(
             themeColor(
@@ -853,6 +867,21 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 )
             )
         }
+    }
+
+    /** The title's own cover, which colours the screen like a real one. */
+    private fun showTitleCover() {
+        val note = ContextCompat.getDrawable(this, R.drawable.audio_icon_white_24dp)
+        val cover = TitleCoverDrawable(binding.title.text?.toString(), note)
+        binding.artwork.apply {
+            dispose()
+            setPadding(0, 0, 0, 0)
+            scaleType = ImageView.ScaleType.FIT_XY
+            ImageViewCompat.setImageTintList(this, null)
+            setImageDrawable(cover)
+        }
+        // A copy of its own: drawing it small for the colours would change the bounds of the one on screen.
+        updateArtworkWash(TitleCoverDrawable(binding.title.text?.toString()))
     }
 
     /**

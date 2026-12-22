@@ -24,6 +24,7 @@ import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.terminal.TerminalApp
 import me.zhanghai.android.files.theme.custom.ThemeColor
 import me.zhanghai.android.files.theme.night.NightMode
+import me.zhanghai.android.files.util.valueCompat
 import java.io.File
 
 object Settings {
@@ -338,6 +339,17 @@ object Settings {
         StringSettingLiveData(R.string.pref_key_image_export_size, R.string.pref_default_value_image_export_size)
     val IMAGE_EXPORT_STRIP_METADATA: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_image_export_strip_metadata, R.bool.pref_default_value_true)
+
+    /** "golden" (since 1.3.0) or "classic", the look before it; see [isNewDesign]. */
+    val DESIGN: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_design, R.string.pref_default_value_design)
+
+    val isNewDesign: Boolean
+        get() = DESIGN.valueCompat != "classic"
+
+    /** The number of a pair in ComboCatalogue that colours the new design, 0 for Ordo's own colours; see ColourWorld. */
+    val COLOUR_WORLD: SettingLiveData<Int> =
+        IntegerSettingLiveData(R.string.pref_key_colour_world, R.integer.pref_default_value_colour_world)
 
     /** top or bottom: where the home screen's search bar sits. */
     val HOME_HEADER_POSITION: SettingLiveData<String> =

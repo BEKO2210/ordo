@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The new design (1.3.0); the classic one never uses these. -->
+<resources>
+    <style name="ShapeAppearance.Ordo.Preview" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/phi_radius_l</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.Display" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/ordo_display</item>
+        <item name="android:fontFamily">@font/ordo_display</item>
+        <item name="android:textColor">?colorOnSurface</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <!-- The folder's name in the toolbar, above the count of its files. -->
+    <style name="TextAppearance.Ordo.Display.Toolbar">
+        <item name="android:textSize">21sp</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.Display.Section">
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <style name="Widget.Ordo.HeaderChip" parent="Widget.Material3.Chip.Assist">
+        <item name="chipBackgroundColor">?colorSurfaceContainerHigh</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipMinHeight">@dimen/phi_34</item>
+        <item name="chipCornerRadius">17dp</item>
+        <item name="chipIconTint">?colorPrimary</item>
+        <item name="ensureMinTouchTargetSize">true</item>
+    </style>
+
+    <!-- Titles of screens and dialogs speak in Ordo's own voice (CustomThemeHelper, new design only). -->
+    <style name="TextAppearance.Ordo.Display.Title">
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="ThemeOverlay.Ordo.NewDesign" parent="">
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Ordo.Display.Title</item>
+        <item name="textAppearanceHeadline6">@style/TextAppearance.Ordo.Display.Title</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Ordo.Display.Title</item>
+    </style>
+</resources>

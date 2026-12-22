@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.viewer.video
 
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
 import me.zhanghai.android.files.settings.Settings
@@ -61,6 +62,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
+import me.zhanghai.android.files.viewer.ownPath
 import me.zhanghai.android.files.viewer.video.sound.VideoAudioTrackSheet
 import me.zhanghai.android.files.viewer.video.sound.VideoDelayStore
 import me.zhanghai.android.files.viewer.video.sound.VideoSoundEngine
@@ -870,6 +872,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             R.id.actionMore -> VideoMoreSheet.show(this, moreMenu)
             R.id.actionOpenWith -> openWithOtherApp()
             R.id.actionFileInfo -> showFileInfo()
+            R.id.actionShowInFolder -> ownPath(player?.currentMediaItem?.mediaId)?.let {
+                startActivitySafe(FileListActivity.createShowInFolderIntent(it))
+            }
             R.id.actionDelete -> confirmDelete()
             R.id.actionCast -> showCastChooser()
             R.id.actionSound -> VideoSoundSheet.show(this)
@@ -1100,6 +1105,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             ?.let { name -> name.substringBeforeLast('.').ifEmpty { name } }
         binding.toolbar.title = title
         binding.playerView.contentDescription = title
+        moreMenu.findItem(R.id.actionShowInFolder)?.isVisible = ownPath(player.currentMediaItem?.mediaId) != null
         moreMenu.findItem(R.id.actionDelete)?.isVisible = deletablePath(player.currentMediaItem?.mediaId) != null
         binding.playerView.keepScreenOn = player.isPlaying && Settings.VIDEO_KEEP_SCREEN_ON.valueCompat
         handler.removeCallbacks(progressUpdater)

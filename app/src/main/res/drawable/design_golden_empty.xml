@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The golden division, still waiting for files. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="233dp"
+    android:height="144dp"
+    android:viewportWidth="233"
+    android:viewportHeight="144">
+    <path
+        android:pathData="M15,2h203a13,13 0 0 1 13,13v114a13,13 0 0 1 -13,13h-203a13,13 0 0 1 -13,-13v-114a13,13 0 0 1 13,-13zM144,2v140M144,89h87M178,89v53M144,110h34"
+        android:strokeWidth="3"
+        android:strokeColor="?colorPrimary" />
+    <path
+        android:pathData="M4,131A142,140 0 0 1 144,2A87,87 0 0 1 231,89A53,53 0 0 1 178,142A34,32 0 0 1 144,110A21,21 0 0 1 165,89"
+        android:strokeWidth="3"
+        android:strokeAlpha="0.45"
+        android:strokeColor="?colorPrimary" />
+</vector>

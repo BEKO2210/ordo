@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filelist
 
 import android.content.Context
+import android.graphics.Typeface
 import android.os.Build
 import android.text.TextUtils
 import android.text.format.DateFormat
@@ -33,9 +34,15 @@ import me.zhanghai.android.files.compat.getDrawableCompat
 import me.zhanghai.android.files.compat.isSingleLineCompat
 import me.zhanghai.android.files.databinding.FileItemGridBinding
 import me.zhanghai.android.files.databinding.FileItemListBinding
+import me.zhanghai.android.files.design.FileActionSheet
+import me.zhanghai.android.files.design.bindFilePreview
+import me.zhanghai.android.files.design.clipToRoundRect
+import me.zhanghai.android.files.design.shortDescription
+import me.zhanghai.android.files.design.tileRadius
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
+import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.file.isApk
@@ -205,7 +212,11 @@ class FileListAdapter(
                 background = if (viewType.isGrid && isMaterial3Theme) {
                     CheckableItemBackground.create(4f, 12f, context)
                 } else {
-                    CheckableItemBackground.create(0f, 0f, context)
+                    if (Settings.isNewDesign) {
+                        CheckableItemBackground.create(4f, 21f, context)
+                    } else {
+                        CheckableItemBackground.create(0f, 0f, context)
+                    }
                 }
             }
             thumbnailOutlineView?.apply {
@@ -220,9 +231,90 @@ class FileListAdapter(
             val isCompactGrid = viewType.isGrid && viewType.size.isCompactGrid
             popupMenu = PopupMenu(menuButton.context, if (isCompactGrid) itemLayout else menuButton)
                 .apply { inflate(R.menu.file_item) }
-            menuButton.setOnClickListener { popupMenu.show() }
+            menuButton.setOnClickListener { showMenu() }
         }
     }
+
+    /** The actions of the file in this row: a sheet in the new design, the popup in the classic one. */
+    private fun ViewHolder.showMenu() {
+        // Bound here and not with the row: a list that refreshes meanwhile gives this row to another file.
+        val file = file ?: return
+        if (!Settings.isNewDesign) {
+            popupMenu.setOnMenuItemClickListener { onMenuAction(it.itemId, file) }
+            popupMenu.show()
+            return
+        }
+        val context = itemView.context
+        FileActionSheet.show(
+            context, file.name, file.shortDescription(context), popupMenu.menu, { it.bindFilePreview(file) }
+        ) { onMenuAction(it, file) }
+    }
+
+    /** Does what the menu entry [itemId] says with [file], the one the menu was opened for. */
+    private fun onMenuAction(itemId: Int, file: FileItem): Boolean =
+        when (itemId) {
+            R.id.action_open_with -> {
+                listener.openFileWith(file)
+                true
+            }
+            R.id.action_cut -> {
+                listener.cutFile(file)
+                true
+            }
+            R.id.action_copy -> {
+                listener.copyFile(file)
+                true
+            }
+            R.id.action_copy_to -> {
+                listener.transferFileTo(file, true)
+                true
+            }
+            R.id.action_move_to -> {
+                listener.transferFileTo(file, false)
+                true
+            }
+            R.id.action_delete -> {
+                listener.confirmDeleteFile(file)
+                true
+            }
+            R.id.action_folder_color -> {
+                listener.showFolderColorDialog(listOf(file))
+                true
+            }
+            R.id.action_rename -> {
+                listener.showRenameFileDialog(file)
+                true
+            }
+            R.id.action_extract -> {
+                listener.extractFile(file)
+                true
+            }
+            R.id.action_archive -> {
+                listener.showCreateArchiveDialog(file)
+                true
+            }
+            R.id.action_share -> {
+                listener.shareFile(file)
+                true
+            }
+            R.id.action_copy_path -> {
+                listener.copyPath(file)
+                true
+            }
+            R.id.action_add_bookmark -> {
+                listener.addBookmark(file)
+                true
+            }
+            R.id.action_create_shortcut -> {
+                listener.createShortcut(file)
+                true
+            }
+            R.id.action_properties -> {
+                listener.showPropertiesDialog(file)
+                true
+            }
+            else -> false
+        }
 
     private fun ViewHolder.applyItemSize(viewType: FileViewType) {
         val context = itemView.context
@@ -230,21 +322,27 @@ class FileListAdapter(
         if (!viewType.isGrid) {
             // A minimum, so that two lines of text at a large font size grow the row instead of being cut.
             itemLayout.minimumHeight = context.dpToDimensionPixelSize(size.listItemHeightDp)
+            val isNewDesign = Settings.isNewDesign
+            val thumbnailSizeDp = if (isNewDesign) size.designThumbnailSizeDp else size.listThumbnailSizeDp
             // The icon layout is the tap box: the thumbnail with 21 dp around it.
-            val iconLayoutSize = context.dpToDimensionPixelSize(size.listThumbnailSizeDp + 21)
+            val iconLayoutSize = context.dpToDimensionPixelSize(thumbnailSizeDp + 21)
             iconLayout.updateLayoutParams {
                 width = iconLayoutSize
                 height = iconLayoutSize
             }
-            val thumbnailSize = context.dpToDimensionPixelSize(size.listThumbnailSizeDp)
+            val thumbnailSize = context.dpToDimensionPixelSize(thumbnailSizeDp)
             thumbnailImage.updateLayoutParams {
                 width = thumbnailSize
                 height = thumbnailSize
             }
-            val iconSize = context.dpToDimensionPixelSize(size.listIconSizeDp)
+            val iconSize = if (isNewDesign) thumbnailSize else context.dpToDimensionPixelSize(size.listIconSizeDp)
             iconImage.updateLayoutParams {
                 width = iconSize
                 height = iconSize
+            }
+            if (isNewDesign) {
+                thumbnailImage.clipToRoundRect(tileRadius(thumbnailSize.toFloat()))
+                nameText.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             }
         } else if (size.isCompactGrid) {
             // Narrow tiles have no room for the icon and the menu button next to the name; a long
@@ -286,6 +384,7 @@ class FileListAdapter(
         val isEnabled = isFileSelectable(file) || isDirectory
         holder.itemLayout.isEnabled = isEnabled
         holder.menuButton.isEnabled = isEnabled
+        holder.file = file
         val menu = holder.popupMenu.menu
         val path = file.path
         val hasPickOptions = pickOptions != null
@@ -325,7 +424,7 @@ class FileListAdapter(
                 } else if (viewType.isGrid && viewType.size.isCompactGrid && selectedFiles.size == 1 &&
                     file in selectedFiles
                 ) {
-                    holder.popupMenu.show()
+                    holder.showMenu()
                 } else {
                     listener.openFile(file)
                 }
@@ -338,7 +437,9 @@ class FileListAdapter(
             isVisible = true
             setImageResource(iconRes)
         }
-        holder.iconImage.bindFolderIcon(path, isDirectory) { description ->
+        // A row of the new design wears its kind as a coloured tile; the grid draws its icons on the picture.
+        val tile = file.mimeType.icon.takeIf { Settings.isNewDesign && !viewType.isGrid }
+        holder.iconImage.bindFolderIcon(path, isDirectory, tile = tile) { description ->
             holder.nameText.contentDescription = description?.let { "${file.name}, $it" }
         }
         holder.directoryThumbnailImage?.bindFolderIcon(path, isDirectory)
@@ -413,7 +514,12 @@ class FileListAdapter(
             holder.nameText.text = file.name
         }
         holder.descriptionText?.text = if (isDirectory) {
-            null
+            // Every row of the new design has its two lines, so the names keep one rhythm.
+            if (Settings.isNewDesign) {
+                formatDate(attributes.lastModifiedTime().toInstant(), holder.itemView.context)
+            } else {
+                null
+            }
         } else {
             val context = holder.descriptionText!!.context
             val lastModificationTime = formatDate(attributes.lastModifiedTime().toInstant(), context)
@@ -429,71 +535,6 @@ class FileListAdapter(
         menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
         menu.findItem(R.id.action_archive).isVisible = !isArchivePath
         menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
-        holder.popupMenu.setOnMenuItemClickListener {
-            when (it.itemId) {
-                R.id.action_open_with -> {
-                    listener.openFileWith(file)
-                    true
-                }
-                R.id.action_cut -> {
-                    listener.cutFile(file)
-                    true
-                }
-                R.id.action_copy -> {
-                    listener.copyFile(file)
-                    true
-                }
-                R.id.action_copy_to -> {
-                    listener.transferFileTo(file, true)
-                    true
-                }
-                R.id.action_move_to -> {
-                    listener.transferFileTo(file, false)
-                    true
-                }
-                R.id.action_delete -> {
-                    listener.confirmDeleteFile(file)
-                    true
-                }
-                R.id.action_folder_color -> {
-                    listener.showFolderColorDialog(listOf(file))
-                    true
-                }
-                R.id.action_rename -> {
-                    listener.showRenameFileDialog(file)
-                    true
-                }
-                R.id.action_extract -> {
-                    listener.extractFile(file)
-                    true
-                }
-                R.id.action_archive -> {
-                    listener.showCreateArchiveDialog(file)
-                    true
-                }
-                R.id.action_share -> {
-                    listener.shareFile(file)
-                    true
-                }
-                R.id.action_copy_path -> {
-                    listener.copyPath(file)
-                    true
-                }
-                R.id.action_add_bookmark -> {
-                    listener.addBookmark(file)
-                    true
-                }
-                R.id.action_create_shortcut -> {
-                    listener.createShortcut(file)
-                    true
-                }
-                R.id.action_properties -> {
-                    listener.showPropertiesDialog(file)
-                    true
-                }
-                else -> false
-            }
-        }
     }
 
     // Formatting a date is one of the slower steps of binding a row (measured: about 0.2 ms of 1.2). Its text only
@@ -598,6 +639,9 @@ class FileListAdapter(
         )
 
         lateinit var popupMenu: PopupMenu
+
+        /** The file this row shows, for its menu. */
+        var file: FileItem? = null
     }
 
     interface Listener {

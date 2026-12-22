@@ -19,6 +19,23 @@ RES = Path(__file__).resolve().parent.parent / "app/src/main/res"
 
 # Drawable (without .xml, in drawable/ unless a folder is given) -> Material Symbol
 ICONS = {
+    "design_icon_white_24dp": "dashboard",
+    "action_open_with_icon_24dp": "open_in_new",
+    "action_rename_icon_24dp": "edit",
+    "action_copy_to_icon_24dp": "folder_copy",
+    "action_move_to_icon_24dp": "drive_file_move",
+    "action_shortcut_icon_24dp": "add_to_home_screen",
+    "design_world_icon_24dp": "gradient",
+    "design_dice_icon_24dp": "casino",
+    "design_back_icon_24dp": "undo",
+    "design_ascending_icon_24dp": "arrow_upward",
+    "design_descending_icon_24dp": "arrow_downward",
+    "design_list_icon_24dp": "view_list",
+    "design_grid_icon_24dp": "grid_view",
+    "design_by_name_icon_24dp": "sort_by_alpha",
+    "design_by_date_icon_24dp": "schedule",
+    "design_by_type_icon_24dp": "category",
+    "design_by_size_icon_24dp": "database",
     "image_editor_compare_icon_24dp": "compare",
     "image_editor_export_icon_24dp": "file_export",
     "image_editor_auto_icon_24dp": "auto_awesome",

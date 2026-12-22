@@ -322,6 +322,21 @@
     <string name="file_list_paste_copy_title_format">%1$,d ausgewählt</string>
     <string name="file_list_paste_extract_title_format">Extrahiere %1$,d</string>
     <string name="file_list_paste_action_extract_here">Hier entpacken</string>
+    <string name="colour_world_title">Farbwelt</string>
+    <string name="colour_world_ordo">Ordo-Farben</string>
+    <string name="colour_world_number">Nr. %1$s</string>
+    <string name="colour_world_text">Eine von 1.000.000. Auf jeder bleibt die Schrift gut lesbar.</string>
+    <string name="colour_world_shuffle">Mischen</string>
+    <string name="colour_world_back">Zurück zur vorigen</string>
+    <string name="colour_world_apply">Übernehmen</string>
+    <string name="colour_world_enter">Nummer eingeben</string>
+    <string name="colour_world_enter_hint">1 bis 1.000.000, dieselben wie bei Combo Studio</string>
+    <string name="colour_world_number_description">Farbwelt %1$s, tippen zum Eingeben einer Nummer</string>
+    <string name="file_list_view_title">Ansicht</string>
+    <string name="file_list_sort_title">Sortieren nach</string>
+    <string name="file_list_empty_title">Hier ist noch Platz</string>
+    <string name="file_list_empty_text">Lege hier etwas an oder verschiebe Dateien in diesen Ordner.</string>
+    <string name="file_list_empty_create">Datei oder Ordner anlegen</string>
     <string name="file_list_empty">Keine Dateien</string>
     <string name="file_list_action_create_file">Datei</string>
     <string name="file_list_action_create_directory">Ordner</string>
@@ -734,6 +749,8 @@
         <item quantity="one">%1$d · %2$s</item>
         <item quantity="other">%1$d · %2$s</item>
     </plurals>
+    <string name="home_storage_free">%1$s frei</string>
+    <string name="home_storage_of">von %1$s · %2$s</string>
     <string name="home_storage_summary">%1$s von %2$s belegt</string>
 
     <string name="about_title">Über</string>

@@ -16,6 +16,14 @@ enum class FileItemSize(
     MEDIUM(68, 34, 34, 120),
     LARGE(89, 55, 34, 180);
 
+    /** The thumbnail in a row of the new design: the picture is what a file is recognised by. */
+    val designThumbnailSizeDp: Int
+        get() = when (this) {
+            SMALL -> 34
+            MEDIUM -> 55
+            LARGE -> 89
+        }
+
     fun gridSpanCount(widthDp: Int): Int = (widthDp / gridColumnWidthDp).coerceAtLeast(2)
 
     val isCompactGrid: Boolean

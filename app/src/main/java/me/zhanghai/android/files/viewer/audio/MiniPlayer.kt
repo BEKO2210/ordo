@@ -41,6 +41,7 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.SongCover
 import me.zhanghai.android.files.databinding.MusicMiniPlayerBinding
+import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioPlayerCommands
 import me.zhanghai.android.files.player.PlaybackStateStore
@@ -228,10 +229,12 @@ class MiniPlayer(
             onChanged(null)
             return
         }
+        // The new design paints a cover from the song's own title, the same in the lists and the player.
+        val coverName = if (Settings.isNewDesign) TitleCoverDrawable.nameOf(title.toString()) else album
         val artistText = artist ?: context.getString(R.string.audio_player_unknown_artist)
         views.miniTitle.text = title
         views.miniArtist.text = artistText
-        onChanged(Now(title, artistText, art, album))
+        onChanged(Now(title, artistText, art, coverName))
         views.root.contentDescription = context.getString(R.string.music_now_playing, title, artistText)
         views.playPause.setImageResource(if (showPlay) R.drawable.play_icon_24dp else R.drawable.pause_icon_24dp)
         views.playPause.contentDescription =
@@ -239,11 +242,11 @@ class MiniPlayer(
         val hasNext = item != null && player.hasNextMediaItem()
         views.next.isEnabled = hasNext
         views.next.alpha = if (hasNext) 1f else DISABLED_ALPHA
-        val key = (art as? ByteArray)?.contentHashCode() ?: art
+        val key = (art as? ByteArray)?.contentHashCode() ?: art ?: coverName
         if (key != artKey || !views.root.isVisible) {
             artKey = key
             views.art.collage.isVisible = false
-            views.art.cover.loadCover(art, MusicPlaceholderDrawable(context, album, R.drawable.audio_icon_white_24dp)) {
+            views.art.cover.loadCover(art, MusicPlaceholderDrawable(context, coverName, R.drawable.audio_icon_white_24dp)) {
                 tint(it, key)
             }
             if (art == null) tint(null, key)

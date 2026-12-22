@@ -9,6 +9,20 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <me.zhanghai.android.files.settings.VisualListPreference
+        android:key="@string/pref_key_design"
+        android:icon="@drawable/design_icon_white_24dp"
+        android:title="@string/settings_design_title"
+        android:defaultValue="@string/pref_default_value_design"
+        android:entries="@array/settings_design_entries"
+        android:entryValues="@array/pref_entry_values_design"
+        app:useSimpleSummaryProvider="true" />
+
+    <me.zhanghai.android.files.settings.ColourWorldPreference
+        android:key="@string/pref_key_colour_world"
+        android:icon="@drawable/design_world_icon_24dp"
+        android:title="@string/colour_world_title" />
+
     <SwitchPreferenceCompat
         android:key="@string/pref_key_wallpaper_colors"
         android:icon="@drawable/settings_wallpaper_icon_white_24dp"

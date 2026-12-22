@@ -58,6 +58,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.RecipeBatchTarget
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.ui.DepthPageTransformer
@@ -81,6 +82,7 @@ import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VaultProvider
+import me.zhanghai.android.files.viewer.ownPath
 import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.trash.bind
 import kotlinx.coroutines.CancellationException
@@ -395,6 +397,9 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         }
         menu.findItem(R.id.action_edit_image)?.isVisible = ::paths.isInitialized && paths.isNotEmpty()
             && currentPath.isLinuxPath && !currentPath.isArchivePath
+        // A picture of another app has no place in the file list.
+        menu.findItem(R.id.action_show_in_folder)?.isVisible =
+            ::paths.isInitialized && paths.isNotEmpty() && ownPath(currentPath.toUri().toString()) != null
         menu.findItem(R.id.action_copy_image_settings)?.isVisible = currentRecipe != null
         menu.findItem(R.id.action_paste_image_settings)?.isVisible =
             ::paths.isInitialized && paths.isNotEmpty() && currentPath.isLinuxPath &&
@@ -431,6 +436,10 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             }
             R.id.action_delete -> {
                 confirmDelete()
+                true
+            }
+            R.id.action_show_in_folder -> {
+                startActivitySafe(FileListActivity.createShowInFolderIntent(currentPath))
                 true
             }
             R.id.action_share -> {

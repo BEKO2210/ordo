@@ -69,6 +69,10 @@
                     android:fitsSystemWindows="true"
                     tools:listitem="@layout/file_item_list" />
             </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
+            <!-- Above the list, which would take the taps on its button. -->
+            <include layout="@layout/file_list_golden_empty" />
+
+            <include layout="@layout/file_list_golden_header" />
         </eightbitlab.com.blurview.BlurTarget>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
 </merge>

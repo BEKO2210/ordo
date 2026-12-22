@@ -42,6 +42,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.menu.MenuBuilder
+import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.pm.ShortcutInfoCompat
@@ -67,6 +68,8 @@ import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import me.zhanghai.android.files.design.GoldenHeader
+import me.zhanghai.android.files.design.ViewSortSheet
 import me.zhanghai.android.files.trash.bind
 import com.leinardi.android.speeddial.SpeedDialView
 import eightbitlab.com.blurview.BlurView
@@ -460,6 +463,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 }
             }
         )
+        if (Settings.isNewDesign) setUpNewDesign()
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
         miniFastScroller = fastScroller
         val scrollingInsetsListener = ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)
@@ -606,6 +610,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         viewModel.breadcrumbLiveData.observe(viewLifecycleOwner) {
             binding.breadcrumbLayout.setData(it)
+            updateFolderTitle()
         }
         viewModel.viewTypeLiveData.observe(viewLifecycleOwner) { onViewTypeChanged(it) }
         // Live data only calls observeForever() on its sources when it is active, so we have to
@@ -649,6 +654,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         miniPlayer = null
         miniBinding = null
         miniFastScroller = null
+        goldenHeader = null
+        emptyHidesSpeedDial = false
     }
 
     // What plays now: the bar above the system bar, the selection bar and the speed dial's button, with room for it
@@ -998,6 +1005,72 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateBottomToolbar()
     }
 
+    private var goldenHeader: GoldenHeader? = null
+    private var emptyHidesSpeedDial = false
+
+    private fun setUpNewDesign() {
+        val view = requireView()
+        binding.toolbar.setTitleTextAppearance(requireContext(), R.style.TextAppearance_Ordo_Display_Toolbar)
+        val header = GoldenHeader(view.findViewById(R.id.goldenHeader), binding.recyclerView) {
+            if (this::menuBinding.isInitialized) {
+                ViewSortSheet.show(requireContext(), menuBinding.menu) { onOptionsItemSelected(it) }
+            }
+        }
+        goldenHeader = header
+        binding.recyclerView.updatePadding(top = header.height)
+        view.findViewById<View>(R.id.goldenEmpty).updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = header.height
+        }
+        // On a phone on its side the words and the button matter more than the picture; a short one gets a smaller one.
+        view.findViewById<View>(R.id.goldenEmptyImage).apply {
+            isVisible = resources.configuration.screenHeightDp >= 480
+            if (resources.configuration.screenHeightDp < 700) {
+                updateLayoutParams { height = resources.getDimensionPixelSize(R.dimen.phi_89) }
+            }
+        }
+        val context = requireContext()
+        binding.speedDialView.mainFabClosedBackgroundColor =
+            context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+        binding.speedDialView.mainFabClosedIconColor =
+            context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary)
+        view.findViewById<View>(R.id.goldenEmptyButton).setOnClickListener { button ->
+            PopupMenu(button.context, button).apply {
+                inflate(R.menu.file_list_speed_dial)
+                setOnMenuItemClickListener {
+                    if (it.itemId == R.id.action_create_file) showCreateFileDialog() else showCreateDirectoryDialog()
+                    true
+                }
+            }.show()
+        }
+    }
+
+    /** The new design names the open folder instead of saying "Files". */
+    private fun updateFolderTitle() {
+        if (!Settings.isNewDesign || isVirtualList || viewModel.pickOptions != null) return
+        val data = viewModel.breadcrumbLiveData.value ?: return
+        val name = data.nameProducers.getOrNull(data.selectedIndex) ?: return
+        requireActivity().title = name(requireContext())
+    }
+
+    /** What to do next, where something can be created; a search or a category without a result only says so. */
+    private fun updateGoldenEmpty(visible: Boolean) {
+        val view = view ?: return
+        val canCreate = !isVirtualList && !viewModel.searchState.isSearching
+        // The button in the middle says what the round one does; both would overlap on a small phone.
+        if (visible && canCreate) {
+            binding.speedDialView.isVisible = false
+            emptyHidesSpeedDial = true
+        } else if (emptyHidesSpeedDial) {
+            binding.speedDialView.isVisible = !isVirtualList
+            emptyHidesSpeedDial = false
+        }
+        view.findViewById<TextView>(R.id.goldenEmptyTitle)
+            .setText(if (canCreate) R.string.file_list_empty_title else R.string.file_list_empty)
+        view.findViewById<View>(R.id.goldenEmptyText).isVisible = canCreate
+        view.findViewById<View>(R.id.goldenEmptyButton).isVisible = canCreate
+        view.findViewById<View>(R.id.goldenEmpty).fadeToVisibilityUnsafe(visible)
+    }
+
     private fun onSearchViewExpandedChanged(expanded: Boolean) {
         updateViewSortMenuItems()
     }
@@ -1050,7 +1123,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 binding.errorText.text = error
             }
         }
-        binding.emptyView.fadeToVisibilityUnsafe(stateful is Success && !hasFiles)
+        if (Settings.isNewDesign) {
+            updateGoldenEmpty(stateful is Success && !hasFiles)
+        } else {
+            binding.emptyView.fadeToVisibilityUnsafe(stateful is Success && !hasFiles)
+        }
         if (files != null) {
             updateAdapterFileList()
         } else {
@@ -1106,16 +1183,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun updateSpanCount() {
         val viewType = viewModel.viewType
-        layoutManager.spanCount = if (!viewType.isGrid) {
-            1
-        } else {
-            var widthDp = resources.configuration.screenWidthDp
-            val persistentDrawerLayout = binding.persistentDrawerLayout
-            if (persistentDrawerLayout != null &&
-                persistentDrawerLayout.isDrawerOpen(GravityCompat.START)) {
-                widthDp -= getDimensionDp(R.dimen.navigation_max_width).roundToInt()
-            }
-            viewType.size.gridSpanCount(widthDp)
+        var widthDp = resources.configuration.screenWidthDp
+        val persistentDrawerLayout = binding.persistentDrawerLayout
+        if (persistentDrawerLayout != null && persistentDrawerLayout.isDrawerOpen(GravityCompat.START)) {
+            widthDp -= getDimensionDp(R.dimen.navigation_max_width).roundToInt()
+        }
+        layoutManager.spanCount = when {
+            viewType.isGrid -> viewType.size.gridSpanCount(widthDp)
+            // One row across a tablet leaves the name and its menu far apart: two columns side by side.
+            Settings.isNewDesign && widthDp >= LIST_TWO_COLUMNS_MIN_WIDTH_DP -> 2
+            else -> 1
         }
         binding.recyclerView.invalidateItemDecorations()
     }
@@ -1134,7 +1211,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             return
         }
         val searchViewExpanded = viewModel.isSearchViewExpanded
-        menuBinding.viewSortItem.isVisible = !searchViewExpanded
+        // In the new design the chips above the list open it as a sheet.
+        menuBinding.viewSortItem.isVisible = !searchViewExpanded && !Settings.isNewDesign
+        goldenHeader?.bind(viewModel.sortOptions, viewModel.viewType)
         menuBinding.menu.findItem(R.id.action_search_content).apply {
             isVisible = searchViewExpanded
             isChecked = Settings.FILE_LIST_SEARCH_CONTENT.valueCompat
@@ -1481,6 +1560,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
         }
         requireActivity().title = title
+        updateFolderTitle()
         pickOptions?.label?.let { binding.toolbar.subtitle = it }
         updateSelectAllMenuItem()
         updateOverlayToolbar()
@@ -1657,7 +1737,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 .setInterpolator(DecelerateInterpolator()).start()
         }
         selectionBar.isVisible = menu != null
-        binding.speedDialView.isVisible = menu == null && !isVirtualList
+        binding.speedDialView.isVisible = menu == null && !isVirtualList && !emptyHidesSpeedDial
         updateMiniPlacement()
         if (menu == null) {
             return
@@ -2604,6 +2684,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     companion object {
+        private const val LIST_TWO_COLUMNS_MIN_WIDTH_DP = 840
         private const val TERMUX_ERROR_WAIT_MILLIS = 1_500L
         private const val TERMUX_ALLOW_EXTERNAL_APPS_COMMAND =
             "mkdir -p ~/.termux && echo \"allow-external-apps = true\" >> " +

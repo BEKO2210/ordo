@@ -6,7 +6,10 @@
 package me.zhanghai.android.files.filelist
 
 import android.view.ContextThemeWrapper
+import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
@@ -16,16 +19,19 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.player.installTestFileSystem
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
 class FileListAdapterTest {
@@ -149,6 +155,38 @@ class FileListAdapterTest {
         assertTrue(sorted.drop(1).all { it.isNameUnimportant })
     }
 
+    /** The list can refresh while the menu is open; the row then shows another file, the menu must not follow it. */
+    @Test
+    fun menuActsOnTheFileItWasOpenedForWhenItsRowIsReused() {
+        val adapter = adapter(FileViewType.LIST)
+        val first = file("/items/alpha.txt", MimeType.TEXT_PLAIN)
+        val second = file("/items/beta.txt", MimeType.TEXT_PLAIN)
+        adapter.replaceListAndIsSearching(listOf(first, second), isSearching = false)
+
+        for (design in listOf("golden", "classic")) {
+            Settings.DESIGN.putValue(design)
+            listener.deletedFile = null
+            val holder = bind(adapter, position = 0)
+            assertTrue(holder.menuButton.performClick())
+            adapter.onBindViewHolder(holder, 1, emptyList())
+            if (design == "golden") {
+                val sheet = ShadowDialog.getLatestDialog()
+                val delete = sheet.findViewById<ViewGroup>(R.id.sheetPrimary).children.single { action ->
+                    action.findViewById<TextView>(R.id.actionTitle).text == action.context.getString(R.string.delete)
+                }
+                assertTrue(delete.performClick())
+                assertFalse(sheet.isShowing)
+            } else {
+                assertTrue(holder.popupMenu.menu.performIdentifierAction(R.id.action_delete, 0))
+            }
+            assertEquals(design, first, listener.deletedFile)
+        }
+    }
+
+    // The settings outlive a test class.
+    @After
+    fun restoreDesign() = Settings.DESIGN.putValue("golden")
+
     private fun adapter(viewType: FileViewType): FileListAdapter =
         FileListAdapter(listener).apply {
             this.viewType = viewType
@@ -210,6 +248,7 @@ class FileListAdapterTest {
     private class RecordingListener : FileListAdapter.Listener {
         var selectedFile: FileItem? = null
         var selected: Boolean? = null
+        var deletedFile: FileItem? = null
         var selectedFiles = emptyList<FileItem>()
         var selectedFilesSelected = false
         var clearSelectedFilesCount = 0
@@ -230,7 +269,9 @@ class FileListAdapterTest {
         override fun cutFile(file: FileItem) = Unit
         override fun copyFile(file: FileItem) = Unit
         override fun transferFileTo(file: FileItem, copy: Boolean) = Unit
-        override fun confirmDeleteFile(file: FileItem) = Unit
+        override fun confirmDeleteFile(file: FileItem) {
+            deletedFile = file
+        }
         override fun showFolderColorDialog(files: Collection<FileItem>) = Unit
         override fun showRenameFileDialog(file: FileItem) = Unit
         override fun extractFile(file: FileItem) = Unit

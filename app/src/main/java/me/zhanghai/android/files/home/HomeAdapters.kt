@@ -8,6 +8,7 @@ package me.zhanghai.android.files.home
 import android.content.Context
 import android.graphics.Color
 import android.text.TextUtils
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -29,8 +30,14 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import coil.dispose
 import coil.load
+import me.zhanghai.android.files.databinding.HomeGoldenTileBinding
+import me.zhanghai.android.files.design.KindTileDrawable
+import me.zhanghai.android.files.design.TitleCoverDrawable
+import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.MimeTypeIcon
 import me.zhanghai.android.files.file.asMimeTypeOrNull
+import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.R
@@ -40,7 +47,10 @@ import me.zhanghai.android.files.databinding.HomeRecentItemBinding
 import me.zhanghai.android.files.databinding.HomeStorageItemBinding
 import me.zhanghai.android.files.databinding.HomeQuickAccessItemBinding
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.WordBreaks
+import me.zhanghai.android.files.util.dpToDimension
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import java.util.Locale
@@ -60,6 +70,14 @@ class RecentFileAdapter(
     // In the horizontal row one page of cards fits the width, like one row of the grid.
     var isRow = false
         set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+
+    /** What the page keeps free at both sides together, for the width of the row's cards. */
+    var sideInsets = 0
+        set(value) {
+            if (field == value) return
             field = value
             notifyDataSetChanged()
         }
@@ -89,7 +107,7 @@ class RecentFileAdapter(
             width = if (isRow) {
                 // The list spans the screen; its width may still be 0 on the first layout pass.
                 val view = holder.itemView
-                val listWidth = view.resources.displayMetrics.widthPixels
+                val listWidth = view.resources.displayMetrics.widthPixels - sideInsets
                 val padding = view.resources.getDimensionPixelSize(R.dimen.home_list_padding)
                 (listWidth - 2 * padding) / columns - leftMargin - rightMargin
             } else {
@@ -107,7 +125,32 @@ class RecentFileAdapter(
         RecyclerView.ViewHolder(binding.root) {
         fun bind(item: RecentFile) {
             val iconRes = (item.mimeType?.asMimeTypeOrNull() ?: MimeType.GENERIC).iconRes
-            binding.thumbnailImage.bindFolderIcon(item.path, iconRes == R.drawable.file_directory_icon)
+            val isDirectory = iconRes == R.drawable.file_directory_icon
+            if (Settings.isNewDesign) {
+                val tile = (item.mimeType?.asMimeTypeOrNull() ?: MimeType.GENERIC).icon
+                binding.root.setCardBackgroundColor(Color.TRANSPARENT)
+                binding.nameText.gravity = Gravity.CENTER_HORIZONTAL
+                binding.thumbnailImage.clipToRoundRect(binding.root.context.dpToDimension(13f))
+                binding.thumbnailImage.apply {
+                    dispose()
+                    scaleType = ImageView.ScaleType.FIT_XY
+                    bindFolderIcon(item.path, isDirectory, tile = tile)
+                    if (tile == MimeTypeIcon.AUDIO) {
+                        // Songs without a cover are told apart by the one painted from their title.
+                        val note = ContextCompat.getDrawable(context, R.drawable.audio_icon_white_24dp)
+                        setImageDrawable(TitleCoverDrawable(item.name, note))
+                    }
+                    val picture = drawable
+                    item.attributes?.let { attributes ->
+                        load(item.path to attributes) {
+                            placeholder(picture)
+                            error(picture)
+                            listener(onSuccess = { _, _ -> scaleType = ImageView.ScaleType.CENTER_CROP })
+                        }
+                    }
+                }
+            } else {
+            binding.thumbnailImage.bindFolderIcon(item.path, isDirectory)
             binding.thumbnailImage.apply {
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
                 val attributes = item.attributes
@@ -121,6 +164,7 @@ class RecentFileAdapter(
                     error(iconRes)
                     listener(onSuccess = { _, _ -> scaleType = ImageView.ScaleType.CENTER_CROP })
                 }
+            }
             }
             binding.nameText.isSingleLine = nameLines == 1
             binding.nameText.maxLines = nameLines
@@ -170,7 +214,12 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        return if (viewType == VIEW_TYPE_STRIP) {
+        return if (Settings.isNewDesign) {
+            // An incomplete last row shares the width equally; its tiles look like the others.
+            val binding = HomeGoldenTileBinding.inflate(inflater, parent, false)
+            binding.root.clipToRoundRect(parent.context.dpToDimension(21f))
+            ViewHolder(binding.root, binding.iconImage, binding.nameText, binding.descriptionText)
+        } else if (viewType == VIEW_TYPE_STRIP) {
             val binding = HomeCategoryStripItemBinding.inflate(inflater, parent, false)
             ViewHolder(binding.root, binding.iconImage, binding.nameText, binding.descriptionText)
         } else {
@@ -190,7 +239,14 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
         private val descriptionText: TextView
     ) : RecyclerView.ViewHolder(root) {
         fun bind(item: HomeTile) {
-            iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
+            if (Settings.isNewDesign) {
+                iconImage.setImageResource(item.iconRes)
+                val context = itemView.context
+                itemView.background =
+                    KindTileDrawable(kindOf(item.colorRes).tone(context), radius = context.dpToDimension(21f))
+            } else {
+                iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
+            }
             nameText.setText(item.titleRes)
             descriptionText.text = item.summary
             descriptionText.isInvisible = item.summary == null
@@ -271,20 +327,37 @@ class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
     var items: List<QuickAccessItem> = emptyList()
         set(value) { field = value; notifyDataSetChanged() }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = ViewHolder(
-        HomeQuickAccessItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-    )
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        if (!Settings.isNewDesign) {
+            val binding = HomeQuickAccessItemBinding.inflate(inflater, parent, false)
+            return ViewHolder(binding.root, binding.iconImage, binding.nameText)
+        }
+        // The form of the category tiles in a quiet colour.
+        val binding = HomeGoldenTileBinding.inflate(inflater, parent, false)
+        binding.root.setBackgroundResource(R.drawable.design_quiet_tile)
+        binding.root.clipToRoundRect(parent.context.dpToDimension(21f))
+        binding.root.minimumHeight = parent.context.dpToDimensionPixelSize(76)
+        binding.iconImage.setBackgroundResource(R.drawable.home_icon_circle)
+        binding.nameText.setTextColor(
+            parent.context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
+        )
+        binding.descriptionText.isVisible = false
+        return ViewHolder(binding.root, binding.iconImage, binding.nameText)
+    }
+
     override fun getItemCount() = items.size
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(items[position])
 
-    inner class ViewHolder(private val binding: HomeQuickAccessItemBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class ViewHolder(root: View, private val iconImage: ImageView, private val nameText: TextView) :
+        RecyclerView.ViewHolder(root) {
         fun bind(item: QuickAccessItem) {
-            binding.iconImage.setTintedCircleIcon(item.iconRes, quickAccessColor(item.iconRes))
-            binding.iconImage.bindFolderIcon(
-                item.path, item.iconRes == R.drawable.directory_icon_white_24dp, binding.iconImage.imageTintList
+            iconImage.setTintedCircleIcon(item.iconRes, quickAccessColor(item.iconRes))
+            iconImage.bindFolderIcon(
+                item.path, item.iconRes == R.drawable.directory_icon_white_24dp, iconImage.imageTintList
             )
-            binding.nameText.text = item.name
-            binding.root.setOnClickListener { onClick(item) }
+            nameText.text = item.name
+            itemView.setOnClickListener { onClick(item) }
         }
     }
 }

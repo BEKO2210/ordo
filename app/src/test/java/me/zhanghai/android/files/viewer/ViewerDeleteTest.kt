@@ -36,4 +36,11 @@ class ViewerDeleteTest {
         assertNull(deletablePath("https://example.com/a.mp4"))
         assertNull(deletablePath("not a uri"))
     }
+
+    @Test
+    fun whatTheFileListCannotShowHasNoShowInFolder() {
+        assertNull(ownPath(null))
+        assertNull(ownPath("content://media/external/video/media/1"))
+        assertNull(ownPath("https://example.com/a.mp4"))
+    }
 }

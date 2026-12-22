@@ -20,6 +20,7 @@ import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.compat.recreateCompat
 import me.zhanghai.android.files.compat.setThemeCompat
 import me.zhanghai.android.files.compat.themeResIdCompat
+import me.zhanghai.android.files.design.ColourWorld
 import me.zhanghai.android.files.settings.SettingLiveData
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -55,6 +56,7 @@ object CustomThemeHelper {
         val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
         activity.setThemeCompat(customThemeRes)
         applyOverlays(activity)
+        if (Settings.isNewDesign) activity.theme.applyStyle(R.style.ThemeOverlay_Ordo_NewDesign, true)
         if (!Motion.any) {
             val noMotionOverlay = if (Settings.MATERIAL_DESIGN_3.valueCompat) {
                 R.style.ThemeOverlay_Ordo_Material3_NoMotion
@@ -80,7 +82,7 @@ object CustomThemeHelper {
         }
 
     private fun overlaySignature(activity: Activity): String =
-        "${Settings.ACCENT.valueCompat}/${Settings.WALLPAPER_COLORS.valueCompat}/${ownAccent(activity)}" +
+        "${Settings.isNewDesign}/${ColourWorld.current?.id}/${Settings.ACCENT.valueCompat}/${Settings.WALLPAPER_COLORS.valueCompat}/${ownAccent(activity)}" +
             if ((ownAccent(activity) ?: Settings.ACCENT.valueCompat) == CustomAccent.VALUE) {
                 "/${customColor(activity).valueCompat}"
             } else {
@@ -97,12 +99,18 @@ object CustomThemeHelper {
         activityOverlays[activity] = overlaySignature(activity)
         // An app's own accent is an explicit choice: it wins over the wallpaper's colours as well.
         val own = ownAccent(activity)
+        // So is a colour world, over Ordo's accent and the wallpaper.
+        val world = ColourWorld.current
+        if (own == null && world != null && applyCustomAccent(activity, world.accent)) return
         if (own == null && Settings.WALLPAPER_COLORS.valueCompat && DynamicColors.isDynamicColorAvailable()) {
             DynamicColors.applyToActivityIfAvailable(activity)
             return
         }
         val value = own ?: Settings.ACCENT.valueCompat
-        if (value == CustomAccent.VALUE && applyCustomAccent(activity)) return
+        if (value == CustomAccent.VALUE) {
+            val color = CustomAccent.resolve(CustomAccent.VALUE, customColor(activity).valueCompat)
+            if (color != null && applyCustomAccent(activity, color)) return
+        }
         val accent = when (value) {
             "blue" -> R.style.ThemeOverlay_Ordo_Accent_Blue
             "mint" -> R.style.ThemeOverlay_Ordo_Accent_Mint
@@ -114,9 +122,9 @@ object CustomThemeHelper {
         activity.theme.applyStyle(accent, true)
     }
 
-    /** False where "custom" does not apply (CustomAccent.resolve): the caller falls back to Aurora. */
-    private fun applyCustomAccent(activity: Activity): Boolean {
-        val color = CustomAccent.resolve(CustomAccent.VALUE, customColor(activity).valueCompat) ?: return false
+    /** False where Material cannot recolour a theme: the caller falls back to one of Ordo's accents. */
+    private fun applyCustomAccent(activity: Activity, color: Int): Boolean {
+        if (!CustomAccent.isAvailable) return false
         var applied = false
         // Material writes the recoloured resource table to a memory file (ColorResourcesLoaderCreator), not to the disk.
         StrictMode::class.withDiskAccessAllowed {
@@ -135,6 +143,8 @@ object CustomThemeHelper {
 
     fun sync() {
         for ((activity, baseThemeRes) in activityBaseThemes) {
+            // One on its way out keeps its look; it cannot be recreated any more.
+            if (activity.isFinishing || activity.isDestroyed) continue
             val currentThemeRes = activity.themeResIdCompat
             val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
             if (currentThemeRes != customThemeRes || activityOverlays[activity] != overlaySignature(activity)) {

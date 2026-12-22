@@ -47,6 +47,12 @@
         android:title="@string/home_show_quick_access"
         app:showAsAction="never" />
 
+    <!-- New design only. -->
+    <item
+        android:id="@+id/action_colour_world"
+        android:title="@string/colour_world_title"
+        app:showAsAction="never" />
+
     <item
         android:id="@+id/action_settings"
         android:title="@string/settings_title"

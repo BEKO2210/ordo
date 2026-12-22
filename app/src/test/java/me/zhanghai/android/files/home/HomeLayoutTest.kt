@@ -142,4 +142,17 @@ class HomeLayoutTest {
         // A page shorter than the screen never reaches under the bar.
         assertEquals(0f, homeHeaderGlassAmount(true, 0, -200, 60f))
     }
+
+    /** Belkis: all tiles the same size. Nine of them fill their rows on every phone and tablet. */
+    @Test
+    fun goldenTilesFillTheirRows() {
+        for (width in listOf(360, 384, 412, 430, 600, 673, 800, 840, 1056, 1280, 1691)) {
+            assertEquals("$width dp", 0, 9 % homeGoldenColumns(9, width))
+        }
+        assertEquals(3, homeGoldenColumns(9, 412))
+        assertEquals(9, homeGoldenColumns(9, 1056))
+        // Large text gets wider tiles; a number that fits no row shares the last one.
+        assertEquals(2, homeGoldenColumns(9, 360, 1.5f))
+        assertEquals(3, homeGoldenColumns(7, 412))
+    }
 }

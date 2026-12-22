@@ -34,6 +34,7 @@ import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import me.zhanghai.android.files.design.ColourWorldSheet
 import me.zhanghai.android.files.viewer.audio.MiniPlayer
 import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
 import androidx.recyclerview.widget.GridLayoutManager
@@ -171,9 +172,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 CloudAppsSheet().show(childFragmentManager, CloudAppsSheet.TAG)
             }
         }
-        storageAdapter = StorageAdapter(
-            { startActivity(AnalysisActivity.createIntent(requireContext(), it.path.toString())) }
-        ) { startActivity(FileListActivity.createViewIntent(it.path)) }
+        storageAdapter = StorageAdapter(::analyze, ::openStorage)
+        if (Settings.isNewDesign) goldenHome = GoldenHome(binding, ::openStorage, ::analyze)
         binding.storageList.apply { adapter = storageAdapter; isNestedScrollingEnabled = false }
         quickAccessAdapter = QuickAccessAdapter { startActivity(FileListActivity.createViewIntent(it.path)) }
         binding.quickAccessList.apply { adapter = quickAccessAdapter; isNestedScrollingEnabled = false }
@@ -200,6 +200,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         )
         popupMenu.inflate(R.menu.home)
         menu = popupMenu.menu
+        menu.findItem(R.id.action_colour_world).isVisible = Settings.isNewDesign
         binding.moreButton.setOnClickListener { popupMenu.show() }
         popupMenu.setOnMenuItemClickListener {
             when (it.itemId) {
@@ -217,6 +218,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                     replayBars = true
                     viewModel.reload()
                 }
+                R.id.action_colour_world -> ColourWorldSheet.show(requireContext())
                 R.id.action_settings -> startActivity(SettingsActivity::class.createIntent())
                 R.id.action_legal -> startActivity(LegalActivity::class.createIntent())
                 else -> return@setOnMenuItemClickListener false
@@ -244,7 +246,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             updateMenu()
         }
         Settings.HOME_HIDDEN_TILES.observe(viewLifecycleOwner) {
-            viewModel.state.value?.let { state -> tileAdapter.items = createTiles(state) }
+            viewModel.state.value?.let(::updateTiles)
+            applyHomeLayout()
         }
         Settings.HOME_SHOW_QUICK_ACCESS.observe(viewLifecycleOwner) {
             binding.quickAccessTitle.isVisible = it
@@ -265,8 +268,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         viewModel.state.observe(viewLifecycleOwner) { homeState ->
             updateRecentItems()
-            tileAdapter.items = createTiles(homeState)
-            storageAdapter.items = homeState.storages
+            updateTiles(homeState)
             quickAccessAdapter.items = homeState.quickAccess
             applyHomeLayout()
             updateRecentEmpty()
@@ -347,6 +349,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     private fun holdStorageBars() {
         val binding = _binding ?: return
+        goldenHome?.bars?.forEach { it.hold() }
         binding.storageList.children.forEach {
             it.findViewById<me.zhanghai.android.files.analysis.StackedBarView>(R.id.usageBar)?.hold()
         }
@@ -354,6 +357,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     private fun replayStorageBars() {
         val binding = _binding ?: return
+        goldenHome?.bars?.forEach { it.replay() }
         binding.storageList.children.forEach {
             it.findViewById<me.zhanghai.android.files.analysis.StackedBarView>(R.id.usageBar)?.replay()
         }
@@ -392,7 +396,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             val insets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            binding.content.updatePadding(left = insets.left, right = insets.right)
+            // A camera at one side (a tablet upright) must not push everything out of the middle.
+            val side = maxOf(insets.left, insets.right)
+            val (left, right) = if (goldenHome != null) side to side else insets.left to insets.right
+            binding.content.updatePadding(left = left, right = right)
+            if (goldenHome != null) recentAdapter.sideInsets = left + right
             val searchLayoutParams = binding.searchCard.layoutParams as ViewGroup.MarginLayoutParams
             val barHeight = searchLayoutParams.height + searchLayoutParams.topMargin + searchLayoutParams.bottomMargin
             if (headerAtBottom) {
@@ -514,7 +522,12 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     // manager rebuilds all item views, which would restart the storage bars and flicker.
     private fun applyHomeLayout() {
         val widthDp = homeWidthDp()
-        val categoryColumns = homeCategoryColumns(widthDp, resources.configuration.fontScale)
+        val fontScale = resources.configuration.fontScale
+        val categoryColumns = if (goldenHome != null) {
+            homeGoldenColumns(tileAdapter.itemCount, widthDp, fontScale)
+        } else {
+            homeCategoryColumns(widthDp, fontScale)
+        }
         if (tileAdapter.columns != categoryColumns) {
             tileAdapter.columns = categoryColumns
             binding.categoryList.layoutManager = tileAdapter.createLayoutManager(requireContext())
@@ -529,7 +542,10 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             }
         }
         binding.storageList.setColumns(homeStorageColumns(widthDp, storageAdapter.itemCount))
-        binding.quickAccessList.setColumns(homeQuickAccessColumns(widthDp))
+        binding.quickAccessList.setColumns(
+            if (goldenHome != null) homeGoldenColumns(quickAccessAdapter.itemCount, widthDp, fontScale)
+            else homeQuickAccessColumns(widthDp)
+        )
     }
 
     private fun RecyclerView.setColumns(columns: Int) {
@@ -568,6 +584,35 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             Settings.HOME_SHOW_QUICK_ACCESS.valueCompat
     }
 
+    private var goldenHome: GoldenHome? = null
+
+    private fun updateTiles(state: HomeState) {
+        val tiles = createTiles(state)
+        val golden = goldenHome
+        if (golden == null) {
+            tileAdapter.items = tiles
+            storageAdapter.items = state.storages
+            return
+        }
+        tileAdapter.items = golden.arrange(
+            tiles,
+            HomeTile(
+                R.drawable.lock_icon_white_24dp, R.string.navigation_vault, R.color.home_vault,
+                getString(R.string.home_vault_summary_short)
+            ) { binding.vaultCard.performClick() },
+            HomeTile(
+                R.drawable.cloud_icon_white_24dp, R.string.home_cloud, R.color.home_backup,
+                getString(R.string.home_cloud_summary_short)
+            ) { binding.cloudCard.performClick() }
+        )
+        golden.bindStorages(state)
+    }
+
+    private fun openStorage(storage: StorageSummary) = startActivity(FileListActivity.createViewIntent(storage.path))
+
+    private fun analyze(storage: StorageSummary) =
+        startActivity(AnalysisActivity.createIntent(requireContext(), storage.path.toString()))
+
     private fun createTiles(state: HomeState): List<HomeTile> {
         val context = requireContext()
         fun summary(count: Int, size: Long): String {
@@ -589,7 +634,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         val screenshotTile = state.screenshotDirectory?.let { path ->
             HomeTile(
-                R.drawable.screenshot_icon_white_24dp, R.string.home_screenshots, R.color.home_images,
+                R.drawable.screenshot_icon_white_24dp, R.string.home_screenshots, R.color.home_screenshots,
                 summary(state.screenshotCount.toInt(), state.screenshotSize)
             ) { startActivity(FileListActivity.createViewIntent(path)) }
         }
@@ -709,6 +754,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     override fun onDestroyView() {
         super.onDestroyView()
         miniPlayer = null
+        goldenHome = null
         _binding = null
     }
 

@@ -13,10 +13,12 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.StringRes
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.forEach
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.viewbinding.ViewBinding
+import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -24,6 +26,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.FilePropertiesAddressItemBinding
 import me.zhanghai.android.files.databinding.FilePropertiesTabFragmentBinding
 import me.zhanghai.android.files.databinding.FilePropertiesTabItemBinding
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
@@ -48,7 +51,15 @@ abstract class FilePropertiesTabFragment : Fragment() {
     ): View =
         FilePropertiesTabFragmentBinding.inflate(inflater, container, false)
             .also { binding = it }
+            .also { if (Settings.isNewDesign) it.linearLayout.asFacts() }
             .root
+
+    /** The new design lists facts about the file; the boxes of the classic one look like a form to fill in. */
+    private fun LinearLayout.asFacts() {
+        dividerDrawable = AppCompatResources.getDrawable(context, R.drawable.design_gap_3)
+        val gutter = resources.getDimensionPixelSize(R.dimen.phi_21)
+        setPadding(gutter, paddingTop, gutter, paddingBottom)
+    }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
@@ -154,7 +165,19 @@ abstract class FilePropertiesTabFragment : Fragment() {
                     ?: FilePropertiesTabItemBinding.inflate(
                         linearLayout.context.layoutInflater, linearLayout, true
                     )
-                        .also { it.root.tag = it }
+                        .also {
+                            it.root.tag = it
+                            if (Settings.isNewDesign) {
+                                it.root.setBackgroundResource(R.drawable.design_fact)
+                                it.textInputLayout.boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_NONE
+                                val inset = it.root.resources.getDimensionPixelSize(R.dimen.phi_13)
+                                it.root.setPadding(inset, inset / 2, inset, inset / 2)
+                                it.text.background = null
+                                // The name of the fact stands above it, as large as the font size makes it.
+                                val density = it.root.resources.displayMetrics.scaledDensity
+                                it.text.setPadding(0, (13 * density).toInt(), 0, inset / 4)
+                            }
+                        }
             itemBinding.textInputLayout.hint = hint
             itemBinding.textInputLayout.setDropDown(onClickListener != null)
             itemBinding.text.setText(text)
