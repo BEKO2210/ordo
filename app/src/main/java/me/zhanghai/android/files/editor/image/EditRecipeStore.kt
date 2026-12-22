@@ -11,7 +11,9 @@ import java.nio.file.LinkOption
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
+import java.util.UUID
 
 /** Stores a sidecar beside writable local files, otherwise in an explicitly supplied app-private directory. */
 class EditRecipeStore(private val privateDirectory: Path) {
@@ -35,12 +37,17 @@ class EditRecipeStore(private val privateDirectory: Path) {
             Files.copy(sidecar, sidecar.resolveSibling(sidecar.fileName.toString() + ".bak"),
                 StandardCopyOption.REPLACE_EXISTING)
         }
-        val temporary = sidecar.resolveSibling(sidecar.fileName.toString() + ".tmp")
-        Files.write(temporary, recipe.toJson().toByteArray(StandardCharsets.UTF_8))
+        // A name of its own, created new: a file that happens to have the temporary name is never written over.
+        val temporary = sidecar.resolveSibling(".ordo-${UUID.randomUUID()}.tmp")
         try {
-            Files.move(temporary, sidecar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-        } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
-            Files.move(temporary, sidecar, StandardCopyOption.REPLACE_EXISTING)
+            Files.write(temporary, recipe.toJson().toByteArray(StandardCharsets.UTF_8), StandardOpenOption.CREATE_NEW)
+            try {
+                Files.move(temporary, sidecar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+                Files.move(temporary, sidecar, StandardCopyOption.REPLACE_EXISTING)
+            }
+        } finally {
+            Files.deleteIfExists(temporary)
         }
         return sidecar
     }

@@ -88,7 +88,7 @@ Replacing a regular file does not open the final name for writing. `LinuxCopyMov
 
 `PendingDeletes` remembers the paths of a delete that has been confirmed and not finished. Lists drop those paths at once. When the job ends, success or not, `finish` drops them and listeners reload, so a skipped or failed delete shows again.
 
-`writeReplacing` in `FileJobs.kt` writes a temporary file and commits it over the original. A failed write leaves the original. `WriteFileJob` compares modification time and size with the stamp from when the file was read, and asks before replacing a file that changed.
+`writeReplacing` in `FileJobs.kt` writes a temporary file and commits it over the original. A failed write leaves the original. The exception: in a folder that refuses new files, a writable file is written in place, and a write that fails there can leave it incomplete. `WriteFileJob` compares modification time and size with the stamp from when the file was read, and asks before replacing a file that changed.
 
 ## Trash
 
@@ -147,7 +147,7 @@ Vault content sets `FLAG_SECURE` outside debug builds (`shouldSecureViewer`). `V
 
 Backup is a ZIP written by `BackupJob` to a document URI the user picked (`ArchiveWriter`, `FORMAT_ZIP`). An optional password is passed to that writer. The archive starts with an empty `.ordo-vault/` directory (`backup/Restore.kt`, `BACKUP_VAULT_FOLDER`). Vault files are stored under that prefix, named by a running number (`.ordo-vault/1`); `.ordo-vault/index` (`BACKUP_VAULT_INDEX`) maps each number to the original path and is encrypted like every entry's content, since ZIP AES leaves entry names readable. The vault is only written with a password, of at least 12 characters in `BackupFragment` (8 without the vault). Older backups name vault entries by their path; the restore check counts both. After the vault unlock prompt, `RestoreBackupJob` streams each vault entry into `VaultStore.add` under its original path (`vaultFileRestorePath`), encrypted with this device's key and never written to shared storage; a vault file with the same path and other content is kept and the restored one gets a "(restored)" name. Without the unlock the vault files are left out. `Android/data` and `Android/obb` are not written. A backup saved into a folder it is backing up leaves its own target out (`backupTargetPaths`). Files that cannot be opened are skipped. A file that fails while it is being read stops the backup. The target is not truncated while it still holds data. An unfinished ZIP is marked in preferences before it grows and deleted on the next start if it has no ZIP end record (`deleteUnfinishedBackup`).
 
-`RestoreBackupJob` restores only an archive that `RestorePreviewJob` already checked. `restoreEntryPath` rejects absolute paths, backslashes, `.` and `..`, control characters and protected Android folders. `resolveRestoreFile` checks the canonical path stays under the storage root. `RestoreEntrySink` writes `.ordo-restore-*.part`, syncs, checks the path again, and moves onto the final name only when that name is absent. Existing files are not overwritten (`chooseRestoreDestination`). The restore password stays in `BackupStatus.RestorePreview` until the user confirms or leaves.
+`RestoreBackupJob` restores only an archive that `RestorePreviewJob` already checked. `restoreEntryPath` rejects absolute paths, backslashes, `.` and `..`, control characters and protected Android folders. `resolveRestoreFile` checks the canonical path stays under the storage root. `RestoreEntrySink` writes `.ordo-restore-*.part`, syncs, checks the path again, and moves onto the final name only when that name is absent. Existing files are not overwritten (`freeRestorePath`); a file is left out only when one with the same bytes is already there. The restore password stays in `BackupStatus.RestorePreview` until the user confirms or leaves.
 
 ## On-device commands
 
@@ -175,7 +175,7 @@ CommandSheetFragment.submit
 ## Invariants
 
 - Do not delete a move source before the destination copy is complete and synced (moves fsync before the source is removed). If the source then cannot be deleted, remove the new copy.
-- Do not open an existing user file under its final name for a replacing write. Write a part or temporary file and rename it over the target only when the write is complete. If that part file is gone, leave the target in place.
+- Do not open an existing user file under its final name for a replacing write. Write a part or temporary file and rename it over the target only when the write is complete. If that part file is gone, leave the target in place. A move whose source could not be deleted takes its copy back only when the target name was free before and the source is still there (`LinuxCopyMove.mayRemoveCopy`).
 - Do not record a part-file path in `PartFileJournal` when that name already exists. Do not delete a journalled path that this process still has live, whose existence is unknown, or that is not a part-file name.
 - Do not post a directory listing that stopped halfway through `newDirectoryStream`.
 - Do not drop `PendingDeletes` until the job has finished, and do reload when it finishes so a failed delete reappears.

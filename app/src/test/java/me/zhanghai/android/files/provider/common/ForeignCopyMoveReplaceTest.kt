@@ -148,4 +148,59 @@ class ForeignCopyMoveReplaceTest {
         assertEquals("new", targetFile.readText())
         assertEquals(emptyList<String>(), leftovers())
     }
+
+    @Test(timeout = 10_000)
+    fun aMoveThatReplacedAFileKeepsBothWhenTheSourceCannotBeDeleted() {
+        val sourceFile = folder.newFile("source.txt").apply { writeText("new") }
+        val targetFile = folder.newFile("target.txt").apply { writeText("old") }
+        fileSystem.testProvider.failDelete = true
+        assertThrows(IOException::class.java) {
+            ForeignCopyMove.move(
+                path(sourceFile), JvmTestFileSystems.newFileSystem().getPath(targetFile.absolutePath),
+                StandardCopyOption.REPLACE_EXISTING
+            )
+        }
+        // The old file is replaced already: taking the copy back would leave nothing under its name.
+        assertEquals("new", targetFile.readText())
+        assertEquals("new", sourceFile.readText())
+    }
+
+    @Test(timeout = 10_000)
+    fun aMoveToAFreeNameTakesItsCopyBackWhenTheSourceCannotBeDeleted() {
+        val sourceFile = folder.newFile("source.txt").apply { writeText("new") }
+        val targetFile = File(folder.root, "target.txt")
+        fileSystem.testProvider.failDelete = true
+        assertThrows(IOException::class.java) {
+            ForeignCopyMove.move(
+                path(sourceFile), JvmTestFileSystems.newFileSystem().getPath(targetFile.absolutePath)
+            )
+        }
+        assertEquals("new", sourceFile.readText())
+        assertFalse(targetFile.exists())
+    }
+
+    @Test(timeout = 10_000)
+    fun theCopyStaysWhenTheSourceIsGoneAlthoughItsDeleteReportedAnError() {
+        val sourceFile = folder.newFile("source.txt").apply { writeText("only copy") }
+        val targetFile = File(folder.root, "target.txt")
+        fileSystem.testProvider.failAfterDelete = true
+        assertThrows(IOException::class.java) {
+            ForeignCopyMove.move(
+                path(sourceFile), JvmTestFileSystems.newFileSystem().getPath(targetFile.absolutePath)
+            )
+        }
+        assertFalse(sourceFile.exists())
+        assertEquals("only copy", targetFile.readText())
+    }
+
+    @Test(timeout = 10_000)
+    fun anOlderBackupBesideAMissingTargetIsNotDeleted() {
+        val source = folder.newFile("source.txt").apply { writeText("new") }
+        val target = File(folder.root, "target.txt")
+        // What a replace cut off between its two renames leaves behind: the only copy of the old file.
+        val backup = File(ForeignCopyMove.backupFile(path(target)).toString()).apply { writeText("old") }
+        ForeignCopyMove.moveReplacing(path(source), path(target), 3, options())
+        assertEquals("new", target.readText())
+        assertEquals("old", backup.readText())
+    }
 }

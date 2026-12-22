@@ -69,6 +69,9 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
     /** Makes every delete fail, as a dropped connection does. */
     internal var failDelete = false
 
+    /** The delete works, but its answer is lost, as when a server drops the connection right after. */
+    internal var failAfterDelete = false
+
     /** Writes through a FileOutputStream whose descriptor cannot be synced. */
     internal var failSync = false
 
@@ -137,6 +140,7 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
     override fun delete(path: Path) {
         if (failDelete) throw IOException("Delete failed: $path")
         mapped { HostFiles.delete(path.hostFile().toPath()) }
+        if (failAfterDelete) throw IOException("No answer: $path")
     }
 
     override fun copy(source: Path, target: Path, vararg options: CopyOption) {

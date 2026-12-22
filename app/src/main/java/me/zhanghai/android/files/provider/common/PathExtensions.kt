@@ -106,6 +106,9 @@ fun Path.deleteIfExists() {
 
 fun Path.exists(vararg options: LinkOption): Boolean = Files.exists(this, *options)
 
+/** True only when it is certain that nothing is there; an error while looking is false here and in [exists]. */
+fun Path.notExists(vararg options: LinkOption): Boolean = Files.notExists(this, *options)
+
 fun <V : FileAttributeView> Path.getFileAttributeView(
     type: Class<V>,
     vararg options: LinkOption

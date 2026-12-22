@@ -27,6 +27,7 @@ import androidx.annotation.StringRes
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.FilterInputStream
@@ -69,11 +70,10 @@ import me.zhanghai.android.files.backup.BackupSourceStream
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
 import me.zhanghai.android.files.backup.screenStillShowsJob
-import me.zhanghai.android.files.backup.RestoreDestination
 import me.zhanghai.android.files.backup.RestoreDestinationState
 import me.zhanghai.android.files.backup.backupEntryName
-import me.zhanghai.android.files.backup.chooseRestoreDestination
 import me.zhanghai.android.files.backup.deleteDocumentIfEmpty
+import me.zhanghai.android.files.backup.freeRestorePath
 import me.zhanghai.android.files.backup.isBackupFormatMarker
 import me.zhanghai.android.files.backup.isProtectedAndroidPath
 import me.zhanghai.android.files.backup.isRestorableBackupEntry
@@ -3507,22 +3507,22 @@ class RestoreBackupJob(
             val originalPath = File(Environment.getExternalStorageDirectory(), relativePath).path
             // A file already in the vault under this path stays, and the restored one gets a name of its own.
             val twins = mutableListOf<VaultEntry>()
-            val destination = chooseRestoreDestination(originalPath, entry.size) { candidate ->
+            val destination = freeRestorePath(originalPath) { candidate ->
                 val taken = entries.filter { it.originalPath == candidate }
                 twins += taken.filter { it.size == entry.size }
-                if (taken.isEmpty()) RestoreDestinationState.Missing else RestoreDestinationState.ExistingOther
-            } as RestoreDestination.Write
+                taken.isNotEmpty()
+            }
             val digest = MessageDigest.getInstance("SHA-256")
             // The vault gives an item its name only once all of it is written: a wrong password, a damaged entry
             // or a cancel in the middle leaves nothing behind.
             val added = Vault.store.add(
-                destination.relativePath,
+                destination,
                 DigestInputStream(SizeCheckedInputStream(archive.newDataInputStream(), entry.size), digest),
                 entry.lastModifiedTime?.toMillis() ?: System.currentTimeMillis()
             )
             val hash = digest.digest()
             // Restoring the same backup twice adds no second copy: only a file with other content is kept as well.
-            if (twins.any { hasContent(it, hash) }) {
+            if (twins.any { twin -> hasContent(hash) { Vault.store.open(twin) } }) {
                 Vault.store.delete(added)
                 ++skipped
             } else {
@@ -3542,10 +3542,10 @@ class RestoreBackupJob(
     }
 
     @Throws(InterruptedIOException::class)
-    private fun hasContent(entry: VaultEntry, hash: ByteArray): Boolean {
+    private fun hasContent(hash: ByteArray, open: () -> InputStream): Boolean {
         val digest = MessageDigest.getInstance("SHA-256")
         return try {
-            Vault.store.open(entry).use { input ->
+            open().use { input ->
                 val buffer = ByteArray(RESTORE_BUFFER_SIZE)
                 while (true) {
                     throwIfInterrupted()
@@ -3573,24 +3573,23 @@ class RestoreBackupJob(
         relativePath: String
     ) {
         val storageRoot = Environment.getExternalStorageDirectory()
-        val destination = chooseRestoreDestination(relativePath, entry.size) {
-            restoreDestinationState(storageRoot, it)
-        }
-        var sink: RestoreEntrySink? = null
-        var entryFailed = false
-        when (destination) {
-            RestoreDestination.Skip -> ++skipped
-            is RestoreDestination.Write -> {
-                try {
-                    sink = RestoreEntrySink.create(storageRoot, destination.relativePath)
-                } catch (e: InterruptedIOException) {
-                    throw e
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    ++failed
-                    entryFailed = true
-                }
+        // Restoring the same backup twice adds no second copy: only a file with other content is kept as well.
+        val twins = mutableListOf<File>()
+        val destination = freeRestorePath(relativePath) { candidate ->
+            val state = restoreDestinationState(storageRoot, candidate)
+            if (state is RestoreDestinationState.ExistingFile && state.size == entry.size) {
+                twins += File(storageRoot, candidate)
             }
+            state !is RestoreDestinationState.Missing
+        }
+        val digest = if (twins.isEmpty()) null else MessageDigest.getInstance("SHA-256")
+        var sink = try {
+            RestoreEntrySink.create(storageRoot, destination)
+        } catch (e: InterruptedIOException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
         }
         try {
             val input = archive.newDataInputStream()
@@ -3603,6 +3602,7 @@ class RestoreBackupJob(
                     break
                 }
                 entrySize = addRestoreSize(entrySize, length.toLong())
+                digest?.update(buffer, 0, length)
                 if (sink != null) {
                     try {
                         sink.output.write(buffer, 0, length)
@@ -3610,10 +3610,6 @@ class RestoreBackupJob(
                         e.printStackTrace()
                         sink.abort()
                         sink = null
-                        if (!entryFailed) {
-                            ++failed
-                            entryFailed = true
-                        }
                     }
                 }
                 processedSize = addRestoreSize(processedSize, length.toLong())
@@ -3622,15 +3618,18 @@ class RestoreBackupJob(
             if (entrySize != entry.size) {
                 throw CorruptRestoreArchiveException()
             }
-            if (sink != null) {
+            val hash = digest?.digest()
+            if (hash != null && twins.any { twin -> hasContent(hash) { FileInputStream(twin) } }) {
+                ++skipped
+            } else if (sink == null) {
+                ++failed
+            } else {
                 try {
                     sink.finish(entry.lastModifiedTime?.toMillis())
                     ++restored
                 } catch (e: IOException) {
                     e.printStackTrace()
-                    if (!entryFailed) {
-                        ++failed
-                    }
+                    ++failed
                 }
             }
         } finally {

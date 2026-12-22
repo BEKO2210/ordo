@@ -111,87 +111,28 @@ class RestoreTest {
     }
 
     @Test
-    fun samePathAndSizeIsSkipped() {
-        val states = mapOf(
-            "DCIM/photo.jpg" to RestoreDestinationState.ExistingFile(42)
-        )
-
-        assertEquals(
-            RestoreDestination.Skip,
-            chooseRestoreDestination("DCIM/photo.jpg", 42) {
-                states[it] ?: RestoreDestinationState.Missing
-            }
-        )
+    fun aFreePathIsKept() {
+        assertEquals("DCIM/photo.jpg", freeRestorePath("DCIM/photo.jpg") { false })
     }
 
     @Test
-    fun differentSizeGetsClearSuffixBeforeExtension() {
-        val states = mapOf(
-            "DCIM/photo.jpg" to RestoreDestinationState.ExistingFile(41)
-        )
-
-        assertEquals(
-            RestoreDestination.Write("DCIM/photo (restored).jpg"),
-            chooseRestoreDestination("DCIM/photo.jpg", 42) {
-                states[it] ?: RestoreDestinationState.Missing
-            }
-        )
-    }
-
-    @Test
-    fun existingDirectoryIsNotReplaced() {
-        assertEquals(
-            RestoreDestination.Write("Pictures/Camera (restored)"),
-            chooseRestoreDestination("Pictures/Camera", 42) {
-                if (it == "Pictures/Camera") {
-                    RestoreDestinationState.ExistingOther
-                } else {
-                    RestoreDestinationState.Missing
-                }
-            }
-        )
-    }
-
-    @Test
-    fun restoringTwiceAddsNoSecondCopy() {
-        val states = mapOf(
-            "Documents/report.txt" to RestoreDestinationState.ExistingFile(18),
-            "Documents/report (restored).txt" to RestoreDestinationState.ExistingFile(5)
-        )
-
-        assertEquals(
-            RestoreDestination.Skip,
-            chooseRestoreDestination("Documents/report.txt", 5) { states[it] ?: RestoreDestinationState.Missing }
-        )
+    fun aTakenPathGetsAClearSuffixBeforeTheExtension() {
+        assertEquals("DCIM/photo (restored).jpg", freeRestorePath("DCIM/photo.jpg") { it == "DCIM/photo.jpg" })
+        assertEquals("Pictures/Camera (restored)", freeRestorePath("Pictures/Camera") { it == "Pictures/Camera" })
     }
 
     @Test
     fun occupiedSuffixIsNumberedAndNeverReused() {
-        val states = mapOf(
-            "Documents/report.txt" to RestoreDestinationState.ExistingFile(1),
-            "Documents/report (restored).txt" to RestoreDestinationState.ExistingFile(2),
-            "Documents/report (restored 2).txt" to RestoreDestinationState.ExistingOther
+        val taken = setOf(
+            "Documents/report.txt", "Documents/report (restored).txt", "Documents/report (restored 2).txt"
         )
-
-        assertEquals(
-            RestoreDestination.Write("Documents/report (restored 3).txt"),
-            chooseRestoreDestination("Documents/report.txt", 3) {
-                states[it] ?: RestoreDestinationState.Missing
-            }
-        )
+        assertEquals("Documents/report (restored 3).txt", freeRestorePath("Documents/report.txt") { it in taken })
     }
 
     @Test
     fun hiddenFileSuffixStaysReadable() {
         assertEquals(
-            RestoreDestination.Write("Download/.nomedia (restored)"),
-            chooseRestoreDestination("Download/.nomedia", 1) {
-                if (it == "Download/.nomedia") {
-                    RestoreDestinationState.ExistingFile(2)
-                } else {
-                    RestoreDestinationState.Missing
-                }
-            }
+            "Download/.nomedia (restored)", freeRestorePath("Download/.nomedia") { it == "Download/.nomedia" }
         )
     }
 

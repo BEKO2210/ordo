@@ -160,6 +160,32 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
     }
 
     @Test
+    fun aFileOfTheSameSizeWithOtherContentIsRestoredBesideTheExistingOne() {
+        file("Docs/a.txt", "wert=99".toByteArray(), storage)
+        val source = ordoBackupZip("Docs/a.txt" to "wert=10".toByteArray())
+
+        val done = restore(source, null, 1, 7) as BackupStatus.RestoreDone
+
+        assertEquals(listOf(1, 0, 0), listOf(done.restored, done.skipped, done.failed))
+        assertEquals("wert=99", File(storage, "Docs/a.txt").readText())
+        assertEquals("wert=10", File(storage, "Docs/a (restored).txt").readText())
+        assertEquals(emptyList<File>(), restorePartialFiles())
+    }
+
+    @Test
+    fun restoringTheSameBackupTwiceAddsNoSecondCopy() {
+        file("Docs/a.txt", "wert=99".toByteArray(), storage)
+        val source = ordoBackupZip("Docs/a.txt" to "wert=10".toByteArray(), "Docs/b.txt" to "b".toByteArray())
+        restore(source, null, 2, 8)
+        ShadowToast.reset() // "Restore finished" of the first run
+
+        val again = restore(source, null, 2, 8) as BackupStatus.RestoreDone
+
+        assertEquals(listOf(0, 2, 0), listOf(again.restored, again.skipped, again.failed))
+        assertEquals(setOf("a.txt", "a (restored).txt", "b.txt"), File(storage, "Docs").list()!!.toSet())
+    }
+
+    @Test
     fun wrongPasswordOnRestoreWritesNothingToSharedStorage() {
         file("Keep/me.bin", byteArrayOf(1, 2), storage)
         val content = "hello".toByteArray()

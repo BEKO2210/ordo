@@ -25,6 +25,7 @@ import java.io.InterruptedIOException
 import java.io.OutputStream
 import java.io.SyncFailedException
 import java.util.concurrent.ThreadLocalRandom
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 
 internal object ForeignCopyMove {
     @Throws(IOException::class)
@@ -144,29 +145,30 @@ internal object ForeignCopyMove {
                 copyOptions.progressListener
             ).toArray()
         }
+        // Only a clear "no": an error while looking counts as a file that was there.
+        val targetWasFree = target.notExists(LinkOption.NOFOLLOW_LINKS)
         copy(source, target, *optionsForCopy, sync = true)
         try {
             source.delete()
         } catch (e: IOException) {
-            if (e !is NoSuchFileException) {
-                try {
-                    target.delete()
-                } catch (e2: IOException) {
-                    e.addSuppressed(e2)
-                } catch (e2: UnsupportedOperationException) {
-                    e.addSuppressed(e2)
-                }
-            }
+            removeCopyIfSafe(source, target, targetWasFree, e)
             throw e
         } catch (e: UnsupportedOperationException) {
-            try {
-                target.delete()
-            } catch (e2: IOException) {
-                e.addSuppressed(e2)
-            } catch (e2: UnsupportedOperationException) {
-                e.addSuppressed(e2)
-            }
+            removeCopyIfSafe(source, target, targetWasFree, e)
             throw e
+        }
+    }
+
+    /** After a failed delete of [source]: takes the copy back only where [LinuxCopyMove.mayRemoveCopy] allows it. */
+    private fun removeCopyIfSafe(source: Path, target: Path, targetWasFree: Boolean, cause: Exception) {
+        val sourceIsThere = source.exists(LinkOption.NOFOLLOW_LINKS)
+        if (!LinuxCopyMove.mayRemoveCopy(targetWasFree, sourceIsThere)) return
+        try {
+            target.delete()
+        } catch (e: IOException) {
+            cause.addSuppressed(e)
+        } catch (e: UnsupportedOperationException) {
+            cause.addSuppressed(e)
         }
     }
 
@@ -385,6 +387,9 @@ internal object ForeignCopyMove {
             if (deleteTempOnFailure) deleteQuietly(temp, e)
             throw e
         }
+        // Without a target there was nothing to set aside: a file of that name is an older version left by a
+        // replace that was cut off, or not Ordo's at all.
+        if (!targetExisted) return
         try {
             backup.deleteIfExists()
         } catch (e: IOException) {

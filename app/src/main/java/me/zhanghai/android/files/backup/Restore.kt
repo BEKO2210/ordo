@@ -109,40 +109,16 @@ sealed class RestoreDestinationState {
     object ExistingOther : RestoreDestinationState()
 }
 
-sealed class RestoreDestination {
-    object Skip : RestoreDestination()
-    data class Write(val relativePath: String) : RestoreDestination()
-}
-
 /**
- * Existing files are never overwritten or deleted. The original path, or a " (restored)" name from an earlier
- * restore, is skipped when its size matches; otherwise a free " (restored)" name is chosen before the extension.
+ * Where a file of a backup goes. Existing files are never overwritten or deleted: when [relativePath] is taken, a free
+ * " (restored)" name is chosen before the extension. A taken name says nothing about the content, not even with the
+ * same size; whether the file is there already is decided by the caller, which compares the bytes.
  */
-fun chooseRestoreDestination(
-    relativePath: String,
-    expectedSize: Long,
-    stateFor: (String) -> RestoreDestinationState
-): RestoreDestination {
-    require(expectedSize >= 0)
-    when (val state = stateFor(relativePath)) {
-        RestoreDestinationState.Missing -> return RestoreDestination.Write(relativePath)
-        is RestoreDestinationState.ExistingFile -> {
-            if (state.size == expectedSize) {
-                return RestoreDestination.Skip
-            }
-        }
-        RestoreDestinationState.ExistingOther -> {}
-    }
-    var number = 1
-    while (number <= RESTORE_CONFLICT_MAX_ATTEMPTS) {
+fun freeRestorePath(relativePath: String, isTaken: (String) -> Boolean): String {
+    if (!isTaken(relativePath)) return relativePath
+    for (number in 1..RESTORE_CONFLICT_MAX_ATTEMPTS) {
         val candidate = restoredName(relativePath, number)
-        when (val state = stateFor(candidate)) {
-            RestoreDestinationState.Missing -> return RestoreDestination.Write(candidate)
-            // An earlier restore already put this file here: restoring twice adds no second copy.
-            is RestoreDestinationState.ExistingFile -> if (state.size == expectedSize) return RestoreDestination.Skip
-            RestoreDestinationState.ExistingOther -> {}
-        }
-        ++number
+        if (!isTaken(candidate)) return candidate
     }
     throw IllegalStateException("Too many conflicting restore names")
 }

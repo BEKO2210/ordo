@@ -311,7 +311,8 @@ internal object LinuxCopyMove {
         try {
             Syscall.remove(source)
         } catch (e: SyscallException) {
-            if (e.errno != OsConstants.ENOENT) {
+            val sourceIsThere = runCatching { Syscall.lstat(source) }.isSuccess
+            if (mayRemoveCopy(targetStat == null, sourceIsThere)) {
                 try {
                     Syscall.remove(target)
                 } catch (e2: SyscallException) {
@@ -321,6 +322,14 @@ internal object LinuxCopyMove {
             throw e.toFileSystemException(source.toString())
         }
     }
+
+    /**
+     * Whether a move whose source could not be deleted may take its copy back. Not when the copy replaced a file:
+     * that one is gone, and removing the copy would leave nothing in its place. Not when the source may be gone
+     * after all (a delete that worked but was reported as failed): the copy is then the only one.
+     */
+    internal fun mayRemoveCopy(targetWasFree: Boolean, sourceIsThere: Boolean): Boolean =
+        targetWasFree && sourceIsThere
 
     internal fun partFile(target: ByteString): ByteString = partFile(target, null)
 

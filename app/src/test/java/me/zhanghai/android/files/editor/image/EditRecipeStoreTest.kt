@@ -33,6 +33,19 @@ class EditRecipeStoreTest {
         assertEquals(recipe.toJson(), store.load(original.toPath())!!.recipe.toJson())
     }
 
+    @Test
+    fun aFileWithTheTemporaryNameIsNotWrittenOver() {
+        val directory = temporaryFolder.newFolder("pictures")
+        val original = directory.resolve("image.jpg").also { it.writeBytes(byteArrayOf(1, 2, 3)) }
+        val foreign = directory.resolve("image.jpg.ordo-edit.json.tmp").also { it.writeText("mine") }
+
+        val sidecar = EditRecipeStore(temporaryFolder.newFolder("private").toPath())
+            .save(original.toPath(), EditRecipe(listOf(ExposureOperation(1f))))
+
+        assertEquals("mine", foreign.readText())
+        assertEquals(setOf(original.name, foreign.name, sidecar.fileName.toString()), directory.list()!!.toSet())
+    }
+
     @Test(timeout = 10_000)
     fun readOnlyFolderKeepsRecipePrivateAndFindsLegacyContentNamedOnes() {
         val directory = temporaryFolder.newFolder("readonly")
