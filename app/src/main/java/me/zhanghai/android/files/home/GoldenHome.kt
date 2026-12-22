@@ -5,7 +5,11 @@
 
 package me.zhanghai.android.files.home
 
+import android.content.Context
 import android.content.res.ColorStateList
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +24,8 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.StackedBarView
 import me.zhanghai.android.files.databinding.HomeFragmentBinding
 import me.zhanghai.android.files.design.Kind
+import me.zhanghai.android.files.design.clipToRoundRect
+import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.util.getColorByAttr
 
@@ -39,7 +45,6 @@ class GoldenHome(
         val resources = binding.root.resources
         val padding = resources.getDimensionPixelSize(R.dimen.home_golden_list_padding)
         val margin = resources.getDimensionPixelSize(R.dimen.home_golden_tile_margin)
-        binding.categoryTitle.isVisible = false
         binding.categoryList.updatePadding(left = padding, top = margin, right = padding)
         binding.quickAccessList.updatePadding(left = padding, right = padding)
         // Vault and cloud: two equal halves in the tiles' measure.
@@ -52,17 +57,14 @@ class GoldenHome(
         binding.vaultIcon.setTintedCircleIconColor(R.drawable.lock_icon_white_24dp, accent)
         binding.cloudIcon.setTintedCircleIconColor(R.drawable.cloud_icon_white_24dp, accent)
         binding.assistantButton.imageTintList = ColorStateList.valueOf(accent)
-        binding.storageTitle.isVisible = false
         binding.storageList.isVisible = false
         storages.isVisible = true
-        for (title in listOf(binding.recentTitle, binding.quickAccessTitle)) {
-            TextViewCompat.setTextAppearance(title, R.style.TextAppearance_Ordo_Display_Section)
-        }
-        // The files used last come after the overview.
+        // The storages stand under their title.
         val sections = storages.parent as ViewGroup
-        for (view in listOf(binding.recentTitle, binding.recentEmpty, binding.recentList)) {
-            sections.removeView(view)
-            sections.addView(view, sections.indexOfChild(binding.quickAccessTitle))
+        sections.removeView(storages)
+        sections.addView(storages, sections.indexOfChild(binding.storageTitle) + 1)
+        for (title in listOf(binding.recentTitle, binding.categoryTitle, binding.storageTitle, binding.quickAccessTitle)) {
+            TextViewCompat.setTextAppearance(title, R.style.TextAppearance_Ordo_Display_Section)
         }
     }
 
@@ -78,6 +80,7 @@ class GoldenHome(
         while (storages.childCount > state.storages.size) storages.removeViewAt(storages.childCount - 1)
         while (storages.childCount < state.storages.size) {
             LayoutInflater.from(storages.context).inflate(R.layout.home_golden_storage, storages)
+            storages.getChildAt(storages.childCount - 1).clipToRoundRect(storages.context.dpToDimension(21f))
         }
         state.storages.forEachIndexed { index, storage -> bindStorage(storages.getChildAt(index), storage, state) }
     }
@@ -103,8 +106,32 @@ class GoldenHome(
             } ?: listOf(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary) to storage.used),
             storage.total, storage.path
         )
+        view.findViewById<TextView>(R.id.storageLegend).apply {
+            isVisible = parts != null
+            text = parts?.let { storageLegend(context, it) }
+        }
         view.findViewById<View>(R.id.analyzeButton).setOnClickListener { onAnalyze(storage) }
         view.setOnClickListener { onStorage(storage) }
+    }
+}
+
+/** What the colours of the bar stand for: the three largest kinds by name, everything else as one. */
+private fun storageLegend(context: Context, parts: List<Pair<HomeCategory?, Long>>): CharSequence {
+    val kinds = parts.filter { it.first != null }.take(3)
+    val rest = parts.sumOf { it.second } - kinds.sumOf { it.second }
+    val entries = kinds.map { (category, size) ->
+        Triple(kindOf(category!!.colorRes).tone(context).at(0.35f), context.getString(category.titleRes), size)
+    } + Triple(
+        context.getColorByAttr(com.google.android.material.R.attr.colorOutline),
+        context.getString(R.string.home_storage_other), rest
+    )
+    return SpannableStringBuilder().apply {
+        for ((color, name, size) in entries.filter { it.third > 0 }) {
+            if (isNotEmpty()) append("     ")
+            append("●", ForegroundColorSpan(color), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            // Stays with its dot when the line breaks.
+            append("\u00a0$name\u00a0${size.asFileSize().formatHumanReadable(context)}".replace(' ', '\u00a0'))
+        }
     }
 }
 

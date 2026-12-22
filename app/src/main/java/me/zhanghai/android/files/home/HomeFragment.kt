@@ -207,6 +207,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 R.id.action_recent_grid -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_GRID)
                 R.id.action_recent_row -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_ROW)
                 R.id.action_recent_hidden -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_HIDDEN)
+                R.id.action_recent_top -> Settings.HOME_RECENT_POSITION.putValue("top")
+                R.id.action_recent_bottom -> Settings.HOME_RECENT_POSITION.putValue("bottom")
                 R.id.action_show_hidden_files -> {
                     Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(!it.isChecked)
                     viewModel.reload()
@@ -243,6 +245,15 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             binding.recentTitle.isVisible = isVisible
             binding.recentList.isVisible = isVisible
             updateRecentEmpty()
+            updateMenu()
+        }
+        Settings.HOME_RECENT_POSITION.observe(viewLifecycleOwner) { position ->
+            // Above everything else, or below it; the note about missing access always stays first.
+            val sections = binding.recentList.parent as ViewGroup
+            val recent = listOf(binding.recentTitle, binding.recentEmpty, binding.recentList)
+            recent.forEach(sections::removeView)
+            val index = if (position == "bottom") sections.childCount else sections.indexOfChild(binding.categoryTitle)
+            recent.forEachIndexed { offset, view -> sections.addView(view, index + offset) }
             updateMenu()
         }
         Settings.HOME_HIDDEN_TILES.observe(viewLifecycleOwner) {
@@ -577,6 +588,9 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 RECENT_VIEW_HIDDEN -> R.id.action_recent_hidden
                 else -> R.id.action_recent_grid
             }
+        ).isChecked = true
+        menu.findItem(
+            if (Settings.HOME_RECENT_POSITION.valueCompat == "bottom") R.id.action_recent_bottom else R.id.action_recent_top
         ).isChecked = true
         menu.findItem(R.id.action_show_hidden_files).isChecked =
             Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat

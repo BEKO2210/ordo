@@ -58,6 +58,11 @@
         <item>Klassisch: ruhig und schlicht</item>
     </string-array>
     <string name="settings_home_header_position_title">Suchleiste der Startseite</string>
+    <string name="settings_home_recent_position_title">„Zuletzt verwendet“ auf der Startseite</string>
+    <string-array name="settings_home_recent_position_entries">
+        <item>Oben</item>
+        <item>Unten</item>
+    </string-array>
     <string name="settings_home_hidden_tiles_title">Auf der Startseite ausblenden</string>
     <string name="settings_home_hidden_tiles_none">Alle Kategorien werden angezeigt</string>
     <string name="settings_home_hidden_tiles_keep_one">Mindestens eine Kategorie bleibt auf der Startseite</string>

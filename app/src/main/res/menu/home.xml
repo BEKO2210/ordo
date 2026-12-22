@@ -27,6 +27,16 @@
                     android:id="@+id/action_recent_hidden"
                     android:title="@string/home_recent_view_hidden" />
             </group>
+            <group
+                android:id="@+id/group_recent_position"
+                android:checkableBehavior="single">
+                <item
+                    android:id="@+id/action_recent_top"
+                    android:title="@string/home_recent_position_top" />
+                <item
+                    android:id="@+id/action_recent_bottom"
+                    android:title="@string/home_recent_position_bottom" />
+            </group>
         </menu>
     </item>
 

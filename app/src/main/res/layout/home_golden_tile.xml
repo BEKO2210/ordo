@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- One tile of the home grid in the new design: everything on its middle axis, white on the colour of its kind. -->
+<!-- One tile of the home grid in the new design: a quiet surface, everything on its middle axis, and the colour of
+     its kind only in the round sign. Twelve tiles in full colour were one loud wall. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/home_golden_tile_margin"
+    android:background="@drawable/design_quiet_tile"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?selectableItemBackground"
@@ -13,28 +14,25 @@
     android:minHeight="@dimen/home_golden_tile_height"
     android:orientation="vertical"
     android:paddingHorizontal="@dimen/phi_5"
-    android:paddingVertical="@dimen/phi_8"
+    android:paddingVertical="@dimen/phi_13"
     android:stateListAnimator="@animator/home_press_scale">
 
     <ImageView
         android:id="@+id/iconImage"
-        android:layout_width="@dimen/phi_34"
-        android:layout_height="@dimen/phi_34"
-        android:background="@drawable/home_golden_glass"
-        android:importantForAccessibility="no"
-        android:padding="7dp"
-        app:tint="@android:color/white" />
+        android:layout_width="@dimen/home_golden_sign"
+        android:layout_height="@dimen/home_golden_sign"
+        android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/nameText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/phi_5"
+        android:layout_marginTop="@dimen/phi_8"
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="1"
         android:textAppearance="?textAppearanceTitleSmall"
-        android:textColor="@android:color/white" />
+        android:textColor="?colorOnSurface" />
 
     <TextView
         android:id="@+id/descriptionText"
@@ -44,5 +42,5 @@
         android:gravity="center"
         android:maxLines="1"
         android:textAppearance="?textAppearanceBodySmall"
-        android:textColor="@android:color/white" />
+        android:textColor="?colorOnSurfaceVariant" />
 </LinearLayout>

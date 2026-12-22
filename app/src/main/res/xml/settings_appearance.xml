@@ -74,6 +74,15 @@
         android:entryValues="@array/pref_entry_values_home_header_position"
         app:useSimpleSummaryProvider="true" />
 
+    <me.zhanghai.android.files.settings.VisualListPreference
+        android:key="@string/pref_key_home_recent_position"
+        android:icon="@drawable/settings_home_icon_white_24dp"
+        android:title="@string/settings_home_recent_position_title"
+        android:defaultValue="@string/pref_default_value_home_recent_position"
+        android:entries="@array/settings_home_recent_position_entries"
+        android:entryValues="@array/pref_entry_values_home_recent_position"
+        app:useSimpleSummaryProvider="true" />
+
     <MultiSelectListPreference
         android:key="@string/pref_key_home_hidden_tiles"
         android:icon="@drawable/settings_home_icon_white_24dp"

@@ -58,6 +58,11 @@
         <item>Classic: calm and plain</item>
     </string-array>
     <string name="settings_home_header_position_title">Home search bar</string>
+    <string name="settings_home_recent_position_title">“Recent files” on the home screen</string>
+    <string-array name="settings_home_recent_position_entries">
+        <item>At the top</item>
+        <item>At the bottom</item>
+    </string-array>
     <string name="settings_home_hidden_tiles_title">Hide on the home screen</string>
     <string name="settings_home_hidden_tiles_none">Every category is shown</string>
     <string name="settings_home_hidden_tiles_keep_one">At least one category stays on the home screen</string>

@@ -25,6 +25,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -240,10 +241,14 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
     ) : RecyclerView.ViewHolder(root) {
         fun bind(item: HomeTile) {
             if (Settings.isNewDesign) {
-                iconImage.setImageResource(item.iconRes)
                 val context = itemView.context
-                itemView.background =
-                    KindTileDrawable(kindOf(item.colorRes).tone(context), radius = context.dpToDimension(21f))
+                // The kind's colour as a round sign; its radius is more than half, so it is a circle.
+                iconImage.setImageDrawable(
+                    KindTileDrawable(
+                        kindOf(item.colorRes).tone(context), AppCompatResources.getDrawable(context, item.iconRes),
+                        context.dpToDimension(34f)
+                    )
+                )
             } else {
                 iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
             }
@@ -339,6 +344,7 @@ class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
         binding.root.clipToRoundRect(parent.context.dpToDimension(21f))
         binding.root.minimumHeight = parent.context.dpToDimensionPixelSize(76)
         binding.iconImage.setBackgroundResource(R.drawable.home_icon_circle)
+        binding.iconImage.scaleType = ImageView.ScaleType.CENTER
         binding.nameText.setTextColor(
             parent.context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
         )

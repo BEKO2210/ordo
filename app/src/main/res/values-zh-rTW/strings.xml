@@ -721,6 +721,7 @@
         <item quantity="other">%1$d · %2$s</item>
     </plurals>
     <string name="home_storage_free">可用 %1$s</string>
+    <string name="home_storage_other">其他</string>
     <string name="home_storage_of">共 %1$s · %2$s</string>
     <string name="home_storage_summary">已用 %1$s，共 %2$s</string>
     <string name="navigation_vault">保險庫</string>
@@ -944,6 +945,8 @@
     <string name="home_recent_view_grid">網格</string>
     <string name="home_recent_view_row">橫向</string>
     <string name="home_recent_view_hidden">隱藏</string>
+    <string name="home_recent_position_top">頂端</string>
+    <string name="home_recent_position_bottom">底部</string>
     <string name="home_search_hint">搜尋檔案</string>
     <string name="home_show_quick_access">顯示快速存取</string>
     <string name="drag_handle_description">拖曳以重新排序</string>

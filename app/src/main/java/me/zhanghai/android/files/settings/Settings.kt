@@ -69,6 +69,12 @@ object Settings {
             TerminalApp::class.java
         )
 
+    /** "top" or "bottom": where the files used last stand on the home screen. */
+    val HOME_RECENT_POSITION: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_home_recent_position, R.string.pref_default_value_home_recent_position
+        )
+
     val HOME_RECENT_VIEW: SettingLiveData<String> =
         StringSettingLiveData(
             R.string.pref_key_home_recent_view, R.string.pref_default_value_home_recent_view
