@@ -16,6 +16,9 @@ import androidx.media3.common.text.Cue
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.SubtitleView
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import java.io.File
 import java.io.RandomAccessFile
 import java.net.URI
@@ -23,6 +26,7 @@ import java.time.Duration
 import java.util.Locale
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.NioTestFileSystem
@@ -241,6 +245,26 @@ class VideoSubtitlesTest {
         // The toast and dropping the file are separate steps; CI once saw the toast first (21.12.2026).
         waitFor("the file to be dropped") { subtitles.activeFile == null && store.read(id)?.choice == null }
         // The film's own tracks are allowed again.
+        assertFalse(C.TRACK_TYPE_TEXT in player.trackSelectionParameters.disabledTrackTypes)
+    }
+
+    /** The read may be over before the launching call goes on: seen three times in CI, never on a slower machine. */
+    @Test
+    fun aFileThatFailsAtOnceIsNotKeptEither() {
+        val sidecar = file("Urlaub.srt", "1\n00:00:00,000 --> 00:00:05,000\nHallo\n")
+        val id = play(expectedFiles = 1)
+        val choice = fileChoice()
+        sidecar.delete()
+        mockkStatic(Dispatchers::class)
+        try {
+            every { Dispatchers.IO } returns Dispatchers.Unconfined
+            subtitles.choose(choice)
+        } finally {
+            unmockkStatic(Dispatchers::class)
+        }
+        waitFor("the message") { ShadowToast.getTextOfLatestToast() != null }
+        assertNull(subtitles.activeFile)
+        assertNull(store.read(id)?.choice)
         assertFalse(C.TRACK_TYPE_TEXT in player.trackSelectionParameters.disabledTrackTypes)
     }
 
