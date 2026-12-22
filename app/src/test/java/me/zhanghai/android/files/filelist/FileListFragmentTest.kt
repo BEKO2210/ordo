@@ -253,8 +253,17 @@ class FileListFragmentTest {
 
     // Listing
 
+    private fun inTheNewDesign(test: () -> Unit) {
+        Settings.DESIGN.putValue("golden")
+        try {
+            test()
+        } finally {
+            Settings.DESIGN.putValue("classic")
+        }
+    }
+
     @Test
-    fun listsTheFolderWithFoldersFirstAndCountsThemInTheSubtitle() {
+    fun listsTheFolderWithFoldersFirstAndCountsThemInTheSubtitle() = inTheNewDesign {
         file("b.txt")
         file("a.txt")
         folder("Docs")
@@ -275,7 +284,7 @@ class FileListFragmentTest {
     }
 
     @Test
-    fun anEmptyFolderShowsTheEmptyView() {
+    fun anEmptyFolderShowsTheEmptyView() = inTheNewDesign {
         launch()
 
         assertEquals(0, adapter.itemCount)
@@ -293,7 +302,7 @@ class FileListFragmentTest {
         assertEquals(string(R.string.empty), subtitle())
     }
 
-    /** Whoever switches back gets the look before 1.3.0. */
+    /** The look before 1.3.0, which stays the default until the new design is good enough for everybody. */
     @Test
     fun theClassicDesignKeepsItsTitleSortMenuAndEmptyView() {
         Settings.DESIGN.putValue("classic")
@@ -307,7 +316,7 @@ class FileListFragmentTest {
             assertFalse(view.findViewById<View>(R.id.goldenHeader).isVisible)
             assertEquals(0, view.findViewById<View>(R.id.recyclerView).paddingTop)
         } finally {
-            Settings.DESIGN.putValue("golden")
+            Settings.DESIGN.putValue("classic")
         }
     }
 

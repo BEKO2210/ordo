@@ -185,7 +185,7 @@ class FileListAdapterTest {
 
     // The settings outlive a test class.
     @After
-    fun restoreDesign() = Settings.DESIGN.putValue("golden")
+    fun restoreDesign() = Settings.DESIGN.putValue("classic")
 
     private fun adapter(viewType: FileViewType): FileListAdapter =
         FileListAdapter(listener).apply {
