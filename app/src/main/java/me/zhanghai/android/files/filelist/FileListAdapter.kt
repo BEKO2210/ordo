@@ -33,6 +33,7 @@ import me.zhanghai.android.files.compat.getDrawableCompat
 import me.zhanghai.android.files.compat.isSingleLineCompat
 import me.zhanghai.android.files.databinding.FileItemGridBinding
 import me.zhanghai.android.files.databinding.FileItemListBinding
+import me.zhanghai.android.files.design.FileActionSheet
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
@@ -220,7 +221,38 @@ class FileListAdapter(
             val isCompactGrid = viewType.isGrid && viewType.size.isCompactGrid
             popupMenu = PopupMenu(menuButton.context, if (isCompactGrid) itemLayout else menuButton)
                 .apply { inflate(R.menu.file_item) }
-            menuButton.setOnClickListener { popupMenu.show() }
+            menuButton.setOnClickListener { showMenu() }
+        }
+    }
+
+    /** The actions of the file in this row: a sheet in the new design, the popup in the classic one. */
+    private fun ViewHolder.showMenu() {
+        val file = file ?: return
+        if (!Settings.isNewDesign) {
+            popupMenu.show()
+            return
+        }
+        val context = itemView.context
+        FileActionSheet.show(context, file.name, descriptionOf(file, context), popupMenu.menu) { bindPreview(it, file) }
+    }
+
+    private fun descriptionOf(file: FileItem, context: Context): String {
+        val attributes = file.attributes
+        val date = formatDate(attributes.lastModifiedTime().toInstant(), context)
+        if (attributes.isDirectory) return date
+        return attributes.fileSize.formatHumanReadable(context) +
+            context.getString(R.string.file_item_description_separator) + date
+    }
+
+    /** The picture of [file], or its icon on the colour of its kind. */
+    private fun bindPreview(view: ImageView, file: FileItem) {
+        view.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        view.setImageResource(file.mimeType.iconRes)
+        view.bindFolderIcon(file.path, file.attributes.isDirectory)
+        if (!file.supportsThumbnail) return
+        view.load(file.path to file.attributes) {
+            tag(RecipeThumbnailRequestTag::class.java, RecipeThumbnailRequestTag)
+            listener { _, _ -> if (!file.mimeType.isApk) view.scaleType = ImageView.ScaleType.CENTER_CROP }
         }
     }
 
@@ -286,6 +318,7 @@ class FileListAdapter(
         val isEnabled = isFileSelectable(file) || isDirectory
         holder.itemLayout.isEnabled = isEnabled
         holder.menuButton.isEnabled = isEnabled
+        holder.file = file
         val menu = holder.popupMenu.menu
         val path = file.path
         val hasPickOptions = pickOptions != null
@@ -325,7 +358,7 @@ class FileListAdapter(
                 } else if (viewType.isGrid && viewType.size.isCompactGrid && selectedFiles.size == 1 &&
                     file in selectedFiles
                 ) {
-                    holder.popupMenu.show()
+                    holder.showMenu()
                 } else {
                     listener.openFile(file)
                 }
@@ -598,6 +631,9 @@ class FileListAdapter(
         )
 
         lateinit var popupMenu: PopupMenu
+
+        /** The file this row shows, for its menu. */
+        var file: FileItem? = null
     }
 
     interface Listener {

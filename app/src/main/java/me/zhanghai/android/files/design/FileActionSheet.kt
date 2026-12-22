@@ -15,7 +15,6 @@ import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.view.forEach
 import androidx.core.view.isVisible
-import com.google.android.material.R as MaterialR
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import me.zhanghai.android.files.R
@@ -67,7 +66,7 @@ object FileActionSheet {
             val title = row.findViewById<TextView>(R.id.actionTitle)
             title.text = item.title
             if (item.itemId == R.id.action_delete) {
-                val color = context.getColorByAttr(MaterialR.attr.colorError)
+                val color = context.getColorByAttr(androidx.appcompat.R.attr.colorError)
                 icon.setColorFilter(color)
                 title.setTextColor(color)
             }

@@ -2,6 +2,7 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- The actions of one file (FileActionSheet): the file, its four main actions, the others. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:clipToPadding="false">
@@ -29,7 +30,9 @@
                 android:layout_width="@dimen/phi_89"
                 android:layout_height="@dimen/phi_89"
                 android:importantForAccessibility="no"
-                android:scaleType="centerCrop" />
+                android:background="?colorSurfaceContainerHigh"
+                android:scaleType="centerInside"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Ordo.Preview" />
 
             <LinearLayout
                 android:layout_width="0dp"

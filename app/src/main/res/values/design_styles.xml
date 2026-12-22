@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The new design (1.3.0); the classic one never uses these. -->
+<resources>
+    <style name="ShapeAppearance.Ordo.Preview" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/phi_radius_l</item>
+    </style>
+</resources>
