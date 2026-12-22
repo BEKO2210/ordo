@@ -151,7 +151,8 @@ play_file() { # name file label
 
 # gap_ms folder first: one tone cut into three 4-s files. The session stamps its position (position at an
 # elapsedRealtime) at each switch to the next file; the second and third stamps lie exactly 4 s of audio apart when
-# nothing is lost between the files. Comparing two switches cancels the player's start-up delay.
+# nothing is lost between the files. Comparing two switches cancels the player's start-up delay. The stamps are wall
+# time: at a saved speed other than 1 (A15: 0.75 from an earlier test, #294) they are turned into audio time.
 gap_ms() {
     open_folder "$1" "$2" || return 1
     ui tap "$2" >/dev/null
@@ -161,7 +162,11 @@ gap_ms() {
         if grep -q 'state=PLAYING' <<<"$now" && [ "$item" != "$last" ]; then
             p=$(grep -oE '[{ ]position=[0-9]+' <<<"$now" | head -1 | cut -d= -f2); u=$(grep -oE 'updated=[0-9]+' <<<"$now" | cut -d= -f2)
             stamps+=("$((u - p))"); last=$item
-            if [ ${#stamps[@]} = 3 ]; then echo $((stamps[2] - stamps[1] - 4000)); return 0; fi
+            if [ ${#stamps[@]} = 3 ]; then
+                local speed; speed=$(grep -oE ' speed=[0-9.]+' <<<"$now" | head -1 | cut -d= -f2)
+                awk -v d=$((stamps[2] - stamps[1])) -v s="${speed:-1}" 'BEGIN { printf "%d\n", d * s - 4000 }'
+                return 0
+            fi
         fi
         sleep 0.2
     done

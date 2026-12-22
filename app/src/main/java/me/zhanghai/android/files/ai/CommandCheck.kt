@@ -64,7 +64,7 @@ object CommandCheck {
     )
 
     /** [paths]: the net designs give folders as paths below [root] ("DCIM/Camera"), already read against the tree. */
-    fun check(text: String, model: CommandPlan, here: File?, root: File, paths: Boolean = false): Outcome {
+    fun check(text: String, model: CommandPlan, here: File?, root: File): Outcome {
         if (model.action !in ACTIONS) {
             return Outcome.Refused(Reason.UNSUPPORTED)
         }
@@ -82,7 +82,7 @@ object CommandCheck {
         if ('\\' in plan.source || '\\' in plan.destination) {
             return Outcome.Refused(Reason.PROTECTED_FOLDER)
         }
-        val sources = resolveAll(plan.source, here, root, paths)
+        val sources = resolveAll(plan.source, here, root)
         if (sources.size > 1) {
             return Outcome.AskFolder(plan, forDestination = false, candidates = sources)
         }
@@ -96,7 +96,7 @@ object CommandCheck {
         if (normalize(plan.destination) in HERE && here == null) {
             return Outcome.AskFolder(plan, forDestination = true)
         }
-        val destinations = resolveAll(plan.destination, here, root, paths)
+        val destinations = resolveAll(plan.destination, here, root)
         if (destinations.size > 1) {
             return Outcome.AskFolder(plan, forDestination = true, candidates = destinations)
         }
@@ -158,10 +158,8 @@ object CommandCheck {
             return places.map { File(root, it) }.filter(::inside).ifEmpty { null }
         }
         val clean = name.trim().removeFolderWord()
-        // A path as the rules give it ("Pictures/Wallpapers"), relative to the storage
-        if ('/' in clean) {
-            val dir = if (clean.startsWith("/")) File(clean) else File(root, clean)
-            return listOf(dir).filter(::inside).ifEmpty { null }
+        if ('/' in clean || clean.startsWith("/") || isStorageRoot(clean)) {
+            return resolveAll(clean, null, root).filter(::inside).ifEmpty { null }
         }
         return resolveAll(name, null, root).ifEmpty { null }
     }
@@ -170,22 +168,15 @@ object CommandCheck {
     fun resolve(name: String, here: File?, root: File): File? = resolveAll(name, here, root).firstOrNull()
 
     /** Every folder of that name on the shallowest level that has one; more than one means ambiguous. */
-    fun resolveAll(name: String, here: File?, root: File, paths: Boolean = false): List<File> {
+    fun resolveAll(name: String, here: File?, root: File): List<File> {
         val key = normalize(name)
         if (key in HERE) {
             return listOfNotNull(here)
         }
         ALIASES[key]?.let { alias -> File(root, alias).takeIf { it.isDirectory }?.let { return listOf(it) } }
         val clean = name.trim().removeFolderWord()
-        if (clean.startsWith("/")) {
-            return listOfNotNull(
-                File(clean).canonicalFile.takeIf { it.isDirectory && it.path.startsWith(root.canonicalPath + "/") }
-            )
-        }
-        if (paths && '/' in clean) {
-            return listOfNotNull(
-                File(root, clean).canonicalFile.takeIf { it.isDirectory && it.path.startsWith(root.canonicalPath + "/") }
-            )
+        if ('/' in clean || clean.startsWith("/") || isStorageRoot(clean)) {
+            return listOfNotNull(resolvePath(clean, root))
         }
         // Breadth first, three levels deep, so nested folders such as "Projekte/2026/Fertig" are found.
         var level = listOf(root)
@@ -196,6 +187,79 @@ object CommandCheck {
         }
         return emptyList()
     }
+
+    /** Folders to offer when a path cannot be resolved; for paths, show children of the deepest existing parent. */
+    fun askFolders(name: String, root: File): List<File> {
+        val clean = name.trim().removeFolderWord()
+        val components = pathComponents(clean, root) ?: return root.childDirs()
+        var parent = root.canonicalFile
+        for (component in components.dropLast(1)) {
+            parent = matchingChild(parent, component, root) ?: break
+        }
+        return parent.childDirs().filter { isInside(it, root) }
+    }
+
+    private fun resolvePath(name: String, root: File): File? {
+        val components = pathComponents(name, root) ?: return null
+        var current = root.canonicalFile
+        for (component in components) {
+            when (component) {
+                "", "." -> continue
+                ".." -> {
+                    current = current.parentFile ?: return null
+                    if (!isInsideOrRoot(current, root)) return null
+                }
+                else -> current = matchingChild(current, component, root, includeProtected = true) ?: return null
+            }
+        }
+        return current.takeIf { it.isDirectory && isInsideOrRoot(it, root) }
+    }
+
+    /** Convert a relative, slash-prefixed, or named-storage path to components below [root]. */
+    private fun pathComponents(name: String, root: File): List<String>? {
+        val clean = name.trim()
+        var relative = clean.removePrefix("/")
+        if (clean.startsWith("/")) {
+            val absolute = runCatching { File(clean).canonicalPath }.getOrNull()
+            val rootPath = root.canonicalPath
+            if (absolute == rootPath) return emptyList()
+            if (absolute != null && absolute.startsWith("$rootPath/")) {
+                relative = absolute.removePrefix("$rootPath/")
+            }
+        }
+        val parts = relative.split('/').filter { it.isNotEmpty() }.toMutableList()
+        if (parts.firstOrNull()?.let { it.equals("sdcard", ignoreCase = true) } == true) {
+            parts.removeAt(0)
+        } else if (parts.firstOrNull()?.let { isNamedStorage(it) } == true) {
+            parts.removeAt(0)
+        }
+        return parts
+    }
+
+    private fun matchingChild(parent: File, name: String, root: File, includeProtected: Boolean = false): File? =
+        (if (includeProtected) {
+            parent.listFiles()?.filter { it.isDirectory } ?: emptyList()
+        } else {
+            parent.childDirs()
+        }).firstOrNull { sameName(it.name, name) && isInside(it, root) }
+
+    private fun isInside(file: File, root: File): Boolean {
+        val rootPath = root.canonicalPath
+        return runCatching { file.canonicalPath.startsWith("$rootPath/") }.getOrDefault(false)
+    }
+
+    private fun isInsideOrRoot(file: File, root: File): Boolean {
+        val rootPath = root.canonicalPath
+        val path = runCatching { file.canonicalPath }.getOrNull() ?: return false
+        return path == rootPath || path.startsWith("$rootPath/")
+    }
+
+    private fun isStorageRoot(name: String): Boolean =
+        name.equals("sdcard", ignoreCase = true) || isNamedStorage(name)
+
+    private fun isNamedStorage(name: String): Boolean =
+        name.equals("Interner Speicher", ignoreCase = true) ||
+            name.equals("Internal storage", ignoreCase = true)
 
     private val NEGATIONS = setOf(
         "nicht", "nichts", "nix", "kein", "keine", "keinen", "keiner", "keines", "keinerlei",

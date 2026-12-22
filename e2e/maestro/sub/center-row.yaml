@@ -1,0 +1,26 @@
+appId: com.beko2210.ordo.dev
+name: "Sub: put the file row ${ROW} in the middle of the screen (env ROW, a name or regex)"
+---
+# For rows that are touched while the selection bar or the paste bar is up: at the bottom edge of a phone the row
+# lies under that bar and the tap hits the bar's button instead (09: "e2e-video.mp4" landed on Copy). Scrolling the
+# row to the middle keeps it clear of both bars. Whichever direction the row lies in, one of the two passes
+# centres it; a list too short to scroll leaves the row where it is and the final assertion still holds.
+- scrollUntilVisible:
+    element:
+      id: "nameText"
+      text: "${ROW}"
+    direction: DOWN
+    centerElement: true
+    timeout: 6000
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: "nameText"
+      text: "${ROW}"
+    direction: UP
+    centerElement: true
+    timeout: 6000
+    optional: true
+- assertVisible:
+    id: "nameText"
+    text: "${ROW}"

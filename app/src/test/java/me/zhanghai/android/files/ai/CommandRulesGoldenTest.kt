@@ -9,7 +9,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 /**
@@ -81,9 +80,8 @@ class CommandRulesGoldenTest {
         assertEquals(CommandRules.Refusal.WORK, reason("Räum meine Arbeitsdokumente auf"))
     }
 
-    // Found after the rules were frozen (docs/KI-ZEIGEN-PHASE0B.md, section 4) and not measured yet. Kept as
-    // pending tests so the fix is a deliberate change in rules.py first, never a silent difference in the port.
-    @Ignore("rule error found late, not measured: the content-word rule overwrites the model's correct content word")
+    // Found after the rules were frozen (docs/KI-ZEIGEN-PHASE0B.md, section 4), fixed in rules.py first (#297): the
+    // golden fixture changed in 4 of 816 rows, all show plans.
     @Test
     fun contentWordOfTheModelIsKept() {
         val raw = CommandPlan("show", "", nameContains = "rechnung", contentContains = "mediamarkt")
@@ -91,7 +89,6 @@ class CommandRulesGoldenTest {
         assertEquals("mediamarkt", fixed.contentContains.lowercase())
     }
 
-    @Ignore("rule error found late, not measured: a time the model invents stays when the sentence has no time word")
     @Test
     fun timeWithoutTimeWordIsDropped() {
         val raw = CommandPlan("show", "Kamera", kinds = listOf("image"), newerThan = 1, sort = "newest", limit = 1)

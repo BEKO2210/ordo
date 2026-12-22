@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trash_undo_action">Rückgängig</string>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d Element in den Papierkorb verschoben</item>
+        <item quantity="other">%1$d Elemente in den Papierkorb verschoben</item>
+    </plurals>
+</resources>

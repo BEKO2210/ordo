@@ -48,12 +48,14 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.effect.GlEffect
 import androidx.media3.effect.LanczosResample
+import androidx.media3.effect.Presentation
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.video.VideoFrameMetadataListener
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.preference.PreferenceManager
 import java.text.NumberFormat
@@ -280,6 +282,9 @@ class VideoPicture(
         }
     }
 
+    /** The picture format button changed [PlayerView.getResizeMode]: the pass draws it ([formatEffect]). */
+    fun resizeModeChanged() = scheduleEvaluate()
+
     /** The ⋮ toggle: compare with and without. Switching it on again also forgets "too slow". */
     fun toggle(): Boolean {
         switchedOn = !switchedOn
@@ -399,10 +404,14 @@ class VideoPicture(
                 player.prepare()
             }
             Pipeline.APPLY -> setEffects(player, decision, surfaceWidth, surfaceHeight)
-            Pipeline.CLEAR -> if (appliedKey != CLEARED) {
-                appliedKey = CLEARED
-                player.setVideoEffects(emptyList())
-                redrawIfPaused(player)
+            Pipeline.CLEAR -> {
+                val (key, effects) = clearedPass(playerView.resizeMode, surfaceWidth, surfaceHeight)
+                if (appliedKey != key) {
+                    appliedKey = key
+                    if (Log.isLoggable(PICTURE_LOG_TAG, Log.DEBUG)) Log.d(PICTURE_LOG_TAG, "effects: cleared, format $effects")
+                    player.setVideoEffects(effects)
+                    redrawIfPaused(player)
+                }
             }
             // Not in the picture-in-picture window (#100): it would leave it; it happens once the window closes.
             Pipeline.RECREATE -> if (!inPip) {
@@ -425,7 +434,8 @@ class VideoPicture(
             @Suppress("DEPRECATION")
             val target = HdrToneMap.target(display()?.hdrCapabilities?.desiredMaxLuminance ?: 0f)
             // Per video: a new video starts with its own peak, not the last one's.
-            val key = listOf(hlg, target, player.currentMediaItem?.mediaId, width, height)
+            val shape = formatEffect(playerView.resizeMode, width, height)
+            val key = listOf(hlg, target, player.currentMediaItem?.mediaId, width, height, playerView.resizeMode)
             if (appliedKey == key) return
             appliedKey = key
             hdrTarget = target
@@ -434,7 +444,7 @@ class VideoPicture(
             steadySince = SystemClock.elapsedRealtime()
             // Always timed: over HdrToneMap.budgetMs Android's own mapping takes over (tick).
             val effect = HdrToneMapEffect(hlg, target, hdrLive, width, height)
-            player.setVideoEffects(listOf(MeteredEffect(effect, PictureMeter.PASS_HDR, meter)))
+            player.setVideoEffects(listOfNotNull(MeteredEffect(effect, PictureMeter.PASS_HDR, meter), shape))
             if (redraw) redrawIfPaused(player)
             startTicker()
             return
@@ -461,7 +471,8 @@ class VideoPicture(
         // The network already sharpens: CAS at half strength, or the edges would be sharpened twice.
         val base = if (decision.on) PicturePolicy.shaderParams(decision.level, decision.scale) else PicturePolicy.ADJUST_ONLY
         val params = if (model != null) base.copy(sharpness = base.sharpness / 2) else base
-        val key = listOf(params, width, height, decision.on, deinterlaceOn, model, meter.measuring)
+        val shape = formatEffect(playerView.resizeMode, width, height)
+        val key = listOf(params, width, height, decision.on, deinterlaceOn, model, meter.measuring, playerView.resizeMode)
         if (appliedKey == key) return
         appliedKey = key
         this.model = model
@@ -478,7 +489,8 @@ class VideoPicture(
             DeinterlaceEffect.takeIf { deinterlaceOn },
             model?.let { metered(DetailPlusEffect(it), PictureMeter.PASS_DETAIL, always = true) },
             metered(LanczosResample.scaleToFit(width, height), PictureMeter.PASS_LANCZOS).takeIf { decision.on },
-            metered(PictureEnhanceEffect(params, live), PictureMeter.PASS_ENHANCE)
+            metered(PictureEnhanceEffect(params, live), PictureMeter.PASS_ENHANCE),
+            shape
         ))
         if (redraw) redrawIfPaused(player)
         startTicker()
@@ -638,13 +650,13 @@ class VideoPicture(
     }
 
     /**
-     * New effects only reach the next decoded frame; paused (comparing with the ⋮ toggle), the shown frame is decoded
-     * again by seeking to where it is. Media3's REDRAW would need its replayable frame cache, which ExoPlayer's video
-     * renderer does not switch on.
+     * New effects only reach the next decoded frame; paused (comparing with the ⋮ toggle, the picture format), the
+     * shown frame is decoded again by seeking next to where it is ([redrawSeekMs]). Media3's REDRAW would need its
+     * replayable frame cache, which ExoPlayer's video renderer does not switch on.
      */
     private fun redrawIfPaused(player: ExoPlayer) {
         if (!player.isPlaying && player.playbackState == Player.STATE_READY) {
-            player.seekTo(player.currentPosition)
+            player.seekTo(redrawSeekMs(player.currentPosition))
         }
     }
 
@@ -1365,6 +1377,40 @@ class VideoPicture(
         NumberFormat.getInstance().apply { maximumFractionDigits = 3 }.format(value.toDouble())
 
     companion object {
+        /**
+         * The picture format while the pass runs, drawn by the pass at the surface's [width] × [height]: Fill crops,
+         * Stretch stretches, Fit needs nothing. Media3 reports no video size with the pass (MediaCodecVideoRenderer,
+         * b/292111083), so PlayerView's frame and the surface fill the view in every format and Media3's last copy fits
+         * the picture into it (LAYOUT_SCALE_TO_FIT): Fit, Fill and Stretch looked the same (A15, Tab S9). Resizing the
+         * frame instead left the paused frame drawn for the previous surface size (Tab S9, 15.12.2026).
+         */
+        internal fun formatEffect(resizeMode: Int, width: Int, height: Int): GlEffect? {
+            if (width <= 0 || height <= 0) return null
+            val layout = when (resizeMode) {
+                AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP
+                AspectRatioFrameLayout.RESIZE_MODE_FILL -> Presentation.LAYOUT_STRETCH_TO_FIT
+                else -> return null
+            }
+            return Presentation.createForWidthAndHeight(width, height, layout)
+        }
+
+        /**
+         * The pass while the picture effects are cleared (CLEAR, the pipeline stays): only the picture format, keyed by
+         * it, so a format press sets the effects again.
+         */
+        internal fun clearedPass(resizeMode: Int, width: Int, height: Int): Pair<Any, List<GlEffect>> {
+            val shape = formatEffect(resizeMode, width, height) ?: return CLEARED to emptyList()
+            return listOf(CLEARED, resizeMode, width, height) to listOf(shape)
+        }
+
+        /**
+         * A seek to the very millisecond the player is at does nothing (ExoPlayerImplInternal.seekToInternal: "Seek will
+         * be performed to the current position"), so the paused frame was never drawn again. One millisecond before
+         * it: exact seeks show the first frame at or after the target, the same frame or (paused between two frames,
+         * at most) the next one.
+         */
+        internal fun redrawSeekMs(positionMs: Long): Long = if (positionMs > 0) positionMs - 1 else 1
+
         /** Set when the GPU failed the pipeline: no further attempt until the process restarts. */
         @Volatile
         private var failedInProcess = false

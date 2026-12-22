@@ -71,6 +71,7 @@
                             android:id="@+id/hostEdit"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:importantForAutofill="no"
                             android:inputType="textUri">
                             <requestFocus />
                         </com.google.android.material.textfield.TextInputEditText>
@@ -89,6 +90,7 @@
                             android:id="@+id/portEdit"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:importantForAutofill="no"
                             android:inputType="number" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -104,6 +106,7 @@
                             android:id="@+id/pathEdit"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:importantForAutofill="no"
                             android:inputType="textUri" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -137,6 +140,7 @@
                             android:id="@+id/protocolEdit"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:importantForAutofill="no"
                             android:inputType="none" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -153,6 +157,7 @@
                             android:id="@+id/authenticationTypeEdit"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:importantForAutofill="no"
                             android:inputType="none" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -173,6 +178,7 @@
                                 android:id="@+id/usernameEdit"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:autofillHints="username"
                                 android:inputType="text" />
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -188,6 +194,8 @@
                                 android:id="@+id/passwordEdit"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:autofillHints="password"
+                                android:importantForAutofill="yes"
                                 android:inputType="textPassword" />
                         </com.google.android.material.textfield.TextInputLayout>
                     </LinearLayout>
@@ -205,6 +213,7 @@
                             android:id="@+id/modeEdit"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:importantForAutofill="no"
                             android:inputType="none" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -221,6 +230,7 @@
                             android:id="@+id/encodingEdit"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:importantForAutofill="no"
                             android:inputType="none" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>

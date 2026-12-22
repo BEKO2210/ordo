@@ -52,6 +52,8 @@ class FtpServerService : Service() {
         super.onDestroy()
 
         executeStop()
+        // executeStop returns early when already stopping or stopped.
+        notification.stopForeground()
         executorService.shutdown()
     }
 
@@ -125,6 +127,8 @@ class FtpServerService : Service() {
     @WorkerThread
     private fun doStop() {
         val server = server ?: return
+        // Fail closed: if stop() throws, the exception ends the process and with it the listening socket; reporting
+        // STOPPED here instead would leave a reachable server behind a "stopped" state.
         server.stop()
         this.server = null
         postState(State.STOPPED)

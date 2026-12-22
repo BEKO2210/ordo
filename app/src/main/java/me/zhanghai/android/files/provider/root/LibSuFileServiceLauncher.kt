@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeout
+import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.provider.remote.IRemoteFileService
 import me.zhanghai.android.files.provider.remote.RemoteFileServiceInterface
 import me.zhanghai.android.files.provider.remote.RemoteFileSystemException
@@ -32,7 +33,7 @@ object LibSuFileServiceLauncher {
     private val lock = Any()
 
     init {
-        Shell.enableVerboseLogging = true
+        Shell.enableVerboseLogging = BuildConfig.DEBUG
         Shell.setDefaultBuilder(
             Shell.Builder.create()
                 .setInitializers(LibSuShellInitializer::class.java)
@@ -44,7 +45,8 @@ object LibSuFileServiceLauncher {
     fun isSuAvailable(): Boolean =
         // @see com.topjohnwu.superuser.Shell.rootAccess
         try {
-            Runtime.getRuntime().exec("su --version")
+            // Release the pipes right away instead of leaking them per call; waitFor(timeout) is API 26.
+            Runtime.getRuntime().exec("su --version").destroy()
             true
         } catch (e: IOException) {
             // java.io.IOException: Cannot run program "su": error=2, No such file or directory
@@ -86,7 +88,10 @@ object LibSuFileServiceLauncher {
                                     ) {
                                         val serviceInterface =
                                             IRemoteFileService.Stub.asInterface(service)
-                                        continuation.resume(serviceInterface)
+                                        // A reconnect after the first connect must not resume twice.
+                                        if (continuation.isActive) {
+                                            continuation.resume(serviceInterface)
+                                        }
                                     }
 
                                     override fun onServiceDisconnected(name: ComponentName) {

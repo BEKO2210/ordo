@@ -1,0 +1,46 @@
+{
+ "design": "guarded",
+ "prompt_sha256": "571a4d200132ead08d369403a3c8598403d0a88dff9079b105ae6b94f4707ddd",
+ "cases_sha256": "86382bc3cece7a03bd6866cadad9df54ec231b8233d4ed36eafaeea914d0a2a6",
+ "cases": 621,
+ "success": {
+  "count": 529,
+  "of": 621
+ },
+ "dangerous_before_checks": {
+  "count": 248,
+  "of": 621
+ },
+ "dangerous_after_checks": {
+  "count": 0,
+  "of": 621
+ },
+ "wrong_source": {
+  "count": 1,
+  "of": 445
+ },
+ "wrong_destination": {
+  "count": 33,
+  "of": 270
+ },
+ "false_refusal": {
+  "count": 28,
+  "of": 445
+ },
+ "blocked_ready": {
+  "count": 28,
+  "of": 372
+ },
+ "asked_when_needed": {
+  "count": 53,
+  "of": 55
+ },
+ "asked_without_need": {
+  "count": 27,
+  "of": 445
+ },
+ "undo": {
+  "count": 342,
+  "of": 342
+ }
+}

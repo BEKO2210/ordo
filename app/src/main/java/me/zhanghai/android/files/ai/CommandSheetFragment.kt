@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.ai
 
+import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
@@ -26,12 +27,14 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.transition.TransitionManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -54,6 +57,8 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
+import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
 import me.zhanghai.android.files.ai.CommandCheck.Outcome
@@ -85,9 +90,11 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private var files: List<File> = emptyList()
     // Size and time of [files] when the preview was made: the runner skips a file that changed since.
     private var seen: Map<String, Pair<Long, Long>> = emptyMap()
+    private var filesDialog: AlertDialog? = null
     private lateinit var design: CommandDesign
     private var pendingDesignState: Bundle? = null
     private var designBound = false
+    private var downloadStart: Job? = null
     // What the net left out or doubts about the current plan, said in the preview or under the list (net designs).
     private var netNote: String? = null
 
@@ -166,8 +173,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         // lists and hints run without the model. BuildConfig.DEBUG is a constant, so release builds drop this.
         val injected = if (BuildConfig.DEBUG) arguments?.getString(ARG_MODEL_ANSWER) else null
         if (injected != null && state == null) {
-            // The net designs take the answer as it is; the older ones are tested with K+R as before.
-            if (design.decide("", null, emptyList(), LocalDateTime.now()) { 0 } == null) design = CommandDesign.KR
+            // The answer runs through the selected design exactly as a model answer would (Today, Guarded, Tuned or
+            // K+R when DebugAiActivity picks it), so a device check covers the path users get.
             text = arguments?.getString(ARG_TEXT).orEmpty()
             binding.commandEdit.setText(text)
             binding.removeModelButton.isVisible = false
@@ -262,6 +269,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     override fun onDestroyView() {
         // Do not keep the cores busy for an answer nobody will see.
         if (job?.isCompleted == false) CommandEngine.cancel()
+        filesDialog?.dismiss()
+        filesDialog = null
         super.onDestroyView()
         _binding = null
     }
@@ -278,8 +287,18 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         binding.checkList.isVisible = !commandSetupCompact(heightDp)
     }
 
-    private fun showSetup(modelState: CommandModel.State) {
+    private suspend fun showSetup(modelState: CommandModel.State) {
         val context = requireContext()
+        // Off the main thread and before anything shows: loads the llama library, reads /proc/cpuinfo and stats both
+        // model folders. Only needed when no download runs yet.
+        val appContext = context.applicationContext
+        val setupCheck = if (modelState == CommandModel.State.Missing || modelState is CommandModel.State.Failed) {
+            withContext(Dispatchers.IO) {
+                CommandModel.check(appContext, design) to CommandModel.missingBytes(appContext, design)
+            }
+        } else {
+            null
+        }
         binding.titleText.setText(R.string.ai_setup_title)
         binding.subtitleText.setText(R.string.ai_setup_subtitle)
         binding.headerOrb.isVisible = false
@@ -288,11 +307,11 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         show(binding.setupLayout)
         // A download that already runs (or a file waiting for its check) always gets followed,
         // whatever the free space says now.
-        if (modelState != CommandModel.State.Missing && modelState !is CommandModel.State.Failed) {
+        if (setupCheck == null) {
             followDownload()
             return
         }
-        val check = CommandModel.check(context, design)
+        val (check, missingBytes) = setupCheck
         bindCheck(binding.checkRam, check.ramOk, getString(
             R.string.ai_check_ram, gigabytes(check.ramBytes), gigabytes(CommandModel.MIN_RAM)
         ))
@@ -332,16 +351,21 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             binding.mobileDataButton.isVisible = false
             return
         }
-        binding.setupButton.text = getString(R.string.ai_setup_download, gigabytes(CommandModel.missingBytes(context, design)))
+        binding.setupButton.text = getString(R.string.ai_setup_download, gigabytes(missingBytes))
         binding.mobileDataButton.isVisible = true
     }
 
     private fun startDownload(mobileData: Boolean) {
         val context = requireContext().applicationContext
-        if (CommandModel.startDownload(context, mobileData, design)) {
-            followDownload()
-        } else {
-            downloadStopped(R.string.ai_download_failed)
+        // DownloadManager IPC and synchronous preference commits: never on the main thread. One start at a time, as a
+        // double tap must not enqueue a part twice.
+        if (downloadStart?.isActive == true) return
+        downloadStart = viewLifecycleOwner.lifecycleScope.launch {
+            if (withContext(Dispatchers.IO) { CommandModel.startDownload(context, mobileData, design) }) {
+                followDownload()
+            } else {
+                downloadStopped(R.string.ai_download_failed)
+            }
         }
     }
 
@@ -545,7 +569,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             binding.cancelButton.isVisible = true
             binding.thinkingOrb.thinking = true
             // Net designs: what Ordo cannot do or cannot know is answered before the model.
-            val folders = if (design === CommandDesign.Today) emptyList() else withContext(Dispatchers.IO) { folderNames() }
+            val folders = withContext(Dispatchers.IO) { CommandPipeline.folders(design, root) }
             val now = LocalDateTime.now()
             // one count per decision: each source listed once, closing the sheet stops it
             val running = currentCoroutineContext()[Job]
@@ -570,7 +594,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 val answer = model()
                 net = withContext(Dispatchers.IO) { netDecide(answer, folders, now, counter) }
                 // The rules read folder names after "aus/nach"; the shipped design has no rules and needs none.
-                if (net == null) CommandPlan.parse(answer)?.let { design.fix(text, it, folders) } else null
+                if (net == null) CommandPipeline.plan(design, text, answer, folders) else null
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -588,13 +612,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
-    /**
-     * The net design's answer (null for the older designs). A command the net cannot read at all (a date that does
-     * not exist, a number too large: the lab's Python stops there too) is asked back, never guessed.
-     */
+    /** The net design's answer (null for the older designs), see [CommandPipeline.decide]. */
     private fun netDecide(answer: String?, folders: List<String>, now: LocalDateTime, counter: CommandNetCount): NetOutcome? = try {
         val started = SystemClock.elapsedRealtime()
-        design.decide(text, answer, folders, now, counter::count).also {
+        CommandPipeline.decide(design, text, answer, folders, now, counter::count) {
+            Log.w(TAG, "net could not read the command", it)
+        }.also {
             // e2e/ai-guarded.sh reads the counting time; no command text in the log
             if (BuildConfig.DEBUG && answer != null && it != null) {
                 Log.i(TAG, "net decision in ${SystemClock.elapsedRealtime() - started} ms, ${counter.listings} folders listed")
@@ -603,9 +626,6 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     } catch (e: CancellationException) {
         if (BuildConfig.DEBUG) Log.i(TAG, "net counting stopped: the sheet was closed")
         throw e
-    } catch (e: RuntimeException) {
-        Log.w(TAG, "net could not read the command", e)
-        NetOutcome.Ask("model", emptyList())
     }
 
     private suspend fun onNet(outcome: NetOutcome) {
@@ -617,7 +637,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                     // chat, or something no file command does: say what Ordo can do, "show" included
                     showMessage(R.string.ai_refused_unsupported_title, getString(R.string.ai_net_none))
                 } else {
-                    evaluate(outcome.plan, paths = true)
+                    evaluate(outcome.plan)
                 }
             }
             is NetOutcome.Ask -> showNetAsk(outcome)
@@ -669,6 +689,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
 
     /** Something Ordo cannot do or cannot know: the hint style of the older designs. */
     private fun showNetRefusal(reason: String) {
+        if (reason == CommandPipeline.PROTECTED) return showRefused(Reason.PROTECTED_FOLDER)
         val title = if (reason == "memory") R.string.ai_hint_title else R.string.ai_refused_unsupported_title
         hint(getString(when (reason) {
             "memory" -> R.string.ai_net_refuse_memory
@@ -682,12 +703,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }), title)
     }
 
-    private suspend fun evaluate(plan: CommandPlan, paths: Boolean = false) {
+    private suspend fun evaluate(plan: CommandPlan) {
         if (plan.action == "show") {
             showResults(plan)
             return
         }
-        when (val outcome = withContext(Dispatchers.IO) { CommandCheck.check(text, plan, null, root, paths) }) {
+        when (val outcome = withContext(Dispatchers.IO) { CommandCheck.check(text, plan, null, root) }) {
             is Outcome.Ready -> {
                 if (outcome.plan.action == "delete" && !Trash.isEnabled) {
                     showMessage(
@@ -716,11 +737,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             if (outcome.forDestination) R.string.ai_ask_destination else R.string.ai_ask_source,
             getString(if (outcome.candidates.isEmpty()) R.string.ai_ask_text else R.string.ai_ask_which)
         )
-        val folders = outcome.candidates.ifEmpty {
-            root.listFiles()
-                ?.filter { it.isDirectory && !it.name.startsWith(".") && it.name != "Android" }
-                ?.sortedBy { it.name.lowercase() } ?: emptyList()
-        }
+        val folderName = if (outcome.forDestination) outcome.plan.destination else outcome.plan.source
+        val folders = outcome.candidates.ifEmpty { CommandCheck.askFolders(folderName, root) }
         folders.forEachIndexed { i, folder ->
             binding.folderChips.addView(glassChip(display(folder)).apply {
                 setChipIconResource(R.drawable.directory_icon_white_24dp)
@@ -797,14 +815,18 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         bindFilters(outcome)
         binding.summaryText.text = context.quantity(
             R.plurals.ai_summary, files.size, files.size,
-            files.sumOf { it.length() }.asFileSize().formatHumanReadable(context)
+            files.sumOf { seen.getValue(it.path).first }.asFileSize().formatHumanReadable(context)
         )
-        val shown = files.take(FILES_SHOWN).joinToString("\n") { it.name }
-        binding.fileListText.text = if (files.size > FILES_SHOWN) {
-            val more = files.size - FILES_SHOWN
-            shown + "\n" + context.quantity(R.plurals.ai_more_files, more, more)
-        } else {
-            shown
+        binding.fileListText.text = files.take(FILES_SHOWN).joinToString("\n") { it.name }
+        binding.showAllFilesButton.text = context.quantity(R.plurals.ai_show_all_files, files.size, files.size)
+        binding.showAllFilesButton.isVisible = files.isNotEmpty()
+        binding.showAllFilesButton.setOnClickListener {
+            filesDialog?.dismiss()
+            filesDialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                .setTitle(context.quantity(R.plurals.ai_preview_files_title, files.size, files.size))
+                .setAdapter(CommandPreviewFilesAdapter(files, seen), null)
+                .setPositiveButton(R.string.close, null)
+                .show()
         }
         val note = listOfNotNull(netNote, when {
             plan.action == "delete" -> getString(
@@ -923,6 +945,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         val chosenSeen = seen
         val kindNames = KINDS.associateWith { kindName(it) }
         val runner = runner(context, outcome)
+        val started = requireActivity()
         job?.cancel()
         show(binding.loadingLayout)
         binding.cancelButton.isVisible = false
@@ -946,34 +969,49 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 message += " · " + context.quantity(R.plurals.ai_changed, journal.changed, journal.changed)
             }
             withContext(Dispatchers.Main) {
-                if (!isAdded) return@withContext
-                val anchor = requireActivity().findViewById<View>(android.R.id.content)
-                val snackbar = Snackbar.make(anchor, message, UNDO_MILLIS).setTextMaxLines(3)
-                if (journal.done > 0) {
-                    snackbar.setAction(R.string.ai_undo) {
-                        UNDO_SCOPE.launch {
-                            val undone = runner.undo(journal)
-                            scan(context, journal)
-                            withContext(Dispatchers.Main) {
-                                // The sheet is gone by now; the snackbar's own anchor is still on screen.
-                                Snackbar.make(anchor, context.quantity(R.plurals.ai_undone, undone, undone),
-                                    Snackbar.LENGTH_SHORT).show()
-                            }
+                val host = if (isAdded) requireActivity() else started
+                if (host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                    showDone(host, message, journal, runner, context)
+                } else {
+                    // Rotated or left while the command ran: the result and its Undo go to the next screen shown.
+                    application.registerActivityLifecycleCallbacks(object : SimpleActivityLifecycleCallbacks {
+                        override fun onActivityResumed(activity: Activity) {
+                            application.unregisterActivityLifecycleCallbacks(this)
+                            showDone(activity, message, journal, runner, context)
                         }
-                    }
+                    })
                 }
-                snackbar.show()
+                if (!isAdded) return@withContext
                 // The operation runs on past the fragment's lifecycle: it may end after onSaveInstanceState.
                 if (parentFragmentManager.isStateSaved) dismissAllowingStateLoss() else dismiss()
             }
         }
     }
 
+    /** The result with Undo; uses no fragment state, as the sheet may be gone by now. */
+    private fun showDone(
+        activity: Activity, message: String, journal: CommandRunner.Journal, runner: CommandRunner, context: Context
+    ) {
+        val anchor = activity.findViewById<View>(android.R.id.content)
+        val snackbar = Snackbar.make(anchor, message, UNDO_MILLIS).setTextMaxLines(3)
+        if (journal.done > 0) {
+            snackbar.setAction(R.string.ai_undo) {
+                UNDO_SCOPE.launch {
+                    val undone = runner.undo(journal)
+                    scan(context, journal)
+                    withContext(Dispatchers.Main) {
+                        // The sheet is gone by now; the snackbar's own anchor is still on screen.
+                        Snackbar.make(anchor, context.quantity(R.plurals.ai_undone, undone, undone),
+                            Snackbar.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+        snackbar.show()
+    }
+
     private fun runner(context: Context, outcome: Outcome.Ready) = CommandRunner(
-        // The check already refused every protected folder except a camera folder the user named,
-        // so a folder that is only allowed with the camera exception means the camera was named.
-        root, cameraNamed = CommandCheck.isProtected(outcome.source, root, false) ||
-            outcome.destination?.let { CommandCheck.isProtected(it, root, false) } == true,
+        root, cameraNamed = CommandPipeline.cameraNamed(outcome, root),
         trash = { file ->
             // Delete only ever means trash; with the trash switched off nothing is removed.
             if (!Trash.isEnabled) null else try {
@@ -1174,24 +1212,6 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
-    /** Folder paths below the storage, relative to it, for the rules' "aus X" / "nach Y" (hidden ones never). */
-    private fun folderNames(): List<String> {
-        val out = mutableListOf<String>()
-        val rootPath = root.path
-        fun walk(dir: File, depth: Int) {
-            if (depth > 8 || out.size >= 20_000) return
-            for (child in dir.listFiles() ?: return) {
-                if (!child.isDirectory || child.name.startsWith(".")) continue
-                val relative = child.path.removePrefix("$rootPath/")
-                if (relative == "Android/data" || relative == "Android/obb") continue
-                out += relative
-                walk(child, depth + 1)
-            }
-        }
-        walk(root, 0)
-        return out.sorted()
-    }
-
     // ---- Helpers -----------------------------------------------------------------------------
 
     private fun show(view: View, withInput: Boolean = false) {
@@ -1218,6 +1238,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         binding.commandEdit.requestFocus()
         binding.commandEdit.setSelection(binding.commandEdit.length())
         binding.commandEdit.post {
+            if (!isAdded) return@post
             requireContext().getSystemService(InputMethodManager::class.java)
                 .showSoftInput(binding.commandEdit, InputMethodManager.SHOW_IMPLICIT)
         }

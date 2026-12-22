@@ -145,9 +145,19 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
                 adapter.notifyDataSetChanged()
             }
         }
-        player?.addListener(listener)
-        val index = player?.currentMediaItemIndex ?: 0
-        list?.scrollToPosition(index)
+        attachPlayer()
+    }
+
+    /**
+     * Follows the activity's controller. Back from the background or after a rotation this sheet starts before the
+     * controller has connected; the activity calls this again once it has.
+     */
+    @SuppressLint("NotifyDataSetChanged")
+    fun attachPlayer() {
+        val player = player ?: return
+        player.addListener(listener)
+        adapter.notifyDataSetChanged()
+        list?.scrollToPosition(player.currentMediaItemIndex)
     }
 
     override fun onStop() {
@@ -192,11 +202,19 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
                 override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
                     val position = holder.bindingAdapterPosition
                     val player = player ?: return false
-                    if (position !in 0 until player.mediaItemCount) return false
+                    val count = player.mediaItemCount
+                    if (position !in 0 until count) return false
+                    // The offered actions were set for an earlier queue that may have moved on since: a move to -1
+                    // throws in Media3, and the playing song stays, as with a swipe.
                     when (action) {
-                        R.id.queue_move_up -> player.moveMediaItem(position, position - 1)
-                        R.id.queue_move_down -> player.moveMediaItem(position, position + 1)
-                        R.id.queue_remove -> player.removeMediaItem(position)
+                        R.id.queue_move_up ->
+                            if (position > 0) player.moveMediaItem(position, position - 1) else return false
+                        R.id.queue_move_down ->
+                            if (position < count - 1) player.moveMediaItem(position, position + 1) else return false
+                        R.id.queue_remove -> {
+                            if (position == player.currentMediaItemIndex) return false
+                            player.removeMediaItem(position)
+                        }
                         else -> return super.performAccessibilityAction(host, action, args)
                     }
                     return true

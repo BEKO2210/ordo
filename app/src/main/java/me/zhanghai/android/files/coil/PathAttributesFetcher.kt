@@ -16,9 +16,11 @@ import coil.fetch.DrawableResult
 import coil.fetch.FetchResult
 import coil.fetch.Fetcher
 import coil.fetch.SourceResult
+import coil.intercept.Interceptor
 import coil.key.Keyer
 import coil.request.Options
 import coil.size.Dimension
+import coil.size.Size
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.R
@@ -51,15 +53,56 @@ import me.zhanghai.android.files.util.valueCompat
 import okio.buffer
 import okio.source
 import java.io.Closeable
+import java.io.File
 import java.io.IOException
+import me.zhanghai.android.files.editor.image.LutStore
 
 class PathAttributesKeyer : Keyer<Pair<Path, BasicFileAttributes>> {
     override fun key(data: Pair<Path, BasicFileAttributes>, options: Options): String {
         val (path, attributes) = data
-        return thumbnailKey(
-            path.toUri().toString(), attributes.size(), attributes.lastModifiedInstant.toEpochMilli(),
-            "${options.size}:${options.scale}"
-        )
+        return pathAttributesThumbnailKey(path, attributes, options.size, options.scale.toString())
+    }
+}
+
+private fun pathAttributesThumbnailKey(
+    path: Path, attributes: BasicFileAttributes, size: Size, scale: String
+): String = thumbnailKey(
+    path.toUri().toString(), attributes.size(), attributes.lastModifiedInstant.toEpochMilli(), "$size:$scale"
+)
+
+class RecipeThumbnailInterceptor : Interceptor {
+    override suspend fun intercept(chain: Interceptor.Chain): coil.request.ImageResult {
+        val request = chain.request
+        if (request.tags.tag(RecipeThumbnailRequestTag::class.java) == null) {
+            return chain.proceed(request)
+        }
+        val data = request.data as? Pair<*, *> ?: return chain.proceed(request)
+        val path = data.first as? Path ?: return chain.proceed(request)
+        val attributes = data.second as? BasicFileAttributes ?: return chain.proceed(request)
+        if (!path.isLinuxPath || !chain.size.isThumbnailSize()) return chain.proceed(request)
+        // Coil runs interceptors on the main thread until the fetch; the sidecar check is disk I/O.
+        val thumbnail = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { readRecipeThumbnail(path) }
+            ?: return chain.proceed(request)
+
+        val baseKey = pathAttributesThumbnailKey(path, attributes, chain.size, request.scale.toString())
+        val cacheKey = recipeThumbnailCacheKey(baseKey, thumbnail.revision)
+        val builder = request.newBuilder()
+            .memoryCacheKey(cacheKey)
+            .diskCacheKey(cacheKey)
+        thumbnail.recipe?.takeIf { it.operations.isNotEmpty() }?.let { recipe ->
+            builder.transformations(
+                request.transformations + RecipeThumbnailTransformation(recipe, thumbnail.revision,
+                    LutStore(File(request.context.applicationInfo.dataDir, "no_backup/image-edit-luts"))) // path only: no disk access on the main thread
+            )
+            builder.allowHardware(false)
+        }
+        return chain.proceed(builder.build())
+    }
+
+    private fun Size.isThumbnailSize(): Boolean {
+        val width = width as? Dimension.Pixels ?: return false
+        val height = height as? Dimension.Pixels ?: return false
+        return width.px <= 512 && height.px <= 384
     }
 }
 

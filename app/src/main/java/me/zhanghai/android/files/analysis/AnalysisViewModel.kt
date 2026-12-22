@@ -58,6 +58,8 @@ class ChartState(var kind: String? = null, var drilled: Boolean = false, var til
 sealed class AnalysisState {
     class Scanning(val progress: ScanProgress) : AnalysisState()
     class Done(val result: AnalysisResult) : AnalysisState()
+    /** The storage went away or could not be read during the scan; partial results would pass as complete. */
+    object Failed : AnalysisState()
 }
 
 /** Tells which scan is the newest, so progress or results of a cancelled scan can be dropped. */
@@ -71,7 +73,7 @@ class ScanGuard {
 }
 
 // The root comes from the intent: internal storage by default, or an SD card / USB drive.
-class AnalysisViewModel(handle: SavedStateHandle) : ViewModel() {
+class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
     private val _state = MutableLiveData<AnalysisState>()
     val state: LiveData<AnalysisState> = _state
 
@@ -98,11 +100,16 @@ class AnalysisViewModel(handle: SavedStateHandle) : ViewModel() {
 
     fun scan(root: File) {
         this.root = root
+        // The chosen storage must outlive process death, not only the intent's first one.
+        handle[AnalysisActivity.EXTRA_ROOT] = root.path
         job?.cancel()
         val id = guard.next()
-        // Runs on the main thread in posting order, so a stale or late progress never overwrites Done.
+        // Runs on the main thread in posting order. A scan that ends before withContext(IO) suspends sets Done or
+        // Failed inline, ahead of its queued progress, so a late progress only ever replaces Scanning.
         fun post(state: AnalysisState) {
-            viewModelScope.launch { if (guard.isCurrent(id)) _state.value = state }
+            viewModelScope.launch {
+                if (guard.isCurrent(id) && _state.value is AnalysisState.Scanning) _state.value = state
+            }
         }
         selectedPaths.clear()
         pages.clear()
@@ -110,7 +117,7 @@ class AnalysisViewModel(handle: SavedStateHandle) : ViewModel() {
         chart.clear()
         _state.value = AnalysisState.Scanning(ScanProgress(0, 0, LongArray(StorageInsights.KINDS.size), ""))
         job = viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
+            val (result, readable) = withContext(Dispatchers.IO) {
                 var last: ScanProgress? = null
                 val emptyFolders = mutableListOf<ScannedFile>()
                 val files = StorageAnalysis.scan(root, { !isActive }, emptyFolders) {
@@ -124,14 +131,19 @@ class AnalysisViewModel(handle: SavedStateHandle) : ViewModel() {
                     root.path, StorageAnalysis.largeFiles(files),
                     StorageAnalysis.duplicates(files, isCancelled = { !isActive }) {
                         post(AnalysisState.Scanning(
-                            ScanProgress(walked.files, walked.bytes, walked.kinds, "", it)))
+                            ScanProgress(
+                                walked.files, walked.bytes, walked.kinds, "", it,
+                                AnalysisProgress.comparing(it)
+                            )))
                     },
                     StorageAnalysis.oldFiles(files, System.currentTimeMillis()),
                     StorageAnalysis.apkFiles(files), StorageAnalysis.folderSizes(root.path, files), files,
                     emptyFolders = emptyFolders
-                ))
+                )) to StorageAnalysis.isReadable(root) // lists the root: SD card or USB, never on the main thread
             }
-            if (guard.isCurrent(id)) _state.value = AnalysisState.Done(result)
+            if (guard.isCurrent(id)) {
+                _state.value = if (readable) AnalysisState.Done(result) else AnalysisState.Failed
+            }
         }
     }
 
@@ -149,6 +161,23 @@ class AnalysisViewModel(handle: SavedStateHandle) : ViewModel() {
         )
         return AnalysisResult(result.root, result.large, result.duplicates, result.old, result.apks, result.folders,
             result.files, insights, result.emptyFolders)
+    }
+
+    /** The folder of the file or folder last opened from a page; deletes made there come back as missing files. */
+    var openedFolder: String? = null
+
+    // Back from the viewer or the file list: files deleted there leave every list, like a delete made here.
+    fun dropMissingInOpened() {
+        val folder = openedFolder ?: return
+        openedFolder = null
+        val done = _state.value as? AnalysisState.Done ?: return
+        viewModelScope.launch {
+            val missing = withContext(Dispatchers.IO) {
+                done.result.files.filter { it.path.startsWith("$folder/") && !File(it.path).exists() }
+                    .mapTo(HashSet()) { it.path }
+            }
+            if (missing.isNotEmpty()) removeDeleted(missing)
+        }
     }
 
     private var removeJob: Job? = null

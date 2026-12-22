@@ -12,6 +12,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -184,11 +185,11 @@ class MiniPlayer(
      * hides now and lets go of its controller when the service has answered.
      */
     private fun close() {
-        val current = controller
+        // Still connecting after a return to the screen: hiding now would leave the music playing with no bar.
+        val current = controller ?: return
         closing = true
         hide()
         onChanged(null)
-        if (current == null) return
         val done = current.sendCustomCommand(AudioPlayerCommands.CLOSE, Bundle.EMPTY)
         done.addListener({ if (controller === current) release() }, ContextCompat.getMainExecutor(context))
     }
@@ -393,6 +394,10 @@ internal fun ImageView.loadCover(data: Any?, placeholder: Drawable?, onLoaded: (
         placeholder(placeholder)
         error(placeholder)
         crossfade(Motion.any)
+        // Coil's own key for a file reads its date on the main thread (#409); a cover is keyed by its path instead.
+        // shortcut: a cover file replaced while Ordo runs shows the old picture until restart; key with the song's
+        // modification time (read off the main thread) if that ever matters.
+        coverMemoryKey(data)?.let { memoryCacheKey(it) }
         if (onLoaded != null) {
             // The tint reads the cover's pixels, which a hardware bitmap does not allow.
             allowHardware(false)
@@ -400,6 +405,14 @@ internal fun ImageView.loadCover(data: Any?, placeholder: Drawable?, onLoaded: (
         }
     }
 }
+
+/** A memory-cache key for a cover that is a local file, so Coil does not stat the file on the main thread. */
+internal fun coverMemoryKey(data: Any?): String? = when (data) {
+    is java.io.File -> data.path
+    is Uri -> data.takeIf { it.scheme == "file" }?.path
+    is String -> data.takeIf { it.startsWith("/") } ?: data.takeIf { it.startsWith("file:") }?.let { filePath(it) }
+    else -> null
+}?.let { "cover:$it" }
 
 /** The room a list leaves under its last row for the bar: its height and margins, while it shows. */
 internal fun miniPlayerSpace(visible: Boolean, height: Int, marginTop: Int, marginBottom: Int): Int =

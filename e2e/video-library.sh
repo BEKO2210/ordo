@@ -49,8 +49,9 @@ grep_to() {
     return 1
 }
 library
-check "the library shows a Series shelf" ui wait "Serien|Series" 8
-ui tap Dark >/dev/null
+# Continue watching can come first and fill a landscape phone's window (the device's own clips, A15 farm 1.1.1).
+check "the library shows a Series shelf" eval 'ui wait "Serien|Series" 8 || scroll_to "Serien|Series" 4'
+scroll_to Dark 2; ui tap Dark >/dev/null
 check "the series page lists its season" ui wait "Staffel 1|Season 1" 5
 check "episodes in order with their number" eval "ui texts | grep -oE '(Folge|Episode) [123]' | awk '!seen[\$0]++' | head -3 | tr '\n' ' ' | grep -qE '1 .*2 .*3'"
 back
@@ -97,6 +98,7 @@ check "with S01E01 watched, Continue watching offers the next episode" scroll_ba
 # settings ("Am Ende"), and back to "Anhalten" afterwards.
 end_mode() {
     ui tap actionSettings >/dev/null
+    ui wait "Am Ende|At the end" 3 >/dev/null || scroll_to "Am Ende|At the end" 4 >/dev/null # below the fold: A15 landscape
     ui tap "Am Ende|At the end" >/dev/null
     ui tap "$1" >/dev/null; sleep 1.5 # deliberate: the choice is taken over before the next step leaves the screen
     back 1.5

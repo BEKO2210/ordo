@@ -21,4 +21,19 @@
         android:title="@string/launcher_video_label"
         android:summary="@string/launcher_video_summary"
         android:persistent="false" />
+    <SwitchPreferenceCompat
+        android:key="launcher_images"
+        android:icon="@drawable/image_icon_white_24dp"
+        android:title="@string/launcher_images_label"
+        android:summary="@string/launcher_images_summary"
+        android:persistent="false" />
+
+    <!-- Independent of the launcher icons: an app can sit in the side menu without an icon of its own, and back. -->
+    <MultiSelectListPreference
+        android:key="@string/pref_key_navigation_apps"
+        android:icon="@drawable/menu_icon_control_normal_24dp"
+        android:title="@string/launcher_navigation_title"
+        android:entries="@array/launcher_navigation_entries"
+        android:entryValues="@array/pref_entry_values_navigation_apps"
+        android:defaultValue="@array/pref_default_value_navigation_apps" />
 </PreferenceScreen>

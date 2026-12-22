@@ -86,7 +86,7 @@ open_folder $IMG
 ui longtap $IMG >/dev/null; sleep 1; guard
 ui tap $PDF >/dev/null; sleep 1; guard
 ui tap selectionMoreButton >/dev/null; sleep 1.2; guard
-scroll_to "In den Tresor|Move to vault" 3 >/dev/null
+more_entry "In den Tresor|Move to vault" >/dev/null
 ui tap "In den Tresor|Move to vault" >/dev/null; sleep 1.5; guard
 ui tap "Verschieben|Move" >/dev/null; sleep 4; guard
 check "both test files went into the Tresor" a shell "test ! -e $DIR/$IMG -a ! -e $DIR/$PDF"

@@ -134,6 +134,11 @@ object Client {
         }
     }
 
+    /** Closes the idle connections to [authority], e.g. after its server was edited or removed. */
+    fun disconnect(authority: Authority) {
+        synchronized(clientPool) { clientPool.remove(authority) }?.forEach { closeClient(it) }
+    }
+
     private fun closeClient(client: FTPClient) {
         try {
             client.logout()
@@ -157,10 +162,15 @@ object Client {
 
     private inline fun <R> useClient(authority: Authority, block: (FTPClient) -> R): R {
         val client = acquireClient(authority)
+        var keep = false
         try {
-            return block(client)
+            return block(client).also { keep = true }
+        } catch (e: NegativeReplyCodeException) {
+            // The reply was fully consumed, so the control connection is still in sync.
+            keep = true
+            throw e
         } finally {
-            releaseClient(authority, client)
+            if (keep) releaseClient(authority, client) else closeQuietly(client)
         }
     }
 
@@ -351,8 +361,12 @@ object Client {
         private val authority: Authority,
         private val client: FTPClient
     ) : DelegateInputStream(inputStream) {
+        private var isClosed = false
+
         @Throws(IOException::class)
         override fun close() {
+            if (isClosed) return
+            isClosed = true
             var keep = false
             try {
                 super.close()
@@ -376,8 +390,12 @@ object Client {
         private val authority: Authority,
         private val client: FTPClient
     ) : DelegateOutputStream(outputStream) {
+        private var isClosed = false
+
         @Throws(IOException::class)
         override fun close() {
+            if (isClosed) return
+            isClosed = true
             var keep = false
             try {
                 super.close()

@@ -64,6 +64,8 @@ class ScanProgressView @JvmOverloads constructor(context: Context, attrs: Attrib
     private var shownBytes = 0f
     private var compared = -1f
     private var shownCompared = 0f
+    private var overall = -1f
+    private var shownOverall = 0f
     private var comparing = 0f
     private var activity = 0f
     private var folder = ""
@@ -171,6 +173,8 @@ class ScanProgressView @JvmOverloads constructor(context: Context, attrs: Attrib
         compared = -1f
         comparing = 0f
         shownCompared = 0f
+        overall = -1f
+        shownOverall = 0f
         folder = ""
         drawnFolder = ""
         folderAlpha = 0f
@@ -183,6 +187,7 @@ class ScanProgressView @JvmOverloads constructor(context: Context, attrs: Attrib
         files = progress.files
         bytes = progress.bytes
         compared = progress.compared
+        overall = progress.overall
         if (progress.folder.isNotEmpty()) folder = progress.folder
         val total = progress.kinds.sum()
         for (i in progress.kinds.indices) target[i] = if (total > 0) 360f * progress.kinds[i] / total else 0f
@@ -202,6 +207,7 @@ class ScanProgressView @JvmOverloads constructor(context: Context, attrs: Attrib
         shownFiles = files.toFloat()
         shownBytes = bytes.toFloat()
         shownCompared = compared.coerceAtLeast(0f)
+        shownOverall = overall.coerceAtLeast(0f)
         comparing = if (compared >= 0f) 1f else 0f
         drawnFolder = folder
         folderAlpha = 1f
@@ -316,6 +322,7 @@ class ScanProgressView @JvmOverloads constructor(context: Context, attrs: Attrib
         val counted = files - shownFiles < 1.5f
         comparing += ((if (compared >= 0f && counted) 1f else 0f) - comparing) * min(1f, dt * 4f)
         shownCompared += (compared.coerceAtLeast(0f) - shownCompared) * ease
+        shownOverall += (overall.coerceAtLeast(0f) - shownOverall) * ease
         activity = (activity - dt * 0.8f).coerceAtLeast(0f)
         // A folder name stays long enough to be read, then the next one fades through.
         val millis = SystemClock.uptimeMillis()
@@ -460,7 +467,7 @@ class ScanProgressView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         if (comparing > 0.01f) {
             folderPaint.alpha = (a * comparing).toInt()
-            canvas.drawText(NumberFormat.getPercentInstance().format(shownCompared.toDouble()), cx,
+            canvas.drawText(NumberFormat.getPercentInstance().format(shownOverall.toDouble()), cx,
                 below + 26 * density * scale(), folderPaint)
         }
     }

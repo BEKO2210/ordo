@@ -41,7 +41,8 @@ class StorageInsightsTest {
         // The old APK is in the APK list and the old list; it counts once, as an installer.
         val i = insights(listOf(file("/r/big.mp4", 2_000, ageDays = 400), file("/r/small.txt", 10),
             file("/r/a.apk", 300, ageDays = 400)), trash = 50)
-        assertEquals(listOf("duplicates", "apks", "thumbnails", "trash", "large", "old", "empty_folders"),
+        assertEquals(
+            listOf("duplicates", "apks", "thumbnails", "trash", "system_trash", "large", "old", "empty_folders"),
             i.cleanup.map { it.first })
         assertEquals(2_000L, i.cleanup.toMap()["large"])
         assertEquals(2_300L, i.cleanup.toMap()["old"])
@@ -58,6 +59,18 @@ class StorageInsightsTest {
         // Empty folders free nothing: counted, never added to what is safe to free.
         assertEquals(0L, i.cleanup.toMap()["empty_folders"])
         assertEquals(2, i.emptyFolders)
+    }
+
+    @Test
+    fun androidTrashIsSafeToFreeAndCountsOnce() {
+        val i = insights(listOf(file("/r/.trash-storage/Pictures/.trashed-1790000000-a.jpg", 700, ageDays = 400),
+            file("/r/.trash-storage/Download/.trashed-1790000000-b.pdf", 600), file("/r/DCIM/Camera/a.jpg", 700)),
+            trash = 50)
+        assertEquals(1_300L, i.cleanup.toMap()["system_trash"])
+        // Not large and not old: it is already deleted, only Android still keeps it.
+        assertEquals(700L, i.cleanup.toMap()["large"])
+        assertEquals(0L, i.cleanup.toMap()["old"])
+        assertEquals(1_300L + 50L, i.cleanupTotal)
     }
 
     @Test
@@ -80,7 +93,8 @@ class StorageInsightsTest {
     @Test
     fun folderKindNamesAppAndHiddenFolders() {
         assertEquals("apps", StorageInsights.folderKind("Android"))
-        assertEquals("hidden", StorageInsights.folderKind(".trash-storage"))
+        assertEquals("hidden", StorageInsights.folderKind(".cache"))
+        assertEquals("system_trash", StorageInsights.folderKind(".trash-storage"))
         assertEquals(null, StorageInsights.folderKind("DCIM"))
     }
 

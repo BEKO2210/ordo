@@ -61,6 +61,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
+      - name: Store identity (no dev build settings committed)
+        # A dev build's package name and label once reached main and Google Play refused every upload for a day.
+        run: |
+          grep -q "^        applicationId 'com.beko2210.ordo'$" app/build.gradle
+          ! grep -rl '>Ordo Dev<' app/src/main/res
       - name: Set up JDK 21
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:

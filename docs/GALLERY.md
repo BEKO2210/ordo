@@ -1,0 +1,95 @@
+# Bilder-Galerie
+
+Die Kachel **Bilder** auf der Startseite öffnet eine eigene Galerie mit den Bereichen **Zeitleiste** und **Alben**. Sie liest Bilder aus der gemeinsamen
+MediaStore-Ansicht für alle eingebundenen Speicher, zeigt die neuesten zuerst und lädt die Vorschaubilder über
+Ordos vorhandene Coil-Konfiguration. Gespeicherte Bildbearbeitungsrezepte werden auf die Vorschaubilder angewandt;
+bearbeitete Bilder tragen in der Zeitleiste das zugängliche Symbol **Bearbeitet**. Ohne lokale Datei-Auflösung
+(etwa bei einem Content-URI ohne MediaStore-Dateipfad) bleibt das Vorschaubild unverändert. Während ein Vorschaubild
+lädt, bleibt die Kachel eine ruhige Oberfläche; schlägt das Laden fehl (fehlende, unlesbare oder beschädigte Datei),
+zeigt dieselbe abgerundete Kachel ein zentriertes `broken_image`-Symbol in `onSurfaceVariant`, mit TalkBack-Hinweis
+**Vorschau nicht verfügbar**, ohne Dateinamen-Text in der Kachel.
+
+## Zeitachse
+
+- Maßgeblich ist `DATE_TAKEN`. Fehlt der Wert oder ist er `0`, verwendet die Galerie
+  `DATE_MODIFIED * 1000`.
+- Die Tagesgrenzen richten sich nach der aktuellen Zeitzone des Geräts.
+- Heute und gestern haben kurze Überschriften. Die folgenden 30 Tage werden nach Tag mit Wochentag und Datum
+  gegliedert; ältere Bilder stehen unter Monatsüberschriften.
+- Die Reihenfolge ist absteigend nach dem ermittelten Zeitpunkt. Bei gleichem Zeitpunkt bleibt die Reihenfolge
+  aus MediaStore stabil.
+
+Die Spaltenzahl folgt der verfügbaren Breite. Der vorhandene Schnellscrollbalken zeigt beim Ziehen den Monat des
+sichtbaren Abschnitts. Ein Bild öffnet den eingebauten Bildbetrachter; dessen Wischliste hat dieselbe Reihenfolge.
+Wie in der normalen Dateiliste wird die an den Betrachter übergebene Liste auf ein Fenster von 200 Bildern um das
+gewählte Bild begrenzt, damit Androids Größenlimit für Activity-Daten nicht überschritten wird.
+
+## Alben
+
+Jeder von MediaStore gemeldete Bildordner ist ein Album. Die Identität besteht aus `BUCKET_ID`, Speicher und – ab
+Android 10 – `RELATIVE_PATH`; gleich benannte Ordner an verschiedenen Pfaden bleiben dadurch getrennt. Eine Karte
+zeigt das neueste Bild, den Ordnernamen und die Bildzahl. Camera/DCIM steht zuerst, danach Screenshots, anschließend
+folgen die übrigen Alben nach dem Zeitpunkt ihres neuesten Bildes. Ein Album verwendet dieselbe datierte Ansicht
+wie die Zeitleiste. Der Betrachter wischt nur durch die Bilder dieses Albums.
+
+Die Startseite zeigt zusätzlich eine Kachel **Screenshots**, wenn `DCIM/Screenshots` oder `Pictures/Screenshots`
+vorhanden ist. Sie öffnet den ersten vorhandenen Ordner; `DCIM/Screenshots` hat Vorrang.
+
+## Suche
+
+Die Suche im Werkzeugbalken filtert ohne Beachtung von Großschreibung und Akzenten nach einem Teil des Dateinamens.
+Erkannte Datumsangaben werden stattdessen als lokaler Zeitraum in der aktuellen Gerätezeitzone ausgewertet:
+
+- Tag: `10.12.2026`, `10. Dezember`, `heute`, `gestern` sowie die englischen Wörter
+- Monat: `Dezember 2026` oder `12/2026`
+- Jahr: `2025`
+- Bereich: `1.12.–10.12.2026`
+
+Deutsche und englische Monatsnamen werden erkannt; numerische Formen funktionieren unabhängig von der Sprache.
+Ungültige Datumsangaben bleiben eine normale Namenssuche. Treffer erscheinen in derselben datierten Ansicht und
+bilden zugleich die Wischliste des Betrachters.
+
+## Mehrfachauswahl
+
+Langer Druck auf ein Bild startet die Auswahl. Die gemeinsame Aktionsleiste der Dateiliste zeigt in der Galerie
+**Teilen**, **Löschen**, **Einstellungen einfügen** (nur mit kopiertem Rezept) und **Abbrechen**, in dieser Reihenfolge.
+Die beschrifteten Schaltflächen verwenden den vorhandenen Stil mit mindestens 64 dp Höhe und vollständigen
+TalkBack-Beschriftungen. Einstellungen einfügen darf zweizeilig sein.
+
+Teilen verwendet den Teilen-Helfer der Dateiliste: ein Bild mit `ACTION_SEND`, mehrere mit `ACTION_SEND_MULTIPLE`,
+jeweils mit allen ausgewählten Originalen, `ClipData`, ausdrücklicher Lesefreigabe und Android-Auswahldialog.
+Lokale Dateien erhalten Ordo-Provider-URIs; Bilder ohne Dateipfad werden über ihre MediaStore-URI geteilt.
+
+Löschen fragt wie die Dateiliste nach und läuft über `FileJobService.delete`. Bei eingeschaltetem Papierkorb gehen
+geeignete lokale Dateien in Ordos Papierkorb. `TrashUndo` bietet **Rückgängig**; eine sichtbare Auswahlleiste wird
+beim Anzeigen der Snackbar als Anker verwendet. Nach der Bestätigung ist die Auswahl leer. Laufende Löschungen
+werden sofort aus Raster, Datumsgruppen und Alben ausgeblendet. Nach Abschluss wird neu gelesen, sodass
+übersprungene oder fehlgeschlagene Löschungen wieder erscheinen. Wiederherstellungen lösen ebenfalls eine
+Aktualisierung aus; veraltete Leseergebnisse vor dem Auftragsende werden verworfen.
+
+Ohne lokalen Dateipfad verwendet Löschen denselben Content-Pfad wie der Bildbetrachter. Solche Bilder können
+nicht in Ordos Papierkorb verschoben werden: Die Bestätigung nennt ausdrücklich die Anzahl der endgültig zu
+löschenden Bilder und dass dies nicht rückgängig gemacht werden kann. Bei gemischter Auswahl nennt sie die
+Papierkorb- und die endgültige Teilmenge getrennt; die lokalen Bilder bleiben wiederherstellbar. Fehlende
+Löschrechte werden über die vorhandenen FileJob-Fehlerdialoge gemeldet. Auch bei ausgeschaltetem Papierkorb
+wird endgültiges Löschen ausdrücklich bestätigt. Die Einstellung für die zusätzliche Aktion **Endgültig löschen**
+wird für vollständig papierkorbfähige Auswahlen übernommen.
+
+Der manuelle Regressionstest steht in [e2e/gallery-selection-review.md](../e2e/gallery-selection-review.md).
+
+## Formate
+
+Die Galerie und die Dateiliste verwenden denselben Coil-Loader. Für HEIC/HEIF, AVIF und JPEG XL prüft er den
+Dateiinhalt statt nur Endung oder MIME-Typ. Androids Plattformdecoder bleibt der erste Weg; nur wenn eine kleine
+Probe nicht dekodiert werden kann, greift der native Fallback. Der Bildbetrachter schickt diese Formate nicht an
+den Kacheldecoder, der sie nicht unterstützt, und begrenzt die Fallback-Dekodierung auf 4096 Pixel je Kante.
+
+## Aktualisierung und Zugriff
+
+Solange die Galerie sichtbar ist, beobachtet sie MediaStore Images. Viele Meldungen beim Kopieren oder Löschen
+werden mit derselben gedrosselten Aktualisierung wie auf der Startseite zusammengefasst. Ohne Speicherzugriff
+erscheint statt der Galerie die bekannte Freigabe-Aktion. Das Überlaufmenü **Als Liste anzeigen** öffnet weiterhin
+die bisherige Bilder-Dateiliste.
+
+Die Oberfläche verwendet die gemeinsamen Theme-Attribute und Insets-Helfer. Damit folgt sie hellem, dunklem und
+schwarzem Modus sowie sowohl der Material-Components- als auch der Material-3-Theme-Familie.

@@ -1,0 +1,480 @@
+/* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
+package me.zhanghai.android.files.viewer.image
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Looper
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.Toolbar
+import androidx.lifecycle.ViewModelProvider
+import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.textfield.TextInputLayout
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.mockkStatic
+import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
+import java.io.File
+import java.net.URI
+import java.time.Duration
+import java8.nio.file.Path
+import java8.nio.file.Paths
+import java8.nio.file.spi.FileSystemProvider
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.trash.TrashEntry
+import me.zhanghai.android.files.testing.ZOOMED_PHONE
+import me.zhanghai.android.files.testing.layoutProblems
+import me.zhanghai.android.files.testing.resetFileJobService
+import me.zhanghai.android.files.testing.resetSnackbarManager
+import me.zhanghai.android.files.testing.runStartedFileJobs
+import me.zhanghai.android.files.testing.settleLayout
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.theme.night.NightModeHelper
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
+
+/**
+ * The image viewer on real files (read through [NioTestFileSystem]): the launch token, paging, the bottom bar, share,
+ * delete down to the last picture, a recreate after a delete, and launches from other apps.
+ */
+@RunWith(RobolectricTestRunner::class)
+class ImageViewerScreenTest {
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    private val controllers = mutableListOf<ActivityController<ImageViewerActivity>>()
+
+    @Before
+    fun setUp() {
+        useRobolectricApplication()
+        resetSnackbarManager()
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        if (FileSystemProvider.installedProviders().none { it.scheme == SCHEME }) {
+            FileSystemProvider.installProvider(NioTestFileSystem().provider())
+        }
+    }
+
+    @After
+    fun tearDown() {
+        try {
+            controllers.forEach { runCatching { it.pause().stop().destroy() } }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+            resetFileJobService()
+        } finally {
+            resetSnackbarManager()
+            unmockkObject(Trash)
+            unmockkStatic(Paths::class)
+        }
+    }
+
+    private fun waitFor(what: String, condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + 20_000
+        while (!condition()) {
+            check(System.currentTimeMillis() < end) { "timed out: $what" }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+            Thread.sleep(5)
+        }
+    }
+
+    private fun nio(file: File): Path = Paths.get(URI.create("$SCHEME://${file.absolutePath}"))
+
+    /** A 1x1 PNG: a real picture header for the size probe. */
+    private fun picture(name: String): File = temp.newFile(name).apply { writeBytes(PNG) }
+
+    private fun intent() = Intent(RuntimeEnvironment.getApplication(), ImageViewerActivity::class.java)
+
+    private fun launch(intent: Intent): ActivityController<ImageViewerActivity> =
+        Robolectric.buildActivity(ImageViewerActivity::class.java, intent).setup().also { controllers += it }
+
+    private fun launchPictures(vararg files: File, position: Int = 0): ImageViewerActivity {
+        val intent = intent().also { ImageViewerActivity.putExtras(it, files.map(::nio), position) }
+        val activity = launch(intent).get()
+        waitFor("the pages") { activity.pager()?.adapter?.itemCount == files.size }
+        return activity
+    }
+
+    private fun ImageViewerActivity.pager(): ViewPager2? = findViewById(R.id.viewPager)
+    private fun ImageViewerActivity.toolbar(): Toolbar = findViewById(R.id.toolbar)
+
+    private fun ImageViewerActivity.page(position: Int): View? =
+        ((pager()!!.getChildAt(0) as androidx.recyclerview.widget.RecyclerView)
+            .findViewHolderForAdapterPosition(position))?.itemView
+
+    private fun latestDialog(): AlertDialog = ShadowDialog.getLatestDialog() as AlertDialog
+
+    @Test
+    fun theTokenOpensTheListAtTheChosenPicture() {
+        val files = arrayOf(picture("a.png"), picture("b.png"), picture("c.png"))
+        val activity = launchPictures(*files, position = 1)
+        assertEquals(1, activity.pager()!!.currentItem)
+        assertEquals("b.png", activity.title.toString())
+        assertEquals("2/3", activity.toolbar().subtitle.toString())
+        activity.pager()!!.setCurrentItem(2, false)
+        waitFor("the third title") { activity.title.toString() == "c.png" }
+        assertEquals("3/3", activity.toolbar().subtitle.toString())
+    }
+
+    @Test
+    fun aSinglePictureHasNoCounter() {
+        val activity = launchPictures(picture("only.png"))
+        assertEquals("only.png", activity.title.toString())
+        assertNull(activity.toolbar().subtitle)
+    }
+
+    @Test
+    fun theBottomBarSharesAndDeletesButEditsOnlyLocalFiles() {
+        val activity = launchPictures(picture("a.png"))
+        assertTrue(activity.findViewById<View>(R.id.bottomBar).isShown)
+        assertTrue(activity.findViewById<View>(R.id.shareButton).isShown)
+        assertTrue(activity.findViewById<View>(R.id.deleteButton).isShown)
+        // Not a Linux path: the editor writes next to the file and cannot.
+        assertFalse(activity.findViewById<View>(R.id.editButton).isShown)
+        val menu = activity.toolbar().menu
+        assertTrue(menu.findItem(R.id.action_delete).isVisible)
+        assertFalse(menu.findItem(R.id.action_edit_image).isVisible)
+        assertFalse(menu.findItem(R.id.action_copy_image_settings).isVisible)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = ZOOMED_PHONE)
+    fun aZoomedPhoneWithALargeFontKeepsTheBottomBarOneRow() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        val activity = launchPictures(picture("a.png"))
+        settleLayout(activity)
+        val bar = activity.findViewById<ViewGroup>(R.id.bottomBar)
+        assertEquals("", layoutProblems(bar).joinToString("\n"))
+        val share = activity.findViewById<View>(R.id.shareButton)
+        val delete = activity.findViewById<View>(R.id.deleteButton)
+        assertTrue(share.isShown && share.width > 0)
+        assertTrue(delete.isShown && delete.width > 0)
+        // One row: the buttons and the bar's 6 dp above and below, not twice that with an empty half.
+        assertTrue("bar ${bar.height} px", bar.height <= share.height + 13 * activity.resources.displayMetrics.density)
+        assertTrue(bar.left >= 0 && bar.right <= (bar.parent as View).width)
+    }
+
+    @Test
+    fun shareHandsTheOriginalToAChooser() {
+        val activity = launchPictures(picture("a.png"))
+        activity.findViewById<View>(R.id.shareButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val chooser = shadowOf(activity).nextStartedActivity
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        @Suppress("DEPRECATION")
+        val send = chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals(Intent.ACTION_SEND, send.action)
+        @Suppress("DEPRECATION")
+        val stream = send.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)!!
+        assertEquals("content", stream.scheme)
+        assertTrue(stream.toString(), stream.toString().contains("a.png"))
+        assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertNotNull(send.clipData)
+    }
+
+    @Test
+    fun deletingWalksTheListDownAndTheLastOneCloses() {
+        val first = picture("a.png")
+        val second = picture("b.png")
+        val activity = launchPictures(first, second)
+        activity.findViewById<View>(R.id.deleteButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = latestDialog()
+        assertTrue(dialog.isShowing)
+        val message = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+        assertTrue(message, message.contains("a.png"))
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        waitFor("the first file gone") { !first.exists() && activity.title.toString() == "b.png" }
+        assertTrue(second.exists())
+        assertNull(activity.toolbar().subtitle)
+
+        activity.findViewById<View>(R.id.deleteButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        latestDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        waitFor("the viewer closed") { activity.isFinishing }
+        assertFalse(second.exists())
+        assertNull(activity.findViewById<View>(com.google.android.material.R.id.snackbar_action))
+    }
+
+    private fun enableTrash(file: File): TrashEntry {
+        mockkObject(Trash)
+        every { Trash.isEnabled } returns true
+        every { Trash.canTrash(any()) } returns true
+        val entry = TrashEntry("viewer-action", temp.root.path, file.path, 1)
+        every { Trash.moveToTrashEntry(nio(file)) } answers {
+            entry.file.parentFile!!.mkdirs()
+            entry.infoFile.parentFile!!.mkdirs()
+            check(file.renameTo(entry.file))
+            entry.infoFile.writeText("info")
+            entry
+        }
+        return entry
+    }
+
+    @Test
+    fun lastTrashedPictureKeepsUndoAfterRotationAndDisplaysTheRestoredConflictName() {
+        val file = picture("last.png")
+        val entry = enableTrash(file)
+        val activity = launchPictures(file)
+        val fragment = activity.supportFragmentManager.fragments.filterIsInstance<ImageViewerFragment>().single()
+        fragment.delete(nio(file), permanently = false)
+        waitFor("empty viewer with undo") {
+            activity.pager()?.adapter?.itemCount == 0 &&
+                activity.findViewById<View>(com.google.android.material.R.id.snackbar_action)?.isShown == true
+        }
+        assertFalse(activity.isFinishing)
+        assertFalse(activity.findViewById<View>(R.id.bottomBar).isShown)
+        val controller = controllers.last()
+        controller.recreate()
+        val recreated = controller.get()
+        waitFor("undo after rotation") {
+            recreated.findViewById<View>(com.google.android.material.R.id.snackbar_action)?.isShown == true
+        }
+        assertFalse(recreated.isFinishing)
+        file.writeText("new occupant")
+        // The conflict name contains a space. Passing it through nio()'s raw URI.create
+        // throws before RestoreTrashJob can move the file; use the filesystem directly.
+        val fileSystem = nio(file).fileSystem
+        mockkStatic(Paths::class)
+        every { Paths.get(any<String>(), *anyVararg<String>()) } answers { fileSystem.getPath(firstArg()) }
+        val recreatedFragment = recreated.supportFragmentManager.fragments.filterIsInstance<ImageViewerFragment>().single()
+        val model = ViewModelProvider(recreatedFragment)[ImageViewerPathsViewModel::class.java]
+        assertTrue(recreated.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick())
+        assertEquals(1, model.trashUndo.state.value!!.restoring)
+        runStartedFileJobs()
+        waitFor("restored page") { recreated.title.toString() == "last (1).png" }
+        assertEquals(1, recreated.pager()!!.adapter!!.itemCount)
+        assertFalse(recreated.isFinishing)
+        assertTrue(recreated.findViewById<View>(R.id.bottomBar).isShown)
+        assertEquals("new occupant", file.readText())
+        assertTrue(File(temp.root, "last (1).png").readBytes().contentEquals(PNG))
+        assertFalse(entry.file.exists())
+        assertFalse(entry.infoFile.exists())
+        assertFalse(model.trashUndo.state.value!!.keepsViewerOpen)
+    }
+
+    @Test
+    fun lastTrashedPictureClosesWhenTheSnackbarExpires() {
+        val file = picture("last.png")
+        val entry = enableTrash(file)
+        val activity = launchPictures(file)
+        activity.supportFragmentManager.fragments.filterIsInstance<ImageViewerFragment>().single()
+            .delete(nio(file), permanently = false)
+        waitFor("undo") {
+            activity.findViewById<View>(com.google.android.material.R.id.snackbar_action)?.isShown == true
+        }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        assertTrue(activity.isFinishing)
+        assertTrue(entry.file.exists())
+        assertFalse(file.exists())
+    }
+
+    @Test
+    fun cancellingTheDeleteKeepsThePicture() {
+        val file = picture("a.png")
+        val activity = launchPictures(file, picture("b.png"))
+        activity.toolbar().menu.performIdentifierAction(R.id.action_delete, 0)
+        shadowOf(Looper.getMainLooper()).idle()
+        latestDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+        assertTrue(file.exists())
+        assertEquals("1/2", activity.toolbar().subtitle.toString())
+    }
+
+    @Test
+    fun aRecreateAfterADeleteKeepsTheShorterList() {
+        val activity = launchPictures(picture("a.png"), picture("b.png"), picture("c.png"))
+        activity.findViewById<View>(R.id.deleteButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        latestDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        waitFor("two left") { activity.toolbar().subtitle?.toString() == "1/2" }
+        val controller = controllers.last()
+        controller.recreate()
+        val recreated = controller.get()
+        waitFor("the recreated pages") { recreated.pager()?.adapter?.itemCount == 2 }
+        assertEquals("b.png", recreated.title.toString())
+        assertEquals("1/2", recreated.toolbar().subtitle.toString())
+    }
+
+    @Test
+    fun aPictureThatCannotBeReadShowsWhy() {
+        val missing = File(temp.root, "gone.png")
+        val activity = launchPictures(missing)
+        waitFor("the error") { activity.page(0)?.findViewById<TextView>(R.id.errorText)?.isShown == true }
+        val error = activity.page(0)!!.findViewById<TextView>(R.id.errorText).text.toString()
+        // A missing picture says so in plain words, not with the raw exception.
+        assertEquals(activity.getString(R.string.file_open_unavailable), error)
+    }
+
+    @Test
+    fun anEditedPictureShowsTheEditAndHoldingShowsTheOriginal() {
+        val file = picture("a.png")
+        EditRecipeStore(temp.newFolder("recipes").toPath()).save(file.toPath(), EditRecipe(listOf(ExposureOperation(1f))))
+        val activity = launchPictures(file)
+        val chip = { activity.page(0)?.findViewById<View>(R.id.editedChip) }
+        waitFor("the edit") { chip()?.isShown == true }
+        val edited = activity.page(0)!!.findViewById<View>(R.id.editedImage)
+        assertEquals(1f, edited.alpha)
+        val down = android.os.SystemClock.uptimeMillis()
+        edited.dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, 10f, 10f, 0))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
+        assertEquals(0f, edited.alpha)
+        assertFalse(chip()!!.isShown)
+        edited.dispatchTouchEvent(MotionEvent.obtain(down, down + 400, MotionEvent.ACTION_UP, 10f, 10f, 0))
+        assertEquals(1f, edited.alpha)
+        assertTrue(chip()!!.isShown)
+        // The original file is untouched: the edit is only a recipe beside it.
+        assertTrue(file.readBytes().contentEquals(PNG))
+    }
+
+    @Test
+    fun aPanoramaGoesToTheTiledViewAndAFailureThereShowsWhy() {
+        // 9000 x 1000: too wide for one bitmap at full size, so the tiled decoder takes it (and here cannot read it).
+        val file = temp.newFile("wide.png").apply { writeBytes(pngHeader(9000, 1000)) }
+        val activity = launchPictures(file)
+        waitFor("the error") { activity.page(0)?.findViewById<TextView>(R.id.errorText)?.isShown == true }
+        assertFalse(activity.page(0)!!.findViewById<View>(R.id.image).isShown)
+    }
+
+    /** A PNG signature and header chunk claiming [width] x [height]; no pixel data. */
+    private fun pngHeader(width: Int, height: Int): ByteArray {
+        val chunk = java.nio.ByteBuffer.allocate(17).put("IHDR".toByteArray()).putInt(width).putInt(height)
+            .put(8).put(6).put(0).put(0).put(0).array()
+        val crc = java.util.zip.CRC32().apply { update(chunk) }.value.toInt()
+        return java.nio.ByteBuffer.allocate(8 + 4 + 17 + 4)
+            .put(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A))
+            .putInt(13).put(chunk).putInt(crc).array()
+    }
+
+    private fun ImageViewerActivity.detailsSheet(): ImageDetailsSheet? =
+        (supportFragmentManager.fragments.single { it is ImageViewerFragment } as ImageViewerFragment)
+            .childFragmentManager.findFragmentByTag(ImageDetailsSheet.TAG) as ImageDetailsSheet?
+
+    private fun ImageViewerActivity.openDetails(): android.app.Dialog {
+        toolbar().menu.performIdentifierAction(R.id.action_details, 0)
+        waitFor("the details") { detailsSheet()?.dialog?.isShowing == true }
+        return detailsSheet()!!.dialog!!
+    }
+
+    private fun android.app.Dialog.nameLayout(): TextInputLayout = findViewById(R.id.nameLayout)
+
+    private fun android.app.Dialog.renameTo(base: String) {
+        findViewById<TextView>(R.id.nameEdit).text = base
+        nameLayout().findViewById<View>(com.google.android.material.R.id.text_input_end_icon).performClick()
+    }
+
+    @Test
+    fun theDetailsItemShowsTheNameWithoutItsExtensionAndTheSize() {
+        val dialog = launchPictures(picture("a.png")).openDetails()
+        assertEquals("a", dialog.findViewById<TextView>(R.id.nameEdit).text.toString())
+        assertEquals(".png", dialog.nameLayout().suffixText.toString())
+        val rows = dialog.findViewById<ViewGroup>(R.id.rows)
+        waitFor("the rows") { rows.childCount > 0 }
+        val texts = (0 until rows.childCount).map { i ->
+            rows.getChildAt(i).findViewById<TextView>(R.id.value).text.toString()
+        }
+        assertTrue(texts.toString(), texts.any { it.startsWith("1 × 1") })
+    }
+
+    @Test
+    fun aSwipeUpOpensTheDetailsAndASidewaysDragDoesNot() {
+        val activity = launchPictures(picture("a.png"), picture("b.png"))
+        val down = android.os.SystemClock.uptimeMillis()
+        fun drag(toX: Float, toY: Float) {
+            activity.dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, 150f, 400f, 0))
+            activity.dispatchTouchEvent(MotionEvent.obtain(down, down + 50, MotionEvent.ACTION_MOVE, toX, toY, 0))
+            activity.dispatchTouchEvent(MotionEvent.obtain(down, down + 100, MotionEvent.ACTION_UP, toX, toY, 0))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        }
+        drag(250f, 350f)
+        assertNull(activity.detailsSheet())
+        drag(155f, 250f)
+        waitFor("the details") { activity.detailsSheet()?.dialog?.isShowing == true }
+    }
+
+    @Test
+    fun renamingInTheDetailsKeepsThePictureAndRetitlesIt() {
+        val file = picture("a.png")
+        val activity = launchPictures(picture("first.png"), file, position = 1)
+        activity.openDetails().renameTo("Holiday")
+        waitFor("the new title") { activity.title.toString() == "Holiday.png" }
+        assertFalse(file.exists())
+        assertTrue(File(temp.root, "Holiday.png").exists())
+        assertEquals(1, activity.pager()!!.currentItem)
+        assertEquals("2/2", activity.toolbar().subtitle.toString())
+        // The sheet follows the new path.
+        val dialog = activity.detailsSheet()!!.dialog!!
+        assertEquals("Holiday", dialog.findViewById<TextView>(R.id.nameEdit).text.toString())
+        assertFalse(dialog.nameLayout().isEndIconVisible)
+    }
+
+    @Test
+    fun aNameThatIsTakenShowsAnErrorAndKeepsTheOldName() {
+        val file = picture("a.png")
+        val other = picture("b.png")
+        val activity = launchPictures(file)
+        val dialog = activity.openDetails()
+        dialog.renameTo("b")
+        waitFor("the error") { dialog.nameLayout().error != null }
+        assertEquals(
+            activity.getString(R.string.file_name_error_already_exists), dialog.nameLayout().error.toString()
+        )
+        assertTrue(file.exists())
+        assertTrue(other.readBytes().contentEquals(PNG))
+        assertEquals("a.png", activity.title.toString())
+        dialog.renameTo("")
+        assertEquals(activity.getString(R.string.file_name_error_empty), dialog.nameLayout().error.toString())
+    }
+
+    @Test
+    fun pathExtrasFromAnotherAppAreIgnored() {
+        // Without the token from this process the list a foreign app names is dropped; nothing is left to show.
+        val intent = intent().also { ImageViewerActivity.putExtras(it, listOf(nio(picture("a.png"))), 0) }
+        ImageViewerLaunches.release(intent)
+        val controller = launch(intent)
+        waitFor("the viewer closed") { controller.get().isFinishing }
+        assertNull(controller.get().pager()?.adapter)
+    }
+
+    @Test
+    fun aForeignFileUriIntoTheAppDataCloses() {
+        val context = RuntimeEnvironment.getApplication()
+        val private = Uri.fromFile(File(context.applicationInfo.dataDir, "shared_prefs/secret.xml"))
+        val controller = launch(intent().setData(private))
+        waitFor("the viewer closed") { controller.get().isFinishing }
+        assertTrue(controller.get().supportFragmentManager.fragments.isEmpty())
+    }
+
+    companion object {
+        private const val SCHEME = "nio-test"
+
+        private val PNG = java.util.Base64.getDecoder().decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+        )
+    }
+}

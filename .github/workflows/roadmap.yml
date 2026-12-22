@@ -29,6 +29,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A release event would check out the tagged commit, whose roadmap is older than main's and conflicts on rebase.
+          ref: ${{ github.event.repository.default_branch }}
 
       - name: Test the generator
         run: python3 utils/test_roadmap.py

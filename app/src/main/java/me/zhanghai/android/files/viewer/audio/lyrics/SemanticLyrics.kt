@@ -222,8 +222,9 @@ private sealed class SyntacticLrc {
                     // if (out.isEmpty() || out.last() is NewLine) below.
                     if (out.isNotEmpty() && out.last() !is NewLine)
                         out.add(NewLine.SyntheticNewLine())
+                    // The first lyric line has no newline before it: its speaker tag counts from the start.
                     val lastSpeaker = if (out.isNotEmpty()) out.subList(0, out.size - 1)
-                        .indexOfLast { it is NewLine }.let { if (it < 0) null else it }?.let {
+                        .indexOfLast { it is NewLine }.coerceAtLeast(0).let {
                             (out.subList(it, out.size - 1).findLast { it is SpeakerTag }
                                     as SpeakerTag?)?.speaker
                         } else null
@@ -973,8 +974,9 @@ fun SyltLyrics.toSyncedLyrics(trimEnabled: Boolean): SyncedLyrics {
         if (nli1 != -1 && string.take(nli1)
                 .trimStart { it == '\t' || it == ' ' || it == '\r' }.isEmpty()
         ) {
-            // remove last line's trailing whitespace (and eat newline)
+            // remove last line's trailing whitespace (and eat newline); the words move with the text
             string = string.substring(nli1 + 1)
+            wout.forEach { it.charRange = (it.charRange.first - nli1 - 1)..(it.charRange.last - nli1 - 1) }
         }
         if (j < text.size) {
             // get our own trailing whitespace from next line (excl newline)

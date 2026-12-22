@@ -27,9 +27,11 @@ class CoverageDumpProvider : ContentProvider() {
         }
         val getExecutionData =
             Class.forName("org.jacoco.agent.rt.IAgent").getMethod("getExecutionData", Boolean::class.java)
-        val dir = File(context!!.filesDir, "coverage").apply { mkdirs() }
+        val context = context!!
         val name = "${Process.myPid()}-${System.currentTimeMillis()}"
+        // filesDir and mkdirs read the disk: off the main thread, or StrictMode flags every suite in a coverage run
         thread(isDaemon = true, name = "coverage-dump") {
+            val dir = File(context.filesDir, "coverage").apply { mkdirs() }
             val tmp = File(dir, "$name.tmp")
             while (true) {
                 Thread.sleep(1000)

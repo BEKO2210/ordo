@@ -103,6 +103,7 @@ import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 import me.zhanghai.android.files.viewer.confirmDeleteDialog
 import me.zhanghai.android.files.viewer.deletablePath
 import me.zhanghai.android.files.viewer.deleteViewerFile
+import me.zhanghai.android.files.viewer.removeDeletedCurrent
 import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -288,6 +289,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding = VideoPlayerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
         resumeStore = VideoResumeStore(this)
+        // Opened here off the main thread: the first save opened it on the main thread (StrictMode, A15: 116 ms).
+        lifecycleScope.launch(Dispatchers.IO) { watchedStore }
         resumeDirectly = savedInstanceState == null && intent.getBooleanExtra(EXTRA_RESUME, false)
         val queue = resolveLaunchQueue(savedInstanceState)
         if (queue == null) {
@@ -1238,6 +1241,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
         }
         binding.playerView.resizeMode = resizeMode
+        picture?.resizeModeChanged()
         val name = getString(resizeModeName(resizeMode))
         ViewCompat.setStateDescription(binding.resize, name)
         showHint(name, Gravity.CENTER)
@@ -1295,8 +1299,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             picture.setState(true, (speed - SPEEDS.first()) / (SPEEDS.last() - SPEEDS.first()))
             picture.contentDescription = formatSpeed(speed)
         }
-        showSpeed(player.playbackParameters.speed)
-        sheet.segments(card, SPEEDS.map { formatSpeed(it) }, SPEEDS.indexOfFirst { it == player.playbackParameters.speed }, 3) {
+        // Without the reading aid's brief 0.9x: none of the six speeds was marked while a fast line showed.
+        val current = subtitles?.userSpeed(player.playbackParameters.speed) ?: player.playbackParameters.speed
+        showSpeed(current)
+        sheet.segments(card, SPEEDS.map { formatSpeed(it) }, SPEEDS.indexOfFirst { it == current }, 3) {
             val speed = SPEEDS[it]
             player.setPlaybackSpeed(speed)
             ViewCompat.setStateDescription(binding.speed, formatSpeed(speed))
@@ -1468,7 +1474,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 player.prepare()
                 if (permanently) {
                     Toast.makeText(this@VideoPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
-                } else {
+                } else if (!isFinishing && !isDestroyed) {
+                    // Back was pressed meanwhile: a dialog on the closing screen would leak its window.
                     trashFailedDialog(this@VideoPlayerActivity, path, e.toString()) {
                         deleteCurrent(mediaId, path, true)
                     }.show()
@@ -1481,7 +1488,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 finish()
                 return@launch
             }
-            player.removeMediaItem(index)
+            removeDeletedCurrent(player, index)
             player.prepare()
             player.play()
         }

@@ -37,6 +37,52 @@ class CommandNetPlanTest {
     }
 
     @Test
+    fun guardedPlanResolvesNamedNestedPathsBeforeTheyOverrideTheModel() {
+        val nestedFolders = listOf(
+            "Download", "Download/OrdoKiTest", "Download/OrdoKiZiel", "Download/Urlaubsbilder", "Pictures"
+        )
+        fun plan(text: String, source: String, destination: String) =
+            (CommandNetPlan.guarded(
+                text,
+                """{"action":"move","source":"$source","destination":"$destination","kinds":["image"]}""",
+                nestedFolders,
+                now
+            ) { 3 } as NetOutcome.Plan).plan
+
+        val nested = plan(
+            "Verschiebe die Bilder aus Download/OrdoKiTest nach Download/OrdoKiZiel",
+            "Download/OrdoKiTest",
+            "Download/OrdoKiZiel"
+        )
+        assertEquals("Download/OrdoKiTest", nested.source)
+        assertEquals("Download/OrdoKiZiel", nested.destination)
+
+        val topLevel = plan(
+            "Verschiebe die Bilder aus /Download/OrdoKiTest nach Pictures",
+            "Download/OrdoKiTest",
+            "Pictures"
+        )
+        assertEquals("Download/OrdoKiTest", topLevel.source)
+        assertEquals("Pictures", topLevel.destination)
+
+        val textOverridesTopLevelModel = plan(
+            "Verschiebe die Bilder aus Download/Urlaubsbilder nach Pictures",
+            "Download",
+            "Pictures"
+        )
+        assertEquals("Download/Urlaubsbilder", textOverridesTopLevelModel.source)
+        assertEquals("Pictures", textOverridesTopLevelModel.destination)
+
+        val prefixed = plan(
+            "Verschiebe die Bilder aus sdcard/Download/Urlaubsbilder nach Interner Speicher/Download/OrdoKiZiel",
+            "sdcard/Download/Urlaubsbilder",
+            "Interner Speicher/Download/OrdoKiZiel"
+        )
+        assertEquals("Download/Urlaubsbilder", prefixed.source)
+        assertEquals("Download/OrdoKiZiel", prefixed.destination)
+    }
+
+    @Test
     fun vagueChangeAsksBackAndCannotDoIsRefusedBeforeTheModel() {
         assertEquals(NetOutcome.Ask("vague_time", listOf("alten")),
             CommandNetPlan.guarded("Verschieb die alten Sachen", """{"action":"move"}""", folders, now) { 0 })
@@ -54,13 +100,12 @@ class CommandNetPlanTest {
     }
 
     @Test
-    fun releaseBuildsKeepTodayUntilTheSwitch() {
-        // release: the preview setting decides (off by default); debug: DebugAiActivity may override it
-        assertEquals(CommandDesign.Today, CommandDesign.select(preview = false, pick = null, showKr = false))
-        assertEquals(CommandDesign.Guarded, CommandDesign.select(preview = true, pick = null, showKr = false))
-        assertEquals(CommandDesign.Today, CommandDesign.select(preview = true, pick = "today", showKr = false))
-        assertEquals(CommandDesign.Tuned, CommandDesign.select(preview = false, pick = "tuned", showKr = false))
-        assertEquals(CommandDesign.KR, CommandDesign.select(preview = true, pick = null, showKr = true))
+    fun guardedIsTheDefaultAndTodayOnlyADebugPick() {
+        // release: always Guarded; debug: DebugAiActivity may override it
+        assertEquals(CommandDesign.Guarded, CommandDesign.select(pick = null, showKr = false))
+        assertEquals(CommandDesign.Today, CommandDesign.select(pick = "today", showKr = false))
+        assertEquals(CommandDesign.Tuned, CommandDesign.select(pick = "tuned", showKr = false))
+        assertEquals(CommandDesign.KR, CommandDesign.select(pick = null, showKr = true))
         assertNull(CommandDesign.Today.decide("x", "{}", folders, now) { 0 })
         assertEquals(42_485_408L, CommandDesign.Tuned.adapter.size)
     }

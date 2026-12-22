@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.provider.common
 
+import android.system.ErrnoException
+import android.system.OsConstants
 import java8.nio.file.AtomicMoveNotSupportedException
 import java8.nio.file.CopyOption
 import java8.nio.file.FileAlreadyExistsException
@@ -17,12 +19,16 @@ import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.BasicFileAttributeView
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
+import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InterruptedIOException
+import java.io.OutputStream
+import java.io.SyncFailedException
 import java.util.concurrent.ThreadLocalRandom
 
 internal object ForeignCopyMove {
     @Throws(IOException::class)
-    fun copy(source: Path, target: Path, vararg options: CopyOption) {
+    fun copy(source: Path, target: Path, vararg options: CopyOption, sync: Boolean = false) {
         val copyOptions = options.toCopyOptions()
         if (copyOptions.atomicMove) {
             throw UnsupportedOperationException(StandardCopyOption.ATOMIC_MOVE.toString())
@@ -63,7 +69,7 @@ internal object ForeignCopyMove {
                         )
                     }
                 }
-                copyRegularFileToPart(source, target, openOptions, copyOptions)
+                copyRegularFileToPart(source, target, openOptions, copyOptions, sync)
             }
             sourceAttributes.isDirectory -> {
                 if (copyOptions.replaceExisting && target.exists(LinkOption.NOFOLLOW_LINKS)) {
@@ -138,7 +144,7 @@ internal object ForeignCopyMove {
                 copyOptions.progressListener
             ).toArray()
         }
-        copy(source, target, *optionsForCopy)
+        copy(source, target, *optionsForCopy, sync = true)
         try {
             source.delete()
         } catch (e: IOException) {
@@ -169,26 +175,21 @@ internal object ForeignCopyMove {
         source: Path,
         target: Path,
         openOptions: Array<LinkOption>,
-        copyOptions: CopyOptions
+        copyOptions: CopyOptions,
+        sync: Boolean
     ) {
         var lastExists: FileAlreadyExistsException? = null
         repeat(8) { attempt ->
-            val dest = when {
-                !copyOptions.replaceExisting -> target
-                attempt == 0 -> partFile(target)
-                else -> uniquePartFile(target)
+            // Also a new file: a killed copy must not leave a truncated file under the real name.
+            val dest = if (attempt == 0) partFile(target) else uniquePartFile(target)
+            val journalPath = dest.toJournalString()
+            // A name that is taken is not this copy's part file: it must never get a record, or
+            // a kill right after would let the cleanup delete a file Ordo did not create.
+            if (dest.exists(LinkOption.NOFOLLOW_LINKS)) {
+                lastExists = FileAlreadyExistsException(dest.toString())
+                return@repeat
             }
-            // The part file's record; null when writing the target itself.
-            val journalPath = if (copyOptions.replaceExisting) dest.toJournalString() else null
-            if (journalPath != null) {
-                // A name that is taken is not this copy's part file: it must never get a record, or
-                // a kill right after would let the cleanup delete a file Ordo did not create.
-                if (dest.exists(LinkOption.NOFOLLOW_LINKS)) {
-                    lastExists = FileAlreadyExistsException(dest.toString())
-                    return@repeat
-                }
-                partFileJournal?.record(journalPath)
-            }
+            partFileJournal?.record(journalPath)
             var created = false
             var copied = false
             try {
@@ -202,20 +203,19 @@ internal object ForeignCopyMove {
                             outputStream, copyOptions.progressIntervalMillis,
                             copyOptions.progressListener
                         )
-                        copied = true
+                        if (sync) {
+                            syncIfLocal(outputStream)
+                        }
                     } finally {
                         outputStream.close()
                     }
+                    // Only after close: network streams report a failed upload there.
+                    copied = true
                 }
-                if (copyOptions.replaceExisting) {
-                    replaceWithPart(dest, target, true)
-                }
+                replaceWithPart(dest, target, copyOptions.replaceExisting)
                 return
             } catch (e: FileAlreadyExistsException) {
                 if (!created) {
-                    if (!copyOptions.replaceExisting) {
-                        throw e
-                    }
                     lastExists = e
                     return@repeat
                 }
@@ -224,12 +224,27 @@ internal object ForeignCopyMove {
                 if (created && !copied) {
                     deleteQuietly(dest)
                 }
-                if (journalPath != null) {
-                    partFileJournal?.forget(journalPath)
-                }
+                partFileJournal?.forget(journalPath)
             }
         }
         throw lastExists ?: IOException("Cannot create a temporary copy next to $target")
+    }
+
+    /** A move deletes the source next, so the copy must be on disk; a network upload is final on close. */
+    private fun syncIfLocal(outputStream: OutputStream) {
+        var stream = outputStream
+        while (stream is DelegateOutputStream) {
+            stream = stream.outputStream
+        }
+        try {
+            (stream as? FileOutputStream)?.fd?.sync()
+        } catch (e: SyncFailedException) {
+            // A pipe (a cloud document) cannot be synced; its provider takes over on close.
+            val errno = (e.cause as? ErrnoException)?.errno
+            if (errno == null || errno != OsConstants.EINVAL) {
+                throw e
+            }
+        }
     }
 
     private const val NAME_MAX = 255
@@ -263,12 +278,67 @@ internal object ForeignCopyMove {
         return target.resolveSibling(".ordo-$kind-${id ?: Integer.toHexString(name.hashCode())}")
     }
 
-    private fun replaceWithPart(temp: Path, target: Path, replaceExisting: Boolean) {
+    /**
+     * Copies over the existing non-directory [target] of a network provider: its own [copy] writes a new
+     * part file next to the target, which replaces the target only once it is complete.
+     */
+    @Throws(IOException::class)
+    fun copyReplacing(target: Path, copyOptions: CopyOptions, copy: (Path, CopyOptions) -> Unit) {
+        val part = uniquePartFile(target)
+        // A name that is taken is not this copy's part file and must never be recorded or deleted.
+        if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
+            throw FileAlreadyExistsException(part.toString())
+        }
+        val journalPath = part.toJournalString()
+        partFileJournal?.record(journalPath)
+        try {
+            try {
+                copy(
+                    part, CopyOptions(
+                        false, copyOptions.copyAttributes, false, copyOptions.noFollowLinks,
+                        copyOptions.progressIntervalMillis, copyOptions.progressListener
+                    )
+                )
+            } catch (e: Exception) {
+                deleteQuietly(part, e)
+                throw e
+            }
+            replaceWithPart(part, target, true)
+        } finally {
+            partFileJournal?.forget(journalPath)
+        }
+    }
+
+    /**
+     * Moves [source] over the existing non-directory [target] of the same provider. The target is renamed
+     * aside first and only deleted once the source is in its place; without renames the source is copied
+     * through a part file instead.
+     */
+    @Throws(IOException::class)
+    fun moveReplacing(source: Path, target: Path, sourceSize: Long, copyOptions: CopyOptions) {
+        try {
+            replaceWithPart(source, target, true, false)
+            copyOptions.progressListener?.invoke(sourceSize)
+            return
+        } catch (e: IOException) {
+            if (copyOptions.atomicMove || e is InterruptedIOException) {
+                throw e
+            }
+        }
+        move(source, target, *copyOptions.toArray())
+    }
+
+    private fun replaceWithPart(
+        temp: Path,
+        target: Path,
+        replaceExisting: Boolean,
+        deleteTempOnFailure: Boolean = true
+    ) {
         if (!replaceExisting) {
             try {
                 moveWithoutReplace(temp, target)
             } catch (e: Exception) {
-                deleteQuietly(temp, e)
+                if (deleteTempOnFailure) deleteQuietly(temp, e)
                 throw e
             }
             return
@@ -292,12 +362,12 @@ internal object ForeignCopyMove {
                 } catch (e: FileAlreadyExistsException) {
                     lastExists = e
                 } catch (e: Exception) {
-                    deleteQuietly(temp, e)
+                    if (deleteTempOnFailure) deleteQuietly(temp, e)
                     throw e
                 }
             }
             lastExists?.let {
-                deleteQuietly(temp, it)
+                if (deleteTempOnFailure) deleteQuietly(temp, it)
                 throw it
             }
         }
@@ -312,7 +382,7 @@ internal object ForeignCopyMove {
                     throw e
                 }
             }
-            deleteQuietly(temp, e)
+            if (deleteTempOnFailure) deleteQuietly(temp, e)
             throw e
         }
         try {

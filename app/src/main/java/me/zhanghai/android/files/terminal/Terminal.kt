@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.terminal
 
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -19,10 +20,19 @@ object Terminal {
                 .firstOrNull { it.activityInfo.name.endsWith(".TermHere") }?.activityInfo
                 ?.let { ComponentName(it.packageName, it.name) }
                 ?: ComponentName("jackpal.androidterm", "jackpal.androidterm.TermHere")
+        val stream = termHereUri(path)
         val intent = Intent()
             .setComponent(componentName)
             .setAction(Intent.ACTION_SEND)
-            .putExtra(Intent.EXTRA_STREAM, Uri.parse(path))
+            .putExtra(Intent.EXTRA_STREAM, stream)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .apply { clipData = ClipData.newRawUri("", stream) }
         context.startActivitySafe(intent)
     }
 }
+
+/**
+ * The folder as a path-only Uri, as TermHere reads it (getPath()). Encoded, so a "#" or "?" in a name
+ * does not start a fragment or query; no file:// scheme, which Android refuses to send (FileUriExposedException).
+ */
+internal fun termHereUri(path: String): Uri = Uri.Builder().path(path).build()

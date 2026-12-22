@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
@@ -30,6 +31,8 @@ class VaultViewModel : ViewModel() {
     // Whether the vault itself could not be read, as opposed to being empty.
     private val _hasError = MutableLiveData(false)
     val hasError: LiveData<Boolean> = _hasError
+    private val _isKeyLost = MutableLiveData(false)
+    val isKeyLost: LiveData<Boolean> = _isKeyLost
 
     // One-shot result of open(); the fragment calls consumeOpenedFile().
     private val _openedFile = MutableLiveData<Pair<Uri, VaultEntry>?>()
@@ -40,6 +43,8 @@ class VaultViewModel : ViewModel() {
     var hasPrompted = false
 
     private var viewerStartedAt = 0L
+
+    private var reloadJob: Job? = null
 
     fun unlock() {
         _isUnlocked.value = true
@@ -80,12 +85,16 @@ class VaultViewModel : ViewModel() {
             return
         }
         _isLoading.value = true
-        viewModelScope.launch {
+        // A slower earlier load must not put back entries that were restored or deleted since.
+        reloadJob?.cancel()
+        reloadJob = viewModelScope.launch {
+            var keyLost = false
             val items = withContext(Dispatchers.IO) {
                 try {
                     Vault.store.entries()
                 } catch (e: IOException) {
                     e.printStackTrace()
+                    keyLost = e is VaultKeyLostException
                     null
                 }
             }
@@ -96,6 +105,7 @@ class VaultViewModel : ViewModel() {
             }
             selectedIds.retainAll(items.orEmpty().map { it.id }.toSet())
             _hasError.value = items == null
+            _isKeyLost.value = keyLost
             _items.value = items.orEmpty()
         }
     }

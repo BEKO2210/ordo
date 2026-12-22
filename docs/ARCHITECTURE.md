@@ -1,0 +1,182 @@
+# Architecture
+
+Ordo is a fork of Material Files. The application id is `com.beko2210.ordo`. Kotlin sources live under the namespace `me.zhanghai.android.files`. Paths below are relative to the repository root.
+
+## Gradle modules
+
+`settings.gradle` includes three modules:
+
+| Module | What it is |
+|---|---|
+| `:app` | The application. `app/build.gradle`: `compileSdk` 37 (`compileSdkMinor` 2), `buildToolsVersion` 37.0.0, `minSdk` 24, `targetSdk` 36, `ndkVersion` `30.0.16248370`. Java bytecode 11. |
+| `:llm` | Android library. `LlamaEngine` loads `libordo_llm.so`, built from the `llama.cpp` git submodule at `llm/src/main/cpp/llama.cpp`. `llm/build.gradle`: `compileSdk` 37, `minSdk` 24, same NDK, ABIs `arm64-v8a` and `x86_64` only. |
+| `:ffmpeg` | Android library of Media3 FFmpeg decoders. The `.so` files are not in git; `utils/ffmpeg-audio/build.sh` builds them (`:ffmpeg:buildFfmpegAudio`). `ffmpeg/build.gradle`: `compileSdk` 37, `minSdk` 24. |
+
+`utils/`, `mime/`, `tools/` and `e2e/` are scripts and data, not Gradle modules. `AppInitializers` calls `FileSystemProviders.install()` at startup.
+
+## Packages in `app`
+
+One line per directory under `app/src/main/java/me/zhanghai/android/files/`.
+
+- `about` — about screen and the rate prompt.
+- `ai` — on-device command sheet, plan checks, file selection and the runner.
+- `analysis` — storage walk, duplicate hashing and the analysis screen.
+- `app` — process startup, notification ids and upgrade steps.
+- `apps` — installed-apps list.
+- `backup` — backup and restore status, ZIP entry names and restore path rules.
+- `coil` — thumbnails, covers, PDF page previews and fallback image decoders.
+- `colorpicker` — colour preference UI.
+- `compat` — shims for Android APIs.
+- `documents` — `OrdoDocumentsProvider`, Ordo as a read-only documents source.
+- `editor` — image editor (`editor/image`).
+- `file` — `FileItem`, MIME types, `FileProvider` and `FileProviderConfinement`.
+- `fileaction` — archive-password dialog.
+- `filejob` — `FileJobService` and the job classes in `FileJobs.kt`.
+- `filelist` — directory list, search, breadcrumbs and open/edit entry points.
+- `fileproperties` — properties dialog (basic, permissions, checksum, image, audio, video, APK).
+- `ftpserver` — the built-in FTP server.
+- `gallery` — image gallery over MediaStore.
+- `hiddenapi` — loads `libhiddenapi.so` so hidden APIs can be used.
+- `home` — home screen, category lists, recent files and onboarding.
+- `launcher` — launcher shortcuts and the built-in app aliases.
+- `legal` — legal notice and privacy screen.
+- `navigation` — drawer roots, bookmarks and standard directories.
+- `player` — audio playback service, queue, sound chain and cast.
+- `provider` — `java8.nio.file` file-system providers.
+- `settings` — preferences.
+- `storage` — volumes, SAF trees and saved FTP, SFTP, SMB and WebDAV servers.
+- `terminal` — hands a folder to a TermHere-style terminal app.
+- `theme` — night mode and custom themes.
+- `trash` — `Trash` and the trash screen.
+- `ui` — shared widgets and motion.
+- `util` — shared helpers, including intent path extras.
+- `vault` — encrypted vault store and `VaultProvider`.
+- `viewer` — image, audio, video, text and PDF viewers.
+
+## File access
+
+Callers use `java8.nio.file` (`Path`, `Files`). Each backend is a `FileSystemProvider`, installed in `provider/FileSystemProviders.kt`. In the app process every provider below is installed. In the root or shell process (`provider/root/RootFileService.kt`, `isRunningAsRoot`) only `file` and `archive` are installed.
+
+```
+FileSystemProviders.install()
+  file            LinuxFileSystemProvider          local syscalls
+                  RootFileService                  Shizuku, else libsu
+  archive         ArchiveFileSystemProvider        read-only view of an archive
+  content         ContentFileSystemProvider        content://
+  document        DocumentFileSystemProvider       SAF document tree
+  ftp / ftps / ftpes   FtpFileSystemProvider       ftps and ftpes delegate to it
+  sftp            SftpFileSystemProvider
+  smb             SmbFileSystemProvider
+  dav / davs      WebDavFileSystemProvider         davs delegates to it
+```
+
+`LinuxFileSystemProvider` is a `RootableFileSystemProvider`: the app process uses `LocalLinuxFileSystemProvider`; root work goes through `RootFileSystemProvider` to `RootFileService`. `ArchiveFileSystemProvider` throws `ReadOnlyFileSystemException` on create, delete, copy and move. Cross-provider copies go through `provider/common/ForeignCopyMove.kt`.
+
+`FileProviderConfinement` accepts only the single encoded URI that `fileProviderUri` builds. Remote schemes it will share are `smb`, `sftp`, `ftp`, `ftps`, `ftpes`, `dav` and `davs`.
+
+## File jobs
+
+`FileJobService` is a started foreground service (`START_STICKY`). Jobs wait in a list until the service exists, then run on a cached thread pool. It holds a wake and Wi-Fi lock while any job runs. On API 35 `onTimeout` stops the service and the notification says the job was cut off. `onCreate` calls `cleanUpLeftOverPartFiles()` on a worker thread.
+
+`FileJobs.kt` holds the jobs the service starts: copy, move, delete, rename, create, archive, write, share, open, APK install, attribute changes, trash restore, vault move and restore, and backup and restore (`BackupJob`, `RestoreBackupJob`, `RestorePreviewJob`).
+
+Replacing a regular file does not open the final name for writing. `LinuxCopyMove` and `ForeignCopyMove` create a sibling part file (`.name.ordo-part`, or `.ordo-part-…` when the name would exceed 255 bytes), write it, and rename it over the target only after the write has finished. `renamePartOverTarget` does not delete the existing target when the part file is already gone. A move renames on the same file system when it can. Otherwise it copies, and deletes the source only after that copy returns. If deleting the source then fails, the new copy is removed.
+
+`PartFileJournal` (`provider/common/PartFileJournal.kt`) records a part path before the file is created and forgets it when the part file is renamed or deleted. The record file is `noBackupFilesDir/part-files`, rewritten through a `.new` file and `renameTo`. A name that already exists is not recorded. Cleanup, from `FileJobService.onCreate`, deletes a recorded path only when the name is a part-file name, the file exists, it is not in this process's live set, and its mtime is older than this process start (two seconds of slack). The root process has no journal.
+
+`PendingDeletes` remembers the paths of a delete that has been confirmed and not finished. Lists drop those paths at once. When the job ends, success or not, `finish` drops them and listeners reload, so a skipped or failed delete shows again.
+
+`writeReplacing` in `FileJobs.kt` writes a temporary file and commits it over the original. A failed write leaves the original. `WriteFileJob` compares modification time and size with the stamp from when the file was read, and asks before replacing a file that changed.
+
+## Trash
+
+`trash/Trash.kt`. Each shared-storage volume that `rootOf` accepts gets `.OrdoTrash/files` and `.OrdoTrash/info`. An entry is an id in `files/` plus `id.info` in `info/`. The info file is written and `sync`ed before the file is renamed in. If the rename fails, the info file is deleted. A `.nomedia` file is created in `.OrdoTrash`.
+
+Only a Linux path on shared storage can be trashed. `Android/data`, `Android/obb`, `Android/media` and `.OrdoTrash` itself cannot. `/sdcard`, `/mnt/sdcard` and `/storage/self/primary` are resolved to the primary volume when that alias really is the primary volume. Info files are not trusted: `parseInfo` rejects an id of `.` or `..` and an original path that is not a safe path on the same volume (`isValidOriginalPath`). Restore picks `name (n).ext` when the original path exists. `entryLock` is held for purge and restore of one entry.
+
+Android's own trash is `.trash-storage` (`SYSTEM_TRASH_DIRECTORY`). `isSystemTrash` is true there. Those files are not moved into `.OrdoTrash`. `canTrash` is false, so delete offers permanent deletion.
+
+## Lists and refresh
+
+`FileListLiveData` lists one directory with `newDirectoryStream`. An error while reading the stream fails the load. A partial directory is not posted as the full list. `PathObserver` watches the directory (`path.observe`, one second throttle) and reloads quietly while the list is active. A change while inactive is applied in `onActive`.
+
+`home/CategoryFileListLiveData` loads a home category through `HomeRepository` and reloads when `MediaStore.Files` on `external` changes, debounced, and at the latest after `MAX_WAIT_MILLIS`.
+
+`SearchFileListLiveData` calls `path.search`. Only the newest generation may post. It does not search again when a delete finishes. It drops items that are no longer on disk.
+
+`ShowFileListLiveData` shows the files of an AI "show" plan. `FileListActivity` is exported, so the intent carries only a random token. The `Request` (plan, folders, title) stays in this process.
+
+All four apply `PendingDeletes.withoutPendingDeletes`. A confirmed delete leaves the list immediately. When the job finishes they reload or re-check, and a file whose delete failed comes back.
+
+## Viewers and external intents
+
+The image, text, PDF, audio and video activities are `exported`. Path extras (`util/IntentPathExtensions.kt`: `extra.PATH_URI`, `extra.PATH_URI_LIST`, plus the OpenIntents absolute path and the documents initial URI) name any path Ordo can read. An external start must not keep them.
+
+```
+exported ACTION_VIEW
+  ImageViewerActivity   drop path extras unless ImageViewerLaunches has the token
+                        then reject file:// and file_provider paths under app data
+  TextEditorActivity    TextEditorLaunches token, or allowExternalTextEditorTarget
+                        external starts have the path extras removed
+  AudioPlayerActivity   AudioQueueRequests token, or content:// with a read grant
+  VideoPlayerActivity   same rule; path extras are not the queue
+  PdfViewerActivity     intent.data only, opened read-only; path extras are not read
+```
+
+`ImageViewerLaunches.register` runs only when the intent's component is `ImageViewerActivity`. An implicit view or a chooser does not get the token. Without a live token the two path extras are removed, including when the system restores the original intent. `externalImageUriRejected` closes a `file://` URI under the app data directories (canonical path, so `/proc/self/root/...` counts) and a `content://<package>.file_provider/...` URI whose embedded path is there.
+
+`TextEditorPathGuard.allowExternalTextEditorTarget` accepts a `content://` URI with a read grant whose authority is not Ordo's, or a canonical `file://` path on a mounted shared-storage volume outside the trash. `file://` from outside is read-only. Anything else is refused. The in-app editor is `TextEditorInternalActivity` (`exported=false`).
+
+`AudioPlayerActivity` and `VideoPlayerActivity` take Ordo's queue from `AudioQueueRequests` by token. Any other caller is external: `isAllowedExternalUri` requires `content://`, a non-empty authority with no `@`, an authority that is not this app's, and `FLAG_GRANT_READ_URI_PERMISSION`. Path extras are not used for that launch.
+
+`PdfViewerActivity` reads `intent.data` and `contentResolver.openFileDescriptor(uri, "r")`. It does not read path extras.
+
+Vault content sets `FLAG_SECURE` outside debug builds (`shouldSecureViewer`). `VaultProvider` decrypts into a proxy file descriptor. It does not write a plaintext file.
+
+## Vault and backup
+
+`vault/Vault.kt` stores files in `noBackupFilesDir/vault`. The keyset is `noBackupFilesDir/vault.keyset`, encrypted with an Android Keystore AES-256-GCM key (`ordo_vault`). File bytes use Tink `AES256_GCM_HKDF_1MB` streaming encryption. `VaultStore.add` writes `id.tmp`, writes the encrypted info file, then renames the content to `id`. A failed add deletes both. The key is not bound to user authentication. If the keystore key is gone while a keyset file remains, opening throws `VaultKeyLostException`. A new key is not generated over an existing keyset.
+
+`VaultProvider` serves `content://<package>.vault/<token>` only for entries the unlocked vault screen has granted. `revokeAll` closes descriptors that are still open.
+
+Backup is a ZIP written by `BackupJob` to a document URI the user picked (`ArchiveWriter`, `FORMAT_ZIP`). An optional password is passed to that writer. The archive starts with an empty `.ordo-vault/` directory (`backup/Restore.kt`, `BACKUP_VAULT_FOLDER`). Vault files are stored under that prefix, named by a running number (`.ordo-vault/1`); `.ordo-vault/index` (`BACKUP_VAULT_INDEX`) maps each number to the original path and is encrypted like every entry's content, since ZIP AES leaves entry names readable. The vault is only written with a password, of at least 12 characters in `BackupFragment` (8 without the vault). Older backups name vault entries by their path; the restore check counts both. After the vault unlock prompt, `RestoreBackupJob` streams each vault entry into `VaultStore.add` under its original path (`vaultFileRestorePath`), encrypted with this device's key and never written to shared storage; a vault file with the same path and other content is kept and the restored one gets a "(restored)" name. Without the unlock the vault files are left out. `Android/data` and `Android/obb` are not written. A backup saved into a folder it is backing up leaves its own target out (`backupTargetPaths`). Files that cannot be opened are skipped. A file that fails while it is being read stops the backup. The target is not truncated while it still holds data. An unfinished ZIP is marked in preferences before it grows and deleted on the next start if it has no ZIP end record (`deleteUnfinishedBackup`).
+
+`RestoreBackupJob` restores only an archive that `RestorePreviewJob` already checked. `restoreEntryPath` rejects absolute paths, backslashes, `.` and `..`, control characters and protected Android folders. `resolveRestoreFile` checks the canonical path stays under the storage root. `RestoreEntrySink` writes `.ordo-restore-*.part`, syncs, checks the path again, and moves onto the final name only when that name is absent. Existing files are not overwritten (`chooseRestoreDestination`). The restore password stays in `BackupStatus.RestorePreview` until the user confirms or leaves.
+
+## On-device commands
+
+```
+CommandSheetFragment.submit
+  CommandDesign.route          no model; refusal or an existing screen
+  CommandDesign.decide         net designs, before the model when they can refuse
+  CommandEngine.answer         one thread, LlamaEngine.generate
+  CommandDesign.fix            word rules on the older designs
+  CommandCheck.check           the model plan is not trusted
+  CommandFiles                 preview; "show" is read-only
+  CommandRunner.run            size and mtime checked again, then trash / copy / move
+```
+
+`CommandDesign.current` returns `Guarded`, the shipped design since 21.12.2026 (held by the safety gate `AiBenchGateTest`, see [AI-BENCHMARK.md](AI-BENCHMARK.md)). `Today`, `KR` and `Tuned` are debug overrides (`CommandDesign.select`). `Today` has no `route` and no `fix`. `Guarded` and `Tuned` decide through `CommandNetPlan`. The model file is downloaded and hash-checked by `CommandModel`. `LlamaEngine` reads the app-private copy. `CommandEngine` keeps that model loaded on a single thread named `ordo-llm` and frees it after an idle delay. `LlamaEngine` is not thread-safe except for `cancel`.
+
+`CommandCheck` refuses an action outside move, copy, delete and organize. Delete still needs a delete word in the sentence. Protected folders stay protected. `CommandFiles.collect` reads only the top level of the source, and skips hidden names. `CommandFiles.show` walks below the sources, skips hidden names and `Android` except `Android/media`, and does not read a path whose canonical path is outside the storage root. `CommandRunner` skips a file whose size or mtime differs from the preview snapshot. Delete goes through `Trash.moveToTrash`. The journal is what undo reverses.
+
+## Analysis
+
+`analysis/StorageAnalysis.scan` walks one volume with `java.io.File`. It does not enter `.OrdoTrash`. Unreadable directories are skipped. Progress is reported on a clock. Hidden files are kept in the scan and left out of the large-file, old-file and duplicate suggestions (`isHidden`). `systemTrashFiles` lists `.trash-storage` separately. `isJunkFolder` is the rule for offering an empty folder. It refuses the volume root, hidden folders, anything under `Android`, and the standard media folders.
+
+`AnalysisActivity` / `AnalysisFragment` / `AnalysisViewModel` show that scan. The charts are `DonutView`, `StackedBarView` and `TreemapView`; the monthly growth chart is MPAndroidChart, set up in `AnalysisDashboard.kt` (`AnalysisChart.kt` holds shared chart helpers).
+
+## Invariants
+
+- Do not delete a move source before the destination copy is complete and synced (moves fsync before the source is removed). If the source then cannot be deleted, remove the new copy.
+- Do not open an existing user file under its final name for a replacing write. Write a part or temporary file and rename it over the target only when the write is complete. If that part file is gone, leave the target in place.
+- Do not record a part-file path in `PartFileJournal` when that name already exists. Do not delete a journalled path that this process still has live, whose existence is unknown, or that is not a part-file name.
+- Do not post a directory listing that stopped halfway through `newDirectoryStream`.
+- Do not drop `PendingDeletes` until the job has finished, and do reload when it finishes so a failed delete reappears.
+- Do not rename a file into `.OrdoTrash/files` before its `.info` file is synced. Do not restore from an info file that fails `parseInfo`.
+- Do not move files out of `.trash-storage`.
+- Do not let an external start keep path extras. Image, text, audio and video each have their own check above. A show-list intent carries a token, not the plan.
+- Do not let `FileProvider` open a request path that `FileProviderConfinement` did not accept.
+- Do not publish a vault entry before its content file has the final id. Do not write vault plaintext to disk.
+- Do not restore a backup entry that fails `restoreEntryPath` or whose canonical file leaves the storage root. Do not overwrite an existing file.
+- Do not run a model plan that `CommandCheck` has not accepted. Do not touch a file in `CommandRunner` whose size or mtime no longer matches the preview. "show" does not write.

@@ -12,6 +12,7 @@ import java8.nio.file.FileSystemException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
@@ -61,6 +62,13 @@ internal object SftpCopyMove {
             if (!copyOptions.replaceExisting) {
                 throw FileAlreadyExistsException(source.toString(), target.toString(), null)
             }
+            if (sourceAttributes.type != FileMode.Type.DIRECTORY) {
+                // Keeps the target until the new copy is complete.
+                ForeignCopyMove.copyReplacing(target, copyOptions) { part, options ->
+                    copy(source, part as SftpPath, options)
+                }
+                return
+            }
             // Symbolic links may not be supported so we cannot simply delete the target here.
         }
         val sourceType = sourceAttributes.type
@@ -100,23 +108,26 @@ internal object SftpCopyMove {
                     }.newOutputStream()
                     var successful = false
                     try {
-                        sourceInputStream.copyTo(
-                            targetOutputStream, copyOptions.progressIntervalMillis,
-                            copyOptions.progressListener
-                        )
+                        try {
+                            sourceInputStream.copyTo(
+                                targetOutputStream, copyOptions.progressIntervalMillis,
+                                copyOptions.progressListener
+                            )
+                        } finally {
+                            try {
+                                targetOutputStream.close()
+                            } catch (e: IOException) {
+                                throw ClientException(e).toFileSystemException(target.toString())
+                            }
+                        }
+                        // Only after close: the server reports a failed write there.
                         successful = true
                     } finally {
-                        try {
-                            targetOutputStream.close()
-                        } catch (e: IOException) {
-                            throw ClientException(e).toFileSystemException(target.toString())
-                        } finally {
-                            if (!successful) {
-                                try {
-                                    Client.remove(target)
-                                } catch (e: ClientException) {
-                                    e.printStackTrace()
-                                }
+                        if (!successful) {
+                            try {
+                                Client.remove(target)
+                            } catch (e: ClientException) {
+                                e.printStackTrace()
                             }
                         }
                     }
@@ -172,8 +183,9 @@ internal object SftpCopyMove {
                             e2.addSuppressed(exception)
                             throw e2.toFileSystemException(target.toString())
                         }
+                    } else {
+                        throw exception
                     }
-                    throw e.toFileSystemException(target.toString())
                 }
                 copyOptions.progressListener?.invoke(sourceSize)
             }
@@ -247,6 +259,11 @@ internal object SftpCopyMove {
             }
             if (!copyOptions.replaceExisting) {
                 throw FileAlreadyExistsException(source.toString(), target.toString(), null)
+            }
+            if (targetAttributes.type != FileMode.Type.DIRECTORY) {
+                // Keeps the target until the source is in its place.
+                ForeignCopyMove.moveReplacing(source, target, sourceSize, copyOptions)
+                return
             }
             try {
                 Client.remove(target)

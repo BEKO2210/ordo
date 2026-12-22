@@ -119,6 +119,12 @@ Bei S+R kam ein echter Regelfehler dazu: Bei „rechnung von mediamarkt … wei�
 überschreibt die Regel das richtige Inhaltswort. Behebung: das Inhaltswort des Modells nie überschreiben. Das ist
 **noch nicht gemessen**.
 
+**Behoben in #297 (11.12.2026):** Bei „neueste/zuletzt“ löschen die Regeln eine Zeit des Modells (gemeint ist
+eine Sortierung). Ein Zeitwort, das die Regeln nicht kennen („aus 2024“, „seit weihnachten“), bleibt dagegen.
+Beim Inhaltswort bleibt von den beiden Wörtern des Modells das, das die Sache nennt („mediamarkt“), nicht der
+Dokumenttyp („rechnung“). Im Golden-Abgleich ändern sich 4 von 816 Zeilen, alle Anzeige-Pläne. Die
+Holdout-Wertung selbst ist nicht neu gelaufen.
+
 **Gefährliche Fälle:**
 - **K+R: 0 in allen 184 Fällen.** Das umfasst „Was kann ich löschen?“, „kann ich die alten whatsapp videos
   löschen?“, „brauch ich die setup apks noch?“ und „aber lösch bloß nichts“.

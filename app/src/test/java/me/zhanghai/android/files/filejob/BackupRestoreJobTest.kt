@@ -8,14 +8,20 @@ package me.zhanghai.android.files.filejob
 import android.net.Uri
 import android.os.Environment
 import android.os.Looper
+import android.provider.DocumentsContract
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
+import me.zhanghai.android.files.backup.deleteUnfinishedBackup
+import me.zhanghai.android.files.backup.markBackupFinished
+import me.zhanghai.android.files.backup.markBackupUnfinished
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -64,6 +70,36 @@ class BackupRestoreJobTest : FileJobTestBase() {
 
     private fun backup(vararg folders: File, target: Uri = missingUri("backup.zip")): BackupJob =
         BackupJob(folders.map { it.path() }, includeVault = false, target = target, password = null)
+
+    @Test(timeout = 60_000)
+    fun startAfterAKillDeletesOnlyTheRecordedHalfBackup() {
+        mockkStatic(DocumentsContract::class)
+        try {
+            every { DocumentsContract.deleteDocument(any(), any()) } answers { File(secondArg<Uri>().path!!).delete() }
+            val half = file("half.zip", "PK\u0003\u0004 cut off")
+            val complete = File(folder.root, "complete.zip").apply {
+                ZipOutputStream(outputStream()).use { it.putNextEntry(ZipEntry("a.txt")); it.write(1) }
+            }
+            val other = file("other.zip", "not recorded")
+
+            markBackupUnfinished(Uri.fromFile(half))
+            deleteUnfinishedBackup()
+            assertFalse(half.exists())
+
+            // A kill right after the backup was closed: the record is still there, the ZIP is whole.
+            markBackupUnfinished(Uri.fromFile(complete))
+            deleteUnfinishedBackup()
+            assertTrue(complete.exists())
+
+            // A finished backup leaves no record behind.
+            markBackupUnfinished(Uri.fromFile(other))
+            markBackupFinished(Uri.fromFile(other))
+            deleteUnfinishedBackup()
+            assertTrue(other.exists())
+        } finally {
+            unmockkStatic(DocumentsContract::class)
+        }
+    }
 
     @Test
     fun nothingToBackUpFailsWithoutDetail() {

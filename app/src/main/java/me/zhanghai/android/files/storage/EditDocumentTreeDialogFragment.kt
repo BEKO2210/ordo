@@ -14,6 +14,7 @@ import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.releasePersistablePermission
 import me.zhanghai.android.files.databinding.EditDocumentTreeDialogBinding
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
@@ -63,6 +64,7 @@ class EditDocumentTreeDialogFragment : AppCompatDialogFragment() {
     }
 
     private fun remove() {
+        args.documentTree.uri.releasePersistablePermission()
         Storages.remove(args.documentTree)
         finish()
     }

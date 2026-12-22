@@ -32,11 +32,14 @@ object VideoBackgroundRules {
 
     /**
      * On leaving the screen: only "Sound only" keeps a playing video going. Closing it, or closing its
-     * picture-in-picture window, always ends it. A Tresor video never outlives its screen.
+     * picture-in-picture window, always ends it; the screen going off while the window shows does not. A Tresor
+     * video never outlives its screen.
      */
     fun keepsPlaying(
-        setting: String, playing: Boolean, wasInPip: Boolean, finishing: Boolean, vault: Boolean = false
-    ): Boolean = !vault && setting == VideoBackgroundPrefs.BACKGROUND_AUDIO && playing && !wasInPip && !finishing
+        setting: String, playing: Boolean, wasInPip: Boolean, inPip: Boolean, finishing: Boolean,
+        vault: Boolean = false
+    ): Boolean = !vault && setting == VideoBackgroundPrefs.BACKGROUND_AUDIO && playing &&
+        !dismissedPip(wasInPip, inPip) && !finishing
 
     /** Home while playing goes to picture-in-picture when the device can and the setting is on. */
     fun entersPip(enabled: Boolean, supported: Boolean, playing: Boolean): Boolean = enabled && supported && playing

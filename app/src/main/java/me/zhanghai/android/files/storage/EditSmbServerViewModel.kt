@@ -27,6 +27,8 @@ class EditSmbServerViewModel : ViewModel() {
             _connectState.value = ActionState.Running(server)
             _connectState.value = try {
                 runInterruptible(Dispatchers.IO) {
+                    // A cached connection would pass the test without the entered credentials.
+                    Storages.disconnect(server)
                     SmbServerAuthenticator.addTransientServer(server)
                     try {
                         val path = server.path

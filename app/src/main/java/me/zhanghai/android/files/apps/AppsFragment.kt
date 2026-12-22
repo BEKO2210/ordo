@@ -76,7 +76,10 @@ class AppsFragment : Fragment() {
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         activity.setTitle(R.string.apps_title)
         activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeSearchOnBack)
-        binding.emptyView.setText(R.string.apps_empty)
+        // The apps list borrows the trash layout: its own line, without the trash pictogram and retention note.
+        binding.emptyTitle.setText(R.string.apps_empty)
+        binding.emptyIcon.isVisible = false
+        binding.emptyDescription.isVisible = false
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
         binding.recyclerView.adapter = adapter
         binding.recyclerView.setOnApplyWindowInsetsListener(

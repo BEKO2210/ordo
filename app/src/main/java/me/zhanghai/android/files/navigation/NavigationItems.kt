@@ -18,10 +18,12 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.apps.AppsActivity
 import me.zhanghai.android.files.backup.BackupActivity
 import me.zhanghai.android.files.about.AboutActivity
 import me.zhanghai.android.files.compat.getDescriptionCompat
+import me.zhanghai.android.files.compat.getIconRes
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.file.JavaFile
@@ -44,14 +46,15 @@ import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultActivity
+import me.zhanghai.android.files.gallery.ImagesLauncherActivity
 import me.zhanghai.android.files.viewer.audio.MusicLauncherActivity
 import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
 
 val navigationItems: List<NavigationItem?>
     get() =
         mutableListOf<NavigationItem?>().apply {
-            addAll(builtInAppItems)
-            add(null)
+            // No divider on top when every built-in app is turned off for the menu.
+            builtInAppItems.takeIf { it.isNotEmpty() }?.let { addAll(it); add(null) }
             addAll(storageItems)
             if (Environment::class.supportsExternalStorageManager()) {
                 // Starting with R, we can get read/write access to non-primary storage volumes with
@@ -75,15 +78,19 @@ val navigationItems: List<NavigationItem?>
             addAll(menuItems)
         }
 
-// Ordo's own apps come first, whether or not their launcher icon is switched on (Settings > Built-in apps).
-// Ordo Bilder joins this list once it has its own screen.
+// Ordo's own apps come first, whether or not their launcher icon is switched on; Settings > Built-in apps >
+// "In the side menu" chooses which of them are listed.
 private val builtInAppItems: List<NavigationItem>
-    get() = listOf(
-        BuiltInAppItem(BuiltInApp.MUSIC, MusicLauncherActivity::class.createIntent()),
-        BuiltInAppItem(BuiltInApp.VIDEO, VideoLauncherActivity::class.createIntent())
-    )
+    get() {
+        val shown = Settings.NAVIGATION_APPS.valueCompat
+        return listOf(
+            BuiltInAppItem(BuiltInApp.MUSIC, MusicLauncherActivity::class.createIntent()),
+            BuiltInAppItem(BuiltInApp.VIDEO, VideoLauncherActivity::class.createIntent()),
+            BuiltInAppItem(BuiltInApp.IMAGES, ImagesLauncherActivity::class.createIntent())
+        ).filter { it.app.name in shown }
+    }
 
-private class BuiltInAppItem(private val app: BuiltInApp, private val intent: Intent) : NavigationItem() {
+private class BuiltInAppItem(val app: BuiltInApp, private val intent: Intent) : NavigationItem() {
     override val id: Long
         get() = app.labelRes.toLong()
 
@@ -102,7 +109,9 @@ private class BuiltInAppItem(private val app: BuiltInApp, private val intent: In
     override fun getTitle(context: Context): String = context.getString(app.labelRes)
 
     // Tells the app apart from the Music and Movies folders further down.
-    override fun getSubtitle(context: Context): String = context.getString(R.string.navigation_app_subtitle)
+    override fun getSubtitle(context: Context): String = context.getString(
+        if (app == BuiltInApp.IMAGES) R.string.navigation_images_subtitle else R.string.navigation_app_subtitle
+    )
 
     override fun onClick(listener: Listener) {
         listener.launchIntent(intent)
@@ -200,7 +209,7 @@ private class StorageVolumeItem(
 
     override val iconRes: Int
         @DrawableRes
-        get() = R.drawable.sd_card_icon_white_24dp
+        get() = storageVolume.getIconRes(application)
 
     override fun getTitle(context: Context): String = storageVolume.getDescriptionCompat(context)
 

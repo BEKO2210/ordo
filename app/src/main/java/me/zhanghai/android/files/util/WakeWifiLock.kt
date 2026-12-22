@@ -7,6 +7,7 @@ package me.zhanghai.android.files.util
 
 import android.net.wifi.WifiManager
 import android.os.PowerManager
+import android.os.StrictMode
 import me.zhanghai.android.files.app.powerManager
 import me.zhanghai.android.files.app.wifiManager
 
@@ -22,12 +23,15 @@ class WakeWifiLock(tag: String) {
             if (field == value) {
                 return
             }
-            if (value) {
-                wakeLock.acquire()
-                wifiLock.acquire()
-            } else {
-                wifiLock.release()
-                wakeLock.release()
+            // One UI's power and wifi services read the disk inside the binder call (A15, 15.12.2026).
+            StrictMode::class.withDiskAccessAllowed {
+                if (value) {
+                    wakeLock.acquire()
+                    wifiLock.acquire()
+                } else {
+                    wifiLock.release()
+                    wakeLock.release()
+                }
             }
             field = value
         }

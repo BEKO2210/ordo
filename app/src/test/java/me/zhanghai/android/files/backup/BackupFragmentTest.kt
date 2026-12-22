@@ -12,6 +12,7 @@ import android.os.Environment
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -234,6 +235,7 @@ class BackupFragmentTest {
         val request = shadowOf(activity).nextStartedActivityForResult!!
         val target = Uri.parse("content://com.example.documents/document/backup.zip")
         shadowOf(activity).receiveResult(request.intent, Activity.RESULT_OK, Intent().setData(target))
+        idleMainUntil { BackupStatusLiveData.value is BackupStatus.Running }
         shadowOf(Looper.getMainLooper()).idle()
         val status = BackupStatusLiveData.value
         assertTrue("$status", status is BackupStatus.Running)
@@ -269,7 +271,7 @@ class BackupFragmentTest {
         shadowOf(activity).receiveResult(
             request.intent, Activity.RESULT_OK, Intent().setData(Uri.parse("content://x/document/1"))
         )
-        shadowOf(Looper.getMainLooper()).idle()
+        idleMainUntil { text(R.id.errorText).isNotEmpty() }
         assertTrue(BackupStatusLiveData.value is BackupStatus.Idle)
         assertEquals(string(R.string.backup_content_empty_error), text(R.id.errorText))
     }
@@ -437,6 +439,22 @@ class BackupFragmentTest {
         assertEquals(source, (BackupStatusLiveData.value as BackupStatus.RestoreChecking).source)
     }
 
+    // The keyboard's Done key checks the password like the button: a floating keyboard covered the button (Tab
+    // S9 Ultra landscape, 15.12.2026).
+    @Test
+    fun passwordDialogChecksOnTheKeyboardsDoneKey() {
+        launch()
+        val source = Uri.parse("content://x/document/enc.zip")
+        post(BackupStatus.RestoreNeedsPassword(source))
+        val dialog = passwordDialog()
+        val edit = dialog.findViewById<EditText>(R.id.passwordEdit)!!
+        edit.setText("secret")
+        edit.onEditorAction(EditorInfo.IME_ACTION_DONE)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(dialog.isShowing)
+        assertEquals(source, (BackupStatusLiveData.value as BackupStatus.RestoreChecking).source)
+    }
+
     @Test
     fun cancellingThePasswordDialogGoesBackToTheForm() {
         launch()
@@ -452,7 +470,7 @@ class BackupFragmentTest {
     }
 
     @Test
-    fun previewNamesTheVaultFilesThatStayOutAndConfirmStartsTheRestore() {
+    fun previewNamesTheVaultFilesThatGoBackAndConfirmStartsTheRestore() {
         launch()
         val source = Uri.parse("content://x/document/b.zip")
         post(BackupStatus.RestorePreview(source, "pw", 3, 4096, 2))
@@ -461,7 +479,7 @@ class BackupFragmentTest {
         val detail = text(R.id.statusDetail)
         assertTrue(detail.contains(string(R.string.restore_conflict_rule)))
         assertTrue(detail.contains(storage.path))
-        assertTrue(detail.contains("2 vault files"))
+        assertTrue(detail.contains("2 vault files. They go back into the vault"))
 
         post(BackupStatus.RestorePreview(source, null, 1, 1, 0))
         assertFalse(text(R.id.statusDetail).contains("vault"))
@@ -472,6 +490,16 @@ class BackupFragmentTest {
         assertEquals(0, running.progress)
         assertEquals(string(R.string.restore_running_title), text(R.id.statusTitle))
         assertEquals(string(R.string.backup_counting), text(R.id.statusMessage))
+    }
+
+    // Without a screen lock the vault cannot be unlocked: nothing asks, and the other files are restored.
+    @Test
+    fun confirmWithVaultFilesButNoScreenLockStartsTheRestoreAtOnce() {
+        launch()
+        post(BackupStatus.RestorePreview(Uri.parse("content://x/document/b.zip"), "pw", 3, 4096, 2))
+        view<Button>(R.id.statusButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(BackupStatusLiveData.value is BackupStatus.RestoreRunning)
     }
 
     @Test
@@ -506,7 +534,10 @@ class BackupFragmentTest {
         val detail = text(R.id.statusDetail)
         assertTrue(detail.contains(string(R.string.restore_done_detail)))
         assertTrue(detail.contains(string(R.string.restore_done_failed_detail)))
-        assertTrue(detail.contains("1 vault file"))
+        assertTrue(detail.contains("1 vault file. It was left out"))
+
+        post(BackupStatus.RestoreDone(5, 0, 0, 0, 2))
+        assertEquals("2 files are back in the vault.", text(R.id.statusDetail))
 
         view<Button>(R.id.statusButton).performClick()
         assertTrue(BackupStatusLiveData.value is BackupStatus.Idle)
@@ -569,9 +600,18 @@ class BackupFragmentTest {
             assertTrue(view<View>(R.id.passwordFields).isVisible())
 
             chooseOtherTarget()
+            // Eleven characters are enough for folders, but not for the vault.
             view<EditText>(R.id.passwordEdit).setText("long enough")
             view<EditText>(R.id.passwordRepeatEdit).setText("long enough")
             view<View>(R.id.startButton).performClick()
+            assertEquals(
+                string(R.string.backup_password_short_vault_error),
+                view<TextInputLayout>(R.id.passwordLayout).error
+            )
+            view<EditText>(R.id.passwordEdit).setText("long enough!")
+            view<EditText>(R.id.passwordRepeatEdit).setText("long enough!")
+            view<View>(R.id.startButton).performClick()
+            assertNull(view<TextInputLayout>(R.id.passwordLayout).error)
             // Without a screen lock nobody could confirm that the vault may leave the device.
             assertEquals(string(R.string.vault_no_screen_lock_title), text(R.id.errorText))
             assertNull(nextStartedActivity())

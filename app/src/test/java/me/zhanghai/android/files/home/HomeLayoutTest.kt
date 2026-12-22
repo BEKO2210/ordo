@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.home
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeLayoutTest {
@@ -19,18 +20,69 @@ class HomeLayoutTest {
         assertEquals(3, homeCategoryColumns(599))
     }
 
-    @Test fun homeCategoryColumns_tabletSteps() {
-        assertEquals(3, homeCategoryColumns(600))
-        assertEquals(3, homeCategoryColumns(839))
-        assertEquals(9, homeCategoryColumns(840))
-        assertEquals(9, homeCategoryColumns(924))
-        assertEquals(9, homeCategoryColumns(1480))
+    @Test fun homeCategoryColumns_phoneTooNarrowForATitleIsTwo() {
+        assertEquals(2, homeCategoryColumns(320))
+        assertEquals(2, homeCategoryColumns(320, 1.3f))
+        assertEquals(3, homeCategoryColumns(360, 1f))
+        assertEquals(2, homeCategoryColumns(360, 1.3f))
+        assertEquals(3, homeCategoryColumns(412, 1.15f))
+        assertEquals(3, homeCategoryColumns(599, 1.3f))
+        // Tablets keep their own rule.
+        assertEquals(homeCategoryColumns(700), homeCategoryColumns(700, 2f))
     }
 
-    @Test fun homeCategoryColumns_nineTilesAlwaysFullRows() {
-        for (width in listOf(360, 600, 839, 840, 1200)) {
-            val columns = homeCategoryColumns(width)
-            assertEquals(0, HOME_CATEGORY_TILE_COUNT % columns)
+    @Test fun homeCategoryColumns_tabletSteps() {
+        assertEquals(3, homeCategoryColumns(600))
+        assertEquals(4, homeCategoryColumns(839))
+        assertEquals(4, homeCategoryColumns(840))
+        assertEquals(5, homeCategoryColumns(924))
+        assertEquals(6, homeCategoryColumns(1480))
+    }
+
+    @Test fun tabletGrids_keepAtLeast148DpForTileContent() {
+        for (width in 600..2000) {
+            for (columns in listOf(homeCategoryColumns(width), homeRecentColumns(width))) {
+                val tileWidth = (width - 2 * 13) / columns - 2 * 8
+                assertTrue("$width dp with $columns columns gives $tileWidth dp", tileWidth >= 148)
+            }
+        }
+    }
+
+    private fun spans(count: Int, columns: Int) = (0 until count).map { homeTileSpanSize(it, count, columns) }
+    private fun strips(count: Int, columns: Int) = (0 until count).filter { homeTileIsStrip(it, count, columns) }
+
+    @Test fun homeTileSpans_fullRowsStaySquare() {
+        assertEquals(6, homeTileSpanCount(3))
+        assertEquals(List(9) { 2 }, spans(9, 3))
+        assertEquals(emptyList<Int>(), strips(9, 3))
+        assertEquals(60, homeTileSpanCount(6))
+        assertEquals(List(12) { 10 }, spans(12, 6))
+        assertEquals(emptyList<Int>(), strips(12, 6))
+        assertEquals(emptyList<Int>(), spans(0, 3))
+    }
+
+    @Test fun homeTileSpans_lastRowSharesTheFullWidthAsStrips() {
+        // Today's phone: 3 x 3 squares, then the trash across the whole width.
+        assertEquals(List(9) { 2 } + 6, spans(10, 3))
+        assertEquals(listOf(9), strips(10, 3))
+        assertEquals(List(6) { 2 } + listOf(3, 3), spans(8, 3))
+        assertEquals(listOf(6, 7), strips(8, 3))
+        assertEquals(List(6) { 2 } + 6, spans(7, 3))
+        assertEquals(listOf(6), strips(7, 3))
+        assertEquals(List(6) { 10 } + List(5) { 12 }, spans(11, 6))
+        assertEquals((6..10).toList(), strips(11, 6))
+        assertEquals(listOf(6), spans(1, 3))
+        assertEquals(listOf(0), strips(1, 3))
+    }
+
+    @Test fun homeTileSpans_everyRowFillsTheSpanCount() {
+        for (columns in 3..6) {
+            for (count in 0..40) {
+                val all = spans(count, columns)
+                val full = count / columns * columns
+                all.take(full).chunked(columns).forEach { assertEquals(homeTileSpanCount(columns), it.sum()) }
+                if (count > full) assertEquals(homeTileSpanCount(columns), all.drop(full).sum())
+            }
         }
     }
 
@@ -40,8 +92,15 @@ class HomeLayoutTest {
     }
 
     @Test fun homeRecentColumns_widerShowsMoreColumns() {
-        assertEquals(6, homeRecentColumns(600))
-        assertEquals(8, homeRecentColumns(840))
+        assertEquals(3, homeRecentColumns(600))
+        assertEquals(4, homeRecentColumns(840))
+        assertEquals(5, homeRecentColumns(924))
+        assertEquals(8, homeRecentColumns(1480))
+    }
+
+    @Test fun homeRecentNames_useTwoLinesOnlyOnTablets() {
+        assertEquals(1, homeRecentNameLines(599))
+        assertEquals(2, homeRecentNameLines(600))
     }
 
     @Test fun homeRecentGridRows_shortLandscapePhoneIsOneRow() {
@@ -64,15 +123,6 @@ class HomeLayoutTest {
         assertEquals(1, homeStorageColumns(800, 5))
         assertEquals(2, homeStorageColumns(840, 2))
         assertEquals(2, homeStorageColumns(1200, 3))
-    }
-
-    @Test
-    fun narrowTilesShowTheSizeAlone() {
-        // Galaxy Tab S9 Ultra: 924 dp in portrait (92 dp tiles), 1480 dp in landscape (153 dp tiles).
-        assertEquals(true, homeCategoryCompact(924))
-        assertEquals(false, homeCategoryCompact(1480))
-        // Phones keep three wide tiles with count and size.
-        assertEquals(false, homeCategoryCompact(411))
     }
 
     @Test

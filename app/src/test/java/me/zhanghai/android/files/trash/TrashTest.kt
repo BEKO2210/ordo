@@ -13,6 +13,13 @@ import org.junit.Test
 
 class TrashTest {
     @Test
+    fun retentionDays_zeroAndInvalidMeanNever() {
+        assertEquals(30, trashRetentionDays("30"))
+        assertNull(trashRetentionDays("0"))
+        assertNull(trashRetentionDays("invalid"))
+    }
+
+    @Test
     fun rootOf_sharedStorage() {
         assertEquals("/storage/emulated/0", Trash.rootOf("/storage/emulated/0/DCIM/a.jpg"))
         assertEquals("/storage/emulated/10", Trash.rootOf("/storage/emulated/10/x"))
@@ -33,6 +40,19 @@ class TrashTest {
         assertNull(Trash.rootOf("/storage/emulated/0/android/DATA/com.example/a"))
         assertNull(Trash.rootOf("/storage/emulated/0/.ordotrash/files/1"))
         assertEquals("/storage/emulated/0", Trash.rootOf("/storage/emulated/0/Android/datax"))
+    }
+
+    @Test
+    fun isSystemTrash_onlyAndroidsTrashAtAVolumeRoot() {
+        assertTrue(Trash.isSystemTrash("/storage/emulated/0/.trash-storage"))
+        assertTrue(Trash.isSystemTrash("/storage/emulated/0/.trash-storage/DCIM/Camera/.trashed-1790000000-a.jpg"))
+        assertTrue(Trash.isSystemTrash("/storage/emulated/10/.trash-storage/Download/.trashed-1790000000-b.pdf"))
+        assertTrue(Trash.isSystemTrash("/storage/1A2B-3C4D/.trash-storage/Pictures/.trashed-1790000000-c.jpg"))
+        assertTrue(Trash.isSystemTrash("/storage/1A2B-3C4D/.Trash-Storage/x"))
+        assertFalse(Trash.isSystemTrash("/storage/emulated/0/.trash-storagex/a"))
+        assertFalse(Trash.isSystemTrash("/storage/emulated/0/DCIM/.trash-storage/a"))
+        assertFalse(Trash.isSystemTrash("/storage/emulated/0/DCIM/a.jpg"))
+        assertFalse(Trash.isSystemTrash("/data/local/tmp/.trash-storage/a"))
     }
 
     @Test

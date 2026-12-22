@@ -10,10 +10,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.Environment
 import androidx.annotation.DrawableRes
+import java.util.concurrent.ConcurrentHashMap
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.compat.getDescriptionCompat
+import me.zhanghai.android.files.compat.getIconRes
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.file.DocumentTreeUri
@@ -44,15 +47,17 @@ data class DocumentTree(
         @SuppressLint("NewApi")
         get() =
             // We are using MANAGE_EXTERNAL_STORAGE to access all storage volumes when supported.
-            if (!Environment::class.supportsExternalStorageManager()
-                && uri.storageVolume.let { it != null && !it.isPrimaryCompat }) {
-                R.drawable.sd_card_icon_white_24dp
-            } else {
-                super.iconRes
-            }
+            uri.storageVolume?.takeIf { !Environment::class.supportsExternalStorageManager() && !it.isPrimaryCompat }
+                ?.getIconRes(application) ?: super.iconRes
 
+    // The breadcrumb, the navigation drawer and the storage list ask for this on the main thread at every bind; the
+    // name comes from another app's DocumentsProvider (IPC, possibly a cold process or the network), so once per tree.
+    // shortcut: a tree's folder renamed in the other app keeps its old name until Ordo restarts; drop the entry on a
+    // rename once providers notify us.
     override fun getDefaultName(context: Context): String =
-        uri.storageVolume?.getDescriptionCompat(context) ?: uri.displayName
+        uri.storageVolume?.getDescriptionCompat(context)
+            // Only a name the provider gave is kept; a failed query is tried again at the next bind.
+            ?: (displayNames[uri] ?: uri.displayName?.also { displayNames[uri] = it })
             ?: uri.value.lastPathSegment ?: uri.value.toString()
 
     override val description: String
@@ -67,4 +72,8 @@ data class DocumentTree(
     override fun createEditIntent(): Intent =
         EditDocumentTreeDialogActivity::class.createIntent()
             .putArgs(EditDocumentTreeDialogFragment.Args(this))
+
+    companion object {
+        private val displayNames = ConcurrentHashMap<DocumentTreeUri, String>()
+    }
 }

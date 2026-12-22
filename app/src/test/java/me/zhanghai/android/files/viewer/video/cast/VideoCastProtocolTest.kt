@@ -13,6 +13,15 @@ import org.junit.Test
 
 class VideoCastProtocolTest {
     @Test
+    fun thePanelPausesWhateverItShowsAsPlaying() {
+        assertTrue(VideoCastSession.showsPause("LOADING"))
+        assertTrue(VideoCastSession.showsPause("BUFFERING"))
+        assertTrue(VideoCastSession.showsPause("PLAYING"))
+        assertFalse(VideoCastSession.showsPause("PAUSED"))
+        assertFalse(VideoCastSession.showsPause(null))
+    }
+
+    @Test
     fun loadCarriesFilmAndSubtitleTracks() {
         val json = JSONObject(VideoCastProtocol.load(
             9, "http://10.0.0.2:4000/a", "video/x-matroska", "Der Film",

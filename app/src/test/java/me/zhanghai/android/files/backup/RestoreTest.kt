@@ -26,6 +26,30 @@ class RestoreTest {
     }
 
     @Test
+    fun vaultIndexLeadsEachNumberedEntryBackToItsPath() {
+        val paths = listOf("DCIM/Camera/photo.jpg", "Docs/Steuer 2026.pdf", "DCIM/Camera/photo.jpg")
+        val index = parseVaultIndex(vaultIndexText(paths))
+
+        assertEquals(paths, (1..3).map { index["$BACKUP_VAULT_FOLDER/$it"] })
+        assertTrue(index.keys.all { restoreEntryPath(it).isVault })
+        assertTrue(restoreEntryPath(BACKUP_VAULT_INDEX).isVault)
+        assertEquals(emptyMap<String, String>(), parseVaultIndex(vaultIndexText(emptyList())))
+    }
+
+    @Test
+    fun vaultFilesNamedFromTheSdcardAliasGoBackToTheirFolder() {
+        val index = parseVaultIndex(vaultIndexText(listOf("sdcard/Download/a.txt", "Download/b.txt")))
+        assertEquals("Download/a.txt", vaultFileRestorePath("$BACKUP_VAULT_FOLDER/1", index))
+        assertEquals("Download/b.txt", vaultFileRestorePath("$BACKUP_VAULT_FOLDER/2", index))
+        assertEquals("Download/c.txt", vaultFileRestorePath("$BACKUP_VAULT_FOLDER/sdcard/Download/c.txt", null))
+    }
+
+    @Test
+    fun vaultFilesOfBackupsBeforeTheIndexAreStillRecognized() {
+        assertTrue(restoreEntryPath("$BACKUP_VAULT_FOLDER/DCIM/photo.jpg").isVault)
+    }
+
+    @Test
     fun recognizesBothVaultFolderNamesFromExistingBackups() {
         assertTrue(restoreEntryPath("Vault/photo.jpg", isLegacyBackup = true).isVault)
         assertTrue(restoreEntryPath("Tresor/photo.jpg", isLegacyBackup = true).isVault)
@@ -52,8 +76,12 @@ class RestoreTest {
     @Test
     fun rejectsAbsoluteAndTraversalPaths() {
         assertRejected("/DCIM/photo.jpg")
+        assertRejected("/evil.txt")
         assertRejected("C:/DCIM/photo.jpg")
+        assertRejected("D:/Windows/evil.txt")
+        assertRejected("../evil.txt")
         assertRejected("DCIM/../Secrets/file.txt")
+        assertRejected("DCIM/../../outside.txt")
         assertRejected("DCIM/./photo.jpg")
         assertRejected("DCIM//photo.jpg")
     }
@@ -165,6 +193,24 @@ class RestoreTest {
                 }
             }
         )
+    }
+
+    @Test
+    fun vaultFilePathComesFromTheIndexOrFromTheEntryName() {
+        val index = parseVaultIndex(vaultIndexText(listOf("DCIM/s.jpg")))
+        assertEquals("DCIM/s.jpg", vaultFileRestorePath("$BACKUP_VAULT_FOLDER/1", index))
+        // Backups without index named the entry after the path, in the vault folder of their time.
+        assertEquals("DCIM/s.jpg", vaultFileRestorePath("$BACKUP_VAULT_FOLDER/DCIM/s.jpg", null))
+        assertEquals("Docs/t.pdf", vaultFileRestorePath("Tresor/Docs/t.pdf", null))
+        // Taking a file out of the vault writes to this path, so it is held to the rules of every entry.
+        for (path in listOf("../escape", "/etc/passwd", "Android/data/app/x", "")) {
+            assertThrows(IllegalArgumentException::class.java) {
+                vaultFileRestorePath("$BACKUP_VAULT_FOLDER/1", mapOf("$BACKUP_VAULT_FOLDER/1" to path))
+            }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            vaultFileRestorePath("$BACKUP_VAULT_FOLDER/Android/data/app/x", null)
+        }
     }
 
     private fun assertRejected(name: String) {

@@ -137,7 +137,7 @@ class TreemapView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val total = items.sumOf { it.area.toDouble() }
         val all = width.toDouble() * height
         val out = arrayOfNulls<RectF>(items.size)
-        squarify(items.indices.sortedByDescending { items[it].area }.map { it to items[it].area / total * all },
+        squarify(items.indices.sortedByDescending { items[it].area }.map { it to (if (total > 0) items[it].area / total else 1.0 / items.size) * all },
             RectF(0f, 0f, width.toFloat(), height.toFloat()), out)
         tiles = out.map { it!! }
         labels = tiles.mapIndexed { i, r -> fit(items[i], r.width() - gap - 2 * pad, r.height() - gap - 2 * pad) }

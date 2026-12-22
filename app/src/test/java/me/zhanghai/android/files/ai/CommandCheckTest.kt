@@ -25,7 +25,8 @@ class CommandCheckTest {
     @Before
     fun setUp() {
         root = temp.newFolder("0")
-        listOf("Download", "Music", "DCIM/Camera", "Android/data", ".OrdoTrash", "Projekte/2026/Fertig")
+        listOf("Download", "Download/OrdoKiTest", "Music", "DCIM/Camera", "Android/data", ".OrdoTrash",
+            "Projekte/2026/Fertig")
             .forEach { File(root, it).mkdirs() }
     }
 
@@ -108,6 +109,42 @@ class CommandCheckTest {
         assertEquals(File(root, "Projekte/2026/Fertig"), CommandCheck.resolve("Ordner fertig", null, root))
         assertNull(CommandCheck.resolve("OrdoTrash", null, root))
         assertNull(CommandCheck.resolve("/etc", null, root))
+    }
+
+    @Test
+    fun sourcePaths_resolveRelativeToSharedStorageCaseInsensitively() {
+        val expected = File(root, "Download/OrdoKiTest").canonicalFile
+        for (path in listOf(
+            "Download/OrdoKiTest",
+            "/Download/OrdoKiTest",
+            "download/ordokitest",
+            "Interner Speicher/Download/OrdoKiTest",
+            "sdcard/Download/OrdoKiTest"
+        )) {
+            val outcome = check("Lösche alle .tmp-Dateien in $path", CommandPlan("delete", path))
+            assertTrue("$path should resolve, got $outcome", outcome is Outcome.Ready)
+            assertEquals(expected, (outcome as Outcome.Ready).source.canonicalFile)
+        }
+    }
+
+    @Test
+    fun sourcePathTraversal_cannotResolveOutsideStorage() {
+        assertNull(CommandCheck.resolve("../", null, root))
+        assertNull(CommandCheck.resolve("Download/../../outside", null, root))
+    }
+
+    @Test
+    fun missingNestedPath_asksAndOffersChildrenOfItsExistingParent() {
+        File(root, "Download/OtherFolder").mkdirs()
+        val outcome = check(
+            "Lösche alle .tmp-Dateien in Download/OrdoKiTest-NichtDa",
+            CommandPlan("delete", "Download/OrdoKiTest-NichtDa", extensions = listOf("tmp"))
+        )
+        assertTrue(outcome is Outcome.AskFolder)
+        assertEquals(
+            listOf(File(root, "Download/OrdoKiTest"), File(root, "Download/OtherFolder")),
+            CommandCheck.askFolders("Download/OrdoKiTest-NichtDa", root)
+        )
     }
 
     @Test

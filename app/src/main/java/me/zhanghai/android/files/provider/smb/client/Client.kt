@@ -76,6 +76,9 @@ object Client {
 
     private val sessions = mutableMapOf<Authority, Session>()
 
+    // The server this thread last used, for dropping its session once the server expires it.
+    private val currentAuthority = ThreadLocal<Authority>()
+
     private val directoryFileInformationCache =
         Collections.synchronizedMap(WeakHashMap<Path, FileInformation>())
 
@@ -610,6 +613,7 @@ object Client {
 
     @Throws(ClientException::class)
     private fun getSession(authority: Authority): Session {
+        currentAuthority.set(authority)
         synchronized(sessions) {
             var session = sessions[authority]
             if (session != null) {
@@ -646,6 +650,19 @@ object Client {
             sessions[authority] = session
             return session
         }
+    }
+
+    /** Closes the session with [authority], e.g. after its server was edited or removed. */
+    fun disconnect(authority: Authority) {
+        synchronized(sessions) { sessions.remove(authority) }?.closeSafe()
+    }
+
+    /**
+     * smbj 0.11 does not sign in again when the server expires a session, so every later request would
+     * fail until the app restarts: the session is dropped, and the next request opens a new one.
+     */
+    internal fun onSessionExpired() {
+        currentAuthority.get()?.let { disconnect(it) }
     }
 
     @Throws(ClientException::class)

@@ -105,3 +105,15 @@ fun <T> Stateful<List<T>>.withoutPendingDeletes(path: (T) -> Path): Stateful<Lis
         else -> Success(kept)
     }
 }
+
+/** The same state with only the items [keep] accepts; the same object if it keeps all of them. */
+fun <T> Stateful<List<T>>.filterList(keep: (T) -> Boolean): Stateful<List<T>> {
+    val list = value ?: return this
+    val kept = list.filter(keep)
+    return when {
+        kept.size == list.size -> this
+        this is Loading -> Loading(kept)
+        this is Failure -> Failure(kept, throwable)
+        else -> Success(kept)
+    }
+}

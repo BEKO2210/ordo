@@ -13,6 +13,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
@@ -79,7 +80,20 @@ abstract class SetPrincipalDialogFragment : AppCompatDialogFragment() {
         selectionLiveData: SelectionLiveData<Int>
     ): PrincipalListAdapter
 
+    override fun onStart() {
+        super.onStart()
+
+        updateOkButton(viewModel.filteredPrincipalListLiveData.value)
+    }
+
+    // OK does nothing before the principal list is loaded, so keep it disabled until then.
+    private fun updateOkButton(stateful: Stateful<*>?) {
+        (dialog as AlertDialog?)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled =
+            stateful is Success
+    }
+
     private fun onFilteredPrincipalListChanged(stateful: Stateful<List<PrincipalItem>>) {
+        updateOkButton(stateful)
         when (stateful) {
             is Loading -> {
                 binding.progress.fadeInUnsafe()

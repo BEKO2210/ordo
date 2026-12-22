@@ -469,4 +469,23 @@ val Path.fileProviderUri: Uri
             .authority(BuildConfig.FILE_PROVIDIER_AUTHORITY)
             .path(uriPath)
             .build()
+            .also(HandedOutUris::add)
     }
+
+/**
+ * The file provider URIs Ordo built in this process. Save as takes an own URI only from here: when the receiving app
+ * owns the provider, the system skips the sender's grant check, so any app could name one.
+ */
+internal object HandedOutUris {
+    private val uris = object : LinkedHashMap<String, Unit>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Unit>?) = size > 512
+    }
+
+    @Synchronized
+    fun add(uri: Uri) {
+        uris[uri.toString()] = Unit
+    }
+
+    @Synchronized
+    operator fun contains(uri: String?): Boolean = uri != null && uri in uris
+}

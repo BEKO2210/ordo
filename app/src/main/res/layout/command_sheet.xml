@@ -453,6 +453,16 @@
                 android:textAppearance="?textAppearanceCaption"
                 android:textColor="?android:textColorSecondary" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/showAllFilesButton"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hyphenationFrequency="none"
+                android:minHeight="48dp"
+                android:textAllCaps="false"
+                android:textColor="@color/ai_accent" />
+
             <TextView
                 android:id="@+id/noteText"
                 android:layout_width="match_parent"

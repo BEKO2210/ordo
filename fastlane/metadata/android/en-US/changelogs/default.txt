@@ -1,11 +1,7 @@
-Ordo 1.0.6:
-• Fixed a crash when opening the side menu
-• Fixed three more rare crashes and a crash in the selection menu
-• Faster start, backup page no longer stutters while a drive connects
-• Music: the list fades evenly above the mini player
-• Video details no longer show a 1904 date
-• Dark mode: menus and refresh indicator fit the theme
-
-So far:
-1.0.5: folder merge, batch rename, PDF fixes.
-1.0.4: audiobooks remember their place, small video window.
+Ordo 1.2.0 – safer AI commands:
+• The AI checks every plan against your real folders: time ranges, subfolders and exceptions are understood correctly
+• Questions never change anything, unclear commands ask back
+• New: find and show files, e.g. “Show me videos over 1 GB”
+• Faster AI answers on the device
+• USB drive and SD card are named in your app language, the USB drive has its own icon
+• Stability fixes

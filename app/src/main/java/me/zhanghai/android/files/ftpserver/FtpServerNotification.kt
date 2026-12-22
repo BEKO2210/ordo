@@ -38,9 +38,12 @@ val ftpServerServiceNotificationTemplate =
 class FtpServerNotification(private val service: Service) {
     private val receiver = FtpServerUrl.createChangeReceiver(service) { doStartForeground() }
 
+    private var isStarted = false
+
     fun startForeground() {
         doStartForeground()
         receiver.register()
+        isStarted = true
     }
 
     private fun doStartForeground() {
@@ -66,8 +69,13 @@ class FtpServerNotification(private val service: Service) {
         service.startForeground(NotificationIds.FTP_SERVER, notification)
     }
 
+    /** Safe to call twice: every way the service ends calls it. */
     fun stopForeground() {
-        receiver.unregister()
+        if (isStarted) {
+            isStarted = false
+            receiver.unregister()
+        }
         service.stopForegroundCompat(ServiceCompat.STOP_FOREGROUND_REMOVE)
+        NotificationManagerCompat.from(service).cancel(NotificationIds.FTP_SERVER)
     }
 }

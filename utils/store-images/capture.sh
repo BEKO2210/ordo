@@ -2,12 +2,13 @@
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # Raw screenshots for the Play listing: capture.sh <serial> <en|de> <phone|tablet|seven> <out dir>
 # Uses the e2e helpers, so a picture is only taken while Ordo is in front and unlocked, and media stays at volume 0.
-# Run demo_media.py first and push its Music/OrdoDemo, Movies/OrdoDemo and Documents/OrdoDemo to the device: only
-# demo files are opened. The home screen and the storage analysis show the device's own numbers and folder names.
+# Run demo_media.py first and push its Music/OrdoDemo, Movies/OrdoDemo, Documents/OrdoDemo and Pictures/OrdoDemo to
+# the device: only demo files are opened. PKG=com.beko2210.ordo.dev takes the shots in the debug build (e2e/lib.sh).
+# The home screen and the storage analysis show the device's own numbers and folder names.
 # phone: the window is set to 1080x2280 at 420 dpi (411 dp wide), so a tablet renders Ordo's real phone layout;
 # seven: 600 dp wide like a 7-inch tablet; tablet: the device as it is. Size, density, rotation, night mode and the
 # app language are put back at the end.
-# PARTS (default "home files vault ai music video storage") picks what to capture. LIBRARY=0 skips the music library, for a device that
+# PARTS (default "home files vault ai music video pictures editor storage") picks what to capture. LIBRARY=0 skips the music library, for a device that
 # also holds its owner's music: the player then opens from the demo folder.
 . "$(dirname "$0")/../../e2e/lib.sh" "$1"
 LANG_=$2; MODE=$3; OUT=$4; mkdir -p "$OUT"
@@ -35,7 +36,7 @@ BASE=$([ "$MODE" = tablet ] && echo 1 || echo 0)
 rotate $BASE; wake
 a shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
 
-PARTS=${PARTS:-home files vault ai music video storage}
+PARTS=${PARTS:-home files vault ai music video pictures editor storage}
 part() { [[ " $PARTS " == *" $1 "* ]]; }
 folder() {
     a shell am start -W -a android.intent.action.VIEW -d "file:///storage/emulated/0/${1// /%20}" -t inode/directory \
@@ -110,6 +111,36 @@ a shell "rm -r /sdcard/$FILMS" # only the copies made above
 rotate $BASE
 fi
 
+
+# Ordo Bilder: the demo album in the gallery, opened from Ordo Bilder's own entry, and the editor on its edited photo
+# (demo_media.py saved the edit beside it). The albums tab shows the device's own folders, so only the album is taken.
+PICS=/storage/emulated/0/Pictures/OrdoDemo
+if part pictures; then
+    # Three days in the timeline: the files' times decide (IMG_31* today, IMG_30* yesterday, IMG_29* five days ago).
+    for g in "31 0" "30 1" "29 5"; do
+        read -r n days <<<"$g"; a shell "touch -t $(date -d "$days days ago" +%Y%m%d0900) $PICS/IMG_$n*.jpg"
+    done
+    a shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 4
+    a shell am force-stop "$PKG"
+    # The gallery activity is not exported (#411): only Ordo Bilder's launcher alias (one per icon colour) starts it,
+    # and only while Ordo Bilder is switched on in Settings > Built-in apps.
+    IMAGES=$(a shell "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $PKG" \
+        | tr -d '\r' | grep -o "[^ ]*launcher\.Images[A-Za-z]*" | head -1)
+    [ -n "$IMAGES" ] || echo "Ordo Bilder is off: switch it on in Settings > Built-in apps"
+    a shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$IMAGES" >/dev/null; sleep 3; guard
+    ui tap "Alben|Albums" >/dev/null; sleep 2; scroll_to OrdoDemo 6 >/dev/null
+    ui tap OrdoDemo >/dev/null || echo "not found: OrdoDemo"; sleep 3; shot pictures
+fi
+if part editor; then
+    a shell am force-stop "$PKG" # IMG_3103.jpg is EDITED in demo_media.py
+    a shell am start -W -a android.intent.action.VIEW -d "file://$PICS/IMG_3103.jpg" -t image/jpeg \
+        -n "$PKG/me.zhanghai.android.files.viewer.image.ImageViewerActivity" >/dev/null
+    wait_on viewer.image.ImageViewerActivity 8; guard
+    ui wait "Bearbeiten|Edit" 8 >/dev/null; ui tap "Bearbeiten|Edit" >/dev/null
+    wait_on editor.image.ImageEditorActivity 8 || echo "not open: editor"; sleep 3 # Light is the first tool
+    ui tap "Schatten|Shadows" >/dev/null || echo "not found: Shadows"; sleep 1.5; shot editor
+    a shell am force-stop "$PKG"
+fi
 
 # Files: the home screen and its side menu, a trip folder with photos, the vault, the storage analysis.
 DE=$([ "$LANG_" = de ] && echo 1 || echo 0)

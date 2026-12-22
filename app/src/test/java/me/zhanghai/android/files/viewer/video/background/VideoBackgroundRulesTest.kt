@@ -14,15 +14,21 @@ import org.junit.Test
 class VideoBackgroundRulesTest {
     @Test
     fun onlySoundOnlyKeepsAPlayingVideoGoing() {
-        assertTrue(VideoBackgroundRules.keepsPlaying("audio", playing = true, wasInPip = false, finishing = false))
-        assertFalse(VideoBackgroundRules.keepsPlaying("off", playing = true, wasInPip = false, finishing = false))
-        assertFalse(VideoBackgroundRules.keepsPlaying("audio", playing = false, wasInPip = false, finishing = false))
+        assertTrue(VideoBackgroundRules.keepsPlaying("audio", playing = true, wasInPip = false, inPip = false, finishing = false))
+        assertFalse(VideoBackgroundRules.keepsPlaying("off", playing = true, wasInPip = false, inPip = false, finishing = false))
+        assertFalse(VideoBackgroundRules.keepsPlaying("audio", playing = false, wasInPip = false, inPip = false, finishing = false))
         // Closing the picture-in-picture window or the player pauses, whatever the setting.
-        assertFalse(VideoBackgroundRules.keepsPlaying("audio", playing = true, wasInPip = true, finishing = false))
-        assertFalse(VideoBackgroundRules.keepsPlaying("audio", playing = true, wasInPip = false, finishing = true))
+        assertFalse(
+            VideoBackgroundRules.keepsPlaying("audio", playing = true, wasInPip = true, inPip = false, finishing = false)
+        )
+        // The screen going off while the picture-in-picture window shows: "Sound only" keeps the sound.
+        assertTrue(
+            VideoBackgroundRules.keepsPlaying("audio", playing = true, wasInPip = true, inPip = true, finishing = false)
+        )
+        assertFalse(VideoBackgroundRules.keepsPlaying("audio", playing = true, wasInPip = false, inPip = false, finishing = true))
         // A Tresor video never keeps playing without its screen.
         assertFalse(
-            VideoBackgroundRules.keepsPlaying("audio", playing = true, wasInPip = false, finishing = false, vault = true)
+            VideoBackgroundRules.keepsPlaying("audio", playing = true, wasInPip = false, inPip = false, finishing = false, vault = true)
         )
     }
 

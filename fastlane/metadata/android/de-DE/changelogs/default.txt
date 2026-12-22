@@ -1,10 +1,7 @@
-Ordo 1.0.6:
-• Absturz beim Öffnen des Seitenmenüs behoben
-• Drei weitere seltene Abstürze und einer im Auswahlmenü behoben
-• Schnellerer Start, die Sicherungsseite ruckelt nicht mehr, während ein Laufwerk verbunden wird
-• Musik: Die Liste blendet über dem Mini-Player sauber aus
-• Videodetails zeigen kein Datum 1904 mehr
-• Dunkles Design: Menüs und Aktualisieren-Anzeige passen zum Design
-
-Bisher:
-1.0.5: Ordner zusammenführen, Mehrere umbenennen, PDF-Korrekturen.
+Ordo 1.2.0 – sicherere KI-Befehle:
+• Die KI prüft jeden Plan gegen deine echten Ordner: Zeitangaben, Unterordner und Ausnahmen werden richtig verstanden
+• Fragen ändern nie etwas, unklare Befehle fragen nach
+• Neu: Dateien finden und anzeigen lassen, z. B. „Zeig mir Videos über 1 GB“
+• Schnellere Antworten der KI auf dem Gerät
+• USB-Stick und SD-Karte heißen in deiner App-Sprache, der USB-Stick hat ein eigenes Symbol
+• Stabilitätskorrekturen

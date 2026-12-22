@@ -44,6 +44,12 @@ object Settings {
             R.string.pref_key_show_home_on_start, R.bool.pref_default_value_show_home_on_start
         )
 
+    // Whether Ordo asks on the next start to email a crash report (crash/CrashReports.kt).
+    val OFFER_CRASH_REPORTS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_offer_crash_reports, R.bool.pref_default_value_offer_crash_reports
+        )
+
     val FILE_LIST_PERSISTENT_DRAWER_OPEN: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
             R.string.pref_key_file_list_persistent_drawer_open,
@@ -60,6 +66,14 @@ object Settings {
         StringSettingLiveData(
             R.string.pref_key_home_recent_view, R.string.pref_default_value_home_recent_view
         )
+
+    // Home tiles the user hid (HomeTiles.KEYS), so new tiles show up by themselves (#315).
+    val HOME_HIDDEN_TILES: SettingLiveData<Set<String>> =
+        StringSetSettingLiveData(R.string.pref_key_home_hidden_tiles, R.array.pref_default_value_empty_set)
+
+    // Built-in apps (BuiltInApp names) listed at the top of the side menu.
+    val NAVIGATION_APPS: SettingLiveData<Set<String>> =
+        StringSetSettingLiveData(R.string.pref_key_navigation_apps, R.array.pref_default_value_navigation_apps)
 
     val HOME_SHOW_QUICK_ACCESS: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
@@ -311,6 +325,14 @@ object Settings {
             R.string.pref_default_value_audio_player_sound_settings
         )
 
+    /** Last choices in the picture export dialog, shared by editor and batch export. */
+    val IMAGE_EXPORT_FORMAT: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_image_export_format, R.string.pref_default_value_image_export_format)
+    val IMAGE_EXPORT_SIZE: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_image_export_size, R.string.pref_default_value_image_export_size)
+    val IMAGE_EXPORT_STRIP_METADATA: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_image_export_strip_metadata, R.bool.pref_default_value_true)
+
     /** top or bottom: where the home screen's search bar sits. */
     val HOME_HEADER_POSITION: SettingLiveData<String> =
         StringSettingLiveData(
@@ -318,10 +340,6 @@ object Settings {
         )
 
     /** turbo, balanced or eco: threads and how long the AI model stays loaded. */
-    /** The new command understanding (CommandDesign.Guarded) as an opt-in preview; off by default. */
-    val AI_PREVIEW: SettingLiveData<Boolean> =
-        BooleanSettingLiveData(R.string.pref_key_ai_preview, R.bool.pref_default_value_ai_preview)
-
     val AI_SPEED: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_ai_speed, R.string.pref_default_value_ai_speed)
 

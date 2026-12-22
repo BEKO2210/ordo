@@ -3,6 +3,10 @@ name: Audio player + tag editor (cancel), video player + its More sheet and file
 ---
 - runFlow: sub/open-e2e.yaml
 # The audio fixture is a 2 s tone, so playback ends on its own.
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-audio.mp3"
 - tapOn:
     id: "nameText"
     text: "e2e-audio.mp3"
@@ -24,9 +28,17 @@ name: Audio player + tag editor (cancel), video player + its More sheet and file
     optional: true
 - takeScreenshot: flow12-after-tag-editor
 - back
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-video.mp4"
 - assertVisible:
     id: "nameText"
     text: "e2e-video.mp4"
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-video.mp4"
 - tapOn:
     id: "nameText"
     text: "e2e-video.mp4"
@@ -62,6 +74,10 @@ name: Audio player + tag editor (cancel), video player + its More sheet and file
 - takeScreenshot: flow12-video-subtitles
 - back
 - back
+- runFlow:
+    file: sub/show-row.yaml
+    env:
+      ROW: "e2e-video.mp4"
 - assertVisible:
     id: "nameText"
     text: "e2e-video.mp4"

@@ -285,7 +285,14 @@ finish() {
     wait_leak_analysis
     local found rc=0; found=$(debug_findings) || rc=1
     grep '^INFO ' <<<"$found"; found=$(grep -v '^INFO ' <<<"$found")   # short disk reads: logged, not failed
-    if [ "$rc" = 0 ] && [ -z "$found" ]; then pass "no StrictMode violation or leak"; else fail "StrictMode violation or leak"; sed 's/^/    /' <<<"$found"; fi
+    if [ "$rc" = 0 ] && [ -z "$found" ]; then pass "no StrictMode violation or leak"; else
+        fail "StrictMode violation or leak"; sed 's/^/    /' <<<"$found"
+        # The summary names only the first Ordo frame; keep the whole stacks to find the real caller.
+        local dump="${E2E_FAILDUMP:-${TMPDIR:-/tmp}}/$(basename "$0" .sh)-strictmode-$(date +%H%M%S).txt"
+        mkdir -p "$(dirname "$dump")"
+        a logcat -d -v threadtime ${LOG_START:+-T "$LOG_START"} -s StrictMode:D LeakCanary:D > "$dump" 2>&1 &&
+            echo "INFO full StrictMode/LeakCanary log: $dump"
+    fi
     [ "$FAILS" = 0 ] && exit 0
     exit 1
 }
@@ -382,7 +389,7 @@ video_menu() {
         ui has "Weitere Optionen|More options" || { read -r W H < <(screen_size); a shell input tap $((W / 2)) $((H / 2)); sleep 1; }
         ui tap "Weitere Optionen|More options" >/dev/null; sleep 1
         ui wait "$1" 3 >/dev/null && break
-        scroll_to "$1" 3 >/dev/null && break # the "More" sheet scrolls on a phone (cards in one column)
+        scroll_to "$1" 6 >/dev/null && break # the "More" sheet scrolls on a phone (cards in one column)
         video_menu_diag "no-entry-try$try"
         # A menu without the entry: Back only closes an open bottom sheet, never the player behind it.
         ui has "Weitere Optionen|More options" || { ui has design_bottom_sheet && back 1; }
@@ -436,6 +443,14 @@ open_dir() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     guard
+}
+# find_row NAME: the row on screen, scrolled to in either direction (the sort order is whatever the device has).
+find_row() {
+    local i
+    ui has "$1" nameText && return 0
+    scroll_to "$1" 6 >/dev/null && return 0
+    for i in 1 2 3 4 5 6 7 8; do scroll_in down >/dev/null; ui has "$1" nameText && return 0; done
+    return 1
 }
 screen_names() { ui texts | awk -F'|' '$2 == "nameText" { print $1 }'; }
 # list_order: the names of the open folder in the order the user sees them, top to bottom (rows scrolled through).
@@ -509,7 +524,7 @@ rot_save() {
     case $AUTO0 in [01]) ;; *) AUTO0=1 ;; esac
 }
 rotate_other() {
-    local other=1; [ "${ROT0:-0}" = 1 ] && other=0
+    local other=1; case ${ROT0:-0} in 1 | 3) other=0 ;; esac
     a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation "$other"
     rm -f "$DUMP"; sleep 2 # deliberate: the activity is recreated and the dialog is put back
 }
@@ -581,7 +596,16 @@ mv_paste_bar() {
     grep -qiE "^($label)\|action_paste\|" <<<"$t" && grep -qE "^$2 (selected|ausgewählt)\|" <<<"$t"
 }
 # mv_more LABEL: the selection bar's overflow entry (Copy to…, Move to…, Select all).
-mv_more() { ui tap selectionMoreButton >/dev/null; sleep 0.5; ui tap "$1" >/dev/null; sleep 1.5; }
+mv_more() { ui tap selectionMoreButton >/dev/null; sleep 0.5; more_entry "$1"; ui tap "$1" >/dev/null; sleep 1.5; }
+# more_entry LABEL: brings LABEL into view in the open selection More menu. On a landscape phone the menu is taller
+# than the space above the bar; it scrolls and opens at its last entries (A15, 15.12.2026), so the first ones
+# (Folder colour, Compress, Rename) lie above: swipe down first, then up.
+more_entry() {
+    local i
+    ui has "$1" && return 0
+    for i in 1 2 3 4; do scroll_in down || break; ui has "$1" && return 0; done
+    scroll_to "$1" 4
+}
 # mv_row_menu NAME: opens the row menu (the ⋮ button) of the row named NAME. The button has no id of its own per
 # row: it is the menuButton whose vertical span holds the row's name.
 mv_row_menu() {

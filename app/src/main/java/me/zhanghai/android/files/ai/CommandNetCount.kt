@@ -54,7 +54,7 @@ internal class CommandNetCount(
         val sources = CommandCheck.showSources(plan.source, root) ?: return null
         lists.getOrPut("show:" + sources.joinToString("\u0000") { it.path }) { walk(sources) }
     } else {
-        val dir = CommandCheck.resolveAll(plan.source, null, root, paths = true).singleOrNull() ?: return null
+        val dir = CommandCheck.resolveAll(plan.source, null, root).singleOrNull() ?: return null
         lists.getOrPut("dir:" + dir.path) {
             listings++
             (dir.listFiles() ?: emptyArray()).filter { it.isFile && !it.name.startsWith(".") }

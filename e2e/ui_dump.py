@@ -45,3 +45,21 @@ def scrollable_bounds(xml, anchor=None):
         return None
     # NestedScrollView/RecyclerView wins over an outer coordinator; area breaks ties between panes.
     return max(candidates, key=lambda item: (item[0], item[1]))[2]
+
+
+def sideways_scroller_around(xml, x, y):
+    """Bounds of the smallest HorizontalScrollView that holds the point, or None: where a sideways swipe moves a row."""
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return None
+    best = None
+    for node in root.iter("node"):
+        match = BOUNDS.fullmatch(node.attrib.get("bounds", ""))
+        if not match or node.attrib.get("scrollable") != "true" or not node.attrib.get("class", "").endswith("HorizontalScrollView"):
+            continue
+        x1, y1, x2, y2 = map(int, match.groups())
+        area = (x2 - x1) * (y2 - y1)
+        if x1 <= x <= x2 and y1 <= y <= y2 and (best is None or area < best[0]):
+            best = (area, (x1, y1, x2, y2))
+    return best[1] if best else None

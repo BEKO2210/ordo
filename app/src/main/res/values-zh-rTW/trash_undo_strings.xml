@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trash_undo_action">復原</string>
+    <plurals name="trash_undo_message">
+        <item quantity="other">已將 %1$d 個項目移至垃圾桶</item>
+    </plurals>
+</resources>

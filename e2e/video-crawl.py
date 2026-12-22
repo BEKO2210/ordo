@@ -233,9 +233,11 @@ def scroll_inside(nodes, step):
 
 
 def crawl(name, setup):
+    t0 = time.time()
     setup()
     if not check_state(f"open {name}"):
         return
+    say("INFO", f"{name}: opened after {time.time() - t0:.0f} s")
     home = dump()
     home_sig = signature(home)
     seen = set()
@@ -270,6 +272,14 @@ def crawl(name, setup):
                 if now and now["checked"] != was_checked:
                     tap(now)  # back as it was
                     check_state(f"{what} (restored)")
+            # Repeat cycles three saved modes: two more presses put it back. Left at "Repeat this video", later suites
+            # never saw the end screen and a delete in the player went to the first video (farm 1.1.1).
+            if ok and n["id"] == "repeat":
+                for _ in range(2):
+                    now = next((m for m in dump() if m["id"] == "repeat"), None)
+                    if now:
+                        tap(now)
+                check_state(f"{what} (restored)")
             if not ok or signature(dump()) != home_sig:
                 for _ in range(3):
                     if front().startswith(PKG + "/") and signature(dump()) == home_sig:
@@ -284,6 +294,7 @@ def crawl(name, setup):
         if not scroll_inside(dump(), name):
             break
     say("PASS" if fails == 0 else "INFO", f"{name}: {pressed} controls pressed")
+    say("INFO", f"{name}: crawled in {time.time() - t0:.0f} s")
 
 
 def rotate_with(name, setup):

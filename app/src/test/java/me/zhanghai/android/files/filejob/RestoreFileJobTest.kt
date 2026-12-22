@@ -73,9 +73,33 @@ class RestoreFileJobTest : FileJobTestBase() {
         val entry = trashed("a.txt", "trashed")
         file("docs/a.txt", "newer")
 
-        RestoreTrashJob(listOf(entry)).runJobOk()
+        RestoreTrashJob(listOf(entry)).runJob()
+        android.os.Looper.getMainLooper().let { org.robolectric.Shadows.shadowOf(it).idle() }
 
         assertEquals(mapOf("a.txt" to "newer", "a (1).txt" to "trashed"), docs())
+        // The renamed result is announced, so the file does not seem lost.
+        assertEquals(
+            "“a.txt” already exists here. Restored as “a (1).txt”.",
+            org.robolectric.shadows.ShadowToast.getTextOfLatestToast()
+        )
+    }
+
+    @Test
+    fun severalRenamedFilesAreAnnouncedInOneToast() {
+        // Android keeps at most five queued toasts: one per file lost the rest (#411).
+        val entries = listOf("a.txt", "b.txt", "c.txt").map { name ->
+            file("docs/$name", "newer")
+            trashed(name, "trashed")
+        }
+
+        RestoreTrashJob(entries).runJob()
+        android.os.Looper.getMainLooper().let { org.robolectric.Shadows.shadowOf(it).idle() }
+
+        assertEquals(1, org.robolectric.shadows.ShadowToast.shownToastCount())
+        assertEquals(
+            "3 files were restored under new names because their names were already taken.",
+            org.robolectric.shadows.ShadowToast.getTextOfLatestToast()
+        )
     }
 
     @Test
@@ -144,6 +168,35 @@ class RestoreFileJobTest : FileJobTestBase() {
         assertEquals(mapOf("a.txt" to "newer", "a (1).txt" to "vault"), docs())
     }
 
+    @Test(timeout = 60_000)
+    fun restoreFromVaultNeverTouchesAFileUnderThePartName() {
+        val entry = Vault.store.add(File(folder.root, "docs/a.txt").path, "vault".byteInputStream())
+        val other = file("docs/.a.txt.ordo-part", "other")
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        RestoreVaultJob(listOf(entry)).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals("other", other.readText())
+        assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
+        assertFalse(File(folder.root, "docs/a.txt").exists())
+    }
+
+    @Test(timeout = 60_000)
+    fun restoreFromVaultNeverWritesThroughASymlinkUnderThePartName() {
+        val entry = Vault.store.add(File(folder.root, "docs/a.txt").path, "vault".byteInputStream())
+        val victim = file("victim.txt", "victim")
+        dir("docs")
+        java.nio.file.Files.createSymbolicLink(File(folder.root, "docs/.a.txt.ordo-part").toPath(), victim.toPath())
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        RestoreVaultJob(listOf(entry)).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals("victim", victim.readText())
+        assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
+    }
+
     @Test
     fun restoreFromVaultThatCannotWriteKeepsTheVaultCopy() {
         val entry = Vault.store.add(File(folder.root, "docs/a.txt").path, "vault".byteInputStream())
@@ -164,7 +217,7 @@ class RestoreFileJobTest : FileJobTestBase() {
         mockkObject(Trash)
         every { Trash.isEnabled } returns true
         every { Trash.canTrash(any()) } returns true
-        every { Trash.moveToTrash(any()) } throws IOException("Trash is full")
+        every { Trash.moveToTrashEntry(any()) } throws IOException("Trash is full")
     }
 
     @Test
@@ -172,12 +225,14 @@ class RestoreFileJobTest : FileJobTestBase() {
         mockkObject(Trash)
         every { Trash.isEnabled } returns true
         every { Trash.canTrash(any()) } returns true
-        every { Trash.moveToTrash(any()) } answers { firstArg() }
+        every { Trash.moveToTrashEntry(any()) } answers {
+            TrashEntry("test", folder.root.path, firstArg<java8.nio.file.Path>().toString(), 1)
+        }
         val doc = file("docs/a.txt")
 
         DeleteFileJob(listOf(doc.path())).runJobOk()
 
-        verify { Trash.moveToTrash(doc.path()) }
+        verify { Trash.moveToTrashEntry(doc.path()) }
         assertTrue(doc.exists())
     }
 

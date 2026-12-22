@@ -7,7 +7,10 @@
 
 package me.zhanghai.android.files.testing
 
+import android.os.Environment
 import android.os.Looper
+import android.os.Process
+import android.os.storage.StorageManager
 import java.security.Key
 import java.security.KeyStoreSpi
 import java.security.Provider
@@ -21,12 +24,13 @@ import java.util.Enumeration
 import javax.crypto.KeyGenerator
 import javax.crypto.KeyGeneratorSpi
 import javax.crypto.SecretKey
-import android.security.keystore.KeyGenParameterSpec
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.provider.linux.LinuxFileSystemProvider
+import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import org.junit.Assert.fail
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.StorageVolumeBuilder
 
 /**
  * What the app's AppProvider does at start and Robolectric does not: the global application, the default file system
@@ -39,14 +43,46 @@ fun useRobolectricApplication() {
         set(null, RuntimeEnvironment.getApplication())
     }
     runCatching { FileSystemProvider.installDefaultProvider(LinuxFileSystemProvider) }
-    if (Security.getProvider(FakeAndroidKeyStore.NAME) == null) {
+    // Also loads the volume list on the main thread as AppInitializers does: first touched by a job on a worker thread
+    // (BackupJob -> LinuxPath.isRootRequired), its init fails and the object stays broken for every later test of the
+    // sandbox. Older SDK sandboxes (e.g. @Config(sdk = [32])) cannot build it at all; tests there do not reach storage
+    // volumes.
+    runCatching { addPrimaryStorageVolume() }
+    // Security is JVM-wide: a stand-in another Robolectric sandbox registered is a foreign class here, so replace it.
+    if (Security.getProvider(FakeAndroidKeyStore.NAME) !is FakeAndroidKeyStore) {
+        Security.removeProvider(FakeAndroidKeyStore.NAME)
         Security.addProvider(FakeAndroidKeyStore())
     }
+    resetFileJobService()
+}
+
+/**
+ * Robolectric has no primary storage volume; the navigation list, the drawer and the breadcrumbs need one. The
+ * navigation list stays observed across tests of a sandbox (LiveDatas observed forever) and recomputes on every
+ * bookmark or storage change, so every test gets one internal volume, as on a phone. The volume list is loaded once
+ * per sandbox, hence the reload.
+ */
+private fun addPrimaryStorageVolume() {
+    @Suppress("DEPRECATION")
+    val volume = StorageVolumeBuilder(
+        "primary", Environment.getExternalStorageDirectory(), "Internal storage", Process.myUserHandle(),
+        Environment.MEDIA_MOUNTED
+    ).setIsPrimary(true).setIsEmulated(true).build()
+    val storageManager = RuntimeEnvironment.getApplication().getSystemService(StorageManager::class.java)
+    // Some tests set the application up twice.
+    if (storageManager.storageVolumes.none { it.isPrimary }) {
+        shadowOf(storageManager).addStorageVolume(volume)
+    }
+    StorageVolumeListLiveData::class.java.getDeclaredMethod("loadValue")
+        .apply { isAccessible = true }
+        .invoke(StorageVolumeListLiveData)
 }
 
 /** Runs the main looper until [condition] holds; work on Dispatchers.IO finishes on real threads meanwhile. */
 fun idleMainUntil(condition: () -> Boolean) {
-    repeat(500) {
+    // A deadline, not a count: the GitHub runner's two cores need well over the 5 s a fast machine does.
+    val deadline = System.nanoTime() + 20_000_000_000L
+    while (System.nanoTime() < deadline) {
         shadowOf(Looper.getMainLooper()).idle()
         if (condition()) {
             return
@@ -95,10 +131,13 @@ class FakeAndroidKeyStore : Provider(NAME, 1.0, "In-memory Android Keystore for 
         private var size = 256
 
         override fun engineInit(random: SecureRandom?) = Unit
+        // The provider list is JVM-wide, so the first sandbox's provider serves all sandboxes; each sandbox loads its
+        // own KeyGenParameterSpec, hence reflection, not a cast. (Registering one provider per sandbox instead keeps
+        // every sandbox alive through the JCA's provider cache: OutOfMemoryError.)
         override fun engineInit(params: AlgorithmParameterSpec, random: SecureRandom?) {
-            params as KeyGenParameterSpec
-            alias = params.keystoreAlias
-            size = params.keySize.takeIf { it > 0 } ?: 256
+            check(params.javaClass.name == "android.security.keystore.KeyGenParameterSpec") { params.javaClass.name }
+            alias = params.javaClass.getMethod("getKeystoreAlias").invoke(params) as String
+            size = (params.javaClass.getMethod("getKeySize").invoke(params) as Int).takeIf { it > 0 } ?: 256
         }
         override fun engineInit(keysize: Int, random: SecureRandom?) {
             size = keysize

@@ -6,7 +6,8 @@ name: Home shows categories and opens Audio
 - assertVisible: "Bilder"
 - takeScreenshot: flow01-home
 - tapOn: "Audio"
-- assertNotVisible: "Bilder"
+# The audio list, not "Bilder" gone: a tablet in landscape keeps the drawer with its Bilder folder on screen.
+- assertVisible: "e2e-audio.mp3"
 - takeScreenshot: flow01-audio
 - back
 - assertVisible: "Audio"

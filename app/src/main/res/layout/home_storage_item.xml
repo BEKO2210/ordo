@@ -70,8 +70,9 @@
             android:layout_height="@dimen/phi_8"
             android:layout_marginTop="@dimen/phi_13"
             android:importantForAccessibility="no" />
-        <!-- Two clear actions: look inside the storage, or analyse it. Equal width, 48 dp touch height. -->
-        <LinearLayout
+        <!-- Two clear actions: look inside the storage, or analyse it. Equal width, 48 dp touch height; stacked
+             when a label does not fit beside the other (narrow screen, large font). -->
+        <me.zhanghai.android.files.ui.ActionRowLayout
             android:id="@+id/actionsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -122,6 +123,6 @@
                 app:iconTint="?colorOnPrimaryContainer"
                 app:iconGravity="textStart"
                 app:iconSize="@dimen/phi_21" />
-        </LinearLayout>
+        </me.zhanghai.android.files.ui.ActionRowLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

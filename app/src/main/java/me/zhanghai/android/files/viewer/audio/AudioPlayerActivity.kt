@@ -90,6 +90,7 @@ import me.zhanghai.android.files.viewer.audio.lyrics.LyricsRepository
 import me.zhanghai.android.files.viewer.confirmDeleteDialog
 import me.zhanghai.android.files.viewer.deletablePath
 import me.zhanghai.android.files.viewer.deleteViewerFile
+import me.zhanghai.android.files.viewer.removeDeletedCurrent
 import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.util.startActivitySafe
 
@@ -242,13 +243,15 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 showCastChooser()
                 true
             } else if (item.itemId == R.id.actionQueue) {
-                PlayerQueueSheet().show(supportFragmentManager, PlayerQueueSheet.TAG)
+                showQueue()
                 true
             } else if (item.itemId == R.id.actionLyrics) {
                 showLyrics()
                 true
             } else if (item.itemId == R.id.actionSound) {
-                AudioSoundSettingsSheet().show(supportFragmentManager, AudioSoundSettingsSheet.TAG)
+                if (supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG) == null) {
+                    AudioSoundSettingsSheet().show(supportFragmentManager, AudioSoundSettingsSheet.TAG)
+                }
                 true
             } else if (item.itemId == R.id.actionFavorite) {
                 val path = favoritePath
@@ -396,6 +399,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         super.onStop()
     }
 
+    // A second tap before the sheet covers its button opened a second sheet on top.
+    private fun showQueue() {
+        if (supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG) == null) {
+            PlayerQueueSheet().show(supportFragmentManager, PlayerQueueSheet.TAG)
+        }
+    }
+
     private fun showCastChooser() {
         if (supportFragmentManager.findFragmentByTag(CastChooserSheet.TAG) == null) {
             CastChooserSheet().show(supportFragmentManager, CastChooserSheet.TAG)
@@ -481,6 +491,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             applySoundSettings()
             (supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG)
                 as? AudioSoundSettingsSheet)?.refreshStatus()
+            (supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG) as? PlayerQueueSheet)?.attachPlayer()
             startLaunchQueue(newController)
             resumeSavedQueue(newController)
             updateUi(newController)
@@ -516,8 +527,10 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 ).takeIf { it.items.isNotEmpty() }
                     ?.let { LaunchQueue(it.items, it.startIndex.coerceIn(it.items.indices)) }
             } else {
-                intent.data?.takeIf(::isAllowedExternalUri)
-                    ?.let { LaunchQueue(listOf(AudioPlaybackService.mediaItem(it.toString())), 0) }
+                // Its name is a query to the app that owns it: made after the start (startLaunchQueue), not here.
+                intent.data?.takeIf(::isAllowedExternalUri)?.let {
+                    LaunchQueue(listOf(AudioPlaybackService.mediaItem(it.toString(), it.lastPathSegment.orEmpty())), 0)
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -549,15 +562,31 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         player.setMediaItems(queue.items, queue.startIndex, 0L)
         player.prepare()
         player.play()
+        // An external song's name, off the main thread, into its item once known (title, notification, queue).
+        val external = queue.items.singleOrNull()?.mediaId
+            ?.takeIf { it.startsWith("${ContentResolver.SCHEME_CONTENT}:") } ?: return
+        lifecycleScope.launch {
+            val title = withContext(Dispatchers.IO) {
+                AudioPlaybackService.mediaItem(external).mediaMetadata.displayTitle?.toString()
+            }
+            val item = player.currentMediaItem?.takeIf { controller === player && it.mediaId == external }
+            if (item == null || title.isNullOrEmpty() || item.mediaMetadata.displayTitle?.toString() == title) {
+                return@launch
+            }
+            player.replaceMediaItem(
+                player.currentMediaItemIndex,
+                item.buildUpon().setMediaMetadata(item.mediaMetadata.buildUpon().setDisplayTitle(title).build()).build()
+            )
+        }
     }
 
     /**
-     * Opened from the music icon: when the session holds nothing (the process was gone), the queue Ordo saved is
-     * put back, paused. A running session is left alone. With nothing left to resume the player closes and the
-     * library below it shows.
+     * Opened from the music icon, or back from Recents after Android ended the process (this screen restored, the
+     * new session empty): when the session holds nothing, the queue Ordo saved is put back, paused. A running
+     * session is left alone. With nothing left to resume the player closes and the library below it shows.
      */
     private fun resumeSavedQueue(player: MediaController) {
-        if (queueStarted || !intent.getBooleanExtra(EXTRA_RESUME, false)) return
+        if (!queueStarted && !intent.getBooleanExtra(EXTRA_RESUME, false)) return
         queueStarted = true
         if (player.mediaItemCount > 0) return
         val context = applicationContext
@@ -603,7 +632,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         val index = player.currentMediaItemIndex
         val position = player.currentPosition
         val hasNext = player.hasNextMediaItem()
-        player.removeMediaItem(index)
+        removeDeletedCurrent(player, index)
         lifecycleScope.launch {
             try {
                 deleteViewerFile(path, permanently)
@@ -617,7 +646,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 }
                 if (permanently) {
                     Toast.makeText(this@AudioPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
-                } else {
+                } else if (!isFinishing && !isDestroyed) {
+                    // Back was pressed meanwhile: a dialog on the closing screen would leak its window.
                     trashFailedDialog(this@AudioPlayerActivity, path, e.toString()) {
                         deleteCurrent(mediaId, path, true)
                     }.show()
@@ -1079,9 +1109,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             }
         lyricsPill = pill(R.id.lyricsChip, R.drawable.tag_lyrics_icon_white_24dp) { showLyrics() }
             .apply { setText(R.string.music_lyrics) }
-        queuePill = pill(R.id.queueChip, R.drawable.queue_music_icon_white_24dp) {
-            PlayerQueueSheet().show(supportFragmentManager, PlayerQueueSheet.TAG)
-        }
+        queuePill = pill(R.id.queueChip, R.drawable.queue_music_icon_white_24dp) { showQueue() }
         val gap = resources.getDimensionPixelSize(R.dimen.phi_8)
         row.addView(lyricsPill, android.widget.LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = gap })

@@ -106,9 +106,33 @@ class StorageAnalysisTest {
         val files = listOf(f("/r/a", 10), f("/r/b", 10), f("/r/c", 20), f("/r/d", 20), f("/r/e", 30))
         val seen = mutableListOf<Float>()
         StorageAnalysis.duplicates(files, { it.path }, { it.path }, onProgress = { seen += it })
-        // Throttled to the scan's clock in between, but the arc always ends full.
         assertEquals(0f, seen.first())
         assertEquals(1f, seen.last())
+        assertTrue(seen.zipWithNext().all { (before, after) -> after >= before })
+        assertTrue(seen.zipWithNext().all { (before, after) -> after - before <= 0.081f })
+    }
+
+    @Test
+    fun duplicateProgress_isBasedOnHashedBytes() {
+        val large = 256L * 1024
+        val files = listOf(f("/r/a", large), f("/r/b", large), f("/r/c", large))
+        val seen = mutableListOf<Float>()
+        StorageAnalysis.duplicates(files, { "partial" }, { it.path }, onProgress = { seen += it })
+        val partialBytes = 3L * 64 * 1024
+        val totalBytes = partialBytes + 3L * large
+        assertTrue(seen.any { kotlin.math.abs(it - AnalysisProgress.bytes(partialBytes, totalBytes)) < 0.001f })
+        assertEquals(1f, seen.last())
+    }
+
+    @Test
+    fun analysisProgress_isBoundedAndWeighted() {
+        assertEquals(0f, AnalysisProgress.bytes(-1, 100))
+        assertEquals(0.5f, AnalysisProgress.bytes(50, 100))
+        assertEquals(1f, AnalysisProgress.bytes(101, 100))
+        assertEquals(AnalysisProgress.WALK_WEIGHT, AnalysisProgress.comparing(0f))
+        assertEquals(1f, AnalysisProgress.comparing(1f))
+        assertTrue(AnalysisProgress.comparing(0.5f) > AnalysisProgress.WALK_WEIGHT)
+        assertTrue(AnalysisProgress.comparing(0.5f) < 1f)
     }
 
     @Test
@@ -193,11 +217,47 @@ class StorageAnalysisTest {
     }
 
     @Test
+    fun systemTrash_neverDuplicateLargeOrOld_butListedOnItsOwn() {
+        // A photo deleted in another app sits in Android's trash with the same content as the original.
+        val original = f("/r/DCIM/Camera/a.jpg", 100, 1)
+        val trashed = f("/r/.trash-storage/DCIM/Camera/.trashed-1790000000-a.jpg", 100, 5)
+        val video = f("/r/.trash-storage/Movies/.trashed-1790000000-b.mp4", 900, 1)
+        val files = listOf(original, trashed, video)
+        assertEquals(0, StorageAnalysis.duplicates(files, { "x" }, { "x" }).size)
+        assertEquals(listOf(original.path), StorageAnalysis.largeFiles(files, 1).map { it.path })
+        assertEquals(listOf(original.path), StorageAnalysis.oldFiles(files, 1000 * day).map { it.path })
+        assertEquals(listOf(video.path, trashed.path), StorageAnalysis.systemTrashFiles("/r", files).map { it.path })
+        // Only the volume's own Android trash, not a folder of that name deeper down.
+        assertEquals(0, StorageAnalysis.systemTrashFiles("/r", listOf(f("/r/Backup/.trash-storage/c", 5))).size)
+    }
+
+    @Test
     fun thumbnailFiles_cachesOnlyAndNeverAppData() {
         val files = listOf(f("/r/DCIM/.thumbnails/a.jpg", 10), f("/r/Pictures/.thumbnails/.thumbdata3", 900),
             f("/r/Movies/.Thumbnails/b.jpg", 20), f("/r/DCIM/Camera/c.jpg", 500),
             f("/r/Android/data/app/.thumbnails/d.jpg", 30), f("/r/DCIM/thumbnails-backup/e.jpg", 40))
         assertEquals(listOf("/r/Pictures/.thumbnails/.thumbdata3", "/r/Movies/.Thumbnails/b.jpg",
             "/r/DCIM/.thumbnails/a.jpg"), StorageAnalysis.thumbnailFiles("/r", files).map { it.path })
+    }
+
+    @Test(timeout = 10_000)
+    fun scan_cancelledInFlatFolder_stopsReadingFiles() {
+        val dir = Files.createTempDirectory("flat").toFile()
+        try {
+            repeat(50) { File(dir, "f$it").writeText("x") }
+            var checks = 0
+            val files = StorageAnalysis.scan(dir, { ++checks > 5 }) {}
+            assertTrue("read ${files.size} files after cancel", files.size < 10)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test(timeout = 10_000)
+    fun isReadable_falseOnceRootIsGone() {
+        val dir = Files.createTempDirectory("root").toFile()
+        assertTrue(StorageAnalysis.isReadable(dir))
+        dir.deleteRecursively()
+        assertFalse(StorageAnalysis.isReadable(dir))
     }
 }

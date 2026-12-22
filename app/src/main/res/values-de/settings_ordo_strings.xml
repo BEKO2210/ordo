@@ -53,6 +53,9 @@
         <item>Pink</item>
     </string-array>
     <string name="settings_home_header_position_title">Suchleiste der Startseite</string>
+    <string name="settings_home_hidden_tiles_title">Auf der Startseite ausblenden</string>
+    <string name="settings_home_hidden_tiles_none">Alle Kategorien werden angezeigt</string>
+    <string name="settings_home_hidden_tiles_keep_one">Mindestens eine Kategorie bleibt auf der Startseite</string>
     <string-array name="settings_home_header_position_entries">
         <item>Oben</item>
         <item>Unten – mit dem Daumen erreichbar</item>
@@ -64,8 +67,6 @@
         <item>Aus</item>
     </string-array>
 
-    <string name="settings_ai_preview_title">Neue Befehle ausprobieren (Vorschau)</string>
-    <string name="settings_ai_preview_summary">Findet und zeigt Dateien („Zeig mir …“, „Wo ist …“), versteht Zeit und Größe und fragt nach, wenn es unsicher ist. Noch eine Vorschau, die sich irren kann. Ohne deine Bestätigung ändert sich nichts. Gilt ab dem nächsten Öffnen der KI-Befehle.</string>
     <string name="settings_ai_speed_title">Tempo</string>
     <string-array name="settings_ai_speed_entries">
         <item>Turbo – am schnellsten, bleibt länger bereit</item>
@@ -85,11 +86,12 @@
     <string name="launcher_music_label">Ordo Musik</string>
     <string name="launcher_video_label">Ordo Video</string>
     <string name="navigation_app_subtitle">Player und Bibliothek</string>
-    <string name="launcher_images_label">Bilder</string>
+    <string name="launcher_images_label">Ordo Bilder</string>
     <string name="launcher_pdf_label">PDF</string>
     <string name="launcher_notes_label">Notizen</string>
     <string name="launcher_music_summary">Eigenes Symbol in deiner App-Liste, direkt zu deiner Musiksammlung</string>
     <string name="launcher_video_summary">Eigenes Symbol in deiner App-Liste, direkt zu all deinen Videos</string>
+    <string name="launcher_images_summary">Eigenes Symbol in deiner App-Liste, direkt zu deinen Bildern und dem Editor</string>
     <string name="launcher_coming_soon">Kommt, sobald die App fertig ist</string>
     <string name="launcher_soon_title">Bald verfügbar</string>
     <string name="launcher_icon_enabled_message">„%1$s“ ist eingeschaltet. Dein Startbildschirm braucht manchmal einen Moment, bis das Symbol erscheint.</string>
@@ -239,4 +241,17 @@
         <item quantity="one">%d Einstellung gefunden</item>
         <item quantity="other">%d Einstellungen gefunden</item>
     </plurals>
+    <string name="launcher_navigation_title">Im Seitenmenü</string>
+    <string name="launcher_navigation_summary">Welche eingebauten Apps das Seitenmenü zeigt</string>
+    <string name="launcher_navigation_none">Keine</string>
+    <string name="navigation_images_subtitle">Galerie und Editor</string>
+    <string name="settings_offer_crash_reports_title">Absturzberichte anbieten</string>
+    <string name="settings_offer_crash_reports_summary">Wurde Ordo unerwartet geschlossen, einmal fragen, ob ein Bericht per E-Mail gehen soll. Ohne deinen Tipp wird nichts gesendet.</string>
+    <string name="crash_report_title">Ordo wurde unerwartet geschlossen</string>
+    <string name="crash_report_message">Bericht senden? Er enthält App-Version, Handymodell, Android-Version und die Fehlerdetails, aber keine Dateien. Du kannst ihn vorher lesen; er geht per E-Mail.</string>
+    <string name="crash_report_show">Bericht anzeigen</string>
+    <string name="crash_report_send">Senden</string>
+    <string name="crash_report_not_now">Nicht jetzt</string>
+    <string name="crash_report_never">Nicht mehr fragen</string>
+    <string name="crash_report_subject">Ordo-Absturzbericht</string>
 </resources>

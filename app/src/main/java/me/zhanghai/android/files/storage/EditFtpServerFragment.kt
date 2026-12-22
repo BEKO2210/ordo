@@ -325,7 +325,7 @@ class EditFtpServerFragment : Fragment() {
             }
         }
         val port = binding.portEdit.text.toString().takeIfNotEmpty()
-            .let { if (it != null) it.toIntOrNull() else protocol.defaultPort }
+            .let { parsePort(it, protocol.defaultPort) }
         if (port == null) {
             binding.portLayout.error =
                 getString(R.string.storage_edit_ftp_server_port_error_invalid)

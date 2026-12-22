@@ -26,9 +26,9 @@ class BuiltInAppTest {
 
     @Test
     fun musicAndVideoAreReadyAndTheOthersAreAnnounced() {
-        assertEquals(listOf(BuiltInApp.MUSIC, BuiltInApp.VIDEO), BuiltInApp.available)
+        assertEquals(listOf(BuiltInApp.MUSIC, BuiltInApp.VIDEO, BuiltInApp.IMAGES), BuiltInApp.available)
         assertEquals(
-            listOf(BuiltInApp.IMAGES, BuiltInApp.PDF, BuiltInApp.NOTES),
+            listOf(BuiltInApp.PDF, BuiltInApp.NOTES),
             BuiltInApp.entries.filter { !it.isAvailable }
         )
     }
@@ -78,6 +78,14 @@ class BuiltInAppTest {
             activity.children("category").any { it.attr("name") == "android.intent.category.LAUNCHER" }
         }
         assertEquals(emptyList<String>(), launcherActivities.map { it.attr("name") })
+    }
+
+    @Test
+    fun theGalleryAppIsOnlyReachableThroughItsLauncherAliases() {
+        // Exported, any app could open Ordo Bilder even with it switched off (#411); its aliases are exported.
+        val activity = manifest.children("activity")
+            .single { it.attr("name") == "me.zhanghai.android.files.gallery.ImagesLauncherActivity" }
+        assertEquals("false", activity.attr("exported"))
     }
 
     @Test

@@ -139,7 +139,10 @@ class WriteArchive @Throws(ArchiveException::class) constructor(
         override fun write(b: Int) {
             oneByteBuffer.clear()
             oneByteBuffer.put(b.toByte())
-            Archive.writeData(archive, oneByteBuffer)
+            oneByteBuffer.flip()
+            while (oneByteBuffer.hasRemaining()) {
+                Archive.writeData(archive, oneByteBuffer)
+            }
         }
 
         @Throws(IOException::class)

@@ -8,6 +8,7 @@ package me.zhanghai.android.files.filejob
 import android.net.Uri
 import android.os.Environment
 import android.os.Looper
+import android.provider.DocumentsContract
 import android.system.Os
 import android.system.OsConstants
 import android.system.StructStat
@@ -19,17 +20,29 @@ import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
+import com.google.crypto.tink.KeysetHandle
+import com.google.crypto.tink.RegistryConfiguration
+import com.google.crypto.tink.StreamingAead
+import com.google.crypto.tink.streamingaead.PredefinedStreamingAeadParameters
 import java.io.File
 import java.io.FileDescriptor
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java8.nio.file.Paths
+import kotlin.random.Random
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.backup.BACKUP_VAULT_FOLDER
+import me.zhanghai.android.files.backup.BACKUP_VAULT_INDEX
+import me.zhanghai.android.files.backup.parseVaultIndex
+import me.zhanghai.android.files.backup.vaultIndexText
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
+import me.zhanghai.android.files.backup.deleteUnfinishedBackup
 import me.zhanghai.android.files.compat.NioUtilsCompat
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultStore
 import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.libarchive.Archive
 import org.junit.After
@@ -84,6 +97,7 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
         storage = Environment.getExternalStorageDirectory().apply { mkdirs() }
         BackupStatusLiveData.value = BackupStatus.Idle
         clearVault()
+        leftoversBefore += vaultLeftovers()
     }
 
     @After
@@ -91,6 +105,8 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
         unmockkStatic(Paths::class)
         unmockkStatic(Os::class)
         unmockkObject(NioUtilsCompat)
+        unmockkObject(Vault)
+        ShadowZipReadArchive.clearRestoreReadGates()
         BackupStatusLiveData.value = BackupStatus.Idle
         storage.listFiles()?.forEach { it.deleteRecursively() }
         clearVault()
@@ -160,7 +176,9 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
     private fun pickedTarget(): Uri = Uri.fromFile(target.apply { writeBytes(ByteArray(0)) })
 
     private fun runBackup(vararg folders: File, includeVault: Boolean = false): BackupJob {
-        val job = BackupJob(folders.map { it.path() }, includeVault, pickedTarget(), null)
+        val job = BackupJob(
+            folders.map { it.path() }, includeVault, pickedTarget(), if (includeVault) "long password" else null
+        )
         BackupStatusLiveData.value = BackupStatus.Running(job.id, -1, null)
         job.runJobOk()
         return job
@@ -199,23 +217,86 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
 
         val done = status() as BackupStatus.Done
         assertEquals(1, done.fileCount)
+        // Only what is in the ZIP: the locked file is not.
+        assertEquals(1L, done.size)
         assertEquals(setOf("DCIM/bad\\name.jpg", "DCIM/locked.jpg"), done.skipped.toSet())
         assertEquals(mapOf("$BACKUP_VAULT_FOLDER/" to "/", "DCIM/a.jpg" to "a"), unzip(target))
     }
 
+    @Test(timeout = 60_000)
+    fun finishedBackupIsNotDeletedAtTheNextStart() {
+        mockkStatic(DocumentsContract::class)
+        try {
+            every { DocumentsContract.deleteDocument(any(), any()) } answers { File(secondArg<Uri>().path!!).delete() }
+            file("DCIM/a.jpg", "a", storage)
+
+            runBackup(File(storage, "DCIM"))
+
+            assertTrue(status() is BackupStatus.Done)
+            // Even a file that no longer looks like a whole ZIP: the backup left no record of it.
+            target.writeText("changed later")
+            deleteUnfinishedBackup()
+            assertEquals("changed later", target.readText())
+        } finally {
+            unmockkStatic(DocumentsContract::class)
+        }
+    }
+
     @Test
-    fun backupIncludesTheVaultUnderItsOwnFolder() {
+    fun backupNamesVaultFilesByNumberAndKeepsTheirPathsInTheIndex() {
         file("DCIM/a.jpg", "a", storage)
         Vault.store.add(File(storage, "DCIM/secret.jpg").path, "s".byteInputStream())
+        Vault.store.add(File(storage, "Docs/tax.pdf").path, "t".byteInputStream())
 
         runBackup(File(storage, "DCIM"), includeVault = true)
 
+        val entries = unzip(target)
         assertEquals(
-            mapOf(
-                "$BACKUP_VAULT_FOLDER/" to "/", "DCIM/a.jpg" to "a", "$BACKUP_VAULT_FOLDER/DCIM/secret.jpg" to "s"
+            setOf(
+                "$BACKUP_VAULT_FOLDER/", "DCIM/a.jpg", BACKUP_VAULT_INDEX, "$BACKUP_VAULT_FOLDER/1",
+                "$BACKUP_VAULT_FOLDER/2"
             ),
-            unzip(target)
+            entries.keys
         )
+        // No entry name gives a vault file away; the index leads each number back to its file.
+        assertFalse(entries.keys.any { "secret" in it || "tax" in it })
+        assertEquals(
+            mapOf("DCIM/secret.jpg" to "s", "Docs/tax.pdf" to "t"),
+            parseVaultIndex(entries.getValue(BACKUP_VAULT_INDEX)).entries.associate {
+                it.value to entries.getValue(it.key)
+            }
+        )
+        // The index is no file of the user.
+        assertEquals(3, (status() as BackupStatus.Done).fileCount)
+    }
+
+    @Test
+    fun vaultIsNeverBackedUpWithoutAPassword() {
+        file("DCIM/a.jpg", "a", storage)
+        Vault.store.add(File(storage, "DCIM/secret.jpg").path, "s".byteInputStream())
+        val job = BackupJob(listOf(File(storage, "DCIM").path()), true, pickedTarget(), null)
+        BackupStatusLiveData.value = BackupStatus.Running(job.id, -1, null)
+
+        job.runJobOk()
+
+        assertTrue(status() is BackupStatus.Failed)
+        assertEquals(0L, target.length())
+    }
+
+    @Test
+    fun checkAndRestoreCountNumberedVaultFilesWithoutTheirIndex() {
+        val source = ordoBackup(
+            "DCIM/a.jpg" to "aaa", BACKUP_VAULT_INDEX to vaultIndexText(listOf("DCIM/s.jpg", "Docs/t.pdf")),
+            "$BACKUP_VAULT_FOLDER/1" to "s", "$BACKUP_VAULT_FOLDER/2" to "t"
+        )
+
+        val preview = check(source) as BackupStatus.RestorePreview
+        assertEquals(listOf(1, 2), listOf(preview.fileCount, preview.vaultFileCount))
+        assertEquals(3L, preview.size)
+
+        val done = restore(source, 1, 3, 2) as BackupStatus.RestoreDone
+        assertEquals(listOf(1, 0, 0, 2), listOf(done.restored, done.skipped, done.failed, done.vaultSkipped))
+        assertEquals(listOf("DCIM"), storage.list()!!.toList())
     }
 
     @Test
@@ -302,11 +383,10 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
     }
 
     @Test
-    fun checkTellsEmptyVaultOnlyAndBrokenBackupsApart() {
+    fun checkTellsEmptyAndBrokenBackupsApartAndTakesABackupOfOnlyTheVault() {
         assertEquals(string(R.string.restore_error_empty), checkFails(ordoBackup()))
-        assertEquals(
-            string(R.string.restore_error_vault_only), checkFails(ordoBackup("$BACKUP_VAULT_FOLDER/s.jpg" to "s"))
-        )
+        val vaultOnly = check(ordoBackup("$BACKUP_VAULT_FOLDER/s.jpg" to "s")) as BackupStatus.RestorePreview
+        assertEquals(listOf(0, 1), listOf(vaultOnly.fileCount, vaultOnly.vaultFileCount))
         assertEquals(string(R.string.restore_error_corrupt_archive), checkFails(backupFile("not a zip".toByteArray())))
         assertEquals(
             string(R.string.restore_error_corrupt_archive),
@@ -329,8 +409,17 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
 
     // Restore
 
-    private fun restore(source: Uri, fileCount: Int, size: Long, vaultFileCount: Int = 0): BackupStatus {
-        val job = RestoreBackupJob(source, null, fileCount, size, vaultFileCount)
+    private fun restore(
+        source: Uri,
+        fileCount: Int,
+        size: Long,
+        vaultFileCount: Int = 0,
+        restoreVault: Boolean = false,
+        password: String? = null
+    ): BackupStatus {
+        val job = RestoreBackupJob(source, password, fileCount, size, vaultFileCount, restoreVault)
+        // The toast of an earlier job in the same test is not this job's.
+        ShadowToast.reset()
         BackupStatusLiveData.value = BackupStatus.RestoreRunning(job.id, 0, null)
         job.runJobOk()
         return status()
@@ -346,7 +435,230 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
         assertEquals("aaa", File(storage, "DCIM/a.jpg").readText())
         assertEquals("bb", File(storage, "Docs/b.txt").readText())
         assertFalse(File(storage, "DCIM/s.jpg").exists())
+        // The vault was not unlocked, so nothing went into it either.
+        assertEquals(emptyList<Any>(), vaultFiles())
         assertEquals(string(R.string.restore_done_title), ShadowToast.getTextOfLatestToast())
+    }
+
+    // Restore into the vault
+
+    /** Original path under storage and content of every vault file. */
+    private fun vaultFiles(): List<Pair<String, List<Byte>>> =
+        Vault.store.entries()
+            .map { entry ->
+                File(entry.originalPath).relativeTo(storage).path to
+                    Vault.store.open(entry).use { it.readBytes().toList() }
+            }
+            .sortedBy { it.first }
+
+    private fun vaultFileTexts(): List<Pair<String, String>> =
+        vaultFiles().map { it.first to it.second.toByteArray().decodeToString() }
+
+    private fun plainFiles(): List<String> =
+        storage.walkTopDown().filter { it.isFile }.map { it.relativeTo(storage).path }.sorted().toList()
+
+    /**
+     * Files in the vault's folder that belong to no vault file: unfinished content or a name without content. The
+     * store keeps the folder of the first test that opened it, so the folder is asked of the store.
+     */
+    private fun vaultLeftovers(): List<String> {
+        val folder = VaultStore::class.java.getDeclaredField("directory").apply { isAccessible = true }
+            .get(Vault.store) as File
+        val owned = Vault.store.entries().flatMap { listOf(it.id, it.id + VaultStore.INFO_SUFFIX) }
+        return folder.list().orEmpty().toList() - owned.toSet() - leftoversBefore
+    }
+
+    /** What other tests left in that folder. */
+    private val leftoversBefore = mutableSetOf<String>()
+
+    private fun counts(done: BackupStatus.RestoreDone) =
+        listOf(done.restored, done.skipped, done.failed, done.vaultSkipped, done.vaultRestored)
+
+    /** A backup made by the backup job itself: one normal file and two vault files, which are then gone. */
+    private fun backupWithTwoVaultFiles(secret: ByteArray, tax: ByteArray): Uri {
+        file("DCIM/a.jpg", "a", storage)
+        Vault.store.add(File(storage, "DCIM/secret.jpg").path, secret.inputStream())
+        Vault.store.add(File(storage, "Docs/tax.pdf").path, tax.inputStream())
+        runBackup(File(storage, "DCIM"), includeVault = true)
+        clearVault()
+        File(storage, "DCIM/a.jpg").delete()
+        BackupStatusLiveData.value = BackupStatus.Idle
+        return Uri.fromFile(target)
+    }
+
+    @Test
+    fun backupWithIndexBringsVaultFilesBackIntoTheVaultByteForByte() {
+        // Larger than one read, so more than one piece goes through.
+        val secret = Random(3).nextBytes(150_000)
+        val tax = Random(4).nextBytes(70_001)
+        val source = backupWithTwoVaultFiles(secret, tax)
+
+        val preview = check(source) as BackupStatus.RestorePreview
+        assertEquals(listOf(1, 2), listOf(preview.fileCount, preview.vaultFileCount))
+        val done = restore(source, 1, 1, 2, restoreVault = true) as BackupStatus.RestoreDone
+
+        assertEquals(listOf(3, 0, 0, 0, 2), counts(done))
+        assertEquals(listOf("DCIM/secret.jpg" to secret.toList(), "Docs/tax.pdf" to tax.toList()), vaultFiles())
+        // No vault file lies open in shared storage, whole or in part.
+        assertEquals(listOf("DCIM/a.jpg"), plainFiles())
+        assertEquals(emptyList<String>(), vaultLeftovers())
+    }
+
+    @Test
+    fun backupRestoresIntoTheVaultOfASecondDeviceWithItsOwnKey() {
+        val secret = Random(5).nextBytes(90_000)
+        val tax = Random(6).nextBytes(10)
+        val source = backupWithTwoVaultFiles(secret, tax)
+        // The second device: an empty vault whose key the first one never had.
+        val secondFolder = folder.newFolder("second-vault")
+        val secondKey = KeysetHandle.generateNew(PredefinedStreamingAeadParameters.AES256_GCM_HKDF_1MB)
+            .getPrimitive(RegistryConfiguration.get(), StreamingAead::class.java)
+        val firstStore = Vault.store
+        mockkObject(Vault)
+        every { Vault.store } returns VaultStore(secondFolder, secondKey)
+
+        val done = restore(source, 1, 1, 2, restoreVault = true) as BackupStatus.RestoreDone
+
+        assertEquals(listOf(3, 0, 0, 0, 2), counts(done))
+        assertEquals(listOf("DCIM/secret.jpg" to secret.toList(), "Docs/tax.pdf" to tax.toList()), vaultFiles())
+        assertEquals(4, secondFolder.list()!!.size)
+        // Nothing went into the first device's vault.
+        assertEquals(emptyList<Any>(), firstStore.entries())
+    }
+
+    @Test
+    fun olderBackupsWithoutIndexRestoreIntoTheVaultFromTheirPathNames() {
+        val marked = ordoBackup("DCIM/a.jpg" to "a", "$BACKUP_VAULT_FOLDER/DCIM/s.jpg" to "s")
+        assertEquals(listOf(2, 0, 0, 0, 1), counts(restore(marked, 1, 1, 1, true) as BackupStatus.RestoreDone))
+        // 0.7.0 and 0.7.1: no marker, and the vault folder in the app's language.
+        val legacy = backupFile(zipBytes("Tresor/Docs/t.pdf" to "t", "Vault/u.txt" to "u", "DCIM/b.jpg" to "b"))
+        assertEquals(listOf(3, 0, 0, 0, 2), counts(restore(legacy, 1, 1, 2, true) as BackupStatus.RestoreDone))
+
+        assertEquals(listOf("DCIM/s.jpg" to "s", "Docs/t.pdf" to "t", "u.txt" to "u"), vaultFileTexts())
+        assertEquals(listOf("DCIM/a.jpg", "DCIM/b.jpg"), plainFiles())
+    }
+
+    @Test
+    fun backupOfOnlyTheVaultIsRestored() {
+        val source = ordoBackup(
+            BACKUP_VAULT_INDEX to vaultIndexText(listOf("DCIM/s.jpg")), "$BACKUP_VAULT_FOLDER/1" to "s"
+        )
+
+        val done = restore(source, 0, 0, 1, restoreVault = true) as BackupStatus.RestoreDone
+
+        assertEquals(listOf(1, 0, 0, 0, 1), counts(done))
+        assertEquals(listOf("DCIM/s.jpg" to "s"), vaultFileTexts())
+    }
+
+    @Test
+    fun vaultFileAtTheSamePathIsKeptAndTheSameContentIsNotAddedTwice() {
+        Vault.store.add(File(storage, "DCIM/s.jpg").path, "mine".byteInputStream())
+        Vault.store.add(File(storage, "Docs/t.pdf").path, "t".byteInputStream())
+        // Same size as the one in the backup, other content.
+        Vault.store.add(File(storage, "Docs/u.pdf").path, "x".byteInputStream())
+        val source = ordoBackup(
+            BACKUP_VAULT_INDEX to vaultIndexText(listOf("DCIM/s.jpg", "Docs/t.pdf", "Docs/u.pdf")),
+            "$BACKUP_VAULT_FOLDER/1" to "s", "$BACKUP_VAULT_FOLDER/2" to "t", "$BACKUP_VAULT_FOLDER/3" to "u"
+        )
+        val both = listOf(
+            "DCIM/s (restored).jpg" to "s", "DCIM/s.jpg" to "mine", "Docs/t.pdf" to "t",
+            "Docs/u (restored).pdf" to "u", "Docs/u.pdf" to "x"
+        )
+
+        assertEquals(listOf(2, 1, 0, 0, 2), counts(restore(source, 0, 0, 3, true) as BackupStatus.RestoreDone))
+        assertEquals(both, vaultFileTexts())
+
+        // A second restore of the same backup finds everything there.
+        assertEquals(listOf(0, 3, 0, 0, 0), counts(restore(source, 0, 0, 3, true) as BackupStatus.RestoreDone))
+        assertEquals(both, vaultFileTexts())
+        assertEquals(emptyList<String>(), vaultLeftovers())
+    }
+
+    @Test
+    fun damagedVaultEntryStopsTheRestoreAndLeavesNoHalfVaultFile() {
+        for (comment in listOf("size=99", "size=2")) {
+            val source = ordoBackup(
+                BACKUP_VAULT_INDEX to vaultIndexText(listOf("DCIM/ok.jpg", "DCIM/cut.jpg")),
+                "$BACKUP_VAULT_FOLDER/1" to "ok", "$BACKUP_VAULT_FOLDER/2" to "damaged",
+                comments = mapOf("$BACKUP_VAULT_FOLDER/2" to comment)
+            )
+
+            val failed = restore(source, 0, 0, 2, restoreVault = true) as BackupStatus.RestoreFailed
+
+            assertEquals(comment, string(R.string.restore_error_corrupt_archive), failed.message)
+            // The file before it is whole and stays; the damaged one left neither content nor a name.
+            assertEquals(comment, listOf("DCIM/ok.jpg" to "ok"), vaultFileTexts())
+            assertEquals(comment, emptyList<String>(), vaultLeftovers())
+            clearVault()
+        }
+    }
+
+    @Test
+    fun wrongPasswordPutsNothingIntoTheVault() {
+        val source = ordoBackup(
+            BACKUP_VAULT_INDEX to vaultIndexText(listOf("DCIM/s.jpg")), "$BACKUP_VAULT_FOLDER/1" to "s",
+            comments = mapOf(BACKUP_VAULT_INDEX to "encrypted", "$BACKUP_VAULT_FOLDER/1" to "encrypted")
+        )
+
+        val failed = restore(source, 0, 0, 1, restoreVault = true, password = "wrong") as BackupStatus.RestoreFailed
+
+        assertTrue(failed.passwordRequired)
+        assertEquals(string(R.string.restore_error_wrong_password), failed.message)
+        assertEquals(emptyList<Any>(), vaultFiles())
+        assertEquals(emptyList<String>(), vaultLeftovers())
+    }
+
+    @Test
+    fun vaultFileWithAnUnsafePathIsRefusedBeforeAnythingIsRestored() {
+        for (path in listOf("../../escape.jpg", "Android/data/app/x")) {
+            val source = ordoBackup(
+                "DCIM/a.jpg" to "a", BACKUP_VAULT_INDEX to vaultIndexText(listOf(path)), "$BACKUP_VAULT_FOLDER/1" to "s"
+            )
+
+            assertEquals(string(R.string.restore_error_unsafe_archive), checkFails(source))
+            val failed = restore(source, 1, 1, 1, restoreVault = true) as BackupStatus.RestoreFailed
+            assertEquals(string(R.string.restore_error_unsafe_archive), failed.message)
+            assertEquals(emptyList<Any>(), vaultFiles())
+        assertEquals(emptyList<String>(), vaultLeftovers())
+        }
+    }
+
+    @Test(timeout = 60_000)
+    fun cancelInTheMiddleOfAVaultFileKeepsTheFinishedOnesAndNoHalfOne() {
+        val source = ordoBackup(
+            BACKUP_VAULT_INDEX to vaultIndexText(listOf("DCIM/first.jpg", "DCIM/second.jpg")),
+            "$BACKUP_VAULT_FOLDER/1" to "first", "$BACKUP_VAULT_FOLDER/2" to "second"
+        )
+        val job = RestoreBackupJob(source, null, 0, 0, 2, true)
+        BackupStatusLiveData.value = BackupStatus.RestoreRunning(job.id, 0, null)
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        ShadowZipReadArchive.blockReadsForEntry = "$BACKUP_VAULT_FOLDER/2"
+        ShadowZipReadArchive.enteredBlockedEntry = entered
+        ShadowZipReadArchive.releaseBlockedEntry = release
+        val finished = CountDownLatch(1)
+        val thread = Thread {
+            try {
+                job.runJobOk()
+            } finally {
+                finished.countDown()
+            }
+        }
+        thread.start()
+        try {
+            // The vault has begun the second file by now: its unfinished content is on disk.
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            assertEquals(1, vaultLeftovers().count { it.endsWith(VaultStore.TEMP_SUFFIX) })
+            thread.interrupt()
+            assertTrue(finished.await(10, TimeUnit.SECONDS))
+        } finally {
+            release.countDown()
+        }
+
+        val failed = status() as BackupStatus.RestoreFailed
+        assertEquals(string(R.string.restore_error_cancelled), failed.message)
+        assertEquals(listOf("DCIM/first.jpg" to "first"), vaultFileTexts())
+        assertEquals(emptyList<String>(), vaultLeftovers())
     }
 
     @Test

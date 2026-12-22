@@ -60,17 +60,20 @@ set_alias disable
 check "the icon is off before the switch is used" wait_alias off
 open_page
 check "the page lists Ordo Musik" ui has "$MUSIC"
+# Ordo Bilder ships with 1.1.0: a switch of its own now, no longer under "Coming soon".
+check "the page lists Ordo Bilder" ui has "Ordo Bilder|Ordo Images"
 check "the Ordo Musik switch starts off" not ui checked "$MUSIC"
 # The apps still to come sit at the end of the page, under "Coming soon".
 # A landscape phone needs more than three swipes to get there (A15, 25.11.2026): scrolled to, not swiped blind.
-for app in "Bilder|Images" "PDF" "Notizen|Notes"; do
+for app in "PDF" "Notizen|Notes"; do
     check "$app is listed" scroll_to "$app"
 done
 check "the apps still to come are grouped" ui has "Bald verfügbar|Coming soon"
 check "a not yet ready app says when it comes" ui has "$SOON"
 # Back to the switch row, known by its summary: the icon colours further down have a row titled "Ordo Musik" too,
-# and the tap went to that one (A15, 25.11.2026). With both on screen the switch row comes first.
-for _ in 1 2 3 4 5 6 7 8; do ui has "$MUSIC_SUMMARY" summary && break; swipe_down; done
+# and the tap went to that one (A15, 25.11.2026). With both on screen the switch row comes first. Its title too: on a
+# landscape phone the summary alone was at the top edge, the title above it (A15, 15.12.2026).
+for _ in 1 2 3 4 5 6 7 8; do ui has "$MUSIC_SUMMARY" summary && ui has "$MUSIC" title && break; swipe_down; done
 
 # The message first: it stays 6 s, and a screen read on a real phone takes over 2 s.
 check "tapping the switch works" ui tap "$MUSIC" title

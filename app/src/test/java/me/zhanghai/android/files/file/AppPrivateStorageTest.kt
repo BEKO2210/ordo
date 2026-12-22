@@ -197,4 +197,35 @@ class AppPrivateStorageTest {
         val maps = FileProviderConfinement.embeddedUri("/file%3A%2F%2F%2Fproc%2Fself%2Fmaps")!!
         assertTrue(isPrivatePath(maps.path))
     }
+
+    // Ordo's own "share" into its Save as: the request path fileProviderUri builds around a file: or remote URI.
+    private fun providerPath(uri: String) = "/" + java.net.URLEncoder.encode(uri, "UTF-8").replace("+", "%20")
+
+    @Test fun saveAsTakesOrdosOwnShareOnlyForASharedOrOpenCacheFile() {
+        val root = temp.newFolder("data")
+        val openCache = File(root, "cache/open_cache").also { File(it, "open-1").mkdirs() }
+        val entry = File(openCache, "open-1/entry.txt").also { it.writeText("x") }
+        val secret = File(root, "files/secret.txt").also { it.parentFile!!.mkdirs(); it.writeText("x") }
+        val csv = File(root, "cache/ordo-messwerte.csv").also { it.writeText("x") }
+        val shared = temp.newFolder("storage", "Download")
+        val plain = File(shared, "a b.txt").also { it.writeText("x") }
+        val link = File(shared, "link.txt")
+        Files.createSymbolicLink(link.toPath(), secret.toPath())
+        fun accepted(uriPath: String?) =
+            AppPrivateStorage.ownShareAccepted(uriPath, openCache.path, listOf(root.path), names)
+
+        assertTrue(accepted(providerPath(plain.toURI().toString())))
+        assertTrue(accepted(providerPath(entry.toURI().toString())))
+        assertFalse(accepted(providerPath(secret.toURI().toString())))
+        assertFalse(accepted(providerPath(csv.toURI().toString())))
+        assertFalse(accepted(providerPath(link.toURI().toString())))
+        assertFalse(accepted(providerPath("file:///proc/self/maps")))
+        assertFalse(accepted(providerPath("file:///storage/emulated/0/Android/data/com.beko2210.ordo/files/a")))
+        for (remote in listOf("smb://host/share/a.txt", "sftp://host/a.txt", "ftp://host/a.txt", "davs://host/a.txt")) {
+            assertFalse(remote, accepted(providerPath(remote)))
+        }
+        assertFalse(accepted(providerPath("file:///storage/emulated/0/../../data/user/0/com.beko2210.ordo/a")))
+        assertFalse(accepted("/storage/emulated/0/a.txt"))
+        assertFalse(accepted(null))
+    }
 }

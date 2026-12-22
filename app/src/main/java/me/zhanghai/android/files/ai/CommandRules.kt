@@ -187,6 +187,10 @@ object CommandRules {
         return null
     }
 
+    private val DOC_WORDS = setOf(
+        "rechnung", "rechnungen", "vertrag", "verträge", "brief", "briefe", "dokument", "dokumente", "datei", "dateien",
+        "unterlagen", "papiere"
+    )
     private val QUALIFIER_STOP = setOf(
         "whatsapp", "kamera", "camera", "handy", "alle", "die", "meine", "neue", "neuen", "alte", "alten", "der", "das",
         "den", "von", "word", "excel", "bild", "musik", "video", "pdf", "zip", "apk", "mp3", "screen", "eigene", "andere"
@@ -249,8 +253,8 @@ object CommandRules {
             p = p.copy(action = act)
         }
         val ts = timeAndSize(t)
-        if (ts.keys.any { it == "newer_than" || it == "older_than" || it == "_today" }) {
-            // the words decide the time completely
+        // the words decide the time completely; "neueste"/"zuletzt" asks for a sort, so a time the model reads into it goes
+        if (ts.keys.any { it == "newer_than" || it == "older_than" || it == "_today" } || NEWEST.containsMatchIn(t)) {
             p = p.copy(newerThan = 0, olderThan = 0, today = false)
         }
         for ((key, value) in ts) {
@@ -293,7 +297,10 @@ object CommandRules {
         if (re("wei(ß|ss) (aber )?(nicht|den namen nicht)|keine ahnung,? wie|nicht mehr,? wie|in denen|vorkommt|steht\\b|" +
                 "mention|erwähn|\\bdrin\\b|über (die|den|das)").containsMatchIn(t) &&
             p.nameContains.isNotEmpty() && !re("im namen|in the name").containsMatchIn(t)) {
-            p = p.copy(contentContains = p.nameContains, nameContains = "")
+            // of the model's two words keep the one that names the thing ("mediamarkt"), not its document type ("rechnung")
+            val words = listOf(p.contentContains, p.nameContains).filter { it.isNotEmpty() }
+            val specific = words.filter { it.lowercase(Locale.ROOT) !in DOC_WORDS }
+            p = p.copy(contentContains = specific.ifEmpty { words }[0], nameContains = "")
         }
         // "Telekom-Rechnungen", "Instagram-Screenshots", "Hochzeitsfotos": the qualifier must be in the plan, or the
         // plan takes every file of that kind (too many files for a move or delete)

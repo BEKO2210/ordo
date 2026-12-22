@@ -94,6 +94,7 @@ import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.ui.WordBreaks
+import me.zhanghai.android.files.ui.applyPillColors
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.supportsExternalStorageManager
@@ -293,33 +294,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             R.string.music_nav_favorites to R.drawable.favorite_icon_white_24dp,
             R.string.music_tab_folders to R.drawable.directory_icon_white_24dp
         ).forEach { (text, icon) -> binding.content.tabs.addTab(binding.content.tabs.newTab().setText(text).setIcon(icon)) }
-        // The pill takes Material 3's secondary container; the Material 2 theme has none, so primary at 16 %.
-        val tabs = binding.content.tabs
-        val primary = MaterialColors.getColor(tabs, androidx.appcompat.R.attr.colorPrimary)
-        val pill = MaterialColors.getColor(
-            tabs, com.google.android.material.R.attr.colorSecondaryContainer,
-            MaterialColors.compositeARGBWithAlpha(primary, 41)
-        )
-        val selected = MaterialColors.getColor(tabs, com.google.android.material.R.attr.colorOnSecondaryContainer, primary)
-        val normal = MaterialColors.getColor(
-            tabs, com.google.android.material.R.attr.colorOnSurfaceVariant,
-            MaterialColors.getColor(tabs, android.R.attr.textColorSecondary)
-        )
-        val colors = ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()), intArrayOf(selected, normal)
-        )
-        tabs.setSelectedTabIndicatorColor(pill)
-        tabs.tabTextColors = colors
-        tabs.tabIconTint = colors
-        // TabLayout's own ripple fills the whole rectangular tab (owner: a square frame flashed around the pill), so
-        // it is off in the layout and every tab gets a ripple masked to exactly the pill's shape instead.
-        val highlight = MaterialColors.getColor(tabs, androidx.appcompat.R.attr.colorControlHighlight)
-        for (i in 0 until tabs.tabCount) {
-            tabs.getTabAt(i)?.view?.background = android.graphics.drawable.RippleDrawable(
-                ColorStateList.valueOf(highlight), null,
-                ContextCompat.getDrawable(this, R.drawable.music_tab_indicator)
-            )
-        }
+        binding.content.tabs.applyPillColors()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

@@ -46,19 +46,57 @@
                 android:scrollbars="vertical" />
         </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
 
-        <TextView
-            android:id="@+id/emptyView"
+        <me.zhanghai.android.files.ui.MaxWidthFrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:padding="@dimen/screen_edge_margin"
-            android:drawablePadding="16dp"
-            android:gravity="center"
-            android:text="@string/trash_empty"
-            android:textAppearance="?textAppearanceListItem"
-            android:visibility="gone"
-            app:drawableTopCompat="@drawable/delete_icon_white_24dp"
-            app:drawableTint="?colorControlNormal" />
+            android:maxWidth="@dimen/trash_empty_content_max_width">
+
+            <LinearLayout
+                android:id="@+id/emptyView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/phi_21"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:id="@+id/emptyIcon"
+                    android:layout_width="@dimen/trash_empty_icon_container_size"
+                    android:layout_height="@dimen/trash_empty_icon_container_size"
+                    android:background="@drawable/trash_empty_icon_background">
+
+                    <ImageView
+                        android:layout_width="@dimen/large_icon_size"
+                        android:layout_height="@dimen/large_icon_size"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/delete_icon_white_24dp"
+                        app:tint="?colorOnSurfaceVariant" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/emptyTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/phi_21"
+                    android:gravity="center"
+                    android:hyphenationFrequency="none"
+                    android:text="@string/trash_empty"
+                    android:textAppearance="?textAppearanceTitleLarge" />
+
+                <TextView
+                    android:id="@+id/emptyDescription"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/phi_13"
+                    android:gravity="center"
+                    android:hyphenationFrequency="none"
+                    android:textAppearance="?textAppearanceBodyMedium"
+                    android:textColor="?android:textColorSecondary" />
+            </LinearLayout>
+        </me.zhanghai.android.files.ui.MaxWidthFrameLayout>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
     <include layout="@layout/restore_delete_bar_include" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

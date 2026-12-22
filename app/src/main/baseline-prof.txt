@@ -12314,7 +12314,6 @@ SPLme/zhanghai/android/files/home/HomeFragment;->updateRecentItems()V
 SPLme/zhanghai/android/files/home/HomeFragment;->viewModel_delegate$lambda$0$0(Lme/zhanghai/android/files/home/HomeFragment;)Lme/zhanghai/android/files/home/HomeViewModel;
 SPLme/zhanghai/android/files/home/HomeFragment;->viewModel_delegate$lambda$0(Lme/zhanghai/android/files/home/HomeFragment;)Lkotlin/jvm/functions/Function0;
 SPLme/zhanghai/android/files/home/HomeLayoutKt;->homeCategoryColumns(I)I
-SPLme/zhanghai/android/files/home/HomeLayoutKt;->homeCategoryCompact(I)Z
 SPLme/zhanghai/android/files/home/HomeLayoutKt;->homeHeaderGlassAmount(ZIIF)F
 SPLme/zhanghai/android/files/home/HomeLayoutKt;->homeQuickAccessColumns(I)I
 SPLme/zhanghai/android/files/home/HomeLayoutKt;->homeRecentColumns(I)I

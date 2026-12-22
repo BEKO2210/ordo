@@ -8,6 +8,8 @@ package me.zhanghai.android.files.filejob
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
+import java.io.InterruptedIOException
+import java.util.concurrent.CountDownLatch
 import java.nio.ByteBuffer
 import java.nio.charset.Charset
 import java.util.zip.ZipEntry
@@ -45,6 +47,7 @@ class ShadowZipReadArchive {
     private lateinit var items: Iterator<Item>
     private var passwords: List<String> = emptyList()
     private var current: ByteArray = ByteArray(0)
+    private var currentEntryName: String = ""
 
     @Implementation
     fun __constructor__(channel: SeekableByteChannel, passwords: List<String>) {
@@ -91,18 +94,71 @@ class ShadowZipReadArchive {
         if (item.entry.isEncrypted && passwords.isNotEmpty() && PASSWORD !in passwords) {
             throw ArchiveException(-25, "Incorrect passphrase")
         }
+        currentEntryName = item.entry.name
         current = item.data
         return item.entry
     }
 
     @Implementation
-    fun newDataInputStream(): InputStream = current.inputStream()
+    fun newDataInputStream(): InputStream {
+        val inner = current.inputStream()
+        val blockName = blockReadsForEntry
+        if (blockName == null || currentEntryName != blockName) {
+            return inner
+        }
+        return object : InputStream() {
+            private var gatePassed = false
+
+            override fun read(): Int {
+                awaitGate()
+                return inner.read()
+            }
+
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                awaitGate()
+                return inner.read(b, off, len)
+            }
+
+            private fun awaitGate() {
+                if (gatePassed) {
+                    return
+                }
+                gatePassed = true
+                enteredBlockedEntry?.countDown()
+                val release = releaseBlockedEntry ?: return
+                try {
+                    while (release.count > 0) {
+                        Thread.sleep(20)
+                    }
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    throw InterruptedIOException()
+                }
+            }
+        }
+    }
 
     @Implementation
     fun close() = Unit
 
     companion object {
         const val PASSWORD = "right"
+
+        /** While restoring, the first read on this entry blocks until [releaseBlockedEntry] counts down. */
+        @JvmField
+        var blockReadsForEntry: String? = null
+
+        @JvmField
+        var enteredBlockedEntry: CountDownLatch? = null
+
+        @JvmField
+        var releaseBlockedEntry: CountDownLatch? = null
+
+        fun clearRestoreReadGates() {
+            blockReadsForEntry = null
+            enteredBlockedEntry = null
+            releaseBlockedEntry = null
+        }
     }
 }
 

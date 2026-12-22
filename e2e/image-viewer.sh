@@ -59,7 +59,8 @@ ui tap "Weitere Optionen|More options" >/dev/null
 sleep 1
 ui tap "Löschen|Delete" >/dev/null
 sleep 1
-ui tap OK >/dev/null
+# With the trash on, the confirm button moves the picture to the trash; trash_drop below empties it again.
+ui tap "In den Papierkorb|Move to trash|OK" >/dev/null
 sleep 2
 check "the picture is gone from the folder" gone
 check "the viewer closes when the list is empty" not_on viewer.image.ImageViewerActivity

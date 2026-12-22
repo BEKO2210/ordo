@@ -4,44 +4,86 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-11**.
+Stand der neuesten Quelldaten: **2026-12-22**.
 
 ## Aktuelle Version
 
-[v1\.0\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.0.6) – Ordo 1\.0\.6 (2026-12-09)
+[v1\.2\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.2.0) – Ordo 1\.2\.0 (2026-12-22)
 
-## Nächster Meilenstein: [1\.0\.7](https://github.com/BEKO2210/ordo/milestone/1)
+## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
-Fortschritt: `▓▓▓░░ 2/3`
+Fortschritt: `▓▓▓▓▓ 1/1`
 
-Fixes since 1.0.6; release blocker: opening files inside archives
+Small fixes after 1.0.8
 
 Offene Issues:
 - Keine.
 
-## [1\.0\.8](https://github.com/BEKO2210/ordo/milestone/2)
-
-Fortschritt: `░░░░░ 0/7`
-
-Hardening: remaining bugs from the device and format tests, coverage
-
-Issues:
-- [\#294 Music: gapless FLAC and MP3 parts leave a gap with Klang off](https://github.com/BEKO2210/ordo/issues/294) · offen
-- [\#295 Klang: 5\.1 at 48 kHz with loudness levelling still runs the full true\-peak detection](https://github.com/BEKO2210/ordo/issues/295) · offen
-- [\#296 Trash: video thumbnails](https://github.com/BEKO2210/ordo/issues/296) · offen
-- [\#297 AI commands: two known rule errors in CommandRules](https://github.com/BEKO2210/ordo/issues/297) · offen
-- [\#301 Archive: WriteArchive\.DataOutputStream\.write\(Int\) drops the byte](https://github.com/BEKO2210/ordo/issues/301) · offen
-- [\#303 Video: media keys \(headset pause\) do not reach the playing video](https://github.com/BEKO2210/ordo/issues/303) · offen
-- [\#307 Screenshots from the device tests feed README and roadmap automatically](https://github.com/BEKO2210/ordo/issues/307) · offen
-
 ## [1\.1\.0 – Ordo Bilder](https://github.com/BEKO2210/ordo/milestone/3)
 
-Fortschritt: `░░░░░ 0/0`
+Fortschritt: `▓▓▓▓▓ 23/23`
 
 A full photo studio, not just a viewer: gallery with albums, timeline, map and search; fast viewer (RAW, HEIC, AVIF, JPEG XL, animated, 16-bit); non-destructive editor with crop/rotate/perspective, curves, levels, HSL, white balance, selective adjustments, healing, filters and LUTs, text and drawing, layers and masks, batch edits; on-device AI (background removal, upscaling, object eraser, auto-enhance). Reuse GPL-compatible open source wherever it is the best.
 
 Issues:
-- Keine.
+- [\#332 Bilder: gallery timeline of all pictures, grouped by date](https://github.com/BEKO2210/ordo/issues/332) · geschlossen · `enhancement`
+- [\#333 Bilder: albums \(folders\) and search by name and date](https://github.com/BEKO2210/ordo/issues/333) · geschlossen · `enhancement`
+- [\#334 Bilder: open HEIC, AVIF, JPEG XL and RAW everywhere](https://github.com/BEKO2210/ordo/issues/334) · geschlossen · `enhancement`
+- [\#335 Bilder: show Ultra HDR photos as HDR](https://github.com/BEKO2210/ordo/issues/335) · geschlossen · `enhancement`
+- [\#336 Bilder: format test library and format matrix run](https://github.com/BEKO2210/ordo/issues/336) · geschlossen · `enhancement`
+- [\#337 Bilder phase 2: non\-destructive editing basics](https://github.com/BEKO2210/ordo/issues/337) · geschlossen · `enhancement`
+- [\#347 Bilder editor: first preview takes several seconds](https://github.com/BEKO2210/ordo/issues/347) · geschlossen · `enhancement`
+- [\#349 Bilder: gallery and file\-list thumbnails show the edited picture](https://github.com/BEKO2210/ordo/issues/349) · geschlossen · `enhancement`
+- [\#350 Bilder editor: edit HEIC, AVIF and JPEG XL pictures](https://github.com/BEKO2210/ordo/issues/350) · geschlossen · `enhancement`
+- [\#352 Bilder editor: apply \.cube LUTs](https://github.com/BEKO2210/ordo/issues/352) · geschlossen · `enhancement`
+- [\#353 Bilder: copy and paste edits, apply to many pictures](https://github.com/BEKO2210/ordo/issues/353) · geschlossen · `enhancement`
+- [\#354 Bilder editor: brush and gradient masks for local adjustments](https://github.com/BEKO2210/ordo/issues/354) · geschlossen · `enhancement`
+- [\#355 Bilder editor: healing and removing small spots](https://github.com/BEKO2210/ordo/issues/355) · geschlossen · `enhancement`
+- [\#365 Bilder editor: calm, compact panels \(icon actions, area pins\)](https://github.com/BEKO2210/ordo/issues/365) · geschlossen
+- [\#366 Bilder editor: highlights, shadows, whites and blacks](https://github.com/BEKO2210/ordo/issues/366) · geschlossen
+- [\#367 Bilder editor: vignette, grain and sharpening](https://github.com/BEKO2210/ordo/issues/367) · geschlossen
+- [\#369 Bilder editor: live histogram with clipping warning](https://github.com/BEKO2210/ordo/issues/369) · geschlossen
+- [\#370 Bilder editor: one\-tap Auto](https://github.com/BEKO2210/ordo/issues/370) · geschlossen
+- [\#373 Bilder editor: distinct tool icons](https://github.com/BEKO2210/ordo/issues/373) · geschlossen
+- [\#378 Betrachter: Glas\-Aktionsleiste unten mit Bearbeiten, Teilen, Löschen](https://github.com/BEKO2210/ordo/issues/378) · geschlossen · `enhancement`
+- [\#379 Bilder als eigenständige App: eigenes App\-Symbol, in den Einstellungen zuschaltbar](https://github.com/BEKO2210/ordo/issues/379) · geschlossen · `enhancement`
+- [\#386 Bilder editor: sichtbarer Vorher/Nachher\-Knopf](https://github.com/BEKO2210/ordo/issues/386) · geschlossen · `enhancement`
+- [\#391 Startseite „Zuletzt“: Bilder aus Messengern öffnen nicht; Reihe erreicht nie Anfang und Ende](https://github.com/BEKO2210/ordo/issues/391) · geschlossen · `bug`
+
+## [1\.1\.5 – Ordo Bilder Pro](https://github.com/BEKO2210/ordo/milestone/15)
+
+Fortschritt: `▓▓▓▓░ 8/9`
+
+Editor depth after the 1.1.0 release: effect fine controls, export choices, noise reduction, colour grading, own Looks, clarity/texture/dehaze, layers, on-device AI.
+
+Issues:
+- [\#338 Bilder phase 3: masks, healing, layers, LUTs, batch](https://github.com/BEKO2210/ordo/issues/338) · geschlossen · `enhancement`
+- [\#339 Bilder phase 4: on\-device AI \(cut\-out, object eraser, upscaling\)](https://github.com/BEKO2210/ordo/issues/339) · offen · `enhancement`
+- [\#356 Bilder editor: layers with opacity](https://github.com/BEKO2210/ordo/issues/356) · geschlossen · `enhancement`
+- [\#368 Bilder editor: clarity, texture and dehaze](https://github.com/BEKO2210/ordo/issues/368) · geschlossen
+- [\#371 Bilder editor: save own Looks from the current edit](https://github.com/BEKO2210/ordo/issues/371) · geschlossen
+- [\#372 Bilder editor: colour grading for shadows, midtones and highlights](https://github.com/BEKO2210/ordo/issues/372) · geschlossen
+- [\#374 Bilder editor: noise reduction](https://github.com/BEKO2210/ordo/issues/374) · geschlossen
+- [\#375 Bilder export: format, size and metadata choices](https://github.com/BEKO2210/ordo/issues/375) · geschlossen
+- [\#385 Bilder editor: Feinparameter für Effekte \(Vignette Mitte/Kante, Körnung Größe, Schärfen Radius/Maskierung\)](https://github.com/BEKO2210/ordo/issues/385) · geschlossen · `enhancement`
+
+## [1\.1\.9 – Stabilität](https://github.com/BEKO2210/ordo/milestone/16)
+
+Fortschritt: `▓░░░░ 2/10`
+
+Only bug fixes and stability: every logic package tested (≥ 80 %), nothing hangs, device tests for interrupted writes, vault and backup. No new features (exception: gallery delete/share).
+
+Issues:
+- [\#298 Hardening: logic packages to at least 80 % line coverage](https://github.com/BEKO2210/ordo/issues/298) · offen
+- [\#340 Bilder phase 5: hardening](https://github.com/BEKO2210/ordo/issues/340) · offen · `enhancement`
+- [\#411 1\.1\.0 review: findings for 1\.1\.1](https://github.com/BEKO2210/ordo/issues/411) · offen
+- [\#441 Trash: payload files without an info record stay in \.OrdoTrash/files](https://github.com/BEKO2210/ordo/issues/441) · geschlossen
+- [\#445 AI commands: dangerous plans as a release gate, full file list before confirming](https://github.com/BEKO2210/ordo/issues/445) · offen
+- [\#446 Device tests for interrupted writes: full storage, lost NAS, removed SD card, killed process](https://github.com/BEKO2210/ordo/issues/446) · offen
+- [\#447 Vault \+ backup: restore on a second device, wrong password, damaged archive, cancel](https://github.com/BEKO2210/ordo/issues/447) · geschlossen
+- [\#449 Per\-release quality report: commit, jobs run/skipped, test counts, devices, Android versions](https://github.com/BEKO2210/ordo/issues/449) · offen
+- [\#451 Android 17/18 readiness: implicit URI grants, local network permission, background starts, 16 KB RELRO](https://github.com/BEKO2210/ordo/issues/451) · offen
+- [\#453 Backup: vault files are less protected in a backup than on the device](https://github.com/BEKO2210/ordo/issues/453) · offen
 
 ## [1\.2\.0 – PDF](https://github.com/BEKO2210/ordo/milestone/4)
 
@@ -108,12 +150,12 @@ Issues:
 
 ## [2\.0\.0](https://github.com/BEKO2210/ordo/milestone/5)
 
-Fortschritt: `░░░░░ 0/1`
+Fortschritt: `░░░░░ 0/0`
 
 Everything at 100 %: all logic packages fully covered, every device and format suite green for weeks, no open bugs; then the visual overhaul ships as 2.0
 
 Issues:
-- [\#298 Hardening: logic packages to at least 80 % line coverage](https://github.com/BEKO2210/ordo/issues/298) · offen
+- Keine.
 
 ## [3\.0\.0 – Ordo Schutz](https://github.com/BEKO2210/ordo/milestone/12)
 
@@ -126,6 +168,18 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.2\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.2.0) (2026-12-22) – Ordo 1\.2\.0: Ordo 1\.2\.0 – safer AI commands:
+- [v1\.1\.9](https://github.com/BEKO2210/ordo/releases/tag/v1.1.9) (2026-12-21) – Ordo 1\.1\.9: Ordo 1\.1\.9 – steady in every situation:
+- [v1\.1\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.1.8) (2026-12-20) – Ordo 1\.1\.8: Ordo 1\.1\.8 – safer with your files:
+- [v1\.1\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.1.6) (2026-12-20) – Ordo 1\.1\.6: Ordo 1\.1\.6 – new:
+- [v1\.1\.5](https://github.com/BEKO2210/ordo/releases/tag/v1.1.5) (2026-12-19) – Ordo 1\.1\.5: Ordo 1\.1\.5 – new:
+- [v1\.1\.4](https://github.com/BEKO2210/ordo/releases/tag/v1.1.4) (2026-12-18) – Ordo 1\.1\.4: Ordo 1\.1\.4 – new:
+- [v1\.1\.3](https://github.com/BEKO2210/ordo/releases/tag/v1.1.3) (2026-12-18) – Ordo 1\.1\.3: Ordo 1\.1\.3 – fixes:
+- [v1\.1\.2](https://github.com/BEKO2210/ordo/releases/tag/v1.1.2) (2026-12-17) – Ordo 1\.1\.2: Ordo 1\.1\.2 – picture editor with AI:
+- [v1\.1\.1](https://github.com/BEKO2210/ordo/releases/tag/v1.1.1) (2026-12-14) – Ordo 1\.1\.1: Ordo 1\.1\.1 – more precise, more solid:
+- [v1\.1\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.1.0) (2026-12-14) – Ordo 1\.1\.0: \*\*Ordo 1\.1\.0 – Ordo Bilder\*\* \(versionCode 100151\): a gallery and a non\-destructive picture editor, built into Ordo and on the home screen as its own app\.
+- [v1\.0\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.0.8) (2026-12-12) – Ordo 1\.0\.8: \*\*Ordo 1\.0\.8\*\* – home tiles you can hide, video thumbnails in the trash, and fixes for archives and AI commands\.
+- [v1\.0\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.0.7) (2026-12-11) – Ordo 1\.0\.7: \*\*Ordo 1\.0\.7\*\* – a fix update for archives, music and the trash\.
 - [v1\.0\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.0.6) (2026-12-09) – Ordo 1\.0\.6: \*\*Ordo 1\.0\.6\*\* – a stability update: crashes found by long random\-input runs fixed, plus visual polish\.
 - [v1\.0\.5](https://github.com/BEKO2210/ordo/releases/tag/v1.0.5) (2026-12-08) – Ordo 1\.0\.5: \*\*Ordo 1\.0\.5\*\* – a careful round: every area walked on real devices, the faults found fixed\.
 - [v1\.0\.4](https://github.com/BEKO2210/ordo/releases/tag/v1.0.4) (2026-12-06) – Ordo 1\.0\.4: \*\*Ordo 1\.0\.4\*\* – audiobooks, video and more protection\.
@@ -184,47 +238,28 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.0\.6
+## Änderungen seit v1\.2\.0
 
-- [\#312 docs: Codex's second opinion on the AI plan](https://github.com/BEKO2210/ordo/pull/312)
-- [\#309 fix\(archive\): files inside an archive open in Ordo's own viewers \(\#304\)](https://github.com/BEKO2210/ordo/pull/309)
-- [\#308 docs: module plans 1\.1–1\.8 and 3\.0, AI plan, vision](https://github.com/BEKO2210/ordo/pull/308)
-- [\#306 docs: vision and version plan](https://github.com/BEKO2210/ordo/pull/306)
-- [\#305 docs: roadmap generated from GitHub milestones, releases and coverage](https://github.com/BEKO2210/ordo/pull/305)
-- [\#302 test\(filejob\): raise coverage to 82\.8 % \(archive, backup, restore, open/share, prompts\)](https://github.com/BEKO2210/ordo/pull/302)
-- [\#300 test: raise provider/archive coverage to 92 % \(\#298\)](https://github.com/BEKO2210/ordo/pull/300)
-- [\#293 fix\(player\): Klang no longer stalls 96/192 kHz and 5\.1 after a seek \(\#272\)](https://github.com/BEKO2210/ordo/pull/293)
-- [\#292 feat\(trash\): photo thumbnails and type icons \(\#277\)](https://github.com/BEKO2210/ordo/pull/292)
-- [\#291 fix: watch key cancel, nested createDirectories, conflict rename of folders](https://github.com/BEKO2210/ordo/pull/291)
-- [\#290 test\(monkey\): process\-death check honours the show\-home\-on\-start setting](https://github.com/BEKO2210/ordo/pull/290)
-- [\#289 test\(maestro\): flows 08, 09 and 10 pass on a phone screen](https://github.com/BEKO2210/ordo/pull/289)
-- [\#288 fix\(archive\): content search in an archive no longer aborts Ordo](https://github.com/BEKO2210/ordo/pull/288)
-- [\#284 test\(provider\): JVM tests for provider/common and archive, 8 bugs pinned as @Ignore](https://github.com/BEKO2210/ordo/pull/284)
-- [\#287 chore: contact email belkis\.aslani@gmail\.com](https://github.com/BEKO2210/ordo/pull/287)
-- [\#283 test: measure line coverage of device runs and merge it with unit coverage](https://github.com/BEKO2210/ordo/pull/283)
-- [\#281 test: filejob duplicate names, extract escape, restore limits](https://github.com/BEKO2210/ordo/pull/281)
-- [\#280 test: Robolectric; trash, vault and backup above 87 % line coverage](https://github.com/BEKO2210/ordo/pull/280)
-- [\#285 test\(filejob\): job\-run tests via prompt seam \(6 % → 63 %\), fix duplicate name of dot files](https://github.com/BEKO2210/ordo/pull/285)
-- [\#286 test\(e2e\): Maestro flows pass on the tablet in landscape](https://github.com/BEKO2210/ordo/pull/286)
-- [\#282 test\(maestro\): five flows pass on phone screens](https://github.com/BEKO2210/ordo/pull/282)
+- [\#474 docs\(site\): what's new for 1\.2\.0](https://github.com/BEKO2210/ordo/pull/474)
+- [\#475 fix\(ai\): last N months keeps today's day](https://github.com/BEKO2210/ordo/pull/475)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
-**5 von 11 Paketen bei ≥ 80 %.** Die Werte sind die Mindestgrenzen aus `utils/coverage-check.py`; das Ziel für 2.0 liegt überall bei 100 %.
+**9 von 11 Paketen bei ≥ 80 %.** Die Werte sind die Mindestgrenzen aus `utils/coverage-check.py`; das Ziel für 2.0 liegt überall bei 100 %.
 
 | Paket | Mindestgrenze | Ziel 2.0 |
 | --- | ---: | ---: |
-| `ai` | 54 % | 100 % |
+| `ai` | 86 % | 100 % |
 | `backup` | 89 % | 100 % |
-| `documents` | 16 % | 100 % |
+| `documents` | 91 % | 100 % |
 | `filejob` | 81 % | 100 % |
-| `launcher` | 26 % | 100 % |
-| `player` | 48 % | 100 % |
+| `launcher` | 97 % | 100 % |
+| `player` | 82 % | 100 % |
 | `provider/archive` | 91 % | 100 % |
 | `provider/common` | 78 % | 100 % |
 | `trash` | 85 % | 100 % |
 | `vault` | 88 % | 100 % |
-| `viewer` | 18 % | 100 % |
+| `viewer` | 75 % | 100 % |
 
 ## Noch nicht geplant
 

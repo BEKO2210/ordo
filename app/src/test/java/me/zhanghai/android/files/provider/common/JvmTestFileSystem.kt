@@ -6,7 +6,10 @@
 package me.zhanghai.android.files.provider.common
 
 import java.io.File
+import java.io.FileDescriptor
+import java.io.FileOutputStream
 import java.io.IOException
+import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.net.URI
 import java.nio.ByteBuffer
@@ -60,6 +63,15 @@ internal object JvmTestFileSystems {
 internal class JvmTestFileSystemProvider : FileSystemProvider() {
     internal lateinit var fileSystem: JvmTestFileSystem
 
+    /** Makes closing a written file fail, as a network upload reports a failure on close. */
+    internal var failCloseAfterWrite = false
+
+    /** Makes every delete fail, as a dropped connection does. */
+    internal var failDelete = false
+
+    /** Writes through a FileOutputStream whose descriptor cannot be synced. */
+    internal var failSync = false
+
     override fun getScheme(): String = "jvmtest"
 
     override fun newFileSystem(uri: URI, env: Map<String, *>): FileSystem = fileSystem
@@ -86,7 +98,21 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
         val randomAccessFile = RandomAccessFile(file, if (parsed.write) "rw" else "r")
         if (parsed.truncateExisting && parsed.write) randomAccessFile.setLength(0)
         if (parsed.append) randomAccessFile.seek(randomAccessFile.length())
-        JvmTestSeekableByteChannel(randomAccessFile, parsed.append, parsed.deleteOnClose, file)
+        JvmTestSeekableByteChannel(
+            randomAccessFile, parsed.append, parsed.deleteOnClose, file,
+            failCloseAfterWrite && parsed.write
+        )
+    }
+
+    override fun newOutputStream(path: Path, vararg options: OpenOption): OutputStream {
+        val stream = super.newOutputStream(path, *options)
+        if (!failSync) return stream
+        return object : FileOutputStream(FileDescriptor()) {
+            override fun write(b: Int) = stream.write(b)
+            override fun write(b: ByteArray) = stream.write(b)
+            override fun write(b: ByteArray, off: Int, len: Int) = stream.write(b, off, len)
+            override fun close() = stream.close()
+        }
     }
 
     override fun newDirectoryStream(
@@ -109,6 +135,7 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
     }
 
     override fun delete(path: Path) {
+        if (failDelete) throw IOException("Delete failed: $path")
         mapped { HostFiles.delete(path.hostFile().toPath()) }
     }
 
@@ -284,7 +311,8 @@ private class JvmTestSeekableByteChannel(
     private val file: RandomAccessFile,
     private val append: Boolean,
     private val deleteOnClose: Boolean,
-    private val hostFile: File
+    private val hostFile: File,
+    private val failClose: Boolean = false
 ) : SeekableByteChannel, ForceableChannel {
     private var open = true
     override fun read(dst: ByteBuffer): Int = file.channel.read(dst)
@@ -303,6 +331,7 @@ private class JvmTestSeekableByteChannel(
         open = false
         file.close()
         if (deleteOnClose) hostFile.delete()
+        if (failClose) throw IOException("Upload rejected on close")
     }
 }
 

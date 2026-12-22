@@ -51,6 +51,7 @@
     <string name="activity_not_found">Keine passende Anwendung gefunden</string>
     <string name="file_open_unavailable">Diese Datei ist nicht mehr vorhanden</string>
     <string name="file_list_pick_private">Private Dateien von Ordo lassen sich nicht an andere Apps weitergeben</string>
+    <string name="file_list_folder_gone">Diesen Ordner gibt es nicht mehr</string>
     <string name="open_settings">Einstellungen öffnen</string>
     <string name="shortcut_created">Verknüpfung erstellt</string>
 
@@ -220,6 +221,8 @@
     <string name="file_job_restore_selinux_context_error_message_format">Es ist ein Fehler beim Wiederherstellen des SELinux Kontexts von \"%1$s\" aufgetreten.\n%2$s</string>
     <string name="file_job_write_error_title">Fehler beim Schreiben</string>
     <string name="file_job_write_error_message_format">Es ist ein Fehler beim Schreiben von \"%1$s\" aufgetreten.\n%2$s</string>
+    <string name="file_job_write_changed_title">Datei geändert</string>
+    <string name="file_job_write_changed_message_format">Eine andere App hat \"%1$s\" geändert oder entfernt, nachdem die Datei geöffnet wurde. Durch die bearbeitete Fassung ersetzen?</string>
     <string name="file_job_get_information_error_message_format">Es ist ein Fehler beim Lesen von Informationen über \"%1$s\" aufgetreten.</string>
     <string name="file_job_remount_format">Erneutes Einhängen von \"%1$s\" mit Schreibrechten</string>
     <string name="file_job_remount_loading_format">Hänge \"%1$s\" mit Schreibrechten neu ein…</string>
@@ -463,6 +466,7 @@
     <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Speichervolumen eingeben</string>
     <string name="storage_edit_external_storage_shortcut_path">Pfad</string>
     <string name="storage_add_document_tree_title">Externen Speicher hinzufügen</string>
+    <string name="storage_add_document_tree_permission_failed">Der Zugriff auf diesen Ordner konnte nicht gespeichert werden.</string>
     <string name="storage_edit_document_tree_title">Externen Speicher bearbeiten</string>
     <string name="storage_edit_document_tree_name">Name</string>
     <string name="storage_edit_document_tree_uri">URI</string>
@@ -610,6 +614,9 @@
     <string name="text_editor_reload_message">Soll wirklich neu geladen werden? Alle nicht gespeicherten Änderungen gehen verloren.</string>
     <string name="text_editor_encoding">Kodierung</string>
     <string name="text_editor_close_message">Sollen alle ungespeicherten Änderungen verworfen werden?</string>
+    <string name="text_editor_lossy_save_message">Einige Zeichen dieser Datei lassen sich in der gewählten Kodierung nicht speichern. Beim Speichern werden sie ersetzt, das kann die Datei beschädigen.</string>
+    <string name="text_editor_encode_failed">Mit dieser Kodierung lässt sich der Text nicht speichern. Wähle eine andere Kodierung und speichere erneut.</string>
+    <string name="text_editor_save_anyway">Trotzdem speichern</string>
 
     <string name="ftp_server_title">FTP-Server</string>
     <string name="ftp_server_unencrypted_warning">Die Übertragung ist unverschlüsselt. Nur in vertrauenswürdigen Netzen nutzen und den Server nach Gebrauch ausschalten.</string>
@@ -699,6 +706,23 @@
     <string name="home_permission_message">Erlaube den Speicherzugriff, um Dateien, Kategorien und die Speicherbelegung anzuzeigen.</string>
     <string name="home_permission_action">Zugriff erlauben</string>
     <string name="home_category_images">Bilder</string>
+    <string name="home_screenshots">Screenshots</string>
+    <string name="gallery_today">Heute</string>
+    <string name="gallery_yesterday">Gestern</string>
+    <string name="gallery_timeline">Zeitleiste</string>
+    <string name="gallery_albums">Alben</string>
+    <string name="gallery_search_hint">Name oder Datum</string>
+    <string name="gallery_no_results">Keine passenden Bilder</string>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d Bild</item>
+        <item quantity="other">%1$d Bilder</item>
+    </plurals>
+    <string name="gallery_show_as_list">Als Liste anzeigen</string>
+    <string name="gallery_empty">Noch keine Bilder</string>
+    <string name="gallery_permission_message">Erlaube den Speicherzugriff, um deine Bilder anzuzeigen.</string>
+    <string name="gallery_load_error">Bilder konnten nicht geladen werden.</string>
+    <string name="gallery_selected">Ausgewählt</string>
+    <string name="gallery_thumbnail_unavailable">Vorschau nicht verfügbar</string>
     <string name="home_category_videos">Videos</string>
     <string name="home_category_audio">Audio</string>
     <string name="home_category_documents">Dokumente</string>
@@ -743,6 +767,7 @@
         <item quantity="other">%1$d Dateien werden verschlüsselt und aus ihren Ordnern entfernt. Sie liegen dann nur noch im Tresor auf diesem Gerät. Stelle sie wieder her, bevor du Ordo deinstallierst.</item>
     </plurals>
     <string name="vault_error_message">Der Tresor ließ sich nicht öffnen. Starte dein Gerät neu und versuche es noch einmal.</string>
+    <string name="vault_key_lost_message">Der Schlüssel für diesen Tresor ist weg, zum Beispiel nach einer Neuinstallation oder einem Zurücksetzen des sicheren Speichers. Die Dateien lassen sich nicht mehr öffnen. Was in einer Sicherung liegt, kannst du von dort wiederherstellen.</string>
     <string name="file_job_vault_move_notification_title">Verschiebe in den Tresor</string>
     <string name="file_job_vault_restore_notification_title">Stelle aus dem Tresor wieder her</string>
     <string name="file_job_vault_error_title">Fehler beim Verschieben in den Tresor</string>
@@ -783,10 +808,11 @@
     <string name="backup_protection_title">Schutz</string>
     <string name="backup_encrypt">Mit Passwort verschlüsseln</string>
     <string name="backup_encrypt_summary">Nur du kannst die Sicherung öffnen</string>
-    <string name="backup_encrypt_vault_summary">Nötig, weil der Tresor mitgesichert wird</string>
+    <string name="backup_encrypt_vault_summary">Nötig für den Tresor: Seine Verschlüsselung bleibt auf dem Gerät. In der Sicherung schützt ihn nur dieses Passwort.</string>
     <string name="backup_password_hint">Passwort</string>
     <string name="backup_password_repeat_hint">Passwort wiederholen</string>
     <string name="backup_password_short_error">Das Passwort braucht mindestens 8 Zeichen.</string>
+    <string name="backup_password_short_vault_error">Mit dem Tresor braucht das Passwort mindestens 12 Zeichen. So lässt es sich viel schwerer erraten.</string>
     <string name="backup_password_mismatch_error">Die Passwörter stimmen nicht überein.</string>
     <string name="backup_password_notice">Merke dir das Passwort gut. Ohne es kann niemand die Sicherung öffnen, auch du nicht. Die Dateinamen bleiben lesbar.</string>
     <string name="backup_start_action">Jetzt sichern</string>
@@ -837,9 +863,18 @@
     <string name="restore_preview_destination_format">Die Dateien kommen zurück in ihre ursprünglichen Ordner unter %1$s.</string>
     <string name="restore_conflict_rule">Vorhandene Dateien werden nie ersetzt. Eine Datei am selben Ort mit derselben Größe wird übersprungen. Bei anderer Größe erhält die wiederhergestellte Datei den Zusatz „(restored)“ vor der Endung.</string>
     <plurals name="restore_vault_not_supported_format">
-        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie wird nicht wiederhergestellt, weil in dieser Sicherung Angaben für einen sicheren Wiederaufbau des Tresors fehlen.</item>
-        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie werden nicht wiederhergestellt, weil in dieser Sicherung Angaben für einen sicheren Wiederaufbau des Tresors fehlen.</item>
+        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie wurde ausgelassen, weil der Tresor nicht entsperrt wurde. Stelle die Sicherung erneut wieder her und entsperre den Tresor, um sie zurückzuholen.</item>
+        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie wurden ausgelassen, weil der Tresor nicht entsperrt wurde. Stelle die Sicherung erneut wieder her und entsperre den Tresor, um sie zurückzuholen.</item>
     </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie kommt zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Ohne Entsperren werden nur die übrigen Dateien wiederhergestellt.</item>
+        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie kommen zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Ohne Entsperren werden nur die übrigen Dateien wiederhergestellt.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d Datei ist wieder im Tresor.</item>
+        <item quantity="other">%1$d Dateien sind wieder im Tresor.</item>
+    </plurals>
+    <string name="restore_vault_prompt_title">Tresor für die Wiederherstellung entsperren</string>
     <string name="restore_confirm_action">Jetzt wiederherstellen</string>
     <string name="restore_choose_another_action">Andere auswählen</string>
     <string name="restore_cancel_action">Wiederherstellung abbrechen</string>
@@ -867,6 +902,8 @@
     <string name="navigation_trash">Papierkorb</string>
     <string name="trash_title">Papierkorb</string>
     <string name="trash_empty">Der Papierkorb ist leer</string>
+    <string name="trash_empty_retention_days">Gelöschte Dateien bleiben hier %1$d Tage und werden dann endgültig entfernt.</string>
+    <string name="trash_empty_retention_never">Gelöschte Dateien bleiben hier, bis du den Papierkorb leerst.</string>
     <string name="trash_selected_format">%1$d ausgewählt</string>
     <string name="trash_item_description_format">Gelöscht %1$s · %2$s\nAus %3$s</string>
     <string name="trash_restore_action">Wiederherstellen</string>
@@ -889,6 +926,11 @@
     <string name="trash_not_supported_message">Diese Dateien können nicht in den Papierkorb verschoben werden und werden endgültig gelöscht.</string>
     <string name="file_job_trash_error_title">Fehler beim Verschieben in den Papierkorb</string>
     <string name="file_job_restore_trash_error_title">Fehler beim Wiederherstellen</string>
+    <string name="file_job_restore_renamed_format">„%1$s“ gibt es hier schon. Wiederhergestellt als „%2$s“.</string>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d Datei wurde unter neuem Namen wiederhergestellt, weil ihr Name schon vergeben war.</item>
+        <item quantity="other">%1$d Dateien wurden unter neuem Namen wiederhergestellt, weil ihre Namen schon vergeben waren.</item>
+    </plurals>
     <string name="settings_trash_title">Papierkorb</string>
     <string name="settings_trash_enabled_title">Gelöschtes in den Papierkorb</string>
     <string name="settings_trash_enabled_summary">Dateien im internen Speicher und auf SD-Karten lassen sich wiederherstellen</string>
@@ -915,6 +957,7 @@
     <string name="analysis_selection_format">%1$d ausgewählt · %2$s</string>
     <string name="analysis_delete">Löschen</string>
     <string name="analysis_select_all_but_newest">Alle außer der neuesten auswählen</string>
+    <string name="analysis_scan_failed">Analyse abgebrochen: Der Speicher ist nicht mehr lesbar.</string>
     <string name="analysis_choose_storage">Speicher wählen</string>
     <string name="analysis_rescan">Neu analysieren</string>
     <plurals name="analysis_trash_message_format">
@@ -951,6 +994,8 @@
     <string name="file_list_paste_action_move_here">Hierher verschieben</string>
     <string name="file_list_paste_action_copy_here">Hierher kopieren</string>
     <string name="home_storage_internal">Interner Speicher</string>
+    <string name="storage_volume_usb">USB-Stick</string>
+    <string name="storage_volume_sd">SD-Karte</string>
     <string name="file_action_copy_to">Kopieren nach…</string>
     <string name="file_action_move_to">Verschieben nach…</string>
     <plurals name="home_apps_summary">
@@ -1128,4 +1173,25 @@
     <string name="folder_color_green">Grün</string>
     <string name="folder_color_description">Ordnerfarbe: %1$s</string>
     <string name="folder_color_default">Standard</string>
+    <string name="image_editor_local">Bereich</string>
+    <string name="image_editor_local_number">Bereich %1$d</string>
+    <string name="image_editor_linear_gradient">Linearer Verlauf</string>
+    <string name="image_editor_radial_gradient">Radialer Verlauf</string>
+    <string name="image_editor_brush">Pinsel</string>
+    <string name="image_editor_brush_size">Pinselgröße</string>
+    <string name="image_editor_softness">Weichheit</string>
+    <string name="image_editor_eraser">Radierer</string>
+    <string name="image_editor_show_mask">Maske zeigen</string>
+    <string name="image_editor_invert">Umkehren</string>
+    <string name="image_editor_delete_local">Bereich löschen</string>
+    <string name="image_editor_add_local">Bereich hinzufügen</string>
+    <string name="image_editor_add_local_hint">Bereich hinzufügen, um Teile des Bildes gezielt anzupassen</string>
+    <string name="image_editor_local_deleted">Bereich gelöscht</string>
+    <string name="image_editor_more_local_options">Weitere Bereichsoptionen</string>
+    <string name="image_editor_paint">Malen</string>
+    <string name="image_editor_erase">Radieren</string>
+    <string name="image_editor_state_on">An</string>
+    <string name="image_editor_state_off">Aus</string>
+    <string name="image_editor_local_pin">Bereich %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Bereich %1$d, %2$s, ausgewählt</string>
 </resources>

@@ -560,6 +560,8 @@
     <string name="save_as_title">另存為</string>
     <string name="save_as_error">儲存時發生錯誤</string>
     <string name="file_list_pick_private">Ordo 的私有檔案無法提供給其他應用程式</string>
+    <string name="file_list_folder_gone">此資料夾已不存在</string>
+    <string name="file_open_unavailable">此檔案已不存在</string>
     <string name="save_as_success_format">已將「%1$s」儲存到「%2$s」</string>
     <string name="text_editor_title">文字編輯器</string>
     <string name="text_editor_title_format">%1$s</string>
@@ -677,6 +679,22 @@
     <string name="home_permission_message">允許存取儲存空間，以顯示你的檔案、分類和儲存空間用量。</string>
     <string name="home_permission_action">允許存取</string>
     <string name="home_category_images">圖片</string>
+    <string name="home_screenshots">螢幕截圖</string>
+    <string name="gallery_today">今天</string>
+    <string name="gallery_yesterday">昨天</string>
+    <string name="gallery_timeline">時間軸</string>
+    <string name="gallery_albums">相簿</string>
+    <string name="gallery_search_hint">名稱或日期</string>
+    <string name="gallery_no_results">沒有相符的圖片</string>
+    <plurals name="gallery_album_count">
+        <item quantity="other">%1$d 張圖片</item>
+    </plurals>
+    <string name="gallery_show_as_list">以清單顯示</string>
+    <string name="gallery_empty">還沒有圖片</string>
+    <string name="gallery_permission_message">允許存取儲存空間以顯示你的圖片。</string>
+    <string name="gallery_load_error">無法載入圖片。</string>
+    <string name="gallery_selected">已選取</string>
+    <string name="gallery_thumbnail_unavailable">無法顯示預覽</string>
     <string name="home_category_videos">影片</string>
     <string name="home_category_audio">音訊</string>
     <string name="home_category_documents">文件</string>
@@ -820,6 +838,8 @@
     <string name="navigation_trash">資源回收筒</string>
     <string name="trash_title">資源回收筒</string>
     <string name="trash_empty">資源回收筒為空</string>
+    <string name="trash_empty_retention_days">已刪除的檔案會在此保留 %1$d 天，之後將被永久移除。</string>
+    <string name="trash_empty_retention_never">已刪除的檔案會保留在此，直到你清空資源回收筒。</string>
     <string name="trash_selected_format">已選擇 %1$d 項</string>
     <string name="trash_item_description_format">刪除於 %1$s · %2$s\n來自 %3$s</string>
     <string name="trash_restore_action">還原</string>
@@ -888,6 +908,8 @@
     <string name="file_list_paste_action_move_here">移動到此處</string>
     <string name="file_list_paste_action_copy_here">複製到此處</string>
     <string name="home_storage_internal">內部儲存空間</string>
+    <string name="storage_volume_usb">USB 隨身碟</string>
+    <string name="storage_volume_sd">SD 卡</string>
     <string name="file_action_copy_to">複製到…</string>
     <string name="file_action_move_to">移動到…</string>
     <plurals name="home_apps_summary">
@@ -1064,4 +1086,30 @@
     <string name="folder_color_green">綠色</string>
     <string name="folder_color_description">資料夾顏色：%1$s</string>
     <string name="folder_color_default">預設</string>
+    <string name="image_editor_local">局部</string>
+    <string name="image_editor_local_number">局部 %1$d</string>
+    <string name="image_editor_linear_gradient">線性漸層</string>
+    <string name="image_editor_radial_gradient">放射漸層</string>
+    <string name="image_editor_brush">筆刷</string>
+    <string name="image_editor_brush_size">筆刷大小</string>
+    <string name="image_editor_softness">柔和度</string>
+    <string name="image_editor_eraser">橡皮擦</string>
+    <string name="image_editor_show_mask">顯示遮色片</string>
+    <string name="image_editor_invert">反轉</string>
+    <string name="image_editor_delete_local">刪除局部調整</string>
+    <string name="image_editor_add_local">新增局部調整</string>
+    <string name="image_editor_add_local_hint">新增局部調整，以針對圖片的特定區域進行調整</string>
+    <string name="image_editor_local_deleted">已刪除局部調整</string>
+    <string name="image_editor_more_local_options">更多局部調整選項</string>
+    <string name="image_editor_paint">繪製</string>
+    <string name="image_editor_erase">擦除</string>
+    <string name="image_editor_state_on">開啟</string>
+    <string name="image_editor_state_off">關閉</string>
+    <string name="image_editor_local_pin">局部 %1$d，%2$s</string>
+    <string name="image_editor_local_pin_selected">局部 %1$d，%2$s，已選取</string>
+    <string name="vault_key_lost_message">這個保險箱的金鑰已不存在，例如在重新安裝或重設安全儲存空間之後。這些檔案無法再開啟。備份中的內容可以從備份還原。</string>
+    <string name="file_job_restore_renamed_format">此處已有「%1$s」。已還原為「%2$s」。</string>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="other">已有同名檔案，%1$d 個檔案已以新名稱還原。</item>
+    </plurals>
 </resources>

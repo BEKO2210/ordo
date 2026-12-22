@@ -73,7 +73,10 @@ class OpenFileActivity : AppActivity() {
                     Triple(isFile, Paths.get(canonical), if (isFile) openFileMimeType(canonical) else null)
                 }
             }
-            if (shared != null) {
+            if (shared == null) {
+                // Never close silently: a tap that does nothing looks like a broken app.
+                showToast(R.string.file_open_unavailable)
+            } else {
                 val (isFile, canonicalPath, mimeType) = shared
                 if (!isFile) {
                     showToast(R.string.file_open_unavailable)
@@ -86,15 +89,24 @@ class OpenFileActivity : AppActivity() {
     }
 
     // This activity is exported for home-screen shortcuts, so any app can call it: only files on shared
-    // storage (never Ordo's own data, Android/data or the trash), and the viewer only gets to read.
+    // storage (never Ordo's own data, Android/data, Android/obb or the trash; Android/media only for Ordo's own
+    // starts), and the viewer only gets to read.
     private fun canonicalSharedFile(path: Path): String? {
         if (path.isArchivePath || !path.isLinuxPath) {
             return null
         }
-        return sharedFileCanonical(path.toString()) { Trash.rootOf(it) != null }
+        // Android/media only for Ordo's own screens (Recent, lists): another app must not make Ordo hand out a
+        // messenger's files; openFile then keeps such a file inside Ordo's own viewers.
+        return sharedFileCanonical(path.toString()) { Trash.rootOf(it) != null || isOwnStart && Trash.isSharedMedia(it) }
     }
 
     private fun openFile(path: Path, mimeType: MimeType) {
+        if (Trash.isSharedMedia(path.toString()) &&
+            !(mimeType.isImage || mimeType.isVideo || mimeType.isPlayableAudio)) {
+            // Only pictures, videos and audio from Android/media, and only in Ordo's viewers: no grant leaves the app.
+            showToast(R.string.file_open_unavailable)
+            return
+        }
         if (mimeType.isApk) {
             openApk(path)
             return
@@ -110,6 +122,8 @@ class OpenFileActivity : AppActivity() {
                     ImageViewerActivity.putExtras(this, listOf(path), 0)
                 } else if (mimeType == MimeType.PDF) {
                     setClass(this@OpenFileActivity, PdfViewerActivity::class.java)
+                    // The path was checked above, so the PDF viewer may open this provider URI.
+                    FileListOrigin.stamp(this)
                 } else if (mimeType.isPlayableAudio) {
                     setClass(this@OpenFileActivity, AudioPlayerActivity::class.java)
                     AudioPlayerActivity.putExtras(this, listOf(path), 0)
@@ -118,6 +132,11 @@ class OpenFileActivity : AppActivity() {
                     VideoPlayerActivity.putExtras(this, listOf(path), 0)
                 }
             }
+        }
+        if (intent.component == null && !isOwnStart) {
+            // Another app could register as the viewer of this type and so get a read grant to any file it names.
+            showToast(R.string.file_open_unavailable)
+            return
         }
         startActivitySafe(intent)
     }

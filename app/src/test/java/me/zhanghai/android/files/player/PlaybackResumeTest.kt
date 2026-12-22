@@ -36,6 +36,13 @@ class PlaybackResumeTest {
     }
 
     @Test
+    fun aServerOutOfReachKeepsItsSongs() {
+        assertTrue(pathUriExists("smb://nas/music/a.flac"))
+        assertTrue(pathUriExists("sftp://host/music/b.mp3"))
+        assertFalse(pathUriExists("content://media/external/audio/media/1"))
+    }
+
+    @Test
     fun nothingLeftMeansNothingToResume() {
         assertNull(restorableState(state) { false })
     }

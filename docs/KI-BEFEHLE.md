@@ -4,6 +4,11 @@ Ziel: Ein kleines Modell auf dem Gerät macht aus einem getippten oder diktierte
 (`move`, `copy`, `delete`, `organize` oder `none`). Das Modell fasst nie Dateien an. Die App prüft den Plan,
 zeigt eine Vorschau und führt erst nach Bestätigung aus.
 
+Die Vorschau zeigt bis zu fünf Dateinamen. „Alle N Dateien anzeigen“ öffnet vor der Bestätigung einen
+scrollbaren Material-Dialog mit Name, Größe aus der Vorschau und vollständigem übergeordnetem Ordner jeder
+Datei. Die Schaltfläche ist auch bei kürzeren Listen verfügbar. Die Liste verwendet wiederverwendbare Zeilen;
+„Schließen“ kehrt zur Vorschau zurück und führt nichts aus. Die Bestätigung zeigt weiterhin die Gesamtzahl.
+
 ## Aufbau
 
 - Prüfstand: `utils/command-bench/bench.py` (nur Standardbibliothek, `--selftest` prüft die Bewertung).
@@ -90,6 +95,11 @@ Einbau in der App (`llm/`, `app/.../ai/`):
   nachfragen, auch „nicht die Originale“ oder „keine Fotos“), nur in den Papierkorb; geschützt sind
   System-, versteckte und Kamera-Ordner (kanonischer Pfad, ohne Groß-/Kleinschreibung); unbekannter Ordner =
   Rückfrage; Rückgängig fasst nur Dateien an, die der Befehl angelegt hat.
+- Ordnerpfade werden komponentenweise relativ zum Primärspeicher aufgelöst, auch mit führendem `/` oder den
+  Präfixen `sdcard/` und `Interner Speicher/`; Namen der Pfadkomponenten sind nicht von Groß-/Kleinschreibung
+  abhängig. Das gilt auch für Pfade, die im Befehlstext stehen: ihre Komponenten werden nicht als zusammengesetzte
+  Wörter zerlegt. Kanonische Pfadgrenzen verhindern Treffer außerhalb des Primärspeichers; bei einer Rückfrage zeigen
+  die Ordnerchips Unterordner des tiefsten gefundenen Elternordners.
 - Duplikate (15.11.2026): Das 4B plante bei „Lösche die doppelten Dateien im Download“ den **ganzen** Ordner
   (258 statt 16 Dateien, `ordo-memory-lab`, pop-os), weil das Plan-Schema kein Feld dafür hat. Jetzt erkennt
   `CommandCheck` Duplikat-Wörter (doppel, Duplikat, duplicate, dupe, mehrfach) im Satz und `CommandFiles` nimmt nur
@@ -132,10 +142,10 @@ Spezifikation: `docs/KI-ZEIGEN-PHASE0B.md` (Entwurf K+R). **Der Entwurf fiel im 
 kam im Blindtest 2 nur auf 29/50, ohne Gefahr, aber mit zu vielen Absagen. Darum ist in der App nur die
 Infrastruktur gebaut; Nutzer bekommen weiter den bisherigen Entwurf.
 
-- **Austauschbar:** Prompt, Grammatik und Wortregeln stecken zusammen in `CommandDesign` (`Today` = ausgeliefert,
+- **Austauschbar:** Prompt, Grammatik und Wortregeln stecken zusammen in `CommandDesign` (`Today` = erster Entwurf,
   `KR` = Prompt K + `CommandRules`). Alles danach (Prüfung, Vorschau, Liste, Runner) liest nur den Plan.
-  `CommandDesign.current` liefert in Release-Builds immer `Today`: Der Schalter hängt an `BuildConfig.DEBUG`, einer
-  Konstanten, und wird im Release wegoptimiert.
+  `CommandDesign.current` liefert in Release-Builds immer den ausgelieferten Entwurf (seit 21.12.2026 `Guarded`, davor
+  `Today`): Die Auswahl hängt an `BuildConfig.DEBUG`, einer Konstanten, und wird im Release wegoptimiert.
 - **Regeln R als Kotlin-Port** (`CommandRules.kt`) von `tools/memory-lab/rules.py`, Zeile für Zeile. Golden-Test
   `CommandRulesGoldenTest`: alle 816 aufgezeichneten Rohpläne (S, K, KS, T über Dev, Originale, Holdout, Regression;
   S und K über die 40 Blindfälle) durch die Kotlin-Regeln, Ergebnis muss dem Python-Ergebnis gleichen. Er vergleicht
@@ -203,10 +213,12 @@ selbst ein Löschen.
 - **Guarded** = Prompt C (`phase0c.py`, 464 Token statt 754 beim heutigen Prompt) + `rules2.decide` (alle Regeln,
   Labor-Stand 430da086), mit „Zeigen“. Kein Zusatz-Download. Blindtests auf dem synthetischen Labor-Telefon (keine
   Sätze des Besitzers): Blindtest 2 29/50 richtig, Blindtest 3 45/60, **0 gefährliche Pläne** in beiden; der heutige
-  Entwurf kam auf 16/50 (8 gefährlich) und 11/60 (15 gefährlich). **Für Nutzer eine Vorschau zum Einschalten:**
-  Einstellungen › KI-Assistent › „Neue Befehle ausprobieren (Vorschau)“, standardmäßig aus (`Settings.AI_PREVIEW`).
-  Aus: unverändert `Today`. An: `Guarded` ab dem nächsten Befehl, ohne Neustart; die Beispiele im Blatt zeigen dann
-  zwei der neuen Befehlsarten zuerst. Es bleibt immer nur ein gespeicherter Prompt-Zustand (rund 68 MB für Prompt C,
+  Entwurf kam auf 16/50 (8 gefährlich) und 11/60 (15 gefährlich). **Seit 21.12.2026 der Standard für alle** (Entscheidung des
+  Besitzers, Issue #445): Der Schalter „Neue Befehle ausprobieren (Vorschau)“ (16.11.–21.12.2026) ist entfernt, ein
+  noch gespeicherter Wert wird ignoriert. `Today` gibt es nur noch als Rückfall und Vergleich im Entwickler-Build
+  (`DebugAiActivity --es design today`). Der Sicherheits-Benchmark hält `Guarded` mit einer Schranke fest
+  (`AiBenchGateTest`, [AI-BENCHMARK.md](AI-BENCHMARK.md)). Die Beispiele im Blatt zeigen zwei der neuen Befehlsarten
+  zuerst. Es bleibt immer nur ein gespeicherter Prompt-Zustand (rund 68 MB für Prompt C,
   gemessen im Emulator): Beim Wechsel löscht der erste Befehl den alten und liest den neuen Prompt einmal ein
   (Emulator ~60 s, Handy ungemessen). Tempo auf einem echten Handy ungemessen; die Blindtest-Sätze stammen nicht
   vom Besitzer, das Test-Handy ist synthetisch.

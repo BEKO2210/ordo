@@ -1,0 +1,82 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.home
+
+import android.view.ContextThemeWrapper
+import android.view.View
+import android.widget.TextView
+import androidx.core.view.children
+import androidx.recyclerview.widget.RecyclerView
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * A small phone with large text (320 dp wide, font scale 1.3, German) cut the tiles to "Doku…", "Scree…" and
+ * "29 · 21,…". Titles are single words that must not break, so the grid goes to two columns there.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "de-w320dp-h640dp")
+class HomeTileZoomTest {
+    private val titles = HomeCategory.entries.map { it.titleRes } +
+        listOf(R.string.home_screenshots, R.string.navigation_apps, R.string.navigation_trash)
+
+    private fun tileTexts(columns: Int, count: Int = titles.size): List<TextView> {
+        useRobolectricApplication()
+        RuntimeEnvironment.setFontScale(1.3f)
+        val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_MaterialFiles)
+        val adapter = TileAdapter()
+        adapter.columns = columns
+        adapter.items = titles.take(count).map {
+            HomeTile(R.drawable.delete_icon_white_24dp, it, R.color.home_trash, "1120 · 999,99 MB") {}
+        }
+        val padding = context.resources.getDimensionPixelSize(R.dimen.home_list_padding)
+        val list = RecyclerView(context).apply {
+            setPadding(padding, 0, padding, 0)
+            layoutManager = adapter.createLayoutManager(context)
+            this.adapter = adapter
+        }
+        val width = context.resources.displayMetrics.widthPixels
+        list.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        list.layout(0, 0, width, list.measuredHeight)
+        assertEquals(count, list.childCount)
+        return list.children.flatMap {
+            sequenceOf(it.findViewById<TextView>(R.id.nameText), it.findViewById(R.id.descriptionText))
+        }.toList()
+    }
+
+    private fun isCut(text: TextView): Boolean =
+        (0 until text.layout.lineCount).any { text.layout.getEllipsisCount(it) > 0 }
+
+    @Test
+    fun titlesAndSummariesAreShownInFull() {
+        assertEquals(320, RuntimeEnvironment.getApplication().resources.configuration.screenWidthDp)
+        // Ten tiles fill the rows; nine leave a strip across the whole width.
+        for (count in listOf(titles.size, titles.size - 1)) {
+            for (text in tileTexts(homeCategoryColumns(320, 1.3f), count)) {
+                assertTrue("\"${text.text}\" is cut", !isCut(text))
+                if (text.id == R.id.nameText) assertEquals("\"${text.text}\" wraps", 1, text.layout.lineCount)
+            }
+        }
+    }
+
+    @Test
+    fun threeColumnsWouldCutThem() {
+        // Guards the test itself: the text is really measured, and three columns are too narrow here.
+        assertTrue(tileTexts(3).any(::isCut))
+    }
+}

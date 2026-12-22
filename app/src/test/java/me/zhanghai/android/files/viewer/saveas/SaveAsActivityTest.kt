@@ -25,4 +25,11 @@ class SaveAsActivityTest {
         )
         assertFalse(saveAsSourceAccepted(emptyList(), readGranted = true))
     }
+
+    @Test fun ordosOwnShareNeedsTheReadGrantLikeAnyOtherSource() {
+        val own = "content://com.beko2210.ordo.file_provider/file%253A%252F%252F%252Fstorage%252Femulated%252F0%252Fa.txt"
+        assertTrue(saveAsSourceAccepted(listOf(own), readGranted = true))
+        assertFalse(saveAsSourceAccepted(listOf(own), readGranted = false))
+        assertFalse(saveAsSourceAccepted(listOf(own), readGranted = true, grantChecked = emptyList()))
+    }
 }
