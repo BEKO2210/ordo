@@ -143,6 +143,8 @@ object CustomThemeHelper {
 
     fun sync() {
         for ((activity, baseThemeRes) in activityBaseThemes) {
+            // One on its way out keeps its look; it cannot be recreated any more.
+            if (activity.isFinishing || activity.isDestroyed) continue
             val currentThemeRes = activity.themeResIdCompat
             val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
             if (currentThemeRes != customThemeRes || activityOverlays[activity] != overlaySignature(activity)) {
