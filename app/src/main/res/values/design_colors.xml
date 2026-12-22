@@ -21,4 +21,8 @@
     <color name="tile_other">#475569</color>
     <color name="tile_tools_light">#6366F1</color>
     <color name="tile_tools">#3730A3</color>
+    <color name="tile_screenshot_light">#EC4899</color>
+    <color name="tile_screenshot">#9D174D</color>
+    <color name="tile_safe_light">#0EA5E9</color>
+    <color name="tile_safe">#075985</color>
 </resources>

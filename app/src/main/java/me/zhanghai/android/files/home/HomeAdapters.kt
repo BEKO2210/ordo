@@ -74,6 +74,14 @@ class RecentFileAdapter(
             notifyDataSetChanged()
         }
 
+    /** What the page keeps free at both sides together, for the width of the row's cards. */
+    var sideInsets = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyDataSetChanged()
+        }
+
     var columns = COLUMNS
         set(value) {
             if (field == value) return
@@ -99,7 +107,7 @@ class RecentFileAdapter(
             width = if (isRow) {
                 // The list spans the screen; its width may still be 0 on the first layout pass.
                 val view = holder.itemView
-                val listWidth = view.resources.displayMetrics.widthPixels
+                val listWidth = view.resources.displayMetrics.widthPixels - sideInsets
                 val padding = view.resources.getDimensionPixelSize(R.dimen.home_list_padding)
                 (listWidth - 2 * padding) / columns - leftMargin - rightMargin
             } else {

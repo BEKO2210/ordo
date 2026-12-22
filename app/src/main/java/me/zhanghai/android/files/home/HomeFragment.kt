@@ -396,7 +396,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             val insets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            binding.content.updatePadding(left = insets.left, right = insets.right)
+            // A camera at one side (a tablet upright) must not push everything out of the middle.
+            val side = maxOf(insets.left, insets.right)
+            val (left, right) = if (goldenHome != null) side to side else insets.left to insets.right
+            binding.content.updatePadding(left = left, right = right)
+            if (goldenHome != null) recentAdapter.sideInsets = left + right
             val searchLayoutParams = binding.searchCard.layoutParams as ViewGroup.MarginLayoutParams
             val barHeight = searchLayoutParams.height + searchLayoutParams.topMargin + searchLayoutParams.bottomMargin
             if (headerAtBottom) {
@@ -583,9 +587,25 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     private var goldenHome: GoldenHome? = null
 
     private fun updateTiles(state: HomeState) {
-        tileAdapter.items = createTiles(state)
+        val tiles = createTiles(state)
         val golden = goldenHome
-        if (golden == null) storageAdapter.items = state.storages else golden.bindStorages(state)
+        if (golden == null) {
+            tileAdapter.items = tiles
+            storageAdapter.items = state.storages
+            return
+        }
+        tileAdapter.items = golden.arrange(
+            tiles,
+            HomeTile(
+                R.drawable.lock_icon_white_24dp, R.string.navigation_vault, R.color.home_vault,
+                getString(R.string.home_vault_summary_short)
+            ) { binding.vaultCard.performClick() },
+            HomeTile(
+                R.drawable.cloud_icon_white_24dp, R.string.home_cloud, R.color.home_backup,
+                getString(R.string.home_cloud_summary_short)
+            ) { binding.cloudCard.performClick() }
+        )
+        golden.bindStorages(state)
     }
 
     private fun openStorage(storage: StorageSummary) = startActivity(FileListActivity.createViewIntent(storage.path))
@@ -614,7 +634,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         val screenshotTile = state.screenshotDirectory?.let { path ->
             HomeTile(
-                R.drawable.screenshot_icon_white_24dp, R.string.home_screenshots, R.color.home_images,
+                R.drawable.screenshot_icon_white_24dp, R.string.home_screenshots, R.color.home_screenshots,
                 summary(state.screenshotCount.toInt(), state.screenshotSize)
             ) { startActivity(FileListActivity.createViewIntent(path)) }
         }

@@ -66,6 +66,13 @@ class GoldenHome(
         }
     }
 
+    /** [tiles] with vault and cloud among them where that fills the rows of three, else beside them as two halves. */
+    fun arrange(tiles: List<HomeTile>, vault: HomeTile, cloud: HomeTile): List<HomeTile> {
+        val together = tiles.size % 3 != 0 && (tiles.size + 2) % 3 == 0
+        binding.toolCards.isVisible = !together
+        return if (together) tiles + vault + cloud else tiles
+    }
+
     fun bindStorages(state: HomeState) {
         // Keeps the views that are there, so that an update neither flickers nor restarts the bars.
         while (storages.childCount > state.storages.size) storages.removeViewAt(storages.childCount - 1)
@@ -115,6 +122,7 @@ internal fun storageParts(used: Long, categories: List<CategorySummary>): List<P
 /** The kind behind the pale tint the classic tile uses. */
 internal fun kindOf(@ColorRes classic: Int): Kind = when (classic) {
     R.color.home_images -> Kind.IMAGE
+    R.color.home_screenshots -> Kind.SCREENSHOT
     R.color.home_videos -> Kind.VIDEO
     R.color.home_audio -> Kind.AUDIO
     R.color.home_documents -> Kind.DOCUMENT
@@ -122,5 +130,6 @@ internal fun kindOf(@ColorRes classic: Int): Kind = when (classic) {
     R.color.home_apks -> Kind.APP
     R.color.home_archives -> Kind.ARCHIVE
     R.color.home_apps -> Kind.TOOLS
+    R.color.home_vault, R.color.home_backup -> Kind.SAFE
     else -> Kind.OTHER
 }

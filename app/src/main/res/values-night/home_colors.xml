@@ -7,6 +7,8 @@
 
 <resources>
     <color name="home_images">#C4B5FD</color>
+    <!-- Like the pictures in the classic design; the new one tells them apart. -->
+    <color name="home_screenshots">#C4B5FD</color>
     <color name="home_videos">#FCA5A5</color>
     <color name="home_audio">#FCD34D</color>
     <color name="home_documents">#93C5FD</color>

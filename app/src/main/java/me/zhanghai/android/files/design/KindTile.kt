@@ -51,6 +51,7 @@ class KindTone(@ColorInt val light: Int, @ColorInt val deep: Int) {
 enum class Kind(@ColorRes private val light: Int, @ColorRes private val deep: Int, private val step: Int) {
     // The steps follow the home tiles' rows and columns, so the colours flow along the diagonal.
     IMAGE(R.color.tile_image_light, R.color.tile_image, 0),
+    SCREENSHOT(R.color.tile_screenshot_light, R.color.tile_screenshot, 3),
     VIDEO(R.color.tile_video_light, R.color.tile_video, 1),
     AUDIO(R.color.tile_audio_light, R.color.tile_audio, 2),
     DOCUMENT(R.color.tile_document_light, R.color.tile_document, 1),
@@ -58,6 +59,7 @@ enum class Kind(@ColorRes private val light: Int, @ColorRes private val deep: In
     APP(R.color.tile_app_light, R.color.tile_app, 3),
     ARCHIVE(R.color.tile_archive_light, R.color.tile_archive, 2),
     TOOLS(R.color.tile_tools_light, R.color.tile_tools, 3),
+    SAFE(R.color.tile_safe_light, R.color.tile_safe, 4),
     OTHER(R.color.tile_other_light, R.color.tile_other, 4);
 
     fun tone(context: Context, world: ColourWorld? = ColourWorld.current): KindTone =
