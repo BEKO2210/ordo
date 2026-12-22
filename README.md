@@ -12,7 +12,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.2.2"><img alt="release 1.2.2" src="https://img.shields.io/badge/release-1.2.2-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.2.3"><img alt="release 1.2.3" src="https://img.shields.io/badge/release-1.2.3-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -34,16 +34,16 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Current version 1.2.2 · [release v1.2.2](https://github.com/BEKO2210/ordo/releases/tag/v1.2.2) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.2.3 · [release v1.2.3](https://github.com/BEKO2210/ordo/releases/tag/v1.2.3) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <!-- AUTO:new -->
-> **New in 1.2.2**
-> - Moving from a server: if the transfer breaks off, the original stays
-> - Moving, replacing and restoring keep both versions when something goes wrong
-> - AI: asks back when some files should stay. New target folders keep their whole name
-> - Open a folder in Termux or another terminal app
-> - “Open with” › “Extract” also works from Ordo's own file list
+> **New in 1.2.3**
+> - Replacing in cloud and SD card folders: if something goes wrong, the old file stays
+> - Passwords of your servers are stored encrypted
+> - WebDAV: large files arrive complete on Apache servers
+> - Select thousands of files at once without a crash
+> - AI: deleting with “except” works now, and it asks when in doubt
 > - Crashes and hangs fixed
 <!-- /AUTO:new -->
 

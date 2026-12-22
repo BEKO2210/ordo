@@ -1,7 +1,7 @@
-Ordo 1.2.2 – safer and more stable, now with Termux:
-• Moving from a server: if the transfer breaks off, the original stays
-• Moving, replacing and restoring keep both versions when something goes wrong
-• AI: asks back when some files should stay. New target folders keep their whole name
-• Open a folder in Termux or another terminal app
-• “Open with” › “Extract” also works from Ordo's own file list
+Ordo 1.2.3 – your files are even better protected:
+• Replacing in cloud and SD card folders: if something goes wrong, the old file stays
+• Passwords of your servers are stored encrypted
+• WebDAV: large files arrive complete on Apache servers
+• Select thousands of files at once without a crash
+• AI: deleting with “except” works now, and it asks when in doubt
 • Crashes and hangs fixed

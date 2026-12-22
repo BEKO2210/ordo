@@ -12,7 +12,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.2.2"><img alt="Version 1.2.2" src="https://img.shields.io/badge/Version-1.2.2-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.2.3"><img alt="Version 1.2.3" src="https://img.shields.io/badge/Version-1.2.3-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -34,16 +34,16 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Aktuelle Version 1.2.2 · [Release v1.2.2](https://github.com/BEKO2210/ordo/releases/tag/v1.2.2) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.2.3 · [Release v1.2.3](https://github.com/BEKO2210/ordo/releases/tag/v1.2.3) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <!-- AUTO:new -->
-> **Neu in 1.2.2**
-> - Verschieben von einem Server: Bricht die Übertragung ab, bleibt das Original erhalten
-> - Beim Verschieben, Ersetzen und Wiederherstellen bleiben im Zweifel beide Fassungen
-> - KI: Sollen Dateien bleiben, fragt sie nach. Neue Zielordner behalten ihren ganzen Namen
-> - Ordner in Termux oder einer anderen Terminal-App öffnen
-> - „Öffnen mit“ › „Entpacken“ klappt auch aus Ordos Dateiliste
+> **Neu in 1.2.3**
+> - Ersetzen in Cloud- und SD-Karten-Ordnern: Geht etwas schief, bleibt die alte Datei erhalten
+> - Passwörter deiner Server werden verschlüsselt gespeichert
+> - WebDAV: Große Dateien kommen auf Apache-Servern vollständig an
+> - Tausende Dateien auf einmal auswählen, ohne Absturz
+> - KI: Löschen mit „außer“ klappt jetzt, im Zweifel fragt sie nach
 > - Abstürze und Hänger behoben
 <!-- /AUTO:new -->
 
