@@ -1112,4 +1112,29 @@
     <plurals name="file_job_restore_renamed_count">
         <item quantity="other">已有同名檔案，%1$d 個檔案已以新名稱還原。</item>
     </plurals>
+    <string name="settings_terminal_app_title">終端機應用程式</string>
+    <string name="terminal_app_ask">每次詢問</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="terminal_chooser_always_use">一律使用此應用程式</string>
+    <string name="terminal_chooser_open">開啟</string>
+    <string name="termux_permission_title">允許 Termux 指令</string>
+    <string name="termux_permission_message">Ordo 需要權限，才能在此資料夾中啟動 Termux 工作階段。</string>
+    <string name="termux_permission_settings_message">請在應用程式設定中允許 Ordo 執行 Termux 指令，然後返回此處。</string>
+    <string name="termux_permission_required">沒有執行指令的權限，無法開啟 Termux。</string>
+    <string name="termux_error_external_apps_title">Termux 正在阻擋 Ordo</string>
+    <string name="termux_error_external_apps_message">Termux 尚未接受其他應用程式的指令。請將這一行貼到 Termux 一次，然後再試一次。</string>
+    <string name="termux_error_storage_title">Termux 無法開啟此資料夾</string>
+    <string name="termux_error_storage_message">Termux 尚未取得檔案存取權。請將此指令貼到 Termux，允許存取，然後再試一次。</string>
+    <string name="termux_error_not_installed_title">找不到 Termux</string>
+    <string name="termux_error_not_installed_message">請從 F-Droid 或 GitHub 安裝 Termux。Play 商店版本太舊，無法與 Ordo 搭配使用。</string>
+    <string name="termux_error_other_title">Termux 無法開啟此資料夾</string>
+    <string name="termux_error_copy_and_open">複製並開啟 Termux</string>
+    <string name="termux_error_get_termux">取得 Termux</string>
+    <string name="termux_error_copied">指令已複製</string>
 </resources>

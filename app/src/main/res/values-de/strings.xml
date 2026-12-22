@@ -1194,4 +1194,29 @@
     <string name="image_editor_state_off">Aus</string>
     <string name="image_editor_local_pin">Bereich %1$d, %2$s</string>
     <string name="image_editor_local_pin_selected">Bereich %1$d, %2$s, ausgewählt</string>
+    <string name="settings_terminal_app_title">Terminal-App</string>
+    <string name="terminal_app_ask">Jedes Mal fragen</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="terminal_chooser_always_use">Immer diese App verwenden</string>
+    <string name="terminal_chooser_open">Öffnen</string>
+    <string name="termux_permission_title">Termux-Befehle zulassen</string>
+    <string name="termux_permission_message">Ordo benötigt die Berechtigung, um in diesem Ordner eine Termux-Sitzung zu starten.</string>
+    <string name="termux_permission_settings_message">Erlaube Ordo in den App-Einstellungen, Termux-Befehle auszuführen, und kehre dann hierher zurück.</string>
+    <string name="termux_permission_required">Termux kann ohne die Berechtigung zum Ausführen von Befehlen nicht geöffnet werden.</string>
+    <string name="termux_error_external_apps_title">Termux blockiert Ordo</string>
+    <string name="termux_error_external_apps_message">Termux nimmt noch keine Befehle von anderen Apps an. Füge diese Zeile einmal in Termux ein und versuche es dann erneut.</string>
+    <string name="termux_error_storage_title">Termux kann diesen Ordner nicht öffnen</string>
+    <string name="termux_error_storage_message">Termux hat noch keinen Zugriff auf deine Dateien. Füge diesen Befehl in Termux ein, erlaube den Zugriff und versuche es dann erneut.</string>
+    <string name="termux_error_not_installed_title">Termux nicht gefunden</string>
+    <string name="termux_error_not_installed_message">Installiere Termux von F-Droid oder GitHub. Die Version aus dem Play Store ist zu alt für Ordo.</string>
+    <string name="termux_error_other_title">Termux konnte diesen Ordner nicht öffnen</string>
+    <string name="termux_error_copy_and_open">Kopieren und Termux öffnen</string>
+    <string name="termux_error_get_termux">Termux herunterladen</string>
+    <string name="termux_error_copied">Befehl kopiert</string>
 </resources>

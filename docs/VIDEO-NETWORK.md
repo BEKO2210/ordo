@@ -1,3 +1,5 @@
+<sub>Deutsch · [English](en/VIDEO-NETWORK.md) · [简体中文](zh-CN/VIDEO-NETWORK.md) · [繁體中文](zh-TW/VIDEO-NETWORK.md)</sub>
+
 # Ordo Video: Filme aus dem Netz und auf dem Fernseher
 
 Stand: 19.11.2026. Beschreibt den Code (`viewer/video/network/`, `viewer/video/cast/`), nicht einen Gerätetest.

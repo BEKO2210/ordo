@@ -1,3 +1,5 @@
+<sub>Deutsch · [English](en/PLAY-AUTO-UPLOAD.md)</sub>
+
 # Automatischer Upload zu Google Play
 
 Nach jeder Änderung auf `main` baut GitHub Actions das signierte App-Bundle (AAB) und lädt es in den

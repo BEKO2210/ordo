@@ -40,15 +40,17 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
 
     <!-- Shizuku requires API 24. -->
     <uses-sdk tools:overrideLibrary="rikka.shizuku.aidl,rikka.shizuku.api,rikka.shizuku.shared" />
 
     <!--
-      ~ The cloud storage apps the home page's Cloud tile can open (home/CloudApps.kt lists the same ones). Named
-      ~ here so the tile works by itself and does not lean on QUERY_ALL_PACKAGES, which is there for the app manager.
+      ~ Termux plus the cloud storage apps the home page's Cloud tile can open (home/CloudApps.kt lists the cloud
+      ~ apps). Named here so these features do not lean on QUERY_ALL_PACKAGES, which is for the app manager.
       -->
     <queries>
+        <package android:name="com.termux" />
         <package android:name="com.google.android.apps.docs" />
         <package android:name="com.microsoft.skydrive" />
         <package android:name="com.dropbox.android" />
