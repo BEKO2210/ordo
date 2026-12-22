@@ -530,8 +530,3 @@ fun rulerPositionForValue(value: Float, width: Float, minimum: Float, maximum: F
     require(width > 0f && maximum > minimum)
     return (value.coerceIn(minimum, maximum) - minimum) / (maximum - minimum) * width
 }
-
-const val RULER_HOLD_MILLIS = 250L
-
-fun rulerMayStart(downTimeMillis: Long, eventTimeMillis: Long, movedBeyondSlop: Boolean): Boolean =
-    !movedBeyondSlop && eventTimeMillis - downTimeMillis >= RULER_HOLD_MILLIS

@@ -270,9 +270,7 @@ class LocalMaskOverlayView @JvmOverloads constructor(
     }
     private val workingPoints = mutableListOf<MaskPoint>()
     private var activeHandle = -1
-    private var handleBlocked = false
     private var handleStarted = false
-    private var downTime = 0L
     private var down = PointF()
     private var multiTouch = false
     private var previousSpan = 0f
@@ -423,8 +421,8 @@ class LocalMaskOverlayView @JvmOverloads constructor(
         val bounds = bounds()
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                multiTouch = false; downTime = event.eventTime; down = PointF(event.x, event.y)
-                handleBlocked = false; handleStarted = false
+                multiTouch = false; down = PointF(event.x, event.y)
+                handleStarted = false
                 if (!bounds.contains(event.x, event.y)) return false
                 if (current is BrushMask) {
                     if (current.strokes.size >= maximumBrushStrokes) {
@@ -476,13 +474,9 @@ class LocalMaskOverlayView @JvmOverloads constructor(
                     invalidate(); return true
                 }
                 if (activeHandle < 0) return true
-                val distanceFromDown = hypot(event.x - down.x, event.y - down.y)
-                if (event.eventTime - downTime < RULER_HOLD_MILLIS) {
-                    if (distanceFromDown >= touchSlop) handleBlocked = true
-                    return true
-                }
-                if (!rulerMayStart(downTime, event.eventTime, handleBlocked) ||
-                    distanceFromDown < touchSlop) return true
+                // A handle follows the finger at once. It used to wait for a quarter of a second, and a drag that began
+                // earlier did nothing at all: nobody holds still before pulling.
+                if (!handleStarted && hypot(event.x - down.x, event.y - down.y) < touchSlop) return true
                 if (!handleStarted) {
                     handleStarted = true
                     performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)

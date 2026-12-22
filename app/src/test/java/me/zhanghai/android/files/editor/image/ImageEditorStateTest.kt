@@ -171,12 +171,6 @@ class ImageEditorStateTest {
         assertEquals(75f, rulerPositionForValue(1f, 100f, -2f, 2f), 0.001f)
     }
 
-    @Test fun holdToStartIsPureAndRejectsEarlyOrMovedGesture() {
-        assertFalse(rulerMayStart(1_000, 1_249, false))
-        assertTrue(rulerMayStart(1_000, 1_250, false))
-        assertFalse(rulerMayStart(1_000, 1_500, true))
-    }
-
     // Process death while backgrounded: the unsaved recipe returns through its JSON and still counts as unsaved.
     @Test fun unsavedEditsSurviveProcessDeathAsDirtyDraft() {
         val saved = EditRecipe(listOf(ExposureOperation(0.2f)))
