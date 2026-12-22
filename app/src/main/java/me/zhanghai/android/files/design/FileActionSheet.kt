@@ -47,9 +47,10 @@ object FileActionSheet {
         else -> R.drawable.information_icon_white_24dp
     }
 
-    /** [bindPreview] draws the file into the picture on top; [menu] must have its visibility and listener set. */
+    /** [bindPreview] draws the file into the picture on top; [menu] says what is offered; [onAction] gets its id. */
     fun show(
-        context: Context, name: CharSequence, description: CharSequence, menu: Menu, bindPreview: (ImageView) -> Unit
+        context: Context, name: CharSequence, description: CharSequence, menu: Menu, bindPreview: (ImageView) -> Unit,
+        onAction: (Int) -> Unit
     ): BottomSheetDialog {
         val dialog = BottomSheetDialog(context)
         val inflater = dialog.context.layoutInflater
@@ -71,10 +72,11 @@ object FileActionSheet {
                 title.setTextColor(color)
             }
             row.isEnabled = item.isEnabled
+            val id = item.itemId
             row.setOnClickListener {
                 // First closed: the action may open a dialog or another screen.
                 dialog.dismiss()
-                menu.performIdentifierAction(item.itemId, 0)
+                onAction(id)
             }
             parent.addView(row)
         }

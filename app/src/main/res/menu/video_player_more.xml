@@ -61,6 +61,11 @@
             android:orderInCategory="60"
             android:title="@string/video_player_file_info" />
         <item
+            android:id="@+id/actionShowInFolder"
+            android:icon="@drawable/directory_icon_white_24dp"
+            android:orderInCategory="61"
+            android:title="@string/file_action_show_in_folder" />
+        <item
             android:id="@+id/actionOpenWith"
             android:icon="@drawable/open_as_icon"
             android:orderInCategory="62"

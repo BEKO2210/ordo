@@ -20,15 +20,21 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.vault.VaultProvider
+
+/** The file behind a player's item that the file list can show; null for another app's file and one in the vault. */
+internal fun ownPath(mediaId: String?): Path? = pathOf(mediaId)?.takeUnless { VaultProvider.isVault(it) }
+
+private fun pathOf(mediaId: String?): Path? =
+    mediaId?.takeIf { !it.startsWith("content:") }
+        ?.let { runCatching { Paths.get(URI.create(it)) }.getOrNull() }
 
 /**
  * A player's item as a file it may delete: one of Ordo's own paths on a writable file system. Null for a content://
  * item of another app or the Tresor, a stream without a path, and a read-only file system (an archive).
  */
 internal fun deletablePath(mediaId: String?): Path? =
-    mediaId?.takeIf { !it.startsWith("content:") }
-        ?.let { runCatching { Paths.get(URI.create(it)) }.getOrNull() }
-        ?.takeIf { !it.fileSystem.isReadOnly }
+    pathOf(mediaId)?.takeIf { !it.fileSystem.isReadOnly }
 
 /**
  * The file list's delete question (ConfirmDeleteFilesDialogFragment) for the one file a viewer shows: "Move to trash"

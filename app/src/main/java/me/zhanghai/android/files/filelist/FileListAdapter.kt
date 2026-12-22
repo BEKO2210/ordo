@@ -227,14 +227,84 @@ class FileListAdapter(
 
     /** The actions of the file in this row: a sheet in the new design, the popup in the classic one. */
     private fun ViewHolder.showMenu() {
+        // Bound here and not with the row: a list that refreshes meanwhile gives this row to another file.
         val file = file ?: return
         if (!Settings.isNewDesign) {
+            popupMenu.setOnMenuItemClickListener { onMenuAction(it.itemId, file) }
             popupMenu.show()
             return
         }
         val context = itemView.context
-        FileActionSheet.show(context, file.name, descriptionOf(file, context), popupMenu.menu) { bindPreview(it, file) }
+        FileActionSheet.show(
+            context, file.name, descriptionOf(file, context), popupMenu.menu, { bindPreview(it, file) }
+        ) { onMenuAction(it, file) }
     }
+
+    /** Does what the menu entry [itemId] says with [file], the one the menu was opened for. */
+    private fun onMenuAction(itemId: Int, file: FileItem): Boolean =
+        when (itemId) {
+            R.id.action_open_with -> {
+                listener.openFileWith(file)
+                true
+            }
+            R.id.action_cut -> {
+                listener.cutFile(file)
+                true
+            }
+            R.id.action_copy -> {
+                listener.copyFile(file)
+                true
+            }
+            R.id.action_copy_to -> {
+                listener.transferFileTo(file, true)
+                true
+            }
+            R.id.action_move_to -> {
+                listener.transferFileTo(file, false)
+                true
+            }
+            R.id.action_delete -> {
+                listener.confirmDeleteFile(file)
+                true
+            }
+            R.id.action_folder_color -> {
+                listener.showFolderColorDialog(listOf(file))
+                true
+            }
+            R.id.action_rename -> {
+                listener.showRenameFileDialog(file)
+                true
+            }
+            R.id.action_extract -> {
+                listener.extractFile(file)
+                true
+            }
+            R.id.action_archive -> {
+                listener.showCreateArchiveDialog(file)
+                true
+            }
+            R.id.action_share -> {
+                listener.shareFile(file)
+                true
+            }
+            R.id.action_copy_path -> {
+                listener.copyPath(file)
+                true
+            }
+            R.id.action_add_bookmark -> {
+                listener.addBookmark(file)
+                true
+            }
+            R.id.action_create_shortcut -> {
+                listener.createShortcut(file)
+                true
+            }
+            R.id.action_properties -> {
+                listener.showPropertiesDialog(file)
+                true
+            }
+            else -> false
+        }
 
     private fun descriptionOf(file: FileItem, context: Context): String {
         val attributes = file.attributes
@@ -462,71 +532,6 @@ class FileListAdapter(
         menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
         menu.findItem(R.id.action_archive).isVisible = !isArchivePath
         menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
-        holder.popupMenu.setOnMenuItemClickListener {
-            when (it.itemId) {
-                R.id.action_open_with -> {
-                    listener.openFileWith(file)
-                    true
-                }
-                R.id.action_cut -> {
-                    listener.cutFile(file)
-                    true
-                }
-                R.id.action_copy -> {
-                    listener.copyFile(file)
-                    true
-                }
-                R.id.action_copy_to -> {
-                    listener.transferFileTo(file, true)
-                    true
-                }
-                R.id.action_move_to -> {
-                    listener.transferFileTo(file, false)
-                    true
-                }
-                R.id.action_delete -> {
-                    listener.confirmDeleteFile(file)
-                    true
-                }
-                R.id.action_folder_color -> {
-                    listener.showFolderColorDialog(listOf(file))
-                    true
-                }
-                R.id.action_rename -> {
-                    listener.showRenameFileDialog(file)
-                    true
-                }
-                R.id.action_extract -> {
-                    listener.extractFile(file)
-                    true
-                }
-                R.id.action_archive -> {
-                    listener.showCreateArchiveDialog(file)
-                    true
-                }
-                R.id.action_share -> {
-                    listener.shareFile(file)
-                    true
-                }
-                R.id.action_copy_path -> {
-                    listener.copyPath(file)
-                    true
-                }
-                R.id.action_add_bookmark -> {
-                    listener.addBookmark(file)
-                    true
-                }
-                R.id.action_create_shortcut -> {
-                    listener.createShortcut(file)
-                    true
-                }
-                R.id.action_properties -> {
-                    listener.showPropertiesDialog(file)
-                    true
-                }
-                else -> false
-            }
-        }
     }
 
     // Formatting a date is one of the slower steps of binding a row (measured: about 0.2 ms of 1.2). Its text only

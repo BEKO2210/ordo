@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.viewer.audio
 
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
 import android.animation.ArgbEvaluator
@@ -90,6 +91,7 @@ import me.zhanghai.android.files.viewer.audio.lyrics.LyricsRepository
 import me.zhanghai.android.files.viewer.confirmDeleteDialog
 import me.zhanghai.android.files.viewer.deletablePath
 import me.zhanghai.android.files.viewer.deleteViewerFile
+import me.zhanghai.android.files.viewer.ownPath
 import me.zhanghai.android.files.viewer.removeDeletedCurrent
 import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.util.startActivitySafe
@@ -274,6 +276,11 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             } else if (item.itemId == R.id.actionEditTags) {
                 currentFilePath()?.let {
                     editTagsLauncher.launch(MusicTagEditorActivity.createIntent(this, listOf(it)))
+                }
+                true
+            } else if (item.itemId == R.id.actionShowInFolder) {
+                ownPath(controller?.currentMediaItem?.mediaId)?.let {
+                    startActivitySafe(FileListActivity.createShowInFolderIntent(it))
                 }
                 true
             } else if (item.itemId == R.id.actionDelete) {
@@ -676,6 +683,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     private fun updateUi(player: Player) {
         val filePath = currentFilePath()
         binding.toolbar.menu.findItem(R.id.actionEditTags)?.isVisible = filePath != null
+        binding.toolbar.menu.findItem(R.id.actionShowInFolder)?.isVisible =
+            ownPath(player.currentMediaItem?.mediaId) != null
         binding.toolbar.menu.findItem(R.id.actionDelete)?.isVisible =
             deletablePath(player.currentMediaItem?.mediaId) != null
         if (filePath != favoritePath) {

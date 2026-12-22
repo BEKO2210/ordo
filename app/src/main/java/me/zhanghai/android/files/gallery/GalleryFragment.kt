@@ -195,9 +195,13 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         super.onStop()
     }
 
+    private var optionsMenu: Menu? = null
+
     @Deprecated("Deprecated in Java")
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.gallery, menu)
+        optionsMenu = menu
+        menu.findItem(R.id.action_show_in_folder).isVisible = selectedFilePath() != null
         val item = menu.findItem(R.id.action_search)
         val searchView = item.actionView as FixQueryChangeSearchView
         searchView.queryHint = getString(R.string.gallery_search_hint)
@@ -242,6 +246,10 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             } else {
                 requireActivity().finish()
             }
+            true
+        }
+        R.id.action_show_in_folder -> {
+            selectedFilePath()?.let { startActivitySafe(FileListActivity.createShowInFolderIntent(it)) }
             true
         }
         R.id.action_show_as_list -> {
@@ -407,6 +415,10 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         clearSelection()
     }
 
+    /** The file of the one selected picture, null for several or one that cannot be read as a file. */
+    private fun selectedFilePath(): Path? =
+        selectedImages.values.singleOrNull()?.filePath?.let { Paths.get(it) }
+
     private fun updateSelectionBar() {
         val bar = binding.root.findViewById<View>(R.id.selectionBar)
         val selected = selectedImages.isNotEmpty()
@@ -415,6 +427,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         updateGalleryBottomPadding()
         val pasteButton = bar.findViewById<MaterialButton>(R.id.selectionCopyButton)
         pasteButton.isVisible = selected && EditRecipeClipboard.load() != null
+        optionsMenu?.findItem(R.id.action_show_in_folder)?.isVisible = selectedFilePath() != null
         requireActivity().title = if (selected) {
             getString(R.string.file_list_select_title_format, selectedImages.size)
         } else {
