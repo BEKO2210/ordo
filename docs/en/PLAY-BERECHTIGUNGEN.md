@@ -38,6 +38,7 @@ Character limits of the form fields: **not checked**.
 | `WAKE_LOCK` | — |
 | `WRITE_EXTERNAL_STORAGE` | `android:maxSdkVersion="32"` |
 | `com.android.launcher.permission.INSTALL_SHORTCUT` | — |
+| `com.termux.permission.RUN_COMMAND` | Dangerous permission defined by Termux; requested only when a folder is opened in Termux |
 
 Not in the app manifest: location (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`), photos/videos (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`), `READ_EXTERNAL_STORAGE` (debug build only, see libraries), USB permission, Bluetooth, camera, microphone, SMS, contacts, `USE_FULL_SCREEN_INTENT`, `SCHEDULE_EXACT_ALARM`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. A local-network permission is not declared either. In `app/build.gradle` the comment says that `ACCESS_LOCAL_NETWORK` is not supported yet, and `targetSdk` stays 36.
 
@@ -168,7 +169,7 @@ Ordo is a file manager. Its core function is to list, open, copy, move, rename, 
 - `home/HomeRepository.kt`: count of non-system apps on the home screen
 - `fileproperties/permission/PrincipalListLiveData.kt`: mapping of UID to app names in the file permissions
 
-`terminal/Terminal.kt` uses `queryIntentActivities` to look for an activity whose name ends in `.TermHere`, and otherwise falls back to `jackpal.androidterm`. That is a targeted search, not a display of all apps. `coil/AppIconPackageNameFetcherFactory.kt` loads icons via `getApplicationInfo` with `MATCH_UNINSTALLED_PACKAGES`.
+`terminal/Terminal.kt` checks the fixed package `com.termux` and uses `queryIntentActivities` to look for an activity whose name ends in `.TermHere`. Without a match it falls back to `jackpal.androidterm` for the existing error message. These are targeted lookups; `<queries>` names `com.termux`, while `QUERY_ALL_PACKAGES` stays for the app manager. `coil/AppIconPackageNameFetcherFactory.kt` loads icons through `getApplicationInfo` with `MATCH_UNINSTALLED_PACKAGES`.
 
 **(c)** Paste text:
 
@@ -311,6 +312,8 @@ The form requires one video per type. Belkis records it. Content according to th
 **`INSTALL_SHORTCUT`.** `filelist/FileListFragment.kt` calls `ShortcutManagerCompat.requestPinShortcut`. The old launcher permission stays in the manifest. No Play declaration on the pages that were read. If it counts as unused, it can leave the manifest. Whether `requestPinShortcut` works without it from API 26 on is **not checked**.
 
 **`FOREGROUND_SERVICE`.** Belongs to section 7. On the Android page it is the general foreground-service permission alongside the type-specific one.
+
+**`com.termux.permission.RUN_COMMAND`.** Termux defines this permission as dangerous. Ordo declares it and asks for it only when the user runs “Open in terminal” with Termux. `filelist/FileListFragment.kt` checks the grant on every start, shows the reason or the way to the app settings if needed, and then starts the explicit `com.termux.RUN_COMMAND` service. `terminal/Terminal.kt` passes `/data/data/com.termux/files/usr/bin/login`, the chosen folder as the working directory and a mutable result `PendingIntent`; the fragment waits 1.5 seconds for an immediate plugin error and, when external commands are blocked or storage access is missing, shows the setup command to copy before it brings Termux to the front. TermHere does not use this permission.
 
 ## 11. What does not have to be declared, because it is not in the manifest
 
