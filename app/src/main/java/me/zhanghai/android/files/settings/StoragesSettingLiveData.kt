@@ -6,10 +6,17 @@
 package me.zhanghai.android.files.settings
 
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
+import androidx.annotation.AnyRes
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
 import com.google.crypto.tink.Aead
 import com.google.crypto.tink.integration.android.AndroidKeystore
 import java.security.GeneralSecurityException
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.storage.withoutSecret
@@ -21,52 +28,110 @@ import me.zhanghai.android.files.util.toByteArray
  * The storages. The list itself is stored readable but without passwords, keys and tokens; the servers that have one
  * are stored once more as a whole, encrypted with a key from the Android Keystore. When that key is lost, as some
  * phones do after a system update, only the passwords are gone and every server is still in the list.
+ *
+ * The Keystore is another process that can take long or hang, so it is only asked on a worker thread: at first the
+ * value may lack the passwords, [loaded] waits for them. What is in memory is the truth; nobody else writes the keys.
  */
 class StoragesSettingLiveData(
-    defaultValue: List<Storage>
-) : ParcelValueSettingLiveData<List<Storage>>(R.string.pref_key_storages, defaultValue) {
-    override fun isValueKey(changedKey: String, key: String): Boolean =
-        changedKey == key || changedKey == key + SECRETS_SUFFIX
+    private val default: List<Storage>
+) : SettingLiveData<List<Storage>>(null, R.string.pref_key_storages, null, 0) {
+    // One thread, so the last list written is the last one put.
+    private val worker = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    // The servers with their secrets while they are being decrypted, null once the value has them.
+    @Volatile
+    private var loading: Future<Map<Long, Storage>>? = null
+
+    init {
+        init()
+    }
+
+    override fun getDefaultValue(@AnyRes defaultValueRes: Int): List<Storage> = default
 
     override fun getValue(
         sharedPreferences: SharedPreferences,
         key: String,
         defaultValue: List<Storage>
     ): List<Storage> {
-        val storages = super.getValue(sharedPreferences, key, defaultValue)
-        val encrypted = sharedPreferences.getString(key + SECRETS_SUFFIX, null) ?: return storages
-        val servers = try {
-            aead(create = false).decrypt(encrypted.asBase64().toByteArray(), ASSOCIATED_DATA).toParcelValue()
-                .associateBy { it.id }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            return storages
+        val encrypted = sharedPreferences.getString(key + SECRETS_SUFFIX, null)
+        if (encrypted != null) {
+            val decryption = worker.submit(Callable { decrypt(encrypted) })
+            loading = decryption
+            worker.execute {
+                val servers = decryption.get()
+                mainHandler.post {
+                    // A list put meanwhile has them already.
+                    if (loading === decryption) {
+                        value = value!!.map { servers[it.id] ?: it }
+                        loading = null
+                    }
+                }
+            }
         }
-        return storages.map { servers[it.id] ?: it }
+        return readStored() ?: defaultValue
     }
 
-    override fun putValue(sharedPreferences: SharedPreferences, key: String, value: List<Storage>) =
-        store(value, encrypt(value))
+    /** The storages with their passwords. May wait for the Keystore the first time. */
+    fun loaded(): List<Storage> {
+        val servers = loading?.get()
+        val storages = value!!
+        return if (servers != null) storages.map { servers[it.id] ?: it } else storages
+    }
 
-    private fun store(value: List<Storage>, encrypted: String?) {
+    /** [value] must come from [loaded], or passwords that are still being decrypted would be lost. */
+    override fun putValue(sharedPreferences: SharedPreferences, key: String, value: List<Storage>) {
+        loading = null
+        this.value = value
+        worker.execute { store(value) }
+    }
+
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
+        // Only this object writes the value, and it has it already.
+    }
+
+    /** Encrypts what a version before 1.2.3 stored readable. */
+    fun encryptOldPasswords() {
+        worker.execute {
+            if (readStored().orEmpty().any { it.withoutSecret() != null }) {
+                store(loaded())
+            }
+        }
+    }
+
+    @VisibleForTesting
+    internal fun awaitStored() {
+        worker.submit {}.get()
+    }
+
+    private fun readStored(): List<Storage>? =
+        try {
+            sharedPreferences.getString(key, null)?.asBase64()?.toByteArray()?.toParcelValue()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+
+    private fun store(storages: List<Storage>) {
+        val encrypted = encrypt(storages)
         sharedPreferences.edit {
             // Without a working Keystore the servers must still work: then they are stored as before 1.2.3.
-            val storages = if (encrypted != null) value.map { it.withoutSecret() ?: it } else value
-            putString(key, storages.toParcelBytes().toBase64().value)
+            putString(
+                key, (if (encrypted != null) storages.map { it.withoutSecret() ?: it } else storages)
+                    .toParcelBytes().toBase64().value
+            )
             putString(key + SECRETS_SUFFIX, encrypted)
         }
     }
 
-    /** Encrypts what a version before 1.2.3 stored readable. May block on the Keystore. */
-    fun encryptOldPasswords() {
-        val stored = sharedPreferences.getString(key, null)
-        val storages = super.getValue(sharedPreferences, key, emptyList())
-        val encrypted = encrypt(storages) ?: return
-        // Changed meanwhile: then the change was stored encrypted already.
-        if (sharedPreferences.getString(key, null) == stored) {
-            store(storages, encrypted)
+    private fun decrypt(encrypted: String): Map<Long, Storage> =
+        try {
+            aead(create = false).decrypt(encrypted.asBase64().toByteArray(), ASSOCIATED_DATA)
+                .toParcelValue<List<Storage>>().associateBy { it.id }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            emptyMap()
         }
-    }
 
     // Null without anything to encrypt, when it does not work, or when what comes back is not what went in: the
     // readable copy is given up right after.

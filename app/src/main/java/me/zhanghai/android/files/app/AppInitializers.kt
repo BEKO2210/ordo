@@ -158,8 +158,7 @@ private fun putBackCutOffFiles() {
 
 // Versions before 1.2.3 stored them readable.
 private fun encryptServerPasswords() {
-    val storages = Settings.STORAGES
-    Thread({ storages.encryptOldPasswords() }, "EncryptServerPasswords").start()
+    Settings.STORAGES.encryptOldPasswords()
 }
 
 private fun purgeExpiredTrash() {

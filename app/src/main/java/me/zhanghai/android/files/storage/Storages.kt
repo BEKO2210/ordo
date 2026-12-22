@@ -15,12 +15,11 @@ import me.zhanghai.android.files.provider.smb.client.Client as SmbClient
 import me.zhanghai.android.files.provider.webdav.client.Client as WebDavClient
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.removeFirst
-import me.zhanghai.android.files.util.valueCompat
 
 object Storages {
     fun addOrReplace(storage: Storage) {
         var old: Storage? = null
-        val storages = Settings.STORAGES.valueCompat.toMutableList().apply {
+        val storages = Settings.STORAGES.loaded().toMutableList().apply {
             val index = indexOfFirst { it.id == storage.id }
             if (index != -1) {
                 old = this[index]
@@ -34,7 +33,7 @@ object Storages {
     }
 
     fun replace(storage: Storage) {
-        val storages = Settings.STORAGES.valueCompat.toMutableList()
+        val storages = Settings.STORAGES.loaded().toMutableList()
         val index = storages.indexOfFirst { it.id == storage.id }
         // Removed meanwhile (an edit screen opened twice): nothing to replace.
         if (index == -1) return
@@ -45,13 +44,13 @@ object Storages {
     }
 
     fun move(fromPosition: Int, toPosition: Int) {
-        val bookmarkDirectories = Settings.STORAGES.valueCompat.toMutableList()
+        val bookmarkDirectories = Settings.STORAGES.loaded().toMutableList()
             .apply { add(toPosition, removeAt(fromPosition)) }
         Settings.STORAGES.putValue(bookmarkDirectories)
     }
 
     fun remove(storage: Storage) {
-        val bookmarkDirectories = Settings.STORAGES.valueCompat.toMutableList()
+        val bookmarkDirectories = Settings.STORAGES.loaded().toMutableList()
             .apply { removeFirst { it.id == storage.id } }
         Settings.STORAGES.putValue(bookmarkDirectories)
         disconnectLater(storage)

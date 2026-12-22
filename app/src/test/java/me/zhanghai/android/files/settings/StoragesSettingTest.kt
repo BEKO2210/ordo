@@ -77,7 +77,7 @@ class StoragesSettingTest {
     }
 
     // Everything the preferences hold, decoded; parcels store text as UTF-16.
-    private fun stored(): String = defaultSharedPreferences.all.filterKeys { it.startsWith("key_storages") }.values
+    private fun stored(): String = Settings.STORAGES.awaitStored().let { defaultSharedPreferences }.all.filterKeys { it.startsWith("key_storages") }.values
         .joinToString("") {
             val bytes = (it as String).asBase64().toByteArray()
             bytes.toString(Charsets.UTF_16LE) + bytes.drop(1).toByteArray().toString(Charsets.UTF_16LE) +
@@ -85,7 +85,7 @@ class StoragesSettingTest {
         }
 
     /** What a new process reads. */
-    private fun reload(): List<Storage> = StoragesSettingLiveData(emptyList()).valueCompat
+    private fun reload(): List<Storage> = Settings.STORAGES.awaitStored().let { StoragesSettingLiveData(emptyList()) }.loaded()
 
     private fun parcel(value: Any): String = Parcel.obtain().let { parcel ->
         parcel.writeValue(value)
@@ -105,6 +105,7 @@ class StoragesSettingTest {
     @Test
     fun aLostKeyLosesPasswordsButNoServer() {
         Settings.STORAGES.putValue(all)
+        Settings.STORAGES.awaitStored()
         FakeAndroidKeyStore.keys.remove("ordo_storages")
         val storages = reload()
         assertEquals(all.map { it.id }, storages.map { it.id })
@@ -123,10 +124,26 @@ class StoragesSettingTest {
         }
         assertTrue("geheim" in stored())
         val storages = StoragesSettingLiveData(emptyList())
-        assertEquals(secrets(all), secrets(storages.valueCompat))
+        assertEquals(secrets(all), secrets(storages.loaded()))
         storages.encryptOldPasswords()
+        storages.awaitStored()
         assertFalse("geheim" in stored())
         assertEquals(secrets(all), secrets(reload()))
+    }
+
+    /** The list is on screen at once, the passwords follow; a change made before they are there keeps them all. */
+    @Test
+    fun passwordsFollowWithoutHoldingUpTheList() {
+        Settings.STORAGES.putValue(all)
+        Settings.STORAGES.awaitStored()
+        val storages = StoragesSettingLiveData(emptyList())
+        assertEquals(all.map { it.id }, storages.valueCompat.map { it.id })
+        idleMainUntil { secrets(storages.valueCompat) == secrets(all) }
+
+        val changed = StoragesSettingLiveData(emptyList())
+        changed.putValue(changed.loaded().filter { it.id != 1L })
+        changed.awaitStored()
+        assertEquals(secrets(all - ftp), secrets(reload()))
     }
 
     /** Only the encrypted part changes then; the list on screen must still learn of it. */
@@ -141,6 +158,7 @@ class StoragesSettingTest {
     @Test
     fun withoutServersThereIsNoKeyMaterial() {
         Settings.STORAGES.putValue(listOf(FileSystemRoot(null, true)))
+        Settings.STORAGES.awaitStored()
         assertNull(defaultSharedPreferences.getString("key_storages_secrets", null))
     }
 }

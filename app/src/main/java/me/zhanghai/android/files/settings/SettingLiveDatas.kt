@@ -273,7 +273,7 @@ class ResourceIdSettingLiveData(
     }
 }
 
-open class ParcelValueSettingLiveData<T>(
+class ParcelValueSettingLiveData<T>(
     nameSuffix: String?,
     @StringRes keyRes: Int,
     keySuffix: String?,
@@ -302,20 +302,20 @@ open class ParcelValueSettingLiveData<T>(
     override fun putValue(sharedPreferences: SharedPreferences, key: String, value: T) {
         sharedPreferences.edit { putString(key, value?.toParcelBytes()?.toBase64()?.value) }
     }
-
-    protected fun ByteArray.toParcelValue(): T {
-        val bytes = this
-        return Parcel.obtain().use { parcel ->
-            parcel.unmarshall(bytes, 0, bytes.size)
-            parcel.setDataPosition(0)
-            @Suppress("UNCHECKED_CAST")
-            parcel.readValue(appClassLoader) as T
-        }
-    }
-
-    protected fun T.toParcelBytes(): ByteArray =
-        Parcel.obtain().use { parcel ->
-            parcel.writeValue(this)
-            parcel.marshall()
-        }
 }
+
+internal fun <T> ByteArray.toParcelValue(): T {
+    val bytes = this
+    return Parcel.obtain().use { parcel ->
+        parcel.unmarshall(bytes, 0, bytes.size)
+        parcel.setDataPosition(0)
+        @Suppress("UNCHECKED_CAST")
+        parcel.readValue(appClassLoader) as T
+    }
+}
+
+internal fun Any?.toParcelBytes(): ByteArray =
+    Parcel.obtain().use { parcel ->
+        parcel.writeValue(this)
+        parcel.marshall()
+    }

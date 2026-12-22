@@ -64,13 +64,10 @@ abstract class SettingLiveData<T>(
     ): T
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
-        if (key != null && isValueKey(key, this.key)) {
+        if (key == this.key) {
             loadValue()
         }
     }
-
-    /** Whether [changedKey] holds the value, or part of it, of the setting [key]. */
-    protected open fun isValueKey(changedKey: String, key: String): Boolean = changedKey == key
 
     fun putValue(value: T) {
         putValue(sharedPreferences, key, value)
