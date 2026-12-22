@@ -11,13 +11,31 @@ import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.LinkOption
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkAll
+import org.junit.After
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class ForeignCopyMoveJvmTest {
     @get:Rule val folder = TemporaryFolder()
+
+    // The journal lives in app storage, which a plain JVM test does not have.
+    @Before
+    fun noJournal() {
+        mockkStatic("me.zhanghai.android.files.provider.common.PartFileJournalKt")
+        every { partFileJournal } returns null
+    }
+
+    @After
+    fun tearDown() {
+        unmockkAll()
+    }
+
     private val sourceFileSystem = JvmTestFileSystems.newFileSystem()
     private val targetFileSystem = JvmTestFileSystems.newFileSystem()
     private fun source(file: java.io.File) = sourceFileSystem.getPath(file.absolutePath)

@@ -21,6 +21,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.getDescriptionCompat
+import me.zhanghai.android.files.compat.getIconRes
 import me.zhanghai.android.files.compat.isRemovableCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
@@ -43,7 +44,11 @@ class HomeRepository(private val context: Context) {
     // quickAccess must be read on the main thread: its LiveData sources initialize with setValue().
     // Still loading: the app and trash counts follow from [loadCounts].
     fun load(quickAccess: List<QuickAccessItem>, storages: List<StorageSummary>): HomeState {
+        @Suppress("DEPRECATION")
+        val screenshotDirectory = findScreenshotDirectory(Environment.getExternalStorageDirectory())?.let { Paths.get(it.path) }
         val rows = queryRows()
+        val (screenshotCount, screenshotSize) = screenshotDirectory
+            ?.let { filesUnder(it.toString(), rows, { row -> row.data }) { row -> row.size } } ?: (0L to 0L)
         val recentFiles = newestFiles(rows, RECENT_COUNT, { it.modified }) { java.io.File(it.data).isFile }.map {
             val path = Paths.get(it.data)
             val attributes = try {
@@ -61,7 +66,11 @@ class HomeRepository(private val context: Context) {
         val visibleQuickAccess = quickAccess.filter { item ->
             !item.hideIfEmpty || java.io.File(item.path.toString()).list()?.isNotEmpty() == true
         }
-        return HomeState(recentFiles, summaries, storages, visibleQuickAccess, true)
+        return HomeState(
+            recentFiles = recentFiles, categories = summaries, storages = storages,
+            quickAccess = visibleQuickAccess, screenshotDirectory = screenshotDirectory,
+            screenshotCount = screenshotCount, screenshotSize = screenshotSize, isLoading = true
+        )
     }
 
     // A large trash takes seconds to measure, so these come after the tiles and recent files.
@@ -187,7 +196,7 @@ class HomeRepository(private val context: Context) {
             StorageSummary(
                 volume.getDescriptionCompat(context),
                 Paths.get(directory.path),
-                (total - free).coerceAtLeast(0), total, volume.isRemovableCompat
+                (total - free).coerceAtLeast(0), total, volume.getIconRes(context)
             )
         }.distinctBy { it.path }
     }
@@ -224,3 +233,15 @@ class HomeRepository(private val context: Context) {
  */
 internal fun <T> newestFiles(rows: List<T>, count: Int, modified: (T) -> Long, isFile: (T) -> Boolean): List<T> =
     rows.asSequence().sortedByDescending(modified).filter(isFile).take(count).toList()
+
+/** Count and total size of the [rows] that lie in [directory] or below it: the numbers of the Screenshots tile. */
+internal fun <T> filesUnder(directory: String, rows: List<T>, data: (T) -> String, size: (T) -> Long): Pair<Long, Long> {
+    val inside = rows.filter { data(it).startsWith("$directory/") }
+    return inside.size.toLong() to inside.sumOf(size)
+}
+
+internal fun findScreenshotDirectory(storageRoot: java.io.File): java.io.File? =
+    listOf("DCIM/Screenshots", "Pictures/Screenshots")
+        .asSequence()
+        .map { java.io.File(storageRoot, it) }
+        .firstOrNull { it.isDirectory }

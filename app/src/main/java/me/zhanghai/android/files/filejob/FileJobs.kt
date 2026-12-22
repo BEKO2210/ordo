@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import me.zhanghai.android.files.settings.FolderColors
+import me.zhanghai.android.files.ai.CommandRunner
 
 import android.app.PendingIntent
 import android.content.Intent
@@ -24,15 +25,22 @@ import androidx.annotation.AnyRes
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
+import java.io.FilterInputStream
 import java.util.UUID
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
+import java.io.OutputStream
+import java.security.DigestInputStream
+import java.security.MessageDigest
 import java.nio.channels.Channels
 import java.nio.charset.StandardCharsets
 import java8.nio.channels.FileChannel
+import java8.nio.file.AccessDeniedException
 import java8.nio.file.CopyOption
 import java8.nio.file.DirectoryIteratorException
 import java8.nio.file.FileAlreadyExistsException
@@ -54,6 +62,8 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.backup.BACKUP_VAULT_FOLDER
+import me.zhanghai.android.files.backup.BACKUP_VAULT_INDEX
+import me.zhanghai.android.files.backup.BACKUP_VAULT_INDEX_MAX_SIZE
 import me.zhanghai.android.files.backup.BackupSourceException
 import me.zhanghai.android.files.backup.BackupSourceStream
 import me.zhanghai.android.files.backup.BackupStatus
@@ -67,9 +77,14 @@ import me.zhanghai.android.files.backup.deleteDocumentIfEmpty
 import me.zhanghai.android.files.backup.isBackupFormatMarker
 import me.zhanghai.android.files.backup.isProtectedAndroidPath
 import me.zhanghai.android.files.backup.isRestorableBackupEntry
+import me.zhanghai.android.files.backup.markBackupFinished
+import me.zhanghai.android.files.backup.markBackupUnfinished
 import me.zhanghai.android.files.backup.resolveRestoreFile
+import me.zhanghai.android.files.backup.parseVaultIndex
 import me.zhanghai.android.files.backup.restoreEntryPath
+import me.zhanghai.android.files.backup.vaultFileRestorePath
 import me.zhanghai.android.files.backup.uniqueEntryName
+import me.zhanghai.android.files.backup.vaultIndexText
 import me.zhanghai.android.files.backup.backupTargetPaths
 import me.zhanghai.android.files.backup.withoutNestedFolders
 import me.zhanghai.android.files.compat.mainExecutorCompat
@@ -79,7 +94,10 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isAppPrivatePath
+import me.zhanghai.android.files.file.isImage
+import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
 import me.zhanghai.android.files.player.isPlayableAudio
@@ -90,6 +108,8 @@ import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringBuilder
+import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixFileType
@@ -121,6 +141,7 @@ import me.zhanghai.android.files.provider.common.open
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.readAttributes
+import me.zhanghai.android.files.provider.common.readSymbolicLinkByteString
 import me.zhanghai.android.files.provider.common.resolveForeign
 import me.zhanghai.android.files.provider.common.restoreSeLinuxContext
 import me.zhanghai.android.files.provider.common.setGroup
@@ -147,6 +168,9 @@ import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.vault.copyInterruptiblyTo
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
+import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.allowExternalTextEditorTarget
 import me.zhanghai.android.files.viewer.text.fileUri
@@ -175,7 +199,7 @@ fun FileJob.getQuantityString(
     return service.getQuantityString(pluralRes, quantity, *formatArguments)
 }
 
-private fun FileJob.postNotification(
+internal fun FileJob.postNotification(
     title: CharSequence,
     text: CharSequence?,
     subText: CharSequence?,
@@ -678,6 +702,11 @@ private fun FileJob.handleVisitFailed(
         throw exception
     }
     exception.printStackTrace()
+    // E.g. a header-encrypted archive: ask for the password, then walk the entry again.
+    if (exception is UserActionRequiredException && showUserAction(exception)) {
+        Files.walkFileTree(file, visitor)
+        return FileVisitResult.CONTINUE
+    }
     val skipAll = if (type == null) actionAllInfo.skipDeleteError else actionAllInfo.skipCopyMoveError
     if (skipAll) {
         transferInfo.skipFileIgnoringSize()
@@ -981,7 +1010,13 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             return true
         }
         if (!isLinuxPath || !root.isLinuxPath) {
-            return false
+            // "/" is not the only separator here: an SMB share (or a Windows server) reads "\" as one and
+            // "C:" as a drive, so an entry like "..\..\evil" would leave the target there.
+            val normalized = normalize()
+            return (root.normalize().nameCount until normalized.nameCount).any {
+                val name = normalized.getName(it).toString()
+                '\\' in name || (name.length >= 2 && name[1] == ':' && name[0].isLetter())
+            }
         }
         val rootFile = java.io.File(root.toString())
         val rootReal = if (rootFile.exists()) {
@@ -1147,6 +1182,11 @@ class DeleteFileJob(
     private val paths: List<Path>,
     private val permanently: Boolean = false
 ) : FileJob() {
+    private val trashed = mutableListOf<CommandRunner.Trashed>()
+
+    /** Read after the job finishes, including a partial success before cancellation. */
+    internal fun trashJournal() = CommandRunner.Journal("delete", emptyList(), trashed.toList(), 0)
+
     @Throws(IOException::class)
     override fun run() {
         val (trashPaths, permanentPaths) = if (!permanently && Trash.isEnabled) {
@@ -1182,7 +1222,8 @@ class DeleteFileJob(
     @Throws(IOException::class)
     private fun moveToTrash(path: Path, actionAllInfo: ActionAllInfo): Boolean {
         try {
-            Trash.moveToTrash(path)
+            val entry = Trash.moveToTrashEntry(path)
+            trashed += CommandRunner.Trashed(File(entry.originalPath), entry)
             return true
         } catch (e: InterruptedIOException) {
             throw e
@@ -1420,10 +1461,16 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
             }
 
             @Throws(IOException::class)
-            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult =
-                handleVisitFailed(
+            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
+                val result = handleVisitFailed(
                     file, exception, this, transferInfo, actionAllInfo, CopyMoveType.MOVE
                 )
+                // Skipped (not moved by a retry): its folders must stay, a recursive delete would take it along.
+                if (!Files.notExists(file, LinkOption.NOFOLLOW_LINKS)) {
+                    retainDirectoryAndParents(file, source, retainedDirectories)
+                }
+                return result
+            }
 
             @Throws(IOException::class)
             override fun postVisitDirectory(
@@ -1434,11 +1481,16 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                     throw exception
                 }
                 if (shouldDeleteMovedDirectory(directory, retainedDirectories)) {
-                    val directoryInTarget = directoryTargets.of(directory)
-                    delete(
-                        directory, null, actionAllInfo, directoryInTarget,
-                        targetCreated = directory.toString() in createdDirectories
-                    )
+                    // SAF and WebDAV delete a folder with its content: only an empty one may go.
+                    if (isEmptyDirectory(directory)) {
+                        val directoryInTarget = directoryTargets.of(directory)
+                        delete(
+                            directory, null, actionAllInfo, directoryInTarget,
+                            targetCreated = directory.toString() in createdDirectories
+                        )
+                    } else {
+                        retainDirectoryAndParents(directory, source, retainedDirectories)
+                    }
                 }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
@@ -1465,6 +1517,16 @@ private class DirectoryTargets(private val source: Path, private val target: Pat
 
 internal fun shouldDeleteMovedDirectory(directory: Path, retainedDirectories: Set<String>): Boolean =
     directory.toString() !in retainedDirectories
+
+/** False also when the folder cannot be listed: then it is kept. */
+private fun isEmptyDirectory(directory: Path): Boolean =
+    try {
+        directory.newDirectoryStream().use { !it.iterator().hasNext() }
+    } catch (e: IOException) {
+        if (e is InterruptedIOException) throw e
+        e.printStackTrace()
+        false
+    }
 
 internal fun retainDirectoryAndParents(
     directory: Path,
@@ -1823,9 +1885,20 @@ class OpenFileJob(
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 .apply {
                     extraPath = file
-                    if (!withChooser && mimeType.isPlayableAudio) {
+                    // The same viewers as for a file outside an archive (FileListFragment.openFileWithIntent), so an
+                    // entry of a ZIP does not end in the system's "Open with" (#304).
+                    if (!withChooser && mimeType.isImage) {
+                        setClass(service, ImageViewerActivity::class.java)
+                        ImageViewerActivity.putExtras(this, listOf(file), 0)
+                    } else if (!withChooser && mimeType.isPlayableAudio) {
                         setClass(service, AudioPlayerActivity::class.java)
                         AudioPlayerActivity.putExtras(this, listOf(file), 0)
+                    } else if (!withChooser && mimeType.isVideo) {
+                        setClass(service, VideoPlayerActivity::class.java)
+                        VideoPlayerActivity.putExtras(this, listOf(file), 0)
+                    } else if (!withChooser && mimeType.value == "application/pdf") {
+                        setClass(service, PdfViewerActivity::class.java)
+                        FileListOrigin.stamp(this)
                     } else if (!withChooser && mimeType.isTextEditorType()) {
                         setClass(service, TextEditorInternalActivity::class.java)
                     }
@@ -2658,18 +2731,40 @@ class WriteFileJob(
     private val file: Path,
     private val content: ByteArray,
     private val listener: ((Boolean) -> Unit)?,
-    private val externalFileStorageRoots: List<String>? = null
+    private val externalFileStorageRoots: List<String>? = null,
+    /** [writeStamp] of the file when it was read; another one means it changed since. */
+    private val loadedStamp: Pair<FileTime, Long>? = null
 ) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
         var successful = false
         try {
-            successful = write(file, content, externalFileStorageRoots)
+            successful = (loadedStamp == null || file.writeStamp() == loadedStamp ||
+                confirmOverwriteChanged(file)) && write(file, content, externalFileStorageRoots)
         } finally {
             listener?.let { mainExecutor.execute { it(successful) } }
         }
     }
 }
+
+/** Modification time and size, to notice a file changed by another app; null when unreadable. */
+internal fun Path.writeStamp(): Pair<FileTime, Long>? =
+    try {
+        readAttributes(BasicFileAttributes::class.java).let { it.lastModifiedTime() to it.size() }
+    } catch (e: Exception) {
+        null
+    }
+
+private fun FileJob.confirmOverwriteChanged(file: Path): Boolean =
+    showErrorDialog(
+        getString(R.string.file_job_write_changed_title),
+        getString(R.string.file_job_write_changed_message_format, getFileName(file)),
+        null,
+        false,
+        getString(R.string.replace),
+        getString(android.R.string.cancel),
+        null
+    ).action == FileJobErrorAction.POSITIVE
 
 /**
  * Runs [writeTemp], then [commit] to move the finished temporary file over the original, so a
@@ -2687,6 +2782,79 @@ internal fun writeReplacing(writeTemp: () -> Unit, commit: () -> Unit, cleanup: 
             e.addSuppressed(suppressed)
         }
         throw e
+    }
+}
+
+/**
+ * Replaces a local file through a temporary file in its folder ([writeReplacing]). A link is
+ * followed, so its target gets the text and the link stays; the file keeps its mode. A folder that
+ * refuses new files may still hold a writable file: that one is written in place.
+ */
+@Throws(IOException::class)
+internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
+    var target = file
+    var links = 0
+    // shortcut: at most 40 links, as the kernel follows; a longer chain replaces the 40th link.
+    while (links++ < 40 && Files.isSymbolicLink(target)) {
+        target = target.asByteStringListPath().resolveSibling(target.readSymbolicLinkByteString())
+    }
+    // A short fixed name: the file's own name plus a suffix can exceed the 255-byte limit.
+    val temp = target.resolveSibling(".ordo-${UUID.randomUUID()}.tmp")
+    try {
+        temp.createFile()
+    } catch (e: AccessDeniedException) {
+        writeTo(target)
+        return
+    }
+    writeReplacing(
+        {
+            writeTo(temp)
+            // Without it f2fs may keep the rename but not the content after a power loss: a 0-byte file.
+            try {
+                FileOutputStream(temp.toFile(), true).use { it.fd.sync() }
+            } catch (e: FileNotFoundException) {
+                // Only root can open it here; its root write stays unsynced.
+            }
+            try {
+                target.getMode()?.let { temp.setMode(it) }
+            } catch (e: IOException) {
+            } catch (e: UnsupportedOperationException) {
+                // Best effort: a file system without modes keeps its default.
+            }
+        },
+        { temp.moveTo(target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING) },
+        { temp.deleteIfExists() }
+    )
+}
+
+/**
+ * Replaces a file on a network or SAF path through a part file ([ForeignCopyMove.copyReplacing]): a connection
+ * lost mid-write leaves the original. A folder that refuses new files may still hold a writable file: that one is
+ * written in place, as in [writeLocalReplacing].
+ */
+@Throws(IOException::class)
+internal fun writeForeignReplacing(file: Path, writeTo: (Path) -> Unit) {
+    var partCreated = false
+    try {
+        ForeignCopyMove.copyReplacing(file, CopyOptions(true, false, false, false, PROGRESS_INTERVAL_MILLIS, null)) {
+                part, _ ->
+            part.createFile()
+            partCreated = true
+            // The original's mode before any byte is written: a private (0600) file on SFTP must not sit readable
+            // under the server's default mode while it is written. SMB, WebDAV and SAF have no modes.
+            try {
+                file.getMode()?.let { part.setMode(it) }
+            } catch (e: IOException) {
+            } catch (e: UnsupportedOperationException) {
+            }
+            writeTo(part)
+        }
+    } catch (e: AccessDeniedException) {
+        if (partCreated) throw e
+        writeTo(file)
+    } catch (e: UnsupportedOperationException) {
+        if (partCreated) throw e
+        writeTo(file)
     }
 }
 
@@ -2717,19 +2885,9 @@ private fun FileJob.write(
             if (externalFileStorageRoots != null) {
                 writeExternalTextFile(file, content, externalFileStorageRoots, transferInfo)
             } else if (file.isLinuxPath) {
-                val temp = file.resolveSibling(".${file.fileName}.ordo-tmp")
-                writeReplacing(
-                    { writeTo(temp) },
-                    {
-                        temp.moveTo(
-                            file, StandardCopyOption.ATOMIC_MOVE,
-                            StandardCopyOption.REPLACE_EXISTING
-                        )
-                    },
-                    { temp.deleteIfExists() }
-                )
+                writeLocalReplacing(file, writeTo)
             } else {
-                writeTo(file)
+                writeForeignReplacing(file, writeTo)
             }
         } catch (e: InterruptedIOException) {
             throw e
@@ -2898,11 +3056,26 @@ private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {
 }
 
 class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
+    private val renamed = mutableListOf<Pair<String, String>>()
+    internal val restoredPaths = mutableListOf<Path>()
+
     @Throws(IOException::class)
     override fun run() {
-        for (entry in entries) {
-            restore(entry)
-            throwIfInterrupted()
+        try {
+            for (entry in entries) {
+                restore(entry)
+                throwIfInterrupted()
+            }
+        } finally {
+            // A free name was picked instead of overwriting: say so, or the file seems lost. One toast for all, as
+            // Android drops queued toasts beyond five.
+            when (renamed.size) {
+                0 -> Unit
+                1 -> showToast(getString(R.string.file_job_restore_renamed_format, renamed[0].first, renamed[0].second))
+                else -> showToast(
+                    getQuantityString(R.plurals.file_job_restore_renamed_count, renamed.size, renamed.size)
+                )
+            }
         }
     }
 
@@ -2912,8 +3085,12 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
             try {
                 val target = Paths.get(Trash.restoreTarget(entry.originalPath) { File(it).exists() })
                 target.parent?.createDirectories()
-                moveAtomically(Paths.get(entry.file.path), target)
-                entry.infoFile.delete()
+                synchronized(Trash.entryLock) {
+                    moveAtomically(Paths.get(entry.file.path), target)
+                    entry.infoFile.delete()
+                }
+                restoredPaths.add(target)
+                if (target.toString() != entry.originalPath) renamed += entry.name to target.fileName.toString()
                 return
             } catch (e: InterruptedIOException) {
                 throw e
@@ -3015,21 +3192,27 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                 target.parent?.createDirectories()
                 // A kill during the copy must not leave a half file under the real name.
                 val part = target.resolveSibling(".${target.fileName}.ordo-part")
+                // A file or symlink already under that name is not ours: never cut, write through or delete it,
+                // and never record it, or the cleanup after a kill would delete it.
+                if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
+                    throw FileAlreadyExistsException(part.toString())
+                }
                 val journalPath = part.toJournalString()
                 Vault.store.open(entry).use { input ->
                     partFileJournal?.record(journalPath)
+                    var created = false
                     try {
-                        part.newByteChannel(
-                            StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING,
-                            StandardOpenOption.WRITE
-                        ).use {
+                        part.newByteChannel(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use {
+                            created = true
                             input.copyInterruptiblyTo(Channels.newOutputStream(it))
                             // The vault copy is deleted next, so the restored file must be on disk.
                             (it as? FileChannel)?.force(true)
                         }
                         part.moveTo(target)
                     } catch (e: IOException) {
-                        part.deleteIfExists()
+                        if (created) {
+                            part.deleteIfExists()
+                        }
                         throw e
                     } finally {
                         partFileJournal?.forget(journalPath)
@@ -3102,8 +3285,6 @@ class RestorePreviewJob(
                         getString(
                             when {
                                 passwordError -> R.string.restore_error_wrong_password
-                                e is EmptyRestoreArchiveException && e.vaultFileCount > 0 ->
-                                    R.string.restore_error_vault_only
                                 e is EmptyRestoreArchiveException -> R.string.restore_error_empty
                                 e is UnsafeRestoreArchiveException || e is IllegalArgumentException ||
                                     e is ArithmeticException -> R.string.restore_error_unsafe_archive
@@ -3113,8 +3294,7 @@ class RestorePreviewJob(
                                     R.string.restore_error_corrupt_archive
                                 else -> R.string.restore_error_read_archive
                             }
-                        ),
-                        vaultSkipped = (e as? EmptyRestoreArchiveException)?.vaultFileCount ?: 0
+                        )
                     )
                 )
             }
@@ -3128,6 +3308,7 @@ class RestorePreviewJob(
                 var fileCount = 0
                 var size = 0L
                 var vaultFileCount = 0
+                var vaultIndex: Map<String, String>? = null
                 var sawEntry = false
                 var isLegacyBackup = true
                 while (true) {
@@ -3149,6 +3330,12 @@ class RestorePreviewJob(
                         throw UnsafeRestoreArchiveException()
                     }
                     if (entryPath.isVault) {
+                        if (entry.isVaultIndex) {
+                            vaultIndex = readVaultIndex(archive, entry)
+                            continue
+                        }
+                        // Checked here too, so a vault file with an unsafe path is refused before anything is written.
+                        vaultFileRestorePath(entryPath.relativePath, vaultIndex)
                         vaultFileCount = incrementRestoreCount(vaultFileCount)
                     } else {
                         fileCount = incrementRestoreCount(fileCount)
@@ -3156,8 +3343,8 @@ class RestorePreviewJob(
                     }
                     readAndVerifyEntry(archive, entry.size)
                 }
-                if (!sawEntry || fileCount == 0) {
-                    throw EmptyRestoreArchiveException(vaultFileCount)
+                if (!sawEntry || fileCount == 0 && vaultFileCount == 0) {
+                    throw EmptyRestoreArchiveException()
                 }
                 return RestoreArchiveInfo(fileCount, size, vaultFileCount, false)
             }
@@ -3179,17 +3366,25 @@ class RestorePreviewJob(
     }
 }
 
-/** Restores only normal files from an archive that [RestorePreviewJob] already validated. */
+/**
+ * Restores an archive that [RestorePreviewJob] already validated: normal files to shared storage, and with
+ * [restoreVault] (the user unlocked the vault) the vault files back into the vault. Without it they are left out.
+ */
 class RestoreBackupJob(
     private val source: Uri,
     private val password: String?,
     private val expectedFileCount: Int,
     private val expectedSize: Long,
-    private val vaultFileCount: Int
+    private val vaultFileCount: Int,
+    private val restoreVault: Boolean = false
 ) : FileJob() {
     private var restored = 0
     private var skipped = 0
     private var failed = 0
+    private var vaultRestored = 0
+    private var vaultEntries: MutableList<VaultEntry>? = null
+    private val vaultSkipped: Int
+        get() = if (restoreVault) 0 else vaultFileCount
     private var processedSize = 0L
     private var normalFileCount = 0
     private var seenVaultFileCount = 0
@@ -3203,6 +3398,7 @@ class RestoreBackupJob(
                 ReadArchive(it, listOfNotNull(password)).use { archive ->
                     var isFirstEntry = true
                     var isLegacyBackup = true
+                    var vaultIndex: Map<String, String>? = null
                     while (true) {
                         throwIfInterrupted()
                         val entry = archive.readEntry(StandardCharsets.UTF_8) ?: break
@@ -3219,8 +3415,20 @@ class RestoreBackupJob(
                             throw UnsafeRestoreArchiveException()
                         }
                         if (entryPath.isVault) {
+                            if (entry.isVaultIndex) {
+                                vaultIndex = readVaultIndex(archive, entry)
+                                continue
+                            }
                             seenVaultFileCount = incrementRestoreCount(seenVaultFileCount)
-                            readAndVerifyEntry(archive, entry.size)
+                            if (seenVaultFileCount > vaultFileCount) {
+                                throw ChangedRestoreArchiveException()
+                            }
+                            val path = vaultFileRestorePath(entryPath.relativePath, vaultIndex)
+                            if (restoreVault) {
+                                restoreVaultEntry(archive, entry, path)
+                            } else {
+                                readAndVerifyEntry(archive, entry.size)
+                            }
                             continue
                         }
                         normalFileCount = incrementRestoreCount(normalFileCount)
@@ -3239,7 +3447,7 @@ class RestoreBackupJob(
             val runningJobId = (BackupStatusLiveData.value as? BackupStatus.RestoreRunning)?.jobId
             if (screenStillShowsJob(runningJobId, id)) {
                 BackupStatusLiveData.postValue(
-                    BackupStatus.RestoreDone(restored, skipped, failed, vaultFileCount)
+                    BackupStatus.RestoreDone(restored, skipped, failed, vaultSkipped, vaultRestored)
                 )
                 showToast(R.string.restore_done_title)
             }
@@ -3249,7 +3457,7 @@ class RestoreBackupJob(
                     postRestoreIfCurrent(
                         BackupStatus.RestoreFailed(
                             source, false, getString(R.string.file_job_timeout_message), restored,
-                            skipped, failed, vaultFileCount
+                            skipped, failed, vaultSkipped
                         )
                     )
                     return
@@ -3257,7 +3465,7 @@ class RestoreBackupJob(
                 postRestoreIfCurrent(
                     BackupStatus.RestoreFailed(
                         source, false, getString(R.string.restore_error_cancelled), restored,
-                        skipped, failed, vaultFileCount
+                        skipped, failed, vaultSkipped
                     )
                 )
                 return
@@ -3281,9 +3489,80 @@ class RestoreBackupJob(
                             else -> R.string.restore_error_write
                         }
                     ),
-                    restored, skipped, failed, vaultFileCount
+                    restored, skipped, failed, vaultSkipped
                 )
             )
+        }
+    }
+
+    /**
+     * Encrypts one vault file from the backup with this device's vault key, the way "Move to vault" does. The
+     * plain bytes go from the archive straight into the vault and never touch shared storage.
+     */
+    @Throws(IOException::class)
+    private fun restoreVaultEntry(archive: ReadArchive, entry: ReadArchive.Entry, relativePath: String) {
+        postProgressIfNeeded(relativePath.substringAfterLast('/'))
+        try {
+            val entries = vaultEntries ?: Vault.store.entries().toMutableList().also { vaultEntries = it }
+            val originalPath = File(Environment.getExternalStorageDirectory(), relativePath).path
+            // A file already in the vault under this path stays, and the restored one gets a name of its own.
+            val twins = mutableListOf<VaultEntry>()
+            val destination = chooseRestoreDestination(originalPath, entry.size) { candidate ->
+                val taken = entries.filter { it.originalPath == candidate }
+                twins += taken.filter { it.size == entry.size }
+                if (taken.isEmpty()) RestoreDestinationState.Missing else RestoreDestinationState.ExistingOther
+            } as RestoreDestination.Write
+            val digest = MessageDigest.getInstance("SHA-256")
+            // The vault gives an item its name only once all of it is written: a wrong password, a damaged entry
+            // or a cancel in the middle leaves nothing behind.
+            val added = Vault.store.add(
+                destination.relativePath,
+                DigestInputStream(SizeCheckedInputStream(archive.newDataInputStream(), entry.size), digest),
+                entry.lastModifiedTime?.toMillis() ?: System.currentTimeMillis()
+            )
+            val hash = digest.digest()
+            // Restoring the same backup twice adds no second copy: only a file with other content is kept as well.
+            if (twins.any { hasContent(it, hash) }) {
+                Vault.store.delete(added)
+                ++skipped
+            } else {
+                entries += added
+                ++restored
+                ++vaultRestored
+            }
+        } catch (e: Exception) {
+            // What is wrong with the backup stops the restore; a vault that cannot take the file counts as failed.
+            if (e !is IOException || e is ArchiveException || e is CorruptRestoreArchiveException ||
+                e is InterruptedIOException) {
+                throw e
+            }
+            e.printStackTrace()
+            ++failed
+        }
+    }
+
+    @Throws(InterruptedIOException::class)
+    private fun hasContent(entry: VaultEntry, hash: ByteArray): Boolean {
+        val digest = MessageDigest.getInstance("SHA-256")
+        return try {
+            Vault.store.open(entry).use { input ->
+                val buffer = ByteArray(RESTORE_BUFFER_SIZE)
+                while (true) {
+                    throwIfInterrupted()
+                    val length = input.read(buffer)
+                    if (length < 0) {
+                        break
+                    }
+                    digest.update(buffer, 0, length)
+                }
+            }
+            digest.digest().contentEquals(hash)
+        } catch (e: InterruptedIOException) {
+            throw e
+        } catch (e: IOException) {
+            // A vault file that cannot be read is no reason to drop the one from the backup.
+            e.printStackTrace()
+            false
         }
     }
 
@@ -3410,7 +3689,7 @@ private data class RestoreArchiveInfo(
 private class UnsafeRestoreArchiveException(cause: Throwable? = null) : IOException(cause)
 private class CorruptRestoreArchiveException : IOException()
 private class ChangedRestoreArchiveException : IOException()
-private class EmptyRestoreArchiveException(val vaultFileCount: Int) : IOException()
+private class EmptyRestoreArchiveException : IOException()
 
 private fun Exception.isArchivePasswordError(): Boolean =
     this is ArchiveException && (
@@ -3428,8 +3707,38 @@ private fun FileJob.openRestoreChannel(source: Uri): FileChannel {
     return FileChannel::class.open(descriptor, "r")
 }
 
+private val ReadArchive.Entry.isVaultIndex: Boolean
+    get() = name == BACKUP_VAULT_INDEX && size <= BACKUP_VAULT_INDEX_MAX_SIZE
+
 @Throws(IOException::class)
-private fun FileJob.readAndVerifyEntry(archive: ReadArchive, expectedSize: Long) {
+private fun FileJob.readVaultIndex(archive: ReadArchive, entry: ReadArchive.Entry): Map<String, String> =
+    parseVaultIndex(
+        ByteArrayOutputStream().also { readAndVerifyEntry(archive, entry.size, it) }.toByteArray().decodeToString()
+    )
+
+/** Ends with an error when the entry's data is not as long as announced, so nobody takes a cut file for a whole one. */
+private class SizeCheckedInputStream(input: InputStream, private val expectedSize: Long) : FilterInputStream(input) {
+    private var size = 0L
+
+    override fun read(): Int {
+        val buffer = ByteArray(1)
+        return if (read(buffer, 0, 1) < 0) -1 else buffer[0].toInt() and 0xFF
+    }
+
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        val read = super.read(buffer, offset, length)
+        if (read >= 0) {
+            size = addRestoreSize(size, read.toLong())
+        }
+        if (if (read < 0) size != expectedSize else size > expectedSize) {
+            throw CorruptRestoreArchiveException()
+        }
+        return read
+    }
+}
+
+@Throws(IOException::class)
+private fun FileJob.readAndVerifyEntry(archive: ReadArchive, expectedSize: Long, output: OutputStream? = null) {
     var size = 0L
     val input = archive.newDataInputStream()
     val buffer = ByteArray(RESTORE_BUFFER_SIZE)
@@ -3440,6 +3749,11 @@ private fun FileJob.readAndVerifyEntry(archive: ReadArchive, expectedSize: Long)
             break
         }
         size = addRestoreSize(size, length.toLong())
+        // Stops here, so an entry that claims to be small is never collected beyond that size.
+        if (size > expectedSize) {
+            throw CorruptRestoreArchiveException()
+        }
+        output?.write(buffer, 0, length)
     }
     if (size != expectedSize) {
         throw CorruptRestoreArchiveException()
@@ -3572,6 +3886,8 @@ class BackupJob(
     @Throws(IOException::class)
     override fun run() {
         var writtenSize = 0L
+        // Counts toward the progress only: these files are not in the ZIP, so not in the size it reports.
+        var skippedSize = 0L
         try {
             postProgress(-1, null)
             val sources = collectSources()
@@ -3611,6 +3927,9 @@ class BackupJob(
             val pfd = existingPfd ?: service.contentResolver.openFileDescriptor(target, "wt")
                 ?: throw IOException("Cannot open $target")
             isTargetCut = existingPfd == null
+            if (isTargetCut) {
+                markBackupUnfinished(target)
+            }
             val fileDescriptor = pfd.fileDescriptor
             val channel = FileChannel::class.open(pfd, mode)
             channel.use {
@@ -3641,6 +3960,7 @@ class BackupJob(
                         throw IOException(e)
                     }
                     isTargetCut = true
+                    markBackupUnfinished(target)
                 }
                 ArchiveWriter(channel, Archive.FORMAT_ZIP, Archive.FILTER_NONE, password).use {
                     writer ->
@@ -3657,7 +3977,7 @@ class BackupJob(
                         } catch (e: IOException) {
                             e.printStackTrace()
                             skipped += source.name
-                            writtenSize += source.size
+                            skippedSize += source.size
                             continue
                         }
                         // A read error here stops the backup: the entry is started and cannot be taken back.
@@ -3672,13 +3992,15 @@ class BackupJob(
                                     lastProgressMillis + NOTIFICATION_INTERVAL_MILLIS) {
                                     lastProgressMillis = currentTimeMillis
                                     postProgress(
-                                        (writtenSize * 100 / totalSize).toInt().coerceAtMost(100),
+                                        ((writtenSize + skippedSize) * 100 / totalSize).toInt().coerceAtMost(100),
                                         source.name.substringAfterLast('/')
                                     )
                                 }
                             }
                         }
-                        ++fileCount
+                        if (source.name != BACKUP_VAULT_INDEX) {
+                            ++fileCount
+                        }
                     }
                 }
                 // People unplug the drive right after "done", so the data must be on it by then.
@@ -3693,6 +4015,7 @@ class BackupJob(
                     }
                 }
             }
+            markBackupFinished(target)
             throwIfInterrupted()
             if (postIfCurrent(BackupStatus.Done(fileCount, writtenSize, skipped.toList()))) {
                 showToast(R.string.backup_done_toast)
@@ -3790,17 +4113,30 @@ class BackupJob(
             })
         }
         if (includeVault) {
+            // Only the password keeps the vault's files and their names secret once they leave the device.
+            if (password == null) {
+                throw IOException("The vault is only backed up with a password")
+            }
+            // Entry names are not encrypted: the files get numbers, their paths go into the encrypted index.
+            val vaultPaths = mutableListOf<String>()
+            val vaultSources = mutableListOf<BackupSource>()
             for (entry in Vault.store.entries()) {
-                val entryName =
-                    "$BACKUP_VAULT_FOLDER/${backupEntryName(entry.originalPath, storageRoot)}"
-                if (!isRestorableBackupEntry(entryName, isVault = true)) {
-                    skipped += entryName
+                val path = backupEntryName(entry.originalPath, storageRoot)
+                if (!isRestorableBackupEntry("$BACKUP_VAULT_FOLDER/$path", isVault = true)) {
+                    skipped += "$BACKUP_VAULT_FOLDER/$path"
                     continue
                 }
-                val name = uniqueEntryName(entryName, usedNames)
-                sources += BackupSource(name, entry.size, FileTime.fromMillis(entry.addedAt)) {
-                    Vault.store.open(entry)
-                }
+                vaultPaths += path
+                vaultSources += BackupSource(
+                    "$BACKUP_VAULT_FOLDER/${vaultPaths.size}", entry.size, FileTime.fromMillis(entry.addedAt)
+                ) { Vault.store.open(entry) }
+            }
+            if (vaultSources.isNotEmpty()) {
+                val index = vaultIndexText(vaultPaths).toByteArray()
+                sources += BackupSource(
+                    BACKUP_VAULT_INDEX, index.size.toLong(), FileTime.fromMillis(System.currentTimeMillis())
+                ) { index.inputStream() }
+                sources += vaultSources
             }
         }
         return sources
@@ -3868,6 +4204,7 @@ class BackupJob(
         } catch (e: Exception) {
             e.printStackTrace()
         }
+        markBackupFinished(target)
     }
 
     private class BackupSource(

@@ -7,6 +7,7 @@ package me.zhanghai.android.files.trash
 
 import android.app.Application
 import android.content.Intent
+import android.os.Bundle
 import android.os.Environment
 import android.os.Looper
 import android.view.View
@@ -20,6 +21,7 @@ import io.mockk.unmockkObject
 import java.io.File
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
@@ -120,8 +122,13 @@ class TrashFragmentTest {
 
     @Test
     fun emptyTrashShowsTheEmptyViewAndNoMenuActions() {
+        Settings.TRASH_RETENTION_DAYS.putValue("30")
         launch(0)
         assertTrue(fragment.requireView().findViewById<View>(R.id.emptyView).visibility == View.VISIBLE)
+        assertEquals(
+            activity.getString(R.string.trash_empty_retention_days, 30),
+            fragment.requireView().findViewById<TextView>(R.id.emptyDescription).text.toString()
+        )
         assertFalse(menuItemVisible(R.id.action_select_all))
         assertFalse(menuItemVisible(R.id.action_empty))
         assertEquals(activity.getString(R.string.trash_title), activity.title.toString())
@@ -211,18 +218,101 @@ class TrashFragmentTest {
         assertNull(startedService())
     }
 
+    @Test(timeout = 60_000)
+    fun deleteQuestionRestoredAfterProcessDeathIsClosed() {
+        trash("a.txt", 1_000)
+        launch(1)
+        row(0).performClick()
+        fragment.requireView().findViewById<View>(R.id.deletePermanentlyButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val state = Bundle()
+        controller.pause().stop().saveInstanceState(state).destroy()
+        // A new process: the screen comes back from its saved state, with a new, empty view model.
+        controller = Robolectric.buildActivity(TrashActivity::class.java).setup(state)
+        idleMainUntil { viewModel.isLoading.value == false && viewModel.items.value?.size == 1 }
+        assertTrue(fragment.childFragmentManager.fragments.none { it is ConfirmDeleteTrashEntriesDialogFragment })
+    }
+
+    @Test
+    fun rotatingKeepsTheDeleteQuestion() {
+        trash("a.txt", 1_000)
+        launch(1)
+        row(0).performClick()
+        fragment.requireView().findViewById<View>(R.id.deletePermanentlyButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        controller.recreate()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(fragment.childFragmentManager.fragments.any { it is ConfirmDeleteTrashEntriesDialogFragment })
+        assertEquals(2, viewModel.pendingDeletePaths.size)
+    }
+
     @Test
     fun emptyTrashAsksAboutAllEntries() {
         val entries = listOf(trash("a.txt", 1_000), trash("b.txt", 2_000), trash("c", 3_000, isDirectory = true))
         launch(3)
         @Suppress("DEPRECATION")
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_empty))
+        // The trash folders are listed off the main thread (#441 orphans), then the question shows.
+        idleMainUntil {
+            viewModel.pendingDeletePaths.isNotEmpty() && fragment.childFragmentManager.fragments.isNotEmpty()
+        }
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(
             entries.flatMap { listOf(it.file.path, it.infoFile.path) }.toSet(), viewModel.pendingDeletePaths.toSet()
         )
         assertEquals(
             activity.resources.getQuantityString(R.plurals.trash_empty_message_format, 3, 3),
+            latestAlertDialog().findViewById<TextView>(android.R.id.message)!!.text.toString()
+        )
+    }
+
+    @Test
+    fun emptyTrashIsOfferedForOrphansAloneAndDeletesThem() {
+        // #441: a payload without a record is not listed, so the screen looks empty; it must still be removable.
+        val orphan = File(Trash.filesDir(root), "2000-deadbeef").apply {
+            parentFile!!.mkdirs()
+            writeBytes(ByteArray(1024))
+        }
+        launch(0)
+        assertTrue(menuItemVisible(R.id.action_empty))
+        assertFalse(menuItemVisible(R.id.action_select_all))
+        @Suppress("DEPRECATION")
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_empty))
+        // The trash folders are listed off the main thread, then the question shows.
+        idleMainUntil {
+            viewModel.pendingDeletePaths.isNotEmpty() && fragment.childFragmentManager.fragments.isNotEmpty()
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(orphan.path), viewModel.pendingDeletePaths)
+        val dialog = latestAlertDialog()
+        assertEquals(
+            activity.resources.getQuantityString(R.plurals.trash_empty_message_format, 1, 1),
+            dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+        )
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(FileJobService::class.java.name, startedService()?.component?.className)
+    }
+
+    @Test
+    fun emptyTrashTakesOrphansAlongWithTheEntriesButDeletingASelectionDoesNot() {
+        val entry = trash("a.txt", 1_000)
+        val orphan = File(entry.file.parentFile, "2000-deadbeef").apply { writeBytes(ByteArray(1024)) }
+        launch(1)
+        row(0).performClick()
+        fragment.requireView().findViewById<View>(R.id.deletePermanentlyButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(entry.file.path, entry.infoFile.path), viewModel.pendingDeletePaths)
+        latestAlertDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        @Suppress("DEPRECATION")
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_empty))
+        idleMainUntil {
+            viewModel.pendingDeletePaths.isNotEmpty() && fragment.childFragmentManager.fragments.isNotEmpty()
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(entry.file.path, entry.infoFile.path, orphan.path), viewModel.pendingDeletePaths)
+        assertEquals(
+            activity.resources.getQuantityString(R.plurals.trash_empty_message_format, 2, 2),
             latestAlertDialog().findViewById<TextView>(android.R.id.message)!!.text.toString()
         )
     }

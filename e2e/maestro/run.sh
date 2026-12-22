@@ -17,14 +17,31 @@ adb -s "$S" shell rm -rf "$E2E"; adb -s "$S" shell mkdir -p "$E2E"
 for f in "$FIX"/*; do
   n=$(basename "$f"); adb -s "$S" push -q "$f" "$E2E/$n" >/dev/null
   [ "$(adb -s "$S" shell stat -c %s "$E2E/$n")" = "$(stat -c %s "$f")" ] || { echo "push failed: $n"; exit 3; }
+  # adb push keeps the host file's mtime (the checkout date); the gallery files by it, so without touch the
+  # fixtures land in an old date section instead of "Heute".
+  adb -s "$S" shell touch "$E2E/$n"
   scan "$n"
 done
+# The gallery swipe flow needs two pictures in a known timeline; reuse the tiny fixture under another name.
+adb -s "$S" push -q "$FIX/e2e-image.png" "$E2E/e2e-image-next.png" >/dev/null
+[ "$(adb -s "$S" shell stat -c %s "$E2E/e2e-image-next.png")" = "$(stat -c %s "$FIX/e2e-image.png")" ] || { echo "push failed: e2e-image-next.png"; exit 3; }
+adb -s "$S" shell touch "$E2E/e2e-image-next.png"
+scan "e2e-image-next.png"
 adb -s "$S" shell cmd statusbar send-disable-flag statusbar-expansion
 # takeScreenshot PNGs and debug output of one run land in shots/<YYYYmmdd-HHMM>/.
 SHOTS=$(cd "$(dirname "$0")" && pwd)/shots/$(date +%Y%m%d-%H%M); mkdir -p "$SHOTS"
 "$MAESTRO" --device "$S" test --test-output-dir="$SHOTS" --debug-output="$SHOTS/debug" --flatten-debug-output "$F"; rc=$?
 find "$SHOTS/debug" -path '*/takeScreenshot/*.png' -exec cp {} "$SHOTS/" \; 2>/dev/null
 echo "shots: $SHOTS"
+if [ "$rc" -ne 0 ] && [ -n "${E2E_ISSUE:-}" ]; then
+  last=$(find "$SHOTS" -type f -name '*.png' -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-)
+  if [ -n "$last" ]; then
+    model=$(adb -s "$S" shell getprop ro.product.model | tr -d '\r'); body=$SHOTS/issue-comment.md
+    printf 'Maestro flow failed: `%s`\nDevice: `%s`\nScreenshot on the test machine: `%s`\n' \
+      "$(basename "$F")" "$model" "$last" > "$body"
+    gh issue comment "$E2E_ISSUE" -R BEKO2210/ordo --body-file "$body"
+  fi
+fi
 adb -s "$S" shell cmd statusbar send-disable-flag none
 names=$(adb -s "$S" shell ls "$E2E" 2>/dev/null); adb -s "$S" shell rm -rf "$E2E"
 for n in $names; do scan "$n"; done

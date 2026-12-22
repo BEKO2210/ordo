@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.analysis
 
 import me.zhanghai.android.files.ai.CommandFiles
+import me.zhanghai.android.files.trash.Trash
 import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
@@ -47,10 +48,11 @@ class StorageInsights(
         val KINDS = listOf("image", "audio", "document", "video", "apps", "other")
         const val KIND_SYSTEM = "system"
         /**
-         * Safe to free: copies (one stays), installers, thumbnail caches and the trash. Large and old files and empty
-         * folders need a look first.
+         * Safe to free: copies (one stays), installers, thumbnail caches, the trash and Android's own trash. Large and
+         * old files and empty folders need a look first.
          */
-        val SAFE = listOf("duplicates", "apks", "thumbnails", "trash")
+        const val SYSTEM_TRASH = "system_trash"
+        val SAFE = listOf("duplicates", "apks", "thumbnails", "trash", SYSTEM_TRASH)
         const val EMPTY_FOLDERS = "empty_folders"
         val CLEANUP = SAFE + listOf("large", "old", EMPTY_FOLDERS)
 
@@ -74,6 +76,7 @@ class StorageInsights(
         /** Top-level folders whose name says little to most people: "Android" holds app files, dot folders are hidden. */
         fun folderKind(name: String): String? = when {
             name == "Android" -> "apps"
+            name == Trash.SYSTEM_TRASH_DIRECTORY -> SYSTEM_TRASH
             name.startsWith(".") -> "hidden"
             else -> null
         }
@@ -96,13 +99,16 @@ class StorageInsights(
 
             val duplicates = StorageAnalysis.allButNewest(result.duplicates)
             val thumbnails = StorageAnalysis.thumbnailFiles(root, files)
+            val systemTrash = StorageAnalysis.systemTrashFiles(root, files)
             val groups = mapOf("duplicates" to duplicates, "large" to result.large, "old" to result.old,
-                "apks" to result.apks, "thumbnails" to thumbnails, EMPTY_FOLDERS to result.emptyFolders)
+                "apks" to result.apks, "thumbnails" to thumbnails, SYSTEM_TRASH to systemTrash,
+                EMPTY_FOLDERS to result.emptyFolders)
             val cleanup = CLEANUP.map { type ->
                 type to if (type == "trash") trashBytes else groups.getValue(type).sumOf { it.size }
             }
             // Only what is safe to free counts, and a duplicate APK only once.
-            val distinct = (duplicates + result.apks + thumbnails).distinctBy { it.path }.sumOf { it.size }
+            val distinct = (duplicates + result.apks + thumbnails + systemTrash).distinctBy { it.path }
+                .sumOf { it.size }
 
             return StorageInsights(usage, total, free, cleanup, distinct + trashBytes, months(files, now),
                 suggestions(root, files, now), files.size, AnalysisChart.tiles(root, files), result.emptyFolders.size)

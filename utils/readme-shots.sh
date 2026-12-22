@@ -4,7 +4,7 @@
 # tablet, on the Android 16 emulator (AVD ahnora-36, emulator-5580) with sample data only, never a real phone.
 #
 #   utils/readme-shots.sh <debug apk> [repo to write into]
-#   STEPS="music pick" utils/readme-shots.sh ...   only these steps (basics ai settings music pick tablet)
+#   STEPS="music pick" utils/readme-shots.sh ...   only these steps (basics ai settings music pick editor gallery tablet)
 #   OWN_EMULATOR=1 utils/readme-shots.sh ...       use the emulator-5580 you booted yourself and leave it running
 #
 # Waits until emulator-5580 is free (another run's emulator is never touched), boots it, installs the APK fresh,
@@ -19,7 +19,7 @@ E=emulator-5580; AVD=ahnora-36
 RAW=$(mktemp -d); DATA=$(mktemp -d)
 log() { echo "[$(date +%T)] $*"; }
 
-STEPS=${STEPS:-basics ai settings music pick tablet}
+STEPS=${STEPS:-basics ai settings music pick editor gallery tablet}
 # ---- the emulator: wait for it to be free, then boot our own
 [ "${OWN_EMULATOR:-}" = 1 ] || for i in $(seq 720); do
     adb devices | grep -q "^$E" || pgrep -f "avd $AVD" >/dev/null || break
@@ -81,6 +81,8 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 a uninstall $P >/dev/null 2>&1
+# An old dev build is called "Ordo" in the app drawer too and would stand beside ours in the launcher picture.
+a uninstall $P.dev >/dev/null 2>&1
 a install "$APK" | tail -1
 grant
 unpark
@@ -272,13 +274,25 @@ vault() {
     shot vault 3
     a shell locksettings clear --old "$PIN" >/dev/null; PIN=
 }
-# The app drawer shows every installed app: keep the two rows with Ordo and Ordo Music, left of Ordo's right edge.
+# The app drawer shows every installed app: only Ordo's and Ordo Music's cells are cut out and set side by side on
+# the drawer's background, so no other app ever shows. Without both cells the picture is left out (the old one stays).
 crop_launcher() {
-    local x2 y1 y2
-    read -r _ y1 x2 _ < <(ui bounds Ordo | head -1)
-    read -r _ _ _ y2 < <(ui bounds "Ordo Music|Ordo Musik" | head -1)
-    [ -n "${x2:-}" ] && [ -n "${y2:-}" ] || { log "WARN: launcher not cropped"; return; }
-    python3 -c "import sys; from PIL import Image; f=sys.argv[1]; Image.open(f).crop((0, $y1 - 70, $x2 + 30, $y2 + 30)).save(f)" "$RAW/$L/launcher.png"
+    local f="$RAW/$L/launcher.png" o m
+    o=$(ui bounds Ordo | tail -1); m=$(ui bounds "Ordo Music|Ordo Musik" | tail -1)
+    [ -n "$o" ] && [ -n "$m" ] || { log "WARN: launcher icons not found, picture left out"; rm -f "$f"; return; }
+    # shellcheck disable=SC2086 # the two boxes are four numbers each
+    python3 -c '
+import sys
+from PIL import Image
+f, box = sys.argv[1], list(map(int, sys.argv[2:]))
+shot = Image.open(f).convert("RGB")
+cells = [shot.crop(box[i:i + 4]) for i in (0, 4)]
+pad = 60
+out = Image.new("RGB", (sum(c.width for c in cells) + 3 * pad, max(c.height for c in cells) + 2 * pad),
+                shot.getpixel((5, shot.height // 2)))
+for i, c in enumerate(cells):
+    out.paste(c, (pad + i * (cells[0].width + pad), pad))
+out.save(f)' "$f" $o $m
 }
 tap_colour() { # ROW SWATCH: the swatch below the row's title
     local title_y x1 y1 x2 y2
@@ -325,7 +339,7 @@ settings_shots() { # overview, appearance, icon colours, the app drawer with rec
     ui tap "Aussehen|Appearance" >/dev/null; shot appearance 1.5
     a shell input keyevent BACK; sleep 1
     built_in_apps
-    ui checked "Ordo Musik|Ordo Music" || { ui tap "Ordo Musik|Ordo Music" >/dev/null; sleep 2; }
+    ui checked "Ordo Musik|Ordo Music" || { ui tap "Ordo Musik|Ordo Music" title >/dev/null; sleep 2; }
     swipe_up; swipe_up
     tap_colour "Ordo" "Icon-Farbe Lila|Icon colour Violet"; sleep 6
     tap_colour "Ordo Musik|Ordo Music" "Icon-Farbe Grün|Icon colour Green"; sleep 1
@@ -341,7 +355,7 @@ settings_shots() { # overview, appearance, icon colours, the app drawer with rec
     tap_colour "Ordo" "Icon-Farbe Blau|Icon colour Blue"; sleep 6
     tap_colour "Ordo Musik|Ordo Music" "Icon-Farbe Blau|Icon colour Blue"
     swipe_down; swipe_down
-    ui checked "Ordo Musik|Ordo Music" && ui tap "Ordo Musik|Ordo Music" >/dev/null
+    ui checked "Ordo Musik|Ordo Music" && ui tap "Ordo Musik|Ordo Music" title >/dev/null
 }
 
 music() { # library, player, Play on (light); albums, player, Sound and the clips (dark)
@@ -396,6 +410,41 @@ tablet() { # 320 dpi: home and analysis upright (1600x2560), albums across (2560
     a shell wm size reset; a shell wm density reset; sleep 3; statusbar
 }
 
+# tool TAB: the editor's tab, scrolled into view along its sideways row when it is not on the screen yet.
+tool() {
+    local i x1 y1 x2 y2
+    for i in 1 2 3; do ui tap "$1" >/dev/null && { sleep 1.5; return 0; }
+        read -r x1 y1 x2 y2 < <(ui hscrollbounds "Licht|Light|Looks" | head -1)
+        [ -n "$y2" ] || return 1
+        # from the middle, not the edge: a swipe from the edge is the system back gesture
+        a shell input swipe $(((x1 + 3 * x2) / 4)) $(((y1 + y2) / 2)) $(((3 * x1 + x2) / 4)) $(((y1 + y2) / 2)) 400; sleep 1
+    done; return 1
+}
+editor() { # the picture editor: light, colour, curves, a local area and the looks (dark, like the editor itself)
+    night yes
+    folder "/storage/emulated/0/$PHOTOS"
+    ui tap "Bergsee.jpg|Mountain lake.jpg" >/dev/null; sleep 3
+    ui tap "Weitere Optionen|More options" >/dev/null; ui tap "Bearbeiten|Edit" >/dev/null
+    ui wait "Zuschnitt|Crop" 10 >/dev/null
+    tool "Licht|Light"; ui tap "Belichtung|Exposure" >/dev/null; for i in 1 2 3; do ui tap plus >/dev/null; done
+    shot editor-light 1.5
+    tool "Farbe|Color"; shot editor-color 1
+    tool "Kurven|Curves"; shot editor-curves 1
+    tool "Bereich|Local"; ui tap "Radialer Verlauf|Radial gradient" >/dev/null; shot editor-local 2
+    tool "Looks"; ui tap "Warm" >/dev/null; shot editor-looks 2
+    a shell input keyevent BACK; ui tap "Verwerfen|Discard" >/dev/null; sleep 1  # the sample photo stays as it was
+}
+gallery() { # Ordo Bilder: the timeline, then three photos selected with share and delete (light)
+    night no
+    home; ui tap "Bilder|Images" >/dev/null; sleep 3
+    shot gallery 1
+    read -r W H < <(screen_size)
+    a shell input swipe $((W / 6)) $((H * 2 / 5)) $((W / 6)) $((H * 2 / 5)) 900; sleep 1
+    a shell input tap $((W / 2)) $((H * 2 / 5)); sleep 0.5; a shell input tap $((W * 5 / 6)) $((H * 2 / 5))
+    shot gallery-selection 1.5
+    a shell input keyevent BACK; sleep 1
+}
+
 launch 8 >/dev/null 2>&1
 # photos LANG: only that language's holiday folder is on the device, so no screen shows the other one.
 photos() {
@@ -434,6 +483,7 @@ for f in sorted(raw.glob("*/*.png")):
 PY
 mkdir -p "$REPO/docs/media/clips"
 for f in "$RAW"/*/*.mp4; do
+    [ -e "$f" ] || continue  # a run without clip steps
     L=$(basename "$(dirname "$f")"); name=$(basename "$f" .mp4)
     ffmpeg -loglevel error -y -i "$f" -vf "fps=12,scale=360:-2:flags=lanczos" -an -c:v libwebp_anim -q:v 55 \
         -compression_level 6 -loop 0 "$REPO/docs/media/clips/$L-$name.webp"

@@ -7,6 +7,7 @@ package me.zhanghai.android.files.trash
 
 import me.zhanghai.android.files.file.bindFolderIcon
 
+import android.media.MediaMetadataRetriever
 import android.os.Bundle
 import android.os.Environment
 import android.text.format.DateUtils
@@ -22,13 +23,19 @@ import androidx.core.view.isVisible
 import androidx.core.view.setPadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
 import coil.transform.RoundedCornersTransformation
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.coil.VideoFrameFetcher
 import me.zhanghai.android.files.databinding.TrashFragmentBinding
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.file.MimeType
@@ -36,7 +43,9 @@ import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isImage
+import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
@@ -53,6 +62,12 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
 
         @Suppress("DEPRECATION")
         setHasOptionsMenu(true)
+        // After a process death the restored delete question has lost its files (they lived in the old view model):
+        // confirming it would delete nothing, so it goes and the user asks again.
+        if (viewModel.pendingDeletePaths.isEmpty()) {
+            childFragmentManager.fragments.filterIsInstance<ConfirmDeleteTrashEntriesDialogFragment>()
+                .forEach { it.dismiss() }
+        }
     }
 
     override fun onCreateView(
@@ -88,6 +103,14 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
             binding.emptyView.isVisible = it.isEmpty()
             updateSelection()
         }
+        Settings.TRASH_RETENTION_DAYS.observe(viewLifecycleOwner) { value ->
+            val days = trashRetentionDays(value)
+            binding.emptyDescription.text = if (days != null) {
+                getString(R.string.trash_empty_retention_days, days)
+            } else {
+                getString(R.string.trash_empty_retention_never)
+            }
+        }
     }
 
     override fun onResume() {
@@ -105,7 +128,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
     override fun onPrepareOptionsMenu(menu: Menu) {
         val hasItems = adapter.items.isNotEmpty()
         menu.findItem(R.id.action_select_all).isVisible = hasItems
-        menu.findItem(R.id.action_empty).isVisible = hasItems
+        menu.findItem(R.id.action_empty).isVisible = hasItems || viewModel.hasOrphans
     }
 
     @Deprecated("Deprecated in Java")
@@ -122,7 +145,14 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                 true
             }
             R.id.action_empty -> {
-                confirmDelete(adapter.items.map { it.entry }, R.plurals.trash_empty_message_format)
+                val entries = adapter.items.map { it.entry }
+                viewLifecycleOwner.lifecycleScope.launch {
+                    // Lists every volume's trash folders, up to thousands of entries on an SD card or USB drive.
+                    val orphans = withContext(Dispatchers.IO) { Trash.orphans().map { it.path } }
+                    viewLifecycleOwner.withStarted {
+                        confirmDelete(entries, R.plurals.trash_empty_message_format, orphans)
+                    }
+                }
                 true
             }
             else -> @Suppress("DEPRECATION") super.onOptionsItemSelected(item)
@@ -131,12 +161,13 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
     private fun selectedEntries(): List<TrashEntry> =
         adapter.items.map { it.entry }.filter { it.id in viewModel.selectedIds }
 
-    private fun confirmDelete(entries: List<TrashEntry>, messageRes: Int) {
-        if (entries.isEmpty()) {
+    private fun confirmDelete(entries: List<TrashEntry>, messageRes: Int, orphans: List<String> = emptyList()) {
+        if (entries.isEmpty() && orphans.isEmpty()) {
             return
         }
-        viewModel.pendingDeletePaths = entries.flatMap { listOf(it.file.path, it.infoFile.path) }
-        ConfirmDeleteTrashEntriesDialogFragment.show(entries.size, messageRes, this)
+        viewModel.pendingDeletePaths = entries.flatMap { listOf(it.file.path, it.infoFile.path) } + orphans
+        // Orphans count too: the question names everything that is about to go.
+        ConfirmDeleteTrashEntriesDialogFragment.show(entries.size + orphans.size, messageRes, this)
     }
 
     override fun deleteTrashEntries() {
@@ -194,9 +225,14 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                     if (item.isDirectory) R.drawable.directory_icon_white_24dp else mimeType.iconRes
                 )
                 bindFolderIcon(Paths.get(entry.file.path), item.isDirectory, holder.themeTint)
-                // Photos look alike by name; the picture itself tells them apart (#277).
-                if (!item.isDirectory && mimeType.isImage) {
+                // Photos and videos look alike by name; the picture itself tells them apart (#277, #296).
+                if (!item.isDirectory && (mimeType.isImage || mimeType.isVideo)) {
                     load(entry.file) {
+                        // The trashed file has no extension, so the type comes from the original name.
+                        if (mimeType.isVideo) fetcherFactory(TrashVideoFrameFactory)
+                        // A trashed file never changes under its id: Coil's own File key would read the file's
+                        // date on the main thread (StrictMode, #409).
+                        memoryCacheKey("trash:${entry.root}/${entry.id}")
                         placeholder(mimeType.iconRes)
                         error(mimeType.iconRes)
                         transformations(RoundedCornersTransformation(context.dpToDimensionPixelSize(8f).toFloat()))
@@ -235,4 +271,10 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
             val iconPadding = binding.iconImage.paddingTop
         }
     }
+}
+
+internal fun trashRetentionDays(value: String): Int? = value.toIntOrNull()?.takeIf { it > 0 }
+
+private object TrashVideoFrameFactory : VideoFrameFetcher.Factory<java.io.File>() {
+    override fun MediaMetadataRetriever.setDataSource(data: java.io.File) = setDataSource(data.path)
 }

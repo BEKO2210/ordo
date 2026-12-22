@@ -64,3 +64,13 @@ enum class HomeCategory(
         }
     }
 }
+
+/** The home grid's tiles a user can hide (#315): the categories by name, then the apps and trash tiles. */
+object HomeTiles {
+    const val APPS = "APPS"
+    const val TRASH = "TRASH"
+    val KEYS: List<String> = HomeCategory.entries.map { it.name } + APPS + TRASH
+
+    /** Hiding is fine while at least one tile stays on the home screen; unknown keys hide nothing. */
+    fun canHide(hidden: Set<String>): Boolean = KEYS.any { it !in hidden }
+}

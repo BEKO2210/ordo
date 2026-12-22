@@ -35,6 +35,7 @@ Wege nutzen das Netz:
 | Vorgang | Wer löst aus | Wohin | Im Code | Einordnung |
 | --- | --- | --- | --- | --- |
 | KI-Modell laden | Nutzer richtet KI-Befehle ein | Hugging Face, feste Adresse | `ai/CommandModel.kt`: feste URL, `DownloadManager`, SHA-256-Prüfung | Offen, siehe unten |
+| Bild-KI-Modell laden | Nutzer benutzt einen Teil des Werkzeugs „KI“ im Bildeditor und bestätigt | Hugging Face, `Beko2210/ordo-models` an einem festen Commit | `editor/image/ai/ImageAiModel.kt`: feste URLs, `DownloadManager`, SHA-256-Prüfung. Bilder werden nie hochgeladen | Offen, wie das KI-Modell |
 | FTP-, SFTP-, SMB-, WebDAV-Client | Nutzer trägt Server ein | Server des Nutzers | `provider/ftp`, `sftp`, `smb`, `webdav` | Offen. Dateien und die IP gehen an den eingetragenen Server. Ob das Formular das als Erhebung zählt, entscheidet der Inhaber |
 | Eingebauter FTP-Server | Nutzer startet ihn | Geräte im eigenen Netz | `ftpserver/FtpServerService.kt` | Offen. Dateien gehen an Geräte, die der Nutzer anspricht |
 | Teilen, Öffnen mit | Nutzer | andere App auf dem Gerät | `Intent.ACTION_SEND`, `ACTION_VIEW` | Die andere App ist auf dem Gerät. Ob das Formular das als Weitergabe zählt, ist offen |

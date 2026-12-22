@@ -27,9 +27,10 @@ import me.zhanghai.android.files.viewer.image.externalImageUriRejected
 
 /** Where Ordo keeps what belongs to Ordo alone, and the few files in it that Ordo hands to other apps. */
 internal object AppPrivateStorage {
-    // Both are made by Ordo to give to another app (open with, share); see FileJobs and VideoPicture.
+    // Made by Ordo to give to another app (open with, share); see FileJobs, VideoPicture and EditedShareViewModel.
     const val OPEN_CACHE_DIRECTORY = "open_cache"
     const val SHARED_CSV_FILE = "ordo-messwerte.csv"
+    const val SHARED_EDITS_DIRECTORY = "shared-edits"
 
     /** [canonicalPath] already has `..` and symlinks resolved. */
     fun isPrivate(
@@ -130,12 +131,27 @@ internal object AppPrivateStorage {
         return canonicalRoots(listOf(openCache)).any { isInside(name, it) }
     }
 
+    /**
+     * A request path of Ordo's file provider ([fileProviderUri]) that Save as may copy with Ordo's access: a plain
+     * local file outside private storage, or one inside `open_cache`. Never a remote server, never a private file.
+     */
+    fun ownShareAccepted(
+        uriPath: String?,
+        openCache: String,
+        dataRoots: List<String>,
+        packageNames: List<String>
+    ): Boolean {
+        val path = FileProviderConfinement.embeddedLocalUri(uriPath)?.path ?: return false
+        return isInsideOpenCache(path, openCache) || !isPrivatePath(path, dataRoots, packageNames, emptyList())
+    }
+
     fun openCache(context: Context): String =
         File(File(context.applicationInfo.dataDir, "cache"), OPEN_CACHE_DIRECTORY).path
 
     fun shareable(context: Context): List<String> {
         val cache = File(context.applicationInfo.dataDir, "cache")
-        return listOf(File(cache, OPEN_CACHE_DIRECTORY).path, File(cache, SHARED_CSV_FILE).path)
+        return listOf(File(cache, OPEN_CACHE_DIRECTORY).path, File(cache, SHARED_CSV_FILE).path,
+            File(cache, SHARED_EDITS_DIRECTORY).path)
     }
 }
 
@@ -198,13 +214,24 @@ internal fun Context.ownProviderAuthorities(): List<String>? = try {
  * [uri] is from an intent of another app. Ordo opens it with its own identity, so it is refused when it is a private
  * file or one of Ordo's own providers. Ordo's file provider is refused as well, unless [allowOpenCache]: then only
  * for a plain local file inside `open_cache` (the archive Ordo itself handed to the extract entry; no saved
- * server, no other file).
+ * server, no other file). [allowOwnShare] (Save as) takes the file provider by [AppPrivateStorage.ownShareAccepted]:
+ * the system grant-checked the URI, so the sender holds Ordo's own grant of it; the target check covers Android
+ * versions that skip that check when the receiver owns the provider.
  */
-internal fun Context.appPrivateUriRejected(uri: String?, allowOpenCache: Boolean = false): Boolean {
+internal fun Context.appPrivateUriRejected(
+    uri: String?,
+    allowOpenCache: Boolean = false,
+    allowOwnShare: Boolean = false
+): Boolean {
     val names = listOf(packageName, BuildConfig.APPLICATION_ID).distinct()
     val roots = AppPrivateStorage.dataRoots(this)
     val parsed = uri?.let(Uri::parse)
     val authority = parsed?.takeIf { it.scheme.equals("content", ignoreCase = true) }?.authority
+    // Before externalImageUriRejected, which refuses all of the data directory and so open_cache too.
+    if (allowOwnShare && authority.equals(BuildConfig.FILE_PROVIDIER_AUTHORITY, ignoreCase = true)) {
+        return uri !in HandedOutUris ||
+            !AppPrivateStorage.ownShareAccepted(parsed?.path, AppPrivateStorage.openCache(this), roots, names)
+    }
     return externalImageUriRejected(uri, roots, names) ||
         ownContentAuthorityRejected(authority, ownProviderAuthorities(), BuildConfig.FILE_PROVIDIER_AUTHORITY) ||
         (authority != null && authority.equals(BuildConfig.FILE_PROVIDIER_AUTHORITY, ignoreCase = true) &&

@@ -27,6 +27,7 @@ import java8.nio.file.Path
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.AppIconPackageName
+import me.zhanghai.android.files.coil.RecipeThumbnailRequestTag
 import me.zhanghai.android.files.compat.foregroundCompat
 import me.zhanghai.android.files.compat.getDrawableCompat
 import me.zhanghai.android.files.compat.isSingleLineCompat
@@ -360,6 +361,7 @@ class FileListAdapter(
             isVisible = shouldLoadThumbnail
             if (shouldLoadThumbnail) {
                 load(path to attributes) {
+                    tag(RecipeThumbnailRequestTag::class.java, RecipeThumbnailRequestTag)
                     listener { _, _ ->
                         val iconImage = holder.thumbnailIconImage ?: holder.iconImage
                         iconImage.isVisible = false

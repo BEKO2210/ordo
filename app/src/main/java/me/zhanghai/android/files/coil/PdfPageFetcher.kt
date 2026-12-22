@@ -51,7 +51,7 @@ class PdfPageFetcher(
                         "PDF page $pageIndex width $srcWidth isn't greater than 0"
                     }
                     val srcHeight = page.height
-                    check(srcWidth > 0) {
+                    check(srcHeight > 0) {
                         "PDF page $pageIndex height $srcHeight isn't greater than 0"
                     }
                     val dstWidth = options.size.widthPx(options.scale) { srcWidth }
@@ -63,13 +63,11 @@ class PdfPageFetcher(
                         dstHeight = dstHeight,
                         scale = options.scale
                     )
-                    val scale = if (options.allowInexactSize) {
-                        rawScale.coerceAtMost(1.0)
-                    } else {
-                        rawScale
-                    }
-                    val width = (scale * srcWidth).roundToInt()
-                    val height = (scale * srcHeight).roundToInt()
+                    val scale = renderScale(
+                        rawScale, options.allowInexactSize, srcWidth, srcHeight
+                    )
+                    val width = (scale * srcWidth).roundToInt().coerceAtLeast(1)
+                    val height = (scale * srcHeight).roundToInt().coerceAtLeast(1)
                     val config = options.config.toSoftware()
                     val bitmap = createBitmap(width, height, config)
                     val backgroundColor = options.parameters.pdfBackgroundColor() ?: Color.WHITE
@@ -87,6 +85,19 @@ class PdfPageFetcher(
     companion object {
         const val PDF_BACKGROUND_COLOR_KEY = "coil#pdf_background_color"
         const val PDF_PAGE_INDEX_KEY = "coil#pdf_page_index"
+
+        private const val MAX_RENDER_PX = 4096
+
+        // Huge pages or Size.ORIGINAL must not allocate a bitmap of hundreds of MB.
+        internal fun renderScale(
+            rawScale: Double,
+            allowInexactSize: Boolean,
+            srcWidth: Int,
+            srcHeight: Int
+        ): Double {
+            val scale = if (allowInexactSize) rawScale.coerceAtMost(1.0) else rawScale
+            return scale.coerceAtMost(MAX_RENDER_PX.toDouble() / maxOf(srcWidth, srcHeight))
+        }
     }
 
     abstract class Factory<T : Any> : Fetcher.Factory<T> {

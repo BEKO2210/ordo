@@ -96,4 +96,20 @@ class ExtractEscapeTest {
         // targets (CopyFileJob.copyRecursively).
         assertFalse(with(job) { rootPath.resolve("link/evil.txt").escapes(rootPath) })
     }
+
+    @Test
+    fun nonLocalTargetsRejectBackslashAndDriveNames() {
+        val root = folder.newFolder("out")
+        val rootPath = JvmTestFileSystem.path(root)
+        fun escapesRemote(entry: String) = with(job) { rootPath.resolve(entry).escapes(rootPath) }
+        // An SMB share reads "\" as a separator: these names would leave the target there.
+        assertTrue(escapesRemote("..\\..\\pwned.txt"))
+        assertTrue(escapesRemote("sub/..\\..\\pwned.txt"))
+        assertTrue(escapesRemote("C:\\pwned.txt"))
+        assertTrue(escapesRemote("sub/C:pwned.txt"))
+        assertFalse(escapesRemote("sub/fine.txt"))
+        assertFalse(escapesRemote("sub/10:30 notes.txt"))
+        // On a local target "\" is an ordinary character in a name.
+        assertFalse(escapes("a\\b.txt", root))
+    }
 }

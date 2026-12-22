@@ -183,6 +183,97 @@
     </notice>
 
     <notice>
+        <name>avif-coder 3.0.2 (HEIF and AVIF fallback decoder)</name>
+        <url>https://github.com/awxkee/avif-coder</url>
+        <copyright>Copyright (c) 2023 Radzivon Bartoshyk</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>libavif 1.4.2 (bundled by avif-coder)</name>
+        <url>https://github.com/AOMediaCodec/libavif</url>
+        <copyright>Copyright 2019 Joe Drago and libavif contributors</copyright>
+        <license>BSD 2-Clause License</license>
+    </notice>
+
+    <notice>
+        <name>dav1d 1.5.3 (bundled by avif-coder)</name>
+        <url>https://code.videolan.org/videolan/dav1d</url>
+        <copyright>Copyright (c) 2018 VideoLAN and dav1d authors</copyright>
+        <license>BSD 2-Clause License</license>
+    </notice>
+
+    <notice>
+        <name>libyuv revision 4bc04198654971d9190475bbc9bbef8ae3b97aa7 (bundled by avif-coder)</name>
+        <url>https://chromium.googlesource.com/libyuv/libyuv/</url>
+        <copyright>Copyright 2011 The LibYuv Project Authors</copyright>
+        <license>BSD 3-Clause License</license>
+    </notice>
+
+    <notice>
+        <name>Eigen 5.0.1 (bundled by avif-coder)</name>
+        <url>https://gitlab.com/libeigen/eigen</url>
+        <copyright>Copyright Eigen contributors</copyright>
+        <license>Mozilla Public License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>tealdust, maroontree, hpvca, hpvcd and avifweaver (native Rust components bundled by avif-coder)</name>
+        <url>https://github.com/awxkee/avif-coder</url>
+        <copyright>Copyright (c) Radzivon Bartoshyk</copyright>
+        <license>BSD 3-Clause License</license>
+    </notice>
+
+    <notice>
+        <name>jxl-coder 2.6.1 (JPEG XL fallback decoder), under Apache-2.0 and BSD-3-Clause</name>
+        <url>https://github.com/awxkee/jxl-coder</url>
+        <copyright>Copyright (c) 2023 Radzivon Bartoshyk</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>libjxl (bundled by jxl-coder)</name>
+        <url>https://github.com/libjxl/libjxl</url>
+        <copyright>Copyright JPEG XL Project Authors</copyright>
+        <license>BSD 3-Clause License</license>
+    </notice>
+
+    <notice>
+        <name>Brotli (bundled by jxl-coder)</name>
+        <url>https://github.com/google/brotli</url>
+        <copyright>Copyright 2013 Google Inc.</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>Highway (bundled by jxl-coder)</name>
+        <url>https://github.com/google/highway</url>
+        <copyright>Copyright Google LLC</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Little CMS (bundled by jxl-coder)</name>
+        <url>https://github.com/mm2/Little-CMS</url>
+        <copyright>Copyright (c) Marti Maria Saguer</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>giflib (bundled by jxl-coder)</name>
+        <url>https://giflib.sourceforge.net</url>
+        <copyright>Copyright (c) Eric S. Raymond and the giflib contributors</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <!-- The licenses library has no libpng license, so its terms are named in the copyright text. -->
+    <notice>
+        <name>libpng (bundled by jxl-coder)</name>
+        <url>http://www.libpng.org/pub/png/libpng.html</url>
+        <copyright>Copyright (c) The PNG Reference Library Authors, under the libpng License (permissive, see http://www.libpng.org/pub/png/src/libpng-LICENSE.txt)</copyright>
+    </notice>
+
+    <notice>
         <name>AndroidX Media3</name>
         <url>https://github.com/androidx/media</url>
         <copyright>Copyright 2020 The Android Open Source Project</copyright>
@@ -367,5 +458,54 @@
     <notice>
         <name>Combo Studio (Ordo's colour pairs; CC0 1.0, public domain)</name>
         <url>https://combo.it-handwerk-stuttgart.de</url>
+    </notice>
+
+    <notice>
+        <name>ONNX Runtime (runs the picture AI models)</name>
+        <url>https://github.com/microsoft/onnxruntime</url>
+        <copyright>Copyright (c) Microsoft Corporation</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>MobileSAM (cut-out by tap; model downloaded on demand, converted by Ordo)</name>
+        <url>https://github.com/ChaoningZhang/MobileSAM</url>
+        <copyright>Copyright the MobileSAM authors; mask decoder from Segment Anything, Copyright Meta Platforms, Inc.</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>U-2-Net, u2netp (automatic cut-out; model downloaded on demand, converted by Ordo)</name>
+        <url>https://github.com/xuebinqin/U-2-Net</url>
+        <copyright>Copyright Xuebin Qin and the U-2-Net authors</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>BiRefNet_lite (automatic cut-out; model downloaded on demand, converted by Ordo)</name>
+        <url>https://github.com/ZhengPeng7/BiRefNet</url>
+        <copyright>Copyright (c) 2024 ZhengPeng</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>MI-GAN (object eraser; model downloaded on demand, converted by Ordo)</name>
+        <url>https://github.com/Picsart-AI-Research/MI-GAN</url>
+        <copyright>Copyright (c) 2024 Picsart AI Research (PAIR); code and weights (LICENSE-WEIGHTS) under the MIT License</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>LaMa (object eraser, best quality; model downloaded on demand, converted by Ordo)</name>
+        <url>https://github.com/advimman/lama</url>
+        <copyright>Copyright the LaMa authors (Samsung AI Center Moscow)</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Real-ESRGAN, realesr-general-x4v3 (upscaling; model downloaded on demand, converted by Ordo)</name>
+        <url>https://github.com/xinntao/Real-ESRGAN</url>
+        <copyright>Copyright (c) 2021, Xintao Wang</copyright>
+        <license>BSD 3-Clause License</license>
     </notice>
 </notices>

@@ -61,10 +61,12 @@ pos() { session | grep -oE '[{ ]position=[0-9]+' | head -1 | cut -d= -f2; }
 playing() { session | grep -q 'state=PLAYING'; }
 wait_playing() { local i; for i in $(seq 1 16); do playing && return 0; sleep 0.5; done; return 1; }
 not_on() { ! on "$@"; }
+# The list can come back scrolled to its end (a landscape phone shows two rows, A15 farm 1.1.1): then upwards too.
+scroll_back_to() { local i; for i in $(seq 1 "$2"); do scroll_in down || return 1; ui has "$1" && return 0; done; return 1; }
 open_folder() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$DIR" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
-    if ! wait_on filelist.FileListActivity 8 || ! scroll_to "$1" 12; then
+    if ! wait_on filelist.FileListActivity 8 || ! { scroll_to "$1" 12 || scroll_back_to "$1" 12; }; then
         fail "the file list offers $1"; finish
     fi
     guard

@@ -32,8 +32,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
-import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
-import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
@@ -63,7 +61,9 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.createOpenDocumentTreeIntentCompat
 import me.zhanghai.android.files.compat.directoryCompat
+import me.zhanghai.android.files.compat.RemovableKind
 import me.zhanghai.android.files.compat.getDescriptionCompat
+import me.zhanghai.android.files.compat.getRemovableKind
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.isRemovableCompat
 import me.zhanghai.android.files.compat.stateCompat
@@ -85,9 +85,11 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getParcelableSafe
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.isMaterial3Theme
+import me.zhanghai.android.files.util.setOnEditorConfirmActionListener
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.vaultAuthenticators
 
 class BackupFragment : Fragment() {
     private lateinit var binding: BackupFragmentBinding
@@ -244,7 +246,9 @@ class BackupFragment : Fragment() {
                 override fun onAuthenticationSucceeded(
                     result: BiometricPrompt.AuthenticationResult
                 ) {
-                    pickTarget()
+                    // Read from the status, so the answer still finds its restore after a rotation.
+                    val preview = BackupStatusLiveData.value as? BackupStatus.RestorePreview
+                    if (preview != null) startRestore(preview, true) else pickTarget()
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
@@ -254,6 +258,12 @@ class BackupFragment : Fragment() {
                         errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
                         showToast(errString)
                     }
+                    // Without the unlock the other files still come back. A prompt the system closed (the app
+                    // went to the background) is no answer: the preview stays.
+                    val preview = BackupStatusLiveData.value as? BackupStatus.RestorePreview
+                    if (preview != null && errorCode != BiometricPrompt.ERROR_CANCELED) {
+                        startRestore(preview, false)
+                    }
                 }
             }
         )
@@ -262,10 +272,8 @@ class BackupFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             // There is no broadcast for "a drive is plugged in but not mounted yet".
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                val context = requireContext()
                 while (true) {
-                    // Binder calls and statfs can stall for seconds while a drive mounts: not on the main thread.
-                    applyUsb(withContext(Dispatchers.IO) { scanUsb(context) })
+                    updateUsb()
                     delay(USB_POLL_INTERVAL_MILLIS)
                 }
             }
@@ -324,7 +332,7 @@ class BackupFragment : Fragment() {
         binding.sdRadio.isChecked = target == Target.SD
         binding.otherRadio.isChecked = target == Target.OTHER
         showError(null)
-        updateUsb()
+        viewLifecycleOwner.lifecycleScope.launch { updateUsb() }
     }
 
     private fun updateSd(freeSpace: Long) {
@@ -346,7 +354,11 @@ class BackupFragment : Fragment() {
         val usb: StorageVolume?, val sd: StorageVolume?, val massStorage: Boolean, val usbFree: Long, val sdFree: Long
     )
 
-    private fun updateUsb() = applyUsb(scanUsb(requireContext()))
+    // Binder calls and statfs can stall for seconds while a drive mounts: not on the main thread.
+    private suspend fun updateUsb() {
+        val context = requireContext()
+        applyUsb(withContext(Dispatchers.IO) { scanUsb(context) })
+    }
 
     /** Blocking (Binder calls, statfs); the poll runs it on an I/O thread. */
     private fun scanUsb(context: Context): UsbScan {
@@ -360,7 +372,7 @@ class BackupFragment : Fragment() {
                 device.getInterface(it).interfaceClass == UsbConstants.USB_CLASS_MASS_STORAGE
             }
         }
-        val split = splitRemovable(removable.map { it.getDescriptionCompat(context) }, massStorage)
+        val split = splitRemovable(removable.map { it.getRemovableKind(context) }, massStorage)
         val usb = split.usb?.let { removable[it] }
         val sd = split.sd?.let { removable[it] }
         return UsbScan(
@@ -426,15 +438,21 @@ class BackupFragment : Fragment() {
         if (!isItemsLoaded) {
             return
         }
-        pendingTarget = null
-        updateUsb()
-        if (validate()) {
-            FileJobService.backup(
-                checkedKeys().filter { it != KEY_VAULT }.map { Paths.get(it) }, isVaultChecked,
-                target, password, requireContext()
-            )
-        } else {
-            lifecycleScope.launch(Dispatchers.IO) { deleteDocumentIfEmpty(target) }
+        viewLifecycleOwner.lifecycleScope.launch {
+            updateUsb()
+            // Kept until now, so a screen recreated meanwhile still saves it; a second start for it ends here.
+            if (pendingTarget != target) {
+                return@launch
+            }
+            pendingTarget = null
+            if (validate()) {
+                FileJobService.backup(
+                    checkedKeys().filter { it != KEY_VAULT }.map { Paths.get(it) }, isVaultChecked,
+                    target, password, requireContext()
+                )
+            } else {
+                lifecycleScope.launch(Dispatchers.IO) { deleteDocumentIfEmpty(target) }
+            }
         }
     }
 
@@ -542,10 +560,16 @@ class BackupFragment : Fragment() {
             return false
         }
         val password = password ?: return true
-        val isShort = password.length < PASSWORD_MIN_LENGTH
+        val isVaultChecked = isVaultChecked
+        val isShort = password.length <
+            if (isVaultChecked) PASSWORD_VAULT_MIN_LENGTH else PASSWORD_MIN_LENGTH
         val isMismatch = !isShort && password != binding.passwordRepeatEdit.text.toString()
         binding.passwordLayout.error =
-            if (isShort) getString(R.string.backup_password_short_error) else null
+            when {
+                !isShort -> null
+                isVaultChecked -> getString(R.string.backup_password_short_vault_error)
+                else -> getString(R.string.backup_password_short_error)
+            }
         binding.passwordRepeatLayout.error =
             if (isMismatch) getString(R.string.backup_password_mismatch_error) else null
         when {
@@ -565,7 +589,7 @@ class BackupFragment : Fragment() {
             biometricPrompt.authenticate(
                 BiometricPrompt.PromptInfo.Builder()
                     .setTitle(getString(R.string.backup_vault_prompt_title))
-                    .setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
+                    .setAllowedAuthenticators(vaultAuthenticators())
                     .build()
             )
         } else {
@@ -654,6 +678,10 @@ class BackupFragment : Fragment() {
                 }
                 FileJobService.inspectBackup(source, password, requireContext())
                 dialog.dismiss()
+            }
+            // The keyboard's Done key checks too: a floating keyboard can cover the button.
+            passwordBinding.passwordEdit.setOnEditorConfirmActionListener {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             }
             passwordBinding.passwordEdit.requestFocus()
         }
@@ -805,7 +833,11 @@ class BackupFragment : Fragment() {
                     ),
                     getString(R.string.restore_conflict_rule)
                 )
-                vaultNotice(status.vaultFileCount)?.let { details += it }
+                if (status.vaultFileCount > 0) {
+                    details += context.getQuantityString(
+                        R.plurals.restore_vault_preview_format, status.vaultFileCount, status.vaultFileCount
+                    )
+                }
                 binding.statusDetail.text = details.joinToString("\n\n")
                 binding.cancelButton.isVisible = true
                 binding.cancelButton.setText(R.string.restore_choose_another_action)
@@ -816,10 +848,17 @@ class BackupFragment : Fragment() {
                 binding.statusButton.isVisible = true
                 binding.statusButton.setText(R.string.restore_confirm_action)
                 binding.statusButton.setOnClickListener {
-                    FileJobService.restoreBackup(
-                        status.source, status.password, status.fileCount, status.size,
-                        status.vaultFileCount, requireContext()
-                    )
+                    // Vault files go back into the vault, so the vault is unlocked first, as for a backup of it.
+                    if (status.vaultFileCount > 0 && isDeviceSecure) {
+                        biometricPrompt.authenticate(
+                            BiometricPrompt.PromptInfo.Builder()
+                                .setTitle(getString(R.string.restore_vault_prompt_title))
+                                .setAllowedAuthenticators(vaultAuthenticators())
+                                .build()
+                        )
+                    } else {
+                        startRestore(status, false)
+                    }
                 }
             }
             is BackupStatus.RestoreRunning -> {
@@ -869,6 +908,11 @@ class BackupFragment : Fragment() {
                 }
                 if (status.failed > 0) {
                     details += getString(R.string.restore_done_failed_detail)
+                }
+                if (status.vaultRestored > 0) {
+                    details += context.getQuantityString(
+                        R.plurals.restore_vault_done_format, status.vaultRestored, status.vaultRestored
+                    )
                 }
                 vaultNotice(status.vaultSkipped)?.let { details += it }
                 binding.statusDetail.text = details.joinToString("\n\n")
@@ -940,6 +984,13 @@ class BackupFragment : Fragment() {
             .setInterpolator(OvershootInterpolator()).start()
     }
 
+    private fun startRestore(preview: BackupStatus.RestorePreview, restoreVault: Boolean) {
+        FileJobService.restoreBackup(
+            preview.source, preview.password, preview.fileCount, preview.size, preview.vaultFileCount,
+            restoreVault, requireContext()
+        )
+    }
+
     private fun vaultNotice(count: Int): String? =
         count.takeIf { it > 0 }?.let {
             requireContext().getQuantityString(
@@ -953,6 +1004,8 @@ class BackupFragment : Fragment() {
         private const val STATE_PENDING_TARGET = "pendingTarget"
 
         private const val PASSWORD_MIN_LENGTH = 8
+        // The ZIP format derives its key cheaply, so guessing the vault's password offline must take longer.
+        private const val PASSWORD_VAULT_MIN_LENGTH = 12
 
         private const val SKIPPED_NAMES_MAX = 5
 
@@ -961,15 +1014,14 @@ class BackupFragment : Fragment() {
         class RemovableSplit(val usb: Int?, val sd: Int?)
 
         /**
-         * Which mounted removable volume is the USB drive and which the SD card, by the label Android gives them
-         * ("SanDisk USB drive", "SD-Karte"). An unlabelled one counts as USB only while a USB drive is plugged in.
+         * Which mounted removable volume is the USB drive and which the SD card, by their kind. One of unknown kind
+         * counts as USB only while a USB drive is plugged in.
          */
-        internal fun splitRemovable(descriptions: List<String>, massStorage: Boolean): RemovableSplit {
-            var usb = descriptions.indexOfFirst { it.contains("USB", ignoreCase = true) }.takeIf { it >= 0 }
-            val sdLabel = Regex("\\bSD\\b", RegexOption.IGNORE_CASE)
-            var sd = descriptions.indices.firstOrNull { it != usb && sdLabel.containsMatchIn(descriptions[it]) }
-            if (usb == null && massStorage) usb = descriptions.indices.firstOrNull { it != sd }
-            if (sd == null) sd = descriptions.indices.firstOrNull { it != usb }
+        internal fun splitRemovable(kinds: List<RemovableKind?>, massStorage: Boolean): RemovableSplit {
+            var usb = kinds.indexOf(RemovableKind.USB).takeIf { it >= 0 }
+            var sd = kinds.indices.firstOrNull { it != usb && kinds[it] == RemovableKind.SD }
+            if (usb == null && massStorage) usb = kinds.indices.firstOrNull { it != sd }
+            if (sd == null) sd = kinds.indices.firstOrNull { it != usb }
             return RemovableSplit(usb, sd)
         }
 

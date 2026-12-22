@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.preference.ListPreference
 import androidx.preference.Preference
+import me.zhanghai.android.files.settings.RootStrategyPreference
 import com.takisoft.preferencex.PreferenceFragmentCompat as TakisoftPreferenceFragmentCompat
 
 abstract class PreferenceFragmentCompat : TakisoftPreferenceFragmentCompat() {
@@ -24,7 +25,7 @@ abstract class PreferenceFragmentCompat : TakisoftPreferenceFragmentCompat() {
 
     override fun onDisplayPreferenceDialog(preference: Preference) {
         if (parentFragmentManager.findFragmentByTag(DIALOG_FRAGMENT_TAG) == null
-            && preference is ListPreference) {
+            && preference is ListPreference && preference !is RootStrategyPreference) {
             displayPreferenceDialog(MaterialListPreferenceDialogFragmentCompat(), preference.key)
         } else {
             super.onDisplayPreferenceDialog(preference)

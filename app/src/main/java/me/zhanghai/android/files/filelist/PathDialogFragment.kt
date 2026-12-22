@@ -5,7 +5,10 @@
 
 package me.zhanghai.android.files.filelist
 
+
 import android.net.Uri
+import android.text.InputType
+import android.view.LayoutInflater
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
@@ -14,6 +17,13 @@ import me.zhanghai.android.files.util.asPathNameOrNull
 import java.net.URI
 
 abstract class PathDialogFragment : NameDialogFragment() {
+    // A path is no word: no capital letters, no autocorrect (One UI turned "ordoe2e" into "OrdoE2E").
+    override fun onInflateBinding(inflater: LayoutInflater): Binding =
+        super.onInflateBinding(inflater).also {
+            it.nameEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or
+                InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        }
+
     override fun isNameValid(name: String): Boolean {
         if (!super.isNameValid(name)) {
             return false

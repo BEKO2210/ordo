@@ -51,6 +51,7 @@ import androidx.media3.session.SessionCommands
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.cast.CastManager
+import me.zhanghai.android.files.player.cast.CastPlayer
 import me.zhanghai.android.files.player.headphones.HeadphoneOutput
 import me.zhanghai.android.files.player.output.HiResOutput
 import me.zhanghai.android.files.player.output.OutputPlan
@@ -147,16 +148,18 @@ class AudioPlaybackService : MediaSessionService() {
     }
     private val sleepTimer = object : Runnable {
         override fun run() {
-            if (!::player.isInitialized) return
+            if (!::mediaSession.isInitialized) return
+            // The session's player: while casting that is the TV (CastManager), and the phone's is paused already.
+            val heard = mediaSession.player
             val deadline = sleepDeadlineElapsedMs
             sleepVolume = when {
                 deadline != null -> SleepTimerSchedule.volume(deadline, SystemClock.elapsedRealtime())
-                sleepAtEndOfTrack -> SleepTimerSchedule.endOfTrackVolume(player.duration, player.currentPosition)
+                sleepAtEndOfTrack -> SleepTimerSchedule.endOfTrackVolume(heard.duration, heard.currentPosition)
                 else -> 1f
             }
             updatePlayerVolume()
             if (sleepVolume <= 0f) {
-                player.pause()
+                heard.pause()
                 cancelSleepTimer()
             } else if (deadline != null || sleepAtEndOfTrack) {
                 handler.postDelayed(this, SLEEP_UPDATE_INTERVAL_MS)
@@ -166,7 +169,8 @@ class AudioPlaybackService : MediaSessionService() {
 
     private val noisyReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && player.isPlaying) {
+            // playWhenReady, not isPlaying: while buffering, the music would otherwise go on aloud afterwards.
+            if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && player.playWhenReady) {
                 pausedForDisconnectedHeadphones = true
                 // At once, no fade: the speaker must not keep playing aloud for another 120 ms.
                 fader.immediate { player.pause() }
@@ -182,7 +186,9 @@ class AudioPlaybackService : MediaSessionService() {
             if (!soundSettings.resumeOnHeadphones || !pausedForDisconnectedHeadphones) return
             if (addedDevices.any(HeadphoneOutput::isHeadphones)) {
                 pausedForDisconnectedHeadphones = false
-                player.play()
+                // Another player (a film in Ordo Video, another app) started meanwhile: the headphones are for it.
+                // Paused, this service holds no audio focus, so it never heard of that one.
+                if (!getSystemService(AudioManager::class.java).isMusicActive) player.play()
             }
         }
 
@@ -201,6 +207,9 @@ class AudioPlaybackService : MediaSessionService() {
 
         // Paused (after its fade), stopped, ended or waiting after a seek: nothing is heard, the effects may switch.
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            // Playing again by any means ends the pause for unplugged headphones: a later Bluetooth connection must
+            // not start music the user paused by hand meanwhile.
+            if (isPlaying) pausedForDisconnectedHeadphones = false
             soundEffects.setAudible(isPlaying)
             // Ordo's video player may have set the mixer for a film meanwhile; take it back for this song.
             // Paused, Ordo Video gets a normal mixer.
@@ -299,7 +308,9 @@ class AudioPlaybackService : MediaSessionService() {
             player.setWakeMode(
                 if (mediaItem?.localConfiguration?.uri?.scheme == "file") C.WAKE_MODE_LOCAL else C.WAKE_MODE_NETWORK
             )
-            if (sleepAtEndOfTrack && reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
+            // Repeat-one starts the same song again (REASON_REPEAT) and never ends: that is the end of the track too.
+            if (sleepAtEndOfTrack && (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO ||
+                    reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)) {
                 player.pause()
                 cancelSleepTimer()
             }
@@ -329,7 +340,12 @@ class AudioPlaybackService : MediaSessionService() {
         }
         // The application context already resolved its preferences folder; the service's own would check it on the
         // main thread again.
-        stateStore = PlaybackStateStore(applicationContext)
+        // The player needs shuffle and repeat before its first item, so the few-KB file is read here. It is usually
+        // warm already (AppInitializers.preloadStartPreferences); on a cold start the service can win that race.
+        val readPolicy = android.os.StrictMode.allowThreadDiskReads()
+        stateStore = try { PlaybackStateStore(applicationContext).also { it.readModes() } } finally {
+            android.os.StrictMode.setThreadPolicy(readPolicy)
+        }
         soundSettings = AudioSettingsStore.read()
         // A platform effect is only ever switched in silence, or inside a short dip while music plays.
         soundEffects = SoundEffectController(handler) { action ->
@@ -416,6 +432,13 @@ class AudioPlaybackService : MediaSessionService() {
 
             override fun setPlayWhenReady(playWhenReady: Boolean) = if (playWhenReady) play() else pause()
 
+            // "Play next" with shuffle on: the songs follow the current one in the shuffle order too.
+            override fun addMediaItems(index: Int, mediaItems: List<MediaItem>) {
+                val next = index == player.currentMediaItemIndex + 1
+                super.addMediaItems(index, mediaItems)
+                if (next) keepPlayNextInShuffle(player, index, mediaItems.size)
+            }
+
             // The file name is only the display title until the file's own title tag is read; the system media
             // controls prefer the display title, so they showed "song.mp3" instead of the song's name.
             override fun getMediaMetadata(): MediaMetadata {
@@ -436,6 +459,21 @@ class AudioPlaybackService : MediaSessionService() {
             )
             .build()
         CastManager.attach(this, mediaSession)
+        CastManager.addListener(castPhaseListener)
+    }
+
+    // "End of track" while casting: the TV's songs move on in the cast player, which playerListener never hears.
+    private val castSleepListener = object : Player.Listener {
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (sleepAtEndOfTrack && (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO ||
+                    reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)) {
+                mediaSession.player.pause()
+                cancelSleepTimer()
+            }
+        }
+    }
+    private val castPhaseListener: () -> Unit = {
+        mediaSession.player.takeIf { it is CastPlayer }?.addListener(castSleepListener)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession =
@@ -449,6 +487,7 @@ class AudioPlaybackService : MediaSessionService() {
     override fun onDestroy() {
         hasItemData.value = false
         // Ends casting first, so the session holds the local player again when it is released.
+        CastManager.removeListener(castPhaseListener)
         CastManager.detach()
         if (::hiRes.isInitialized) hiRes.onChanged = null
         handler.removeCallbacksAndMessages(null)
@@ -825,6 +864,16 @@ class AudioPlaybackService : MediaSessionService() {
             controller: MediaSession.ControllerInfo
         ): Boolean =
             controller.packageName == packageName && !session.isMediaNotificationController(controller)
+
+        // After a song, Android can keep this session as the media button session while a video plays: its keys
+        // then arrive here, not at OrdoMediaButtonReceiver, and belong to the video (Tab S9, 17.12.2026, #303). The
+        // buttons of the music notification come the same way and stay with the music.
+        override fun onMediaButtonEvent(
+            session: MediaSession,
+            controllerInfo: MediaSession.ControllerInfo,
+            intent: Intent
+        ): Boolean = !session.isMediaNotificationController(controllerInfo) &&
+            OrdoMediaButtonReceiver.sendToVideo(this@AudioPlaybackService, intent)
 
         override fun onConnect(
             session: MediaSession,

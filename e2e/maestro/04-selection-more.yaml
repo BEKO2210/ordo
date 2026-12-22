@@ -2,6 +2,11 @@ appId: com.beko2210.ordo.dev
 name: Selection bar More popup opens, closes, selection clears (crash 08.12.)
 ---
 - launchApp
+# On a phone the quick-access tiles sit below the first screen.
+- scrollUntilVisible:
+    element: "Downloads"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Downloads"
 - longPressOn:
     id: "nameText"

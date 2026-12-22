@@ -111,7 +111,7 @@ object FtpFileSystemProvider : FileSystemProvider(), PathObservableProvider, Sea
             val protocol = Protocol.fromScheme(scheme)
             val port = if (port != -1) port else protocol.defaultPort
             val username = userInfo.orEmpty()
-            val queryUri = decodedQueryByteString?.toString()?.let { Uri.parse(it) }
+            val queryUri = decodedQueryByteString?.toString()?.let { Uri.parse("?$it") }
             val mode = queryUri?.getQueryParameter(FtpPath.QUERY_PARAMETER_MODE)
                 ?.let { mode -> Mode.entries.first { it.name.equals(mode, true) } }
                 ?: Authority.DEFAULT_MODE
@@ -218,7 +218,7 @@ object FtpFileSystemProvider : FileSystemProvider(), PathObservableProvider, Sea
         file as? FtpPath ?: throw ProviderMismatchException(file.toString())
         val openOptions = options.toOpenOptions()
         openOptions.checkForFtp()
-        if (openOptions.write && !openOptions.truncateExisting) {
+        if (openOptions.write && !openOptions.truncateExisting && !openOptions.createNew) {
             throw UnsupportedOperationException("Missing ${StandardOpenOption.TRUNCATE_EXISTING}")
         }
         if (openOptions.write || openOptions.create || openOptions.createNew ||

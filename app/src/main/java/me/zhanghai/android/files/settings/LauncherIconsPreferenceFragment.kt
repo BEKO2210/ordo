@@ -9,6 +9,8 @@ import android.content.Context
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
+import androidx.preference.MultiSelectListPreference
+import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.SwitchPreferenceCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -35,6 +37,12 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
         BuiltInApp.available.forEach { app ->
             switchFor(app)?.setOnPreferenceChangeListener { _, newValue -> onSwitched(app, newValue as Boolean) }
         }
+        // The chosen apps by name, in menu order, so the row says what the side menu shows.
+        preferenceScreen.findPreference<MultiSelectListPreference>(getString(R.string.pref_key_navigation_apps))
+            ?.summaryProvider = Preference.SummaryProvider<MultiSelectListPreference> { pref ->
+                pref.entryValues.indices.filter { pref.entryValues[it] in pref.values }.map { pref.entries[it] }
+                    .joinToString(", ").ifEmpty { getString(R.string.launcher_navigation_none) }
+            }
 
         val context = preferenceManager.context
         val category = PreferenceCategory(context).apply {
@@ -59,15 +67,10 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // Room after the last row, on top of the navigation bar inset the list already gets as padding. On wide
-        // windows the page is one centred column of at most 610 dp (phi_content_max), like Ordo's other content.
+        // Room after the last row, on top of the navigation bar inset the list already gets as padding.
         val end = resources.getDimensionPixelSize(R.dimen.space_section)
-        val maxWidth = resources.getDimensionPixelSize(R.dimen.phi_content_max)
         listView.addItemDecoration(object : RecyclerView.ItemDecoration() {
             override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
-                val side = ((parent.width - maxWidth) / 2).coerceAtLeast(0)
-                outRect.left = side
-                outRect.right = side
                 if (parent.getChildAdapterPosition(view) == state.itemCount - 1) outRect.bottom = end
             }
         })
@@ -100,7 +103,9 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
         preferenceScreen.findPreference<LauncherIconsHeaderPreference>(KEY_HEADER)?.show(
             colorRows.map {
                 val color = LauncherIcons.chosenColor(context, it.prefix)
-                LauncherIconsHeaderPreference.Icon(it.prefix, it.title.toString(), color)
+                val enabled = it.prefix == IconAliases.HOME ||
+                    BuiltInApp.available.any { app -> app.aliasPrefix == it.prefix && LauncherIcons.isEnabled(context, app) }
+                LauncherIconsHeaderPreference.Icon(it.prefix, it.title.toString(), color, enabled)
             }
         )
         BuiltInApp.available.forEach { app ->

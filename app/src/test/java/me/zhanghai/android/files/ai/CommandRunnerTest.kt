@@ -110,6 +110,24 @@ class CommandRunnerTest {
         assertTrue(a.exists())
     }
 
+    @Test
+    fun organizeUndo_removesTheFoldersItMadeButNoOthers() {
+        val a = file(download, "a.mp3")
+        val b = file(download, "b.pdf")
+        val c = file(download, "c.jpg")
+        val docs = File(download, "Documents").apply { mkdirs() }
+        val kinds = mapOf("audio" to "Audio", "document" to "Documents", "image" to "Images")
+        val journal = runner().run(CommandPlan("organize", "Download", groupBy = "type"), download, null,
+            listOf(a, b, c), kinds, CommandFiles.snapshot(listOf(a, b, c)))
+        // Something else lands in a new folder after the command: that folder stays.
+        file(File(download, "Images"), "later.jpg")
+        assertEquals(3, runner().undo(journal))
+        assertFalse(File(download, "Audio").exists())
+        assertTrue(docs.isDirectory)
+        assertTrue(File(download, "Images/later.jpg").exists())
+        assertTrue(a.exists() && b.exists() && c.exists())
+    }
+
     // Phase 0 gap: a file replaced since the preview (same name, other size or time) is another file; never touch it.
     @Test
     fun replacedSinceThePreview_isSkippedAndCounted() {

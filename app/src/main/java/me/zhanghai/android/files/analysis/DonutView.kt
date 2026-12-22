@@ -210,7 +210,7 @@ class DonutView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     /** Lifts the slice with [key] without telling the listener, e.g. after a rotation. */
     fun select(key: String?) {
         val index = slices.indexOfFirst { it.key == key }
-        if (index == selected) return
+        if (index == selected && up == (index >= 0)) return
         up = index >= 0
         // Coming down, the slice that was up stays the lifted one until it has landed.
         if (index >= 0) selected = index

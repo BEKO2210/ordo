@@ -37,10 +37,11 @@ import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.isReady
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.viewModels
+import java.nio.charset.CoderMalfunctionError
 import java.nio.charset.Charset
 
 class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
-    ConfirmCloseDialogFragment.Listener {
+    ConfirmCloseDialogFragment.Listener, ConfirmLossySaveDialogFragment.Listener {
     private val args by args<Args>()
     private lateinit var argsFile: Path
 
@@ -57,6 +58,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private lateinit var onBackPressedCallback: OnBackPressedCallback
 
     private var isSettingText = false
+
+    /** Unsaved text kept over process death, shown instead of the file once it is read again. */
+    private var restoredText: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,6 +116,14 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (textEditSavedState != null) {
             binding.textEdit.onRestoreInstanceState(textEditSavedState)
         }
+        if (savedInstanceState != null) {
+            savedInstanceState.getString(STATE_ENCODING)
+                ?.let { viewModel.encoding.value = Charset.forName(it) }
+            // A changed text is still in the view model unless the process died.
+            if (!viewModel.isTextChanged.value) {
+                restoredText = savedInstanceState.getString(STATE_UNSAVED_TEXT)
+            }
+        }
         binding.textEdit.doAfterTextChanged {
             if (isSettingText) {
                 return@doAfterTextChanged
@@ -130,6 +142,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onSaveInstanceState(outState)
 
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
+        outState.putString(STATE_ENCODING, viewModel.encoding.value.name())
+        (restoredText ?: unsavedTextToKeep(
+            binding.textEdit.text.toString(), viewModel.isTextChanged.value
+        ))?.let { outState.putString(STATE_UNSAVED_TEXT, it) }
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -191,6 +207,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private fun onTextStateChanged(state: DataState<String>) {
         updateTitle()
+        updateSaveMenuItem()
         when (state) {
             is DataState.Loading -> {
                 binding.progress.fadeInUnsafe()
@@ -202,7 +219,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.errorText.fadeOutUnsafe()
                 binding.textEdit.fadeInUnsafe()
                 if (!viewModel.isTextChanged.value) {
-                    setText(state.data)
+                    val restored = restoredText
+                    restoredText = null
+                    setText(restored ?: state.data)
+                    if (restored != null) {
+                        viewModel.isTextChanged.value = true
+                    }
                 }
             }
             is DataState.Error -> {
@@ -256,10 +278,18 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         viewModel.reload()
     }
 
-    private fun save() {
-        if (args.readOnly) return
+    private fun save(lossyConfirmed: Boolean = false) {
+        if (!canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)) return
         val text = binding.textEdit.text.toString()
+        if (!lossyConfirmed && viewModel.savingLosesText(text)) {
+            ConfirmLossySaveDialogFragment.show(this)
+            return
+        }
         viewModel.writeFile(argsFile, text, requireContext())
+    }
+
+    override fun saveAnyway() {
+        save(true)
     }
 
     private fun onWriteFileStateChanged(state: ActionState<Pair<Path, String>, Unit>) {
@@ -273,8 +303,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                     viewModel.isTextChanged.value = false
                 }
             }
-            // The error will be toasted by service so we should never show it in UI.
-            is ActionState.Error -> viewModel.finishWritingFile()
+            // The service toasts write errors; an encoder failure happens before the service and needs its own.
+            is ActionState.Error -> {
+                if (state.throwable is CoderMalfunctionError) showToast(R.string.text_editor_encode_failed)
+                viewModel.finishWritingFile()
+            }
         }
     }
 
@@ -282,7 +315,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (!this::menuBinding.isInitialized) {
             return
         }
-        menuBinding.saveItem.isEnabled = viewModel.writeFileState.value.isReady
+        menuBinding.saveItem.isEnabled =
+            canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)
     }
 
     @Parcelize
@@ -312,6 +346,26 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
     }
 }
+
+private const val STATE_ENCODING = "encoding"
+private const val STATE_UNSAVED_TEXT = "unsaved_text"
+
+// A saved state is limited (about 1 MB for everything); a string takes 2 bytes per character.
+private const val MAX_KEPT_UNSAVED_TEXT_LENGTH = 100_000
+
+/** The changed text to keep over process death; null when unchanged or too large for the saved state. */
+internal fun unsavedTextToKeep(text: String, changed: Boolean): String? =
+    text.takeIf { changed && it.length <= MAX_KEPT_UNSAVED_TEXT_LENGTH }
+
+/**
+ * Save writes only text that was read: while loading or after a failed read the field holds no file
+ * content, and saving it would empty the file.
+ */
+internal fun canSave(
+    readOnly: Boolean,
+    textState: DataState<String>,
+    writeFileState: ActionState<*, *>
+): Boolean = !readOnly && textState is DataState.Success && writeFileState.isReady
 
 /** False when the user typed after the snapshot that was written, so the editor stays dirty. */
 internal fun savedTextIsCurrent(current: String, saved: String): Boolean = current == saved

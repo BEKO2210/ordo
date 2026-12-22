@@ -30,7 +30,9 @@ check_or_abort "the one-file folder opens" open_folder; guard
 check_or_abort "list view is selected" choose_view "Liste|List"
 check "the list-row overflow button has the TalkBack label" ui has "Weitere Optionen|More options" menuButton
 ui tap menuButton >/dev/null
-check_or_abort "the labelled list-row overflow opens its actions" ui see "Eigenschaften|Properties"
+# On a landscape phone the menu shows its first four entries (A15, 15.12.2026); Properties is scrolled to.
+menu_has_properties() { ui see "Kopieren|Copy" && scroll_to "Eigenschaften|Properties" 6; }
+check_or_abort "the labelled list-row overflow opens its actions" menu_has_properties
 back
 check "opening and closing the list-row menu leaves the file byte-for-byte" unchanged
 
@@ -41,7 +43,7 @@ ui tap "Groß|Large" >/dev/null
 check_or_abort "the large grid tile is visible" ui see row.txt nameText
 check "the grid-tile overflow button has the TalkBack label" ui has "Weitere Optionen|More options" menuButton
 ui tap menuButton >/dev/null
-check_or_abort "the labelled grid-tile overflow opens its actions" ui see "Eigenschaften|Properties"
+check_or_abort "the labelled grid-tile overflow opens its actions" menu_has_properties
 back
 check "opening and closing the grid menu leaves the file byte-for-byte" unchanged
 

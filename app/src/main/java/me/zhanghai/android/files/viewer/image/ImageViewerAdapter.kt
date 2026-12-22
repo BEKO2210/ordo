@@ -7,14 +7,21 @@ package me.zhanghai.android.files.viewer.image
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import androidx.exifinterface.media.ExifInterface
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
@@ -33,6 +40,15 @@ import kotlinx.coroutines.withContext
 import okio.buffer
 import okio.source
 import me.zhanghai.android.files.coil.fadeIn
+import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
+import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.decodePictureOriented
+import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ImageSize
+import me.zhanghai.android.files.editor.image.LutStore
+import me.zhanghai.android.files.coil.FallbackImageFormat
+import me.zhanghai.android.files.coil.probeFallbackImageFormat
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.ImageViewerItemBinding
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeType
@@ -56,10 +72,15 @@ import kotlin.math.roundToInt
 
 class ImageViewerAdapter(
     private val lifecycleOwner: LifecycleOwner,
-    private val listener: (View) -> Unit
+    private val listener: (View) -> Unit,
+    private val gainmapListener: (Path, Boolean) -> Unit
 ) : SimpleAdapter<Path, ImageViewerAdapter.ViewHolder>() {
+    /** The "Edited" chip's distance from the bottom, just above the glass bar (set by the viewer, which knows its height). */
+    var editedChipBottomMargin = -1
+
     // Copies of archive entries made for this viewer (main thread only); all go when the viewer's view is destroyed.
     private val viewerFolders = mutableSetOf<File>()
+    private val decodedGainmaps = mutableMapOf<Path, Boolean>()
 
     init {
         lifecycleOwner.lifecycle.addObserver(LifecycleEventObserver { _, event ->
@@ -94,6 +115,14 @@ class ImageViewerAdapter(
         binding.root.tag = path
         binding.image.setOnPhotoTapListener { view, _, _ -> listener(view) }
         binding.largeImage.setOnClickListener(listener)
+        binding.editedImage.setOnPhotoTapListener { view, _, _ -> listener(view) }
+        binding.editedImage.isVisible = false
+        binding.editedImage.alpha = 1f
+        binding.editedImage.setImageDrawable(null) // the rendered edit (up to ~16 MB) of the previous picture
+        binding.editedChip.isVisible = false
+        if (editedChipBottomMargin >= 0) {
+            binding.editedChip.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = editedChipBottomMargin }
+        }
         loadImage(holder, path)
     }
 
@@ -105,10 +134,14 @@ class ImageViewerAdapter(
         val binding = holder.binding
         binding.root.tag = null
         binding.image.dispose()
+        binding.editedImage.dispose()
+        binding.editedImage.setImageDrawable(null)
         binding.largeImage.recycle()
         discard(holder.cacheCopy)
         holder.cacheCopy = null
     }
+
+    fun hasGainmap(path: Path): Boolean = decodedGainmaps[path] == true
 
     private fun loadImage(holder: ViewHolder, path: Path) {
         val binding = holder.binding
@@ -118,7 +151,7 @@ class ImageViewerAdapter(
         binding.largeImage.isVisible = false
         holder.loadJob = lifecycleOwner.lifecycleScope.launch {
             val imageInfo = try {
-                withContext(Dispatchers.IO) { path.loadImageInfo() }
+                withContext(Dispatchers.IO) { path.loadImageInfo(binding.root.context) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -128,22 +161,89 @@ class ImageViewerAdapter(
             }
             if (binding.root.tag != path) return@launch
             loadImageWithInfo(holder, binding, path, imageInfo)
+            imageInfo.recipe?.let { recipe -> loadEdited(binding, path, recipe) }
         }
     }
 
-    private fun Path.loadImageInfo(): ImageInfo {
+    private fun Path.loadImageInfo(context: Context): ImageInfo {
         val attributes = readAttributes(BasicFileAttributes::class.java)
         val mimeType = AndroidFileTypeDetector.getMimeType(this, attributes).asMimeType()
+        val fallbackFormat = newInputStream().use { input ->
+            val header = ByteArray(FORMAT_PROBE_BYTES)
+            var size = 0
+            while (size < header.size) {
+                val read = input.read(header, size, header.size - size)
+                if (read < 0) break
+                size += read
+            }
+            probeFallbackImageFormat(header.copyOf(size))
+        }
         if (mimeType == MimeType.IMAGE_SVG_XML) {
             val (width, height) = svgBounds()
-            return ImageInfo(attributes, width, height, mimeType)
+            return ImageInfo(attributes, width, height, mimeType, fallbackFormat)
         }
         val bitmapOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         newInputStream().use { BitmapFactory.decodeStream(it, null, bitmapOptions) }
+        val recipe = if (runCatching { toFile().isFile }.getOrDefault(false)) {
+            runCatching { EditRecipeStore(File(context.applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath()).load(toFile().toPath())?.recipe?.takeIf { it.operations.isNotEmpty() } }.getOrNull()
+        } else null
         return ImageInfo(
             attributes, bitmapOptions.outWidth, bitmapOptions.outHeight,
-            bitmapOptions.outMimeType?.asMimeTypeOrNull() ?: mimeType
+            bitmapOptions.outMimeType?.asMimeTypeOrNull() ?: mimeType,
+            fallbackFormat, recipe
         )
+    }
+
+    private suspend fun loadEdited(binding: ImageViewerItemBinding, path: Path, recipe: EditRecipe) {
+        val file = path.toFile()
+        // A recipe that cannot be applied (unreadable picture, recipe beyond the limits) leaves the original on screen.
+        val rendered = try { withContext(Dispatchers.Default) {
+            // The shared loader already applies the orientation and knows the fallback formats (HEIC on a phone
+            // without a platform decoder, AVIF, JPEG XL), which plain BitmapFactory does not.
+            val source = decodePictureOriented(binding.root.context.applicationContext, file, EDITED_PREVIEW_EDGE)
+            try {
+                BitmapRecipeRenderer.render(
+                    source, recipe, ImageSize(source.width, source.height),
+                    lutResolver = LutStore(File(binding.root.context.applicationInfo.dataDir, "no_backup/image-edit-luts")) // noBackupFilesDir would touch the disk on the main thread
+                )
+            } finally { source.recycle() }
+        } } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return
+        }
+        if (binding.root.tag != path) { rendered.recycle(); return }
+        binding.editedImage.setImageBitmap(rendered)
+        binding.editedImage.isVisible = true
+        binding.editedChip.isVisible = true
+        val handler = Handler(Looper.getMainLooper())
+        // Held, the edit turns see-through so the original shows; it stays the touch target, so lifting the finger
+        // always brings the edit back. PhotoView's own handler still gets every event: zoom and the tap still work.
+        val showOriginal = Runnable { binding.editedImage.alpha = 0f; binding.editedChip.isVisible = false }
+        val attacher = binding.editedImage.attacher
+        val slop = android.view.ViewConfiguration.get(binding.root.context).scaledTouchSlop
+        var downX = 0f
+        var downY = 0f
+        val showEdit = {
+            handler.removeCallbacks(showOriginal)
+            binding.editedImage.alpha = 1f
+            binding.editedChip.isVisible = true
+        }
+        binding.editedImage.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.x
+                    downY = event.y
+                    handler.postDelayed(showOriginal, 250)
+                }
+                // A moving finger pans and a second one zooms: no before/after then.
+                MotionEvent.ACTION_MOVE ->
+                    if (kotlin.math.hypot(event.x - downX, event.y - downY) > slop) showEdit()
+                MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> showEdit()
+            }
+            attacher.onTouch(view, event)
+        }
     }
 
     /** BitmapFactory does not report SVG size. Read it so a small icon is not scaled up to the cap. */
@@ -177,12 +277,29 @@ class ImageViewerAdapter(
             binding.image.apply {
                 isVisible = true
                 load(path to imageInfo.attributes) {
-                    val cap = coilEdgeCapPx(imageInfo.width, imageInfo.height, imageInfo.mimeType.value)
+                    val cap = coilEdgeCapPx(
+                        imageInfo.width, imageInfo.height, imageInfo.mimeType.value,
+                        imageInfo.fallbackFormat != null
+                    )
                     size(if (cap == null) Size.ORIGINAL else Size(cap, cap))
+                    // Coil 2.7 requests Config.HARDWARE by default. On Android 14 that can silently
+                    // lose an A8 gain map, so JPEGs use a software Bitmap while the View remains
+                    // hardware accelerated. Size.ORIGINAL avoids decoder sampling on this path.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                        && imageInfo.mimeType.value == "image/jpeg") {
+                        allowHardware(false)
+                    }
                     fadeIn(context.shortAnimTime)
                     listener(
-                        onSuccess = { _, _ ->
-                            if (binding.root.tag == path) binding.progress.fadeOutUnsafe()
+                        onSuccess = { _, result ->
+                            if (binding.root.tag == path) {
+                                binding.progress.fadeOutUnsafe()
+                                val hasGainmap = Build.VERSION.SDK_INT >=
+                                    Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                                    && (result.drawable as? BitmapDrawable)?.bitmap?.hasGainmap() == true
+                                decodedGainmaps[path] = hasGainmap
+                                gainmapListener(path, hasGainmap)
+                            }
                         },
                         onError = { _, result ->
                             if (binding.root.tag == path) showError(binding, result.throwable)
@@ -241,7 +358,7 @@ class ImageViewerAdapter(
     }
 
     private val ImageInfo.shouldUseLargeImageView: Boolean
-        get() = shouldUseLargeImageView(width, height, mimeType.value)
+        get() = shouldUseLargeImageView(width, height, mimeType.value, fallbackFormat != null)
 
     private val SubsamplingScaleImageView.cropScale: Float
         get() {
@@ -257,7 +374,12 @@ class ImageViewerAdapter(
 
     private fun showError(binding: ImageViewerItemBinding, throwable: Throwable) {
         binding.progress.fadeOutUnsafe()
-        binding.errorText.text = throwable.toString()
+        // A photo deleted meanwhile (swiped to after a delete elsewhere) says so in plain words.
+        binding.errorText.text = if (isMissingFile(throwable)) {
+            binding.root.context.getString(R.string.file_open_unavailable)
+        } else {
+            throwable.toString()
+        }
         binding.errorText.fadeInUnsafe(true)
         binding.image.isVisible = false
         binding.largeImage.isVisible = false
@@ -286,13 +408,37 @@ class ImageViewerAdapter(
     class ViewHolder(val binding: ImageViewerItemBinding) : RecyclerView.ViewHolder(binding.root) {
         var loadJob: Job? = null
         var cacheCopy: File? = null
+
+        /** False while the picture is zoomed in: a vertical drag then pans it instead of opening the details. */
+        val isAtFitScale: Boolean
+            get() = when {
+                binding.editedImage.isVisible -> binding.editedImage.scale <= binding.editedImage.minimumScale * FIT_SCALE_TOLERANCE
+                binding.image.isVisible -> binding.image.scale <= binding.image.minimumScale * FIT_SCALE_TOLERANCE
+                binding.largeImage.isVisible && binding.largeImage.isReady ->
+                    binding.largeImage.scale <= binding.largeImage.minScale * FIT_SCALE_TOLERANCE
+                else -> true
+            }
+
+        /** Height of the picture on screen, or null before it is shown. */
+        val shownHeight: Float?
+            get() = when {
+                binding.editedImage.isVisible -> binding.editedImage.displayRect?.height()
+                binding.image.isVisible -> binding.image.displayRect?.height()
+                binding.largeImage.isVisible && binding.largeImage.isReady -> with(binding.largeImage) {
+                    val turned = appliedOrientation == 90 || appliedOrientation == 270
+                    (if (turned) sWidth else sHeight) * scale
+                }
+                else -> null
+            }
     }
 
     private class ImageInfo(
         val attributes: BasicFileAttributes,
         val width: Int,
         val height: Int,
-        val mimeType: MimeType
+        val mimeType: MimeType,
+        val fallbackFormat: FallbackImageFormat?,
+        val recipe: EditRecipe? = null
     )
 }
 
@@ -302,9 +448,14 @@ internal const val MAX_BITMAP_BYTES = 100 * 1024 * 1024
 /** SVG and images with no measured size are decoded at most this long on each edge, not at Size.ORIGINAL. */
 internal const val UNKNOWN_IMAGE_EDGE_CAP_PX = 4096
 
-internal fun shouldUseLargeImageView(width: Int, height: Int, mimeType: String): Boolean {
+internal fun shouldUseLargeImageView(
+    width: Int,
+    height: Int,
+    mimeType: String,
+    hasCoilFallback: Boolean = false
+): Boolean {
     // See BitmapFactory.cpp encodedFormatToString(). GIF stays in Coil. SVG has no tiled decoder.
-    if (mimeType == "image/gif" || mimeType == "image/svg+xml") return false
+    if (hasCoilFallback || mimeType == "image/gif" || mimeType == "image/svg+xml") return false
     if (width <= 0 || height <= 0) return false
     // 4 bytes per pixel for ARGB_8888. Int overflows around 23 170 px square and then looks small.
     if (width.toLong() * height * 4 > MAX_BITMAP_BYTES) return true
@@ -319,7 +470,14 @@ internal fun shouldUseLargeImageView(width: Int, height: Int, mimeType: String):
  * Null means Coil's Size.ORIGINAL. SVG is capped only when an edge is already larger than the cap;
  * a smaller target would scale the icon up (Coil's SvgDecoder uses the requested size as the bitmap).
  */
-internal fun coilEdgeCapPx(width: Int, height: Int, mimeType: String): Int? {
+internal fun coilEdgeCapPx(
+    width: Int,
+    height: Int,
+    mimeType: String,
+    hasCoilFallback: Boolean = false
+): Int? {
+    // The bounds come from BitmapFactory, which may not read these formats: never trust them for the native decoders.
+    if (hasCoilFallback) return FALLBACK_IMAGE_EDGE_CAP_PX
     if (mimeType == "image/svg+xml") {
         val longEdge = max(width, height)
         return if (longEdge > UNKNOWN_IMAGE_EDGE_CAP_PX) UNKNOWN_IMAGE_EDGE_CAP_PX else null
@@ -328,3 +486,14 @@ internal fun coilEdgeCapPx(width: Int, height: Int, mimeType: String): Int? {
 }
 
 private const val VIEWER_CACHE_DIRECTORY = "image_viewer_cache"
+private const val FORMAT_PROBE_BYTES = 64
+internal const val FALLBACK_IMAGE_EDGE_CAP_PX = 4096
+private const val EDITED_PREVIEW_EDGE = 2048
+// A zoom that settled a hair above the fit after a fling still counts as the fit.
+private const val FIT_SCALE_TOLERANCE = 1.01f
+
+internal fun isMissingFile(throwable: Throwable): Boolean =
+    generateSequence(throwable) { it.cause }.take(8).any {
+        it is java8.nio.file.NoSuchFileException || it is java.nio.file.NoSuchFileException ||
+            it is java.io.FileNotFoundException
+    }

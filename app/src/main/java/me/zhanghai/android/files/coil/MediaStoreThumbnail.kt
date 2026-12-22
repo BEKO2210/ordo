@@ -8,10 +8,12 @@ package me.zhanghai.android.files.coil
 import android.content.ContentUris
 import android.content.Context
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Build
 import android.os.CancellationSignal
 import android.provider.MediaStore
 import android.util.Size
+import java.io.File
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
 
@@ -38,13 +40,31 @@ object MediaStoreThumbnail {
         context: Context, path: Path, attributes: BasicFileAttributes, mimeType: String, width: Int, height: Int,
         signal: CancellationSignal
     ): Bitmap? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || mimeType !in MIME_TYPES ||
-            attributes.size() < MIN_SIZE
-        ) {
-            return null
-        }
+        if (!isImageThumbnailUsable(Build.VERSION.SDK_INT, mimeType, attributes.size())) return null
         return loadIndexed(context, path, attributes, false, width, height, signal)
     }
+
+    /**
+     * The same for a picture known by its MediaStore row ([uri] with the row's [size] and [dateModifiedSeconds]):
+     * null also when [filePath] has changed since Android indexed it.
+     */
+    fun loadImage(
+        context: Context, uri: Uri, mimeType: String, size: Long, dateModifiedSeconds: Long, filePath: String?,
+        width: Int, height: Int, signal: CancellationSignal
+    ): Bitmap? {
+        if (!isImageThumbnailUsable(Build.VERSION.SDK_INT, mimeType, size)) return null
+        return try {
+            // An index older than the file would give the picture the file had before.
+            if (filePath != null && File(filePath).lastModified() / 1000 != dateModifiedSeconds) return null
+            context.contentResolver.loadThumbnail(uri, Size(width, height), signal)
+        } catch (e: Exception) {
+            // No permission, file gone, a provider that fails: decode the file instead.
+            null
+        }
+    }
+
+    internal fun isImageThumbnailUsable(sdk: Int, mimeType: String, size: Long): Boolean =
+        sdk >= Build.VERSION_CODES.Q && mimeType in MIME_TYPES && size >= MIN_SIZE
 
     fun loadVideo(
         context: Context, path: Path, attributes: BasicFileAttributes, width: Int, height: Int,

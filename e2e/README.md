@@ -3,13 +3,34 @@
 Ordo is tested on real devices before every release. Every walk-through that once found a bug lives here as a
 script, so the same bug cannot come back unnoticed.
 
+The pending manual A15 regression for file-list and image-viewer trash Undo is in
+[`trash-undo-review.md`](trash-undo-review.md). It is not part of the automatic runner.
+
 ```bash
 e2e/run.sh <adb serial>            # read-only tests
 e2e/run.sh --write <adb serial>    # plus tests that create and delete their own files
 e2e/preflight.sh <adb serial>      # a few seconds: can a run start at all?
 e2e/farm.sh --write                # every suite but the four release ones, portrait and landscape
 FARM_NIGHT=1 e2e/farm.sh --write    # those four as well, plus the 20-minute monkey
+ORDO_TEST_SERIALS=<serial> e2e/maestro/run.sh <serial> e2e/maestro/32-image-editor.yaml
+ORDO_TEST_SERIALS=<serial> e2e/maestro/run.sh <serial> e2e/maestro/33-gallery-edited-thumbnail.yaml
 ```
+
+Maestro flow `32-image-editor.yaml` opens the PNG fixture, raises exposure three steps, selects the built-in Warm
+look, verifies the import action, saves and checks the
+“Edited” marker, then resets and saves again. The Maestro harness recreates only its own fixture folder.
+Flow `33-gallery-edited-thumbnail.yaml` makes the same edit from the gallery, checks the edited badge after
+returning to the gallery, then resets and verifies that the badge is gone.
+
+The manual regression [gallery-selection-review.md](gallery-selection-review.md) covers the S21 gallery selection
+bar finding: sharing one/many images, trash/Undo, URI-only deletion, mixed selections and accessible action order.
+It is pending Claude's device verification.
+
+Media controls (every button of the picture editor, the viewer, the PDF viewer, Ordo Bilder, the music player and the
+video player's bottom bar) are walked by `image-editor.sh`, `image-viewer-actions.sh`, `pdf-viewer.sh`, `gallery-app.sh`,
+`audio-controls.sh` and `video-controls.sh`; each verifies the effect (the recipe next to the picture, the exported copy's
+signature and brightness, the media session's speed and position, the saved settings). Flow
+`35-image-editor-geometry-discard.yaml` presses the crop, colour and leave-dialog controls through Maestro.
 
 `e2e/selftest.sh` (no device) tests the farm's own checks against planted defects: the a11y scanner (`a11y-scan.py`)
 and `logcheck.py`. Every run's `finish()` reads logcat with `logcheck.py` and fails on a StrictMode violation in Ordo
@@ -194,9 +215,8 @@ scroll position). A control that moves on a fixed screen (e.g. below a message o
 | `backup-restore.sh` (`--write`, SD card) | an encrypted backup to the SD card restores byte for byte; a wrong password writes nothing; a changed file is never replaced and its backed up version comes back beside it; restoring twice adds no second copy; an old backup chosen as the target is refused and stays unchanged | fixed in 0.7.0 |
 | `copy-unreadable.sh` (`--write`, Android 11+) | copying a selection with `Android` asks retry / skip / cancel for what can't be read and still copies the rest | fixed in 1.0.0 |
 | `ai-show-guard.sh` | another app's explicit intent with the AI list's extras opens the normal file list, never Ordo's private folders; debug builds: the rules on the device (ICU regex) equal rules.py for all lab cases, and the net of Guarded/Tuned equals rules2.py/rules3.py for their fixtures | after 0.8.1 |
-| `ai-preview-setting.sh` | Settings › AI assistant: the preview switch for the new commands exists, is off by default, toggles and keeps its state over a restart (German + English); leaves it off | 16.11.2026 |
 | `ai-sheet-handle.sh` | AI command sheet drag handle is wrap_content (not a full-width focus band): at least 48 dp and at most a third of the sheet content width; works with or without a model | 16.11.2026 |
-| `ai-guarded.sh` | emulator + debug build, real 4B model (`MODEL=`): the net design Guarded (`DESIGN=guarded` through the debug activity, `DESIGN=settings` through the preview switch in the settings; `DESIGN=tuned ADAPTER=` for Tuned): show by kind/time/size, content, exclusion, a filtered move preview, a delete with confirm, asks back, refusal, question, English, the five ai-real commands, prompt state of the new prompt; nothing changes without a confirm | 16.11.2026 |
+| `ai-guarded.sh` | emulator + debug build, real 4B model (`MODEL=`): the net design Guarded (`DESIGN=guarded` through the debug activity, `DESIGN=default` with nothing picked, the app's own default as users get it; `DESIGN=tuned ADAPTER=` for Tuned): show by kind/time/size, content, exclusion, a filtered move preview, a delete with confirm, asks back, refusal, question, English, the five ai-real commands, prompt state of the new prompt; nothing changes without a confirm | 16.11.2026 |
 | `ai-show.sh` (`--write`, debug build) | without the model (DebugAiActivity): "show" opens the file list with what was understood, a question never deletes, a hint instead of a guess, storage and duplicate questions open the analysis, a delete keeps preview and confirm, a file replaced since the preview stays and is named | after 0.8.1 |
 | `no-midword-breaks.sh` (`--write`, debug build) | no visible text breaks inside a word (owner's rule after "Absp-ielen" on the Tab): with one silent test song it walks home, settings, the four music tabs, a folder and an album page, the player and its Sound sheet, the video player (locked, and its speed sheet; needs ffmpeg), and fails on every line `MidwordWatchProvider` logs; run it on a phone and a tablet | after 0.14.1 |
 | `player-seek.sh` (`--write`) | the player's wavy seek bar: a tap seeks to three quarters, a quick swipe and a vertical scroll over it never move the position, a finger held 400 ms and dragged seeks to three quarters, a double tap on the cover's right half jumps 10 s ahead (positions from `dumpsys media_session`) | after 0.14.1 |
@@ -206,6 +226,7 @@ scroll position). A control that moves on a fixed screen (e.g. below a message o
 | `stress-delete.sh` (`--write`) | 3000 files to the trash: no crash, bounded memory, the list follows | fixed in 0.3.1 / 0.3.3 |
 | `copy-replace.sh` (`--write`) | replacing a file, then aborting or killing the process, leaves the old target; a half-written `.ordo-part` is not the destination | 1.0.0 |
 | `ftp-server-fd.sh` (`--write`) | the built-in FTP server: 2000 LIST commands, the process fd count stays stable | 1.0.0 |
+| `ftp-doze.sh` (`--write`) | the built-in FTP server still answers a LIST after the device is forced into Doze (deviceidle) | 1.0.0 |
 | `video-notification.sh` (`--write`) | with "Sound only", the media notification's target (`VideoSessionActivity`) opened over the playing player and again after Home: no crash, Ordo still runs, the player is back in front (or in its picture-in-picture window) and still plays. Reached by `am start` (adb root) or, with `E2E_SHADE=1`, by tapping Ordo Video's notification in the shade; else SKIP | blocker before 1.0.0 |
 | `ftp-server-defaults.sh` (`--write`, debug build) | with Ordo's FTP settings taken out of its preferences (put back at the end): anonymous login off, the login has a password (no user such as `admin` with an empty password), no anonymous write access, the root folder not the whole internal storage; on an emulator or with `E2E_FTP_LIVE=1` also live through `adb forward` and ftplib: an anonymous login and an empty-password login for `admin` and the configured user are refused, and for any login that gets in, MKD and CWD into `Android/` are refused | blocker before 1.0.0 |
 | `backup-self-include.sh` (`--write`) | a backup saved through the system picker into the very folder it backs up: "Backup finished", the ZIP still exists, passes a CRC test, holds the three files and no entry for itself. A second backup chosen over that ZIP is refused (GB-10): Ordo asks for a new name and the older ZIP stays byte for byte as it was, still valid and without itself. The ticks are put back; a picker left open is closed (a failed check, never an abort) | blocker before 1.0.0; own ZIP left out since #195 |

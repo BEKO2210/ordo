@@ -128,7 +128,7 @@ check_or_abort "the test folder opens" ui wait "$IMG" 10; guard
 move_to_vault() {
     ui longtap "$IMG" >/dev/null; sleep 1
     ui tap selectionMoreButton >/dev/null; sleep 1.2
-    scroll_to "In den Tresor|Move to vault" 3 >/dev/null
+    more_entry "In den Tresor|Move to vault" >/dev/null
     ui tap "In den Tresor|Move to vault" >/dev/null
     ui see button1
 }
@@ -139,7 +139,7 @@ if [ $RUNAS = 1 ]; then check "cancelling puts nothing into the Tresor" eval '[ 
 # The selection stays after a cancel: the second question comes from the same menu.
 ui has selectionMoreButton >/dev/null || ui longtap "$IMG" >/dev/null
 ui tap selectionMoreButton >/dev/null; sleep 1.2
-scroll_to "In den Tresor|Move to vault" 3 >/dev/null
+more_entry "In den Tresor|Move to vault" >/dev/null
 ui tap "In den Tresor|Move to vault" >/dev/null
 check_or_abort "the vault question opens again" ui see button1
 read -r x1 y1 x2 y2 < <(ui bounds "Verschieben|Move" button1 | head -1)

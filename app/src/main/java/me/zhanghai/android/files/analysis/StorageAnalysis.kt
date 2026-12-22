@@ -29,15 +29,36 @@ class FolderSize(val path: String, val size: Long)
 /**
  * What a running scan knows so far. [kinds] are bytes per [StorageInsights.KINDS] entry and [folder] is where the
  * walk is, relative to the storage. [compared] is the share of duplicate candidates checked, below 0 while the
- * walk is still running.
+ * walk is still running. [overall] is the weighted progress of all phases, below 0 while it is unknown.
  */
-class ScanProgress(val files: Int, val bytes: Long, val kinds: LongArray, val folder: String, val compared: Float = -1f)
+class ScanProgress(
+    val files: Int,
+    val bytes: Long,
+    val kinds: LongArray,
+    val folder: String,
+    val compared: Float = -1f,
+    val overall: Float = if (compared < 0f) -1f else AnalysisProgress.comparing(compared)
+)
+
+/** The walk is cheaper than reading duplicate candidates again, so hashing owns most of the visible progress. */
+object AnalysisProgress {
+    const val WALK_WEIGHT = 0.3f
+    const val COMPARE_WEIGHT = 1f - WALK_WEIGHT
+
+    fun bytes(hashed: Long, total: Long): Float =
+        if (total <= 0L) 1f else (hashed.toDouble() / total).toFloat().coerceIn(0f, 1f)
+
+    fun comparing(compared: Float): Float =
+        (WALK_WEIGHT + COMPARE_WEIGHT * compared.coerceIn(0f, 1f)).coerceIn(0f, 1f)
+}
 
 object StorageAnalysis {
     const val LARGE_FILE_SIZE = 50L * 1024 * 1024
     const val OLD_FILE_DAYS = 180
     private const val PARTIAL_HASH_SIZE = 64 * 1024
     private const val PROGRESS_INTERVAL_NANOS = 50_000_000L
+    private const val HASH_PROGRESS_INTERVAL_NANOS = 150_000_000L
+    private const val MAX_PROGRESS_STEP = 0.08f
     private val STANDARD_FOLDERS = listOf("Alarms", "Audiobooks", "DCIM", "Documents", "Download", "Movies", "Music",
         "Notifications", "Pictures", "Podcasts", "Recordings", "Ringtones")
 
@@ -69,6 +90,8 @@ object StorageAnalysis {
                     emptyFolders += ScannedFile(it.path, 0, it.lastModified())
                 }
             }
+            // Checked per entry: a flat folder with many files must not keep a cancelled scan busy.
+            .takeWhile { !isCancelled() }
             .forEach {
                 last = it
                 if (!it.isFile) return@forEach
@@ -97,6 +120,9 @@ object StorageAnalysis {
         return STANDARD_FOLDERS.none { it.equals(relative, true) }
     }
 
+    /** Whether the storage root can still be listed; false once an SD card or USB drive is gone. */
+    fun isReadable(root: File): Boolean = root.list() != null
+
     /** Whether the folder at [path] is empty right now; a missing or unreadable folder is not. */
     fun isStillEmpty(path: String): Boolean = File(path).list()?.isEmpty() == true
 
@@ -108,6 +134,11 @@ object StorageAnalysis {
         files.filter {
             it.path.contains("/.thumbnails/", true) && !it.path.removePrefix("$root/").startsWith("Android/", true)
         }.sortedByDescending { it.size }
+
+    /** What other apps deleted into Android's own trash ([Trash.SYSTEM_TRASH_DIRECTORY]); Android empties it itself. */
+    fun systemTrashFiles(root: String, files: List<ScannedFile>): List<ScannedFile> =
+        files.filter { it.path.startsWith("$root/${Trash.SYSTEM_TRASH_DIRECTORY}/", true) }
+            .sortedByDescending { it.size }
 
     fun largeFiles(files: List<ScannedFile>, minSize: Long = LARGE_FILE_SIZE): List<ScannedFile> =
         files.filter { !it.isHidden && it.size >= minSize }.sortedByDescending { it.size }
@@ -139,40 +170,82 @@ object StorageAnalysis {
     // Size first, then a hash of the first 64 KiB, then a full hash, so only real candidates are read.
     fun duplicates(
         files: List<ScannedFile>,
-        partialHash: (ScannedFile) -> String? = { hash(it, PARTIAL_HASH_SIZE.toLong()) },
-        fullHash: (ScannedFile) -> String? = { hash(it, Long.MAX_VALUE) },
+        partialHash: ((ScannedFile) -> String?)? = null,
+        fullHash: ((ScannedFile) -> String?)? = null,
         isCancelled: () -> Boolean = { false },
-        /** Called with the share of same-size groups that are checked, 0 to 1. */
+        /** Called with the share of bytes hashed, 0 to 1. */
         onProgress: (Float) -> Unit = {}
     ): List<DuplicateGroup> {
         val candidates = files.filter { !it.isHidden && it.size > 0 }
             .groupBy { it.size }.values.filter { it.size > 1 }
-        var done = 0
-        var reported = 0L
-        val groups = candidates
-            .flatMap { sameSize ->
-                if (isCancelled()) {
-                    return@flatMap emptyList()
-                }
-                val now = System.nanoTime()
-                if (now - reported >= PROGRESS_INTERVAL_NANOS) {
-                    reported = now
-                    onProgress(done.toFloat() / candidates.size)
-                }
-                done++
-                sameSize.groupByNotNull(partialHash).values.filter { it.size > 1 }
-                    .flatMap { candidates ->
-                        if (candidates.first().size <= PARTIAL_HASH_SIZE) {
-                            listOf(candidates)
-                        } else {
-                            candidates.groupByNotNull(fullHash).values.filter { it.size > 1 }
-                        }
-                    }
+        var hashedBytes = 0L
+        var reporter: HashProgress? = null
+        fun addHashed(bytes: Long) {
+            hashedBytes = (hashedBytes + bytes).coerceAtLeast(hashedBytes)
+            reporter?.advance(hashedBytes)
+        }
+        fun runHash(file: ScannedFile, limit: Long, supplied: ((ScannedFile) -> String?)?): String? {
+            if (isCancelled()) return null
+            if (supplied != null) {
+                val value = supplied(file)
+                addHashed(minOf(file.size, limit))
+                return value
+            }
+            return hash(file, limit, isCancelled, ::addHashed)
+        }
+
+        // Partial hashes are short. Finish them first so the exact amount of expensive full hashing is known.
+        val partialGroups = candidates.flatMap { sameSize ->
+            if (isCancelled()) emptyList()
+            else sameSize.groupByNotNull { runHash(it, PARTIAL_HASH_SIZE.toLong(), partialHash) }
+                .values.filter { it.size > 1 }
+        }
+        val fullCandidates = partialGroups.filter { it.first().size > PARTIAL_HASH_SIZE }.flatten()
+        val totalHashBytes = hashedBytes + fullCandidates.sumOf { it.size }
+        reporter = HashProgress(totalHashBytes, onProgress).also { it.advance(hashedBytes, force = true) }
+        val groups = partialGroups
+            .flatMap { samePartialHash ->
+                if (isCancelled()) emptyList()
+                else if (samePartialHash.first().size <= PARTIAL_HASH_SIZE) listOf(samePartialHash)
+                else samePartialHash.groupByNotNull { runHash(it, Long.MAX_VALUE, fullHash) }
+                    .values.filter { it.size > 1 }
             }
             .map { group -> DuplicateGroup(group.sortedByDescending { it.lastModified }) }
             .sortedByDescending { it.wastedSize }
-        if (!isCancelled()) onProgress(1f)
+        if (!isCancelled()) reporter?.finish()
         return groups
+    }
+
+    private class HashProgress(private val total: Long, private val onProgress: (Float) -> Unit) {
+        private var last = 0f
+        private var reportedAt = 0L
+
+        init {
+            onProgress(0f)
+        }
+
+        fun advance(hashed: Long, force: Boolean = false) {
+            val progress = AnalysisProgress.bytes(hashed, total)
+            val now = System.nanoTime()
+            if (force || progress - last >= MAX_PROGRESS_STEP || now - reportedAt >= HASH_PROGRESS_INTERVAL_NANOS) {
+                emitThrough(progress)
+                reportedAt = now
+            }
+        }
+
+        fun finish() = emitThrough(1f)
+
+        private fun emitThrough(target: Float) {
+            val bounded = target.coerceIn(last, 1f)
+            while (bounded - last > MAX_PROGRESS_STEP) {
+                last += MAX_PROGRESS_STEP
+                onProgress(last)
+            }
+            if (bounded > last) {
+                last = bounded
+                onProgress(last)
+            }
+        }
     }
 
     fun allButNewest(groups: List<DuplicateGroup>): List<ScannedFile> =
@@ -189,21 +262,28 @@ object StorageAnalysis {
         return map
     }
 
-    private fun hash(file: ScannedFile, limit: Long): String? =
+    private fun hash(
+        file: ScannedFile,
+        limit: Long,
+        isCancelled: () -> Boolean,
+        onBytes: (Long) -> Unit
+    ): String? =
         try {
             val digest = MessageDigest.getInstance("SHA-256")
             File(file.path).inputStream().use { input ->
                 val buffer = ByteArray(64 * 1024)
                 var remaining = limit
-                while (remaining > 0) {
+                while (remaining > 0 && !isCancelled()) {
                     val read = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
                     if (read < 0) {
                         break
                     }
                     digest.update(buffer, 0, read)
                     remaining -= read
+                    onBytes(read.toLong())
                 }
             }
+            if (isCancelled()) return null
             digest.digest().joinToString("") { "%02x".format(it) }
         } catch (e: IOException) {
             null

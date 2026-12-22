@@ -58,7 +58,7 @@ class RootStrategyPreference : SimpleMenuPreference {
         }
     }
 
-    private class DialogFragment : MaterialPreferenceDialogFragmentCompat() {
+    class DialogFragment : MaterialPreferenceDialogFragmentCompat() {
         override fun onDialogClosed(positiveResult: Boolean) {
             val preference = preference as RootStrategyPreference
             if (positiveResult) {

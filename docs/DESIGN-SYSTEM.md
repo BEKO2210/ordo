@@ -75,13 +75,19 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 - Zwei-Tasten-Zeilen (Speicherkarte, „Abspielen“/„Zufällig“ in Ordo Musik): eine Zeile, Schrift 14 → 12 sp; passt ein Wort
   dann noch nicht, entfallen die Symbole, danach stehen die Tasten untereinander. Nie ein Umbruch im Wort (`ActionRowFit`).
 - Rundungen: Karten 21 dp, Kacheln 13 dp, Suchleiste 21 dp (Höhe 48 dp bleibt). Keine Silbentrennung auf der Startseite.
-- Spaltenzahlen (3/9, 4/6/8, 3/5/8) bleiben; die Inhaltsbreite ist auf der Startseite **nicht** auf 610 dp begrenzt,
-  weil die neun Kategorien ab 840 dp in einer Reihe stehen und sonst unter die Lesbarkeit schrumpfen.
+- Kategorien bleiben auf Handys dreispaltig. Ab 600 dp bestimmt eine Mindestbreite von 148 dp die Spaltenzahl, höchstens
+  sechs Spalten: 924 dp ergeben fünf, 1480 dp sechs. Dadurch stehen die neun Kategorien auf Tablets in mehreren ruhigen
+  Reihen und zeigen wie auf dem Handy immer Name sowie Anzahl und Größe.
+- „Zuletzt verwendet“ nutzt auf Tablets dieselbe Mindestbreite (höchstens acht Spalten) und bis zu zwei Namenszeilen;
+  auf Handys bleiben vier Spalten und eine Namenszeile.
 - „Zuletzt verwendet“ im Raster: zwei Zeilen, unter 480 dp Höhe (Handy quer) eine, damit Kategorien auf dem Schirm bleiben.
 - Titel in Kacheln bleiben bei 14 sp (Subtitle2), damit „Dokumente“ auf 360 dp nicht abgeschnitten wird.
 
 ### Einstellungen (umgestellt)
 
+- Alle Einstellungsseiten und ihre Suchergebnisse sind auf großen Fenstern als zentrierte, höchstens 840 dp breite
+  Spalte gesetzt. Dazu gehören „Eingebaute Apps“, Standardordner und Lesezeichenordner; auch Trennlinien enden an der
+  Spaltenkante. Unter 840 dp füllt die Spalte wie bisher die Fensterbreite.
 - Gilt nur für Ordos eigene Zeilen: Kopf „Akzentfarbe“, Kategoriezeilen der Übersicht, Auswahl-Dialoge mit Bildern.
   Die Standardzeilen von AndroidX behalten ihre Maße.
 - Akzentfarben: sichtbarer Kreis 34 dp in einer 55-dp-Tippfläche (≥ 48 dp), Auswahlring 3 dp stark im Abstand von
@@ -94,6 +100,12 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
   nach dem Zeilenrand und die Vorschau bei 56 dp: diese beiden Werte folgen der AndroidX-Kante, nicht der Reihe.
 - Keine Silbentrennung, höchstens zwei Ebenen (Titel, Info-Text). Nicht gemessen: noch kein Lauf von
   `e2e/settings-visual.sh` und kein Versatz-Messwert nach der Umstellung.
+
+### Papierkorb
+
+- Der leere Zustand besteht aus einem 96-dp-Tonkreis in `colorSurfaceContainerHigh` mit 40-dp-Symbol, dem Titel in
+  Title Large und einem höchstens 360 dp breiten Hinweis in Body Medium. 21 dp trennen Symbol und Titel, 13 dp Titel
+  und Hinweis. Der Hinweis nennt die gewählte Aufbewahrung (7, 30 oder 90 Tage) oder „Nie“.
 
 ### KI-Blatt (umgestellt)
 
@@ -133,8 +145,7 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 - Die übrigen 25 Layouts (Dialoge wie Ordner anlegen, Umbenennen, Archiv, Rechte; Server-Formulare SMB/SFTP/FTP/WebDAV;
   Begrüßung, Brotkrumen, Auswahlleiste, Texteditor, Rechtliches) nehmen die Reihe nach Rolle: 4/6 → 5, 12 → 13,
   16 → 13 senkrecht und 21 waagrecht, 20/24 → 21, 28/32 → 34.
-- Damit steht in `res/layout/` kein Abstand mehr außerhalb der Reihe; die Prüfung der lebenden Roadmap
-  (`utils/roadmap.sh`, Ziel „Goldener Schnitt“) sucht genau danach.
+- Damit stand bei der Umstellung in `res/layout/` kein Abstand mehr außerhalb der Reihe.
 
 ### Musik-Player und Klang-Blatt (auf die gemeinsamen Ressourcen umgestellt)
 

@@ -21,6 +21,7 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.util.CloseableLiveData
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.trash.TrashUndo
 import java.io.Closeable
 
 // TODO: Use SavedStateHandle to save state.
@@ -30,6 +31,8 @@ class FileListViewModel(
     /** Runs when the list is gone for good (not on rotation), e.g. to drop the show list's token. */
     private val onGone: () -> Unit = {}
 ) : ViewModel() {
+    val trashUndo = TrashUndo { reload() }
+
     private val trailLiveData = TrailLiveData()
     val hasTrail: Boolean
         get() = trailLiveData.value != null

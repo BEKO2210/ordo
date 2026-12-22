@@ -62,6 +62,8 @@ set_check() {
     ui checked "$1" && is=on
     if [ "$is" = "$2" ]; then back; else ui tap "$1" >/dev/null; fi
     sleep 1
+    # A tapped check entry leaves the sheet open: close it, or the list checks after it see only the sheet.
+    local _; for _ in 1 2 3; do ui has "$ONLY" || break; back; done
 }
 checked_now() { menu_open && scroll_to "$1" 6 && ui checked "$1"; local r=$?; back; return $r; }
 # arrange KEY asc|desc DF-on|off: the sort menu set to that.

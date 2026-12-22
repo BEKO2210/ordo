@@ -127,7 +127,8 @@ class LayoutResourcesTest {
             }
         }
         // The storage scan is not among them: it has its own picture, ScanProgressView, which ends as a chart.
-        assertEquals(10, loadingIndicators)
+        // The picture editor has one in each of its two layouts (phone, tablet landscape) while the preview renders.
+        assertEquals(12, loadingIndicators)
     }
 
     // Code casts a view by its id; a size variant (layout-w600dp, layout-land) that keeps the old view class under

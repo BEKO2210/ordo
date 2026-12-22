@@ -31,24 +31,32 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <TextView
-            android:id="@+id/emptyView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/settings_bookmark_directory_list_empty"
-            android:textAppearance="?textAppearanceListItem"
-            android:visibility="gone" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerView"
+        <me.zhanghai.android.files.ui.MaxWidthFrameLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingBottom="@dimen/list_bottom_padding_with_fab"
-            android:clipToPadding="false"
-            android:fitsSystemWindows="true"
-            android:scrollbarStyle="outsideOverlay"
-            android:scrollbars="vertical" />
+            android:layout_gravity="center_horizontal"
+            android:maxWidth="@dimen/settings_content_max_width">
+
+            <TextView
+                android:id="@+id/emptyView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/settings_bookmark_directory_list_empty"
+                android:textAppearance="?textAppearanceListItem"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingBottom="@dimen/list_bottom_padding_with_fab"
+                android:clipToPadding="false"
+                android:fitsSystemWindows="true"
+                android:scrollbarStyle="outsideOverlay"
+                android:scrollbars="vertical" />
+
+        </me.zhanghai.android.files.ui.MaxWidthFrameLayout>
 
         <!-- Additional layout to receive window insets as margin. -->
         <FrameLayout

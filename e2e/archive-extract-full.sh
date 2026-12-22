@@ -43,7 +43,7 @@ to_paste() {
     open_dir || return 1
     ui longtap ordo-full.zip >/dev/null; sleep 0.8
     ui tap selectionMoreButton >/dev/null; sleep 1.2
-    scroll_to "Extrahieren|Extract" 3 >/dev/null
+    more_entry "Extrahieren|Extract" >/dev/null
     ui tap "Extrahieren|Extract" >/dev/null; sleep 1
     ui tap ordo-out >/dev/null; sleep 1.2
     ui see "Hier entpacken|Extract here"

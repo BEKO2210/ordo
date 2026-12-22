@@ -36,8 +36,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // CI passes -PversionCodeOverride so every Play upload gets a higher number (docs/PLAY-AUTO-UPLOAD.md).
-        versionCode project.findProperty('versionCodeOverride')?.toInteger() ?: 50
-        versionName '1.0.6'
+        versionCode project.findProperty('versionCodeOverride')?.toInteger() ?: 52
+        versionName '1.2.0'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         // Ordo's Custom Web Receiver (docs/cast/index.html) in the Cast console; casting falls back to Google's
@@ -101,6 +101,8 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging true
+            // ONNX Runtime for 64-bit only, like llama.cpp (llm module): the picture AI is off on 32-bit devices.
+            excludes += ['lib/armeabi-v7a/libonnxruntime*.so', 'lib/x86/libonnxruntime*.so']
         }
         resources {
             excludes += [
@@ -119,6 +121,17 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
+            // Each Robolectric SDK (and instrumentedPackages) config keeps its own sandbox with a full android-all;
+            // the default 512 MB runs out once several are loaded in one test JVM.
+            all {
+                maxHeapSize = "2g"
+                // A failure in CI shows its message, not only the exception's class and line.
+                testLogging { exceptionFormat = "full" }
+                // Test files lie outside the storage volumes, so the app asks for root and runs the host's su. On the
+                // GitHub runner su waits its 15 s timeout per call, under one lock, and starves Dispatchers.IO for the
+                // tests after it (CI, 17.12.2026). Without su on the PATH root fails at once, as on a phone without it.
+                environment "PATH", "/nonexistent"
+            }
         }
     }
 }
@@ -279,6 +292,9 @@ dependencies {
     }
     implementation "org.bouncycastle:bcpkix-jdk15to18:$bouncy_castle_version"
     implementation 'com.leinardi.android:speed-dial:3.3.0'
+    // On-device picture AI in the editor (cut-out, object eraser, upscaling; MIT). The models are downloaded on demand
+    // (editor/image/ai/ImageAiModel.kt); only the 64-bit runtimes ship, see packagingOptions.
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.32.0'
     implementation ('com.rapid7.client:dcerpc:0.12.13') {
         // SMBJ-RPC depends on the JRE flavor of Guava which targets Java 8.
         exclude group: 'com.google.guava', module: 'guava'
@@ -309,6 +325,8 @@ dependencies {
     implementation 'io.coil-kt:coil-gif'
     implementation 'io.coil-kt:coil-svg'
     implementation 'io.coil-kt:coil-video'
+    implementation 'io.github.awxkee:avif-coder:3.0.2'
+    implementation 'io.github.awxkee:jxl-coder:2.6.1'
     implementation 'me.zhanghai.android.appiconloader:appiconloader:1.5.0'
     // Tag editor of Ordo Music (LGPL-2.1+): ID3v2, Vorbis comments, MP4 atoms; docs/AUDIO-PLAYER.md
     implementation 'net.jthink:jaudiotagger:3.0.1'

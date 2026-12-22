@@ -139,7 +139,7 @@ class StackedBarView @JvmOverloads constructor(context: Context, attrs: Attribut
         val max = max
         this.parts = emptyList()
         this.max = 0
-        setParts(parts, max)
+        setParts(parts, max, key)
     }
 
     private fun setProgress(value: Float) {

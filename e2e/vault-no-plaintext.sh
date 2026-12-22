@@ -12,7 +12,8 @@ VIEWER=me.zhanghai.android.files.viewer.image.ImageViewerActivity
 PDF=me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 URI="content://$PKG.vault/e2e-secure-check"
 leftover() { a shell run-as "$PKG" ls cache/vault-open 2>/dev/null | grep -q .; }
-debuggable() { a shell dumpsys package "$PKG" | tr -d '\r' | grep -q 'flags=\[.*DEBUGGABLE'; }
+# grep -q under pipefail lets dumpsys die of SIGPIPE and reads as "not debuggable" (farm 13.12.2026).
+debuggable() { is_debuggable; }
 # secure|open|missing. FLAG_SECURE is bit 0x2000 of the window's fl= field (hex, no 0x prefix).
 window_flag() {
     a shell dumpsys window | tr -d '\r' | python3 -c '

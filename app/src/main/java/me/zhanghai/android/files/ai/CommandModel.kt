@@ -17,11 +17,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.llm.LlamaEngine
 import java.io.File
+import java.io.IOException
 import java.security.MessageDigest
 
 /**
  * The on-device model: device check, download through DownloadManager, hash check. A design may add a LoRA adapter
  * ([CommandDesign.adapter]); it is downloaded, checked and deleted together with the model, as one more [Part].
+ * The download lands in shared app storage; llama.cpp only ever reads the app-private copy whose hash was checked after
+ * copying, so a file swapped later is never parsed (the same steps as the picture models).
  */
 object CommandModel {
     /** One downloaded, hash-checked file in the model folder. */
@@ -55,12 +58,16 @@ object CommandModel {
     /** The model first, then the design's adapter, if it has one. */
     fun parts(design: CommandDesign): List<Part> = listOfNotNull(MODEL, design.adapter)
 
-    /** Bytes still to download for [design]: parts already complete on disk do not count. */
-    fun missingBytes(context: Context, design: CommandDesign): Long =
-        parts(design).filter { file(context, it).length() != it.size }.sumOf { it.size }
+    /** Bytes still to download for [design]: parts already complete on disk (copied or downloaded) do not count. */
+    fun missingBytes(context: Context, design: CommandDesign): Long = parts(design)
+        .filter { file(context, it).length() != it.size && downloadFile(context, it).length() != it.size }.sumOf { it.size }
+
+    /** Every part downloaded, plus the largest one again: its download and its app-private copy exist at the same time. */
+    internal fun needBytes(parts: List<Part>): Long = parts.sumOf { it.size } + parts.maxOf { it.size }
 
     data class DeviceCheck(
-        val ramBytes: Long, val freeBytes: Long, val is64Bit: Boolean, val dotProd: Boolean, val needBytes: Long = SIZE
+        val ramBytes: Long, val freeBytes: Long, val is64Bit: Boolean, val dotProd: Boolean,
+        val needBytes: Long = needBytes(listOf(MODEL))
     ) {
         val ramOk get() = ramBytes >= MIN_RAM
         val spaceOk get() = freeBytes >= needBytes + SPARE_SPACE
@@ -76,19 +83,26 @@ object CommandModel {
         data object Ready : State
     }
 
-    // Null when shared storage is not mounted; then the download fails cleanly instead of crashing.
-    fun file(context: Context, part: Part = MODEL): File =
+    /** The checked, app-private copy that llama.cpp loads. */
+    fun file(context: Context, part: Part = MODEL): File = File(internalDir(context), part.fileName)
+
+    private fun internalDir(context: Context) = File(context.noBackupFilesDir, "command-model")
+
+    // Where DownloadManager writes; never loaded from. Null when shared storage is not mounted; then the download fails
+    // cleanly instead of crashing.
+    internal fun downloadFile(context: Context, part: Part = MODEL): File =
         File(context.getExternalFilesDir("models") ?: File(context.filesDir, "models"), part.fileName)
 
     fun check(context: Context, design: CommandDesign): DeviceCheck {
         val memory = ActivityManager.MemoryInfo()
         context.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
-        val dir = file(context).parentFile!!.apply { mkdirs() }
-        val alreadyThere = parts(design).sumOf { part -> file(context, part).takeIf { it.exists() }?.length() ?: 0L }
+        val dirs = listOf(internalDir(context), downloadFile(context).parentFile!!).onEach { it.mkdirs() }
+        val alreadyThere = parts(design).sumOf { file(context, it).length() + downloadFile(context, it).length() }
         return DeviceCheck(
             ramBytes = memory.totalMem,
+            // Both folders usually share one partition; the smaller free space is right either way.
             freeBytes = try {
-                StatFs(dir.path).availableBytes + alreadyThere
+                dirs.minOf { StatFs(it.path).availableBytes } + alreadyThere
             } catch (e: IllegalArgumentException) {
                 0L
             },
@@ -98,7 +112,7 @@ object CommandModel {
             } catch (e: Exception) {
                 false
             },
-            needBytes = parts(design).sumOf { it.size }
+            needBytes = needBytes(parts(design))
         )
     }
 
@@ -106,8 +120,10 @@ object CommandModel {
     fun state(context: Context, design: CommandDesign): State {
         val parts = parts(design)
         // A model or adapter of an earlier app version or another design would only take up space.
-        file(context).parentFile?.listFiles { other -> other.name.endsWith(".gguf") && parts.none { it.fileName == other.name } }
-            ?.forEach { it.delete() }
+        listOfNotNull(internalDir(context), downloadFile(context).parentFile).forEach { dir ->
+            dir.listFiles { other -> other.name.endsWith(".gguf") && parts.none { it.fileName == other.name } }
+                ?.forEach { it.delete() }
+        }
         return combine(parts.map { partState(context, it) }, parts)
     }
 
@@ -141,18 +157,23 @@ object CommandModel {
         reason == DownloadManager.ERROR_INSUFFICIENT_SPACE, notFound = part != MODEL && reason == 404
     )
 
-    private fun partState(context: Context, part: Part): State {
+    internal fun partState(context: Context, part: Part): State {
         if (part != MODEL && context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(key(part, KEY_BAD), false)) {
             return State.Failed(noSpace = false)
         }
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val file = file(context, part)
+        val internal = file(context, part)
+        val file = downloadFile(context, part)
         if (prefs.getBoolean(key(part, KEY_VERIFIED), false)) {
-            // The hash only counts for the exact file it was computed on; any change means hash again.
-            if (file.length() == part.size && prefs.getString(key(part, KEY_STAMP), null) == stamp(file)) {
+            // The hash only counts for the exact file it was computed on; any change means hash again. A file checked
+            // in shared storage by an earlier app version is not ready either: verify() copies it in and checks the copy.
+            if (internal.length() == part.size && prefs.getString(key(part, KEY_STAMP), null) == stamp(internal)) {
                 return State.Ready
             }
             prefs.edit().putBoolean(key(part, KEY_VERIFIED), false).apply()
+        }
+        if (internal.length() == part.size) {
+            return State.Verifying
         }
         var id = prefs.getLong(key(part, KEY_DOWNLOAD), -1)
         // A download started by an older app version was for another model file: forget it, so its old
@@ -218,7 +239,7 @@ object CommandModel {
         prefs.getLong(key(part, KEY_DOWNLOAD), -1).takeIf { it != -1L }?.let { manager.remove(it) }
         prefs.edit().remove(key(part, KEY_DOWNLOAD)).remove(key(part, KEY_BAD)).putBoolean(key(part, KEY_VERIFIED), false)
             .commit()
-        val file = file(context, part)
+        val file = downloadFile(context, part)
         if (file.length() == part.size) {
             return true // complete already; state() sends it to the hash check
         }
@@ -240,7 +261,10 @@ object CommandModel {
         }
     }
 
-    /** Hashes the downloaded files; a wrong file is deleted so the next attempt starts clean. */
+    /**
+     * Copies each finished download into app-private storage and hashes the copy; a wrong file is deleted so the next
+     * attempt starts clean.
+     */
     suspend fun verify(context: Context, design: CommandDesign): Boolean = verifyLock.withLock {
         withContext(Dispatchers.IO) { parts(design).all { verifyLocked(context, it) } }
     }
@@ -248,26 +272,52 @@ object CommandModel {
     // One hash at a time: reopening the sheet mid-check must not start a second one on the same file.
     private val verifyLock = Mutex()
 
-    private fun verifyLocked(context: Context, part: Part): Boolean {
-        val file = file(context, part)
+    internal fun verifyLocked(context: Context, part: Part): Boolean {
+        val internal = file(context, part)
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (prefs.getBoolean(key(part, KEY_VERIFIED), false) && prefs.getString(key(part, KEY_STAMP), null) == stamp(file)) {
+        if (prefs.getBoolean(key(part, KEY_VERIFIED), false) && prefs.getString(key(part, KEY_STAMP), null) == stamp(internal)) {
             return true
         }
-        val ok = try {
-            file.length() == part.size && sha256(file) == part.sha256
-        } catch (e: java.io.IOException) {
-            false
-        }
+        val download = downloadFile(context, part)
+        val ok = checkedCopy(part, internal) || adopt(part, download, internal)
+        download.delete()
         prefs.edit().remove(key(part, KEY_DOWNLOAD)).putBoolean(key(part, KEY_VERIFIED), ok)
-            .putString(key(part, KEY_STAMP), stamp(file)).apply()
-        if (!ok) {
-            file.delete()
-        }
+            .putString(key(part, KEY_STAMP), stamp(internal)).apply()
         return ok
     }
 
-    /** Frees the model from memory first, then deletes it and every adapter next to it. */
+    /** True when [internal] is complete and matches [part]'s hash; a wrong copy is deleted. */
+    internal fun checkedCopy(part: Part, internal: File): Boolean {
+        if (internal.length() != part.size) return false
+        val ok = try {
+            sha256(internal) == part.sha256
+        } catch (e: IOException) {
+            false
+        }
+        if (!ok) internal.delete()
+        return ok
+    }
+
+    /**
+     * Copies [download] into [internal] (through a temporary file) and checks the copy, not the download: what is hashed
+     * is exactly what will be loaded, whatever happens to the download meanwhile.
+     */
+    internal fun adopt(part: Part, download: File, internal: File): Boolean {
+        if (download.length() != part.size) return false
+        internal.parentFile?.mkdirs()
+        val temporary = File(internal.path + ".part")
+        try {
+            download.inputStream().use { input -> temporary.outputStream().use { input.copyTo(it, 1 shl 20) } }
+        } catch (e: IOException) {
+            temporary.delete()
+            return false
+        }
+        if (!checkedCopy(part, temporary)) return false
+        internal.delete()
+        return temporary.renameTo(internal) || run { temporary.delete(); false }
+    }
+
+    /** Frees the model from memory first, then deletes it, every adapter and their downloads. */
     suspend fun remove(context: Context) {
         CommandEngine.release()
         withContext(Dispatchers.IO) {
@@ -278,7 +328,8 @@ object CommandModel {
                 }
             }
             prefs.edit().clear().commit()
-            file(context).parentFile?.listFiles { other -> other.name.endsWith(".gguf") }?.forEach { it.delete() }
+            internalDir(context).deleteRecursively()
+            downloadFile(context).parentFile?.listFiles { other -> other.name.endsWith(".gguf") }?.forEach { it.delete() }
             // The saved prompt state belongs to this model and is useless without it.
             CommandEngine.stateDir(context).deleteRecursively()
         }

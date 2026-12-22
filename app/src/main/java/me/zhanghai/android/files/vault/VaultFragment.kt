@@ -8,6 +8,7 @@ package me.zhanghai.android.files.vault
 import android.app.KeyguardManager
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.text.format.DateUtils
@@ -18,6 +19,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
@@ -47,6 +49,7 @@ import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isPdf
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
@@ -183,7 +186,7 @@ class VaultFragment : Fragment() {
         biometricPrompt.authenticate(
             BiometricPrompt.PromptInfo.Builder()
                 .setTitle(getString(R.string.vault_prompt_title))
-                .setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
+                .setAllowedAuthenticators(vaultAuthenticators())
                 .build()
         )
     }
@@ -216,7 +219,9 @@ class VaultFragment : Fragment() {
         noticeAdapter.isVisible = !isEmpty
         binding.emptyView.isVisible = isUnlocked && isEmpty && viewModel.isLoading.value != true
         binding.emptyView.setText(
-            if (viewModel.hasError.value == true) {
+            if (viewModel.isKeyLost.value == true) {
+                R.string.vault_key_lost_message
+            } else if (viewModel.hasError.value == true) {
                 R.string.vault_error_message
             } else {
                 R.string.vault_empty
@@ -297,6 +302,7 @@ class VaultFragment : Fragment() {
                 ImageViewerActivity.putExtras(this, listOf(Paths.get(URI.create(uri.toString()))), 0)
             } else if (mimeType.isPdf) {
                 setClass(requireContext(), PdfViewerActivity::class.java)
+                FileListOrigin.stamp(this)
             } else if (mimeType.isTextEditorType()) {
                 setClass(requireContext(), TextEditorInternalActivity::class.java)
             }
@@ -404,3 +410,14 @@ class VaultFragment : Fragment() {
             RecyclerView.ViewHolder(binding.root)
     }
 }
+
+/**
+ * Strong biometrics or the screen lock. androidx.biometric rejects BIOMETRIC_STRONG | DEVICE_CREDENTIAL on API 28-29,
+ * so there the weak class stays: without it a phone with only a PIN could not open the vault at all.
+ */
+internal fun vaultAuthenticators(sdkInt: Int = Build.VERSION.SDK_INT): Int =
+    if (sdkInt == Build.VERSION_CODES.P || sdkInt == Build.VERSION_CODES.Q) {
+        BIOMETRIC_WEAK or DEVICE_CREDENTIAL
+    } else {
+        BIOMETRIC_STRONG or DEVICE_CREDENTIAL
+    }

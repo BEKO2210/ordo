@@ -106,6 +106,8 @@ def route(text):
     return None
 
 
+DOC_WORDS = {"rechnung", "rechnungen", "vertrag", "verträge", "brief", "briefe", "dokument", "dokumente", "datei",
+             "dateien", "unterlagen", "papiere"}
 QUALIFIER_STOP = {"whatsapp", "kamera", "camera", "handy", "alle", "die", "meine", "neue", "neuen", "alte", "alten", "der", "das",
                   "den", "von", "word", "excel", "bild", "musik", "video", "pdf", "zip", "apk", "mp3", "screen", "eigene", "andere"}
 MOVE_VERB = r"\b(verschieb|verschiebe|schieb|pack|leg|move|tu)\b"
@@ -149,7 +151,8 @@ def fix(text, plan, folders=()):
     if act == "delete" and not has_delete:
         p["action"] = act = "organize" if re.search(r"räum|raeum|ordnung|sortier|tidy", t) else "show"
     ts = time_and_size(t)
-    if {"newer_than", "older_than", "_today"} & set(ts):   # the words decide the time completely
+    # the words decide the time completely; "neueste"/"zuletzt" asks for a sort, so a time the model reads into it goes
+    if {"newer_than", "older_than", "_today"} & set(ts) or re.search(NEWEST, t):
         p.update(newer_than=0, older_than=0, _today=False)
     p.update(ts)
     if re.search(LARGEST, t):
@@ -179,7 +182,10 @@ def fix(text, plan, folders=()):
     # "weiß nicht, wie sie heißt" / "in denen X steht": the word is a content word, not a name
     if re.search(r"wei(ß|ss) (aber )?(nicht|den namen nicht)|keine ahnung,? wie|nicht mehr,? wie|in denen|vorkommt|steht\b|mention|erwähn|\bdrin\b|über (die|den|das)", t) \
             and p["name_contains"] and not re.search(r"im namen|in the name", t):
-        p["content_contains"], p["name_contains"] = p["name_contains"], ""
+        # of the model's two words keep the one that names the thing ("mediamarkt"), not its document type ("rechnung")
+        words = [w for w in (p["content_contains"], p["name_contains"]) if w]
+        specific = [w for w in words if w.lower() not in DOC_WORDS]
+        p["content_contains"], p["name_contains"] = (specific or words)[0], ""
     # "Telekom-Rechnungen", "Instagram-Screenshots", "Hochzeitsfotos": the qualifier must be in the plan, or the plan
     # takes every file of that kind (too many files for a move or delete)
     m = re.search(r"\b([a-zäöüß]{3,}?)s?(?:-\s*|)(fotos|bilder|videos|screenshots|dateien|sachen|unterlagen|rechnungen|briefe|papiere|pdfs)\b", t)

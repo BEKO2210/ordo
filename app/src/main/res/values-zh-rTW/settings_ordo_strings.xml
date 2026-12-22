@@ -50,6 +50,9 @@
         <item>粉紅色</item>
     </string-array>
     <string name="settings_home_header_position_title">首頁搜尋欄</string>
+    <string name="settings_home_hidden_tiles_title">在首頁上隱藏</string>
+    <string name="settings_home_hidden_tiles_none">顯示所有類別</string>
+    <string name="settings_home_hidden_tiles_keep_one">首頁上至少保留一個類別</string>
     <string-array name="settings_home_header_position_entries">
         <item>頂部</item>
         <item>底部——拇指易於觸及</item>
@@ -60,8 +63,6 @@
         <item>精簡——僅過渡動畫</item>
         <item>關閉</item>
     </string-array>
-    <string name="settings_ai_preview_title">試用新命令（預覽版）</string>
-    <string name="settings_ai_preview_summary">可尋找並顯示檔案（「顯示……」「……在哪裡」），理解日期和大小，不確定時會詢問你。這是預覽版，可能出錯。未經你確認，不會做任何更改。下次開啟 AI 命令時生效。</string>
     <string name="settings_ai_speed_title">速度</string>
     <string-array name="settings_ai_speed_entries">
         <item>極速——最快，保持就緒的時間更長</item>
@@ -81,11 +82,12 @@
     <string name="launcher_music_label">Ordo Music</string>
     <string name="launcher_video_label">Ordo Video</string>
     <string name="navigation_app_subtitle">播放器和媒體庫</string>
-    <string name="launcher_images_label">圖片</string>
+    <string name="launcher_images_label">Ordo Images</string>
     <string name="launcher_pdf_label">PDF</string>
     <string name="launcher_notes_label">筆記</string>
     <string name="launcher_music_summary">在應用程式清單中擁有獨立圖示，直達你的音樂庫</string>
     <string name="launcher_video_summary">在應用程式清單中擁有獨立圖示，直達你的所有影片</string>
+    <string name="launcher_images_summary">在應用程式清單中擁有獨立圖示，直達你的圖片和編輯器</string>
     <string name="launcher_coming_soon">應用程式準備好後即將推出</string>
     <string name="launcher_soon_title">即將推出</string>
     <string name="launcher_icon_enabled_message">「%1$s」已開啟。啟動器可能需要片刻才會顯示圖示。</string>
@@ -230,4 +232,17 @@
     <plurals name="settings_search_results">
         <item quantity="other">找到 %d 項設定</item>
     </plurals>
+    <string name="launcher_navigation_title">在側邊選單中</string>
+    <string name="launcher_navigation_summary">側邊選單顯示哪些內建應用程式</string>
+    <string name="launcher_navigation_none">無</string>
+    <string name="navigation_images_subtitle">圖庫和編輯器</string>
+    <string name="settings_offer_crash_reports_title">提供當機報告</string>
+    <string name="settings_offer_crash_reports_summary">Ordo 意外關閉後，詢問一次是否以電子郵件傳送報告。未經你輕觸，不會傳送任何內容。</string>
+    <string name="crash_report_title">Ordo 意外關閉</string>
+    <string name="crash_report_message">要傳送報告嗎？報告包含應用程式版本、手機型號、Android 版本和錯誤詳細資料，不含任何檔案。你可以先檢視，再以電子郵件傳送。</string>
+    <string name="crash_report_show">顯示報告</string>
+    <string name="crash_report_send">傳送</string>
+    <string name="crash_report_not_now">以後再說</string>
+    <string name="crash_report_never">不再詢問</string>
+    <string name="crash_report_subject">Ordo 當機報告</string>
 </resources>

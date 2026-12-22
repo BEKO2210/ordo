@@ -17,6 +17,7 @@ import android.content.res.Resources
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Looper
+import android.os.StrictMode
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.animation.Animation
@@ -238,7 +239,7 @@ fun Context.showToast(textRes: Int, duration: Int = Toast.LENGTH_SHORT) {
         mainExecutorCompat.execute { showToast(textRes, duration) }
         return
     }
-    Toast.makeText(this, textRes, duration).show()
+    showToastAllowingReads { Toast.makeText(this, textRes, duration) }
 }
 
 fun Context.showToast(text: CharSequence, duration: Int = Toast.LENGTH_SHORT) {
@@ -246,7 +247,17 @@ fun Context.showToast(text: CharSequence, duration: Int = Toast.LENGTH_SHORT) {
         mainExecutorCompat.execute { showToast(text, duration) }
         return
     }
-    Toast.makeText(this, text, duration).show()
+    showToastAllowingReads { Toast.makeText(this, text, duration) }
+}
+
+// One UI's Toast reads its settings from disk on the main thread (A15, 14.12.2026); that read is not Ordo's.
+private inline fun showToastAllowingReads(toast: () -> Toast) {
+    val policy = StrictMode.allowThreadDiskReads()
+    try {
+        toast().show()
+    } finally {
+        StrictMode.setThreadPolicy(policy)
+    }
 }
 
 fun Context.startActivitySafe(intent: Intent, options: Bundle? = null) {
@@ -254,6 +265,10 @@ fun Context.startActivitySafe(intent: Intent, options: Bundle? = null) {
         startActivity(intent, options)
     } catch (e: ActivityNotFoundException) {
         showToast(R.string.activity_not_found)
+    } catch (e: SecurityException) {
+        // A content URI we can no longer grant (the file was deleted or trashed) must not crash.
+        e.printStackTrace()
+        showToast(R.string.file_open_unavailable)
     }
 }
 

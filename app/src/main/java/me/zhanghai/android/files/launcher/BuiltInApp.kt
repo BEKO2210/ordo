@@ -9,6 +9,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
+import android.os.StrictMode
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -19,6 +20,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.defaultSharedPreferences
+import me.zhanghai.android.files.util.withDiskAccessAllowed
 
 /**
  * Ordo's built-in apps that can get their own launcher icon. An app has one `<activity-alias>` per [IconColor] in the
@@ -29,7 +31,7 @@ import me.zhanghai.android.files.app.defaultSharedPreferences
 enum class BuiltInApp(val aliasPrefix: String?, @StringRes val labelRes: Int, @DrawableRes val iconRes: Int) {
     MUSIC("me.zhanghai.android.files.launcher.Music", R.string.launcher_music_label, R.drawable.audio_icon_white_24dp),
     VIDEO("me.zhanghai.android.files.launcher.Video", R.string.launcher_video_label, R.drawable.video_icon_white_24dp),
-    IMAGES(null, R.string.launcher_images_label, R.drawable.image_icon_white_24dp),
+    IMAGES("me.zhanghai.android.files.launcher.Images", R.string.launcher_images_label, R.drawable.image_icon_white_24dp),
     PDF(null, R.string.launcher_pdf_label, R.drawable.document_icon_white_24dp),
     NOTES(null, R.string.launcher_notes_label, R.drawable.text_file_icon_white_24dp);
 
@@ -159,6 +161,16 @@ object LauncherIcons {
             IconColor.VIOLET -> R.mipmap.ic_launcher_music_violet
             IconColor.GRAPHITE -> R.mipmap.ic_launcher_music_graphite
         }
+        "me.zhanghai.android.files.launcher.Images" -> when (color) {
+            IconColor.BLUE -> R.mipmap.ic_launcher_images
+            IconColor.TEAL -> R.mipmap.ic_launcher_images_teal
+            IconColor.GREEN -> R.mipmap.ic_launcher_images_green
+            IconColor.AMBER -> R.mipmap.ic_launcher_images_amber
+            IconColor.RED -> R.mipmap.ic_launcher_images_red
+            IconColor.PINK -> R.mipmap.ic_launcher_images_pink
+            IconColor.VIOLET -> R.mipmap.ic_launcher_images_violet
+            IconColor.GRAPHITE -> R.mipmap.ic_launcher_images_graphite
+        }
         "me.zhanghai.android.files.launcher.Video" -> when (color) {
             IconColor.BLUE -> R.mipmap.ic_launcher_video
             IconColor.TEAL -> R.mipmap.ic_launcher_video_teal
@@ -231,16 +243,19 @@ object LauncherIcons {
 
     private fun apply(context: Context, switches: List<Pair<String, Boolean>>): Boolean =
         try {
-            for ((alias, on) in switches) {
-                context.packageManager.setComponentEnabledSetting(
-                    component(context, alias),
-                    if (on) {
-                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                    } else {
-                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                    },
-                    PackageManager.DONT_KILL_APP
-                )
+            // The package manager reads the disk inside the binder call (A15, 15.12.2026); that read is not Ordo's.
+            StrictMode::class.withDiskAccessAllowed {
+                for ((alias, on) in switches) {
+                    context.packageManager.setComponentEnabledSetting(
+                        component(context, alias),
+                        if (on) {
+                            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                        } else {
+                            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                        },
+                        PackageManager.DONT_KILL_APP
+                    )
+                }
             }
             true
         } catch (e: Exception) {

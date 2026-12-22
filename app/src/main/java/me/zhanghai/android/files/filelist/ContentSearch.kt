@@ -84,8 +84,11 @@ class ContentSearch(query: String, useRegex: Boolean, private val searchContent:
                 return check()
             }
 
-            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult =
-                check()
+            // An unreadable entry inside is skipped; the search folder itself failing is an error, not "no results".
+            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
+                if (file == directory) throw exception
+                return check()
+            }
 
             private fun check(): FileVisitResult {
                 if (Thread.interrupted()) {

@@ -47,4 +47,18 @@ class MiniPlayerTest {
         assertNull(filePath("sftp://host/a.mp3"))
         assertNull(filePath(null))
     }
+
+    @Test
+    fun aLocalCoverIsKeyedByItsPathSoCoilNeverReadsItsDateOnTheMainThread() {
+        assertEquals("cover:/storage/emulated/0/Music/a/cover.jpg", coverMemoryKey(java.io.File("/storage/emulated/0/Music/a/cover.jpg")))
+        assertEquals("cover:/storage/emulated/0/Music/a/cover.jpg", coverMemoryKey("/storage/emulated/0/Music/a/cover.jpg"))
+        assertEquals("cover:/storage/emulated/0/Music/a b.mp3", coverMemoryKey("file:///storage/emulated/0/Music/a%20b.mp3"))
+    }
+
+    @Test
+    fun embeddedArtAndServerCoversKeepCoilsOwnKey() {
+        assertNull(coverMemoryKey(byteArrayOf(1, 2, 3)))
+        assertNull(coverMemoryKey("https://server/cover.jpg"))
+        assertNull(coverMemoryKey(null))
+    }
 }

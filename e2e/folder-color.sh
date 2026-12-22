@@ -87,7 +87,7 @@ choose_global() {
 folder_menu() {
     ui longtap "$1" nameText >/dev/null || return 1
     ui tap selectionMoreButton >/dev/null || return 1
-    scroll_to "$TITLE" && ui tap "$TITLE" >/dev/null || return 1
+    more_entry "$TITLE" && ui tap "$TITLE" >/dev/null || return 1
     ui see "$DEFAULT"
 }
 row_color() { ui see "$1, Ordnerfarbe: $2|$1, Folder colour: $3" nameText; }
@@ -146,7 +146,7 @@ back; back # cancel picker, then clear the selection
 
 ui longtap a nameText >/dev/null
 ui tap selectionMoreButton >/dev/null
-check_or_abort "rename is reachable" scroll_to "Umbenennen|Rename"
+check_or_abort "rename is reachable" more_entry "Umbenennen|Rename"
 ui tap "Umbenennen|Rename" >/dev/null
 check_or_abort "Ordo rename dialog opened" ui see nameEdit
 # The existing rename dialog selects the complete folder name.

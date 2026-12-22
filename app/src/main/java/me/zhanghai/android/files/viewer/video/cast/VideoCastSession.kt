@@ -323,7 +323,7 @@ class VideoCastSession(
             }
             binding.castPlayPause.setOnClickListener {
                 val client = client ?: return@setOnClickListener
-                if (status?.playerState == "PLAYING" || status?.playerState == "BUFFERING") client.pause() else client.play()
+                if (showsPause(status?.playerState)) client.pause() else client.play()
             }
             binding.castRewind.setOnClickListener { seekBy(-jumpMs()) }
             binding.castForward.setOnClickListener { seekBy(jumpMs()) }
@@ -378,8 +378,7 @@ class VideoCastSession(
         if (!isCasting) return
         handler.removeCallbacks(ticker)
         val status = status
-        val playing = status?.playerState == "PLAYING" || status?.playerState == "BUFFERING" ||
-            status?.playerState == "LOADING"
+        val playing = showsPause(status?.playerState)
         binding.castDevice.text = context.getString(R.string.cast_chip, device?.name.orEmpty())
         binding.castTitle.text = title
         binding.castStatus.text = when {
@@ -551,5 +550,9 @@ class VideoCastSession(
         private const val SEEK_MAX = 1000f
         private const val TICK_MS = 500L
         private const val MAX_SUBTITLE_BYTES = 4L * 1024 * 1024
+
+        /** The centre button shows Pause, and does pause: it sent Play while the TV was still loading. */
+        internal fun showsPause(playerState: String?): Boolean =
+            playerState == "PLAYING" || playerState == "BUFFERING" || playerState == "LOADING"
     }
 }

@@ -11,8 +11,10 @@ import me.zhanghai.android.files.util.valueCompat
 
 object BookmarkDirectories {
     fun add(bookmarkDirectory: BookmarkDirectory) {
-        val bookmarkDirectories = Settings.BOOKMARK_DIRECTORIES.valueCompat.toMutableList()
-            .apply { add(bookmarkDirectory) }
+        val current = Settings.BOOKMARK_DIRECTORIES.valueCompat
+        // The same folder twice helps nobody, and every copy grows the preferences read at each app start.
+        if (current.any { it.path == bookmarkDirectory.path }) return
+        val bookmarkDirectories = current.toMutableList().apply { add(bookmarkDirectory) }
         Settings.BOOKMARK_DIRECTORIES.putValue(bookmarkDirectories)
     }
 

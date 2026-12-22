@@ -123,19 +123,19 @@ class TextEditorActivity : AppActivity() {
                         { Trash.rootOf(it) == null }, ::canonicalPath
                     )
                 }
-                target?.let { it to roots }
+                // Built here: a content: path asks the other app for the file name.
+                val path = try {
+                    target?.let { Paths.get(URI(it.uri)) }
+                } catch (_: Exception) {
+                    null
+                }
+                if (target == null || path == null) null else Triple(target, roots, path)
             }
             if (result == null) {
                 showRefusedDialog()
                 return@launch
             }
-            val (target, roots) = result
-            val path = try {
-                Paths.get(URI(target.uri))
-            } catch (_: Exception) {
-                showRefusedDialog()
-                return@launch
-            }
+            val (target, roots, path) = result
             validatedArgs = TextEditorFragment.Args(
                 path, if (target.canonicalPath != null) roots else null, !target.writable
             )

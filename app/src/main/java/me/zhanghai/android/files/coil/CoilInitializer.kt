@@ -29,8 +29,11 @@ fun initializeCoil() {
                 add(AppIconPackageNameFetcherFactory(application))
                 add(PathAttributesKeyer())
                 add(PathAttributesFetcher.Factory(application))
+                add(RecipeThumbnailInterceptor())
                 add(SongCoverKeyer())
                 add(SongCoverFetcher.Factory(application))
+                add(HeifAvifFallbackDecoder.Factory())
+                add(JxlFallbackDecoder.Factory())
                 add(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                         ImageDecoderDecoder.Factory()

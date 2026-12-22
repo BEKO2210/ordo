@@ -28,6 +28,8 @@ class EditWebDavServerViewModel : ViewModel() {
             _connectState.value = ActionState.Running(server)
             _connectState.value = try {
                 runInterruptible(Dispatchers.IO) {
+                    // A cached connection would pass the test without the entered credentials.
+                    Storages.disconnect(server)
                     WebDavServerAuthenticator.addTransientServer(server)
                     try {
                         val path = server.path

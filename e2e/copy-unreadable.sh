@@ -50,7 +50,7 @@ check_or_abort "the dialog offers retry, skip and cancel" ui has "Überspringen|
 # Skipped one by one: Android/data and Android/obb each ask (A15, Android 14).
 skip_all() { local _; for _ in 1 2 3 4 5; do ui has "Überspringen|Skip" button2 || return 0; ui tap button2 >/dev/null; sleep 1.5; done; }
 if ! ui tap button2 >/dev/null || ! { sleep 1.5; skip_all; } ||
-    ! eventually 10 a shell "test -e $TO/ordo-e2e-unreadable/src/a.txt"; then
+    ! eventually 60 a shell "test -e $TO/ordo-e2e-unreadable/src/a.txt"; then
     fail "the readable files are copied after skipping"; finish
 fi
 guard

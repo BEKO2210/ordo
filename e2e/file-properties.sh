@@ -1,5 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
+# farm: timeout=1500
 # --write: file properties dialog for a folder, text file, image, audio, video and APK — every tab, sizes, dates and
 # checksums against adb, permission dialogs opened and cancelled. Creates /storage/emulated/0/ordo-e2e-properties.
 . "$(dirname "$0")/lib.sh" "$@"
@@ -23,6 +24,7 @@ PNG=$(mktemp)
 tmp=$(mktemp -d)
 OLD_ROT=$(a shell settings get system user_rotation | tr -d '\r')
 OLD_AUTO=$(a shell settings get system accelerometer_rotation | tr -d '\r')
+rot_save # rotate_dialog turns to the other orientation of the one the run starts in
 trap 'a shell settings put system user_rotation "${OLD_ROT:-0}" >/dev/null 2>&1
     a shell settings put system accelerometer_rotation "${OLD_AUTO:-1}" >/dev/null 2>&1
     a shell "rm -rf $DIR"; rm -f "$PNG"; rm -rf "$tmp"' EXIT
@@ -32,11 +34,14 @@ command -v ffmpeg >/dev/null || { echo "SKIP: ffmpeg required on the host"; exit
 open_dir() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$DIR" -t inode/directory \
         -n "$PKG/$LIST" >/dev/null
-    ui wait prop-plain.txt 12 >/dev/null
+    # The subfolder sorts first; prop-plain.txt is below the fold of a landscape phone (A15).
+    ui wait "$SUB" 12 >/dev/null
 }
 
 row_menu() {
     local name=$1
+    # The list may stand at its end (the subfolder sorts first, above the fold of a landscape phone): back up first.
+    local i; for i in 1 2 3 4; do ui has "$name" nameText && break; scroll_in down nameText || break; done
     scroll_to "$name" 10 nameText || return 1
     read -r _ fy1 _ fy2 < <(ui bounds "$name" nameText | head -1)
     local mid=$(((fy1 + fy2) / 2)) best=999999 x y
@@ -55,14 +60,20 @@ open_properties() {
     ui has "$TAB_BASIC"
 }
 
+# shown_in_dialog CMD...: CMD holds, or holds once the tab's content is scrolled on; a landscape phone (A15) shows
+# only name and folder of the General tab, and only CRC32 and MD5 of the checksums, above the fold.
+shown_in_dialog() {
+    local i; for i in 1 2 3 4; do "$@" && return 0; scroll_in up >/dev/null 2>&1 || return 1; done; "$@"
+}
+
 props_tab() { ui tap "$1" >/dev/null; sleep 1.2; ui has "$1"; }
 
 props_ok() { ui tap "OK|OK" button1 >/dev/null 2>&1 || back 1; sleep 0.5; guard; }
 
 rotate_dialog() {
-    a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation 1; sleep 2
+    rotate_other
     ui has "$TAB_BASIC" || ui has message
-    a shell settings put system user_rotation "${OLD_ROT:-0}"; sleep 1
+    rotate_back
 }
 
 checksums_match() {
@@ -72,7 +83,7 @@ checksums_match() {
     sha=$(a shell "sha256sum '$path'" | awk '{print $1}')
     props_tab "$TAB_SUM" >/dev/null || return 1
     check "MD5 in properties matches adb for $(basename "$path")" eventually 120 eval "ui texts | grep -qi '$md5'"
-    check "SHA-256 in properties matches adb for $(basename "$path")" eventually 120 eval "ui texts | grep -qi '$sha'"
+    check "SHA-256 in properties matches adb for $(basename "$path")" eventually 120 shown_in_dialog eval "ui texts | grep -qi '$sha'"
 }
 
 perm_dialogs_cancel() {
@@ -102,7 +113,7 @@ check_file() {
     check "basic tab opens for $name" props_tab "$TAB_BASIC"
     ui texts | grep -q "$name" || fail "basic tab shows the name $name"
   if [ "$want_md5" = 1 ]; then
-      shows_number "$bytes" || fail "basic tab shows the size $bytes for $name"
+      shown_in_dialog shows_number "$bytes" || fail "basic tab shows the size $bytes for $name"
   fi
     rotate_dialog
     perm_dialogs_cancel "$path"

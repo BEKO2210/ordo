@@ -31,6 +31,15 @@ class BackupTest {
     }
 
     @Test
+    fun aliasesOfTheStorageRootMapToTheSameName() {
+        // The vault keeps "/sdcard/…" when a file was moved from there (Tab S9 Ultra, 21.12.2026).
+        assertEquals("Download/a.txt", backupEntryName("/sdcard/Download/a.txt", root))
+        assertEquals("Download/a.txt", backupEntryName("/storage/self/primary/Download/a.txt", root))
+        assertEquals("Download/a.txt", backupEntryName("/mnt/sdcard/Download/a.txt", root))
+        assertEquals("sdcardx/a.txt", backupEntryName("/sdcardx/a.txt", root))
+    }
+
+    @Test
     fun entryNameDoesNotStripSimilarPrefix() {
         assertEquals("storage/emulated/01/a", backupEntryName("/storage/emulated/01/a", root))
     }

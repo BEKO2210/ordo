@@ -39,7 +39,6 @@ import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.recyclerview.widget.LinearSnapHelper
 import java.net.URI
 import java8.nio.file.Path
 import java8.nio.file.Paths
@@ -62,6 +61,7 @@ import me.zhanghai.android.files.filelist.RenameFileDialogFragment
 import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.filelist.OpenFileActivity
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
+import me.zhanghai.android.files.gallery.GalleryActivity
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
 import me.zhanghai.android.files.legal.LegalActivity
@@ -151,7 +151,9 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         binding.recentList.apply {
             adapter = recentAdapter
             isNestedScrollingEnabled = false
-            LinearSnapHelper().attachToRecyclerView(this)
+            // No centring snap: it kept the first and last file half outside the row. The row scrolls freely under
+            // its padding, so the first file starts at the padding and the last ends there.
+            clipToPadding = false
         }
         tileAdapter = TileAdapter()
         binding.categoryList.apply {
@@ -240,6 +242,9 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             binding.recentList.isVisible = isVisible
             updateRecentEmpty()
             updateMenu()
+        }
+        Settings.HOME_HIDDEN_TILES.observe(viewLifecycleOwner) {
+            viewModel.state.value?.let { state -> tileAdapter.items = createTiles(state) }
         }
         Settings.HOME_SHOW_QUICK_ACCESS.observe(viewLifecycleOwner) {
             binding.quickAccessTitle.isVisible = it
@@ -509,8 +514,13 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     // manager rebuilds all item views, which would restart the storage bars and flicker.
     private fun applyHomeLayout() {
         val widthDp = homeWidthDp()
-        binding.categoryList.setColumns(homeCategoryColumns(widthDp))
+        val categoryColumns = homeCategoryColumns(widthDp, resources.configuration.fontScale)
+        if (tileAdapter.columns != categoryColumns) {
+            tileAdapter.columns = categoryColumns
+            binding.categoryList.layoutManager = tileAdapter.createLayoutManager(requireContext())
+        }
         val recentColumns = homeRecentColumns(widthDp)
+        recentAdapter.nameLines = homeRecentNameLines(widthDp)
         if (recentAdapter.columns != recentColumns) {
             recentAdapter.columns = recentColumns
             if (!recentAdapter.isRow) {
@@ -560,30 +570,41 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     private fun createTiles(state: HomeState): List<HomeTile> {
         val context = requireContext()
-        val compact = homeCategoryCompact(homeWidthDp())
         fun summary(count: Int, size: Long): String {
             val sizeText = size.asFileSize().formatHumanReadable(context)
-            return if (compact) sizeText else {
-                context.getQuantityString(R.plurals.home_category_summary, count, count, sizeText)
-            }
+            return context.getQuantityString(R.plurals.home_category_summary, count, count, sizeText)
         }
-        val categoryTiles = state.categories.map { summary ->
+        val hidden = Settings.HOME_HIDDEN_TILES.valueCompat
+        val categoryTiles = state.categories.filter { it.category.name !in hidden }.map { summary ->
             HomeTile(
                 summary.category.iconRes, summary.category.titleRes, summary.category.colorRes,
                 summary(summary.count.toInt(), summary.size)
-            ) { startActivity(FileListActivity.createCategoryIntent(summary.category)) }
+            ) {
+                if (summary.category == HomeCategory.IMAGES) {
+                    startActivity(Intent(context, GalleryActivity::class.java))
+                } else {
+                    startActivity(FileListActivity.createCategoryIntent(summary.category))
+                }
+            }
         }
-        return categoryTiles + listOf(
+        val screenshotTile = state.screenshotDirectory?.let { path ->
+            HomeTile(
+                R.drawable.screenshot_icon_white_24dp, R.string.home_screenshots, R.color.home_images,
+                summary(state.screenshotCount.toInt(), state.screenshotSize)
+            ) { startActivity(FileListActivity.createViewIntent(path)) }
+        }
+        return categoryTiles + listOfNotNull(
+            screenshotTile,
             HomeTile(
                 R.drawable.apps_icon_white_24dp, R.string.navigation_apps, R.color.home_apps,
                 state.appCount?.let {
                     context.getQuantityString(R.plurals.home_apps_summary, it, it)
                 }
-            ) { startActivity(Intent(context, AppsActivity::class.java)) },
+            ) { startActivity(Intent(context, AppsActivity::class.java)) }.takeIf { HomeTiles.APPS !in hidden },
             HomeTile(
                 R.drawable.delete_icon_white_24dp, R.string.navigation_trash, R.color.home_trash,
                 state.trashCount?.let { summary(it, state.trashSize) }
-            ) { startActivity(Intent(context, TrashActivity::class.java)) }
+            ) { startActivity(Intent(context, TrashActivity::class.java)) }.takeIf { HomeTiles.TRASH !in hidden }
         )
     }
 
@@ -613,6 +634,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     override fun onResume() {
         super.onResume()
         binding.permissionCard.isVisible = !hasStorageAccess()
+        if (!hasStorageAccess()) viewModel.clear()
         // Coming back to the home screen (from another screen or from outside the app) grows the storage bars in
         // again. They are emptied right here, before the first frame, and start together once the reload below
         // is done and the screen is visible. Starting them here would run the animation behind the old screen: a
@@ -627,6 +649,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         viewModel.hidden = false
         reloadedOnStart = false
+        me.zhanghai.android.files.crash.CrashReports.offer(this)
     }
 
     private fun hasStorageAccess(): Boolean =

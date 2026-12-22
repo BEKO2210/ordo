@@ -7,18 +7,47 @@ package me.zhanghai.android.files.apps
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
+import java.io.File
+import java.nio.file.Files
 
 class AppsViewModelTest {
     @Test
     fun backupFileName() {
-        assertEquals("Maps 1.2", AppsViewModel.backupFileName("Maps", "1.2"))
-        assertEquals("Maps", AppsViewModel.backupFileName("Maps", null))
-        assertEquals("a_b_c_d 1_2", AppsViewModel.backupFileName("a/b:c*d", "1/2"))
-        assertEquals("app", AppsViewModel.backupFileName(" ", ""))
-        assertEquals("app", AppsViewModel.backupFileName("..", null))
-        assertEquals("hidden", AppsViewModel.backupFileName(".hidden", null))
+        assertEquals("Maps 1.2 (com.maps)", AppsViewModel.backupFileName("Maps", "com.maps", "1.2"))
+        assertEquals("Maps (com.maps)", AppsViewModel.backupFileName("Maps", "com.maps", null))
+        assertEquals("a_b_c_d 1_2 (a.b)", AppsViewModel.backupFileName("a/b:c*d", "a.b", "1/2"))
+        assertEquals("(a.b)", AppsViewModel.backupFileName(" ", "a.b", ""))
+        assertEquals("(a.b)", AppsViewModel.backupFileName("..", "a.b", null))
+        assertEquals("hidden (a.b)", AppsViewModel.backupFileName(".hidden", "a.b", null))
+        // Two apps with the same label and version get two files.
+        assertNotEquals(
+            AppsViewModel.backupFileName("Notes", "com.one", "1.0"),
+            AppsViewModel.backupFileName("Notes", "com.two", "1.0")
+        )
+    }
+
+    @Test
+    fun failedSplitBackupLeavesNoPartialFolder() {
+        val dir = Files.createTempDirectory("apks").toFile()
+        try {
+            val base = File(dir, "base.apk").apply { writeText("base") }
+            val missing = File(dir, "split_config.de.apk")
+            val out = File(dir, "out")
+            try {
+                AppsViewModel.writeBackup(listOf(base, missing), out, "Notes 1.0 (com.one)")
+                fail("expected an exception")
+            } catch (e: Exception) {
+            }
+            assertFalse(File(out, "Notes 1.0 (com.one)").exists())
+            val saved = AppsViewModel.writeBackup(listOf(base, base.copyTo(File(dir, "split.apk"))), out, "N")
+            assertEquals(setOf("base.apk", "split.apk"), saved.list()!!.toSet())
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test

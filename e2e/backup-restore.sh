@@ -71,7 +71,8 @@ form_top
 form_to ordo-e2e-restore titleText; ui checked ordo-e2e-restore || form_tap ordo-e2e-restore titleText
 # On a short screen (W90) the protection card starts under the bottom bar: a tap on its visible sliver hit the
 # system's Home button. Each row is scrolled above the bar first (form_tap).
-form_tap sdRow
+# The target rows stand above the folders: back up first, or a landscape tablet never sees them (Tab S9 17.12.2026).
+form_top; form_tap sdRow
 form_tap encryptRow
 form_tap passwordEdit; a shell input text $PW
 form_tap passwordRepeatEdit; a shell input text $PW; hide_keyboard
@@ -94,14 +95,15 @@ restore() {   # restore PASSWORD
     scroll_to "$(basename "$zip")" 4 >/dev/null; pui tap "$(basename "$zip")" title >/dev/null
     wait_on backup.BackupActivity 6 || close_picker; guard
     sleep 1 # deliberate: the password field takes the focus; the text is typed blind
-    a shell input text "$1"; ui tap button1 >/dev/null; guard
+    # Enter, not the button: a floating keyboard covered "Check backup" (Tab S9 Ultra landscape, 15.12.2026).
+    a shell input text "$1"; a shell input keyevent KEYCODE_ENTER; guard
 }
 restore falsch123
 check "a wrong password is told apart" ui see "Passwort erneut eingeben|Enter password again" statusButton
 check "a wrong password writes nothing" a shell "test ! -e $DIR/a.txt"
 st; sleep 2 # deliberate: the password question comes back; the keys are typed blind
 a shell "input keyevent 123; for i in \$(seq 12); do input keyevent 67; done"
-a shell input text $PW; ui tap button1 >/dev/null
+a shell input text $PW; a shell input keyevent KEYCODE_ENTER
 check "the right password shows the preview" ui see "Bereit zum Wiederherstellen|Ready to restore" statusTitle; guard
 st
 check "the restore is done" ui see "Wiederherstellung fertig|Restore done" statusTitle; guard
@@ -109,8 +111,8 @@ check "the restored files are the backed up ones" test "$(sums)" = "$before"
 check "the changed file is never replaced" test "$(a shell "cat $DIR/b.txt" | tr -d '\r')" = geaendert-laenger
 check "its backed up version comes back beside it" \
     test "$(a shell "md5sum '$DIR/b (restored).txt'" | awk '{print $1}')" = "$b_sum"
-st
-open_backup >/dev/null; wait_on backup.BackupActivity 5; guard
+st   # after a restore "done" only resets the screen, it stays open
+on backup.BackupActivity || open_backup >/dev/null; wait_on backup.BackupActivity 5; guard
 restore $PW
 # Without this the next check passed even when the second restore never ran (W90, 20.11.2026).
 check "the second restore shows the preview" ui see "Bereit zum Wiederherstellen|Ready to restore" statusTitle

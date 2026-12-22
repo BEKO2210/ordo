@@ -8,38 +8,70 @@ name: Copy, move, rename, batch rename, trash + restore from the Trash screen in
 - inputText: "e2e-ziel"
 - tapOn: "OK"
 # Copy into e2e-ziel.
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-text.txt"
 - longPressOn:
     id: "nameText"
     text: "e2e-text.txt"
 - tapOn:
     id: "selectionCopyButton"
 - takeScreenshot: flow09-paste-bar
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-ziel"
 - tapOn:
     id: "nameText"
     text: "e2e-ziel"
 - tapOn:
     id: "action_paste"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-text.txt"
 - assertVisible:
     id: "nameText"
     text: "e2e-text.txt"
 - tapOn: "OrdoE2E"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-text.txt"
 - assertVisible:
     id: "nameText"
     text: "e2e-text.txt"
 # Move into e2e-ziel and back.
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-doc.pdf"
 - longPressOn:
     id: "nameText"
     text: "e2e-doc.pdf"
 - tapOn:
     id: "selectionMoveButton"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-ziel"
 - tapOn:
     id: "nameText"
     text: "e2e-ziel"
 - tapOn:
     id: "action_paste"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-doc.pdf"
 - assertVisible:
     id: "nameText"
     text: "e2e-doc.pdf"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-doc.pdf"
 - longPressOn:
     id: "nameText"
     text: "e2e-doc.pdf"
@@ -48,10 +80,18 @@ name: Copy, move, rename, batch rename, trash + restore from the Trash screen in
 - tapOn: "OrdoE2E"
 - tapOn:
     id: "action_paste"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-doc.pdf"
 - assertVisible:
     id: "nameText"
     text: "e2e-doc.pdf"
 # Rename and rename back.
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-image.png"
 - longPressOn:
     id: "nameText"
     text: "e2e-image.png"
@@ -64,9 +104,17 @@ name: Copy, move, rename, batch rename, trash + restore from the Trash screen in
 - eraseText: 40
 - inputText: "e2e-bild"
 - tapOn: "OK"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-bild.png"
 - assertVisible:
     id: "nameText"
     text: "e2e-bild.png"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-bild.png"
 - longPressOn:
     id: "nameText"
     text: "e2e-bild.png"
@@ -76,13 +124,25 @@ name: Copy, move, rename, batch rename, trash + restore from the Trash screen in
 - eraseText: 40
 - inputText: "e2e-image"
 - tapOn: "OK"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-image.png"
 - assertVisible:
     id: "nameText"
     text: "e2e-image.png"
 # Batch rename dialog opens for two files; cancelled.
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-audio.mp3"
 - longPressOn:
     id: "nameText"
     text: "e2e-audio.mp3"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-video.mp4"
 - tapOn:
     id: "nameText"
     text: "e2e-video.mp4"
@@ -94,12 +154,24 @@ name: Copy, move, rename, batch rename, trash + restore from the Trash screen in
 - takeScreenshot: flow09-batch-rename-dialog
 - assertVisible: "e2e-audio.mp3 → e2e-batch_01.mp3.*"
 - tapOn: "Umbenennen"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-batch_01.mp3"
 - assertVisible:
     id: "nameText"
     text: "e2e-batch_01.mp3"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-batch_02.mp4"
 - assertVisible:
     id: "nameText"
     text: "e2e-batch_02.mp4"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-batch_01.mp3"
 - longPressOn:
     id: "nameText"
     text: "e2e-batch_01.mp3"
@@ -109,6 +181,10 @@ name: Copy, move, rename, batch rename, trash + restore from the Trash screen in
 - eraseText: 40
 - inputText: "e2e-audio"
 - tapOn: "OK"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-batch_02.mp4"
 - longPressOn:
     id: "nameText"
     text: "e2e-batch_02.mp4"
@@ -118,16 +194,32 @@ name: Copy, move, rename, batch rename, trash + restore from the Trash screen in
 - eraseText: 40
 - inputText: "e2e-video"
 - tapOn: "OK"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-audio.mp3"
 - assertVisible:
     id: "nameText"
     text: "e2e-audio.mp3"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-video.mp4"
 - assertVisible:
     id: "nameText"
     text: "e2e-video.mp4"
 # Trash the copy, restore it from the Trash screen.
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-ziel"
 - tapOn:
     id: "nameText"
     text: "e2e-ziel"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-text.txt"
 - longPressOn:
     id: "nameText"
     text: "e2e-text.txt"
@@ -146,6 +238,10 @@ name: Copy, move, rename, batch rename, trash + restore from the Trash screen in
     index: 0
 - takeScreenshot: flow09-trash-menu
 - pressKey: Back
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-text.txt"
 - tapOn:
     id: "nameText"
     text: "e2e-text.txt"
@@ -159,13 +255,25 @@ name: Copy, move, rename, batch rename, trash + restore from the Trash screen in
       text: "e2e-text.txt"
     timeout: 60000
 - runFlow: sub/open-e2e.yaml
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-ziel"
 - tapOn:
     id: "nameText"
     text: "e2e-ziel"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-text.txt"
 - assertVisible:
     id: "nameText"
     text: "e2e-text.txt"
 - tapOn: "OrdoE2E"
+- runFlow:
+    file: sub/center-row.yaml
+    env:
+      ROW: "e2e-ziel"
 - longPressOn:
     id: "nameText"
     text: "e2e-ziel"

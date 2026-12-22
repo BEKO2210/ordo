@@ -9,7 +9,10 @@ COUNT=${COUNT:-3000}
 DIR=/sdcard/Music/ordo-e2e-stress
 # The same 3000 files of 1 KB random bytes as before, but packed on the host and unpacked in one go: writing them one
 # by one in a shell loop on the device took 129 s of the suite (Tab S9, 21.11.2026).
-tar=$(mktemp); trap 'rm -f "$tar"' EXIT
+# Also when a step failed: 3000 songs left in MediaStore slowed the next suites' music library (A15 farm 1.1.1).
+tar=$(mktemp)
+trap 'rm -f "$tar"; trash_drop Music/ordo-e2e-stress; a shell "rm -rf $DIR"
+    a shell "content call --uri content://media --method scan_volume --arg external_primary" >/dev/null 2>&1' EXIT
 python3 - "$tar" "$COUNT" <<'PY'
 import io, os, sys, tarfile
 with tarfile.open(sys.argv[1], "w") as out:
@@ -33,7 +36,14 @@ fi
 guard
 ui tap action_search >/dev/null; sleep 2 # deliberate: the search field takes the focus; the text is typed blind
 a shell input text zzordoe2e; ui wait zzordoe2e-1.mp3 10 >/dev/null; guard
-ui longtap "zzordoe2e-1.mp3" >/dev/null
+# While the search still fills the list the press can reach the row only as a tap and the player opens (A15
+# landscape, farm 1.1.1): then back to the list and press again.
+for _ in 1 2 3; do
+    ui longtap "zzordoe2e-1.mp3" >/dev/null
+    ui see selectionMoreButton && break
+    on viewer.audio.AudioPlayerActivity && { media_key PAUSE 2; back 2; }
+    ui wait zzordoe2e-1.mp3 10 >/dev/null
+done
 ui tap selectionMoreButton >/dev/null; ui tap "Alles auswählen|Select all" >/dev/null; sleep 3
 selected=$(ui texts | grep -m1 -E 'ausgewählt|selected' | cut -d'|' -f1 | tr -dc 0-9)
 check "all $COUNT files are selected (got ${selected:-0})" test "${selected:-0}" = "$COUNT"

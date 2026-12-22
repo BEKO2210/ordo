@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.viewer.pdf
 
+import android.content.ContentResolver
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
@@ -31,7 +33,8 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
-import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.filelist.FileListOrigin
+import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
 import me.zhanghai.android.files.viewer.image.isVaultContentUri
@@ -53,10 +56,16 @@ class PdfViewerActivity : AppActivity() {
     /** True after the window was focused. A background recreate never sets this, so its onStop keeps [vaultStoppedAt]. */
     private var vaultInFront = false
 
+    /** Stamped by Ordo's own screens ([FileListOrigin]); kept in the saved state, which no other app writes. */
+    private var isOwnStart = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         vaultStoppedAt = savedInstanceState?.getLong(STATE_VAULT_STOPPED_AT) ?: 0L
+        isOwnStart = savedInstanceState?.getBoolean(STATE_OWN_START)
+            ?: FileListOrigin.consume(intent.getStringExtra(FileListOrigin.EXTRA))
+        intent.removeExtra(FileListOrigin.EXTRA)
 
         // Same as VaultActivity: screenshots stay empty outside debug builds. Set before the open,
         // so a vault PDF that fails to render is still covered.
@@ -96,7 +105,8 @@ class PdfViewerActivity : AppActivity() {
         lifecycleScope.launch {
             var opened: OpenedPdf? = null
             try {
-                val uri = intent.data ?: throw IllegalArgumentException("Missing PDF URI")
+                val uri = intent.data?.takeIf { isOwnStart || isAllowedExternalUri(it) }
+                    ?: throw IllegalArgumentException("Missing or refused PDF URI")
                 val result = withContext(Dispatchers.IO) { openPdf(uri).also { opened = it } }
                 binding.toolbar.title = result.title
                 fileDescriptor = result.fileDescriptor
@@ -193,7 +203,25 @@ class PdfViewerActivity : AppActivity() {
         super.onSaveInstanceState(outState)
 
         outState.putLong(STATE_VAULT_STOPPED_AT, vaultStoppedAt)
+        outState.putBoolean(STATE_OWN_START, isOwnStart)
     }
+
+    // The same rule as AudioPlayerActivity: a caller never gets to point Ordo at a file through Ordo's own access.
+    private fun isAllowedExternalUri(uri: Uri): Boolean {
+        val authority = uri.authority
+        return uri.scheme == ContentResolver.SCHEME_CONTENT
+            && !authority.isNullOrEmpty()
+            // "userId@authority" would slip past the own-authority check.
+            && '@' !in authority
+            && !isOwnAuthority(authority)
+            && intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0
+    }
+
+    private fun isOwnAuthority(authority: String): Boolean =
+        authority.startsWith(BuildConfig.APPLICATION_ID)
+            || authority.startsWith(packageName)
+            || authority == getString(R.string.file_provider_authority)
+            || authority == getString(R.string.app_provider_authority)
 
     private fun markVaultInFront() {
         if (isFinishing) return
@@ -208,16 +236,10 @@ class PdfViewerActivity : AppActivity() {
         fileDescriptor?.close()
     }
 
-    private fun vaultUris(): List<String?> = buildList {
-        add(intent.dataString)
-        runCatching { intent.extraPath?.toString() }.getOrNull()?.let { add(it) }
-    }
+    // Strings only: building the path of a content: URI queries its app on the main thread (onCreate, onStart, onStop).
+    private fun vaultUris(): List<String?> = intent.extraPathUriStrings
 
-    private fun isVaultDocument(): Boolean {
-        if (isVaultContentUri(intent.dataString, packageName)) return true
-        val path = runCatching { intent.extraPath?.toString() }.getOrNull()
-        return isVaultContentUri(path, packageName)
-    }
+    private fun isVaultDocument(): Boolean = intent.extraPathUriStrings.any { isVaultContentUri(it, packageName) }
 
     private data class OpenedPdf(
         val title: String, val fileDescriptor: ParcelFileDescriptor, val renderer: PdfRenderer
@@ -246,10 +268,9 @@ class PdfViewerActivity : AppActivity() {
             val view = holder.view
             view.setImageDrawable(null)
             view.tag = position
-            // Rendered at twice the screen width so zoomed text stays sharp.
-            val width = resources.displayMetrics.widthPixels * 2
+            val metrics = resources.displayMetrics
             lifecycleScope.launch {
-                val bitmap = withContext(Dispatchers.IO) { render(position, width) }
+                val bitmap = withContext(Dispatchers.IO) { render(position, metrics.widthPixels, metrics.heightPixels) }
                 if (view.tag == position) {
                     view.setImageBitmap(bitmap)
                 }
@@ -257,11 +278,13 @@ class PdfViewerActivity : AppActivity() {
         }
 
         // PdfRenderer allows one open page at a time, so rendering is serialized.
-        private fun render(index: Int, width: Int): Bitmap =
+        private fun render(index: Int, screenWidth: Int, screenHeight: Int): Bitmap =
             synchronized(renderer) {
                 renderer.openPage(index).use { page ->
-                    val height = (width.toLong() * page.height / page.width).toInt()
-                    Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+                    // Twice the width the fitted page is shown at, so zoomed text stays sharp.
+                    val width = 2 * pdfFitWidth(page.width, page.height, screenWidth, screenHeight)
+                    val (bitmapWidth, bitmapHeight) = pdfRenderSize(page.width, page.height, width)
+                    Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888).also {
                         it.eraseColor(Color.WHITE)
                         page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                     }
@@ -271,3 +294,30 @@ class PdfViewerActivity : AppActivity() {
         inner class ViewHolder(val view: PhotoView) : RecyclerView.ViewHolder(view)
     }
 }
+
+/**
+ * The bitmap size for one page at [targetWidth]. A very tall page (a plan, a poster) would need hundreds of
+ * megabytes at that width and end in an OutOfMemoryError, so the size is capped at [maxPixels].
+ */
+internal fun pdfRenderSize(
+    pageWidth: Int, pageHeight: Int, targetWidth: Int, maxPixels: Long = 16_000_000L
+): Pair<Int, Int> {
+    var width = targetWidth.toLong().coerceAtLeast(1)
+    var height = (width * pageHeight / pageWidth.coerceAtLeast(1)).coerceAtLeast(1)
+    if (width * height > maxPixels) {
+        val scale = Math.sqrt(maxPixels.toDouble() / (width * height))
+        width = (width * scale).toLong().coerceAtLeast(1)
+        height = (height * scale).toLong().coerceAtLeast(1)
+    }
+    return width.toInt() to height.toInt()
+}
+
+/**
+ * The width a page fills when it fits the screen. In landscape an upright page fits the height, a third of the
+ * width: twice the screen width made a 16 MP (64 MB) bitmap per page on the A15 where 3 MP show the same.
+ */
+internal fun pdfFitWidth(pageWidth: Int, pageHeight: Int, screenWidth: Int, screenHeight: Int): Int =
+    minOf(screenWidth.toLong(), screenHeight.toLong() * pageWidth / pageHeight.coerceAtLeast(1))
+        .toInt().coerceAtLeast(1)
+
+private const val STATE_OWN_START = "own_start"

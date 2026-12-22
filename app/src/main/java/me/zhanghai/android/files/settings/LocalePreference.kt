@@ -55,7 +55,7 @@ class LocalePreference : ListPreference {
             }
         } else {
             setDefaultValue(VALUE_SYSTEM_DEFAULT)
-            val supportedLocales = LocaleConfigCompat(context).supportedLocales!!.toList()
+            val supportedLocales = (LocaleConfigCompat(context).supportedLocales?.toList() ?: emptyList())
                 .sortedBy { it.toLanguageTag() }
             entries = supportedLocales.mapTo(mutableListOf(systemDefaultEntry)) {
                 it.sentenceCasedLocalizedDisplayName

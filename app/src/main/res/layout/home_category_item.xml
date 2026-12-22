@@ -18,8 +18,7 @@
     android:foreground="?selectableItemBackground"
     android:stateListAnimator="@animator/home_press_scale">
 
-    <!-- Compact tile: pictogram top right, name and count bottom left. Stacked, not overlaid: on narrow
-         tiles (nine in a row) the label would otherwise run under the pictogram; the tile grows instead. -->
+    <!-- Pictogram top right, name and count plus size bottom left, matching the phone tile at every width. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -61,7 +60,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:hyphenationFrequency="none"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textAppearance="?textAppearanceCaption"
                 android:textColor="?android:textColorSecondary" />
         </LinearLayout>

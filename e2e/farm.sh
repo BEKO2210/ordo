@@ -91,6 +91,15 @@ if [ "${1:-}" = "--one" ]; then
             sleep 0.3
         done
     done
+    # A phone's launcher stays upright: with it in front the display is still portrait, and a suite that reads the size
+    # at its start got portrait sizes on a landscape run (A15, 16.12.2026). Ordo in front turns the display.
+    if [ "$o" = landscape ]; then
+        a shell monkey -p "${PKG:-com.beko2210.ordo}" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+        for i in $(seq 1 20); do
+            read -r w h < <(a shell dumpsys window displays | grep -o 'cur=[0-9]*x[0-9]*' | head -1 | sed 's/cur=//; s/x/ /')
+            [ "${w:-0}" -gt "${h:-0}" ] && break; sleep 0.3
+        done
+    fi
     limit=$(meta "$suite" timeout); limit=${limit:-900}; case " $caps " in *" slow "*) limit=$((limit * 2)) ;; esac
     attempt=1; [ -n "$failed_on" ] && attempt=2
     log="$run/logs/$suite-$o-$dev-$attempt.log"; say "$suite ($o)$([ $attempt = 2 ] && echo ", retry after a failure on $failed_on")"

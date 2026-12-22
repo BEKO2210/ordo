@@ -450,7 +450,8 @@ class VideoSubtitles(
         }
         val uri = path.toUri().toString()
         if (files.none { it.uri == uri }) {
-            files = files + FileSubtitle(uri, name, SubtitleFiles.sidecars(name, listOf(name)).firstOrNull()?.language, false)
+            val language = SubtitleFiles.pickedLanguage(currentPath()?.fileName?.toString(), name)
+            files = files + FileSubtitle(uri, name, language, false)
         }
         choose(SubtitleChoice.File(uri))
     }

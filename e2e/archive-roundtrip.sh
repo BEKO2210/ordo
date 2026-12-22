@@ -20,6 +20,7 @@ PW=ordo-e2e-secret
 tmp=$(mktemp -d)
 rot_acc=$(a shell settings get system accelerometer_rotation | tr -d '\r')
 rot_user=$(a shell settings get system user_rotation | tr -d '\r')
+rot_save # rotate_other/rotate_back turn from the orientation the run starts in (a landscape phone included)
 cleanup() {
     a shell settings put system user_rotation "${rot_user:-0}" >/dev/null 2>&1
     a shell settings put system accelerometer_rotation "${rot_acc:-1}" >/dev/null 2>&1
@@ -36,7 +37,6 @@ stray() { listing | grep -vxE 'ordo-a\.txt|ordo-b\.bin|ordo-sub|ordodup\.zip|ord
 listing() { a shell "ls -A $SRC" | tr -d '\r' | sort; }
 # Back, never Escape: the Samsung keyboard does not consume Escape, so it cancelled the dialog (ime_off in lib.sh).
 hide_ime() { ime_off; }
-clear_field() { a shell input keyevent 123 $(printf '67 %.0s' $(seq 40)); }
 open_dir() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
@@ -54,19 +54,22 @@ above_bar() {
     [ -n "$y" ] && [ "$y" -lt "${top:-99999}" ]
 }
 tap_row() { above_bar "$1" || { scroll_in up >/dev/null; sleep 0.5; above_bar "$1"; } && ui tap "$1" nameText >/dev/null; }
+# Without the selection a tap opens the row: ordo-b.bin went to "Open with" when the long tap missed (A15, 15.12.2026).
 select_sources() {
-    ui longtap ordo-a.txt nameText >/dev/null; sleep 0.8
-    tap_row ordo-b.bin && tap_row ordo-sub && ui see selectionMoreButton
+    find_row ordo-a.txt && ui longtap ordo-a.txt nameText >/dev/null && ui see selectionMoreButton || return 1
+    sleep 0.8
+    find_row ordo-b.bin && tap_row ordo-b.bin && find_row ordo-sub && tap_row ordo-sub && ui see selectionMoreButton
 }
 open_dialog() {
     ui tap selectionMoreButton >/dev/null; sleep 1.2
-    scroll_to "Komprimieren|Compress" 3 >/dev/null
+    more_entry "Komprimieren|Compress" >/dev/null
     ui tap "Komprimieren|Compress" >/dev/null
-    ui see nameEdit
+    # The name field opens with the keyboard; on a landscape phone it is full screen and takes the tap on a type radio.
+    ui see nameEdit && hide_ime
 }
 # The name field is prefilled with the parent folder's name: always cleared first. "%s" is a space ("input text" refuses
-# a text of only blanks).
-type_name() { ui tap nameEdit >/dev/null; clear_field; [ -z "$1" ] || a shell input text "$1"; }
+# a text of only blanks). lib.sh's type_name reads the field back.
+enter_name() { ui tap nameEdit >/dev/null; clear_field; [ -z "$1" ] || type_name "$1"; }
 # fresh_dialog: the open dialog closed with Cancel and a new one opened, so each refusal starts from a clean dialog.
 fresh_dialog() {
     hide_ime; ui tap button2 >/dev/null; eventually 6 dialog_gone || return 1
@@ -79,8 +82,8 @@ dialog_gone() { ! ui has nameEdit; }
 make_archive() {
     open_dir "$SRC" && select_sources && open_dialog || return 1
     ui tap "$1" >/dev/null
-    if [ -n "${3:-}" ]; then ui tap passwordEdit >/dev/null; a shell input text "$3"; fi
-    type_name "$2"
+    if [ -n "${3:-}" ]; then ui tap passwordEdit >/dev/null; a shell input text "$3"; hide_ime; fi
+    enter_name "$2"
     hide_ime; ui tap button1 >/dev/null
     eventually 10 dialog_gone || return 1
     ! stray | grep -q .
@@ -91,9 +94,9 @@ extract_into() {
     open_dir "$SRC" "$1" || return 1
     ui longtap "$1" >/dev/null; sleep 0.8
     ui tap selectionMoreButton >/dev/null; sleep 1.2
-    scroll_to "Extrahieren|Extract" 3 >/dev/null
+    more_entry "Extrahieren|Extract" >/dev/null
     ui tap "Extrahieren|Extract" >/dev/null; sleep 1
-    tap_row "$2"; sleep 1.2
+    find_row "$2" && tap_row "$2"; sleep 1.2
     ui see "Hier entpacken|Extract here" && ui tap "Hier entpacken|Extract here" >/dev/null
 }
 # Every source found once under OUT, byte for byte.
@@ -188,25 +191,25 @@ check_or_abort "the three sources are selected and the archive dialog opens" eva
 guard
 ui tap zipRadio >/dev/null
 before=$(listing)
-type_name ""; hide_ime; ui tap button1 >/dev/null
+enter_name ""; hide_ime; ui tap button1 >/dev/null
 check "an empty name is refused: the dialog stays and says so" eval 'ui see "Dateiname darf nicht leer sein|File name cannot be empty" && ui has nameEdit'
 check "an empty name makes no hidden .zip (CreateArchiveDialogFragment adds the extension before the empty check)" \
     eval '[ "$(listing)" = "$before" ]'
 check_or_abort "a fresh dialog opens (spaces)" fresh_dialog
-type_name "%s%s%s"; hide_ime; ui tap button1 >/dev/null
+enter_name "%s%s%s"; hide_ime; ui tap button1 >/dev/null
 check "spaces only are refused the same way" eval 'ui see "Dateiname darf nicht leer sein|File name cannot be empty" && ui has nameEdit'
 check "spaces only make no file" eval '[ "$(listing)" = "$before" ]'
 check_or_abort "a fresh dialog opens (slash)" fresh_dialog
-type_name "a/b"; hide_ime; ui tap button1 >/dev/null
+enter_name "a/b"; hide_ime; ui tap button1 >/dev/null
 check "a name with a slash is refused" eval 'ui see "Ungültiger Dateiname|Invalid file name" && ui has nameEdit'
 check "a name with a slash makes no file or folder" eval '[ "$(listing)" = "$before" ]'
 check_or_abort "a fresh dialog opens (existing name)" fresh_dialog
-check_or_abort "the existing name is typed as it is" type_name "ordodup"; hide_ime; ui tap button1 >/dev/null
+check_or_abort "the existing name is typed as it is" enter_name "ordodup"; hide_ime; ui tap button1 >/dev/null
 ui has autofill_save_no && ui tap autofill_save_no >/dev/null # a Samsung Pass save prompt, when it came
 check "a name that exists is refused" eval 'ui see "Eine Datei mit diesem Namen existiert bereits|A file with this name already exists" && ui has nameEdit'
 check "the existing ordodup.zip is untouched" eval '[ "$(dmd5 $SRC/ordodup.zip)" = "$mdup" ]'
 check_or_abort "a fresh dialog opens (cancel)" fresh_dialog
-type_name "ordo-never"; hide_ime
+enter_name "ordo-never"; hide_ime
 ui tap button2 >/dev/null
 check "Cancel closes the dialog" eventually 6 dialog_gone
 check "Cancel makes no archive" eval '[ "$(listing)" = "$before" ]'
@@ -214,7 +217,7 @@ guard
 # The selection survives a cancel; the second dialog is closed with Back (the keyboard takes the first one).
 ui has selectionMoreButton >/dev/null || select_sources >/dev/null
 check_or_abort "the dialog opens again" open_dialog
-type_name "ordo-never"
+enter_name "ordo-never"
 for i in 1 2 3; do dialog_gone && break; back 1; done
 check "Back (keyboard first, then the dialog) closes it" eventually 6 dialog_gone
 check "Back makes no archive" eval '[ "$(listing)" = "$before" ]'
@@ -235,7 +238,8 @@ check "a subfolder inside the ZIP opens" ui see ordo-c.txt
 back 1.5
 check "Back leaves the subfolder" ui see ordo-sub
 back 1.5; back 1.5
-check "Back leaves the ZIP for the folder it lies in" eval 'ui see ordo-pack.zip && ui has ordodup.zip'
+# The folder runs past a phone's screen: the rows are scrolled to (A15, 15.12.2026).
+check "Back leaves the ZIP for the folder it lies in" eval 'ui see "out-zip|out-txz|out-sevenz|out-pw|out-pw2" nameText && find_row ordo-pack.zip && find_row ordodup.zip'
 guard
 extract_into ordo-pack.zip out-zip
 check "Extract here puts every file out with its MD5" eventually 30 out_equal "$SRC/out-zip"
@@ -248,11 +252,11 @@ open_dir "$SRC" >/dev/null; select_sources >/dev/null
 check_or_abort "the dialog opens for .tar.xz" open_dialog
 ui tap tarXzRadio >/dev/null
 check ".tar.xz has no password field" eval '! ui has passwordEdit'
-type_name "ordo-pack"; hide_ime
-a shell settings put system user_rotation 1; sleep 2
+enter_name "ordo-pack"; hide_ime
+rotate_other
 check "rotating keeps the dialog open" ui see nameEdit
 check "rotating keeps the typed name" ui has ordo-pack nameEdit
-a shell settings put system user_rotation 0; sleep 2
+rotate_back
 check "rotating back keeps the dialog" ui see nameEdit
 hide_ime; ui tap button1 >/dev/null
 check "the .tar.xz is made (the type survived the rotation)" eventually 20 a shell "test -s $SRC/ordo-pack.tar.xz"
@@ -296,9 +300,9 @@ check "an empty password is refused and the dialog stays" eval 'ui see "Passwort
 ui tap passwordEdit >/dev/null; a shell input text "wrong-pw-ordo"; hide_ime
 ui tap button1 >/dev/null
 check "a wrong password asks again" eventually 20 eval 'on fileaction.ArchivePasswordDialogActivity && ui has passwordEdit'
-a shell settings put system user_rotation 1; sleep 2
+rotate_other
 check "rotating keeps the password dialog" eval 'on fileaction.ArchivePasswordDialogActivity && ui has passwordEdit'
-a shell settings put system user_rotation 0; sleep 2
+rotate_back
 ui tap button2 >/dev/null
 check "Cancel ends the dialog" eventually 15 eval '! on fileaction.ArchivePasswordDialogActivity'
 sleep 2; close_job_error; guard

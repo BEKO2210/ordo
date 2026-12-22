@@ -36,16 +36,11 @@ class SaveAsActivity : AppActivity() {
 
         val intent = intent
         val mimeType = intent.type?.asMimeTypeOrNull() ?: MimeType.ANY
-        val path = intent.saveAsPath
-        if (path == null) {
-            showToast(R.string.save_as_error)
-            finish()
-            return
-        }
         // The picker's result reaches the recreated activity (rotation); a second picker must not open.
         if (savedInstanceState != null) return
         lifecycleScope.launch {
-            if (sourceRejected()) {
+            val path = sourcePath()
+            if (path == null || sourceRejected(path)) {
                 showToast(R.string.save_as_error)
                 finish()
                 return@launch
@@ -59,9 +54,11 @@ class SaveAsActivity : AppActivity() {
         }
     }
 
+    // Always a content: path here, which asks the other app for the file name: never on the main thread.
+    private suspend fun sourcePath(): Path? = withContext(Dispatchers.IO) { intent.saveAsPath }
+
     // This activity is only ever started by other apps, so its source is never trusted as Ordo's own.
-    private suspend fun sourceRejected(): Boolean {
-        val path = intent.saveAsPath ?: return true
+    private suspend fun sourceRejected(path: Path): Boolean {
         val uris = listOfNotNull(
             intent.dataString, intent.getParcelableExtraSafe<Uri>(Intent.EXTRA_STREAM)?.toString()
         )
@@ -74,7 +71,9 @@ class SaveAsActivity : AppActivity() {
             return true
         }
         return withContext(Dispatchers.IO) {
-            runCatching { uris.any { appPrivateUriRejected(it) } || isAppPrivatePath(path) }.getOrDefault(true)
+            runCatching {
+                uris.any { appPrivateUriRejected(it, allowOwnShare = true) } || isAppPrivatePath(path)
+            }.getOrDefault(true)
         }
     }
 
@@ -85,10 +84,11 @@ class SaveAsActivity : AppActivity() {
         }
         // The picker was open for as long as the user took: look at the source again right before the copy.
         lifecycleScope.launch {
-            if (sourceRejected()) {
+            val source = sourcePath()
+            if (source == null || sourceRejected(source)) {
                 showToast(R.string.save_as_error)
             } else {
-                FileJobService.save(intent.saveAsPath!!, result, this@SaveAsActivity)
+                FileJobService.save(source, result, this@SaveAsActivity)
             }
             finish()
         }
