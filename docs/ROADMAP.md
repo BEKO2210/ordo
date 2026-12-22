@@ -240,7 +240,7 @@ Issues:
 
 ## Änderungen seit v1\.2\.0
 
-- Keine zusammengeführten Pull Requests.
+- [\#475 fix\(ai\): last N months keeps today's day](https://github.com/BEKO2210/ordo/pull/475)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
