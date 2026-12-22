@@ -71,7 +71,7 @@ object CommandCheck {
         val words = intentWords(text, model, withoutFolders = true)
         // The plan schema has no field for duplicates, so the model answers with the whole folder; the app narrows it.
         val plan = model.copy(duplicates = duplicatesSaid(text, model))
-        if (plan.action == "delete" && !saidDelete(words)) {
+        if (plan.action == "delete" && !saidDelete(words, plan.hasExclusion)) {
             return Outcome.Refused(Reason.UNSURE_DELETE)
         }
         // The camera folder only counts as chosen when the user names it as the folder, not in a file name
@@ -269,6 +269,7 @@ object CommandCheck {
         "no one", "except", "without",
         "auf keinen fall", "bloß nicht", "bloss nicht", "bitte nicht"
     )
+    private val EXCEPT = setOf("außer", "ausser", "except")
     private val ADDITIVE = setOf("nur", "only", "just")
     private val ADDITIVE_CONT = setOf("auch", "also")
     private val CLAUSE_BREAK = Regex("[.!?;,\\u2013\\u2014\\u2015\\u2026]+")
@@ -278,11 +279,13 @@ object CommandCheck {
     /**
      * A delete word counts only if the sentence has no negation. Parsing restrictions
      * ("nicht die Originale") is too fine: any negation asks back. "nicht nur"/"not just"
-     * is not a negation only when an additive continuation follows ("auch"/"also").
+     * is not a negation only when an additive continuation follows ("auch"/"also"). Neither is a single "außer" or
+     * "except" once [hasExclusion]: the net has read it, and its files are not among those in the preview.
      */
-    private fun saidDelete(words: String): Boolean {
+    private fun saidDelete(words: String, hasExclusion: Boolean): Boolean {
         val folded = foldMarks(words)
-        val tokens = tokensOf(folded)
+        val all = tokensOf(folded)
+        val tokens = if (hasExclusion && all.count { it in EXCEPT } == 1) all - EXCEPT else all
         return !hasNegation(folded, tokens) && hasStem(folded, tokens, DELETE_WORDS)
     }
 

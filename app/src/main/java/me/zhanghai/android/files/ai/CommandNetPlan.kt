@@ -53,13 +53,13 @@ internal object CommandNetPlan {
     fun guarded(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.guarded(text, raw, known, now) { count(plan(it)) }))
+        return careful(text, outcome(CommandNetDecide.guarded(text, raw, known, now) { count(plan(it)) }), count)
     }
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.tuned(text, raw, known, now)))
+        return careful(text, outcome(CommandNetDecide.tuned(text, raw, known, now)), null)
     }
 
     /**
@@ -80,16 +80,21 @@ internal object CommandNetPlan {
      * What the frozen net gets wrong when files would move or go: a word it left out because it found nothing with it, and
      * an exception it did not take in ("behalte", "keep", "den Lebenslauf nicht"), whose word it even reads as the filter.
      */
-    private fun careful(text: String, outcome: NetOutcome): NetOutcome {
+    private fun careful(text: String, outcome: NetOutcome, count: ((CommandPlan) -> Int)?): NetOutcome {
         val plan = (outcome as? NetOutcome.Plan)?.plan ?: return outcome
         if (plan.action !in setOf("move", "delete", "organize")) return outcome
-        val hasExclusion = plan.excludeKinds.isNotEmpty() || plan.excludeExtensions.isNotEmpty() || plan.excludeTerms.isNotEmpty()
         val lower = text.lowercase()
         return when {
-            KEEP.containsMatchIn(lower) || !hasExclusion && NOT.containsMatchIn(lower) -> NetOutcome.Ask("exception", emptyList())
+            KEEP.containsMatchIn(lower) || !plan.hasExclusion && NOT.containsMatchIn(lower) -> NetOutcome.Ask("exception", emptyList())
             outcome.dropped.isNotEmpty() ->
                 NetOutcome.Ask("no_reading", listOf(outcome.dropped.joinToString(" ") { typed(text, it) }))
-            else -> outcome
+            else -> {
+                // "außer Lebenslauf", but the file is called CV.pdf: then it would go with the others.
+                val unknown = plan.excludeTerms.firstOrNull { term ->
+                    count != null && count(plan.copy(excludeTerms = plan.excludeTerms - term)) <= count(plan)
+                }
+                if (unknown != null) NetOutcome.Ask("no_reading", listOf(typed(text, unknown))) else outcome
+            }
         }
     }
 

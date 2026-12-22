@@ -47,6 +47,9 @@ data class CommandPlan(
     /** Net designs only: words that must all be in the name or, for plain text files, in the text. */
     val textTerms: List<String> = emptyList()
 ) {
+    val hasExclusion: Boolean
+        get() = excludeKinds.isNotEmpty() || excludeExtensions.isNotEmpty() || excludeTerms.isNotEmpty()
+
     // The model only copies numbers and units, the app does the arithmetic.
     // Capped at 100 years, so a silly number can never wrap around into "every file".
     val olderThanDays: Int
