@@ -1,3 +1,5 @@
+<sub>Deutsch · [English](en/BILDER-BEARBEITUNG.md) · [简体中文](zh-CN/BILDER-BEARBEITUNG.md) · [繁體中文](zh-TW/BILDER-BEARBEITUNG.md)</sub>
+
 # Bildbearbeitung
 
 Stand: 13.12.2026. Dieses Dokument beschreibt den nicht-destruktiven Kern und seine Oberfläche.

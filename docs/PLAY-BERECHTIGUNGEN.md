@@ -1,3 +1,5 @@
+<sub>Deutsch · [English](en/PLAY-BERECHTIGUNGEN.md)</sub>
+
 # Play-Berechtigungen für Ordo
 
 > Entwurf von Grok 4.7 (über Cursor), 15.11.2026. Stichprobe gegen die Quelle geprüft: „All files access“
@@ -36,6 +38,7 @@ Zeichenlimits der Formularfelder: **nicht geprüft**.
 | `WAKE_LOCK` | — |
 | `WRITE_EXTERNAL_STORAGE` | `android:maxSdkVersion="32"` |
 | `com.android.launcher.permission.INSTALL_SHORTCUT` | — |
+| `com.termux.permission.RUN_COMMAND` | Gefährliche, von Termux definierte Berechtigung; wird erst beim Öffnen eines Ordners in Termux abgefragt |
 
 Nicht im App-Manifest: Standort (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`), Fotos/Videos (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`), `READ_EXTERNAL_STORAGE` (nur der Debug-Build, siehe Bibliotheken), USB-Berechtigung, Bluetooth, Kamera, Mikrofon, SMS, Kontakte, `USE_FULL_SCREEN_INTENT`, `SCHEDULE_EXACT_ALARM`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Eine Local-Network-Berechtigung ist ebenfalls nicht deklariert. In `app/build.gradle` steht der Kommentar, `ACCESS_LOCAL_NETWORK` werde noch nicht unterstützt, und `targetSdk` bleibt 36.
 
@@ -166,7 +169,7 @@ Ordo is a file manager. Its core function is to list, open, copy, move, rename, 
 - `home/HomeRepository.kt`: Zähler der Nicht-System-Apps auf der Startseite
 - `fileproperties/permission/PrincipalListLiveData.kt`: Zuordnung von UID zu App-Namen in den Dateirechten
 
-`terminal/Terminal.kt` sucht per `queryIntentActivities` eine Activity, deren Name auf `.TermHere` endet, und fällt sonst auf `jackpal.androidterm` zurück. Das ist eine gezielte Suche, keine Anzeige aller Apps. `coil/AppIconPackageNameFetcherFactory.kt` lädt Icons über `getApplicationInfo` mit `MATCH_UNINSTALLED_PACKAGES`.
+`terminal/Terminal.kt` prüft das feste Paket `com.termux` und sucht per `queryIntentActivities` eine Activity, deren Name auf `.TermHere` endet. Ohne Treffer fällt es für die bisherige Fehlermeldung auf `jackpal.androidterm` zurück. Das sind gezielte Suchen; `<queries>` nennt `com.termux`, während `QUERY_ALL_PACKAGES` für den App-Manager bestehen bleibt. `coil/AppIconPackageNameFetcherFactory.kt` lädt Icons über `getApplicationInfo` mit `MATCH_UNINSTALLED_PACKAGES`.
 
 **(c)** Paste-Text:
 
@@ -309,6 +312,8 @@ Das Formular verlangt ein Video pro Typ. Die Aufnahme macht Belkis. Inhalt laut 
 **`INSTALL_SHORTCUT`.** `filelist/FileListFragment.kt` ruft `ShortcutManagerCompat.requestPinShortcut` auf. Die alte Launcher-Berechtigung bleibt im Manifest. Keine Play-Deklaration auf den gelesenen Seiten. Wenn sie als ungenutzt gilt, kann sie aus dem Manifest. Ob `requestPinShortcut` ab API 26 ohne sie auskommt, ist **nicht geprüft**.
 
 **`FOREGROUND_SERVICE`.** Gehört zu Abschnitt 7. Auf der Android-Seite ist sie die allgemeine Vordergrunddienst-Berechtigung neben der typbezogenen.
+
+**`com.termux.permission.RUN_COMMAND`.** Termux definiert diese Berechtigung als gefährlich. Ordo deklariert sie und fragt sie erst ab, wenn der Nutzer „Im Terminal öffnen“ mit Termux ausführt. `filelist/FileListFragment.kt` prüft die Freigabe bei jedem Start, zeigt bei Bedarf die Begründung beziehungsweise den Weg zu den App-Einstellungen und startet danach den expliziten `com.termux.RUN_COMMAND`-Dienst. `terminal/Terminal.kt` übergibt `/data/data/com.termux/files/usr/bin/login`, den gewählten Ordner als Arbeitsverzeichnis und einen veränderbaren Ergebnis-`PendingIntent`; das Fragment wartet 1,5 Sekunden auf einen sofortigen Pluginfehler und zeigt bei blockierten externen Befehlen oder fehlendem Speicherzugriff den passenden kopierbaren Einrichtungsbefehl, bevor es Termux in den Vordergrund bringt. TermHere verwendet diese Berechtigung nicht.
 
 ## 11. Was nicht deklariert werden muss, weil es nicht im Manifest steht
 

@@ -52,6 +52,7 @@ Current version 1.2.0 · [release v1.2.0](https://github.com/BEKO2210/ordo/relea
 ### Everything has its place.
 
 Recent files, categories and storage stay close. Search by name or by text inside files, then copy, move, rename, share or archive what you find. Ordo also opens PDFs and text, manages installed apps and connects to FTP, SFTP, SMB and WebDAV servers.
+From a folder’s menu, **Open in terminal** can start Termux or a TermHere-compatible app; Ordo asks each time unless you choose a default terminal in Settings or in the chooser. If Termux blocks the command or lacks storage access, Ordo shows the matching setup command and can copy it before opening Termux.
 
 <p align="center">
   <img src="docs/screenshots/en/home-dark.png" width="30%" alt="Home screen in dark mode">
@@ -82,7 +83,7 @@ Ordo shows internal, USB and SD-card storage on Home, including usage. Open each
   <img src="docs/screenshots/en/editor-looks.png" width="30%" alt="Editor: Looks with strength">
 </p>
 
-[Gallery actions](docs/GALLERY.md) · [Picture editing](docs/BILDER-BEARBEITUNG.md) (technical guides in German)
+[Gallery actions](docs/en/GALLERY.md) · [Picture editing](docs/en/BILDER-BEARBEITUNG.md)
 
 ### See where the space went.
 
@@ -104,7 +105,7 @@ Storage analysis makes large folders and file types visible. Review large files,
   <img src="docs/screenshots/en/play-on.png" width="30%" alt="Playback destinations for speakers and TVs">
 </p>
 
-[Music and audio](docs/AUDIO-PLAYER.md) · [Video player](docs/VIDEO-PLAYER.md) · [Network playback](docs/VIDEO-NETWORK.md)
+[Music and audio](docs/en/AUDIO-PLAYER.md) · [Video player](docs/en/VIDEO-PLAYER.md) · [Network playback](docs/en/VIDEO-NETWORK.md)
 
 ### Private stays private.
 
@@ -217,7 +218,7 @@ Network use follows the features you choose: your own servers, the FTP server, s
 
 Vault keys stay in Android Keystore. App data is excluded from Android cloud backup and device transfer. The built-in FTP server starts with password protection and read-only access; FTP transfers are unencrypted, so use a trusted network.
 
-[Privacy policy](https://beko2210.github.io/ordo/privacy.html) · [Legal notice](https://beko2210.github.io/ordo/imprint.html) · [Permission inventory](docs/PLAY-BERECHTIGUNGEN.md) · [Report a security issue](SECURITY.md)
+[Privacy policy](https://beko2210.github.io/ordo/privacy.html) · [Legal notice](https://beko2210.github.io/ordo/imprint.html) · [Permission inventory](docs/en/PLAY-BERECHTIGUNGEN.md) · [Report a security issue](SECURITY.md)
 
 ## On-device AI
 
@@ -240,9 +241,9 @@ The language model runs locally through [llama.cpp](https://github.com/ggml-org/
 | After setup | Model plus reserve: about 3.1 GB free space budget; the temporary download is removed |
 | Speed setting | **Turbo**, **Balanced** or **Gentle** in Settings › AI assistant |
 
-AI commands are optional and work offline after setup. Remove the model from the AI sheet when you no longer need it. [How commands, requirements and tests work](docs/KI-BEFEHLE.md).
+AI commands are optional and work offline after setup. Remove the model from the AI sheet when you no longer need it. [How commands, requirements and tests work](docs/en/KI-BEFEHLE.md).
 
-The picture editor also offers on-device AI for subject cut-out, object removal and ×4 upscaling on 64-bit devices. These tools download their own models on first use and save results as new copies. [Image AI details](docs/BILDER-BEARBEITUNG.md).
+The picture editor also offers on-device AI for subject cut-out, object removal and ×4 upscaling on 64-bit devices. These tools download their own models on first use and save results as new copies. [Image AI details](docs/en/BILDER-BEARBEITUNG.md).
 
 ## Installation
 
@@ -263,7 +264,7 @@ cd ordo
 ./gradlew testDebugUnitTest
 ```
 
-APKs are written to `app/build/outputs/apk/`. This source tree declares `versionName 1.2.0` and default `versionCode 52`; Play CI can supply `versionCodeOverride` ([release workflow](docs/PLAY-AUTO-UPLOAD.md)).
+APKs are written to `app/build/outputs/apk/`. This source tree declares `versionName 1.2.0` and default `versionCode 52`; Play CI can supply `versionCodeOverride` ([release workflow](docs/en/PLAY-AUTO-UPLOAD.md)).
 
 Changes to app behaviour also update the README and relevant docs. Add unit tests for new logic; `DocsConsistencyTest` checks the documented model, requirements, actions, settings, images and version against the code. Device regression suites are documented in [e2e/README.md](e2e/README.md).
 
@@ -271,7 +272,7 @@ Changes to app behaviour also update the README and relevant docs. Add unit test
 <summary>Generated test inventory</summary>
 
 <!-- AUTO:tests -->
-Device tests: 106 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 88 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 3217 tests in 556 test classes in `app/src/test`.
+Device tests: 106 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 88 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 3230 tests in 557 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 </details>

@@ -12,6 +12,8 @@ Ordo is a fork of Material Files. The application id is `com.beko2210.ordo`. Kot
 | `:llm` | Android library. `LlamaEngine` loads `libordo_llm.so`, built from the `llama.cpp` git submodule at `llm/src/main/cpp/llama.cpp`. `llm/build.gradle`: `compileSdk` 37, `minSdk` 24, same NDK, ABIs `arm64-v8a` and `x86_64` only. |
 | `:ffmpeg` | Android library of Media3 FFmpeg decoders. The `.so` files are not in git; `utils/ffmpeg-audio/build.sh` builds them (`:ffmpeg:buildFfmpegAudio`). `ffmpeg/build.gradle`: `compileSdk` 37, `minSdk` 24. |
 
+The app's release build requests NDK `SYMBOL_TABLE` debug symbols, so Play bundles can carry native symbol tables without full native debug information.
+
 `utils/`, `mime/`, `tools/` and `e2e/` are scripts and data, not Gradle modules. `AppInitializers` calls `FileSystemProviders.install()` at startup.
 
 ## Packages in `app`
@@ -45,7 +47,7 @@ One line per directory under `app/src/main/java/me/zhanghai/android/files/`.
 - `provider` — `java8.nio.file` file-system providers.
 - `settings` — preferences.
 - `storage` — volumes, SAF trees and saved FTP, SFTP, SMB and WebDAV servers.
-- `terminal` — hands a folder to a TermHere-style terminal app.
+- `terminal` — detects Termux and TermHere-style apps, chooses the configured target, builds the folder launch intent and classifies immediate Termux plugin errors for the guided recovery dialog.
 - `theme` — night mode and custom themes.
 - `trash` — `Trash` and the trash screen.
 - `ui` — shared widgets and motion.
@@ -94,6 +96,8 @@ Replacing a regular file does not open the final name for writing. `LinuxCopyMov
 
 Only a Linux path on shared storage can be trashed. `Android/data`, `Android/obb`, `Android/media` and `.OrdoTrash` itself cannot. `/sdcard`, `/mnt/sdcard` and `/storage/self/primary` are resolved to the primary volume when that alias really is the primary volume. Info files are not trusted: `parseInfo` rejects an id of `.` or `..` and an original path that is not a safe path on the same volume (`isValidOriginalPath`). Restore picks `name (n).ext` when the original path exists. `entryLock` is held for purge and restore of one entry.
 
+An alias that leads to the primary volume is looked up on disk once and then cached; a failed lookup is tried again.
+
 Android's own trash is `.trash-storage` (`SYSTEM_TRASH_DIRECTORY`). `isSystemTrash` is true there. Those files are not moved into `.OrdoTrash`. `canTrash` is false, so delete offers permanent deletion.
 
 ## Lists and refresh
@@ -101,6 +105,8 @@ Android's own trash is `.trash-storage` (`SYSTEM_TRASH_DIRECTORY`). `isSystemTra
 `FileListLiveData` lists one directory with `newDirectoryStream`. An error while reading the stream fails the load. A partial directory is not posted as the full list. `PathObserver` watches the directory (`path.observe`, one second throttle) and reloads quietly while the list is active. A change while inactive is applied in `onActive`.
 
 `home/CategoryFileListLiveData` loads a home category through `HomeRepository` and reloads when `MediaStore.Files` on `external` changes, debounced, and at the latest after `MAX_WAIT_MILLIS`.
+
+`HomeRepository.loadRecentFiles` and `loadRecentAudio` read each MediaStore volume newest first and stop once enough rows are kept. Folders, hidden and missing files do not count towards the limit.
 
 `SearchFileListLiveData` calls `path.search`. Only the newest generation may post. It does not search again when a delete finishes. It drops items that are no longer on disk.
 

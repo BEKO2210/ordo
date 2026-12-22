@@ -84,6 +84,33 @@ class TrashTest {
     }
 
     @Test
+    fun aliasOfThePrimaryVolumeIsLookedUpOnce() {
+        val calls = mutableListOf<String>()
+        val resolver = PrimaryAliasResolver("/storage/emulated/0", listOf("/sdcard", "/not-primary")) { path ->
+            calls += path
+            if (path == "/not-primary") path else "/storage/emulated/0"
+        }
+
+        assertEquals("/storage/emulated/0/DCIM/a.jpg", resolver.resolve("/sdcard/DCIM/a.jpg"))
+        assertEquals("/storage/emulated/0/Download/c.pdf", resolver.resolve("/sdcard/Download/c.pdf"))
+        assertEquals("/data/x", resolver.resolve("/data/x"))
+        assertEquals(listOf("/storage/emulated/0", "/sdcard"), calls)
+        assertEquals("/not-primary/x", resolver.resolve("/not-primary/x"))
+    }
+
+    @Test
+    fun aFailedAliasLookupIsTriedAgain() {
+        var ready = false
+        val resolver = PrimaryAliasResolver("/storage/emulated/0", listOf("/sdcard")) {
+            if (ready) "/storage/emulated/0" else null
+        }
+
+        assertEquals("/sdcard/a.txt", resolver.resolve("/sdcard/a.txt"))
+        ready = true
+        assertEquals("/storage/emulated/0/a.txt", resolver.resolve("/sdcard/a.txt"))
+    }
+
+    @Test
     fun parseInfo_rejectsForgedPaths() {
         val root = "/storage/emulated/0"
         for (path in listOf(

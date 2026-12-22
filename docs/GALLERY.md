@@ -1,3 +1,5 @@
+<sub>Deutsch · [English](en/GALLERY.md) · [简体中文](zh-CN/GALLERY.md) · [繁體中文](zh-TW/GALLERY.md)</sub>
+
 # Bilder-Galerie
 
 Die Kachel **Bilder** auf der Startseite öffnet eine eigene Galerie mit den Bereichen **Zeitleiste** und **Alben**. Sie liest Bilder aus der gemeinsamen

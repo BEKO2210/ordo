@@ -30,6 +30,15 @@
         android:entryValues="@array/pref_entry_values_file_name_ellipsize"
         app:useSimpleSummaryProvider="true" />
 
+    <ListPreference
+        android:key="@string/pref_key_terminal_app"
+        android:icon="@drawable/file_code_icon"
+        android:title="@string/settings_terminal_app_title"
+        android:defaultValue="@string/pref_default_value_terminal_app"
+        android:entries="@array/settings_terminal_app_entries"
+        android:entryValues="@array/pref_entry_values_terminal_app"
+        app:useSimpleSummaryProvider="true" />
+
     <me.zhanghai.android.files.settings.VisualListPreference
         android:key="@string/pref_key_open_apk_default_action"
         android:icon="@drawable/android_icon_white_24dp"

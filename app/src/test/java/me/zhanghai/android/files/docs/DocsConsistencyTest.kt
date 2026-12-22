@@ -94,6 +94,19 @@ class DocsConsistencyTest {
     }
 
     @Test
+    fun relativeLinksInTranslatedDocsResolve() {
+        val pages = listOf("en", "zh-CN", "zh-TW").flatMap { language ->
+            File(repo, "docs/$language").listFiles { file -> file.extension == "md" }!!.toList()
+        }
+        assertTrue("translated docs are gone", pages.isNotEmpty())
+        for (page in pages) {
+            Regex("\\]\\(([^)\\s#]+)").findAll(page.readText()).map { it.groupValues[1] }
+                .filterNot { it.startsWith("http") || it.startsWith("mailto:") }
+                .forEach { assertTrue("${page.path}: $it is missing", File(page.parentFile, it).exists()) }
+        }
+    }
+
+    @Test
     fun websiteImagesExist() {
         for (page in listOf("docs/index.html", "docs/en/index.html")) {
             val dir = File(repo, page).parentFile!!
