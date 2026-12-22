@@ -270,6 +270,7 @@
     <string name="ai_net_ask_unknown_folder">I can’t find a folder called “%1$s”. What’s it called exactly?</string>
     <string name="ai_net_ask_uncovered">What do you mean by “%1$s”? If it’s in the file name, say “with %1$s in the name”.</string>
     <string name="ai_net_ask_no_reading">I can’t find any file for “%1$s”. Is it in the file name? Otherwise tell me the folder or a time span.</string>
+    <string name="ai_net_ask_exception">Should some files stay as they are? I only understand that with “except”, for example “Delete all PDFs in Download except Invoice”.</string>
     <string name="ai_net_ask_vague_time">What does “%1$s” mean to you? Be more specific, for example “older than a year”.</string>
     <string name="ai_net_ask_vague_size">How big is “%1$s” for you? For example “larger than 100 MB”.</string>
     <string name="ai_net_refuse_memory">I don’t remember earlier commands or searches. Please tell me exactly which files you mean.</string>

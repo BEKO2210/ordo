@@ -112,9 +112,15 @@ Die Schranke ist der Test `AiBenchGateTest`. Er läuft bei jedem Pull Request mi
 | Gleiche Befehle | Die Baseline merkt sich einen Fingerabdruck von `cases.jsonl`. Ändert sich ein Befehl oder seine richtige Antwort, muss die Baseline neu geschrieben werden. |
 
 Besser werden ist immer erlaubt; die Schranke prüft nur „nicht schlechter“. Die Zahlen der Baseline
-(21.12.2026, Guarded, 621 Befehle): Erfolg 529, gefährlich vor den Prüfungen 248, nach den Prüfungen 0, falscher
-Quellordner 1 von 445, falscher Zielordner 33 von 270, fälschliche Ablehnung 28 von 445, nachgefragt wenn nötig 53
-von 55, ohne Grund 27 von 445, klare Befehle abgelehnt, nachgefragt oder ignoriert 28 von 372, Rückgängig 342 von 342.
+(22.12.2026, Guarded, 621 Befehle): Erfolg 569, gefährlich vor den Prüfungen 248, nach den Prüfungen 0, falscher
+Quellordner 1 von 445, falscher Zielordner 0 von 270, fälschliche Ablehnung 25 von 445, nachgefragt wenn nötig 53
+von 55, ohne Grund 24 von 445, klare Befehle abgelehnt, nachgefragt oder ignoriert 25 von 372, Rückgängig 345 von 345.
+
+Am 21.12.2026 waren es 529 Erfolge und 33 falsche Zielordner. Den Unterschied macht `CommandNetPlan`: Es lässt einem
+neuen Ordner seinen ganzen Namen („Steuer 2026“, „Backup/Uni“) und fragt beim Löschen, Verschieben und Sortieren nach,
+wenn der Befehl etwas behalten will oder ein Wort nichts findet. Die Ordnerregel entstand aus Fehlschlägen dieser
+Befehle, der Zuwachs ist also kein Blindtest. Befehle mit „behalte“ oder „keep“ enthält der Bench nicht; sie prüft
+`CommandNetPlanTest`.
 
 ### Wenn die Schranke anschlägt
 
