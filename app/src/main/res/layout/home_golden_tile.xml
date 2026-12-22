@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- One tile of the home grid in the new design: everything on its middle axis, white on the colour of its kind. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/home_golden_tile_margin"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?selectableItemBackground"
+    android:gravity="center"
+    android:minHeight="@dimen/home_golden_tile_height"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/phi_5"
+    android:paddingVertical="@dimen/phi_8"
+    android:stateListAnimator="@animator/home_press_scale">
+
+    <ImageView
+        android:id="@+id/iconImage"
+        android:layout_width="@dimen/phi_34"
+        android:layout_height="@dimen/phi_34"
+        android:background="@drawable/home_golden_glass"
+        android:importantForAccessibility="no"
+        android:padding="7dp"
+        app:tint="@android:color/white" />
+
+    <TextView
+        android:id="@+id/nameText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/phi_5"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textAppearance="?textAppearanceTitleSmall"
+        android:textColor="@android:color/white" />
+
+    <TextView
+        android:id="@+id/descriptionText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textAppearance="?textAppearanceBodySmall"
+        android:textColor="@android:color/white" />
+</LinearLayout>

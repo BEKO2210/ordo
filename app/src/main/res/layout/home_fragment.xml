@@ -80,7 +80,7 @@
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="@dimen/home_list_padding" />
 
-                <TextView style="@style/HomeSectionTitle" android:text="@string/home_categories" />
+                <TextView android:id="@+id/categoryTitle" style="@style/HomeSectionTitle" android:text="@string/home_categories" />
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/categoryList"
                     android:layoutAnimation="@anim/home_grid_enter"
@@ -90,6 +90,7 @@
 
                 <!-- Vault and cloud apps side by side as one row of tools: icon left, text beside it. -->
                 <LinearLayout
+                    android:id="@+id/toolCards"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
@@ -206,7 +207,15 @@
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
 
-                <TextView style="@style/HomeSectionTitle" android:text="@string/home_storage" />
+                <!-- What is free, in the new design (GoldenHome); classic keeps it gone. -->
+                <LinearLayout
+                    android:id="@+id/goldenStorages"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+
+                <TextView android:id="@+id/storageTitle" style="@style/HomeSectionTitle" android:text="@string/home_storage" />
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/storageList"
                     android:layout_width="match_parent"

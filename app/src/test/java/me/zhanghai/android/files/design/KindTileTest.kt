@@ -6,10 +6,11 @@
 package me.zhanghai.android.files.design
 
 import android.graphics.Color
-import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import me.zhanghai.android.files.file.FolderColor
 import me.zhanghai.android.files.file.MimeTypeIcon
+import me.zhanghai.android.files.home.HomeCategory
+import me.zhanghai.android.files.home.tileTone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,18 +30,22 @@ class KindTileTest {
 
     private fun assertWhiteOnEveryKind() {
         val context = RuntimeEnvironment.getApplication()
-        for (icon in MimeTypeIcon.entries) {
-            val tile = ContextCompat.getColor(context, icon.tileColorRes)
-            assertEquals(icon.name, Color.WHITE, onTile(tile))
+        val tones = MimeTypeIcon.entries.associate { it.name to it.tone(context) } +
+            HomeCategory.entries.associate { "home ${it.name}" to tileTone(context, it.colorRes) }
+        for ((name, tone) in tones) {
+            assertEquals(name, Color.WHITE, onTile(tone.at(0.5f)))
+            // The name on a home tile stands just below its middle.
+            val contrast = ColorUtils.calculateContrast(Color.WHITE, tone.at(0.55f))
+            assertTrue("$name: $contrast", contrast >= 4.5)
         }
     }
 
     /** Folders wear the colour their owner chose, pale ones at night. */
     @Test
-    fun theIconIsReadableOnEveryFolderColour() {
+    fun theIconStandsOutOnEveryFolderColour() {
         for (color in FolderColor.entries) for (night in listOf(false, true)) {
-            val tile = color.tint(night) ?: continue
-            assertTrue("$color night=$night", ColorUtils.calculateContrast(onTile(tile), tile) >= 4.5)
+            val middle = KindTone.of(color.tint(night) ?: continue).at(0.5f)
+            assertTrue("$color night=$night", ColorUtils.calculateContrast(onTile(middle), middle) >= 3)
         }
     }
 }

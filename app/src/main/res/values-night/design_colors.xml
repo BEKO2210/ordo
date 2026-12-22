@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
-    <color name="tile_image">#5B34B0</color>
-    <color name="tile_video">#A3232D</color>
-    <color name="tile_audio">#874800</color>
-    <color name="tile_document">#194AB4</color>
-    <color name="tile_download">#366311</color>
-    <color name="tile_archive">#773B0F</color>
-    <color name="tile_app">#176337</color>
-    <color name="tile_other">#3C4A51</color>
+    <color name="tile_image_light">#8055E2</color>
+    <color name="tile_image">#561FAB</color>
+    <color name="tile_video_light">#E03A56</color>
+    <color name="tile_video">#951136</color>
+    <color name="tile_audio_light">#E56A14</color>
+    <color name="tile_audio">#913111</color>
+    <color name="tile_document_light">#3678E2</color>
+    <color name="tile_document">#1C3CA4</color>
+    <color name="tile_download_light">#12A999</color>
+    <color name="tile_download">#105854</color>
+    <color name="tile_archive_light">#D7A507</color>
+    <color name="tile_archive">#7D480D</color>
+    <color name="tile_app_light">#1FB556</color>
+    <color name="tile_app">#155F31</color>
+    <color name="tile_other_light">#8896A9</color>
+    <color name="tile_other">#435063</color>
+    <color name="tile_tools_light">#5B5EDE</color>
+    <color name="tile_tools">#342D99</color>
 </resources>

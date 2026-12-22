@@ -29,8 +29,12 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import coil.dispose
 import coil.load
+import me.zhanghai.android.files.databinding.HomeGoldenTileBinding
+import me.zhanghai.android.files.design.KindTileDrawable
+import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeTypeOrNull
+import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.R
@@ -40,7 +44,9 @@ import me.zhanghai.android.files.databinding.HomeRecentItemBinding
 import me.zhanghai.android.files.databinding.HomeStorageItemBinding
 import me.zhanghai.android.files.databinding.HomeQuickAccessItemBinding
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.WordBreaks
+import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import java.util.Locale
@@ -107,7 +113,26 @@ class RecentFileAdapter(
         RecyclerView.ViewHolder(binding.root) {
         fun bind(item: RecentFile) {
             val iconRes = (item.mimeType?.asMimeTypeOrNull() ?: MimeType.GENERIC).iconRes
-            binding.thumbnailImage.bindFolderIcon(item.path, iconRes == R.drawable.file_directory_icon)
+            val isDirectory = iconRes == R.drawable.file_directory_icon
+            if (Settings.isNewDesign) {
+                val tile = (item.mimeType?.asMimeTypeOrNull() ?: MimeType.GENERIC).icon
+                binding.root.setCardBackgroundColor(Color.TRANSPARENT)
+                binding.thumbnailImage.clipToRoundRect(binding.root.context.dpToDimension(13f))
+                binding.thumbnailImage.apply {
+                    dispose()
+                    scaleType = ImageView.ScaleType.FIT_XY
+                    bindFolderIcon(item.path, isDirectory, tile = tile)
+                    val picture = drawable
+                    item.attributes?.let { attributes ->
+                        load(item.path to attributes) {
+                            placeholder(picture)
+                            error(picture)
+                            listener(onSuccess = { _, _ -> scaleType = ImageView.ScaleType.CENTER_CROP })
+                        }
+                    }
+                }
+            } else {
+            binding.thumbnailImage.bindFolderIcon(item.path, isDirectory)
             binding.thumbnailImage.apply {
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
                 val attributes = item.attributes
@@ -121,6 +146,7 @@ class RecentFileAdapter(
                     error(iconRes)
                     listener(onSuccess = { _, _ -> scaleType = ImageView.ScaleType.CENTER_CROP })
                 }
+            }
             }
             binding.nameText.isSingleLine = nameLines == 1
             binding.nameText.maxLines = nameLines
@@ -170,7 +196,12 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        return if (viewType == VIEW_TYPE_STRIP) {
+        return if (Settings.isNewDesign) {
+            // An incomplete last row shares the width equally; its tiles look like the others.
+            val binding = HomeGoldenTileBinding.inflate(inflater, parent, false)
+            binding.root.clipToRoundRect(parent.context.dpToDimension(21f))
+            ViewHolder(binding.root, binding.iconImage, binding.nameText, binding.descriptionText)
+        } else if (viewType == VIEW_TYPE_STRIP) {
             val binding = HomeCategoryStripItemBinding.inflate(inflater, parent, false)
             ViewHolder(binding.root, binding.iconImage, binding.nameText, binding.descriptionText)
         } else {
@@ -190,7 +221,14 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
         private val descriptionText: TextView
     ) : RecyclerView.ViewHolder(root) {
         fun bind(item: HomeTile) {
-            iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
+            if (Settings.isNewDesign) {
+                iconImage.setImageResource(item.iconRes)
+                val context = itemView.context
+                itemView.background =
+                    KindTileDrawable(tileTone(context, item.colorRes), radius = context.dpToDimension(21f))
+            } else {
+                iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
+            }
             nameText.setText(item.titleRes)
             descriptionText.text = item.summary
             descriptionText.isInvisible = item.summary == null

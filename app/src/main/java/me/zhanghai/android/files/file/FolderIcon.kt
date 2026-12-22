@@ -5,12 +5,12 @@ import android.content.res.ColorStateList
 import android.view.View
 import android.widget.ImageView
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.KindTileDrawable
-import me.zhanghai.android.files.design.tileColorRes
+import me.zhanghai.android.files.design.KindTone
+import me.zhanghai.android.files.design.tone
 import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.getColorByAttr
@@ -59,12 +59,15 @@ private class FolderIconBinding(private val view: ImageView) : View.OnAttachStat
         val tint = if (directory) view.context.folderIconTint(themeTint, path = path) else themeTint
         val tile = tile
         if (tile != null) {
-            val color = when {
-                !directory -> ContextCompat.getColor(view.context, tile.tileColorRes)
-                else -> tint?.defaultColor ?: view.context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+            val tone = if (directory) {
+                KindTone.of(
+                    tint?.defaultColor ?: view.context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+                )
+            } else {
+                tile.tone(view.context)
             }
             view.imageTintList = null
-            view.setImageDrawable(KindTileDrawable(AppCompatResources.getDrawable(view.context, tile.resourceId)!!, color))
+            view.setImageDrawable(KindTileDrawable(tone, AppCompatResources.getDrawable(view.context, tile.resourceId)))
         } else {
             view.imageTintList = tint
         }

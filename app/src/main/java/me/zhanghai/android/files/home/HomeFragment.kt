@@ -171,9 +171,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 CloudAppsSheet().show(childFragmentManager, CloudAppsSheet.TAG)
             }
         }
-        storageAdapter = StorageAdapter(
-            { startActivity(AnalysisActivity.createIntent(requireContext(), it.path.toString())) }
-        ) { startActivity(FileListActivity.createViewIntent(it.path)) }
+        storageAdapter = StorageAdapter(::analyze, ::openStorage)
+        if (Settings.isNewDesign) goldenHome = GoldenHome(binding, ::openStorage, ::analyze)
         binding.storageList.apply { adapter = storageAdapter; isNestedScrollingEnabled = false }
         quickAccessAdapter = QuickAccessAdapter { startActivity(FileListActivity.createViewIntent(it.path)) }
         binding.quickAccessList.apply { adapter = quickAccessAdapter; isNestedScrollingEnabled = false }
@@ -244,7 +243,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             updateMenu()
         }
         Settings.HOME_HIDDEN_TILES.observe(viewLifecycleOwner) {
-            viewModel.state.value?.let { state -> tileAdapter.items = createTiles(state) }
+            viewModel.state.value?.let(::updateTiles)
         }
         Settings.HOME_SHOW_QUICK_ACCESS.observe(viewLifecycleOwner) {
             binding.quickAccessTitle.isVisible = it
@@ -265,8 +264,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         viewModel.state.observe(viewLifecycleOwner) { homeState ->
             updateRecentItems()
-            tileAdapter.items = createTiles(homeState)
-            storageAdapter.items = homeState.storages
+            updateTiles(homeState)
             quickAccessAdapter.items = homeState.quickAccess
             applyHomeLayout()
             updateRecentEmpty()
@@ -347,6 +345,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     private fun holdStorageBars() {
         val binding = _binding ?: return
+        goldenHome?.bars?.forEach { it.hold() }
         binding.storageList.children.forEach {
             it.findViewById<me.zhanghai.android.files.analysis.StackedBarView>(R.id.usageBar)?.hold()
         }
@@ -354,6 +353,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     private fun replayStorageBars() {
         val binding = _binding ?: return
+        goldenHome?.bars?.forEach { it.replay() }
         binding.storageList.children.forEach {
             it.findViewById<me.zhanghai.android.files.analysis.StackedBarView>(R.id.usageBar)?.replay()
         }
@@ -568,6 +568,19 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             Settings.HOME_SHOW_QUICK_ACCESS.valueCompat
     }
 
+    private var goldenHome: GoldenHome? = null
+
+    private fun updateTiles(state: HomeState) {
+        tileAdapter.items = createTiles(state)
+        val golden = goldenHome
+        if (golden == null) storageAdapter.items = state.storages else golden.bindStorages(state)
+    }
+
+    private fun openStorage(storage: StorageSummary) = startActivity(FileListActivity.createViewIntent(storage.path))
+
+    private fun analyze(storage: StorageSummary) =
+        startActivity(AnalysisActivity.createIntent(requireContext(), storage.path.toString()))
+
     private fun createTiles(state: HomeState): List<HomeTile> {
         val context = requireContext()
         fun summary(count: Int, size: Long): String {
@@ -709,6 +722,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     override fun onDestroyView() {
         super.onDestroyView()
         miniPlayer = null
+        goldenHome = null
         _binding = null
     }
 

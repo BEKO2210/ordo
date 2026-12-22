@@ -1,13 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- One colour per kind of file in the new design; white is readable on each (4.5:1, KindTileTest). -->
+<!-- One hue per kind of file in the new design: the light tone on top flows into the deep one, on which white text is
+     readable (4.5:1, KindTileTest). -->
 <resources>
-    <color name="tile_image">#6A3CCB</color>
-    <color name="tile_video">#C02A35</color>
-    <color name="tile_audio">#9C5300</color>
-    <color name="tile_document">#1D56D0</color>
-    <color name="tile_download">#3F7414</color>
-    <color name="tile_archive">#8A4512</color>
-    <color name="tile_app">#1B7440</color>
-    <color name="tile_other">#46565D</color>
+    <color name="tile_image_light">#8B5CF6</color>
+    <color name="tile_image">#5B21B6</color>
+    <color name="tile_video_light">#F43F5E</color>
+    <color name="tile_video">#9F1239</color>
+    <color name="tile_audio_light">#F97316</color>
+    <color name="tile_audio">#9A3412</color>
+    <color name="tile_document_light">#3B82F6</color>
+    <color name="tile_document">#1E40AF</color>
+    <color name="tile_download_light">#14B8A6</color>
+    <color name="tile_download">#115E59</color>
+    <color name="tile_archive_light">#EAB308</color>
+    <color name="tile_archive">#854D0E</color>
+    <color name="tile_app_light">#22C55E</color>
+    <color name="tile_app">#166534</color>
+    <color name="tile_other_light">#94A3B8</color>
+    <color name="tile_other">#475569</color>
+    <color name="tile_tools_light">#6366F1</color>
+    <color name="tile_tools">#3730A3</color>
 </resources>
