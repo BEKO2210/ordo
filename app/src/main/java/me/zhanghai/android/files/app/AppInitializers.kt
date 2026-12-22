@@ -22,6 +22,7 @@ import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
 import me.zhanghai.android.files.provider.FileSystemProviders
+import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.FtpServerAuthenticator
 import me.zhanghai.android.files.storage.SftpServerAuthenticator
@@ -59,7 +60,8 @@ val appInitializers = listOf(
     ::cleanUpVault,
     ::deleteUnfinishedBackup,
     ::cleanUpExtractCopies,
-    ::reconcileLauncherIcon
+    ::reconcileLauncherIcon,
+    ::putBackCutOffFiles
 )
 
 // Best-effort warming for activities and services (onboarding flag, playback queue, the video player's stores).
@@ -139,6 +141,18 @@ private fun createNotificationChannels() {
 
 private fun removeStaleServiceNotifications() {
     FileJobService.cancelStaleNotifications(application)
+}
+
+// Needs the file systems and the servers' passwords, both set up above.
+private fun putBackCutOffFiles() {
+    Thread({
+        // Must never take the app down.
+        try {
+            putBackReplacedFiles()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }, "PutBackReplacedFiles").start()
 }
 
 private fun purgeExpiredTrash() {

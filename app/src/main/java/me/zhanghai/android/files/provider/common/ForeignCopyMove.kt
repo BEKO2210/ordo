@@ -285,6 +285,10 @@ internal object ForeignCopyMove {
 
     internal fun backupFile(target: Path): Path = sidecarFile(target, "bak", null)
 
+    /** [path] may be a plain path or a URI; the mark is the same in both. */
+    internal fun isBackupFileName(path: String): Boolean =
+        path.substringAfterLast('/').let { it.startsWith(".") && ".ordo-bak" in it }
+
     internal fun uniqueBackupFile(target: Path): Path =
         sidecarFile(target, "bak", uniqueSidecarId())
 
@@ -368,6 +372,7 @@ internal object ForeignCopyMove {
             return
         }
         var backup = backupFile(target)
+        var journalRecord = ""
         val targetExisted = try {
             target.exists(LinkOption.NOFOLLOW_LINKS)
         } catch (e: IOException) {
@@ -379,13 +384,18 @@ internal object ForeignCopyMove {
             var lastExists: FileAlreadyExistsException? = null
             for (attempt in 0 until 8) {
                 backup = if (attempt == 0) backupFile(target) else uniqueBackupFile(target)
+                journalRecord = PartFileJournal.replaceRecord(target.toJournalString(), backup.toJournalString())
+                replaceJournal?.record(journalRecord)
                 try {
                     moveWithoutReplace(target, backup)
                     lastExists = null
                     break
                 } catch (e: FileAlreadyExistsException) {
+                    replaceJournal?.forget(journalRecord)
                     lastExists = e
                 } catch (e: Exception) {
+                    // Its answer may be lost while the file did step aside: then the record brings it back.
+                    replaceJournal?.release(journalRecord)
                     if (deleteTempOnFailure) deleteQuietly(temp, e)
                     throw e
                 }
@@ -402,9 +412,20 @@ internal object ForeignCopyMove {
                 try {
                     moveWithoutReplace(backup, target)
                 } catch (e2: Exception) {
-                    e.addSuppressed(e2)
-                    throw e
+                    // The record stays, so the next start can put it back once the server answers again.
+                    replaceJournal?.release(journalRecord)
+                    if (e is InterruptedIOException) {
+                        e.addSuppressed(e2)
+                        throw e
+                    }
+                    throw FileSystemException(
+                        target.toString(), null, "The old file is kept as ${backup.fileName}. $e"
+                    ).apply {
+                        initCause(e)
+                        addSuppressed(e2)
+                    }
                 }
+                replaceJournal?.forget(journalRecord)
             }
             if (deleteTempOnFailure) deleteQuietly(temp, e)
             throw e
@@ -412,6 +433,7 @@ internal object ForeignCopyMove {
         // Without a target there was nothing to set aside: a file of that name is an older version left by a
         // replace that was cut off, or not Ordo's at all.
         if (!targetExisted) return
+        replaceJournal?.forget(journalRecord)
         try {
             backup.deleteIfExists()
         } catch (e: IOException) {
