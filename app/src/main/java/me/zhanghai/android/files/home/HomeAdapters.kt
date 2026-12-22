@@ -32,6 +32,7 @@ import androidx.core.graphics.ColorUtils
 import coil.dispose
 import coil.load
 import me.zhanghai.android.files.databinding.HomeGoldenTileBinding
+import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.KindTileDrawable
 import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.design.clipToRoundRect
@@ -242,13 +243,13 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
         fun bind(item: HomeTile) {
             if (Settings.isNewDesign) {
                 val context = itemView.context
-                // The kind's colour as a round sign; its radius is more than half, so it is a circle.
+                val tone = kindOf(item.colorRes).tone(context)
+                // The kind's colour as a round sign (its radius is more than half, so it is a circle) on glass that
+                // lets this colour shine through behind it.
                 iconImage.setImageDrawable(
-                    KindTileDrawable(
-                        kindOf(item.colorRes).tone(context), AppCompatResources.getDrawable(context, item.iconRes),
-                        context.dpToDimension(34f)
-                    )
+                    KindTileDrawable(tone, AppCompatResources.getDrawable(context, item.iconRes), context.dpToDimension(34f))
                 )
+                itemView.background = GlassDrawable(context, tone.at(0.5f))
             } else {
                 iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
             }
@@ -340,7 +341,7 @@ class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
         }
         // The form of the category tiles in a quiet colour.
         val binding = HomeGoldenTileBinding.inflate(inflater, parent, false)
-        binding.root.setBackgroundResource(R.drawable.design_quiet_tile)
+        binding.root.background = GlassDrawable(parent.context)
         binding.root.clipToRoundRect(parent.context.dpToDimension(21f))
         binding.root.minimumHeight = parent.context.dpToDimensionPixelSize(76)
         binding.iconImage.setBackgroundResource(R.drawable.home_icon_circle)

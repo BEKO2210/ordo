@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.home
 
+import kotlin.math.roundToInt
+import androidx.annotation.ColorInt
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -34,6 +36,7 @@ import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import me.zhanghai.android.files.design.AmbientDrawable
 import me.zhanghai.android.files.design.ColourWorldSheet
 import me.zhanghai.android.files.viewer.audio.MiniPlayer
 import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
@@ -173,7 +176,12 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             }
         }
         storageAdapter = StorageAdapter(::analyze, ::openStorage)
-        if (Settings.isNewDesign) goldenHome = GoldenHome(binding, ::openStorage, ::analyze)
+        if (Settings.isNewDesign) {
+            goldenHome = GoldenHome(binding, ::openStorage, ::analyze)
+            // Light for the glass of the tiles to let through. On the window, so that it reaches under the system
+            // bars and past the side margins; the search bar blurs it with the content.
+            requireActivity().window.setBackgroundDrawable(AmbientDrawable(requireContext()))
+        }
         binding.storageList.apply { adapter = storageAdapter; isNestedScrollingEnabled = false }
         quickAccessAdapter = QuickAccessAdapter { startActivity(FileListActivity.createViewIntent(it.path)) }
         binding.quickAccessList.apply { adapter = quickAccessAdapter; isNestedScrollingEnabled = false }
@@ -376,6 +384,26 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     // The content scrolls under the search bar, at the top or (Settings > Appearance) at the bottom within thumb
     // reach. Android 12+ blurs it; older versions get a solid bar.
+    /**
+     * Classic: from the page's solid colour to glass. Over the light of the new design a bar in the page's colour
+     * would stand there as a box, so at rest it is clear and only gets its tint once content is under it.
+     */
+    private fun setBarGlass(@ColorInt barColor: Int, amount: Float) {
+        if (goldenHome == null) {
+            binding.toolbarBlur.setGlassAmount(barColor, amount)
+            return
+        }
+        val blurs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val tint = ColorUtils.setAlphaComponent(barColor, ((if (blurs) 0x99 else 0xF2) * amount).roundToInt())
+        if (blurs) {
+            // Even without a tint the blurred copy of the light is not quite the light itself: off at rest.
+            binding.toolbarBlur.setBlurEnabled(amount > 0f)
+            binding.toolbarBlur.setOverlayColor(tint)
+        } else {
+            binding.toolbarBlur.setBackgroundColor(tint)
+        }
+    }
+
     private fun setUpGlassToolbar() {
         val context = requireContext()
         // Exactly the page colour: at rest there is no seam; glass and hairline show once content is under the bar.
@@ -388,13 +416,13 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         // Glass, edge and hairline appear over the first 21 dp of content under the bar: flat at rest, layered in
         // motion. The status bar scrim of the bottom position follows the scrolled distance the same way.
         val edgeDistance = resources.getDimension(R.dimen.phi_21)
-        binding.toolbarBlur.setGlassAmount(barColor, 0f)
+        setBarGlass(barColor, 0f)
         updateGlass = {
             val scroll = binding.scrollView
             val range = scroll.getChildAt(0).height + scroll.paddingTop + scroll.paddingBottom - scroll.height
             val amount = homeHeaderGlassAmount(headerAtBottom, scroll.scrollY, range, edgeDistance)
             binding.toolbarEdge.alpha = amount
-            binding.toolbarBlur.setGlassAmount(barColor, amount)
+            setBarGlass(barColor, amount)
             binding.statusScrim.alpha = homeHeaderGlassAmount(false, scroll.scrollY, range, edgeDistance)
         }
         binding.scrollView.setOnScrollChangeListener { _, _, _, _, _ -> updateGlass() }

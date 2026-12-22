@@ -7,6 +7,7 @@ package me.zhanghai.android.files.home
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -24,6 +25,7 @@ import androidx.core.widget.TextViewCompat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.StackedBarView
 import me.zhanghai.android.files.databinding.HomeFragmentBinding
+import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.Kind
 import me.zhanghai.android.files.design.KindTileDrawable
 import me.zhanghai.android.files.design.clipToRoundRect
@@ -56,6 +58,11 @@ class GoldenHome(
             card.radius = resources.getDimension(R.dimen.phi_radius_l)
         }
         val accent = binding.root.context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+        for (card in listOf(binding.vaultCard, binding.cloudCard)) {
+            card.setCardBackgroundColor(Color.TRANSPARENT)
+            card.cardElevation = 0f
+            (card.getChildAt(0) ?: card).background = GlassDrawable(card.context)
+        }
         // The same round signs as the tiles beside them.
         for ((icon, res) in listOf(
             binding.vaultIcon to R.drawable.lock_icon_white_24dp, binding.cloudIcon to R.drawable.cloud_icon_white_24dp
@@ -94,7 +101,10 @@ class GoldenHome(
         while (storages.childCount > state.storages.size) storages.removeViewAt(storages.childCount - 1)
         while (storages.childCount < state.storages.size) {
             LayoutInflater.from(storages.context).inflate(R.layout.home_golden_storage, storages)
-            storages.getChildAt(storages.childCount - 1).clipToRoundRect(storages.context.dpToDimension(21f))
+            storages.getChildAt(storages.childCount - 1).apply {
+                background = GlassDrawable(context)
+                clipToRoundRect(context.dpToDimension(21f))
+            }
         }
         state.storages.forEachIndexed { index, storage -> bindStorage(storages.getChildAt(index), storage, state) }
     }
