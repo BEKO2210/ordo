@@ -24,6 +24,7 @@ import java.io.File
 import java.io.FileNotFoundException
 import java8.nio.file.Paths
 import me.zhanghai.android.files.navigation.BookmarkDirectory
+import me.zhanghai.android.files.home.HomeRepository
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
@@ -64,7 +65,8 @@ class OrdoDocumentsProviderTest {
         ): Cursor {
             val columns = arrayOf("_id", "_data", "_display_name", "mime_type", "_size", "date_modified")
             return MatrixCursor(columns).also { cursor ->
-                rows.forEachIndexed { index, file ->
+                val indexed = rows.withIndex().toList()
+                (if (order?.endsWith("DESC") == true) indexed.reversed() else indexed).forEach { (index, file) ->
                     cursor.addRow(arrayOf<Any?>(index + 1L, file.path, file.name, null, file.length(), 1000L + index))
                 }
             }
@@ -265,6 +267,18 @@ class OrdoDocumentsProviderTest {
         provider.openDocument(id(photo), "r", null).close()
         assertThrows(FileNotFoundException::class.java) { children(id(storage)) }
         assertThrows(FileNotFoundException::class.java) { provider.openDocument(id(hidden), "r", null) }
+    }
+
+    @Test
+    fun recentFilesReachTheLimitPastFoldersHiddenAndMissingRows() {
+        val old = (1..3).map { File(storage, "old$it.txt").apply { writeText("x") } }
+        val hidden = File(storage, ".thumb").apply { mkdirs() }.let { File(it, "a.txt").apply { writeText("x") } }
+        val newest = File(storage, "newest.txt").apply { writeText("x") }
+        FakeMedia.rows = old + listOf(music, hidden, File(storage, "gone.txt"), newest)
+
+        val recent = HomeRepository(RuntimeEnvironment.getApplication()).loadRecentFiles(3)
+
+        assertEquals(listOf(newest, old[2], old[1]), recent)
     }
 
     private fun png(width: Int, height: Int): ByteArray {

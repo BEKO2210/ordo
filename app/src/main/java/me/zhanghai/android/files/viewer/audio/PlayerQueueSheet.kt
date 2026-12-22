@@ -105,7 +105,9 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
                 override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
                     super.clearView(recyclerView, viewHolder)
                     viewHolder.itemView.animate().translationZ(0f)
-                    this@PlayerQueueSheet.adapter.notifyDataSetChanged()
+                    postQueueRefresh(recyclerView) {
+                        this@PlayerQueueSheet.adapter.notifyDataSetChanged()
+                    }
                 }
             })
             touchHelper.attachToRecyclerView(this)
@@ -259,4 +261,8 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
         const val TAG = "PlayerQueueSheet"
         private const val LIFT_DP = 8f
     }
+}
+
+internal fun postQueueRefresh(recyclerView: RecyclerView, refresh: () -> Unit) {
+    recyclerView.post(refresh)
 }
