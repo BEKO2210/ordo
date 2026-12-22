@@ -21,13 +21,13 @@ private const val EXTRA_PATH_URI = "${BuildConfig.APPLICATION_ID}.extra.PATH_URI
 var Intent.extraPath: Path?
     get() {
         val extraPathUri = getStringExtra(EXTRA_PATH_URI)
-        extraPathUri?.let { URI::class.createOrLog(it) }?.let { return Paths.get(it) }
+        extraPathUri?.let { URI::class.createOrLog(it) }?.toPathOrLog()?.let { return it }
         data?.toPathOrNull()?.let { return it }
         val extraInitialUri = getParcelableExtraSafe<Uri>(DocumentsContractCompat.EXTRA_INITIAL_URI)
         extraInitialUri?.toPathOrNull()?.let { return it }
         val extraAbsolutePath = getStringExtra("org.openintents.extra.ABSOLUTE_PATH")
             ?.takeIfNotEmpty()
-        extraAbsolutePath?.let { return Paths.get(it) }
+        extraAbsolutePath?.let { absolutePath -> pathOrLog { Paths.get(absolutePath) }?.let { return it } }
         return null
     }
     set(value) {
@@ -43,8 +43,7 @@ var Intent.extraPath: Path?
  */
 val Intent.extraPathUriStrings: List<String>
     get() {
-        @Suppress("UNCHECKED_CAST")
-        val extraPathUris = (getSerializableExtra(EXTRA_PATH_URI_LIST) as List<URI>?).orEmpty().map { it.toString() }
+        val extraPathUris = (getSerializableExtra(EXTRA_PATH_URI_LIST) as? List<*>).orEmpty().map { it.toString() }
         return extraPathUris + listOfNotNull(
             getStringExtra(EXTRA_PATH_URI), dataString,
             getParcelableExtraSafe<Uri>(DocumentsContractCompat.EXTRA_INITIAL_URI)?.toString()
@@ -62,15 +61,26 @@ val Intent.saveAsPath: Path?
         return uri?.toPathOrNull()
     }
 
+// The activities that read these are open to other apps: a URI no file system knows must not end Ordo.
+private inline fun pathOrLog(path: () -> Path): Path? =
+    try {
+        path()
+    } catch (e: RuntimeException) {
+        e.printStackTrace()
+        null
+    }
+
+private fun URI.toPathOrLog(): Path? = pathOrLog { Paths.get(this) }
+
 private fun Uri.toPathOrNull(): Path? =
     when (scheme) {
-        ContentResolver.SCHEME_FILE, null -> path?.takeIfNotEmpty()?.let { Paths.get(it) }
+        ContentResolver.SCHEME_FILE, null -> path?.takeIfNotEmpty()?.let { pathOrLog { Paths.get(it) } }
         ContentResolver.SCHEME_CONTENT -> {
             val uri = URI::class.createOrLog(toString())
                 // Some people use Uri.parse() without encoding their path. Let's try saving
                 // them by calling the other URI constructor that encodes everything.
                 ?: URI::class.createOrLog(scheme, userInfo, host, port, path, query, fragment)
-            uri?.let { Paths.get(it) }
+            uri?.toPathOrLog()
         }
         else -> null
     }
@@ -79,10 +89,9 @@ private const val EXTRA_PATH_URI_LIST = "${BuildConfig.APPLICATION_ID}.extra.PAT
 
 var Intent.extraPathList: List<Path>
     get() {
-        @Suppress("UNCHECKED_CAST")
-        val extraPathUris = (getSerializableExtra(EXTRA_PATH_URI_LIST) as List<URI>?)
-            ?.takeIfNotEmpty()
-        extraPathUris?.let { return it.map { uri -> Paths.get(uri) } }
+        val extraPathUris = (getSerializableExtra(EXTRA_PATH_URI_LIST) as? List<*>)?.takeIf { it.isNotEmpty() }
+        // Another app may have put anything into the list.
+        extraPathUris?.let { return it.mapNotNull { uri -> (uri as? URI)?.toPathOrLog() } }
         return listOfNotNull(extraPath)
     }
     set(value) {

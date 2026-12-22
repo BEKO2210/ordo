@@ -54,6 +54,8 @@ class FileJobService : Service() {
 
     private val executorService = Executors.newCachedThreadPool()
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+
     private val runningJobs = mutableMapOf<FileJob, Future<*>>()
 
     override fun onCreate() {
@@ -144,6 +146,25 @@ class FileJobService : Service() {
             }
             runningJobs[job] = future
             updateWakeWifiLockLocked()
+            mainHandler.postDelayed({ notifyRunning(job) }, NOTIFY_RUNNING_DELAY_MILLIS)
+        }
+    }
+
+    /**
+     * A job that waits for a slow server has nothing to show yet. Without a notification the service is not in the
+     * foreground, and Android 12+ no longer lets it get there once the user has left Ordo.
+     */
+    private fun notifyRunning(job: FileJob) {
+        synchronized(runningJobs) {
+            if (instance !== this || job !in runningJobs) {
+                return
+            }
+        }
+        notificationManager.notifyIfAbsent(job.id) {
+            fileJobNotificationTemplate.createBuilder(this)
+                .setContentTitle(getString(R.string.notification_channel_file_job_name))
+                .setProgress(0, 0, true)
+                .build()
         }
     }
 
@@ -187,6 +208,9 @@ class FileJobService : Service() {
         private var instance: FileJobService? = null
 
         private val pendingJobs = mutableListOf<FileJob>()
+
+        // Long enough that a rename shows nothing, short enough that Ordo is still on screen.
+        private const val NOTIFY_RUNNING_DELAY_MILLIS = 1_000L
 
         /**
          * Only while no [FileJobService] runs, when every progress notification is a leftover: one

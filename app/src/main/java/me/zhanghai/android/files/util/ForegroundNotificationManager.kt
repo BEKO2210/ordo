@@ -31,9 +31,15 @@ class ForegroundNotificationManager(private val service: Service) {
                 return
             }
             if (notifications.isEmpty()) {
-                service.startForeground(id, notification)
+                try {
+                    service.startForeground(id, notification)
+                    foregroundId = id
+                } catch (e: IllegalStateException) {
+                    // Android 12+ refuses it once the app is in the background. The job goes on as long as it can.
+                    e.printStackTrace()
+                    notificationManager.notify(id, notification)
+                }
                 notifications[id] = notification
-                foregroundId = id
             } else {
                 if (id == foregroundId) {
                     service.startForeground(id, notification)
@@ -41,6 +47,14 @@ class ForegroundNotificationManager(private val service: Service) {
                     notificationManager.notify(id, notification)
                 }
                 notifications[id] = notification
+            }
+        }
+    }
+
+    fun notifyIfAbsent(id: Int, createNotification: () -> Notification) {
+        synchronized(notifications) {
+            if (id !in notifications) {
+                notify(id, createNotification())
             }
         }
     }
