@@ -58,6 +58,7 @@ import java8.nio.file.StandardCopyOption
 import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
+import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.runBlocking
@@ -649,10 +650,19 @@ private fun FileJob.showUserAction(exception: UserActionRequiredException): Bool
     return try {
         runBlocking {
             suspendCoroutine { continuation ->
-                val userAction = exception.getUserAction(continuation, service)
+                // A question can be on screen twice, see BackgroundActivityStarter.
+                val answered = AtomicBoolean()
+                val once = object : Continuation<Boolean> {
+                    override val context = continuation.context
+
+                    override fun resumeWith(result: Result<Boolean>) {
+                        if (answered.compareAndSet(false, true)) continuation.resumeWith(result)
+                    }
+                }
+                val userAction = exception.getUserAction(once, service)
                 question = userAction.intent
                 BackgroundActivityStarter.startActivity(
-                    userAction.intent, userAction.title, userAction.message, service
+                    userAction.intent, userAction.title, userAction.message, service, isQuestion = true
                 )
             }
         }
@@ -697,7 +707,7 @@ private fun <T : Any> FileJob.ask(
                 val answered = AtomicBoolean()
                 val intent = createIntent { if (answered.compareAndSet(false, true)) continuation.resume(it) }
                 question = intent
-                BackgroundActivityStarter.startActivity(intent, title, message, service)
+                BackgroundActivityStarter.startActivity(intent, title, message, service, isQuestion = true)
             }
         }
     } catch (e: InterruptedException) {

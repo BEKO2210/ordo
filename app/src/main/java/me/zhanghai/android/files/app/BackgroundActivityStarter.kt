@@ -93,16 +93,28 @@ object BackgroundActivityStarter {
         notificationManager.cancel(id)
     }
 
-    fun startActivity(intent: Intent, title: CharSequence, text: CharSequence?, context: Context) {
+    /**
+     * [isQuestion]: a job waits for the answer of [intent], which is one of Ordo's own dialogs. Only such an intent
+     * is kept to be shown again; opening a file, sharing or installing must never happen a second time.
+     */
+    fun startActivity(
+        intent: Intent,
+        title: CharSequence,
+        text: CharSequence?,
+        context: Context,
+        isQuestion: Boolean = false
+    ) {
         // TODO: Only use new task when in background?
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val id = intent.hashCode()
-        intent.putExtra(EXTRA_QUESTION_ID, id)
-        mainHandler.post { openQuestions[id] = intent }
+        if (isQuestion && intent.component?.packageName == context.packageName) {
+            intent.putExtra(EXTRA_QUESTION_ID, id)
+            mainHandler.post { openQuestions[id] = intent }
+        }
         if (isInForeground) {
             context.startActivitySafe(intent)
         } else {
-            notifyStartActivity(intent, title, text, context)
+            notifyStartActivity(intent, id, title, text, context)
         }
     }
 
@@ -115,11 +127,11 @@ object BackgroundActivityStarter {
     @SuppressLint("MissingPermission")
     private fun notifyStartActivity(
         intent: Intent,
+        id: Int,
         title: CharSequence,
         text: CharSequence?,
         context: Context
     ) {
-        val id = intent.getIntExtra(EXTRA_QUESTION_ID, 0)
         val pendingIntent = PendingIntent.getActivity(
             context, id, intent, PendingIntent.FLAG_ONE_SHOT or
                 PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE,
