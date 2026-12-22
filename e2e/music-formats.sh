@@ -87,11 +87,11 @@ for entry in "${FORMATS[@]}" "${EXPECT_UNSUPPORTED[@]}"; do
     mkdir -p "$tmp/$name"
     # shellcheck disable=SC2086 # the codec options are separate words
     if ffmpeg -v error -f lavfi -i "aevalsrc=$(tones "$ch"):s=$rate:d=$DURATION:c=$(layout "$ch")" $opts \
-        "$tmp/$name/$name.$ext"; then
+        "$tmp/$name/$name.$ext" && ffmpeg -v error -i "$tmp/$name/$name.$ext" -f null - 2>/dev/null; then
         made+=("$name")
     else
-        # FFmpeg's native AAC encoder may be built without HE profiles. That is a host encoder gap, not an Ordo
-        # result; never substitute another profile.
+        # FFmpeg's native AAC encoder has no HE profiles: 6.1 writes a file nothing can decode, and exits 0. That is a
+        # host encoder gap, not an Ordo result; never substitute another profile.
         case $name in
             he-aac-*) echo "SKIP $name (the host encoder does not support the requested profile)" ;;
             *) fail "ffmpeg could not make $name" ;;
@@ -179,15 +179,35 @@ open_folder() {
     guard; ui wait "$2" 10 >/dev/null
 }
 
+# open_song folder file: a tap opens the player. A type without a default app (raw AC-3, AIFF) brings the system's
+# chooser instead; then the player gets the file from MediaStore, as another app would hand it over.
+open_song() {
+    open_folder "$1" "$2" && ui tap "$2" >/dev/null || return 1
+    eventually 6 eval 'sheet_open || on viewer.audio.AudioPlayerActivity'
+    if sheet_open; then
+        a shell input keyevent KEYCODE_BACK
+        local id; id=$(a shell "content query --uri content://media/external/file --projection _id \
+            --where \"_data='$DIR/$1/$2'\"" | grep -oE '_id=[0-9]+' | cut -d= -f2)
+        [ -n "$id" ] || return 1
+        a shell am start -W -a android.intent.action.VIEW -t "audio/${2##*.}" -d "content://media/external/file/$id" \
+            --grant-read-uri-permission -n "$PKG/me.zhanghai.android.files.viewer.audio.AudioPlayerActivity" >/dev/null
+    fi
+    wait_on viewer.audio.AudioPlayerActivity 8
+}
+
 play_file() { # name file label
-    open_folder "$1" "$2" || { fail "$3: the folder shows $2"; return; }
-    ui tap "$2" >/dev/null
+    # Without the player in front, the session of the song before would answer the checks below.
+    open_song "$1" "$2" || { fail "$3: the player opens $2"; return; }
     check "$3: plays" wait_playing
     pause_playback; sleep 0.5
     a shell input keyevent KEYCODE_MEDIA_PREVIOUS >/dev/null; sleep 0.5 # back to 0:00 for the duration
     pause_playback; sleep 0.5
     check "$3: shows ${DURATION} s" duration_ok
-    check "$3: held and dragged to 3/4, the bar lands there" seek_three_quarters
+    case $2 in
+        # A file of its own, not a track in MKV/MP4: Media3 1.11.1's Ac3Extractor reports SeekMap.Unseekable.
+        *.ac3 | *.eac3) echo "SKIP $3: held and dragged to 3/4 (Media3 cannot seek in raw AC-3 files)" ;;
+        *) check "$3: held and dragged to 3/4, the bar lands there" seek_three_quarters ;;
+    esac
     local seek; seek=$(session_field position)
     a shell input keyevent KEYCODE_MEDIA_PLAY >/dev/null
     check "$3: plays on from there" moves_on "$seek"
@@ -196,8 +216,7 @@ play_file() { # name file label
 
 made_format() { local n; for n in "${made[@]}"; do [ "$n" = "$1" ] && return 0; done; return 1; }
 play_unsupported() { # name file label
-    open_folder "$1" "$2" || { fail "$3: the folder shows $2"; return; }
-    ui tap "$2" >/dev/null
+    open_song "$1" "$2" || { fail "$3: the player opens $2"; return; }
     check "$3: reports a clean playback error" ui wait "Dieser Titel lässt sich nicht abspielen.|This song couldn’t be played." 10
     check "$3: does not enter PLAYING" eval '! playing'
     back 2
@@ -233,7 +252,7 @@ gapless() { # folder first label
 }
 exec 3>&1 # INFO lines reach the log past check's redirection
 
-errors_before=$(a logcat -d | grep -c "ExoPlayerImplInternal.*Playback error")
+errors_before=$(playback_errors)
 # ONLY=name1,name2 runs just those formats (and the existing gapless pairs).
 for effects in off on; do
     set_effects $effects
@@ -253,5 +272,5 @@ for entry in "${EXPECT_UNSUPPORTED[@]}"; do
 done
 expected_errors=${#EXPECT_UNSUPPORTED[@]}
 check "no unexpected playback error in the log" test \
-    "$(a logcat -d | grep -c "ExoPlayerImplInternal.*Playback error")" -le "$((errors_before + expected_errors))"
+    "$(playback_errors)" -le "$((errors_before + expected_errors))"
 finish

@@ -51,7 +51,7 @@ check "the corpus checksum list is copied byte-complete" push_checked "$CORPUS/S
 export E2E_SEE=12
 launch
 crash0=$(crashes)
-playback_errors0=$(a logcat -d | grep -c "ExoPlayerImplInternal.*Playback error")
+playback_errors0=$(playback_errors)
 exec 3>&1
 
 folder_has() {
@@ -137,10 +137,11 @@ video_tap_play_pause() { video_controls && ui tap playPause >/dev/null; }
 not() { ! "$@"; }
 seek_video_middle() {
     local l t r b x p W H
-    # Media keys do not reach the video session on the Tab (issue: media button session stays null), so the on-screen
-    # button is used.
-    video_tap_play_pause || return 1
+    # K (SeekKeys) goes to the window itself, media keys only to whichever session Android picked. The on-screen button
+    # is no way to pause: the controls hide after 4 s, and reading the screen of a playing video can take longer.
+    a shell input keyevent KEYCODE_K
     eventually 3 not video_playing || return 1
+    video_controls || return 1
     read -r _ t l b < <(ui bounds elapsed | head -1) || return 1
     read -r r _ _ _ < <(ui bounds duration | head -1) || return 1
     x=$((l + (r - l) / 2))
@@ -233,24 +234,13 @@ row_menu() {
     [ "$best" -lt 200 ] || return 1
     a shell input tap "$x" "$y"; sleep 0.8 # deliberate: wait for the row menu animation
 }
-pui() { E2E_TAP_ANY=1 ui "$@"; }
-sheet_open() { top | grep -qiE "chooser|resolver"; }
-sheet_pick() {
-    local i W H
-    read -r W H < <(screen_size)
-    for i in $(seq 1 10); do
-        pui tap "$1" >/dev/null 2>&1 && return 0
-        [ "$i" = 3 ] && { pui tap "Mehr|More" >/dev/null 2>&1; sleep 1.5; continue; }
-        a shell input swipe $((W / 2)) $((H * 4 / 5)) $((W / 2)) $((H / 2)) 400; sleep 0.8
-    done
-    return 1
+open_photo_with() {
+    open_archive_root mixed-umlauts.zip && row_menu "Ürlaub Fotó.jpg" && ui tap "Öffnen mit|Open with" >/dev/null
 }
 image_inside_zip() {
-    open_archive_root mixed-umlauts.zip || return 1
-    row_menu "Ürlaub Fotó.jpg" || return 1
-    ui tap "Öffnen mit|Open with" >/dev/null || return 1
+    open_photo_with || return 1
     eventually 15 sheet_open || return 1
-    sheet_pick "Bildbetrachter|Image viewer" || return 1
+    OWN_SCREEN=viewer.image.ImageViewerActivity pick_own "Bildbetrachter|Image viewer" open_photo_with || return 1
     wait_on viewer.image.ImageViewerActivity 12 || return 1
     back 2
     wait_on filelist.FileListActivity 8 && ui see "Ürlaub Fotó.jpg"
@@ -362,7 +352,7 @@ check "bbb-720-10s.mp4 Properties shows 1280 × 720 and about 10 seconds" video_
 
 check "the Ordo crash count is unchanged after the real-file matrix" test "$(crashes)" = "$crash0"
 check "the real videos add no ExoPlayer playback error" test \
-    "$(a logcat -d | grep -c "ExoPlayerImplInternal.*Playback error")" = "$playback_errors0"
+    "$(playback_errors)" = "$playback_errors0"
 echo "INFO real-files: pushed and exercised list thumbnails, viewers, players, archives, extraction, ZIP creation and properties" >&3
 echo "INFO selector uncertainty: thumbnailImage can prove the bound thumbnail view, but uninstrumented builds do not expose its decoded bitmap" >&3
 finish

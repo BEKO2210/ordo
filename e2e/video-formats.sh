@@ -43,7 +43,6 @@ FORMATS=(
     "av1-10bit-1080p-webm|webm|-c:v libsvtav1 -preset 12 -crf 45 -pix_fmt yuv420p10le -s:v 1920x1080 -r 30|-c:a libopus -b:a 96k"
 
     "mpeg2-ts|ts|-c:v mpeg2video -q:v 5 -pix_fmt yuv420p -s:v 720x576 -r 25 -f mpegts|-c:a mp2 -b:a 192k"
-    "mpeg2-m2ts|m2ts|-c:v mpeg2video -q:v 5 -pix_fmt yuv420p -s:v 1280x720 -r 25 -mpegts_m2ts_mode 1 -f mpegts|-c:a mp2 -b:a 192k"
     "mpeg2-ps|mpg|-c:v mpeg2video -q:v 5 -pix_fmt yuv420p -s:v 720x576 -r 25 -f mpeg|-c:a mp2 -b:a 192k"
     "mpeg4-part2-mp4|mp4|-c:v mpeg4 -q:v 5 -vtag mp4v -pix_fmt yuv420p -s:v 1280x720 -r 30|-c:a aac -b:a 128k"
     "mpeg4-part2-avi|avi|-c:v mpeg4 -q:v 5 -vtag XVID -pix_fmt yuv420p -s:v 1280x720 -r 30|-c:a libmp3lame -b:a 128k"
@@ -87,6 +86,8 @@ FORMATS=(
 EXPECT_UNSUPPORTED=(
     # DefaultExtractorsFactory 1.11.1 has no ASF extractor; FFmpeg decoders never receive this WMV2 track.
     "wmv2-asf|asf|-c:v wmv2 -q:v 5 -pix_fmt yuv420p -s:v 640x360 -r 25|-c:a wmav2 -b:a 128k"
+    # Blu-ray and camcorder .m2ts puts 4 bytes before every packet (192 bytes); TsExtractor 1.11.1 reads only 188.
+    "mpeg2-m2ts|m2ts|-c:v mpeg2video -q:v 5 -pix_fmt yuv420p -s:v 1280x720 -r 25 -mpegts_m2ts_mode 1 -f mpegts|-c:a mp2 -b:a 192k"
     # OggExtractor recognizes Vorbis, Opus and FLAC, not Theora; Ordo intentionally has no Theora video decoder.
     "theora-ogv|ogv|-c:v libtheora -q:v 5 -pix_fmt yuv420p -s:v 640x360 -r 25|-c:a libvorbis -q:a 4"
 )
@@ -180,8 +181,16 @@ session() {
     { grep -A25 "id\.video\.[-0-9a-f]* $PKG" <<<"$d" || grep -A25 "package=$PKG" <<<"$d"; } |
         grep -m1 'state=PlaybackState'
 }
-state() { session | grep -oE 'state=[A-Z_]+' | head -1 | cut -d= -f2; }
-pos() { session | grep -oE '[{ ]position=[0-9]+' | head -1 | cut -d= -f2; }
+state() { session | grep -oE '\{state=[A-Z_]+' | head -1 | cut -d= -f2; } # not the P of "state=PlaybackState"
+# The session stamps its position only now and then; while playing, the position now is the stamp plus the time since
+# (as in music-formats.sh).
+pos() {
+    local line p u now
+    line="$(session)"$'\n'"$(a shell cat /proc/uptime)"
+    p=$(grep -oE '[{ ]position=[0-9]+' <<<"$line" | head -1 | cut -d= -f2)
+    u=$(grep -oE 'updated=[0-9]+' <<<"$line" | cut -d= -f2); now=$(tail -1 <<<"$line" | awk '{ printf "%d", $1 * 1000 }')
+    if [ -n "$p" ] && grep -q '{state=PLAYING' <<<"$line"; then echo $((p + now - u)); else echo "$p"; fi
+}
 playing() { [ "$(state)" = PLAYING ]; }
 wait_playing() { local i; for i in $(seq 1 40); do playing && return 0; sleep 0.1; done; return 1; }
 seconds() { awk -F: '{ s=0; for (i=1; i<=NF; i++) s=s*60+$i; print s }' <<<"${1//[^0-9:]/}"; }
@@ -191,6 +200,7 @@ made_format() { local n; for n in "${made[@]}"; do [ "$n" = "$1" ] && return 0; 
 
 open_video() {
     local file=$1 l t r b
+    a shell am force-stop "$PKG" # the list keeps its place otherwise, and scroll_to only goes down
     a shell am start -W -a android.intent.action.VIEW -d "file://$DIR" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     guard
@@ -205,10 +215,11 @@ open_video() {
 show_controls() {
     playing && a shell input keyevent KEYCODE_MEDIA_PAUSE >/dev/null
     sleep 0.3
-    if ! ui has playPause; then
+    # At the end of a clip "watch again" takes the button's place, in the middle: a tap there would start it anew.
+    if ! ui has "playPause|endReplay"; then
         local W H; read -r W H < <(screen_size); a shell input tap $((W / 2)) $((H / 2)); sleep 0.5
     fi
-    ui has playPause
+    ui has "playPause|endReplay"
 }
 seek_three_quarters() {
     local duration=$1 x1 y1 x2 y2 y target p tolerance
@@ -227,18 +238,18 @@ plays_on() {
     after=$(pos); st=$(state)
     [ -n "$after" ] && { [ "$after" -gt "$before" ] || [ "$st" = STOPPED ]; }
 }
+# On the device, like playback_errors: with the whole log pulled in between, the clip was over before the next step.
 decoder_info() {
     local line
-    line=$(a logcat -d -v brief 2>/dev/null | sed -n "/video-formats:$1/,\$p" |
-        grep -E 'ffmpegLavc|c2\.[A-Za-z0-9._-]+|OMX\.[A-Za-z0-9._-]+' | tail -1)
+    line=$(a shell "logcat -d -v brief 2>/dev/null | grep -v 'adbd *(' | sed -n '/video-formats:$1/,\$p' |
+        grep -E 'ffmpegLavc|c2\.[A-Za-z0-9._-]+|OMX\.[A-Za-z0-9._-]+' | tail -1" | tr -d '\r')
     if [ -n "$line" ]; then echo "INFO $1 decoder: ${line#*: }" >&3; else echo "INFO $1 decoder: not named by logcat" >&3; fi
 }
-new_playback_errors() { a logcat -d | grep -c 'ExoPlayerImplInternal.*Playback error'; }
-fallbacks() { a logcat -d | grep -c 'OrdoVideoDecoder.*now FFmpeg'; }
+fallbacks() { a shell "logcat -d -s OrdoVideoDecoder | grep -c 'now FFmpeg'" | tr -d '\r'; }
 
 play_supported() {
     local name=$1 ext=$2 duration before=0 after seek errors0 errors1 fallback0 fallback1
-    duration=$(duration_for "$name"); errors0=$(new_playback_errors); fallback0=$(fallbacks)
+    duration=$(duration_for "$name"); errors0=$(playback_errors); fallback0=$(fallbacks)
     a shell log -t OrdoE2E "video-formats:$name"
     if ! open_video "$name.$ext"; then fail "$name opens in VideoPlayerActivity"; return; fi
     [ "$name" = very-short ] || before=$(pos)
@@ -246,13 +257,13 @@ play_supported() {
     check "$name: opens in VideoPlayerActivity" on viewer.video.VideoPlayerActivity
     sleep 0.6; after=$(pos)
     check "$name: position advances" test -n "${after:-}" -a "${after:-0}" -gt "${before:-0}"
+    check "$name: controls can be brought up" show_controls # right away: it pauses the clip before its end
     decoder_info "$name"
-    check "$name: controls can be brought up" show_controls
     check "$name: duration is $duration s (±1 s)" duration_ok "$duration"
     check "$name: a tap seeks to 3/4" seek_three_quarters "$duration"
     seek=$(pos)
     check "$name: plays on after the seek" plays_on "${seek:-0}" "$duration"
-    errors1=$(new_playback_errors); fallback1=$(fallbacks)
+    errors1=$(playback_errors); fallback1=$(fallbacks)
     if [ "$errors1" -gt "$errors0" ]; then
         # A platform decoder may fail once and VideoDecoderFallback prepares the same item with FFmpeg.
         check "$name: every transient playback error switched to FFmpeg" test "$fallback1" -gt "$fallback0"
@@ -265,11 +276,11 @@ play_supported() {
 
 play_unsupported() {
     local name=$1 ext=$2 errors0
-    errors0=$(new_playback_errors)
+    errors0=$(playback_errors)
     if ! open_video "$name.$ext"; then fail "$name opens in VideoPlayerActivity"; return; fi
     check "$name: shows a clear format error" ui wait errorOpenWith 10
     check "$name: never enters PLAYING" eval '! playing'
-    check "$name: records the expected playback error" test "$(new_playback_errors)" -gt "$errors0"
+    check "$name: records the expected playback error" test "$(playback_errors)" -gt "$errors0"
     back 2
     check "$name: Back returns after the error" on filelist.FileListActivity
 }
