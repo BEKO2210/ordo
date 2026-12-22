@@ -5,6 +5,7 @@ set -uo pipefail
 SERIAL=${1:?usage: $0 <adb serial>}
 export ADB=${ADB:-$(command -v adb || echo "$HOME/Android/Sdk/platform-tools/adb")}
 export PKG=${PKG:-com.beko2210.ordo} # ui.py reads it for its screenshot guard
+export LC_NUMERIC=C # with a German locale awk reads /proc/uptime's 491005.23 as 491005: positions were up to 1 s off
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 FAILS=0
 # Debug builds report StrictMode violations and LeakCanary leaks to logcat only; finish() reads what came after this point.
@@ -573,6 +574,18 @@ pui() { E2E_TAP_ANY=1 ui "$@"; } # taps outside Ordo: only for the system sheet
 sheet_open() { top | grep -qiE "chooser|resolver"; }
 # Pick a target on the system sheet by its label (the first match, or the last with "last"); the sheet may have to be
 # scrolled. One UI's sheet lists a few apps and puts the rest behind "More".
+# open_own_group: several matching screens of one app are folded into one entry that carries only the app's name (an
+# entry of its own has a second line, text2). Taps Ordo's; the chooser then lists what is inside.
+open_own_group() {
+    local name=Ordo n x1 y1 x2 y2
+    case "$PKG" in *.dev) name="Ordo Dev" ;; esac
+    n=$(ui texts | awk -F'|' -v name="$name" '
+        $2 == "text1" { if (open) exit; open = 0; if ($1 == name) { n++; open = 1 } }
+        $2 == "text2" { open = 0 }
+        END { if (open) print n }')
+    [ -n "$n" ] && read -r x1 y1 x2 y2 < <(ui bounds "$name" text1 | sed -n "${n}p") && [ -n "${y2:-}" ] || return 1
+    a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 1
+}
 sheet_pick() {
     local i b x1 y1 x2 y2
     read -r W H < <(screen_size)
@@ -583,6 +596,7 @@ sheet_pick() {
             a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 0.5
             return 0
         fi
+        [ "$i" = 1 ] && open_own_group && continue
         [ "$i" = 3 ] && { pui tap "Mehr|More" >/dev/null 2>&1; sleep 1.5; continue; }
         # Android 16's sheet (intentresolver) shows the apps in one sideways row that ends with More: slide it along.
         if [ "$i" -lt 3 ] && ! ui has "Mehr|More" && read -r x1 y1 x2 y2 < <(ui bounds text1 | tail -n 1) && [ -n "${y2:-}" ]; then

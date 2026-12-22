@@ -43,7 +43,8 @@ FORMATS=(
     "av1-10bit-1080p-webm|webm|-c:v libsvtav1 -preset 12 -crf 45 -pix_fmt yuv420p10le -s:v 1920x1080 -r 30|-c:a libopus -b:a 96k"
 
     "mpeg2-ts|ts|-c:v mpeg2video -q:v 5 -pix_fmt yuv420p -s:v 720x576 -r 25 -f mpegts|-c:a mp2 -b:a 192k"
-    "mpeg2-ps|mpg|-c:v mpeg2video -q:v 5 -pix_fmt yuv420p -s:v 720x576 -r 25 -f mpeg|-c:a mp2 -b:a 192k"
+    # "vob", not "mpeg": that writes MPEG-1 pack headers, whose clock Media3 cannot read (it plays, without a length).
+    "mpeg2-ps|mpg|-c:v mpeg2video -q:v 5 -pix_fmt yuv420p -s:v 720x576 -r 25 -f vob|-c:a mp2 -b:a 192k"
     "mpeg4-part2-mp4|mp4|-c:v mpeg4 -q:v 5 -vtag mp4v -pix_fmt yuv420p -s:v 1280x720 -r 30|-c:a aac -b:a 128k"
     "mpeg4-part2-avi|avi|-c:v mpeg4 -q:v 5 -vtag XVID -pix_fmt yuv420p -s:v 1280x720 -r 30|-c:a libmp3lame -b:a 128k"
     "h263-3gp|3gp|-c:v h263 -pix_fmt yuv420p -s:v 352x288 -r 15|-c:a aac -ar 8000 -ac 1 -b:a 32k"
@@ -56,7 +57,8 @@ FORMATS=(
 
     "container-mov|mov|-c:v libx264 -preset ultrafast -pix_fmt yuv420p -s:v 640x360 -r 30|-c:a aac -b:a 96k"
     "container-m4v|m4v|-c:v libx264 -preset ultrafast -pix_fmt yuv420p -s:v 640x360 -r 30 -f mp4|-c:a aac -b:a 96k"
-    "container-flv|flv|-c:v libx264 -preset ultrafast -pix_fmt yuv420p -s:v 640x360 -r 30|-c:a aac -b:a 96k"
+    # Media3 seeks in FLV by the key frame index of its metadata; without one the file only plays from the start.
+    "container-flv|flv|-c:v libx264 -preset ultrafast -g 30 -pix_fmt yuv420p -s:v 640x360 -r 30 -flvflags add_keyframe_index|-c:a aac -b:a 96k"
 
     "audio-aac|mp4|-c:v libx264 -preset ultrafast -pix_fmt yuv420p -s:v 640x360 -r 30|-c:a aac -b:a 128k"
     "audio-mp3|mkv|-c:v libx264 -preset ultrafast -pix_fmt yuv420p -s:v 640x360 -r 30|-c:a libmp3lame -b:a 128k"
@@ -252,8 +254,8 @@ play_supported() {
     duration=$(duration_for "$name"); errors0=$(playback_errors); fallback0=$(fallbacks)
     a shell log -t OrdoE2E "video-formats:$name"
     if ! open_video "$name.$ext"; then fail "$name opens in VideoPlayerActivity"; return; fi
-    [ "$name" = very-short ] || before=$(pos)
     check "$name: reaches PLAYING" wait_playing
+    [ "$name" = very-short ] || before=$(pos)
     check "$name: opens in VideoPlayerActivity" on viewer.video.VideoPlayerActivity
     sleep 0.6; after=$(pos)
     check "$name: position advances" test -n "${after:-}" -a "${after:-0}" -gt "${before:-0}"
@@ -318,9 +320,9 @@ done
 check_subtitle subs-external 'subs-external.srt' mp4
 check_subtitle subs-external 'subs-external.ass' mp4
 check_subtitle subs-external 'subs-external.vtt' mp4
-check_subtitle subs-srt-mkv 'SRT' mkv
-check_subtitle subs-ass-mkv 'SSA|ASS' mkv
-check_subtitle subs-movtext-mp4 'TX3G|MOV_TEXT|mov_text' mp4
+check_subtitle subs-srt-mkv 'Spur 1 · SRT|Track 1 · SRT' mkv
+check_subtitle subs-ass-mkv 'Spur 1 · ASS|Track 1 · ASS' mkv
+check_subtitle subs-movtext-mp4 'Spur 1 · TX3G|Track 1 · TX3G' mp4
 
 a shell am force-stop "$PKG"
 finish
