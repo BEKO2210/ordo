@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-22**.
 
 ## Aktuelle Version
 
-[v1\.2\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.2.0) – Ordo 1\.2\.0 (2026-12-22)
+[v1\.2\.2](https://github.com/BEKO2210/ordo/releases/tag/v1.2.2) – Ordo 1\.2\.2 (2026-12-22)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -168,6 +168,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.2\.2](https://github.com/BEKO2210/ordo/releases/tag/v1.2.2) (2026-12-22) – Ordo 1\.2\.2: Ordo 1\.2\.2 – safer and more stable, now with Termux:
 - [v1\.2\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.2.0) (2026-12-22) – Ordo 1\.2\.0: Ordo 1\.2\.0 – safer AI commands:
 - [v1\.1\.9](https://github.com/BEKO2210/ordo/releases/tag/v1.1.9) (2026-12-21) – Ordo 1\.1\.9: Ordo 1\.1\.9 – steady in every situation:
 - [v1\.1\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.1.8) (2026-12-20) – Ordo 1\.1\.8: Ordo 1\.1\.8 – safer with your files:
@@ -238,18 +239,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.2\.0
+## Änderungen seit v1\.2\.2
 
-- [\#482 release: Ordo 1\.2\.2](https://github.com/BEKO2210/ordo/pull/482)
-- [\#483 test: raise the coverage limits to today's CI measurement \(\#298\)](https://github.com/BEKO2210/ordo/pull/483)
-- [\#479 release: Ordo 1\.2\.1](https://github.com/BEKO2210/ordo/pull/479)
-- [\#310 test\(e2e\): real\-file corpus suite and full video/audio format matrices](https://github.com/BEKO2210/ordo/pull/310)
-- [\#313 test\(e2e\): flows 10 and 15 on the Pixel chooser and narrow tab rows](https://github.com/BEKO2210/ordo/pull/313)
-- [\#476 feat\(terminal\): Termux support with chooser and default \(\#472\)](https://github.com/BEKO2210/ordo/pull/476)
-- [\#478 docs: guides in English, Simplified and Traditional Chinese](https://github.com/BEKO2210/ordo/pull/478)
-- [\#477 fix: crash sites reported by Play Vitals](https://github.com/BEKO2210/ordo/pull/477)
-- [\#474 docs\(site\): what's new for 1\.2\.0](https://github.com/BEKO2210/ordo/pull/474)
-- [\#475 fix\(ai\): last N months keeps today's day](https://github.com/BEKO2210/ordo/pull/475)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
