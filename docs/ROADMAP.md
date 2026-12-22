@@ -242,6 +242,7 @@ Issues:
 
 ## Änderungen seit v1\.2\.3
 
+- [\#490 release: Ordo 1\.3\.1, the classic look stays the default](https://github.com/BEKO2210/ordo/pull/490)
 - [\#488 release: Ordo 1\.3\.0, the new design](https://github.com/BEKO2210/ordo/pull/488)
 - [\#489 docs: news page for 1\.2\.3](https://github.com/BEKO2210/ordo/pull/489)
 
