@@ -144,6 +144,12 @@ check "Back closes the search and the list is complete again" eventually 6 eval 
 check_or_abort "a long press selects a picture" eval 'long_row g1-alpha.jpg; ui wait "1 ausgewählt|1 selected" 5'
 check "the selected picture says so" row_has g1-alpha.jpg 'Ausgewählt|Selected'
 check "the selection bar offers Cancel" ui has "Abbrechen|Cancel"
+# The bar once kept the status bar's height free above its buttons, over a row of pictures (22.12.2026).
+bar_is_tight() {
+    local bar button; read -r _ bar _ _ < <(ui bounds selectionBar); read -r _ button _ _ < <(ui bounds selectionDeleteButton)
+    [ -n "$button" ] && [ $((button - bar)) -lt 40 ]
+}
+check "the selection bar has no blank strip above its buttons" bar_is_tight
 check "a tap adds a second picture" eval 'tap_row g2-beta.jpg; ui wait "2 ausgewählt|2 selected" 5'
 check "a tap on a selected picture removes it" eval 'tap_row g2-beta.jpg; ui wait "1 ausgewählt|1 selected" 5'
 ui tap "Abbrechen|Cancel" >/dev/null; sleep 1

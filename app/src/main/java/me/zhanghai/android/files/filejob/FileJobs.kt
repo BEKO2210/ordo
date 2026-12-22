@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.filejob
 
+import com.google.common.io.ByteStreams
 import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.ai.CommandRunner
 
@@ -146,7 +147,6 @@ import me.zhanghai.android.files.provider.common.resolveForeign
 import me.zhanghai.android.files.provider.common.restoreSeLinuxContext
 import me.zhanghai.android.files.provider.common.setGroup
 import me.zhanghai.android.files.provider.common.setMode
-import me.zhanghai.android.files.provider.common.size
 import me.zhanghai.android.files.provider.common.setOwner
 import me.zhanghai.android.files.provider.common.setSeLinuxContext
 import me.zhanghai.android.files.provider.common.toByteString
@@ -2869,8 +2869,9 @@ private const val WRITE_IN_PLACE_MAX_SIZE = 16L * 1024 * 1024
 @Throws(IOException::class)
 private fun writeInPlace(file: Path, writeTo: (Path) -> Unit) {
     // The editor opens far less; a file another app has made this large since is not worth running out of memory for.
-    if (file.size() > WRITE_IN_PLACE_MAX_SIZE) throw IOException("Too large to be written in place: $file")
-    val original = file.newInputStream().use { it.readBytes() }
+    // Counted while reading: a size asked for beforehand can be missing or out of date.
+    val original = file.newInputStream().use { ByteStreams.limit(it, WRITE_IN_PLACE_MAX_SIZE + 1).readBytes() }
+    if (original.size > WRITE_IN_PLACE_MAX_SIZE) throw IOException("Too large to be written in place: $file")
     try {
         writeTo(file)
     } catch (e: Throwable) {

@@ -81,6 +81,19 @@ class WriteLocalReplacingTest : FileJobTestBase() {
         assertEquals("original content", target.readText())
     }
 
+    @Test(timeout = 60_000)
+    fun aHugeFileIsNotWrittenInPlace() {
+        val dir = dir("locked")
+        val target = file("a.txt", "", dir)
+        java.io.RandomAccessFile(target, "rw").use { it.setLength(17L * 1024 * 1024) }
+        dir.setWritable(false)
+        assumeLocked(runCatching { File(dir, "probe").createNewFile() }.getOrDefault(false))
+
+        assertThrows(IOException::class.java) { save(target, "new") }
+
+        assertEquals(17L * 1024 * 1024, target.length())
+    }
+
     @Test
     fun theTemporaryFileIsSyncedBeforeItReplacesTheFile() {
         val save = File("src/main/java/me/zhanghai/android/files/filejob/FileJobs.kt").readText()
