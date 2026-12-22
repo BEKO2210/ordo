@@ -85,7 +85,8 @@ internal object CommandNetPlan {
         if (plan.action !in setOf("move", "delete", "organize")) return outcome
         val lower = text.lowercase()
         return when {
-            KEEP.containsMatchIn(lower) || !plan.hasExclusion && NOT.containsMatchIn(lower) -> NetOutcome.Ask("exception", emptyList())
+            KEEP.containsMatchIn(lower) || !plan.hasExclusion && NOT.containsMatchIn(lower) ||
+                hasUnreadException(lower) -> NetOutcome.Ask("exception", emptyList())
             outcome.dropped.isNotEmpty() ->
                 NetOutcome.Ask("no_reading", listOf(outcome.dropped.joinToString(" ") { typed(text, it) }))
             else -> {
@@ -97,6 +98,18 @@ internal object CommandNetPlan {
             }
         }
     }
+
+    /**
+     * The net reads an exception up to a comma or a preposition. What follows would become the filter, so exactly the
+     * files to spare would go: "alles außer Fotos, PDFs", "außer Rechnungen von Vodafone". A folder may follow.
+     */
+    private fun hasUnreadException(lower: String): Boolean {
+        val exception = EXCEPTION.find(lower) ?: return false
+        return UNREAD.containsMatchIn(lower.substring(exception.range.last + 1).trimEnd('.', '!', '?', ' '))
+    }
+
+    private val EXCEPTION = Regex(CommandNetLexicon.EXCL)
+    private val UNREAD = Regex("[;:.!?()&+/]|,(?!\\s*(from|to|into|in|aus|nach|im|ins)(?!\\p{L}))|(?<!\\p{L})(von|vom|of|by|mit|with|über|about|namens|named|called|sowie|plus|außer|ausser|except|sondern|but|aber)(?!\\p{L})")
 
     // "in" only with an article: the net reads a bare "in Old Stuff" as the source.
     private const val NEW_FOLDER = "(?<![\\p{L}\\p{N}])(?:nach|into|to|zu|zum|zur|in(?=\\s+(?:den|die|das|the|einen|a)\\s))\\s+(?:(?:den|die|das|the|einen|a|neuen|new)\\s+)*(?:(?:ordner|folder)\\s+)?%s(?![\\p{L}\\p{N}])"

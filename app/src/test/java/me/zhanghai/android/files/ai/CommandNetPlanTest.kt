@@ -128,6 +128,15 @@ class CommandNetPlanTest {
             assertEquals(text, listOf("Handbuch.pdf", "Rechnung.pdf"),
                 CommandFiles.collect(ready.plan, ready.source).map { it.name }.sorted())
         }
+        // Read only up to the comma or the preposition: the rest must never become what is deleted.
+        for (text in listOf(
+            "Lösche alles in Download außer Fotos, PDFs", "Delete everything in Download except photos, PDFs",
+            "Lösche alle PDFs in Download außer Rechnungen von Vodafone", "Lösche alles in Download außer PDFs, Videos",
+            "Lösche alles in Download außer Fotos; Lebenslauf", "Delete all PDFs in Download except Rechnung with Vodafone",
+            "Lösche alles in Download außer Fotos sowie PDFs"
+        )) {
+            assertTrue(text, decide(text) is NetOutcome.Ask)
+        }
         // No file is called that: the one meant would go with the others.
         assertEquals(NetOutcome.Ask("no_reading", listOf("Zeugnis")), decide("Lösche alle PDFs in Download außer Zeugnis"))
         // Without a read exception, or with a second negation, a delete is still refused.
