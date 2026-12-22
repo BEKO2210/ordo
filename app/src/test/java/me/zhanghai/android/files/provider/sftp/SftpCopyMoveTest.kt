@@ -12,6 +12,8 @@ import io.mockk.mockkObject
 import io.mockk.runs
 import io.mockk.unmockkAll
 import io.mockk.verify
+import java.io.IOException
+import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.sftp.client.Client
@@ -21,6 +23,7 @@ import net.schmizz.sshj.sftp.FileMode
 import net.schmizz.sshj.sftp.Response
 import net.schmizz.sshj.sftp.SFTPException
 import org.junit.After
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 
@@ -67,6 +70,24 @@ class SftpCopyMoveTest {
         SftpCopyMove.copy(source, target, replace)
         verify { ForeignCopyMove.copyReplacing(target, replace, any()) }
         verify(exactly = 0) { Client.remove(target) }
+    }
+
+    /** The server may have deleted the source although its answer never came. */
+    @Test(timeout = 10_000)
+    fun moveKeepsTheCopyWhenTheSourceMayBeGone() {
+        every { Client.lstat(source) } returns attributes(FileMode.Type.SYMLINK)
+        every { Client.lstat(target) } throws error(Response.StatusCode.NO_SUCH_FILE)
+        every { Client.rename(source, target) } throws error(Response.StatusCode.FAILURE)
+        every { Client.readlink(source) } returns "destination"
+        every { Client.symlink(target, "destination") } just runs
+        every { Client.remove(source) } throws error(Response.StatusCode.CONNECITON_LOST)
+        every {
+            source.fileSystem.provider().readAttributes(source, any<Class<BasicFileAttributes>>(), any())
+        } throws IOException("Connection lost")
+        assertThrows(IOException::class.java) { SftpCopyMove.move(source, target, replace) }
+        verify { Client.remove(source) }
+        verify(exactly = 0) { Client.remove(target) }
+        verify(exactly = 0) { target.fileSystem }
     }
 
     @Test(timeout = 10_000)

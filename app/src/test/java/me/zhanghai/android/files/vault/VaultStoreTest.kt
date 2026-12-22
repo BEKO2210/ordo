@@ -115,6 +115,20 @@ class VaultStoreTest {
     }
 
     @Test
+    fun entries_namesDamagedOnesOnly() {
+        val store = newStore()
+        val good = store.add("/a/good.bin", content.inputStream())
+        val damaged = store.add("/a/damaged.bin", content.inputStream())
+        val unreadableIds = mutableListOf<String>()
+        assertEquals(2, store.entries(unreadableIds).size)
+        assertTrue(unreadableIds.isEmpty())
+        folder.root.resolve(damaged.id + ".info").writeText("damaged")
+        folder.root.resolve("running.tmp").writeText("an add that is still running")
+        assertEquals(listOf(good.id), store.entries(unreadableIds).map { it.id })
+        assertEquals(listOf(damaged.id), unreadableIds)
+    }
+
+    @Test
     fun add_cleansUpWhenInterrupted() {
         val store = newStore()
         Thread.currentThread().interrupt()

@@ -92,6 +92,59 @@ class CommandNetPlanTest {
         assertEquals("none", (CommandNetPlan.guarded("Zeig mir die Fotos", null, folders, now) { 0 } as NetOutcome.Plan).plan.action)
     }
 
+    /** Second external review, 22.12.2026: the word to spare became the filter, so exactly that file was deleted. */
+    @Test
+    fun aFileToKeepIsNeverTheOneThatGoes() {
+        val model = """{"action":"delete","source":"Download","extensions":["pdf"]}"""
+        val ask = NetOutcome.Ask("exception", emptyList())
+        for (text in listOf(
+            "Delete all PDFs in Download but keep Lebenslauf",
+            "Lösche alle PDFs in Download, behalte aber den Lebenslauf",
+            "Lösche alle PDFs in Download, den Lebenslauf brauche ich noch",
+            "Lösche alle PDFs in Download, aber lass den Lebenslauf da",
+            "Lösche alle PDFs in Download, den Lebenslauf nicht",
+            "Delete all PDFs in Download, don't delete Lebenslauf"
+        )) {
+            assertEquals(text, ask, CommandNetPlan.guarded(text, model, folders, now) { 1 })
+        }
+        val except = CommandNetPlan.guarded("Lösche alle PDFs in Download außer Lebenslauf", model, folders, now) { 1 }
+        assertEquals(listOf(CommandNet.stem("lebenslauf")), (except as NetOutcome.Plan).plan.excludeTerms)
+        // Looking at files harms nobody.
+        assertTrue(CommandNetPlan.guarded("Zeig PDFs, die ich noch brauche", """{"action":"show"}""", folders, now) { 1 } is NetOutcome.Plan)
+    }
+
+    /** Nothing from Vodafone is there: then no other invoice may go either. */
+    @Test
+    fun aDeleteNeverLeavesOutAWord() {
+        val text = "Lösche alle Rechnungen von Vodafone in Download"
+        val outcome = CommandNetPlan.guarded(text, """{"action":"delete","source":"Download","name_contains":"Rechnung"}""", folders, now) {
+            if (it.nameTerms.any { term -> term.startsWith("vodafon") }) 0 else 4
+        }
+        assertEquals(NetOutcome.Ask("no_reading", listOf("Vodafone")), outcome)
+    }
+
+    @Test
+    fun aNewFolderKeepsItsWholeName() {
+        val tree = folders + "Documents/Steuer" + "Documents/Steuer 2025" + "Download/Uni"
+        fun plan(text: String, destination: String) = (CommandNetPlan.guarded(
+            text, """{"action":"move","source":"Download","destination":"$destination","kinds":["image"]}""", tree, now
+        ) { 3 } as NetOutcome.Plan).plan
+        for ((text, name) in listOf(
+            "Verschiebe alle Bilder aus Download nach Steuer 2026" to "Steuer 2026",
+            "Verschiebe alle Bilder aus Download in den Ordner Steuer 2026" to "Steuer 2026",
+            "Move all pictures from Download to Urlaub Italien" to "Urlaub Italien",
+            "Verschiebe alle Bilder aus Download nach Backup/Uni" to "Backup/Uni"
+        )) {
+            val plan = plan(text, name)
+            assertEquals(text, name, plan.destination)
+            // No part of the name is left over as a filter.
+            assertEquals(text, listOf("", ""), listOf(plan.dateFrom, plan.dateTo))
+            assertEquals(text, emptyList<String>(), plan.nameTerms + plan.textTerms)
+        }
+        assertEquals("Documents/Steuer", plan("Verschiebe alle Bilder aus Download nach Steuer", "Steuer").destination)
+        assertEquals("Documents/Steuer 2025", plan("Verschiebe alle Bilder aus Download nach Steuer 2025", "Steuer 2025").destination)
+    }
+
     @Test
     fun anAnswerThatIsNoJsonIsNone() {
         assertNull(CommandNetPlan.raw("{not json"))

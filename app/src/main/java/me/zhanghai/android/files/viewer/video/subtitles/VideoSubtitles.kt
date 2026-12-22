@@ -244,6 +244,7 @@ class VideoSubtitles(
     /** Shows [choice]; a choice by the viewer is remembered for this film. */
     fun choose(choice: SubtitleChoice, remember: Boolean = true) {
         val parameters = player.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_TEXT)
+        var file: FileSubtitle? = null
         when (choice) {
             SubtitleChoice.Off -> {
                 stopFile()
@@ -256,12 +257,15 @@ class VideoSubtitles(
                     .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, index))
             }
             is SubtitleChoice.File -> {
+                file = files.firstOrNull { it.uri == choice.uri } ?: return
                 parameters.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                files.firstOrNull { it.uri == choice.uri }?.let(::loadFile) ?: return
             }
         }
         player.trackSelectionParameters = parameters.build()
         if (remember) save(entry.copy(choice = choice))
+        // Last: a file that fails at once undoes both lines above, before this call returns (withContext does not
+        // suspend when its work is done already). The other way round the unreadable file stayed this film's choice.
+        file?.let(::loadFile)
     }
 
     fun changeDelay(deltaMs: Long) {

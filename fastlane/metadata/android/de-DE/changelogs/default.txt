@@ -1,6 +1,7 @@
-Ordo 1.2.1 – stabiler, jetzt mit Termux:
-• Ordner in Termux öffnen: Terminal-App auswählen oder als Standard festlegen. Fehlt in Termux etwas, zeigt Ordo den passenden Befehl dazu
-• „Öffnen mit“ › „Entpacken“ klappt jetzt auch für Archive aus Ordos eigener Dateiliste
-• KI: „letzte 3 Monate“ zählt jetzt vom heutigen Datum zurück
-• Sicherer: Beim Verschieben, Ersetzen und Wiederherstellen bleiben im Zweifel beide Fassungen erhalten
+Ordo 1.2.2 – sicherer und stabiler, jetzt mit Termux:
+• Verschieben von einem Server: Bricht die Übertragung ab, bleibt das Original erhalten
+• Beim Verschieben, Ersetzen und Wiederherstellen bleiben im Zweifel beide Fassungen
+• KI: Sollen Dateien bleiben, fragt sie nach. Neue Zielordner behalten ihren ganzen Namen
+• Ordner in Termux oder einer anderen Terminal-App öffnen
+• „Öffnen mit“ › „Entpacken“ klappt auch aus Ordos Dateiliste
 • Abstürze und Hänger behoben

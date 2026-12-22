@@ -15,6 +15,9 @@ RESULT = re.compile(r"LeakCanary: .*\d+ APPLICATION LEAKS?")
 LEAKS = re.compile(r"LeakCanary: .*?(\d+) APPLICATION LEAKS?")
 DISK = re.compile(r"~duration=(\d+) ms: android\.os\.strictmode\.Disk(Read|Write)Violation")
 SLOW_MS = 100
+# A socket without a TrafficStats tag only lacks a label in Android's per-app network statistics; every connection to
+# the user's own servers has it. Nothing is wrong on screen or on disk, so it is shown and does not fail the run.
+UNTAGGED = "android.os.strictmode.UntaggedSocketViolation"
 
 
 def findings(text):
@@ -33,7 +36,8 @@ def report(text):
             where = [line.split(" StrictMode: ", 1)[-1].strip() for line in block[1:] if any(o in line for o in OURS)]
             what = " ".join(["StrictMode: " + block[0].split("policy violation", 1)[-1].lstrip(";: ").strip()] + where[:1])
             disk = DISK.search(block[0])
-            found.append("INFO " + what if disk and int(disk.group(1)) < SLOW_MS else what)
+            harmless = UNTAGGED in block[0] or disk and int(disk.group(1)) < SLOW_MS
+            found.append("INFO " + what if harmless else what)
         block.clear()
 
     for line in text.splitlines():

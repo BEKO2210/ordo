@@ -7,7 +7,6 @@ package me.zhanghai.android.files.provider.webdav
 
 import at.bitfire.dav4jvm.exception.DavException
 import java8.nio.file.FileAlreadyExistsException
-import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
@@ -83,10 +82,11 @@ internal object WebDavCopyMove {
                     var successful = false
                     try {
                         try {
-                            sourceInputStream.copyTo(
+                            val copiedSize = sourceInputStream.copyTo(
                                 targetOutputStream, copyOptions.progressIntervalMillis,
                                 copyOptions.progressListener
                             )
+                            ForeignCopyMove.requireWholeFile(source, sourceSize, copiedSize)
                         } finally {
                             try {
                                 targetOutputStream.close()
@@ -188,14 +188,9 @@ internal object WebDavCopyMove {
         try {
             Client.delete(source)
         } catch (e: DavException) {
-            if (e.toFileSystemException(source.toString()) !is NoSuchFileException) {
-                try {
-                    Client.delete(target)
-                } catch (e2: DavException) {
-                    e.addSuppressed(e2.toFileSystemException(target.toString()))
-                }
-            }
-            throw e.toFileSystemException(source.toString())
+            val exception = e.toFileSystemException(source.toString())
+            ForeignCopyMove.removeCopyIfSafe(source, target, true, exception)
+            throw exception
         }
     }
 }

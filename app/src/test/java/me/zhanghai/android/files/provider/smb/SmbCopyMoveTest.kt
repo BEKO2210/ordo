@@ -17,6 +17,8 @@ import io.mockk.mockkObject
 import io.mockk.runs
 import io.mockk.unmockkAll
 import io.mockk.verify
+import java.io.IOException
+import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.smb.client.Client
@@ -24,6 +26,7 @@ import me.zhanghai.android.files.provider.smb.client.ClientException
 import me.zhanghai.android.files.provider.smb.client.FileInformation
 import me.zhanghai.android.files.provider.smb.client.SymbolicLinkReparseData
 import org.junit.After
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 
@@ -65,6 +68,25 @@ class SmbCopyMoveTest {
         }
         SmbCopyMove.copy(source, target, replace)
         verify(exactly = 2) { Client.createSymbolicLink(target, link, any()) }
+    }
+
+    /** The server may have deleted the source although its answer never came. */
+    @Test(timeout = 10_000)
+    fun moveKeepsTheCopyWhenTheSourceMayBeGone() {
+        every { Client.getPathInformation(source, true) } returns
+            information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 1)
+        every { Client.getPathInformation(target, true) } throws
+            error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
+        every { Client.copyFile(source, target, any(), any(), any(), any()) } just runs
+        every { Client.delete(source) } throws error(NtStatus.STATUS_IO_TIMEOUT)
+        every {
+            source.fileSystem.provider().readAttributes(source, any<Class<BasicFileAttributes>>(), any())
+        } throws IOException("Connection lost")
+        assertThrows(IOException::class.java) { SmbCopyMove.move(source, target, replace) }
+        verify { Client.delete(source) }
+        verify(exactly = 0) { Client.delete(target) }
+        verify(exactly = 0) { target.fileSystem }
     }
 
     @Test(timeout = 10_000)

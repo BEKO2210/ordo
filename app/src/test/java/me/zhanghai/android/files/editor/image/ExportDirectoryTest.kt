@@ -54,4 +54,13 @@ class ExportDirectoryTest {
         assertEquals("bild-x4-2.jpg", freeExportFile(directory, "bild", "jpg", "x4").name)
         assertEquals("bild-freigestellt.png", freeExportFile(directory, "bild", "png", "freigestellt").name)
     }
+
+    @Test
+    fun twoExportsAtTheSameTimeNeverGetTheSameName() {
+        val directory = folder.newFolder("parallel")
+        val names = java.util.Collections.synchronizedList(mutableListOf<String>())
+        List(8) { kotlin.concurrent.thread { repeat(20) { names += freeExportFile(directory, "bild", "jpg").name } } }
+            .forEach { it.join() }
+        assertEquals(160, names.toSet().size)
+    }
 }

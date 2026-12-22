@@ -105,6 +105,8 @@ object Client {
 
     @Throws(DavException::class)
     fun delete(path: Path) {
+        // Also when it fails: its answer may be lost, and a listed entry would claim the file is still there.
+        collectionMemberCache -= path
         try {
             DavResource(getClient(path.authority), path.url).delete {}
         } catch (e: IOException) {

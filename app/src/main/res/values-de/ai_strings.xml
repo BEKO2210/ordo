@@ -269,6 +269,7 @@
     <string name="ai_net_ask_unknown_folder">Einen Ordner „%1$s“ finde ich nicht. Wie heißt er genau?</string>
     <string name="ai_net_ask_uncovered">Wie meinst du „%1$s“? Steht es im Dateinamen, schreib „mit %1$s im Namen“.</string>
     <string name="ai_net_ask_no_reading">Zu „%1$s“ finde ich keine Datei. Steht es im Dateinamen? Sonst nenn mir den Ordner oder einen Zeitraum.</string>
+    <string name="ai_net_ask_exception">Sollen einige Dateien bleiben, wie sie sind? Das verstehe ich nur mit „außer“, zum Beispiel „Lösche alle PDFs in Download außer Rechnung“.</string>
     <string name="ai_net_ask_vague_time">Was heißt „%1$s“ für dich? Sag es mir genauer, zum Beispiel „älter als ein Jahr“.</string>
     <string name="ai_net_ask_vague_size">Ab welcher Größe ist es für dich „%1$s“? Zum Beispiel „größer als 100 MB“.</string>
     <string name="ai_net_refuse_memory">Ich merke mir keine früheren Befehle oder Suchen. Sag mir bitte genau, welche Dateien du meinst.</string>

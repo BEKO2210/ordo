@@ -23,6 +23,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -356,6 +358,14 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private fun setupSelectionBar() {
         val bar = binding.root.findViewById<View>(R.id.selectionBar)
         bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateGalleryBottomPadding() }
+        // As in the file list: no top inset. fitsSystemWindows alone adds the status bar's height above the buttons.
+        ViewCompat.setOnApplyWindowInsetsListener(bar) { view, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.updatePadding(left = insets.left, top = 0, right = insets.right, bottom = insets.bottom)
+            windowInsets
+        }
         bar.findViewById<MaterialButton>(R.id.selectionMoveButton).isVisible = false
         bar.findViewById<MaterialButton>(R.id.selectionShareButton).apply {
             setText(R.string.share)

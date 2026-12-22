@@ -150,7 +150,7 @@ class TrashStorageTest {
     @Test
     fun purgeDeletesExpiredOrphansAndKeepsEverythingElse() {
         val day = 24L * 60 * 60 * 1000
-        val now = 100 * day
+        val now = 20_100 * day
         val kept = trashFile("kept.txt", now - 29 * day)
         val filesDir = kept.file.parentFile!!
         val expiredOrphan = File(filesDir, "${now - 31 * day}-deadbeef").apply { writeText("lost") }
@@ -174,9 +174,20 @@ class TrashStorageTest {
         assertEquals(setOf(freshOrphan.path, unnamedOrphan.path), Trash.orphans().map { it.path }.toSet())
     }
 
+    /** Trashed while the phone's clock was wrong, as after an empty battery: the real age is unknown. */
+    @Test
+    fun purgeKeepsWhatCarriesATimeBeforeOrdoExisted() {
+        val entry = trashFile("photo.jpg", 3_600_000)
+        val orphan = File(Trash.filesDir(root), "3600000-deadbeef").apply { writeText("lost") }
+        Trash.purgeExpired(PLAUSIBLE)
+        assertTrue(entry.file.exists())
+        assertTrue(entry.infoFile.exists())
+        assertTrue(orphan.exists())
+    }
+
     @Test
     fun purgeKeepsOrphansWhenRetentionIsOff() {
-        val orphan = File(Trash.filesDir(root), "0-deadbeef").apply {
+        val orphan = File(Trash.filesDir(root), "$PLAUSIBLE-deadbeef").apply {
             parentFile!!.mkdirs()
             writeText("lost")
         }
@@ -223,7 +234,7 @@ class TrashStorageTest {
     @Test
     fun purgeDeletesOnlyEntriesPastTheRetention() {
         val day = 24L * 60 * 60 * 1000
-        val now = 100 * day
+        val now = 20_100 * day
         val expired = trashFile("expired.txt", now - 31 * day)
         val expiredFolder = TrashEntry("${now - 40 * day}-dir", root, "$root/Old", now - 40 * day).also {
             File(it.file, "sub").mkdirs()
@@ -243,7 +254,7 @@ class TrashStorageTest {
 
     @Test
     fun purgeKeepsEverythingWhenRetentionIsOffOrUnreadable() {
-        val entry = trashFile("ancient.txt", 0)
+        val entry = trashFile("ancient.txt", PLAUSIBLE)
         Settings.TRASH_RETENTION_DAYS.putValue("0")
         Trash.purgeExpired(Long.MAX_VALUE / 2)
         assertTrue(entry.file.exists())
@@ -256,7 +267,7 @@ class TrashStorageTest {
     @Test
     fun purgeNeverTouchesForgedEntries() {
         // An expired info file pointing outside the volume: neither listed nor deleted, the file stays.
-        val forged = trashFile("forged", 0, originalPath = "/data/system/x")
+        val forged = trashFile("forged", PLAUSIBLE, originalPath = "/data/system/x")
         Trash.purgeExpired(Long.MAX_VALUE / 2)
         assertTrue(forged.file.exists())
         assertTrue(forged.infoFile.exists())
@@ -264,7 +275,7 @@ class TrashStorageTest {
 
     @Test(timeout = 30_000)
     fun infoFilesNamedAfterTheTrashFoldersAreNeitherListedNorPurged() {
-        val kept = trashFile("kept.txt", 0)
+        val kept = trashFile("kept.txt", PLAUSIBLE)
         // "...info" gives the id "..", the trash folder itself; "..info" and ".info" give "." and "", its files folder.
         for (name in listOf("...info", "..info", ".info")) {
             File(Trash.infoDir(root), name).outputStream().use {
@@ -317,7 +328,7 @@ class TrashStorageTest {
 
     @Test(timeout = 30_000)
     fun purgeWaitsForARestoreOfTheSameEntry() {
-        val entry = trashFile("old.txt", 0, content = "keep me")
+        val entry = trashFile("old.txt", PLAUSIBLE, content = "keep me")
         val restored = File(root, "old.txt")
         val purge = Thread { Trash.purgeExpired(Long.MAX_VALUE / 2) }
         synchronized(Trash.entryLock) {
@@ -419,3 +430,6 @@ class TrashStorageTest {
         }
     }
 }
+
+/** A time an entry can really have been trashed at. */
+private const val PLAUSIBLE = 1_750_000_000_000L

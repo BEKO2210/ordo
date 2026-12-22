@@ -50,11 +50,53 @@ internal object CommandNetPlan {
     /** A model answer that is no JSON is "none" in the lab (eval3: {"action": "none", "_bad": ...}). */
     private fun rawOrNone(answer: String?): Map<String, Any?> = raw(answer) ?: mapOf("action" to "none")
 
-    fun guarded(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int) =
-        outcome(CommandNetDecide.guarded(text, answer?.let { rawOrNone(it) }, folders, now) { count(plan(it)) })
+    fun guarded(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int): NetOutcome {
+        val raw = answer?.let { rawOrNone(it) }
+        val known = folders + listOfNotNull(newFolder(text, raw, folders))
+        return careful(text, outcome(CommandNetDecide.guarded(text, raw, known, now) { count(plan(it)) }))
+    }
 
-    fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime) =
-        outcome(CommandNetDecide.tuned(text, answer?.let { rawOrNone(it) }, folders, now))
+    fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
+        val raw = answer?.let { rawOrNone(it) }
+        val known = folders + listOfNotNull(newFolder(text, raw, folders))
+        return careful(text, outcome(CommandNetDecide.tuned(text, raw, known, now)))
+    }
+
+    /**
+     * A new folder of several words or steps the user named as the target ("nach Steuer 2026", "nach Backup/Uni"). The
+     * frozen net knows only folders that exist and would shorten it to one of them ("Steuer"), take a similar one ("Steuer
+     * 2025") or its first word, and read the rest as a filter.
+     */
+    private fun newFolder(text: String, raw: Map<String, Any?>?, folders: List<String>): String? {
+        val name = (raw?.get("destination") as? String)?.trim().orEmpty()
+        if (' ' !in name && '/' !in name || raw?.get("action") !in setOf("move", "copy", "organize")) return null
+        // "sdcard/Download/X" and "/Download/X" name a folder from the top of the storage; the net resolves those.
+        if (name.substringBefore('/').lowercase() in setOf("", "sdcard", "interner speicher", "internal storage")) return null
+        if (folders.any { it.equals(name, true) || it.substringAfterLast('/').equals(name, true) }) return null
+        return name.takeIf { Regex(NEW_FOLDER.format(Regex.escape(name)), RegexOption.IGNORE_CASE).containsMatchIn(text) }
+    }
+
+    /**
+     * What the frozen net gets wrong when files would move or go: a word it left out because it found nothing with it, and
+     * an exception it did not take in ("behalte", "keep", "den Lebenslauf nicht"), whose word it even reads as the filter.
+     */
+    private fun careful(text: String, outcome: NetOutcome): NetOutcome {
+        val plan = (outcome as? NetOutcome.Plan)?.plan ?: return outcome
+        if (plan.action !in setOf("move", "delete", "organize")) return outcome
+        val hasExclusion = plan.excludeKinds.isNotEmpty() || plan.excludeExtensions.isNotEmpty() || plan.excludeTerms.isNotEmpty()
+        val lower = text.lowercase()
+        return when {
+            KEEP.containsMatchIn(lower) || !hasExclusion && NOT.containsMatchIn(lower) -> NetOutcome.Ask("exception", emptyList())
+            outcome.dropped.isNotEmpty() ->
+                NetOutcome.Ask("no_reading", listOf(outcome.dropped.joinToString(" ") { typed(text, it) }))
+            else -> outcome
+        }
+    }
+
+    // "in" only with an article: the net reads a bare "in Old Stuff" as the source.
+    private const val NEW_FOLDER = "(?<![\\p{L}\\p{N}])(?:nach|into|to|zu|zum|zur|in(?=\\s+(?:den|die|das|the|einen|a)\\s))\\s+(?:(?:den|die|das|the|einen|a|neuen|new)\\s+)*(?:(?:ordner|folder)\\s+)?%s(?![\\p{L}\\p{N}])"
+    private val KEEP = Regex("(?<!\\p{L})(behalt\\p{L}*|behält|verschon\\p{L}*|lass|lasse|lassen|bleib\\p{L}*|brauch\\p{L}*|keep|spare|leave|need)(?!\\p{L})")
+    private val NOT = Regex("(?<!\\p{L})(nicht|kein|keine|keinen|nie|niemals|not|no|never|don['’]?t)(?!\\p{L})")
 
     private fun outcome(d: NetDecision): NetOutcome = when (d.status) {
         "refuse" -> NetOutcome.Refuse(d.reason)

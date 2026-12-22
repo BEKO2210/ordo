@@ -309,8 +309,12 @@ object Trash {
     fun isExpired(entry: TrashEntry, retentionDays: Int, now: Long): Boolean =
         isExpired(entry.deletedAt, retentionDays, now)
 
+    // 2024-01-01: Ordo is younger, so an earlier time comes from a clock that was wrong and says nothing about the age.
+    private const val EARLIEST_DELETED_AT = 1_704_067_200_000L
+
     private fun isExpired(deletedAt: Long, retentionDays: Int, now: Long): Boolean =
-        retentionDays > 0 && now - deletedAt > retentionDays * 24L * 60 * 60 * 1000
+        retentionDays > 0 && deletedAt >= EARLIEST_DELETED_AT &&
+            now - deletedAt > retentionDays * 24L * 60 * 60 * 1000
 
     /** Held while an entry is purged or restored, so a restore never gets a folder the purge has half deleted. */
     val entryLock = Any()
@@ -322,7 +326,7 @@ object Trash {
             if (isExpired(entry, retentionDays, now)) {
                 synchronized(entryLock) {
                     // Restored meanwhile: nothing of it is left here to delete.
-                    if (entry.file.exists() && entry.file.deleteRecursively()) {
+                    if (entry.file.exists() && entry.file.deleteTree()) {
                         FolderColors.delete(Paths.get(entry.file.path))
                         entry.infoFile.delete()
                     }
@@ -335,7 +339,7 @@ object Trash {
             val deletedAt = orphan.name.substringBefore('-').toLongOrNull() ?: continue
             if (isExpired(deletedAt, retentionDays, now)) {
                 synchronized(entryLock) {
-                    if (orphan.deleteRecursively()) {
+                    if (orphan.deleteTree()) {
                         FolderColors.delete(Paths.get(orphan.path))
                     }
                 }
@@ -361,4 +365,22 @@ internal class PrimaryAliasResolver(
         }
         return primaryRoot + path.substring(alias.length)
     }
+}
+
+/**
+ * Deletes a file or a folder with all it holds. A link goes itself, never what it points to: Kotlin's
+ * deleteRecursively() walks through links to folders.
+ */
+internal fun File.deleteTree(): Boolean {
+    // A file, an empty folder or a link.
+    if (delete()) return true
+    if (isLink()) return false
+    listFiles()?.forEach { it.deleteTree() }
+    return delete()
+}
+
+/** The entry itself is a link when resolving it changes more than its parent folder. */
+internal fun File.isLink(): Boolean {
+    val parent = absoluteFile.parentFile ?: return false
+    return canonicalPath != File(parent.canonicalPath, name).path
 }

@@ -588,15 +588,16 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 if (result !== edited) edited.recycle()
                 val stepped = SystemClock.elapsedRealtime()
                 val format = if (png) ImageExportFormat.PNG else imageExportFormat(header, result.hasTransparentPixel())
-                val output = freeExportFile(
-                    exportDirectory(sourceFile.parentFile,
-                        android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
-                    sourceFile.nameWithoutExtension, format.extension, suffix
-                )
+                var output: File? = null
                 try {
+                    output = freeExportFile(
+                        exportDirectory(sourceFile.parentFile,
+                            android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
+                        sourceFile.nameWithoutExtension, format.extension, suffix
+                    )
                     BitmapRecipeRenderer.write(result, sourceFile, output, format)
                 } catch (e: Throwable) {
-                    output.delete() // no half-written copy after a full disk
+                    output?.delete() // no half-written copy after a full disk
                     throw e
                 } finally {
                     result.recycle()
@@ -740,12 +741,13 @@ private fun clippingOverlayOf(width: Int, height: Int, pixels: IntArray): Clippi
 
 /**
  * `<name>-bearbeitet.<ext>`, or `-bearbeitet-2`, `-3` … when that exists: an export never replaces an earlier one. The AI
- * tools name their copies by their own [suffix].
+ * tools name their copies by their own [suffix]. The file is created empty right here, so an export running at the same
+ * time or another app cannot get the same name, and the caller may delete it when its export fails.
  */
 internal fun freeExportFile(directory: File, name: String, extension: String, suffix: String = "bearbeitet"): File =
     generateSequence(1) { it + 1 }
         .map { File(directory, if (it == 1) "$name-$suffix.$extension" else "$name-$suffix-$it.$extension") }
-        .first { !it.exists() }
+        .first { it.createNewFile() }
 
 /**
  * The edited copy of [sourceFile] in the format, size and metadata of [options], written to the file [output] names
@@ -773,9 +775,10 @@ internal suspend fun exportEditedPicture(
     }
     val bitmap = decodePictureOriented(application, sourceFile, exportEdge)
     val format = options.format.forPicture(bitmap.hasTransparentPixel(), header.isPngHeader())
-    val outputFile = output(format.extension)
     val exportContext = kotlin.coroutines.coroutineContext
+    var outputFile: File? = null
     try {
+        outputFile = output(format.extension)
         BitmapRecipeRenderer.export(
             bitmap, recipe, sourceFile, outputFile, format, sourceIsOriented = true,
             maxEdge = options.size.maxEdge, stripMetadata = options.stripMetadata,
@@ -783,7 +786,7 @@ internal suspend fun exportEditedPicture(
             onMissingLut = onMissingLut
         )
     } catch (e: Throwable) {
-        outputFile.delete() // no half-written copy after a cancel or a full disk
+        outputFile?.delete() // no half-written copy after a cancel or a full disk
         throw e
     } finally {
         bitmap.recycle()

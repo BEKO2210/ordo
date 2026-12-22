@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.filejob
 
+import com.google.common.io.ByteStreams
 import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.ai.CommandRunner
 
@@ -49,6 +50,7 @@ import java8.nio.file.FileVisitResult
 import java8.nio.file.FileVisitor
 import java8.nio.file.Files
 import java8.nio.file.LinkOption
+import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.SimpleFileVisitor
@@ -82,11 +84,13 @@ import me.zhanghai.android.files.backup.markBackupUnfinished
 import me.zhanghai.android.files.backup.resolveRestoreFile
 import me.zhanghai.android.files.backup.parseVaultIndex
 import me.zhanghai.android.files.backup.restoreEntryPath
+import me.zhanghai.android.files.backup.skippedFilesText
 import me.zhanghai.android.files.backup.vaultFileRestorePath
 import me.zhanghai.android.files.backup.uniqueEntryName
 import me.zhanghai.android.files.backup.vaultIndexText
 import me.zhanghai.android.files.backup.backupTargetPaths
 import me.zhanghai.android.files.backup.withoutNestedFolders
+import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import me.zhanghai.android.files.compat.mainExecutorCompat
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.FileItem
@@ -2788,7 +2792,7 @@ internal fun writeReplacing(writeTemp: () -> Unit, commit: () -> Unit, cleanup: 
 /**
  * Replaces a local file through a temporary file in its folder ([writeReplacing]). A link is
  * followed, so its target gets the text and the link stays; the file keeps its mode. A folder that
- * refuses new files may still hold a writable file: that one is written in place.
+ * refuses new files may still hold a writable file: that one is written in place ([writeInPlace]).
  */
 @Throws(IOException::class)
 internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
@@ -2803,7 +2807,7 @@ internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
     try {
         temp.createFile()
     } catch (e: AccessDeniedException) {
-        writeTo(target)
+        writeInPlace(target, writeTo)
         return
     }
     writeReplacing(
@@ -2830,7 +2834,7 @@ internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
 /**
  * Replaces a file on a network or SAF path through a part file ([ForeignCopyMove.copyReplacing]): a connection
  * lost mid-write leaves the original. A folder that refuses new files may still hold a writable file: that one is
- * written in place, as in [writeLocalReplacing].
+ * written in place ([writeInPlace]).
  */
 @Throws(IOException::class)
 internal fun writeForeignReplacing(file: Path, writeTo: (Path) -> Unit) {
@@ -2851,10 +2855,35 @@ internal fun writeForeignReplacing(file: Path, writeTo: (Path) -> Unit) {
         }
     } catch (e: AccessDeniedException) {
         if (partCreated) throw e
-        writeTo(file)
+        writeInPlace(file, writeTo)
     } catch (e: UnsupportedOperationException) {
         if (partCreated) throw e
+        writeInPlace(file, writeTo)
+    }
+}
+
+private const val WRITE_IN_PLACE_MAX_SIZE = 16L * 1024 * 1024
+
+/**
+ * Writes over [file] itself, where no temporary file can be made. Opening it empties it, so its content is read first
+ * and put back when the write fails; a file that cannot be read is not touched.
+ */
+// shortcut: held in memory, as the editor holds the text; a process killed in the middle still leaves half a file.
+@Throws(IOException::class)
+private fun writeInPlace(file: Path, writeTo: (Path) -> Unit) {
+    // The editor opens far less; a file another app has made this large since is not worth running out of memory for.
+    // Counted while reading: a size asked for beforehand can be missing or out of date.
+    val original = file.newInputStream().use { ByteStreams.limit(it, WRITE_IN_PLACE_MAX_SIZE + 1).readBytes() }
+    if (original.size > WRITE_IN_PLACE_MAX_SIZE) throw IOException("Too large to be written in place: $file")
+    try {
         writeTo(file)
+    } catch (e: Throwable) {
+        try {
+            file.newOutputStream().use { it.write(original) }
+        } catch (suppressed: Exception) {
+            e.addSuppressed(suppressed)
+        }
+        throw e
     }
 }
 
@@ -3135,14 +3164,23 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
     private fun moveToVault(path: Path) {
         while (true) {
             try {
-                val entry = path.newInputStream().use { Vault.store.add(path.toString(), it) }
+                val size = path.readAttributes(BasicFileAttributes::class.java).size()
+                var entry: VaultEntry? = null
                 try {
+                    path.newInputStream().use { entry = Vault.store.add(path.toString(), it) }
+                    ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
                     path.delete()
                 } catch (e: IOException) {
-                    // The original stays, so the copy must go or the file would exist twice.
-                    Vault.store.delete(entry)
+                    // The original stays, so the copy must go or the file would exist twice. But a server may have
+                    // deleted the original although its answer was lost: then this copy is the only one.
+                    if (e !is NoSuchFileException && path.exists(LinkOption.NOFOLLOW_LINKS)) {
+                        entry?.let { Vault.store.delete(it) }
+                    }
                     throw e
                 }
+                // Else a picture of a film would stay readable outside the vault. Not only for video names: a recording
+                // named ".ts" is recognized by its content.
+                VideoThumbnailFetcher.clearCache()
                 return
             } catch (e: InterruptedIOException) {
                 throw e
@@ -3901,7 +3939,9 @@ class BackupJob(
             if (sources.isEmpty()) {
                 throwIfInterrupted()
                 deleteTarget()
-                postIfCurrent(BackupStatus.Failed(null, false))
+                // Not "no files" when there are some that could not be read.
+                val message = skipped.takeIf { it.isNotEmpty() }?.let { skippedFilesText(service, it) }
+                postIfCurrent(BackupStatus.Failed(null, false, message))
                 return
             }
             val totalSize = sources.sumOf { it.size }.coerceAtLeast(1)
@@ -4127,7 +4167,11 @@ class BackupJob(
             // Entry names are not encrypted: the files get numbers, their paths go into the encrypted index.
             val vaultPaths = mutableListOf<String>()
             val vaultSources = mutableListOf<BackupSource>()
-            for (entry in Vault.store.entries()) {
+            val unreadableIds = mutableListOf<String>()
+            val entries = Vault.store.entries(unreadableIds)
+            // A damaged entry has no readable name; the user must still learn that it is not in the backup.
+            unreadableIds.mapTo(skipped) { "$BACKUP_VAULT_FOLDER/$it" }
+            for (entry in entries) {
                 val path = backupEntryName(entry.originalPath, storageRoot)
                 if (!isRestorableBackupEntry("$BACKUP_VAULT_FOLDER/$path", isVault = true)) {
                     skipped += "$BACKUP_VAULT_FOLDER/$path"

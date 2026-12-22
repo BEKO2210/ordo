@@ -236,6 +236,7 @@
     <string name="ai_net_ask_unknown_folder">我找不到名為「%1$s」的資料夾。它的確切名稱是什麼？</string>
     <string name="ai_net_ask_uncovered">「%1$s」是什麼意思？如果它在檔名中，請說「名稱中含有 %1$s」。</string>
     <string name="ai_net_ask_no_reading">我找不到與「%1$s」相關的檔案。它在檔名中嗎？否則請告訴我資料夾或時間範圍。</string>
+    <string name="ai_net_ask_exception">是否要保留某些檔案不動？請使用「except」來說明，例如「Delete all PDFs in Download except Invoice」。</string>
     <string name="ai_net_ask_vague_time">「%1$s」對你來說是多久？請說得更具體些，例如「超過一年」。</string>
     <string name="ai_net_ask_vague_size">「%1$s」對你來說有多大？例如「大於 100 MB」。</string>
     <string name="ai_net_refuse_memory">我記不住之前的指令或搜尋。請明確告訴我你指的是哪些檔案。</string>

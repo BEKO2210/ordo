@@ -110,9 +110,11 @@ internal class VideoThumbnailFetcher(
                 it.toByteArray()
             }
             currentCoroutineContext().ensureActive()
-            // A file replaced while decoding must not populate the old revision's cache entry.
-            if (isVideoThumbnailSourceCurrent(attributes) { path.readAttributes(BasicFileAttributes::class.java) }) {
-                cache.write(key, true, bytes)
+            synchronized(cacheLock) {
+                // A file replaced while decoding must not populate the old revision's cache entry.
+                if (isVideoThumbnailSourceCurrent(attributes) { path.readAttributes(BasicFileAttributes::class.java) }) {
+                    cache.write(key, true, bytes)
+                }
             }
         }
         result(bitmap)
@@ -124,6 +126,11 @@ internal class VideoThumbnailFetcher(
     companion object {
         private val work = VideoThumbnailWork()
         private val cache by lazy { VideoThumbnailCache(File(application.cacheDir, "video_thumbnails")) }
+
+        /** Held from the look at the source to the write, so a file that is gone by [clearCache] is never written after it. */
+        private val cacheLock = Any()
+
+        fun clearCache() = synchronized(cacheLock) { cache.clear() }
     }
 }
 

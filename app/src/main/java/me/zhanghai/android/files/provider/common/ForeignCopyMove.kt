@@ -70,7 +70,9 @@ internal object ForeignCopyMove {
                         )
                     }
                 }
-                copyRegularFileToPart(source, target, openOptions, copyOptions, sync)
+                copyRegularFileToPart(
+                    source, sourceAttributes.size(), target, openOptions, copyOptions, sync
+                )
             }
             sourceAttributes.isDirectory -> {
                 if (copyOptions.replaceExisting && target.exists(LinkOption.NOFOLLOW_LINKS)) {
@@ -160,7 +162,7 @@ internal object ForeignCopyMove {
     }
 
     /** After a failed delete of [source]: takes the copy back only where [LinuxCopyMove.mayRemoveCopy] allows it. */
-    private fun removeCopyIfSafe(source: Path, target: Path, targetWasFree: Boolean, cause: Exception) {
+    internal fun removeCopyIfSafe(source: Path, target: Path, targetWasFree: Boolean, cause: Exception) {
         // What was copied is gone, even if another file has taken its name since.
         if (cause is NoSuchFileException) return
         val sourceIsThere = source.exists(LinkOption.NOFOLLOW_LINKS)
@@ -174,9 +176,20 @@ internal object ForeignCopyMove {
         }
     }
 
+    /** A transfer can end early without any error; what is missing would be lost once a move deletes [source]. */
+    @Throws(IOException::class)
+    internal fun requireWholeFile(source: Path, sourceSize: Long, copiedSize: Long) {
+        if (copiedSize < sourceSize) {
+            throw FileSystemException(
+                source.toString(), null, "Only $copiedSize of $sourceSize bytes were transferred"
+            )
+        }
+    }
+
     @Throws(IOException::class)
     private fun copyRegularFileToPart(
         source: Path,
+        sourceSize: Long,
         target: Path,
         openOptions: Array<LinkOption>,
         copyOptions: CopyOptions,
@@ -203,19 +216,21 @@ internal object ForeignCopyMove {
                     )
                     created = true
                     try {
-                        inputStream.copyTo(
+                        val copiedSize = inputStream.copyTo(
                             outputStream, copyOptions.progressIntervalMillis,
                             copyOptions.progressListener
                         )
                         if (sync) {
+                            // Only for a move: a document provider may name a size it does not deliver.
+                            requireWholeFile(source, sourceSize, copiedSize)
                             syncIfLocal(outputStream)
                         }
                     } finally {
                         outputStream.close()
                     }
-                    // Only after close: network streams report a failed upload there.
-                    copied = true
                 }
+                // Only after both are closed: network streams report a failed transfer there.
+                copied = true
                 replaceWithPart(dest, target, copyOptions.replaceExisting)
                 return
             } catch (e: FileAlreadyExistsException) {

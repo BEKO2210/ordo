@@ -242,6 +242,36 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
         }
     }
 
+    /** Else the user would wipe the phone and lose a file nobody told them about. */
+    @Test
+    fun backupNamesADamagedVaultFileAsSkipped() {
+        file("DCIM/a.jpg", "a", storage)
+        val damaged = Vault.store.add(File(storage, "DCIM/secret.jpg").path, "s".byteInputStream())
+        Vault.store.add(File(storage, "Docs/tax.pdf").path, "t".byteInputStream())
+        // The store outlives a test's application, so its folder is asked for here.
+        val vault = VaultStore::class.java.getDeclaredField("directory").apply { isAccessible = true }
+            .get(Vault.store) as File
+        try {
+            File(vault, "${damaged.id}.info").writeText("damaged")
+
+            runBackup(File(storage, "DCIM"), includeVault = true)
+
+            val done = status() as BackupStatus.Done
+            assertEquals(listOf("$BACKUP_VAULT_FOLDER/${damaged.id}"), done.skipped)
+            assertTrue("$BACKUP_VAULT_FOLDER/1" in unzip(target))
+            assertFalse("$BACKUP_VAULT_FOLDER/2" in unzip(target))
+
+            // Nothing else to save: the damaged file is named, not "no files in the chosen folders".
+            clearVault()
+            ShadowToast.reset()
+            runBackup(File(storage, "Empty").apply { mkdirs() }, includeVault = true)
+            assertTrue(damaged.id in (status() as BackupStatus.Failed).message!!)
+        } finally {
+            // Not an entry any more, so clearVault() would leave it for the next test.
+            Vault.store.delete(damaged)
+        }
+    }
+
     @Test
     fun backupNamesVaultFilesByNumberAndKeepsTheirPathsInTheIndex() {
         file("DCIM/a.jpg", "a", storage)
