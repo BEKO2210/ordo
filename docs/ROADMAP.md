@@ -240,6 +240,7 @@ Issues:
 
 ## Änderungen seit v1\.2\.0
 
+- [\#313 test\(e2e\): flows 10 and 15 on the Pixel chooser and narrow tab rows](https://github.com/BEKO2210/ordo/pull/313)
 - [\#476 feat\(terminal\): Termux support with chooser and default \(\#472\)](https://github.com/BEKO2210/ordo/pull/476)
 - [\#478 docs: guides in English, Simplified and Traditional Chinese](https://github.com/BEKO2210/ordo/pull/478)
 - [\#477 fix: crash sites reported by Play Vitals](https://github.com/BEKO2210/ordo/pull/477)
