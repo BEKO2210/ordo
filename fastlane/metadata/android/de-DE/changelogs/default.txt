@@ -1,7 +1,6 @@
-Ordo 1.2.0 – sicherere KI-Befehle:
-• Die KI prüft jeden Plan gegen deine echten Ordner: Zeitangaben, Unterordner und Ausnahmen werden richtig verstanden
-• Fragen ändern nie etwas, unklare Befehle fragen nach
-• Neu: Dateien finden und anzeigen lassen, z. B. „Zeig mir Videos über 1 GB“
-• Schnellere Antworten der KI auf dem Gerät
-• USB-Stick und SD-Karte heißen in deiner App-Sprache, der USB-Stick hat ein eigenes Symbol
-• Stabilitätskorrekturen
+Ordo 1.2.1 – stabiler, jetzt mit Termux:
+• Ordner in Termux öffnen: Terminal-App auswählen oder als Standard festlegen. Fehlt in Termux etwas, zeigt Ordo den passenden Befehl dazu
+• „Öffnen mit“ › „Entpacken“ klappt jetzt auch für Archive aus Ordos eigener Dateiliste
+• KI: „letzte 3 Monate“ zählt jetzt vom heutigen Datum zurück
+• Abstürze behoben: in der Wiedergabeliste, bei sehr großen GIFs und bei vielen zuletzt benutzten Dateien
+• Kein Hängen mehr beim Öffnen des Löschen-Dialogs

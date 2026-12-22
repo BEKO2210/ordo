@@ -199,8 +199,18 @@ name: Archive create + extract (in-app and ExtractActivity), properties tabs
     index: 2
 - takeScreenshot: flow10-chooser-ordo-dev
 - tapOn: "Entpacken"
-# Known 09.12.: ExtractActivity rejects Ordo's own file_provider URI and closes without extracting.
+# Until 1.2.1 ExtractActivity refused Ordo's own file_provider URI and closed. Extracting itself: extract-open-with.sh.
+- extendedWaitUntil:
+    visible: "Ordner wählen"
+    timeout: 8000
+- assertVisible: "e2e-archive.zip"
 - takeScreenshot: flow10-after-extract-activity
+- repeat:
+    times: 5
+    while:
+      visible: "Ordner wählen"
+    commands:
+      - back
 - runFlow:
     file: sub/show-row.yaml
     env:
