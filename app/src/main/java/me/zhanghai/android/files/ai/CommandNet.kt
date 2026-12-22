@@ -401,7 +401,7 @@ internal object CommandNet {
                 rng += midnight(start) to null
             } else {
                 val back = addMonths(LocalDate.of(today.year, today.monthValue, 1), -n.toLong() * if (u == "y") 12 else 1)
-                rng += midnight(LocalDate.of(back.year, back.monthValue, minOf(today.dayOfMonth, 28))) to null
+                rng += midnight(back.withDayOfMonth(minOf(today.dayOfMonth, back.lengthOfMonth()))) to null
             }
             true
         }
