@@ -2,11 +2,20 @@
 package me.zhanghai.android.files.viewer.image
 
 import java8.nio.file.Paths
+import java8.nio.file.spi.FileSystemProvider
+import me.zhanghai.android.files.provider.linux.LinuxFileSystemProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Before
 import org.junit.Test
 
 class ImageViewerPathListTest {
+    // Else the test only passes after one that did this.
+    @Before
+    fun installFileSystem() {
+        runCatching { FileSystemProvider.installDefaultProvider(LinuxFileSystemProvider) }
+    }
+
     private fun p(name: String) = Paths.get("/tmp/$name")
 
     @Test

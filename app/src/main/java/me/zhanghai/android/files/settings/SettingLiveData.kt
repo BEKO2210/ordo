@@ -20,8 +20,8 @@ abstract class SettingLiveData<T>(
     keySuffix: String?,
     @AnyRes private val defaultValueRes: Int
 ) : LiveData<T>(), OnSharedPreferenceChangeListener {
-    private val sharedPreferences = getSharedPreferences(nameSuffix)
-    private val key = getKey(keyRes, keySuffix)
+    protected val sharedPreferences = getSharedPreferences(nameSuffix)
+    protected val key = getKey(keyRes, keySuffix)
     private var defaultValue: T? = null
 
     constructor(@StringRes keyRes: Int, @AnyRes defaultValueRes: Int) : this(

@@ -26,7 +26,9 @@ import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.upscaleInputSize
 import java.io.File
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
@@ -438,6 +440,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
 
     // The AI tools write a new file next to the original instead of a recipe step: a model's result is not a setting
     // that renders the same on every device and app version, and running it again for every preview would take seconds.
+    // One step at a time: closing a model while it runs ends the app in native code, and cancelling cannot stop a run.
+    // So the three below are only touched on aiDispatcher, where a close waits for the run before it.
+    private val aiDispatcher = Dispatchers.Default.limitedParallelism(1)
     private var tapCutout: ImageAi.TapCutout? = null
     private var tapCutoutFor: Bitmap? = null
     private val cutoutPoints = mutableListOf<Pair<Float, Float>>()
@@ -451,23 +456,23 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     /** Adds a tap at [x], [y] (0..1 of the preview) to the cut-out and shows what it selects. */
     fun cutoutTap(x: Float, y: Float) {
         val picture = uiState.value.preview ?: return
-        runOnPreview {
+        runOnPreview(picture) {
             if (tapCutoutFor !== picture) {
-                closeTapCutout()
+                closeTapCutoutNow()
                 tapCutout = ImageAi.TapCutout(getApplication(), picture)
                 tapCutoutFor = picture
             }
             cutoutPoints += x to y
-            showCutout(tapCutout!!.mask(cutoutPoints), picture.width, picture.height)
+            tapCutout!!.mask(cutoutPoints)
         }
     }
 
     /** Selects the main subject with [model] (u2netp or BiRefNet). */
     fun cutoutAuto(model: ImageAiModel) {
         val picture = uiState.value.preview ?: return
-        runOnPreview {
-            closeTapCutout()
-            showCutout(ImageAi.autoMask(getApplication(), model, picture), picture.width, picture.height)
+        runOnPreview(picture) {
+            closeTapCutoutNow()
+            ImageAi.autoMask(getApplication(), model, picture)
         }
     }
 
@@ -508,21 +513,26 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    private fun runOnPreview(step: () -> Unit) {
+    private fun runOnPreview(picture: Bitmap, step: () -> FloatArray) {
         aiJob?.cancel()
         mutableUiState.update { it.copy(aiBusy = true) }
-        aiJob = viewModelScope.launch(Dispatchers.Default) {
+        aiJob = viewModelScope.launch {
             try {
                 val started = SystemClock.elapsedRealtime()
-                step()
+                // Cancelled meanwhile: withContext throws, and the mask of a selection that is gone is not shown.
+                val mask = withContext(aiDispatcher) { step() }
                 Log.i(AI_TAG, "mask in ${SystemClock.elapsedRealtime() - started} ms")
+                showCutout(mask, picture.width, picture.height)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 e.printStackTrace()
                 mutableUiState.update { it.copy(error = true) }
             } catch (_: OutOfMemoryError) {
                 mutableUiState.update { it.copy(error = true) }
             } finally {
-                mutableUiState.update { it.copy(aiBusy = false) }
+                // A cancelled step is followed by the next one or by clearCutout, which set it themselves.
+                if (isActive) mutableUiState.update { it.copy(aiBusy = false) }
             }
         }
     }
@@ -535,7 +545,13 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         mutableUiState.update { it.copy(cutoutOverlay = ClippingOverlay(width, height, veil)) }
     }
 
+    // Not in viewModelScope: the model must also go when the editor is left.
+    @OptIn(DelicateCoroutinesApi::class)
     private fun closeTapCutout() {
+        GlobalScope.launch(aiDispatcher) { closeTapCutoutNow() }
+    }
+
+    private fun closeTapCutoutNow() {
         tapCutout?.close()
         tapCutout = null
         tapCutoutFor = null
@@ -626,7 +642,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
 
     private fun publishAndRender() {
         // A selection belongs to the picture it was made on.
-        if (cutoutMask != null || tapCutout != null) clearCutout()
+        if (cutoutMask != null || aiJob?.isActive == true) clearCutout()
         mutableUiState.update { it.snapshot(originalPreview = sourcePreview, unknown = it.unknownOperations) }
         requestPreview(immediate = false)
         if (lookPreviewsActive) prepareLookPreviews(immediate = false)

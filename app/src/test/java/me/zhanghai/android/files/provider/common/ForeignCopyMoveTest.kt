@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java.io.File
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.provider.linux.LinuxFileSystemProvider
@@ -74,48 +73,6 @@ class ForeignCopyMoveTest {
         val unique = ForeignCopyMove.uniqueBackupFile(target)
         assertNotEquals(ForeignCopyMove.backupFile(target), unique)
         assertTrue(unique.fileName.toString().startsWith(".clip.mp4.ordo-bak-"))
-    }
-
-    @Test
-    fun replaceDoesNotDeleteTheTargetBeforeThePartIsRenamed() {
-        val replace = File("src/main/java/me/zhanghai/android/files/provider/common/ForeignCopyMove.kt")
-            .readText()
-            .substringAfter("private fun replaceWithPart")
-            .substringBefore("private fun moveWithoutReplace")
-        assertTrue(replace.contains("backupFile(target)"))
-        assertTrue(replace.contains("uniqueBackupFile(target)"))
-        assertTrue(replace.contains("moveWithoutReplace(target, backup)"))
-        assertTrue(replace.contains("moveWithoutReplace(backup, target)"))
-        assertFalse(replace.contains("target.deleteIfExists()"))
-        assertFalse(replace.contains("REPLACE_EXISTING"))
-        val onCollision = replace.substringBefore("moveWithoutReplace(temp, target)")
-        assertFalse(onCollision.contains("deleteIfExists()"))
-    }
-
-    @Test
-    fun copyWritesThroughAnExclusivePartFile() {
-        val source = File("src/main/java/me/zhanghai/android/files/provider/common/ForeignCopyMove.kt")
-            .readText()
-        assertTrue(source.contains("copyRegularFileToPart"))
-        assertTrue(source.contains("CREATE_NEW"))
-        assertFalse(source.contains("removeLeftoverPartFiles"))
-        assertFalse(source.contains("newDirectoryStream"))
-        assertFalse(source.contains("hasRoomForPart"))
-        assertFalse(source.contains("TRUNCATE_EXISTING"))
-    }
-
-    @Test
-    fun newFileCopyWritesAPartFileAndMovesItWithoutReplacing() {
-        val source = File("src/main/java/me/zhanghai/android/files/provider/common/ForeignCopyMove.kt")
-            .readText()
-        val copy = source
-            .substringAfter("private fun copyRegularFileToPart")
-            .substringBefore("private const val NAME_MAX")
-        assertFalse(copy.contains("!copyOptions.replaceExisting -> target"))
-        assertTrue(copy.contains("CREATE_NEW"))
-        assertTrue(copy.contains("replaceWithPart(dest, target, copyOptions.replaceExisting)"))
-        val withoutReplace = source.substringAfter("private fun replaceWithPart").substringBefore("var backup")
-        assertTrue(withoutReplace.contains("moveWithoutReplace(temp, target)"))
     }
 
     @Test

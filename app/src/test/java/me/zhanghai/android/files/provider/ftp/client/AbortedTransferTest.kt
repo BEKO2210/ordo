@@ -18,6 +18,7 @@ import kotlin.concurrent.thread
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.JvmTestFileSystems
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.ftp.FtpPath
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -42,6 +43,7 @@ class AbortedTransferTest {
     fun setUp() {
         mockkStatic("me.zhanghai.android.files.provider.common.PartFileJournalKt")
         every { partFileJournal } returns null
+        every { replaceJournal } returns null
         Client.authenticator = object : Authenticator {
             override fun getPassword(authority: Authority) = "password"
         }
@@ -73,7 +75,10 @@ class AbortedTransferTest {
                                     }
                                     "RETR" -> {
                                         send("150 Here it comes")
-                                        dataServer.accept().use { it.getOutputStream().write(content, 0, sentSize) }
+                                        // A client that has seen enough closes its end; the session goes on.
+                                        runCatching {
+                                            dataServer.accept().use { it.getOutputStream().write(content, 0, sentSize) }
+                                        }
                                         send(reply)
                                     }
                                     else -> send("200 OK")

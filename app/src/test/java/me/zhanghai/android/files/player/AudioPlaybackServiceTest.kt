@@ -357,6 +357,26 @@ class AudioPlaybackServiceTest {
         assertEquals(items, callback.onAddMediaItems(session, own, items).await())
     }
 
+    /** The queue names every file with its full path, for a server with the user: no other app gets to read it. */
+    @Test
+    fun onlyOrdoTheSystemAndTrustedAppsReadTheQueue() {
+        val session = startService()
+        val callback = session.callback()
+        fun readsQueue(controller: MediaSession.ControllerInfo) =
+            callback.onConnect(session, controller).availablePlayerCommands.let {
+                it.contains(Player.COMMAND_GET_TIMELINE) || it.contains(Player.COMMAND_GET_CURRENT_MEDIA_ITEM)
+            }
+        assertFalse(readsQueue(controllerInfo("com.example.other", trusted = false)))
+        assertTrue(readsQueue(own))
+        assertTrue(readsQueue(controllerInfo("com.example.car", trusted = true)))
+        // Bluetooth and headsets.
+        val legacy = MediaSession.ControllerInfo.createTestOnlyControllerInfo(
+            "com.android.bluetooth", 0, 1_002, MediaSession.ControllerInfo.LEGACY_CONTROLLER_VERSION, 0, false,
+            Bundle.EMPTY, true
+        )
+        assertTrue(readsQueue(legacy))
+    }
+
     @Test
     fun theOwnScreenCanReadTheSoundStatusAndApplySettings() {
         val session = startService()

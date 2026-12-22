@@ -15,12 +15,12 @@ import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import androidx.annotation.RequiresApi
-import java8.nio.file.NoSuchFileException
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
@@ -80,12 +80,21 @@ object DocumentResolver {
         targetPath: Path,
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
+    ): Uri = copy(sourcePath, targetPath, false, intervalMillis, listener)
+
+    @Throws(ResolverException::class)
+    private fun copy(
+        sourcePath: Path,
+        targetPath: Path,
+        isMove: Boolean,
+        intervalMillis: Long,
+        listener: ((Long) -> Unit)?
     ): Uri {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
             && sourcePath.hasSameAuthority(targetPath) && !sourcePath.isCopyUnsupported) {
-            copyApi24(sourcePath, targetPath, intervalMillis, listener)
+            copyApi24(sourcePath, targetPath, isMove, intervalMillis, listener)
         } else {
-            copyManually(sourcePath, targetPath, intervalMillis, listener)
+            copyManually(sourcePath, targetPath, isMove, intervalMillis, listener)
         }
     }
 
@@ -97,6 +106,7 @@ object DocumentResolver {
     private fun copyApi24(
         sourcePath: Path,
         targetPath: Path,
+        isMove: Boolean,
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
     ): Uri {
@@ -107,7 +117,7 @@ object DocumentResolver {
             DocumentsContract.copyDocument(contentResolver, sourceUri, targetParentUri)
         } catch (e: UnsupportedOperationException) {
             // Ignored.
-            return copyManually(sourcePath, targetPath, intervalMillis, listener)
+            return copyManually(sourcePath, targetPath, isMove, intervalMillis, listener)
         } catch (e: Exception) {
             throw ResolverException(e)
         } ?: throw ResolverException(
@@ -137,6 +147,7 @@ object DocumentResolver {
     private fun copyManually(
         sourcePath: Path,
         targetPath: Path,
+        isMove: Boolean,
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
     ): Uri {
@@ -154,10 +165,17 @@ object DocumentResolver {
         try {
             Resolver.openInputStream(sourceUri, "r").use { inputStream ->
                 Resolver.openOutputStream(targetUri, "wt").use { outputStream ->
-                    inputStream.copyTo(outputStream, intervalMillis, listener)
+                    val copiedSize = inputStream.copyTo(outputStream, intervalMillis, listener)
+                    if (isMove) {
+                        // The source is deleted next, so the copy must be whole and on disk.
+                        requireWholeDocument(sourceUri, copiedSize)
+                        ForeignCopyMove.syncIfLocal(outputStream)
+                    }
                 }
             }
-        } catch (e: IOException) {
+        } catch (e: Exception) {
+            // Also when opening failed: an empty file must not keep the name.
+            if (e !is IOException && e !is ResolverException) throw e
             val targetParentPath = targetPath.parent
             if (targetParentPath != null) {
                 try {
@@ -167,9 +185,22 @@ object DocumentResolver {
                     e.addSuppressed(e2)
                 }
             }
-            throw ResolverException(e)
+            throw e as? ResolverException ?: ResolverException(e)
         }
         return targetUri
+    }
+
+    @Throws(IOException::class)
+    private fun requireWholeDocument(sourceUri: Uri, copiedSize: Long) {
+        val size = try {
+            getSize(sourceUri)
+        } catch (e: ResolverException) {
+            // Without a size there is nothing to compare with.
+            null
+        } ?: return
+        if (copiedSize < size) {
+            throw IOException("Only $copiedSize of $size bytes were transferred")
+        }
     }
 
     @Throws(ResolverException::class)
@@ -274,7 +305,13 @@ object DocumentResolver {
         val sourceParentPath = sourcePath.requireParent()
         val targetParentPath = targetPath.requireParent()
         if (sourceParentPath == targetParentPath) {
-            return rename(sourcePath, targetPath.displayName!!)
+            try {
+                return rename(sourcePath, targetPath.displayName!!)
+            } catch (e: ResolverException) {
+                // Some providers cannot rename.
+                if (moveOnly || e.cause !is UnsupportedOperationException) throw e
+            }
+            return moveByCopy(sourcePath, targetPath, intervalMillis, listener)
         }
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
             && sourcePath.hasSameAuthority(targetPath) && !sourcePath.isMoveUnsupported) {
@@ -349,13 +386,14 @@ object DocumentResolver {
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
     ): Uri {
-        val targetUri = copy(sourcePath, targetPath, intervalMillis, listener)
+        val targetUri = copy(sourcePath, targetPath, true, intervalMillis, listener)
         try {
             val sourceUri = getDocumentUri(sourcePath)
             val sourceParentUri = getDocumentUri(sourcePath.requireParent())
             remove(sourceUri, sourceParentUri)
         } catch (e: ResolverException) {
-            if (e.toFileSystemException(sourcePath.toString()) !is NoSuchFileException) {
+            // The provider may have deleted the source and failed afterwards: then the copy is the only one.
+            if (e.cause !is FileNotFoundException && exists(sourcePath)) {
                 try {
                     val targetParentUri = getDocumentUri(targetPath.requireParent())
                     remove(targetUri, targetParentUri)
@@ -417,6 +455,7 @@ object DocumentResolver {
                     directoryCursorCache[childPath] = cursor.toRowCursor()
                     childrenPaths += childPath
                 }
+                if (childrenPaths.isEmpty()) cursor.throwIfFailed()
                 return childrenPaths
             }
         }
@@ -558,6 +597,7 @@ object DocumentResolver {
                     return childDocumentId
                 }
             }
+            cursor.throwIfFailed()
         }
         throw ResolverException(
             FileNotFoundException("Cannot find document ID for ${parentPath.resolve(displayName)}")
@@ -607,6 +647,12 @@ object DocumentResolver {
         } catch (e: InterruptedException) {
             throw ResolverException(e)
         }
+    }
+
+    /** A provider that could not read a folder says so beside the rows; without them it must not pass as empty. */
+    @Throws(ResolverException::class)
+    private fun Cursor.throwIfFailed() {
+        extras.getString(DocumentsContract.EXTRA_ERROR)?.let { throw ResolverException(it) }
     }
 
     private fun Cursor.toRowCursor(): Cursor {

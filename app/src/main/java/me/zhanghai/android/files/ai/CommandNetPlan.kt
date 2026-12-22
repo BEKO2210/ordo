@@ -53,13 +53,13 @@ internal object CommandNetPlan {
     fun guarded(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.guarded(text, raw, known, now) { count(plan(it)) }))
+        return careful(text, outcome(CommandNetDecide.guarded(text, raw, known, now) { count(plan(it)) }), count)
     }
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.tuned(text, raw, known, now)))
+        return careful(text, outcome(CommandNetDecide.tuned(text, raw, known, now)), null)
     }
 
     /**
@@ -80,18 +80,36 @@ internal object CommandNetPlan {
      * What the frozen net gets wrong when files would move or go: a word it left out because it found nothing with it, and
      * an exception it did not take in ("behalte", "keep", "den Lebenslauf nicht"), whose word it even reads as the filter.
      */
-    private fun careful(text: String, outcome: NetOutcome): NetOutcome {
+    private fun careful(text: String, outcome: NetOutcome, count: ((CommandPlan) -> Int)?): NetOutcome {
         val plan = (outcome as? NetOutcome.Plan)?.plan ?: return outcome
         if (plan.action !in setOf("move", "delete", "organize")) return outcome
-        val hasExclusion = plan.excludeKinds.isNotEmpty() || plan.excludeExtensions.isNotEmpty() || plan.excludeTerms.isNotEmpty()
         val lower = text.lowercase()
         return when {
-            KEEP.containsMatchIn(lower) || !hasExclusion && NOT.containsMatchIn(lower) -> NetOutcome.Ask("exception", emptyList())
+            KEEP.containsMatchIn(lower) || !plan.hasExclusion && NOT.containsMatchIn(lower) ||
+                hasUnreadException(lower) -> NetOutcome.Ask("exception", emptyList())
             outcome.dropped.isNotEmpty() ->
                 NetOutcome.Ask("no_reading", listOf(outcome.dropped.joinToString(" ") { typed(text, it) }))
-            else -> outcome
+            else -> {
+                // "außer Lebenslauf", but the file is called CV.pdf: then it would go with the others.
+                val unknown = plan.excludeTerms.firstOrNull { term ->
+                    count != null && count(plan.copy(excludeTerms = plan.excludeTerms - term)) <= count(plan)
+                }
+                if (unknown != null) NetOutcome.Ask("no_reading", listOf(typed(text, unknown))) else outcome
+            }
         }
     }
+
+    /**
+     * The net reads an exception up to a comma or a preposition. What follows would become the filter, so exactly the
+     * files to spare would go: "alles außer Fotos, PDFs", "außer Rechnungen von Vodafone". A folder may follow.
+     */
+    private fun hasUnreadException(lower: String): Boolean {
+        val exception = EXCEPTION.find(lower) ?: return false
+        return UNREAD.containsMatchIn(lower.substring(exception.range.last + 1).trimEnd('.', '!', '?', ' '))
+    }
+
+    private val EXCEPTION = Regex(CommandNetLexicon.EXCL)
+    private val UNREAD = Regex("[;:.!?()&+/]|,(?!\\s*(from|to|into|in|aus|nach|im|ins)(?!\\p{L}))|(?<!\\p{L})(von|vom|of|by|mit|with|über|about|namens|named|called|sowie|plus|außer|ausser|except|sondern|but|aber)(?!\\p{L})")
 
     // "in" only with an article: the net reads a bare "in Old Stuff" as the source.
     private const val NEW_FOLDER = "(?<![\\p{L}\\p{N}])(?:nach|into|to|zu|zum|zur|in(?=\\s+(?:den|die|das|the|einen|a)\\s))\\s+(?:(?:den|die|das|the|einen|a|neuen|new)\\s+)*(?:(?:ordner|folder)\\s+)?%s(?![\\p{L}\\p{N}])"

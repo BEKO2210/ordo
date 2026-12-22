@@ -71,6 +71,46 @@ class FileJobServiceTest : FileJobTestBase() {
         assertEquals(mapOf("a.txt" to "src/a.txt"), tree(target))
     }
 
+    /** Waiting for a slow server: the service must be in the foreground before the user leaves Ordo. */
+    @Test
+    fun aJobThatHasNothingToShowYetStillGetsANotification() {
+        val source = file("src/a.txt")
+        val target = dir("target")
+        val inside = CountDownLatch(1)
+        val goOn = CountDownLatch(1)
+        fs.beforeRead = { }
+        val job = object : FileJob() {
+            override fun run() {
+                inside.countDown()
+                goOn.await(10, TimeUnit.SECONDS)
+            }
+        }
+        // Starts the service.
+        FileJobService.copy(listOf(source.path()), target.path(), context) {}
+        idleMainUntil { FileJobService.runningJobCount == 0 }
+        FileJobService::class.java.getDeclaredMethod("startJob", FileJob::class.java).apply { isAccessible = true }
+            .invoke(controller.get(), job)
+        assertTrue(inside.await(5, TimeUnit.SECONDS))
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1_100))
+        assertEquals(job.id, shadowOf(controller.get()).lastForegroundNotificationId)
+        goOn.countDown()
+        awaitIdle()
+    }
+
+    /** Android 12+ refuses a foreground start from the background: the job goes on with a plain notification. */
+    @Test
+    fun aRefusedForegroundStartDoesNotEndTheJob() {
+        val service = io.mockk.mockk<android.app.Service>(relaxed = true)
+        io.mockk.every { service.startForeground(any(), any()) } throws IllegalStateException("not allowed")
+        val manager = me.zhanghai.android.files.util.ForegroundNotificationManager(service)
+        val notification = android.app.Notification.Builder(context, "file_job").build()
+        manager.notify(7, notification)
+        val posted = context.getSystemService(NotificationManager::class.java)
+        assertNotNull(shadowOf(posted).getNotification(7))
+        manager.cancel(7)
+        assertEquals(null, shadowOf(posted).getNotification(7))
+    }
+
     @Test
     fun cancelFromTheNotificationStopsTheCopyWithoutAHalfFile() {
         var finished = false

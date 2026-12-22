@@ -63,6 +63,26 @@ class AbstractFileByteChannelTest {
         }
     }
 
+    /** An app that edits a file in place reads what is there now, not what was read ahead before its write. */
+    @Test fun readingAfterAWriteOrTruncateSeesTheFileAsItIs() {
+        val file = folder.newFile("edited.bin").apply { writeText("aaaabbbbcccc") }
+        fun RandomAccessChannel.text(size: Int): String {
+            val buffer = ByteBuffer.allocate(size)
+            val count = read(buffer)
+            return if (count == -1) "" else buffer.array().copyOf(count).decodeToString()
+        }
+        RandomAccessChannel(file).use { channel ->
+            assertEquals("aaaa", channel.text(4))
+            channel.write(ByteBuffer.wrap("XXXX".toByteArray()))
+            assertEquals("cccc", channel.text(4))
+            channel.position(2)
+            assertEquals("aaXX", channel.text(4))
+            channel.truncate(6)
+            assertEquals("", channel.text(4))
+        }
+        assertEquals("aaaaXX", file.readText())
+    }
+
     @Test fun positionTruncateZeroLengthAndClosedChecksWork() {
         val channel = RandomAccessChannel(folder.newFile("positions.bin"))
         assertEquals(0, channel.write(ByteBuffer.allocate(0)))

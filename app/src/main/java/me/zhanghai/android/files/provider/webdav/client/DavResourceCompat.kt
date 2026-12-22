@@ -208,7 +208,8 @@ fun DavResource.putRangeCompat(
             .put(buffer.toRequestBody())
             .url(location)
         val lastIndex = offset + buffer.remaining() - 1
-        builder.header("Range", "bytes=$offset-$lastIndex/*")
+        // Apache reads only this header; with "Range" it takes every piece for the whole file.
+        builder.header("Content-Range", "bytes $offset-$lastIndex/*")
         if (ifETag != null) {
             // only overwrite specific version
             builder.header("If-Match", QuotedStringUtils.asQuotedString(ifETag))

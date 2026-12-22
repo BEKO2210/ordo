@@ -5,6 +5,12 @@
 
 package me.zhanghai.android.files.ai
 
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.slot
+import io.mockk.verify
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.PartFileJournal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -70,6 +76,23 @@ class CommandRunnerTest {
         assertEquals(1, journal.skipped)
         runner().undo(journal)
         assertEquals("old", old.readText())
+    }
+
+    /** A process killed in the middle leaves a file with a part name and a record, never one with the real name. */
+    @Test
+    fun aCopyIsWrittenUnderARecordedPartName() {
+        val journal = mockk<PartFileJournal>(relaxed = true)
+        val recorded = slot<String>()
+        every { journal.record(capture(recorded)) } answers { assertEquals(0, music.list()!!.size) }
+        val a = file(download, "a.txt", "whole")
+        val run = CommandRunner(root, false, { null }, { false }, journal)
+            .run(CommandPlan("copy", "Download", "Music"), download, music, listOf(a), emptyMap(), CommandFiles.snapshot(listOf(a)))
+        assertEquals(1, run.done)
+        assertTrue(ForeignCopyMove.isPartFileName(File(recorded.captured).name))
+        assertEquals(music, File(recorded.captured).parentFile)
+        assertEquals(listOf("a.txt"), music.list()!!.toList())
+        assertEquals(a.lastModified(), File(music, "a.txt").lastModified())
+        verify { journal.forget(recorded.captured) }
     }
 
     @Test

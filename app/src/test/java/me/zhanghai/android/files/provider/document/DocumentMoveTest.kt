@@ -1,0 +1,232 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.provider.document
+
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.content.pm.ProviderInfo
+import android.database.Cursor
+import android.database.MatrixCursor
+import android.net.Uri
+import android.os.Bundle
+import android.os.ParcelFileDescriptor
+import android.provider.DocumentsContract
+import android.provider.DocumentsContract.Document
+import java.io.File
+import java.io.FileNotFoundException
+import java.io.IOException
+import java8.nio.file.Path
+import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.provider.common.copyTo
+import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.provider.common.newDirectoryStream
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** A folder of another app: replacing and moving never lose the only copy, whatever that app answers. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
+class DocumentMoveTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private lateinit var root: File
+    private lateinit var provider: FolderProvider
+    private lateinit var tree: Path
+
+    @Before
+    fun setUp() {
+        useRobolectricApplication()
+        root = folder.newFolder("root")
+        provider = Robolectric.buildContentProvider(FolderProvider::class.java).create(
+            ProviderInfo().apply {
+                authority = AUTHORITY
+                exported = true
+                grantUriPermissions = true
+            }
+        ).get()
+        provider.root = root
+        tree = DocumentsContract.buildTreeDocumentUri(AUTHORITY, "/").createDocumentTreeRootPath()
+        file("a/song.txt", "new")
+        file("b/song.txt", "old")
+    }
+
+    @After
+    fun tearDown() {
+        root.deleteRecursively()
+    }
+
+    private fun file(path: String, text: String) = File(root, path).apply {
+        parentFile!!.mkdirs()
+        writeText(text)
+    }
+
+    private fun path(path: String) = path.split('/').fold(tree) { parent, name -> parent.resolve(name) }
+
+    /** Every file with its content. */
+    private fun state() = root.walkTopDown().filter { it.isFile }
+        .associate { it.relativeTo(root).path to it.readText() }
+
+    @Test
+    fun replacingWorksForCopyAndMove() {
+        path("a/song.txt").copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "new"), state())
+        file("b/song.txt", "old")
+        path("a/song.txt").moveTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        assertEquals(mapOf("b/song.txt" to "new"), state())
+    }
+
+    @Test
+    fun aFailedReplaceKeepsBothFiles() {
+        provider.failWrites = true
+        assertThrows(IOException::class.java) {
+            path("a/song.txt").copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertThrows(IOException::class.java) {
+            path("a/song.txt").moveTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "old"), state())
+    }
+
+    /** Some cloud apps cannot rename: the old file is copied aside instead. */
+    @Test
+    fun replacingWorksWithoutRename() {
+        provider.canRename = false
+        path("a/song.txt").copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "new"), state())
+    }
+
+    @Test
+    fun aRefusedDeleteTakesTheCopyBack() {
+        file("a/other.txt", "only")
+        provider.beforeDelete = { throw UnsupportedOperationException("read only") }
+        assertThrows(IOException::class.java) { path("a/other.txt").moveTo(path("b/other.txt")) }
+        // The copy cannot be taken back either, but nothing is lost.
+        assertEquals("only", state()["a/other.txt"])
+    }
+
+    /** The other app deleted the source and then failed: the copy is the only file left. */
+    @Test
+    fun aDeleteThatFailsAfterwardsKeepsTheCopy() {
+        file("a/other.txt", "only")
+        provider.afterDelete = { throw IllegalStateException("Connection lost") }
+        assertThrows(IOException::class.java) { path("a/other.txt").moveTo(path("b/other.txt")) }
+        assertEquals("only", state()["b/other.txt"])
+    }
+
+    @Test
+    fun aShortReadKeepsTheSource() {
+        file("a/other.txt", "all of it")
+        provider.shortReads = true
+        assertThrows(IOException::class.java) { path("a/other.txt").moveTo(path("b/other.txt")) }
+        assertEquals("all of it", state()["a/other.txt"])
+        assertEquals(null, state()["b/other.txt"])
+    }
+
+    /** An unreadable folder must not look empty: a move would then delete it with everything inside. */
+    @Test
+    fun aFolderThatCannotBeListedIsNotEmpty() {
+        provider.listError = "Offline"
+        assertThrows(IOException::class.java) { tree.newDirectoryStream().use { it.toList() } }
+    }
+
+    /**
+     * Speaks what DocumentsContract sends. Not a DocumentsProvider: Robolectric still calls the query that Android 8
+     * replaced, and DocumentsProvider refuses that one.
+     */
+    class FolderProvider : ContentProvider() {
+        lateinit var root: File
+        var canRename = true
+        var failWrites = false
+        var shortReads = false
+        var listError: String? = null
+        var beforeDelete: () -> Unit = {}
+        var afterDelete: () -> Unit = {}
+
+        private fun fileOf(uri: Uri) = File(root, DocumentsContract.getDocumentId(uri))
+        private fun uriOf(uri: Uri, file: File) =
+            DocumentsContract.buildDocumentUriUsingTree(uri, "/" + file.relativeTo(root).path)
+
+        override fun onCreate(): Boolean = true
+        override fun getType(uri: Uri): String? = null
+        override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+        override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?): Int = 0
+        override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<String>?): Int = 0
+
+        override fun query(
+            uri: Uri, projection: Array<String>?, selection: String?, selectionArgs: Array<String>?, sortOrder: String?
+        ): Cursor {
+            val file = fileOf(uri)
+            val isChildren = uri.lastPathSegment == "children"
+            if (!file.exists()) throw FileNotFoundException(uri.toString())
+            val cursor = object : MatrixCursor(
+                arrayOf(
+                    Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE,
+                    Document.COLUMN_SIZE, Document.COLUMN_LAST_MODIFIED, Document.COLUMN_FLAGS
+                )
+            ) {
+                override fun getExtras() =
+                    Bundle().apply { listError?.let { putString(DocumentsContract.EXTRA_ERROR, it) } }
+            }
+            val files = if (!isChildren) listOf(file) else if (listError == null) file.listFiles()!!.toList() else emptyList()
+            for (child in files) {
+                cursor.addRow(arrayOf<Any?>(
+                    "/" + child.relativeTo(root).path, child.name,
+                    if (child.isDirectory) Document.MIME_TYPE_DIR else "text/plain", child.length(), child.lastModified(), 0
+                ))
+            }
+            return cursor
+        }
+
+        override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+            if ('w' in mode && failWrites) throw FileNotFoundException("No space")
+            val file = fileOf(uri)
+            if ('w' !in mode && shortReads) {
+                val short = File.createTempFile("short", null).apply { writeText(file.readText().take(3)) }
+                return ParcelFileDescriptor.open(short, ParcelFileDescriptor.MODE_READ_ONLY)
+            }
+            return ParcelFileDescriptor.open(file, ParcelFileDescriptor.parseMode(mode))
+        }
+
+        override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
+            @Suppress("DEPRECATION")
+            val uri = extras!!.getParcelable<Uri>("uri")!!
+            val file = fileOf(uri)
+            val name = extras.getString(Document.COLUMN_DISPLAY_NAME)
+            val result = when (method) {
+                "android:createDocument" -> File(file, name!!).also {
+                    val isDirectory = extras.getString(Document.COLUMN_MIME_TYPE) == Document.MIME_TYPE_DIR
+                    check(if (isDirectory) it.mkdir() else it.createNewFile())
+                }
+                "android:renameDocument" -> File(file.parentFile, name!!).also {
+                    if (!canRename) throw UnsupportedOperationException("Rename not supported")
+                    check(!it.exists() && file.renameTo(it))
+                }
+                "android:deleteDocument" -> null.also {
+                    beforeDelete()
+                    check(file.deleteRecursively())
+                    afterDelete()
+                }
+                else -> throw UnsupportedOperationException(method)
+            }
+            return Bundle().apply { result?.let { putParcelable("uri", uriOf(uri, it)) } }
+        }
+    }
+
+    companion object {
+        private const val AUTHORITY = "com.example.documents"
+    }
+}

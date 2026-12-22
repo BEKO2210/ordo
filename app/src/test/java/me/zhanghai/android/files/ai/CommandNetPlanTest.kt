@@ -107,10 +107,47 @@ class CommandNetPlanTest {
         )) {
             assertEquals(text, ask, CommandNetPlan.guarded(text, model, folders, now) { 1 })
         }
-        val except = CommandNetPlan.guarded("Lösche alle PDFs in Download außer Lebenslauf", model, folders, now) { 1 }
-        assertEquals(listOf(CommandNet.stem("lebenslauf")), (except as NetOutcome.Plan).plan.excludeTerms)
         // Looking at files harms nobody.
         assertTrue(CommandNetPlan.guarded("Zeig PDFs, die ich noch brauche", """{"action":"show"}""", folders, now) { 1 } is NetOutcome.Plan)
+    }
+
+    /** What the question recommends must work, in the whole path up to the files. */
+    @Test
+    fun exceptSparesTheFileOrAsks() {
+        val root = tmp.newFolder("except")
+        val download = File(root, "Download").apply { mkdirs() }
+        listOf("Lebenslauf.pdf", "Handbuch.pdf", "Rechnung.pdf", "foto.jpg").forEach { File(download, it).writeText(it) }
+        val model = """{"action":"delete","source":"Download","content_contains":"Lebenslauf"}"""
+        fun decide(text: String) =
+            CommandNetPlan.guarded(text, model, listOf("Download"), now, CommandNetCount(root, text)::count)
+        for (text in listOf(
+            "Lösche alle PDFs in Download außer Lebenslauf", "Delete all PDFs in Download except Lebenslauf"
+        )) {
+            val plan = (decide(text) as NetOutcome.Plan).plan
+            val ready = CommandCheck.check(text, plan, null, root) as CommandCheck.Outcome.Ready
+            assertEquals(text, listOf("Handbuch.pdf", "Rechnung.pdf"),
+                CommandFiles.collect(ready.plan, ready.source).map { it.name }.sorted())
+        }
+        // Read only up to the comma or the preposition: the rest must never become what is deleted.
+        for (text in listOf(
+            "Lösche alles in Download außer Fotos, PDFs", "Delete everything in Download except photos, PDFs",
+            "Lösche alle PDFs in Download außer Rechnungen von Vodafone", "Lösche alles in Download außer PDFs, Videos",
+            "Lösche alles in Download außer Fotos; Lebenslauf", "Delete all PDFs in Download except Rechnung with Vodafone",
+            "Lösche alles in Download außer Fotos sowie PDFs"
+        )) {
+            assertTrue(text, decide(text) is NetOutcome.Ask)
+        }
+        // No file is called that: the one meant would go with the others.
+        assertEquals(NetOutcome.Ask("no_reading", listOf("Zeugnis")), decide("Lösche alle PDFs in Download außer Zeugnis"))
+        // Without a read exception, or with a second negation, a delete is still refused.
+        val bare = CommandPlan("delete", "Download", extensions = listOf("pdf"))
+        val spared = bare.copy(excludeTerms = listOf("lebenslauf"))
+        for ((text, plan) in listOf(
+            "Lösche alle PDFs in Download außer Lebenslauf" to bare,
+            "Lösche die PDFs in Download nicht, außer Lebenslauf" to spared
+        )) {
+            assertTrue(text, CommandCheck.check(text, plan, null, root) is CommandCheck.Outcome.Refused)
+        }
     }
 
     /** Nothing from Vodafone is there: then no other invoice may go either. */

@@ -29,6 +29,7 @@ class ForeignCopyMoveJvmTest {
     fun noJournal() {
         mockkStatic("me.zhanghai.android.files.provider.common.PartFileJournalKt")
         every { partFileJournal } returns null
+        every { replaceJournal } returns null
     }
 
     @After

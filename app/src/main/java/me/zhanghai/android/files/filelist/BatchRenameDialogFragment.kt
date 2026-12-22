@@ -32,6 +32,15 @@ class BatchRenameDialogFragment : AppCompatDialogFragment() {
     private val files: List<FileItem>
         get() = args.files.toList()
 
+    override fun onStart() {
+        super.onStart()
+
+        // The files were too many to survive the end of the process.
+        if (args.files.isEmpty()) {
+            dismiss()
+        }
+    }
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val binding = BatchRenameDialogBinding.inflate(layoutInflater)
         val files = files

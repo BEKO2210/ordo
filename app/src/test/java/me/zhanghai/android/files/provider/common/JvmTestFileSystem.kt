@@ -76,6 +76,9 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
     /** Runs before every delete; may throw what the delete then reports. */
     internal var beforeDelete: (() -> Unit)? = null
 
+    /** Runs before every rename; may throw what the rename then reports. */
+    internal var beforeMove: (() -> Unit)? = null
+
     /** Writes through a FileOutputStream whose descriptor cannot be synced. */
     internal var failSync = false
 
@@ -169,6 +172,7 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
     }
 
     override fun move(source: Path, target: Path, vararg options: CopyOption) {
+        beforeMove?.invoke()
         mapped {
             val hostOptions = options.mapNotNull<CopyOption, java.nio.file.CopyOption> {
                 when (it) {
@@ -177,6 +181,11 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
                     else -> null
                 }
             }.toTypedArray()
+            // The host's atomic move replaces silently; Ordo's providers never do.
+            if (StandardCopyOption.REPLACE_EXISTING !in options &&
+                HostFiles.exists(target.hostFile().toPath(), HostLinkOption.NOFOLLOW_LINKS)) {
+                throw java.nio.file.FileAlreadyExistsException(target.toString())
+            }
             HostFiles.move(source.hostFile().toPath(), target.hostFile().toPath(), *hostOptions)
         }
     }

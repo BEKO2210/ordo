@@ -59,6 +59,12 @@ internal class PartFileJournal(private val file: File) {
         }
     }
 
+    /** Call when this process gives up on [path] but its file may be there: the record stays for [putBack]. */
+    @Synchronized
+    fun release(path: String) {
+        live.remove(path)
+    }
+
     /**
      * Deletes the recorded part files that no copy of this process is writing. [exists] returns null
      * when it cannot tell now (storage not mounted, server unreachable): that record stays for a later
@@ -102,6 +108,35 @@ internal class PartFileJournal(private val file: File) {
         }
     }
 
+    /**
+     * For a journal of replaces ([replaceRecord]): puts the old file back under its name where a replace was cut off
+     * after the old file had stepped aside and before the new one took its place. [isThere] returns null when it cannot
+     * tell now: that record stays for a later run, as does one whose [move] fails. With both files there the replace was
+     * done, or somebody made a new file since: nothing is touched.
+     */
+    fun putBack(isThere: (String) -> Boolean?, move: (backup: String, target: String) -> Unit) {
+        for (record in synchronized(this) { read() - live }) {
+            val (target, backup) = record.split(SEPARATOR).takeIf { it.size == 2 } ?: listOf(null, null)
+            val isBackup = target != null && backup != null && ForeignCopyMove.isBackupFileName(backup)
+            // Outside the lock: this may wait for a network timeout.
+            val hasBackup = if (isBackup) isThere(backup!!) else false
+            val hasTarget = if (hasBackup == true) isThere(target!!) else false
+            synchronized(this) {
+                if (record in live || hasBackup == null || hasTarget == null) {
+                    return@synchronized
+                }
+                try {
+                    if (hasBackup && !hasTarget) {
+                        move(backup!!, target!!)
+                    }
+                    write(read() - record)
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                }
+            }
+        }
+    }
+
     private fun read(): Set<String> =
         try {
             file.readLines().filterTo(linkedSetOf()) { it.isNotEmpty() }
@@ -122,6 +157,13 @@ internal class PartFileJournal(private val file: File) {
             throw IOException("Cannot rename $temp to $file")
         }
     }
+
+    companion object {
+        // Cannot be part of a path.
+        private const val SEPARATOR = '\u0000'
+
+        fun replaceRecord(target: String, backup: String): String = target + SEPARATOR + backup
+    }
 }
 
 /** Null in the root process, which has no app storage: its copies are not recorded. */
@@ -130,6 +172,15 @@ internal val partFileJournal: PartFileJournal? by lazy {
         null
     } else {
         PartFileJournal(File(application.noBackupFilesDir, "part-files"))
+    }
+}
+
+/** The replaces in progress whose old file has stepped aside ([ForeignCopyMove.backupFile]). Null in the root process. */
+internal val replaceJournal: PartFileJournal? by lazy {
+    if (isRunningAsRoot) {
+        null
+    } else {
+        PartFileJournal(File(application.noBackupFilesDir, "replaced-files"))
     }
 }
 
@@ -155,6 +206,27 @@ private fun Path.isThere(): Boolean =
         false
     }
 
+// Null when it cannot tell: gone, but only if its folder is there: an unmounted card has neither.
+private fun isThereOrNull(path: String): Boolean? =
+    try {
+        val journalPath = path.toJournalPath()
+        when {
+            journalPath.isThere() -> true
+            journalPath.parent?.isThere() == true -> false
+            else -> null
+        }
+    } catch (e: Exception) {
+        null
+    }
+
+/** Puts back the files whose replace an earlier, killed process or a lost connection cut off. May block on I/O. */
+internal fun putBackReplacedFiles() {
+    replaceJournal?.putBack(::isThereOrNull) { backup, target ->
+        // No REPLACE_EXISTING: a file that appeared meanwhile is never touched.
+        Files.move(backup.toJournalPath(), target.toJournalPath())
+    }
+}
+
 /** Deletes the part files that copies of an earlier, killed process left behind. May block on I/O. */
 internal fun cleanUpLeftOverPartFiles() {
     partFileJournal?.cleanUp(
@@ -162,19 +234,7 @@ internal fun cleanUpLeftOverPartFiles() {
         // shortcut: a record that cannot be resolved (server removed for good) is kept and retried
         // on every start; add an expiry if such records ever pile up.
         { runCatching { it.toJournalPath().fileName?.toString() }.getOrNull() ?: "" },
-        {
-            try {
-                val path = it.toJournalPath()
-                when {
-                    path.isThere() -> true
-                    // Gone, but only if its folder is there: an unmounted card has neither.
-                    path.parent?.isThere() == true -> false
-                    else -> null
-                }
-            } catch (e: Exception) {
-                null
-            }
-        },
+        ::isThereOrNull,
         {
             try {
                 Files.readAttributes(it.toJournalPath(), BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)

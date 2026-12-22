@@ -231,7 +231,7 @@ internal object ForeignCopyMove {
                 }
                 // Only after both are closed: network streams report a failed transfer there.
                 copied = true
-                replaceWithPart(dest, target, copyOptions.replaceExisting)
+                replaceWithPart(source.takeIf { sync }, dest, target, copyOptions.replaceExisting)
                 return
             } catch (e: FileAlreadyExistsException) {
                 if (!created) {
@@ -250,7 +250,7 @@ internal object ForeignCopyMove {
     }
 
     /** A move deletes the source next, so the copy must be on disk; a network upload is final on close. */
-    private fun syncIfLocal(outputStream: OutputStream) {
+    internal fun syncIfLocal(outputStream: OutputStream) {
         var stream = outputStream
         while (stream is DelegateOutputStream) {
             stream = stream.outputStream
@@ -284,6 +284,10 @@ internal object ForeignCopyMove {
     internal const val RESTORE_PART_SUFFIX = ".part"
 
     internal fun backupFile(target: Path): Path = sidecarFile(target, "bak", null)
+
+    /** [path] may be a plain path or a URI; the mark is the same in both. */
+    internal fun isBackupFileName(path: String): Boolean =
+        path.substringAfterLast('/').let { it.startsWith(".") && ".ordo-bak" in it }
 
     internal fun uniqueBackupFile(target: Path): Path =
         sidecarFile(target, "bak", uniqueSidecarId())
@@ -327,7 +331,7 @@ internal object ForeignCopyMove {
                 deleteQuietly(part, e)
                 throw e
             }
-            replaceWithPart(part, target, true)
+            replaceWithPart(null, part, target, true)
         } finally {
             partFileJournal?.forget(journalPath)
         }
@@ -341,11 +345,12 @@ internal object ForeignCopyMove {
     @Throws(IOException::class)
     fun moveReplacing(source: Path, target: Path, sourceSize: Long, copyOptions: CopyOptions) {
         try {
-            replaceWithPart(source, target, true, false)
+            replaceWithPart(source, source, target, true, false)
             copyOptions.progressListener?.invoke(sourceSize)
             return
         } catch (e: IOException) {
-            if (copyOptions.atomicMove || e is InterruptedIOException) {
+            // A source that is gone cannot be copied either, see [replaceAside].
+            if (copyOptions.atomicMove || e is InterruptedIOException || e is NoSuchFileException) {
                 throw e
             }
         }
@@ -353,72 +358,97 @@ internal object ForeignCopyMove {
     }
 
     private fun replaceWithPart(
+        movedSource: Path?,
         temp: Path,
         target: Path,
         replaceExisting: Boolean,
         deleteTempOnFailure: Boolean = true
     ) {
-        if (!replaceExisting) {
-            try {
-                moveWithoutReplace(temp, target)
-            } catch (e: Exception) {
-                if (deleteTempOnFailure) deleteQuietly(temp, e)
-                throw e
-            }
-            return
-        }
-        var backup = backupFile(target)
-        val targetExisted = try {
+        val targetExisted = replaceExisting && try {
             target.exists(LinkOption.NOFOLLOW_LINKS)
         } catch (e: IOException) {
             true
         } catch (e: UnsupportedOperationException) {
             true
         }
-        if (targetExisted) {
-            var lastExists: FileAlreadyExistsException? = null
-            for (attempt in 0 until 8) {
-                backup = if (attempt == 0) backupFile(target) else uniqueBackupFile(target)
-                try {
-                    moveWithoutReplace(target, backup)
-                    lastExists = null
-                    break
-                } catch (e: FileAlreadyExistsException) {
-                    lastExists = e
-                } catch (e: Exception) {
-                    if (deleteTempOnFailure) deleteQuietly(temp, e)
-                    throw e
-                }
-            }
-            lastExists?.let {
-                if (deleteTempOnFailure) deleteQuietly(temp, it)
-                throw it
-            }
-        }
         try {
-            moveWithoutReplace(temp, target)
-        } catch (e: Exception) {
             if (targetExisted) {
-                try {
-                    moveWithoutReplace(backup, target)
-                } catch (e2: Exception) {
-                    e.addSuppressed(e2)
-                    throw e
-                }
+                replaceAside(movedSource, target) { moveWithoutReplace(temp, target) }
+            } else {
+                // Without a target there is nothing to set aside: a file of that name is an older version left by a
+                // replace that was cut off, or not Ordo's at all.
+                moveWithoutReplace(temp, target)
             }
+        } catch (e: OldFileKeptException) {
+            throw e
+        } catch (e: Exception) {
             if (deleteTempOnFailure) deleteQuietly(temp, e)
             throw e
         }
-        // Without a target there was nothing to set aside: a file of that name is an older version left by a
-        // replace that was cut off, or not Ordo's at all.
-        if (!targetExisted) return
-        try {
-            backup.deleteIfExists()
-        } catch (e: IOException) {
-            e.printStackTrace()
-        } catch (e: UnsupportedOperationException) {
-            e.printStackTrace()
+    }
+
+    /** The old file could not get its name back; [replaceJournal] knows where it is. */
+    private class OldFileKeptException(target: Path, backup: Path, cause: Exception) : FileSystemException(
+        target.toString(), null, "The old file is kept as ${backup.fileName}. $cause"
+    ) {
+        init {
+            initCause(cause)
         }
+    }
+
+    /**
+     * Renames the existing [target] aside, runs [replace], which puts the new file in its place, and deletes the old
+     * file only after that. When [replace] fails, the old file gets its name back. [movedSource] is the file that is
+     * deleted after a move, null for a copy.
+     */
+    @Throws(IOException::class)
+    internal fun <T> replaceAside(movedSource: Path?, target: Path, replace: () -> T): T {
+        var backup = backupFile(target)
+        var journalRecord = ""
+        var lastExists: FileAlreadyExistsException? = null
+        for (attempt in 0 until 8) {
+            backup = if (attempt == 0) backupFile(target) else uniqueBackupFile(target)
+            journalRecord = PartFileJournal.replaceRecord(target.toJournalString(), backup.toJournalString())
+            replaceJournal?.record(journalRecord)
+            try {
+                moveWithoutReplace(target, backup)
+                lastExists = null
+                break
+            } catch (e: FileAlreadyExistsException) {
+                replaceJournal?.forget(journalRecord)
+                lastExists = e
+            } catch (e: Exception) {
+                // Its answer may be lost while the file did step aside: then the record brings it back.
+                replaceJournal?.release(journalRecord)
+                throw e
+            }
+        }
+        lastExists?.let { throw it }
+        val result = try {
+            // One file under two paths (a linked folder, two shares, a folder opened through another app): the source
+            // has stepped aside with the target, and replacing it with itself would end in deleting it.
+            if (movedSource?.notExists(LinkOption.NOFOLLOW_LINKS) == true) {
+                throw NoSuchFileException(movedSource.toString(), target.toString(), "The source is gone")
+            }
+            replace()
+        } catch (e: Exception) {
+            try {
+                moveWithoutReplace(backup, target)
+            } catch (e2: Exception) {
+                // The record stays, so the next start can put it back once the server answers again.
+                replaceJournal?.release(journalRecord)
+                if (e is InterruptedIOException) {
+                    e.addSuppressed(e2)
+                    throw e
+                }
+                throw OldFileKeptException(target, backup, e).apply { addSuppressed(e2) }
+            }
+            replaceJournal?.forget(journalRecord)
+            throw e
+        }
+        replaceJournal?.forget(journalRecord)
+        deleteQuietly(backup)
+        return result
     }
 
     private fun moveWithoutReplace(source: Path, target: Path) {

@@ -204,14 +204,17 @@ object Client {
     }
 
     @Throws(DavException::class)
-    fun openByteChannel(path: Path, isAppend: Boolean): SeekableByteChannel {
+    fun openByteChannel(path: Path, isAppend: Boolean, truncate: Boolean = false): SeekableByteChannel {
         try {
             val client = getClient(path.authority)
             val resource = DavResource(client, path.url)
             val patchSupport = resource.getPatchSupport()
-            return NotifyEntryModifiedSeekableByteChannel(
-                FileByteChannel(resource, patchSupport, isAppend), path as Java8Path
-            )
+            val channel = FileByteChannel(resource, patchSupport, isAppend)
+            // Pieces are written into the old file; without support for pieces the first write replaces it as a whole.
+            if (truncate && patchSupport != PatchSupport.NONE) {
+                channel.truncate(0)
+            }
+            return NotifyEntryModifiedSeekableByteChannel(channel, path as Java8Path)
         } catch (e: IOException) {
             throw e.toDavException()
         }

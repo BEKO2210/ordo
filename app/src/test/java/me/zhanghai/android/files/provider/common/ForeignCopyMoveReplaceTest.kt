@@ -16,6 +16,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -33,6 +34,7 @@ class ForeignCopyMoveReplaceTest {
     fun noJournal() {
         mockkStatic("me.zhanghai.android.files.provider.common.PartFileJournalKt")
         every { partFileJournal } returns null
+        every { replaceJournal } returns null
     }
 
     @After
@@ -210,6 +212,43 @@ class ForeignCopyMoveReplaceTest {
         assertEquals("only copy", targetFile.readText())
     }
 
+    /** Somebody else's file takes the name while the copy runs: it stays, and the copy's part file goes. */
+    @Test(timeout = 10_000)
+    fun aNewFileThatAppearsDuringTheCopyIsNotReplaced() {
+        val source = folder.newFile("source.txt").apply { writeText("mine") }
+        val target = File(folder.newFolder("target"), "file.txt")
+        val sourceFileSystem = JvmTestFileSystems.newFileSystem()
+        sourceFileSystem.testProvider.openInput = {
+            target.writeText("somebody else's")
+            source.inputStream()
+        }
+        assertThrows(java8.nio.file.FileAlreadyExistsException::class.java) {
+            ForeignCopyMove.copy(sourceFileSystem.getPath(source.absolutePath), path(target))
+        }
+        assertEquals("somebody else's", target.readText())
+        assertEquals(listOf("file.txt"), target.parentFile!!.list()!!.toList())
+    }
+
+    /** The same file through a linked folder: "replace it with itself" must not end in deleting it. */
+    @Test(timeout = 10_000)
+    fun movingAFileOntoItselfUnderAnotherPathKeepsIt() {
+        val file = folder.newFile("file.txt").apply { writeText("only copy") }
+        val link = File(folder.root, "link")
+        java.nio.file.Files.createSymbolicLink(link.toPath(), folder.root.toPath())
+        val alias = File(link, "file.txt")
+        assertThrows(IOException::class.java) {
+            ForeignCopyMove.moveReplacing(path(alias), path(file), 9, options())
+        }
+        assertEquals("only copy", file.readText())
+        assertThrows(IOException::class.java) {
+            ForeignCopyMove.move(
+                path(alias), JvmTestFileSystems.newFileSystem().getPath(file.absolutePath), *options().toArray()
+            )
+        }
+        assertEquals("only copy", file.readText())
+        assertEquals(emptyList<String>(), leftovers())
+    }
+
     @Test(timeout = 10_000)
     fun anOlderBackupBesideAMissingTargetIsNotDeleted() {
         val source = folder.newFile("source.txt").apply { writeText("new") }
@@ -219,5 +258,62 @@ class ForeignCopyMoveReplaceTest {
         ForeignCopyMove.moveReplacing(path(source), path(target), 3, options())
         assertEquals("new", target.readText())
         assertEquals("old", backup.readText())
+    }
+
+    private val journalFile by lazy { File(folder.newFolder("journal"), "replaced-files") }
+
+    /** What the next start of the app does. */
+    private fun putBack(isThere: (String) -> Boolean? = { path -> File(path).exists() }) =
+        PartFileJournal(journalFile).putBack({ isThere(it.toFilePath()) }) { backup, target ->
+            java.nio.file.Files.move(File(backup.toFilePath()).toPath(), File(target.toFilePath()).toPath())
+        }
+
+    private fun String.toFilePath() = if (startsWith("/")) this else java.net.URI.create(this).path
+
+    /** The connection dies after the old file has stepped aside: neither the new file nor the old one gets its name. */
+    @Test(timeout = 10_000)
+    fun aReplaceCutOffBetweenItsRenamesIsPutBackLater() {
+        every { replaceJournal } returns PartFileJournal(journalFile)
+        val target = folder.newFile("my file.txt").apply { writeText("old") }
+        var moves = 0
+        fileSystem.testProvider.beforeMove = { if (++moves > 1) throw IOException("Connection lost") }
+        val error = assertThrows(IOException::class.java) {
+            ForeignCopyMove.copyReplacing(path(target), options()) { part, _ -> File(part.toString()).writeText("new") }
+        }
+        assertFalse(target.exists())
+        // The user learns where the old file is.
+        assertTrue(error.message!!, ".my file.txt.ordo-bak" in error.message!!)
+
+        // Unreachable: the record waits.
+        putBack { null }
+        assertFalse(target.exists())
+        putBack()
+        assertEquals("old", target.readText())
+        assertEquals("", journalFile.readText())
+    }
+
+    @Test(timeout = 10_000)
+    fun aFinishedReplaceAndAFileMadeSinceAreNotTouched() {
+        every { replaceJournal } returns PartFileJournal(journalFile)
+        val target = folder.newFile("target.txt").apply { writeText("old") }
+        ForeignCopyMove.copyReplacing(path(target), options()) { part, _ -> File(part.toString()).writeText("new") }
+        assertEquals("", journalFile.readText())
+
+        val backup = File(folder.root, ".target.txt.ordo-bak").apply { writeText("older") }
+        journalFile.writeText(PartFileJournal.replaceRecord(target.path, backup.path) + "\n")
+        putBack()
+        assertEquals("new", target.readText())
+        assertEquals("older", backup.readText())
+        assertEquals("", journalFile.readText())
+    }
+
+    @Test(timeout = 10_000)
+    fun aRecordWithoutABackupNameMovesNothing() {
+        val foreign = folder.newFile("precious.txt").apply { writeText("precious") }
+        val target = File(folder.root, "target.txt")
+        journalFile.writeText(PartFileJournal.replaceRecord(target.path, foreign.path) + "\n" + foreign.path + "\n")
+        putBack()
+        assertTrue(foreign.exists())
+        assertFalse(target.exists())
     }
 }

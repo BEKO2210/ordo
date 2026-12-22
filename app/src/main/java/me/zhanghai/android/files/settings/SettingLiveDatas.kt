@@ -293,31 +293,29 @@ class ParcelValueSettingLiveData<T>(
         defaultValue: T
     ): T =
         try {
-            sharedPreferences.getString(key, null)?.asBase64()?.toParcelValue()
+            sharedPreferences.getString(key, null)?.asBase64()?.toByteArray()?.toParcelValue()
         } catch (e: Exception) {
             e.printStackTrace()
             null
         } ?: defaultValue
 
     override fun putValue(sharedPreferences: SharedPreferences, key: String, value: T) {
-        sharedPreferences.edit { putString(key, value?.toParcelBase64()?.value) }
-    }
-
-    private fun Base64.toParcelValue(): T {
-        val bytes = toByteArray()
-        return Parcel.obtain().use { parcel ->
-            parcel.unmarshall(bytes, 0, bytes.size)
-            parcel.setDataPosition(0)
-            @Suppress("UNCHECKED_CAST")
-            parcel.readValue(appClassLoader) as T
-        }
-    }
-
-    private fun T.toParcelBase64(): Base64 {
-        val bytes = Parcel.obtain().use { parcel ->
-            parcel.writeValue(this)
-            parcel.marshall()
-        }
-        return bytes.toBase64()
+        sharedPreferences.edit { putString(key, value?.toParcelBytes()?.toBase64()?.value) }
     }
 }
+
+internal fun <T> ByteArray.toParcelValue(): T {
+    val bytes = this
+    return Parcel.obtain().use { parcel ->
+        parcel.unmarshall(bytes, 0, bytes.size)
+        parcel.setDataPosition(0)
+        @Suppress("UNCHECKED_CAST")
+        parcel.readValue(appClassLoader) as T
+    }
+}
+
+internal fun Any?.toParcelBytes(): ByteArray =
+    Parcel.obtain().use { parcel ->
+        parcel.writeValue(this)
+        parcel.marshall()
+    }

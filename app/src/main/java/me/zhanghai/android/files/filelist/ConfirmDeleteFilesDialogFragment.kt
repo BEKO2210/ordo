@@ -26,6 +26,15 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
     private val listener: Listener
         get() = requireParentFragment() as Listener
 
+    override fun onStart() {
+        super.onStart()
+
+        // The files were too many to survive the end of the process.
+        if (args.files.isEmpty()) {
+            dismiss()
+        }
+    }
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val files = args.files
         val offer = Trash.deleteOffer(files.map { it.path })

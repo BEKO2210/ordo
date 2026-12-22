@@ -36,6 +36,20 @@ class IntentPathUriStringsTest {
         Robolectric.setupContentProvider(UnaskedProvider::class.java, AUTHORITY)
     }
 
+    /** Any app can start the file list with these: they must lead nowhere, not end Ordo and its running jobs. */
+    @Test
+    fun aBrokenPathFromAnotherAppIsIgnored() {
+        val key = "${BuildConfig.APPLICATION_ID}.extra.PATH_URI"
+        for (uri in listOf("http://x", "file:", "sftp:", "archive:x", "relative", "::")) {
+            assertEquals(uri, null, Intent().putExtra(key, uri).extraPath)
+            assertEquals(uri, emptyList<Any>(), Intent().putExtra(key, uri).extraPathList)
+            val withOther = Intent().putExtra(key, uri).putExtra("org.openintents.extra.ABSOLUTE_PATH", "/secret")
+            assertEquals(uri, null, withOther.extraPath)
+        }
+        assertEquals(emptyList<Any>(), Intent().putExtra("${key}_LIST", arrayListOf("text", 1)).extraPathList)
+        assertEquals("/a", Intent().putExtra(key, "file:///a").extraPath.toString())
+    }
+
     @Test
     fun launchUrisAreReadWithoutAskingTheirProvider() {
         val packageName = RuntimeEnvironment.getApplication().packageName

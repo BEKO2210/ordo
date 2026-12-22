@@ -48,6 +48,7 @@
     <string name="view">查看</string>
 
     <!-- android.R.string.app_not_found -->
+    <string name="too_many_files">一次选择的文件太多，请减少数量。</string>
     <string name="activity_not_found">未找到可处理此操作的应用</string>
     <string name="open_settings">打开设置</string>
     <string name="shortcut_created">已创建快捷方式</string>

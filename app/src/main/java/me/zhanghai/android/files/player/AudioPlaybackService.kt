@@ -875,6 +875,12 @@ class AudioPlaybackService : MediaSessionService() {
         ): Boolean = !session.isMediaNotificationController(controllerInfo) &&
             OrdoMediaButtonReceiver.sendToVideo(this@AudioPlaybackService, intent)
 
+        // The queue holds full paths, with the user name for a server. The system, Bluetooth and headsets come through
+        // the platform's session, which asks for a permission of its own.
+        private fun mayReadQueue(session: MediaSession, controller: MediaSession.ControllerInfo): Boolean =
+            controller.isTrusted || session.isMediaNotificationController(controller) ||
+                controller.controllerVersion == MediaSession.ControllerInfo.LEGACY_CONTROLLER_VERSION
+
         override fun onConnect(
             session: MediaSession,
             controller: MediaSession.ControllerInfo
@@ -894,7 +900,9 @@ class AudioPlaybackService : MediaSessionService() {
             if (!isOwnController(session, controller)) {
                 builder
                     .setAvailableSessionCommands(SessionCommands.Builder().build())
-                    .setAvailablePlayerCommands(PLAYBACK_COMMANDS)
+                    .setAvailablePlayerCommands(
+                        if (mayReadQueue(session, controller)) PLAYBACK_COMMANDS else FOREIGN_PLAYBACK_COMMANDS
+                    )
             }
             return builder.build()
         }
@@ -1089,6 +1097,11 @@ class AudioPlaybackService : MediaSessionService() {
                 // Only for "play X": the session callback turns away every item that is not a bare search.
                 Player.COMMAND_SET_MEDIA_ITEM
             )
+            .build()
+
+        // Any app can connect and gets these: buttons and what is playing, not where it lies.
+        private val FOREIGN_PLAYBACK_COMMANDS = PLAYBACK_COMMANDS.buildUpon()
+            .removeAll(Player.COMMAND_GET_CURRENT_MEDIA_ITEM, Player.COMMAND_GET_TIMELINE)
             .build()
 
         /** [knownTitle] skips looking the name up (a query for a content:// item: not on the main thread). */
