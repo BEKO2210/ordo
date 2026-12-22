@@ -83,12 +83,12 @@ class TitleCoverDrawable(title: String?, private val glyph: Drawable? = null) : 
     companion object {
         private const val RINGS = 4
 
-        /** The player shows an untagged song by its file name, the library without the extension. */
-        internal fun numberOf(title: String?): Int {
-            val name = title?.trim()?.lowercase()?.replace(EXTENSION, "")
-            return Math.floorMod(name.hashCode() * -0x61c8864f, ComboCatalogue.SIZE) + 1
-        }
+        internal fun numberOf(title: String?): Int =
+            Math.floorMod(nameOf(title)?.lowercase().hashCode() * -0x61c8864f, ComboCatalogue.SIZE) + 1
 
-        private val EXTENSION = Regex("\\.[a-z0-9]{2,4}$")
+        /** The player shows an untagged song by its file name, the library without the extension: one cover for both. */
+        fun nameOf(title: String?): String? = title?.trim()?.replace(EXTENSION, "")
+
+        private val EXTENSION = Regex("\\.[A-Za-z0-9]{2,4}$")
     }
 }

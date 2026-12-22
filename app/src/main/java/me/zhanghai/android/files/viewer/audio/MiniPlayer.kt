@@ -41,6 +41,7 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.SongCover
 import me.zhanghai.android.files.databinding.MusicMiniPlayerBinding
+import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioPlayerCommands
 import me.zhanghai.android.files.player.PlaybackStateStore
@@ -229,7 +230,7 @@ class MiniPlayer(
             return
         }
         // The new design paints a cover from the song's own title, the same in the lists and the player.
-        val coverName = if (Settings.isNewDesign) title.toString() else album
+        val coverName = if (Settings.isNewDesign) TitleCoverDrawable.nameOf(title.toString()) else album
         val artistText = artist ?: context.getString(R.string.audio_player_unknown_artist)
         views.miniTitle.text = title
         views.miniArtist.text = artistText

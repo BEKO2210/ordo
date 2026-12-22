@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
@@ -280,6 +281,13 @@ class FileListFragmentTest {
         assertEquals(0, adapter.itemCount)
         assertTrue(fragment.requireView().findViewById<View>(R.id.goldenEmpty).isVisible)
         assertTrue(fragment.requireView().findViewById<View>(R.id.goldenEmptyButton).isVisible)
+        // A tap reaches the button and not the empty list, which fills the same place.
+        val empty = fragment.requireView().findViewById<View>(R.id.goldenEmpty)
+        val layers = empty.parent as ViewGroup
+        assertTrue(
+            layers.indexOfChild(empty) >
+                layers.indexOfChild(fragment.requireView().findViewById(R.id.swipeRefreshLayout))
+        )
         assertFalse(fragment.requireView().findViewById<View>(R.id.emptyView).isVisible)
         assertFalse(fragment.requireView().findViewById<View>(R.id.errorText).isVisible)
         assertEquals(string(R.string.empty), subtitle())
