@@ -52,7 +52,7 @@ Aktuelle Version 1.2.0 · [Release v1.2.0](https://github.com/BEKO2210/ordo/rele
 ### Alles an seinem Platz.
 
 Letzte Dateien, Kategorien und Speicher bleiben griffbereit. Suche nach Namen oder Text in Dateien und kopiere, verschiebe, benenne um, teile oder archiviere deine Treffer. Ordo öffnet außerdem PDFs und Texte, verwaltet installierte Apps und verbindet sich mit FTP-, SFTP-, SMB- und WebDAV-Servern.
-Über **Im Terminal öffnen** im Ordnermenü startet Ordo Termux oder eine TermHere-kompatible App. Ordo fragt jedes Mal, solange du nicht in den Einstellungen oder im Auswahldialog ein Standardterminal festlegst.
+Über **Im Terminal öffnen** im Ordnermenü startet Ordo Termux oder eine TermHere-kompatible App. Ordo fragt jedes Mal, solange du nicht in den Einstellungen oder im Auswahldialog ein Standardterminal festlegst. Wenn Termux den Befehl blockiert oder keinen Speicherzugriff hat, zeigt Ordo den passenden Einrichtungsbefehl an und kann ihn vor dem Öffnen von Termux kopieren.
 
 <p align="center">
   <img src="docs/screenshots/de/home-dark.png" width="30%" alt="Startseite im dunklen Design">

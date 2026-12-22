@@ -1348,5 +1348,14 @@
     <string name="termux_permission_message">Ordo needs permission to start a Termux session in this folder.</string>
     <string name="termux_permission_settings_message">Allow Ordo to run Termux commands in app settings, then return here.</string>
     <string name="termux_permission_required">Termux cannot be opened without permission to run commands.</string>
-    <string name="termux_allow_external_apps">Termux refused the command. Add allow-external-apps = true to ~/.termux/termux.properties.</string>
+    <string name="termux_error_external_apps_title">Termux is blocking Ordo</string>
+    <string name="termux_error_external_apps_message">Termux doesn\'t accept commands from other apps yet. Paste this line into Termux once, then try again.</string>
+    <string name="termux_error_storage_title">Termux can\'t open this folder</string>
+    <string name="termux_error_storage_message">Termux doesn\'t have access to your files yet. Paste this command into Termux, allow access, then try again.</string>
+    <string name="termux_error_not_installed_title">Termux not found</string>
+    <string name="termux_error_not_installed_message">Install Termux from F-Droid or GitHub. The Play Store version is too old to work with Ordo.</string>
+    <string name="termux_error_other_title">Termux couldn\'t open this folder</string>
+    <string name="termux_error_copy_and_open">Copy and open Termux</string>
+    <string name="termux_error_get_termux">Get Termux</string>
+    <string name="termux_error_copied">Command copied</string>
 </resources>

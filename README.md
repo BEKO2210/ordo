@@ -52,7 +52,7 @@ Current version 1.2.0 · [release v1.2.0](https://github.com/BEKO2210/ordo/relea
 ### Everything has its place.
 
 Recent files, categories and storage stay close. Search by name or by text inside files, then copy, move, rename, share or archive what you find. Ordo also opens PDFs and text, manages installed apps and connects to FTP, SFTP, SMB and WebDAV servers.
-From a folder’s menu, **Open in terminal** can start Termux or a TermHere-compatible app; Ordo asks each time unless you choose a default terminal in Settings or in the chooser.
+From a folder’s menu, **Open in terminal** can start Termux or a TermHere-compatible app; Ordo asks each time unless you choose a default terminal in Settings or in the chooser. If Termux blocks the command or lacks storage access, Ordo shows the matching setup command and can copy it before opening Termux.
 
 <p align="center">
   <img src="docs/screenshots/en/home-dark.png" width="30%" alt="Home screen in dark mode">

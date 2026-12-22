@@ -45,7 +45,7 @@ One line per directory under `app/src/main/java/me/zhanghai/android/files/`.
 - `provider` — `java8.nio.file` file-system providers.
 - `settings` — preferences.
 - `storage` — volumes, SAF trees and saved FTP, SFTP, SMB and WebDAV servers.
-- `terminal` — detects Termux and TermHere-style apps, chooses the configured target and builds the folder launch intent.
+- `terminal` — detects Termux and TermHere-style apps, chooses the configured target, builds the folder launch intent and classifies immediate Termux plugin errors for the guided recovery dialog.
 - `theme` — night mode and custom themes.
 - `trash` — `Trash` and the trash screen.
 - `ui` — shared widgets and motion.

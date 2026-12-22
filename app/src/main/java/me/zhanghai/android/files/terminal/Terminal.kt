@@ -5,12 +5,14 @@
 
 package me.zhanghai.android.files.terminal
 
+import android.app.PendingIntent
 import android.content.ClipData
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import java.util.concurrent.atomic.AtomicInteger
 import me.zhanghai.android.files.util.startActivitySafe
 
 enum class TerminalApp {
@@ -19,14 +21,25 @@ enum class TerminalApp {
     TERM_HERE
 }
 
+enum class TermuxProblem {
+    EXTERNAL_APPS_DISABLED,
+    NO_STORAGE_ACCESS,
+    NOT_INSTALLED,
+    OTHER
+}
+
 internal sealed class TerminalOpenDecision {
     data class Open(val app: TerminalApp) : TerminalOpenDecision()
     data class Choose(val apps: List<TerminalApp>) : TerminalOpenDecision()
+    data object TermuxNotInstalled : TerminalOpenDecision()
     data object FallbackToTermHere : TerminalOpenDecision()
 }
 
 object Terminal {
     const val TERMUX_PERMISSION = "com.termux.permission.RUN_COMMAND"
+    const val TERMUX_RESULT_EXTRA = "result"
+    const val TERMUX_RESULT_ERROR_EXTRA = "err"
+    const val TERMUX_RESULT_ERROR_MESSAGE_EXTRA = "errmsg"
 
     fun installedApps(context: Context): List<TerminalApp> {
         val packageManager = context.packageManager
@@ -56,13 +69,9 @@ object Terminal {
 
     fun openTermux(path: String, context: Context): Boolean {
         return try {
-            val started = context.startService(termuxIntent(path)) != null
-            // Termux cannot bring its own window forward without "Display over other apps"; the new session is
-            // the current one when its activity opens.
-            if (started) {
-                context.startActivitySafe(Intent().setClassName(TERMUX_PACKAGE, "com.termux.app.TermuxActivity"))
-            }
-            started
+            context.startService(
+                termuxIntent(path, context, nextTermuxRequestCode.getAndIncrement())
+            ) != null
         } catch (e: SecurityException) {
             e.printStackTrace()
             false
@@ -71,6 +80,12 @@ object Terminal {
             false
         }
     }
+
+    fun termuxResultAction(context: Context): String =
+        "${context.packageName}.action.TERMUX_RUN_COMMAND_RESULT"
+
+    fun termuxActivityIntent(): Intent =
+        Intent().setClassName(TERMUX_PACKAGE, "com.termux.app.TermuxActivity")
 
     private fun findTermHereComponent(packageManager: PackageManager): ComponentName? =
         packageManager.queryIntentActivities(Intent(Intent.ACTION_SEND).setType("*/*"), 0)
@@ -86,25 +101,49 @@ object Terminal {
         }
 }
 
+fun termuxProblem(errmsg: String?): TermuxProblem {
+    val message = errmsg.orEmpty()
+    return when {
+        message.contains("allow-external-apps", ignoreCase = true) ->
+            TermuxProblem.EXTERNAL_APPS_DISABLED
+        message.contains("working directory", ignoreCase = true) ||
+            message.contains("not readable", ignoreCase = true) ||
+            message.contains("Permission Denied", ignoreCase = true) -> TermuxProblem.NO_STORAGE_ACCESS
+        else -> TermuxProblem.OTHER
+    }
+}
+
 internal fun terminalOpenDecision(
     defaultApp: TerminalApp,
     installedApps: List<TerminalApp>
 ): TerminalOpenDecision = when {
+    defaultApp == TerminalApp.TERMUX && TerminalApp.TERMUX !in installedApps ->
+        TerminalOpenDecision.TermuxNotInstalled
     defaultApp != TerminalApp.ASK && defaultApp in installedApps ->
         TerminalOpenDecision.Open(defaultApp)
     installedApps.isNotEmpty() -> TerminalOpenDecision.Choose(installedApps)
     else -> TerminalOpenDecision.FallbackToTermHere
 }
 
-internal fun termuxIntent(path: String): Intent = Intent()
+internal fun termuxIntent(path: String, context: Context, requestCode: Int): Intent = Intent()
     .setClassName("com.termux", "com.termux.app.RunCommandService")
     .setAction("com.termux.RUN_COMMAND")
     .putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/login")
     .putExtra("com.termux.RUN_COMMAND_WORKDIR", path)
     .putExtra("com.termux.RUN_COMMAND_BACKGROUND", false)
     .putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0")
+    .putExtra(
+        "com.termux.RUN_COMMAND_PENDING_INTENT",
+        PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            Intent(Terminal.termuxResultAction(context)).setPackage(context.packageName),
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+    )
 
 private const val TERMUX_PACKAGE = "com.termux"
+private val nextTermuxRequestCode = AtomicInteger()
 
 /**
  * The folder as a path-only Uri, as TermHere reads it (getPath()). Encoded, so a "#" or "?" in a name

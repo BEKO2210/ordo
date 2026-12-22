@@ -43,7 +43,8 @@ class CloudAppsTest {
     fun manifestQueriesNameExactlyTheKnownApps() {
         val queries = source("AndroidManifest.xml").substringAfter("<queries>").substringBefore("</queries>")
         val declared = Regex("<package android:name=\"([^\"]+)\"").findAll(queries).map { it.groupValues[1] }
-        assertEquals(CLOUD_APP_PACKAGES, declared.toList())
+        // Termux is there for "Open in terminal" (terminal/Terminal.kt).
+        assertEquals(CLOUD_APP_PACKAGES, declared.toList() - "com.termux")
     }
 
     // The tile only starts other apps: it must not be a reason for the broad "see all apps" permission.

@@ -5,20 +5,24 @@
 
 package me.zhanghai.android.files.terminal
 
+import android.app.PendingIntent
 import android.content.ComponentName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class TerminalTest {
     @Test(timeout = 60_000)
     fun termuxIntentStartsLoginInFolder() {
-        val intent = termuxIntent("/storage/emulated/0/Projects")
+        val context = RuntimeEnvironment.getApplication<android.app.Application>()
+        val intent = termuxIntent("/storage/emulated/0/Projects", context, 42)
 
         assertEquals(
             ComponentName("com.termux", "com.termux.app.RunCommandService"), intent.component
@@ -34,6 +38,30 @@ class TerminalTest {
         )
         assertFalse(intent.getBooleanExtra("com.termux.RUN_COMMAND_BACKGROUND", true))
         assertEquals("0", intent.getStringExtra("com.termux.RUN_COMMAND_SESSION_ACTION"))
+        assertNotNull(
+            intent.getParcelableExtra<PendingIntent>("com.termux.RUN_COMMAND_PENDING_INTENT")
+        )
+    }
+
+    @Test(timeout = 60_000)
+    fun termuxProblemMapsExternalAppsError() {
+        val message = "(2) Error: RunCommandService requires  allow-external-apps  property " +
+            "to be set to  true  in  ~/.termux/termux.properties  file."
+
+        assertEquals(TermuxProblem.EXTERNAL_APPS_DISABLED, termuxProblem(message))
+    }
+
+    @Test(timeout = 60_000)
+    fun termuxProblemMapsStorageError() {
+        val message = "(401) FileUtils Error: The working directory file at path " +
+            "\"/storage/emulated/0/Download\" is not readable. Permission Denied."
+
+        assertEquals(TermuxProblem.NO_STORAGE_ACCESS, termuxProblem(message))
+    }
+
+    @Test(timeout = 60_000)
+    fun termuxProblemMapsUnknownError() {
+        assertEquals(TermuxProblem.OTHER, termuxProblem("Something unexpected happened"))
     }
 
     @Test(timeout = 60_000)
@@ -55,9 +83,9 @@ class TerminalTest {
     }
 
     @Test(timeout = 60_000)
-    fun missingDefaultShowsChooserForInstalledApp() {
-        assertEquals(
-            TerminalOpenDecision.Choose(listOf(TerminalApp.TERM_HERE)),
+    fun missingConfiguredTermuxShowsNotInstalled() {
+        assertSame(
+            TerminalOpenDecision.TermuxNotInstalled,
             terminalOpenDecision(TerminalApp.TERMUX, listOf(TerminalApp.TERM_HERE))
         )
     }

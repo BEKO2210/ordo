@@ -1209,5 +1209,14 @@
     <string name="termux_permission_message">Ordo benötigt die Berechtigung, um in diesem Ordner eine Termux-Sitzung zu starten.</string>
     <string name="termux_permission_settings_message">Erlaube Ordo in den App-Einstellungen, Termux-Befehle auszuführen, und kehre dann hierher zurück.</string>
     <string name="termux_permission_required">Termux kann ohne die Berechtigung zum Ausführen von Befehlen nicht geöffnet werden.</string>
-    <string name="termux_allow_external_apps">Termux hat den Befehl abgelehnt. Füge allow-external-apps = true zu ~/.termux/termux.properties hinzu.</string>
+    <string name="termux_error_external_apps_title">Termux blockiert Ordo</string>
+    <string name="termux_error_external_apps_message">Termux nimmt noch keine Befehle von anderen Apps an. Füge diese Zeile einmal in Termux ein und versuche es dann erneut.</string>
+    <string name="termux_error_storage_title">Termux kann diesen Ordner nicht öffnen</string>
+    <string name="termux_error_storage_message">Termux hat noch keinen Zugriff auf deine Dateien. Füge diesen Befehl in Termux ein, erlaube den Zugriff und versuche es dann erneut.</string>
+    <string name="termux_error_not_installed_title">Termux nicht gefunden</string>
+    <string name="termux_error_not_installed_message">Installiere Termux von F-Droid oder GitHub. Die Version aus dem Play Store ist zu alt für Ordo.</string>
+    <string name="termux_error_other_title">Termux konnte diesen Ordner nicht öffnen</string>
+    <string name="termux_error_copy_and_open">Kopieren und Termux öffnen</string>
+    <string name="termux_error_get_termux">Termux herunterladen</string>
+    <string name="termux_error_copied">Befehl kopiert</string>
 </resources>
