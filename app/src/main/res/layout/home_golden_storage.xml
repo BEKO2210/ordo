@@ -19,29 +19,16 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/storageFree"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/storageFree"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Ordo.Display"
-                app:autoSizeMaxTextSize="34sp"
-                app:autoSizeMinTextSize="18sp"
-                app:autoSizeTextType="uniform" />
-
-            <TextView
-                android:id="@+id/storageOf"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="?textAppearanceBodyMedium"
-                android:textColor="?colorOnSurfaceVariant" />
-        </LinearLayout>
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Ordo.Display"
+            app:autoSizeMaxTextSize="34sp"
+            app:autoSizeMinTextSize="18sp"
+            app:autoSizeTextType="uniform" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/analyzeButton"
@@ -52,6 +39,14 @@
             android:text="@string/home_storage_analyze"
             app:chipIcon="@drawable/storage_analysis_icon_white_24dp" />
     </LinearLayout>
+
+    <!-- Under both, with the whole width: beside the button a storage's name broke into two lines. -->
+    <TextView
+        android:id="@+id/storageOf"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="?textAppearanceBodyMedium"
+        android:textColor="?colorOnSurfaceVariant" />
 
     <me.zhanghai.android.files.analysis.StackedBarView
         android:id="@+id/usageBar"

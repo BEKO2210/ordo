@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.ColorRes
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
@@ -24,6 +25,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.StackedBarView
 import me.zhanghai.android.files.databinding.HomeFragmentBinding
 import me.zhanghai.android.files.design.Kind
+import me.zhanghai.android.files.design.KindTileDrawable
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.file.asFileSize
@@ -54,8 +56,20 @@ class GoldenHome(
             card.radius = resources.getDimension(R.dimen.phi_radius_l)
         }
         val accent = binding.root.context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
-        binding.vaultIcon.setTintedCircleIconColor(R.drawable.lock_icon_white_24dp, accent)
-        binding.cloudIcon.setTintedCircleIconColor(R.drawable.cloud_icon_white_24dp, accent)
+        // The same round signs as the tiles beside them.
+        for ((icon, res) in listOf(
+            binding.vaultIcon to R.drawable.lock_icon_white_24dp, binding.cloudIcon to R.drawable.cloud_icon_white_24dp
+        )) {
+            val context = icon.context
+            icon.background = null
+            icon.setPadding(0, 0, 0, 0)
+            icon.imageTintList = null
+            icon.setImageDrawable(
+                KindTileDrawable(
+                    Kind.SAFE.tone(context), AppCompatResources.getDrawable(context, res), context.dpToDimension(34f)
+                )
+            )
+        }
         binding.assistantButton.imageTintList = ColorStateList.valueOf(accent)
         binding.storageList.isVisible = false
         storages.isVisible = true
