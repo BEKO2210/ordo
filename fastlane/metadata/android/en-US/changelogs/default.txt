@@ -1,7 +1,6 @@
-Ordo 1.2.0 – safer AI commands:
-• The AI checks every plan against your real folders: time ranges, subfolders and exceptions are understood correctly
-• Questions never change anything, unclear commands ask back
-• New: find and show files, e.g. “Show me videos over 1 GB”
-• Faster AI answers on the device
-• USB drive and SD card are named in your app language, the USB drive has its own icon
-• Stability fixes
+Ordo 1.2.1 – more stable, now with Termux:
+• Open a folder in Termux: choose your terminal app or set a default. If something is missing in Termux, Ordo shows the command that fixes it
+• “Open with” › “Extract” now works for archives from Ordo's own file list
+• AI: “the last 3 months” now counts back from today's date
+• Safer: moving, replacing and restoring keep both versions when something goes wrong
+• Crashes and hangs fixed

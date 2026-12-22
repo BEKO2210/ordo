@@ -14,7 +14,9 @@ import android.provider.OpenableColumns
 import java.io.File
 import java.time.Duration
 import java8.nio.file.Paths
+import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -106,6 +108,26 @@ class ExtractScreenTest {
         val list = shadowOf(activity).nextStartedActivity
         assertEquals(FileListActivity::class.java.name, list.component!!.className)
         assertEquals(Paths.get(target.path), list.extraPath)
+    }
+
+    // "Open with" on a ZIP in Ordo's own list, then Ordo's "Extract" in the chooser.
+    @Test
+    fun anArchiveFromOrdosOwnListOpensThePicker() {
+        Robolectric.setupContentProvider(ArchiveProvider::class.java, BuildConfig.FILE_PROVIDIER_AUTHORITY)
+        val picker = launch(shared(Paths.get(archive.path).fileProviderUri)).awaitPicker()
+        assertEquals("Fotos.zip", picker.getStringExtra(Intent.EXTRA_TITLE))
+        assertTrue(cacheFiles().single().readBytes().contentEquals(archive.readBytes()))
+    }
+
+    @Test
+    fun anOwnUriOrdoNeverHandedOutIsRefused() {
+        Robolectric.setupContentProvider(ArchiveProvider::class.java, BuildConfig.FILE_PROVIDIER_AUTHORITY)
+        val forged = Uri.Builder().scheme("content").authority(BuildConfig.FILE_PROVIDIER_AUTHORITY)
+            .path(Uri.encode("file://${archive.path}.forged.zip")).build()
+        val activity = launch(shared(forged))
+        waitFor("closed") { activity.isFinishing }
+        assertEquals(activity.getString(R.string.extract_open_with_error), ShadowToast.getTextOfLatestToast())
+        assertTrue(cacheFiles().isEmpty())
     }
 
     @Test

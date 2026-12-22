@@ -186,7 +186,12 @@ class ExtractViewModel : ViewModel() {
     }
 
     private fun prepareContent(app: Context, uri: Uri): Phase {
-        if (app.appPrivateUriRejected(uri.toString(), allowOpenCache = true)) return Phase.Failed(false)
+        // Ordo's own "Open with" hands out its provider's URI: an archive inside an archive lies in open_cache, any
+        // other is a shared file, and only exactly a URI Ordo handed out counts for that.
+        val name = uri.toString()
+        if (app.appPrivateUriRejected(name, allowOpenCache = true) &&
+            app.appPrivateUriRejected(name, allowOwnShare = true)
+        ) return Phase.Failed(false)
         val resolver = app.contentResolver
         var size: Long? = null
         runCatching {

@@ -25,6 +25,7 @@ import java.io.InterruptedIOException
 import java.io.OutputStream
 import java.io.SyncFailedException
 import java.util.concurrent.ThreadLocalRandom
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 
 internal object ForeignCopyMove {
     @Throws(IOException::class)
@@ -144,29 +145,32 @@ internal object ForeignCopyMove {
                 copyOptions.progressListener
             ).toArray()
         }
+        // Only a clear "no": an error while looking counts as a file that was there.
+        val targetWasFree = target.notExists(LinkOption.NOFOLLOW_LINKS)
         copy(source, target, *optionsForCopy, sync = true)
         try {
             source.delete()
         } catch (e: IOException) {
-            if (e !is NoSuchFileException) {
-                try {
-                    target.delete()
-                } catch (e2: IOException) {
-                    e.addSuppressed(e2)
-                } catch (e2: UnsupportedOperationException) {
-                    e.addSuppressed(e2)
-                }
-            }
+            removeCopyIfSafe(source, target, targetWasFree, e)
             throw e
         } catch (e: UnsupportedOperationException) {
-            try {
-                target.delete()
-            } catch (e2: IOException) {
-                e.addSuppressed(e2)
-            } catch (e2: UnsupportedOperationException) {
-                e.addSuppressed(e2)
-            }
+            removeCopyIfSafe(source, target, targetWasFree, e)
             throw e
+        }
+    }
+
+    /** After a failed delete of [source]: takes the copy back only where [LinuxCopyMove.mayRemoveCopy] allows it. */
+    private fun removeCopyIfSafe(source: Path, target: Path, targetWasFree: Boolean, cause: Exception) {
+        // What was copied is gone, even if another file has taken its name since.
+        if (cause is NoSuchFileException) return
+        val sourceIsThere = source.exists(LinkOption.NOFOLLOW_LINKS)
+        if (!LinuxCopyMove.mayRemoveCopy(targetWasFree, sourceIsThere)) return
+        try {
+            target.delete()
+        } catch (e: IOException) {
+            cause.addSuppressed(e)
+        } catch (e: UnsupportedOperationException) {
+            cause.addSuppressed(e)
         }
     }
 
@@ -258,6 +262,11 @@ internal object ForeignCopyMove {
         (name.startsWith(".") && name.endsWith(".ordo-part")
             && name.length > ".ordo-part".length + 1)
             || (name.startsWith(".ordo-part-") && name.length > ".ordo-part-".length)
+            || (name.startsWith(RESTORE_PART_PREFIX) && name.endsWith(RESTORE_PART_SUFFIX))
+
+    /** The part files of a backup's restore (RestoreEntrySink). */
+    internal const val RESTORE_PART_PREFIX = ".ordo-restore-"
+    internal const val RESTORE_PART_SUFFIX = ".part"
 
     internal fun backupFile(target: Path): Path = sidecarFile(target, "bak", null)
 
@@ -385,6 +394,9 @@ internal object ForeignCopyMove {
             if (deleteTempOnFailure) deleteQuietly(temp, e)
             throw e
         }
+        // Without a target there was nothing to set aside: a file of that name is an older version left by a
+        // replace that was cut off, or not Ordo's at all.
+        if (!targetExisted) return
         try {
             backup.deleteIfExists()
         } catch (e: IOException) {
