@@ -38,6 +38,21 @@ fun homeCategoryColumns(widthDp: Int, fontScale: Float = 1f): Int = when {
 }
 
 /**
+ * Columns of the new design, whose tiles are all of one size: the most that still hold their titles and fill every
+ * row. Only when no such number exists does the last row share the width.
+ */
+fun homeGoldenColumns(count: Int, widthDp: Int, fontScale: Float = 1f): Int {
+    val gap = 8
+    val tile = GOLDEN_TILE_MIN_WIDTH_SP * fontScale + GOLDEN_TILE_PADDING_DP
+    val most = ((widthDp - 2 * GOLDEN_EDGE_DP + gap) / (tile + gap)).toInt().coerceIn(2, 12)
+    return (most downTo 3).firstOrNull { count % it == 0 } ?: minOf(most, 3)
+}
+
+private const val GOLDEN_EDGE_DP = 21
+private const val GOLDEN_TILE_MIN_WIDTH_SP = 80
+private const val GOLDEN_TILE_PADDING_DP = 10
+
+/**
  * Span count of the category grid: the smallest number every row of 1 to [columns] tiles divides evenly, so a
  * shorter last row can share the full width (3 columns: 6, 4: 12, 5 and 6: 60).
  */

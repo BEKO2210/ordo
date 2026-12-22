@@ -8,6 +8,7 @@ package me.zhanghai.android.files.home
 import android.content.Context
 import android.graphics.Color
 import android.text.TextUtils
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -47,6 +48,7 @@ import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.WordBreaks
 import me.zhanghai.android.files.util.dpToDimension
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import java.util.Locale
@@ -117,6 +119,7 @@ class RecentFileAdapter(
             if (Settings.isNewDesign) {
                 val tile = (item.mimeType?.asMimeTypeOrNull() ?: MimeType.GENERIC).icon
                 binding.root.setCardBackgroundColor(Color.TRANSPARENT)
+                binding.nameText.gravity = Gravity.CENTER_HORIZONTAL
                 binding.thumbnailImage.clipToRoundRect(binding.root.context.dpToDimension(13f))
                 binding.thumbnailImage.apply {
                     dispose()
@@ -309,20 +312,37 @@ class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
     var items: List<QuickAccessItem> = emptyList()
         set(value) { field = value; notifyDataSetChanged() }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = ViewHolder(
-        HomeQuickAccessItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-    )
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        if (!Settings.isNewDesign) {
+            val binding = HomeQuickAccessItemBinding.inflate(inflater, parent, false)
+            return ViewHolder(binding.root, binding.iconImage, binding.nameText)
+        }
+        // The form of the category tiles in a quiet colour.
+        val binding = HomeGoldenTileBinding.inflate(inflater, parent, false)
+        binding.root.setBackgroundResource(R.drawable.design_quiet_tile)
+        binding.root.clipToRoundRect(parent.context.dpToDimension(21f))
+        binding.root.minimumHeight = parent.context.dpToDimensionPixelSize(76)
+        binding.iconImage.setBackgroundResource(R.drawable.home_icon_circle)
+        binding.nameText.setTextColor(
+            parent.context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
+        )
+        binding.descriptionText.isVisible = false
+        return ViewHolder(binding.root, binding.iconImage, binding.nameText)
+    }
+
     override fun getItemCount() = items.size
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(items[position])
 
-    inner class ViewHolder(private val binding: HomeQuickAccessItemBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class ViewHolder(root: View, private val iconImage: ImageView, private val nameText: TextView) :
+        RecyclerView.ViewHolder(root) {
         fun bind(item: QuickAccessItem) {
-            binding.iconImage.setTintedCircleIcon(item.iconRes, quickAccessColor(item.iconRes))
-            binding.iconImage.bindFolderIcon(
-                item.path, item.iconRes == R.drawable.directory_icon_white_24dp, binding.iconImage.imageTintList
+            iconImage.setTintedCircleIcon(item.iconRes, quickAccessColor(item.iconRes))
+            iconImage.bindFolderIcon(
+                item.path, item.iconRes == R.drawable.directory_icon_white_24dp, iconImage.imageTintList
             )
-            binding.nameText.text = item.name
-            binding.root.setOnClickListener { onClick(item) }
+            nameText.text = item.name
+            itemView.setOnClickListener { onClick(item) }
         }
     }
 }

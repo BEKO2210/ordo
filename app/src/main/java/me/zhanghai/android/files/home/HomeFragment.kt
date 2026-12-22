@@ -247,6 +247,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         Settings.HOME_HIDDEN_TILES.observe(viewLifecycleOwner) {
             viewModel.state.value?.let(::updateTiles)
+            applyHomeLayout()
         }
         Settings.HOME_SHOW_QUICK_ACCESS.observe(viewLifecycleOwner) {
             binding.quickAccessTitle.isVisible = it
@@ -517,7 +518,12 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     // manager rebuilds all item views, which would restart the storage bars and flicker.
     private fun applyHomeLayout() {
         val widthDp = homeWidthDp()
-        val categoryColumns = homeCategoryColumns(widthDp, resources.configuration.fontScale)
+        val fontScale = resources.configuration.fontScale
+        val categoryColumns = if (goldenHome != null) {
+            homeGoldenColumns(tileAdapter.itemCount, widthDp, fontScale)
+        } else {
+            homeCategoryColumns(widthDp, fontScale)
+        }
         if (tileAdapter.columns != categoryColumns) {
             tileAdapter.columns = categoryColumns
             binding.categoryList.layoutManager = tileAdapter.createLayoutManager(requireContext())
@@ -532,7 +538,10 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             }
         }
         binding.storageList.setColumns(homeStorageColumns(widthDp, storageAdapter.itemCount))
-        binding.quickAccessList.setColumns(homeQuickAccessColumns(widthDp))
+        binding.quickAccessList.setColumns(
+            if (goldenHome != null) homeGoldenColumns(quickAccessAdapter.itemCount, widthDp, fontScale)
+            else homeQuickAccessColumns(widthDp)
+        )
     }
 
     private fun RecyclerView.setColumns(columns: Int) {

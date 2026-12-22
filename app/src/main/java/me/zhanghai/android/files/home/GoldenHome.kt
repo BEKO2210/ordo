@@ -41,6 +41,7 @@ class GoldenHome(
         val margin = resources.getDimensionPixelSize(R.dimen.home_golden_tile_margin)
         binding.categoryTitle.isVisible = false
         binding.categoryList.updatePadding(left = padding, top = margin, right = padding)
+        binding.quickAccessList.updatePadding(left = padding, right = padding)
         // Vault and cloud: two equal halves in the tiles' measure.
         binding.toolCards.updatePadding(left = padding, right = padding)
         for (card in listOf(binding.vaultCard, binding.cloudCard)) {
