@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- An empty folder in the new design. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/goldenEmpty"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/phi_34"
+    android:paddingBottom="@dimen/phi_89"
+    android:visibility="gone">
+
+    <ImageView
+        android:layout_width="@dimen/phi_233"
+        android:layout_height="@dimen/phi_144"
+        android:layout_marginBottom="@dimen/phi_21"
+        android:importantForAccessibility="no"
+        android:src="@drawable/design_golden_empty" />
+
+    <TextView
+        android:id="@+id/goldenEmptyTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="@string/file_list_empty_title"
+        android:textAppearance="@style/TextAppearance.Ordo.Display" />
+
+    <TextView
+        android:id="@+id/goldenEmptyText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/phi_8"
+        android:gravity="center"
+        android:maxWidth="@dimen/phi_377"
+        android:text="@string/file_list_empty_text"
+        android:textAppearance="?textAppearanceBodyMedium"
+        android:textColor="?colorOnSurfaceVariant" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/goldenEmptyButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/phi_21"
+        android:minHeight="@dimen/phi_55"
+        android:text="@string/file_list_empty_create"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        app:icon="@drawable/add_icon_white_24dp" />
+</LinearLayout>

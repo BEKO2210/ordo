@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <color name="tile_image">#5B34B0</color>
+    <color name="tile_video">#A3232D</color>
+    <color name="tile_audio">#874800</color>
+    <color name="tile_document">#194AB4</color>
+    <color name="tile_download">#366311</color>
+    <color name="tile_archive">#773B0F</color>
+    <color name="tile_app">#176337</color>
+    <color name="tile_other">#3C4A51</color>
+</resources>

@@ -322,6 +322,11 @@
     <string name="file_list_paste_copy_title_format">%1$,d ausgewählt</string>
     <string name="file_list_paste_extract_title_format">Extrahiere %1$,d</string>
     <string name="file_list_paste_action_extract_here">Hier entpacken</string>
+    <string name="file_list_view_title">Ansicht</string>
+    <string name="file_list_sort_title">Sortieren nach</string>
+    <string name="file_list_empty_title">Hier ist noch Platz</string>
+    <string name="file_list_empty_text">Lege hier etwas an oder verschiebe Dateien in diesen Ordner.</string>
+    <string name="file_list_empty_create">Datei oder Ordner anlegen</string>
     <string name="file_list_empty">Keine Dateien</string>
     <string name="file_list_action_create_file">Datei</string>
     <string name="file_list_action_create_directory">Ordner</string>

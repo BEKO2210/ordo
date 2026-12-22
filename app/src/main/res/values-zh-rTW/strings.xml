@@ -282,6 +282,11 @@
     <string name="file_list_paste_copy_title_format">複製 %1$,d</string>
     <string name="file_list_paste_extract_title_format">解開 %1$,d</string>
     <string name="file_list_paste_action_extract_here">在這裡解開</string>
+    <string name="file_list_view_title">檢視</string>
+    <string name="file_list_sort_title">排序方式</string>
+    <string name="file_list_empty_title">這裡還有空間</string>
+    <string name="file_list_empty_text">在此新增內容，或將檔案移到此資料夾。</string>
+    <string name="file_list_empty_create">新增檔案或資料夾</string>
     <string name="file_list_empty">無檔案</string>
     <string name="file_list_action_create_file">檔案</string>
     <string name="file_list_action_create_directory">資料夾</string>

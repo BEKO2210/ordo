@@ -10,11 +10,13 @@ import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.theme.night.NightModeHelper
 
 abstract class AppActivity : AppCompatActivity() {
     private var isDelegateCreated = false
+    private var isNewDesign = false
 
     override fun getDelegate(): AppCompatDelegate {
         val delegate = super.getDelegate()
@@ -28,10 +30,17 @@ abstract class AppActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         CustomThemeHelper.apply(this)
+        isNewDesign = Settings.isNewDesign
 
         super.onCreate(savedInstanceState)
         // Keep every activity edge to edge on releases where the platform does not enforce it yet.
         enableEdgeToEdge()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The screens below the settings were built in the other design.
+        if (isNewDesign != Settings.isNewDesign) recreate()
     }
 
     // The same files and instances as the application's: its file lookups are cached (and preloaded at start, see

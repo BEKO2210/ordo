@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filelist
 
 import android.content.Context
+import android.graphics.Typeface
 import android.os.Build
 import android.text.TextUtils
 import android.text.format.DateFormat
@@ -24,6 +25,7 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
 import java8.nio.file.Path
+import kotlin.math.roundToInt
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.AppIconPackageName
@@ -34,9 +36,12 @@ import me.zhanghai.android.files.compat.isSingleLineCompat
 import me.zhanghai.android.files.databinding.FileItemGridBinding
 import me.zhanghai.android.files.databinding.FileItemListBinding
 import me.zhanghai.android.files.design.FileActionSheet
+import me.zhanghai.android.files.design.clipToRoundRect
+import me.zhanghai.android.files.design.setUpKindTile
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
+import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.file.isApk
@@ -49,6 +54,7 @@ import me.zhanghai.android.files.ui.WordBreaks
 import me.zhanghai.android.files.ui.AspectRatioFrameLayout
 import me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
 import me.zhanghai.android.files.ui.CheckableItemBackground
+import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.layoutInflater
@@ -206,7 +212,11 @@ class FileListAdapter(
                 background = if (viewType.isGrid && isMaterial3Theme) {
                     CheckableItemBackground.create(4f, 12f, context)
                 } else {
-                    CheckableItemBackground.create(0f, 0f, context)
+                    if (Settings.isNewDesign) {
+                        CheckableItemBackground.create(4f, 21f, context)
+                    } else {
+                        CheckableItemBackground.create(0f, 0f, context)
+                    }
                 }
             }
             thumbnailOutlineView?.apply {
@@ -316,13 +326,21 @@ class FileListAdapter(
 
     /** The picture of [file], or its icon on the colour of its kind. */
     private fun bindPreview(view: ImageView, file: FileItem) {
-        view.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        val context = view.context
+        view.setUpKindTile(
+            context.dpToDimensionPixelSize(89), context.dpToDimensionPixelSize(55), context.dpToDimension(21f)
+        )
         view.setImageResource(file.mimeType.iconRes)
-        view.bindFolderIcon(file.path, file.attributes.isDirectory)
+        view.bindFolderIcon(file.path, file.attributes.isDirectory, tile = file.mimeType.icon)
         if (!file.supportsThumbnail) return
         view.load(file.path to file.attributes) {
             tag(RecipeThumbnailRequestTag::class.java, RecipeThumbnailRequestTag)
-            listener { _, _ -> if (!file.mimeType.isApk) view.scaleType = ImageView.ScaleType.CENTER_CROP }
+            listener { _, _ ->
+                view.background = null
+                view.setPadding(0, 0, 0, 0)
+                view.imageTintList = null
+                view.scaleType = ImageView.ScaleType.CENTER_CROP
+            }
         }
     }
 
@@ -332,21 +350,30 @@ class FileListAdapter(
         if (!viewType.isGrid) {
             // A minimum, so that two lines of text at a large font size grow the row instead of being cut.
             itemLayout.minimumHeight = context.dpToDimensionPixelSize(size.listItemHeightDp)
+            val isNewDesign = Settings.isNewDesign
+            val thumbnailSizeDp = if (isNewDesign) size.designThumbnailSizeDp else size.listThumbnailSizeDp
             // The icon layout is the tap box: the thumbnail with 21 dp around it.
-            val iconLayoutSize = context.dpToDimensionPixelSize(size.listThumbnailSizeDp + 21)
+            val iconLayoutSize = context.dpToDimensionPixelSize(thumbnailSizeDp + 21)
             iconLayout.updateLayoutParams {
                 width = iconLayoutSize
                 height = iconLayoutSize
             }
-            val thumbnailSize = context.dpToDimensionPixelSize(size.listThumbnailSizeDp)
+            val thumbnailSize = context.dpToDimensionPixelSize(thumbnailSizeDp)
             thumbnailImage.updateLayoutParams {
                 width = thumbnailSize
                 height = thumbnailSize
             }
-            val iconSize = context.dpToDimensionPixelSize(size.listIconSizeDp)
+            val iconSize = if (isNewDesign) thumbnailSize else context.dpToDimensionPixelSize(size.listIconSizeDp)
             iconImage.updateLayoutParams {
                 width = iconSize
                 height = iconSize
+            }
+            if (isNewDesign) {
+                // Radius and icon follow the tile by the golden ratio: 34/8/21, 55/13/34, 89/21/55.
+                val radius = context.dpToDimension(thumbnailSizeDp * 0.236f)
+                iconImage.setUpKindTile(thumbnailSize, (thumbnailSize * 0.618f).roundToInt(), radius)
+                thumbnailImage.clipToRoundRect(radius)
+                nameText.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             }
         } else if (size.isCompactGrid) {
             // Narrow tiles have no room for the icon and the menu button next to the name; a long
@@ -441,7 +468,9 @@ class FileListAdapter(
             isVisible = true
             setImageResource(iconRes)
         }
-        holder.iconImage.bindFolderIcon(path, isDirectory) { description ->
+        // A row of the new design wears its kind as a coloured tile; the grid draws its icons on the picture.
+        val tile = file.mimeType.icon.takeIf { Settings.isNewDesign && !viewType.isGrid }
+        holder.iconImage.bindFolderIcon(path, isDirectory, tile = tile) { description ->
             holder.nameText.contentDescription = description?.let { "${file.name}, $it" }
         }
         holder.directoryThumbnailImage?.bindFolderIcon(path, isDirectory)

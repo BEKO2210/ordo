@@ -508,4 +508,10 @@
         <copyright>Copyright (c) 2021, Xintao Wang</copyright>
         <license>BSD 3-Clause License</license>
     </notice>
+    <notice>
+        <name>Roboto Flex (wide titles of the new design, subset), under OFL-1.1</name>
+        <url>https://github.com/googlefonts/roboto-flex</url>
+        <copyright>Copyright 2011 The Roboto Flex Project Authors</copyright>
+        <license>SIL Open Font License 1.1</license>
+    </notice>
 </notices>

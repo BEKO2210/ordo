@@ -282,6 +282,11 @@
     <string name="file_list_paste_copy_title_format">复制 %1$,d</string>
     <string name="file_list_paste_extract_title_format">提取 %1$,d</string>
     <string name="file_list_paste_action_extract_here">提取到此处</string>
+    <string name="file_list_view_title">视图</string>
+    <string name="file_list_sort_title">排序方式</string>
+    <string name="file_list_empty_title">这里还有空间</string>
+    <string name="file_list_empty_text">在此新建内容，或将文件移动到此文件夹。</string>
+    <string name="file_list_empty_create">新建文件或文件夹</string>
     <string name="file_list_empty">无文件</string>
     <string name="file_list_action_create_file">文件</string>
     <string name="file_list_action_create_directory">文件夹</string>

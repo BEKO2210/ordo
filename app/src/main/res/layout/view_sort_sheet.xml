@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- How a folder is shown and sorted (ViewSortSheet, new design). -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/phi_21"
+        android:paddingBottom="@dimen/phi_21">
+
+        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/phi_13"
+            android:accessibilityHeading="true"
+            android:text="@string/file_list_view_title"
+            android:textAppearance="@style/TextAppearance.Ordo.Display" />
+
+        <LinearLayout
+            android:id="@+id/sheetView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:divider="@drawable/design_gap_8"
+            android:orientation="horizontal"
+            android:showDividers="middle" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/phi_8" />
+
+        <LinearLayout
+            android:id="@+id/sheetSize"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:divider="@drawable/design_gap_8"
+            android:orientation="horizontal"
+            android:showDividers="middle" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/phi_21"
+            android:layout_marginBottom="@dimen/phi_8"
+            android:accessibilityHeading="true"
+            android:text="@string/file_list_sort_title"
+            android:textAppearance="@style/TextAppearance.Ordo.Display.Section" />
+
+        <LinearLayout
+            android:id="@+id/sheetSortFirst"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:divider="@drawable/design_gap_8"
+            android:orientation="horizontal"
+            android:showDividers="middle" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/phi_8" />
+
+        <LinearLayout
+            android:id="@+id/sheetSortSecond"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:divider="@drawable/design_gap_8"
+            android:orientation="horizontal"
+            android:showDividers="middle" />
+
+        <LinearLayout
+            android:id="@+id/sheetSwitches"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/phi_13"
+            android:orientation="vertical" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

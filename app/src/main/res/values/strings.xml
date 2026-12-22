@@ -330,6 +330,11 @@
     <string name="file_list_paste_copy_title_format">%1$,d selected</string>
     <string name="file_list_paste_extract_title_format">Extracting %1$,d</string>
     <string name="file_list_paste_action_extract_here">Extract here</string>
+    <string name="file_list_view_title">View</string>
+    <string name="file_list_sort_title">Sort by</string>
+    <string name="file_list_empty_title">Room for something new</string>
+    <string name="file_list_empty_text">Create something here, or move files into this folder.</string>
+    <string name="file_list_empty_create">Create file or folder</string>
     <string name="file_list_empty">No files</string>
     <string name="file_list_action_create_file">File</string>
     <string name="file_list_action_create_directory">Folder</string>
