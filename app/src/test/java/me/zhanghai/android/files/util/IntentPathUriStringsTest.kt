@@ -43,6 +43,8 @@ class IntentPathUriStringsTest {
         for (uri in listOf("http://x", "file:", "sftp:", "archive:x", "relative", "::")) {
             assertEquals(uri, null, Intent().putExtra(key, uri).extraPath)
             assertEquals(uri, emptyList<Any>(), Intent().putExtra(key, uri).extraPathList)
+            val withOther = Intent().putExtra(key, uri).putExtra("org.openintents.extra.ABSOLUTE_PATH", "/secret")
+            assertEquals(uri, null, withOther.extraPath)
         }
         assertEquals(emptyList<Any>(), Intent().putExtra("${key}_LIST", arrayListOf("text", 1)).extraPathList)
         assertEquals("/a", Intent().putExtra(key, "file:///a").extraPath.toString())

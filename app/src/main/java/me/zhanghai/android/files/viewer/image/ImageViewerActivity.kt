@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.util.extraPathList
@@ -47,16 +48,14 @@ class ImageViewerActivity : AppActivity() {
         // file — file:// under the app data, including through /proc/self/root, or the same path
         // wrapped in our file_provider — closes. A later create keeps the list already on screen.
         if (savedInstanceState == null && !ImageViewerLaunches.acceptsPathExtras(intent)) {
-            intent.removeExtra(EXTRA_PATH_URI)
-            intent.removeExtra(EXTRA_PATH_URI_LIST)
+            intent.removePathExtras()
             externalValidationPending = true
         } else if (shouldResumeExternalValidation(
                 savedInstanceState?.getBoolean(STATE_EXTERNAL_VALIDATION_PENDING) == true,
                 supportFragmentManager.fragments.isNotEmpty()
             )) {
             // ActivityRecord may restore the original Intent rather than our mutated instance.
-            intent.removeExtra(EXTRA_PATH_URI)
-            intent.removeExtra(EXTRA_PATH_URI_LIST)
+            intent.removePathExtras()
             externalValidationPending = true
         }
         // Same as VaultActivity: screenshots and the recent-apps preview stay empty outside debug
@@ -192,8 +191,17 @@ class ImageViewerActivity : AppActivity() {
     }
 }
 
+private const val EXTRA_ABSOLUTE_PATH = "org.openintents.extra.ABSOLUTE_PATH"
 private const val EXTRA_PATH_URI = "${BuildConfig.APPLICATION_ID}.extra.PATH_URI"
 private const val EXTRA_PATH_URI_LIST = "${BuildConfig.APPLICATION_ID}.extra.PATH_URI_LIST"
+
+// Every extra that extraPathList reads besides the data.
+private fun Intent.removePathExtras() {
+    removeExtra(EXTRA_PATH_URI)
+    removeExtra(EXTRA_PATH_URI_LIST)
+    removeExtra(DocumentsContractCompat.EXTRA_INITIAL_URI)
+    removeExtra(EXTRA_ABSOLUTE_PATH)
+}
 
 /**
  * A token kept in this process. [ImageViewerActivity.putExtras] registers one only after the intent

@@ -20,8 +20,10 @@ private const val EXTRA_PATH_URI = "${BuildConfig.APPLICATION_ID}.extra.PATH_URI
 
 var Intent.extraPath: Path?
     get() {
+        // One that leads nowhere is not made up for by a field of lower rank: a caller that checked this one would then
+        // open something else.
         val extraPathUri = getStringExtra(EXTRA_PATH_URI)
-        extraPathUri?.let { URI::class.createOrLog(it) }?.toPathOrLog()?.let { return it }
+        extraPathUri?.let { return URI::class.createOrLog(it)?.toPathOrLog() }
         data?.toPathOrNull()?.let { return it }
         val extraInitialUri = getParcelableExtraSafe<Uri>(DocumentsContractCompat.EXTRA_INITIAL_URI)
         extraInitialUri?.toPathOrNull()?.let { return it }
