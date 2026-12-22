@@ -12,7 +12,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.3.0"><img alt="release 1.3.0" src="https://img.shields.io/badge/release-1.3.0-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.3.1"><img alt="release 1.3.1" src="https://img.shields.io/badge/release-1.3.1-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -34,17 +34,17 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Current version 1.3.0 · [release v1.3.0](https://github.com/BEKO2210/ordo/releases/tag/v1.3.0) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.3.1 · [release v1.3.1](https://github.com/BEKO2210/ordo/releases/tag/v1.3.1) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <!-- AUTO:new -->
-> **New in 1.3.0**
-> - Home screen with even, colourful tiles and your free storage at a glance
+> **New in 1.3.1**
+> - Ordo looks the way you know it. You turn on the new design yourself: Settings > Appearance > Design
+> - In the new design: colourful tiles on the home screen and your free storage at a glance
 > - Colour worlds: 1,000,000 colour combinations, text stays readable on every one
 > - File list with larger previews and a colour for each kind of file
 > - Songs without a cover get a picture of their own
 > - “Show in folder” for pictures, music and videos
-> - Prefer the old look? Settings > Appearance > Design > Classic
 <!-- /AUTO:new -->
 
 ## What Ordo can do

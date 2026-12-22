@@ -340,12 +340,12 @@ object Settings {
     val IMAGE_EXPORT_STRIP_METADATA: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_image_export_strip_metadata, R.bool.pref_default_value_true)
 
-    /** "golden" (since 1.3.0) or "classic", the look before it; see [isNewDesign]. */
+    /** "golden" (since 1.3.0, to be chosen in the settings until it is good enough for everybody) or "classic". */
     val DESIGN: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_design, R.string.pref_default_value_design)
 
     val isNewDesign: Boolean
-        get() = DESIGN.valueCompat != "classic"
+        get() = DESIGN.valueCompat == "golden"
 
     /** The number of a pair in ComboCatalogue that colours the new design, 0 for Ordo's own colours; see ColourWorld. */
     val COLOUR_WORLD: SettingLiveData<Int> =
