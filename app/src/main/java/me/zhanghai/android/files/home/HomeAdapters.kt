@@ -259,12 +259,12 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
             if (Settings.isNewDesign) {
                 val context = itemView.context
                 val tone = kindOf(item.colorRes).tone(context)
-                // The kind's colour as a round sign (its radius is more than half, so it is a circle) on plain glass:
-                // with a colour in every pane as well the tiles added up to a wall of colour.
+                // The kind's colour as a round sign (its radius is more than half, so it is a circle) on glass that
+                // lets this colour shine through behind it: the owner's choice (23.12.2026) over plain glass.
                 iconImage.setImageDrawable(
                     KindTileDrawable(tone, AppCompatResources.getDrawable(context, item.iconRes), context.dpToDimension(34f))
                 )
-                itemView.background = GlassDrawable(context)
+                itemView.background = GlassDrawable(context, glow = tone.at(0.5f))
             } else {
                 iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
             }
