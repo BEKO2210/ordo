@@ -162,10 +162,11 @@ jobs:
           adb=$ANDROID_HOME/platform-tools/adb
           yes | "$sdk/sdkmanager" --install 'system-images;android-34;default;x86_64' emulator platform-tools > /dev/null
           echo no | "$sdk/avdmanager" create avd -n play -k 'system-images;android-34;default;x86_64' -d pixel_6
-          "$ANDROID_HOME/emulator/emulator" -avd play -no-window -no-audio -no-boot-anim -no-snapshot \
+          "$ANDROID_HOME/emulator/emulator" -avd play -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
             -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          timeout 300 "$adb" wait-for-device
-          timeout 600 bash -c "until [ \"\$('$adb' shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')\" = 1 ]; do sleep 5; done"
+          booted() { [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
+          for _ in $(seq 120); do booted && break; sleep 5; done
+          booted || { echo "::error::The emulator did not boot"; tail -n 60 "$RUNNER_TEMP/emulator.log"; exit 1; }
           # The app does not start from here: Play's installer check sends a copy that adb installed back to the store.
           "$adb" install -r "$RUNNER_TEMP/play.apk"
           "$adb" shell pm list packages com.beko2210.ordo | tr -d '\r' | grep -qx 'package:com.beko2210.ordo'
