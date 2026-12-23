@@ -2,6 +2,7 @@
 """translate.py <chunk> [engine]: translates in/<chunk>.json with a CLI model into out/<chunk>.json, checks every entry.
 Engines: agy (Gemini), codex. Entries that fail the checks are left out and listed; rerun fills only the gaps."""
 import json, os, re, subprocess, sys, tempfile
+import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 W = os.environ.get('ORDO_TRANSLATIONS_WORK', os.path.join(HERE, '..', '..', 'build', 'translations'))
 LANG = {'es': ('Spanish', 'informal "tú"'), 'fr': ('French', 'formal "vous"'), 'id': ('Indonesian', '"Anda"'),
@@ -23,6 +24,8 @@ def problems(en, tr):
         if not isinstance(tr, list) or len(tr) != len(en): return 'array length'
         return next((p for a, b in zip(en, tr) if (p := problems(a, b))), None)
     if not isinstance(tr, str) or not tr.strip(): return 'empty'
+    try: ET.fromstring(f'<r xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">{tr}</r>')
+    except ET.ParseError: return 'not XML (a bare & or <?)'
     if sorted(PH.findall(en)) != sorted(PH.findall(tr)): return 'placeholders'
     if sorted(t.split()[0].rstrip('>') for t in TAG.findall(en)) != sorted(t.split()[0].rstrip('>') for t in TAG.findall(tr)): return 'tags'
     bare = TAG.sub('', tr)

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Ordo's texts in this language, machine-translated with a fixed glossary and checked by script (placeholders,
-     tags, escaping). English is the source; a missing entry falls back to it. -->
+     tags, escaping), see utils/translations. English is the source. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="about_by_developer">%1$s-এর তৈরি</string>
     <string name="about_developer_role">ডেভেলপার · GitHub</string>
@@ -10,6 +10,17 @@
     <string name="ai_subtitle">কমান্ড টাইপ করুন বা মুখে বলুন। কোনো পরিবর্তনের আগে Ordo আপনাকে সবকিছু দেখাবে।</string>
     <string name="ai_hint">যেমন: Download থেকে Music-এ MP3 ফাইল</string>
     <string name="ai_send">পাঠান</string>
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_thinking">
+        <item>আপনার কমান্ড পড়া হচ্ছে…</item>
+        <item>ধাপগুলো পরিকল্পনা করা হচ্ছে…</item>
+        <item>প্রায় শেষ…</item>
+    </string-array>
     <string name="ai_finding_files">ফাইল খোঁজা হচ্ছে…</string>
     <string name="ai_action_move">সরান</string>
     <string name="ai_action_copy">কপি করুন</string>
@@ -141,7 +152,11 @@
     <string name="ai_net_dropped">%1$s একসাথে দিয়ে কিছু পাইনি, তাই শুধু %2$s দিয়ে সার্চ করেছি।</string>
     <string name="ai_net_dropped_all">%1$s-এর জন্য কিছু পাইনি, তাই বাকি যা মিলেছে তা দেখাচ্ছি।</string>
     <string name="ai_net_count_warning">আপনি %1$dটি বলেছিলেন, কিন্তু আমি %2$dটি পেয়েছি। অনুগ্রহ করে তালিকাটি ভালো করে দেখুন।</string>
-    <string name="ai_net_and">\" এবং \"</string>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="ai_net_and">" এবং "</string>
     <string name="analysis_usage_title">স্টোরেজ</string>
     <string name="analysis_usage_subtitle">%2$s-এর মধ্যে %1$s</string>
     <string name="analysis_usage_center_label">ব্যবহৃত</string>
@@ -169,9 +184,9 @@
     <string name="analysis_view">দেখুন</string>
     <string name="analysis_suggestions_title">পরামর্শ</string>
     <string name="analysis_suggestion_old_downloads">৬ মাসের বেশি পুরনো ডাউনলোড</string>
-    <string name="analysis_suggestion_old_downloads_command">Download-এ ৬ মাসের বেশি পুরনো ফাইল মুছুন</string>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
     <string name="analysis_suggestion_download_apks">“Download”-এ থাকা APK ফাইল</string>
-    <string name="analysis_suggestion_download_apks_command">Download-এর APK ফাইলগুলো মুছুন</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
     <string name="analysis_preview">প্রিভিউ</string>
     <string name="analysis_treemap_title">স্টোরেজ কোথায় ব্যবহৃত হচ্ছে</string>
     <string name="analysis_treemap_subtitle">সবচেয়ে বড় ফোল্ডার – খুলতে যেকোনোটিতে ট্যাপ করুন</string>
@@ -396,6 +411,50 @@
     <string name="legal_title">আইনি বিজ্ঞপ্তি &amp; গোপনীয়তা</string>
     <string name="legal_imprint_title">আইনি বিজ্ঞপ্তি</string>
     <string name="legal_privacy_title">গোপনীয়তা নীতি</string>
+    <string-array name="legal_imprint_titles">
+        <item>প্রদানকারী (§ 5 DDG, জার্মানি)</item>
+        <item>যোগাযোগ</item>
+        <item>বিষয়বস্তুর দায়িত্বে</item>
+        <item>ওপেন সোর্স এবং দায়বদ্ধতা</item>
+        <item>বিরোধ নিষ্পত্তি</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nজার্মানি</item>
+        <item>ইমেইল: belkis.aslani@gmail.com\nফোন: +49 176 81462526</item>
+        <item>Belkis Aslani, ঠিকানা উপরে উল্লেখিত।</item>
+        <item>Ordo বিনামূল্যের এবং ওপেন সোর্স। অ্যাপটি GNU General Public License, সংস্করণ 3 বা পরবর্তী সংস্করণের অধীনে লাইসেন্সপ্রাপ্ত। আইনের অনুমোদিত সীমা পর্যন্ত এটি কোনো ওয়ারেন্টি ছাড়াই প্রদান করা হয়।\n\nসোর্স কোড: https://github.com/BEKO2210/ordo\n\nOrdo, Hai Zhang-এর “Material Files”-এর ওপর ভিত্তি করে তৈরি।</item>
+        <item>আমি কোনো ভোক্তা সালিশি বোর্ডের সামনে বিরোধ নিষ্পত্তি প্রক্রিয়ায় অংশগ্রহণ করি না এবং তা করতে বাধ্যও নই।</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>সংক্ষেপে</item>
+        <item>তথ্য নিয়ন্ত্রক</item>
+        <item>অনুমতিসমূহ</item>
+        <item>আপনার ডিভাইসের ডেটা</item>
+        <item>ভল্ট</item>
+        <item>ব্যাকআপ</item>
+        <item>আপনার নিজস্ব সার্ভার</item>
+        <item>AI কমান্ড</item>
+        <item>Google Play</item>
+        <item>ওয়েবসাইট</item>
+        <item>ইমেইলে যোগাযোগ</item>
+        <item>আপনার অধিকার</item>
+        <item>সর্বশেষ আপডেট</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo-তে কোনো বিজ্ঞাপন, ট্র্যাকিং বা অ্যানালিটিক্স নেই এবং এটি আপনার ফাইল আমার কাছে পাঠায় না। আপনি কোনো ফাইল টিভিতে না চালালে, আপনার সেট আপ করা সার্ভারে না পাঠালে বা বিল্ট-ইন FTP সার্ভার চালু না রাখলে আপনার ফাইলগুলো আপনার ডিভাইসেই থাকে। Ordo নিজে থেকে কোনো নেটওয়ার্ক সংযোগ তৈরি করে না। এটি কেবল তখনই সংযোগ করে যখন আপনি চান: আপনার সেট আপ করা কোনো সার্ভারে; বিল্ট-ইন FTP সার্ভার চালু থাকাকালীন, যাতে আপনার নেটওয়ার্কের অন্য ডিভাইস ফাইল নিতে পারে; আপনার Wi-Fi-এ কম্পিউটার খোঁজার সময়, আপনার হোম নেটওয়ার্কের প্রতিটি ঠিকানায় কোনো শেয়ার করা ফোল্ডার আছে কি না তা জিজ্ঞাসা করে; “টিভিতে চালান” খুললে আপনার Wi-Fi-এ টিভি খোঁজার মাধ্যমে এবং কেবল আপনি একটি টিভি বেছে নেওয়ার পরই সেই টিভিতে গান বা ভিডিও, তার কভার বা সাবটাইটেল এবং শিরোনাম পাঠিয়ে (গানের ক্ষেত্রে ফাইলে থাকলে শিল্পী, অ্যালবাম ও ট্র্যাক নম্বরও পাঠানো হয়; ফাইলে শিরোনাম না থাকলে ফাইলের নামই শিরোনাম হিসেবে যায়; অন্য কোনো ফাইল নয়)। ফাইল স্থানান্তর এনক্রিপ্ট করা থাকে না এবং আপনার হোম নেটওয়ার্কের মধ্যেই সীমাবদ্ধ থাকে। আপনি AI কমান্ড সেট আপ করলে একবার ল্যাঙ্গুয়েজ মডেল ডাউনলোড হয়, এবং ভিডিও প্লেয়ারে “ডায়ালগ আইসোলেশন প্লাস”-এর অধীনে “লোড করুন”-এ ট্যাপ করলে একবার একটি ছোট স্পিচ মডেল ডাউনলোড হয়। সেই স্পিচ মডেল ডাউনলোডের সময় Android-এর যোগ করা সংযোগের তথ্যও যায়, যার মধ্যে Android সংস্করণ ও ফোনের মডেল থাকে, এবং সার্ভার আপনার IP ঠিকানা দেখতে পায়। আপনি অ্যাপটিকে রেটিং দিতে, শেয়ার করতে বা মতামত পাঠাতে ট্যাপ করলে Ordo স্টোর, শেয়ার শিট বা একটি GitHub পেজ খোলে। মতামতে আগে থেকেই অ্যাপের সংস্করণ, ফোনের নির্মাতা ও মডেল এবং Android সংস্করণ যুক্ত থাকে, তবে কোনো ফাইলের নাম থাকে না। লোকেশন তথ্যযুক্ত কোনো ছবি বা ভিডিওতে “ঠিকানা দেখান”-এ ট্যাপ করলে Ordo আপনার ডিভাইসের ঠিকানা পরিষেবায় অনুসন্ধান করে।</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nজার্মানি\nইমেইল: belkis.aslani@gmail.com</item>
+        <item>একটি ফাইল ম্যানেজারের যা প্রয়োজন, Ordo কেবল সেই অনুমতিগুলোই চায়:\n\n• সব ফাইলে অ্যাক্সেস: ফাইল দেখা, কপি করা, সরানো, নাম পরিবর্তন ও মুছে ফেলার জন্য।\n• ইনস্টল করা অ্যাপ দেখা: অ্যাপের তালিকা দেখানো এবং সঠিক অ্যাপ দিয়ে ফাইল খোলার জন্য।\n• অ্যাপ ইনস্টল ও অপসারণ: কেবল যখন আপনি Ordo-এর ভেতর থেকে তা শুরু করেন।\n• ইন্টারনেট ও Wi-Fi অবস্থা: আপনার সেট আপ করা সার্ভার, বিল্ট-ইন FTP সার্ভার, Wi-Fi-এ কম্পিউটার খোঁজা, টিভিতে চালানো, AI মডেলের একবারের ডাউনলোড এবং ভিডিও প্লেয়ারের ঐচ্ছিক স্পিচ মডেলের জন্য।\n• নোটিফিকেশন ও ব্যাকগ্রাউন্ড সার্ভিস: দীর্ঘমেয়াদি কাজগুলো চালু রাখা ও অগ্রগতি দেখানোর জন্য। একই ধরনের সার্ভিস মিউজিক চালু রাখে, ভিডিও ছেড়ে বেরিয়ে এলেও ভিডিওর শব্দ চালু রাখে এবং FTP সার্ভার চালু রাখে।\n• অডিও সেটিংস: যাতে মিউজিক অপরিবর্তিত অবস্থায় USB সাউন্ড ডিভাইসে যেতে পারে।\n• ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক: যাচাইয়ের কাজটি Android করে। Ordo কেবল জানতে পারে তা সফল হয়েছে কি না।\n• শর্টকাট: কেবল যখন আপনি হোম স্ক্রীনে কোনো শর্টকাট যোগ করেন।</item>
+        <item>Ordo কেবল আপনার ডিভাইসেই ডেটা সংরক্ষণ করে: আপনার সেটিংস, বুকমার্ক এবং আপনার সেট আপ করা সার্ভারের সাইন-ইন তথ্য। মুছে ফেলা ফাইলগুলো একই স্টোরেজের “.OrdoTrash” ফোল্ডারে থাকে, সাধারণত ৩০ দিনের জন্য।\n\nOrdo এর কোনো কিছুই আমার বা অন্য কারও কাছে পাঠায় না। Ordo Android ব্যাকআপের আওতার বাইরে রাখা হয়েছে: সেটিংস, সাইন-ইন তথ্য এবং ভল্ট কখনোই আপনার Google অ্যাকাউন্টে বা ডেটা স্থানান্তরের সময় নতুন ফোনে যায় না।\n\nআপনি Ordo আনইনস্টল করলে Android ডিভাইস থেকে অ্যাপের ডেটা মুছে ফেলে।\n\nলোকেশন তথ্যযুক্ত কোনো ছবি বা ভিডিওর প্রপার্টিজে Ordo প্রথমে কেবল স্থানাঙ্ক দেখায়। আপনি “ঠিকানা দেখান”-এ ট্যাপ করলেই কেবল এটি ঠিকানা খোঁজে। তখন Ordo আপনার ডিভাইসের ঠিকানা পরিষেবায় অনুরোধ পাঠায়, যা সাধারণত স্থানাঙ্কগুলো Google-এ পাঠায়। Ordo নিজে এগুলো সংরক্ষণ বা প্রেরণ করে না।</item>
+        <item>ভল্টের ফাইলগুলো Ordo AES-256 দিয়ে এনক্রিপ্ট করে এবং অ্যাপের সুরক্ষিত স্টোরেজে রাখে। এর কী আপনার ডিভাইসের কী-স্টোরে থাকে এবং কখনোই সেখান থেকে বাইরে যায় না।\n\nগুরুত্বপূর্ণ: আপনি যদি Ordo আনইনস্টল করেন বা অ্যাপের ডেটা মুছে ফেলেন, তবে ভল্টের ফাইলগুলো হারিয়ে যাবে। তাই আগে সেগুলো বের করে নিন বা ব্যাকআপ রাখুন।</item>
+        <item>ব্যাকআপ হলো আপনার বেছে নেওয়া স্থানে (যেমন একটি USB ড্রাইভে) তৈরি একটি ZIP ফাইল। আপনি চাইলে Ordo আপনার পাসওয়ার্ড দিয়ে এটি এনক্রিপ্ট করে (AES-256)। Ordo পাসওয়ার্ড সংরক্ষণ করে না।\n\nআপনি যদি Google Drive-এর মতো ক্লাউড স্টোরেজ বেছে নেন, তবে সেই প্রদানকারীর অ্যাপ ফাইলটি স্থানান্তর করে। এক্ষেত্রে সেই প্রদানকারীর গোপনীয়তা নীতি প্রযোজ্য হয়।</item>
+        <item>আপনি যখন কোনো সার্ভার (FTP, SFTP, SMB বা WebDAV) সেট আপ করেন, Ordo সরাসরি সেটির সাথে সংযুক্ত হয়। সার্ভারের পরিচালনাকারী আপনার IP ঠিকানা এবং আপনার স্থানান্তরিত ফাইলগুলো দেখতে পায়। FTP, সাধারণ ওয়েব ঠিকানা হিসেবে যুক্ত করা WebDAV সার্ভার এবং SMB এনক্রিপশন ছাড়াই চলতে পারে। এতে অন্য কেউ জড়িত থাকে না।\n\nবিল্ট-ইন FTP সার্ভার কেবল ততক্ষণই চলে যতক্ষণ আপনি এটি চালু রাখেন। এটি চালু থাকাকালীন আপনার নেটওয়ার্কের অন্য ডিভাইস ফাইল নিতে পারে, এবং সেই স্থানান্তর এনক্রিপ্ট করা থাকে না।\n\nআপনি আপনার Wi-Fi-এ কম্পিউটার খুঁজলে Ordo আপনার হোম নেটওয়ার্কের প্রতিটি ঠিকানায় কোনো শেয়ার করা ফোল্ডার আছে কি না তা জিজ্ঞাসা করে। এই অনুসন্ধানে কোনো ফাইল পাঠানো হয় না এবং এর কোনো তথ্যই আমার কাছে আসে না।\n\nআপনি যখন “টিভিতে চালান” খোলেন, Ordo আপনার Wi-Fi-এ টিভি খোঁজে কিন্তু তখনও কোনোটির সাথে সংযুক্ত হয় না। আপনি একটি টিভি বেছে নেওয়ার পর সেই টিভিতে চলমান গান বা ভিডিও, তার কভার বা সাবটাইটেল এবং শিরোনাম পাঠানো হয়। গানের ক্ষেত্রে ফাইলে থাকলে শিল্পী, অ্যালবাম ও ট্র্যাক নম্বরও পাঠানো হয়। ফাইলে শিরোনাম না থাকলে ফাইলের নামই শিরোনাম হয়। অন্য কোনো ফাইল নয়, কেবল সেই টিভিতেই এবং কেবল চলাকালীন সময়েই এগুলো যায়। আপনি ভলিউম পরিবর্তন করলে টিভি সেটিও পায়। ফাইল স্থানান্তর আপনার হোম নেটওয়ার্কেই থাকে এবং এনক্রিপ্ট করা হয় না। এর কোনো কিছুই আমার কাছে পাঠানো হয় না।</item>
+        <item>আপনি সেট আপ না করা পর্যন্ত AI কমান্ড বন্ধ থাকে। সেট আপ করলে Ordo Android-এর ডাউনলোড সার্ভিসের মাধ্যমে Hugging Face (Hugging Face, Inc., USA) থেকে একবার Qwen3.5-4B ল্যাঙ্গুয়েজ মডেলটি (প্রায় 2.6 GB) ডাউনলোডের অনুরোধ করে। ফাইলটি সরবরাহ করার জন্য Hugging Face আপনার IP ঠিকানা দেখতে পায় (Art. 6(1)(f) GDPR): https://huggingface.co/privacy\n\nOrdo নিজে কেবল সেই নির্দিষ্ট ফাইলটির নাম, ডাউনলোড শিরোনাম “Ordo KI”, মোবাইল ডেটা অনুমোদিত কি না এবং আপনার ডিভাইসের ফোল্ডারটি নির্ধারণ করে দেয়। এটি আপনার ফাইলের নাম, কমান্ড বা কোনো অ্যাকাউন্ট তথ্য যোগ করে না। Android-এর ডাউনলোড সার্ভিস নিজস্ব সংযোগের তথ্য যোগ করে; Ordo সেগুলো নির্ধারণ করে না। এরপর AI কেবল আপনার ডিভাইসেই চলে। আপনার কমান্ড ও ফাইলের নাম কখনোই ডিভাইসের বাইরে যায় না। আপনি যেকোনো সময় AI শিট থেকে মডেলটি মুছে ফেলতে পারেন।\n\nছবি এডিটরের AI টুলটিও একইভাবে কাজ করে এবং ব্যবহার না করা পর্যন্ত বন্ধ থাকে: আপনি প্রথমবার টুলটির কোনো অংশ ব্যবহার করে নিশ্চিত করলে তার প্রতিটি মডেল Hugging Face-এ থাকা Ordo-এর নিজস্ব মডেল রিপোজিটরি থেকে একবার ডাউনলোড হয়। আপনার ছবি কখনোই আপলোড করা হয় না; মডেলগুলো কেবল আপনার ডিভাইসেই চলে। আপনি যেকোনো সময় AI টুল থেকে সেগুলো মুছে ফেলতে পারেন।\n\nভিডিও প্লেয়ারের “ডায়ালগ আইসোলেশন প্লাস” বন্ধ থাকে যতক্ষণ না আপনি “লোড করুন”-এ ট্যাপ করে নিশ্চিত করেন। তখন Ordo GitHub (GitHub, Inc., USA) থেকে একবার একটি ছোট স্পিচ মডেল (প্রায় 8 MB) ডাউনলোড করে। ফাইলটি সরবরাহ করার জন্য GitHub আপনার IP ঠিকানা দেখতে পায় (Art. 6(1)(f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo কেবল সেই নির্দিষ্ট ফাইলটির জন্য অনুরোধ পাঠায়। এটি আপনার ফাইলের নাম, কমান্ড বা কোনো অ্যাকাউন্ট যোগ করে না। Android তার স্বাভাবিক সংযোগের তথ্য যোগ করে, যার মধ্যে Android সংস্করণ ও ফোনের মডেল থাকে। GitHub অনুরোধটি অন্য সার্ভারে পাঠাতে পারে এবং Ordo সেটি অনুসরণ করে। এরপর কোন সার্ভার উত্তর দেয় তা পরিমাপ করা হয়নি। এরপর মডেলটি কেবল আপনার ডিভাইসেই চলে।</item>
+        <item>আপনি Google Play থেকে Ordo ডাউনলোড করলে Google নিজস্ব নিয়ম অনুযায়ী ডেটা প্রক্রিয়াকরণ করে: https://policies.google.com/privacy\n\nGoogle আমাকে কেবল সামগ্রিক পরিসংখ্যান দেয়, যেমন ইনস্টল সংখ্যা এবং আপনি Android-এ অনুমতি দিয়ে থাকলে ক্র্যাশ রিপোর্ট। এগুলো থেকে আমি কাউকে শনাক্ত করতে পারি না।</item>
+        <item>Ordo-এর ওয়েবসাইটটি GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA)-এ হোস্ট করা হয়েছে। আপনি এটি খুললে সাইটটি সরবরাহ ও সুরক্ষিত রাখার জন্য GitHub আপনার IP ঠিকানার মতো প্রযুক্তিগত ডেটা প্রক্রিয়াকরণ করে। এর আইনি ভিত্তি হলো Art. 6(1)(f) GDPR। GitHub যুক্তরাষ্ট্রেও ডেটা প্রক্রিয়াকরণ করে এবং এর জন্য EU-US Data Privacy Framework ও স্ট্যান্ডার্ড কন্ট্র্যাকচুয়াল ক্লজ অনুসরণ করে।\n\nসাইটটি কোনো কুকি সেট করে না এবং অন্য কোনো প্রদানকারীর কাছ থেকে কিছু লোড করে না।\n\nআরও জানুন: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>আপনি আমাকে ইমেইল করলে উত্তর দেওয়ার জন্য আমি আপনার ইমেইল ঠিকানা ও বার্তা প্রক্রিয়াকরণ করি (Art. 6(1)(f) GDPR)। আপনার অনুরোধের সমাধান হয়ে গেলে আমি সেগুলো মুছে ফেলি। আমার ইমেইল প্রদানকারী হলো সুইজারল্যান্ডের Proton AG।\n\nOrdo অপ্রত্যাশিতভাবে বন্ধ হয়ে গেলে পরের বার খোলার সময় একবার জিজ্ঞাসা করে আপনি ক্র্যাশ রিপোর্ট পাঠাতে চান কি না। কেবল আপনি “পাঠান”-এ ট্যাপ করলেই রিপোর্টসহ আপনার ইমেইল অ্যাপ খোলে, যাতে থাকে অ্যাপের সংস্করণ, ফোনের মডেল, Android সংস্করণ, সময় এবং প্রযুক্তিগত ত্রুটির বিবরণ—কিন্তু কোনো ফাইল নয়। আপনি পাঠানোর আগে রিপোর্টটি পড়ে দেখতে পারেন এবং সেটিংস থেকে এই প্রশ্নটি বন্ধও করতে পারেন।</item>
+        <item>আপনার তথ্য জানার অধিকার (Art. 15 GDPR), সংশোধনের অধিকার (Art. 16), মুছে ফেলার অধিকার (Art. 17), প্রক্রিয়াকরণ সীমিত করার অধিকার (Art. 18), ডেটা পোর্টেবিলিটির অধিকার (Art. 20) এবং আপত্তির অধিকার (Art. 21) রয়েছে। এগুলো ব্যবহার করতে আমাকে ইমেইল করুন।\n\nআপনি কোনো তদারকি কর্তৃপক্ষের কাছেও অভিযোগ করতে পারেন (Art. 77 GDPR)। আমার ক্ষেত্রে দায়িত্বপ্রাপ্ত কর্তৃপক্ষ হলো Baden-Württemberg-এর State Commissioner for Data Protection and Freedom of Information: https://www.baden-wuerttemberg.datenschutz.de\n\nযেহেতু Ordo আমার কাছে কোনো ডেটা পাঠায় না, তাই অ্যাপটি থেকে আপনার সম্পর্কে আমার কাছে কোনো ডেটা সংরক্ষিত নেই।</item>
+        <item>৬ ডিসেম্বর ২০২৬। অ্যাপে পরিবর্তন এলে আমি এই লেখাটি আপডেট করি। জার্মান সংস্করণটিই চূড়ান্ত ও বাধ্যতামূলক।</item>
+    </string-array>
     <string name="file_type_name_unknown">ফাইল</string>
     <string name="file_type_name_apk">Android প্যাকেজ</string>
     <string name="file_type_name_archive">%1$s আর্কাইভ</string>
@@ -465,6 +524,14 @@
     <string name="settings_wallpaper_colors_title">ওয়ালপেপারের রঙ</string>
     <string name="settings_wallpaper_colors_summary">Ordo-এর রঙের বদলে আপনার ওয়ালপেপারের রঙ ব্যবহার করুন</string>
     <string name="settings_accent_title">অ্যাকসেন্ট রঙ</string>
+    <string-array name="settings_accent_entries">
+        <item>অরোরা</item>
+        <item>নীল</item>
+        <item>মিন্ট</item>
+        <item>বেগুনি</item>
+        <item>অ্যাম্বার</item>
+        <item>কমলা</item>
+    </string-array>
     <string name="settings_accent_custom_title">কাস্টম রঙ</string>
     <string name="settings_accent_custom_summary">অ্যাকসেন্ট হিসেবে যেকোনো রঙ বেছে নিন</string>
     <string name="settings_accent_custom_note">লেখা স্পষ্ট রাখার জন্য Ordo নিজেই উজ্জ্বলতা সামঞ্জস্য করে।</string>
@@ -474,14 +541,46 @@
     <string name="settings_accent_custom_apply">রঙ ব্যবহার করুন</string>
     <string name="settings_accent_custom_swatch">%1$s, %3$dটির মধ্যে %2$d নম্বর জোড়া</string>
     <string name="settings_accent_custom_source">Combo Studio-এর রঙের জোড়া</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>লাল</item>
+        <item>কমলা</item>
+        <item>হলুদ</item>
+        <item>লাইম</item>
+        <item>সবুজ</item>
+        <item>টিল</item>
+        <item>সায়ান</item>
+        <item>নীল</item>
+        <item>ইন্ডিগো</item>
+        <item>বেগুনি</item>
+        <item>ম্যাজেন্টা</item>
+        <item>গোলাপি</item>
+    </string-array>
     <string name="settings_design_title">ডিজাইন</string>
+    <string-array name="settings_design_entries">
+        <item>নতুন: রঙিন ও স্পষ্ট</item>
+        <item>ক্লাসিক: শান্ত ও সাদামাটা</item>
+    </string-array>
     <string name="settings_home_header_position_title">হোম সার্চ বার</string>
     <string name="settings_home_customize_summary">সেকশনগুলো সাজান, দেখান বা লুকান</string>
     <string name="settings_home_tiles_title">হোম স্ক্রীনের টাইল</string>
     <string name="settings_home_tiles_summary">%2$dটির মধ্যে %1$dটি দেখানো হচ্ছে</string>
     <string name="settings_home_tiles_keep_one">হোম স্ক্রীনে অন্তত একটি টাইল থাকবে</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>উপরে</item>
+        <item>নিচে – বুড়ো আঙুলের নাগালে</item>
+    </string-array>
     <string name="settings_motion_title">অ্যানিমেশন</string>
+    <string-array name="settings_motion_entries">
+        <item>সম্পূর্ণ – সব এফেক্ট</item>
+        <item>হালকা – কেবল ট্রানজিশন</item>
+        <item>বন্ধ</item>
+    </string-array>
     <string name="settings_ai_speed_title">গতি</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>টার্বো – সবচেয়ে দ্রুত, দীর্ঘক্ষণ প্রস্তুত থাকে</item>
+        <item>ভারসাম্যপূর্ণ</item>
+        <item>মৃদু – ধীরগতির, ফোন ঠান্ডা রাখে</item>
+    </string-array>
     <string name="settings_ai_model_title">অন-ডিভাইস ল্যাঙ্গুয়েজ মডেল</string>
     <string name="settings_ai_model_ready">প্রস্তুত · এই ডিভাইসে %1$s</string>
     <string name="settings_ai_model_missing">এখনও সেট আপ করা হয়নি। সেট আপ করতে ট্যাপ করুন</string>
@@ -620,6 +719,11 @@
     <string name="settings_music_icon_colors_title">Ordo Music-এর আইকনের রং</string>
     <string name="settings_music_icon_colors_summary">হোম স্ক্রীনে এর নিজস্ব আইকনের রং</string>
     <string name="settings_music_effects_title">ভিজ্যুয়াল ইফেক্ট</string>
+    <string-array name="settings_music_effects_entries">
+        <item>সর্বোচ্চ (একটু বেশি ব্যাটারি খরচ)</item>
+        <item>ভারসাম্যপূর্ণ</item>
+        <item>সাশ্রয়ী (ব্যাটারি সাশ্রয় করে)</item>
+    </string-array>
     <string name="settings_rate_title">Ordo রেট করুন</string>
     <string name="settings_rate_summary">Google Play-তে – এটি অন্যদের Ordo খুঁজে পেতে সাহায্য করে</string>
     <string name="settings_share_title">Ordo শেয়ার করুন</string>
@@ -636,6 +740,11 @@
     <string name="launcher_navigation_summary">সাইড মেনুতে কোন বিল্ট-ইন অ্যাপগুলো দেখানো হবে</string>
     <string name="launcher_navigation_none">কোনোটিই নয়</string>
     <string name="navigation_images_subtitle">গ্যালারি ও এডিটর</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+    </string-array>
     <string name="settings_offer_crash_reports_title">ক্র্যাশ রিপোর্টের অপশন</string>
     <string name="settings_offer_crash_reports_summary">Ordo অপ্রত্যাশিতভাবে বন্ধ হয়ে গেলে, ইমেইলে রিপোর্ট পাঠাবেন কি না তা একবার জিজ্ঞাসা করবে। আপনার ট্যাপ ছাড়া কিছুই পাঠানো হয় না।</string>
     <string name="crash_report_title">Ordo অপ্রত্যাশিতভাবে বন্ধ হয়ে গেছে</string>
@@ -647,6 +756,13 @@
     <string name="crash_report_subject">Ordo ক্র্যাশ রিপোর্ট</string>
     <string name="settings_open_in_other_apps_title">অন্য অ্যাপ দিয়ে খুলুন</string>
     <string name="settings_open_in_other_apps_hint">টিক দেওয়া ধরনগুলোতে ট্যাপ করলে Android-এ আপনার বাছাই করা অ্যাপ খুলবে। বাকি সব Ordo নিজেই খুলবে। কোনো ফাইলের মেনুতে “এটি দিয়ে খুলুন” অপশনটি সবসময় দুটোই দেখায়।</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>ছবি</item>
+        <item>মিউজিক</item>
+        <item>ভিডিও</item>
+        <item>PDF</item>
+        <item>টেক্সট ফাইল</item>
+    </string-array>
     <string name="settings_open_in_other_apps_none">Ordo নিজেই সবকিছু খোলে</string>
     <string name="settings_open_in_other_apps_some">অন্য অ্যাপে খোলে: %1$s</string>
     <string name="app_name">Ordo</string>
@@ -890,7 +1006,22 @@
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
     <string name="file_properties_permission_set_mode_title">মোড পরিবর্তন করুন</string>
     <string name="file_properties_permission_set_mode_others">অন্যান্য</string>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
+        <item>পড়া</item>
+        <item>লেখা</item>
+        <item>চালানো</item>
+    </string-array>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
+        <item>পড়া</item>
+        <item>লেখা</item>
+        <item>খোঁজা</item>
+    </string-array>
     <string name="file_properties_permission_set_mode_special">বিশেষ</string>
+    <string-array name="file_properties_permission_set_mode_special_mode_bits">
+        <item>UID সেট করুন</item>
+        <item>GID সেট করুন</item>
+        <item>স্টিকি বিট</item>
+    </string-array>
     <string name="file_properties_permission_set_mode_uppercase_x">ভেতরের ফাইলগুলোর জন্য “এক্সিকিউট” যোগ করবেন না</string>
     <string name="file_properties_permission_selinux_context">SELinux কনটেক্সট</string>
     <string name="file_properties_permission_set_selinux_context_title">SELinux কনটেক্সট পরিবর্তন করুন</string>
@@ -993,10 +1124,18 @@
     <string name="storage_edit_ftp_server_name_placeholder">হোস্টনেম ব্যবহার করুন</string>
     <string name="storage_edit_ftp_server_protocol">প্রোটোকল</string>
     <string name="storage_edit_ftp_server_authentication_type">অথেনটিকেশন</string>
+    <string-array name="storage_edit_ftp_server_authentication_type_entries">
+        <item>পাসওয়ার্ড</item>
+        <item>বেনামী</item>
+    </string-array>
     <string name="storage_edit_ftp_server_username">ইউজারনেম</string>
     <string name="storage_edit_ftp_server_username_error_empty">ইউজারনেম লিখুন</string>
     <string name="storage_edit_ftp_server_password">পাসওয়ার্ড</string>
     <string name="storage_edit_ftp_server_mode">মোড</string>
+    <string-array name="storage_edit_ftp_server_mode_entries">
+        <item>অ্যাক্টিভ</item>
+        <item>প্যাসিভ</item>
+    </string-array>
     <string name="storage_edit_ftp_server_encoding">এনকোডিং</string>
     <string name="storage_edit_ftp_server_connect_and_add">কানেক্ট করে যোগ করুন</string>
     <string name="storage_edit_ftp_server_add">যোগ করুন</string>
@@ -1012,6 +1151,10 @@
     <string name="storage_edit_sftp_server_name">নাম</string>
     <string name="storage_edit_sftp_server_name_placeholder">হোস্টনেম ব্যবহার করুন</string>
     <string name="storage_edit_sftp_server_authentication_type">অথেনটিকেশন</string>
+    <string-array name="storage_edit_sftp_server_authentication_type_entries">
+        <item>পাসওয়ার্ড</item>
+        <item>পাবলিক কী</item>
+    </string-array>
     <string name="storage_edit_sftp_server_username">ইউজারনেম</string>
     <string name="storage_edit_sftp_server_username_error_empty">ইউজারনেম লিখুন</string>
     <string name="storage_edit_sftp_server_password">পাসওয়ার্ড</string>
@@ -1038,6 +1181,11 @@
     <string name="storage_edit_smb_server_name">নাম</string>
     <string name="storage_edit_smb_server_name_placeholder">হোস্টনেম ব্যবহার করুন</string>
     <string name="storage_edit_smb_server_authentication_type">অথেনটিকেশন</string>
+    <string-array name="storage_edit_smb_server_authentication_type_entries">
+        <item>পাসওয়ার্ড</item>
+        <item>অতিথি</item>
+        <item>বেনামী</item>
+    </string-array>
     <string name="storage_edit_smb_server_username">ইউজারনেম</string>
     <string name="storage_edit_smb_server_username_error_empty">ইউজারনেম লিখুন</string>
     <string name="storage_edit_smb_server_password">পাসওয়ার্ড</string>
@@ -1057,6 +1205,11 @@
     <string name="storage_edit_webdav_server_name_placeholder">হোস্টনেম ব্যবহার করুন</string>
     <string name="storage_edit_webdav_server_protocol">প্রোটোকল</string>
     <string name="storage_edit_webdav_server_authentication_type">অথেনটিকেশন</string>
+    <string-array name="storage_edit_webdav_server_authentication_type_entries">
+        <item>পাসওয়ার্ড</item>
+        <item>অ্যাক্সেস টোকেন</item>
+        <item>কোনোটিই নয়</item>
+    </string-array>
     <string name="storage_edit_webdav_server_username">ইউজারনেম</string>
     <string name="storage_edit_webdav_server_username_error_empty">ইউজারনেম লিখুন</string>
     <string name="storage_edit_webdav_server_password">পাসওয়ার্ড</string>
@@ -1132,9 +1285,22 @@
     <string name="settings_theme_color_summary">অ্যাপে সবচেয়ে বেশি ব্যবহৃত রং</string>
     <string name="settings_material_design_3_title">Material Design 3</string>
     <string name="settings_night_mode_title">নাইট মোড</string>
+    <string-array name="settings_night_mode_entries">
+        <item>সিস্টেম অনুসরণ করুন</item>
+        <item>বন্ধ</item>
+        <item>চালু</item>
+        <item>সময় অনুযায়ী</item>
+        <item>ব্যাটারি সেভার অনুযায়ী</item>
+    </string-array>
     <string name="settings_black_night_mode">কালো নাইট মোড</string>
     <string name="settings_file_list_animation_title">ফাইল তালিকার অ্যানিমেশন</string>
     <string name="settings_file_name_ellipsize_title">ফাইলের দীর্ঘ নাম দেখান</string>
+    <string-array name="settings_file_name_ellipsize_entries">
+        <item>শুরু সংক্ষিপ্ত করুন</item>
+        <item>মাঝখান সংক্ষিপ্ত করুন</item>
+        <item>শেষ সংক্ষিপ্ত করুন</item>
+        <item>স্ক্রলিং টেক্সট</item>
+    </string-array>
     <string name="settings_behavior_title">আচরণ</string>
     <string name="settings_show_home_on_start_title">শুরুতে হোম স্ক্রীন দেখান</string>
     <string name="settings_default_directory_title">ডিফল্ট ফোল্ডার</string>
@@ -1144,8 +1310,18 @@
     <string name="settings_bookmark_directories_title">বুকমার্ক ফোল্ডার</string>
     <string name="settings_bookmark_directories_summary_empty">কোনো বুকমার্ক ফোল্ডার নেই</string>
     <string name="settings_root_strategy_title">রুট অ্যাক্সেস মোড</string>
+    <string-array name="settings_root_strategy_entries">
+        <item>শুধুমাত্র সাধারণ অ্যাক্সেস</item>
+        <item>স্বয়ংক্রিয়</item>
+        <item>শুধুমাত্র Root অ্যাক্সেস</item>
+    </string-array>
     <string name="settings_archive_file_name_encoding_title">আর্কাইভ ফাইলের নামের এনকোডিং</string>
     <string name="settings_open_apk_default_action_title">Android প্যাকেজ খুলুন</string>
+    <string-array name="settings_open_apk_default_action_entries">
+        <item>ইনস্টল করুন</item>
+        <item>বিষয়বস্তু দেখুন</item>
+        <item>জিজ্ঞাসা করুন</item>
+    </string-array>
     <string name="settings_show_pdf_thumbnail_pre_28_title">PDF ডকুমেন্টের থাম্বনেইল দেখান</string>
     <string name="settings_show_pdf_thumbnail_pre_28_summary">Android-এর পুরোনো সংস্করণে অ্যাপটি অস্থির হতে পারে</string>
     <string name="settings_read_remote_files_for_thumbnail_title">থাম্বনেইলের জন্য রিমোট ফাইল পড়ুন</string>
@@ -1333,6 +1509,12 @@
     <string name="settings_trash_offer_permanent_title">“স্থায়ীভাবে মুছে ফেলুন” অপশন দেখান</string>
     <string name="settings_trash_offer_permanent_summary">ট্র্যাশ ছাড়াই মুছে ফেলার জন্য একটি বাটন দেখান</string>
     <string name="settings_trash_retention_title">স্বয়ংক্রিয়ভাবে ট্র্যাশ খালি করুন</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>৭ দিন পর</item>
+        <item>৩০ দিন পর</item>
+        <item>৯০ দিন পর</item>
+        <item>কখনোই নয়</item>
+    </string-array>
     <string name="navigation_analysis">স্টোরেজ বিশ্লেষণ</string>
     <string name="analysis_title">স্টোরেজ বিশ্লেষণ</string>
     <string name="analysis_tab_folders">ফোল্ডার</string>
@@ -1575,6 +1757,11 @@
     <string name="terminal_app_ask">প্রতিবার জিজ্ঞাসা করুন</string>
     <string name="terminal_app_termux">Termux</string>
     <string name="terminal_app_term_here">TermHere</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
     <string name="terminal_chooser_always_use">সবসময় এই অ্যাপটি ব্যবহার করুন</string>
     <string name="terminal_chooser_open">খুলুন</string>
     <string name="termux_permission_title">Termux কমান্ডের অনুমতি দিন</string>
@@ -1608,6 +1795,10 @@
     <string name="file_job_reason_connection">সংযোগ বিচ্ছিন্ন হয়ে গেছে। Wi-Fi এবং সার্ভার পরীক্ষা করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="trash_undo_action">আন্ডু</string>
     <string name="video_settings_background">ব্যাকগ্রাউন্ডে চালিয়ে যান</string>
+    <string-array name="video_settings_background_entries">
+        <item>বন্ধ</item>
+        <item>শুধু সাউন্ড</item>
+    </string-array>
     <string name="video_settings_pip">পিকচার-ইন-পিকচার</string>
     <string name="video_settings_pip_summary">ভিডিও চলার সময় হোম স্ক্রীনে গেলে এটি একটি ছোট উইন্ডোতে চলতে থাকে</string>
     <string name="video_settings_back_pip">ব্যাক করলে ছোট উইন্ডোতে চালিয়ে যান</string>
@@ -1675,8 +1866,22 @@
     <string name="video_cast_continues_here">%1$s ভিডিওটি এখানে চলতে থাকছে।</string>
     <string name="video_settings_cat_picture">ছবি</string>
     <string name="video_settings_frame_rate">ফ্রেম রেট মেলান</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>বন্ধ</item>
+        <item>শুধু নিরবচ্ছিন্ন হলে</item>
+        <item>সবসময় (স্ক্রীন কিছুক্ষণের জন্য কালো হতে পারে)</item>
+    </string-array>
     <string name="video_settings_picture">ছবির মান উন্নয়ন</string>
+    <string-array name="video_settings_picture_entries">
+        <item>বন্ধ</item>
+        <item>ভারসাম্যপূর্ণ</item>
+        <item>সর্বোচ্চ</item>
+    </string-array>
     <string name="video_settings_hdr">HDR প্রদর্শন</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>স্বয়ংক্রিয়</item>
+        <item>বন্ধ (Android রূপান্তর করে)</item>
+    </string-array>
     <string name="video_signal_hdr_ordo_format">%1$s → SDR, এই স্ক্রীনের জন্য Ordo-র মাধ্যমে: সর্বোচ্চ মাপা হয়েছে %2$s nits, লক্ষ্য %3$s nits</string>
     <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR, এই স্ক্রীনের জন্য Ordo-র মাধ্যমে: সর্বোচ্চ মাপা হচ্ছে, লক্ষ্য %2$s nits</string>
     <string name="video_signal_stages_hdr">শুধুমাত্র HDR থেকে SDR (BT.2408 Annex 5 কার্ভ, প্রতি দৃশ্যে সর্বোচ্চ মাপা)</string>
@@ -1776,11 +1981,28 @@
     <string name="video_picture_adjust_unavailable">HDR বা সুরক্ষিত ভিডিওর ক্ষেত্রে এটি সম্ভব নয়।</string>
     <string name="video_picture_adjust_not_remembered">পরিবর্তনগুলো এখন প্রয়োগ হবে, তবে এই ভিডিওর জন্য মনে রাখা হবে না।</string>
     <string name="video_picture_deinterlace">ইন্টারলেসিং সরান</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>স্বয়ংক্রিয়</item>
+        <item>চালু</item>
+        <item>বন্ধ</item>
+    </string-array>
     <string name="video_picture_deinterlace_detected_interlaced">এই ভিডিওটি ইন্টারলেসড: অটোমেটিক এটি সরিয়ে দেয়।</string>
     <string name="video_picture_deinterlace_detected_progressive">এই ভিডিওতে ফুল ফ্রেম আছে: অটোমেটিক এটি অপরিবর্তিত রাখে।</string>
     <string name="video_picture_deinterlace_detected_unknown">ফাইলটিতে ইন্টারলেসড কি না তা উল্লেখ নেই। নড়াচড়ার সময় চিরুনির মতো দাগ দেখলে এটি চালু করুন।</string>
     <string name="video_settings_upscaler">আপস্কেলিং</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>স্ট্যান্ডার্ড (Lanczos)</item>
+        <item>ডিটেইল প্লাস: ফিল্ম</item>
+        <item>ডিটেইল প্লাস: কার্টুন</item>
+        <item>স্বয়ংক্রিয়</item>
+    </string-array>
     <string name="video_settings_upscaler_info">Detail plus শুধুমাত্র ডিভাইসেই চলে, 1.5× বা তার বেশি বড় করলে। এটি খুব ধীর হয়ে গেলে Lanczos চালু হয়।</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 প্রতিটি ডিভাইসে দ্রুত ও স্পষ্টভাবে বড় করে।</item>
+        <item>একটি ছোট নেটওয়ার্ক ফিল্ম ও সিরিজের সূক্ষ্ম ডিটেইল ফিরিয়ে আনে। এতে ব্যাটারি বেশি খরচ হয়।</item>
+        <item>স্পষ্ট রেখা ও সমতল রঙের জন্য একটি নেটওয়ার্ক। এতে ব্যাটারি বেশি খরচ হয়।</item>
+        <item>প্রতিটি ভিডিওর জন্য নিজেই বেছে নেয়: ডিভাইস যথেষ্ট দ্রুত হলে ডিটেইল প্লাস, অ্যানিমের জন্য কার্টুন, অন্যথায় Lanczos।</item>
+    </string-array>
     <string name="video_detail_plus_slow_notice">Detail plus পজ করা হয়েছে: এই ডিভাইসটি এই ভিডিওর সাথে তাল মেলাতে পারছে না। এর বদলে Lanczos আপস্কেল করছে।</string>
     <string name="video_signal_upscaler">আপস্কেলিং</string>
     <string name="video_signal_upscaler_detail_format">Detail plus %1$s, এরপর Lanczos 3</string>
@@ -1916,6 +2138,61 @@
     <string name="video_settings_clear_history_done">“দেখা চালিয়ে যান” খালি।</string>
     <string name="video_settings_no_history">অবস্থান মনে রাখবেন না</string>
     <string name="video_settings_no_history_summary">ভিডিও সবসময় শুরু থেকে চলবে</string>
+    <string-array name="video_settings_end_entries">
+        <item>শেষে থামান</item>
+        <item>এই ভিডিওটি রিপিট করুন</item>
+        <item>পরেরটি স্বয়ংক্রিয়ভাবে চালান</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>জিজ্ঞাসা করুন</item>
+        <item>সবসময় স্বয়ংক্রিয়ভাবে</item>
+        <item>কখনও না</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0.5×</item>
+        <item>0.75×</item>
+        <item>1× (স্বাভাবিক)</item>
+        <item>1.25×</item>
+        <item>1.5×</item>
+        <item>2×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>মানানসই</item>
+        <item>পূর্ণ</item>
+        <item>প্রসারিত</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>ভিডিও অনুযায়ী</item>
+        <item>সিস্টেম অনুযায়ী</item>
+        <item>সবসময় ল্যান্ডস্কেপ</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>ডিভাইসের ভাষা</item>
+        <item>মূল</item>
+        <item>জার্মান</item>
+        <item>ইংরেজি</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>সবচেয়ে নতুন</item>
+        <item>নাম</item>
+        <item>আকার</item>
+        <item>দৈর্ঘ্য</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>গ্রিড</item>
+        <item>তালিকা</item>
+    </string-array>
     <string name="video_player_seek_back_n">%1$d সেকেন্ড পেছনে</string>
     <string name="video_player_seek_ahead_n">%1$d সেকেন্ড সামনে</string>
     <string name="video_info_title">ভিডিওর তথ্য</string>
@@ -2030,6 +2307,15 @@
     <string name="video_subtitles_delay_text_only">সময় পরিবর্তন শুধু টেক্সট সাবটাইটেলের জন্য কাজ করে।</string>
     <string name="video_subtitles_charset">ক্যারেক্টার এনকোডিং</string>
     <string name="video_subtitles_charset_auto_format">স্বয়ংক্রিয় (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>পশ্চিম ইউরোপীয় (Windows-1252)</item>
+        <item>পশ্চিম ইউরোপীয় (ISO-8859-15)</item>
+        <item>মধ্য ইউরোপীয় (Windows-1250)</item>
+        <item>সিরিলিক (Windows-1251)</item>
+        <item>গ্রিক (Windows-1253)</item>
+        <item>তুর্কি (Windows-1254)</item>
+    </string-array>
     <string name="video_subtitles_size">আকার</string>
     <string name="video_subtitles_size_smaller">ছোট</string>
     <string name="video_subtitles_size_larger">বড়</string>
@@ -2042,339 +2328,53 @@
     <string name="video_subtitles_preview_text">কোলন থেকে শুভেচ্ছা –\nসাবটাইটেল ঠিক এমন দেখাবে।</string>
     <string name="video_subtitles_preview_description">হালকা ও গাঢ় ছবির ওপর সাবটাইটেলের প্রিভিউ</string>
     <string name="video_subtitles_font">ফন্ট</string>
-    <string name="video_subtitles_position">উচ্চতা</string>
-    <string name="video_subtitles_position_summary">ছবির নিচের প্রান্ত থেকে দূরত্ব</string>
-    <string name="video_subtitles_position_lower">নিচে</string>
-    <string name="video_subtitles_position_higher">উপরে</string>
-    <string name="video_subtitles_background">প্রান্ত</string>
-    <string name="video_subtitles_color">রঙ</string>
-    <string name="video_subtitles_bitmap_note">এই ট্র্যাকটি ছবির সমন্বয়ে তৈরি, তাই আকার ও রঙ বদলালে এটি পরিবর্তিত হয় না।</string>
-    <string name="video_subtitles_not_subtitle">এই ফাইলটি কোনো সাবটাইটেল ফাইল নয় (SRT, VTT, ASS, SSA বা TTML)।</string>
-    <string name="video_subtitles_read_error">সাবটাইটেল পড়া যায়নি।</string>
-    <string name="video_subtitles_too_large">সাবটাইটেল ফাইলটি অনেক বড়।</string>
-    <string name="video_settings_cat_subtitles">সাবটাইটেল</string>
-    <string name="video_settings_subtitle_language">পছন্দের সাবটাইটেল ভাষা</string>
-    <string name="video_settings_subtitles_auto">স্বয়ংক্রিয় সাবটাইটেল</string>
-    <string name="video_settings_subtitles_auto_summary">অডিও অন্য ভাষায় হলে আপনার ভাষার সাবটাইটেল স্বয়ংক্রিয়ভাবে চালু হয়: প্রথমে ভিডিওর পাশের ফাইল, তারপর ভিডিওর ভেতরের ট্র্যাক।</string>
-    <string name="video_settings_subtitle_reading">পড়ার সহায়তা</string>
-    <string name="video_settings_subtitle_slow_down">দ্রুত লেখার সময় ক্ষণিকের জন্য ধীর করুন</string>
-    <string name="video_settings_subtitle_slow_down_summary">কোনো সাবটাইটেল লাইন পড়ার সহায়তার সীমার চেয়ে দ্রুত হলে ভিডিওটি 0.9× গতিতে চলে। কণ্ঠের স্বর একই থাকে।</string>
-    <string name="video_settings_subtitle_sounds">শব্দের বিবরণ দেখান</string>
-    <string name="video_settings_subtitle_sounds_summary">সাবটাইটেল ফাইলে থাকা [সঙ্গীত] বা (দরজা বন্ধ হওয়ার শব্দ)-এর মতো নির্দেশনা</string>
-    <string name="video_settings_subtitle_speaker_colors">বক্তার নাম রঙিন করুন</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">প্রতিটি বক্তার নাম, যেমন ANNA:, নিজস্ব রঙ পায়: হলুদ, সায়ান, সবুজ</string>
-    <string-array name="ai_examples">
-        <item>Download থেকে সব MP3 Music-এ সরান</item>
-        <item>Download-এর ৩০ দিনের পুরনো ভিডিও মুছে ফেলুন</item>
-        <item>ধরন অনুযায়ী Download গুছিয়ে নিন</item>
-        <item>Download থেকে PDF-গুলো Documents-এ কপি করুন</item>
-    </string-array>
-    <string-array name="ai_thinking">
-        <item>আপনার কমান্ড পড়া হচ্ছে…</item>
-        <item>ধাপগুলো পরিকল্পনা করা হচ্ছে…</item>
-        <item>প্রায় শেষ…</item>
-    </string-array>
-    <string-array name="ai_examples_preview">
-        <item>গত সপ্তাহের PDF-গুলো দেখান</item>
-        <item>আমার ফোনের বিল কোথায়?</item>
-    </string-array>
-    <string-array name="legal_imprint_titles">
-        <item>প্রদানকারী (§ 5 DDG, জার্মানি)</item>
-        <item>যোগাযোগ</item>
-        <item>বিষয়বস্তুর দায়িত্বে</item>
-        <item>ওপেন সোর্স এবং দায়বদ্ধতা</item>
-        <item>বিরোধ নিষ্পত্তি</item>
-    </string-array>
-    <string-array name="legal_imprint_texts">
-        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nজার্মানি</item>
-        <item>ইমেইল: belkis.aslani@gmail.com\nফোন: +49 176 81462526</item>
-        <item>Belkis Aslani, ঠিকানা উপরে উল্লেখিত।</item>
-        <item>Ordo বিনামূল্যের এবং ওপেন সোর্স। অ্যাপটি GNU General Public License, সংস্করণ 3 বা পরবর্তী সংস্করণের অধীনে লাইসেন্সপ্রাপ্ত। আইনের অনুমোদিত সীমা পর্যন্ত এটি কোনো ওয়ারেন্টি ছাড়াই প্রদান করা হয়।\n\nসোর্স কোড: https://github.com/BEKO2210/ordo\n\nOrdo, Hai Zhang-এর “Material Files”-এর ওপর ভিত্তি করে তৈরি।</item>
-        <item>আমি কোনো ভোক্তা সালিশি বোর্ডের সামনে বিরোধ নিষ্পত্তি প্রক্রিয়ায় অংশগ্রহণ করি না এবং তা করতে বাধ্যও নই।</item>
-    </string-array>
-    <string-array name="legal_privacy_titles">
-        <item>সংক্ষেপে</item>
-        <item>তথ্য নিয়ন্ত্রক</item>
-        <item>অনুমতিসমূহ</item>
-        <item>আপনার ডিভাইসের ডেটা</item>
-        <item>ভল্ট</item>
-        <item>ব্যাকআপ</item>
-        <item>আপনার নিজস্ব সার্ভার</item>
-        <item>AI কমান্ড</item>
-        <item>Google Play</item>
-        <item>ওয়েবসাইট</item>
-        <item>ইমেইলে যোগাযোগ</item>
-        <item>আপনার অধিকার</item>
-        <item>সর্বশেষ আপডেট</item>
-    </string-array>
-    <string-array name="legal_privacy_texts">
-        <item>Ordo-তে কোনো বিজ্ঞাপন, ট্র্যাকিং বা অ্যানালিটিক্স নেই এবং এটি আপনার ফাইল আমার কাছে পাঠায় না। আপনি কোনো ফাইল টিভিতে না চালালে, আপনার সেট আপ করা সার্ভারে না পাঠালে বা বিল্ট-ইন FTP সার্ভার চালু না রাখলে আপনার ফাইলগুলো আপনার ডিভাইসেই থাকে। Ordo নিজে থেকে কোনো নেটওয়ার্ক সংযোগ তৈরি করে না। এটি কেবল তখনই সংযোগ করে যখন আপনি চান: আপনার সেট আপ করা কোনো সার্ভারে; বিল্ট-ইন FTP সার্ভার চালু থাকাকালীন, যাতে আপনার নেটওয়ার্কের অন্য ডিভাইস ফাইল নিতে পারে; আপনার Wi-Fi-এ কম্পিউটার খোঁজার সময়, আপনার হোম নেটওয়ার্কের প্রতিটি ঠিকানায় কোনো শেয়ার করা ফোল্ডার আছে কি না তা জিজ্ঞাসা করে; “টিভিতে চালান” খুললে আপনার Wi-Fi-এ টিভি খোঁজার মাধ্যমে এবং কেবল আপনি একটি টিভি বেছে নেওয়ার পরই সেই টিভিতে গান বা ভিডিও, তার কভার বা সাবটাইটেল এবং শিরোনাম পাঠিয়ে (গানের ক্ষেত্রে ফাইলে থাকলে শিল্পী, অ্যালবাম ও ট্র্যাক নম্বরও পাঠানো হয়; ফাইলে শিরোনাম না থাকলে ফাইলের নামই শিরোনাম হিসেবে যায়; অন্য কোনো ফাইল নয়)। ফাইল স্থানান্তর এনক্রিপ্ট করা থাকে না এবং আপনার হোম নেটওয়ার্কের মধ্যেই সীমাবদ্ধ থাকে। আপনি AI কমান্ড সেট আপ করলে একবার ল্যাঙ্গুয়েজ মডেল ডাউনলোড হয়, এবং ভিডিও প্লেয়ারে “ডায়ালগ আইসোলেশন প্লাস”-এর অধীনে “লোড করুন”-এ ট্যাপ করলে একবার একটি ছোট স্পিচ মডেল ডাউনলোড হয়। সেই স্পিচ মডেল ডাউনলোডের সময় Android-এর যোগ করা সংযোগের তথ্যও যায়, যার মধ্যে Android সংস্করণ ও ফোনের মডেল থাকে, এবং সার্ভার আপনার IP ঠিকানা দেখতে পায়। আপনি অ্যাপটিকে রেটিং দিতে, শেয়ার করতে বা মতামত পাঠাতে ট্যাপ করলে Ordo স্টোর, শেয়ার শিট বা একটি GitHub পেজ খোলে। মতামতে আগে থেকেই অ্যাপের সংস্করণ, ফোনের নির্মাতা ও মডেল এবং Android সংস্করণ যুক্ত থাকে, তবে কোনো ফাইলের নাম থাকে না। লোকেশন তথ্যযুক্ত কোনো ছবি বা ভিডিওতে “ঠিকানা দেখান”-এ ট্যাপ করলে Ordo আপনার ডিভাইসের ঠিকানা পরিষেবায় অনুসন্ধান করে।</item>
-        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nজার্মানি\nইমেইল: belkis.aslani@gmail.com</item>
-        <item>একটি ফাইল ম্যানেজারের যা প্রয়োজন, Ordo কেবল সেই অনুমতিগুলোই চায়:\n\n• সব ফাইলে অ্যাক্সেস: ফাইল দেখা, কপি করা, সরানো, নাম পরিবর্তন ও মুছে ফেলার জন্য।\n• ইনস্টল করা অ্যাপ দেখা: অ্যাপের তালিকা দেখানো এবং সঠিক অ্যাপ দিয়ে ফাইল খোলার জন্য।\n• অ্যাপ ইনস্টল ও অপসারণ: কেবল যখন আপনি Ordo-এর ভেতর থেকে তা শুরু করেন।\n• ইন্টারনেট ও Wi-Fi অবস্থা: আপনার সেট আপ করা সার্ভার, বিল্ট-ইন FTP সার্ভার, Wi-Fi-এ কম্পিউটার খোঁজা, টিভিতে চালানো, AI মডেলের একবারের ডাউনলোড এবং ভিডিও প্লেয়ারের ঐচ্ছিক স্পিচ মডেলের জন্য।\n• নোটিফিকেশন ও ব্যাকগ্রাউন্ড সার্ভিস: দীর্ঘমেয়াদি কাজগুলো চালু রাখা ও অগ্রগতি দেখানোর জন্য। একই ধরনের সার্ভিস মিউজিক চালু রাখে, ভিডিও ছেড়ে বেরিয়ে এলেও ভিডিওর শব্দ চালু রাখে এবং FTP সার্ভার চালু রাখে।\n• অডিও সেটিংস: যাতে মিউজিক অপরিবর্তিত অবস্থায় USB সাউন্ড ডিভাইসে যেতে পারে।\n• ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক: যাচাইয়ের কাজটি Android করে। Ordo কেবল জানতে পারে তা সফল হয়েছে কি না।\n• শর্টকাট: কেবল যখন আপনি হোম স্ক্রীনে কোনো শর্টকাট যোগ করেন।</item>
-        <item>Ordo কেবল আপনার ডিভাইসেই ডেটা সংরক্ষণ করে: আপনার সেটিংস, বুকমার্ক এবং আপনার সেট আপ করা সার্ভারের সাইন-ইন তথ্য। মুছে ফেলা ফাইলগুলো একই স্টোরেজের “.OrdoTrash” ফোল্ডারে থাকে, সাধারণত ৩০ দিনের জন্য।\n\nOrdo এর কোনো কিছুই আমার বা অন্য কারও কাছে পাঠায় না। Ordo Android ব্যাকআপের আওতার বাইরে রাখা হয়েছে: সেটিংস, সাইন-ইন তথ্য এবং ভল্ট কখনোই আপনার Google অ্যাকাউন্টে বা ডেটা স্থানান্তরের সময় নতুন ফোনে যায় না।\n\nআপনি Ordo আনইনস্টল করলে Android ডিভাইস থেকে অ্যাপের ডেটা মুছে ফেলে।\n\nলোকেশন তথ্যযুক্ত কোনো ছবি বা ভিডিওর প্রপার্টিজে Ordo প্রথমে কেবল স্থানাঙ্ক দেখায়। আপনি “ঠিকানা দেখান”-এ ট্যাপ করলেই কেবল এটি ঠিকানা খোঁজে। তখন Ordo আপনার ডিভাইসের ঠিকানা পরিষেবায় অনুরোধ পাঠায়, যা সাধারণত স্থানাঙ্কগুলো Google-এ পাঠায়। Ordo নিজে এগুলো সংরক্ষণ বা প্রেরণ করে না।</item>
-        <item>ভল্টের ফাইলগুলো Ordo AES-256 দিয়ে এনক্রিপ্ট করে এবং অ্যাপের সুরক্ষিত স্টোরেজে রাখে। এর কী আপনার ডিভাইসের কী-স্টোরে থাকে এবং কখনোই সেখান থেকে বাইরে যায় না।\n\nগুরুত্বপূর্ণ: আপনি যদি Ordo আনইনস্টল করেন বা অ্যাপের ডেটা মুছে ফেলেন, তবে ভল্টের ফাইলগুলো হারিয়ে যাবে। তাই আগে সেগুলো বের করে নিন বা ব্যাকআপ রাখুন।</item>
-        <item>ব্যাকআপ হলো আপনার বেছে নেওয়া স্থানে (যেমন একটি USB ড্রাইভে) তৈরি একটি ZIP ফাইল। আপনি চাইলে Ordo আপনার পাসওয়ার্ড দিয়ে এটি এনক্রিপ্ট করে (AES-256)। Ordo পাসওয়ার্ড সংরক্ষণ করে না।\n\nআপনি যদি Google Drive-এর মতো ক্লাউড স্টোরেজ বেছে নেন, তবে সেই প্রদানকারীর অ্যাপ ফাইলটি স্থানান্তর করে। এক্ষেত্রে সেই প্রদানকারীর গোপনীয়তা নীতি প্রযোজ্য হয়।</item>
-        <item>আপনি যখন কোনো সার্ভার (FTP, SFTP, SMB বা WebDAV) সেট আপ করেন, Ordo সরাসরি সেটির সাথে সংযুক্ত হয়। সার্ভারের পরিচালনাকারী আপনার IP ঠিকানা এবং আপনার স্থানান্তরিত ফাইলগুলো দেখতে পায়। FTP, সাধারণ ওয়েব ঠিকানা হিসেবে যুক্ত করা WebDAV সার্ভার এবং SMB এনক্রিপশন ছাড়াই চলতে পারে। এতে অন্য কেউ জড়িত থাকে না।\n\nবিল্ট-ইন FTP সার্ভার কেবল ততক্ষণই চলে যতক্ষণ আপনি এটি চালু রাখেন। এটি চালু থাকাকালীন আপনার নেটওয়ার্কের অন্য ডিভাইস ফাইল নিতে পারে, এবং সেই স্থানান্তর এনক্রিপ্ট করা থাকে না।\n\nআপনি আপনার Wi-Fi-এ কম্পিউটার খুঁজলে Ordo আপনার হোম নেটওয়ার্কের প্রতিটি ঠিকানায় কোনো শেয়ার করা ফোল্ডার আছে কি না তা জিজ্ঞাসা করে। এই অনুসন্ধানে কোনো ফাইল পাঠানো হয় না এবং এর কোনো তথ্যই আমার কাছে আসে না।\n\nআপনি যখন “টিভিতে চালান” খোলেন, Ordo আপনার Wi-Fi-এ টিভি খোঁজে কিন্তু তখনও কোনোটির সাথে সংযুক্ত হয় না। আপনি একটি টিভি বেছে নেওয়ার পর সেই টিভিতে চলমান গান বা ভিডিও, তার কভার বা সাবটাইটেল এবং শিরোনাম পাঠানো হয়। গানের ক্ষেত্রে ফাইলে থাকলে শিল্পী, অ্যালবাম ও ট্র্যাক নম্বরও পাঠানো হয়। ফাইলে শিরোনাম না থাকলে ফাইলের নামই শিরোনাম হয়। অন্য কোনো ফাইল নয়, কেবল সেই টিভিতেই এবং কেবল চলাকালীন সময়েই এগুলো যায়। আপনি ভলিউম পরিবর্তন করলে টিভি সেটিও পায়। ফাইল স্থানান্তর আপনার হোম নেটওয়ার্কেই থাকে এবং এনক্রিপ্ট করা হয় না। এর কোনো কিছুই আমার কাছে পাঠানো হয় না।</item>
-        <item>আপনি সেট আপ না করা পর্যন্ত AI কমান্ড বন্ধ থাকে। সেট আপ করলে Ordo Android-এর ডাউনলোড সার্ভিসের মাধ্যমে Hugging Face (Hugging Face, Inc., USA) থেকে একবার Qwen3.5-4B ল্যাঙ্গুয়েজ মডেলটি (প্রায় 2.6 GB) ডাউনলোডের অনুরোধ করে। ফাইলটি সরবরাহ করার জন্য Hugging Face আপনার IP ঠিকানা দেখতে পায় (Art. 6(1)(f) GDPR): https://huggingface.co/privacy\n\nOrdo নিজে কেবল সেই নির্দিষ্ট ফাইলটির নাম, ডাউনলোড শিরোনাম “Ordo KI”, মোবাইল ডেটা অনুমোদিত কি না এবং আপনার ডিভাইসের ফোল্ডারটি নির্ধারণ করে দেয়। এটি আপনার ফাইলের নাম, কমান্ড বা কোনো অ্যাকাউন্ট তথ্য যোগ করে না। Android-এর ডাউনলোড সার্ভিস নিজস্ব সংযোগের তথ্য যোগ করে; Ordo সেগুলো নির্ধারণ করে না। এরপর AI কেবল আপনার ডিভাইসেই চলে। আপনার কমান্ড ও ফাইলের নাম কখনোই ডিভাইসের বাইরে যায় না। আপনি যেকোনো সময় AI শিট থেকে মডেলটি মুছে ফেলতে পারেন।\n\nছবি এডিটরের AI টুলটিও একইভাবে কাজ করে এবং ব্যবহার না করা পর্যন্ত বন্ধ থাকে: আপনি প্রথমবার টুলটির কোনো অংশ ব্যবহার করে নিশ্চিত করলে তার প্রতিটি মডেল Hugging Face-এ থাকা Ordo-এর নিজস্ব মডেল রিপোজিটরি থেকে একবার ডাউনলোড হয়। আপনার ছবি কখনোই আপলোড করা হয় না; মডেলগুলো কেবল আপনার ডিভাইসেই চলে। আপনি যেকোনো সময় AI টুল থেকে সেগুলো মুছে ফেলতে পারেন।\n\nভিডিও প্লেয়ারের “ডায়ালগ আইসোলেশন প্লাস” বন্ধ থাকে যতক্ষণ না আপনি “লোড করুন”-এ ট্যাপ করে নিশ্চিত করেন। তখন Ordo GitHub (GitHub, Inc., USA) থেকে একবার একটি ছোট স্পিচ মডেল (প্রায় 8 MB) ডাউনলোড করে। ফাইলটি সরবরাহ করার জন্য GitHub আপনার IP ঠিকানা দেখতে পায় (Art. 6(1)(f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo কেবল সেই নির্দিষ্ট ফাইলটির জন্য অনুরোধ পাঠায়। এটি আপনার ফাইলের নাম, কমান্ড বা কোনো অ্যাকাউন্ট যোগ করে না। Android তার স্বাভাবিক সংযোগের তথ্য যোগ করে, যার মধ্যে Android সংস্করণ ও ফোনের মডেল থাকে। GitHub অনুরোধটি অন্য সার্ভারে পাঠাতে পারে এবং Ordo সেটি অনুসরণ করে। এরপর কোন সার্ভার উত্তর দেয় তা পরিমাপ করা হয়নি। এরপর মডেলটি কেবল আপনার ডিভাইসেই চলে।</item>
-        <item>আপনি Google Play থেকে Ordo ডাউনলোড করলে Google নিজস্ব নিয়ম অনুযায়ী ডেটা প্রক্রিয়াকরণ করে: https://policies.google.com/privacy\n\nGoogle আমাকে কেবল সামগ্রিক পরিসংখ্যান দেয়, যেমন ইনস্টল সংখ্যা এবং আপনি Android-এ অনুমতি দিয়ে থাকলে ক্র্যাশ রিপোর্ট। এগুলো থেকে আমি কাউকে শনাক্ত করতে পারি না।</item>
-        <item>Ordo-এর ওয়েবসাইটটি GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA)-এ হোস্ট করা হয়েছে। আপনি এটি খুললে সাইটটি সরবরাহ ও সুরক্ষিত রাখার জন্য GitHub আপনার IP ঠিকানার মতো প্রযুক্তিগত ডেটা প্রক্রিয়াকরণ করে। এর আইনি ভিত্তি হলো Art. 6(1)(f) GDPR। GitHub যুক্তরাষ্ট্রেও ডেটা প্রক্রিয়াকরণ করে এবং এর জন্য EU-US Data Privacy Framework ও স্ট্যান্ডার্ড কন্ট্র্যাকচুয়াল ক্লজ অনুসরণ করে।\n\nসাইটটি কোনো কুকি সেট করে না এবং অন্য কোনো প্রদানকারীর কাছ থেকে কিছু লোড করে না।\n\nআরও জানুন: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
-        <item>আপনি আমাকে ইমেইল করলে উত্তর দেওয়ার জন্য আমি আপনার ইমেইল ঠিকানা ও বার্তা প্রক্রিয়াকরণ করি (Art. 6(1)(f) GDPR)। আপনার অনুরোধের সমাধান হয়ে গেলে আমি সেগুলো মুছে ফেলি। আমার ইমেইল প্রদানকারী হলো সুইজারল্যান্ডের Proton AG।\n\nOrdo অপ্রত্যাশিতভাবে বন্ধ হয়ে গেলে পরের বার খোলার সময় একবার জিজ্ঞাসা করে আপনি ক্র্যাশ রিপোর্ট পাঠাতে চান কি না। কেবল আপনি “পাঠান”-এ ট্যাপ করলেই রিপোর্টসহ আপনার ইমেইল অ্যাপ খোলে, যাতে থাকে অ্যাপের সংস্করণ, ফোনের মডেল, Android সংস্করণ, সময় এবং প্রযুক্তিগত ত্রুটির বিবরণ—কিন্তু কোনো ফাইল নয়। আপনি পাঠানোর আগে রিপোর্টটি পড়ে দেখতে পারেন এবং সেটিংস থেকে এই প্রশ্নটি বন্ধও করতে পারেন।</item>
-        <item>আপনার তথ্য জানার অধিকার (Art. 15 GDPR), সংশোধনের অধিকার (Art. 16), মুছে ফেলার অধিকার (Art. 17), প্রক্রিয়াকরণ সীমিত করার অধিকার (Art. 18), ডেটা পোর্টেবিলিটির অধিকার (Art. 20) এবং আপত্তির অধিকার (Art. 21) রয়েছে। এগুলো ব্যবহার করতে আমাকে ইমেইল করুন।\n\nআপনি কোনো তদারকি কর্তৃপক্ষের কাছেও অভিযোগ করতে পারেন (Art. 77 GDPR)। আমার ক্ষেত্রে দায়িত্বপ্রাপ্ত কর্তৃপক্ষ হলো Baden-Württemberg-এর State Commissioner for Data Protection and Freedom of Information: https://www.baden-wuerttemberg.datenschutz.de\n\nযেহেতু Ordo আমার কাছে কোনো ডেটা পাঠায় না, তাই অ্যাপটি থেকে আপনার সম্পর্কে আমার কাছে কোনো ডেটা সংরক্ষিত নেই।</item>
-        <item>৬ ডিসেম্বর ২০২৬। অ্যাপে পরিবর্তন এলে আমি এই লেখাটি আপডেট করি। জার্মান সংস্করণটিই চূড়ান্ত ও বাধ্যতামূলক।</item>
-    </string-array>
-    <string-array name="settings_accent_entries">
-        <item>অরোরা</item>
-        <item>নীল</item>
-        <item>মিন্ট</item>
-        <item>বেগুনি</item>
-        <item>অ্যাম্বার</item>
-        <item>কমলা</item>
-    </string-array>
-    <string-array name="settings_accent_custom_hues">
-        <item>লাল</item>
-        <item>কমলা</item>
-        <item>হলুদ</item>
-        <item>লাইম</item>
-        <item>সবুজ</item>
-        <item>টিল</item>
-        <item>সায়ান</item>
-        <item>নীল</item>
-        <item>ইন্ডিগো</item>
-        <item>বেগুনি</item>
-        <item>ম্যাজেন্টা</item>
-        <item>গোলাপি</item>
-    </string-array>
-    <string-array name="settings_design_entries">
-        <item>নতুন: রঙিন ও স্পষ্ট</item>
-        <item>ক্লাসিক: শান্ত ও সাদামাটা</item>
-    </string-array>
-    <string-array name="settings_home_header_position_entries">
-        <item>উপরে</item>
-        <item>নিচে – বুড়ো আঙুলের নাগালে</item>
-    </string-array>
-    <string-array name="settings_motion_entries">
-        <item>সম্পূর্ণ – সব এফেক্ট</item>
-        <item>হালকা – কেবল ট্রানজিশন</item>
-        <item>বন্ধ</item>
-    </string-array>
-    <string-array name="settings_ai_speed_entries">
-        <item>টার্বো – সবচেয়ে দ্রুত, দীর্ঘক্ষণ প্রস্তুত থাকে</item>
-        <item>ভারসাম্যপূর্ণ</item>
-        <item>মৃদু – ধীরগতির, ফোন ঠান্ডা রাখে</item>
-    </string-array>
-    <string-array name="settings_music_effects_entries">
-        <item>সর্বোচ্চ (একটু বেশি ব্যাটারি খরচ)</item>
-        <item>ভারসাম্যপূর্ণ</item>
-        <item>সাশ্রয়ী (ব্যাটারি সাশ্রয় করে)</item>
-    </string-array>
-    <string-array name="launcher_navigation_entries">
-        <item>@string/launcher_music_label</item>
-        <item>@string/launcher_video_label</item>
-        <item>@string/launcher_images_label</item>
-    </string-array>
-    <string-array name="settings_open_in_other_apps_entries">
-        <item>ছবি</item>
-        <item>মিউজিক</item>
-        <item>ভিডিও</item>
-        <item>PDF</item>
-        <item>টেক্সট ফাইল</item>
-    </string-array>
-    <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
-        <item>পড়া</item>
-        <item>লেখা</item>
-        <item>চালানো</item>
-    </string-array>
-    <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
-        <item>পড়া</item>
-        <item>লেখা</item>
-        <item>খোঁজা</item>
-    </string-array>
-    <string-array name="file_properties_permission_set_mode_special_mode_bits">
-        <item>UID সেট করুন</item>
-        <item>GID সেট করুন</item>
-        <item>স্টিকি বিট</item>
-    </string-array>
-    <string-array name="storage_edit_ftp_server_authentication_type_entries">
-        <item>পাসওয়ার্ড</item>
-        <item>বেনামী</item>
-    </string-array>
-    <string-array name="storage_edit_ftp_server_mode_entries">
-        <item>অ্যাক্টিভ</item>
-        <item>প্যাসিভ</item>
-    </string-array>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>পাসওয়ার্ড</item>
-        <item>পাবলিক কী</item>
-    </string-array>
-    <string-array name="storage_edit_smb_server_authentication_type_entries">
-        <item>পাসওয়ার্ড</item>
-        <item>অতিথি</item>
-        <item>বেনামী</item>
-    </string-array>
-    <string-array name="storage_edit_webdav_server_authentication_type_entries">
-        <item>পাসওয়ার্ড</item>
-        <item>অ্যাক্সেস টোকেন</item>
-        <item>কোনোটিই নয়</item>
-    </string-array>
-    <string-array name="settings_night_mode_entries">
-        <item>সিস্টেম অনুসরণ করুন</item>
-        <item>বন্ধ</item>
-        <item>চালু</item>
-        <item>সময় অনুযায়ী</item>
-        <item>ব্যাটারি সেভার অনুযায়ী</item>
-    </string-array>
-    <string-array name="settings_file_name_ellipsize_entries">
-        <item>শুরু সংক্ষিপ্ত করুন</item>
-        <item>মাঝখান সংক্ষিপ্ত করুন</item>
-        <item>শেষ সংক্ষিপ্ত করুন</item>
-        <item>স্ক্রলিং টেক্সট</item>
-    </string-array>
-    <string-array name="settings_root_strategy_entries">
-        <item>শুধুমাত্র সাধারণ অ্যাক্সেস</item>
-        <item>স্বয়ংক্রিয়</item>
-        <item>শুধুমাত্র Root অ্যাক্সেস</item>
-    </string-array>
-    <string-array name="settings_open_apk_default_action_entries">
-        <item>ইনস্টল করুন</item>
-        <item>বিষয়বস্তু দেখুন</item>
-        <item>জিজ্ঞাসা করুন</item>
-    </string-array>
-    <string-array name="settings_trash_retention_entries">
-        <item>৭ দিন পর</item>
-        <item>৩০ দিন পর</item>
-        <item>৯০ দিন পর</item>
-        <item>কখনোই নয়</item>
-    </string-array>
-    <string-array name="settings_terminal_app_entries">
-        <item>@string/terminal_app_ask</item>
-        <item>@string/terminal_app_termux</item>
-        <item>@string/terminal_app_term_here</item>
-    </string-array>
-    <string-array name="video_settings_background_entries">
-        <item>বন্ধ</item>
-        <item>শুধু সাউন্ড</item>
-    </string-array>
-    <string-array name="video_settings_frame_rate_entries">
-        <item>বন্ধ</item>
-        <item>শুধু নিরবচ্ছিন্ন হলে</item>
-        <item>সবসময় (স্ক্রীন কিছুক্ষণের জন্য কালো হতে পারে)</item>
-    </string-array>
-    <string-array name="video_settings_picture_entries">
-        <item>বন্ধ</item>
-        <item>ভারসাম্যপূর্ণ</item>
-        <item>সর্বোচ্চ</item>
-    </string-array>
-    <string-array name="video_settings_hdr_entries">
-        <item>স্বয়ংক্রিয়</item>
-        <item>বন্ধ (Android রূপান্তর করে)</item>
-    </string-array>
-    <string-array name="video_picture_deinterlace_names">
-        <item>স্বয়ংক্রিয়</item>
-        <item>চালু</item>
-        <item>বন্ধ</item>
-    </string-array>
-    <string-array name="video_settings_upscaler_entries">
-        <item>স্ট্যান্ডার্ড (Lanczos)</item>
-        <item>ডিটেইল প্লাস: ফিল্ম</item>
-        <item>ডিটেইল প্লাস: কার্টুন</item>
-        <item>স্বয়ংক্রিয়</item>
-    </string-array>
-    <string-array name="video_settings_upscaler_summaries">
-        <item>Lanczos 3 প্রতিটি ডিভাইসে দ্রুত ও স্পষ্টভাবে বড় করে।</item>
-        <item>একটি ছোট নেটওয়ার্ক ফিল্ম ও সিরিজের সূক্ষ্ম ডিটেইল ফিরিয়ে আনে। এতে ব্যাটারি বেশি খরচ হয়।</item>
-        <item>স্পষ্ট রেখা ও সমতল রঙের জন্য একটি নেটওয়ার্ক। এতে ব্যাটারি বেশি খরচ হয়।</item>
-        <item>প্রতিটি ভিডিওর জন্য নিজেই বেছে নেয়: ডিভাইস যথেষ্ট দ্রুত হলে ডিটেইল প্লাস, অ্যানিমের জন্য কার্টুন, অন্যথায় Lanczos।</item>
-    </string-array>
-    <string-array name="video_settings_end_entries">
-        <item>শেষে থামান</item>
-        <item>এই ভিডিওটি রিপিট করুন</item>
-        <item>পরেরটি স্বয়ংক্রিয়ভাবে চালান</item>
-    </string-array>
-    <string-array name="video_settings_resume_entries">
-        <item>জিজ্ঞাসা করুন</item>
-        <item>সবসময় স্বয়ংক্রিয়ভাবে</item>
-        <item>কখনও না</item>
-    </string-array>
-    <string-array name="video_settings_speed_entries">
-        <item>0.5×</item>
-        <item>0.75×</item>
-        <item>1× (স্বাভাবিক)</item>
-        <item>1.25×</item>
-        <item>1.5×</item>
-        <item>2×</item>
-    </string-array>
-    <string-array name="video_settings_jump_entries">
-        <item>5 s</item>
-        <item>10 s</item>
-        <item>15 s</item>
-        <item>30 s</item>
-    </string-array>
-    <string-array name="video_settings_resize_entries">
-        <item>মানানসই</item>
-        <item>পূর্ণ</item>
-        <item>প্রসারিত</item>
-    </string-array>
-    <string-array name="video_settings_orientation_entries">
-        <item>ভিডিও অনুযায়ী</item>
-        <item>সিস্টেম অনুযায়ী</item>
-        <item>সবসময় ল্যান্ডস্কেপ</item>
-    </string-array>
-    <string-array name="video_settings_hold_speed_entries">
-        <item>1.5×</item>
-        <item>2×</item>
-        <item>3×</item>
-    </string-array>
-    <string-array name="video_settings_audio_language_entries">
-        <item>ডিভাইসের ভাষা</item>
-        <item>মূল</item>
-        <item>জার্মান</item>
-        <item>ইংরেজি</item>
-    </string-array>
-    <string-array name="video_settings_sort_entries">
-        <item>সবচেয়ে নতুন</item>
-        <item>নাম</item>
-        <item>আকার</item>
-        <item>দৈর্ঘ্য</item>
-    </string-array>
-    <string-array name="video_settings_view_entries">
-        <item>গ্রিড</item>
-        <item>তালিকা</item>
-    </string-array>
-    <string-array name="video_subtitles_charset_names">
-        <item>UTF-8</item>
-        <item>পশ্চিম ইউরোপীয় (Windows-1252)</item>
-        <item>পশ্চিম ইউরোপীয় (ISO-8859-15)</item>
-        <item>মধ্য ইউরোপীয় (Windows-1250)</item>
-        <item>সিরিলিক (Windows-1251)</item>
-        <item>গ্রিক (Windows-1253)</item>
-        <item>তুর্কি (Windows-1254)</item>
-    </string-array>
     <string-array name="video_subtitles_font_names">
         <item>স্ট্যান্ডার্ড</item>
         <item>মাঝারি</item>
         <item>সংকুচিত</item>
         <item>সেরিফ</item>
     </string-array>
+    <string name="video_subtitles_position">উচ্চতা</string>
+    <string name="video_subtitles_position_summary">ছবির নিচের প্রান্ত থেকে দূরত্ব</string>
+    <string name="video_subtitles_position_lower">নিচে</string>
+    <string name="video_subtitles_position_higher">উপরে</string>
+    <string name="video_subtitles_background">প্রান্ত</string>
     <string-array name="video_subtitles_background_names">
         <item>আউটলাইন</item>
         <item>ছায়া</item>
         <item>বক্স</item>
     </string-array>
+    <string name="video_subtitles_color">রঙ</string>
     <string-array name="video_subtitles_color_names">
         <item>সাদা</item>
         <item>হলুদ</item>
         <item>সায়ান</item>
         <item>সবুজ</item>
     </string-array>
+    <string name="video_subtitles_bitmap_note">এই ট্র্যাকটি ছবির সমন্বয়ে তৈরি, তাই আকার ও রঙ বদলালে এটি পরিবর্তিত হয় না।</string>
+    <string name="video_subtitles_not_subtitle">এই ফাইলটি কোনো সাবটাইটেল ফাইল নয় (SRT, VTT, ASS, SSA বা TTML)।</string>
+    <string name="video_subtitles_read_error">সাবটাইটেল পড়া যায়নি।</string>
+    <string name="video_subtitles_too_large">সাবটাইটেল ফাইলটি অনেক বড়।</string>
+    <string name="video_settings_cat_subtitles">সাবটাইটেল</string>
+    <string name="video_settings_subtitle_language">পছন্দের সাবটাইটেল ভাষা</string>
     <string-array name="video_settings_subtitle_language_entries">
         <item>ডিভাইসের ভাষা</item>
         <item>জার্মান</item>
         <item>ইংরেজি</item>
     </string-array>
+    <string name="video_settings_subtitles_auto">স্বয়ংক্রিয় সাবটাইটেল</string>
+    <string name="video_settings_subtitles_auto_summary">অডিও অন্য ভাষায় হলে আপনার ভাষার সাবটাইটেল স্বয়ংক্রিয়ভাবে চালু হয়: প্রথমে ভিডিওর পাশের ফাইল, তারপর ভিডিওর ভেতরের ট্র্যাক।</string>
+    <string name="video_settings_subtitle_reading">পড়ার সহায়তা</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>বন্ধ</item>
         <item>স্বাভাবিক (প্রতি সেকেন্ডে ১৭টি অক্ষর)</item>
         <item>ধীর (প্রতি সেকেন্ডে ১৩টি অক্ষর)</item>
         <item>দ্রুত (প্রতি সেকেন্ডে ২০টি অক্ষর)</item>
     </string-array>
+    <string name="video_settings_subtitle_slow_down">দ্রুত লেখার সময় ক্ষণিকের জন্য ধীর করুন</string>
+    <string name="video_settings_subtitle_slow_down_summary">কোনো সাবটাইটেল লাইন পড়ার সহায়তার সীমার চেয়ে দ্রুত হলে ভিডিওটি 0.9× গতিতে চলে। কণ্ঠের স্বর একই থাকে।</string>
+    <string name="video_settings_subtitle_sounds">শব্দের বিবরণ দেখান</string>
+    <string name="video_settings_subtitle_sounds_summary">সাবটাইটেল ফাইলে থাকা [সঙ্গীত] বা (দরজা বন্ধ হওয়ার শব্দ)-এর মতো নির্দেশনা</string>
+    <string name="video_settings_subtitle_speaker_colors">বক্তার নাম রঙিন করুন</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">প্রতিটি বক্তার নাম, যেমন ANNA:, নিজস্ব রঙ পায়: হলুদ, সায়ান, সবুজ</string>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Ordo's texts in this language, machine-translated with a fixed glossary and checked by script (placeholders,
-     tags, escaping). English is the source; a missing entry falls back to it. -->
+     tags, escaping), see utils/translations. English is the source. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="about_by_developer">oleh %1$s</string>
     <string name="about_developer_role">Pengembang · GitHub</string>
@@ -10,6 +10,17 @@
     <string name="ai_subtitle">Ketik atau diktekan perintah. Ordo menampilkan semuanya kepada Anda sebelum ada perubahan.</string>
     <string name="ai_hint">mis. MP3 dari Download ke Musik</string>
     <string name="ai_send">Kirim</string>
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_thinking">
+        <item>Membaca perintah Anda…</item>
+        <item>Merencanakan langkah-langkah…</item>
+        <item>Hampir selesai…</item>
+    </string-array>
     <string name="ai_finding_files">Mencari berkas…</string>
     <string name="ai_action_move">Pindahkan</string>
     <string name="ai_action_copy">Salin</string>
@@ -141,7 +152,11 @@
     <string name="ai_net_dropped">Saya tidak menemukan apa pun dengan %1$s secara bersamaan, jadi saya hanya mencari %2$s.</string>
     <string name="ai_net_dropped_all">Saya tidak menemukan apa pun untuk %1$s, jadi saya menampilkan semua hasil lain yang cocok.</string>
     <string name="ai_net_count_warning">Anda menyebut %1$d, tetapi saya menemukan %2$d. Harap periksa daftarnya dengan saksama.</string>
-    <string name="ai_net_and">\" dan \"</string>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="ai_net_and">" dan "</string>
     <string name="analysis_usage_title">Penyimpanan</string>
     <string name="analysis_usage_subtitle">%1$s dari %2$s</string>
     <string name="analysis_usage_center_label">terpakai</string>
@@ -169,9 +184,9 @@
     <string name="analysis_view">Lihat</string>
     <string name="analysis_suggestions_title">Saran</string>
     <string name="analysis_suggestion_old_downloads">Unduhan lebih lama dari 6 bulan</string>
-    <string name="analysis_suggestion_old_downloads_command">Hapus berkas lebih lama dari 6 bulan di Download</string>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
     <string name="analysis_suggestion_download_apks">Berkas APK di “Download”</string>
-    <string name="analysis_suggestion_download_apks_command">Hapus berkas APK di Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
     <string name="analysis_preview">Pratinjau</string>
     <string name="analysis_treemap_title">Penggunaan penyimpanan Anda</string>
     <string name="analysis_treemap_subtitle">Folder terbesar – ketuk untuk membukanya</string>
@@ -396,6 +411,50 @@
     <string name="legal_title">Informasi hukum &amp; privasi</string>
     <string name="legal_imprint_title">Informasi hukum</string>
     <string name="legal_privacy_title">Kebijakan privasi</string>
+    <string-array name="legal_imprint_titles">
+        <item>Penyedia (§ 5 DDG, Jerman)</item>
+        <item>Kontak</item>
+        <item>Penanggung jawab konten</item>
+        <item>Sumber terbuka dan tanggung jawab</item>
+        <item>Penyelesaian sengketa</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nJerman</item>
+        <item>Email: belkis.aslani@gmail.com\nTelepon: +49 176 81462526</item>
+        <item>Belkis Aslani, alamat seperti di atas.</item>
+        <item>Ordo gratis dan bersumber terbuka. Aplikasi ini dilisensikan di bawah GNU General Public License, versi 3 atau lebih baru. Aplikasi ini disediakan tanpa jaminan, sejauh diizinkan oleh hukum.\n\nKode sumber: https://github.com/BEKO2210/ordo\n\nOrdo didasarkan pada “Material Files” oleh Hai Zhang.</item>
+        <item>Saya tidak ikut serta dalam proses penyelesaian sengketa di hadapan badan arbitrase konsumen dan tidak berkewajiban untuk melakukannya.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Singkatnya</item>
+        <item>Pengendali data</item>
+        <item>Izin</item>
+        <item>Data di perangkat Anda</item>
+        <item>Brankas</item>
+        <item>Cadangan</item>
+        <item>Server Anda sendiri</item>
+        <item>Perintah AI</item>
+        <item>Google Play</item>
+        <item>Situs web</item>
+        <item>Kontak melalui email</item>
+        <item>Hak Anda</item>
+        <item>Terakhir diperbarui</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo tidak memiliki iklan, pelacakan, maupun analitik, dan tidak mengirimkan berkas Anda kepada saya. Berkas Anda tetap berada di perangkat Anda, kecuali jika Anda memutarnya di TV, mengirimkannya ke server yang Anda siapkan, atau membiarkan server FTP bawaan tetap aktif. Ordo tidak membuka koneksi jaringan dengan sendirinya. Ordo hanya terhubung saat Anda memintanya: ke server yang Anda siapkan; melalui server FTP bawaan selama Anda mengaktifkannya, agar perangkat lain di jaringan Anda dapat mengambil berkas; saat Anda mencari komputer di Wi-Fi Anda, dengan menanyakan setiap alamat di jaringan rumah Anda apakah terdapat folder bersama di sana; saat Anda membuka Putar di TV, dengan mencari TV di Wi-Fi Anda, dan hanya setelah Anda memilihnya, dengan mengirimkan lagu atau video yang diputar, sampul atau subtitelnya, serta judulnya ke TV tersebut (untuk lagu, juga artis, album, dan nomor trek jika berkas memilikinya; jika berkas tidak memiliki judul, judulnya adalah nama berkas; tidak ada berkas lain). Transfer berkas tidak dienkripsi dan tetap berada di jaringan rumah Anda. Satu kali, jika Anda menyiapkan perintah AI, Ordo mengunduh model bahasa, dan satu kali, jika Anda mengetuk Muat di bawah Isolasi dialog plus di pemutar video, model suara kecil akan diunduh. Pengunduhan model suara tersebut juga mengirimkan detail koneksi yang ditambahkan Android, termasuk versi Android dan model ponsel, serta server melihat alamat IP Anda. Jika Anda mengetuk untuk menilai aplikasi, membagikannya, atau mengirim masukan, Ordo membuka toko aplikasi, lembar bagikan, atau halaman GitHub. Masukan sudah berisi versi aplikasi, produsen dan model ponsel, serta versi Android, tanpa nama berkas. Jika Anda mengetuk “Tampilkan alamat” pada foto atau video yang berisi lokasi, Ordo menanyakan layanan alamat perangkat Anda.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nJerman\nEmail: belkis.aslani@gmail.com</item>
+        <item>Ordo hanya meminta izin yang dibutuhkan pengelola berkas:\n\n• Akses ke semua berkas: menampilkan, menyalin, memindahkan, mengganti nama, dan menghapus berkas.\n• Melihat aplikasi terinstal: menampilkan ringkasan aplikasi dan membuka berkas dengan aplikasi yang sesuai.\n• Menginstal dan menghapus aplikasi: hanya saat Anda memulainya di Ordo.\n• Status internet dan Wi-Fi: untuk server yang Anda siapkan, server FTP bawaan, pencarian komputer di Wi-Fi Anda, Putar di TV, pengunduhan model AI satu kali, dan model suara opsional di pemutar video.\n• Notifikasi dan layanan latar belakang: tugas panjang tetap berjalan dan menampilkan progresnya. Layanan serupa menjaga musik tetap diputar, suara video tetap terdengar saat Anda meninggalkan video, dan server FTP tetap berjalan.\n• Setelan audio: agar musik dapat dikirim tanpa perubahan ke perangkat audio USB.\n• Sidik jari atau kunci layar: Android yang melakukan pemeriksaan. Ordo hanya mengetahui apakah pemeriksaan berhasil.\n• Pintasan: hanya saat Anda menambahkannya ke layar beranda.</item>
+        <item>Ordo hanya menyimpan data di perangkat Anda: setelan, penanda, dan detail masuk server yang Anda siapkan. Berkas yang dihapus disimpan di folder “.OrdoTrash” pada penyimpanan yang sama, biasanya selama 30 hari.\n\nOrdo tidak mengirimkan data ini kepada saya atau pihak lain. Ordo dikecualikan dari cadangan Android: setelan, detail masuk, dan brankas tidak pernah dikirim ke akun Google Anda atau ke ponsel baru saat transfer.\n\nSaat Anda mencopot Ordo, Android menghapus data aplikasi di perangkat.\n\nPada properti foto atau video yang berisi lokasi, Ordo awalnya hanya menampilkan koordinat. Ordo hanya mencari alamat saat Anda mengetuk “Tampilkan alamat”. Ordo kemudian menanyakan layanan alamat perangkat Anda, yang biasanya mengirimkan koordinat ke Google. Ordo sendiri tidak menyimpan atau mengirimkannya.</item>
+        <item>Ordo mengenkripsi berkas di brankas dengan AES-256 dan menyimpannya di penyimpanan aplikasi yang terlindungi. Kuncinya tetap berada di keystore perangkat Anda dan tidak pernah meninggalkannya.\n\nPenting: Jika Anda mencopot Ordo atau menghapus data aplikasinya, berkas di brankas akan hilang. Keluarkan atau buat cadangannya terlebih dahulu.</item>
+        <item>Cadangan adalah berkas ZIP di lokasi yang Anda pilih, misalnya di drive USB. Jika Anda mau, Ordo mengenkripsinya dengan kata sandi Anda (AES-256). Ordo tidak menyimpan kata sandi tersebut.\n\nJika Anda memilih penyimpanan cloud seperti Google Drive, aplikasi penyedia tersebut yang mentransfer berkasnya. Kebijakan privasi penyedia tersebut berlaku.</item>
+        <item>Saat Anda menyiapkan server (FTP, SFTP, SMB, atau WebDAV), Ordo terhubung langsung ke server tersebut. Operator server melihat alamat IP Anda dan berkas yang Anda transfer. FTP, server WebDAV yang Anda masukkan sebagai alamat web biasa, dan SMB dapat berjalan tanpa enkripsi. Tidak ada pihak lain yang terlibat.\n\nServer FTP bawaan hanya berjalan selama Anda mengaktifkannya. Selama aktif, perangkat lain di jaringan Anda dapat mengambil berkas, dan transfer tersebut tidak dienkripsi.\n\nJika Anda mencari komputer di Wi-Fi Anda, Ordo menanyakan setiap alamat di jaringan rumah Anda apakah terdapat folder bersama di sana. Pencarian tersebut tidak mengirim berkas. Tidak ada data dari proses ini yang dikirim kepada saya.\n\nSaat Anda membuka Putar di TV, Ordo mencari TV di Wi-Fi Anda dan belum terhubung ke mana pun. Setelah Anda memilihnya, TV tersebut menerima lagu atau video yang sedang diputar, sampul atau subtitelnya, serta judulnya. Untuk lagu, TV juga menerima artis, album, dan nomor trek jika berkas memilikinya. Jika berkas tidak memiliki judul, judulnya adalah nama berkas. Tidak ada berkas lain, hanya ke TV tersebut, dan hanya selama pemutaran berlangsung. Saat Anda mengubah volume, TV juga menerimanya. Transfer berkas tetap berada di jaringan rumah Anda dan tidak dienkripsi. Tidak ada data dari proses ini yang dikirim kepada saya.</item>
+        <item>Perintah AI nonaktif sampai Anda menyiapkannya. Ordo kemudian meminta layanan unduhan Android untuk mengunduh model bahasa Qwen3.5-4B (sekitar 2,6 GB) satu kali dari Hugging Face (Hugging Face, Inc., AS). Hugging Face melihat alamat IP Anda untuk mengirimkan berkas tersebut (Pasal 6(1)(f) GDPR): https://huggingface.co/privacy\n\nOrdo sendiri hanya mencantumkan berkas tetap tersebut, judul unduhan “Ordo KI”, apakah data seluler diizinkan, serta folder di perangkat Anda. Ordo tidak menambahkan nama berkas, perintah, atau akun Anda. Layanan unduhan Android menambahkan detail koneksinya sendiri; Ordo tidak mengaturnya. Setelah itu, AI hanya berjalan di perangkat Anda. Perintah dan nama berkas Anda tidak pernah meninggalkannya. Anda dapat menghapus model tersebut di panel AI kapan saja.\n\nAlat AI di editor gambar bekerja dengan cara yang sama dan juga nonaktif sampai Anda menggunakannya: setiap modelnya diunduh satu kali dari repositori model milik Ordo di Hugging Face, saat Anda pertama kali menggunakan bagian alat tersebut dan mengonfirmasinya. Gambar Anda tidak pernah diunggah; model hanya berjalan di perangkat Anda. Anda dapat menghapusnya di alat AI kapan saja.\n\nIsolasi dialog plus di pemutar video nonaktif sampai Anda mengetuk Muat dan mengonfirmasinya. Ordo kemudian mengunduh model suara kecil (sekitar 8 MB) satu kali dari GitHub (GitHub, Inc., AS). GitHub melihat alamat IP Anda untuk mengirimkan berkas tersebut (Pasal 6(1)(f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo meminta berkas tetap tersebut. Ordo tidak menambahkan nama berkas, perintah, atau akun Anda. Android menambahkan detail koneksi standarnya, termasuk versi Android dan model ponsel. GitHub dapat meneruskan permintaan tersebut, dan Ordo mengikutinya. Server mana yang menjawab tidak diukur. Setelah itu, model hanya berjalan di perangkat Anda.</item>
+        <item>Saat Anda mengunduh Ordo dari Google Play, Google memproses data sesuai aturannya sendiri: https://policies.google.com/privacy\n\nGoogle hanya memberikan data ringkasan kepada saya, seperti jumlah instalasi dan laporan kerusakan jika Anda mengizinkannya di Android. Saya tidak dapat mengidentifikasi siapa pun dari data tersebut.</item>
+        <item>Situs web Ordo dihosting di GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, AS). Saat Anda membukanya, GitHub memproses data teknis seperti alamat IP Anda untuk menyajikan dan melindungi situs. Dasar hukumnya adalah Pasal 6(1)(f) GDPR. GitHub juga memproses data di AS dan mengandalkan EU-US Data Privacy Framework serta klausul kontrak standar.\n\nSitus ini tidak menyetel cookie dan tidak memuat apa pun dari penyedia lain.\n\nSelengkapnya: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Saat Anda mengirim email kepada saya, saya memproses alamat dan pesan Anda untuk membalasnya (Pasal 6(1)(f) GDPR). Saya menghapusnya setelah permintaan Anda selesai. Penyedia email saya adalah Proton AG di Swiss.\n\nJika Ordo tertutup secara tidak terduga, Ordo akan bertanya satu kali pada saat berikutnya dibuka apakah akan mengirim laporan kerusakan. Hanya jika Anda mengetuk Kirim, aplikasi email Anda akan terbuka dengan laporan tersebut: versi aplikasi, model ponsel, versi Android, waktu, dan detail kesalahan teknis, tanpa berkas apa pun. Anda dapat membaca laporannya terlebih dahulu dan menonaktifkan pertanyaan ini di setelan.</item>
+        <item>Anda memiliki hak akses (Pasal 15 GDPR), perbaikan (Pasal 16), penghapusan (Pasal 17), pembatasan pemrosesan (Pasal 18), portabilitas data (Pasal 20), dan keberatan (Pasal 21). Kirim email kepada saya untuk menggunakan hak tersebut.\n\nAnda juga dapat mengajukan keluhan kepada otoritas pengawas (Pasal 77 GDPR). Otoritas yang berwenang bagi saya adalah Komisioner Negara Bagian untuk Perlindungan Data dan Kebebasan Informasi Baden-Württemberg: https://www.baden-wuerttemberg.datenschutz.de\n\nKarena Ordo tidak mengirimkan data kepada saya, saya tidak menyimpan data apa pun tentang Anda dari aplikasi ini.</item>
+        <item>6 Desember 2026. Saya memperbarui teks ini saat aplikasi berubah. Versi bahasa Jerman adalah versi yang mengikat.</item>
+    </string-array>
     <string name="onboarding_skip">Lewati</string>
     <string name="onboarding_next">Berikutnya</string>
     <string name="onboarding_start">Ayo mulai</string>
@@ -435,6 +494,14 @@
     <string name="settings_wallpaper_colors_title">Warna wallpaper</string>
     <string name="settings_wallpaper_colors_summary">Gunakan warna wallpaper Anda, bukan warna Ordo</string>
     <string name="settings_accent_title">Warna aksen</string>
+    <string-array name="settings_accent_entries">
+        <item>Aurora</item>
+        <item>Biru</item>
+        <item>Mint</item>
+        <item>Ungu</item>
+        <item>Amber</item>
+        <item>Oranye</item>
+    </string-array>
     <string name="settings_accent_custom_title">Warna kustom</string>
     <string name="settings_accent_custom_summary">Pilih warna apa saja sebagai aksen</string>
     <string name="settings_accent_custom_note">Ordo menyesuaikan kecerahan agar teks tetap mudah dibaca.</string>
@@ -444,14 +511,46 @@
     <string name="settings_accent_custom_apply">Gunakan warna</string>
     <string name="settings_accent_custom_swatch">%1$s, pasangan %2$d dari %3$d</string>
     <string name="settings_accent_custom_source">Pasangan warna dari Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Merah</item>
+        <item>Oranye</item>
+        <item>Kuning</item>
+        <item>Hijau limau</item>
+        <item>Hijau</item>
+        <item>Toska</item>
+        <item>Sian</item>
+        <item>Biru</item>
+        <item>Nila</item>
+        <item>Ungu</item>
+        <item>Magenta</item>
+        <item>Merah muda</item>
+    </string-array>
     <string name="settings_design_title">Desain</string>
+    <string-array name="settings_design_entries">
+        <item>Baru: penuh warna dan jelas</item>
+        <item>Klasik: tenang dan sederhana</item>
+    </string-array>
     <string name="settings_home_header_position_title">Bilah pencarian beranda</string>
     <string name="settings_home_customize_summary">Urutkan, tampilkan, atau sembunyikan bagian</string>
     <string name="settings_home_tiles_title">Ubin di layar beranda</string>
     <string name="settings_home_tiles_summary">%1$d dari %2$d ditampilkan</string>
     <string name="settings_home_tiles_keep_one">Minimal satu ubin tetap di layar beranda</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Atas</item>
+        <item>Bawah – mudah dijangkau ibu jari</item>
+    </string-array>
     <string name="settings_motion_title">Animasi</string>
+    <string-array name="settings_motion_entries">
+        <item>Penuh – semua efek</item>
+        <item>Halus – hanya transisi</item>
+        <item>Nonaktif</item>
+    </string-array>
     <string name="settings_ai_speed_title">Kecepatan</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbo – tercepat, tetap siap lebih lama</item>
+        <item>Seimbang</item>
+        <item>Ringan – lebih lambat, ponsel tetap lebih dingin</item>
+    </string-array>
     <string name="settings_ai_model_title">Model bahasa di perangkat</string>
     <string name="settings_ai_model_ready">Siap · %1$s di perangkat ini</string>
     <string name="settings_ai_model_missing">Belum disiapkan. Ketuk untuk menyiapkan</string>
@@ -590,6 +689,11 @@
     <string name="settings_music_icon_colors_title">Warna ikon Ordo Musik</string>
     <string name="settings_music_icon_colors_summary">Warna ikonnya sendiri di layar beranda</string>
     <string name="settings_music_effects_title">Efek visual</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Maksimal (sedikit lebih boros baterai)</item>
+        <item>Seimbang</item>
+        <item>Hemat (menghemat baterai)</item>
+    </string-array>
     <string name="settings_rate_title">Beri rating Ordo</string>
     <string name="settings_rate_summary">Di Google Play – membantu orang lain menemukan Ordo</string>
     <string name="settings_share_title">Bagikan Ordo</string>
@@ -606,6 +710,11 @@
     <string name="launcher_navigation_summary">Aplikasi bawaan yang ditampilkan di menu samping</string>
     <string name="launcher_navigation_none">Tidak ada</string>
     <string name="navigation_images_subtitle">Galeri dan editor</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+    </string-array>
     <string name="settings_offer_crash_reports_title">Tawarkan laporan crash</string>
     <string name="settings_offer_crash_reports_summary">Setelah Ordo tertutup secara tidak terduga, tanyakan sekali apakah Anda ingin mengirim laporan lewat email. Tidak ada yang dikirim tanpa ketukan Anda.</string>
     <string name="crash_report_title">Ordo tertutup secara tidak terduga</string>
@@ -617,6 +726,13 @@
     <string name="crash_report_subject">Laporan crash Ordo</string>
     <string name="settings_open_in_other_apps_title">Buka dengan aplikasi lain</string>
     <string name="settings_open_in_other_apps_hint">Mengetuk jenis yang dicentang akan membuka aplikasi yang Anda pilih di Android. Jenis lainnya dibuka langsung oleh Ordo. “Buka dengan” di menu berkas selalu menawarkan keduanya.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Gambar</item>
+        <item>Musik</item>
+        <item>Video</item>
+        <item>PDF</item>
+        <item>Berkas teks</item>
+    </string-array>
     <string name="settings_open_in_other_apps_none">Ordo membuka semuanya sendiri</string>
     <string name="settings_open_in_other_apps_some">Aplikasi lain membuka: %1$s</string>
     <string name="too_many_files">Terlalu banyak berkas sekaligus. Pilih lebih sedikit.</string>
@@ -839,6 +955,12 @@
     <string name="settings_trash_offer_permanent_title">Tawarkan “Hapus permanen”</string>
     <string name="settings_trash_offer_permanent_summary">Tampilkan tombol untuk menghapus tanpa Sampah</string>
     <string name="settings_trash_retention_title">Kosongkan Sampah otomatis</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Setelah 7 hari</item>
+        <item>Setelah 30 hari</item>
+        <item>Setelah 90 hari</item>
+        <item>Tidak pernah</item>
+    </string-array>
     <string name="navigation_analysis">Analisis penyimpanan</string>
     <string name="analysis_title">Analisis penyimpanan</string>
     <string name="analysis_tab_folders">Folder</string>
@@ -1081,6 +1203,11 @@
     <string name="terminal_app_ask">Tanyakan setiap kali</string>
     <string name="terminal_app_termux">Termux</string>
     <string name="terminal_app_term_here">TermHere</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
     <string name="terminal_chooser_always_use">Selalu gunakan aplikasi ini</string>
     <string name="terminal_chooser_open">Buka</string>
     <string name="termux_permission_title">Izinkan perintah Termux</string>
@@ -1114,6 +1241,10 @@
     <string name="file_job_reason_connection">Koneksi terputus. Periksa Wi-Fi dan server, lalu coba lagi.</string>
     <string name="trash_undo_action">Urungkan</string>
     <string name="video_settings_background">Tetap putar di latar belakang</string>
+    <string-array name="video_settings_background_entries">
+        <item>Nonaktif</item>
+        <item>Hanya suara</item>
+    </string-array>
     <string name="video_settings_pip">Picture-in-picture</string>
     <string name="video_settings_pip_summary">Beralih ke layar beranda saat video diputar membuat video tetap berjalan di jendela kecil</string>
     <string name="video_settings_back_pip">Tetap putar di jendela kecil saat Kembali</string>
@@ -1181,8 +1312,22 @@
     <string name="video_cast_continues_here">%1$s Video tetap diputar di sini.</string>
     <string name="video_settings_cat_picture">Gambar</string>
     <string name="video_settings_frame_rate">Sesuaikan kecepatan frame</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Nonaktif</item>
+        <item>Hanya jika mulus</item>
+        <item>Selalu (layar mungkin gelap sejenak)</item>
+    </string-array>
     <string name="video_settings_picture">Peningkatan gambar</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Nonaktif</item>
+        <item>Seimbang</item>
+        <item>Maksimal</item>
+    </string-array>
     <string name="video_settings_hdr">Tampilan HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Otomatis</item>
+        <item>Nonaktif (dikonversi Android)</item>
+    </string-array>
     <string name="video_signal_hdr_ordo_format">%1$s → SDR oleh Ordo untuk layar ini: puncak terukur %2$s nits, target %3$s nits</string>
     <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR oleh Ordo untuk layar ini: mengukur puncak, target %2$s nits</string>
     <string name="video_signal_stages_hdr">Hanya HDR ke SDR (kurva BT.2408 Lampiran 5, puncak diukur per adegan)</string>
@@ -1282,11 +1427,28 @@
     <string name="video_picture_adjust_unavailable">Tidak tersedia untuk video HDR atau yang dilindungi.</string>
     <string name="video_picture_adjust_not_remembered">Perubahan berlaku sekarang, tetapi tidak disimpan untuk video ini.</string>
     <string name="video_picture_deinterlace">Hapus interlacing</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Otomatis</item>
+        <item>Aktif</item>
+        <item>Nonaktif</item>
+    </string-array>
     <string name="video_picture_deinterlace_detected_interlaced">Video ini bersifat interlaced: mode otomatis akan menghapusnya.</string>
     <string name="video_picture_deinterlace_detected_progressive">Video ini memiliki frame penuh: mode otomatis akan membiarkannya.</string>
     <string name="video_picture_deinterlace_detected_unknown">Berkas ini tidak mencantumkan apakah bersifat interlaced. Aktifkan jika Anda melihat garis seperti sisir saat ada gerakan.</string>
     <string name="video_settings_upscaler">Peningkatan skala</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Standar (Lanczos)</item>
+        <item>Detail plus: film</item>
+        <item>Detail plus: kartun</item>
+        <item>Otomatis</item>
+    </string-array>
     <string name="video_settings_upscaler_info">Detail plus hanya berjalan di perangkat, mulai dari pembesaran 1,5×. Jika terlalu lambat, Lanczos akan mengambil alih.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 memperbesar gambar dengan tajam dan cepat, di setiap perangkat.</item>
+        <item>Jaringan kecil mengembalikan detail halus pada film dan serial. Menggunakan lebih banyak baterai.</item>
+        <item>Jaringan untuk garis yang bersih dan warna datar. Menggunakan lebih banyak baterai.</item>
+        <item>Memilih otomatis untuk setiap video: Detail plus jika perangkat cukup cepat, kartun untuk anime, selain itu Lanczos.</item>
+    </string-array>
     <string name="video_detail_plus_slow_notice">Detail plus dijeda: perangkat ini tidak sanggup mengimbangi video ini. Sebagai gantinya, Lanczos yang meningkatkan skala.</string>
     <string name="video_signal_upscaler">Peningkatan skala</string>
     <string name="video_signal_upscaler_detail_format">Detail plus %1$s, lalu Lanczos 3</string>
@@ -1422,6 +1584,61 @@
     <string name="video_settings_clear_history_done">“Lanjutkan menonton” kosong.</string>
     <string name="video_settings_no_history">Jangan ingat posisi</string>
     <string name="video_settings_no_history_summary">Video selalu dimulai dari awal</string>
+    <string-array name="video_settings_end_entries">
+        <item>Berhenti di akhir</item>
+        <item>Ulangi video ini</item>
+        <item>Putar berikutnya otomatis</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Tanyakan</item>
+        <item>Selalu otomatis</item>
+        <item>Tidak pernah</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (normal)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Sesuaikan</item>
+        <item>Isi</item>
+        <item>Rentangkan</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Ikuti video</item>
+        <item>Seperti sistem</item>
+        <item>Selalu lanskap</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Bahasa perangkat</item>
+        <item>Asli</item>
+        <item>Jerman</item>
+        <item>Inggris</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Terbaru</item>
+        <item>Nama</item>
+        <item>Ukuran</item>
+        <item>Durasi</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Kisi</item>
+        <item>Daftar</item>
+    </string-array>
     <string name="video_player_seek_back_n">Mundur %1$d detik</string>
     <string name="video_player_seek_ahead_n">Maju %1$d detik</string>
     <string name="video_info_title">Info video</string>
@@ -1536,6 +1753,15 @@
     <string name="video_subtitles_delay_text_only">Penggeseran hanya berfungsi untuk subtitel teks.</string>
     <string name="video_subtitles_charset">Pengodean karakter</string>
     <string name="video_subtitles_charset_auto_format">Otomatis (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Eropa Barat (Windows-1252)</item>
+        <item>Eropa Barat (ISO-8859-15)</item>
+        <item>Eropa Tengah (Windows-1250)</item>
+        <item>Sirilik (Windows-1251)</item>
+        <item>Yunani (Windows-1253)</item>
+        <item>Turki (Windows-1254)</item>
+    </string-array>
     <string name="video_subtitles_size">Ukuran</string>
     <string name="video_subtitles_size_smaller">Lebih kecil</string>
     <string name="video_subtitles_size_larger">Lebih besar</string>
@@ -1548,279 +1774,53 @@
     <string name="video_subtitles_preview_text">Salam dari Cologne –\nbeginilah tampilan subtitel.</string>
     <string name="video_subtitles_preview_description">Pratinjau subtitel pada gambar terang dan gelap</string>
     <string name="video_subtitles_font">Font</string>
-    <string name="video_subtitles_position">Ketinggian</string>
-    <string name="video_subtitles_position_summary">Jarak dari tepi bawah gambar</string>
-    <string name="video_subtitles_position_lower">Lebih rendah</string>
-    <string name="video_subtitles_position_higher">Lebih tinggi</string>
-    <string name="video_subtitles_background">Tepi</string>
-    <string name="video_subtitles_color">Warna</string>
-    <string name="video_subtitles_bitmap_note">Trek ini terdiri dari gambar, sehingga ukuran dan warna tidak dapat mengubahnya.</string>
-    <string name="video_subtitles_not_subtitle">Berkas ini bukan berkas subtitel (SRT, VTT, ASS, SSA, atau TTML).</string>
-    <string name="video_subtitles_read_error">Tidak dapat membaca subtitel.</string>
-    <string name="video_subtitles_too_large">Berkas subtitel terlalu besar.</string>
-    <string name="video_settings_cat_subtitles">Subtitel</string>
-    <string name="video_settings_subtitle_language">Bahasa subtitel pilihan</string>
-    <string name="video_settings_subtitles_auto">Subtitel otomatis</string>
-    <string name="video_settings_subtitles_auto_summary">Saat suara dalam bahasa lain, subtitel dalam bahasa Anda aktif otomatis: berkas di samping video terlebih dahulu, lalu trek di dalam video.</string>
-    <string name="video_settings_subtitle_reading">Bantuan membaca</string>
-    <string name="video_settings_subtitle_slow_down">Perlambat sejenak untuk teks cepat</string>
-    <string name="video_settings_subtitle_slow_down_summary">Selama baris subtitel lebih cepat dari batas bantuan membaca, video diputar pada 0,9×. Nada suara tetap sama.</string>
-    <string name="video_settings_subtitle_sounds">Tampilkan deskripsi suara</string>
-    <string name="video_settings_subtitle_sounds_summary">Catatan seperti [MUSIK] atau (PINTU DIBANTING) dalam berkas subtitel</string>
-    <string name="video_settings_subtitle_speaker_colors">Warnai nama pembicara</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">Setiap nama pembicara, seperti ANNA:, mendapat warnanya sendiri: kuning, sian, hijau</string>
-    <string-array name="ai_examples">
-        <item>Pindahkan semua MP3 dari Download ke Musik</item>
-        <item>Hapus video lebih lama dari 30 hari di Download</item>
-        <item>Rapikan Download berdasarkan jenis</item>
-        <item>Salin PDF dari Download ke Dokumen</item>
-    </string-array>
-    <string-array name="ai_thinking">
-        <item>Membaca perintah Anda…</item>
-        <item>Merencanakan langkah-langkah…</item>
-        <item>Hampir selesai…</item>
-    </string-array>
-    <string-array name="ai_examples_preview">
-        <item>Tampilkan PDF minggu lalu</item>
-        <item>Di mana tagihan ponsel saya?</item>
-    </string-array>
-    <string-array name="legal_imprint_titles">
-        <item>Penyedia (§ 5 DDG, Jerman)</item>
-        <item>Kontak</item>
-        <item>Penanggung jawab konten</item>
-        <item>Sumber terbuka dan tanggung jawab</item>
-        <item>Penyelesaian sengketa</item>
-    </string-array>
-    <string-array name="legal_imprint_texts">
-        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nJerman</item>
-        <item>Email: belkis.aslani@gmail.com\nTelepon: +49 176 81462526</item>
-        <item>Belkis Aslani, alamat seperti di atas.</item>
-        <item>Ordo gratis dan bersumber terbuka. Aplikasi ini dilisensikan di bawah GNU General Public License, versi 3 atau lebih baru. Aplikasi ini disediakan tanpa jaminan, sejauh diizinkan oleh hukum.\n\nKode sumber: https://github.com/BEKO2210/ordo\n\nOrdo didasarkan pada “Material Files” oleh Hai Zhang.</item>
-        <item>Saya tidak ikut serta dalam proses penyelesaian sengketa di hadapan badan arbitrase konsumen dan tidak berkewajiban untuk melakukannya.</item>
-    </string-array>
-    <string-array name="legal_privacy_titles">
-        <item>Singkatnya</item>
-        <item>Pengendali data</item>
-        <item>Izin</item>
-        <item>Data di perangkat Anda</item>
-        <item>Brankas</item>
-        <item>Cadangan</item>
-        <item>Server Anda sendiri</item>
-        <item>Perintah AI</item>
-        <item>Google Play</item>
-        <item>Situs web</item>
-        <item>Kontak melalui email</item>
-        <item>Hak Anda</item>
-        <item>Terakhir diperbarui</item>
-    </string-array>
-    <string-array name="legal_privacy_texts">
-        <item>Ordo tidak memiliki iklan, pelacakan, maupun analitik, dan tidak mengirimkan berkas Anda kepada saya. Berkas Anda tetap berada di perangkat Anda, kecuali jika Anda memutarnya di TV, mengirimkannya ke server yang Anda siapkan, atau membiarkan server FTP bawaan tetap aktif. Ordo tidak membuka koneksi jaringan dengan sendirinya. Ordo hanya terhubung saat Anda memintanya: ke server yang Anda siapkan; melalui server FTP bawaan selama Anda mengaktifkannya, agar perangkat lain di jaringan Anda dapat mengambil berkas; saat Anda mencari komputer di Wi-Fi Anda, dengan menanyakan setiap alamat di jaringan rumah Anda apakah terdapat folder bersama di sana; saat Anda membuka Putar di TV, dengan mencari TV di Wi-Fi Anda, dan hanya setelah Anda memilihnya, dengan mengirimkan lagu atau video yang diputar, sampul atau subtitelnya, serta judulnya ke TV tersebut (untuk lagu, juga artis, album, dan nomor trek jika berkas memilikinya; jika berkas tidak memiliki judul, judulnya adalah nama berkas; tidak ada berkas lain). Transfer berkas tidak dienkripsi dan tetap berada di jaringan rumah Anda. Satu kali, jika Anda menyiapkan perintah AI, Ordo mengunduh model bahasa, dan satu kali, jika Anda mengetuk Muat di bawah Isolasi dialog plus di pemutar video, model suara kecil akan diunduh. Pengunduhan model suara tersebut juga mengirimkan detail koneksi yang ditambahkan Android, termasuk versi Android dan model ponsel, serta server melihat alamat IP Anda. Jika Anda mengetuk untuk menilai aplikasi, membagikannya, atau mengirim masukan, Ordo membuka toko aplikasi, lembar bagikan, atau halaman GitHub. Masukan sudah berisi versi aplikasi, produsen dan model ponsel, serta versi Android, tanpa nama berkas. Jika Anda mengetuk “Tampilkan alamat” pada foto atau video yang berisi lokasi, Ordo menanyakan layanan alamat perangkat Anda.</item>
-        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nJerman\nEmail: belkis.aslani@gmail.com</item>
-        <item>Ordo hanya meminta izin yang dibutuhkan pengelola berkas:\n\n• Akses ke semua berkas: menampilkan, menyalin, memindahkan, mengganti nama, dan menghapus berkas.\n• Melihat aplikasi terinstal: menampilkan ringkasan aplikasi dan membuka berkas dengan aplikasi yang sesuai.\n• Menginstal dan menghapus aplikasi: hanya saat Anda memulainya di Ordo.\n• Status internet dan Wi-Fi: untuk server yang Anda siapkan, server FTP bawaan, pencarian komputer di Wi-Fi Anda, Putar di TV, pengunduhan model AI satu kali, dan model suara opsional di pemutar video.\n• Notifikasi dan layanan latar belakang: tugas panjang tetap berjalan dan menampilkan progresnya. Layanan serupa menjaga musik tetap diputar, suara video tetap terdengar saat Anda meninggalkan video, dan server FTP tetap berjalan.\n• Setelan audio: agar musik dapat dikirim tanpa perubahan ke perangkat audio USB.\n• Sidik jari atau kunci layar: Android yang melakukan pemeriksaan. Ordo hanya mengetahui apakah pemeriksaan berhasil.\n• Pintasan: hanya saat Anda menambahkannya ke layar beranda.</item>
-        <item>Ordo hanya menyimpan data di perangkat Anda: setelan, penanda, dan detail masuk server yang Anda siapkan. Berkas yang dihapus disimpan di folder “.OrdoTrash” pada penyimpanan yang sama, biasanya selama 30 hari.\n\nOrdo tidak mengirimkan data ini kepada saya atau pihak lain. Ordo dikecualikan dari cadangan Android: setelan, detail masuk, dan brankas tidak pernah dikirim ke akun Google Anda atau ke ponsel baru saat transfer.\n\nSaat Anda mencopot Ordo, Android menghapus data aplikasi di perangkat.\n\nPada properti foto atau video yang berisi lokasi, Ordo awalnya hanya menampilkan koordinat. Ordo hanya mencari alamat saat Anda mengetuk “Tampilkan alamat”. Ordo kemudian menanyakan layanan alamat perangkat Anda, yang biasanya mengirimkan koordinat ke Google. Ordo sendiri tidak menyimpan atau mengirimkannya.</item>
-        <item>Ordo mengenkripsi berkas di brankas dengan AES-256 dan menyimpannya di penyimpanan aplikasi yang terlindungi. Kuncinya tetap berada di keystore perangkat Anda dan tidak pernah meninggalkannya.\n\nPenting: Jika Anda mencopot Ordo atau menghapus data aplikasinya, berkas di brankas akan hilang. Keluarkan atau buat cadangannya terlebih dahulu.</item>
-        <item>Cadangan adalah berkas ZIP di lokasi yang Anda pilih, misalnya di drive USB. Jika Anda mau, Ordo mengenkripsinya dengan kata sandi Anda (AES-256). Ordo tidak menyimpan kata sandi tersebut.\n\nJika Anda memilih penyimpanan cloud seperti Google Drive, aplikasi penyedia tersebut yang mentransfer berkasnya. Kebijakan privasi penyedia tersebut berlaku.</item>
-        <item>Saat Anda menyiapkan server (FTP, SFTP, SMB, atau WebDAV), Ordo terhubung langsung ke server tersebut. Operator server melihat alamat IP Anda dan berkas yang Anda transfer. FTP, server WebDAV yang Anda masukkan sebagai alamat web biasa, dan SMB dapat berjalan tanpa enkripsi. Tidak ada pihak lain yang terlibat.\n\nServer FTP bawaan hanya berjalan selama Anda mengaktifkannya. Selama aktif, perangkat lain di jaringan Anda dapat mengambil berkas, dan transfer tersebut tidak dienkripsi.\n\nJika Anda mencari komputer di Wi-Fi Anda, Ordo menanyakan setiap alamat di jaringan rumah Anda apakah terdapat folder bersama di sana. Pencarian tersebut tidak mengirim berkas. Tidak ada data dari proses ini yang dikirim kepada saya.\n\nSaat Anda membuka Putar di TV, Ordo mencari TV di Wi-Fi Anda dan belum terhubung ke mana pun. Setelah Anda memilihnya, TV tersebut menerima lagu atau video yang sedang diputar, sampul atau subtitelnya, serta judulnya. Untuk lagu, TV juga menerima artis, album, dan nomor trek jika berkas memilikinya. Jika berkas tidak memiliki judul, judulnya adalah nama berkas. Tidak ada berkas lain, hanya ke TV tersebut, dan hanya selama pemutaran berlangsung. Saat Anda mengubah volume, TV juga menerimanya. Transfer berkas tetap berada di jaringan rumah Anda dan tidak dienkripsi. Tidak ada data dari proses ini yang dikirim kepada saya.</item>
-        <item>Perintah AI nonaktif sampai Anda menyiapkannya. Ordo kemudian meminta layanan unduhan Android untuk mengunduh model bahasa Qwen3.5-4B (sekitar 2,6 GB) satu kali dari Hugging Face (Hugging Face, Inc., AS). Hugging Face melihat alamat IP Anda untuk mengirimkan berkas tersebut (Pasal 6(1)(f) GDPR): https://huggingface.co/privacy\n\nOrdo sendiri hanya mencantumkan berkas tetap tersebut, judul unduhan “Ordo KI”, apakah data seluler diizinkan, serta folder di perangkat Anda. Ordo tidak menambahkan nama berkas, perintah, atau akun Anda. Layanan unduhan Android menambahkan detail koneksinya sendiri; Ordo tidak mengaturnya. Setelah itu, AI hanya berjalan di perangkat Anda. Perintah dan nama berkas Anda tidak pernah meninggalkannya. Anda dapat menghapus model tersebut di panel AI kapan saja.\n\nAlat AI di editor gambar bekerja dengan cara yang sama dan juga nonaktif sampai Anda menggunakannya: setiap modelnya diunduh satu kali dari repositori model milik Ordo di Hugging Face, saat Anda pertama kali menggunakan bagian alat tersebut dan mengonfirmasinya. Gambar Anda tidak pernah diunggah; model hanya berjalan di perangkat Anda. Anda dapat menghapusnya di alat AI kapan saja.\n\nIsolasi dialog plus di pemutar video nonaktif sampai Anda mengetuk Muat dan mengonfirmasinya. Ordo kemudian mengunduh model suara kecil (sekitar 8 MB) satu kali dari GitHub (GitHub, Inc., AS). GitHub melihat alamat IP Anda untuk mengirimkan berkas tersebut (Pasal 6(1)(f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo meminta berkas tetap tersebut. Ordo tidak menambahkan nama berkas, perintah, atau akun Anda. Android menambahkan detail koneksi standarnya, termasuk versi Android dan model ponsel. GitHub dapat meneruskan permintaan tersebut, dan Ordo mengikutinya. Server mana yang menjawab tidak diukur. Setelah itu, model hanya berjalan di perangkat Anda.</item>
-        <item>Saat Anda mengunduh Ordo dari Google Play, Google memproses data sesuai aturannya sendiri: https://policies.google.com/privacy\n\nGoogle hanya memberikan data ringkasan kepada saya, seperti jumlah instalasi dan laporan kerusakan jika Anda mengizinkannya di Android. Saya tidak dapat mengidentifikasi siapa pun dari data tersebut.</item>
-        <item>Situs web Ordo dihosting di GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, AS). Saat Anda membukanya, GitHub memproses data teknis seperti alamat IP Anda untuk menyajikan dan melindungi situs. Dasar hukumnya adalah Pasal 6(1)(f) GDPR. GitHub juga memproses data di AS dan mengandalkan EU-US Data Privacy Framework serta klausul kontrak standar.\n\nSitus ini tidak menyetel cookie dan tidak memuat apa pun dari penyedia lain.\n\nSelengkapnya: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
-        <item>Saat Anda mengirim email kepada saya, saya memproses alamat dan pesan Anda untuk membalasnya (Pasal 6(1)(f) GDPR). Saya menghapusnya setelah permintaan Anda selesai. Penyedia email saya adalah Proton AG di Swiss.\n\nJika Ordo tertutup secara tidak terduga, Ordo akan bertanya satu kali pada saat berikutnya dibuka apakah akan mengirim laporan kerusakan. Hanya jika Anda mengetuk Kirim, aplikasi email Anda akan terbuka dengan laporan tersebut: versi aplikasi, model ponsel, versi Android, waktu, dan detail kesalahan teknis, tanpa berkas apa pun. Anda dapat membaca laporannya terlebih dahulu dan menonaktifkan pertanyaan ini di setelan.</item>
-        <item>Anda memiliki hak akses (Pasal 15 GDPR), perbaikan (Pasal 16), penghapusan (Pasal 17), pembatasan pemrosesan (Pasal 18), portabilitas data (Pasal 20), dan keberatan (Pasal 21). Kirim email kepada saya untuk menggunakan hak tersebut.\n\nAnda juga dapat mengajukan keluhan kepada otoritas pengawas (Pasal 77 GDPR). Otoritas yang berwenang bagi saya adalah Komisioner Negara Bagian untuk Perlindungan Data dan Kebebasan Informasi Baden-Württemberg: https://www.baden-wuerttemberg.datenschutz.de\n\nKarena Ordo tidak mengirimkan data kepada saya, saya tidak menyimpan data apa pun tentang Anda dari aplikasi ini.</item>
-        <item>6 Desember 2026. Saya memperbarui teks ini saat aplikasi berubah. Versi bahasa Jerman adalah versi yang mengikat.</item>
-    </string-array>
-    <string-array name="settings_accent_entries">
-        <item>Aurora</item>
-        <item>Biru</item>
-        <item>Mint</item>
-        <item>Ungu</item>
-        <item>Amber</item>
-        <item>Oranye</item>
-    </string-array>
-    <string-array name="settings_accent_custom_hues">
-        <item>Merah</item>
-        <item>Oranye</item>
-        <item>Kuning</item>
-        <item>Hijau limau</item>
-        <item>Hijau</item>
-        <item>Toska</item>
-        <item>Sian</item>
-        <item>Biru</item>
-        <item>Nila</item>
-        <item>Ungu</item>
-        <item>Magenta</item>
-        <item>Merah muda</item>
-    </string-array>
-    <string-array name="settings_design_entries">
-        <item>Baru: penuh warna dan jelas</item>
-        <item>Klasik: tenang dan sederhana</item>
-    </string-array>
-    <string-array name="settings_home_header_position_entries">
-        <item>Atas</item>
-        <item>Bawah – mudah dijangkau ibu jari</item>
-    </string-array>
-    <string-array name="settings_motion_entries">
-        <item>Penuh – semua efek</item>
-        <item>Halus – hanya transisi</item>
-        <item>Nonaktif</item>
-    </string-array>
-    <string-array name="settings_ai_speed_entries">
-        <item>Turbo – tercepat, tetap siap lebih lama</item>
-        <item>Seimbang</item>
-        <item>Ringan – lebih lambat, ponsel tetap lebih dingin</item>
-    </string-array>
-    <string-array name="settings_music_effects_entries">
-        <item>Maksimal (sedikit lebih boros baterai)</item>
-        <item>Seimbang</item>
-        <item>Hemat (menghemat baterai)</item>
-    </string-array>
-    <string-array name="launcher_navigation_entries">
-        <item>@string/launcher_music_label</item>
-        <item>@string/launcher_video_label</item>
-        <item>@string/launcher_images_label</item>
-    </string-array>
-    <string-array name="settings_open_in_other_apps_entries">
-        <item>Gambar</item>
-        <item>Musik</item>
-        <item>Video</item>
-        <item>PDF</item>
-        <item>Berkas teks</item>
-    </string-array>
-    <string-array name="settings_trash_retention_entries">
-        <item>Setelah 7 hari</item>
-        <item>Setelah 30 hari</item>
-        <item>Setelah 90 hari</item>
-        <item>Tidak pernah</item>
-    </string-array>
-    <string-array name="settings_terminal_app_entries">
-        <item>@string/terminal_app_ask</item>
-        <item>@string/terminal_app_termux</item>
-        <item>@string/terminal_app_term_here</item>
-    </string-array>
-    <string-array name="video_settings_background_entries">
-        <item>Nonaktif</item>
-        <item>Hanya suara</item>
-    </string-array>
-    <string-array name="video_settings_frame_rate_entries">
-        <item>Nonaktif</item>
-        <item>Hanya jika mulus</item>
-        <item>Selalu (layar mungkin gelap sejenak)</item>
-    </string-array>
-    <string-array name="video_settings_picture_entries">
-        <item>Nonaktif</item>
-        <item>Seimbang</item>
-        <item>Maksimal</item>
-    </string-array>
-    <string-array name="video_settings_hdr_entries">
-        <item>Otomatis</item>
-        <item>Nonaktif (dikonversi Android)</item>
-    </string-array>
-    <string-array name="video_picture_deinterlace_names">
-        <item>Otomatis</item>
-        <item>Aktif</item>
-        <item>Nonaktif</item>
-    </string-array>
-    <string-array name="video_settings_upscaler_entries">
-        <item>Standar (Lanczos)</item>
-        <item>Detail plus: film</item>
-        <item>Detail plus: kartun</item>
-        <item>Otomatis</item>
-    </string-array>
-    <string-array name="video_settings_upscaler_summaries">
-        <item>Lanczos 3 memperbesar gambar dengan tajam dan cepat, di setiap perangkat.</item>
-        <item>Jaringan kecil mengembalikan detail halus pada film dan serial. Menggunakan lebih banyak baterai.</item>
-        <item>Jaringan untuk garis yang bersih dan warna datar. Menggunakan lebih banyak baterai.</item>
-        <item>Memilih otomatis untuk setiap video: Detail plus jika perangkat cukup cepat, kartun untuk anime, selain itu Lanczos.</item>
-    </string-array>
-    <string-array name="video_settings_end_entries">
-        <item>Berhenti di akhir</item>
-        <item>Ulangi video ini</item>
-        <item>Putar berikutnya otomatis</item>
-    </string-array>
-    <string-array name="video_settings_resume_entries">
-        <item>Tanyakan</item>
-        <item>Selalu otomatis</item>
-        <item>Tidak pernah</item>
-    </string-array>
-    <string-array name="video_settings_speed_entries">
-        <item>0,5×</item>
-        <item>0,75×</item>
-        <item>1× (normal)</item>
-        <item>1,25×</item>
-        <item>1,5×</item>
-        <item>2×</item>
-    </string-array>
-    <string-array name="video_settings_jump_entries">
-        <item>5 s</item>
-        <item>10 s</item>
-        <item>15 s</item>
-        <item>30 s</item>
-    </string-array>
-    <string-array name="video_settings_resize_entries">
-        <item>Sesuaikan</item>
-        <item>Isi</item>
-        <item>Rentangkan</item>
-    </string-array>
-    <string-array name="video_settings_orientation_entries">
-        <item>Ikuti video</item>
-        <item>Seperti sistem</item>
-        <item>Selalu lanskap</item>
-    </string-array>
-    <string-array name="video_settings_hold_speed_entries">
-        <item>1,5×</item>
-        <item>2×</item>
-        <item>3×</item>
-    </string-array>
-    <string-array name="video_settings_audio_language_entries">
-        <item>Bahasa perangkat</item>
-        <item>Asli</item>
-        <item>Jerman</item>
-        <item>Inggris</item>
-    </string-array>
-    <string-array name="video_settings_sort_entries">
-        <item>Terbaru</item>
-        <item>Nama</item>
-        <item>Ukuran</item>
-        <item>Durasi</item>
-    </string-array>
-    <string-array name="video_settings_view_entries">
-        <item>Kisi</item>
-        <item>Daftar</item>
-    </string-array>
-    <string-array name="video_subtitles_charset_names">
-        <item>UTF-8</item>
-        <item>Eropa Barat (Windows-1252)</item>
-        <item>Eropa Barat (ISO-8859-15)</item>
-        <item>Eropa Tengah (Windows-1250)</item>
-        <item>Sirilik (Windows-1251)</item>
-        <item>Yunani (Windows-1253)</item>
-        <item>Turki (Windows-1254)</item>
-    </string-array>
     <string-array name="video_subtitles_font_names">
         <item>Standar</item>
         <item>Sedang</item>
         <item>Ramping</item>
         <item>Serif</item>
     </string-array>
+    <string name="video_subtitles_position">Ketinggian</string>
+    <string name="video_subtitles_position_summary">Jarak dari tepi bawah gambar</string>
+    <string name="video_subtitles_position_lower">Lebih rendah</string>
+    <string name="video_subtitles_position_higher">Lebih tinggi</string>
+    <string name="video_subtitles_background">Tepi</string>
     <string-array name="video_subtitles_background_names">
         <item>Garis luar</item>
         <item>Bayangan</item>
         <item>Kotak</item>
     </string-array>
+    <string name="video_subtitles_color">Warna</string>
     <string-array name="video_subtitles_color_names">
         <item>Putih</item>
         <item>Kuning</item>
         <item>Sian</item>
         <item>Hijau</item>
     </string-array>
+    <string name="video_subtitles_bitmap_note">Trek ini terdiri dari gambar, sehingga ukuran dan warna tidak dapat mengubahnya.</string>
+    <string name="video_subtitles_not_subtitle">Berkas ini bukan berkas subtitel (SRT, VTT, ASS, SSA, atau TTML).</string>
+    <string name="video_subtitles_read_error">Tidak dapat membaca subtitel.</string>
+    <string name="video_subtitles_too_large">Berkas subtitel terlalu besar.</string>
+    <string name="video_settings_cat_subtitles">Subtitel</string>
+    <string name="video_settings_subtitle_language">Bahasa subtitel pilihan</string>
     <string-array name="video_settings_subtitle_language_entries">
         <item>Bahasa perangkat</item>
         <item>Jerman</item>
         <item>Inggris</item>
     </string-array>
+    <string name="video_settings_subtitles_auto">Subtitel otomatis</string>
+    <string name="video_settings_subtitles_auto_summary">Saat suara dalam bahasa lain, subtitel dalam bahasa Anda aktif otomatis: berkas di samping video terlebih dahulu, lalu trek di dalam video.</string>
+    <string name="video_settings_subtitle_reading">Bantuan membaca</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>Nonaktif</item>
         <item>Normal (17 karakter per detik)</item>
         <item>Lambat (13 karakter per detik)</item>
         <item>Cepat (20 karakter per detik)</item>
     </string-array>
+    <string name="video_settings_subtitle_slow_down">Perlambat sejenak untuk teks cepat</string>
+    <string name="video_settings_subtitle_slow_down_summary">Selama baris subtitel lebih cepat dari batas bantuan membaca, video diputar pada 0,9×. Nada suara tetap sama.</string>
+    <string name="video_settings_subtitle_sounds">Tampilkan deskripsi suara</string>
+    <string name="video_settings_subtitle_sounds_summary">Catatan seperti [MUSIK] atau (PINTU DIBANTING) dalam berkas subtitel</string>
+    <string name="video_settings_subtitle_speaker_colors">Warnai nama pembicara</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Setiap nama pembicara, seperti ANNA:, mendapat warnanya sendiri: kuning, sian, hijau</string>
 </resources>

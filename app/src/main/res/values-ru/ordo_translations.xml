@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Ordo's texts in this language, machine-translated with a fixed glossary and checked by script (placeholders,
-     tags, escaping). English is the source; a missing entry falls back to it. -->
+     tags, escaping), see utils/translations. English is the source. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="about_by_developer">от %1$s</string>
     <string name="about_developer_role">Разработчик · GitHub</string>
@@ -10,6 +10,17 @@
     <string name="ai_subtitle">Введите или продиктуйте команду. Ordo всё покажет, прежде чем что-либо изменить.</string>
     <string name="ai_hint">например, MP3 из Загрузок в Музыку</string>
     <string name="ai_send">Отправить</string>
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_thinking">
+        <item>Читаю вашу команду…</item>
+        <item>Планирую действия…</item>
+        <item>Почти готово…</item>
+    </string-array>
     <string name="ai_finding_files">Поиск файлов…</string>
     <string name="ai_action_move">Переместить</string>
     <string name="ai_action_copy">Копировать</string>
@@ -141,6 +152,10 @@
     <string name="ai_net_dropped">Вместе с %1$s ничего не найдено, поэтому выполнен поиск только по %2$s.</string>
     <string name="ai_net_dropped_all">По запросу %1$s ничего не найдено, поэтому показано всё остальное, что подходит.</string>
     <string name="ai_net_count_warning">Вы указали %1$d, но найдено %2$d. Внимательно проверьте список.</string>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
     <string name="ai_net_and">" и "</string>
     <string name="analysis_usage_title">Память</string>
     <string name="analysis_usage_subtitle">%1$s из %2$s</string>
@@ -169,9 +184,9 @@
     <string name="analysis_view">Посмотреть</string>
     <string name="analysis_suggestions_title">Рекомендации</string>
     <string name="analysis_suggestion_old_downloads">Загрузки старше 6 месяцев</string>
-    <string name="analysis_suggestion_old_downloads_command">Удалить файлы старше 6 месяцев в папке Download</string>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
     <string name="analysis_suggestion_download_apks">Файлы APK в папке «Download»</string>
-    <string name="analysis_suggestion_download_apks_command">Удалить файлы APK в папке Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
     <string name="analysis_preview">Предпросмотр</string>
     <string name="analysis_treemap_title">Что занимает место</string>
     <string name="analysis_treemap_subtitle">Самые большие папки — нажмите, чтобы открыть</string>
@@ -396,6 +411,50 @@
     <string name="legal_title">Правовая информация &amp; конфиденциальность</string>
     <string name="legal_imprint_title">Правовая информация</string>
     <string name="legal_privacy_title">Политика конфиденциальности</string>
+    <string-array name="legal_imprint_titles">
+        <item>Поставщик (§ 5 DDG, Германия)</item>
+        <item>Контакты</item>
+        <item>Ответственный за содержание</item>
+        <item>Открытый исходный код и ответственность</item>
+        <item>Урегулирование споров</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nГермания</item>
+        <item>Эл. почта: belkis.aslani@gmail.com\nТелефон: +49 176 81462526</item>
+        <item>Belkis Aslani, адрес указан выше.</item>
+        <item>Ordo — бесплатное приложение с открытым исходным кодом. Оно распространяется по лицензии GNU General Public License версии 3 или более поздней. В пределах, допускаемых законом, приложение предоставляется без гарантий.\n\nИсходный код: https://github.com/BEKO2210/ordo\n\nOrdo создано на основе “Material Files” Хая Чжана.</item>
+        <item>Я не участвую в процедурах урегулирования споров в потребительском арбитраже и не обязан это делать.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Коротко</item>
+        <item>Оператор персональных данных</item>
+        <item>Разрешения</item>
+        <item>Данные на вашем устройстве</item>
+        <item>Сейф</item>
+        <item>Резервная копия</item>
+        <item>Ваши серверы</item>
+        <item>Команды ИИ</item>
+        <item>Google Play</item>
+        <item>Сайт</item>
+        <item>Связь по электронной почте</item>
+        <item>Ваши права</item>
+        <item>Обновлено</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>В Ordo нет рекламы, отслеживания и аналитики, и приложение не отправляет мне ваши файлы. Они остаются на вашем устройстве, кроме случаев, когда вы воспроизводите файл на телевизоре, отправляете его на настроенный вами сервер или оставляете включённым встроенный FTP-сервер. Ordo не подключается к сети самостоятельно. Подключение происходит только по вашему запросу: к настроенному вами серверу; через встроенный FTP-сервер, пока он включён, чтобы другое устройство в вашей сети могло получать файлы; при поиске компьютеров в вашей сети Wi-Fi, когда приложение проверяет каждый адрес в домашней сети на наличие общей папки; при выборе функции воспроизведения на телевизоре, когда приложение ищет телевизор в сети Wi-Fi и лишь после вашего выбора отправляет на него воспроизводимую песню или видео, обложку или субтитры и название (для песни также исполнителя, альбом и номер дорожки, если они указаны в файле; если названия нет, используется имя файла; другие файлы не отправляются). Передача файла не шифруется и остаётся в пределах вашей домашней сети. Один раз при настройке команд ИИ приложение загружает языковую модель, а при нажатии «Загрузить» для улучшенного выделения диалогов в видеопроигрывателе — небольшую речевую модель. При загрузке речевой модели также отправляются добавляемые Android сведения о подключении, включая версию Android и модель телефона, а сервер видит ваш IP-адрес. Если вы нажмёте кнопку оценки приложения, отправки приложения или отзыва, Ordo откроет магазин, системное меню «Поделиться» или страницу GitHub. В отзыв уже включены версия приложения, производитель и модель телефона и версия Android, но не имена файлов. Если вы нажмёте «Показать адрес» для фото или видео с геоданными, Ordo обратится к службе определения адресов вашего устройства.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nГермания\nЭл. почта: belkis.aslani@gmail.com</item>
+        <item>Ordo запрашивает только разрешения, необходимые файловому менеджеру:\n\n• Доступ ко всем файлам: просмотр, копирование, перемещение, переименование и удаление файлов.\n• Просмотр установленных приложений: показ списка приложений и открытие файлов в подходящем приложении.\n• Установка и удаление приложений: только по вашей команде в Ordo.\n• Доступ к интернету и состоянию Wi-Fi: для настроенных вами серверов, встроенного FTP-сервера, поиска компьютеров в сети Wi-Fi, воспроизведения на телевизоре, однократной загрузки модели ИИ и дополнительной речевой модели в видеопроигрывателе.\n• Уведомления и фоновая служба: длительные задачи продолжают выполняться и показывают ход работы. Такая же служба продолжает воспроизводить музыку, звук видео после выхода из него и поддерживает работу FTP-сервера.\n• Настройки звука: чтобы передавать музыку на звуковое USB-устройство без изменений.\n• Отпечаток пальца или блокировка экрана: проверку выполняет Android. Ordo узнаёт только о её результате.\n• Ярлыки: только когда вы добавляете ярлык на главный экран.</item>
+        <item>Ordo хранит данные только на вашем устройстве: настройки, закладки и данные для входа на настроенные вами серверы. Удалённые файлы остаются в папке “.OrdoTrash” в той же памяти, обычно в течение 30 дней.\n\nOrdo не отправляет эти данные мне или кому-либо ещё. Ordo исключено из резервного копирования Android: настройки, данные для входа и сейф не попадают в ваш аккаунт Google и не переносятся на новый телефон.\n\nПри удалении Ordo система Android удаляет данные приложения с устройства.\n\nВ свойствах фото или видео с геоданными Ordo сначала показывает только координаты. Адрес запрашивается, только если вы нажмёте «Показать адрес». Тогда Ordo обращается к службе определения адресов вашего устройства, которая обычно отправляет координаты в Google. Само Ordo не сохраняет и не отправляет их.</item>
+        <item>Ordo шифрует файлы в сейфе с помощью AES-256 и сохраняет их в защищённой области приложения. Ключ остаётся в защищённой области ключей вашего устройства и никогда его не покидает.\n\nВажно: если вы удалите Ordo или очистите данные приложения, файлы в сейфе будут потеряны. Сначала извлеките их или создайте резервную копию.</item>
+        <item>Резервная копия представляет собой ZIP-файл в выбранном вами месте, например на USB-накопителе. По вашему желанию Ordo шифрует её вашим паролем (AES-256). Ordo не сохраняет пароль.\n\nЕсли вы выберете облачное хранилище, например Google Drive, файл передаст приложение соответствующего провайдера. В этом случае действует политика конфиденциальности провайдера.</item>
+        <item>При настройке сервера (FTP, SFTP, SMB или WebDAV) Ordo подключается к нему напрямую. Оператор сервера видит ваш IP-адрес и передаваемые файлы. FTP, WebDAV-сервер с обычным веб-адресом и SMB могут работать без шифрования. Другие стороны не участвуют.\n\nВстроенный FTP-сервер работает только тогда, когда вы его включили. Пока он включён, другое устройство в вашей сети может получать файлы, и эта передача не шифруется.\n\nПри поиске компьютеров в сети Wi-Fi Ordo проверяет каждый адрес в вашей домашней сети на наличие общей папки. Файлы при этом не отправляются. Мне ничего не передаётся.\n\nКогда вы открываете функцию воспроизведения на телевизоре, Ordo ищет телевизор в сети Wi-Fi, но пока не подключается к нему. После выбора телевизор получает воспроизводимую песню или видео, обложку или субтитры и название. Для песни также передаются исполнитель, альбом и номер дорожки, если они указаны в файле. Если названия нет, используется имя файла. Другие файлы не передаются, данные получает только выбранный телевизор и только во время воспроизведения. При изменении громкости телевизор также получает эту команду. Передача файла остаётся в пределах вашей домашней сети и не шифруется. Мне ничего из этого не отправляется.</item>
+        <item>Команды ИИ отключены, пока вы их не настроите. После настройки Ordo один раз поручает службе загрузки Android скачать языковую модель Qwen3.5-4B (около 2,6 GB) с Hugging Face (Hugging Face, Inc., США). Для передачи файла Hugging Face видит ваш IP-адрес (ст. 6(1)(f) GDPR): https://huggingface.co/privacy\n\nСамо Ordo указывает этот фиксированный файл, название загрузки “Ordo KI”, разрешение на использование мобильных данных и папку на вашем устройстве. Имена ваших файлов, команды и аккаунт не добавляются. Служба загрузки Android добавляет собственные сведения о подключении, которые не задаются Ordo. После этого ИИ работает только на вашем устройстве. Ваши команды и имена файлов никогда его не покидают. Модель можно в любое время удалить на панели ИИ.\n\nИнструмент ИИ в редакторе изображений работает так же и тоже отключён до первого использования: каждая его модель загружается один раз из репозитория моделей Ordo на Hugging Face, когда вы впервые используете соответствующую функцию и подтверждаете загрузку. Ваши изображения никогда не загружаются на сервер; модели работают только на вашем устройстве. Их можно в любое время удалить в инструменте ИИ.\n\nУлучшенное выделение диалогов в видеопроигрывателе отключено, пока вы не нажмёте «Загрузить» и не подтвердите действие. После этого Ordo один раз загружает небольшую речевую модель (около 8 MB) с GitHub (GitHub, Inc., США). Для передачи файла GitHub видит ваш IP-адрес (ст. 6(1)(f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo запрашивает этот фиксированный файл. Имена ваших файлов, команды и аккаунт не добавляются. Android добавляет обычные сведения о подключении, включая версию Android и модель телефона. GitHub может перенаправить запрос, и Ordo последует этому перенаправлению. Какой именно сервер ответит, не проверялось. После загрузки модель работает только на вашем устройстве.</item>
+        <item>Когда вы загружаете Ordo из Google Play, Google обрабатывает данные по собственным правилам: https://policies.google.com/privacy\n\nGoogle предоставляет мне только сводные данные, например число установок и отчёты о сбоях, если вы разрешили их отправку в Android. По этим данным я не могу установить личность пользователя.</item>
+        <item>Сайт Ordo размещён на GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, США). Когда вы открываете сайт, GitHub обрабатывает технические данные, например ваш IP-адрес, чтобы предоставить и защитить сайт. Правовым основанием является ст. 6(1)(f) GDPR. GitHub также обрабатывает данные в США на основании EU-US Data Privacy Framework и стандартных договорных положений.\n\nСайт не использует файлы cookie и не загружает данные от других провайдеров.\n\nПодробнее: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Когда вы пишете мне по электронной почте, я обрабатываю ваш адрес и сообщение, чтобы ответить вам (ст. 6(1)(f) GDPR). После завершения обращения я удаляю их. Мой поставщик электронной почты — Proton AG, Швейцария.\n\nЕсли работа Ordo неожиданно завершилась, при следующем запуске приложение один раз предложит отправить отчёт о сбое. Только после нажатия «Отправить» откроется ваше почтовое приложение с отчётом: версией приложения, моделью телефона, версией Android, временем и техническими сведениями об ошибке, но без файлов. Перед отправкой вы можете прочитать отчёт и отключить этот вопрос в настройках.</item>
+        <item>Вы имеете право на доступ к данным (ст. 15 GDPR), исправление (ст. 16), удаление (ст. 17), ограничение обработки (ст. 18), переносимость данных (ст. 20) и возражение против обработки (ст. 21). Чтобы воспользоваться этими правами, напишите мне по электронной почте.\n\nВы также можете подать жалобу в надзорный орган (ст. 77 GDPR). Ответственным за меня органом является Уполномоченный земли Баден-Вюртемберг по защите данных и свободе информации: https://www.baden-wuerttemberg.datenschutz.de\n\nПоскольку Ordo не отправляет мне данные, у меня нет полученных через приложение данных о вас.</item>
+        <item>6 декабря 2026 г. Я обновляю этот текст при изменении приложения. Юридическую силу имеет версия на немецком языке.</item>
+    </string-array>
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_next">Далее</string>
     <string name="onboarding_start">Начать</string>
@@ -435,6 +494,14 @@
     <string name="settings_wallpaper_colors_title">Цвета обоев</string>
     <string name="settings_wallpaper_colors_summary">Использовать цвета обоев вместо цветов Ordo</string>
     <string name="settings_accent_title">Акцентный цвет</string>
+    <string-array name="settings_accent_entries">
+        <item>Аврора</item>
+        <item>Синий</item>
+        <item>Мятный</item>
+        <item>Фиолетовый</item>
+        <item>Янтарный</item>
+        <item>Оранжевый</item>
+    </string-array>
     <string name="settings_accent_custom_title">Свой цвет</string>
     <string name="settings_accent_custom_summary">Выберите любой цвет для акцента</string>
     <string name="settings_accent_custom_note">Ordo регулирует яркость, чтобы текст оставался читаемым.</string>
@@ -444,14 +511,46 @@
     <string name="settings_accent_custom_apply">Использовать цвет</string>
     <string name="settings_accent_custom_swatch">%1$s, пара %2$d из %3$d</string>
     <string name="settings_accent_custom_source">Цветовые пары из Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Красный</item>
+        <item>Оранжевый</item>
+        <item>Жёлтый</item>
+        <item>Лаймовый</item>
+        <item>Зелёный</item>
+        <item>Бирюзовый</item>
+        <item>Голубой</item>
+        <item>Синий</item>
+        <item>Индиго</item>
+        <item>Фиолетовый</item>
+        <item>Пурпурный</item>
+        <item>Розовый</item>
+    </string-array>
     <string name="settings_design_title">Оформление</string>
+    <string-array name="settings_design_entries">
+        <item>Новый: яркий и понятный</item>
+        <item>Классический: спокойный и простой</item>
+    </string-array>
     <string name="settings_home_header_position_title">Строка поиска на главном экране</string>
     <string name="settings_home_customize_summary">Упорядочить, показать или скрыть разделы</string>
     <string name="settings_home_tiles_title">Плитки на главном экране</string>
     <string name="settings_home_tiles_summary">Показано %1$d из %2$d</string>
     <string name="settings_home_tiles_keep_one">На главном экране должна остаться хотя бы одна плитка</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Сверху</item>
+        <item>Снизу – под большим пальцем</item>
+    </string-array>
     <string name="settings_motion_title">Анимация</string>
+    <string-array name="settings_motion_entries">
+        <item>Полная – все эффекты</item>
+        <item>Умеренная – только переходы</item>
+        <item>Выкл.</item>
+    </string-array>
     <string name="settings_ai_speed_title">Скорость</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Турбо – быстрее всего, дольше остаётся готовым</item>
+        <item>Сбалансированная</item>
+        <item>Щадящая – медленнее, телефон меньше нагревается</item>
+    </string-array>
     <string name="settings_ai_model_title">Языковая модель на устройстве</string>
     <string name="settings_ai_model_ready">Готово · %1$s на этом устройстве</string>
     <string name="settings_ai_model_missing">Ещё не настроено. Нажмите, чтобы настроить</string>
@@ -590,6 +689,11 @@
     <string name="settings_music_icon_colors_title">Цвет значка Ordo Music</string>
     <string name="settings_music_icon_colors_summary">Цвет собственного значка на главном экране</string>
     <string name="settings_music_effects_title">Визуальные эффекты</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Максимальные (немного больше расход батареи)</item>
+        <item>Сбалансированные</item>
+        <item>Экономные (берегут батарею)</item>
+    </string-array>
     <string name="settings_rate_title">Оценить Ordo</string>
     <string name="settings_rate_summary">В Google Play — это поможет другим найти Ordo</string>
     <string name="settings_share_title">Поделиться Ordo</string>
@@ -606,6 +710,11 @@
     <string name="launcher_navigation_summary">Какие встроенные приложения показывать в боковом меню</string>
     <string name="launcher_navigation_none">Нет</string>
     <string name="navigation_images_subtitle">Галерея и редактор</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+    </string-array>
     <string name="settings_offer_crash_reports_title">Предлагать отправить отчёт о сбое</string>
     <string name="settings_offer_crash_reports_summary">Если Ordo неожиданно закроется, один раз предложить отправить отчёт по эл. почте. Без вашего нажатия ничего не отправляется.</string>
     <string name="crash_report_title">Ordo неожиданно закрылся</string>
@@ -617,6 +726,13 @@
     <string name="crash_report_subject">Отчёт о сбое Ordo</string>
     <string name="settings_open_in_other_apps_title">Открывать в других приложениях</string>
     <string name="settings_open_in_other_apps_hint">При нажатии на отмеченный тип файла откроется выбранное вами приложение Android. Остальные файлы Ordo открывает сам. Команда «Открыть с помощью» в меню файла всегда предлагает оба варианта.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Изображения</item>
+        <item>Музыка</item>
+        <item>Видео</item>
+        <item>PDF</item>
+        <item>Текстовые файлы</item>
+    </string-array>
     <string name="settings_open_in_other_apps_none">Ordo открывает всё сам</string>
     <string name="settings_open_in_other_apps_some">В других приложениях открываются: %1$s</string>
     <string name="too_many_files">Слишком много файлов одновременно. Выберите меньше.</string>
@@ -837,6 +953,12 @@
     <string name="settings_trash_offer_permanent_title">Предлагать “Удалить навсегда”</string>
     <string name="settings_trash_offer_permanent_summary">Показывать кнопку удаления без корзины</string>
     <string name="settings_trash_retention_title">Очищать корзину автоматически</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Через 7 дней</item>
+        <item>Через 30 дней</item>
+        <item>Через 90 дней</item>
+        <item>Никогда</item>
+    </string-array>
     <string name="navigation_analysis">Анализ памяти</string>
     <string name="analysis_title">Анализ памяти</string>
     <string name="analysis_tab_folders">Папки</string>
@@ -1079,6 +1201,11 @@
     <string name="terminal_app_ask">Спрашивать каждый раз</string>
     <string name="terminal_app_termux">Termux</string>
     <string name="terminal_app_term_here">TermHere</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
     <string name="terminal_chooser_always_use">Всегда использовать это приложение</string>
     <string name="terminal_chooser_open">Открыть</string>
     <string name="termux_permission_title">Разрешить команды Termux</string>
@@ -1112,6 +1239,10 @@
     <string name="file_job_reason_connection">Соединение потеряно. Проверьте Wi-Fi и сервер, затем повторите попытку.</string>
     <string name="trash_undo_action">Отменить</string>
     <string name="video_settings_background">Продолжать воспроизведение в фоне</string>
+    <string-array name="video_settings_background_entries">
+        <item>Выкл.</item>
+        <item>Только звук</item>
+    </string-array>
     <string name="video_settings_pip">Картинка в картинке</string>
     <string name="video_settings_pip_summary">При переходе на главный экран видео продолжит воспроизводиться в небольшом окне</string>
     <string name="video_settings_back_pip">Продолжать в небольшом окне при нажатии «Назад»</string>
@@ -1179,8 +1310,22 @@
     <string name="video_cast_continues_here">%1$s Видео продолжает воспроизводиться здесь.</string>
     <string name="video_settings_cat_picture">Изображение</string>
     <string name="video_settings_frame_rate">Согласовать частоту кадров</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Выкл.</item>
+        <item>Только без прерывания</item>
+        <item>Всегда (экран может ненадолго погаснуть)</item>
+    </string-array>
     <string name="video_settings_picture">Улучшение изображения</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Выкл.</item>
+        <item>Сбалансированное</item>
+        <item>Максимальное</item>
+    </string-array>
     <string name="video_settings_hdr">Отображение HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Автоматически</item>
+        <item>Выкл. (преобразует Android)</item>
+    </string-array>
     <string name="video_signal_hdr_ordo_format">%1$s → SDR с помощью Ordo для этого экрана: измеренный пик %2$s nits, целевой %3$s nits</string>
     <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR с помощью Ordo для этого экрана: измерение пика, целевой %2$s nits</string>
     <string name="video_signal_stages_hdr">Только HDR → SDR (кривая BT.2408, приложение 5, пик измеряется для каждой сцены)</string>
@@ -1280,11 +1425,28 @@
     <string name="video_picture_adjust_unavailable">Недоступно для HDR и защищённых видео.</string>
     <string name="video_picture_adjust_not_remembered">Изменения применены, но не будут сохранены для этого видео.</string>
     <string name="video_picture_deinterlace">Убрать чересстрочную развёртку</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Автоматически</item>
+        <item>Вкл.</item>
+        <item>Выкл.</item>
+    </string-array>
     <string name="video_picture_deinterlace_detected_interlaced">Видео чересстрочное: автоматический режим уберёт чересстрочность.</string>
     <string name="video_picture_deinterlace_detected_progressive">Видео прогрессивное: автоматический режим оставит его без изменений.</string>
     <string name="video_picture_deinterlace_detected_unknown">В файле не указано, чересстрочное ли видео. Включите, если при движении видны гребенчатые линии.</string>
     <string name="video_settings_upscaler">Масштабирование</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Стандартный (Lanczos)</item>
+        <item>Детализация плюс: фильмы</item>
+        <item>Детализация плюс: мультфильмы</item>
+        <item>Автоматически</item>
+    </string-array>
     <string name="video_settings_upscaler_info">Detail plus работает только на устройстве и при увеличении от 1,5×. Если обработка станет слишком медленной, включится Lanczos.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 увеличивает изображение быстро и чётко на любом устройстве.</item>
+        <item>Небольшая нейросеть восстанавливает мелкие детали в фильмах и сериалах. Расходует больше батареи.</item>
+        <item>Нейросеть для чётких линий и однотонных областей. Расходует больше батареи.</item>
+        <item>Выбирает для каждого видео: «Детализация плюс», если устройство достаточно быстрое, режим мультфильмов для аниме, иначе Lanczos.</item>
+    </string-array>
     <string name="video_detail_plus_slow_notice">Detail plus приостановлен: устройство не успевает обрабатывать это видео. Вместо него используется Lanczos.</string>
     <string name="video_signal_upscaler">Масштабирование</string>
     <string name="video_signal_upscaler_detail_format">Detail plus %1$s, затем Lanczos 3</string>
@@ -1420,6 +1582,61 @@
     <string name="video_settings_clear_history_done">Список “Продолжить просмотр” пуст.</string>
     <string name="video_settings_no_history">Не запоминать позиции</string>
     <string name="video_settings_no_history_summary">Видео всегда запускаются с начала</string>
+    <string-array name="video_settings_end_entries">
+        <item>Остановить в конце</item>
+        <item>Повторять это видео</item>
+        <item>Автоматически воспроизводить следующее</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Спрашивать</item>
+        <item>Всегда автоматически</item>
+        <item>Никогда</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0.5×</item>
+        <item>0.75×</item>
+        <item>1× (обычная)</item>
+        <item>1.25×</item>
+        <item>1.5×</item>
+        <item>2×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Вместить</item>
+        <item>Заполнить</item>
+        <item>Растянуть</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>По ориентации видео</item>
+        <item>Как в системе</item>
+        <item>Всегда альбомная</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Язык устройства</item>
+        <item>Оригинал</item>
+        <item>Немецкий</item>
+        <item>Английский</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Сначала новые</item>
+        <item>Имя</item>
+        <item>Размер</item>
+        <item>Длительность</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Сетка</item>
+        <item>Список</item>
+    </string-array>
     <string name="video_player_seek_back_n">%1$d с назад</string>
     <string name="video_player_seek_ahead_n">%1$d с вперёд</string>
     <string name="video_info_title">Информация о видео</string>
@@ -1534,6 +1751,15 @@
     <string name="video_subtitles_delay_text_only">Сдвиг доступен только для текстовых субтитров.</string>
     <string name="video_subtitles_charset">Кодировка</string>
     <string name="video_subtitles_charset_auto_format">Автоматически (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Западноевропейская (Windows-1252)</item>
+        <item>Западноевропейская (ISO-8859-15)</item>
+        <item>Центральноевропейская (Windows-1250)</item>
+        <item>Кириллица (Windows-1251)</item>
+        <item>Греческая (Windows-1253)</item>
+        <item>Турецкая (Windows-1254)</item>
+    </string-array>
     <string name="video_subtitles_size">Размер</string>
     <string name="video_subtitles_size_smaller">Меньше</string>
     <string name="video_subtitles_size_larger">Больше</string>
@@ -1546,279 +1772,53 @@
     <string name="video_subtitles_preview_text">Привет из Кёльна –\nтак выглядят субтитры.</string>
     <string name="video_subtitles_preview_description">Предпросмотр субтитров на светлом и тёмном изображении</string>
     <string name="video_subtitles_font">Шрифт</string>
-    <string name="video_subtitles_position">Высота</string>
-    <string name="video_subtitles_position_summary">Расстояние от нижнего края изображения</string>
-    <string name="video_subtitles_position_lower">Ниже</string>
-    <string name="video_subtitles_position_higher">Выше</string>
-    <string name="video_subtitles_background">Оформление</string>
-    <string name="video_subtitles_color">Цвет</string>
-    <string name="video_subtitles_bitmap_note">Эта дорожка состоит из изображений, поэтому размер и цвет на неё не влияют.</string>
-    <string name="video_subtitles_not_subtitle">Этот файл не является файлом субтитров (SRT, VTT, ASS, SSA или TTML).</string>
-    <string name="video_subtitles_read_error">Не удалось прочитать субтитры.</string>
-    <string name="video_subtitles_too_large">Файл субтитров слишком большой.</string>
-    <string name="video_settings_cat_subtitles">Субтитры</string>
-    <string name="video_settings_subtitle_language">Предпочитаемый язык субтитров</string>
-    <string name="video_settings_subtitles_auto">Автоматические субтитры</string>
-    <string name="video_settings_subtitles_auto_summary">Если звук на другом языке, включаются субтитры на вашем языке: сначала файл рядом с видео, затем дорожка внутри него.</string>
-    <string name="video_settings_subtitle_reading">Помощь при чтении</string>
-    <string name="video_settings_subtitle_slow_down">Ненадолго замедлять при быстром тексте</string>
-    <string name="video_settings_subtitle_slow_down_summary">Пока строка субтитров идёт быстрее, чем позволяет помощь при чтении, видео воспроизводится со скоростью 0,9×. Высота звука не меняется.</string>
-    <string name="video_settings_subtitle_sounds">Показывать описания звуков</string>
-    <string name="video_settings_subtitle_sounds_summary">Пометки в файлах субтитров, например [МУЗЫКА] или (ХЛОПАЕТ ДВЕРЬ)</string>
-    <string name="video_settings_subtitle_speaker_colors">Выделять имена говорящих цветом</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">Каждому имени, например АННА:, назначается свой цвет: жёлтый, голубой, зелёный</string>
-    <string-array name="ai_examples">
-        <item>Переместить все MP3 из Download в Music</item>
-        <item>Удалить из Download видео старше 30 дней</item>
-        <item>Разложить содержимое Download по типам</item>
-        <item>Скопировать PDF из Download в Documents</item>
-    </string-array>
-    <string-array name="ai_thinking">
-        <item>Читаю вашу команду…</item>
-        <item>Планирую действия…</item>
-        <item>Почти готово…</item>
-    </string-array>
-    <string-array name="ai_examples_preview">
-        <item>Покажи PDF за прошлую неделю</item>
-        <item>Где мой счёт за телефон?</item>
-    </string-array>
-    <string-array name="legal_imprint_titles">
-        <item>Поставщик (§ 5 DDG, Германия)</item>
-        <item>Контакты</item>
-        <item>Ответственный за содержание</item>
-        <item>Открытый исходный код и ответственность</item>
-        <item>Урегулирование споров</item>
-    </string-array>
-    <string-array name="legal_imprint_texts">
-        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nГермания</item>
-        <item>Эл. почта: belkis.aslani@gmail.com\nТелефон: +49 176 81462526</item>
-        <item>Belkis Aslani, адрес указан выше.</item>
-        <item>Ordo — бесплатное приложение с открытым исходным кодом. Оно распространяется по лицензии GNU General Public License версии 3 или более поздней. В пределах, допускаемых законом, приложение предоставляется без гарантий.\n\nИсходный код: https://github.com/BEKO2210/ordo\n\nOrdo создано на основе “Material Files” Хая Чжана.</item>
-        <item>Я не участвую в процедурах урегулирования споров в потребительском арбитраже и не обязан это делать.</item>
-    </string-array>
-    <string-array name="legal_privacy_titles">
-        <item>Коротко</item>
-        <item>Оператор персональных данных</item>
-        <item>Разрешения</item>
-        <item>Данные на вашем устройстве</item>
-        <item>Сейф</item>
-        <item>Резервная копия</item>
-        <item>Ваши серверы</item>
-        <item>Команды ИИ</item>
-        <item>Google Play</item>
-        <item>Сайт</item>
-        <item>Связь по электронной почте</item>
-        <item>Ваши права</item>
-        <item>Обновлено</item>
-    </string-array>
-    <string-array name="legal_privacy_texts">
-        <item>В Ordo нет рекламы, отслеживания и аналитики, и приложение не отправляет мне ваши файлы. Они остаются на вашем устройстве, кроме случаев, когда вы воспроизводите файл на телевизоре, отправляете его на настроенный вами сервер или оставляете включённым встроенный FTP-сервер. Ordo не подключается к сети самостоятельно. Подключение происходит только по вашему запросу: к настроенному вами серверу; через встроенный FTP-сервер, пока он включён, чтобы другое устройство в вашей сети могло получать файлы; при поиске компьютеров в вашей сети Wi-Fi, когда приложение проверяет каждый адрес в домашней сети на наличие общей папки; при выборе функции воспроизведения на телевизоре, когда приложение ищет телевизор в сети Wi-Fi и лишь после вашего выбора отправляет на него воспроизводимую песню или видео, обложку или субтитры и название (для песни также исполнителя, альбом и номер дорожки, если они указаны в файле; если названия нет, используется имя файла; другие файлы не отправляются). Передача файла не шифруется и остаётся в пределах вашей домашней сети. Один раз при настройке команд ИИ приложение загружает языковую модель, а при нажатии «Загрузить» для улучшенного выделения диалогов в видеопроигрывателе — небольшую речевую модель. При загрузке речевой модели также отправляются добавляемые Android сведения о подключении, включая версию Android и модель телефона, а сервер видит ваш IP-адрес. Если вы нажмёте кнопку оценки приложения, отправки приложения или отзыва, Ordo откроет магазин, системное меню «Поделиться» или страницу GitHub. В отзыв уже включены версия приложения, производитель и модель телефона и версия Android, но не имена файлов. Если вы нажмёте «Показать адрес» для фото или видео с геоданными, Ordo обратится к службе определения адресов вашего устройства.</item>
-        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nГермания\nЭл. почта: belkis.aslani@gmail.com</item>
-        <item>Ordo запрашивает только разрешения, необходимые файловому менеджеру:\n\n• Доступ ко всем файлам: просмотр, копирование, перемещение, переименование и удаление файлов.\n• Просмотр установленных приложений: показ списка приложений и открытие файлов в подходящем приложении.\n• Установка и удаление приложений: только по вашей команде в Ordo.\n• Доступ к интернету и состоянию Wi-Fi: для настроенных вами серверов, встроенного FTP-сервера, поиска компьютеров в сети Wi-Fi, воспроизведения на телевизоре, однократной загрузки модели ИИ и дополнительной речевой модели в видеопроигрывателе.\n• Уведомления и фоновая служба: длительные задачи продолжают выполняться и показывают ход работы. Такая же служба продолжает воспроизводить музыку, звук видео после выхода из него и поддерживает работу FTP-сервера.\n• Настройки звука: чтобы передавать музыку на звуковое USB-устройство без изменений.\n• Отпечаток пальца или блокировка экрана: проверку выполняет Android. Ordo узнаёт только о её результате.\n• Ярлыки: только когда вы добавляете ярлык на главный экран.</item>
-        <item>Ordo хранит данные только на вашем устройстве: настройки, закладки и данные для входа на настроенные вами серверы. Удалённые файлы остаются в папке “.OrdoTrash” в той же памяти, обычно в течение 30 дней.\n\nOrdo не отправляет эти данные мне или кому-либо ещё. Ordo исключено из резервного копирования Android: настройки, данные для входа и сейф не попадают в ваш аккаунт Google и не переносятся на новый телефон.\n\nПри удалении Ordo система Android удаляет данные приложения с устройства.\n\nВ свойствах фото или видео с геоданными Ordo сначала показывает только координаты. Адрес запрашивается, только если вы нажмёте «Показать адрес». Тогда Ordo обращается к службе определения адресов вашего устройства, которая обычно отправляет координаты в Google. Само Ordo не сохраняет и не отправляет их.</item>
-        <item>Ordo шифрует файлы в сейфе с помощью AES-256 и сохраняет их в защищённой области приложения. Ключ остаётся в защищённой области ключей вашего устройства и никогда его не покидает.\n\nВажно: если вы удалите Ordo или очистите данные приложения, файлы в сейфе будут потеряны. Сначала извлеките их или создайте резервную копию.</item>
-        <item>Резервная копия представляет собой ZIP-файл в выбранном вами месте, например на USB-накопителе. По вашему желанию Ordo шифрует её вашим паролем (AES-256). Ordo не сохраняет пароль.\n\nЕсли вы выберете облачное хранилище, например Google Drive, файл передаст приложение соответствующего провайдера. В этом случае действует политика конфиденциальности провайдера.</item>
-        <item>При настройке сервера (FTP, SFTP, SMB или WebDAV) Ordo подключается к нему напрямую. Оператор сервера видит ваш IP-адрес и передаваемые файлы. FTP, WebDAV-сервер с обычным веб-адресом и SMB могут работать без шифрования. Другие стороны не участвуют.\n\nВстроенный FTP-сервер работает только тогда, когда вы его включили. Пока он включён, другое устройство в вашей сети может получать файлы, и эта передача не шифруется.\n\nПри поиске компьютеров в сети Wi-Fi Ordo проверяет каждый адрес в вашей домашней сети на наличие общей папки. Файлы при этом не отправляются. Мне ничего не передаётся.\n\nКогда вы открываете функцию воспроизведения на телевизоре, Ordo ищет телевизор в сети Wi-Fi, но пока не подключается к нему. После выбора телевизор получает воспроизводимую песню или видео, обложку или субтитры и название. Для песни также передаются исполнитель, альбом и номер дорожки, если они указаны в файле. Если названия нет, используется имя файла. Другие файлы не передаются, данные получает только выбранный телевизор и только во время воспроизведения. При изменении громкости телевизор также получает эту команду. Передача файла остаётся в пределах вашей домашней сети и не шифруется. Мне ничего из этого не отправляется.</item>
-        <item>Команды ИИ отключены, пока вы их не настроите. После настройки Ordo один раз поручает службе загрузки Android скачать языковую модель Qwen3.5-4B (около 2,6 GB) с Hugging Face (Hugging Face, Inc., США). Для передачи файла Hugging Face видит ваш IP-адрес (ст. 6(1)(f) GDPR): https://huggingface.co/privacy\n\nСамо Ordo указывает этот фиксированный файл, название загрузки “Ordo KI”, разрешение на использование мобильных данных и папку на вашем устройстве. Имена ваших файлов, команды и аккаунт не добавляются. Служба загрузки Android добавляет собственные сведения о подключении, которые не задаются Ordo. После этого ИИ работает только на вашем устройстве. Ваши команды и имена файлов никогда его не покидают. Модель можно в любое время удалить на панели ИИ.\n\nИнструмент ИИ в редакторе изображений работает так же и тоже отключён до первого использования: каждая его модель загружается один раз из репозитория моделей Ordo на Hugging Face, когда вы впервые используете соответствующую функцию и подтверждаете загрузку. Ваши изображения никогда не загружаются на сервер; модели работают только на вашем устройстве. Их можно в любое время удалить в инструменте ИИ.\n\nУлучшенное выделение диалогов в видеопроигрывателе отключено, пока вы не нажмёте «Загрузить» и не подтвердите действие. После этого Ordo один раз загружает небольшую речевую модель (около 8 MB) с GitHub (GitHub, Inc., США). Для передачи файла GitHub видит ваш IP-адрес (ст. 6(1)(f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo запрашивает этот фиксированный файл. Имена ваших файлов, команды и аккаунт не добавляются. Android добавляет обычные сведения о подключении, включая версию Android и модель телефона. GitHub может перенаправить запрос, и Ordo последует этому перенаправлению. Какой именно сервер ответит, не проверялось. После загрузки модель работает только на вашем устройстве.</item>
-        <item>Когда вы загружаете Ordo из Google Play, Google обрабатывает данные по собственным правилам: https://policies.google.com/privacy\n\nGoogle предоставляет мне только сводные данные, например число установок и отчёты о сбоях, если вы разрешили их отправку в Android. По этим данным я не могу установить личность пользователя.</item>
-        <item>Сайт Ordo размещён на GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, США). Когда вы открываете сайт, GitHub обрабатывает технические данные, например ваш IP-адрес, чтобы предоставить и защитить сайт. Правовым основанием является ст. 6(1)(f) GDPR. GitHub также обрабатывает данные в США на основании EU-US Data Privacy Framework и стандартных договорных положений.\n\nСайт не использует файлы cookie и не загружает данные от других провайдеров.\n\nПодробнее: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
-        <item>Когда вы пишете мне по электронной почте, я обрабатываю ваш адрес и сообщение, чтобы ответить вам (ст. 6(1)(f) GDPR). После завершения обращения я удаляю их. Мой поставщик электронной почты — Proton AG, Швейцария.\n\nЕсли работа Ordo неожиданно завершилась, при следующем запуске приложение один раз предложит отправить отчёт о сбое. Только после нажатия «Отправить» откроется ваше почтовое приложение с отчётом: версией приложения, моделью телефона, версией Android, временем и техническими сведениями об ошибке, но без файлов. Перед отправкой вы можете прочитать отчёт и отключить этот вопрос в настройках.</item>
-        <item>Вы имеете право на доступ к данным (ст. 15 GDPR), исправление (ст. 16), удаление (ст. 17), ограничение обработки (ст. 18), переносимость данных (ст. 20) и возражение против обработки (ст. 21). Чтобы воспользоваться этими правами, напишите мне по электронной почте.\n\nВы также можете подать жалобу в надзорный орган (ст. 77 GDPR). Ответственным за меня органом является Уполномоченный земли Баден-Вюртемберг по защите данных и свободе информации: https://www.baden-wuerttemberg.datenschutz.de\n\nПоскольку Ordo не отправляет мне данные, у меня нет полученных через приложение данных о вас.</item>
-        <item>6 декабря 2026 г. Я обновляю этот текст при изменении приложения. Юридическую силу имеет версия на немецком языке.</item>
-    </string-array>
-    <string-array name="settings_accent_entries">
-        <item>Аврора</item>
-        <item>Синий</item>
-        <item>Мятный</item>
-        <item>Фиолетовый</item>
-        <item>Янтарный</item>
-        <item>Оранжевый</item>
-    </string-array>
-    <string-array name="settings_accent_custom_hues">
-        <item>Красный</item>
-        <item>Оранжевый</item>
-        <item>Жёлтый</item>
-        <item>Лаймовый</item>
-        <item>Зелёный</item>
-        <item>Бирюзовый</item>
-        <item>Голубой</item>
-        <item>Синий</item>
-        <item>Индиго</item>
-        <item>Фиолетовый</item>
-        <item>Пурпурный</item>
-        <item>Розовый</item>
-    </string-array>
-    <string-array name="settings_design_entries">
-        <item>Новый: яркий и понятный</item>
-        <item>Классический: спокойный и простой</item>
-    </string-array>
-    <string-array name="settings_home_header_position_entries">
-        <item>Сверху</item>
-        <item>Снизу – под большим пальцем</item>
-    </string-array>
-    <string-array name="settings_motion_entries">
-        <item>Полная – все эффекты</item>
-        <item>Умеренная – только переходы</item>
-        <item>Выкл.</item>
-    </string-array>
-    <string-array name="settings_ai_speed_entries">
-        <item>Турбо – быстрее всего, дольше остаётся готовым</item>
-        <item>Сбалансированная</item>
-        <item>Щадящая – медленнее, телефон меньше нагревается</item>
-    </string-array>
-    <string-array name="settings_music_effects_entries">
-        <item>Максимальные (немного больше расход батареи)</item>
-        <item>Сбалансированные</item>
-        <item>Экономные (берегут батарею)</item>
-    </string-array>
-    <string-array name="launcher_navigation_entries">
-        <item>@string/launcher_music_label</item>
-        <item>@string/launcher_video_label</item>
-        <item>@string/launcher_images_label</item>
-    </string-array>
-    <string-array name="settings_open_in_other_apps_entries">
-        <item>Изображения</item>
-        <item>Музыка</item>
-        <item>Видео</item>
-        <item>PDF</item>
-        <item>Текстовые файлы</item>
-    </string-array>
-    <string-array name="settings_trash_retention_entries">
-        <item>Через 7 дней</item>
-        <item>Через 30 дней</item>
-        <item>Через 90 дней</item>
-        <item>Никогда</item>
-    </string-array>
-    <string-array name="settings_terminal_app_entries">
-        <item>@string/terminal_app_ask</item>
-        <item>@string/terminal_app_termux</item>
-        <item>@string/terminal_app_term_here</item>
-    </string-array>
-    <string-array name="video_settings_background_entries">
-        <item>Выкл.</item>
-        <item>Только звук</item>
-    </string-array>
-    <string-array name="video_settings_frame_rate_entries">
-        <item>Выкл.</item>
-        <item>Только без прерывания</item>
-        <item>Всегда (экран может ненадолго погаснуть)</item>
-    </string-array>
-    <string-array name="video_settings_picture_entries">
-        <item>Выкл.</item>
-        <item>Сбалансированное</item>
-        <item>Максимальное</item>
-    </string-array>
-    <string-array name="video_settings_hdr_entries">
-        <item>Автоматически</item>
-        <item>Выкл. (преобразует Android)</item>
-    </string-array>
-    <string-array name="video_picture_deinterlace_names">
-        <item>Автоматически</item>
-        <item>Вкл.</item>
-        <item>Выкл.</item>
-    </string-array>
-    <string-array name="video_settings_upscaler_entries">
-        <item>Стандартный (Lanczos)</item>
-        <item>Детализация плюс: фильмы</item>
-        <item>Детализация плюс: мультфильмы</item>
-        <item>Автоматически</item>
-    </string-array>
-    <string-array name="video_settings_upscaler_summaries">
-        <item>Lanczos 3 увеличивает изображение быстро и чётко на любом устройстве.</item>
-        <item>Небольшая нейросеть восстанавливает мелкие детали в фильмах и сериалах. Расходует больше батареи.</item>
-        <item>Нейросеть для чётких линий и однотонных областей. Расходует больше батареи.</item>
-        <item>Выбирает для каждого видео: «Детализация плюс», если устройство достаточно быстрое, режим мультфильмов для аниме, иначе Lanczos.</item>
-    </string-array>
-    <string-array name="video_settings_end_entries">
-        <item>Остановить в конце</item>
-        <item>Повторять это видео</item>
-        <item>Автоматически воспроизводить следующее</item>
-    </string-array>
-    <string-array name="video_settings_resume_entries">
-        <item>Спрашивать</item>
-        <item>Всегда автоматически</item>
-        <item>Никогда</item>
-    </string-array>
-    <string-array name="video_settings_speed_entries">
-        <item>0.5×</item>
-        <item>0.75×</item>
-        <item>1× (обычная)</item>
-        <item>1.25×</item>
-        <item>1.5×</item>
-        <item>2×</item>
-    </string-array>
-    <string-array name="video_settings_jump_entries">
-        <item>5 s</item>
-        <item>10 s</item>
-        <item>15 s</item>
-        <item>30 s</item>
-    </string-array>
-    <string-array name="video_settings_resize_entries">
-        <item>Вместить</item>
-        <item>Заполнить</item>
-        <item>Растянуть</item>
-    </string-array>
-    <string-array name="video_settings_orientation_entries">
-        <item>По ориентации видео</item>
-        <item>Как в системе</item>
-        <item>Всегда альбомная</item>
-    </string-array>
-    <string-array name="video_settings_hold_speed_entries">
-        <item>1.5×</item>
-        <item>2×</item>
-        <item>3×</item>
-    </string-array>
-    <string-array name="video_settings_audio_language_entries">
-        <item>Язык устройства</item>
-        <item>Оригинал</item>
-        <item>Немецкий</item>
-        <item>Английский</item>
-    </string-array>
-    <string-array name="video_settings_sort_entries">
-        <item>Сначала новые</item>
-        <item>Имя</item>
-        <item>Размер</item>
-        <item>Длительность</item>
-    </string-array>
-    <string-array name="video_settings_view_entries">
-        <item>Сетка</item>
-        <item>Список</item>
-    </string-array>
-    <string-array name="video_subtitles_charset_names">
-        <item>UTF-8</item>
-        <item>Западноевропейская (Windows-1252)</item>
-        <item>Западноевропейская (ISO-8859-15)</item>
-        <item>Центральноевропейская (Windows-1250)</item>
-        <item>Кириллица (Windows-1251)</item>
-        <item>Греческая (Windows-1253)</item>
-        <item>Турецкая (Windows-1254)</item>
-    </string-array>
     <string-array name="video_subtitles_font_names">
         <item>Стандартный</item>
         <item>Средний</item>
         <item>Узкий</item>
         <item>С засечками</item>
     </string-array>
+    <string name="video_subtitles_position">Высота</string>
+    <string name="video_subtitles_position_summary">Расстояние от нижнего края изображения</string>
+    <string name="video_subtitles_position_lower">Ниже</string>
+    <string name="video_subtitles_position_higher">Выше</string>
+    <string name="video_subtitles_background">Оформление</string>
     <string-array name="video_subtitles_background_names">
         <item>Контур</item>
         <item>Тень</item>
         <item>Плашка</item>
     </string-array>
+    <string name="video_subtitles_color">Цвет</string>
     <string-array name="video_subtitles_color_names">
         <item>Белый</item>
         <item>Жёлтый</item>
         <item>Голубой</item>
         <item>Зелёный</item>
     </string-array>
+    <string name="video_subtitles_bitmap_note">Эта дорожка состоит из изображений, поэтому размер и цвет на неё не влияют.</string>
+    <string name="video_subtitles_not_subtitle">Этот файл не является файлом субтитров (SRT, VTT, ASS, SSA или TTML).</string>
+    <string name="video_subtitles_read_error">Не удалось прочитать субтитры.</string>
+    <string name="video_subtitles_too_large">Файл субтитров слишком большой.</string>
+    <string name="video_settings_cat_subtitles">Субтитры</string>
+    <string name="video_settings_subtitle_language">Предпочитаемый язык субтитров</string>
     <string-array name="video_settings_subtitle_language_entries">
         <item>Язык устройства</item>
         <item>Немецкий</item>
         <item>Английский</item>
     </string-array>
+    <string name="video_settings_subtitles_auto">Автоматические субтитры</string>
+    <string name="video_settings_subtitles_auto_summary">Если звук на другом языке, включаются субтитры на вашем языке: сначала файл рядом с видео, затем дорожка внутри него.</string>
+    <string name="video_settings_subtitle_reading">Помощь при чтении</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>Выкл.</item>
         <item>Обычная (17 знаков в секунду)</item>
         <item>Медленная (13 знаков в секунду)</item>
         <item>Быстрая (20 знаков в секунду)</item>
     </string-array>
+    <string name="video_settings_subtitle_slow_down">Ненадолго замедлять при быстром тексте</string>
+    <string name="video_settings_subtitle_slow_down_summary">Пока строка субтитров идёт быстрее, чем позволяет помощь при чтении, видео воспроизводится со скоростью 0,9×. Высота звука не меняется.</string>
+    <string name="video_settings_subtitle_sounds">Показывать описания звуков</string>
+    <string name="video_settings_subtitle_sounds_summary">Пометки в файлах субтитров, например [МУЗЫКА] или (ХЛОПАЕТ ДВЕРЬ)</string>
+    <string name="video_settings_subtitle_speaker_colors">Выделять имена говорящих цветом</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Каждому имени, например АННА:, назначается свой цвет: жёлтый, голубой, зелёный</string>
 </resources>

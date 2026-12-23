@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Ordo's texts in this language, machine-translated with a fixed glossary and checked by script (placeholders,
-     tags, escaping). English is the source; a missing entry falls back to it. -->
+     tags, escaping), see utils/translations. English is the source. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="about_by_developer">開発：%1$s</string>
     <string name="about_developer_role">開発者・GitHub</string>
@@ -10,6 +10,17 @@
     <string name="ai_subtitle">指示をテキストまたは音声で入力してください。変更される前に、Ordoがすべて表示します。</string>
     <string name="ai_hint">例：ダウンロードのMP3をミュージックへ</string>
     <string name="ai_send">送信</string>
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_thinking">
+        <item>コマンドを読み込んでいます…</item>
+        <item>手順を計画しています…</item>
+        <item>もうすぐ完了します…</item>
+    </string-array>
     <string name="ai_finding_files">ファイルを検索中…</string>
     <string name="ai_action_move">移動</string>
     <string name="ai_action_copy">コピー</string>
@@ -141,7 +152,11 @@
     <string name="ai_net_dropped">%1$sを含めると結果が見つからなかったため、%2$sのみで検索しました。</string>
     <string name="ai_net_dropped_all">%1$sに一致するものは見つかりませんでした。その他に一致するものを表示します。</string>
     <string name="ai_net_count_warning">%1$d件と指定されましたが、%2$d件見つかりました。一覧をよくご確認ください。</string>
-    <string name="ai_net_and">と</string>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="ai_net_and">" と "</string>
     <string name="analysis_usage_title">ストレージ</string>
     <string name="analysis_usage_subtitle">%2$s中 %1$s</string>
     <string name="analysis_usage_center_label">使用済み</string>
@@ -169,9 +184,9 @@
     <string name="analysis_view">表示</string>
     <string name="analysis_suggestions_title">提案</string>
     <string name="analysis_suggestion_old_downloads">6か月以上前のダウンロード</string>
-    <string name="analysis_suggestion_old_downloads_command">Download内の6か月以上前のファイルを削除</string>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
     <string name="analysis_suggestion_download_apks">「Download」内のAPKファイル</string>
-    <string name="analysis_suggestion_download_apks_command">Download内のAPKファイルを削除</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
     <string name="analysis_preview">プレビュー</string>
     <string name="analysis_treemap_title">容量の使われ方</string>
     <string name="analysis_treemap_subtitle">容量の大きいフォルダ（タップして開く）</string>
@@ -396,6 +411,50 @@
     <string name="legal_title">法的情報 &amp; プライバシー</string>
     <string name="legal_imprint_title">法的情報</string>
     <string name="legal_privacy_title">プライバシーポリシー</string>
+    <string-array name="legal_imprint_titles">
+        <item>提供者（ドイツDDG第5条）</item>
+        <item>連絡先</item>
+        <item>コンテンツ責任者</item>
+        <item>オープンソースと免責事項</item>
+        <item>紛争解決</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nドイツ</item>
+        <item>メール：belkis.aslani@gmail.com\n電話：+49 176 81462526</item>
+        <item>Belkis Aslani（住所は上記の通りです）。</item>
+        <item>Ordoは無料のオープンソースソフトウェアです。本アプリはGNU General Public License（バージョン3以降）の下でライセンスされています。法律で認められる範囲において、無保証で提供されます。\n\nソースコード：https://github.com/BEKO2210/ordo\n\nOrdoはHai Zhang氏による「Material Files」をベースにしています。</item>
+        <item>消費者調停機関における紛争解決手続きには参加しておらず、その義務も負いません。</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>概要</item>
+        <item>データ管理者</item>
+        <item>権限</item>
+        <item>デバイス上のデータ</item>
+        <item>保管庫</item>
+        <item>バックアップ</item>
+        <item>ご自身のサーバー</item>
+        <item>AIコマンド</item>
+        <item>Google Play</item>
+        <item>ウェブサイト</item>
+        <item>メールでのお問い合わせ</item>
+        <item>お客様の権利</item>
+        <item>最終更新日</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordoには広告、トラッキング、アクセス解析はなく、ファイルが開発者に送信されることもありません。テレビで再生したり、ご自身で設定したサーバーに送信したり、内蔵FTPサーバーをオンにしたままにしたりしない限り、ファイルはお使いのデバイス内にとどまります。Ordoが自動的にネットワーク接続を開くことはありません。接続が行われるのは操作されたときのみです。具体的には、ご自身で設定したサーバーへの接続、内蔵FTPサーバーがオンの間に同じネットワーク上の別デバイスからファイルを取得する際の接続、Wi-Fi上のコンピュータを検索するときにホームネットワーク内の各アドレスへ共有フォルダの有無を問い合わせる通信、「テレビで再生」を開いたときにWi-Fi上のテレビを検索し、テレビを選択した後にのみ再生中の音楽や動画、カバー画像や字幕、タイトル（音楽の場合はファイルに含まれるアーティスト名、アルバム名、トラック番号も含み、タイトルがない場合はファイル名を送信。その他のファイルは送信しません）をそのテレビへ送信する通信です。このファイル転送は暗号化されず、ホームネットワーク内のみで行われます。AIコマンドを設定すると言語モデルを1回だけダウンロードし、動画プレーヤーの「セリフ分離プラス」で「読み込む」をタップすると小規模な音声モデルを1回だけダウンロードします。この音声モデルのダウンロード時には、Androidが付加する接続情報（Androidバージョンや端末モデルを含む）も送信され、サーバー側にお客様のIPアドレスが通知されます。アプリの評価、共有、フィードバックの送信をタップすると、Ordoはストア、共有シート、またはGitHubのページを開きます。フィードバックにはアプリのバージョン、端末のメーカーとモデル、Androidバージョンがあらかじめ含まれますが、ファイル名は含まれません。位置情報を含む写真や動画で「住所を表示」をタップすると、Ordoはデバイスの住所サービスに問い合わせます。</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nドイツ\nメール：belkis.aslani@gmail.com</item>
+        <item>Ordoはファイルマネージャーに必要な権限のみを求めます：\n\n• すべてのファイルへのアクセス：ファイルの表示、コピー、移動、名前を変更する操作、削除のため。\n• インストール済みアプリの確認：アプリ一覧の表示や、適切なアプリでファイルを開くため。\n• アプリのインストールと削除：Ordo内でご自身で実行した場合のみ使用します。\n• インターネットとWi-Fiの状態：ご自身で設定したサーバー、内蔵FTPサーバー、Wi-Fi上のコンピュータ検索、「テレビで再生」、AIモデルの初回ダウンロード、動画プレーヤーの任意音声モデルのダウンロードのため。\n• 通知とバックグラウンドサービス：時間のかかる処理を実行し続け、進捗を表示するため。同様のサービスにより、音楽の再生、動画を離れた後の音声再生、FTPサーバーの稼働を維持します。\n• オーディオ設定：音楽をそのままUSBオーディオ機器へ出力するため。\n• 指紋認証または画面ロック：認証処理はAndroidが行います。Ordoが受け取るのは認証の成否のみです。\n• ショートカット：ホーム画面にショートカットを追加する場合のみ使用します。</item>
+        <item>Ordoがデータを保存するのはお使いのデバイス上のみです（設定、ブックマーク、ご自身で設定したサーバーのサインイン情報）。削除したファイルは同じストレージ内の「.OrdoTrash」フォルダに通常30日間保持されます。\n\nOrdoがこれらの情報を開発者や第三者に送信することはありません。OrdoはAndroidのバックアップ対象外のため、設定、サインイン情報、保管庫の内容がGoogleアカウントに保存されたり、機種変更時のデータ移行で新しい端末に転送されたりすることはありません。\n\nOrdoをアンインストールすると、Androidがデバイス上のアプリデータを削除します。\n\n位置情報を含む写真や動画のプロパティでは、最初は座標のみが表示されます。「住所を表示」をタップしたときにのみ住所を検索します。その際、Ordoはデバイスの住所サービスに問い合わせますが、通常はそのサービスからGoogleへ座標が送信されます。Ordo自体が座標を保存したり送信したりすることはありません。</item>
+        <item>Ordoは保管庫内のファイルをAES-256で暗号化し、アプリの保護されたストレージに保存します。暗号鍵はデバイスのキーストア内に保管され、外部に出ることはありません。\n\n重要：Ordoをアンインストールしたりアプリデータを消去したりすると、保管庫内のファイルは失われます。事前に取り出すか、バックアップを作成してください。</item>
+        <item>バックアップは、USBドライブなど任意の場所に保存されるZIPファイルです。必要に応じてパスワードで暗号化（AES-256）することもできます。Ordoがパスワードを保存することはありません。\n\nGoogle Driveなどのクラウドストレージを選択した場合、ファイルの転送はその提供元のアプリによって行われ、提供元のプライバシーポリシーが適用されます。</item>
+        <item>サーバー（FTP、SFTP、SMB、WebDAV）を設定すると、Ordoはそのサーバーへ直接接続します。サーバーの運営者には、お客様のIPアドレスと転送したファイルが通知されます。FTP、通常のウェブアドレス（HTTP）で指定したWebDAVサーバー、およびSMBは暗号化なしで通信する場合があります。他の第三者は関与しません。\n\n内蔵FTPサーバーはオンにしている間のみ動作します。オンの間は同じネットワーク上の他のデバイスがファイルを取得でき、この転送は暗号化されません。\n\nWi-Fi上のコンピュータを検索する場合、Ordoはホームネットワーク内の各アドレスに共有フォルダがあるかどうかを問い合わせます。この検索でファイルが送信されることはなく、開発者に情報が送られることもありません。\n\n「テレビで再生」を開くと、OrdoはWi-Fi上のテレビを検索しますが、この時点ではまだ接続しません。テレビを選択した後にのみ、再生中の音楽や動画、そのカバー画像や字幕、タイトルがそのテレビに送信されます。音楽の場合は、ファイルに含まれているアーティスト名、アルバム名、トラック番号も送信されます。ファイルにタイトルがない場合は、ファイル名がタイトルとして送信されます。送信対象はそのテレビのみ、かつ再生中のみで、他のファイルは送信されません。音量を変更すると、その操作もテレビに送信されます。ファイル転送はホームネットワーク内のみで行われ、暗号化されません。これらに関して開発者へ送信される情報はありません。</item>
+        <item>AIコマンドは設定するまでオフになっています。設定すると、OrdoはAndroidのダウンロードサービスを通じて、Hugging Face（Hugging Face, Inc.、米国）から言語モデルQwen3.5-4B（約2.6 GB）を1回だけダウンロードします。ファイル配信のため、Hugging Faceにお客様のIPアドレスが通知されます（GDPR第6条第1項(f)）：https://huggingface.co/privacy\n\nOrdoが指定するのはその固定ファイル、ダウンロードタイトル「Ordo KI」、モバイルデータ通信の許可設定、デバイス上の保存先フォルダのみです。ファイル名やコマンド、アカウント情報は一切付加しません。Androidのダウンロードサービスは独自の接続情報を付加しますが、Ordoが設定するものではありません。ダウンロード完了後、AIはお使いのデバイス上のみで動作し、コマンドやファイル名が外部へ送信されることはありません。モデルはAIシートからいつでも削除できます。\n\n画像エディタのAIツールも同様で、使用するまでオフになっています。各機能は初めて使用して確認した際に、Hugging Face上のOrdo専用モデルリポジトリから1回だけダウンロードされます。画像がアップロードされることはなく、モデルはお使いのデバイス上のみで動作します。モデルはAIツールからいつでも削除できます。\n\n動画プレーヤーの「セリフ分離プラス」は、「読み込む」をタップして確認するまでオフになっています。確認後、OrdoはGitHub（GitHub, Inc.、米国）から小規模な音声モデル（約8 MB）を1回だけダウンロードします。ファイル配信のため、GitHubにお客様のIPアドレスが通知されます（GDPR第6条第1項(f)）：https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdoはこの固定ファイルのみを要求し、ファイル名やコマンド、アカウント情報は一切付加しません。Androidは、Androidバージョンや端末モデルを含む通常の接続情報を付加します。GitHubがリクエストを転送する場合があり、Ordoはその転送に従います。その際にどのサーバーが応答するかは測定していません。ダウンロード後、モデルはお使いのデバイス上のみで動作します。</item>
+        <item>Google PlayからOrdoをダウンロードする場合、Googleは独自のポリシーに従ってデータを処理します：https://policies.google.com/privacy\n\n開発者がGoogleから受け取るのは、インストール数や（Androidで許可されている場合の）クラッシュレポートなどの集計データのみであり、これらから個人を特定することはできません。</item>
+        <item>OrdoのウェブサイトはGitHub Pages（GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA）でホストされています。サイトにアクセスすると、配信および保護のため、GitHubがIPアドレスなどの技術データを処理します。法的根拠はGDPR第6条第1項(f)です。GitHubは米国内でもデータを処理しており、EU-米国データプライバシーフレームワークおよび標準契約条項に依拠しています。\n\n本サイトはCookieを設定せず、他社からのコンテンツも読み込みません。\n\n詳細：https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>メールでお問い合わせいただいた場合、返信のためにお客様のメールアドレスとメッセージ内容を処理します（GDPR第6条第1項(f)）。ご用件が完了次第、これらは削除します。メールプロバイダーはスイスのProton AGを利用しています。\n\nOrdoが予期せず終了した場合、次回起動時にクラッシュレポートを送信するかどうかを1回だけ確認します。「送信」をタップした場合にのみメールアプリが開き、レポート（アプリのバージョン、端末モデル、Androidバージョン、発生時刻、技術的なエラー詳細。ファイルは含まれません）が作成されます。送信前に内容を確認でき、この確認メッセージは設定からオフにできます。</item>
+        <item>お客様には、アクセス権（GDPR第15条）、訂正権（第16条）、消去権（第17条）、処理の制限権（第18条）、データポータビリティの権利（第20条）、および異議を申し立てる権利（第21条）があります。これらを行使される場合はメールでご連絡ください。\n\nまた、監督機関に苦情を申し立てることもできます（GDPR第77条）。当方の管轄監督機関は、バーデン＝ヴュルテンベルク州データ保護・情報自由委員会です：https://www.baden-wuerttemberg.datenschutz.de\n\nOrdoは開発者にデータを送信しないため、アプリを通じて取得したお客様のデータを当方が保有することはありません。</item>
+        <item>2026年12月6日。アプリに変更があった場合は本プライバシーポリシーを更新します。法的拘束力を持つのはドイツ語版です。</item>
+    </string-array>
     <string name="onboarding_skip">スキップ</string>
     <string name="onboarding_next">次へ</string>
     <string name="onboarding_start">はじめる</string>
@@ -435,6 +494,14 @@
     <string name="settings_wallpaper_colors_title">壁紙の色</string>
     <string name="settings_wallpaper_colors_summary">Ordoの色の代わりに壁紙の色を使用</string>
     <string name="settings_accent_title">アクセントカラー</string>
+    <string-array name="settings_accent_entries">
+        <item>オーロラ</item>
+        <item>ブルー</item>
+        <item>ミント</item>
+        <item>バイオレット</item>
+        <item>アンバー</item>
+        <item>オレンジ</item>
+    </string-array>
     <string name="settings_accent_custom_title">カスタムカラー</string>
     <string name="settings_accent_custom_summary">好きな色をアクセントに設定</string>
     <string name="settings_accent_custom_note">テキストが読みやすいように、Ordoが明るさを調整します。</string>
@@ -444,14 +511,46 @@
     <string name="settings_accent_custom_apply">この色を使用</string>
     <string name="settings_accent_custom_swatch">%1$s、ペア %2$d / %3$d</string>
     <string name="settings_accent_custom_source">Combo\u00A0Studioのカラーペア</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>レッド</item>
+        <item>オレンジ</item>
+        <item>イエロー</item>
+        <item>ライム</item>
+        <item>グリーン</item>
+        <item>ティール</item>
+        <item>シアン</item>
+        <item>ブルー</item>
+        <item>インディゴ</item>
+        <item>バイオレット</item>
+        <item>マゼンタ</item>
+        <item>ピンク</item>
+    </string-array>
     <string name="settings_design_title">デザイン</string>
+    <string-array name="settings_design_entries">
+        <item>新デザイン：カラフルで見やすい</item>
+        <item>クラシック：穏やかでシンプル</item>
+    </string-array>
     <string name="settings_home_header_position_title">ホーム画面の検索バー</string>
     <string name="settings_home_customize_summary">セクションの並べ替え、表示・非表示</string>
     <string name="settings_home_tiles_title">ホーム画面のタイル</string>
     <string name="settings_home_tiles_summary">%2$d個中%1$d個を表示</string>
     <string name="settings_home_tiles_keep_one">ホーム画面には少なくとも1つのタイルが残ります</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>上</item>
+        <item>下 ― 親指が届く位置</item>
+    </string-array>
     <string name="settings_motion_title">アニメーション</string>
+    <string-array name="settings_motion_entries">
+        <item>フル ― すべてのエフェクト</item>
+        <item>控えめ ― 画面遷移のみ</item>
+        <item>オフ</item>
+    </string-array>
     <string name="settings_ai_speed_title">速度</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>ターボ ― 最速、待機状態を長く維持</item>
+        <item>バランス</item>
+        <item>穏やか ― 低速、端末の発熱を抑える</item>
+    </string-array>
     <string name="settings_ai_model_title">デバイス上の言語モデル</string>
     <string name="settings_ai_model_ready">準備完了 · このデバイス上の%1$s</string>
     <string name="settings_ai_model_missing">未設定です。タップして設定</string>
@@ -590,6 +689,11 @@
     <string name="settings_music_icon_colors_title">Ordo Music のアイコンの色</string>
     <string name="settings_music_icon_colors_summary">ホーム画面の専用アイコンの色</string>
     <string name="settings_music_effects_title">視覚効果</string>
+    <string-array name="settings_music_effects_entries">
+        <item>最大（バッテリー消費がやや増加）</item>
+        <item>バランス</item>
+        <item>節約（バッテリー消費を抑える）</item>
+    </string-array>
     <string name="settings_rate_title">Ordo を評価</string>
     <string name="settings_rate_summary">Google Play で評価すると、他の人が Ordo を見つけやすくなります</string>
     <string name="settings_share_title">Ordo を共有</string>
@@ -606,6 +710,11 @@
     <string name="launcher_navigation_summary">サイドメニューに表示する内蔵アプリ</string>
     <string name="launcher_navigation_none">なし</string>
     <string name="navigation_images_subtitle">ギャラリーとエディタ</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+    </string-array>
     <string name="settings_offer_crash_reports_title">クラッシュレポートの送信を確認</string>
     <string name="settings_offer_crash_reports_summary">Ordo が予期せず終了したとき、レポートをメールで送信するか一度だけ確認します。タップしない限り送信されません。</string>
     <string name="crash_report_title">Ordo が予期せず終了しました</string>
@@ -617,6 +726,13 @@
     <string name="crash_report_subject">Ordo クラッシュレポート</string>
     <string name="settings_open_in_other_apps_title">他のアプリで開く</string>
     <string name="settings_open_in_other_apps_hint">チェックを入れた種類のファイルをタップすると、Android で選んだアプリで開きます。それ以外は Ordo 自身で開きます。ファイルメニューの「アプリで開く」では常に両方を選べます。</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>画像</item>
+        <item>音楽</item>
+        <item>動画</item>
+        <item>PDF</item>
+        <item>テキストファイル</item>
+    </string-array>
     <string name="settings_open_in_other_apps_none">すべて Ordo で開きます</string>
     <string name="settings_open_in_other_apps_some">他のアプリで開く：%1$s</string>
     <string name="too_many_files">一度に選択したファイルが多すぎます。数を減らしてください。</string>
@@ -837,6 +953,12 @@
     <string name="settings_trash_offer_permanent_title">「完全に削除」を表示</string>
     <string name="settings_trash_offer_permanent_summary">ゴミ箱を経由せずに削除するボタンを表示します</string>
     <string name="settings_trash_retention_title">ゴミ箱を自動的に空にする</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>7日後</item>
+        <item>30日後</item>
+        <item>90日後</item>
+        <item>削除しない</item>
+    </string-array>
     <string name="navigation_analysis">ストレージを分析</string>
     <string name="analysis_title">ストレージを分析</string>
     <string name="analysis_tab_folders">フォルダ</string>
@@ -1079,6 +1201,11 @@
     <string name="terminal_app_ask">毎回確認する</string>
     <string name="terminal_app_termux">Termux</string>
     <string name="terminal_app_term_here">TermHere</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
     <string name="terminal_chooser_always_use">常にこのアプリを使用する</string>
     <string name="terminal_chooser_open">開く</string>
     <string name="termux_permission_title">Termuxコマンドを許可</string>
@@ -1112,6 +1239,10 @@
     <string name="file_job_reason_connection">接続が切れました。Wi-Fiとサーバーを確認してから、もう一度お試しください。</string>
     <string name="trash_undo_action">元に戻す</string>
     <string name="video_settings_background">バックグラウンドで再生を続ける</string>
+    <string-array name="video_settings_background_entries">
+        <item>オフ</item>
+        <item>音声のみ</item>
+    </string-array>
     <string name="video_settings_pip">ピクチャー イン ピクチャー</string>
     <string name="video_settings_pip_summary">動画の再生中にホーム画面へ戻っても、小さなウィンドウで再生を続けます</string>
     <string name="video_settings_back_pip">戻るときに小さなウィンドウで再生を続ける</string>
@@ -1179,8 +1310,22 @@
     <string name="video_cast_continues_here">%1$s 動画はここで再生を続けます。</string>
     <string name="video_settings_cat_picture">映像</string>
     <string name="video_settings_frame_rate">フレームレートを合わせる</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>オフ</item>
+        <item>シームレスな場合のみ</item>
+        <item>常に（画面が一瞬暗くなることがあります）</item>
+    </string-array>
     <string name="video_settings_picture">高画質化</string>
+    <string-array name="video_settings_picture_entries">
+        <item>オフ</item>
+        <item>バランス</item>
+        <item>最大</item>
+    </string-array>
     <string name="video_settings_hdr">HDR表示</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>自動</item>
+        <item>オフ（Androidが変換）</item>
+    </string-array>
     <string name="video_signal_hdr_ordo_format">%1$s → SDR（Ordoによるこの画面向け変換）：ピーク実測 %2$s nits、目標 %3$s nits</string>
     <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR（Ordoによるこの画面向け変換）：ピーク測定中、目標 %2$s nits</string>
     <string name="video_signal_stages_hdr">HDRからSDRへの変換のみ（BT.2408 付属書5カーブ、シーンごとにピークを測定）</string>
@@ -1280,11 +1425,28 @@
     <string name="video_picture_adjust_unavailable">HDR 動画や保護された動画では利用できません。</string>
     <string name="video_picture_adjust_not_remembered">変更は今すぐ反映されますが、この動画には保存されません。</string>
     <string name="video_picture_deinterlace">インターレース解除</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>自動</item>
+        <item>オン</item>
+        <item>オフ</item>
+    </string-array>
     <string name="video_picture_deinterlace_detected_interlaced">この動画はインターレース方式です。「自動」にすると解除されます。</string>
     <string name="video_picture_deinterlace_detected_progressive">この動画はプログレッシブ方式です。「自動」ではそのまま再生されます。</string>
     <string name="video_picture_deinterlace_detected_unknown">このファイルにはインターレース方式かどうかの情報がありません。動きのある場面でくし状のしまが見える場合はオンにしてください。</string>
     <string name="video_settings_upscaler">アップスケール</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>標準（Lanczos）</item>
+        <item>ディテールプラス：映画</item>
+        <item>ディテールプラス：アニメ</item>
+        <item>自動</item>
+    </string-array>
     <string name="video_settings_upscaler_info">ディテールプラスは端末上のみで動作し、1.5倍以上の拡大時に適用されます。処理が遅すぎる場合は Lanczos に切り替わります。</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3はどのデバイスでも鮮明かつ高速に拡大します。</item>
+        <item>小規模なネットワークにより、映画やドラマの細部を復元します。バッテリー消費が増えます。</item>
+        <item>くっきりした輪郭と均一な色彩に適したネットワークです。バッテリー消費が増えます。</item>
+        <item>動画ごとに自動選択します。デバイスの性能が十分な場合はディテールプラス（アニメにはアニメ向け）、それ以外はLanczosを使用します。</item>
+    </string-array>
     <string name="video_detail_plus_slow_notice">ディテールプラスを一時停止しました：この端末ではこの動画の処理が追いつきません。代わりに Lanczos でアップスケールします。</string>
     <string name="video_signal_upscaler">アップスケール</string>
     <string name="video_signal_upscaler_detail_format">ディテールプラス %1$s、続けて Lanczos 3</string>
@@ -1420,6 +1582,61 @@
     <string name="video_settings_clear_history_done">「続きを見る」は空です。</string>
     <string name="video_settings_no_history">再生位置を記憶しない</string>
     <string name="video_settings_no_history_summary">動画は常に最初から再生されます</string>
+    <string-array name="video_settings_end_entries">
+        <item>再生終了時に停止</item>
+        <item>この動画をリピート</item>
+        <item>次の動画を自動再生</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>毎回確認</item>
+        <item>常に自動で再開</item>
+        <item>再開しない</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0.5×</item>
+        <item>0.75×</item>
+        <item>1×（標準）</item>
+        <item>1.25×</item>
+        <item>1.5×</item>
+        <item>2×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>画面に合わせる</item>
+        <item>画面いっぱい</item>
+        <item>引き伸ばす</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>動画に合わせる</item>
+        <item>システム設定に従う</item>
+        <item>常に横向き</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>デバイスの言語</item>
+        <item>オリジナル</item>
+        <item>ドイツ語</item>
+        <item>英語</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>新しい順</item>
+        <item>名前</item>
+        <item>サイズ</item>
+        <item>再生時間</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>グリッド</item>
+        <item>リスト</item>
+    </string-array>
     <string name="video_player_seek_back_n">%1$d秒戻る</string>
     <string name="video_player_seek_ahead_n">%1$d秒進む</string>
     <string name="video_info_title">動画情報</string>
@@ -1534,6 +1751,15 @@
     <string name="video_subtitles_delay_text_only">タイミングの調整はテキスト字幕にのみ対応しています。</string>
     <string name="video_subtitles_charset">文字エンコーディング</string>
     <string name="video_subtitles_charset_auto_format">自動（%1$s）</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>西ヨーロッパ言語（Windows-1252）</item>
+        <item>西ヨーロッパ言語（ISO-8859-15）</item>
+        <item>中央ヨーロッパ言語（Windows-1250）</item>
+        <item>キリル文字（Windows-1251）</item>
+        <item>ギリシャ語（Windows-1253）</item>
+        <item>トルコ語（Windows-1254）</item>
+    </string-array>
     <string name="video_subtitles_size">サイズ</string>
     <string name="video_subtitles_size_smaller">小さく</string>
     <string name="video_subtitles_size_larger">大きく</string>
@@ -1546,279 +1772,53 @@
     <string name="video_subtitles_preview_text">ケルンよりご挨拶――\n字幕はこのように表示されます。</string>
     <string name="video_subtitles_preview_description">明るい画像と暗い画像での字幕プレビュー</string>
     <string name="video_subtitles_font">フォント</string>
-    <string name="video_subtitles_position">高さ</string>
-    <string name="video_subtitles_position_summary">画面下端からの距離</string>
-    <string name="video_subtitles_position_lower">低く</string>
-    <string name="video_subtitles_position_higher">高く</string>
-    <string name="video_subtitles_background">縁のスタイル</string>
-    <string name="video_subtitles_color">色</string>
-    <string name="video_subtitles_bitmap_note">このトラックは画像で構成されているため、サイズや色は反映されません。</string>
-    <string name="video_subtitles_not_subtitle">このファイルは字幕ファイル（SRT、VTT、ASS、SSA、TTML）ではありません。</string>
-    <string name="video_subtitles_read_error">字幕を読み込めませんでした。</string>
-    <string name="video_subtitles_too_large">字幕ファイルが大きすぎます。</string>
-    <string name="video_settings_cat_subtitles">字幕</string>
-    <string name="video_settings_subtitle_language">優先する字幕の言語</string>
-    <string name="video_settings_subtitles_auto">字幕を自動表示</string>
-    <string name="video_settings_subtitles_auto_summary">音声が別の言語の場合、お使いの言語の字幕を自動で表示します。動画と同じ場所にあるファイルを優先し、なければ動画内のトラックを使用します。</string>
-    <string name="video_settings_subtitle_reading">読み取り補助</string>
-    <string name="video_settings_subtitle_slow_down">速い字幕のときに一時的に減速</string>
-    <string name="video_settings_subtitle_slow_down_summary">字幕が読み取り補助の設定より速い間は、動画を0.9×で再生します。音程は変わりません。</string>
-    <string name="video_settings_subtitle_sounds">音の説明を表示</string>
-    <string name="video_settings_subtitle_sounds_summary">字幕ファイル内の［音楽］や（ドアがバタンと閉まる音）などの注記</string>
-    <string name="video_settings_subtitle_speaker_colors">話者名を色分け</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">ANNA: などの話者名ごとに個別の色を割り当てます（黄、シアン、緑）</string>
-    <string-array name="ai_examples">
-        <item>ダウンロードのMP3をすべてミュージックに移動</item>
-        <item>ダウンロードの30日以上前の動画を削除</item>
-        <item>ダウンロードを種類別に整理</item>
-        <item>ダウンロードのPDFをドキュメントにコピー</item>
-    </string-array>
-    <string-array name="ai_thinking">
-        <item>コマンドを読み込んでいます…</item>
-        <item>手順を計画しています…</item>
-        <item>もうすぐ完了します…</item>
-    </string-array>
-    <string-array name="ai_examples_preview">
-        <item>先週のPDFを見せてください</item>
-        <item>携帯の請求書はどこですか？</item>
-    </string-array>
-    <string-array name="legal_imprint_titles">
-        <item>提供者（ドイツDDG第5条）</item>
-        <item>連絡先</item>
-        <item>コンテンツ責任者</item>
-        <item>オープンソースと免責事項</item>
-        <item>紛争解決</item>
-    </string-array>
-    <string-array name="legal_imprint_texts">
-        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nドイツ</item>
-        <item>メール：belkis.aslani@gmail.com\n電話：+49 176 81462526</item>
-        <item>Belkis Aslani（住所は上記の通りです）。</item>
-        <item>Ordoは無料のオープンソースソフトウェアです。本アプリはGNU General Public License（バージョン3以降）の下でライセンスされています。法律で認められる範囲において、無保証で提供されます。\n\nソースコード：https://github.com/BEKO2210/ordo\n\nOrdoはHai Zhang氏による「Material Files」をベースにしています。</item>
-        <item>消費者調停機関における紛争解決手続きには参加しておらず、その義務も負いません。</item>
-    </string-array>
-    <string-array name="legal_privacy_titles">
-        <item>概要</item>
-        <item>データ管理者</item>
-        <item>権限</item>
-        <item>デバイス上のデータ</item>
-        <item>保管庫</item>
-        <item>バックアップ</item>
-        <item>ご自身のサーバー</item>
-        <item>AIコマンド</item>
-        <item>Google Play</item>
-        <item>ウェブサイト</item>
-        <item>メールでのお問い合わせ</item>
-        <item>お客様の権利</item>
-        <item>最終更新日</item>
-    </string-array>
-    <string-array name="legal_privacy_texts">
-        <item>Ordoには広告、トラッキング、アクセス解析はなく、ファイルが開発者に送信されることもありません。テレビで再生したり、ご自身で設定したサーバーに送信したり、内蔵FTPサーバーをオンにしたままにしたりしない限り、ファイルはお使いのデバイス内にとどまります。Ordoが自動的にネットワーク接続を開くことはありません。接続が行われるのは操作されたときのみです。具体的には、ご自身で設定したサーバーへの接続、内蔵FTPサーバーがオンの間に同じネットワーク上の別デバイスからファイルを取得する際の接続、Wi-Fi上のコンピュータを検索するときにホームネットワーク内の各アドレスへ共有フォルダの有無を問い合わせる通信、「テレビで再生」を開いたときにWi-Fi上のテレビを検索し、テレビを選択した後にのみ再生中の音楽や動画、カバー画像や字幕、タイトル（音楽の場合はファイルに含まれるアーティスト名、アルバム名、トラック番号も含み、タイトルがない場合はファイル名を送信。その他のファイルは送信しません）をそのテレビへ送信する通信です。このファイル転送は暗号化されず、ホームネットワーク内のみで行われます。AIコマンドを設定すると言語モデルを1回だけダウンロードし、動画プレーヤーの「セリフ分離プラス」で「読み込む」をタップすると小規模な音声モデルを1回だけダウンロードします。この音声モデルのダウンロード時には、Androidが付加する接続情報（Androidバージョンや端末モデルを含む）も送信され、サーバー側にお客様のIPアドレスが通知されます。アプリの評価、共有、フィードバックの送信をタップすると、Ordoはストア、共有シート、またはGitHubのページを開きます。フィードバックにはアプリのバージョン、端末のメーカーとモデル、Androidバージョンがあらかじめ含まれますが、ファイル名は含まれません。位置情報を含む写真や動画で「住所を表示」をタップすると、Ordoはデバイスの住所サービスに問い合わせます。</item>
-        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nドイツ\nメール：belkis.aslani@gmail.com</item>
-        <item>Ordoはファイルマネージャーに必要な権限のみを求めます：\n\n• すべてのファイルへのアクセス：ファイルの表示、コピー、移動、名前を変更する操作、削除のため。\n• インストール済みアプリの確認：アプリ一覧の表示や、適切なアプリでファイルを開くため。\n• アプリのインストールと削除：Ordo内でご自身で実行した場合のみ使用します。\n• インターネットとWi-Fiの状態：ご自身で設定したサーバー、内蔵FTPサーバー、Wi-Fi上のコンピュータ検索、「テレビで再生」、AIモデルの初回ダウンロード、動画プレーヤーの任意音声モデルのダウンロードのため。\n• 通知とバックグラウンドサービス：時間のかかる処理を実行し続け、進捗を表示するため。同様のサービスにより、音楽の再生、動画を離れた後の音声再生、FTPサーバーの稼働を維持します。\n• オーディオ設定：音楽をそのままUSBオーディオ機器へ出力するため。\n• 指紋認証または画面ロック：認証処理はAndroidが行います。Ordoが受け取るのは認証の成否のみです。\n• ショートカット：ホーム画面にショートカットを追加する場合のみ使用します。</item>
-        <item>Ordoがデータを保存するのはお使いのデバイス上のみです（設定、ブックマーク、ご自身で設定したサーバーのサインイン情報）。削除したファイルは同じストレージ内の「.OrdoTrash」フォルダに通常30日間保持されます。\n\nOrdoがこれらの情報を開発者や第三者に送信することはありません。OrdoはAndroidのバックアップ対象外のため、設定、サインイン情報、保管庫の内容がGoogleアカウントに保存されたり、機種変更時のデータ移行で新しい端末に転送されたりすることはありません。\n\nOrdoをアンインストールすると、Androidがデバイス上のアプリデータを削除します。\n\n位置情報を含む写真や動画のプロパティでは、最初は座標のみが表示されます。「住所を表示」をタップしたときにのみ住所を検索します。その際、Ordoはデバイスの住所サービスに問い合わせますが、通常はそのサービスからGoogleへ座標が送信されます。Ordo自体が座標を保存したり送信したりすることはありません。</item>
-        <item>Ordoは保管庫内のファイルをAES-256で暗号化し、アプリの保護されたストレージに保存します。暗号鍵はデバイスのキーストア内に保管され、外部に出ることはありません。\n\n重要：Ordoをアンインストールしたりアプリデータを消去したりすると、保管庫内のファイルは失われます。事前に取り出すか、バックアップを作成してください。</item>
-        <item>バックアップは、USBドライブなど任意の場所に保存されるZIPファイルです。必要に応じてパスワードで暗号化（AES-256）することもできます。Ordoがパスワードを保存することはありません。\n\nGoogle Driveなどのクラウドストレージを選択した場合、ファイルの転送はその提供元のアプリによって行われ、提供元のプライバシーポリシーが適用されます。</item>
-        <item>サーバー（FTP、SFTP、SMB、WebDAV）を設定すると、Ordoはそのサーバーへ直接接続します。サーバーの運営者には、お客様のIPアドレスと転送したファイルが通知されます。FTP、通常のウェブアドレス（HTTP）で指定したWebDAVサーバー、およびSMBは暗号化なしで通信する場合があります。他の第三者は関与しません。\n\n内蔵FTPサーバーはオンにしている間のみ動作します。オンの間は同じネットワーク上の他のデバイスがファイルを取得でき、この転送は暗号化されません。\n\nWi-Fi上のコンピュータを検索する場合、Ordoはホームネットワーク内の各アドレスに共有フォルダがあるかどうかを問い合わせます。この検索でファイルが送信されることはなく、開発者に情報が送られることもありません。\n\n「テレビで再生」を開くと、OrdoはWi-Fi上のテレビを検索しますが、この時点ではまだ接続しません。テレビを選択した後にのみ、再生中の音楽や動画、そのカバー画像や字幕、タイトルがそのテレビに送信されます。音楽の場合は、ファイルに含まれているアーティスト名、アルバム名、トラック番号も送信されます。ファイルにタイトルがない場合は、ファイル名がタイトルとして送信されます。送信対象はそのテレビのみ、かつ再生中のみで、他のファイルは送信されません。音量を変更すると、その操作もテレビに送信されます。ファイル転送はホームネットワーク内のみで行われ、暗号化されません。これらに関して開発者へ送信される情報はありません。</item>
-        <item>AIコマンドは設定するまでオフになっています。設定すると、OrdoはAndroidのダウンロードサービスを通じて、Hugging Face（Hugging Face, Inc.、米国）から言語モデルQwen3.5-4B（約2.6 GB）を1回だけダウンロードします。ファイル配信のため、Hugging Faceにお客様のIPアドレスが通知されます（GDPR第6条第1項(f)）：https://huggingface.co/privacy\n\nOrdoが指定するのはその固定ファイル、ダウンロードタイトル「Ordo KI」、モバイルデータ通信の許可設定、デバイス上の保存先フォルダのみです。ファイル名やコマンド、アカウント情報は一切付加しません。Androidのダウンロードサービスは独自の接続情報を付加しますが、Ordoが設定するものではありません。ダウンロード完了後、AIはお使いのデバイス上のみで動作し、コマンドやファイル名が外部へ送信されることはありません。モデルはAIシートからいつでも削除できます。\n\n画像エディタのAIツールも同様で、使用するまでオフになっています。各機能は初めて使用して確認した際に、Hugging Face上のOrdo専用モデルリポジトリから1回だけダウンロードされます。画像がアップロードされることはなく、モデルはお使いのデバイス上のみで動作します。モデルはAIツールからいつでも削除できます。\n\n動画プレーヤーの「セリフ分離プラス」は、「読み込む」をタップして確認するまでオフになっています。確認後、OrdoはGitHub（GitHub, Inc.、米国）から小規模な音声モデル（約8 MB）を1回だけダウンロードします。ファイル配信のため、GitHubにお客様のIPアドレスが通知されます（GDPR第6条第1項(f)）：https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdoはこの固定ファイルのみを要求し、ファイル名やコマンド、アカウント情報は一切付加しません。Androidは、Androidバージョンや端末モデルを含む通常の接続情報を付加します。GitHubがリクエストを転送する場合があり、Ordoはその転送に従います。その際にどのサーバーが応答するかは測定していません。ダウンロード後、モデルはお使いのデバイス上のみで動作します。</item>
-        <item>Google PlayからOrdoをダウンロードする場合、Googleは独自のポリシーに従ってデータを処理します：https://policies.google.com/privacy\n\n開発者がGoogleから受け取るのは、インストール数や（Androidで許可されている場合の）クラッシュレポートなどの集計データのみであり、これらから個人を特定することはできません。</item>
-        <item>OrdoのウェブサイトはGitHub Pages（GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA）でホストされています。サイトにアクセスすると、配信および保護のため、GitHubがIPアドレスなどの技術データを処理します。法的根拠はGDPR第6条第1項(f)です。GitHubは米国内でもデータを処理しており、EU-米国データプライバシーフレームワークおよび標準契約条項に依拠しています。\n\n本サイトはCookieを設定せず、他社からのコンテンツも読み込みません。\n\n詳細：https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
-        <item>メールでお問い合わせいただいた場合、返信のためにお客様のメールアドレスとメッセージ内容を処理します（GDPR第6条第1項(f)）。ご用件が完了次第、これらは削除します。メールプロバイダーはスイスのProton AGを利用しています。\n\nOrdoが予期せず終了した場合、次回起動時にクラッシュレポートを送信するかどうかを1回だけ確認します。「送信」をタップした場合にのみメールアプリが開き、レポート（アプリのバージョン、端末モデル、Androidバージョン、発生時刻、技術的なエラー詳細。ファイルは含まれません）が作成されます。送信前に内容を確認でき、この確認メッセージは設定からオフにできます。</item>
-        <item>お客様には、アクセス権（GDPR第15条）、訂正権（第16条）、消去権（第17条）、処理の制限権（第18条）、データポータビリティの権利（第20条）、および異議を申し立てる権利（第21条）があります。これらを行使される場合はメールでご連絡ください。\n\nまた、監督機関に苦情を申し立てることもできます（GDPR第77条）。当方の管轄監督機関は、バーデン＝ヴュルテンベルク州データ保護・情報自由委員会です：https://www.baden-wuerttemberg.datenschutz.de\n\nOrdoは開発者にデータを送信しないため、アプリを通じて取得したお客様のデータを当方が保有することはありません。</item>
-        <item>2026年12月6日。アプリに変更があった場合は本プライバシーポリシーを更新します。法的拘束力を持つのはドイツ語版です。</item>
-    </string-array>
-    <string-array name="settings_accent_entries">
-        <item>オーロラ</item>
-        <item>ブルー</item>
-        <item>ミント</item>
-        <item>バイオレット</item>
-        <item>アンバー</item>
-        <item>オレンジ</item>
-    </string-array>
-    <string-array name="settings_accent_custom_hues">
-        <item>レッド</item>
-        <item>オレンジ</item>
-        <item>イエロー</item>
-        <item>ライム</item>
-        <item>グリーン</item>
-        <item>ティール</item>
-        <item>シアン</item>
-        <item>ブルー</item>
-        <item>インディゴ</item>
-        <item>バイオレット</item>
-        <item>マゼンタ</item>
-        <item>ピンク</item>
-    </string-array>
-    <string-array name="settings_design_entries">
-        <item>新デザイン：カラフルで見やすい</item>
-        <item>クラシック：穏やかでシンプル</item>
-    </string-array>
-    <string-array name="settings_home_header_position_entries">
-        <item>上</item>
-        <item>下 ― 親指が届く位置</item>
-    </string-array>
-    <string-array name="settings_motion_entries">
-        <item>フル ― すべてのエフェクト</item>
-        <item>控えめ ― 画面遷移のみ</item>
-        <item>オフ</item>
-    </string-array>
-    <string-array name="settings_ai_speed_entries">
-        <item>ターボ ― 最速、待機状態を長く維持</item>
-        <item>バランス</item>
-        <item>穏やか ― 低速、端末の発熱を抑える</item>
-    </string-array>
-    <string-array name="settings_music_effects_entries">
-        <item>最大（バッテリー消費がやや増加）</item>
-        <item>バランス</item>
-        <item>節約（バッテリー消費を抑える）</item>
-    </string-array>
-    <string-array name="launcher_navigation_entries">
-        <item>@string/launcher_music_label</item>
-        <item>@string/launcher_video_label</item>
-        <item>@string/launcher_images_label</item>
-    </string-array>
-    <string-array name="settings_open_in_other_apps_entries">
-        <item>画像</item>
-        <item>音楽</item>
-        <item>動画</item>
-        <item>PDF</item>
-        <item>テキストファイル</item>
-    </string-array>
-    <string-array name="settings_trash_retention_entries">
-        <item>7日後</item>
-        <item>30日後</item>
-        <item>90日後</item>
-        <item>削除しない</item>
-    </string-array>
-    <string-array name="settings_terminal_app_entries">
-        <item>@string/terminal_app_ask</item>
-        <item>@string/terminal_app_termux</item>
-        <item>@string/terminal_app_term_here</item>
-    </string-array>
-    <string-array name="video_settings_background_entries">
-        <item>オフ</item>
-        <item>音声のみ</item>
-    </string-array>
-    <string-array name="video_settings_frame_rate_entries">
-        <item>オフ</item>
-        <item>シームレスな場合のみ</item>
-        <item>常に（画面が一瞬暗くなることがあります）</item>
-    </string-array>
-    <string-array name="video_settings_picture_entries">
-        <item>オフ</item>
-        <item>バランス</item>
-        <item>最大</item>
-    </string-array>
-    <string-array name="video_settings_hdr_entries">
-        <item>自動</item>
-        <item>オフ（Androidが変換）</item>
-    </string-array>
-    <string-array name="video_picture_deinterlace_names">
-        <item>自動</item>
-        <item>オン</item>
-        <item>オフ</item>
-    </string-array>
-    <string-array name="video_settings_upscaler_entries">
-        <item>標準（Lanczos）</item>
-        <item>ディテールプラス：映画</item>
-        <item>ディテールプラス：アニメ</item>
-        <item>自動</item>
-    </string-array>
-    <string-array name="video_settings_upscaler_summaries">
-        <item>Lanczos 3はどのデバイスでも鮮明かつ高速に拡大します。</item>
-        <item>小規模なネットワークにより、映画やドラマの細部を復元します。バッテリー消費が増えます。</item>
-        <item>くっきりした輪郭と均一な色彩に適したネットワークです。バッテリー消費が増えます。</item>
-        <item>動画ごとに自動選択します。デバイスの性能が十分な場合はディテールプラス（アニメにはアニメ向け）、それ以外はLanczosを使用します。</item>
-    </string-array>
-    <string-array name="video_settings_end_entries">
-        <item>再生終了時に停止</item>
-        <item>この動画をリピート</item>
-        <item>次の動画を自動再生</item>
-    </string-array>
-    <string-array name="video_settings_resume_entries">
-        <item>毎回確認</item>
-        <item>常に自動で再開</item>
-        <item>再開しない</item>
-    </string-array>
-    <string-array name="video_settings_speed_entries">
-        <item>0.5×</item>
-        <item>0.75×</item>
-        <item>1×（標準）</item>
-        <item>1.25×</item>
-        <item>1.5×</item>
-        <item>2×</item>
-    </string-array>
-    <string-array name="video_settings_jump_entries">
-        <item>5 s</item>
-        <item>10 s</item>
-        <item>15 s</item>
-        <item>30 s</item>
-    </string-array>
-    <string-array name="video_settings_resize_entries">
-        <item>画面に合わせる</item>
-        <item>画面いっぱい</item>
-        <item>引き伸ばす</item>
-    </string-array>
-    <string-array name="video_settings_orientation_entries">
-        <item>動画に合わせる</item>
-        <item>システム設定に従う</item>
-        <item>常に横向き</item>
-    </string-array>
-    <string-array name="video_settings_hold_speed_entries">
-        <item>1.5×</item>
-        <item>2×</item>
-        <item>3×</item>
-    </string-array>
-    <string-array name="video_settings_audio_language_entries">
-        <item>デバイスの言語</item>
-        <item>オリジナル</item>
-        <item>ドイツ語</item>
-        <item>英語</item>
-    </string-array>
-    <string-array name="video_settings_sort_entries">
-        <item>新しい順</item>
-        <item>名前</item>
-        <item>サイズ</item>
-        <item>再生時間</item>
-    </string-array>
-    <string-array name="video_settings_view_entries">
-        <item>グリッド</item>
-        <item>リスト</item>
-    </string-array>
-    <string-array name="video_subtitles_charset_names">
-        <item>UTF-8</item>
-        <item>西ヨーロッパ言語（Windows-1252）</item>
-        <item>西ヨーロッパ言語（ISO-8859-15）</item>
-        <item>中央ヨーロッパ言語（Windows-1250）</item>
-        <item>キリル文字（Windows-1251）</item>
-        <item>ギリシャ語（Windows-1253）</item>
-        <item>トルコ語（Windows-1254）</item>
-    </string-array>
     <string-array name="video_subtitles_font_names">
         <item>標準</item>
         <item>中太</item>
         <item>幅狭</item>
         <item>セリフ</item>
     </string-array>
+    <string name="video_subtitles_position">高さ</string>
+    <string name="video_subtitles_position_summary">画面下端からの距離</string>
+    <string name="video_subtitles_position_lower">低く</string>
+    <string name="video_subtitles_position_higher">高く</string>
+    <string name="video_subtitles_background">縁のスタイル</string>
     <string-array name="video_subtitles_background_names">
         <item>輪郭</item>
         <item>影</item>
         <item>背景ボックス</item>
     </string-array>
+    <string name="video_subtitles_color">色</string>
     <string-array name="video_subtitles_color_names">
         <item>白</item>
         <item>黄</item>
         <item>シアン</item>
         <item>緑</item>
     </string-array>
+    <string name="video_subtitles_bitmap_note">このトラックは画像で構成されているため、サイズや色は反映されません。</string>
+    <string name="video_subtitles_not_subtitle">このファイルは字幕ファイル（SRT、VTT、ASS、SSA、TTML）ではありません。</string>
+    <string name="video_subtitles_read_error">字幕を読み込めませんでした。</string>
+    <string name="video_subtitles_too_large">字幕ファイルが大きすぎます。</string>
+    <string name="video_settings_cat_subtitles">字幕</string>
+    <string name="video_settings_subtitle_language">優先する字幕の言語</string>
     <string-array name="video_settings_subtitle_language_entries">
         <item>デバイスの言語</item>
         <item>ドイツ語</item>
         <item>英語</item>
     </string-array>
+    <string name="video_settings_subtitles_auto">字幕を自動表示</string>
+    <string name="video_settings_subtitles_auto_summary">音声が別の言語の場合、お使いの言語の字幕を自動で表示します。動画と同じ場所にあるファイルを優先し、なければ動画内のトラックを使用します。</string>
+    <string name="video_settings_subtitle_reading">読み取り補助</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>オフ</item>
         <item>標準（毎秒17文字）</item>
         <item>遅め（毎秒13文字）</item>
         <item>速め（毎秒20文字）</item>
     </string-array>
+    <string name="video_settings_subtitle_slow_down">速い字幕のときに一時的に減速</string>
+    <string name="video_settings_subtitle_slow_down_summary">字幕が読み取り補助の設定より速い間は、動画を0.9×で再生します。音程は変わりません。</string>
+    <string name="video_settings_subtitle_sounds">音の説明を表示</string>
+    <string name="video_settings_subtitle_sounds_summary">字幕ファイル内の［音楽］や（ドアがバタンと閉まる音）などの注記</string>
+    <string name="video_settings_subtitle_speaker_colors">話者名を色分け</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">ANNA: などの話者名ごとに個別の色を割り当てます（黄、シアン、緑）</string>
 </resources>

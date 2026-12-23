@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Ordo's texts in this language, machine-translated with a fixed glossary and checked by script (placeholders,
-     tags, escaping). English is the source; a missing entry falls back to it. -->
+     tags, escaping), see utils/translations. English is the source. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="about_by_developer">par %1$s</string>
     <string name="about_developer_role">Développeur · GitHub</string>
@@ -10,6 +10,17 @@
     <string name="ai_subtitle">Saisissez ou dictez une commande. Ordo vous montre tout avant toute modification.</string>
     <string name="ai_hint">par ex. MP3 de Téléchargements vers Musique</string>
     <string name="ai_send">Envoyer</string>
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_thinking">
+        <item>Lecture de votre commande…</item>
+        <item>Planification des étapes…</item>
+        <item>Presque terminé…</item>
+    </string-array>
     <string name="ai_finding_files">Recherche des fichiers…</string>
     <string name="ai_action_move">Déplacer</string>
     <string name="ai_action_copy">Copier</string>
@@ -141,7 +152,11 @@
     <string name="ai_net_dropped">Je n\'ai rien trouvé en combinant %1$s, j\'ai donc uniquement recherché %2$s.</string>
     <string name="ai_net_dropped_all">Je n\'ai rien trouvé pour %1$s, j\'affiche donc tout ce qui correspond par ailleurs.</string>
     <string name="ai_net_count_warning">Vous avez indiqué %1$d, mais j\'en ai trouvé %2$d. Veuillez vérifier attentivement la liste.</string>
-    <string name="ai_net_and">\" et \"</string>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="ai_net_and">" et "</string>
     <string name="analysis_usage_title">Stockage</string>
     <string name="analysis_usage_subtitle">%1$s sur %2$s</string>
     <string name="analysis_usage_center_label">utilisé</string>
@@ -169,9 +184,9 @@
     <string name="analysis_view">Voir</string>
     <string name="analysis_suggestions_title">Suggestions</string>
     <string name="analysis_suggestion_old_downloads">Téléchargements de plus de 6 mois</string>
-    <string name="analysis_suggestion_old_downloads_command">Supprimer les fichiers de plus de 6 mois dans Download</string>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
     <string name="analysis_suggestion_download_apks">Fichiers APK dans « Download »</string>
-    <string name="analysis_suggestion_download_apks_command">Supprimer les fichiers APK dans Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
     <string name="analysis_preview">Aperçu</string>
     <string name="analysis_treemap_title">Ce qui occupe votre stockage</string>
     <string name="analysis_treemap_subtitle">Dossiers les plus volumineux – appuyez pour ouvrir</string>
@@ -396,6 +411,50 @@
     <string name="legal_title">Mentions légales &amp; confidentialité</string>
     <string name="legal_imprint_title">Mentions légales</string>
     <string name="legal_privacy_title">Politique de confidentialité</string>
+    <string-array name="legal_imprint_titles">
+        <item>Éditeur (§ 5 DDG, Allemagne)</item>
+        <item>Contact</item>
+        <item>Responsable du contenu</item>
+        <item>Open source et responsabilité</item>
+        <item>Règlement des litiges</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nAllemagne</item>
+        <item>E-mail : belkis.aslani@gmail.com\nTéléphone : +49 176 81462526</item>
+        <item>Belkis Aslani, adresse indiquée ci-dessus.</item>
+        <item>Ordo est gratuit et open source. L\'application est distribuée sous licence GNU General Public License, version 3 ou ultérieure. Elle est fournie sans garantie, dans les limites autorisées par la loi.\n\nCode source : https://github.com/BEKO2210/ordo\n\nOrdo est basé sur « Material Files » de Hai Zhang.</item>
+        <item>Je ne participe pas aux procédures de règlement des litiges devant un organisme de médiation de la consommation et je n\'y suis pas tenu.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>En bref</item>
+        <item>Responsable du traitement</item>
+        <item>Autorisations</item>
+        <item>Données sur votre appareil</item>
+        <item>Coffre-fort</item>
+        <item>Sauvegarde</item>
+        <item>Vos propres serveurs</item>
+        <item>Commandes IA</item>
+        <item>Google Play</item>
+        <item>Site web</item>
+        <item>Contact par e-mail</item>
+        <item>Vos droits</item>
+        <item>Dernière mise à jour</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo ne contient ni publicité, ni suivi, ni outil d\'analyse, et ne m\'envoie pas vos fichiers. Vos fichiers restent sur votre appareil, sauf si vous en lisez un sur un téléviseur, l\'envoyez vers un serveur que vous avez configuré ou laissez le serveur FTP intégré activé. Ordo n\'établit aucune connexion réseau de lui-même. Il ne se connecte qu\'à votre demande : à un serveur que vous avez configuré ; via le serveur FTP intégré tant que vous le laissez activé, afin qu\'un autre appareil de votre réseau puisse récupérer des fichiers ; lorsque vous recherchez des ordinateurs sur votre Wi-Fi, en demandant à chaque adresse de votre réseau domestique si un dossier partagé s\'y trouve ; lorsque vous ouvrez « Lire sur un téléviseur », en recherchant un téléviseur sur votre Wi-Fi, et uniquement après que vous en avez choisi un, en envoyant à ce téléviseur la chanson ou la vidéo, sa pochette ou ses sous-titres et le titre (pour une chanson, également l\'artiste, l\'album et le numéro de piste lorsque le fichier les contient ; si le fichier n\'a pas de titre, le titre est le nom du fichier ; aucun autre fichier). Le transfert de fichier n\'est pas chiffré et reste sur votre réseau domestique. Une seule fois, si vous configurez les commandes IA, il télécharge le modèle de langage, et une seule fois, si vous appuyez sur « Charger » sous « Isolation des dialogues plus » dans le lecteur vidéo, un petit modèle vocal. Ce téléchargement du modèle vocal envoie également les données de connexion ajoutées par Android, y compris la version d\'Android et le modèle du téléphone, et le serveur voit votre adresse IP. Si vous appuyez pour noter l\'application, la partager ou envoyer un commentaire, Ordo ouvre la boutique, le menu de partage ou une page GitHub. Le commentaire contient déjà la version de l\'application, le fabricant et le modèle du téléphone ainsi que la version d\'Android, mais aucun nom de fichier. Si vous appuyez sur « Afficher l\'adresse » sur une photo ou une vidéo contenant une position, Ordo interroge le service d\'adresse de votre appareil.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nAllemagne\nE-mail : belkis.aslani@gmail.com</item>
+        <item>Ordo ne demande que ce dont un gestionnaire de fichiers a besoin :\n\n• Accès à tous les fichiers : afficher, copier, déplacer, renommer et supprimer des fichiers.\n• Voir les applications installées : afficher l\'aperçu des applications et ouvrir les fichiers avec la bonne application.\n• Installer et supprimer des applications : uniquement lorsque vous le lancez dans Ordo.\n• Internet et état du Wi-Fi : pour les serveurs que vous configurez, le serveur FTP intégré, la recherche d\'ordinateurs sur votre Wi-Fi, « Lire sur un téléviseur », le téléchargement unique du modèle d\'IA et le modèle vocal facultatif du lecteur vidéo.\n• Notifications et service en arrière-plan : les tâches longues continuent de s\'exécuter et affichent leur progression. Le même type de service maintient la lecture de la musique, le son d\'une vidéo lorsque vous la quittez et le serveur FTP actif.\n• Paramètres audio : pour que la musique puisse être transmise sans modification à un périphérique audio USB.\n• Empreinte digitale ou verrouillage de l\'écran : Android effectue la vérification. Ordo sait uniquement si elle a réussi.\n• Raccourcis : uniquement lorsque vous en ajoutez un à votre écran d\'accueil.</item>
+        <item>Ordo enregistre les données uniquement sur votre appareil : vos paramètres, vos favoris et les identifiants des serveurs que vous avez configurés. Les fichiers supprimés restent dans le dossier « .OrdoTrash » sur le même stockage, généralement pendant 30 jours.\n\nOrdo n\'envoie rien de tout cela ni à moi ni à qui que ce soit d\'autre. Ordo est exclu de la sauvegarde Android : les paramètres, les identifiants et le coffre-fort ne sont jamais envoyés vers votre compte Google ni vers un nouveau téléphone lors d\'un transfert.\n\nLorsque vous désinstallez Ordo, Android supprime les données de l\'application sur l\'appareil.\n\nDans les propriétés d\'une photo ou d\'une vidéo contenant une position, Ordo n\'affiche d\'abord que les coordonnées. Il ne recherche une adresse que lorsque vous appuyez sur « Afficher l\'adresse ». Ordo interroge alors le service d\'adresse de votre appareil, qui envoie généralement les coordonnées à Google. Ordo lui-même ne les enregistre pas et ne les envoie pas.</item>
+        <item>Ordo chiffre les fichiers dans le coffre-fort avec AES-256 et les conserve dans le stockage protégé de l\'application. La clé reste dans le trousseau de clés de votre appareil et ne le quitte jamais.\n\nImportant : si vous désinstallez Ordo ou effacez les données de l\'application, les fichiers du coffre-fort seront perdus. Sortez-les ou sauvegardez-les d\'abord.</item>
+        <item>Une sauvegarde est un fichier ZIP enregistré à l\'emplacement de votre choix, par exemple sur une clé USB. Si vous le souhaitez, Ordo le chiffre avec votre mot de passe (AES-256). Ordo n\'enregistre pas le mot de passe.\n\nSi vous choisissez un stockage cloud tel que Google Drive, c\'est l\'application de ce fournisseur qui transfère le fichier. La politique de confidentialité de ce fournisseur s\'applique.</item>
+        <item>Lorsque vous configurez un serveur (FTP, SFTP, SMB ou WebDAV), Ordo s\'y connecte directement. L\'opérateur du serveur voit votre adresse IP et les fichiers que vous transférez. FTP, un serveur WebDAV saisi sous forme d\'adresse web simple et SMB peuvent fonctionner sans chiffrement. Aucun tiers n\'intervient.\n\nLe serveur FTP intégré ne fonctionne que tant que vous le laissez activé. Tant qu\'il est actif, un autre appareil de votre réseau peut récupérer des fichiers, et ce transfert n\'est pas chiffré.\n\nSi vous recherchez des ordinateurs sur votre Wi-Fi, Ordo demande à chaque adresse de votre réseau domestique si un dossier partagé s\'y trouve. Cette recherche n\'envoie aucun fichier. Rien ne m\'est envoyé.\n\nLorsque vous ouvrez « Lire sur un téléviseur », Ordo recherche un téléviseur sur votre Wi-Fi sans s\'y connecter immédiatement. Une fois que vous en avez choisi un, ce téléviseur reçoit la chanson ou la vidéo en cours de lecture, sa pochette ou ses sous-titres et le titre. Pour une chanson, il reçoit également l\'artiste, l\'album et le numéro de piste lorsque le fichier les contient. Si le fichier n\'a pas de titre, le titre est le nom du fichier. Aucun autre fichier, uniquement ce téléviseur et uniquement pendant la lecture. Lorsque vous modifiez le volume, le téléviseur reçoit aussi cette information. Le transfert de fichier reste sur votre réseau domestique et n\'est pas chiffré. Rien ne m\'est envoyé.</item>
+        <item>Les commandes IA sont désactivées tant que vous ne les configurez pas. Ordo demande alors une seule fois au service de téléchargement d\'Android le modèle de langage Qwen3.5-4B (environ 2,6 GB) auprès de Hugging Face (Hugging Face, Inc., États-Unis). Hugging Face voit votre adresse IP pour fournir le fichier (art. 6, par. 1, point f), du RGPD) : https://huggingface.co/privacy\n\nOrdo indique uniquement ce fichier fixe, le titre de téléchargement « Ordo KI », si les données mobiles sont autorisées et le dossier sur votre appareil. Il n\'ajoute ni vos noms de fichiers, ni vos commandes, ni de compte. Le service de téléchargement d\'Android ajoute ses propres données de connexion ; Ordo ne les définit pas. Ensuite, l\'IA fonctionne uniquement sur votre appareil. Vos commandes et vos noms de fichiers ne le quittent jamais. Vous pouvez supprimer le modèle à tout moment dans le panneau IA.\n\nL\'outil IA de l\'éditeur d\'images fonctionne de la même manière et reste également désactivé tant que vous ne l\'utilisez pas : chacun de ses modèles est téléchargé une seule fois depuis le dépôt de modèles d\'Ordo sur Hugging Face, lorsque vous utilisez cette partie de l\'outil pour la première fois et que vous confirmez. Vos images ne sont jamais envoyées ; les modèles fonctionnent uniquement sur votre appareil. Vous pouvez les supprimer à tout moment dans l\'outil IA.\n\n« Isolation des dialogues plus » dans le lecteur vidéo est désactivé tant que vous n\'appuyez pas sur « Charger » et ne confirmez pas. Ordo télécharge alors une seule fois un petit modèle vocal (environ 8 MB) depuis GitHub (GitHub, Inc., États-Unis). GitHub voit votre adresse IP pour fournir le fichier (art. 6, par. 1, point f), du RGPD) : https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo demande ce fichier fixe. Il n\'ajoute ni vos noms de fichiers, ni vos commandes, ni de compte. Android ajoute ses données de connexion habituelles, y compris la version d\'Android et le modèle du téléphone. GitHub peut rediriger la requête, et Ordo suit cette redirection. Le serveur qui répond ensuite n\'a pas été vérifié. Après cela, le modèle fonctionne uniquement sur votre appareil.</item>
+        <item>Lorsque vous téléchargez Ordo depuis Google Play, Google traite les données selon ses propres règles : https://policies.google.com/privacy\n\nGoogle ne me fournit que des chiffres agrégés, tels que les installations et les rapports de plantage si vous les avez autorisés dans Android. Je ne peux identifier personne à partir de ces informations.</item>
+        <item>Le site web d\'Ordo est hébergé sur GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis). Lorsque vous l\'ouvrez, GitHub traite des données techniques telles que votre adresse IP afin d\'afficher et de sécuriser le site. La base juridique est l\'art. 6, par. 1, point f), du RGPD. GitHub traite également des données aux États-Unis et s\'appuie sur le cadre de protection des données UE-États-Unis (EU-US Data Privacy Framework) ainsi que sur des clauses contractuelles types.\n\nLe site ne dépose aucun cookie et ne charge rien provenant d\'autres fournisseurs.\n\nPlus d\'informations : https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Lorsque vous m\'envoyez un e-mail, je traite votre adresse et votre message afin de vous répondre (art. 6, par. 1, point f), du RGPD). Je les supprime une fois votre demande traitée. Mon fournisseur de messagerie est Proton AG en Suisse.\n\nSi Ordo s\'est fermé de manière inattendue, il vous demande une fois au démarrage suivant si vous souhaitez envoyer un rapport de plantage. Ce n\'est que si vous appuyez sur « Envoyer » que votre application de messagerie s\'ouvre avec le rapport : la version de l\'application, le modèle du téléphone, la version d\'Android, l\'heure et les détails techniques de l\'erreur, mais aucun fichier. Vous pouvez d\'abord lire le rapport et désactiver cette question dans les paramètres.</item>
+        <item>Vous disposez d\'un droit d\'accès (art. 15 du RGPD), de rectification (art. 16), d\'effacement (art. 17), de limitation du traitement (art. 18), à la portabilité des données (art. 20) et d\'opposition (art. 21). Envoyez-moi un e-mail pour les exercer.\n\nVous pouvez également introduire une réclamation auprès d\'une autorité de contrôle (art. 77 du RGPD). L\'autorité compétente pour moi est le Commissaire à la protection des données et à la liberté d\'information du Bade-Wurtemberg : https://www.baden-wuerttemberg.datenschutz.de\n\nComme Ordo ne m\'envoie aucune donnée, je ne détiens aucune donnée vous concernant issue de l\'application.</item>
+        <item>6 décembre 2026. Je mets ce texte à jour lorsque l\'application évolue. La version allemande fait foi.</item>
+    </string-array>
     <string name="onboarding_skip">Ignorer</string>
     <string name="onboarding_next">Suivant</string>
     <string name="onboarding_start">C’est parti</string>
@@ -435,6 +494,14 @@
     <string name="settings_wallpaper_colors_title">Couleurs du fond d’écran</string>
     <string name="settings_wallpaper_colors_summary">Utiliser les couleurs de votre fond d’écran à la place de celles d’Ordo</string>
     <string name="settings_accent_title">Couleur d’accentuation</string>
+    <string-array name="settings_accent_entries">
+        <item>Aurore</item>
+        <item>Bleu</item>
+        <item>Menthe</item>
+        <item>Violet</item>
+        <item>Ambre</item>
+        <item>Orange</item>
+    </string-array>
     <string name="settings_accent_custom_title">Couleur personnalisée</string>
     <string name="settings_accent_custom_summary">Choisir n’importe quelle couleur d’accentuation</string>
     <string name="settings_accent_custom_note">Ordo ajuste la luminosité pour que le texte reste lisible.</string>
@@ -444,14 +511,46 @@
     <string name="settings_accent_custom_apply">Utiliser cette couleur</string>
     <string name="settings_accent_custom_swatch">%1$s, paire %2$d sur %3$d</string>
     <string name="settings_accent_custom_source">Paires de couleurs de Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Rouge</item>
+        <item>Orange</item>
+        <item>Jaune</item>
+        <item>Citron vert</item>
+        <item>Vert</item>
+        <item>Turquoise</item>
+        <item>Cyan</item>
+        <item>Bleu</item>
+        <item>Indigo</item>
+        <item>Violet</item>
+        <item>Magenta</item>
+        <item>Rose</item>
+    </string-array>
     <string name="settings_design_title">Design</string>
+    <string-array name="settings_design_entries">
+        <item>Nouveau : coloré et clair</item>
+        <item>Classique : sobre et épuré</item>
+    </string-array>
     <string name="settings_home_header_position_title">Barre de recherche de l’écran d’accueil</string>
     <string name="settings_home_customize_summary">Réorganiser, afficher ou masquer les sections</string>
     <string name="settings_home_tiles_title">Tuiles sur l’écran d’accueil</string>
     <string name="settings_home_tiles_summary">%1$d sur %2$d affichées</string>
     <string name="settings_home_tiles_keep_one">Au moins une tuile reste sur l’écran d’accueil</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>En haut</item>
+        <item>En bas – à portée de pouce</item>
+    </string-array>
     <string name="settings_motion_title">Animations</string>
+    <string-array name="settings_motion_entries">
+        <item>Complet – tous les effets</item>
+        <item>Discret – transitions uniquement</item>
+        <item>Désactivé</item>
+    </string-array>
     <string name="settings_ai_speed_title">Vitesse</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbo – le plus rapide, reste prêt plus longtemps</item>
+        <item>Équilibré</item>
+        <item>Doux – plus lent, chauffe moins le téléphone</item>
+    </string-array>
     <string name="settings_ai_model_title">Modèle de langage sur l’appareil</string>
     <string name="settings_ai_model_ready">Prêt · %1$s sur cet appareil</string>
     <string name="settings_ai_model_missing">Pas encore configuré. Appuyez pour le configurer</string>
@@ -590,6 +689,11 @@
     <string name="settings_music_icon_colors_title">Couleur de l’icône d’Ordo Musique</string>
     <string name="settings_music_icon_colors_summary">La couleur de sa propre icône sur l’écran d’accueil</string>
     <string name="settings_music_effects_title">Effets visuels</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Maximal (un peu plus de batterie)</item>
+        <item>Équilibré</item>
+        <item>Économe (préserve la batterie)</item>
+    </string-array>
     <string name="settings_rate_title">Noter Ordo</string>
     <string name="settings_rate_summary">Sur Google Play – cela aide d’autres personnes à trouver Ordo</string>
     <string name="settings_share_title">Partager Ordo</string>
@@ -606,6 +710,11 @@
     <string name="launcher_navigation_summary">Applications intégrées affichées dans le menu latéral</string>
     <string name="launcher_navigation_none">Aucune</string>
     <string name="navigation_images_subtitle">Galerie et éditeur</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+    </string-array>
     <string name="settings_offer_crash_reports_title">Proposer les rapports de plantage</string>
     <string name="settings_offer_crash_reports_summary">Si Ordo se ferme de manière inattendue, demander une fois s’il faut envoyer un rapport par e-mail. Rien n’est envoyé sans votre confirmation.</string>
     <string name="crash_report_title">Ordo s’est fermé de manière inattendue</string>
@@ -617,6 +726,13 @@
     <string name="crash_report_subject">Rapport de plantage Ordo</string>
     <string name="settings_open_in_other_apps_title">Ouvrir avec d’autres applications</string>
     <string name="settings_open_in_other_apps_hint">Un appui sur un type de fichier coché ouvre l’application choisie dans Android. Ordo ouvre lui-même tous les autres. « Ouvrir avec » dans le menu d’un fichier propose toujours les deux.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Images</item>
+        <item>Musique</item>
+        <item>Vidéos</item>
+        <item>PDF</item>
+        <item>Fichiers texte</item>
+    </string-array>
     <string name="settings_open_in_other_apps_none">Ordo ouvre tout lui-même</string>
     <string name="settings_open_in_other_apps_some">D’autres applications ouvrent : %1$s</string>
     <string name="too_many_files">Trop de fichiers à la fois. Sélectionnez-en moins.</string>
@@ -837,6 +953,12 @@
     <string name="settings_trash_offer_permanent_title">Proposer « Supprimer définitivement »</string>
     <string name="settings_trash_offer_permanent_summary">Afficher un bouton pour supprimer sans passer par la corbeille</string>
     <string name="settings_trash_retention_title">Vider la corbeille automatiquement</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Après 7 jours</item>
+        <item>Après 30 jours</item>
+        <item>Après 90 jours</item>
+        <item>Jamais</item>
+    </string-array>
     <string name="navigation_analysis">Analyser le stockage</string>
     <string name="analysis_title">Analyser le stockage</string>
     <string name="analysis_tab_folders">Dossiers</string>
@@ -1079,6 +1201,11 @@
     <string name="terminal_app_ask">Demander à chaque fois</string>
     <string name="terminal_app_termux">Termux</string>
     <string name="terminal_app_term_here">TermHere</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
     <string name="terminal_chooser_always_use">Toujours utiliser cette application</string>
     <string name="terminal_chooser_open">Ouvrir</string>
     <string name="termux_permission_title">Autoriser les commandes Termux</string>
@@ -1112,6 +1239,10 @@
     <string name="file_job_reason_connection">La connexion a été perdue. Vérifiez le Wi-Fi et le serveur, puis réessayez.</string>
     <string name="trash_undo_action">Annuler</string>
     <string name="video_settings_background">Poursuivre la lecture en arrière-plan</string>
+    <string-array name="video_settings_background_entries">
+        <item>Désactivé</item>
+        <item>Son uniquement</item>
+    </string-array>
     <string name="video_settings_pip">Image dans l’image</string>
     <string name="video_settings_pip_summary">Revenir à l’écran d’accueil pendant une vidéo poursuit la lecture dans une petite fenêtre</string>
     <string name="video_settings_back_pip">Poursuivre dans une petite fenêtre avec Retour</string>
@@ -1179,8 +1310,22 @@
     <string name="video_cast_continues_here">%1$s La vidéo continue ici.</string>
     <string name="video_settings_cat_picture">Image</string>
     <string name="video_settings_frame_rate">Adapter la fréquence d’images</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Désactivé</item>
+        <item>Uniquement sans coupure</item>
+        <item>Toujours (l\'écran peut devenir noir un instant)</item>
+    </string-array>
     <string name="video_settings_picture">Amélioration de l’image</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Désactivé</item>
+        <item>Équilibré</item>
+        <item>Maximum</item>
+    </string-array>
     <string name="video_settings_hdr">Affichage HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Automatique</item>
+        <item>Désactivé (Android convertit)</item>
+    </string-array>
     <string name="video_signal_hdr_ordo_format">%1$s → SDR par Ordo pour cet écran : pic mesuré %2$s nits, cible %3$s nits</string>
     <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR par Ordo pour cet écran : mesure du pic en cours, cible %2$s nits</string>
     <string name="video_signal_stages_hdr">HDR vers SDR uniquement (courbe BT.2408 annexe 5, pic mesuré par scène)</string>
@@ -1280,11 +1425,28 @@
     <string name="video_picture_adjust_unavailable">Impossible pour les vidéos HDR ou protégées.</string>
     <string name="video_picture_adjust_not_remembered">Les modifications s’appliquent maintenant mais ne sont pas mémorisées pour cette vidéo.</string>
     <string name="video_picture_deinterlace">Supprimer l’entrelacement</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Automatique</item>
+        <item>Activé</item>
+        <item>Désactivé</item>
+    </string-array>
     <string name="video_picture_deinterlace_detected_interlaced">Cette vidéo est entrelacée : le mode automatique la désentrelace.</string>
     <string name="video_picture_deinterlace_detected_progressive">Cette vidéo contient des images pleines : le mode automatique ne la modifie pas.</string>
     <string name="video_picture_deinterlace_detected_unknown">Le fichier n’indique pas s’il est entrelacé. Activez cette option si vous voyez des lignes en peigne lors des mouvements.</string>
     <string name="video_settings_upscaler">Mise à l’échelle</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Standard (Lanczos)</item>
+        <item>Détails plus : film</item>
+        <item>Détails plus : dessin animé</item>
+        <item>Automatique</item>
+    </string-array>
     <string name="video_settings_upscaler_info">Détail plus s’exécute uniquement sur l’appareil, à partir d’un agrandissement de 1,5×. S’il devient trop lent, Lanczos prend le relais.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 agrandit avec netteté et rapidité, sur tous les appareils.</item>
+        <item>Un petit réseau neuronal restaure les détails fins des films et séries. Consomme plus de batterie.</item>
+        <item>Un réseau neuronal conçu pour les lignes nettes et les aplats de couleur. Consomme plus de batterie.</item>
+        <item>Choisit pour chaque vidéo : Détails plus si l\'appareil est assez rapide, dessin animé pour les animes, sinon Lanczos.</item>
+    </string-array>
     <string name="video_detail_plus_slow_notice">Détail plus mis en pause : cet appareil ne parvient pas à suivre le rythme de cette vidéo. Lanczos assure la mise à l’échelle à la place.</string>
     <string name="video_signal_upscaler">Mise à l’échelle</string>
     <string name="video_signal_upscaler_detail_format">Détail plus %1$s, puis Lanczos 3</string>
@@ -1420,6 +1582,61 @@
     <string name="video_settings_clear_history_done">« Reprendre la lecture » est vide.</string>
     <string name="video_settings_no_history">Ne pas mémoriser la position</string>
     <string name="video_settings_no_history_summary">Les vidéos démarrent toujours au début</string>
+    <string-array name="video_settings_end_entries">
+        <item>Arrêter à la fin</item>
+        <item>Répéter cette vidéo</item>
+        <item>Lire la suivante automatiquement</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Demander</item>
+        <item>Toujours automatiquement</item>
+        <item>Jamais</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (normal)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Ajuster</item>
+        <item>Remplir</item>
+        <item>Étirer</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Selon la vidéo</item>
+        <item>Selon le système</item>
+        <item>Toujours en paysage</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Langue de l\'appareil</item>
+        <item>Langue d\'origine</item>
+        <item>Allemand</item>
+        <item>Anglais</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Plus récentes</item>
+        <item>Nom</item>
+        <item>Taille</item>
+        <item>Durée</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Grille</item>
+        <item>Liste</item>
+    </string-array>
     <string name="video_player_seek_back_n">Reculer de %1$d secondes</string>
     <string name="video_player_seek_ahead_n">Avancer de %1$d secondes</string>
     <string name="video_info_title">Infos vidéo</string>
@@ -1534,6 +1751,15 @@
     <string name="video_subtitles_delay_text_only">Le décalage ne fonctionne que pour les sous-titres texte.</string>
     <string name="video_subtitles_charset">Encodage des caractères</string>
     <string name="video_subtitles_charset_auto_format">Automatique (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Europe occidentale (Windows-1252)</item>
+        <item>Europe occidentale (ISO-8859-15)</item>
+        <item>Europe centrale (Windows-1250)</item>
+        <item>Cyrillique (Windows-1251)</item>
+        <item>Grec (Windows-1253)</item>
+        <item>Turc (Windows-1254)</item>
+    </string-array>
     <string name="video_subtitles_size">Taille</string>
     <string name="video_subtitles_size_smaller">Plus petit</string>
     <string name="video_subtitles_size_larger">Plus grand</string>
@@ -1546,279 +1772,53 @@
     <string name="video_subtitles_preview_text">Bonjour de Cologne –\nvoici à quoi ressemblent les sous-titres.</string>
     <string name="video_subtitles_preview_description">Aperçu des sous-titres sur une image claire et une image sombre</string>
     <string name="video_subtitles_font">Police</string>
-    <string name="video_subtitles_position">Hauteur</string>
-    <string name="video_subtitles_position_summary">Distance par rapport au bas de l\'image</string>
-    <string name="video_subtitles_position_lower">Plus bas</string>
-    <string name="video_subtitles_position_higher">Plus haut</string>
-    <string name="video_subtitles_background">Bordure</string>
-    <string name="video_subtitles_color">Couleur</string>
-    <string name="video_subtitles_bitmap_note">Cette piste est composée d\'images, la taille et la couleur n\'ont donc aucun effet.</string>
-    <string name="video_subtitles_not_subtitle">Ce fichier n\'est pas un fichier de sous-titres (SRT, VTT, ASS, SSA ou TTML).</string>
-    <string name="video_subtitles_read_error">Impossible de lire les sous-titres.</string>
-    <string name="video_subtitles_too_large">Le fichier de sous-titres est trop volumineux.</string>
-    <string name="video_settings_cat_subtitles">Sous-titres</string>
-    <string name="video_settings_subtitle_language">Langue préférée des sous-titres</string>
-    <string name="video_settings_subtitles_auto">Sous-titres automatiques</string>
-    <string name="video_settings_subtitles_auto_summary">Lorsque le son est dans une autre langue, les sous-titres dans votre langue s\'activent : d\'abord un fichier à côté de la vidéo, puis une piste intégrée.</string>
-    <string name="video_settings_subtitle_reading">Aide à la lecture</string>
-    <string name="video_settings_subtitle_slow_down">Ralentir brièvement pour le texte rapide</string>
-    <string name="video_settings_subtitle_slow_down_summary">Lorsqu\'une ligne de sous-titres défile plus vite que ne le permet l\'aide à la lecture, la vidéo passe à 0,9×. La hauteur du son reste inchangée.</string>
-    <string name="video_settings_subtitle_sounds">Afficher les descriptions sonores</string>
-    <string name="video_settings_subtitle_sounds_summary">Indications comme [MUSIQUE] ou (LA PORTE CLAQUE) dans les fichiers de sous-titres</string>
-    <string name="video_settings_subtitle_speaker_colors">Colorer les noms des interlocuteurs</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">Chaque nom d\'interlocuteur, comme ANNA:, reçoit sa propre couleur : jaune, cyan, vert</string>
-    <string-array name="ai_examples">
-        <item>Déplacer tous les MP3 de Téléchargements vers Musique</item>
-        <item>Supprimer les vidéos de plus de 30 jours dans Téléchargements</item>
-        <item>Ranger Téléchargements par type</item>
-        <item>Copier les PDF de Téléchargements vers Documents</item>
-    </string-array>
-    <string-array name="ai_thinking">
-        <item>Lecture de votre commande…</item>
-        <item>Planification des étapes…</item>
-        <item>Presque terminé…</item>
-    </string-array>
-    <string-array name="ai_examples_preview">
-        <item>Montrez-moi les PDF de la semaine dernière</item>
-        <item>Où est ma facture de téléphone ?</item>
-    </string-array>
-    <string-array name="legal_imprint_titles">
-        <item>Éditeur (§ 5 DDG, Allemagne)</item>
-        <item>Contact</item>
-        <item>Responsable du contenu</item>
-        <item>Open source et responsabilité</item>
-        <item>Règlement des litiges</item>
-    </string-array>
-    <string-array name="legal_imprint_texts">
-        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nAllemagne</item>
-        <item>E-mail : belkis.aslani@gmail.com\nTéléphone : +49 176 81462526</item>
-        <item>Belkis Aslani, adresse indiquée ci-dessus.</item>
-        <item>Ordo est gratuit et open source. L\'application est distribuée sous licence GNU General Public License, version 3 ou ultérieure. Elle est fournie sans garantie, dans les limites autorisées par la loi.\n\nCode source : https://github.com/BEKO2210/ordo\n\nOrdo est basé sur « Material Files » de Hai Zhang.</item>
-        <item>Je ne participe pas aux procédures de règlement des litiges devant un organisme de médiation de la consommation et je n\'y suis pas tenu.</item>
-    </string-array>
-    <string-array name="legal_privacy_titles">
-        <item>En bref</item>
-        <item>Responsable du traitement</item>
-        <item>Autorisations</item>
-        <item>Données sur votre appareil</item>
-        <item>Coffre-fort</item>
-        <item>Sauvegarde</item>
-        <item>Vos propres serveurs</item>
-        <item>Commandes IA</item>
-        <item>Google Play</item>
-        <item>Site web</item>
-        <item>Contact par e-mail</item>
-        <item>Vos droits</item>
-        <item>Dernière mise à jour</item>
-    </string-array>
-    <string-array name="legal_privacy_texts">
-        <item>Ordo ne contient ni publicité, ni suivi, ni outil d\'analyse, et ne m\'envoie pas vos fichiers. Vos fichiers restent sur votre appareil, sauf si vous en lisez un sur un téléviseur, l\'envoyez vers un serveur que vous avez configuré ou laissez le serveur FTP intégré activé. Ordo n\'établit aucune connexion réseau de lui-même. Il ne se connecte qu\'à votre demande : à un serveur que vous avez configuré ; via le serveur FTP intégré tant que vous le laissez activé, afin qu\'un autre appareil de votre réseau puisse récupérer des fichiers ; lorsque vous recherchez des ordinateurs sur votre Wi-Fi, en demandant à chaque adresse de votre réseau domestique si un dossier partagé s\'y trouve ; lorsque vous ouvrez « Lire sur un téléviseur », en recherchant un téléviseur sur votre Wi-Fi, et uniquement après que vous en avez choisi un, en envoyant à ce téléviseur la chanson ou la vidéo, sa pochette ou ses sous-titres et le titre (pour une chanson, également l\'artiste, l\'album et le numéro de piste lorsque le fichier les contient ; si le fichier n\'a pas de titre, le titre est le nom du fichier ; aucun autre fichier). Le transfert de fichier n\'est pas chiffré et reste sur votre réseau domestique. Une seule fois, si vous configurez les commandes IA, il télécharge le modèle de langage, et une seule fois, si vous appuyez sur « Charger » sous « Isolation des dialogues plus » dans le lecteur vidéo, un petit modèle vocal. Ce téléchargement du modèle vocal envoie également les données de connexion ajoutées par Android, y compris la version d\'Android et le modèle du téléphone, et le serveur voit votre adresse IP. Si vous appuyez pour noter l\'application, la partager ou envoyer un commentaire, Ordo ouvre la boutique, le menu de partage ou une page GitHub. Le commentaire contient déjà la version de l\'application, le fabricant et le modèle du téléphone ainsi que la version d\'Android, mais aucun nom de fichier. Si vous appuyez sur « Afficher l\'adresse » sur une photo ou une vidéo contenant une position, Ordo interroge le service d\'adresse de votre appareil.</item>
-        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nAllemagne\nE-mail : belkis.aslani@gmail.com</item>
-        <item>Ordo ne demande que ce dont un gestionnaire de fichiers a besoin :\n\n• Accès à tous les fichiers : afficher, copier, déplacer, renommer et supprimer des fichiers.\n• Voir les applications installées : afficher l\'aperçu des applications et ouvrir les fichiers avec la bonne application.\n• Installer et supprimer des applications : uniquement lorsque vous le lancez dans Ordo.\n• Internet et état du Wi-Fi : pour les serveurs que vous configurez, le serveur FTP intégré, la recherche d\'ordinateurs sur votre Wi-Fi, « Lire sur un téléviseur », le téléchargement unique du modèle d\'IA et le modèle vocal facultatif du lecteur vidéo.\n• Notifications et service en arrière-plan : les tâches longues continuent de s\'exécuter et affichent leur progression. Le même type de service maintient la lecture de la musique, le son d\'une vidéo lorsque vous la quittez et le serveur FTP actif.\n• Paramètres audio : pour que la musique puisse être transmise sans modification à un périphérique audio USB.\n• Empreinte digitale ou verrouillage de l\'écran : Android effectue la vérification. Ordo sait uniquement si elle a réussi.\n• Raccourcis : uniquement lorsque vous en ajoutez un à votre écran d\'accueil.</item>
-        <item>Ordo enregistre les données uniquement sur votre appareil : vos paramètres, vos favoris et les identifiants des serveurs que vous avez configurés. Les fichiers supprimés restent dans le dossier « .OrdoTrash » sur le même stockage, généralement pendant 30 jours.\n\nOrdo n\'envoie rien de tout cela ni à moi ni à qui que ce soit d\'autre. Ordo est exclu de la sauvegarde Android : les paramètres, les identifiants et le coffre-fort ne sont jamais envoyés vers votre compte Google ni vers un nouveau téléphone lors d\'un transfert.\n\nLorsque vous désinstallez Ordo, Android supprime les données de l\'application sur l\'appareil.\n\nDans les propriétés d\'une photo ou d\'une vidéo contenant une position, Ordo n\'affiche d\'abord que les coordonnées. Il ne recherche une adresse que lorsque vous appuyez sur « Afficher l\'adresse ». Ordo interroge alors le service d\'adresse de votre appareil, qui envoie généralement les coordonnées à Google. Ordo lui-même ne les enregistre pas et ne les envoie pas.</item>
-        <item>Ordo chiffre les fichiers dans le coffre-fort avec AES-256 et les conserve dans le stockage protégé de l\'application. La clé reste dans le trousseau de clés de votre appareil et ne le quitte jamais.\n\nImportant : si vous désinstallez Ordo ou effacez les données de l\'application, les fichiers du coffre-fort seront perdus. Sortez-les ou sauvegardez-les d\'abord.</item>
-        <item>Une sauvegarde est un fichier ZIP enregistré à l\'emplacement de votre choix, par exemple sur une clé USB. Si vous le souhaitez, Ordo le chiffre avec votre mot de passe (AES-256). Ordo n\'enregistre pas le mot de passe.\n\nSi vous choisissez un stockage cloud tel que Google Drive, c\'est l\'application de ce fournisseur qui transfère le fichier. La politique de confidentialité de ce fournisseur s\'applique.</item>
-        <item>Lorsque vous configurez un serveur (FTP, SFTP, SMB ou WebDAV), Ordo s\'y connecte directement. L\'opérateur du serveur voit votre adresse IP et les fichiers que vous transférez. FTP, un serveur WebDAV saisi sous forme d\'adresse web simple et SMB peuvent fonctionner sans chiffrement. Aucun tiers n\'intervient.\n\nLe serveur FTP intégré ne fonctionne que tant que vous le laissez activé. Tant qu\'il est actif, un autre appareil de votre réseau peut récupérer des fichiers, et ce transfert n\'est pas chiffré.\n\nSi vous recherchez des ordinateurs sur votre Wi-Fi, Ordo demande à chaque adresse de votre réseau domestique si un dossier partagé s\'y trouve. Cette recherche n\'envoie aucun fichier. Rien ne m\'est envoyé.\n\nLorsque vous ouvrez « Lire sur un téléviseur », Ordo recherche un téléviseur sur votre Wi-Fi sans s\'y connecter immédiatement. Une fois que vous en avez choisi un, ce téléviseur reçoit la chanson ou la vidéo en cours de lecture, sa pochette ou ses sous-titres et le titre. Pour une chanson, il reçoit également l\'artiste, l\'album et le numéro de piste lorsque le fichier les contient. Si le fichier n\'a pas de titre, le titre est le nom du fichier. Aucun autre fichier, uniquement ce téléviseur et uniquement pendant la lecture. Lorsque vous modifiez le volume, le téléviseur reçoit aussi cette information. Le transfert de fichier reste sur votre réseau domestique et n\'est pas chiffré. Rien ne m\'est envoyé.</item>
-        <item>Les commandes IA sont désactivées tant que vous ne les configurez pas. Ordo demande alors une seule fois au service de téléchargement d\'Android le modèle de langage Qwen3.5-4B (environ 2,6 GB) auprès de Hugging Face (Hugging Face, Inc., États-Unis). Hugging Face voit votre adresse IP pour fournir le fichier (art. 6, par. 1, point f), du RGPD) : https://huggingface.co/privacy\n\nOrdo indique uniquement ce fichier fixe, le titre de téléchargement « Ordo KI », si les données mobiles sont autorisées et le dossier sur votre appareil. Il n\'ajoute ni vos noms de fichiers, ni vos commandes, ni de compte. Le service de téléchargement d\'Android ajoute ses propres données de connexion ; Ordo ne les définit pas. Ensuite, l\'IA fonctionne uniquement sur votre appareil. Vos commandes et vos noms de fichiers ne le quittent jamais. Vous pouvez supprimer le modèle à tout moment dans le panneau IA.\n\nL\'outil IA de l\'éditeur d\'images fonctionne de la même manière et reste également désactivé tant que vous ne l\'utilisez pas : chacun de ses modèles est téléchargé une seule fois depuis le dépôt de modèles d\'Ordo sur Hugging Face, lorsque vous utilisez cette partie de l\'outil pour la première fois et que vous confirmez. Vos images ne sont jamais envoyées ; les modèles fonctionnent uniquement sur votre appareil. Vous pouvez les supprimer à tout moment dans l\'outil IA.\n\n« Isolation des dialogues plus » dans le lecteur vidéo est désactivé tant que vous n\'appuyez pas sur « Charger » et ne confirmez pas. Ordo télécharge alors une seule fois un petit modèle vocal (environ 8 MB) depuis GitHub (GitHub, Inc., États-Unis). GitHub voit votre adresse IP pour fournir le fichier (art. 6, par. 1, point f), du RGPD) : https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo demande ce fichier fixe. Il n\'ajoute ni vos noms de fichiers, ni vos commandes, ni de compte. Android ajoute ses données de connexion habituelles, y compris la version d\'Android et le modèle du téléphone. GitHub peut rediriger la requête, et Ordo suit cette redirection. Le serveur qui répond ensuite n\'a pas été vérifié. Après cela, le modèle fonctionne uniquement sur votre appareil.</item>
-        <item>Lorsque vous téléchargez Ordo depuis Google Play, Google traite les données selon ses propres règles : https://policies.google.com/privacy\n\nGoogle ne me fournit que des chiffres agrégés, tels que les installations et les rapports de plantage si vous les avez autorisés dans Android. Je ne peux identifier personne à partir de ces informations.</item>
-        <item>Le site web d\'Ordo est hébergé sur GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis). Lorsque vous l\'ouvrez, GitHub traite des données techniques telles que votre adresse IP afin d\'afficher et de sécuriser le site. La base juridique est l\'art. 6, par. 1, point f), du RGPD. GitHub traite également des données aux États-Unis et s\'appuie sur le cadre de protection des données UE-États-Unis (EU-US Data Privacy Framework) ainsi que sur des clauses contractuelles types.\n\nLe site ne dépose aucun cookie et ne charge rien provenant d\'autres fournisseurs.\n\nPlus d\'informations : https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
-        <item>Lorsque vous m\'envoyez un e-mail, je traite votre adresse et votre message afin de vous répondre (art. 6, par. 1, point f), du RGPD). Je les supprime une fois votre demande traitée. Mon fournisseur de messagerie est Proton AG en Suisse.\n\nSi Ordo s\'est fermé de manière inattendue, il vous demande une fois au démarrage suivant si vous souhaitez envoyer un rapport de plantage. Ce n\'est que si vous appuyez sur « Envoyer » que votre application de messagerie s\'ouvre avec le rapport : la version de l\'application, le modèle du téléphone, la version d\'Android, l\'heure et les détails techniques de l\'erreur, mais aucun fichier. Vous pouvez d\'abord lire le rapport et désactiver cette question dans les paramètres.</item>
-        <item>Vous disposez d\'un droit d\'accès (art. 15 du RGPD), de rectification (art. 16), d\'effacement (art. 17), de limitation du traitement (art. 18), à la portabilité des données (art. 20) et d\'opposition (art. 21). Envoyez-moi un e-mail pour les exercer.\n\nVous pouvez également introduire une réclamation auprès d\'une autorité de contrôle (art. 77 du RGPD). L\'autorité compétente pour moi est le Commissaire à la protection des données et à la liberté d\'information du Bade-Wurtemberg : https://www.baden-wuerttemberg.datenschutz.de\n\nComme Ordo ne m\'envoie aucune donnée, je ne détiens aucune donnée vous concernant issue de l\'application.</item>
-        <item>6 décembre 2026. Je mets ce texte à jour lorsque l\'application évolue. La version allemande fait foi.</item>
-    </string-array>
-    <string-array name="settings_accent_entries">
-        <item>Aurore</item>
-        <item>Bleu</item>
-        <item>Menthe</item>
-        <item>Violet</item>
-        <item>Ambre</item>
-        <item>Orange</item>
-    </string-array>
-    <string-array name="settings_accent_custom_hues">
-        <item>Rouge</item>
-        <item>Orange</item>
-        <item>Jaune</item>
-        <item>Citron vert</item>
-        <item>Vert</item>
-        <item>Turquoise</item>
-        <item>Cyan</item>
-        <item>Bleu</item>
-        <item>Indigo</item>
-        <item>Violet</item>
-        <item>Magenta</item>
-        <item>Rose</item>
-    </string-array>
-    <string-array name="settings_design_entries">
-        <item>Nouveau : coloré et clair</item>
-        <item>Classique : sobre et épuré</item>
-    </string-array>
-    <string-array name="settings_home_header_position_entries">
-        <item>En haut</item>
-        <item>En bas – à portée de pouce</item>
-    </string-array>
-    <string-array name="settings_motion_entries">
-        <item>Complet – tous les effets</item>
-        <item>Discret – transitions uniquement</item>
-        <item>Désactivé</item>
-    </string-array>
-    <string-array name="settings_ai_speed_entries">
-        <item>Turbo – le plus rapide, reste prêt plus longtemps</item>
-        <item>Équilibré</item>
-        <item>Doux – plus lent, chauffe moins le téléphone</item>
-    </string-array>
-    <string-array name="settings_music_effects_entries">
-        <item>Maximal (un peu plus de batterie)</item>
-        <item>Équilibré</item>
-        <item>Économe (préserve la batterie)</item>
-    </string-array>
-    <string-array name="launcher_navigation_entries">
-        <item>@string/launcher_music_label</item>
-        <item>@string/launcher_video_label</item>
-        <item>@string/launcher_images_label</item>
-    </string-array>
-    <string-array name="settings_open_in_other_apps_entries">
-        <item>Images</item>
-        <item>Musique</item>
-        <item>Vidéos</item>
-        <item>PDF</item>
-        <item>Fichiers texte</item>
-    </string-array>
-    <string-array name="settings_trash_retention_entries">
-        <item>Après 7 jours</item>
-        <item>Après 30 jours</item>
-        <item>Après 90 jours</item>
-        <item>Jamais</item>
-    </string-array>
-    <string-array name="settings_terminal_app_entries">
-        <item>@string/terminal_app_ask</item>
-        <item>@string/terminal_app_termux</item>
-        <item>@string/terminal_app_term_here</item>
-    </string-array>
-    <string-array name="video_settings_background_entries">
-        <item>Désactivé</item>
-        <item>Son uniquement</item>
-    </string-array>
-    <string-array name="video_settings_frame_rate_entries">
-        <item>Désactivé</item>
-        <item>Uniquement sans coupure</item>
-        <item>Toujours (l\'écran peut devenir noir un instant)</item>
-    </string-array>
-    <string-array name="video_settings_picture_entries">
-        <item>Désactivé</item>
-        <item>Équilibré</item>
-        <item>Maximum</item>
-    </string-array>
-    <string-array name="video_settings_hdr_entries">
-        <item>Automatique</item>
-        <item>Désactivé (Android convertit)</item>
-    </string-array>
-    <string-array name="video_picture_deinterlace_names">
-        <item>Automatique</item>
-        <item>Activé</item>
-        <item>Désactivé</item>
-    </string-array>
-    <string-array name="video_settings_upscaler_entries">
-        <item>Standard (Lanczos)</item>
-        <item>Détails plus : film</item>
-        <item>Détails plus : dessin animé</item>
-        <item>Automatique</item>
-    </string-array>
-    <string-array name="video_settings_upscaler_summaries">
-        <item>Lanczos 3 agrandit avec netteté et rapidité, sur tous les appareils.</item>
-        <item>Un petit réseau neuronal restaure les détails fins des films et séries. Consomme plus de batterie.</item>
-        <item>Un réseau neuronal conçu pour les lignes nettes et les aplats de couleur. Consomme plus de batterie.</item>
-        <item>Choisit pour chaque vidéo : Détails plus si l\'appareil est assez rapide, dessin animé pour les animes, sinon Lanczos.</item>
-    </string-array>
-    <string-array name="video_settings_end_entries">
-        <item>Arrêter à la fin</item>
-        <item>Répéter cette vidéo</item>
-        <item>Lire la suivante automatiquement</item>
-    </string-array>
-    <string-array name="video_settings_resume_entries">
-        <item>Demander</item>
-        <item>Toujours automatiquement</item>
-        <item>Jamais</item>
-    </string-array>
-    <string-array name="video_settings_speed_entries">
-        <item>0,5×</item>
-        <item>0,75×</item>
-        <item>1× (normal)</item>
-        <item>1,25×</item>
-        <item>1,5×</item>
-        <item>2×</item>
-    </string-array>
-    <string-array name="video_settings_jump_entries">
-        <item>5 s</item>
-        <item>10 s</item>
-        <item>15 s</item>
-        <item>30 s</item>
-    </string-array>
-    <string-array name="video_settings_resize_entries">
-        <item>Ajuster</item>
-        <item>Remplir</item>
-        <item>Étirer</item>
-    </string-array>
-    <string-array name="video_settings_orientation_entries">
-        <item>Selon la vidéo</item>
-        <item>Selon le système</item>
-        <item>Toujours en paysage</item>
-    </string-array>
-    <string-array name="video_settings_hold_speed_entries">
-        <item>1,5×</item>
-        <item>2×</item>
-        <item>3×</item>
-    </string-array>
-    <string-array name="video_settings_audio_language_entries">
-        <item>Langue de l\'appareil</item>
-        <item>Langue d\'origine</item>
-        <item>Allemand</item>
-        <item>Anglais</item>
-    </string-array>
-    <string-array name="video_settings_sort_entries">
-        <item>Plus récentes</item>
-        <item>Nom</item>
-        <item>Taille</item>
-        <item>Durée</item>
-    </string-array>
-    <string-array name="video_settings_view_entries">
-        <item>Grille</item>
-        <item>Liste</item>
-    </string-array>
-    <string-array name="video_subtitles_charset_names">
-        <item>UTF-8</item>
-        <item>Europe occidentale (Windows-1252)</item>
-        <item>Europe occidentale (ISO-8859-15)</item>
-        <item>Europe centrale (Windows-1250)</item>
-        <item>Cyrillique (Windows-1251)</item>
-        <item>Grec (Windows-1253)</item>
-        <item>Turc (Windows-1254)</item>
-    </string-array>
     <string-array name="video_subtitles_font_names">
         <item>Standard</item>
         <item>Semi-grasse</item>
         <item>Condensée</item>
         <item>Serif</item>
     </string-array>
+    <string name="video_subtitles_position">Hauteur</string>
+    <string name="video_subtitles_position_summary">Distance par rapport au bas de l\'image</string>
+    <string name="video_subtitles_position_lower">Plus bas</string>
+    <string name="video_subtitles_position_higher">Plus haut</string>
+    <string name="video_subtitles_background">Bordure</string>
     <string-array name="video_subtitles_background_names">
         <item>Contour</item>
         <item>Ombre</item>
         <item>Cadre</item>
     </string-array>
+    <string name="video_subtitles_color">Couleur</string>
     <string-array name="video_subtitles_color_names">
         <item>Blanc</item>
         <item>Jaune</item>
         <item>Cyan</item>
         <item>Vert</item>
     </string-array>
+    <string name="video_subtitles_bitmap_note">Cette piste est composée d\'images, la taille et la couleur n\'ont donc aucun effet.</string>
+    <string name="video_subtitles_not_subtitle">Ce fichier n\'est pas un fichier de sous-titres (SRT, VTT, ASS, SSA ou TTML).</string>
+    <string name="video_subtitles_read_error">Impossible de lire les sous-titres.</string>
+    <string name="video_subtitles_too_large">Le fichier de sous-titres est trop volumineux.</string>
+    <string name="video_settings_cat_subtitles">Sous-titres</string>
+    <string name="video_settings_subtitle_language">Langue préférée des sous-titres</string>
     <string-array name="video_settings_subtitle_language_entries">
         <item>Langue de l\'appareil</item>
         <item>Allemand</item>
         <item>Anglais</item>
     </string-array>
+    <string name="video_settings_subtitles_auto">Sous-titres automatiques</string>
+    <string name="video_settings_subtitles_auto_summary">Lorsque le son est dans une autre langue, les sous-titres dans votre langue s\'activent : d\'abord un fichier à côté de la vidéo, puis une piste intégrée.</string>
+    <string name="video_settings_subtitle_reading">Aide à la lecture</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>Désactivé</item>
         <item>Normal (17 caractères par seconde)</item>
         <item>Lent (13 caractères par seconde)</item>
         <item>Rapide (20 caractères par seconde)</item>
     </string-array>
+    <string name="video_settings_subtitle_slow_down">Ralentir brièvement pour le texte rapide</string>
+    <string name="video_settings_subtitle_slow_down_summary">Lorsqu\'une ligne de sous-titres défile plus vite que ne le permet l\'aide à la lecture, la vidéo passe à 0,9×. La hauteur du son reste inchangée.</string>
+    <string name="video_settings_subtitle_sounds">Afficher les descriptions sonores</string>
+    <string name="video_settings_subtitle_sounds_summary">Indications comme [MUSIQUE] ou (LA PORTE CLAQUE) dans les fichiers de sous-titres</string>
+    <string name="video_settings_subtitle_speaker_colors">Colorer les noms des interlocuteurs</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Chaque nom d\'interlocuteur, comme ANNA:, reçoit sa propre couleur : jaune, cyan, vert</string>
 </resources>

@@ -72,4 +72,18 @@ class StringTranslationsTest {
         }
         assertEquals(problems.take(40).joinToString("\n"), 0, problems.size)
     }
+
+    @Test
+    fun textsTheCommandReaderExecutesStayEnglish() {
+        // The reader knows German and English verbs only: a translated example chip did nothing, a translated clean-up
+        // command was refused as "not sure this deletes".
+        val english = texts("values")
+        val strings = listOf("analysis_suggestion_old_downloads_command", "analysis_suggestion_download_apks_command")
+        val arrays = listOf("ai_examples", "ai_examples_preview")
+        for (folder in folders) {
+            val translated = texts(folder)
+            for (name in strings) assertEquals("$folder/$name", english.strings[name], translated.strings[name])
+            for (name in arrays) assertEquals("$folder/$name", english.arrays[name], translated.arrays[name])
+        }
+    }
 }
