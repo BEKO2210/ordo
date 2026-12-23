@@ -28,6 +28,9 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
+import coil.request.ImageRequest
+import coil.size.Scale
+import coil.size.ViewSizeResolver
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dev.chrisbanes.insetter.applySystemWindowInsetsToPadding
 import kotlinx.coroutines.launch
@@ -618,6 +621,7 @@ class AnalysisFragment : Fragment() {
         bindFolderIcon(null, false)
         if (mimeType.isImage || mimeType.isMedia || mimeType.isApk || mimeType.isPdf) {
             load(Paths.get(file.path) to ScannedAttributes(file)) {
+                tileSize(this@showThumbnail)
                 placeholder(mimeType.iconRes)
                 error(mimeType.iconRes)
                 listener(onSuccess = { _, _ -> scaleType = ImageView.ScaleType.CENTER_CROP })
@@ -651,4 +655,14 @@ class AnalysisFragment : Fragment() {
 
     private class FileHolder(val binding: AnalysisFileItemBinding) :
         RecyclerView.ViewHolder(binding.root)
+}
+
+/**
+ * Coil decodes at the picture's own size when the view's scale type is CENTER, as it is here for the type icon. A
+ * 48 MP photo then is a 192 MB bitmap, more than a view may draw (Play Vitals: "trying to draw too large bitmap").
+ * A row needs no more than its tile.
+ */
+internal fun ImageRequest.Builder.tileSize(view: ImageView) {
+    size(ViewSizeResolver(view))
+    scale(Scale.FILL)
 }
