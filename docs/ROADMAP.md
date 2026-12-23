@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-23**.
 
 ## Aktuelle Version
 
-[v1\.3\.2](https://github.com/BEKO2210/ordo/releases/tag/v1.3.2) – Ordo 1\.3\.2 (2026-12-23)
+[v1\.3\.4](https://github.com/BEKO2210/ordo/releases/tag/v1.3.4) – Ordo 1\.3\.4 (2026-12-23)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -168,6 +168,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.3\.4](https://github.com/BEKO2210/ordo/releases/tag/v1.3.4) (2026-12-23) – Ordo 1\.3\.4: Ordo 1\.3\.4 – your home screen, and more stable:
 - [v1\.3\.2](https://github.com/BEKO2210/ordo/releases/tag/v1.3.2) (2026-12-23) – Ordo 1\.3\.2: Ordo 1\.3\.2 – safer copying, better editing:
 - [v1\.3\.1](https://github.com/BEKO2210/ordo/releases/tag/v1.3.1) (2026-12-23) – Ordo 1\.3\.1: Ordo 1\.3\.1 – a new design to try:
 - [v1\.2\.3](https://github.com/BEKO2210/ordo/releases/tag/v1.2.3) (2026-12-22) – Ordo 1\.2\.3: Ordo 1\.2\.3 – your files are even better protected:
@@ -242,13 +243,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.3\.2
+## Änderungen seit v1\.3\.4
 
-- [\#499 fix: the file list rests on Android 7 to 10, the home dialog fits a phone](https://github.com/BEKO2210/ordo/pull/499)
-- [\#498 fix\(rate\): the rating hint also shows when its check answers at once](https://github.com/BEKO2210/ordo/pull/498)
-- [\#496 release: Ordo 1\.3\.4, more stable](https://github.com/BEKO2210/ordo/pull/496)
-- [\#494 release: Ordo 1\.3\.3, the home screen your way](https://github.com/BEKO2210/ordo/pull/494)
-- [\#495 docs: what's new lists Ordo 1\.3\.2, uploads go to the open test](https://github.com/BEKO2210/ordo/pull/495)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
