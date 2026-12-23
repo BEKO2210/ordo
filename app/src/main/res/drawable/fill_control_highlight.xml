@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The highlight colour is a selector. Before Android 10 a view cannot take a selector colour as its background
+     (Resources.NotFoundException while inflating); a shape can take it as its fill. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="?colorControlHighlight" />
+</shape>

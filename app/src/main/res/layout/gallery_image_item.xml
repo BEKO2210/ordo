@@ -21,7 +21,7 @@
         android:id="@+id/selectionOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?colorSecondaryContainer"
+        android:background="@drawable/fill_secondary_container"
         android:importantForAccessibility="no"
         android:alpha="0.45"
         android:visibility="gone" />
