@@ -42,7 +42,7 @@ Aktuelle Version 1.3.2 · [Release v1.3.2](https://github.com/BEKO2210/ordo/rele
 > - Bildeditor: mit zwei Fingern zoomen, per Doppeltipp vergrößern
 > - Bildeditor: Verläufe lassen sich sofort mit dem Finger ziehen
 > - Besser geschützt, wenn beim Kopieren der Akku leer wird oder die SD-Karte herausgezogen wird
-> - Ordo warnt vor dem Kopieren, wenn der Platz nicht reicht
+> - Ordo warnt, wenn der Platz zum Kopieren nicht reicht
 > - Namen, die das Ziel nicht annimmt, passt Ordo selbst an
 > - Nach einer Unterbrechung sagt Ordo beim nächsten Start Bescheid
 > - Fehlermeldungen in verständlichen Sätzen
