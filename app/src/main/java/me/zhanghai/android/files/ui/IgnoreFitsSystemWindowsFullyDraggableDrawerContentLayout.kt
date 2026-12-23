@@ -20,6 +20,16 @@ class IgnoreFitsSystemWindowsFullyDraggableDrawerContentLayout @JvmOverloads con
 ) : FullDraggableContainer(context, attrs, defStyleAttr) {
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets = insets
 
+    // Ordo: below Android 11 the DrawerLayout first hands its children the insets it has just consumed, then the real
+    // ones on its next measure. Every change makes AppBarLayout and CoordinatorLayout ask for the insets again there
+    // (androidx.core), so the screen laid itself out sixty times a second while nothing moved.
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets =
+        if (areConsumedInsets(insets.hasSystemWindowInsets(), rootWindowInsets?.hasSystemWindowInsets() == true)) {
+            insets
+        } else {
+            super.dispatchApplyWindowInsets(insets)
+        }
+
     override fun smoothOpenDrawer(gravity: Int) {
         settleDrawer(gravity, true)
     }
@@ -45,3 +55,7 @@ class IgnoreFitsSystemWindowsFullyDraggableDrawerContentLayout @JvmOverloads con
 /** Whether a drawer between [left] and [right] in a parent of [parentWidth] still has a way to go. */
 internal fun drawerHasToSlide(left: Int, right: Int, parentWidth: Int, open: Boolean): Boolean =
     if (open) left < 0 || right > parentWidth else right > 0 && left < parentWidth
+
+/** Insets without system bars although the window has some: the parent consumed them, the real ones follow. */
+internal fun areConsumedInsets(hasSystemInsets: Boolean, windowHasSystemInsets: Boolean): Boolean =
+    !hasSystemInsets && windowHasSystemInsets

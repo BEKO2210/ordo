@@ -396,4 +396,15 @@ class HomeCustomizeDialogFragmentTest {
         assertEquals(HomeTiles.KEYS - "IMAGES" - "FTP" - "ANALYSIS" - "CLOUD", ticked())
         assertEquals(setOf("IMAGES", "CLOUD"), Settings.HOME_HIDDEN_TILES.valueCompat)
     }
+
+    @Test
+    fun aNarrowPhoneGivesTheNameTheRoomOfTheSign() {
+        // At 360 dp sign, switch and buttons leave the name 90 dp: "Schnellzugriff" broke inside the word.
+        assertFalse(hasRoomForSigns(360, 1f))
+        assertTrue(hasRoomForSigns(384, 1f))
+        assertTrue(hasRoomForSigns(411, 1f))
+        // Large type narrows the row just the same.
+        assertFalse(hasRoomForSigns(411, 1.3f))
+        assertTrue(hasRoomForSigns(700, 1.3f))
+    }
 }

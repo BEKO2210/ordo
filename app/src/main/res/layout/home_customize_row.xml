@@ -18,8 +18,8 @@
         android:gravity="center_vertical"
         android:minHeight="@dimen/phi_row_min"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/phi_13"
-        android:paddingEnd="@dimen/phi_8">
+        android:paddingStart="@dimen/phi_8"
+        android:paddingEnd="@dimen/phi_3">
 
         <ImageView
             android:id="@+id/icon"
@@ -33,8 +33,8 @@
             android:id="@+id/title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/phi_13"
-            android:layout_marginEnd="@dimen/phi_13"
+            android:layout_marginStart="@dimen/phi_8"
+            android:layout_marginEnd="@dimen/phi_5"
             android:layout_weight="1"
             android:hyphenationFrequency="none"
             android:textAppearance="?textAppearanceBody1" />

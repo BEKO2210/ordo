@@ -56,4 +56,13 @@ class IgnoreFitsSystemWindowsFullyDraggableDrawerContentLayoutTest {
     }
 
     private fun exactly(size: Int) = View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY)
+
+    @Test
+    fun insetsTheDrawerLayoutConsumedAreNotPassedOn() {
+        // Android 5 to 10: the pass with the consumed insets alternated with the real ones and never settled.
+        assertTrue(areConsumedInsets(hasSystemInsets = false, windowHasSystemInsets = true))
+        // The real insets, and a window without system bars, go to the children as before.
+        assertFalse(areConsumedInsets(hasSystemInsets = true, windowHasSystemInsets = true))
+        assertFalse(areConsumedInsets(hasSystemInsets = false, windowHasSystemInsets = false))
+    }
 }
