@@ -9,6 +9,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import androidx.media3.common.C
+import androidx.media3.common.audio.AudioProcessor
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.security.MessageDigest
 import kotlin.math.sin
 
@@ -149,5 +153,50 @@ class DialogIsolationTest {
         val digest = MessageDigest.getInstance("SHA-256").digest("abc".toByteArray())
         assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", DialogModel.hex(digest))
         assertTrue(DialogModel.SHA256.matches(Regex("[0-9a-f]{64}")))
+    }
+
+    @Test
+    fun processorWithoutAModelStaysInactiveAndLeavesInputForTheNextProcessor() {
+        val processor = DialogIsolationProcessor()
+        assertEquals(
+            AudioProcessor.AudioFormat.NOT_SET,
+            processor.configure(AudioProcessor.AudioFormat(rate, 2, C.ENCODING_PCM_16BIT))
+        )
+        processor.flush()
+        val input = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder()).apply {
+            putShort(1)
+            putShort(2)
+            flip()
+        }
+        processor.queueInput(input)
+        assertEquals(0, input.position())
+        processor.queueEndOfStream()
+        assertFalse(processor.output.hasRemaining())
+        processor.reset()
+    }
+
+    @Test
+    fun processorEmitsItsShortFinalHopAtEndOfStream() {
+        val processor = DialogIsolationProcessor()
+        val isolation = DialogIsolation(4, 2, rate) { input, output ->
+            input.copyInto(output)
+            true
+        }
+        processor.isolation = isolation
+        processor.hop = 4
+        processor.flush()
+        val samples = shortArrayOf(1000, -1000, 2000, -2000, 3000, -3000)
+        val input = ByteBuffer.allocateDirect(samples.size * 2).order(ByteOrder.nativeOrder())
+        samples.forEach { input.putShort(it) }
+        input.flip()
+        processor.queueInput(input)
+        assertEquals(input.limit(), input.position())
+        assertFalse(processor.output.hasRemaining())
+
+        processor.queueEndOfStream()
+        val output = processor.output.order(ByteOrder.nativeOrder())
+        val actual = ShortArray(output.remaining() / 2) { output.getShort() }
+        assertTrue(samples.contentEquals(actual))
+        assertTrue(processor.isEnded)
     }
 }

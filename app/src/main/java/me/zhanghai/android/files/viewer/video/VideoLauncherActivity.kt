@@ -78,15 +78,15 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         get() = Settings.VIDEO_ACCENT
 
     private lateinit var binding: VideoLauncherActivityBinding
-    private var library: VideoLibrary? = null
-    private var shelves: VideoShelves? = null
-    private var continueCards = emptyList<ContinueCard>()
+    internal var library: VideoLibrary? = null
+    internal var shelves: VideoShelves? = null
+    internal var continueCards = emptyList<ContinueCard>()
     // Saved places by path (progress bars on every card) and "watched" marks by VideoShelves.watchedKey.
-    private var positions = emptyMap<String, Long>()
-    private var watched = emptyMap<String, Long>()
-    private var folder: String? = null
+    internal var positions = emptyMap<String, Long>()
+    internal var watched = emptyMap<String, Long>()
+    internal var folder: String? = null
     // The "Network" chip's videos (bookmarked server folders), read only once it is tapped.
-    private var networkVideos: List<VideoItem>? = null
+    internal var networkVideos: List<VideoItem>? = null
     private var networkLoading = false
     // The series shown on its own page (its seriesKey), the search text and the "Unwatched only" filter.
     private var openSeries: String? = null
@@ -230,7 +230,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         }
     }
 
-    private fun render() {
+    internal fun render() {
         val library = library
         val folders = library?.folders.orEmpty()
         val hasNetwork = VideoNetworkLibrary.folders().isNotEmpty()
@@ -355,7 +355,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     }
 
     /** A grid as wide as the music library's content on tablets; at least two columns of about 180 dp. */
-    private fun updateWidths() {
+    internal fun updateWidths() {
         val density = resources.displayMetrics.density
         val windowWidthDp = resources.configuration.screenWidthDp
         val width = binding.root.width.takeIf { it > 0 } ?: (windowWidthDp * density).toInt()

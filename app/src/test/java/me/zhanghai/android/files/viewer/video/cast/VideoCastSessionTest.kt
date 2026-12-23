@@ -3,24 +3,37 @@ package me.zhanghai.android.files.viewer.video.cast
 
 import android.content.Context
 import android.os.Looper
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.slider.Slider
+import java.io.RandomAccessFile
 import java.net.ServerSocket
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.cast.CastDevice
 import me.zhanghai.android.files.player.cast.CastDeviceAuth
 import me.zhanghai.android.files.player.cast.CastManager
+import me.zhanghai.android.files.player.cast.CastProtocol
+import me.zhanghai.android.files.provider.common.JvmTestFileSystems
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.theme.night.NightModeHelper
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.shadows.ShadowToast
 
 /**
@@ -29,7 +42,12 @@ import org.robolectric.shadows.ShadowToast
  */
 @RunWith(RobolectricTestRunner::class)
 class VideoCastSessionTest {
-    private val context: Context = RuntimeEnvironment.getApplication()
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    private lateinit var context: Context
+    private lateinit var root: FrameLayout
+    private lateinit var controller: ActivityController<AppCompatActivity>
     private val events = mutableListOf<String>()
     private val phases = mutableListOf<CastManager.Phase>()
     private var media: VideoCastSession.Media? =
@@ -39,9 +57,18 @@ class VideoCastSessionTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
-        context.setTheme(R.style.Theme_MaterialFiles)
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        controller = Robolectric.buildActivity(AppCompatActivity::class.java)
+        controller.get().setTheme(R.style.Theme_MaterialFiles)
+        controller.setup()
+        context = controller.get()
+        root = FrameLayout(context).apply {
+            addView(View(context).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO })
+        }
+        controller.get().setContentView(root)
         session = VideoCastSession(
-            FrameLayout(context), ImageButton(context), ImageButton(context), { 10_000L },
+            root, ImageButton(context).apply { contentDescription = "rewind" },
+            ImageButton(context).apply { contentDescription = "forward" }, { 10_000L },
             object : VideoCastSession.Host {
                 override fun castMedia() = media
                 override fun onCastStarted() { events += "started" }
@@ -52,6 +79,12 @@ class VideoCastSessionTest {
         session.addListener { phases += session.phase }
     }
 
+    @After
+    fun tearDown() {
+        session.release()
+        runCatching { controller.pause().stop().destroy() }
+    }
+
     private fun tv(name: String = "Wohnzimmer", port: Int = 8009, hasVideo: Boolean = true) =
         CastDevice("id-1", name, null, "127.0.0.1", port, hasVideo)
 
@@ -59,9 +92,20 @@ class VideoCastSessionTest {
         val end = System.currentTimeMillis() + 10_000
         while (session.phase != CastManager.Phase.IDLE) {
             check(System.currentTimeMillis() < end) { "timed out" }
-            Thread.sleep(10)
             shadowOf(Looper.getMainLooper()).idle()
+            Thread.yield()
         }
+    }
+
+    private fun casting(status: CastProtocol.MediaStatus, volume: Double? = 0.45) {
+        session.phase = CastManager.Phase.CASTING
+        session.device = tv()
+        session.title = "Urlaub"
+        session.status = status
+        session.statusAtMs = System.currentTimeMillis()
+        session.volume = volume
+        session.showPanel()
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     @Test
@@ -132,5 +176,33 @@ class VideoCastSessionTest {
         assertEquals(listOf(CastManager.Phase.IDLE), phases)
         assertEquals(R.string.video_cast_privacy, session.privacyText)
         assertFalse(session.showsEffectsNote)
+    }
+
+    @Test
+    fun localFilmSourceAndSidecarSubtitlesArePreparedForTheTv() {
+        val film = temp.newFile("Urlaub.mp4").apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+        temp.newFile("Urlaub.de.srt").writeText("1\n00:00:01,000 --> 00:00:02,000\nHallo\n")
+        temp.newFile("Anders.en.srt").writeText("not for this film")
+        val uri = film.toURI().toString()
+
+        assertEquals("Urlaub.mp4", session.displayName(uri))
+        val filmPath = JvmTestFileSystems.path(film)
+        val source = session.source(filmPath, "video/mp4")
+        assertEquals(4L, source.size)
+        assertEquals(listOf(2, 3, 4), source.open(1).use { it.readBytes().map(Byte::toInt) })
+        val subtitles = session.subtitles(filmPath.parent, film.name)
+        assertEquals(1, subtitles.size)
+        assertEquals("de", subtitles.single().first.language)
+        assertTrue(session.languageName("de").isNotBlank())
+    }
+
+    @Test
+    fun subtitleReadsAreCappedAtFourMebibytes() {
+        val small = temp.newFile("small.vtt").apply { writeText("WEBVTT\n") }
+        val large = temp.newFile("large.vtt")
+        RandomAccessFile(large, "rw").use { it.setLength(4L * 1024 * 1024 + 1) }
+
+        assertEquals("WEBVTT\n", session.readCapped(JvmTestFileSystems.path(small))!!.toString(Charsets.UTF_8))
+        assertNull(session.readCapped(JvmTestFileSystems.path(large)))
     }
 }

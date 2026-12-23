@@ -153,9 +153,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     // Frame rate matching, picture enhancement and the signal path (viewer/video/picture).
     private var picture: VideoPicture? = null
     private var session: MediaSession? = null
-    private var background: VideoBackgroundController? = null
+    internal var background: VideoBackgroundController? = null
     private lateinit var controls: VideoControls
-    private var seekPro: VideoSeekPro? = null
+    internal var seekPro: VideoSeekPro? = null
     private lateinit var resumeStore: VideoResumeStore
     private var subtitles: VideoSubtitles? = null
     private val watchedStore by lazy { VideoWatchedStore(this) }
@@ -866,7 +866,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     /** The entries of ⋮ › More (res/menu/video_player_more.xml, plus VideoSeekPro's); VideoMoreSheet shows them. */
-    private val moreMenu: Menu by lazy {
+    internal val moreMenu: Menu by lazy {
         PopupMenu(this, binding.toolbar).apply {
             inflate(R.menu.video_player_more)
             setOnMenuItemClickListener(::onPlayerAction)

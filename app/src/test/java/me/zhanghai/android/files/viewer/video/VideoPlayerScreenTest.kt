@@ -94,9 +94,7 @@ class VideoPlayerScreenTest {
 
     private fun VideoPlayerActivity.player(): Player? = findViewById<PlayerView>(R.id.playerView).player
 
-    private fun VideoPlayerActivity.moreMenu(): Menu =
-        VideoPlayerActivity::class.java.getDeclaredMethod("getMoreMenu").apply { isAccessible = true }
-            .invoke(this) as Menu
+    private fun VideoPlayerActivity.moreMenu(): Menu = moreMenu
 
     private fun VideoPlayerActivity.click(id: Int) {
         findViewById<View>(id).performClick()

@@ -187,8 +187,8 @@ class DialogIsolationProcessor : BaseAudioProcessor() {
     @Volatile
     var enabled = false
 
-    private var isolation: DialogIsolation? = null
-    private var hop = 0
+    internal var isolation: DialogIsolation? = null
+    internal var hop = 0
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         val filter = filter

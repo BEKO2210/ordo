@@ -113,7 +113,7 @@ internal class VideoSeekPro(
     private var lastFraction = 0f
 
     // Preview card: frame on top, chapter name below; neutral like the hint pill.
-    private val previewImage = ImageView(context).apply {
+    internal val previewImage = ImageView(context).apply {
         scaleType = ImageView.ScaleType.FIT_CENTER
         setBackgroundColor(Color.BLACK)
     }
@@ -126,7 +126,7 @@ internal class VideoSeekPro(
         val pad = (4 * density).toInt()
         setPadding(pad, pad, pad, 0)
     }
-    private val preview = LinearLayout(context).apply {
+    internal val preview = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setBackgroundResource(R.drawable.audio_player_seek_bubble)
         backgroundTintList = android.content.res.ColorStateList.valueOf(0xCC202020.toInt())
@@ -323,7 +323,7 @@ internal class VideoSeekPro(
         previewImage.setImageDrawable(null)
     }
 
-    private fun showFrame(bitmap: Bitmap) {
+    internal fun showFrame(bitmap: Bitmap) {
         previewImage.setImageBitmap(bitmap)
         previewImage.isVisible = true
         // Tall films get a taller frame, up to square.
@@ -333,7 +333,7 @@ internal class VideoSeekPro(
         preview.isVisible = true
     }
 
-    private fun place(fraction: Float) {
+    internal fun place(fraction: Float) {
         val root = binding.root
         val bar = binding.seekBar
         val rootLocation = IntArray(2).also(root::getLocationInWindow)
@@ -558,7 +558,7 @@ internal class VideoSeekPro(
         }, handler)
     }
 
-    private fun snapshotName(): String {
+    internal fun snapshotName(): String {
         val title = player.currentMediaItem?.mediaMetadata?.displayTitle?.toString()
             ?.substringBeforeLast('.')?.takeIf { it.isNotBlank() } ?: "Ordo"
         val safe = title.replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").take(80)

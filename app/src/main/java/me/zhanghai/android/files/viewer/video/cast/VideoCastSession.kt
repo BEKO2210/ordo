@@ -85,12 +85,12 @@ class VideoCastSession(
     private var server: CastFileServer? = null
     private var panel: VideoCastPanelBinding? = null
     private var hiddenSiblings = emptyList<Pair<View, Int>>()
-    private var status: CastProtocol.MediaStatus? = null
-    private var statusAtMs = 0L
+    internal var status: CastProtocol.MediaStatus? = null
+    internal var statusAtMs = 0L
     @Volatile private var loadRequest = 0
     private var resumeOnFailure = false
-    private var volume: Double? = null
-    private var title = ""
+    internal var volume: Double? = null
+    internal var title = ""
     private var failed = false
     private var seeking = false
     private var attempt = 0
@@ -100,9 +100,9 @@ class VideoCastSession(
     private val timeFormatter = Formatter(timeBuilder)
 
     override var phase = CastManager.Phase.IDLE
-        private set
+        internal set
     override var device: CastDevice? = null
-        private set
+        internal set
     override var confirmation: CastDevice? = null
         private set
     override val privacyText: Int get() = R.string.video_cast_privacy
@@ -253,7 +253,7 @@ class VideoCastSession(
         return true
     }
 
-    private fun onStatus(newStatus: CastProtocol.MediaStatus) {
+    internal fun onStatus(newStatus: CastProtocol.MediaStatus) {
         // The receiver answers LOAD with a bare IDLE first (17.11.2026); only one with a reason means something.
         if (newStatus.playerState == "IDLE" && newStatus.idleReason == null) return
         status = newStatus
@@ -265,7 +265,7 @@ class VideoCastSession(
         render()
     }
 
-    private fun showFailed() {
+    internal fun showFailed() {
         failed = true
         render()
     }
@@ -312,7 +312,7 @@ class VideoCastSession(
         listeners.toList().forEach { it() }
     }
 
-    private fun showPanel() {
+    internal fun showPanel() {
         val binding = panel ?: VideoCastPanelBinding.inflate(LayoutInflater.from(context), root, false).also { binding ->
             panel = binding
             root.addView(binding.root)
@@ -364,7 +364,7 @@ class VideoCastSession(
         binding.castTitle.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED)
     }
 
-    private fun hidePanel() {
+    internal fun hidePanel() {
         handler.removeCallbacks(ticker)
         panel?.root?.isVisible = false
         hiddenSiblings.forEach { (view, importance) -> view.importantForAccessibility = importance }
@@ -443,7 +443,7 @@ class VideoCastSession(
         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
     }
 
-    private fun displayName(mediaId: String): String =
+    internal fun displayName(mediaId: String): String =
         if (mediaId.startsWith("${ContentResolver.SCHEME_CONTENT}:")) {
             runCatching {
                 context.contentResolver.query(Uri.parse(mediaId), arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
@@ -466,7 +466,10 @@ class VideoCastSession(
                 descriptor.createInputStream().also { it.channel.position(descriptor.startOffset + offset) }
             }
         }
-        val path = Paths.get(URI.create(mediaId))
+        return source(Paths.get(URI.create(mediaId)), contentType)
+    }
+
+    internal fun source(path: Path, contentType: String): CastFileServer.Source {
         return CastFileServer.Source(path.readAttributes(BasicFileAttributes::class.java).size(), contentType) { offset ->
             ChannelInputStream(path.newByteChannel(setOf(StandardOpenOption.READ)).apply { position(offset) })
         }
@@ -477,6 +480,12 @@ class VideoCastSession(
         if (mediaId.startsWith("${ContentResolver.SCHEME_CONTENT}:")) return emptyList()
         return runCatching {
             val folder = Paths.get(URI.create(mediaId)).parent ?: return emptyList()
+            subtitles(folder, name)
+        }.getOrDefault(emptyList())
+    }
+
+    internal fun subtitles(folder: Path, name: String): List<Pair<VideoCastFormats.Subtitle, CastFileServer.Source>> =
+        runCatching {
             val siblings = folder.newDirectoryStream().use { stream -> stream.mapNotNull { it.fileName?.toString() } }
             VideoCastFormats.sidecarSubtitles(name, siblings, Locale.getDefault().language).mapNotNull { subtitle ->
                 runCatching {
@@ -494,10 +503,9 @@ class VideoCastSession(
                 }.getOrNull()
             }
         }.getOrDefault(emptyList())
-    }
 
     /** A subtitle file is small; anything over 4 MiB is not one. */
-    private fun readCapped(path: Path): ByteArray? {
+    internal fun readCapped(path: Path): ByteArray? {
         path.newByteChannel(setOf(StandardOpenOption.READ)).use { channel ->
             val size = channel.size()
             if (size > MAX_SUBTITLE_BYTES) return null
@@ -507,7 +515,7 @@ class VideoCastSession(
         }
     }
 
-    private fun languageName(code: String): String =
+    internal fun languageName(code: String): String =
         Locale.forLanguageTag(code).getDisplayLanguage(Locale.getDefault()).ifEmpty { code }
 
     // As for music: the phone serves the film over Wi-Fi with the screen possibly off.
