@@ -55,8 +55,12 @@ object ArchiveReader {
                     continue
                 }
             }
-            // A name may stand in an archive more than once (tar appends a newer version); unpacking keeps the last.
-            entries[path] = entry
+            // A name may stand in an archive more than once (tar appends a later version); unpacking keeps the last.
+            // A file and a folder of one name stay as they came first, or what is in the folder would be out of reach.
+            val previous = entries[path]
+            if (previous == null || previous.isDirectory == entry.isDirectory) {
+                entries[path] = entry
+            }
         }
         entries.getOrPut(rootPath) { createDirectoryEntry("") }
         val tree = mutableMapOf<Path, MutableList<Path>>()

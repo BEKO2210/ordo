@@ -48,6 +48,17 @@ class FileProviderWriteBackTest {
         assertEquals(listOf("Connection reset"), failures.map { it.message })
     }
 
+    /** The WebDAV client reports a refused upload with an exception that is no IOException. */
+    @Test
+    fun aCloseThatFailsInAnotherWayIsReportedToo() {
+        val failures = mutableListOf<IOException>()
+        val channel = object : SeekableByteChannel by BytesChannel() {
+            override fun close() = throw IllegalStateException("HTTP 507 Insufficient Storage")
+        }
+        FileProvider.ChannelCallback(channel) { failures += it }.onRelease()
+        assertEquals(listOf("HTTP 507 Insufficient Storage"), failures.map { it.message })
+    }
+
     @Test
     fun aCloseThatWorksReportsNothing() {
         val failures = mutableListOf<IOException>()

@@ -445,9 +445,10 @@ class FileProvider : ContentProvider() {
             }
             try {
                 channel.close()
-            } catch (e: IOException) {
+            } catch (e: Exception) {
+                // Not only IOException: the WebDAV client has exceptions of its own for an upload the server refuses.
                 e.printStackTrace()
-                onCloseFailed(e)
+                onCloseFailed(e as? IOException ?: IOException(e.message, e))
             }
             released = true
         }

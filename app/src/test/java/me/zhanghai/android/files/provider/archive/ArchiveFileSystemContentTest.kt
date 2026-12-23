@@ -375,6 +375,18 @@ class ArchiveFileSystemContentTest {
         assertEquals("other", provider.newInputStream(root.resolve("other.txt")).use { it.readBytes() }.decodeToString())
     }
 
+    @Test
+    fun aFileNamedLikeAnEarlierFolderDoesNotHideWhatIsInIt() {
+        val root = open(
+            fakeEntry("dir", PosixFileType.DIRECTORY),
+            fakeEntry("dir/a.txt", data = "a".toByteArray()),
+            fakeEntry("dir", data = "a file".toByteArray())
+        )
+
+        assertEquals(setOf("/dir/a.txt"), list(root.resolve("dir")))
+        assertEquals("a", provider.newInputStream(root.resolve("dir/a.txt")).use { it.readBytes() }.decodeToString())
+    }
+
     private fun open(vararg entries: FakeLibArchive.Entry): ArchivePath {
         val file = temporary.newFile()
         file.writeBytes(fakeArchive(*entries))
