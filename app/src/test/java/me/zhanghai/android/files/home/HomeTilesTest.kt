@@ -12,8 +12,23 @@ import org.junit.Test
 
 class HomeTilesTest {
     @Test
-    fun keysAreTheCategoriesThenAppsAndTrash() {
-        assertEquals(HomeCategory.entries.map { it.name } + listOf("APPS", "TRASH"), HomeTiles.KEYS)
+    fun keysAreTheCategoriesThenTheToolsInTheOrderOfTheHomeScreen() {
+        assertEquals(
+            HomeCategory.entries.map { it.name } +
+                listOf("SCREENSHOTS", "APPS", "TRASH", "FTP", "ANALYSIS", "VAULT", "CLOUD"),
+            HomeTiles.KEYS
+        )
+    }
+
+    @Test
+    fun aCategoryIsListedWithItsOwnSignAndName() {
+        for (category in HomeCategory.entries) {
+            val sign = HomeTiles.sign(category.name)
+            assertEquals(
+                listOf(category.iconRes, category.titleRes, category.colorRes),
+                listOf(sign.iconRes, sign.titleRes, sign.colorRes)
+            )
+        }
     }
 
     @Test
@@ -43,5 +58,10 @@ class HomeTilesTest {
         assertTrue(HomeTiles.isShown("FTP", setOf("FTP"), setOf("FTP")))
         assertTrue(HomeTiles.isShown("IMAGES", emptySet(), setOf("IMAGES")))
         assertFalse(HomeTiles.isShown("IMAGES", setOf("IMAGES"), emptySet()))
+        // Screenshots, vault and cloud were always there: shown until hidden, like the categories.
+        for (key in listOf("SCREENSHOTS", "VAULT", "CLOUD")) {
+            assertTrue(key, HomeTiles.isShown(key, emptySet(), emptySet()))
+            assertFalse(key, HomeTiles.isShown(key, setOf(key), emptySet()))
+        }
     }
 }

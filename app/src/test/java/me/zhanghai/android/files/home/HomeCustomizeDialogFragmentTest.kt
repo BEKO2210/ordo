@@ -5,21 +5,27 @@
 
 package me.zhanghai.android.files.home
 
+import android.graphics.Color
 import android.os.Looper
 import android.view.View
 import android.widget.CompoundButton
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.switchmaterial.SwitchMaterial
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.HomeCustomizeRowBinding
+import me.zhanghai.android.files.databinding.HomeTileChoiceRowBinding
+import me.zhanghai.android.files.design.KindTileDrawable
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.valueCompat
@@ -51,7 +57,7 @@ class HomeCustomizeDialogFragmentTest {
 
     @After
     fun tearDown() {
-        if (::controller.isInitialized) controller.pause().stop().destroy()
+        if (::controller.isInitialized && !activity.isDestroyed) controller.pause().stop().destroy()
         resetHomeSettings()
     }
 
@@ -110,7 +116,7 @@ class HomeCustomizeDialogFragmentTest {
             assertEquals(title, index > 0, row.upButton.isEnabled)
             assertEquals(title, index < rows.lastIndex, row.downButton.isEnabled)
             for (button in listOf(row.upButton, row.downButton)) {
-                assertTrue(title, button.layoutParams.width >= target && button.layoutParams.height >= target)
+                assertEquals(title, listOf(target, target), listOf(button.layoutParams.width, button.layoutParams.height))
             }
             assertTrue(title, row.toggleRow.minimumHeight >= target)
         }
@@ -208,66 +214,156 @@ class HomeCustomizeDialogFragmentTest {
     }
 
     @Test
-    fun theButtonBelowOpensTheTileChoice() {
+    fun aLineSaysWhatTheControlsDoAndTheButtonWhatItOpens() {
         show(HomeCustomizeDialogFragment())
+        val dialog = dialog<HomeCustomizeDialogFragment>()
 
-        dialog<HomeCustomizeDialogFragment>().findViewById<View>(R.id.tilesButton)!!.performClick()
-        idle()
-
-        assertEquals(HomeTiles.KEYS.size + HomeTiles.EXTRA_KEYS.size, dialog<HomeTilesDialogFragment>().listView.count)
+        assertEquals(string(R.string.home_customize_hint), dialog.findViewById<TextView>(R.id.hint)!!.text.toString())
+        val button = dialog.findViewById<MaterialButton>(R.id.tilesButton)!!
+        assertEquals(string(R.string.home_customize_tiles_button), button.text.toString())
+        assertTrue(button.isVisible && button.icon != null)
     }
 
-    /** The tile choice with every row laid out, as on a screen tall enough for it. */
-    private fun showTiles(): AlertDialog {
-        show(HomeTilesDialogFragment())
-        return dialog<HomeTilesDialogFragment>().apply {
-            listView.measure(
-                View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(10000, View.MeasureSpec.EXACTLY)
-            )
-            listView.layout(0, 0, 1000, 10000)
+    @Test
+    fun theArrowsAreTonalIconButtonsInBothThemes() {
+        for (theme in listOf(R.style.Theme_MaterialFiles_Material3, R.style.Theme_MaterialFiles)) {
+            show(HomeCustomizeDialogFragment(), theme)
+            val (first, second) = rows()
+            for (button in listOf(first.upButton, first.downButton, second.upButton)) {
+                assertTrue(button.icon != null && button.text.isEmpty())
+                // A container of its own colour, and another one where the button is off.
+                val container = button.backgroundTintList!!
+                val enabled = container.getColorForState(intArrayOf(android.R.attr.state_enabled), 0)
+                val disabled = container.getColorForState(intArrayOf(-android.R.attr.state_enabled), 0)
+                assertTrue(Color.alpha(enabled) > 0 && enabled != disabled)
+            }
+            assertFalse(first.upButton.isEnabled)
+            controller.pause().stop().destroy()
         }
     }
 
-    private fun AlertDialog.tap(key: String) {
-        val position = (HomeTiles.KEYS + HomeTiles.EXTRA_KEYS).indexOf(key)
-        listView.performItemClick(listView.getChildAt(position), position, position.toLong())
+    @Test
+    fun resetBringsBackTheDefaultHomeScreenAndStaysOpen() {
+        Settings.HOME_SECTION_ORDER.putValue("storage,quick_access,recent,categories")
+        Settings.HOME_HIDDEN_SECTIONS.putValue(setOf("categories", "storage"))
+        Settings.HOME_RECENT_VIEW.putValue("hidden")
+        Settings.HOME_SHOW_QUICK_ACCESS.putValue(false)
+        Settings.HOME_HIDDEN_TILES.putValue(setOf("VIDEOS", "VAULT"))
+        Settings.HOME_EXTRA_TILES.putValue(setOf("FTP"))
+        show(HomeCustomizeDialogFragment())
+        val dialog = dialog<HomeCustomizeDialogFragment>()
+        val reset = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+        assertEquals(string(R.string.reset), reset.text.toString())
+
+        reset.performClick()
+        idle()
+
+        assertEquals(string(R.string.pref_default_value_home_section_order), Settings.HOME_SECTION_ORDER.valueCompat)
+        assertEquals(emptySet<String>(), Settings.HOME_HIDDEN_SECTIONS.valueCompat)
+        assertEquals(string(R.string.pref_default_value_home_recent_view), Settings.HOME_RECENT_VIEW.valueCompat)
+        assertTrue(Settings.HOME_SHOW_QUICK_ACCESS.valueCompat)
+        assertEquals(emptySet<String>(), Settings.HOME_HIDDEN_TILES.valueCompat)
+        assertEquals(emptySet<String>(), Settings.HOME_EXTRA_TILES.valueCompat)
+        // The rows show it at once.
+        assertTrue(dialog.isShowing)
+        assertEquals(HomeSection.entries.map { string(it.titleRes) }, titles())
+        assertTrue(rows().all { it.switch().isChecked })
+        assertFalse(rows().first().upButton.isEnabled)
+        assertEquals(string(R.string.home_customize_reset_done), ShadowToast.getTextOfLatestToast())
     }
 
-    private fun AlertDialog.ticked(): List<String> =
-        (HomeTiles.KEYS + HomeTiles.EXTRA_KEYS).filterIndexed { index, _ -> listView.isItemChecked(index) }
+    @Test
+    fun resetLeavesAShownSectionItsView() {
+        Settings.HOME_RECENT_VIEW.putValue("grid")
+        show(HomeCustomizeDialogFragment())
+
+        dialog<HomeCustomizeDialogFragment>().getButton(AlertDialog.BUTTON_NEUTRAL).performClick()
+
+        assertEquals("grid", Settings.HOME_RECENT_VIEW.valueCompat)
+    }
 
     @Test
-    fun theTileChoiceTicksWhatIsShownAndNamesEveryTile() {
-        Settings.HOME_HIDDEN_TILES.putValue(setOf("VIDEOS", "TRASH"))
+    fun theButtonBelowOpensTheTileChoiceOnce() {
+        show(HomeCustomizeDialogFragment())
+        val button = dialog<HomeCustomizeDialogFragment>().findViewById<View>(R.id.tilesButton)!!
+
+        // A double tap.
+        button.performClick()
+        idle()
+        button.performClick()
+        idle()
+
+        assertEquals(HomeTiles.KEYS.size, tileRows().size)
+    }
+
+    private fun tileRows(): List<HomeTileChoiceRowBinding> =
+        dialog<HomeTilesDialogFragment>().findViewById<LinearLayout>(R.id.rows)!!.children
+            .map(HomeTileChoiceRowBinding::bind).toList()
+
+    private fun tap(key: String) = tileRows()[HomeTiles.KEYS.indexOf(key)].root.performClick()
+
+    private fun ticked(): List<String> = HomeTiles.KEYS.filterIndexed { index, _ -> tileRows()[index].check.isChecked }
+
+    @Test
+    fun theTileChoiceListsEveryTileOfTheHomeScreenWithItsSign() {
+        Settings.HOME_HIDDEN_TILES.putValue(setOf("VIDEOS", "TRASH", "CLOUD"))
         Settings.HOME_EXTRA_TILES.putValue(setOf("ANALYSIS"))
-        val dialog = showTiles()
+        show(HomeTilesDialogFragment())
+        val dialog = dialog<HomeTilesDialogFragment>()
+        val rowHeight = (55 * activity.resources.displayMetrics.density).toInt()
 
         assertEquals(
-            HomeCategory.entries.map { string(it.titleRes) } + listOf(
-                string(R.string.navigation_apps), string(R.string.navigation_trash),
-                string(R.string.navigation_ftp_server), string(R.string.navigation_analysis)
-            ),
-            (0 until dialog.listView.count).map { dialog.listView.adapter.getItem(it).toString() }
+            string(R.string.home_customize_tiles),
+            dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString()
         )
-        assertEquals(HomeTiles.KEYS - "VIDEOS" - "TRASH" + "ANALYSIS", dialog.ticked())
+        assertEquals(string(R.string.home_tiles_hint), dialog.findViewById<TextView>(R.id.hint)!!.text.toString())
+        assertFalse(dialog.findViewById<View>(R.id.tilesButton)!!.isVisible)
+        // The order of the home screen: categories, screenshots, apps, trash, the tools to add, vault and cloud.
+        assertEquals(
+            (HomeCategory.entries.map { it.titleRes } + listOf(
+                R.string.home_screenshots, R.string.navigation_apps, R.string.navigation_trash,
+                R.string.navigation_ftp_server, R.string.home_tile_analysis, R.string.navigation_vault,
+                R.string.home_cloud
+            )).map { string(it) },
+            tileRows().map { it.title.text.toString() }
+        )
+        for (row in tileRows()) {
+            val name = row.title.text.toString()
+            // The classic sign: the icon in its colour on a circle of that colour.
+            assertTrue(name, row.icon.drawable != null && row.icon.background != null)
+            assertTrue(name, row.icon.imageTintList != null && row.icon.backgroundTintList != null)
+            assertTrue(name, row.root.minimumHeight >= rowHeight)
+            // The box stands at the end and leaves the talking to its row.
+            assertEquals(name, row.check, row.root.getChildAt(row.root.childCount - 1))
+            assertEquals(name, View.IMPORTANT_FOR_ACCESSIBILITY_NO, row.check.importantForAccessibility)
+            val info = AccessibilityNodeInfoCompat.wrap(row.root.createAccessibilityNodeInfo())
+            assertTrue(name, info.isCheckable && info.isChecked == row.check.isChecked)
+        }
+        assertEquals(HomeTiles.KEYS - "VIDEOS" - "TRASH" - "FTP" - "CLOUD", ticked())
+    }
+
+    @Test
+    fun theNewDesignListsItsOwnSigns() {
+        Settings.DESIGN.putValue("golden")
+        show(HomeTilesDialogFragment())
+
+        assertTrue(tileRows().all { it.icon.drawable is KindTileDrawable && it.icon.background == null })
     }
 
     @Test
     fun aTickIsStoredInTheSetItsTileBelongsTo() {
-        val dialog = showTiles()
+        show(HomeTilesDialogFragment())
 
-        dialog.tap("FTP")
+        tap("FTP")
         assertEquals(setOf("FTP"), Settings.HOME_EXTRA_TILES.valueCompat)
         assertEquals(emptySet<String>(), Settings.HOME_HIDDEN_TILES.valueCompat)
 
-        dialog.tap("IMAGES")
-        dialog.tap("APPS")
-        assertEquals(setOf("IMAGES", "APPS"), Settings.HOME_HIDDEN_TILES.valueCompat)
+        for (key in listOf("IMAGES", "SCREENSHOTS", "APPS", "VAULT", "CLOUD")) tap(key)
+        assertEquals(setOf("IMAGES", "SCREENSHOTS", "APPS", "VAULT", "CLOUD"), Settings.HOME_HIDDEN_TILES.valueCompat)
         assertEquals(setOf("FTP"), Settings.HOME_EXTRA_TILES.valueCompat)
+        assertEquals(HomeTiles.KEYS - "IMAGES" - "SCREENSHOTS" - "APPS" - "ANALYSIS" - "VAULT" - "CLOUD", ticked())
 
-        dialog.tap("FTP")
-        dialog.tap("IMAGES")
+        for (key in listOf("FTP", "IMAGES", "SCREENSHOTS", "VAULT", "CLOUD")) tap(key)
         assertEquals(emptySet<String>(), Settings.HOME_EXTRA_TILES.valueCompat)
         assertEquals(setOf("APPS"), Settings.HOME_HIDDEN_TILES.valueCompat)
     }
@@ -276,15 +372,28 @@ class HomeCustomizeDialogFragmentTest {
     fun theLastTileStays() {
         Settings.HOME_HIDDEN_TILES.putValue((HomeTiles.KEYS - "TRASH").toSet())
         Settings.HOME_EXTRA_TILES.putValue(setOf("FTP"))
-        val dialog = showTiles()
+        show(HomeTilesDialogFragment())
 
         // With a tool on the home screen every other tile may go.
-        dialog.tap("TRASH")
+        tap("TRASH")
         assertEquals(HomeTiles.KEYS.toSet(), Settings.HOME_HIDDEN_TILES.valueCompat)
 
-        dialog.tap("FTP")
+        tap("FTP")
         assertEquals(setOf("FTP"), Settings.HOME_EXTRA_TILES.valueCompat)
-        assertEquals(listOf("FTP"), dialog.ticked())
+        assertEquals(listOf("FTP"), ticked())
         assertEquals(string(R.string.settings_home_tiles_keep_one), ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
+    fun aRotationKeepsTheTileChoiceAndEveryBoxItsOwnState() {
+        Settings.HOME_HIDDEN_TILES.putValue(setOf("CLOUD"))
+        show(HomeTilesDialogFragment())
+        tap("IMAGES")
+
+        controller.recreate()
+        idle()
+
+        assertEquals(HomeTiles.KEYS - "IMAGES" - "FTP" - "ANALYSIS" - "CLOUD", ticked())
+        assertEquals(setOf("IMAGES", "CLOUD"), Settings.HOME_HIDDEN_TILES.valueCompat)
     }
 }

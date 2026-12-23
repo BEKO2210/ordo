@@ -271,6 +271,7 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
             nameText.setText(item.titleRes)
             descriptionText.text = item.summary
             descriptionText.isInvisible = item.summary == null
+            itemView.contentDescription = item.description
             itemView.setOnClickListener { item.onClick() }
         }
     }
@@ -393,6 +394,20 @@ internal fun quickAccessColor(@DrawableRes iconRes: Int): Int = when (iconRes) {
     R.drawable.document_icon_white_24dp -> R.color.home_documents
     R.drawable.download_icon_white_24dp -> R.color.home_downloads
     else -> R.color.home_backup
+}
+
+/** A tile's round sign as the home screen draws it in the design in use; the view comes laid out for the classic one. */
+fun ImageView.setTileSign(@DrawableRes iconRes: Int, @ColorRes colorRes: Int) {
+    if (!Settings.isNewDesign) return setTintedCircleIcon(iconRes, colorRes)
+    background = null
+    setPadding(0, 0, 0, 0)
+    imageTintList = null
+    setImageDrawable(
+        KindTileDrawable(
+            kindOf(colorRes).tone(context), AppCompatResources.getDrawable(context, iconRes),
+            context.dpToDimension(34f)
+        )
+    )
 }
 
 // Icon in its category color on a 15 % tinted circle, the tonal look of Material 3.

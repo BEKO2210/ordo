@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Scrolls: four rows and the button are taller than a phone on its side. -->
+<!-- "Customise home screen" and its tile choice: a line that says what the rows do, then the rows. Scrolls: they
+     are taller than a phone on its side. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -14,7 +15,20 @@
         android:paddingEnd="@dimen/phi_8"
         android:paddingTop="@dimen/phi_8">
 
-        <!-- One home_customize_row per section, in the order of the home screen. -->
+        <TextView
+            android:id="@+id/hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/phi_13"
+            android:layout_marginEnd="@dimen/phi_13"
+            android:layout_marginBottom="@dimen/phi_8"
+            android:hyphenationFrequency="none"
+            android:text="@string/home_customize_hint"
+            android:textAppearance="?textAppearanceBody2"
+            android:textColor="?android:textColorSecondary" />
+
+        <!-- One home_customize_row per section or one home_tile_choice_row per tile, in the order of the home
+             screen. -->
         <LinearLayout
             android:id="@+id/rows"
             android:layout_width="match_parent"
@@ -29,7 +43,7 @@
             android:layout_marginStart="@dimen/phi_13"
             android:layout_marginTop="@dimen/phi_8"
             android:minHeight="48dp"
-            android:text="@string/home_customize_tiles"
+            android:text="@string/home_customize_tiles_button"
             app:icon="@drawable/design_grid_icon_24dp" />
     </LinearLayout>
 </ScrollView>

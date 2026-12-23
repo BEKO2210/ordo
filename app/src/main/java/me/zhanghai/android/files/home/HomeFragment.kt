@@ -84,7 +84,7 @@ import me.zhanghai.android.files.ui.setGlassAmount
 import me.zhanghai.android.files.ui.setUpGlass
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
-import me.zhanghai.android.files.util.show
+import me.zhanghai.android.files.util.showOnce
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
@@ -217,7 +217,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 R.id.action_recent_grid -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_GRID)
                 R.id.action_recent_row -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_ROW)
                 R.id.action_recent_hidden -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_HIDDEN)
-                R.id.action_customize -> HomeCustomizeDialogFragment().show(this)
+                R.id.action_customize -> HomeCustomizeDialogFragment().showOnce(this)
                 R.id.action_show_hidden_files -> {
                     Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(!it.isChecked)
                     viewModel.reload()
@@ -642,6 +642,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     private fun updateTiles(state: HomeState) {
         val tiles = createTiles(state)
+        // Vault and cloud are tiles to hide like the others; without both, their row is gone.
+        val hidden = Settings.HOME_HIDDEN_TILES.valueCompat
+        binding.vaultCard.isVisible = HomeTiles.VAULT !in hidden
+        binding.cloudCard.isVisible = HomeTiles.CLOUD !in hidden
+        binding.toolCards.isVisible = binding.vaultCard.isVisible || binding.cloudCard.isVisible
         val golden = goldenHome
         if (golden == null) {
             tileAdapter.items = tiles
@@ -650,14 +655,16 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         tileAdapter.items = golden.arrange(
             tiles,
-            HomeTile(
-                R.drawable.lock_icon_white_24dp, R.string.navigation_vault, R.color.home_vault,
-                getString(R.string.home_vault_summary_short)
-            ) { binding.vaultCard.performClick() },
-            HomeTile(
-                R.drawable.cloud_icon_white_24dp, R.string.home_cloud, R.color.home_backup,
-                getString(R.string.home_cloud_summary_short)
-            ) { binding.cloudCard.performClick() }
+            listOfNotNull(
+                HomeTile(
+                    R.drawable.lock_icon_white_24dp, R.string.navigation_vault, R.color.home_vault,
+                    getString(R.string.home_vault_summary_short)
+                ) { binding.vaultCard.performClick() }.takeIf { binding.vaultCard.isVisible },
+                HomeTile(
+                    R.drawable.cloud_icon_white_24dp, R.string.home_cloud, R.color.home_backup,
+                    getString(R.string.home_cloud_summary_short)
+                ) { binding.cloudCard.performClick() }.takeIf { binding.cloudCard.isVisible }
+            )
         )
         golden.bindStorages(state)
     }
@@ -687,37 +694,36 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 }
             }
         }
-        val screenshotTile = state.screenshotDirectory?.let { path ->
-            HomeTile(
-                R.drawable.screenshot_icon_white_24dp, R.string.home_screenshots, R.color.home_screenshots,
-                summary(state.screenshotCount.toInt(), state.screenshotSize)
-            ) { startActivity(FileListActivity.createViewIntent(path)) }
+        // Sign and name are the ones the tile choice lists (HomeTiles.SIGNS).
+        fun tile(key: String, summary: String?, shortTitleRes: Int? = null, onClick: () -> Unit): HomeTile? {
+            if (!HomeTiles.isShown(key, hidden, extra)) return null
+            val sign = HomeTiles.sign(key)
+            return HomeTile(
+                sign.iconRes, shortTitleRes ?: sign.titleRes, sign.colorRes, summary,
+                getString(sign.titleRes).takeIf { shortTitleRes != null }, onClick
+            )
         }
         return categoryTiles + listOfNotNull(
-            screenshotTile,
-            HomeTile(
-                R.drawable.apps_icon_white_24dp, R.string.navigation_apps, R.color.home_apps,
-                state.appCount?.let {
-                    context.getQuantityString(R.plurals.home_apps_summary, it, it)
+            state.screenshotDirectory?.let { path ->
+                tile(HomeTiles.SCREENSHOTS, summary(state.screenshotCount.toInt(), state.screenshotSize)) {
+                    startActivity(FileListActivity.createViewIntent(path))
                 }
-            ) { startActivity(Intent(context, AppsActivity::class.java)) }.takeIf { HomeTiles.APPS !in hidden },
-            HomeTile(
-                R.drawable.delete_icon_white_24dp, R.string.navigation_trash, R.color.home_trash,
-                state.trashCount?.let { summary(it, state.trashSize) }
-            ) { startActivity(Intent(context, TrashActivity::class.java)) }.takeIf { HomeTiles.TRASH !in hidden },
-            HomeTile(
-                R.drawable.shared_directory_icon_white_24dp, R.string.navigation_ftp_server, R.color.home_backup, null
-            ) { startActivity(FtpServerActivity::class.createIntent()) }.takeIf { HomeTiles.FTP in extra },
-            // "Analyse storage" does not fit a tile's one line.
-            HomeTile(
-                R.drawable.storage_analysis_icon_white_24dp, R.string.home_tile_analysis, R.color.home_analysis,
-                getString(R.string.home_storage)
-            ) {
+            },
+            tile(
+                HomeTiles.APPS, state.appCount?.let { context.getQuantityString(R.plurals.home_apps_summary, it, it) }
+            ) { startActivity(Intent(context, AppsActivity::class.java)) },
+            tile(HomeTiles.TRASH, state.trashCount?.let { summary(it, state.trashSize) }) {
+                startActivity(Intent(context, TrashActivity::class.java))
+            },
+            tile(HomeTiles.FTP, null) { startActivity(FtpServerActivity::class.createIntent()) },
+            // A tile's title has one line, and "Storage analysis" is too long for it on a phone (measured at
+            // 360 dp, HomeTileZoomTest): shortened, with the storage in the line below; TalkBack reads the name.
+            tile(HomeTiles.ANALYSIS, getString(R.string.home_storage), R.string.home_tile_analysis_short) {
                 @Suppress("DEPRECATION")
                 startActivity(
                     AnalysisActivity.createIntent(context, Environment.getExternalStorageDirectory().absolutePath)
                 )
-            }.takeIf { HomeTiles.ANALYSIS in extra }
+            }
         )
     }
 

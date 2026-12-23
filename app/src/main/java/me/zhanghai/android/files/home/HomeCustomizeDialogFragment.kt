@@ -12,6 +12,7 @@ import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.CompoundButton
 import android.widget.LinearLayout
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialogFragment
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -24,7 +25,8 @@ import me.zhanghai.android.files.databinding.HomeCustomizeRowBinding
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.isMaterial3Theme
-import me.zhanghai.android.files.util.show
+import me.zhanghai.android.files.util.showOnce
+import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.valueCompat
 
 /**
@@ -38,14 +40,36 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         val builder = MaterialAlertDialogBuilder(requireContext(), theme)
         val binding = HomeCustomizeDialogBinding.inflate(LayoutInflater.from(builder.context))
         rows = binding.rows
-        homeSectionOrder(Settings.HOME_SECTION_ORDER.valueCompat).forEach(::addRow)
-        updateMoveButtons()
-        binding.tilesButton.setOnClickListener { HomeTilesDialogFragment().show(this) }
+        addRows()
+        binding.tilesButton.setOnClickListener { HomeTilesDialogFragment().showOnce(this) }
         return builder
             .setTitle(R.string.home_customize_title)
             .setView(binding.root)
             .setPositiveButton(R.string.backup_done_action, null)
+            .setNeutralButton(R.string.reset, null)
             .create()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Not in the builder: a button set there closes the dialog, and the rows should show what the reset did.
+        (requireDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { reset() }
+    }
+
+    /** The home screen as it was before anyone customised it: order, sections and tiles. */
+    private fun reset() {
+        Settings.HOME_SECTION_ORDER.putValue(getString(R.string.pref_default_value_home_section_order))
+        HomeSection.entries.forEach { if (!it.isShown) setShown(it, true) }
+        Settings.HOME_HIDDEN_TILES.putValue(emptySet())
+        Settings.HOME_EXTRA_TILES.putValue(emptySet())
+        rows.removeAllViews()
+        addRows()
+        showToast(R.string.home_customize_reset_done)
+    }
+
+    private fun addRows() {
+        homeSectionOrder(Settings.HOME_SECTION_ORDER.valueCompat).forEach(::addRow)
+        updateMoveButtons()
     }
 
     private fun addRow(section: HomeSection) {
@@ -69,19 +93,11 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         val switch = row.switchFrame.findViewById<CompoundButton>(R.id.switchWidget)
         // The four switches share one id: restored after a rotation, all would show the last one's state.
         switch.isSaveEnabled = false
-        switch.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         switch.isChecked = section.isShown
-        // The row is the control and reads as "Storage, shown"; its switch only shows the state.
-        ViewCompat.setAccessibilityDelegate(row.toggleRow, object : AccessibilityDelegateCompat() {
-            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
-                super.onInitializeAccessibilityNodeInfo(host, info)
-                info.isCheckable = true
-                info.isChecked = switch.isChecked
-                info.stateDescription = getString(
-                    if (switch.isChecked) R.string.home_customize_shown else R.string.home_customize_hidden
-                )
-            }
-        })
+        // Reads as "Storage, shown".
+        row.toggleRow.reportChecked(switch) {
+            getString(if (switch.isChecked) R.string.home_customize_shown else R.string.home_customize_hidden)
+        }
         row.toggleRow.setOnClickListener {
             switch.toggle()
             setShown(section, switch.isChecked)
@@ -123,15 +139,9 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
     private fun updateMoveButtons() {
         rows.children.forEachIndexed { index, view ->
             val row = HomeCustomizeRowBinding.bind(view)
-            for ((button, enabled) in listOf(row.upButton to (index > 0), row.downButton to (index < rows.childCount - 1))) {
-                button.isEnabled = enabled
-                button.alpha = if (enabled) 1f else DISABLED_ALPHA
-            }
+            row.upButton.isEnabled = index > 0
+            row.downButton.isEnabled = index < rows.childCount - 1
         }
-    }
-
-    private companion object {
-        const val DISABLED_ALPHA = 0.38f
     }
 }
 
@@ -142,3 +152,19 @@ internal val HomeSection.isShown: Boolean
         HomeSection.QUICK_ACCESS -> Settings.HOME_SHOW_QUICK_ACCESS.valueCompat
         else -> id !in Settings.HOME_HIDDEN_SECTIONS.valueCompat
     }
+
+/**
+ * The row is the control: TalkBack hears from it what its switch or box only shows, in the words of [state] where
+ * "on" and "off" say too little.
+ */
+internal fun View.reportChecked(button: CompoundButton, state: (() -> CharSequence)? = null) {
+    button.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.isCheckable = true
+            info.isChecked = button.isChecked
+            if (state != null) info.stateDescription = state()
+        }
+    })
+}

@@ -12,7 +12,10 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
 import androidx.core.view.isVisible
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
+import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
@@ -184,7 +187,7 @@ class HomeSectionsTest {
     fun theToolTilesAppearOnlyWhenChosen() {
         for (design in listOf("classic", "golden")) {
             launch(design)
-            val tools = listOf(R.string.navigation_ftp_server, R.string.home_tile_analysis)
+            val tools = listOf(R.string.navigation_ftp_server, R.string.home_tile_analysis_short)
             assertTrue(design, tiles().none { it.titleRes in tools })
 
             Settings.HOME_EXTRA_TILES.putValue(setOf(HomeTiles.FTP, HomeTiles.ANALYSIS))
@@ -192,7 +195,10 @@ class HomeSectionsTest {
             assertEquals(design, tools, tiles().map { it.titleRes }.filter { it in tools })
             tiles().single { it.titleRes == R.string.navigation_ftp_server }.onClick()
             assertEquals(FtpServerActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
-            tiles().single { it.titleRes == R.string.home_tile_analysis }.onClick()
+            val analysisTile = tiles().single { it.titleRes == R.string.home_tile_analysis_short }
+            // The title is shortened to fit; TalkBack reads the name the tile choice lists.
+            assertEquals(activity.getString(R.string.home_tile_analysis), analysisTile.description)
+            analysisTile.onClick()
             val analysis = shadowOf(activity).nextStartedActivity
             assertEquals(AnalysisActivity::class.java.name, analysis.component!!.className)
             @Suppress("DEPRECATION")
@@ -202,7 +208,85 @@ class HomeSectionsTest {
             )
 
             Settings.HOME_EXTRA_TILES.putValue(setOf(HomeTiles.ANALYSIS))
-            assertEquals(design, listOf(R.string.home_tile_analysis), tiles().map { it.titleRes }.filter { it in tools })
+            assertEquals(
+                design, listOf(R.string.home_tile_analysis_short), tiles().map { it.titleRes }.filter { it in tools }
+            )
+            resetHomeSettings()
+        }
+    }
+
+    private fun shown(id: Int): Boolean = activity.findViewById<View>(id).isVisible
+
+    private fun toolTitles(): List<Int> =
+        tiles().map { it.titleRes }.filter { it == R.string.navigation_vault || it == R.string.home_cloud }
+
+    @Test
+    fun vaultAndCloudCanBeHiddenAsCardsInBothDesigns() {
+        for (design in listOf("classic", "golden")) {
+            launch(design)
+            assertTrue(design, shown(R.id.toolCards) && shown(R.id.vaultCard) && shown(R.id.cloudCard))
+            assertEquals(design, emptyList<Int>(), toolTitles())
+
+            Settings.HOME_HIDDEN_TILES.putValue(setOf(HomeTiles.VAULT))
+            assertTrue(design, shown(R.id.toolCards) && !shown(R.id.vaultCard) && shown(R.id.cloudCard))
+
+            Settings.HOME_HIDDEN_TILES.putValue(setOf(HomeTiles.CLOUD))
+            assertTrue(design, shown(R.id.toolCards) && shown(R.id.vaultCard) && !shown(R.id.cloudCard))
+
+            // Without both the row is gone.
+            Settings.HOME_HIDDEN_TILES.putValue(setOf(HomeTiles.VAULT, HomeTiles.CLOUD))
+            assertFalse(design, shown(R.id.toolCards))
+            assertEquals(design, emptyList<Int>(), toolTitles())
+            resetHomeSettings()
+        }
+    }
+
+    @Test
+    fun vaultAndCloudCanBeHiddenAsTilesOfTheNewDesign() {
+        launch("golden")
+        // Ten tiles: vault and cloud join them and fill the rows of three.
+        Settings.HOME_EXTRA_TILES.putValue(setOf(HomeTiles.FTP))
+        assertEquals(listOf(R.string.navigation_vault, R.string.home_cloud), toolTitles())
+        assertFalse(shown(R.id.toolCards))
+        for (key in listOf(HomeTiles.VAULT, HomeTiles.CLOUD)) {
+            val sign = HomeTiles.sign(key)
+            val tile = tiles().single { it.titleRes == sign.titleRes }
+            assertEquals(key, listOf(sign.iconRes, sign.colorRes), listOf(tile.iconRes, tile.colorRes))
+        }
+
+        // Eleven tiles and the vault hidden: the cloud alone fills the last row.
+        Settings.HOME_EXTRA_TILES.putValue(setOf(HomeTiles.FTP, HomeTiles.ANALYSIS))
+        Settings.HOME_HIDDEN_TILES.putValue(setOf(HomeTiles.VAULT))
+        assertEquals(listOf(R.string.home_cloud), toolTitles())
+        assertFalse(shown(R.id.toolCards))
+
+        Settings.HOME_HIDDEN_TILES.putValue(setOf(HomeTiles.VAULT, HomeTiles.CLOUD))
+        assertEquals(emptyList<Int>(), toolTitles())
+        assertFalse(shown(R.id.toolCards))
+    }
+
+    /** No storage access in this test, so no screenshot folder: the state gets one as a reload would bring it. */
+    private fun giveScreenshots() {
+        val fragment = activity.supportFragmentManager.fragments.single { it is HomeFragment }
+        val viewModel = ViewModelProvider(fragment)[HomeViewModel::class.java]
+        @Suppress("UNCHECKED_CAST")
+        val state = HomeViewModel::class.java.getDeclaredField("_state")
+            .apply { isAccessible = true }.get(viewModel) as MutableLiveData<HomeState>
+        state.value = state.value!!.copy(screenshotDirectory = Paths.get("/storage/emulated/0/Pictures/Screenshots"))
+    }
+
+    @Test
+    fun theScreenshotTileCanBeHiddenInBothDesigns() {
+        for (design in listOf("classic", "golden")) {
+            launch(design)
+            giveScreenshots()
+            assertEquals(design, 1, tiles().count { it.titleRes == R.string.home_screenshots })
+
+            Settings.HOME_HIDDEN_TILES.putValue(setOf(HomeTiles.SCREENSHOTS))
+            assertEquals(design, 0, tiles().count { it.titleRes == R.string.home_screenshots })
+
+            Settings.HOME_HIDDEN_TILES.putValue(emptySet())
+            assertEquals(design, 1, tiles().count { it.titleRes == R.string.home_screenshots })
             resetHomeSettings()
         }
     }

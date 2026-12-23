@@ -2,6 +2,7 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- A section of the home screen: its sign, name and switch are one control, then the buttons that move it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
@@ -44,17 +45,18 @@
             android:layout_height="wrap_content" />
     </LinearLayout>
 
-    <ImageButton
+    <!-- Tonal icon buttons: a 40 dp container in a 48 dp target; the style greys them out at the ends. -->
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/upButton"
+        style="?materialIconButtonFilledTonalStyle"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="?selectableItemBackgroundBorderless"
-        android:src="@drawable/expand_less_icon_24dp" />
+        app:icon="@drawable/expand_less_icon_24dp" />
 
-    <ImageButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/downButton"
+        style="?materialIconButtonFilledTonalStyle"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="?selectableItemBackgroundBorderless"
-        android:src="@drawable/expand_more_icon_24dp" />
+        app:icon="@drawable/expand_more_icon_24dp" />
 </LinearLayout>

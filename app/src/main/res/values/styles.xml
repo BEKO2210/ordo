@@ -340,6 +340,26 @@
     <style name="Widget.Ordo.Material3.PopupMenu.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
         <item name="android:popupAnimationStyle">@style/Animation.Ordo.PopupMenu</item>
     </style>
+    <!-- Material 3's tonal icon button for the Material Components theme, which has none: the same 40 dp round
+         container in a 48 dp target, in the roles that theme defines for the image editor. -->
+    <style name="Widget.Ordo.MaterialComponents.IconButton.Tonal" parent="Widget.MaterialComponents.Button.UnelevatedButton">
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetLeft">4dp</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetRight">4dp</item>
+        <item name="android:insetBottom">4dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="cornerRadius">20dp</item>
+        <item name="backgroundTint">@color/icon_button_tonal_container</item>
+        <item name="iconTint">@color/icon_button_tonal_icon</item>
+    </style>
+
     <style name="Widget.Ordo.MaterialComponents.PopupMenu" parent="Widget.MaterialComponents.PopupMenu">
         <item name="android:popupAnimationStyle">@style/Animation.Ordo.PopupMenu</item>
     </style>

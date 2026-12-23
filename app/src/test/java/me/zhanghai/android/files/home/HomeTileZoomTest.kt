@@ -32,16 +32,21 @@ class HomeTileZoomTest {
     private val titles = HomeCategory.entries.map { it.titleRes } +
         listOf(
             R.string.home_screenshots, R.string.navigation_apps, R.string.navigation_trash,
-            R.string.navigation_ftp_server, R.string.home_tile_analysis
+            R.string.navigation_ftp_server, R.string.home_tile_analysis_short
         )
 
-    private fun tileTexts(columns: Int, count: Int = titles.size): List<TextView> {
+    private fun tileTexts(
+        columns: Int,
+        count: Int = titles.size,
+        fontScale: Float = 1.3f,
+        names: List<Int> = titles
+    ): List<TextView> {
         useRobolectricApplication()
-        RuntimeEnvironment.setFontScale(1.3f)
+        RuntimeEnvironment.setFontScale(fontScale)
         val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_MaterialFiles)
         val adapter = TileAdapter()
         adapter.columns = columns
-        adapter.items = titles.take(count).map {
+        adapter.items = names.take(count).map {
             HomeTile(R.drawable.delete_icon_white_24dp, it, R.color.home_trash, "1120 · 999,99 MB") {}
         }
         val padding = context.resources.getDimensionPixelSize(R.dimen.home_list_padding)
@@ -75,6 +80,16 @@ class HomeTileZoomTest {
                 if (text.id == R.id.nameText) assertEquals("\"${text.text}\" wraps", 1, text.layout.lineCount)
             }
         }
+    }
+
+    /** Why the analysis tile has a short title: at ordinary text size on an ordinary phone its name is cut. */
+    @Test
+    @Config(qualifiers = "de-w360dp-h640dp")
+    fun theNameOfTheAnalysisTileDoesNotFitItsTile() {
+        assertEquals(3, homeCategoryColumns(360))
+        fun names(title: Int) = tileTexts(3, 3, 1f, List(3) { title }).filter { it.id == R.id.nameText }
+        assertTrue(names(R.string.home_tile_analysis).all(::isCut))
+        assertTrue(names(R.string.home_tile_analysis_short).none(::isCut))
     }
 
     @Test

@@ -179,20 +179,6 @@
         <item>VIDEO</item>
         <item>IMAGES</item>
     </string-array>
-    <!-- HomeTiles.KEYS, then HomeTiles.EXTRA_KEYS: the home categories, the apps and trash tiles, the tools. -->
-    <string-array name="settings_home_tiles_entries">
-        <item>@string/home_category_images</item>
-        <item>@string/home_category_videos</item>
-        <item>@string/home_category_audio</item>
-        <item>@string/home_category_documents</item>
-        <item>@string/home_category_downloads</item>
-        <item>@string/home_category_apks</item>
-        <item>@string/home_category_archives</item>
-        <item>@string/navigation_apps</item>
-        <item>@string/navigation_trash</item>
-        <item>@string/navigation_ftp_server</item>
-        <item>@string/navigation_analysis</item>
-    </string-array>
     <string name="pref_key_design">key_design</string>
     <string name="pref_default_value_design">classic</string>
     <string name="pref_key_colour_world">key_colour_world</string>

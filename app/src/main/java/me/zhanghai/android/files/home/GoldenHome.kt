@@ -86,11 +86,14 @@ class GoldenHome(
         }
     }
 
-    /** [tiles] with vault and cloud among them where that fills the rows of three, else beside them as two halves. */
-    fun arrange(tiles: List<HomeTile>, vault: HomeTile, cloud: HomeTile): List<HomeTile> {
-        val together = tiles.size % 3 != 0 && (tiles.size + 2) % 3 == 0
-        binding.toolCards.isVisible = !together
-        return if (together) tiles + vault + cloud else tiles
+    /**
+     * [tiles] with [tools] (vault and cloud, unless hidden) among them where that fills the rows of three, else
+     * beside them as cards of their own.
+     */
+    fun arrange(tiles: List<HomeTile>, tools: List<HomeTile>): List<HomeTile> {
+        val together = tools.isNotEmpty() && tiles.size % 3 != 0 && (tiles.size + tools.size) % 3 == 0
+        binding.toolCards.isVisible = tools.isNotEmpty() && !together
+        return if (together) tiles + tools else tiles
     }
 
     fun bindStorages(state: HomeState) {

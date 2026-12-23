@@ -53,7 +53,7 @@ import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.createIntent
-import me.zhanghai.android.files.util.show
+import me.zhanghai.android.files.util.showOnce
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.video.background.VideoBackground
@@ -239,22 +239,22 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private fun bindHome() {
         preferenceScreen.findPreference<Preference>(getString(R.string.pref_key_home_customize))
             ?.setOnPreferenceClickListener {
-                HomeCustomizeDialogFragment().show(this)
+                HomeCustomizeDialogFragment().showOnce(this)
                 true
             }
         val tiles = preferenceScreen.findPreference<Preference>(getString(R.string.pref_key_home_hidden_tiles))
             ?: return
         tiles.setOnPreferenceClickListener {
-            HomeTilesDialogFragment().show(this)
+            HomeTilesDialogFragment().showOnce(this)
             true
         }
         for (setting in listOf(Settings.HOME_HIDDEN_TILES, Settings.HOME_EXTRA_TILES)) {
             setting.observe(this) {
-                val keys = HomeTiles.KEYS + HomeTiles.EXTRA_KEYS
                 val hidden = Settings.HOME_HIDDEN_TILES.valueCompat
                 val extra = Settings.HOME_EXTRA_TILES.valueCompat
                 tiles.summary = getString(
-                    R.string.settings_home_tiles_summary, keys.count { HomeTiles.isShown(it, hidden, extra) }, keys.size
+                    R.string.settings_home_tiles_summary, HomeTiles.KEYS.count { HomeTiles.isShown(it, hidden, extra) },
+                    HomeTiles.KEYS.size
                 )
             }
         }

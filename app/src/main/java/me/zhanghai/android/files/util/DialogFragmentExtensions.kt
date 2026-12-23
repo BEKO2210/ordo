@@ -11,3 +11,9 @@ import androidx.fragment.app.Fragment
 fun DialogFragment.show(fragment: Fragment) {
     show(fragment.childFragmentManager, null)
 }
+
+/** As [show], unless this dialog is there already: a double tap must not open two. */
+fun DialogFragment.showOnce(fragment: Fragment) {
+    val manager = fragment.childFragmentManager
+    if (manager.findFragmentByTag(javaClass.name) == null) show(manager, javaClass.name)
+}
