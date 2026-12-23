@@ -56,6 +56,15 @@ Für jede Sprache (`de-DE`, `en-US`) nimmt der Workflow die erste vorhandene Dat
 
 Höchstens 500 Zeichen je Sprache (Grenze von Google Play).
 
+### Installationsprobe nach dem Upload
+
+Google Play verändert ein Bundle nach dem Upload: eigene Übersetzungen, Prüfung des Installationsprogramms. Am
+23.12.2026 ließen sich 1.3.3 und 1.3.4 deshalb nicht installieren (`INSTALL_PARSE_FAILED_MANIFEST_MALFORMED`), und
+nur ein Tester merkte es. Der Job `install` lädt darum nach jedem Upload das von Play erzeugte Universal-APK
+(`utils/play_generated_apk.py`, API `generatedApks`) und installiert es auf einem Emulator. Schlägt er fehl, darf
+der Build nicht in die Produktion. Den Start prüft er nicht: Plays Schutz schickt eine per adb installierte Kopie
+zurück in den Store. Von Hand: `python3 utils/play_generated_apk.py <versionCode> play.apk`, dann `adb install -r`.
+
 ### Ohne Upload (Prüf-Lauf)
 
 - *Run workflow* mit abgehaktem **Upload to Google Play** baut und prüft nur.

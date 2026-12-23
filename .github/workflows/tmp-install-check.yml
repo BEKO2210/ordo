@@ -1,0 +1,40 @@
+# Temporary: proves the install job of play-internal.yml on a build that exists. Removed before the merge.
+name: tmp install check
+on:
+  pull_request:
+    paths: ['.github/workflows/tmp-install-check.yml']
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the APK Play generated
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python3 utils/play_generated_apk.py --self-test
+          pip install --quiet "google-auth[requests]==2.38.0"
+          python3 utils/play_generated_apk.py 100196 "$RUNNER_TEMP/play.apk"
+
+      - name: Install it on an emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sdk=$ANDROID_HOME/cmdline-tools/latest/bin
+          adb=$ANDROID_HOME/platform-tools/adb
+          yes | "$sdk/sdkmanager" --install 'system-images;android-34;default;x86_64' emulator platform-tools > /dev/null
+          echo no | "$sdk/avdmanager" create avd -n play -k 'system-images;android-34;default;x86_64' -d pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd play -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 300 "$adb" wait-for-device
+          timeout 600 bash -c "until [ \"\$('$adb' shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')\" = 1 ]; do sleep 5; done"
+          # The app does not start from here: Play's installer check sends a copy that adb installed back to the store.
+          "$adb" install -r "$RUNNER_TEMP/play.apk"
+          "$adb" shell pm list packages com.beko2210.ordo | tr -d '\r' | grep -qx 'package:com.beko2210.ordo'
+          "$adb" emu kill
+
