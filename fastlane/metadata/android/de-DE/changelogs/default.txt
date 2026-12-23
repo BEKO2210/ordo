@@ -1,6 +1,5 @@
-Ordo 1.3.3 – deine Startseite, wie du sie willst:
-• Startseite anpassen: Abschnitte ausblenden und in deine Reihenfolge bringen
-• Kacheln auswählen – neu dabei: FTP-Server und Speicheranalyse
-• Neues Design (Einstellungen > Aussehen > Design): Kacheln aus Glas über sanftem Licht
-• Im neuen Design: Bei einem einzelnen Speicher siehst du, welche Dateiart wie viel belegt
-• Am Tablet stehen mehrere Speicher nebeneinander
+Ordo 1.3.4 – stabiler:
+• Android 7 bis 9: Absturz beim Öffnen von Papierkorb, Tresor, Backup und Eigenschaften behoben
+• Speicheranalyse stürzt bei sehr großen Fotos nicht mehr ab
+• Die Startseite kommt auch mit sehr vielen Dateien zurecht
+• Bildeditor: Absturz beim Ändern der Look-Stärke behoben

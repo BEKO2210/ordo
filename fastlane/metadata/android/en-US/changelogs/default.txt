@@ -1,6 +1,5 @@
-Ordo 1.3.3 – your home screen, your way:
-• Customise the home screen: hide sections and put them in your order
-• Choose the tiles – new: FTP server and storage analysis
-• New design (Settings > Appearance > Design): glass tiles over soft light
-• In the new design, a single storage shows which kind of file takes how much
-• On tablets, several storages stand side by side
+Ordo 1.3.4 – more stable:
+• Android 7 to 9: crash when opening trash, vault, backup and properties fixed
+• Storage analysis no longer crashes on very large photos
+• The home screen copes with very many files
+• Picture editor: crash when changing a look's strength fixed
