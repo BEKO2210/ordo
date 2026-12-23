@@ -130,10 +130,12 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         row.moveButton.contentDescription = getString(R.string.home_customize_move, title)
         row.moveButton.setOnClickListener { button ->
             PopupMenu(button.context, button).apply {
+                // Each way with its arrow, as on the two buttons of a wider screen.
+                setForceShowIcon(true)
                 menu.add(getString(R.string.home_customize_move_up, title)).setEnabled(row.upButton.isEnabled)
-                    .setOnMenuItemClickListener { move(row, -1); true }
+                    .setIcon(R.drawable.expand_less_icon_24dp).setOnMenuItemClickListener { move(row, -1); true }
                 menu.add(getString(R.string.home_customize_move_down, title)).setEnabled(row.downButton.isEnabled)
-                    .setOnMenuItemClickListener { move(row, 1); true }
+                    .setIcon(R.drawable.expand_more_icon_24dp).setOnMenuItemClickListener { move(row, 1); true }
             }.show()
         }
     }
