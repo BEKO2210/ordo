@@ -244,6 +244,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.2
 
+- [\#499 fix: the file list rests on Android 7 to 10, the home dialog fits a phone](https://github.com/BEKO2210/ordo/pull/499)
 - [\#498 fix\(rate\): the rating hint also shows when its check answers at once](https://github.com/BEKO2210/ordo/pull/498)
 - [\#496 release: Ordo 1\.3\.4, more stable](https://github.com/BEKO2210/ordo/pull/496)
 - [\#494 release: Ordo 1\.3\.3, the home screen your way](https://github.com/BEKO2210/ordo/pull/494)
