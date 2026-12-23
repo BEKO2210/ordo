@@ -244,7 +244,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.2
 
-- Keine zusammengeführten Pull Requests.
+- [\#495 docs: what's new lists Ordo 1\.3\.2, uploads go to the open test](https://github.com/BEKO2210/ordo/pull/495)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
