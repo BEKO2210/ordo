@@ -376,4 +376,21 @@ class ImageEditorStateTest {
             assertTrue(points.size <= MAX_CURVE_POINTS)
         }
     }
+
+    @Test
+    fun aPinchStaysBetweenFittedAndTheMostZoom() {
+        assertEquals(2f, previewZoomStep(1f, 2f), 1e-6f)
+        // Already at the most: nothing more.
+        assertEquals(1f, previewZoomStep(PREVIEW_MAX_ZOOM, 1.25f), 1e-6f)
+        // Smaller than fitted is not to be had: from 1.5 only back to 1.
+        assertEquals(1f / 1.5f, previewZoomStep(1.5f, 0.2f), 1e-6f)
+    }
+
+    @Test
+    fun aPictureThatFitsStandsInTheMiddleAndALargerOneLeavesNoBand() {
+        assertEquals(50f, previewOffset(-30f, 100f, 200f), 1e-6f)
+        assertEquals(0f, previewOffset(40f, 500f, 200f), 1e-6f)
+        assertEquals(-300f, previewOffset(-900f, 500f, 200f), 1e-6f)
+        assertEquals(-120f, previewOffset(-120f, 500f, 200f), 1e-6f)
+    }
 }
