@@ -4,11 +4,11 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-22**.
+Stand der neuesten Quelldaten: **2026-12-23**.
 
 ## Aktuelle Version
 
-[v1\.2\.3](https://github.com/BEKO2210/ordo/releases/tag/v1.2.3) – Ordo 1\.2\.3 (2026-12-22)
+[v1\.3\.1](https://github.com/BEKO2210/ordo/releases/tag/v1.3.1) – Ordo 1\.3\.1 (2026-12-23)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -168,6 +168,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.3\.1](https://github.com/BEKO2210/ordo/releases/tag/v1.3.1) (2026-12-23) – Ordo 1\.3\.1: Ordo 1\.3\.1 – a new design to try:
 - [v1\.2\.3](https://github.com/BEKO2210/ordo/releases/tag/v1.2.3) (2026-12-22) – Ordo 1\.2\.3: Ordo 1\.2\.3 – your files are even better protected:
 - [v1\.2\.2](https://github.com/BEKO2210/ordo/releases/tag/v1.2.2) (2026-12-22) – Ordo 1\.2\.2: Ordo 1\.2\.2 – safer and more stable, now with Termux:
 - [v1\.2\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.2.0) (2026-12-22) – Ordo 1\.2\.0: Ordo 1\.2\.0 – safer AI commands:
@@ -240,11 +241,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.2\.3
+## Änderungen seit v1\.3\.1
 
-- [\#490 release: Ordo 1\.3\.1, the classic look stays the default](https://github.com/BEKO2210/ordo/pull/490)
-- [\#488 release: Ordo 1\.3\.0, the new design](https://github.com/BEKO2210/ordo/pull/488)
-- [\#489 docs: news page for 1\.2\.3](https://github.com/BEKO2210/ordo/pull/489)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
