@@ -98,25 +98,25 @@
         <item quantity="other">%d файла возвращено на место</item>
     </plurals>
     <plurals name="ai_show_newer_days">
-        <item quantity="one">за последние %d день</item>
+        <item quantity="one">за последний %d день</item>
         <item quantity="few">за последние %d дня</item>
         <item quantity="many">за последние %d дней</item>
         <item quantity="other">за последние %d дня</item>
     </plurals>
     <plurals name="ai_show_newer_weeks">
-        <item quantity="one">за последние %d неделю</item>
+        <item quantity="one">за последнюю %d неделю</item>
         <item quantity="few">за последние %d недели</item>
         <item quantity="many">за последние %d недель</item>
         <item quantity="other">за последние %d недели</item>
     </plurals>
     <plurals name="ai_show_newer_months">
-        <item quantity="one">за последние %d месяц</item>
+        <item quantity="one">за последний %d месяц</item>
         <item quantity="few">за последние %d месяца</item>
         <item quantity="many">за последние %d месяцев</item>
         <item quantity="other">за последние %d месяца</item>
     </plurals>
     <plurals name="ai_show_newer_years">
-        <item quantity="one">за последние %d год</item>
+        <item quantity="one">за последний %d год</item>
         <item quantity="few">за последние %d года</item>
         <item quantity="many">за последние %d лет</item>
         <item quantity="other">за последние %d года</item>
@@ -152,25 +152,25 @@
         <item quantity="other">топ-%d</item>
     </plurals>
     <plurals name="ai_filter_newer_days">
-        <item quantity="one">Изменено за последние %d день</item>
+        <item quantity="one">Изменено за последний %d день</item>
         <item quantity="few">Изменено за последние %d дня</item>
         <item quantity="many">Изменено за последние %d дней</item>
         <item quantity="other">Изменено за последние %d дня</item>
     </plurals>
     <plurals name="ai_filter_newer_weeks">
-        <item quantity="one">Изменено за последние %d неделю</item>
+        <item quantity="one">Изменено за последнюю %d неделю</item>
         <item quantity="few">Изменено за последние %d недели</item>
         <item quantity="many">Изменено за последние %d недель</item>
         <item quantity="other">Изменено за последние %d недели</item>
     </plurals>
     <plurals name="ai_filter_newer_months">
-        <item quantity="one">Изменено за последние %d месяц</item>
+        <item quantity="one">Изменено за последний %d месяц</item>
         <item quantity="few">Изменено за последние %d месяца</item>
         <item quantity="many">Изменено за последние %d месяцев</item>
         <item quantity="other">Изменено за последние %d месяца</item>
     </plurals>
     <plurals name="ai_filter_newer_years">
-        <item quantity="one">Изменено за последние %d год</item>
+        <item quantity="one">Изменено за последний %d год</item>
         <item quantity="few">Изменено за последние %d года</item>
         <item quantity="many">Изменено за последние %d лет</item>
         <item quantity="other">Изменено за последние %d года</item>
