@@ -13,10 +13,10 @@ import android.os.Build
 import android.view.View
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -84,6 +84,9 @@ object RateOrdo {
 
     internal fun markShown(store: Store) = store.putBoolean(KEY_SHOWN, true)
 
+    /** Where the preferences are read and written off the main thread. Test seam: the app never changes it. */
+    internal var io: CoroutineDispatcher = Dispatchers.IO
+
     /**
      * Shows the hint in [view] of [fragment] if it is due: once ever, and never on top of a dialog or sheet (players
      * are their own activities, so their callers are not resumed). The snackbar stays above [anchor], if there is one.
@@ -99,7 +102,7 @@ object RateOrdo {
         val appContext = view.context.applicationContext
         val job = fragment.viewLifecycleOwner.lifecycleScope.launch {
             // The preferences are read off the main thread; the screen may have been left meanwhile.
-            if (!withContext(Dispatchers.IO) { isDueNow(appContext) } || !fragment.isInFront()) return@launch
+            if (!withContext(io) { isDueNow(appContext) } || !fragment.isInFront()) return@launch
             val dismissed = CompletableDeferred<Int>()
             val snackbar = Snackbar.make(view, R.string.rate_hint_text, HINT_DURATION_MS)
                 .apply { anchor()?.let { anchorView = it } }
@@ -123,16 +126,18 @@ object RateOrdo {
                 event == Snackbar.Callback.DISMISS_EVENT_SWIPE || event == Snackbar.Callback.DISMISS_EVENT_ACTION
             }
             // Written only now: if the app dies in between, the hint is shown again rather than lost.
-            if (seen) withContext(Dispatchers.IO + NonCancellable) { markShown(appContext) }
+            if (seen) withContext(io + NonCancellable) { markShown(appContext) }
         }
         view.setTag(R.id.rate_hint_job, job)
     }
 
-    /** Resumed, and no dialog or sheet of this screen is open. */
+    /**
+     * Resumed, and no dialog or sheet of this screen is open. The fragment's own state, not its view lifecycle's:
+     * that one is still STARTED inside onResume, where this is asked when the preferences answer at once.
+     */
     private fun Fragment.isInFront(): Boolean =
-        viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
-            (parentFragmentManager.fragments + childFragmentManager.fragments)
-                .none { it is DialogFragment && it.isAdded }
+        isResumed && (parentFragmentManager.fragments + childFragmentManager.fragments)
+            .none { it is DialogFragment && it.isAdded }
 
     internal interface Store {
         fun getLong(key: String): Long
