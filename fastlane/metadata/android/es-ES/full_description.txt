@@ -1,0 +1,67 @@
+Ordo es gestor de archivos, galería y editor de fotos y reproductor de música y vídeo en una app privada. Todo funciona en tu móvil, también sin conexión. Totalmente gratis, sin anuncios, rastreo, analíticas ni compras en la app. Código abierto (GNU GPL 3.0, basado en Material Files): https://github.com/BEKO2210/ordo
+
+Archivos
+• Inicio con recientes, categorías y espacio de un vistazo
+• Busca por nombre o texto del archivo
+• Copia, mueve, renombra y comparte; renombra varios a la vez
+• Crea y extrae ZIP, TAR y 7z; visores de PDF y texto integrados
+• Análisis de almacenamiento: archivos grandes, duplicados, sin usar hace tiempo y APK antiguos
+• Papelera: recupera lo borrado en 30 días
+• Apps: guarda un APK, desinstala
+
+Ordo Images
+• Galería con cronología y álbumes; busca por nombre o fecha
+• Edición: luz, color, curvas, HSL, estilos, efectos, recorte, quitar manchas, degradado y pincel por zonas
+• El original no se toca; pega ajustes en muchas fotos o exporta una copia
+
+Ordo Music
+• Biblioteca por canciones, álbumes, artistas, carpetas, listas y favoritos
+• Reproductor con los colores de la carátula, cola y control en pantalla bloqueada
+• Letras sincronizadas desde .lrc o la canción
+• Los audiolibros siguen donde lo dejaste
+• Sonido: ecualizador de 10 bandas en la curva, preajustes, ReplayGain, sonido espacial en auriculares, reverb y apagado automático
+• Corrección para 500 modelos de auriculares y surround virtual
+• Salida Hi-Res a DAC USB (Android 14+)
+• Edita datos y carátula; escucha por Bluetooth, Cast o en la tele
+
+Ordo Video
+• Seguir viendo, series por episodios, gestos para brillo, volumen y avance
+• Decodifica por software formatos que tu móvil no reproduce, como DivX, MPEG-2, VC-1 y HEVC 10 bits
+• Cine HDR convertido para pantallas normales
+• Detail plus: amplía vídeos pequeños con más nitidez si el dispositivo es bastante rápido
+• Aislar diálogos: voces más claras con IA en el dispositivo (opcional, 8 MB)
+• Subtítulos de archivo o del vídeo, con retardo, ayuda de lectura y estilo legible
+• Imagen en imagen, apagado automático, repetición A-B, velocidad
+• Reproduce desde carpetas de red o envía a la tele
+
+Pídelo con tus palabras
+Escribe o dicta «Move all MP3s from Download to Music». Ordo muestra el plan y solo actúa si confirmas. Un toque lo deshace.
+• Mueve, copia, ordena en subcarpetas o manda a la papelera, en inglés o alemán
+• La IA funciona solo en tu móvil; órdenes y nombres de archivo nunca salen.
+• Borrar siempre va a la papelera. Carpetas del sistema protegidas.
+• Las órdenes con IA piden móvil arm64 (Armv8.2 dot product), 10 GB de RAM o más (móviles vendidos con 12 GB), descarga única de 2,6 GB por Wi-Fi y unos 5,7 GB libres; luego van sin conexión, y lo demás funciona desde Android 7.
+
+Protege tus archivos
+• Caja fuerte: cifrado AES-256-GCM, se abre con tu bloqueo de pantalla
+• Copia de seguridad: carpetas y caja fuerte en ZIP a USB u otra memoria; contraseña obligatoria para la caja fuerte, opcional en el resto
+• Restaura sin reemplazar lo existente
+
+Para expertos
+• FTP, SFTP, SMB y WebDAV, y servidor FTP integrado
+• Acceso root y Shizuku, permisos Linux, enlaces simbólicos y contexto SELinux
+
+A tu gusto
+• Seis colores de acento, el tuyo o el de tu fondo; claro, oscuro y negro puro
+• Colores de carpeta: uno por defecto y uno por carpeta
+• Opcional: iconos «Ordo Music», «Ordo Video» y «Ordo Images» en tu pantalla de inicio
+
+Probado en dispositivos reales
+Cada versión pasa 3000+ pruebas automáticas y 100+ guiones de prueba en móviles y tablets.
+
+Tu privacidad
+Los archivos se quedan en el dispositivo, salvo tele, tu servidor o servidor FTP. Conexión solo si la pides: también buscar ordenadores, modelos de IA y de voz y Mostrar dirección.
+
+Por qué Ordo pide acceso a todos los archivos
+Un gestor de archivos debe leer y cambiar lo que abres con él. No va al desarrollador. Sale a un servidor, por FTP, al compartir o a una tele.
+
+En inglés, alemán y chino (simplificado y tradicional). Android 7.0 o posterior.

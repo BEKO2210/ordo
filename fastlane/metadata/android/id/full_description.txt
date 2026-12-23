@@ -1,0 +1,67 @@
+Ordo: pengelola file, galeri dan editor foto, pemutar musik dan video dalam satu aplikasi privat. Semua berjalan di ponsel Anda, juga saat offline. Gratis sepenuhnya, tanpa iklan, pelacakan, analitik, atau pembelian dalam aplikasi. Sumber terbuka (GNU GPL 3.0, berbasis Material Files): https://github.com/BEKO2210/ordo
+
+File
+• Beranda: file terbaru, kategori, dan penyimpanan sekilas
+• Cari menurut nama atau teks di dalam file
+• Salin, pindahkan, ganti nama, dan bagikan; ganti nama banyak file sekaligus
+• Buat dan ekstrak ZIP, TAR, dan 7z; penampil PDF dan teks bawaan
+• Analisis penyimpanan: file besar, duplikat, APK lama, file yang lama tidak dipakai
+• Sampah: file terhapus bisa dipulihkan selama 30 hari
+• Aplikasi: simpan APK, uninstal
+
+Ordo Images
+• Galeri dengan lini masa dan album, cari menurut nama atau tanggal
+• Edit: cahaya, warna, kurva, HSL, gaya, efek, potong, hapus noda, gradien, dan kuas per area
+• Foto asli tak diubah; tempel pengaturan ke banyak gambar atau ekspor salinan
+
+Ordo Music
+• Pustaka menurut lagu, album, artis, folder, playlist, dan favorit
+• Pemutar dengan warna sampul, antrean, dan kontrol di layar kunci
+• Lirik tersinkron dari file .lrc atau lagu
+• Buku audio mengingat posisi terakhir
+• Suara: equalizer 10 band pada kurva, preset, ReplayGain, audio spasial untuk headphone, reverb, dan timer tidur
+• Koreksi headphone untuk 500 model dan surround virtual
+• Output hi-res ke DAC USB (Android 14+)
+• Edit info lagu dan sampul; putar lewat Bluetooth, perangkat Cast, atau TV
+
+Ordo Video
+• Lanjutkan menonton, serial per episode, usap untuk kecerahan, volume, dan maju-mundur
+• Dekoder software untuk format yang tak bisa diputar ponsel, seperti DivX, MPEG-2, VC-1, dan HEVC 10-bit
+• Film HDR dikonversi untuk layar biasa
+• Detail plus: video kecil diperbesar lebih tajam jika perangkat cukup cepat
+• Isolasi dialog: suara lebih jelas dengan AI di perangkat (opsional, 8 MB)
+• Subtitle dari file atau video, dengan jeda, bantuan baca, dan gaya mudah dibaca
+• Picture-in-picture, timer tidur, ulang A-B, kecepatan putar
+• Streaming dari folder jaringan atau tampilkan ke TV
+
+Minta dengan kata sendiri
+Ketik atau diktekan “Move all MP3s from Download to Music”. Ordo menampilkan rencana dan baru bertindak setelah Anda setuju. Satu ketukan membatalkannya.
+• Pindahkan, salin, pilah ke subfolder, atau buang ke sampah, dalam bahasa Inggris atau Jerman
+• AI hanya berjalan di ponsel; perintah dan nama file tidak pernah keluar.
+• Hapus selalu berarti ke sampah. Folder sistem dilindungi.
+• Perintah AI butuh ponsel arm64 (Armv8.2 dot product), RAM minimal 10 GB (ponsel dengan 12 GB), unduhan sekali 2,6 GB lewat Wi-Fi, dan sekitar 5,7 GB ruang kosong; setelah itu berjalan offline, dan fitur lain berjalan mulai Android 7.
+
+Jaga keamanan file
+• Brankas: terenkripsi AES-256-GCM, dibuka dengan kunci layar
+• Cadangan: folder dan brankas sebagai ZIP ke USB atau media lain; sandi wajib untuk file brankas, opsional untuk folder biasa
+• Pulihkan tanpa menimpa file yang sudah ada
+
+Untuk pengguna mahir
+• FTP, SFTP, SMB, dan WebDAV, plus server FTP bawaan
+• Akses root dan Shizuku, izin Linux, tautan simbolik, dan konteks SELinux
+
+Atur sesuai selera
+• Enam warna aksen, warna sendiri, atau warna wallpaper; terang, gelap, dan hitam pekat
+• Warna folder: satu default untuk semua, plus satu per folder
+• Opsional: ikon “Ordo Music”, “Ordo Video”, dan “Ordo Images” di layar utama
+
+Diuji di perangkat nyata
+Setiap rilis lolos 3.000+ tes otomatis dan 100+ skrip uji di ponsel dan tablet.
+
+Privasi Anda
+File tetap di perangkat, kecuali lewat TV, server Anda, atau server FTP. Online hanya saat diminta: juga pencarian komputer, model AI, model suara, dan Tampilkan alamat.
+
+Mengapa Ordo meminta akses ke semua file
+Pengelola file harus membaca dan mengubah file yang Anda buka dengannya. File tidak dikirim ke pengembang. File keluar ke server, FTP, saat dibagikan, atau ke TV.
+
+Bahasa: Inggris, Jerman, dan Mandarin (Sederhana dan Tradisional). Android 7.0 ke atas.
