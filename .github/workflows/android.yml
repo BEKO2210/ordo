@@ -153,6 +153,12 @@ jobs:
         # the build cache could be one for other files. Compiling still comes from the cache.
         run: ./gradlew --build-cache testDebugUnitTest :app:koverXmlReportDebug --rerun $SKIP_NATIVE
 
+      # A green job does not say how many tests ran. The per-release quality report (utils/quality-report.py, #449)
+      # reads this line from the log of the release commit.
+      - name: Count the tests that ran
+        if: always()
+        run: python3 utils/quality-report.py --count-tests app/build/test-results | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Coverage lower bounds
         run: python3 utils/coverage-check.py
 
