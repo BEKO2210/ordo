@@ -685,8 +685,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     private fun isOwnAuthority(authority: String): Boolean =
         authority.startsWith(BuildConfig.APPLICATION_ID)
             || authority.startsWith(packageName)
-            || authority == getString(R.string.file_provider_authority)
-            || authority == getString(R.string.app_provider_authority)
 
     /**
      * Edge to edge, system bars hidden with the controls. BEHAVIOR_DEFAULT, not "transient bars by swipe": from
