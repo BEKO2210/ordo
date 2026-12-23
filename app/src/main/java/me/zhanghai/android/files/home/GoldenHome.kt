@@ -131,26 +131,40 @@ class GoldenHome(
         view.findViewById<TextView>(R.id.storageOf).text =
             context.getString(R.string.home_storage_of, total, storage.name)
         val bar = view.findViewById<StackedBarView>(R.id.usageBar)
+        val accent = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+        bar.setParts(listOf(accent to storage.used), storage.total, storage.path)
         // The kinds are counted over all storages, so only a single one can be divided by them.
-        val parts = if (state.storages.size == 1) legendParts(storageParts(storage.used, state.categories)) else null
-        bar.setParts(
-            parts?.map { (category, size) ->
-                val color = if (category != null) {
-                    kindOf(category.colorRes).tone(context).at(0.35f)
-                } else {
-                    context.getColorByAttr(com.google.android.material.R.attr.colorOutline)
-                }
-                color to size
-            } ?: listOf(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary) to storage.used),
-            storage.total, storage.path
-        )
-        view.findViewById<TextView>(R.id.storageLegend).text = parts?.let { storageLegend(context, it) }
+        val parts = if (state.storages.size == 1) {
+            legendParts(storageParts(storage.used, state.categories).filter { it.first != null })
+        } else {
+            emptyList()
+        }
+        val mine = parts.sumOf { it.second }
+        view.findViewById<TextView>(R.id.kindTitle).apply {
+            isVisible = mine > 0
+            text = context.getString(
+                R.string.home_storage_mine, context.getString(R.string.analysis_kind_mine),
+                mine.asFileSize().formatHumanReadable(context)
+            )
+        }
+        view.findViewById<StackedBarView>(R.id.kindBar).apply {
+            isVisible = mine > 0
+            setParts(
+                parts.map { (category, size) ->
+                    val color = if (category != null) {
+                        kindOf(category.colorRes).tone(context).at(0.35f)
+                    } else {
+                        context.getColorByAttr(com.google.android.material.R.attr.colorOutline)
+                    }
+                    color to size
+                },
+                maxOf(mine, 1), storage.path
+            )
+        }
+        view.findViewById<TextView>(R.id.storageLegend).text = parts.takeIf { mine > 0 }?.let { storageLegend(context, it) }
             // Says at least what the filled part of the bar is.
             ?: SpannableStringBuilder().apply {
-                append(
-                    "●", ForegroundColorSpan(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)),
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
+                append("●", ForegroundColorSpan(accent), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 append("\u00a0" + context.getString(R.string.home_storage_used, storage.used.asFileSize().formatHumanReadable(context)))
             }
         view.findViewById<View>(R.id.analyzeButton).setOnClickListener { onAnalyze(storage) }

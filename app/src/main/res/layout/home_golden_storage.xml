@@ -53,7 +53,22 @@
         android:layout_height="@dimen/phi_13"
         android:layout_marginTop="@dimen/phi_13"
         android:importantForAccessibility="no" />
-    <!-- What the colours of the bar stand for. -->
+    <!-- The user's own files by kind, as the ring of the analysis shows them: in the bar above they are a sliver
+         beside system and apps, and the bar looked grey. Only where one storage can be divided by kinds. -->
+    <TextView
+        android:id="@+id/kindTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/phi_13"
+        android:textAppearance="?textAppearanceBodySmall"
+        android:textColor="?colorOnSurfaceVariant" />
+    <me.zhanghai.android.files.analysis.StackedBarView
+        android:id="@+id/kindBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/phi_8"
+        android:layout_marginTop="@dimen/phi_5"
+        android:importantForAccessibility="no" />
+    <!-- What the colours stand for. -->
     <TextView
         android:id="@+id/storageLegend"
         android:layout_width="match_parent"

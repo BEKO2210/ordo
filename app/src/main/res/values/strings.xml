@@ -881,6 +881,7 @@
     <string name="home_storage_free">%1$s free</string>
     <string name="home_storage_other">Other</string>
     <string name="home_storage_used">%1$s used</string>
+    <string name="home_storage_mine" translatable="false">%1$s · %2$s</string>
     <string name="home_storage_of">of %1$s · %2$s</string>
     <string name="home_storage_summary">%1$s used of %2$s</string>
 
