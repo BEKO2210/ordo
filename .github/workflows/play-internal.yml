@@ -143,13 +143,16 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Download the APK Play generated
-        env:
-          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      # No secret in the environment while pip runs third-party install code.
+      - name: Self-test and google-auth
         run: |
           python3 utils/play_generated_apk.py --self-test
           pip install --quiet "google-auth[requests]==2.38.0"
-          python3 utils/play_generated_apk.py "$((100000 + GITHUB_RUN_NUMBER))" "$RUNNER_TEMP/play.apk"
+
+      - name: Download the APK Play generated
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 utils/play_generated_apk.py "$((100000 + GITHUB_RUN_NUMBER))" "$RUNNER_TEMP/play.apk"
 
       - name: Install it on an emulator
         run: |
