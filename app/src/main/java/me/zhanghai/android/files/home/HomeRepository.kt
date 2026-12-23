@@ -34,6 +34,9 @@ class HomeRepository(private val context: Context) {
         // Enough for the horizontal row; the grid shows the first six.
         private const val RECENT_COUNT = 20
 
+        // Rows of the home screen's count held in memory at a time.
+        private const val ROW_BATCH = 2000
+
         // Folder of a file relative to the storage root it lies on (primary or SD card/USB).
         fun relativeDir(data: String, roots: List<String>): String {
             val root = roots.firstOrNull { data.startsWith("$it/") }
@@ -46,10 +49,30 @@ class HomeRepository(private val context: Context) {
     fun load(quickAccess: List<QuickAccessItem>, storages: List<StorageSummary>): HomeState {
         @Suppress("DEPRECATION")
         val screenshotDirectory = findScreenshotDirectory(Environment.getExternalStorageDirectory())?.let { Paths.get(it.path) }
-        val rows = queryRows()
-        val (screenshotCount, screenshotSize) = screenshotDirectory
-            ?.let { filesUnder(it.toString(), rows, { row -> row.data }) { row -> row.size } } ?: (0L to 0L)
-        val recentFiles = newestFiles(rows, RECENT_COUNT, { it.modified }) { java.io.File(it.data).isFile }.map {
+        var screenshotCount = 0L
+        var screenshotSize = 0L
+        val categoryCounts = LongArray(HomeCategory.entries.size)
+        val categorySizes = LongArray(HomeCategory.entries.size)
+        var newest = emptyList<MediaRow>()
+        // Batch by batch, keeping only the numbers and the newest files: one list of every row on the device ran out
+        // of memory where MediaStore is very large (Play Vitals, OutOfMemoryError in queryRows).
+        rows().chunked(ROW_BATCH).forEach { batch ->
+            val present = dropMissing(batch)
+            if (screenshotDirectory != null) {
+                val (count, size) = filesUnder(screenshotDirectory.toString(), present, { it.data }) { it.size }
+                screenshotCount += count
+                screenshotSize += size
+            }
+            for (row in present) {
+                for (category in row.categories) {
+                    categoryCounts[category.ordinal]++
+                    categorySizes[category.ordinal] += row.size
+                }
+            }
+            // The newest so far come first, so rows of the same second keep the order they were read in.
+            newest = newestFiles(newest + present, RECENT_COUNT, { it.modified }) { java.io.File(it.data).isFile }
+        }
+        val recentFiles = newest.map {
             val path = Paths.get(it.data)
             val attributes = try {
                 path.readAttributes(BasicFileAttributes::class.java)
@@ -57,10 +80,9 @@ class HomeRepository(private val context: Context) {
                 null
             }
             RecentFile(path, it.uri, it.name, it.mimeType, attributes)
-        }.toList()
-        val summaries = HomeCategory.entries.map { category ->
-            val matching = rows.filter { category in it.categories }
-            CategorySummary(category, matching.size.toLong(), matching.sumOf { it.size })
+        }
+        val summaries = HomeCategory.entries.map {
+            CategorySummary(it, categoryCounts[it.ordinal], categorySizes[it.ordinal])
         }
         // Like Samsung: empty system folders such as Alarms or Ringtones only add noise.
         val visibleQuickAccess = quickAccess.filter { item ->
@@ -86,12 +108,12 @@ class HomeRepository(private val context: Context) {
 
     fun loadCategoryPaths(category: HomeCategory, query: String = ""): List<Path> =
         // No existence check here: the caller reads every file's attributes anyway and leaves out what is gone.
-        queryRows(checkExists = false) { category in it.categories && it.name.contains(query, ignoreCase = true) }
+        queryRows { category in it.categories && it.name.contains(query, ignoreCase = true) }
             .map { Paths.get(it.data) }
 
     /** The files home lists under "Recent files", newest first: also what Ordo offers in the system file picker. */
     fun loadRecentFiles(limit: Int): List<java.io.File> =
-        queryRows(checkExists = false, newestLimit = limit) { java.io.File(it.data).isFile }.asSequence()
+        queryRows(newestLimit = limit) { java.io.File(it.data).isFile }.asSequence()
             .sortedByDescending { it.modified }
             .map { java.io.File(it.data) }
             .take(limit)
@@ -99,7 +121,7 @@ class HomeRepository(private val context: Context) {
 
     /** The Audio category the home screen shows, restricted to what the player plays, recently modified first. */
     fun loadRecentAudio(limit: Int): List<Path> =
-        queryRows(checkExists = false, newestLimit = limit) {
+        queryRows(newestLimit = limit) {
             HomeCategory.AUDIO in it.categories && isPlayableAudioMimeType(it.mimeType.orEmpty()) &&
                 java.io.File(it.data).exists()
         }.asSequence()
@@ -108,14 +130,15 @@ class HomeRepository(private val context: Context) {
             .map { Paths.get(it.data) }
             .toList()
 
-    // [keep] runs before the existence check, so that costs one stat per file kept, not one per file on the device.
+    private fun queryRows(newestLimit: Int? = null, keep: (MediaRow) -> Boolean): List<MediaRow> =
+        rows(newestLimit, keep).toList().distinctBy { it.data }
+
     // With [newestLimit], each volume is read newest first and only until that many rows are kept. The limit is not
     // part of the query: folders, hidden and missing files are dropped here and must not use it up.
-    private fun queryRows(
-        checkExists: Boolean = true,
-        newestLimit: Int? = null,
-        keep: (MediaRow) -> Boolean = { true }
-    ): List<MediaRow> {
+    // A sequence straight from the cursor, so the caller decides how many rows are in memory at once. MediaStore
+    // keeps one row per path and a volume returns only its own, so no row comes twice.
+    // shortcut: the cursor closes when the sequence is read to its end, as every caller does.
+    private fun rows(newestLimit: Int? = null, keep: (MediaRow) -> Boolean = { true }): Sequence<MediaRow> = sequence {
         val showHiddenFiles = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         val resolver = context.contentResolver
         @Suppress("DEPRECATION")
@@ -129,7 +152,7 @@ class HomeRepository(private val context: Context) {
         } else {
             setOf("external")
         }
-        return volumes.flatMap { volume ->
+        for (volume in volumes) {
             val uri = MediaStore.Files.getContentUri(volume)
             val projection = mutableListOf(
                 MediaStore.Files.FileColumns._ID,
@@ -152,30 +175,30 @@ class HomeRepository(private val context: Context) {
                     val sizeIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.SIZE)
                     val modifiedIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATE_MODIFIED)
                     val relativeIndex = cursor.getColumnIndex(MediaStore.Files.FileColumns.RELATIVE_PATH)
-                    buildList {
-                        while ((newestLimit == null || size < newestLimit) && cursor.moveToNext()) {
-                            val data = cursor.getString(dataIndex) ?: continue
-                            val name = cursor.getString(nameIndex) ?: data.substringAfterLast('/')
-                            val mime = cursor.getString(mimeIndex)
-                            val relative = if (relativeIndex >= 0) cursor.getString(relativeIndex) else {
-                                relativeDir(data, roots)
-                            }
-                            val row = MediaRow(
-                                data, ContentUris.withAppendedId(uri, cursor.getLong(idIndex)),
-                                name, mime, cursor.getLong(sizeIndex).coerceAtLeast(0),
-                                cursor.getLong(modifiedIndex),
-                                HomeCategory.classify(mime, name, relative)
-                            )
-                            // Filter before adding so a large MediaStore result is not copied several times below.
-                            if ((showHiddenFiles || !data.contains("/.")) && keep(row)) add(row)
+                    var kept = 0
+                    while ((newestLimit == null || kept < newestLimit) && cursor.moveToNext()) {
+                        val data = cursor.getString(dataIndex) ?: continue
+                        val name = cursor.getString(nameIndex) ?: data.substringAfterLast('/')
+                        val mime = cursor.getString(mimeIndex)
+                        val relative = if (relativeIndex >= 0) cursor.getString(relativeIndex) else {
+                            relativeDir(data, roots)
+                        }
+                        val row = MediaRow(
+                            data, ContentUris.withAppendedId(uri, cursor.getLong(idIndex)),
+                            name, mime, cursor.getLong(sizeIndex).coerceAtLeast(0),
+                            cursor.getLong(modifiedIndex),
+                            HomeCategory.classify(mime, name, relative)
+                        )
+                        if ((showHiddenFiles || !data.contains("/.")) && keep(row)) {
+                            kept++
+                            yield(row)
                         }
                     }
-                }.orEmpty()
+                }
             } catch (_: Exception) {
-                emptyList()
+                // A volume that cannot be read, or not to its end, adds nothing more.
             }
-        }.distinctBy { it.data }
-            .let { if (checkExists) dropMissing(it) else it }
+        }
     }
 
     // MediaStore keeps rows of files that are gone, e.g. the contents of a folder moved to the trash, or files whose
