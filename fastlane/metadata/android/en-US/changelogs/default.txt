@@ -1,2 +1,3 @@
 Ordo 1.3.6:
 • New: open pictures, music, videos, PDFs and text files with other apps instead of Ordo if you like (Settings > Files & view > Open with other apps)
+• Translations into Bengali, French, Hindi, Indonesian, Japanese, Russian and Spanish redone: complete and with consistent terms

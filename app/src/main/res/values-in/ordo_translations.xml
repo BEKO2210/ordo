@@ -1,0 +1,1826 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo's texts in this language, machine-translated with a fixed glossary and checked by script (placeholders,
+     tags, escaping), see utils/translations. English is the source. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="about_by_developer">oleh %1$s</string>
+    <string name="about_developer_role">Pengembang · GitHub</string>
+    <string name="ai_open">Beri perintah ke Ordo</string>
+    <string name="ai_title">Apa yang harus dilakukan Ordo?</string>
+    <string name="ai_subtitle">Ketik atau diktekan perintah. Ordo menampilkan semuanya kepada Anda sebelum ada perubahan.</string>
+    <string name="ai_hint">mis. MP3 dari Download ke Musik</string>
+    <string name="ai_send">Kirim</string>
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_thinking">
+        <item>Membaca perintah Anda…</item>
+        <item>Merencanakan langkah-langkah…</item>
+        <item>Hampir selesai…</item>
+    </string-array>
+    <string name="ai_finding_files">Mencari berkas…</string>
+    <string name="ai_action_move">Pindahkan</string>
+    <string name="ai_action_copy">Salin</string>
+    <string name="ai_action_delete">Pindahkan ke Sampah</string>
+    <string name="ai_action_organize">Rapikan</string>
+    <string name="ai_route_from_to">Dari %1$s ke %2$s</string>
+    <string name="ai_route_from">Dari %1$s</string>
+    <string name="ai_route_by_type">Urutkan %1$s ke dalam folder berdasarkan jenis</string>
+    <string name="ai_route_by_month">Urutkan %1$s ke dalam folder berdasarkan bulan</string>
+    <string name="ai_internal_storage">Penyimpanan internal</string>
+    <string name="ai_note_trash">Masuk ke Sampah dan dapat dipulihkan selama %d hari.</string>
+    <string name="ai_note_new_folder">Folder “%s” akan dibuat.</string>
+    <string name="ai_edit">Ubah</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">Nama berisi “%s”</string>
+    <string name="ai_filter_larger">Lebih besar dari %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Hanya salinan tambahan (yang asli tetap ada)</string>
+    <string name="ai_large_delete_text">Dari %1$s, total %2$s. Penghapusan ini cukup besar, jadi pastikan ini yang Anda maksud.</string>
+    <string name="ai_kind_audio">Audio</string>
+    <string name="ai_kind_video">Video</string>
+    <string name="ai_kind_image">Gambar</string>
+    <string name="ai_kind_document">Dokumen</string>
+    <string name="ai_kind_archive">Arsip</string>
+    <string name="ai_kind_other">Lainnya</string>
+    <string name="ai_ask_source">Folder mana yang Anda maksud?</string>
+    <string name="ai_ask_destination">Ke mana tujuan berkas?</string>
+    <string name="ai_ask_text">Pilih folder atau tambahkan ke perintah Anda.</string>
+    <string name="ai_refused_unsupported_title">Ordo belum bisa melakukan itu</string>
+    <string name="ai_refused_unsupported_text">Ordo dapat memindahkan, menyalin, merapikan, dan memasukkan berkas ke Sampah.</string>
+    <string name="ai_refused_delete_title">Lebih baik tanyakan dulu</string>
+    <string name="ai_refused_delete_text">Apakah Anda ingin menghapus berkas? Jika ya, sebutkan dengan jelas, mis. “Hapus …”.</string>
+    <string name="ai_refused_protected_title">Folder ini dilindungi</string>
+    <string name="ai_refused_protected_text">Folder sistem, folder tersembunyi, dan foto kamera Anda tidak akan disentuh. Sebutkan kamera secara langsung jika itu yang Anda maksud.</string>
+    <string name="ai_refused_trash_off_title">Sampah dinonaktifkan</string>
+    <string name="ai_refused_trash_off_text">Ordo hanya menghapus ke Sampah. Aktifkan terlebih dahulu di setelan.</string>
+    <string name="ai_no_files_title">Tidak ada berkas yang cocok</string>
+    <string name="ai_no_files_text">Tidak ada yang cocok dengan perintah Anda di %s.</string>
+    <string name="ai_undo">Urungkan</string>
+    <string name="ai_setup_title">Siapkan Ordo AI</string>
+    <string name="ai_setup_subtitle">Berikan perintah dengan kata-kata Anda sendiri. Ordo akan mengubahnya menjadi rencana untuk Anda konfirmasi.</string>
+    <string name="ai_setup_privacy">Berjalan sepenuhnya di ponsel Anda. Berkas dan perintah Anda tidak pernah meninggalkan perangkat.</string>
+    <string name="ai_check_ram">Memori: %1$s (perlu %2$s)</string>
+    <string name="ai_check_space">Ruang kosong: %1$s (perlu %2$s)</string>
+    <string name="ai_check_device_ok">Prosesor 64-bit</string>
+    <string name="ai_check_device_bad">Memerlukan prosesor 64-bit</string>
+    <string name="ai_check_device_old">Memerlukan prosesor yang lebih baru</string>
+    <string name="ai_setup_download">Unduh AI melalui Wi-Fi (%s)</string>
+    <string name="ai_setup_not_enough">Ponsel ini tidak dapat menjalankan Ordo AI</string>
+    <string name="ai_setup_retry">Coba unduh lagi</string>
+    <string name="ai_download_progress">%1$s dari %2$s · %3$d %% · berlanjut di latar belakang</string>
+    <string name="ai_download_paused">Dijeda – menunggu koneksi</string>
+    <string name="ai_download_failed">Unduhan terhenti. Periksa koneksi dan coba lagi.</string>
+    <string name="ai_verifying">Memeriksa unduhan…</string>
+    <string name="ai_verify_failed">Unduhan rusak dan telah dihapus. Silakan coba lagi.</string>
+    <string name="ai_ready">Siap. Berikan perintah pertama Anda.</string>
+    <string name="ai_starting">Mengaktifkan AI…</string>
+    <string name="ai_start_failed_title">AI tidak dapat dimulai</string>
+    <string name="ai_start_failed_text">Tutup aplikasi lain untuk mengosongkan memori, lalu coba lagi.</string>
+    <string name="ai_retry">Coba lagi</string>
+    <string name="ai_phase_download">Langkah 2 dari 3 · Unduh</string>
+    <string name="ai_phase_verify">Langkah 3 dari 3 · Pemeriksaan keamanan</string>
+    <string name="ai_phase_ready">Siap</string>
+    <string name="ai_download_progress_rate">%1$s dari %2$s · %3$s/s · tersisa %4$s</string>
+    <string name="ai_download_starting">Menghubungkan…</string>
+    <string name="ai_running">Ordo sedang menjalankan rencana…</string>
+    <string name="ai_ask_which">Beberapa folder memiliki nama ini. Yang mana?</string>
+    <string name="ai_check_passed">terpenuhi</string>
+    <string name="ai_check_failed">tidak terpenuhi</string>
+    <string name="ai_download_no_space">Ruang kosong tidak cukup. Kosongkan sebagian ruang dan coba lagi.</string>
+    <string name="ai_download_waiting_wifi">Menunggu Wi-Fi</string>
+    <string name="ai_mobile_data">Unduh melalui data seluler saja</string>
+    <string name="ai_remove_title">Hapus model AI</string>
+    <string name="ai_remove_text">Ini akan mengosongkan %s. Anda dapat mengunduhnya kembali kapan saja.</string>
+    <string name="ai_remove_confirm">Hapus</string>
+    <string name="ai_removed">Model AI dihapus</string>
+    <string name="ai_show_files">Berkas</string>
+    <string name="ai_show_extension">Berkas %s</string>
+    <string name="ai_show_larger">lebih dari %1$d %2$s</string>
+    <string name="ai_show_today">dari hari ini</string>
+    <string name="ai_show_named">bernama “%s”</string>
+    <string name="ai_show_word">dengan “%s”</string>
+    <string name="ai_show_in">di %s</string>
+    <string name="ai_show_largest_first">terbesar dulu</string>
+    <string name="ai_show_newest_first">terbaru dulu</string>
+    <string name="ai_show_text_note">Berkas PDF dan Office untuk sementara hanya dicari berdasarkan nama.</string>
+    <string name="ai_show_capped">Banyak sekali berkas: Ordo berhenti lebih awal dan hanya menampilkan sebagian hasil.</string>
+    <string name="ai_hint_title">Ordo belum bisa mengetahui itu</string>
+    <string name="ai_hint_opened">Saya tidak bisa melihat kapan Anda terakhir membuka berkas. Saya dapat menampilkan berkas yang belum berubah selama sebulan.</string>
+    <string name="ai_hint_opened_action">Tampilkan berkas yang belum berubah</string>
+    <string name="ai_hint_work">Saya tidak tahu berkas mana yang untuk pekerjaan. Beri tahu saya satu kata dari nama atau teksnya, seperti nama perusahaan.</string>
+    <string name="ai_hint_conversation">Saya belum mengingat perintah sebelumnya. Sebutkan dengan tepat berkas mana yang Anda maksud.</string>
+    <string name="ai_hint_searched">Saya tidak menyimpan riwayat pencarian. Beri tahu saya satu kata dari nama berkas.</string>
+    <string name="ai_hint_habit">Saya belum mempelajari kebiasaan. Beri tahu saya cara mengurutkannya, misalnya berdasarkan jenis atau bulan.</string>
+    <string name="ai_hint_dismiss">Ketuk untuk menulis perintah baru</string>
+    <string name="ai_filter_word">Berisi “%s”</string>
+    <string name="ai_filter_today">Diubah hari ini</string>
+    <string name="ai_net_ask_title">Pertanyaan singkat</string>
+    <string name="ai_net_ask_refine">Ubah perintah Anda di atas dan kirim lagi.</string>
+    <string name="ai_net_ask_model">Berkas mana yang Anda maksud? Beri tahu saya misalnya folder atau rentang waktunya.</string>
+    <string name="ai_net_ask_no_source">Folder mana yang harus saya gunakan? Sebutkan namanya, misalnya “dari Download”.</string>
+    <string name="ai_net_ask_no_dest">Ke mana tujuan berkas? Beri tahu saya foldernya, misalnya “ke Dokumen”.</string>
+    <string name="ai_net_ask_ambiguous_folder">Beberapa folder cocok: %1$s. Mana yang Anda maksud?</string>
+    <string name="ai_net_ask_unknown_folder">Saya tidak menemukan folder bernama “%1$s”. Apa nama persisnya?</string>
+    <string name="ai_net_ask_uncovered">Apa maksud Anda dengan “%1$s”? Jika ada di nama berkas, katakan “dengan %1$s di nama”.</string>
+    <string name="ai_net_ask_no_reading">Saya tidak menemukan berkas untuk “%1$s”. Apakah ada di nama berkas? Jika tidak, sebutkan folder atau rentang waktunya.</string>
+    <string name="ai_net_ask_exception">Ada berkas yang ingin dibiarkan? Saya hanya memahaminya dengan “kecuali”, misalnya “Hapus semua PDF di Download kecuali Faktur”.</string>
+    <string name="ai_net_ask_vague_time">Apa arti “%1$s” bagi Anda? Sebutkan lebih spesifik, misalnya “lebih lama dari setahun”.</string>
+    <string name="ai_net_ask_vague_size">Seberapa besar “%1$s” menurut Anda? Misalnya “lebih besar dari 100 MB”.</string>
+    <string name="ai_net_refuse_memory">Saya tidak mengingat perintah atau pencarian sebelumnya. Mohon sebutkan dengan tepat berkas mana yang Anda maksud.</string>
+    <string name="ai_net_refuse_archive">Saya belum bisa mengompres atau mengekstrak berkas ZIP.</string>
+    <string name="ai_net_refuse_convert">Saya tidak bisa mengonversi atau menggabungkan berkas.</string>
+    <string name="ai_net_refuse_rename">Saya belum bisa mengganti nama lewat perintah. Tekan lama berkas tersebut lalu pilih “Ganti nama”.</string>
+    <string name="ai_net_refuse_share">Saya tidak bisa membagikan atau mengirim lewat perintah. Tekan lama berkas tersebut lalu pilih “Bagikan”.</string>
+    <string name="ai_net_refuse_open">Saya tidak bisa membuka, memutar, atau mencetak lewat perintah. Saya bisa menampilkan berkasnya, lalu Anda cukup mengetuknya.</string>
+    <string name="ai_net_refuse_restore">Saya tidak bisa memulihkan berkas lewat perintah. Semua yang Anda hapus ada di Sampah, dan Anda bisa memulihkannya di sana.</string>
+    <string name="ai_net_refuse_edit">Saya tidak bisa mengedit berkas.</string>
+    <string name="ai_show_between">%1$s hingga %2$s</string>
+    <string name="ai_show_since">sejak %1$s</string>
+    <string name="ai_show_until">hingga %1$s</string>
+    <string name="ai_show_min_size">mulai %1$s</string>
+    <string name="ai_show_max_size">hingga %1$s</string>
+    <string name="ai_show_terms">dengan “%1$s”</string>
+    <string name="ai_show_without">tanpa %1$s</string>
+    <string name="ai_show_oldest_first">terlama dulu</string>
+    <string name="ai_show_smallest_first">terkecil dulu</string>
+    <string name="ai_download_not_published">Add-on untuk perintah AI belum tersedia. Fitur ini akan hadir di pembaruan mendatang.</string>
+    <string name="ai_net_none">Ordo bisa menemukan dan menampilkan berkas, memindahkan, menyalin, merapikan, dan memasukkannya ke Sampah.</string>
+    <string name="ai_net_quoted">“%1$s”</string>
+    <string name="ai_net_dropped">Saya tidak menemukan apa pun dengan %1$s secara bersamaan, jadi saya hanya mencari %2$s.</string>
+    <string name="ai_net_dropped_all">Saya tidak menemukan apa pun untuk %1$s, jadi saya menampilkan semua hasil lain yang cocok.</string>
+    <string name="ai_net_count_warning">Anda menyebut %1$d, tetapi saya menemukan %2$d. Harap periksa daftarnya dengan saksama.</string>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="ai_net_and">" dan "</string>
+    <string name="analysis_usage_title">Penyimpanan</string>
+    <string name="analysis_usage_subtitle">%1$s dari %2$s</string>
+    <string name="analysis_usage_center_label">terpakai</string>
+    <string name="analysis_kind_image">Gambar</string>
+    <string name="analysis_kind_audio">Audio</string>
+    <string name="analysis_kind_document">Dokumen</string>
+    <string name="analysis_kind_video">Video</string>
+    <string name="analysis_kind_apps">Berkas APK</string>
+    <string name="analysis_kind_other">Berkas lainnya</string>
+    <string name="analysis_kind_system">Sistem &amp; data aplikasi</string>
+    <string name="analysis_kind_free">Kosong</string>
+    <string name="analysis_cleanup_title">Potensi pembersihan</string>
+    <string name="analysis_cleanup_headline">%s aman dibersihkan</string>
+    <string name="analysis_cleanup_none">Tidak ada yang perlu dibersihkan – sudah rapi.</string>
+    <string name="analysis_cleanup_duplicates">Duplikat</string>
+    <string name="analysis_cleanup_large">Berkas besar</string>
+    <string name="analysis_cleanup_old">Tidak digunakan selama 6 bulan</string>
+    <string name="analysis_cleanup_apks">Berkas APK</string>
+    <string name="analysis_cleanup_trash">Sampah</string>
+    <string name="analysis_cleanup_thumbnails">Cache gambar mini</string>
+    <string name="analysis_cleanup_thumbnails_hint">Galeri Anda akan membuatnya kembali saat diperlukan</string>
+    <string name="analysis_cleanup_system_trash">Sampah Android</string>
+    <string name="analysis_cleanup_system_trash_hint">Dihapus di aplikasi lain; Android mengosongkannya setelah 30 hari</string>
+    <string name="analysis_cleanup_empty_folders">Folder kosong</string>
+    <string name="analysis_view">Lihat</string>
+    <string name="analysis_suggestions_title">Saran</string>
+    <string name="analysis_suggestion_old_downloads">Unduhan lebih lama dari 6 bulan</string>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks">Berkas APK di “Download”</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="analysis_preview">Pratinjau</string>
+    <string name="analysis_treemap_title">Penggunaan penyimpanan Anda</string>
+    <string name="analysis_treemap_subtitle">Folder terbesar – ketuk untuk membukanya</string>
+    <string name="analysis_growth_title">Baru per bulan</string>
+    <string name="analysis_growth_subtitle">Rata-rata %1$s per bulan · %2$s bulan ini</string>
+    <string name="analysis_kind_mine">Berkas Anda</string>
+    <string name="analysis_cleanup_safe_none">Tidak ada salinan, penginstal, gambar mini, atau isi Sampah untuk dibersihkan</string>
+    <string name="analysis_cleanup_review">Perlu ditinjau</string>
+    <string name="analysis_folder_apps">Berkas aplikasi (%s)</string>
+    <string name="analysis_folder_hidden">%s (tersembunyi)</string>
+    <string name="analysis_usage_mine_hint">Foto, video, musik, unduhan: semua yang Anda simpan sendiri</string>
+    <string name="analysis_usage_system_hint">Android sendiri, aplikasi Anda, dan datanya</string>
+    <string name="analysis_usage_free_hint">Ruang untuk foto, aplikasi, dan pembaruan baru</string>
+    <string name="analysis_open_folder">Buka di daftar berkas</string>
+    <string name="analysis_share_of_files">%s dari berkas Anda</string>
+    <string name="analysis_share_of_folder">%1$s dari %2$s</string>
+    <string name="analysis_files_subtitle">Ketuk cincin untuk detail, baris untuk berkasnya</string>
+    <string name="analysis_scan_walking">Membaca penyimpanan Anda</string>
+    <string name="analysis_scan_comparing">Mencari duplikat</string>
+    <string name="analysis_chart_show_each">Tampilkan terpisah</string>
+    <string name="analysis_chart_all_types">Semua jenis</string>
+    <string name="analysis_tile_loose">Berkas tersendiri</string>
+    <string name="analysis_tile_direct">Berkas di %s</string>
+    <string name="analysis_map_hint">Ketuk ubin untuk detail</string>
+    <string name="cast_title">Putar di TV</string>
+    <string name="cast_searching">Mencari TV dan speaker di Wi-Fi ini…</string>
+    <string name="cast_none_found">Belum ada TV ditemukan. Ponsel dan TV Anda harus berada di Wi-Fi yang sama.</string>
+    <string name="cast_this_phone">Ponsel ini</string>
+    <string name="cast_this_phone_summary">Diputar di sini</string>
+    <string name="cast_connecting">Menghubungkan…</string>
+    <string name="cast_playing_here">Sedang diputar</string>
+    <string name="cast_stop">Hentikan transmisi</string>
+    <string name="cast_chip">Diputar di %1$s</string>
+    <string name="cast_chip_connecting">Menghubungkan ke %1$s…</string>
+    <string name="cast_privacy">Ordo mengirim lagu yang sedang diputar ke TV ini, sampulnya jika ada, dan judulnya (nama berkas jika tidak ada), ditambah artis, album, dan nomor trek jika tersedia di berkas. Hanya ke TV ini, dan hanya selama lagu diputar.</string>
+    <string name="cast_effects_note">Efek suara hanya berfungsi di ponsel ini.</string>
+    <string name="cast_error_connect">Tidak dapat menjangkau %1$s.</string>
+    <string name="cast_error_identity">%1$s tidak dapat membuktikan bahwa perangkat ini adalah perangkat Cast asli, sehingga Ordo tidak terhubung.</string>
+    <string name="cast_changed_title">Apakah ini benar-benar %1$s?</string>
+    <string name="cast_changed_message">%1$s terdeteksi sebagai perangkat yang berbeda dari sebelumnya. Hubungkan hanya jika Anda telah mengganti atau meresetnya.</string>
+    <string name="cast_changed_connect">Tetap hubungkan</string>
+    <string name="cast_unfamiliar">Perangkat berbeda dari sebelumnya</string>
+    <string name="cast_error_lost">Koneksi ke %1$s terputus. Musik Anda dijeda di sini.</string>
+    <string name="headphones_title">Headphone</string>
+    <string name="headphones_entry_summary">Nonaktif · menyediakan surround virtual, suara penuh saat pelan, koreksi headphone</string>
+    <string name="headphones_open">Buka setelan headphone</string>
+    <string name="headphones_virtual_surround">Surround virtual</string>
+    <string name="headphones_virtual_surround_summary">Audio 5.1 dan 7.1 terdengar seperti speaker di sekitar Anda, bukan di dalam kepala. Hanya dengan headphone, dan hanya saat Android belum mengaktifkan audio spasial. Musik: mulai dari trek berikutnya.</string>
+    <string name="headphones_virtual_surround_format">Surround virtual: suara %1$s diputar seperti speaker di sekitar Anda</string>
+    <string name="headphones_calibration_title">Seberapa keras suara headphone Anda?</string>
+    <string name="headphones_calibration_summary">Menyesuaikan “Suara penuh saat pelan” dengan headphone Anda. Pilih “Lebih keras” jika suara sudah kencang pada volume rendah.</string>
+    <string name="headphones_calibration_quieter">Lebih pelan</string>
+    <string name="headphones_calibration_normal">Normal</string>
+    <string name="headphones_calibration_louder">Lebih keras</string>
+    <string name="headphones_correction_title">Koreksi headphone</string>
+    <string name="headphones_correction_summary">Menyeimbangkan suara model Anda berdasarkan pengukuran AutoEq. Hanya berfungsi saat headphone terhubung.</string>
+    <string name="headphones_correction_search">Cari model, mis. HD 650</string>
+    <string name="headphones_correction_off">Nonaktifkan koreksi</string>
+    <string name="headphones_correction_state">Koreksi: %1$s</string>
+    <string name="headphones_correction_source">Diukur oleh %1$s</string>
+    <string name="headphones_correction_selected">%1$s, dipilih</string>
+    <string name="headphones_correction_none">Model tidak ditemukan</string>
+    <string name="headphones_correction_more">Menampilkan %1$d dari %2$d. Ketik lebih lanjut untuk mempersempit hasil.</string>
+    <string name="headphones_correction_count">%1$d model</string>
+    <string name="home_storage_open">Buka</string>
+    <string name="home_storage_analyze">Analisis</string>
+    <string name="image_editor_title">Edit gambar</string>
+    <string name="image_editor_crop">Potong &amp; putar</string>
+    <string name="image_editor_crop_tool">Potong</string>
+    <string name="image_editor_light">Cahaya</string>
+    <string name="image_editor_color">Warna</string>
+    <string name="image_editor_heal">Perbaiki</string>
+    <string name="image_editor_heal_description">Sapukan pada noda untuk menghapusnya</string>
+    <string name="image_editor_heal_limit_reached">Hingga 64 noda dapat diperbaiki.</string>
+    <string name="image_editor_curves">Kurva</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Tampilan</string>
+    <string name="image_editor_strength">Kekuatan</string>
+    <string name="image_editor_import_lut">Impor</string>
+    <string name="image_editor_lut_import_error">Tampilan .cube ini tidak dapat diimpor.</string>
+    <string name="image_editor_brush_point_budget_reached">Tidak dapat menambahkan sapuan kuas lagi di sini.</string>
+    <string name="image_editor_look_warm">Hangat</string>
+    <string name="image_editor_look_cool">Sejuk</string>
+    <string name="image_editor_look_faded">Pudar</string>
+    <string name="image_editor_look_contrast">Kontras+</string>
+    <string name="image_editor_look_mono">Hitam &amp; putih</string>
+    <string name="image_editor_look_film">Film</string>
+    <string name="image_editor_look_none">Tidak ada</string>
+    <string name="image_editor_save_look">Simpan tampilan</string>
+    <string name="image_editor_look_name">Nama</string>
+    <string name="image_editor_look_saved">Tampilan disimpan</string>
+    <string name="image_editor_look_save_error">Tampilan tidak dapat disimpan.</string>
+    <string name="image_editor_look_options">Ganti nama atau hapus</string>
+    <string name="image_editor_look_delete_confirm">Hapus tampilan “%1$s”?</string>
+    <string name="image_editor_exposure">Pencahayaan</string>
+    <string name="image_editor_contrast">Kontras</string>
+    <string name="image_editor_levels">Level</string>
+    <string name="image_editor_temperature">Suhu</string>
+    <string name="image_editor_tint">Corak</string>
+    <string name="image_editor_saturation">Saturasi</string>
+    <string name="image_editor_vibrance">Vibransi</string>
+    <string name="image_editor_hue">Rona</string>
+    <string name="image_editor_lightness">Kecerahan</string>
+    <string name="image_editor_straighten">Luruskan</string>
+    <string name="image_editor_rotate">Putar 90°</string>
+    <string name="image_editor_flip">Balik</string>
+    <string name="image_editor_free">Bebas</string>
+    <string name="image_editor_original">Asli</string>
+    <string name="image_editor_compare">Bandingkan sebelum dan sesudah</string>
+    <string name="image_editor_edited">Diedit</string>
+    <string name="image_editor_undo">Urungkan</string>
+    <string name="image_editor_redo">Ulangi</string>
+    <string name="image_editor_reset_all">Reset semua</string>
+    <string name="image_editor_panel_bottom">Panel di bawah</string>
+    <string name="image_editor_tools">Alat</string>
+    <string name="image_editor_export_copy">Ekspor salinan</string>
+    <string name="image_editor_leave_title">Simpan perubahan?</string>
+    <string name="image_editor_cancel">Batal</string>
+    <string name="image_editor_open">Buka</string>
+    <string name="image_editor_exporting">Mengekspor gambar</string>
+    <string name="image_export_format">Format</string>
+    <string name="image_export_auto">Otomatis (PNG untuk gambar PNG dan transparan, selainnya JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Ukuran</string>
+    <string name="image_export_original_size">Ukuran asli</string>
+    <string name="image_export_long_edge_4096">Sisi panjang 4096 px</string>
+    <string name="image_export_long_edge_2048">Sisi panjang 2048 px</string>
+    <string name="image_export_long_edge_1080">Sisi panjang 1080 px</string>
+    <string name="image_export_strip_metadata">Hapus detail lokasi dan kamera</string>
+    <string name="image_editor_exported">Salinan diekspor</string>
+    <string name="image_editor_error">Gambar tidak dapat diedit.</string>
+    <string name="image_editor_source_missing">Gambar tidak ada lagi. Perubahan Anda tetap terbuka tetapi tidak dapat disimpan.</string>
+    <string name="image_editor_decrease">Kurangi %1$s</string>
+    <string name="image_editor_increase">Tingkatkan %1$s</string>
+    <string name="image_editor_hsl_range">Rentang rona pada %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Beberapa editan tersimpan tidak dapat ditampilkan.</string>
+    <string name="image_recipe_copy">Salin setelan</string>
+    <string name="image_recipe_paste">Tempel setelan</string>
+    <string name="image_recipe_include_crop_rotation">Terapkan pemotongan dan rotasi</string>
+    <string name="image_recipe_export_copies">Ekspor juga sebagai salinan</string>
+    <string name="image_recipe_paste_dialog_title">Tempel setelan</string>
+    <string name="image_recipe_copied">Setelan disalin</string>
+    <string name="image_recipe_copy_error">Tidak dapat menyalin setelan</string>
+    <string name="image_recipe_batch_progress_title">Menerapkan setelan gambar</string>
+    <string name="image_recipe_batch_progress_format">%1$d dari %2$d gambar</string>
+    <string name="image_recipe_batch_result_title">Setelan gambar diterapkan</string>
+    <string name="image_recipe_batch_result_summary">%1$d selesai, %2$d dilewati, %3$d gagal</string>
+    <string name="image_recipe_read_error">Gambar tidak dapat dibaca</string>
+    <string name="image_recipe_decode_error">Gambar tidak dapat dibuka</string>
+    <string name="image_recipe_saved_unreadable">Editan tersimpan tidak dapat dibaca</string>
+    <string name="image_recipe_export_failed">Setelan diterapkan, salinan tidak diekspor: %1$s</string>
+    <string name="image_editor_highlights">Sorotan</string>
+    <string name="image_editor_shadows">Bayangan</string>
+    <string name="image_editor_whites">Putih</string>
+    <string name="image_editor_blacks">Hitam</string>
+    <string name="image_editor_effects">Efek</string>
+    <string name="image_editor_vignette">Vinyet</string>
+    <string name="image_editor_grain">Butiran</string>
+    <string name="image_editor_sharpen">Pertajam</string>
+    <string name="image_editor_vignette_midpoint">Titik tengah</string>
+    <string name="image_editor_vignette_feather">Tepi halus</string>
+    <string name="image_editor_grain_size">Ukuran butiran</string>
+    <string name="image_editor_sharpen_radius">Radius</string>
+    <string name="image_editor_sharpen_masking">Masking</string>
+    <string name="image_editor_detail">Detail</string>
+    <string name="image_editor_noise_luminance">Kurangi noise</string>
+    <string name="image_editor_noise_color">Kurangi noise warna</string>
+    <string name="image_editor_grading">Gradasi warna</string>
+    <string name="image_editor_midtones">Nada tengah</string>
+    <string name="image_editor_grading_balance">Keseimbangan</string>
+    <string name="image_editor_grading_blend">Perpaduan</string>
+    <string name="image_editor_clarity">Kejernihan</string>
+    <string name="image_editor_texture">Tekstur</string>
+    <string name="image_editor_dehaze">Hapus kabut</string>
+    <string name="image_editor_whole_picture">Seluruh gambar</string>
+    <string name="image_editor_layer_opacity">Opasitas</string>
+    <string name="image_editor_layer_hide">Sembunyikan</string>
+    <string name="image_editor_layer_show">Tampilkan</string>
+    <string name="image_editor_layer_hidden">Tersembunyi</string>
+    <string name="image_editor_layer_up">Pindah ke atas</string>
+    <string name="image_editor_layer_down">Pindah ke bawah</string>
+    <string name="image_editor_auto">Otomatis</string>
+    <string name="image_editor_histogram">Histogram</string>
+    <string name="image_editor_highlights_clipped">Sorotan terpotong: %1$s</string>
+    <string name="image_editor_shadows_clipped">Bayangan terpotong: %1$s</string>
+    <string name="image_viewer_share_which">Bagikan versi yang mana?</string>
+    <string name="image_viewer_share_preparing">Menyiapkan gambar yang diedit</string>
+    <string name="image_viewer_share_edited_error">Gambar yang diedit tidak dapat dibagikan.</string>
+    <string name="image_editor_ai">AI</string>
+    <string name="image_editor_ai_tap">Ketuk untuk memilih</string>
+    <string name="image_editor_ai_subject">Cari subjek</string>
+    <string name="image_editor_ai_erase">Hapus objek</string>
+    <string name="image_editor_ai_upscale">Perbesar ×4</string>
+    <string name="image_editor_ai_tap_hint">Ketuk bagian yang ingin Anda pertahankan. Setiap ketukan menambah pilihan.</string>
+    <string name="image_editor_ai_subject_hint">Menemukan subjek utama pada gambar.</string>
+    <string name="image_editor_ai_subject_small">Perangkat ini menggunakan model cepat. Tepi yang lebih halus memerlukan perangkat dengan RAM 6 GB.</string>
+    <string name="image_editor_ai_erase_hint">Usap bagian yang ingin dihilangkan.</string>
+    <string name="image_editor_ai_quality">Kualitas terbaik</string>
+    <string name="image_editor_ai_quality_needs_ram">Kualitas terbaik memerlukan perangkat dengan RAM 8 GB.</string>
+    <string name="image_editor_ai_upscale_hint">Menyimpan salinan empat kali lebih besar, hingga 32 megapiksel.</string>
+    <string name="image_editor_ai_save_cutout">Simpan potongan</string>
+    <string name="image_editor_ai_clear">Bersihkan</string>
+    <string name="image_editor_ai_erase_run">Hapus</string>
+    <string name="image_editor_ai_upscale_run">Perbesar</string>
+    <string name="image_editor_ai_saving_cutout">Menyimpan potongan</string>
+    <string name="image_editor_ai_erasing">Menghapus objek</string>
+    <string name="image_editor_ai_upscaling">Memperbesar</string>
+    <string name="image_editor_ai_unsupported">AI gambar memerlukan perangkat 64-bit.</string>
+    <string name="image_editor_ai_download">Unduh (%1$s)</string>
+    <string name="image_editor_ai_download_text">Model (%1$s) diunduh sekali lalu berjalan di perangkat ini. Gambar Anda tidak pernah keluar dari perangkat.</string>
+    <string name="image_editor_ai_download_progress">%1$s dari %2$s</string>
+    <string name="image_editor_ai_download_not_found">Model sedang tidak tersedia saat ini. Silakan coba lagi nanti.</string>
+    <string name="image_editor_ai_remove_models">Hapus model AI (%1$s)</string>
+    <string name="image_viewer_details">Detail</string>
+    <string name="image_viewer_details_lens">Lensa</string>
+    <string name="image_viewer_details_exposure">Eksposur</string>
+    <string name="image_viewer_details_show_on_map">Tampilkan di peta</string>
+    <string name="image_export_too_large">Gambar terlalu besar untuk diekspor dalam ukuran asli. Pilih ukuran yang lebih kecil.</string>
+    <string name="legal_title">Informasi hukum &amp; privasi</string>
+    <string name="legal_imprint_title">Informasi hukum</string>
+    <string name="legal_privacy_title">Kebijakan privasi</string>
+    <string-array name="legal_imprint_titles">
+        <item>Penyedia (§ 5 DDG, Jerman)</item>
+        <item>Kontak</item>
+        <item>Penanggung jawab konten</item>
+        <item>Sumber terbuka dan tanggung jawab</item>
+        <item>Penyelesaian sengketa</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nJerman</item>
+        <item>Email: belkis.aslani@gmail.com\nTelepon: +49 176 81462526</item>
+        <item>Belkis Aslani, alamat seperti di atas.</item>
+        <item>Ordo gratis dan bersumber terbuka. Aplikasi ini dilisensikan di bawah GNU General Public License, versi 3 atau lebih baru. Aplikasi ini disediakan tanpa jaminan, sejauh diizinkan oleh hukum.\n\nKode sumber: https://github.com/BEKO2210/ordo\n\nOrdo didasarkan pada “Material Files” oleh Hai Zhang.</item>
+        <item>Saya tidak ikut serta dalam proses penyelesaian sengketa di hadapan badan arbitrase konsumen dan tidak berkewajiban untuk melakukannya.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Singkatnya</item>
+        <item>Pengendali data</item>
+        <item>Izin</item>
+        <item>Data di perangkat Anda</item>
+        <item>Brankas</item>
+        <item>Cadangan</item>
+        <item>Server Anda sendiri</item>
+        <item>Perintah AI</item>
+        <item>Google Play</item>
+        <item>Situs web</item>
+        <item>Kontak melalui email</item>
+        <item>Hak Anda</item>
+        <item>Terakhir diperbarui</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo tidak memiliki iklan, pelacakan, maupun analitik, dan tidak mengirimkan berkas Anda kepada saya. Berkas Anda tetap berada di perangkat Anda, kecuali jika Anda memutarnya di TV, mengirimkannya ke server yang Anda siapkan, atau membiarkan server FTP bawaan tetap aktif. Ordo tidak membuka koneksi jaringan dengan sendirinya. Ordo hanya terhubung saat Anda memintanya: ke server yang Anda siapkan; melalui server FTP bawaan selama Anda mengaktifkannya, agar perangkat lain di jaringan Anda dapat mengambil berkas; saat Anda mencari komputer di Wi-Fi Anda, dengan menanyakan setiap alamat di jaringan rumah Anda apakah terdapat folder bersama di sana; saat Anda membuka Putar di TV, dengan mencari TV di Wi-Fi Anda, dan hanya setelah Anda memilihnya, dengan mengirimkan lagu atau video yang diputar, sampul atau subtitelnya, serta judulnya ke TV tersebut (untuk lagu, juga artis, album, dan nomor trek jika berkas memilikinya; jika berkas tidak memiliki judul, judulnya adalah nama berkas; tidak ada berkas lain). Transfer berkas tidak dienkripsi dan tetap berada di jaringan rumah Anda. Satu kali, jika Anda menyiapkan perintah AI, Ordo mengunduh model bahasa, dan satu kali, jika Anda mengetuk Muat di bawah Isolasi dialog plus di pemutar video, model suara kecil akan diunduh. Pengunduhan model suara tersebut juga mengirimkan detail koneksi yang ditambahkan Android, termasuk versi Android dan model ponsel, serta server melihat alamat IP Anda. Jika Anda mengetuk untuk menilai aplikasi, membagikannya, atau mengirim masukan, Ordo membuka toko aplikasi, lembar bagikan, atau halaman GitHub. Masukan sudah berisi versi aplikasi, produsen dan model ponsel, serta versi Android, tanpa nama berkas. Jika Anda mengetuk “Tampilkan alamat” pada foto atau video yang berisi lokasi, Ordo menanyakan layanan alamat perangkat Anda.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nJerman\nEmail: belkis.aslani@gmail.com</item>
+        <item>Ordo hanya meminta izin yang dibutuhkan pengelola berkas:\n\n• Akses ke semua berkas: menampilkan, menyalin, memindahkan, mengganti nama, dan menghapus berkas.\n• Melihat aplikasi terinstal: menampilkan ringkasan aplikasi dan membuka berkas dengan aplikasi yang sesuai.\n• Menginstal dan menghapus aplikasi: hanya saat Anda memulainya di Ordo.\n• Status internet dan Wi-Fi: untuk server yang Anda siapkan, server FTP bawaan, pencarian komputer di Wi-Fi Anda, Putar di TV, pengunduhan model AI satu kali, dan model suara opsional di pemutar video.\n• Notifikasi dan layanan latar belakang: tugas panjang tetap berjalan dan menampilkan progresnya. Layanan serupa menjaga musik tetap diputar, suara video tetap terdengar saat Anda meninggalkan video, dan server FTP tetap berjalan.\n• Setelan audio: agar musik dapat dikirim tanpa perubahan ke perangkat audio USB.\n• Sidik jari atau kunci layar: Android yang melakukan pemeriksaan. Ordo hanya mengetahui apakah pemeriksaan berhasil.\n• Pintasan: hanya saat Anda menambahkannya ke layar beranda.</item>
+        <item>Ordo hanya menyimpan data di perangkat Anda: setelan, penanda, dan detail masuk server yang Anda siapkan. Berkas yang dihapus disimpan di folder “.OrdoTrash” pada penyimpanan yang sama, biasanya selama 30 hari.\n\nOrdo tidak mengirimkan data ini kepada saya atau pihak lain. Ordo dikecualikan dari cadangan Android: setelan, detail masuk, dan brankas tidak pernah dikirim ke akun Google Anda atau ke ponsel baru saat transfer.\n\nSaat Anda mencopot Ordo, Android menghapus data aplikasi di perangkat.\n\nPada properti foto atau video yang berisi lokasi, Ordo awalnya hanya menampilkan koordinat. Ordo hanya mencari alamat saat Anda mengetuk “Tampilkan alamat”. Ordo kemudian menanyakan layanan alamat perangkat Anda, yang biasanya mengirimkan koordinat ke Google. Ordo sendiri tidak menyimpan atau mengirimkannya.</item>
+        <item>Ordo mengenkripsi berkas di brankas dengan AES-256 dan menyimpannya di penyimpanan aplikasi yang terlindungi. Kuncinya tetap berada di keystore perangkat Anda dan tidak pernah meninggalkannya.\n\nPenting: Jika Anda mencopot Ordo atau menghapus data aplikasinya, berkas di brankas akan hilang. Keluarkan atau buat cadangannya terlebih dahulu.</item>
+        <item>Cadangan adalah berkas ZIP di lokasi yang Anda pilih, misalnya di drive USB. Jika Anda mau, Ordo mengenkripsinya dengan kata sandi Anda (AES-256). Ordo tidak menyimpan kata sandi tersebut.\n\nJika Anda memilih penyimpanan cloud seperti Google Drive, aplikasi penyedia tersebut yang mentransfer berkasnya. Kebijakan privasi penyedia tersebut berlaku.</item>
+        <item>Saat Anda menyiapkan server (FTP, SFTP, SMB, atau WebDAV), Ordo terhubung langsung ke server tersebut. Operator server melihat alamat IP Anda dan berkas yang Anda transfer. FTP, server WebDAV yang Anda masukkan sebagai alamat web biasa, dan SMB dapat berjalan tanpa enkripsi. Tidak ada pihak lain yang terlibat.\n\nServer FTP bawaan hanya berjalan selama Anda mengaktifkannya. Selama aktif, perangkat lain di jaringan Anda dapat mengambil berkas, dan transfer tersebut tidak dienkripsi.\n\nJika Anda mencari komputer di Wi-Fi Anda, Ordo menanyakan setiap alamat di jaringan rumah Anda apakah terdapat folder bersama di sana. Pencarian tersebut tidak mengirim berkas. Tidak ada data dari proses ini yang dikirim kepada saya.\n\nSaat Anda membuka Putar di TV, Ordo mencari TV di Wi-Fi Anda dan belum terhubung ke mana pun. Setelah Anda memilihnya, TV tersebut menerima lagu atau video yang sedang diputar, sampul atau subtitelnya, serta judulnya. Untuk lagu, TV juga menerima artis, album, dan nomor trek jika berkas memilikinya. Jika berkas tidak memiliki judul, judulnya adalah nama berkas. Tidak ada berkas lain, hanya ke TV tersebut, dan hanya selama pemutaran berlangsung. Saat Anda mengubah volume, TV juga menerimanya. Transfer berkas tetap berada di jaringan rumah Anda dan tidak dienkripsi. Tidak ada data dari proses ini yang dikirim kepada saya.</item>
+        <item>Perintah AI nonaktif sampai Anda menyiapkannya. Ordo kemudian meminta layanan unduhan Android untuk mengunduh model bahasa Qwen3.5-4B (sekitar 2,6 GB) satu kali dari Hugging Face (Hugging Face, Inc., AS). Hugging Face melihat alamat IP Anda untuk mengirimkan berkas tersebut (Pasal 6(1)(f) GDPR): https://huggingface.co/privacy\n\nOrdo sendiri hanya mencantumkan berkas tetap tersebut, judul unduhan “Ordo KI”, apakah data seluler diizinkan, serta folder di perangkat Anda. Ordo tidak menambahkan nama berkas, perintah, atau akun Anda. Layanan unduhan Android menambahkan detail koneksinya sendiri; Ordo tidak mengaturnya. Setelah itu, AI hanya berjalan di perangkat Anda. Perintah dan nama berkas Anda tidak pernah meninggalkannya. Anda dapat menghapus model tersebut di panel AI kapan saja.\n\nAlat AI di editor gambar bekerja dengan cara yang sama dan juga nonaktif sampai Anda menggunakannya: setiap modelnya diunduh satu kali dari repositori model milik Ordo di Hugging Face, saat Anda pertama kali menggunakan bagian alat tersebut dan mengonfirmasinya. Gambar Anda tidak pernah diunggah; model hanya berjalan di perangkat Anda. Anda dapat menghapusnya di alat AI kapan saja.\n\nIsolasi dialog plus di pemutar video nonaktif sampai Anda mengetuk Muat dan mengonfirmasinya. Ordo kemudian mengunduh model suara kecil (sekitar 8 MB) satu kali dari GitHub (GitHub, Inc., AS). GitHub melihat alamat IP Anda untuk mengirimkan berkas tersebut (Pasal 6(1)(f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo meminta berkas tetap tersebut. Ordo tidak menambahkan nama berkas, perintah, atau akun Anda. Android menambahkan detail koneksi standarnya, termasuk versi Android dan model ponsel. GitHub dapat meneruskan permintaan tersebut, dan Ordo mengikutinya. Server mana yang menjawab tidak diukur. Setelah itu, model hanya berjalan di perangkat Anda.</item>
+        <item>Saat Anda mengunduh Ordo dari Google Play, Google memproses data sesuai aturannya sendiri: https://policies.google.com/privacy\n\nGoogle hanya memberikan data ringkasan kepada saya, seperti jumlah instalasi dan laporan kerusakan jika Anda mengizinkannya di Android. Saya tidak dapat mengidentifikasi siapa pun dari data tersebut.</item>
+        <item>Situs web Ordo dihosting di GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, AS). Saat Anda membukanya, GitHub memproses data teknis seperti alamat IP Anda untuk menyajikan dan melindungi situs. Dasar hukumnya adalah Pasal 6(1)(f) GDPR. GitHub juga memproses data di AS dan mengandalkan EU-US Data Privacy Framework serta klausul kontrak standar.\n\nSitus ini tidak menyetel cookie dan tidak memuat apa pun dari penyedia lain.\n\nSelengkapnya: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Saat Anda mengirim email kepada saya, saya memproses alamat dan pesan Anda untuk membalasnya (Pasal 6(1)(f) GDPR). Saya menghapusnya setelah permintaan Anda selesai. Penyedia email saya adalah Proton AG di Swiss.\n\nJika Ordo tertutup secara tidak terduga, Ordo akan bertanya satu kali pada saat berikutnya dibuka apakah akan mengirim laporan kerusakan. Hanya jika Anda mengetuk Kirim, aplikasi email Anda akan terbuka dengan laporan tersebut: versi aplikasi, model ponsel, versi Android, waktu, dan detail kesalahan teknis, tanpa berkas apa pun. Anda dapat membaca laporannya terlebih dahulu dan menonaktifkan pertanyaan ini di setelan.</item>
+        <item>Anda memiliki hak akses (Pasal 15 GDPR), perbaikan (Pasal 16), penghapusan (Pasal 17), pembatasan pemrosesan (Pasal 18), portabilitas data (Pasal 20), dan keberatan (Pasal 21). Kirim email kepada saya untuk menggunakan hak tersebut.\n\nAnda juga dapat mengajukan keluhan kepada otoritas pengawas (Pasal 77 GDPR). Otoritas yang berwenang bagi saya adalah Komisioner Negara Bagian untuk Perlindungan Data dan Kebebasan Informasi Baden-Württemberg: https://www.baden-wuerttemberg.datenschutz.de\n\nKarena Ordo tidak mengirimkan data kepada saya, saya tidak menyimpan data apa pun tentang Anda dari aplikasi ini.</item>
+        <item>6 Desember 2026. Saya memperbarui teks ini saat aplikasi berubah. Versi bahasa Jerman adalah versi yang mengikat.</item>
+    </string-array>
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_next">Berikutnya</string>
+    <string name="onboarding_start">Ayo mulai</string>
+    <string name="onboarding_allow">Izinkan akses</string>
+    <string name="onboarding_page">Halaman %1$d dari %2$d</string>
+    <string name="onboarding_welcome_title">Selamat datang di Ordo</string>
+    <string name="onboarding_welcome_text">Berkas Anda, tersusun rapi. Cepat, aman, dan gratis – tanpa iklan, tanpa pelacakan.</string>
+    <string name="onboarding_safety_title">Aman sejak awal</string>
+    <string name="onboarding_feature_trash">Berkas yang dihapus tersimpan di Sampah selama 30 hari – tidak ada yang hilang secara tidak sengaja.</string>
+    <string name="onboarding_feature_vault">Brankas mengunci berkas pribadi dengan AES-256 dan kunci layar Anda.</string>
+    <string name="onboarding_feature_privacy">Tanpa iklan, tanpa pelacakan, tanpa akun. Data Anda tetap berada di ponsel Anda.</string>
+    <string name="onboarding_ai_title">AI yang tidak pernah meninggalkan ponsel Anda</string>
+    <string name="onboarding_ai_example">Pindahkan semua MP3 dari Download ke Musik</string>
+    <string name="onboarding_ai_text">Sampaikan apa yang Anda inginkan dengan kata-kata sendiri. Ordo menampilkan rencananya dulu dan hanya bertindak setelah Anda mengonfirmasi. Atur kapan saja melalui tongkat ajaib di bilah pencarian.</string>
+    <string name="onboarding_access_title">Akses ke berkas Anda</string>
+    <string name="onboarding_access_text">Untuk menyortir, memindahkan, dan melindungi berkas Anda, Ordo memerlukan akses ke berkas tersebut. Android hanya akan menanyakannya sekali.</string>
+    <string name="onboarding_access_done">Akses diberikan. Semuanya sudah siap.</string>
+    <string name="onboarding_apps_title">Lebih dari sekadar berkas</string>
+    <string name="onboarding_feature_analysis">“Analisis penyimpanan” menampilkan folder yang memakan ruang dan menemukan berkas duplikat.</string>
+    <string name="onboarding_feature_music">Ordo Music memutar lagu Anda, lengkap dengan equalizer dan lirik.</string>
+    <string name="onboarding_feature_video">Ordo Video memutar film Anda. Tambahkan ikon layar beranda untuk keduanya di Setelan › Aplikasi bawaan.</string>
+    <string name="settings_group_general">Umum</string>
+    <string name="settings_group_files">Berkas</string>
+    <string name="settings_group_more">Lainnya</string>
+    <string name="settings_section_appearance">Tampilan</string>
+    <string name="settings_section_appearance_summary">Warna aksen, mode gelap, bilah pencarian, animasi, bahasa</string>
+    <string name="settings_section_ai">Asisten AI</string>
+    <string name="settings_section_ai_summary">Kecepatan dan model bahasa di perangkat</string>
+    <string name="settings_section_files">Berkas &amp; tampilan</string>
+    <string name="settings_section_files_summary">Halaman awal, nama berkas, arsip, APK</string>
+    <string name="settings_section_storage">Penyimpanan &amp; folder</string>
+    <string name="settings_section_storage_summary">Daftar penyimpanan, folder standar, penanda</string>
+    <string name="settings_section_trash_summary">Simpan berkas yang dihapus untuk sementara</string>
+    <string name="settings_link_ftp_server_summary">Bagikan berkas melalui Wi-Fi Anda</string>
+    <string name="settings_link_legal_summary">Kebijakan privasi dan lisensi</string>
+    <string name="settings_about_summary">Versi %1$s</string>
+    <string name="settings_wallpaper_colors_title">Warna wallpaper</string>
+    <string name="settings_wallpaper_colors_summary">Gunakan warna wallpaper Anda, bukan warna Ordo</string>
+    <string name="settings_accent_title">Warna aksen</string>
+    <string-array name="settings_accent_entries">
+        <item>Aurora</item>
+        <item>Biru</item>
+        <item>Mint</item>
+        <item>Ungu</item>
+        <item>Amber</item>
+        <item>Oranye</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Warna kustom</string>
+    <string name="settings_accent_custom_summary">Pilih warna apa saja sebagai aksen</string>
+    <string name="settings_accent_custom_note">Ordo menyesuaikan kecerahan agar teks tetap mudah dibaca.</string>
+    <string name="settings_accent_custom_hex">Kode hex</string>
+    <string name="settings_accent_custom_hex_helper">Enam karakter, misalnya #1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Masukkan enam karakter (0–9, A–F)</string>
+    <string name="settings_accent_custom_apply">Gunakan warna</string>
+    <string name="settings_accent_custom_swatch">%1$s, pasangan %2$d dari %3$d</string>
+    <string name="settings_accent_custom_source">Pasangan warna dari Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Merah</item>
+        <item>Oranye</item>
+        <item>Kuning</item>
+        <item>Hijau limau</item>
+        <item>Hijau</item>
+        <item>Toska</item>
+        <item>Sian</item>
+        <item>Biru</item>
+        <item>Nila</item>
+        <item>Ungu</item>
+        <item>Magenta</item>
+        <item>Merah muda</item>
+    </string-array>
+    <string name="settings_design_title">Desain</string>
+    <string-array name="settings_design_entries">
+        <item>Baru: penuh warna dan jelas</item>
+        <item>Klasik: tenang dan sederhana</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Bilah pencarian beranda</string>
+    <string name="settings_home_customize_summary">Urutkan, tampilkan, atau sembunyikan bagian</string>
+    <string name="settings_home_tiles_title">Ubin di layar beranda</string>
+    <string name="settings_home_tiles_summary">%1$d dari %2$d ditampilkan</string>
+    <string name="settings_home_tiles_keep_one">Minimal satu ubin tetap di layar beranda</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Atas</item>
+        <item>Bawah – mudah dijangkau ibu jari</item>
+    </string-array>
+    <string name="settings_motion_title">Animasi</string>
+    <string-array name="settings_motion_entries">
+        <item>Penuh – semua efek</item>
+        <item>Halus – hanya transisi</item>
+        <item>Nonaktif</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Kecepatan</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbo – tercepat, tetap siap lebih lama</item>
+        <item>Seimbang</item>
+        <item>Ringan – lebih lambat, ponsel tetap lebih dingin</item>
+    </string-array>
+    <string name="settings_ai_model_title">Model bahasa di perangkat</string>
+    <string name="settings_ai_model_ready">Siap · %1$s di perangkat ini</string>
+    <string name="settings_ai_model_missing">Belum disiapkan. Ketuk untuk menyiapkan</string>
+    <string name="settings_ai_model_downloading">Mengunduh … %1$d %%</string>
+    <string name="settings_ai_model_verifying">Memeriksa unduhan …</string>
+    <string name="settings_ai_model_failed">Penyiapan dihentikan. Ketuk untuk mencoba lagi</string>
+    <string name="settings_ai_privacy_summary">Ordo memahami perintah Anda langsung di perangkat ini. Perintah tidak pernah dikirim ke mana pun.</string>
+    <string name="settings_section_launcher_icons">Aplikasi bawaan</string>
+    <string name="settings_section_launcher_icons_summary">Ikon tersendiri untuk aplikasi bawaan dan warna ikon</string>
+    <string name="launcher_icons_info">Ordo tidak pernah mengaktifkan ikon dengan sendirinya.</string>
+    <string name="launcher_music_label">Ordo Musik</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Pemutar dan koleksi</string>
+    <string name="launcher_images_label">Ordo Gambar</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_notes_label">Catatan</string>
+    <string name="launcher_music_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke koleksi musik Anda</string>
+    <string name="launcher_video_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke semua video Anda</string>
+    <string name="launcher_images_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke gambar Anda dan editor</string>
+    <string name="launcher_coming_soon">Hadir segera setelah aplikasi siap</string>
+    <string name="launcher_soon_title">Segera hadir</string>
+    <string name="launcher_icon_enabled_message">“%1$s” aktif. Peluncur Anda mungkin perlu beberapa saat sebelum ikon muncul.</string>
+    <string name="launcher_icon_disabled_message">“%1$s” nonaktif. Ikon akan hilang segera setelah peluncur Anda diperbarui.</string>
+    <string name="launcher_icon_failed">Ikon tidak dapat diubah.</string>
+    <string name="launcher_colors_title">Warna ikon</string>
+    <string name="launcher_color_description">Warna ikon %1$s</string>
+    <string name="launcher_color_off_summary">Berlaku segera setelah Anda mengaktifkan ikon</string>
+    <string name="launcher_color_pending_summary">Berubah segera setelah Anda keluar dari Ordo</string>
+    <string name="launcher_color_changed_message">“%1$s” sekarang menggunakan warna ikon %2$s. Layar beranda Anda mungkin perlu beberapa saat, dan pada beberapa perangkat Anda perlu menempatkan ikon lagi.</string>
+    <string name="launcher_color_saved_message">Disimpan. “%1$s” akan menggunakan warna ikon %2$s saat Anda mengaktifkannya.</string>
+    <string name="launcher_color_blue">Biru</string>
+    <string name="launcher_color_teal">Toska</string>
+    <string name="launcher_color_green">Hijau</string>
+    <string name="launcher_color_amber">Amber</string>
+    <string name="launcher_color_red">Merah</string>
+    <string name="launcher_color_pink">Merah muda</string>
+    <string name="launcher_color_violet">Ungu</string>
+    <string name="launcher_color_graphite">Grafit</string>
+    <string name="launcher_music_start_title">Musik</string>
+    <string name="music_tab_songs">Lagu</string>
+    <string name="music_tab_albums">Album</string>
+    <string name="music_tab_artists">Artis</string>
+    <string name="music_tab_folders">Folder</string>
+    <string name="music_shuffle_all">Acak semua (%1$d)</string>
+    <string name="music_shuffle">Acak</string>
+    <string name="music_unknown_album">Album tidak dikenal</string>
+    <string name="music_search_hint">Cari musik</string>
+    <string name="music_empty">Belum ada musik ditemukan. Letakkan lagu di folder seperti Music atau Download agar muncul di sini.</string>
+    <string name="music_no_results">Tidak ada hasil untuk “%1$s”</string>
+    <string name="music_access_message">Izinkan akses penyimpanan agar Ordo dapat menemukan musik Anda.</string>
+    <string name="music_play_next">Putar berikutnya</string>
+    <string name="music_add_to_queue">Tambahkan ke antrean</string>
+    <string name="music_show_file">Tampilkan di folder</string>
+    <string name="music_more_options">Opsi lainnya untuk %1$s</string>
+    <string name="music_has_lyrics">Lirik tersedia</string>
+    <string name="music_added_next">Akan diputar berikutnya</string>
+    <string name="music_added_to_queue">Ditambahkan ke antrean</string>
+    <string name="music_nav_library">Koleksi</string>
+    <string name="music_nav_recent">Baru diputar</string>
+    <string name="music_nav_most">Paling sering diputar</string>
+    <string name="music_nav_files">Buka pengelola berkas</string>
+    <string name="music_history_empty">Belum ada yang diputar. Lagu yang Anda dengarkan akan muncul di sini.</string>
+    <string name="music_edit_tags">Edit info</string>
+    <string name="music_edit_tags_all">Edit semua</string>
+    <string name="music_tag_change_cover">Ganti sampul</string>
+    <string name="music_tag_remove_cover">Hapus</string>
+    <string name="music_tag_edit_copy">Edit salinan</string>
+    <string name="music_tag_save">Simpan</string>
+    <string name="music_tag_title">Judul</string>
+    <string name="music_tag_artist">Artis</string>
+    <string name="music_tag_album">Album</string>
+    <string name="music_tag_album_artist">Artis album</string>
+    <string name="music_tag_track">Trek</string>
+    <string name="music_tag_track_total">dari</string>
+    <string name="music_tag_disc">Disk</string>
+    <string name="music_tag_year">Tahun</string>
+    <string name="music_tag_genre">Genre</string>
+    <string name="music_tag_lyrics">Lirik</string>
+    <string name="music_tag_several">Beberapa nilai</string>
+    <string name="music_tag_error_year">Empat angka, mis. 2026</string>
+    <string name="music_tag_error_number">Angka dari 1 sampai 999</string>
+    <string name="music_tag_error_track">Lebih tinggi dari jumlah trek</string>
+    <string name="music_tag_readonly_format">Ordo belum dapat menulis info berkas %1$s, jadi Anda hanya dapat melihatnya di sini. Pengeditan tersedia untuk MP3, FLAC, Ogg Vorbis, dan M4A.</string>
+    <string name="music_tag_readonly_storage">Ordo tidak diizinkan mengubah berkas ini di lokasinya saat ini (misalnya di kartu SD tanpa akses, atau di folder yang dilindungi). Sebagai gantinya, Anda dapat mengedit salinannya di folder Music Anda.</string>
+    <string name="music_tag_readonly_android">Mengedit info musik memerlukan Android 8 atau yang lebih baru.</string>
+    <string name="music_tag_preview_title">Simpan perubahan ini?</string>
+    <string name="music_tag_preview_files">Di %1$d berkas</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">kosong</string>
+    <string name="music_tag_preview_cover_new">Sampul: gambar baru</string>
+    <string name="music_tag_preview_cover_removed">Sampul: dihapus</string>
+    <string name="music_tag_nothing_changed">Tidak ada yang berubah.</string>
+    <string name="music_tag_saving">Menyimpan…</string>
+    <string name="music_tag_saved">Info disimpan</string>
+    <string name="music_tag_undo">Urungkan</string>
+    <string name="music_tag_undone">Info sebelumnya dikembalikan</string>
+    <string name="music_tag_failed">Tidak disimpan, berkas tidak berubah: %1$s</string>
+    <string name="music_tag_restore_error">Cadangan tidak dapat dipulihkan</string>
+    <string name="music_tag_cover_too_large">Gambar ini lebih besar dari 10 MB. Silakan pilih yang lebih kecil.</string>
+    <string name="music_tag_read_failed">Ordo tidak dapat membaca info berkas ini.</string>
+    <string name="music_nav_favorites">Favorit</string>
+    <string name="music_nav_playlists">Daftar putar</string>
+    <string name="music_favorite_add">Tambahkan ke favorit</string>
+    <string name="music_favorite_remove">Hapus dari favorit</string>
+    <string name="music_favorite_added">Ditambahkan ke favorit</string>
+    <string name="music_favorite_removed">Dihapus dari favorit</string>
+    <string name="music_playlist_add">Tambahkan ke daftar putar…</string>
+    <string name="music_playlist_new">Daftar putar baru</string>
+    <string name="music_playlist_name">Nama</string>
+    <string name="music_playlist_added">Ditambahkan ke “%1$s”</string>
+    <string name="music_playlist_remove">Hapus dari daftar putar</string>
+    <string name="music_playlist_delete">Hapus daftar putar</string>
+    <string name="music_playlist_delete_confirm">Hapus “%1$s”? Lagu-lagunya tetap ada.</string>
+    <string name="music_playlist_failed">Daftar putar tidak dapat disimpan.</string>
+    <string name="music_playlists_empty">Belum ada daftar putar. Untuk membuatnya, gunakan ⋮ pada lagu atau tekan lama lagu untuk memilih beberapa.</string>
+    <string name="music_favorites_empty">Belum ada favorit. Ketuk ikon hati di pemutar atau gunakan ⋮ pada lagu.</string>
+    <string name="music_selection_close">Akhiri pilihan</string>
+    <string name="music_now_playing">Sedang diputar: %1$s, %2$s. Membuka pemutar</string>
+    <string name="music_mini_player_close">Hentikan pemutaran</string>
+    <string name="settings_music_title">Ordo Musik</string>
+    <string name="settings_music_library_category">Pustaka</string>
+    <string name="settings_music_extra_folders_title">Folder musik tambahan</string>
+    <string name="settings_music_extra_folders_none">Tidak ada folder tambahan</string>
+    <string name="settings_music_extra_folders_add">Tambahkan folder</string>
+    <string name="settings_music_extra_folders_remove">Hapus</string>
+    <string name="settings_music_extra_folders_remove_named">Hapus %1$s</string>
+    <string name="settings_music_extra_folders_local_only">Pilih folder di perangkat ini atau di perangkat penyimpanan yang terhubung</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Sama seperti Ordo</string>
+    <string name="settings_app_accent_title">Warna</string>
+    <string name="settings_music_cover_colors_title">Warna dari sampul</string>
+    <string name="settings_music_cover_colors_on">Pemutar dan pemutar mini mengikuti warna sampul yang sedang diputar</string>
+    <string name="settings_music_cover_colors_off">Pemutar menggunakan warna aksen yang dipilih di bawah</string>
+    <string name="settings_music_preview_cover">Pemutar mini dengan warna sampul yang sedang diputar</string>
+    <string name="settings_music_preview_accent">Pemutar mini dengan warna aksen yang dipilih</string>
+    <string name="settings_music_icon_colors_title">Warna ikon Ordo Musik</string>
+    <string name="settings_music_icon_colors_summary">Warna ikonnya sendiri di layar beranda</string>
+    <string name="settings_music_effects_title">Efek visual</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Maksimal (sedikit lebih boros baterai)</item>
+        <item>Seimbang</item>
+        <item>Hemat (menghemat baterai)</item>
+    </string-array>
+    <string name="settings_rate_title">Beri rating Ordo</string>
+    <string name="settings_rate_summary">Di Google Play – membantu orang lain menemukan Ordo</string>
+    <string name="settings_share_title">Bagikan Ordo</string>
+    <string name="settings_share_summary">Kirim tautan ke teman</string>
+    <string name="settings_share_text">Saya menggunakan Ordo, pengelola berkas gratis tanpa iklan atau pelacakan: %1$s</string>
+    <string name="settings_feedback_title">Kirim masukan atau laporkan bug</string>
+    <string name="settings_feedback_summary">Publik di GitHub, hanya dengan versi aplikasi dan jenis perangkat</string>
+    <string name="settings_feedback_body">Apa yang terjadi, atau apa yang Anda inginkan?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Suka dengan Ordo? Rating Anda membantu orang lain menemukannya.</string>
+    <string name="rate_hint_action">Beri rating</string>
+    <string name="settings_search_hint">Cari setelan</string>
+    <string name="settings_search_empty">Setelan tidak ditemukan</string>
+    <string name="launcher_navigation_title">Di menu samping</string>
+    <string name="launcher_navigation_summary">Aplikasi bawaan yang ditampilkan di menu samping</string>
+    <string name="launcher_navigation_none">Tidak ada</string>
+    <string name="navigation_images_subtitle">Galeri dan editor</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+    </string-array>
+    <string name="settings_offer_crash_reports_title">Tawarkan laporan crash</string>
+    <string name="settings_offer_crash_reports_summary">Setelah Ordo tertutup secara tidak terduga, tanyakan sekali apakah Anda ingin mengirim laporan lewat email. Tidak ada yang dikirim tanpa ketukan Anda.</string>
+    <string name="crash_report_title">Ordo tertutup secara tidak terduga</string>
+    <string name="crash_report_message">Kirim laporan? Laporan ini berisi versi aplikasi, model ponsel, versi Android, dan detail kesalahan, tanpa berkas apa pun. Anda dapat membacanya terlebih dahulu; laporan dikirim lewat email.</string>
+    <string name="crash_report_show">Tampilkan laporan</string>
+    <string name="crash_report_send">Kirim</string>
+    <string name="crash_report_not_now">Tidak sekarang</string>
+    <string name="crash_report_never">Jangan tanya lagi</string>
+    <string name="crash_report_subject">Laporan crash Ordo</string>
+    <string name="settings_open_in_other_apps_title">Buka dengan aplikasi lain</string>
+    <string name="settings_open_in_other_apps_hint">Mengetuk jenis yang dicentang akan membuka aplikasi yang Anda pilih di Android. Jenis lainnya dibuka langsung oleh Ordo. “Buka dengan” di menu berkas selalu menawarkan keduanya.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Gambar</item>
+        <item>Musik</item>
+        <item>Video</item>
+        <item>PDF</item>
+        <item>Berkas teks</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo membuka semuanya sendiri</string>
+    <string name="settings_open_in_other_apps_some">Aplikasi lain membuka: %1$s</string>
+    <string name="too_many_files">Terlalu banyak berkas sekaligus. Pilih lebih sedikit.</string>
+    <string name="file_open_unavailable">Berkas ini tidak lagi tersedia</string>
+    <string name="file_list_pick_private">Berkas pribadi Ordo tidak dapat dibagikan ke aplikasi lain</string>
+    <string name="file_list_folder_gone">Folder ini sudah tidak ada</string>
+    <string name="file_job_cannot_replace_type_message">Berkas tidak dapat menggantikan folder, dan folder tidak dapat menggantikan berkas.</string>
+    <string name="file_job_read_error_message_format">“%1$s” tidak dapat dibaca.\n%2$s</string>
+    <string name="file_job_write_changed_title">Berkas berubah</string>
+    <string name="file_job_write_changed_message_format">Aplikasi lain mengubah atau menghapus “%1$s” setelah dibuka. Ganti dengan versi yang sudah diedit?</string>
+    <string name="file_share_from_background_title_format">“%1$s” siap dibagikan</string>
+    <string name="file_share_from_background_text">Ketuk untuk membagikan</string>
+    <string name="file_list_action_size_small">Kecil</string>
+    <string name="file_list_action_size_medium">Sedang</string>
+    <string name="file_list_action_size_large">Besar</string>
+    <string name="colour_world_title">Dunia warna</string>
+    <string name="colour_world_ordo">Warna Ordo</string>
+    <string name="colour_world_number">No. %1$s</string>
+    <string name="colour_world_text">Satu dari 1.000.000. Teks putih tetap terbaca di semuanya.</string>
+    <string name="colour_world_shuffle">Acak</string>
+    <string name="colour_world_back">Kembali ke sebelumnya</string>
+    <string name="colour_world_apply">Gunakan ini</string>
+    <string name="colour_world_enter">Masukkan nomor</string>
+    <string name="colour_world_enter_hint">1 hingga 1.000.000, sama seperti di Combo Studio</string>
+    <string name="colour_world_number_description">Dunia warna %1$s, ketuk untuk memasukkan nomor</string>
+    <string name="file_list_view_title">Tampilan</string>
+    <string name="file_list_sort_title">Urutkan menurut</string>
+    <string name="file_list_empty_title">Ruang untuk hal baru</string>
+    <string name="file_list_empty_text">Buat sesuatu di sini, atau pindahkan berkas ke folder ini.</string>
+    <string name="file_list_empty_create">Buat berkas atau folder</string>
+    <string name="file_properties_permission_set_mode_uppercase_x">Jangan tambahkan “Eksekusi” untuk berkas di dalamnya</string>
+    <string name="file_properties_permission_recursive">Terapkan ke berkas di dalamnya</string>
+    <string name="file_properties_media_address_show">Tampilkan alamat</string>
+    <string name="file_properties_media_address_hint">Menggunakan layanan alamat perangkat Anda, biasanya milik Google. Koordinat hanya dikirim saat Anda mengetuk.</string>
+    <string name="file_properties_media_address_loading">Mencari alamat…</string>
+    <string name="file_properties_media_address_failed">Alamat tidak ditemukan saat ini. Periksa koneksi Anda lalu coba lagi.</string>
+    <string name="file_properties_media_address_unavailable">Perangkat ini tidak memiliki layanan alamat.</string>
+    <string name="storage_add_document_tree_permission_failed">Akses ke folder ini tidak dapat disimpan.</string>
+    <string name="extract_open_with_title">Ekstrak</string>
+    <string name="extract_open_with_error">Arsip ini tidak dapat dibaca</string>
+    <string name="extract_open_with_copying">Menyalin arsip</string>
+    <string name="extract_open_with_no_space">Ruang kosong tidak cukup untuk mengekstrak arsip ini</string>
+    <string name="text_editor_external_refused">Ordo hanya membuka berkas di penyimpanan bersama atau konten yang dibagikan oleh aplikasi lain.</string>
+    <string name="text_editor_lossy_save_message">Beberapa karakter dalam berkas ini tidak dapat disimpan dalam pengkodean yang dipilih. Menyimpannya akan mengganti karakter tersebut dan dapat merusak berkas.</string>
+    <string name="text_editor_encode_failed">Pengkodean ini tidak dapat menyimpan teks tersebut. Pilih pengkodean lain lalu simpan lagi.</string>
+    <string name="text_editor_save_anyway">Tetap simpan</string>
+    <string name="settings_show_home_on_start_title">Tampilkan layar beranda saat memulai</string>
+    <string name="home_title">Beranda</string>
+    <string name="home_recent">Berkas terbaru</string>
+    <string name="documents_root_summary">Bookmark Anda</string>
+    <string name="documents_recent_summary">Baru-baru ini digunakan di Ordo</string>
+    <string name="home_recent_empty">Tidak ada berkas terbaru</string>
+    <string name="home_recent_file_actions">Tindakan berkas untuk %1$s</string>
+    <string name="file_action_show_in_folder">Tampilkan di folder</string>
+    <string name="home_recent_move">Pindahkan</string>
+    <string name="home_categories">Kategori</string>
+    <string name="home_storage">Penyimpanan</string>
+    <string name="home_quick_access">Akses cepat</string>
+    <string name="home_permission_message">Izinkan akses penyimpanan untuk menampilkan berkas, kategori, dan penggunaan penyimpanan Anda.</string>
+    <string name="home_permission_action">Izinkan akses</string>
+    <string name="home_category_images">Gambar</string>
+    <string name="home_screenshots">Tangkapan layar</string>
+    <string name="gallery_today">Hari ini</string>
+    <string name="gallery_yesterday">Kemarin</string>
+    <string name="gallery_timeline">Linimasa</string>
+    <string name="gallery_albums">Album</string>
+    <string name="gallery_search_hint">Nama atau tanggal</string>
+    <string name="gallery_no_results">Tidak ada gambar yang cocok</string>
+    <string name="gallery_show_as_list">Tampilkan sebagai daftar</string>
+    <string name="gallery_empty">Belum ada gambar</string>
+    <string name="gallery_permission_message">Izinkan akses penyimpanan untuk menampilkan gambar Anda.</string>
+    <string name="gallery_load_error">Gambar tidak dapat dimuat.</string>
+    <string name="gallery_selected">Dipilih</string>
+    <string name="gallery_thumbnail_unavailable">Pratinjau tidak tersedia</string>
+    <string name="home_category_videos">Video</string>
+    <string name="home_category_audio">Audio</string>
+    <string name="home_category_documents">Dokumen</string>
+    <string name="home_category_downloads">Unduhan</string>
+    <string name="home_category_apks">APK</string>
+    <string name="home_category_archives">Arsip</string>
+    <string name="home_storage_free">%1$s kosong</string>
+    <string name="home_storage_other">Lainnya</string>
+    <string name="home_storage_used">%1$s digunakan</string>
+    <string name="home_storage_of">dari %1$s · %2$s</string>
+    <string name="home_storage_summary">%1$s digunakan dari %2$s</string>
+    <string name="navigation_vault">Brankas</string>
+    <string name="vault_title">Brankas</string>
+    <string name="vault_locked_title">Brankas terkunci</string>
+    <string name="vault_locked_message">Buka kunci dengan sidik jari atau kunci layar untuk melihat berkas Anda.</string>
+    <string name="vault_unlock_action">Buka kunci brankas</string>
+    <string name="vault_lock_action">Kunci brankas</string>
+    <string name="vault_prompt_title">Buka kunci brankas</string>
+    <string name="vault_no_screen_lock_title">Siapkan kunci layar terlebih dahulu</string>
+    <string name="vault_no_screen_lock_message">Brankas melindungi berkas Anda dengan kunci layar. Siapkan PIN, pola, atau sidik jari untuk menggunakannya.</string>
+    <string name="vault_open_settings_action">Buka setelan keamanan</string>
+    <string name="vault_empty">Belum ada berkas di brankas.\nPilih berkas lalu ketuk “Pindahkan ke brankas” untuk melindunginya.</string>
+    <string name="vault_notice">Berkas di brankas hanya ada di perangkat ini. Pulihkan sebelum Anda mencopot pemasangan Ordo atau menghapus datanya agar tidak hilang.</string>
+    <string name="vault_item_description_format">Ditambahkan %1$s · %2$s\nDari %3$s</string>
+    <string name="vault_move_action">Pindahkan ke brankas</string>
+    <string name="vault_move_title">Pindahkan ke brankas?</string>
+    <string name="vault_move_confirm_action">Pindahkan</string>
+    <string name="vault_error_message">Tidak dapat membuka brankas. Mulai ulang perangkat Anda dan coba lagi.</string>
+    <string name="vault_key_lost_message">Kunci untuk brankas ini sudah hilang, misalnya setelah instalasi ulang atau reset penyimpanan aman perangkat. Berkas di dalamnya tidak dapat dibuka lagi. Berkas yang tersimpan dalam cadangan dapat dipulihkan dari sana.</string>
+    <string name="file_job_vault_move_notification_title">Memindahkan ke brankas</string>
+    <string name="file_job_vault_restore_notification_title">Memulihkan dari brankas</string>
+    <string name="file_job_vault_error_title">Kesalahan saat memindahkan ke brankas</string>
+    <string name="file_job_vault_error_message_format">Terjadi kesalahan pada “%1$s”.\n%2$s</string>
+    <string name="home_vault_summary_short">Terenkripsi</string>
+    <string name="home_cloud">Cloud</string>
+    <string name="home_cloud_summary_short">Buka aplikasi</string>
+    <string name="home_cloud_title">Aplikasi cloud</string>
+    <string name="home_cloud_note">Ordo hanya membuka aplikasinya. Ordo tidak dapat melihat berkas Anda di cloud.</string>
+    <string name="home_cloud_empty">Ordo tidak menemukan aplikasi cloud di perangkat ini. Ordo mengenali Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton Drive, dan Box. Setelah Anda menginstal salah satunya, aplikasi tersebut akan muncul di sini.</string>
+    <string name="home_vault_summary">Dilindungi oleh kunci layar Anda</string>
+    <string name="navigation_backup">Cadangan</string>
+    <string name="backup_title">Cadangan</string>
+    <string name="home_backup_summary">Cadangkan ke drive USB atau cloud</string>
+    <string name="backup_target_title">Simpan di mana?</string>
+    <string name="backup_target_usb">Drive USB</string>
+    <string name="backup_target_usb_waiting">Sambungkan drive USB. Drive akan muncul di sini secara otomatis.</string>
+    <string name="backup_target_usb_connected_format">Terhubung · %1$s kosong</string>
+    <string name="backup_target_usb_connected">Terhubung. Anda akan memilihnya pada langkah berikutnya.</string>
+    <string name="backup_target_sd">Kartu SD</string>
+    <string name="backup_target_sd_summary_format">Di perangkat ini · %1$s kosong. Drive USB lebih aman: disimpan terpisah dari ponsel.</string>
+    <string name="backup_target_other">Google Drive atau lokasi lain</string>
+    <string name="backup_target_other_summary">Anda akan memilih lokasinya di langkah berikutnya</string>
+    <string name="backup_target_usb_missing_error">Belum ada drive USB yang ditemukan. Sambungkan drive USB atau pilih lokasi lain.</string>
+    <string name="backup_content_title">Apa yang ingin dicadangkan?</string>
+    <string name="backup_add_folder">Tambah folder</string>
+    <string name="backup_remove_folder_format">Hapus %1$s dari daftar</string>
+    <string name="backup_folder_removed">Folder dihapus. Berkas di dalamnya tetap utuh.</string>
+    <string name="backup_folder_removed_undo">Urungkan</string>
+    <string name="backup_add_folder_error">Folder ini tidak dapat dicadangkan. Pilih folder di perangkat Anda.</string>
+    <string name="backup_content_empty_error">Pilih setidaknya satu folder.</string>
+    <string name="backup_protection_title">Perlindungan</string>
+    <string name="backup_encrypt">Enkripsi dengan sandi</string>
+    <string name="backup_encrypt_summary">Hanya Anda yang dapat membuka cadangan</string>
+    <string name="backup_encrypt_vault_summary">Diperlukan untuk brankas: enkripsi bawaannya tetap di perangkat ini. Di dalam cadangan, hanya sandi ini yang melindunginya.</string>
+    <string name="backup_password_hint">Sandi</string>
+    <string name="backup_password_repeat_hint">Ulangi sandi</string>
+    <string name="backup_password_short_error">Sandi minimal harus 8 karakter.</string>
+    <string name="backup_password_short_vault_error">Jika menyertakan brankas, sandi minimal harus 12 karakter. Sandi jadi jauh lebih sulit ditebak.</string>
+    <string name="backup_password_mismatch_error">Sandi tidak cocok.</string>
+    <string name="backup_password_notice">Ingat sandi dengan baik. Tanpa sandi ini, tidak ada yang dapat membuka cadangan, termasuk Anda. Nama berkas tetap dapat dibaca.</string>
+    <string name="backup_start_action">Cadangkan sekarang</string>
+    <string name="backup_file_name_format">Ordo-Cadangan-%1$s</string>
+    <string name="backup_vault_prompt_title">Buka kunci brankas untuk cadangan</string>
+    <string name="backup_notification_title">Pencadangan berlangsung</string>
+    <string name="backup_running_title">Mencadangkan …</string>
+    <string name="backup_counting">Menghitung berkas …</string>
+    <string name="backup_running_notice">Pencadangan tetap berjalan saat Anda keluar dari Ordo. Cabut drive USB hanya setelah selesai.</string>
+    <string name="backup_cancel_action">Batalkan pencadangan</string>
+    <string name="backup_done_toast">Pencadangan selesai</string>
+    <string name="backup_done_restore_hint">Anda dapat memulihkan cadangan ini dari layar ini kapan pun Anda membutuhkannya.</string>
+    <string name="backup_done_action">Selesai</string>
+    <string name="backup_failed_title">Pencadangan tidak selesai</string>
+    <string name="backup_failed_empty">Tidak ada berkas di folder yang dipilih.</string>
+    <string name="backup_failed_large">Cadangan lebih besar dari 4 GB. Banyak drive USB tidak dapat menyimpan berkas sebesar itu. Pilih lebih sedikit folder atau lokasi lain.</string>
+    <string name="backup_failed_name_taken">Sudah ada cadangan atau berkas lain dengan nama ini. Silakan pilih nama berkas baru.</string>
+    <string name="backup_failed_message">Pastikan drive USB masih terpasang dan memiliki ruang yang cukup. Lalu coba lagi.</string>
+    <string name="backup_failed_space_format">Ruang tidak cukup. Cadangan memerlukan %1$s, tetapi hanya tersisa %2$s. Pilih lebih sedikit folder atau lokasi lain.</string>
+    <string name="backup_failed_read_format">Tidak dapat membaca “%1$s” sepenuhnya sehingga pembuatan cadangan dihentikan. Periksa berkas atau kecualikan foldernya, lalu coba lagi.</string>
+    <string name="backup_retry_action">Coba lagi</string>
+    <string name="file_job_timeout_title">Tugas dihentikan</string>
+    <string name="file_job_timeout_message">Android menghentikan tugas setelah 6 jam di latar belakang. Mulai lagi dan biarkan Ordo tetap terbuka selama proses berlangsung.</string>
+    <string name="restore_section_title">Pulihkan cadangan</string>
+    <string name="restore_choose_title">Pilih ZIP cadangan</string>
+    <string name="restore_choose_summary">Ordo memeriksanya dan menampilkan apa yang akan terjadi sebelum menulis berkas apa pun</string>
+    <string name="restore_checking_title">Memeriksa cadangan …</string>
+    <string name="restore_checking_message">Setiap berkas sedang diperiksa sebelum apa pun ditulis.</string>
+    <string name="restore_password_title">Sandi diperlukan</string>
+    <string name="restore_password_message">Cadangan ini terenkripsi. Masukkan sandinya agar Ordo dapat memeriksanya.</string>
+    <string name="restore_password_action">Periksa cadangan</string>
+    <string name="restore_password_empty_error">Masukkan sandi cadangan.</string>
+    <string name="restore_preview_title">Siap dipulihkan</string>
+    <string name="restore_preview_destination_format">Berkas akan kembali ke folder asalnya di bawah %1$s.</string>
+    <string name="restore_conflict_rule">Berkas yang sudah ada tidak pernah diganti. Berkas di lokasi yang sama dengan ukuran yang sama akan dilewati. Jika ukurannya berbeda, berkas yang dipulihkan akan diberi “(restored)” sebelum ekstensinya.</string>
+    <string name="restore_vault_prompt_title">Buka kunci brankas untuk pemulihan</string>
+    <string name="restore_confirm_action">Pulihkan sekarang</string>
+    <string name="restore_choose_another_action">Pilih yang lain</string>
+    <string name="restore_cancel_action">Batalkan pemulihan</string>
+    <string name="restore_running_title">Memulihkan …</string>
+    <string name="restore_running_notice">Pemulihan tetap berjalan saat Anda keluar dari Ordo. Berkas yang sudah ada tidak diganti.</string>
+    <string name="restore_notification_title">Pemulihan sedang berlangsung</string>
+    <string name="restore_done_title">Pemulihan selesai</string>
+    <string name="restore_done_with_problems_title">Pemulihan selesai dengan masalah</string>
+    <string name="restore_counts_format">%1$d dipulihkan · %2$d dilewati · %3$d gagal</string>
+    <string name="restore_done_detail">Berkas yang dilewati sudah ada di lokasi yang sama dengan ukuran yang sama.</string>
+    <string name="restore_done_failed_detail">Beberapa berkas tidak dapat ditulis. Periksa ruang kosong dan coba pulihkan lagi.</string>
+    <string name="restore_failed_title">Pemulihan dihentikan</string>
+    <string name="restore_retry_password_action">Masukkan sandi lagi</string>
+    <string name="restore_error_wrong_password">Sandi tersebut tidak dapat membuka cadangan. Pemulihan dihentikan dan tidak ada berkas lagi yang ditulis.</string>
+    <string name="restore_error_corrupt_archive">Cadangan rusak atau tidak lengkap. Pemulihan dihentikan dan tidak ada berkas lagi yang ditulis.</string>
+    <string name="restore_error_unsafe_archive">Cadangan ini berisi berkas yang mungkin tidak aman, sehingga Ordo tidak memulihkannya.</string>
+    <string name="restore_error_read_archive">Ordo tidak dapat membaca cadangan ini. Pastikan cadangan masih tersedia dan coba lagi.</string>
+    <string name="restore_error_write">Sebuah berkas tidak dapat dipulihkan. Pemulihan dihentikan; berkas yang sudah selesai tetap ada dan berkas yang sudah ada tidak diganti. Periksa ruang kosong dan coba lagi.</string>
+    <string name="restore_error_changed_archive">Cadangan berubah setelah diperiksa oleh Ordo. Pemulihan dihentikan dan tidak ada berkas lagi yang ditulis.</string>
+    <string name="restore_error_empty">Cadangan ini tidak berisi berkas untuk dipulihkan.</string>
+    <string name="restore_error_vault_only">Cadangan ini hanya berisi berkas brankas. Berkas tersebut tidak dapat dipulihkan dengan aman karena cadangan tidak memiliki cukup informasi untuk membangun ulang brankas.</string>
+    <string name="restore_error_cancelled">Pemulihan dibatalkan. Berkas yang sudah ditulis tetap ada.</string>
+    <string name="navigation_trash">Sampah</string>
+    <string name="trash_title">Sampah</string>
+    <string name="trash_empty">Sampah kosong</string>
+    <string name="trash_empty_retention_days">Berkas yang dihapus tetap di sini selama %1$d hari, lalu dihapus permanen.</string>
+    <string name="trash_empty_retention_never">Berkas yang dihapus tetap di sini hingga Anda mengosongkan Sampah.</string>
+    <string name="trash_selected_format">%1$d dipilih</string>
+    <string name="trash_item_description_format">Dihapus %1$s · %2$s\nDari %3$s</string>
+    <string name="trash_restore_action">Pulihkan</string>
+    <string name="trash_move_action">Pindahkan ke Sampah</string>
+    <string name="trash_delete_permanently_action">Hapus permanen</string>
+    <string name="trash_empty_action">Kosongkan Sampah</string>
+    <string name="trash_move_message_one_format">Pindahkan “%1$s” ke Sampah?</string>
+    <string name="trash_not_supported_message">Berkas ini tidak dapat dipindahkan ke Sampah dan akan dihapus permanen.</string>
+    <string name="file_job_trash_error_title">Kesalahan saat memindahkan ke Sampah</string>
+    <string name="file_job_restore_trash_error_title">Kesalahan saat memulihkan</string>
+    <string name="file_job_restore_renamed_format">“%1$s” sudah ada di sini. Dipulihkan sebagai “%2$s”.</string>
+    <string name="settings_trash_title">Sampah</string>
+    <string name="settings_trash_enabled_title">Pindahkan berkas yang dihapus ke Sampah</string>
+    <string name="settings_trash_enabled_summary">Berkas di penyimpanan internal dan kartu SD dapat dipulihkan</string>
+    <string name="settings_trash_offer_permanent_title">Tawarkan “Hapus permanen”</string>
+    <string name="settings_trash_offer_permanent_summary">Tampilkan tombol untuk menghapus tanpa Sampah</string>
+    <string name="settings_trash_retention_title">Kosongkan Sampah otomatis</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Setelah 7 hari</item>
+        <item>Setelah 30 hari</item>
+        <item>Setelah 90 hari</item>
+        <item>Tidak pernah</item>
+    </string-array>
+    <string name="navigation_analysis">Analisis penyimpanan</string>
+    <string name="analysis_title">Analisis penyimpanan</string>
+    <string name="analysis_tab_folders">Folder</string>
+    <string name="analysis_empty">Tidak ada yang ditemukan di sini</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">%1$d dipilih · %2$s</string>
+    <string name="analysis_delete">Hapus</string>
+    <string name="analysis_select_all_but_newest">Pilih semua kecuali yang terbaru</string>
+    <string name="analysis_scan_failed">Analisis dihentikan: penyimpanan tidak lagi dapat dibaca.</string>
+    <string name="analysis_choose_storage">Pilih penyimpanan</string>
+    <string name="analysis_rescan">Pindai lagi</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · tersisa %3$s</string>
+    <string name="file_list_action_search_content">Cari dalam isi berkas</string>
+    <string name="file_list_action_search_regex">Ekspresi reguler</string>
+    <string name="navigation_apps">Aplikasi</string>
+    <string name="apps_title">Aplikasi</string>
+    <string name="apps_empty">Aplikasi tidak ditemukan</string>
+    <string name="apps_search_hint">Cari aplikasi</string>
+    <string name="apps_show_system">Tampilkan aplikasi sistem</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Buka</string>
+    <string name="apps_info">Info aplikasi</string>
+    <string name="apps_backup">Simpan APK</string>
+    <string name="apps_uninstall">Hapus instalan</string>
+    <string name="apps_backup_done_format">Disimpan ke %1$s</string>
+    <string name="apps_backup_failed">Tidak dapat menyimpan APK</string>
+    <string name="file_list_paste_action_move_here">Pindahkan ke sini</string>
+    <string name="file_list_paste_action_copy_here">Salin ke sini</string>
+    <string name="home_storage_internal">Penyimpanan internal</string>
+    <string name="storage_volume_usb">Drive USB</string>
+    <string name="storage_volume_sd">Kartu SD</string>
+    <string name="file_action_copy_to">Salin ke…</string>
+    <string name="file_action_move_to">Pindahkan ke…</string>
+    <string name="file_list_selection_more">Lainnya</string>
+    <string name="batch_rename_title_format">Ganti nama %1$d item</string>
+    <string name="batch_rename_pattern_hint">Nama baru ({n} = nomor)</string>
+    <string name="batch_rename_default_pattern">Berkas_{n}</string>
+    <string name="pdf_viewer_title">Penampil PDF</string>
+    <string name="pdf_viewer_page_format">Halaman %1$d dari %2$d</string>
+    <string name="pdf_viewer_error">PDF ini tidak dapat dibuka. Mungkin rusak atau dilindungi sandi.</string>
+    <string name="home_customize_recent">Berkas terbaru</string>
+    <string name="home_recent_view_grid">Kisi</string>
+    <string name="home_recent_view_row">Horizontal</string>
+    <string name="home_recent_view_hidden">Sembunyikan</string>
+    <string name="home_customize_title">Sesuaikan layar beranda</string>
+    <string name="home_customize_hint">Sakelar menampilkan atau menyembunyikan bagian, sedangkan panah mengubah urutannya. Perubahan langsung berlaku.</string>
+    <string name="home_customize_tiles_button">Pilih ubin kategori</string>
+    <string name="home_customize_reset_done">Layar beranda diatur ulang</string>
+    <string name="home_customize_tiles">Ubin kategori</string>
+    <string name="home_customize_move_up">Pindahkan “%1$s” ke atas</string>
+    <string name="home_customize_move_down">Pindahkan “%1$s” ke bawah</string>
+    <string name="home_customize_moved">“%1$s” kini di urutan %2$d dari %3$d</string>
+    <string name="home_customize_shown">ditampilkan</string>
+    <string name="home_customize_hidden">disembunyikan</string>
+    <string name="home_tiles_hint">Ubin yang dicentang tampil di layar beranda.</string>
+    <string name="home_tile_analysis">Analisis penyimpanan</string>
+    <string name="home_tile_analysis_short">Analisis</string>
+    <string name="home_search_hint">Cari berkas</string>
+    <string name="home_show_quick_access">Tampilkan akses cepat</string>
+    <string name="drag_handle_description">Seret untuk mengurutkan ulang</string>
+    <string name="audio_player_title">Pemutar musik</string>
+    <string name="audio_player_unknown_title">Judul tidak diketahui</string>
+    <string name="audio_player_unknown_artist">Artis tidak diketahui</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Putar</string>
+    <string name="audio_player_pause">Jeda</string>
+    <string name="audio_player_previous">Sebelumnya</string>
+    <string name="audio_player_next">Berikutnya</string>
+    <string name="audio_player_shuffle">Acak</string>
+    <string name="audio_player_shuffle_on">Acak aktif</string>
+    <string name="audio_player_shuffle_off">Acak nonaktif</string>
+    <string name="audio_player_repeat">Ulangi</string>
+    <string name="audio_player_repeat_off">Ulangi nonaktif</string>
+    <string name="audio_player_repeat_all">Ulangi semua</string>
+    <string name="audio_player_repeat_one">Ulangi lagu ini</string>
+    <string name="audio_player_position">Posisi</string>
+    <string name="music_queue">Antrean</string>
+    <string name="music_queue_next">Berikutnya · %1$d</string>
+    <string name="music_queue_move_up">Pindah ke atas</string>
+    <string name="music_queue_move_down">Pindah ke bawah</string>
+    <string name="music_queue_remove">Hapus dari antrean</string>
+    <string name="music_lyrics">Lirik</string>
+    <string name="music_lyrics_close">Tutup lirik</string>
+    <string name="music_lyrics_jump">Lompat ke sini</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s dari %2$s</string>
+    <string name="audio_player_external_refused">Ordo hanya memutar audio yang dibagikan dari aplikasi lain.</string>
+    <string name="audio_player_error">Lagu ini tidak dapat diputar.</string>
+    <string name="audio_player_connection_error">Pemutar tidak dapat dibuka.</string>
+    <string name="music_resume_notice">Dilanjutkan dari %1$s</string>
+    <string name="music_resume_from_start">Dari awal</string>
+    <string name="audio_sound_title">Suara</string>
+    <string name="audio_sound_checking">Memeriksa efek suara…</string>
+    <string name="audio_sound_equalizer">Ekualiser</string>
+    <string name="audio_sound_curve_hint">Tahan pegangan selama 150 ms, lalu seret.</string>
+    <string name="audio_sound_fine_tune">Penyetelan halus</string>
+    <string name="audio_sound_collapsed">Diciutkan</string>
+    <string name="audio_sound_expanded">Diluaskan</string>
+    <string name="audio_sound_fine_tune_collapsed">Penyetelan halus diciutkan</string>
+    <string name="audio_sound_fine_tune_expanded">Penyetelan halus diluaskan</string>
+    <string name="audio_sound_off">Nonaktif</string>
+    <string name="audio_sound_pre_gain">Pra-penguatan</string>
+    <string name="audio_sound_bass_boost">Penguat bass</string>
+    <string name="audio_sound_effects_heading">Efek</string>
+    <string name="audio_sound_bass_summary">Menambah bobot pada frekuensi rendah</string>
+    <string name="audio_sound_strength">Kekuatan</string>
+    <string name="audio_sound_normalization_heading">Volume</string>
+    <string name="audio_sound_normalization">Ratakan volume</string>
+    <string name="audio_sound_normalization_summary">Tag ReplayGain / R128, atau diukur sekali untuk berkas tanpa tag</string>
+    <string name="audio_sound_normalization_preamp">Pra-penguat</string>
+    <string name="audio_sound_playback_heading">Pemutaran</string>
+    <string name="audio_output_title">Putar di…</string>
+    <string name="audio_sound_speed">Tempo</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Lewati bagian hening</string>
+    <string name="audio_sound_skip_silence_summary">Melewati bagian yang sunyi</string>
+    <string name="audio_sound_mono">Audio mono</string>
+    <string name="audio_sound_mono_summary">Menggabungkan kedua saluran</string>
+    <string name="audio_sound_balance">Keseimbangan</string>
+    <string name="audio_sound_balance_recenter">Pusatkan ulang</string>
+    <string name="audio_sound_balance_center">Tengah</string>
+    <string name="audio_sound_balance_left">Kiri %1$d %%</string>
+    <string name="audio_sound_balance_right">Kanan %1$d %%</string>
+    <string name="audio_sound_focus_title">Saat aplikasi lain memutar audio</string>
+    <string name="audio_sound_focus_summary">Pilih tindakan saat aplikasi lain memutar audio</string>
+    <string name="audio_sound_focus_duck">Kecilkan volume Ordo</string>
+    <string name="audio_sound_focus_pause">Jeda Ordo</string>
+    <string name="audio_sound_resume_headphones">Lanjutkan saat headphone terhubung</string>
+    <string name="audio_sound_headphones_summary">Melanjutkan pemutaran yang dijeda setelah terhubung</string>
+    <string name="audio_sound_bit_perfect">Bit-perfect ke USB DAC</string>
+    <string name="audio_sound_bit_perfect_summary">Mengirim setiap lagu tanpa perubahan ke USB DAC yang mendukungnya. Selama aktif, efek suara, perataan volume, dan limiter dinonaktifkan.</string>
+    <string name="audio_sound_bypassed">Bit-perfect ke USB DAC – pemrosesan suara dilewati untuk lagu ini</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC tidak dapat memutar lagu ini tanpa perubahan, jadi diputar seperti biasa dengan semua setelan suara.</string>
+    <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
+    <string name="audio_output_offload">Offload</string>
+    <string name="audio_sound_sleep_heading">Timer tidur</string>
+    <string name="audio_sound_sleep_summary">Jeda setelah durasi tertentu atau di akhir lagu</string>
+    <string name="audio_sleep_off">Nonaktif</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">Akhir lagu</string>
+    <string name="audio_sound_decrease">Kurangi %1$s</string>
+    <string name="audio_sound_increase">Tambah %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">Ekualiser tidak tersedia di perangkat ini</string>
+    <string name="audio_preset_flat">Datar</string>
+    <string name="audio_preset_bass">Bass</string>
+    <string name="audio_preset_treble">Treble</string>
+    <string name="audio_preset_vocal">Vokal</string>
+    <string name="audio_preset_rock">Rock</string>
+    <string name="audio_preset_pop">Pop</string>
+    <string name="audio_preset_jazz">Jazz</string>
+    <string name="audio_preset_classical">Klasik</string>
+    <string name="audio_preset_night">Malam</string>
+    <string name="audio_preset_custom">Kustom</string>
+    <string name="audio_sound_presets">Preset</string>
+    <string name="audio_sound_status_custom">Setelan kustom</string>
+    <string name="audio_sound_curve_off">Equalizer nonaktif</string>
+    <string name="audio_sound_reset">Setel ulang</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f desibel</string>
+    <string name="audio_frequency_hz_spoken">%1$d hertz</string>
+    <string name="audio_frequency_khz_spoken">%1$d kilohertz</string>
+    <string name="audio_sound_unavailable_row">%1$s: tidak tersedia di perangkat ini</string>
+    <string name="audio_sound_speed_hint">Tinggi nada tetap sama</string>
+    <string name="audio_sound_speed_fine">Penyesuaian halus (0,05×)</string>
+    <string name="audio_sleep_remaining">Sisa %1$d menit</string>
+    <string name="audio_sleep_until_end">Hingga akhir trek</string>
+    <string name="audio_sleep_cancel">Batalkan timer tidur</string>
+    <string name="audio_sound_focus_pause_short">Jeda</string>
+    <string name="audio_sound_focus_duck_short">Lebih pelan</string>
+    <string name="audio_sound_balance_picture">Keseimbangan: speaker kiri ke speaker kanan</string>
+    <string name="audio_sound_crossfeed">Suara ruangan untuk headphone</string>
+    <string name="audio_sound_crossfeed_summary">Membawa musik keluar dari kepala Anda ke depan. Hanya untuk headphone.</string>
+    <string name="audio_sound_width">Lebar stereo</string>
+    <string name="audio_sound_width_summary">0 % mono, 100 % asli, 150 % lebar</string>
+    <string name="audio_sound_reverb">Reverb</string>
+    <string name="audio_sound_reverb_summary">Menempatkan musik di dalam ruangan</string>
+    <string name="audio_sound_reverb_mix">Campuran reverb</string>
+    <string name="audio_reverb_room">Ruangan</string>
+    <string name="audio_reverb_studio">Studio</string>
+    <string name="audio_reverb_club">Klub</string>
+    <string name="audio_reverb_hall">Gedung konser</string>
+    <string name="audio_sound_warmth">Kehangatan analog</string>
+    <string name="audio_sound_warmth_summary">Menghaluskan puncak suara dengan lembut, seperti pita atau tabung</string>
+    <string name="audio_sound_clarity">Kejernihan</string>
+    <string name="audio_sound_clarity_summary">Menonjolkan detail suara pelan tanpa distorsi</string>
+    <string name="audio_sound_level">Tingkat</string>
+    <string name="audio_sound_level_light">Ringan</string>
+    <string name="audio_sound_level_medium">Sedang</string>
+    <string name="audio_sound_level_strong">Kuat</string>
+    <string name="audio_sound_on">Aktif</string>
+    <string name="audio_sound_mono_greyed">Nonaktif saat audio mono aktif</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Akhir trek</string>
+    <string name="audio_sound_highs">Lengkapi nada tinggi</string>
+    <string name="audio_sound_highs_summary">Menambahkan nada tinggi yang hilang pada berkas yang dikompresi berat, secara pelan dan hanya di atas batas potongnya</string>
+    <string name="audio_sound_highs_found">Batas potong di %1$.1f kHz ditemukan, dilengkapi di atasnya</string>
+    <string name="audio_sound_highs_none">Tidak ada nada tinggi yang hilang, tidak ada yang ditambahkan</string>
+    <string name="audio_sound_quiet">Suara penuh saat pelan</string>
+    <string name="audio_sound_quiet_summary">Pada volume rendah, menaikkan bass dan treble secara lembut</string>
+    <string name="audio_sound_quiet_value">hingga +%1$d dB bass pada volume ini</string>
+    <string name="settings_folder_color_title">Warna folder</string>
+    <string name="folder_color_theme">Warna tema</string>
+    <string name="folder_color_yellow">Kuning</string>
+    <string name="folder_color_orange">Oranye</string>
+    <string name="folder_color_red">Merah</string>
+    <string name="folder_color_pink">Merah muda</string>
+    <string name="folder_color_purple">Ungu</string>
+    <string name="folder_color_blue">Biru</string>
+    <string name="folder_color_teal">Biru kehijauan</string>
+    <string name="folder_color_green">Hijau</string>
+    <string name="folder_color_description">Warna folder: %1$s</string>
+    <string name="folder_color_default">Default</string>
+    <string name="image_editor_local">Lokal</string>
+    <string name="image_editor_local_number">Lokal %1$d</string>
+    <string name="image_editor_linear_gradient">Gradien linear</string>
+    <string name="image_editor_radial_gradient">Gradien radial</string>
+    <string name="image_editor_brush">Kuas</string>
+    <string name="image_editor_brush_size">Ukuran kuas</string>
+    <string name="image_editor_softness">Kelembutan</string>
+    <string name="image_editor_eraser">Penghapus</string>
+    <string name="image_editor_show_mask">Tampilkan mask</string>
+    <string name="image_editor_invert">Balikkan</string>
+    <string name="image_editor_delete_local">Hapus penyesuaian lokal</string>
+    <string name="image_editor_add_local">Tambah penyesuaian lokal</string>
+    <string name="image_editor_add_local_hint">Tambahkan penyesuaian lokal untuk menyesuaikan bagian tertentu pada gambar</string>
+    <string name="image_editor_local_deleted">Penyesuaian lokal dihapus</string>
+    <string name="image_editor_more_local_options">Opsi penyesuaian lokal lainnya</string>
+    <string name="image_editor_paint">Lukis</string>
+    <string name="image_editor_erase">Hapus</string>
+    <string name="image_editor_state_on">Aktif</string>
+    <string name="image_editor_state_off">Nonaktif</string>
+    <string name="image_editor_local_pin">Lokal %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Lokal %1$d, %2$s, dipilih</string>
+    <string name="settings_terminal_app_title">Aplikasi terminal</string>
+    <string name="terminal_app_ask">Tanyakan setiap kali</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="terminal_chooser_always_use">Selalu gunakan aplikasi ini</string>
+    <string name="terminal_chooser_open">Buka</string>
+    <string name="termux_permission_title">Izinkan perintah Termux</string>
+    <string name="termux_permission_message">Ordo memerlukan izin untuk memulai sesi Termux di folder ini.</string>
+    <string name="termux_permission_settings_message">Izinkan Ordo menjalankan perintah Termux di setelan aplikasi, lalu kembali ke sini.</string>
+    <string name="termux_permission_required">Termux tidak dapat dibuka tanpa izin untuk menjalankan perintah.</string>
+    <string name="termux_error_external_apps_title">Termux memblokir Ordo</string>
+    <string name="termux_error_external_apps_message">Termux belum menerima perintah dari aplikasi lain. Tempel baris ini sekali ke Termux, lalu coba lagi.</string>
+    <string name="termux_error_storage_title">Termux tidak dapat membuka folder ini</string>
+    <string name="termux_error_storage_message">Termux belum memiliki akses ke berkas Anda. Tempel perintah ini ke Termux, izinkan akses, lalu coba lagi.</string>
+    <string name="termux_error_not_installed_title">Termux tidak ditemukan</string>
+    <string name="termux_error_not_installed_message">Instal Termux dari F-Droid atau GitHub. Versi Play Store terlalu lama untuk digunakan dengan Ordo.</string>
+    <string name="termux_error_other_title">Termux gagal membuka folder ini</string>
+    <string name="termux_error_copy_and_open">Salin dan buka Termux</string>
+    <string name="termux_error_get_termux">Dapatkan Termux</string>
+    <string name="termux_error_copied">Perintah disalin</string>
+    <string name="file_job_space_title">Ruang tidak cukup</string>
+    <string name="file_job_space_message_format">Diperlukan %1$s, tetapi hanya tersisa %2$s. Hapus sesuatu terlebih dahulu atau pilih lokasi lain.</string>
+    <string name="file_job_space_try">Tetap coba</string>
+    <string name="file_job_interrupted_title_format">Penyalinan ke “%1$s” terhenti</string>
+    <string name="file_job_interrupted_message">Beberapa berkas belum ada di sana. Pertahankan berkas aslinya dan mulai lagi.</string>
+    <string name="file_job_reason_root">Folder ini milik Android sendiri. Hanya dapat dibuka di perangkat dengan akses root.</string>
+    <string name="file_job_reason_in_use">Aplikasi lain masih menulis ke berkas ini. Tunggu hingga selesai, lalu coba lagi.</string>
+    <string name="file_job_reason_name">Nama ini tidak diizinkan di sana. Ganti nama berkas, lalu coba lagi.</string>
+    <string name="file_job_reason_full">Penyimpanan penuh. Kosongkan ruang, lalu coba lagi.</string>
+    <string name="file_job_reason_too_big">Ukuran berkas lebih dari 4 GB. Drive ini tidak dapat menyimpan berkas sebesar itu karena diformat sebagai FAT32.</string>
+    <string name="file_job_reason_drive">Drive tidak merespons. Pastikan masih terpasang, lalu coba lagi.</string>
+    <string name="file_job_reason_read_only">Tidak ada yang dapat disimpan di sini, lokasi ini hanya baca. Pilih lokasi lain.</string>
+    <string name="file_job_reason_access">Akses tidak diizinkan di sini. Pilih lokasi lain, atau periksa izin aplikasi atau server.</string>
+    <string name="file_job_reason_gone">Item ini sudah tidak ada. Berkas atau folder telah dipindahkan atau dihapus.</string>
+    <string name="file_job_reason_connection">Koneksi terputus. Periksa Wi-Fi dan server, lalu coba lagi.</string>
+    <string name="trash_undo_action">Urungkan</string>
+    <string name="video_settings_background">Tetap putar di latar belakang</string>
+    <string-array name="video_settings_background_entries">
+        <item>Nonaktif</item>
+        <item>Hanya suara</item>
+    </string-array>
+    <string name="video_settings_pip">Picture-in-picture</string>
+    <string name="video_settings_pip_summary">Beralih ke layar beranda saat video diputar membuat video tetap berjalan di jendela kecil</string>
+    <string name="video_settings_back_pip">Tetap putar di jendela kecil saat Kembali</string>
+    <string name="video_settings_back_pip_summary">Kembali saat video diputar membuat video tetap berjalan di jendela kecil</string>
+    <string name="video_settings_back_pip_unsupported">Tidak tersedia: perangkat ini tidak mendukung picture-in-picture</string>
+    <string name="video_settings_back_pip_denied">Tidak tersedia: picture-in-picture dinonaktifkan untuk Ordo di setelan sistem</string>
+    <string name="video_background_channel">Pemutaran video</string>
+    <string name="video_player_pip">Picture-in-picture</string>
+    <string name="video_player_sleep_timer">Timer tidur</string>
+    <string name="video_sleep_off">Nonaktif</string>
+    <string name="video_sleep_minutes_format">%1$d menit</string>
+    <string name="video_sleep_end_of_video">Akhir video</string>
+    <string name="video_sleep_remaining_format">Berhenti dalam %1$d menit</string>
+    <string name="video_sleep_remaining_end">Berhenti di akhir video ini</string>
+    <string name="video_sleep_set_format">Video akan berhenti dalam %1$d menit.</string>
+    <string name="video_sleep_set_end">Video akan berhenti saat selesai.</string>
+    <string name="video_sleep_cancelled">Timer tidur nonaktif.</string>
+    <string name="video_library_series">Serial</string>
+    <string name="video_library_films">Film</string>
+    <string name="video_library_recent">Baru ditambahkan</string>
+    <string name="video_library_season_format">Musim %1$d</string>
+    <string name="video_library_episode_format">Episode %1$d</string>
+    <string name="video_library_next_episode_format">Berikutnya · S%1$d E%2$d</string>
+    <string name="video_library_next_episode_description_format">Episode berikutnya: musim %1$d, episode %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Sudah ditonton</string>
+    <string name="video_library_unwatched">Belum ditonton</string>
+    <string name="video_library_unwatched_only">Hanya yang belum ditonton</string>
+    <string name="video_library_search">Cari</string>
+    <string name="video_library_search_hint">Video, folder, serial</string>
+    <string name="video_library_results">Hasil</string>
+    <string name="video_library_no_results">Tidak ada video yang cocok dengan pencarian Anda.</string>
+    <string name="video_library_no_unwatched">Anda sudah menonton semuanya di sini.</string>
+    <string name="video_library_select">Pilih</string>
+    <string name="video_library_vault_title">Video brankas</string>
+    <string name="video_library_deselect">Batalkan pilihan</string>
+    <string name="video_library_selected">Dipilih</string>
+    <string name="video_library_close_selection">Tutup pilihan</string>
+    <string name="video_library_play_selection">Putar</string>
+    <string name="video_library_mark_watched">Tandai sudah ditonton</string>
+    <string name="video_library_mark_unwatched">Tandai belum ditonton</string>
+    <string name="video_library_share">Bagikan</string>
+    <string name="video_library_trash">Pindahkan ke Sampah</string>
+    <string name="video_library_delete">Hapus</string>
+    <string name="video_library_trash_message">Anda dapat memulihkannya dari Sampah Ordo.</string>
+    <string name="video_library_delete_message">Sampah dinonaktifkan, sehingga tindakan ini tidak dapat diurungkan.</string>
+    <string name="video_network_buffering_format">Memuat … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">Koneksi terganggu. Menghubungkan ulang …</string>
+    <string name="video_network_error_unreachable">Server tidak dapat dijangkau. Ordo akan mencoba lagi segera setelah jaringan kembali.</string>
+    <string name="video_network_error_missing">Video ini sudah tidak ada di server.</string>
+    <string name="video_library_network">Jaringan</string>
+    <string name="video_library_network_empty">Tidak ada video di folder server yang Anda tandai.</string>
+    <string name="video_cast_privacy">Ordo mengirim video ini, subtitelnya jika ada, dan judulnya ke TV ini. Hanya ke TV ini, dan hanya selama diputar.</string>
+    <string name="video_cast_no_screen">%1$s tidak memiliki layar. Pilih TV.</string>
+    <string name="video_cast_format_unsupported">TV tidak dapat memutar video %1$s. MP4, WebM, dan MKV didukung.</string>
+    <string name="video_cast_error_format">TV tidak dapat memutar video ini. Coba format lain atau tonton di sini.</string>
+    <string name="video_cast_error_lost">Koneksi ke %1$s terputus. Video dijeda di sini.</string>
+    <string name="video_cast_watch_here">Tonton di ponsel ini</string>
+    <string name="video_cast_loading">Memuat di TV …</string>
+    <string name="video_cast_paused">Dijeda</string>
+    <string name="video_cast_subtitles">Subtitel</string>
+    <string name="video_cast_volume_format">Volume %1$d %%</string>
+    <string name="video_cast_volume_down">Lebih pelan</string>
+    <string name="video_cast_volume_up">Lebih keras</string>
+    <string name="video_cast_continues_here">%1$s Video tetap diputar di sini.</string>
+    <string name="video_settings_cat_picture">Gambar</string>
+    <string name="video_settings_frame_rate">Sesuaikan kecepatan frame</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Nonaktif</item>
+        <item>Hanya jika mulus</item>
+        <item>Selalu (layar mungkin gelap sejenak)</item>
+    </string-array>
+    <string name="video_settings_picture">Peningkatan gambar</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Nonaktif</item>
+        <item>Seimbang</item>
+        <item>Maksimal</item>
+    </string-array>
+    <string name="video_settings_hdr">Tampilan HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Otomatis</item>
+        <item>Nonaktif (dikonversi Android)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR oleh Ordo untuk layar ini: puncak terukur %2$s nits, target %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR oleh Ordo untuk layar ini: mengukur puncak, target %2$s nits</string>
+    <string name="video_signal_stages_hdr">Hanya HDR ke SDR (kurva BT.2408 Lampiran 5, puncak diukur per adegan)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, Android mengonversinya ke SDR: konversi Ordo terlalu lambat di sini (%2$s ms per frame, batas %3$s ms)</string>
+    <string name="video_hdr_slow_notice">Konversi HDR terlalu lambat di perangkat ini: Android yang akan mengonversi video.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Peningkatan gambar</string>
+    <string name="video_picture_on">Peningkatan gambar aktif</string>
+    <string name="video_picture_off">Peningkatan gambar nonaktif</string>
+    <string name="video_picture_on_idle_format">Peningkatan gambar aktif, tidak digunakan di sini: %1$s</string>
+    <string name="video_picture_too_slow_notice">Peningkatan gambar dijeda: perangkat ini tidak sanggup menjalankannya untuk video ini.</string>
+    <string name="video_software_slow_notice">Video ini didekodekan secara perangkat lunak dan mungkin tersendat di perangkat ini.</string>
+    <string name="video_picture_off_no_video">belum ada gambar</string>
+    <string name="video_picture_off_hdr">video HDR</string>
+    <string name="video_picture_off_drm">video yang dilindungi</string>
+    <string name="video_picture_off_software">dekode perangkat lunak membutuhkan seluruh kinerja</string>
+    <string name="video_picture_off_setting">dinonaktifkan di setelan</string>
+    <string name="video_picture_off_switched">dinonaktifkan</string>
+    <string name="video_picture_off_too_slow">perangkat tidak sanggup mengimbangi</string>
+    <string name="video_picture_off_not_smaller">video tidak lebih kecil dari layar</string>
+    <string name="video_picture_off_failed">chip grafis tidak dapat menjalankannya</string>
+    <string name="video_signal_title">Jalur sinyal</string>
+    <string name="video_signal_picture">Gambar</string>
+    <string name="video_signal_sound">Suara</string>
+    <string name="video_signal_decoder">Dekoder</string>
+    <string name="video_signal_codec">Format</string>
+    <string name="video_signal_resolution">Resolusi</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Kecepatan frame</string>
+    <string name="video_signal_enhancement">Peningkatan</string>
+    <string name="video_signal_dropped">Frame terlewat</string>
+    <string name="video_signal_result">Hasil</string>
+    <string name="video_signal_sound_stages">Tahap suara</string>
+    <string name="video_signal_output">Output</string>
+    <string name="video_signal_sample_rate">Laju sampel</string>
+    <string name="video_signal_channels">Saluran</string>
+    <string name="video_signal_hardware_format">Perangkat keras · %1$s</string>
+    <string name="video_signal_software_format">Perangkat lunak, lebih boros baterai · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Dekode perangkat lunak (FFmpeg), karena chip tidak dapat memutar format ini · %1$s</string>
+    <string name="video_signal_passthrough">Tidak ada: aliran data dikirim ke perangkat tanpa diubah</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, diskalakan oleh layar</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s dengan Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, piksel demi piksel</string>
+    <string name="video_signal_sdr">Tidak (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, ditampilkan langsung oleh layar</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android mengonversinya ke SDR untuk layar ini (tone mapping)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · layar %2$s Hz · penyesuaian: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">tidak diketahui · layar %1$s Hz · penyesuaian: %2$s</string>
+    <string name="video_signal_stages_balanced">Peningkatan skala (Lanczos 3), penajaman (CAS), debanding, dithering · seimbang</string>
+    <string name="video_signal_stages_max">Peningkatan skala (Lanczos 3), penajaman (CAS), debanding, dithering · maksimum</string>
+    <string name="video_signal_off_format">Nonaktif: %1$s</string>
+    <string name="video_signal_untouched">Tidak diubah</string>
+    <string name="video_signal_changed_format">Diubah: %1$s</string>
+    <string name="video_signal_change_enhanced">penyempurnaan gambar</string>
+    <string name="video_signal_change_tone_mapped">HDR dikonversi ke SDR</string>
+    <string name="video_signal_change_stages">tahap suara</string>
+    <string name="video_signal_change_speed">kecepatan</string>
+    <string name="video_signal_change_resampled">laju sampel dikonversi</string>
+    <string name="video_signal_change_downmixed">saluran digabung</string>
+    <string name="video_signal_change_spatialized">audio spasial</string>
+    <string name="video_signal_none">Tidak ada</string>
+    <string name="video_signal_speed_format">Kecepatan %1$s, nada tetap</string>
+    <string name="video_signal_rate_same_format">%1$s, tidak diubah</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (dikonversi)</string>
+    <string name="video_signal_channels_downmix_format">%1$s → Android menggabungkannya ke %2$d saluran</string>
+    <string name="video_signal_channels_spatial_format">%1$s → audio spasial sistem</string>
+    <string name="video_signal_device_speaker">Speaker ponsel</string>
+    <string name="video_signal_device_wired">Headphone kabel</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">Audio USB</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Perangkat lain</string>
+    <string name="video_signal_bit_perfect">bit-perfect</string>
+    <string name="video_signal_offload">offload (didekode di chip audio)</string>
+    <string name="video_signal_waiting">Menunggu pemutaran</string>
+    <string name="video_info_signal_path">Jalur sinyal</string>
+    <string name="video_settings_ambient_gamma">Sesuaikan gamma dengan cahaya ruangan (eksperimental)</string>
+    <string name="video_settings_ambient_gamma_summary">Mencerahkan nada tengah di ruangan terang (ITU-R BT.2390), hanya saat penyempurnaan gambar aktif</string>
+    <string name="video_signal_pacing">Ritme frame</string>
+    <string name="video_signal_pacing_even_format">%1$s pada %2$s Hz: %3$s merata (%4$d vsync per frame, %5$d frame)</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s pada %2$s Hz: pulldown %3$d:%4$d pada %5$s frame, %6$s panjang (diharapkan %7$s, %8$d frame)</string>
+    <string name="video_signal_pacing_measuring">Mengukur …</string>
+    <string name="video_signal_ambient">Cahaya ruangan</string>
+    <string name="video_signal_ambient_format">%1$s lx → gamma %2$s (referensi %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, hanya bekerja saat penyempurnaan gambar aktif</string>
+    <string name="video_picture_adjust_menu">Sesuaikan gambar</string>
+    <string name="video_picture_adjust_title">Gambar</string>
+    <string name="video_picture_adjust_brightness">Kecerahan</string>
+    <string name="video_picture_adjust_contrast">Kontras</string>
+    <string name="video_picture_adjust_saturation">Saturasi</string>
+    <string name="video_picture_adjust_temperature">Suhu warna</string>
+    <string name="video_picture_adjust_sharpness">Ketajaman</string>
+    <string name="video_picture_adjust_less_format">Kurangi %1$s</string>
+    <string name="video_picture_adjust_more_format">Tingkatkan %1$s</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Setel ulang</string>
+    <string name="video_picture_adjust_unavailable">Tidak tersedia untuk video HDR atau yang dilindungi.</string>
+    <string name="video_picture_adjust_not_remembered">Perubahan berlaku sekarang, tetapi tidak disimpan untuk video ini.</string>
+    <string name="video_picture_deinterlace">Hapus interlacing</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Otomatis</item>
+        <item>Aktif</item>
+        <item>Nonaktif</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Video ini bersifat interlaced: mode otomatis akan menghapusnya.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Video ini memiliki frame penuh: mode otomatis akan membiarkannya.</string>
+    <string name="video_picture_deinterlace_detected_unknown">Berkas ini tidak mencantumkan apakah bersifat interlaced. Aktifkan jika Anda melihat garis seperti sisir saat ada gerakan.</string>
+    <string name="video_settings_upscaler">Peningkatan skala</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Standar (Lanczos)</item>
+        <item>Detail plus: film</item>
+        <item>Detail plus: kartun</item>
+        <item>Otomatis</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Detail plus hanya berjalan di perangkat, mulai dari pembesaran 1,5×. Jika terlalu lambat, Lanczos akan mengambil alih.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 memperbesar gambar dengan tajam dan cepat, di setiap perangkat.</item>
+        <item>Jaringan kecil mengembalikan detail halus pada film dan serial. Menggunakan lebih banyak baterai.</item>
+        <item>Jaringan untuk garis yang bersih dan warna datar. Menggunakan lebih banyak baterai.</item>
+        <item>Memilih otomatis untuk setiap video: Detail plus jika perangkat cukup cepat, kartun untuk anime, selain itu Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Detail plus dijeda: perangkat ini tidak sanggup mengimbangi video ini. Sebagai gantinya, Lanczos yang meningkatkan skala.</string>
+    <string name="video_signal_upscaler">Peningkatan skala</string>
+    <string name="video_signal_upscaler_detail_format">Detail plus %1$s, lalu Lanczos 3</string>
+    <string name="video_signal_upscaler_film">film (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">kartun (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Detail plus mulai dari pembesaran 1,5×)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (Detail plus terlalu lambat di perangkat ini)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (Detail plus memerlukan OpenGL ES 3 dengan tekstur float)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms tersisa</string>
+    <string name="video_signal_upscaler_auto_measuring">waktu sedang diukur</string>
+    <string name="video_signal_upscaler_auto_film_format">Otomatis: Detail plus film, karena %1$s → %2$s dan %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Otomatis: Detail plus kartun, karena anime terdeteksi, %1$s → %2$s dan %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Otomatis: Detail plus film, karena anime terdeteksi, tetapi model kartun terlalu lambat di sini, %1$s → %2$s dan %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Otomatis: Lanczos 3 saat Detail plus diukur di latar belakang</string>
+    <string name="video_signal_upscaler_auto_slow_format">Otomatis: Lanczos 3, karena Detail plus membutuhkan %1$s ms di sini (target %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Otomatis: Lanczos 3, karena Detail plus terlalu lambat di sini</string>
+    <string name="video_signal_upscaler_auto_small_format">Otomatis: Lanczos 3, karena hanya diperbesar %1$s×</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Otomatis: Lanczos 3, karena HDR, perlindungan salinan, atau penyempurnaan gambar nonaktif</string>
+    <string name="video_signal_upscaler_auto_unsupported">Otomatis: Lanczos 3, karena perangkat tidak memiliki OpenGL ES 3 dengan tekstur float</string>
+    <string name="video_meter_title">Pengukuran</string>
+    <string name="video_meter_off">Nonaktif. Ketuk untuk mulai mengukur.</string>
+    <string name="video_meter_on">Mengukur. Ketuk untuk berhenti.</string>
+    <string name="video_meter_expanded">diperluas</string>
+    <string name="video_meter_collapsed">diciutkan</string>
+    <string name="video_meter_timer">Pengukuran waktu</string>
+    <string name="video_meter_timer_gpu">Timer GPU (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">Jam CPU dengan glFinish (tidak ada timer GPU di perangkat ini)</string>
+    <string name="video_meter_timer_none">Tidak ada proses gambar yang berjalan</string>
+    <string name="video_meter_gpu">Waktu GPU per frame (rata-rata · maksimum)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Detail plus</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Penyempurnaan</string>
+    <string name="video_meter_no_gpu">Belum ada nilai</string>
+    <string name="video_meter_dropped">Frame terlewat sejak awal</string>
+    <string name="video_meter_headroom">Margin termal</string>
+    <string name="video_meter_headroom_format">%1$s (perangkat membatasi performa pada 1,00)</string>
+    <string name="video_meter_headroom_unknown">Memerlukan Android 11</string>
+    <string name="video_meter_audio">Pemrosesan suara per buffer (rata-rata · maksimum)</string>
+    <string name="video_meter_audio_format">%1$s ms · %2$s ms, %3$d buffer dalam detik terakhir</string>
+    <string name="video_meter_audio_idle">Tidak ada buffer dalam detik terakhir</string>
+    <string name="video_meter_underruns">Underrun suara</string>
+    <string name="video_meter_duration">Durasi pengukuran</string>
+    <string name="video_meter_share">Bagikan sebagai CSV</string>
+    <string name="video_player_title">Pemutar video</string>
+    <string name="video_player_back">Kembali</string>
+    <string name="video_player_play">Putar</string>
+    <string name="video_player_pause">Jeda</string>
+    <string name="video_player_rewind">Mundur 10 detik</string>
+    <string name="video_player_forward">Maju 10 detik</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Posisi</string>
+    <string name="video_player_progress_format">%1$s dari %2$s</string>
+    <string name="video_player_show_remaining">Tampilkan sisa waktu</string>
+    <string name="video_player_show_elapsed">Tampilkan waktu diputar</string>
+    <string name="video_player_show_controls">Tampilkan kontrol</string>
+    <string name="video_player_previous">Video sebelumnya</string>
+    <string name="video_player_next">Video berikutnya</string>
+    <string name="video_player_speed">Kecepatan</string>
+    <string name="video_player_speed_title">Kecepatan pemutaran</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Format gambar</string>
+    <string name="video_player_resize_fit">Sesuaikan</string>
+    <string name="video_player_resize_fill">Penuhi</string>
+    <string name="video_player_resize_stretch">Rentangkan</string>
+    <string name="video_player_rotate">Putar layar</string>
+    <string name="video_player_lock">Kunci kontrol</string>
+    <string name="video_player_locked">Terkunci</string>
+    <string name="video_player_unlock">Buka kunci</string>
+    <string name="video_player_unlock_hint">Tahan untuk membuka kunci</string>
+    <string name="video_player_resume_format">Lanjutkan di %1$s</string>
+    <string name="video_player_open_with">Buka dengan aplikasi lain</string>
+    <string name="video_player_file_info">Info video</string>
+    <string name="video_player_external_refused">Ordo hanya memutar video yang dibagikan dari aplikasi lain.</string>
+    <string name="video_player_error_format">Ordo tidak dapat memutar format video ini.</string>
+    <string name="video_player_error_damaged">Berkas ini tampaknya rusak atau tidak lengkap.</string>
+    <string name="video_player_error_read">Ordo tidak dapat membaca berkas ini.</string>
+    <string name="video_player_error">Video ini tidak dapat diputar.</string>
+    <string name="video_player_brightness_format">Kecerahan %1$d %%</string>
+    <string name="video_player_volume_format">Volume %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Ulangi</string>
+    <string name="video_player_repeat_stop">Berhenti di akhir</string>
+    <string name="video_player_repeat_one">Ulangi video ini</string>
+    <string name="video_player_repeat_next">Otomatis putar berikutnya</string>
+    <string name="video_player_watch_again">Tonton lagi</string>
+    <string name="video_player_error_device_format">Perangkat ini tidak dapat memutar format video ini (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s 10-bit</string>
+    <string name="video_player_audio_unsupported_format">Trek suara %1$s tidak didukung di perangkat ini.</string>
+    <string name="video_player_audio_switched_format">Trek suara %1$s tidak didukung di perangkat ini. Trek suara lain sedang diputar.</string>
+    <string name="video_settings_cat_playback">Pemutaran</string>
+    <string name="video_settings_cat_gestures">Gestur</string>
+    <string name="video_settings_cat_sound">Suara</string>
+    <string name="video_settings_cat_library">Pustaka</string>
+    <string name="video_settings_cat_privacy">Privasi</string>
+    <string name="video_settings_end">Di akhir</string>
+    <string name="video_settings_resume">Lanjutkan</string>
+    <string name="video_settings_speed">Kecepatan default</string>
+    <string name="video_settings_jump">Lompatan ketuk dua kali</string>
+    <string name="video_settings_resize">Format gambar saat mulai</string>
+    <string name="video_settings_orientation">Orientasi</string>
+    <string name="video_settings_keep_screen_on">Biarkan layar tetap menyala</string>
+    <string name="video_settings_keep_screen_on_summary">Saat video diputar</string>
+    <string name="video_settings_g_brightness">Geser untuk kecerahan</string>
+    <string name="video_settings_g_brightness_summary">Naik dan turun di sisi kiri</string>
+    <string name="video_settings_g_volume">Geser untuk volume</string>
+    <string name="video_settings_g_volume_summary">Naik dan turun di sisi kanan</string>
+    <string name="video_settings_g_seek">Geser untuk maju/mundur</string>
+    <string name="video_settings_g_seek_summary">Ke samping, melompat saat Anda melepas jari</string>
+    <string name="video_settings_g_double_tap">Ketuk dua kali untuk melompat</string>
+    <string name="video_settings_g_double_tap_summary">Sisi kiri mundur, sisi kanan maju</string>
+    <string name="video_settings_g_hold">Tahan untuk memutar lebih cepat</string>
+    <string name="video_settings_g_hold_summary">Lebih cepat selama jari menyentuh gambar</string>
+    <string name="video_settings_hold_speed">Kecepatan saat menahan</string>
+    <string name="video_settings_remember_brightness">Ingat kecerahan</string>
+    <string name="video_settings_remember_brightness_summary">Video berikutnya dimulai dengan kecerahan terakhir yang digeser</string>
+    <string name="video_settings_audio_language">Bahasa audio pilihan</string>
+    <string name="video_settings_sort">Urutkan berdasarkan</string>
+    <string name="video_settings_view">Tampilan</string>
+    <string name="video_settings_show_continue">Tampilkan “Lanjutkan menonton”</string>
+    <string name="video_settings_show_continue_summary">Di bagian atas pustaka</string>
+    <string name="video_settings_camera_names">Nama kamera yang mudah dibaca</string>
+    <string name="video_settings_camera_names_summary">“VID_20261118_141941” ditampilkan sebagai tanggal dan waktu</string>
+    <string name="video_settings_hidden_folders">Folder tersembunyi</string>
+    <string name="video_settings_hidden_folders_none">Tidak ada</string>
+    <string name="video_settings_clear_history">Hapus “Lanjutkan menonton”</string>
+    <string name="video_settings_clear_history_summary">Lupakan posisi terakhir semua video</string>
+    <string name="video_settings_clear_history_confirm">Lupakan posisi terakhir semua video?</string>
+    <string name="video_settings_clear_history_action">Hapus</string>
+    <string name="video_settings_clear_history_done">“Lanjutkan menonton” kosong.</string>
+    <string name="video_settings_no_history">Jangan ingat posisi</string>
+    <string name="video_settings_no_history_summary">Video selalu dimulai dari awal</string>
+    <string-array name="video_settings_end_entries">
+        <item>Berhenti di akhir</item>
+        <item>Ulangi video ini</item>
+        <item>Putar berikutnya otomatis</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Tanyakan</item>
+        <item>Selalu otomatis</item>
+        <item>Tidak pernah</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (normal)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Sesuaikan</item>
+        <item>Isi</item>
+        <item>Rentangkan</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Ikuti video</item>
+        <item>Seperti sistem</item>
+        <item>Selalu lanskap</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Bahasa perangkat</item>
+        <item>Asli</item>
+        <item>Jerman</item>
+        <item>Inggris</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Terbaru</item>
+        <item>Nama</item>
+        <item>Ukuran</item>
+        <item>Durasi</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Kisi</item>
+        <item>Daftar</item>
+    </string-array>
+    <string name="video_player_seek_back_n">Mundur %1$d detik</string>
+    <string name="video_player_seek_ahead_n">Maju %1$d detik</string>
+    <string name="video_info_title">Info video</string>
+    <string name="video_info_name">Judul</string>
+    <string name="video_info_file_name">Nama berkas</string>
+    <string name="video_info_duration">Durasi</string>
+    <string name="video_info_resolution">Resolusi</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Codec video</string>
+    <string name="video_info_bitrate">Laju bit</string>
+    <string name="video_info_audio">Trek suara</string>
+    <string name="video_info_subtitles">Subtitel</string>
+    <string name="video_info_size">Ukuran</string>
+    <string name="video_info_folder">Folder</string>
+    <string name="video_info_recorded">Direkam</string>
+    <string name="video_info_yes">Ya</string>
+    <string name="video_info_no">Tidak</string>
+    <string name="video_info_none">Tidak ada</string>
+    <string name="video_info_copied">Disalin</string>
+    <string name="video_info_not_playable">tidak dapat diputar di perangkat ini</string>
+    <string name="video_info_all_details">Semua detail berkas</string>
+    <string name="video_library_continue">Lanjutkan menonton</string>
+    <string name="video_library_all">Semua</string>
+    <string name="video_library_all_videos">Semua video</string>
+    <string name="video_library_folders">Folder</string>
+    <string name="video_library_left_format">Tersisa %1$s</string>
+    <string name="video_library_empty">Belum ada video yang ditemukan. Letakkan video di folder seperti Movies, DCIM, atau Download agar muncul di sini.</string>
+    <string name="video_library_access_message">Izinkan akses penyimpanan agar Ordo dapat menemukan video Anda.</string>
+    <string name="video_more_button">Opsi lainnya</string>
+    <string name="video_more_title">Lainnya</string>
+    <string name="video_more_picture_sound">Gambar dan suara</string>
+    <string name="video_more_playback">Pemutaran</string>
+    <string name="video_more_file">Berkas</string>
+    <string name="video_seek_chapters">Bab</string>
+    <string name="video_seek_chapter_untitled">Bab %1$d</string>
+    <string name="video_seek_chapter_current">Sedang diputar</string>
+    <string name="video_seek_frame_mode">Frame demi frame</string>
+    <string name="video_seek_frame_back">Frame sebelumnya</string>
+    <string name="video_seek_frame_ahead">Frame berikutnya</string>
+    <string name="video_seek_frame_close">Akhiri frame demi frame</string>
+    <string name="video_seek_frame_format">Frame %1$d</string>
+    <string name="video_seek_ab_set_a">Atur awal pengulangan (A)</string>
+    <string name="video_seek_ab_set_b">Atur akhir pengulangan (B)</string>
+    <string name="video_seek_ab_clear">Akhiri pengulangan A-B</string>
+    <string name="video_seek_ab_a_format">A di %1$s. Sekarang atur B.</string>
+    <string name="video_seek_ab_looping_format">Mengulang %1$s – %2$s</string>
+    <string name="video_seek_ab_cleared">Pengulangan A-B diakhiri</string>
+    <string name="video_seek_ab_too_short">Atur B sedikit lebih jauh dari A</string>
+    <string name="video_seek_snapshot">Simpan frame</string>
+    <string name="video_seek_snapshot_saved">Frame disimpan ke Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">Buka</string>
+    <string name="video_seek_snapshot_failed">Tidak dapat menyimpan frame</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Zoom %1$s. Ketuk untuk mengatur ulang.</string>
+    <string name="video_sound_menu">Suara</string>
+    <string name="video_sound_own_settings">Khusus video – suara musik Anda tetap seperti semula</string>
+    <string name="video_sound_dialog">Dialog jernih</string>
+    <string name="video_sound_dialog_summary">Menaikkan suara dialog 10 LU (Ringan) atau 15 LU (Kuat) di atas musik dan kebisingan</string>
+    <string name="video_sound_dialog_light">Ringan · 10 LU</string>
+    <string name="video_sound_dialog_strong">Kuat · 15 LU</string>
+    <string name="video_sound_dialog_state">Suara dialog kini %1$s LU di atas sisanya (sebelumnya: %2$s LU)</string>
+    <string name="video_sound_understand">Dengar dialog lebih jelas</string>
+    <string name="video_sound_understand_summary">Suara dialog 15 LU di atas sisanya dan mode malam dalam sekali ketuk. Subtitel juga membantu.</string>
+    <string name="loudness_target_original">Asli · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">Di perjalanan · −16 LUFS</string>
+    <string name="video_sound_level_measured">Target %1$s LUFS · film ini %2$s LUFS</string>
+    <string name="video_sound_night">Mode malam</string>
+    <string name="video_sound_night_summary">Meredam adegan keras dan menaikkan percakapan pelan</string>
+    <string name="video_sound_bass_summary">Nada rendah lebih kuat untuk speaker kecil</string>
+    <string name="video_sound_surround_format">Mix Ordo: suara %1$s dicampur untuk dua speaker, dengan suara dialog tetap jernih</string>
+    <string name="video_sound_spatial_held_back_format">Mix Ordo: suara %1$s dicampur oleh Ordo selama dialog jernih, mode malam, atau mono aktif, bukan audio spasial sistem</string>
+    <string name="video_sound_spatial_format">Audio spasial sistem: suara %1$s diteruskan ke Android tanpa perubahan</string>
+    <string name="video_sound_level">Ratakan volume</string>
+    <string name="video_sound_level_summary">Mengukur setiap film sekali di latar belakang agar film pelan dan keras terdengar seimbang</string>
+    <string name="video_audio_track_menu">Trek audio</string>
+    <string name="video_audio_track_title">Trek audio</string>
+    <string name="video_audio_track_unknown_language">Trek %1$d</string>
+    <string name="video_audio_track_channels">%1$d saluran</string>
+    <string name="video_audio_track_unplayable">tidak dapat diputar di perangkat ini</string>
+    <string name="video_audio_track_none">Video ini tidak memiliki trek audio.</string>
+    <string name="video_audio_sync">Sinkronisasi audio</string>
+    <string name="video_audio_sync_summary">Jika gerak bibir dan suara tidak cocok, geser suara dalam langkah 50 ms. Ordo mengingatnya untuk setiap output, seperti headphone Bluetooth Anda.</string>
+    <string name="video_audio_sync_zero">Sinkron (0 ms)</string>
+    <string name="video_audio_sync_later">Suara %1$d ms lebih lambat</string>
+    <string name="video_audio_sync_earlier">Suara %1$d ms lebih awal</string>
+    <string name="video_audio_sync_earlier_button">Suara lebih awal</string>
+    <string name="video_audio_sync_later_button">Suara lebih lambat</string>
+    <string name="video_audio_sync_device">Berlaku untuk: %1$s</string>
+    <string name="video_audio_sync_speaker">speaker perangkat</string>
+    <string name="video_audio_sync_unknown_device">output ini</string>
+    <string name="video_audio_sync_reset">Atur ulang</string>
+    <string name="video_sound_balance_left_button">Lebih ke kiri</string>
+    <string name="video_sound_balance_right_button">Lebih ke kanan</string>
+    <string name="video_signal_stage_downmix">Mix Ordo ke stereo</string>
+    <string name="video_sound_isolate">Isolasi dialog plus</string>
+    <string name="video_sound_isolate_summary">Model ucapan di perangkat ini memisahkan suara dialog dari musik dan efek, lalu mengecilkan sisanya sebesar 9 dB. Untuk film, bukan untuk musik.</string>
+    <string name="video_sound_isolate_downloading">Memuat model … %1$d %%</string>
+    <string name="video_sound_isolate_failed">Model tidak dapat dimuat. Periksa koneksi dan coba lagi.</string>
+    <string name="video_sound_isolate_idle">Hanya berfungsi pada suara 48 kHz. Film ini diputar tanpa perubahan.</string>
+    <string name="video_sound_isolate_note">Nonaktif secara default. Saat pertama kali Anda mengaktifkannya, Ordo akan bertanya sebelum memuat model sekali dari GitHub (8 MB, DeepFilterNet3, MIT atau Apache 2.0). Setelah itu, model berjalan secara offline.</string>
+    <string name="video_sound_isolate_confirm_title">Muat model ucapan?</string>
+    <string name="video_sound_isolate_confirm_message">Isolasi dialog plus memerlukan model DeepFilterNet3 (8 MB, MIT atau Apache 2.0). Ordo memuatnya sekali dari GitHub; setelah itu, model berjalan secara offline di perangkat ini. Dapat digunakan bersama Dialog jernih.</string>
+    <string name="video_sound_isolate_confirm_load">Muat</string>
+    <string name="video_subtitles_title">Subtitel</string>
+    <string name="video_subtitles_off">Nonaktif</string>
+    <string name="video_subtitles_load">Muat subtitel…</string>
+    <string name="video_subtitles_forced">dipaksa</string>
+    <string name="video_subtitles_track_format">Trek %1$d</string>
+    <string name="video_subtitles_delay">Penundaan</string>
+    <string name="video_subtitles_earlier_format">Tampilkan %1$s lebih awal</string>
+    <string name="video_subtitles_later_format">Tampilkan %1$s lebih lambat</string>
+    <string name="video_subtitles_delay_text_only">Penggeseran hanya berfungsi untuk subtitel teks.</string>
+    <string name="video_subtitles_charset">Pengodean karakter</string>
+    <string name="video_subtitles_charset_auto_format">Otomatis (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Eropa Barat (Windows-1252)</item>
+        <item>Eropa Barat (ISO-8859-15)</item>
+        <item>Eropa Tengah (Windows-1250)</item>
+        <item>Sirilik (Windows-1251)</item>
+        <item>Yunani (Windows-1253)</item>
+        <item>Turki (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Ukuran</string>
+    <string name="video_subtitles_size_smaller">Lebih kecil</string>
+    <string name="video_subtitles_size_larger">Lebih besar</string>
+    <string name="video_subtitles_style">Gaya subtitel</string>
+    <string name="video_subtitles_style_system">Seperti sistem</string>
+    <string name="video_subtitles_style_system_summary">Setelan subtitel Android (Aksesibilitas › Subtitel)</string>
+    <string name="video_subtitles_style_file">Gaya berkas</string>
+    <string name="video_subtitles_style_file_summary">Berkas ASS dan SSA mempertahankan warna, font, dan ukurannya sendiri</string>
+    <string name="video_subtitles_style_reset">Reset gaya</string>
+    <string name="video_subtitles_preview_text">Salam dari Cologne –\nbeginilah tampilan subtitel.</string>
+    <string name="video_subtitles_preview_description">Pratinjau subtitel pada gambar terang dan gelap</string>
+    <string name="video_subtitles_font">Font</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Standar</item>
+        <item>Sedang</item>
+        <item>Ramping</item>
+        <item>Serif</item>
+    </string-array>
+    <string name="video_subtitles_position">Ketinggian</string>
+    <string name="video_subtitles_position_summary">Jarak dari tepi bawah gambar</string>
+    <string name="video_subtitles_position_lower">Lebih rendah</string>
+    <string name="video_subtitles_position_higher">Lebih tinggi</string>
+    <string name="video_subtitles_background">Tepi</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Garis luar</item>
+        <item>Bayangan</item>
+        <item>Kotak</item>
+    </string-array>
+    <string name="video_subtitles_color">Warna</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Putih</item>
+        <item>Kuning</item>
+        <item>Sian</item>
+        <item>Hijau</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Trek ini terdiri dari gambar, sehingga ukuran dan warna tidak dapat mengubahnya.</string>
+    <string name="video_subtitles_not_subtitle">Berkas ini bukan berkas subtitel (SRT, VTT, ASS, SSA, atau TTML).</string>
+    <string name="video_subtitles_read_error">Tidak dapat membaca subtitel.</string>
+    <string name="video_subtitles_too_large">Berkas subtitel terlalu besar.</string>
+    <string name="video_settings_cat_subtitles">Subtitel</string>
+    <string name="video_settings_subtitle_language">Bahasa subtitel pilihan</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Bahasa perangkat</item>
+        <item>Jerman</item>
+        <item>Inggris</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Subtitel otomatis</string>
+    <string name="video_settings_subtitles_auto_summary">Saat suara dalam bahasa lain, subtitel dalam bahasa Anda aktif otomatis: berkas di samping video terlebih dahulu, lalu trek di dalam video.</string>
+    <string name="video_settings_subtitle_reading">Bantuan membaca</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Nonaktif</item>
+        <item>Normal (17 karakter per detik)</item>
+        <item>Lambat (13 karakter per detik)</item>
+        <item>Cepat (20 karakter per detik)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Perlambat sejenak untuk teks cepat</string>
+    <string name="video_settings_subtitle_slow_down_summary">Selama baris subtitel lebih cepat dari batas bantuan membaca, video diputar pada 0,9×. Nada suara tetap sama.</string>
+    <string name="video_settings_subtitle_sounds">Tampilkan deskripsi suara</string>
+    <string name="video_settings_subtitle_sounds_summary">Catatan seperti [MUSIK] atau (PINTU DIBANTING) dalam berkas subtitel</string>
+    <string name="video_settings_subtitle_speaker_colors">Warnai nama pembicara</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Setiap nama pembicara, seperti ANNA:, mendapat warnanya sendiri: kuning, sian, hijau</string>
+</resources>

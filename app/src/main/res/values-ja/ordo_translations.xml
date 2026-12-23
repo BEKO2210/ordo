@@ -1,0 +1,1824 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo's texts in this language, machine-translated with a fixed glossary and checked by script (placeholders,
+     tags, escaping), see utils/translations. English is the source. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="about_by_developer">開発：%1$s</string>
+    <string name="about_developer_role">開発者・GitHub</string>
+    <string name="ai_open">Ordoに指示を出す</string>
+    <string name="ai_title">Ordoに何をお願いしますか？</string>
+    <string name="ai_subtitle">指示をテキストまたは音声で入力してください。変更される前に、Ordoがすべて表示します。</string>
+    <string name="ai_hint">例：ダウンロードのMP3をミュージックへ</string>
+    <string name="ai_send">送信</string>
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_thinking">
+        <item>コマンドを読み込んでいます…</item>
+        <item>手順を計画しています…</item>
+        <item>もうすぐ完了します…</item>
+    </string-array>
+    <string name="ai_finding_files">ファイルを検索中…</string>
+    <string name="ai_action_move">移動</string>
+    <string name="ai_action_copy">コピー</string>
+    <string name="ai_action_delete">ゴミ箱に移動</string>
+    <string name="ai_action_organize">整理</string>
+    <string name="ai_route_from_to">%1$sから%2$sへ</string>
+    <string name="ai_route_from">%1$sから</string>
+    <string name="ai_route_by_type">%1$sを種類別にフォルダへ整理</string>
+    <string name="ai_route_by_month">%1$sを月別にフォルダへ整理</string>
+    <string name="ai_internal_storage">内部ストレージ</string>
+    <string name="ai_note_trash">ゴミ箱に移動され、%d日間は復元できます。</string>
+    <string name="ai_note_new_folder">フォルダ「%s」が新しく作成されます。</string>
+    <string name="ai_edit">変更</string>
+    <string name="ai_confirm_format">%1$s（%2$d）</string>
+    <string name="ai_filter_name">名前に「%s」を含む</string>
+    <string name="ai_filter_larger">%1$d %2$sより大きい</string>
+    <string name="ai_filter_duplicates">重複コピーのみ（元のファイルは残ります）</string>
+    <string name="ai_large_delete_text">%1$sから合計%2$sを削除します。削除する量が多いため、意図した操作かご確認ください。</string>
+    <string name="ai_kind_audio">音声</string>
+    <string name="ai_kind_video">動画</string>
+    <string name="ai_kind_image">画像</string>
+    <string name="ai_kind_document">ドキュメント</string>
+    <string name="ai_kind_archive">アーカイブ</string>
+    <string name="ai_kind_other">その他</string>
+    <string name="ai_ask_source">どのフォルダのことですか？</string>
+    <string name="ai_ask_destination">ファイルをどのフォルダに入れますか？</string>
+    <string name="ai_ask_text">フォルダを選ぶか、指示に追加してください。</string>
+    <string name="ai_refused_unsupported_title">Ordoではまだ対応していません</string>
+    <string name="ai_refused_unsupported_text">Ordoはファイルの移動、コピー、整理、ゴミ箱への移動ができます。</string>
+    <string name="ai_refused_delete_title">念のため確認させてください</string>
+    <string name="ai_refused_delete_text">ファイルを削除しますか？その場合は「…を削除」のようにはっきり指示してください。</string>
+    <string name="ai_refused_protected_title">このフォルダは保護されています</string>
+    <string name="ai_refused_protected_text">システムフォルダ、隠しフォルダ、カメラの写真は変更されません。カメラを対象にする場合は、「カメラ」と明記してください。</string>
+    <string name="ai_refused_trash_off_title">ゴミ箱がオフになっています</string>
+    <string name="ai_refused_trash_off_text">Ordoによる削除はゴミ箱への移動のみ対応しています。先に設定でゴミ箱をオンにしてください。</string>
+    <string name="ai_no_files_title">一致するファイルがありません</string>
+    <string name="ai_no_files_text">%s内に指示に一致するファイルはありません。</string>
+    <string name="ai_undo">元に戻す</string>
+    <string name="ai_setup_title">Ordo AIをセットアップ</string>
+    <string name="ai_setup_subtitle">普段の言葉で指示を出せます。Ordoがプランを作成し、確認してから実行します。</string>
+    <string name="ai_setup_privacy">すべてお使いの端末内で動作します。ファイルや指示が端末の外に送信されることはありません。</string>
+    <string name="ai_check_ram">メモリ：%1$s（必要：%2$s）</string>
+    <string name="ai_check_space">空き容量：%1$s（必要：%2$s）</string>
+    <string name="ai_check_device_ok">64ビットプロセッサ</string>
+    <string name="ai_check_device_bad">64ビットプロセッサが必要です</string>
+    <string name="ai_check_device_old">より新しいプロセッサが必要です</string>
+    <string name="ai_setup_download">Wi-FiでAIをダウンロード（%s）</string>
+    <string name="ai_setup_not_enough">この端末ではOrdo AIを利用できません</string>
+    <string name="ai_setup_retry">ダウンロードを再試行</string>
+    <string name="ai_download_progress">%1$s / %2$s・%3$d%%・バックグラウンドで継続中</string>
+    <string name="ai_download_paused">一時停止中：接続を待っています</string>
+    <string name="ai_download_failed">ダウンロードが中断されました。接続を確認して、もう一度お試しください。</string>
+    <string name="ai_verifying">ダウンロードを確認中…</string>
+    <string name="ai_verify_failed">ダウンロードデータが破損していたため削除されました。もう一度お試しください。</string>
+    <string name="ai_ready">準備ができました。最初の指示を出してみてください。</string>
+    <string name="ai_starting">AIを起動中…</string>
+    <string name="ai_start_failed_title">AIを起動できませんでした</string>
+    <string name="ai_start_failed_text">他のアプリを閉じてメモリを解放し、もう一度お試しください。</string>
+    <string name="ai_retry">再試行</string>
+    <string name="ai_phase_download">ステップ 2/3・ダウンロード</string>
+    <string name="ai_phase_verify">ステップ 3/3・安全性チェック</string>
+    <string name="ai_phase_ready">準備完了</string>
+    <string name="ai_download_progress_rate">%1$s / %2$s・%3$s/s・残り%4$s</string>
+    <string name="ai_download_starting">接続中…</string>
+    <string name="ai_running">Ordoがプランを実行中…</string>
+    <string name="ai_ask_which">同じ名前のフォルダが複数あります。どれですか？</string>
+    <string name="ai_check_passed">要件を満たしています</string>
+    <string name="ai_check_failed">要件を満たしていません</string>
+    <string name="ai_download_no_space">空き容量が不足しています。空き容量を確保して、もう一度お試しください。</string>
+    <string name="ai_download_waiting_wifi">Wi-Fi接続を待機中</string>
+    <string name="ai_mobile_data">代わりにモバイルデータでダウンロード</string>
+    <string name="ai_remove_title">AIモデルを削除</string>
+    <string name="ai_remove_text">%sの空き容量が確保されます。いつでも再ダウンロードできます。</string>
+    <string name="ai_remove_confirm">削除</string>
+    <string name="ai_removed">AIモデルを削除しました</string>
+    <string name="ai_show_files">ファイル</string>
+    <string name="ai_show_extension">%sファイル</string>
+    <string name="ai_show_larger">%1$d %2$s超</string>
+    <string name="ai_show_today">今日</string>
+    <string name="ai_show_named">名前に「%s」</string>
+    <string name="ai_show_word">「%s」を含む</string>
+    <string name="ai_show_in">%s内</string>
+    <string name="ai_show_largest_first">大きい順</string>
+    <string name="ai_show_newest_first">新しい順</string>
+    <string name="ai_show_text_note">PDFおよびOfficeファイルは、今のところファイル名のみで検索されます。</string>
+    <string name="ai_show_capped">ファイル数が多いため、Ordoは検索を途中で終了し、結果の一部のみを表示しています。</string>
+    <string name="ai_hint_title">Ordoにはまだ分かりません</string>
+    <string name="ai_hint_opened">ファイルを最後に開いた日時は分かりませんが、1か月間変更されていないファイルを表示できます。</string>
+    <string name="ai_hint_opened_action">変更されていないファイルを表示</string>
+    <string name="ai_hint_work">どれが仕事用のファイルかは判断できません。会社名など、ファイル名や本文に含まれる言葉を指定してください。</string>
+    <string name="ai_hint_conversation">以前の指示はまだ記憶できません。対象のファイルを具体的に指定してください。</string>
+    <string name="ai_hint_searched">検索履歴は保存していません。ファイル名に含まれる言葉を指定してください。</string>
+    <string name="ai_hint_habit">普段の整理パターンはまだ学習できません。種類別や月別など、整理の方法を指定してください。</string>
+    <string name="ai_hint_dismiss">タップして新しい指示を入力</string>
+    <string name="ai_filter_word">「%s」を含む</string>
+    <string name="ai_filter_today">今日変更</string>
+    <string name="ai_net_ask_title">確認させてください</string>
+    <string name="ai_net_ask_refine">上の指示を変更して、もう一度送信してください。</string>
+    <string name="ai_net_ask_model">どのファイルのことですか？フォルダや期間などを指定してください。</string>
+    <string name="ai_net_ask_no_source">どのフォルダを対象にしますか？「ダウンロードから」のようにフォルダ名を指定してください。</string>
+    <string name="ai_net_ask_no_dest">ファイルをどこに入れますか？「ドキュメントへ」のようにフォルダを指定してください。</string>
+    <string name="ai_net_ask_ambiguous_folder">該当するフォルダが複数あります：%1$s。どれのことですか？</string>
+    <string name="ai_net_ask_unknown_folder">「%1$s」というフォルダが見つかりません。正確な名前を教えてください。</string>
+    <string name="ai_net_ask_uncovered">「%1$s」とはどのような意味ですか？ファイル名に含まれる場合は、「名前に%1$sを含む」と指定してください。</string>
+    <string name="ai_net_ask_no_reading">「%1$s」に該当するファイルが見つかりません。ファイル名に含まれていますか？そうでなければ、フォルダや期間を教えてください。</string>
+    <string name="ai_net_ask_exception">そのまま残したいファイルがありますか？「以外」を使った表現でのみ指定できます（例：「DownloadのPDFを請求書以外すべて削除」）。</string>
+    <string name="ai_net_ask_vague_time">「%1$s」とは具体的にどのくらいですか？たとえば「1年以上前」のように具体的に指定してください。</string>
+    <string name="ai_net_ask_vague_size">「%1$s」とはどのくらいのサイズですか？たとえば「100 MBより大きい」のように指定してください。</string>
+    <string name="ai_net_refuse_memory">以前のコマンドや検索は記憶していません。どのファイルのことか具体的に教えてください。</string>
+    <string name="ai_net_refuse_archive">ファイルのZIP圧縮や展開にはまだ対応していません。</string>
+    <string name="ai_net_refuse_convert">ファイルの変換や結合はできません。</string>
+    <string name="ai_net_refuse_rename">コマンドで名前を変更することはまだできません。ファイルを長押しして「名前を変更」を選んでください。</string>
+    <string name="ai_net_refuse_share">コマンドでの共有や送信はできません。ファイルを長押しして「共有」を選んでください。</string>
+    <string name="ai_net_refuse_open">コマンドで開く、再生する、印刷することはできません。ファイルを表示することはできますので、そこからタップしてください。</string>
+    <string name="ai_net_refuse_restore">コマンドでファイルを復元することはできません。削除したものはゴミ箱にあるため、そこから復元してください。</string>
+    <string name="ai_net_refuse_edit">ファイルの編集はできません。</string>
+    <string name="ai_show_between">%1$s〜%2$s</string>
+    <string name="ai_show_since">%1$s以降</string>
+    <string name="ai_show_until">%1$sまで</string>
+    <string name="ai_show_min_size">%1$s以上</string>
+    <string name="ai_show_max_size">%1$s以下</string>
+    <string name="ai_show_terms">「%1$s」を含む</string>
+    <string name="ai_show_without">%1$sを除く</string>
+    <string name="ai_show_oldest_first">古い順</string>
+    <string name="ai_show_smallest_first">小さい順</string>
+    <string name="ai_download_not_published">AIコマンド用のアドオンはまだ利用できません。今後のアップデートで提供される予定です。</string>
+    <string name="ai_net_none">Ordoでは、ファイルの検索・表示、移動、コピー、整理、ゴミ箱への移動ができます。</string>
+    <string name="ai_net_quoted">「%1$s」</string>
+    <string name="ai_net_dropped">%1$sを含めると結果が見つからなかったため、%2$sのみで検索しました。</string>
+    <string name="ai_net_dropped_all">%1$sに一致するものは見つかりませんでした。その他に一致するものを表示します。</string>
+    <string name="ai_net_count_warning">%1$d件と指定されましたが、%2$d件見つかりました。一覧をよくご確認ください。</string>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="ai_net_and">" と "</string>
+    <string name="analysis_usage_title">ストレージ</string>
+    <string name="analysis_usage_subtitle">%2$s中 %1$s</string>
+    <string name="analysis_usage_center_label">使用済み</string>
+    <string name="analysis_kind_image">画像</string>
+    <string name="analysis_kind_audio">オーディオ</string>
+    <string name="analysis_kind_document">ドキュメント</string>
+    <string name="analysis_kind_video">動画</string>
+    <string name="analysis_kind_apps">APKファイル</string>
+    <string name="analysis_kind_other">その他のファイル</string>
+    <string name="analysis_kind_system">システム &amp; アプリデータ</string>
+    <string name="analysis_kind_free">空き容量</string>
+    <string name="analysis_cleanup_title">整理できる容量</string>
+    <string name="analysis_cleanup_headline">%sを安全に解放可能</string>
+    <string name="analysis_cleanup_none">整理が必要なものはありません。きれいに片付いています。</string>
+    <string name="analysis_cleanup_duplicates">重複ファイル</string>
+    <string name="analysis_cleanup_large">大きいファイル</string>
+    <string name="analysis_cleanup_old">6か月間未使用</string>
+    <string name="analysis_cleanup_apks">APKファイル</string>
+    <string name="analysis_cleanup_trash">ゴミ箱</string>
+    <string name="analysis_cleanup_thumbnails">サムネイルキャッシュ</string>
+    <string name="analysis_cleanup_thumbnails_hint">ギャラリーが必要に応じて再作成します</string>
+    <string name="analysis_cleanup_system_trash">Androidのゴミ箱</string>
+    <string name="analysis_cleanup_system_trash_hint">他のアプリで削除された項目です。Androidが30日後に自動で空にします</string>
+    <string name="analysis_cleanup_empty_folders">空のフォルダ</string>
+    <string name="analysis_view">表示</string>
+    <string name="analysis_suggestions_title">提案</string>
+    <string name="analysis_suggestion_old_downloads">6か月以上前のダウンロード</string>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks">「Download」内のAPKファイル</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="analysis_preview">プレビュー</string>
+    <string name="analysis_treemap_title">容量の使われ方</string>
+    <string name="analysis_treemap_subtitle">容量の大きいフォルダ（タップして開く）</string>
+    <string name="analysis_growth_title">月ごとの増加量</string>
+    <string name="analysis_growth_subtitle">月平均 %1$s ・ 今月 %2$s</string>
+    <string name="analysis_kind_mine">自分のファイル</string>
+    <string name="analysis_cleanup_safe_none">削除できる重複、インストーラー、サムネイル、ゴミ箱の項目はありません</string>
+    <string name="analysis_cleanup_review">見直し候補</string>
+    <string name="analysis_folder_apps">アプリファイル（%s）</string>
+    <string name="analysis_folder_hidden">%s（非表示）</string>
+    <string name="analysis_usage_mine_hint">写真、動画、音楽、ダウンロードなど、自分で保存したすべてのファイル</string>
+    <string name="analysis_usage_system_hint">Android本体、アプリ、およびそのデータ</string>
+    <string name="analysis_usage_free_hint">新しい写真、アプリ、アップデートのための空き容量</string>
+    <string name="analysis_open_folder">ファイル一覧で開く</string>
+    <string name="analysis_share_of_files">ファイルの%s</string>
+    <string name="analysis_share_of_folder">%2$sの%1$s</string>
+    <string name="analysis_files_subtitle">リングをタップで詳細、項目をタップでファイルを表示</string>
+    <string name="analysis_scan_walking">ストレージを読み込み中</string>
+    <string name="analysis_scan_comparing">重複を検索中</string>
+    <string name="analysis_chart_show_each">個別に表示</string>
+    <string name="analysis_chart_all_types">すべての種類</string>
+    <string name="analysis_tile_loose">個別のファイル</string>
+    <string name="analysis_tile_direct">%s内のファイル</string>
+    <string name="analysis_map_hint">タイルをタップして詳細を表示</string>
+    <string name="cast_title">テレビで再生</string>
+    <string name="cast_searching">このWi-Fi上のテレビやスピーカーを検索中…</string>
+    <string name="cast_none_found">テレビはまだ見つかっていません。スマートフォンとテレビを同じWi-Fiに接続してください。</string>
+    <string name="cast_this_phone">このスマートフォン</string>
+    <string name="cast_this_phone_summary">ここで再生</string>
+    <string name="cast_connecting">接続中…</string>
+    <string name="cast_playing_here">再生中</string>
+    <string name="cast_stop">キャストを停止</string>
+    <string name="cast_chip">%1$sで再生中</string>
+    <string name="cast_chip_connecting">%1$sに接続中…</string>
+    <string name="cast_privacy">Ordoはこのテレビに、再生中の曲、カバー画像（ある場合）、曲名（ない場合はファイル名）に加え、ファイルに含まれている場合はアーティスト名、アルバム名、トラック番号を送信します。送信先はこのテレビのみで、再生中のみ送信されます。</string>
+    <string name="cast_effects_note">サウンドエフェクトはこのスマートフォンでのみ有効です。</string>
+    <string name="cast_error_connect">%1$sに接続できませんでした。</string>
+    <string name="cast_error_identity">%1$sが正規のCastデバイスであることを確認できなかったため、Ordoは接続しませんでした。</string>
+    <string name="cast_changed_title">本当に%1$sですか？</string>
+    <string name="cast_changed_message">%1$sは前回とは別のデバイスとして検出されました。機器を交換またはリセットした場合にのみ接続してください。</string>
+    <string name="cast_changed_connect">このまま接続</string>
+    <string name="cast_unfamiliar">前回と異なるデバイス</string>
+    <string name="cast_error_lost">%1$sとの接続が切れました。音楽は一時停止しています。</string>
+    <string name="headphones_title">ヘッドホン</string>
+    <string name="headphones_entry_summary">オフ ・ バーチャルサラウンド、小音量でも豊かな音、ヘッドホン補正に対応</string>
+    <string name="headphones_open">ヘッドホン設定を開く</string>
+    <string name="headphones_virtual_surround">バーチャルサラウンド</string>
+    <string name="headphones_virtual_surround_summary">5.1や7.1の音声が、頭の中ではなく周囲のスピーカーから鳴っているように聞こえます。ヘッドホン使用時かつAndroidの空間オーディオが無効な場合にのみ機能します。音楽：次の曲から適用されます。</string>
+    <string name="headphones_virtual_surround_format">バーチャルサラウンド：%1$s音声を周囲のスピーカーのように再生</string>
+    <string name="headphones_calibration_title">ヘッドホンの音量はどのくらいですか？</string>
+    <string name="headphones_calibration_summary">「小音量でも豊かな音」をお使いのヘッドホンに合わせて調整します。低い音量でも大きく聞こえる場合は「大きめ」を選んでください。</string>
+    <string name="headphones_calibration_quieter">小さめ</string>
+    <string name="headphones_calibration_normal">標準</string>
+    <string name="headphones_calibration_louder">大きめ</string>
+    <string name="headphones_correction_title">ヘッドホン補正</string>
+    <string name="headphones_correction_summary">AutoEqの測定データに基づき、お使いのモデルの音を均一に補正します。ヘッドホン接続時のみ有効です。</string>
+    <string name="headphones_correction_search">モデルを検索（例：HD 650）</string>
+    <string name="headphones_correction_off">補正をオフにする</string>
+    <string name="headphones_correction_state">補正：%1$s</string>
+    <string name="headphones_correction_source">%1$sによる測定</string>
+    <string name="headphones_correction_selected">%1$s、選択中</string>
+    <string name="headphones_correction_none">モデルが見つかりません</string>
+    <string name="headphones_correction_more">%2$d件中%1$d件を表示しています。さらに入力して絞り込んでください。</string>
+    <string name="headphones_correction_count">%1$d件のモデル</string>
+    <string name="home_storage_open">開く</string>
+    <string name="home_storage_analyze">分析</string>
+    <string name="image_editor_title">画像を編集</string>
+    <string name="image_editor_crop">切り抜き&amp;回転</string>
+    <string name="image_editor_crop_tool">切り抜き</string>
+    <string name="image_editor_light">ライト</string>
+    <string name="image_editor_color">カラー</string>
+    <string name="image_editor_heal">修復</string>
+    <string name="image_editor_heal_description">消したい部分をなぞって取り除きます</string>
+    <string name="image_editor_heal_limit_reached">修復できる箇所は最大64か所までです。</string>
+    <string name="image_editor_curves">トーンカーブ</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">ルック</string>
+    <string name="image_editor_strength">強さ</string>
+    <string name="image_editor_import_lut">インポート</string>
+    <string name="image_editor_lut_import_error">この.cubeルックをインポートできませんでした。</string>
+    <string name="image_editor_brush_point_budget_reached">これ以上ブラシストロークを追加できません。</string>
+    <string name="image_editor_look_warm">ウォーム</string>
+    <string name="image_editor_look_cool">クール</string>
+    <string name="image_editor_look_faded">フェード</string>
+    <string name="image_editor_look_contrast">コントラスト+</string>
+    <string name="image_editor_look_mono">白黒</string>
+    <string name="image_editor_look_film">フィルム</string>
+    <string name="image_editor_look_none">なし</string>
+    <string name="image_editor_save_look">ルックを保存</string>
+    <string name="image_editor_look_name">名前</string>
+    <string name="image_editor_look_saved">ルックを保存しました</string>
+    <string name="image_editor_look_save_error">ルックを保存できませんでした。</string>
+    <string name="image_editor_look_options">名前を変更または削除</string>
+    <string name="image_editor_look_delete_confirm">ルック「%1$s」を削除しますか？</string>
+    <string name="image_editor_exposure">露光量</string>
+    <string name="image_editor_contrast">コントラスト</string>
+    <string name="image_editor_levels">レベル補正</string>
+    <string name="image_editor_temperature">色温度</string>
+    <string name="image_editor_tint">色合い</string>
+    <string name="image_editor_saturation">彩度</string>
+    <string name="image_editor_vibrance">自然な彩度</string>
+    <string name="image_editor_hue">色相</string>
+    <string name="image_editor_lightness">明度</string>
+    <string name="image_editor_straighten">傾き補正</string>
+    <string name="image_editor_rotate">90°回転</string>
+    <string name="image_editor_flip">反転</string>
+    <string name="image_editor_free">自由</string>
+    <string name="image_editor_original">オリジナル</string>
+    <string name="image_editor_compare">編集前後を比較</string>
+    <string name="image_editor_edited">編集済み</string>
+    <string name="image_editor_undo">元に戻す</string>
+    <string name="image_editor_redo">やり直す</string>
+    <string name="image_editor_reset_all">すべてリセット</string>
+    <string name="image_editor_panel_bottom">パネルを下部に表示</string>
+    <string name="image_editor_tools">ツール</string>
+    <string name="image_editor_export_copy">コピーをエクスポート</string>
+    <string name="image_editor_leave_title">変更を保存しますか？</string>
+    <string name="image_editor_cancel">キャンセル</string>
+    <string name="image_editor_open">開く</string>
+    <string name="image_editor_exporting">画像をエクスポートしています</string>
+    <string name="image_export_format">形式</string>
+    <string name="image_export_auto">自動（PNGおよび透過画像はPNG、その他はJPEG）</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">サイズ</string>
+    <string name="image_export_original_size">元のサイズ</string>
+    <string name="image_export_long_edge_4096">長辺 4096 px</string>
+    <string name="image_export_long_edge_2048">長辺 2048 px</string>
+    <string name="image_export_long_edge_1080">長辺 1080 px</string>
+    <string name="image_export_strip_metadata">位置情報とカメラ情報を削除</string>
+    <string name="image_editor_exported">コピーをエクスポートしました</string>
+    <string name="image_editor_error">画像を編集できませんでした。</string>
+    <string name="image_editor_source_missing">画像がすでに存在しません。変更内容は開いたままになりますが、保存できません。</string>
+    <string name="image_editor_decrease">%1$sを下げる</string>
+    <string name="image_editor_increase">%1$sを上げる</string>
+    <string name="image_editor_hsl_range">%1$d°の色相範囲</string>
+    <string name="image_editor_value">%1$s：%2$s</string>
+    <string name="image_editor_unknown">保存された一部の編集内容を表示できません。</string>
+    <string name="image_recipe_copy">設定をコピー</string>
+    <string name="image_recipe_paste">設定を貼り付け</string>
+    <string name="image_recipe_include_crop_rotation">切り抜きと回転を適用</string>
+    <string name="image_recipe_export_copies">コピーとしてもエクスポート</string>
+    <string name="image_recipe_paste_dialog_title">設定を貼り付け</string>
+    <string name="image_recipe_copied">設定をコピーしました</string>
+    <string name="image_recipe_copy_error">設定をコピーできませんでした</string>
+    <string name="image_recipe_batch_progress_title">画像設定を適用しています</string>
+    <string name="image_recipe_batch_progress_format">%2$d枚中%1$d枚の画像</string>
+    <string name="image_recipe_batch_result_title">画像設定を適用しました</string>
+    <string name="image_recipe_batch_result_summary">%1$d件完了、%2$d件スキップ、%3$d件失敗</string>
+    <string name="image_recipe_read_error">画像を読み込めません</string>
+    <string name="image_recipe_decode_error">画像を開けません</string>
+    <string name="image_recipe_saved_unreadable">保存された編集内容を読み込めません</string>
+    <string name="image_recipe_export_failed">設定を適用しましたが、コピーをエクスポートできませんでした：%1$s</string>
+    <string name="image_editor_highlights">ハイライト</string>
+    <string name="image_editor_shadows">シャドウ</string>
+    <string name="image_editor_whites">白レベル</string>
+    <string name="image_editor_blacks">黒レベル</string>
+    <string name="image_editor_effects">エフェクト</string>
+    <string name="image_editor_vignette">ビネット</string>
+    <string name="image_editor_grain">粒子</string>
+    <string name="image_editor_sharpen">シャープ</string>
+    <string name="image_editor_vignette_midpoint">中心点</string>
+    <string name="image_editor_vignette_feather">ぼかし</string>
+    <string name="image_editor_grain_size">粒子サイズ</string>
+    <string name="image_editor_sharpen_radius">半径</string>
+    <string name="image_editor_sharpen_masking">マスク</string>
+    <string name="image_editor_detail">ディテール</string>
+    <string name="image_editor_noise_luminance">ノイズ軽減</string>
+    <string name="image_editor_noise_color">カラーノイズ軽減</string>
+    <string name="image_editor_grading">グレーディング</string>
+    <string name="image_editor_midtones">中間調</string>
+    <string name="image_editor_grading_balance">バランス</string>
+    <string name="image_editor_grading_blend">ブレンド</string>
+    <string name="image_editor_clarity">明瞭度</string>
+    <string name="image_editor_texture">テクスチャ</string>
+    <string name="image_editor_dehaze">かすみの除去</string>
+    <string name="image_editor_whole_picture">画像全体</string>
+    <string name="image_editor_layer_opacity">不透明度</string>
+    <string name="image_editor_layer_hide">非表示にする</string>
+    <string name="image_editor_layer_show">表示する</string>
+    <string name="image_editor_layer_hidden">非表示</string>
+    <string name="image_editor_layer_up">上に移動</string>
+    <string name="image_editor_layer_down">下に移動</string>
+    <string name="image_editor_auto">自動</string>
+    <string name="image_editor_histogram">ヒストグラム</string>
+    <string name="image_editor_highlights_clipped">白飛び：%1$s</string>
+    <string name="image_editor_shadows_clipped">黒つぶれ：%1$s</string>
+    <string name="image_viewer_share_which">どのバージョンを共有しますか？</string>
+    <string name="image_viewer_share_preparing">編集した画像を準備中</string>
+    <string name="image_viewer_share_edited_error">編集した画像を共有できませんでした。</string>
+    <string name="image_editor_ai">AI</string>
+    <string name="image_editor_ai_tap">タップして選択</string>
+    <string name="image_editor_ai_subject">被写体を検出</string>
+    <string name="image_editor_ai_erase">オブジェクトを削除</string>
+    <string name="image_editor_ai_upscale">拡大 ×4</string>
+    <string name="image_editor_ai_tap_hint">残したい部分をタップしてください。タップするたびに選択範囲に追加されます。</string>
+    <string name="image_editor_ai_subject_hint">画像の主な被写体を検出します。</string>
+    <string name="image_editor_ai_subject_small">このデバイスでは高速モデルを使用します。より精細な輪郭を検出するには、6 GBのメモリを搭載したデバイスが必要です。</string>
+    <string name="image_editor_ai_erase_hint">消したい部分をなぞってください。</string>
+    <string name="image_editor_ai_quality">最高品質</string>
+    <string name="image_editor_ai_quality_needs_ram">最高品質を利用するには、8 GBのメモリを搭載したデバイスが必要です。</string>
+    <string name="image_editor_ai_upscale_hint">4倍の大きさのコピーを保存します（最大32メガピクセル）。</string>
+    <string name="image_editor_ai_save_cutout">切り抜きを保存</string>
+    <string name="image_editor_ai_clear">クリア</string>
+    <string name="image_editor_ai_erase_run">削除</string>
+    <string name="image_editor_ai_upscale_run">拡大</string>
+    <string name="image_editor_ai_saving_cutout">切り抜きを保存中</string>
+    <string name="image_editor_ai_erasing">オブジェクトを削除中</string>
+    <string name="image_editor_ai_upscaling">拡大中</string>
+    <string name="image_editor_ai_unsupported">画像AIを利用するには、64ビットデバイスが必要です。</string>
+    <string name="image_editor_ai_download">ダウンロード（%1$s）</string>
+    <string name="image_editor_ai_download_text">モデル（%1$s）を一度ダウンロードすると、その後はこのデバイス上で動作します。画像がデバイスから外に出ることはありません。</string>
+    <string name="image_editor_ai_download_progress">%1$s / %2$s</string>
+    <string name="image_editor_ai_download_not_found">現在モデルを利用できません。しばらくしてからもう一度お試しください。</string>
+    <string name="image_editor_ai_remove_models">AIモデルを削除（%1$s）</string>
+    <string name="image_viewer_details">詳細</string>
+    <string name="image_viewer_details_lens">レンズ</string>
+    <string name="image_viewer_details_exposure">露出</string>
+    <string name="image_viewer_details_show_on_map">地図で表示</string>
+    <string name="image_export_too_large">画像が大きすぎるため、元のサイズでエクスポートできません。小さいサイズを選択してください。</string>
+    <string name="legal_title">法的情報 &amp; プライバシー</string>
+    <string name="legal_imprint_title">法的情報</string>
+    <string name="legal_privacy_title">プライバシーポリシー</string>
+    <string-array name="legal_imprint_titles">
+        <item>提供者（ドイツDDG第5条）</item>
+        <item>連絡先</item>
+        <item>コンテンツ責任者</item>
+        <item>オープンソースと免責事項</item>
+        <item>紛争解決</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nドイツ</item>
+        <item>メール：belkis.aslani@gmail.com\n電話：+49 176 81462526</item>
+        <item>Belkis Aslani（住所は上記の通りです）。</item>
+        <item>Ordoは無料のオープンソースソフトウェアです。本アプリはGNU General Public License（バージョン3以降）の下でライセンスされています。法律で認められる範囲において、無保証で提供されます。\n\nソースコード：https://github.com/BEKO2210/ordo\n\nOrdoはHai Zhang氏による「Material Files」をベースにしています。</item>
+        <item>消費者調停機関における紛争解決手続きには参加しておらず、その義務も負いません。</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>概要</item>
+        <item>データ管理者</item>
+        <item>権限</item>
+        <item>デバイス上のデータ</item>
+        <item>保管庫</item>
+        <item>バックアップ</item>
+        <item>ご自身のサーバー</item>
+        <item>AIコマンド</item>
+        <item>Google Play</item>
+        <item>ウェブサイト</item>
+        <item>メールでのお問い合わせ</item>
+        <item>お客様の権利</item>
+        <item>最終更新日</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordoには広告、トラッキング、アクセス解析はなく、ファイルが開発者に送信されることもありません。テレビで再生したり、ご自身で設定したサーバーに送信したり、内蔵FTPサーバーをオンにしたままにしたりしない限り、ファイルはお使いのデバイス内にとどまります。Ordoが自動的にネットワーク接続を開くことはありません。接続が行われるのは操作されたときのみです。具体的には、ご自身で設定したサーバーへの接続、内蔵FTPサーバーがオンの間に同じネットワーク上の別デバイスからファイルを取得する際の接続、Wi-Fi上のコンピュータを検索するときにホームネットワーク内の各アドレスへ共有フォルダの有無を問い合わせる通信、「テレビで再生」を開いたときにWi-Fi上のテレビを検索し、テレビを選択した後にのみ再生中の音楽や動画、カバー画像や字幕、タイトル（音楽の場合はファイルに含まれるアーティスト名、アルバム名、トラック番号も含み、タイトルがない場合はファイル名を送信。その他のファイルは送信しません）をそのテレビへ送信する通信です。このファイル転送は暗号化されず、ホームネットワーク内のみで行われます。AIコマンドを設定すると言語モデルを1回だけダウンロードし、動画プレーヤーの「セリフ分離プラス」で「読み込む」をタップすると小規模な音声モデルを1回だけダウンロードします。この音声モデルのダウンロード時には、Androidが付加する接続情報（Androidバージョンや端末モデルを含む）も送信され、サーバー側にお客様のIPアドレスが通知されます。アプリの評価、共有、フィードバックの送信をタップすると、Ordoはストア、共有シート、またはGitHubのページを開きます。フィードバックにはアプリのバージョン、端末のメーカーとモデル、Androidバージョンがあらかじめ含まれますが、ファイル名は含まれません。位置情報を含む写真や動画で「住所を表示」をタップすると、Ordoはデバイスの住所サービスに問い合わせます。</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nドイツ\nメール：belkis.aslani@gmail.com</item>
+        <item>Ordoはファイルマネージャーに必要な権限のみを求めます：\n\n• すべてのファイルへのアクセス：ファイルの表示、コピー、移動、名前を変更する操作、削除のため。\n• インストール済みアプリの確認：アプリ一覧の表示や、適切なアプリでファイルを開くため。\n• アプリのインストールと削除：Ordo内でご自身で実行した場合のみ使用します。\n• インターネットとWi-Fiの状態：ご自身で設定したサーバー、内蔵FTPサーバー、Wi-Fi上のコンピュータ検索、「テレビで再生」、AIモデルの初回ダウンロード、動画プレーヤーの任意音声モデルのダウンロードのため。\n• 通知とバックグラウンドサービス：時間のかかる処理を実行し続け、進捗を表示するため。同様のサービスにより、音楽の再生、動画を離れた後の音声再生、FTPサーバーの稼働を維持します。\n• オーディオ設定：音楽をそのままUSBオーディオ機器へ出力するため。\n• 指紋認証または画面ロック：認証処理はAndroidが行います。Ordoが受け取るのは認証の成否のみです。\n• ショートカット：ホーム画面にショートカットを追加する場合のみ使用します。</item>
+        <item>Ordoがデータを保存するのはお使いのデバイス上のみです（設定、ブックマーク、ご自身で設定したサーバーのサインイン情報）。削除したファイルは同じストレージ内の「.OrdoTrash」フォルダに通常30日間保持されます。\n\nOrdoがこれらの情報を開発者や第三者に送信することはありません。OrdoはAndroidのバックアップ対象外のため、設定、サインイン情報、保管庫の内容がGoogleアカウントに保存されたり、機種変更時のデータ移行で新しい端末に転送されたりすることはありません。\n\nOrdoをアンインストールすると、Androidがデバイス上のアプリデータを削除します。\n\n位置情報を含む写真や動画のプロパティでは、最初は座標のみが表示されます。「住所を表示」をタップしたときにのみ住所を検索します。その際、Ordoはデバイスの住所サービスに問い合わせますが、通常はそのサービスからGoogleへ座標が送信されます。Ordo自体が座標を保存したり送信したりすることはありません。</item>
+        <item>Ordoは保管庫内のファイルをAES-256で暗号化し、アプリの保護されたストレージに保存します。暗号鍵はデバイスのキーストア内に保管され、外部に出ることはありません。\n\n重要：Ordoをアンインストールしたりアプリデータを消去したりすると、保管庫内のファイルは失われます。事前に取り出すか、バックアップを作成してください。</item>
+        <item>バックアップは、USBドライブなど任意の場所に保存されるZIPファイルです。必要に応じてパスワードで暗号化（AES-256）することもできます。Ordoがパスワードを保存することはありません。\n\nGoogle Driveなどのクラウドストレージを選択した場合、ファイルの転送はその提供元のアプリによって行われ、提供元のプライバシーポリシーが適用されます。</item>
+        <item>サーバー（FTP、SFTP、SMB、WebDAV）を設定すると、Ordoはそのサーバーへ直接接続します。サーバーの運営者には、お客様のIPアドレスと転送したファイルが通知されます。FTP、通常のウェブアドレス（HTTP）で指定したWebDAVサーバー、およびSMBは暗号化なしで通信する場合があります。他の第三者は関与しません。\n\n内蔵FTPサーバーはオンにしている間のみ動作します。オンの間は同じネットワーク上の他のデバイスがファイルを取得でき、この転送は暗号化されません。\n\nWi-Fi上のコンピュータを検索する場合、Ordoはホームネットワーク内の各アドレスに共有フォルダがあるかどうかを問い合わせます。この検索でファイルが送信されることはなく、開発者に情報が送られることもありません。\n\n「テレビで再生」を開くと、OrdoはWi-Fi上のテレビを検索しますが、この時点ではまだ接続しません。テレビを選択した後にのみ、再生中の音楽や動画、そのカバー画像や字幕、タイトルがそのテレビに送信されます。音楽の場合は、ファイルに含まれているアーティスト名、アルバム名、トラック番号も送信されます。ファイルにタイトルがない場合は、ファイル名がタイトルとして送信されます。送信対象はそのテレビのみ、かつ再生中のみで、他のファイルは送信されません。音量を変更すると、その操作もテレビに送信されます。ファイル転送はホームネットワーク内のみで行われ、暗号化されません。これらに関して開発者へ送信される情報はありません。</item>
+        <item>AIコマンドは設定するまでオフになっています。設定すると、OrdoはAndroidのダウンロードサービスを通じて、Hugging Face（Hugging Face, Inc.、米国）から言語モデルQwen3.5-4B（約2.6 GB）を1回だけダウンロードします。ファイル配信のため、Hugging Faceにお客様のIPアドレスが通知されます（GDPR第6条第1項(f)）：https://huggingface.co/privacy\n\nOrdoが指定するのはその固定ファイル、ダウンロードタイトル「Ordo KI」、モバイルデータ通信の許可設定、デバイス上の保存先フォルダのみです。ファイル名やコマンド、アカウント情報は一切付加しません。Androidのダウンロードサービスは独自の接続情報を付加しますが、Ordoが設定するものではありません。ダウンロード完了後、AIはお使いのデバイス上のみで動作し、コマンドやファイル名が外部へ送信されることはありません。モデルはAIシートからいつでも削除できます。\n\n画像エディタのAIツールも同様で、使用するまでオフになっています。各機能は初めて使用して確認した際に、Hugging Face上のOrdo専用モデルリポジトリから1回だけダウンロードされます。画像がアップロードされることはなく、モデルはお使いのデバイス上のみで動作します。モデルはAIツールからいつでも削除できます。\n\n動画プレーヤーの「セリフ分離プラス」は、「読み込む」をタップして確認するまでオフになっています。確認後、OrdoはGitHub（GitHub, Inc.、米国）から小規模な音声モデル（約8 MB）を1回だけダウンロードします。ファイル配信のため、GitHubにお客様のIPアドレスが通知されます（GDPR第6条第1項(f)）：https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdoはこの固定ファイルのみを要求し、ファイル名やコマンド、アカウント情報は一切付加しません。Androidは、Androidバージョンや端末モデルを含む通常の接続情報を付加します。GitHubがリクエストを転送する場合があり、Ordoはその転送に従います。その際にどのサーバーが応答するかは測定していません。ダウンロード後、モデルはお使いのデバイス上のみで動作します。</item>
+        <item>Google PlayからOrdoをダウンロードする場合、Googleは独自のポリシーに従ってデータを処理します：https://policies.google.com/privacy\n\n開発者がGoogleから受け取るのは、インストール数や（Androidで許可されている場合の）クラッシュレポートなどの集計データのみであり、これらから個人を特定することはできません。</item>
+        <item>OrdoのウェブサイトはGitHub Pages（GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA）でホストされています。サイトにアクセスすると、配信および保護のため、GitHubがIPアドレスなどの技術データを処理します。法的根拠はGDPR第6条第1項(f)です。GitHubは米国内でもデータを処理しており、EU-米国データプライバシーフレームワークおよび標準契約条項に依拠しています。\n\n本サイトはCookieを設定せず、他社からのコンテンツも読み込みません。\n\n詳細：https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>メールでお問い合わせいただいた場合、返信のためにお客様のメールアドレスとメッセージ内容を処理します（GDPR第6条第1項(f)）。ご用件が完了次第、これらは削除します。メールプロバイダーはスイスのProton AGを利用しています。\n\nOrdoが予期せず終了した場合、次回起動時にクラッシュレポートを送信するかどうかを1回だけ確認します。「送信」をタップした場合にのみメールアプリが開き、レポート（アプリのバージョン、端末モデル、Androidバージョン、発生時刻、技術的なエラー詳細。ファイルは含まれません）が作成されます。送信前に内容を確認でき、この確認メッセージは設定からオフにできます。</item>
+        <item>お客様には、アクセス権（GDPR第15条）、訂正権（第16条）、消去権（第17条）、処理の制限権（第18条）、データポータビリティの権利（第20条）、および異議を申し立てる権利（第21条）があります。これらを行使される場合はメールでご連絡ください。\n\nまた、監督機関に苦情を申し立てることもできます（GDPR第77条）。当方の管轄監督機関は、バーデン＝ヴュルテンベルク州データ保護・情報自由委員会です：https://www.baden-wuerttemberg.datenschutz.de\n\nOrdoは開発者にデータを送信しないため、アプリを通じて取得したお客様のデータを当方が保有することはありません。</item>
+        <item>2026年12月6日。アプリに変更があった場合は本プライバシーポリシーを更新します。法的拘束力を持つのはドイツ語版です。</item>
+    </string-array>
+    <string name="onboarding_skip">スキップ</string>
+    <string name="onboarding_next">次へ</string>
+    <string name="onboarding_start">はじめる</string>
+    <string name="onboarding_allow">アクセスを許可</string>
+    <string name="onboarding_page">ページ %1$d / %2$d</string>
+    <string name="onboarding_welcome_title">Ordoへようこそ</string>
+    <string name="onboarding_welcome_text">ファイルをすっきり整理できます。高速・安全・無料で、広告もトラッキングもありません。</string>
+    <string name="onboarding_safety_title">最初から安心</string>
+    <string name="onboarding_feature_trash">削除したファイルは30日間ゴミ箱に保管されるため、誤って失う心配はありません。</string>
+    <string name="onboarding_feature_vault">保管庫では、プライベートなファイルをAES-256と画面ロックで保護します。</string>
+    <string name="onboarding_feature_privacy">広告なし、トラッキングなし、アカウント不要。データはお使いのデバイス内にとどまります。</string>
+    <string name="onboarding_ai_title">デバイス内で完結するAI</string>
+    <string name="onboarding_ai_example">ダウンロードのMP3をすべてミュージックに移動</string>
+    <string name="onboarding_ai_text">やりたいことを自分の言葉で伝えるだけです。Ordoはまず実行プランを表示し、確認してから操作を行います。検索バーの魔法の杖アイコンからいつでも設定できます。</string>
+    <string name="onboarding_access_title">ファイルへのアクセス</string>
+    <string name="onboarding_access_text">ファイルの整理、移動、保護を行うには、Ordoにファイルへのアクセス権が必要です。Androidの確認画面が一度だけ表示されます。</string>
+    <string name="onboarding_access_done">アクセスが許可されました。準備完了です。</string>
+    <string name="onboarding_apps_title">ファイル管理以上の機能</string>
+    <string name="onboarding_feature_analysis">「ストレージを分析」では、容量を消費しているフォルダの確認や重複ファイルの検出ができます。</string>
+    <string name="onboarding_feature_music">Ordo Musicでは、イコライザーや歌詞表示付きで音楽を再生できます。</string>
+    <string name="onboarding_feature_video">Ordo Videoで動画を再生できます。どちらのアイコンも「設定 › 内蔵アプリ」からホーム画面に追加できます。</string>
+    <string name="settings_group_general">一般</string>
+    <string name="settings_group_files">ファイル</string>
+    <string name="settings_group_more">その他</string>
+    <string name="settings_section_appearance">外観</string>
+    <string name="settings_section_appearance_summary">アクセントカラー、ダークモード、検索バー、アニメーション、言語</string>
+    <string name="settings_section_ai">AIアシスタント</string>
+    <string name="settings_section_ai_summary">処理速度とデバイス上の言語モデル</string>
+    <string name="settings_section_files">ファイル &amp; 表示</string>
+    <string name="settings_section_files_summary">スタート画面、ファイル名、アーカイブ、APK</string>
+    <string name="settings_section_storage">ストレージ &amp; フォルダ</string>
+    <string name="settings_section_storage_summary">ストレージ一覧、標準フォルダ、ブックマーク</string>
+    <string name="settings_section_trash_summary">削除したファイルをしばらく保管</string>
+    <string name="settings_link_ftp_server_summary">Wi-Fiでファイルを共有</string>
+    <string name="settings_link_legal_summary">プライバシーポリシーとライセンス</string>
+    <string name="settings_about_summary">バージョン %1$s</string>
+    <string name="settings_wallpaper_colors_title">壁紙の色</string>
+    <string name="settings_wallpaper_colors_summary">Ordoの色の代わりに壁紙の色を使用</string>
+    <string name="settings_accent_title">アクセントカラー</string>
+    <string-array name="settings_accent_entries">
+        <item>オーロラ</item>
+        <item>ブルー</item>
+        <item>ミント</item>
+        <item>バイオレット</item>
+        <item>アンバー</item>
+        <item>オレンジ</item>
+    </string-array>
+    <string name="settings_accent_custom_title">カスタムカラー</string>
+    <string name="settings_accent_custom_summary">好きな色をアクセントに設定</string>
+    <string name="settings_accent_custom_note">テキストが読みやすいように、Ordoが明るさを調整します。</string>
+    <string name="settings_accent_custom_hex">HEXコード</string>
+    <string name="settings_accent_custom_hex_helper">6文字（例：#1D4ED8）</string>
+    <string name="settings_accent_custom_hex_error">6文字で入力してください（0–9、A–F）</string>
+    <string name="settings_accent_custom_apply">この色を使用</string>
+    <string name="settings_accent_custom_swatch">%1$s、ペア %2$d / %3$d</string>
+    <string name="settings_accent_custom_source">Combo\u00A0Studioのカラーペア</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>レッド</item>
+        <item>オレンジ</item>
+        <item>イエロー</item>
+        <item>ライム</item>
+        <item>グリーン</item>
+        <item>ティール</item>
+        <item>シアン</item>
+        <item>ブルー</item>
+        <item>インディゴ</item>
+        <item>バイオレット</item>
+        <item>マゼンタ</item>
+        <item>ピンク</item>
+    </string-array>
+    <string name="settings_design_title">デザイン</string>
+    <string-array name="settings_design_entries">
+        <item>新デザイン：カラフルで見やすい</item>
+        <item>クラシック：穏やかでシンプル</item>
+    </string-array>
+    <string name="settings_home_header_position_title">ホーム画面の検索バー</string>
+    <string name="settings_home_customize_summary">セクションの並べ替え、表示・非表示</string>
+    <string name="settings_home_tiles_title">ホーム画面のタイル</string>
+    <string name="settings_home_tiles_summary">%2$d個中%1$d個を表示</string>
+    <string name="settings_home_tiles_keep_one">ホーム画面には少なくとも1つのタイルが残ります</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>上</item>
+        <item>下 ― 親指が届く位置</item>
+    </string-array>
+    <string name="settings_motion_title">アニメーション</string>
+    <string-array name="settings_motion_entries">
+        <item>フル ― すべてのエフェクト</item>
+        <item>控えめ ― 画面遷移のみ</item>
+        <item>オフ</item>
+    </string-array>
+    <string name="settings_ai_speed_title">速度</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>ターボ ― 最速、待機状態を長く維持</item>
+        <item>バランス</item>
+        <item>穏やか ― 低速、端末の発熱を抑える</item>
+    </string-array>
+    <string name="settings_ai_model_title">デバイス上の言語モデル</string>
+    <string name="settings_ai_model_ready">準備完了 · このデバイス上の%1$s</string>
+    <string name="settings_ai_model_missing">未設定です。タップして設定</string>
+    <string name="settings_ai_model_downloading">ダウンロード中… %1$d%%</string>
+    <string name="settings_ai_model_verifying">ダウンロードを確認中…</string>
+    <string name="settings_ai_model_failed">設定が中断されました。タップして再試行</string>
+    <string name="settings_ai_privacy_summary">Ordoはこのデバイス上でコマンドを処理します。外部に送信されることはありません。</string>
+    <string name="settings_section_launcher_icons">内蔵アプリ</string>
+    <string name="settings_section_launcher_icons_summary">内蔵アプリの専用アイコンとアイコンの色</string>
+    <string name="launcher_icons_info">Ordoがアイコンを自動でオンにすることはありません。</string>
+    <string name="launcher_music_label">Ordo ミュージック</string>
+    <string name="launcher_video_label">Ordo ビデオ</string>
+    <string name="navigation_app_subtitle">プレーヤーとライブラリ</string>
+    <string name="launcher_images_label">Ordo 画像</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_notes_label">メモ</string>
+    <string name="launcher_music_summary">アプリ一覧に専用アイコンを追加し、音楽ライブラリを直接開きます</string>
+    <string name="launcher_video_summary">アプリ一覧に専用アイコンを追加し、すべての動画を直接開きます</string>
+    <string name="launcher_images_summary">アプリ一覧に専用アイコンを追加し、画像やエディターを直接開きます</string>
+    <string name="launcher_coming_soon">アプリの準備ができ次第、利用できるようになります</string>
+    <string name="launcher_soon_title">近日公開</string>
+    <string name="launcher_icon_enabled_message">「%1$s」がオンになりました。ランチャーにアイコンが表示されるまで少し時間がかかる場合があります。</string>
+    <string name="launcher_icon_disabled_message">「%1$s」がオフになりました。ランチャーが更新されるとアイコンは非表示になります。</string>
+    <string name="launcher_icon_failed">アイコンを変更できませんでした。</string>
+    <string name="launcher_colors_title">アイコンの色</string>
+    <string name="launcher_color_description">アイコンの色 %1$s</string>
+    <string name="launcher_color_off_summary">アイコンをオンにすると適用されます</string>
+    <string name="launcher_color_pending_summary">Ordoを閉じると変更されます</string>
+    <string name="launcher_color_changed_message">「%1$s」のアイコンの色を%2$sに変更しました。ホーム画面への反映には少し時間がかかる場合があり、環境によってはアイコンを配置し直す必要があります。</string>
+    <string name="launcher_color_saved_message">保存しました。「%1$s」をオンにすると、アイコンの色が%2$sになります。</string>
+    <string name="launcher_color_blue">ブルー</string>
+    <string name="launcher_color_teal">ティール</string>
+    <string name="launcher_color_green">グリーン</string>
+    <string name="launcher_color_amber">アンバー</string>
+    <string name="launcher_color_red">レッド</string>
+    <string name="launcher_color_pink">ピンク</string>
+    <string name="launcher_color_violet">バイオレット</string>
+    <string name="launcher_color_graphite">グラファイト</string>
+    <string name="launcher_music_start_title">ミュージック</string>
+    <string name="music_tab_songs">曲</string>
+    <string name="music_tab_albums">アルバム</string>
+    <string name="music_tab_artists">アーティスト</string>
+    <string name="music_tab_folders">フォルダ</string>
+    <string name="music_shuffle_all">すべてシャッフル（%1$d）</string>
+    <string name="music_shuffle">シャッフル</string>
+    <string name="music_unknown_album">不明なアルバム</string>
+    <string name="music_search_hint">音楽を検索</string>
+    <string name="music_empty">音楽がまだ見つかりません。MusicやDownloadなどのフォルダに曲を入れると、ここに表示されます。</string>
+    <string name="music_no_results">「%1$s」に一致する結果はありません</string>
+    <string name="music_access_message">Ordoが音楽を見つけられるように、ストレージへのアクセスを許可してください。</string>
+    <string name="music_play_next">次に再生</string>
+    <string name="music_add_to_queue">キューに追加</string>
+    <string name="music_show_file">フォルダで表示</string>
+    <string name="music_more_options">%1$sのその他のオプション</string>
+    <string name="music_has_lyrics">歌詞あり</string>
+    <string name="music_added_next">次に再生されます</string>
+    <string name="music_added_to_queue">キューに追加しました</string>
+    <string name="music_nav_library">ライブラリ</string>
+    <string name="music_nav_recent">最近再生した曲</string>
+    <string name="music_nav_most">よく再生する曲</string>
+    <string name="music_nav_files">ファイルマネージャーを開く</string>
+    <string name="music_history_empty">再生履歴はまだありません。聴いた曲がここに表示されます。</string>
+    <string name="music_edit_tags">情報を編集</string>
+    <string name="music_edit_tags_all">すべて編集</string>
+    <string name="music_tag_change_cover">カバーを変更</string>
+    <string name="music_tag_remove_cover">削除</string>
+    <string name="music_tag_edit_copy">コピーを編集</string>
+    <string name="music_tag_save">保存</string>
+    <string name="music_tag_title">タイトル</string>
+    <string name="music_tag_artist">アーティスト</string>
+    <string name="music_tag_album">アルバム</string>
+    <string name="music_tag_album_artist">アルバムアーティスト</string>
+    <string name="music_tag_track">トラック</string>
+    <string name="music_tag_track_total">総数</string>
+    <string name="music_tag_disc">ディスク</string>
+    <string name="music_tag_year">年</string>
+    <string name="music_tag_genre">ジャンル</string>
+    <string name="music_tag_lyrics">歌詞</string>
+    <string name="music_tag_several">複数の値</string>
+    <string name="music_tag_error_year">4桁の数字（例：2026）</string>
+    <string name="music_tag_error_number">1〜999の数字</string>
+    <string name="music_tag_error_track">トラック総数を超えています</string>
+    <string name="music_tag_readonly_format">Ordoは%1$sファイルの情報の書き込みにまだ対応していないため、ここでは閲覧のみ可能です。編集はMP3、FLAC、Ogg Vorbis、M4Aに対応しています。</string>
+    <string name="music_tag_readonly_storage">Ordoはこの場所にあるファイルを変更できません（アクセス権のないSDカードや保護されたフォルダなど）。代わりにMusicフォルダ内のコピーを編集できます。</string>
+    <string name="music_tag_readonly_android">音楽情報の編集にはAndroid 8以降が必要です。</string>
+    <string name="music_tag_preview_title">これらの変更を保存しますか？</string>
+    <string name="music_tag_preview_files">%1$d件のファイル</string>
+    <string name="music_tag_preview_change">%1$s：%2$s → %3$s</string>
+    <string name="music_tag_preview_empty">なし</string>
+    <string name="music_tag_preview_cover_new">カバー：新しい画像</string>
+    <string name="music_tag_preview_cover_removed">カバー：削除</string>
+    <string name="music_tag_nothing_changed">変更はありません。</string>
+    <string name="music_tag_saving">保存中…</string>
+    <string name="music_tag_saved">情報を保存しました</string>
+    <string name="music_tag_undo">元に戻す</string>
+    <string name="music_tag_undone">元の情報に戻しました</string>
+    <string name="music_tag_failed">保存できませんでした。ファイルは変更されていません：%1$s</string>
+    <string name="music_tag_restore_error">バックアップを復元できませんでした</string>
+    <string name="music_tag_cover_too_large">この画像は10 MBを超えています。より小さい画像を選んでください。</string>
+    <string name="music_tag_read_failed">Ordoはこのファイルの情報を読み取れませんでした。</string>
+    <string name="music_nav_favorites">お気に入り</string>
+    <string name="music_nav_playlists">プレイリスト</string>
+    <string name="music_favorite_add">お気に入りに追加</string>
+    <string name="music_favorite_remove">お気に入りから削除</string>
+    <string name="music_favorite_added">お気に入りに追加しました</string>
+    <string name="music_favorite_removed">お気に入りから削除しました</string>
+    <string name="music_playlist_add">プレイリストに追加…</string>
+    <string name="music_playlist_new">新しいプレイリスト</string>
+    <string name="music_playlist_name">名前</string>
+    <string name="music_playlist_added">「%1$s」に追加しました</string>
+    <string name="music_playlist_remove">プレイリストから削除</string>
+    <string name="music_playlist_delete">プレイリストを削除</string>
+    <string name="music_playlist_delete_confirm">「%1$s」を削除しますか？曲自体は残ります。</string>
+    <string name="music_playlist_failed">プレイリストを保存できませんでした。</string>
+    <string name="music_playlists_empty">プレイリストはまだありません。曲の ⋮ をタップするか、曲を長押しして複数選択すると作成できます。</string>
+    <string name="music_favorites_empty">お気に入りはまだありません。プレーヤーのハートをタップするか、曲の ⋮ から追加できます。</string>
+    <string name="music_selection_close">選択を終了</string>
+    <string name="music_now_playing">再生中：%1$s、%2$s。プレーヤーを開きます</string>
+    <string name="music_mini_player_close">再生を停止</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">ライブラリ</string>
+    <string name="settings_music_extra_folders_title">追加の音楽フォルダ</string>
+    <string name="settings_music_extra_folders_none">追加のフォルダなし</string>
+    <string name="settings_music_extra_folders_add">フォルダを追加</string>
+    <string name="settings_music_extra_folders_remove">削除</string>
+    <string name="settings_music_extra_folders_remove_named">%1$s を削除</string>
+    <string name="settings_music_extra_folders_local_only">このデバイスまたは接続されたストレージ上のフォルダを選択してください</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Ordo と同じ</string>
+    <string name="settings_app_accent_title">色</string>
+    <string name="settings_music_cover_colors_title">カバーの色を使用</string>
+    <string name="settings_music_cover_colors_on">プレーヤーとミニプレーヤーに再生中のカバーの色を使用します</string>
+    <string name="settings_music_cover_colors_off">プレーヤーに下で選んだアクセントカラーを使用します</string>
+    <string name="settings_music_preview_cover">再生中のカバーの色を使ったミニプレーヤー</string>
+    <string name="settings_music_preview_accent">選択したアクセントカラーのミニプレーヤー</string>
+    <string name="settings_music_icon_colors_title">Ordo Music のアイコンの色</string>
+    <string name="settings_music_icon_colors_summary">ホーム画面の専用アイコンの色</string>
+    <string name="settings_music_effects_title">視覚効果</string>
+    <string-array name="settings_music_effects_entries">
+        <item>最大（バッテリー消費がやや増加）</item>
+        <item>バランス</item>
+        <item>節約（バッテリー消費を抑える）</item>
+    </string-array>
+    <string name="settings_rate_title">Ordo を評価</string>
+    <string name="settings_rate_summary">Google Play で評価すると、他の人が Ordo を見つけやすくなります</string>
+    <string name="settings_share_title">Ordo を共有</string>
+    <string name="settings_share_summary">友達にリンクを送信</string>
+    <string name="settings_share_text">広告やトラッキングのない無料ファイルマネージャー「Ordo」を使っています：%1$s</string>
+    <string name="settings_feedback_title">フィードバックや不具合を報告</string>
+    <string name="settings_feedback_summary">GitHub に公開されます（アプリバージョンとデバイスの種類のみ）</string>
+    <string name="settings_feedback_body">何が起きましたか？またはどのようなご要望がありますか？\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Ordo を気に入っていただけましたか？評価していただけると、他の人にも見つけてもらいやすくなります。</string>
+    <string name="rate_hint_action">評価する</string>
+    <string name="settings_search_hint">設定を検索</string>
+    <string name="settings_search_empty">設定が見つかりません</string>
+    <string name="launcher_navigation_title">サイドメニューに表示</string>
+    <string name="launcher_navigation_summary">サイドメニューに表示する内蔵アプリ</string>
+    <string name="launcher_navigation_none">なし</string>
+    <string name="navigation_images_subtitle">ギャラリーとエディタ</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+    </string-array>
+    <string name="settings_offer_crash_reports_title">クラッシュレポートの送信を確認</string>
+    <string name="settings_offer_crash_reports_summary">Ordo が予期せず終了したとき、レポートをメールで送信するか一度だけ確認します。タップしない限り送信されません。</string>
+    <string name="crash_report_title">Ordo が予期せず終了しました</string>
+    <string name="crash_report_message">レポートを送信しますか？アプリのバージョン、端末のモデル、Android のバージョン、エラーの詳細が含まれますが、ファイルは含まれません。送信前に内容を確認でき、メールで送信されます。</string>
+    <string name="crash_report_show">レポートを表示</string>
+    <string name="crash_report_send">送信</string>
+    <string name="crash_report_not_now">今はしない</string>
+    <string name="crash_report_never">今後確認しない</string>
+    <string name="crash_report_subject">Ordo クラッシュレポート</string>
+    <string name="settings_open_in_other_apps_title">他のアプリで開く</string>
+    <string name="settings_open_in_other_apps_hint">チェックを入れた種類のファイルをタップすると、Android で選んだアプリで開きます。それ以外は Ordo 自身で開きます。ファイルメニューの「アプリで開く」では常に両方を選べます。</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>画像</item>
+        <item>音楽</item>
+        <item>動画</item>
+        <item>PDF</item>
+        <item>テキストファイル</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">すべて Ordo で開きます</string>
+    <string name="settings_open_in_other_apps_some">他のアプリで開く：%1$s</string>
+    <string name="too_many_files">一度に選択したファイルが多すぎます。数を減らしてください。</string>
+    <string name="file_open_unavailable">このファイルはもう利用できません</string>
+    <string name="file_list_pick_private">Ordo のプライベートファイルは他のアプリと共有できません</string>
+    <string name="file_list_folder_gone">このフォルダはもう存在しません</string>
+    <string name="file_job_cannot_replace_type_message">ファイルでフォルダを置き換えることや、フォルダでファイルを置き換えることはできません。</string>
+    <string name="file_job_read_error_message_format">「%1$s」を読み込めません。\n%2$s</string>
+    <string name="file_job_write_changed_title">ファイルが変更されました</string>
+    <string name="file_job_write_changed_message_format">開いた後に、他のアプリが「%1$s」を変更または削除しました。編集した内容で置き換えますか？</string>
+    <string name="file_share_from_background_title_format">「%1$s」を共有する準備ができました</string>
+    <string name="file_share_from_background_text">タップして共有</string>
+    <string name="file_list_action_size_small">小</string>
+    <string name="file_list_action_size_medium">中</string>
+    <string name="file_list_action_size_large">大</string>
+    <string name="colour_world_title">カラーワールド</string>
+    <string name="colour_world_ordo">Ordo カラー</string>
+    <string name="colour_world_number">No. %1$s</string>
+    <string name="colour_world_text">100万通りのうちの1つです。どれを選んでも白い文字が読みやすく表示されます。</string>
+    <string name="colour_world_shuffle">シャッフル</string>
+    <string name="colour_world_back">1つ前に戻る</string>
+    <string name="colour_world_apply">これを使う</string>
+    <string name="colour_world_enter">番号を入力</string>
+    <string name="colour_world_enter_hint">1〜1,000,000（Combo Studio と同じ）</string>
+    <string name="colour_world_number_description">カラーワールド %1$s、タップして番号を入力</string>
+    <string name="file_list_view_title">表示</string>
+    <string name="file_list_sort_title">並べ替え</string>
+    <string name="file_list_empty_title">ここはまだ空です</string>
+    <string name="file_list_empty_text">ここで新しく作成するか、このフォルダにファイルを移動してください。</string>
+    <string name="file_list_empty_create">ファイルまたはフォルダを作成</string>
+    <string name="file_properties_media_address_show">住所を表示</string>
+    <string name="file_properties_media_address_hint">このデバイスの住所サービス（通常は Google）を使用します。座標はタップしたときにのみ送信されます。</string>
+    <string name="file_properties_media_address_loading">住所を検索中…</string>
+    <string name="file_properties_media_address_failed">現在、住所が見つかりません。接続を確認してもう一度お試しください。</string>
+    <string name="file_properties_media_address_unavailable">このデバイスには住所サービスがありません。</string>
+    <string name="storage_add_document_tree_permission_failed">このフォルダへのアクセス権を保存できませんでした。</string>
+    <string name="extract_open_with_title">展開</string>
+    <string name="extract_open_with_error">このアーカイブを読み込めません</string>
+    <string name="extract_open_with_copying">アーカイブをコピー中</string>
+    <string name="extract_open_with_no_space">このアーカイブを展開するための空き容量が不足しています</string>
+    <string name="text_editor_external_refused">Ordo は、共有ストレージのファイルまたは他のアプリから共有されたコンテンツのみを開きます。</string>
+    <string name="text_editor_lossy_save_message">このファイルの一部の文字は、選択した文字コードでは保存できません。このまま保存すると文字が置き換えられ、ファイルが破損するおそれがあります。</string>
+    <string name="text_editor_encode_failed">この文字コードではテキストを保存できません。別の文字コードを選択してもう一度保存してください。</string>
+    <string name="text_editor_save_anyway">このまま保存</string>
+    <string name="settings_show_home_on_start_title">起動時にホーム画面を表示</string>
+    <string name="home_title">ホーム</string>
+    <string name="home_recent">最近のファイル</string>
+    <string name="documents_root_summary">ブックマーク</string>
+    <string name="documents_recent_summary">Ordoで最近使用したファイル</string>
+    <string name="home_recent_empty">最近のファイルはありません</string>
+    <string name="home_recent_file_actions">%1$sのファイル操作</string>
+    <string name="file_action_show_in_folder">フォルダで表示</string>
+    <string name="home_recent_move">移動</string>
+    <string name="home_categories">カテゴリ</string>
+    <string name="home_storage">ストレージ</string>
+    <string name="home_quick_access">クイックアクセス</string>
+    <string name="home_permission_message">ファイル、カテゴリ、ストレージの使用状況を表示するには、ストレージへのアクセスを許可してください。</string>
+    <string name="home_permission_action">アクセスを許可</string>
+    <string name="home_category_images">画像</string>
+    <string name="home_screenshots">スクリーンショット</string>
+    <string name="gallery_today">今日</string>
+    <string name="gallery_yesterday">昨日</string>
+    <string name="gallery_timeline">タイムライン</string>
+    <string name="gallery_albums">アルバム</string>
+    <string name="gallery_search_hint">名前または日付</string>
+    <string name="gallery_no_results">一致する画像がありません</string>
+    <string name="gallery_show_as_list">リストで表示</string>
+    <string name="gallery_empty">画像はまだありません</string>
+    <string name="gallery_permission_message">画像を表示するには、ストレージへのアクセスを許可してください。</string>
+    <string name="gallery_load_error">画像を読み込めませんでした。</string>
+    <string name="gallery_selected">選択済み</string>
+    <string name="gallery_thumbnail_unavailable">プレビューを利用できません</string>
+    <string name="home_category_videos">動画</string>
+    <string name="home_category_audio">音声</string>
+    <string name="home_category_documents">ドキュメント</string>
+    <string name="home_category_downloads">ダウンロード</string>
+    <string name="home_category_apks">APK</string>
+    <string name="home_category_archives">アーカイブ</string>
+    <string name="home_storage_free">空き容量 %1$s</string>
+    <string name="home_storage_other">その他</string>
+    <string name="home_storage_used">%1$s 使用中</string>
+    <string name="home_storage_of">%1$s 中・%2$s</string>
+    <string name="home_storage_summary">%2$s 中 %1$s 使用中</string>
+    <string name="navigation_vault">保管庫</string>
+    <string name="vault_title">保管庫</string>
+    <string name="vault_locked_title">保管庫はロックされています</string>
+    <string name="vault_locked_message">ファイルを表示するには、指紋または画面ロックでロックを解除してください。</string>
+    <string name="vault_unlock_action">保管庫のロックを解除</string>
+    <string name="vault_lock_action">保管庫をロック</string>
+    <string name="vault_prompt_title">保管庫のロックを解除</string>
+    <string name="vault_no_screen_lock_title">先に画面ロックを設定してください</string>
+    <string name="vault_no_screen_lock_message">保管庫は画面ロックでファイルを保護します。利用するには、PIN、パターン、または指紋を設定してください。</string>
+    <string name="vault_open_settings_action">セキュリティ設定を開く</string>
+    <string name="vault_empty">保管庫にファイルはまだありません。\n保護したいファイルを選択し、「保管庫に移動」をタップしてください。</string>
+    <string name="vault_notice">保管庫内のファイルはこの端末にのみ保存されます。Ordoをアンインストールしたりアプリデータを消去したりする前に復元しないと、ファイルは失われます。</string>
+    <string name="vault_item_description_format">追加日：%1$s・%2$s\n移動元：%3$s</string>
+    <string name="vault_move_action">保管庫に移動</string>
+    <string name="vault_move_title">保管庫に移動しますか？</string>
+    <string name="vault_move_confirm_action">移動</string>
+    <string name="vault_error_message">保管庫を開けませんでした。端末を再起動してからもう一度お試しください。</string>
+    <string name="vault_key_lost_message">再インストールや端末の安全なストレージのリセットなどにより、この保管庫の鍵が失われました。中のファイルは開けなくなっています。バックアップに保存されているファイルは、そこから復元できます。</string>
+    <string name="file_job_vault_move_notification_title">保管庫に移動中</string>
+    <string name="file_job_vault_restore_notification_title">保管庫から復元中</string>
+    <string name="file_job_vault_error_title">保管庫への移動エラー</string>
+    <string name="file_job_vault_error_message_format">「%1$s」でエラーが発生しました。\n%2$s</string>
+    <string name="home_vault_summary_short">暗号化済み</string>
+    <string name="home_cloud">クラウド</string>
+    <string name="home_cloud_summary_short">アプリを開く</string>
+    <string name="home_cloud_title">クラウドアプリ</string>
+    <string name="home_cloud_note">Ordoはアプリを開くだけです。クラウド上のファイルを見ることはできません。</string>
+    <string name="home_cloud_empty">この端末にクラウドアプリが見つかりませんでした。OrdoはGoogle Drive、OneDrive、Dropbox、Nextcloud、ownCloud、MEGA、pCloud、Proton Drive、Boxに対応しています。いずれかをインストールすると、ここに表示されます。</string>
+    <string name="home_vault_summary">画面ロックで保護</string>
+    <string name="navigation_backup">バックアップ</string>
+    <string name="backup_title">バックアップ</string>
+    <string name="home_backup_summary">USBメモリやクラウドにバックアップ</string>
+    <string name="backup_target_title">どこに保存しますか？</string>
+    <string name="backup_target_usb">USBメモリ</string>
+    <string name="backup_target_usb_waiting">USBメモリを接続してください。自動的にここに表示されます。</string>
+    <string name="backup_target_usb_connected_format">接続済み・空き容量 %1$s</string>
+    <string name="backup_target_usb_connected">接続済みです。次のステップで選択します。</string>
+    <string name="backup_target_sd">SDカード</string>
+    <string name="backup_target_sd_summary_format">この端末内・空き容量 %1$s。端末とは別に保管できるUSBメモリのほうが安全です。</string>
+    <string name="backup_target_other">Google Driveまたはその他の場所</string>
+    <string name="backup_target_other_summary">次のステップで保存先を選択します</string>
+    <string name="backup_target_usb_missing_error">USBメモリがまだ見つかりません。接続するか、その他の場所を選択してください。</string>
+    <string name="backup_content_title">何をバックアップしますか？</string>
+    <string name="backup_add_folder">フォルダを追加</string>
+    <string name="backup_remove_folder_format">%1$sをリストから除外</string>
+    <string name="backup_folder_removed">フォルダを除外しました。中のファイルはそのまま残ります。</string>
+    <string name="backup_folder_removed_undo">元に戻す</string>
+    <string name="backup_add_folder_error">このフォルダはバックアップできません。端末内のフォルダを選択してください。</string>
+    <string name="backup_content_empty_error">フォルダを1つ以上選択してください。</string>
+    <string name="backup_protection_title">保護</string>
+    <string name="backup_encrypt">パスワードで暗号化</string>
+    <string name="backup_encrypt_summary">自分だけがバックアップを開けます</string>
+    <string name="backup_encrypt_vault_summary">保管庫のバックアップに必須です。保管庫自体の暗号化はこの端末内でのみ有効なため、バックアップ内ではこのパスワードのみで保護されます。</string>
+    <string name="backup_password_hint">パスワード</string>
+    <string name="backup_password_repeat_hint">パスワードを再入力</string>
+    <string name="backup_password_short_error">パスワードは8文字以上にしてください。</string>
+    <string name="backup_password_short_vault_error">保管庫を含める場合、パスワードは12文字以上にしてください。推測されにくくなります。</string>
+    <string name="backup_password_mismatch_error">パスワードが一致しません。</string>
+    <string name="backup_password_notice">パスワードは忘れないようにしてください。忘れると、ご本人を含め誰もバックアップを開けなくなります。ファイル名は読める状態で保存されます。</string>
+    <string name="backup_start_action">今すぐバックアップ</string>
+    <string name="backup_file_name_format">Ordo-バックアップ-%1$s</string>
+    <string name="backup_vault_prompt_title">バックアップのために保管庫のロックを解除</string>
+    <string name="backup_notification_title">バックアップ中</string>
+    <string name="backup_running_title">バックアップ中…</string>
+    <string name="backup_counting">ファイルを数えています…</string>
+    <string name="backup_running_notice">Ordoを閉じてもバックアップは続行されます。USBメモリは完了してから取り外してください。</string>
+    <string name="backup_cancel_action">バックアップをキャンセル</string>
+    <string name="backup_done_toast">バックアップが完了しました</string>
+    <string name="backup_done_restore_hint">このバックアップは必要なときにいつでもこの画面から復元できます。</string>
+    <string name="backup_done_action">完了</string>
+    <string name="backup_failed_title">バックアップが完了しませんでした</string>
+    <string name="backup_failed_empty">選択したフォルダにファイルがありません。</string>
+    <string name="backup_failed_large">バックアップが4 GBを超えています。多くのUSBメモリではこれほど大きなファイルを保存できません。フォルダの数を減らすか、別の場所を選択してください。</string>
+    <string name="backup_failed_name_taken">この名前のバックアップまたは別のファイルがすでに存在します。新しいファイル名を選択してください。</string>
+    <string name="backup_failed_message">USBドライブが接続されており、十分な空き容量があることを確認してから、もう一度お試しください。</string>
+    <string name="backup_failed_space_format">空き容量が不足しています。バックアップには%1$s必要ですが、空き容量は%2$sのみです。フォルダを減らすか、別の保存先を選択してください。</string>
+    <string name="backup_failed_read_format">「%1$s」を完全に読み込めなかったため、バックアップを停止しました。ファイルを確認するか、そのフォルダを除外して、もう一度お試しください。</string>
+    <string name="backup_retry_action">再試行</string>
+    <string name="file_job_timeout_title">処理が停止しました</string>
+    <string name="file_job_timeout_message">バックグラウンドで6時間経過したため、Androidによって処理が停止されました。もう一度開始し、その間はOrdoを開いたままにしてください。</string>
+    <string name="restore_section_title">バックアップを復元</string>
+    <string name="restore_choose_title">バックアップZIPを選択</string>
+    <string name="restore_choose_summary">ファイルを書き込む前にOrdoが確認し、実行内容を表示します</string>
+    <string name="restore_checking_title">バックアップを確認中…</string>
+    <string name="restore_checking_message">書き込みを行う前に、すべてのファイルを確認しています。</string>
+    <string name="restore_password_title">パスワードが必要です</string>
+    <string name="restore_password_message">このバックアップは暗号化されています。Ordoで確認できるようにパスワードを入力してください。</string>
+    <string name="restore_password_action">バックアップを確認</string>
+    <string name="restore_password_empty_error">バックアップのパスワードを入力してください。</string>
+    <string name="restore_preview_title">復元の準備ができました</string>
+    <string name="restore_preview_destination_format">ファイルは%1$s配下の元のフォルダに復元されます。</string>
+    <string name="restore_conflict_rule">既存のファイルが上書きされることはありません。同じ場所に同じサイズのファイルがある場合はスキップされます。サイズが異なる場合は、復元されたファイルの拡張子の前に「(restored)」が付きます。</string>
+    <string name="restore_vault_prompt_title">復元のために保管庫のロックを解除</string>
+    <string name="restore_confirm_action">今すぐ復元</string>
+    <string name="restore_choose_another_action">別のバックアップを選択</string>
+    <string name="restore_cancel_action">復元をキャンセル</string>
+    <string name="restore_running_title">復元中…</string>
+    <string name="restore_running_notice">Ordoを離れても復元は続行されます。既存のファイルは上書きされません。</string>
+    <string name="restore_notification_title">復元中</string>
+    <string name="restore_done_title">復元が完了しました</string>
+    <string name="restore_done_with_problems_title">復元が完了しました（問題あり）</string>
+    <string name="restore_counts_format">%1$d件復元 · %2$d件スキップ · %3$d件失敗</string>
+    <string name="restore_done_detail">スキップされたファイルは、同じ場所に同じサイズで存在していたものです。</string>
+    <string name="restore_done_failed_detail">一部のファイルを書き込めませんでした。空き容量を確認してから、もう一度復元をお試しください。</string>
+    <string name="restore_failed_title">復元が停止しました</string>
+    <string name="restore_retry_password_action">パスワードを再入力</string>
+    <string name="restore_error_wrong_password">このパスワードではバックアップを開けませんでした。復元を停止したため、これ以上ファイルは書き込まれません。</string>
+    <string name="restore_error_corrupt_archive">バックアップが破損しているか不完全です。復元を停止したため、これ以上ファイルは書き込まれません。</string>
+    <string name="restore_error_unsafe_archive">このバックアップには安全でない可能性のあるファイルが含まれているため、Ordoは復元しませんでした。</string>
+    <string name="restore_error_read_archive">Ordoはこのバックアップを読み込めませんでした。利用可能であることを確認して、もう一度お試しください。</string>
+    <string name="restore_error_write">ファイルを復元できませんでした。復元を停止しました。完了済みのファイルはそのまま残り、既存のファイルは上書きされていません。空き容量を確認して、もう一度お試しください。</string>
+    <string name="restore_error_changed_archive">Ordoの確認後にバックアップが変更されました。復元を停止したため、これ以上ファイルは書き込まれません。</string>
+    <string name="restore_error_empty">このバックアップには復元するファイルが含まれていません。</string>
+    <string name="restore_error_vault_only">このバックアップには保管庫のファイルのみが含まれています。保管庫を再構築するための十分な情報がないため、安全に復元できません。</string>
+    <string name="restore_error_cancelled">復元をキャンセルしました。すでに書き込まれたファイルはそのまま残ります。</string>
+    <string name="navigation_trash">ゴミ箱</string>
+    <string name="trash_title">ゴミ箱</string>
+    <string name="trash_empty">ゴミ箱は空です</string>
+    <string name="trash_empty_retention_days">削除されたファイルはここに%1$d日間保存された後、完全に削除されます。</string>
+    <string name="trash_empty_retention_never">削除されたファイルはゴミ箱を空にするまでここに保存されます。</string>
+    <string name="trash_selected_format">%1$d件を選択中</string>
+    <string name="trash_item_description_format">削除：%1$s · %2$s\n元の場所：%3$s</string>
+    <string name="trash_restore_action">復元</string>
+    <string name="trash_move_action">ゴミ箱に移動</string>
+    <string name="trash_delete_permanently_action">完全に削除</string>
+    <string name="trash_empty_action">ゴミ箱を空にする</string>
+    <string name="trash_move_message_one_format">「%1$s」をゴミ箱に移動しますか？</string>
+    <string name="trash_not_supported_message">これらのファイルはゴミ箱に移動できないため、完全に削除されます。</string>
+    <string name="file_job_trash_error_title">ゴミ箱への移動中にエラーが発生しました</string>
+    <string name="file_job_restore_trash_error_title">復元中にエラーが発生しました</string>
+    <string name="file_job_restore_renamed_format">「%1$s」はすでにここに存在します。「%2$s」として復元しました。</string>
+    <string name="settings_trash_title">ゴミ箱</string>
+    <string name="settings_trash_enabled_title">削除したファイルをゴミ箱に移動</string>
+    <string name="settings_trash_enabled_summary">内部ストレージとSDカードのファイルを復元できます</string>
+    <string name="settings_trash_offer_permanent_title">「完全に削除」を表示</string>
+    <string name="settings_trash_offer_permanent_summary">ゴミ箱を経由せずに削除するボタンを表示します</string>
+    <string name="settings_trash_retention_title">ゴミ箱を自動的に空にする</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>7日後</item>
+        <item>30日後</item>
+        <item>90日後</item>
+        <item>削除しない</item>
+    </string-array>
+    <string name="navigation_analysis">ストレージを分析</string>
+    <string name="analysis_title">ストレージを分析</string>
+    <string name="analysis_tab_folders">フォルダ</string>
+    <string name="analysis_empty">ここには何も見つかりませんでした</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">%1$d件を選択中 · %2$s</string>
+    <string name="analysis_delete">削除</string>
+    <string name="analysis_select_all_but_newest">最新以外をすべて選択</string>
+    <string name="analysis_scan_failed">分析が停止しました：ストレージを読み取れなくなりました。</string>
+    <string name="analysis_choose_storage">ストレージを選択</string>
+    <string name="analysis_rescan">再スキャン</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · 残り%3$s</string>
+    <string name="file_list_action_search_content">ファイルの内容を検索</string>
+    <string name="file_list_action_search_regex">正規表現</string>
+    <string name="navigation_apps">アプリ</string>
+    <string name="apps_title">アプリ</string>
+    <string name="apps_empty">アプリが見つかりません</string>
+    <string name="apps_search_hint">アプリを検索</string>
+    <string name="apps_show_system">システムアプリを表示</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">開く</string>
+    <string name="apps_info">アプリ情報</string>
+    <string name="apps_backup">APKを保存</string>
+    <string name="apps_uninstall">アンインストール</string>
+    <string name="apps_backup_done_format">%1$sに保存しました</string>
+    <string name="apps_backup_failed">APKを保存できませんでした</string>
+    <string name="file_list_paste_action_move_here">ここに移動</string>
+    <string name="file_list_paste_action_copy_here">ここにコピー</string>
+    <string name="home_storage_internal">内部ストレージ</string>
+    <string name="storage_volume_usb">USBドライブ</string>
+    <string name="storage_volume_sd">SDカード</string>
+    <string name="file_action_copy_to">コピー先を選択…</string>
+    <string name="file_action_move_to">移動先を選択…</string>
+    <string name="file_list_selection_more">その他</string>
+    <string name="batch_rename_title_format">%1$d件の名前を変更</string>
+    <string name="batch_rename_pattern_hint">新しい名前（{n} = 番号）</string>
+    <string name="batch_rename_default_pattern">ファイル_{n}</string>
+    <string name="pdf_viewer_title">PDFビューア</string>
+    <string name="pdf_viewer_page_format">%1$d / %2$dページ</string>
+    <string name="pdf_viewer_error">このPDFを開けません。破損しているか、パスワードで保護されている可能性があります。</string>
+    <string name="home_customize_recent">最近のファイル</string>
+    <string name="home_recent_view_grid">グリッド</string>
+    <string name="home_recent_view_row">横並び</string>
+    <string name="home_recent_view_hidden">非表示</string>
+    <string name="home_customize_title">ホーム画面をカスタマイズ</string>
+    <string name="home_customize_hint">スイッチでセクションの表示・非表示を切り替え、矢印で順序を変更できます。変更はすぐに反映されます。</string>
+    <string name="home_customize_tiles_button">カテゴリタイルを選択</string>
+    <string name="home_customize_reset_done">ホーム画面をリセットしました</string>
+    <string name="home_customize_tiles">カテゴリタイル</string>
+    <string name="home_customize_move_up">「%1$s」を上へ移動</string>
+    <string name="home_customize_move_down">「%1$s」を下へ移動</string>
+    <string name="home_customize_moved">「%1$s」は現在%3$d件中%2$d番目です</string>
+    <string name="home_customize_shown">表示</string>
+    <string name="home_customize_hidden">非表示</string>
+    <string name="home_tiles_hint">チェックを入れたタイルがホーム画面に表示されます。</string>
+    <string name="home_tile_analysis">ストレージ分析</string>
+    <string name="home_tile_analysis_short">分析</string>
+    <string name="home_search_hint">ファイルを検索</string>
+    <string name="home_show_quick_access">クイックアクセスを表示</string>
+    <string name="drag_handle_description">ドラッグして並べ替え</string>
+    <string name="audio_player_title">音楽プレーヤー</string>
+    <string name="audio_player_unknown_title">不明なタイトル</string>
+    <string name="audio_player_unknown_artist">不明なアーティスト</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">再生</string>
+    <string name="audio_player_pause">一時停止</string>
+    <string name="audio_player_previous">前へ</string>
+    <string name="audio_player_next">次へ</string>
+    <string name="audio_player_shuffle">シャッフル</string>
+    <string name="audio_player_shuffle_on">シャッフルオン</string>
+    <string name="audio_player_shuffle_off">シャッフルオフ</string>
+    <string name="audio_player_repeat">リピート</string>
+    <string name="audio_player_repeat_off">リピートオフ</string>
+    <string name="audio_player_repeat_all">全曲リピート</string>
+    <string name="audio_player_repeat_one">この曲をリピート</string>
+    <string name="audio_player_position">再生位置</string>
+    <string name="music_queue">再生キュー</string>
+    <string name="music_queue_next">次に再生 · %1$d</string>
+    <string name="music_queue_move_up">上へ移動</string>
+    <string name="music_queue_move_down">下へ移動</string>
+    <string name="music_queue_remove">再生キューから削除</string>
+    <string name="music_lyrics">歌詞</string>
+    <string name="music_lyrics_close">歌詞を閉じる</string>
+    <string name="music_lyrics_jump">ここへ移動</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%2$s中%1$s</string>
+    <string name="audio_player_external_refused">Ordoは他のアプリから共有された音声のみ再生できます。</string>
+    <string name="audio_player_error">この曲を再生できませんでした。</string>
+    <string name="audio_player_connection_error">プレーヤーを開けませんでした。</string>
+    <string name="music_resume_notice">%1$sから再開します</string>
+    <string name="music_resume_from_start">最初から</string>
+    <string name="audio_sound_title">サウンド</string>
+    <string name="audio_sound_checking">サウンド効果を確認しています…</string>
+    <string name="audio_sound_equalizer">イコライザー</string>
+    <string name="audio_sound_curve_hint">ハンドルを150 ms長押ししてからドラッグしてください。</string>
+    <string name="audio_sound_fine_tune">微調整</string>
+    <string name="audio_sound_collapsed">折りたたみ</string>
+    <string name="audio_sound_expanded">展開</string>
+    <string name="audio_sound_fine_tune_collapsed">微調整は折りたたまれています</string>
+    <string name="audio_sound_fine_tune_expanded">微調整は展開されています</string>
+    <string name="audio_sound_off">オフ</string>
+    <string name="audio_sound_pre_gain">プリゲイン</string>
+    <string name="audio_sound_bass_boost">低音ブースト</string>
+    <string name="audio_sound_effects_heading">エフェクト</string>
+    <string name="audio_sound_bass_summary">低音域に厚みを加えます</string>
+    <string name="audio_sound_strength">強さ</string>
+    <string name="audio_sound_normalization_heading">音量</string>
+    <string name="audio_sound_normalization">音量を均一化</string>
+    <string name="audio_sound_normalization_summary">ReplayGain / R128タグを使用し、タグがないファイルは一度測定します</string>
+    <string name="audio_sound_normalization_preamp">プリアンプ</string>
+    <string name="audio_sound_playback_heading">再生</string>
+    <string name="audio_output_title">再生先…</string>
+    <string name="audio_sound_speed">テンポ</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">無音をスキップ</string>
+    <string name="audio_sound_skip_silence_summary">静かな部分をスキップします</string>
+    <string name="audio_sound_mono">モノラル音声</string>
+    <string name="audio_sound_mono_summary">左右のチャンネルを合成します</string>
+    <string name="audio_sound_balance">バランス</string>
+    <string name="audio_sound_balance_recenter">中央に戻す</string>
+    <string name="audio_sound_balance_center">中央</string>
+    <string name="audio_sound_balance_left">左 %1$d %%</string>
+    <string name="audio_sound_balance_right">右 %1$d %%</string>
+    <string name="audio_sound_focus_title">他のアプリで音声が再生されたとき</string>
+    <string name="audio_sound_focus_summary">他のアプリが再生を始めたときの動作を選択します</string>
+    <string name="audio_sound_focus_duck">Ordoの音量を下げる</string>
+    <string name="audio_sound_focus_pause">Ordoを一時停止する</string>
+    <string name="audio_sound_resume_headphones">ヘッドホン接続時に再開</string>
+    <string name="audio_sound_headphones_summary">接続後、一時停止していた再生を再開します</string>
+    <string name="audio_sound_bit_perfect">USB DACへのビットパーフェクト出力</string>
+    <string name="audio_sound_bit_perfect_summary">対応するUSB DACに各曲を無加工で送信します。この機能の動作中は、サウンド効果、音量均一化、リミッターがオフになります。</string>
+    <string name="audio_sound_bypassed">USB DACへのビットパーフェクト出力 – この曲ではサウンド処理がバイパスされます</string>
+    <string name="audio_sound_bit_perfect_song_not">このDACではこの曲を無加工で再生できないため、通常のすべてのサウンド設定で再生されます。</string>
+    <string name="audio_output_bit_perfect_format">ビットパーフェクト · %1$s</string>
+    <string name="audio_output_offload">オフロード</string>
+    <string name="audio_sound_sleep_heading">スリープタイマー</string>
+    <string name="audio_sound_sleep_summary">指定した時間の経過後、または曲の終了時に一時停止します</string>
+    <string name="audio_sleep_off">オフ</string>
+    <string name="audio_sleep_minutes">%1$d分</string>
+    <string name="audio_sleep_end_track">曲の終了時</string>
+    <string name="audio_sound_decrease">%1$sを下げる</string>
+    <string name="audio_sound_increase">%1$sを上げる</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">このデバイスではイコライザーを利用できません</string>
+    <string name="audio_preset_flat">フラット</string>
+    <string name="audio_preset_bass">低音</string>
+    <string name="audio_preset_treble">高音</string>
+    <string name="audio_preset_vocal">ボーカル</string>
+    <string name="audio_preset_rock">ロック</string>
+    <string name="audio_preset_pop">ポップ</string>
+    <string name="audio_preset_jazz">ジャズ</string>
+    <string name="audio_preset_classical">クラシック</string>
+    <string name="audio_preset_night">夜間</string>
+    <string name="audio_preset_custom">カスタム</string>
+    <string name="audio_sound_presets">プリセット</string>
+    <string name="audio_sound_status_custom">カスタム設定</string>
+    <string name="audio_sound_curve_off">イコライザーはオフです</string>
+    <string name="audio_sound_reset">リセット</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1fデシベル</string>
+    <string name="audio_frequency_hz_spoken">%1$dヘルツ</string>
+    <string name="audio_frequency_khz_spoken">%1$dキロヘルツ</string>
+    <string name="audio_sound_unavailable_row">%1$s：このデバイスでは利用できません</string>
+    <string name="audio_sound_speed_hint">音程は変わりません</string>
+    <string name="audio_sound_speed_fine">微調整（0.05×）</string>
+    <string name="audio_sleep_remaining">残り%1$d分</string>
+    <string name="audio_sleep_until_end">トラックの終了まで</string>
+    <string name="audio_sleep_cancel">スリープタイマーをキャンセル</string>
+    <string name="audio_sound_focus_pause_short">一時停止</string>
+    <string name="audio_sound_focus_duck_short">音量を下げる</string>
+    <string name="audio_sound_balance_picture">バランス：左スピーカーから右スピーカー</string>
+    <string name="audio_sound_crossfeed">ヘッドホン用空間サウンド</string>
+    <string name="audio_sound_crossfeed_summary">音楽が頭の中ではなく前方から聞こえるようにします。ヘッドホン専用です。</string>
+    <string name="audio_sound_width">ステレオ幅</string>
+    <string name="audio_sound_width_summary">0 % でモノラル、100 % で原音、150 % でワイド</string>
+    <string name="audio_sound_reverb">リバーブ</string>
+    <string name="audio_sound_reverb_summary">音楽に部屋の響きを加えます</string>
+    <string name="audio_sound_reverb_mix">リバーブの割合</string>
+    <string name="audio_reverb_room">ルーム</string>
+    <string name="audio_reverb_studio">スタジオ</string>
+    <string name="audio_reverb_club">クラブ</string>
+    <string name="audio_reverb_hall">コンサートホール</string>
+    <string name="audio_sound_warmth">アナログの温かみ</string>
+    <string name="audio_sound_warmth_summary">テープや真空管のように、音のピークを優しく丸めます</string>
+    <string name="audio_sound_clarity">明瞭さ</string>
+    <string name="audio_sound_clarity_summary">音割れさせずに小さな音の細部を引き立てます</string>
+    <string name="audio_sound_level">レベル</string>
+    <string name="audio_sound_level_light">弱</string>
+    <string name="audio_sound_level_medium">中</string>
+    <string name="audio_sound_level_strong">強</string>
+    <string name="audio_sound_on">オン</string>
+    <string name="audio_sound_mono_greyed">モノラル音声がオンの間はオフになります</string>
+    <string name="audio_sound_picture">%1$s：%2$s</string>
+    <string name="audio_sound_percent">%1$d%%</string>
+    <string name="audio_sleep_end_track_short">トラック終了時</string>
+    <string name="audio_sound_highs">失われた高音を補完</string>
+    <string name="audio_sound_highs_summary">高圧縮ファイルで失われた高音を、カットされた周波数より上だけに控えめに補います</string>
+    <string name="audio_sound_highs_found">%1$.1f kHzでのカットを検出し、それ以上を補完しています</string>
+    <string name="audio_sound_highs_none">高音の欠落は検出されなかったため、補完していません</string>
+    <string name="audio_sound_quiet">小音量でも豊かなサウンド</string>
+    <string name="audio_sound_quiet_summary">小音量での再生時に、低音と高音をやさしく持ち上げます</string>
+    <string name="audio_sound_quiet_value">この音量では低音を最大+%1$d dB強調</string>
+    <string name="settings_folder_color_title">フォルダの色</string>
+    <string name="folder_color_theme">テーマカラー</string>
+    <string name="folder_color_yellow">イエロー</string>
+    <string name="folder_color_orange">オレンジ</string>
+    <string name="folder_color_red">レッド</string>
+    <string name="folder_color_pink">ピンク</string>
+    <string name="folder_color_purple">パープル</string>
+    <string name="folder_color_blue">ブルー</string>
+    <string name="folder_color_teal">ティール</string>
+    <string name="folder_color_green">グリーン</string>
+    <string name="folder_color_description">フォルダの色：%1$s</string>
+    <string name="folder_color_default">デフォルト</string>
+    <string name="image_editor_local">部分補正</string>
+    <string name="image_editor_local_number">部分補正 %1$d</string>
+    <string name="image_editor_linear_gradient">線形グラデーション</string>
+    <string name="image_editor_radial_gradient">円形グラデーション</string>
+    <string name="image_editor_brush">ブラシ</string>
+    <string name="image_editor_brush_size">ブラシサイズ</string>
+    <string name="image_editor_softness">柔らかさ</string>
+    <string name="image_editor_eraser">消しゴム</string>
+    <string name="image_editor_show_mask">マスクを表示</string>
+    <string name="image_editor_invert">反転</string>
+    <string name="image_editor_delete_local">部分補正を削除</string>
+    <string name="image_editor_add_local">部分補正を追加</string>
+    <string name="image_editor_add_local_hint">部分補正を追加すると、画像の一部だけを調整できます</string>
+    <string name="image_editor_local_deleted">部分補正を削除しました</string>
+    <string name="image_editor_more_local_options">部分補正のその他のオプション</string>
+    <string name="image_editor_paint">塗る</string>
+    <string name="image_editor_erase">消す</string>
+    <string name="image_editor_state_on">オン</string>
+    <string name="image_editor_state_off">オフ</string>
+    <string name="image_editor_local_pin">部分補正 %1$d、%2$s</string>
+    <string name="image_editor_local_pin_selected">部分補正 %1$d、%2$s、選択中</string>
+    <string name="settings_terminal_app_title">ターミナルアプリ</string>
+    <string name="terminal_app_ask">毎回確認する</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="terminal_chooser_always_use">常にこのアプリを使用する</string>
+    <string name="terminal_chooser_open">開く</string>
+    <string name="termux_permission_title">Termuxコマンドを許可</string>
+    <string name="termux_permission_message">このフォルダでTermuxセッションを開始するには、Ordoへの権限が必要です。</string>
+    <string name="termux_permission_settings_message">アプリの設定でOrdoによるTermuxコマンドの実行を許可してから、この画面に戻ってください。</string>
+    <string name="termux_permission_required">コマンドを実行する権限がないため、Termuxを開けません。</string>
+    <string name="termux_error_external_apps_title">TermuxがOrdoをブロックしています</string>
+    <string name="termux_error_external_apps_message">Termuxはまだ他のアプリからのコマンドを受け付けていません。この1行をTermuxに一度貼り付けてから、もう一度お試しください。</string>
+    <string name="termux_error_storage_title">Termuxはこのフォルダを開けません</string>
+    <string name="termux_error_storage_message">Termuxはまだファイルへのアクセス権を持っていません。このコマンドをTermuxに貼り付けてアクセスを許可してから、もう一度お試しください。</string>
+    <string name="termux_error_not_installed_title">Termuxが見つかりません</string>
+    <string name="termux_error_not_installed_message">F-DroidまたはGitHubからTermuxをインストールしてください。Play Store版は古いためOrdoでは動作しません。</string>
+    <string name="termux_error_other_title">Termuxでこのフォルダを開けませんでした</string>
+    <string name="termux_error_copy_and_open">コピーしてTermuxを開く</string>
+    <string name="termux_error_get_termux">Termuxを入手</string>
+    <string name="termux_error_copied">コマンドをコピーしました</string>
+    <string name="file_job_space_title">空き容量が不足しています</string>
+    <string name="file_job_space_message_format">%1$s必要ですが、空き容量は%2$sしかありません。不要な項目を削除するか、別の保存先を選択してください。</string>
+    <string name="file_job_space_try">このまま試す</string>
+    <string name="file_job_interrupted_title_format">「%1$s」へのコピーが中断されました</string>
+    <string name="file_job_interrupted_message">コピー先に一部のファイルが不足しています。元のファイルを残したまま、最初からやり直してください。</string>
+    <string name="file_job_reason_root">このフォルダはAndroidシステム専用のものです。root権限のあるデバイスでのみ開けます。</string>
+    <string name="file_job_reason_in_use">別のアプリがこのファイルに書き込み中です。完了するまで待ってから、もう一度お試しください。</string>
+    <string name="file_job_reason_name">この名前は保存先で使用できません。ファイルの名前を変更してから、もう一度お試しください。</string>
+    <string name="file_job_reason_full">ストレージがいっぱいです。空き容量を増やしてから、もう一度お試しください。</string>
+    <string name="file_job_reason_too_big">ファイルが4 GBを超えています。このドライブはFAT32でフォーマットされているため、これほど大きなファイルは保存できません。</string>
+    <string name="file_job_reason_drive">ドライブが応答しません。接続されているか確認してから、もう一度お試しください。</string>
+    <string name="file_job_reason_read_only">この場所は読み取り専用のため保存できません。別の場所を選んでください。</string>
+    <string name="file_job_reason_access">ここへのアクセスは許可されていません。別の場所を選ぶか、アプリまたはサーバーの権限を確認してください。</string>
+    <string name="file_job_reason_gone">項目が見つかりません。ファイルまたはフォルダは移動または削除されました。</string>
+    <string name="file_job_reason_connection">接続が切れました。Wi-Fiとサーバーを確認してから、もう一度お試しください。</string>
+    <string name="trash_undo_action">元に戻す</string>
+    <string name="video_settings_background">バックグラウンドで再生を続ける</string>
+    <string-array name="video_settings_background_entries">
+        <item>オフ</item>
+        <item>音声のみ</item>
+    </string-array>
+    <string name="video_settings_pip">ピクチャー イン ピクチャー</string>
+    <string name="video_settings_pip_summary">動画の再生中にホーム画面へ戻っても、小さなウィンドウで再生を続けます</string>
+    <string name="video_settings_back_pip">戻るときに小さなウィンドウで再生を続ける</string>
+    <string name="video_settings_back_pip_summary">動画の再生中に戻っても、小さなウィンドウで再生を続けます</string>
+    <string name="video_settings_back_pip_unsupported">利用不可：この端末はピクチャー イン ピクチャーに対応していません</string>
+    <string name="video_settings_back_pip_denied">利用不可：システム設定でOrdoのピクチャー イン ピクチャーがオフになっています</string>
+    <string name="video_background_channel">動画の再生</string>
+    <string name="video_player_pip">ピクチャー イン ピクチャー</string>
+    <string name="video_player_sleep_timer">スリープタイマー</string>
+    <string name="video_sleep_off">オフ</string>
+    <string name="video_sleep_minutes_format">%1$d分</string>
+    <string name="video_sleep_end_of_video">動画の終了時</string>
+    <string name="video_sleep_remaining_format">%1$d分後に停止</string>
+    <string name="video_sleep_remaining_end">この動画の終了時に停止</string>
+    <string name="video_sleep_set_format">動画は%1$d分後に停止します。</string>
+    <string name="video_sleep_set_end">動画は終了時に停止します。</string>
+    <string name="video_sleep_cancelled">スリープタイマーをオフにしました。</string>
+    <string name="video_library_series">シリーズ</string>
+    <string name="video_library_films">映画</string>
+    <string name="video_library_recent">最近追加</string>
+    <string name="video_library_season_format">シーズン%1$d</string>
+    <string name="video_library_episode_format">エピソード%1$d</string>
+    <string name="video_library_next_episode_format">次のエピソード · S%1$d E%2$d</string>
+    <string name="video_library_next_episode_description_format">次のエピソード：シーズン%1$d、エピソード%2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">視聴済み</string>
+    <string name="video_library_unwatched">未視聴</string>
+    <string name="video_library_unwatched_only">未視聴のみ</string>
+    <string name="video_library_search">検索</string>
+    <string name="video_library_search_hint">動画、フォルダ、シリーズ</string>
+    <string name="video_library_results">検索結果</string>
+    <string name="video_library_no_results">検索条件に一致する動画がありません。</string>
+    <string name="video_library_no_unwatched">ここにある動画はすべて視聴済みです。</string>
+    <string name="video_library_select">選択</string>
+    <string name="video_library_vault_title">保管庫の動画</string>
+    <string name="video_library_deselect">選択を解除</string>
+    <string name="video_library_selected">選択済み</string>
+    <string name="video_library_close_selection">選択を終了</string>
+    <string name="video_library_play_selection">再生</string>
+    <string name="video_library_mark_watched">視聴済みにする</string>
+    <string name="video_library_mark_unwatched">未視聴にする</string>
+    <string name="video_library_share">共有</string>
+    <string name="video_library_trash">ゴミ箱に移動</string>
+    <string name="video_library_delete">削除</string>
+    <string name="video_library_trash_message">Ordoのゴミ箱から復元できます。</string>
+    <string name="video_library_delete_message">ゴミ箱がオフになっているため、この操作は元に戻せません。</string>
+    <string name="video_network_buffering_format">読み込み中… %1$d%% · %2$s</string>
+    <string name="video_network_reconnecting">接続が中断されました。再接続中…</string>
+    <string name="video_network_error_unreachable">サーバーに接続できません。ネットワークが復旧次第、Ordoが再試行します。</string>
+    <string name="video_network_error_missing">この動画はもうサーバー上にありません。</string>
+    <string name="video_library_network">ネットワーク</string>
+    <string name="video_library_network_empty">ブックマークしたサーバーフォルダに動画がありません。</string>
+    <string name="video_cast_privacy">Ordoはこのテレビに、この動画とタイトル、字幕がある場合は字幕も送信します。送信先はこのテレビのみで、再生中だけに限られます。</string>
+    <string name="video_cast_no_screen">%1$sには画面がありません。テレビを選んでください。</string>
+    <string name="video_cast_format_unsupported">テレビでは%1$s形式の動画を再生できません。MP4、WebM、MKVに対応しています。</string>
+    <string name="video_cast_error_format">テレビでこの動画を再生できません。別の形式を試すか、この端末で視聴してください。</string>
+    <string name="video_cast_error_lost">%1$sとの接続が切れました。動画はここで一時停止しています。</string>
+    <string name="video_cast_watch_here">このスマートフォンで視聴</string>
+    <string name="video_cast_loading">テレビで読み込み中…</string>
+    <string name="video_cast_paused">一時停止中</string>
+    <string name="video_cast_subtitles">字幕</string>
+    <string name="video_cast_volume_format">音量 %1$d%%</string>
+    <string name="video_cast_volume_down">音量を下げる</string>
+    <string name="video_cast_volume_up">音量を上げる</string>
+    <string name="video_cast_continues_here">%1$s 動画はここで再生を続けます。</string>
+    <string name="video_settings_cat_picture">映像</string>
+    <string name="video_settings_frame_rate">フレームレートを合わせる</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>オフ</item>
+        <item>シームレスな場合のみ</item>
+        <item>常に（画面が一瞬暗くなることがあります）</item>
+    </string-array>
+    <string name="video_settings_picture">高画質化</string>
+    <string-array name="video_settings_picture_entries">
+        <item>オフ</item>
+        <item>バランス</item>
+        <item>最大</item>
+    </string-array>
+    <string name="video_settings_hdr">HDR表示</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>自動</item>
+        <item>オフ（Androidが変換）</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR（Ordoによるこの画面向け変換）：ピーク実測 %2$s nits、目標 %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR（Ordoによるこの画面向け変換）：ピーク測定中、目標 %2$s nits</string>
+    <string name="video_signal_stages_hdr">HDRからSDRへの変換のみ（BT.2408 付属書5カーブ、シーンごとにピークを測定）</string>
+    <string name="video_signal_hdr_slow_format">%1$s、AndroidがSDRに変換：Ordoの変換はここでは遅すぎました（1フレームあたり%2$s ms、上限%3$s ms）</string>
+    <string name="video_hdr_slow_notice">この端末ではHDR変換が遅すぎるため、代わりにAndroidが動画を変換します。</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">高画質化</string>
+    <string name="video_picture_on">高画質化オン</string>
+    <string name="video_picture_off">高画質化オフ</string>
+    <string name="video_picture_on_idle_format">高画質化オン、ここでは未使用：%1$s</string>
+    <string name="video_picture_too_slow_notice">高画質化を一時停止しました：この端末ではこの動画の処理が追いつきません。</string>
+    <string name="video_software_slow_notice">この動画はソフトウェアでデコードされているため、この端末ではカクつく場合があります。</string>
+    <string name="video_picture_off_no_video">まだ映像がありません</string>
+    <string name="video_picture_off_hdr">HDR動画</string>
+    <string name="video_picture_off_drm">保護された動画</string>
+    <string name="video_picture_off_software">ソフトウェアデコードに全処理能力が必要</string>
+    <string name="video_picture_off_setting">設定でオフ</string>
+    <string name="video_picture_off_switched">オフ</string>
+    <string name="video_picture_off_too_slow">端末の処理が追いつきませんでした</string>
+    <string name="video_picture_off_not_smaller">動画は画面より小さくありません</string>
+    <string name="video_picture_off_failed">グラフィックチップで実行できませんでした</string>
+    <string name="video_signal_title">信号経路</string>
+    <string name="video_signal_picture">映像</string>
+    <string name="video_signal_sound">音声</string>
+    <string name="video_signal_decoder">デコーダー</string>
+    <string name="video_signal_codec">形式</string>
+    <string name="video_signal_resolution">解像度</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">フレームレート</string>
+    <string name="video_signal_enhancement">高画質化</string>
+    <string name="video_signal_dropped">ドロップフレーム</string>
+    <string name="video_signal_result">結果</string>
+    <string name="video_signal_sound_stages">音声処理ステージ</string>
+    <string name="video_signal_output">出力</string>
+    <string name="video_signal_sample_rate">サンプルレート</string>
+    <string name="video_signal_channels">チャンネル</string>
+    <string name="video_signal_hardware_format">ハードウェア · %1$s</string>
+    <string name="video_signal_software_format">ソフトウェア（バッテリーを多く消費） · %1$s</string>
+    <string name="video_signal_ffmpeg_format">ソフトウェアデコード（FFmpeg）、チップがこの形式に非対応のため · %1$s</string>
+    <string name="video_signal_passthrough">なし：ストリームをそのままデバイスに出力します</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s（画面でスケーリング）</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s（Lanczos 3 使用）</string>
+    <string name="video_signal_resolution_same_format">%1$s（ドットバイドット）</string>
+    <string name="video_signal_sdr">いいえ（SDR）</string>
+    <string name="video_signal_hdr_direct_format">%1$s（画面で直接表示）</string>
+    <string name="video_signal_hdr_mapped_format">%1$s、この画面向けに Android が SDR に変換（トーンマッピング）</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · 画面 %2$s Hz · 一致：%3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">不明 · 画面 %1$s Hz · 一致：%2$s</string>
+    <string name="video_signal_stages_balanced">アップスケール（Lanczos 3）、シャープ化（CAS）、デバンディング、ディザリング · バランス</string>
+    <string name="video_signal_stages_max">アップスケール（Lanczos 3）、シャープ化（CAS）、デバンディング、ディザリング · 最大</string>
+    <string name="video_signal_off_format">オフ：%1$s</string>
+    <string name="video_signal_untouched">変更なし</string>
+    <string name="video_signal_changed_format">変更あり：%1$s</string>
+    <string name="video_signal_change_enhanced">画質補正</string>
+    <string name="video_signal_change_tone_mapped">HDR を SDR に変換</string>
+    <string name="video_signal_change_stages">音声処理ステージ</string>
+    <string name="video_signal_change_speed">再生速度</string>
+    <string name="video_signal_change_resampled">サンプルレート変換</string>
+    <string name="video_signal_change_downmixed">ダウンミックス</string>
+    <string name="video_signal_change_spatialized">空間オーディオ</string>
+    <string name="video_signal_none">なし</string>
+    <string name="video_signal_speed_format">再生速度 %1$s（音程維持）</string>
+    <string name="video_signal_rate_same_format">%1$s（変更なし）</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s（変換済み）</string>
+    <string name="video_signal_channels_downmix_format">%1$s → Android が %2$d チャンネルにダウンミックス</string>
+    <string name="video_signal_channels_spatial_format">%1$s → システムの空間オーディオ</string>
+    <string name="video_signal_device_speaker">端末のスピーカー</string>
+    <string name="video_signal_device_wired">有線ヘッドホン</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">USB オーディオ</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">その他のデバイス</string>
+    <string name="video_signal_bit_perfect">ビットパーフェクト</string>
+    <string name="video_signal_offload">オフロード（オーディオチップでデコード）</string>
+    <string name="video_signal_waiting">再生待機中</string>
+    <string name="video_info_signal_path">信号経路</string>
+    <string name="video_settings_ambient_gamma">部屋の明るさに合わせてガンマを調整（試験運用）</string>
+    <string name="video_settings_ambient_gamma_summary">明るい部屋で中間調を明るくします（ITU-R BT.2390、画質補正の実行中のみ）</string>
+    <string name="video_signal_pacing">フレームペーシング</string>
+    <string name="video_signal_pacing_even_format">%1$s（%2$s Hz）：%3$s 均一（1 フレームあたり %4$d Vsync、%5$d フレーム）</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s（%2$s Hz）：フレームの %5$s で %3$d:%4$d プルダウン、長フレーム %6$s（期待値 %7$s、%8$d フレーム）</string>
+    <string name="video_signal_pacing_measuring">計測中…</string>
+    <string name="video_signal_ambient">部屋の明るさ</string>
+    <string name="video_signal_ambient_format">%1$s lx → ガンマ %2$s（基準 %3$s）</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx（画質補正の実行中のみ動作）</string>
+    <string name="video_picture_adjust_menu">画質を調整</string>
+    <string name="video_picture_adjust_title">画質</string>
+    <string name="video_picture_adjust_brightness">明るさ</string>
+    <string name="video_picture_adjust_contrast">コントラスト</string>
+    <string name="video_picture_adjust_saturation">彩度</string>
+    <string name="video_picture_adjust_temperature">色温度</string>
+    <string name="video_picture_adjust_sharpness">シャープネス</string>
+    <string name="video_picture_adjust_less_format">%1$sを下げる</string>
+    <string name="video_picture_adjust_more_format">%1$sを上げる</string>
+    <string name="video_picture_adjust_value_format">%1$s：%2$d</string>
+    <string name="video_picture_adjust_reset">リセット</string>
+    <string name="video_picture_adjust_unavailable">HDR 動画や保護された動画では利用できません。</string>
+    <string name="video_picture_adjust_not_remembered">変更は今すぐ反映されますが、この動画には保存されません。</string>
+    <string name="video_picture_deinterlace">インターレース解除</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>自動</item>
+        <item>オン</item>
+        <item>オフ</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">この動画はインターレース方式です。「自動」にすると解除されます。</string>
+    <string name="video_picture_deinterlace_detected_progressive">この動画はプログレッシブ方式です。「自動」ではそのまま再生されます。</string>
+    <string name="video_picture_deinterlace_detected_unknown">このファイルにはインターレース方式かどうかの情報がありません。動きのある場面でくし状のしまが見える場合はオンにしてください。</string>
+    <string name="video_settings_upscaler">アップスケール</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>標準（Lanczos）</item>
+        <item>ディテールプラス：映画</item>
+        <item>ディテールプラス：アニメ</item>
+        <item>自動</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">ディテールプラスは端末上のみで動作し、1.5倍以上の拡大時に適用されます。処理が遅すぎる場合は Lanczos に切り替わります。</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3はどのデバイスでも鮮明かつ高速に拡大します。</item>
+        <item>小規模なネットワークにより、映画やドラマの細部を復元します。バッテリー消費が増えます。</item>
+        <item>くっきりした輪郭と均一な色彩に適したネットワークです。バッテリー消費が増えます。</item>
+        <item>動画ごとに自動選択します。デバイスの性能が十分な場合はディテールプラス（アニメにはアニメ向け）、それ以外はLanczosを使用します。</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">ディテールプラスを一時停止しました：この端末ではこの動画の処理が追いつきません。代わりに Lanczos でアップスケールします。</string>
+    <string name="video_signal_upscaler">アップスケール</string>
+    <string name="video_signal_upscaler_detail_format">ディテールプラス %1$s、続けて Lanczos 3</string>
+    <string name="video_signal_upscaler_film">実写（FSRCNNX x2）</string>
+    <string name="video_signal_upscaler_cartoon">アニメ（Anime4K CNN x2 M）</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3（ディテールプラスは1.5倍以上の拡大から）</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3（ディテールプラスはこの端末では遅すぎるため）</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3（ディテールプラスには浮動小数点テクスチャ対応の OpenGL ES 3 が必要）</string>
+    <string name="video_signal_upscaler_auto_free_format">空き %1$s ms</string>
+    <string name="video_signal_upscaler_auto_measuring">処理時間を計測中</string>
+    <string name="video_signal_upscaler_auto_film_format">自動：ディテールプラス 実写（%1$s → %2$s、%3$s）</string>
+    <string name="video_signal_upscaler_auto_anime_format">自動：ディテールプラス アニメ（アニメを検出、%1$s → %2$s、%3$s）</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">自動：ディテールプラス 実写（アニメを検出しましたがアニメ用ネットワークはこの端末では遅いため、%1$s → %2$s、%3$s）</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">自動：ディテールプラスをバックグラウンドで計測中のため Lanczos 3 を使用</string>
+    <string name="video_signal_upscaler_auto_slow_format">自動：Lanczos 3（ディテールプラスはこの端末で %1$s ms かかるため、目標 %2$s ms）</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">自動：Lanczos 3（ディテールプラスはこの端末では遅すぎたため）</string>
+    <string name="video_signal_upscaler_auto_small_format">自動：Lanczos 3（拡大率が %1$s倍のみのため）</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">自動：Lanczos 3（HDR、コピー保護、または画質補正がオフのため）</string>
+    <string name="video_signal_upscaler_auto_unsupported">自動：Lanczos 3（端末が浮動小数点テクスチャ対応の OpenGL ES 3 に非対応のため）</string>
+    <string name="video_meter_title">計測値</string>
+    <string name="video_meter_off">オフ。タップして計測を開始します。</string>
+    <string name="video_meter_on">計測中。タップして停止します。</string>
+    <string name="video_meter_expanded">展開済み</string>
+    <string name="video_meter_collapsed">折りたたみ済み</string>
+    <string name="video_meter_timer">時間計測</string>
+    <string name="video_meter_timer_gpu">GPU タイマー（EXT_disjoint_timer_query）</string>
+    <string name="video_meter_timer_cpu">glFinish を使用した CPU クロック（この端末には GPU タイマーがありません）</string>
+    <string name="video_meter_timer_none">実行中の映像パスはありません</string>
+    <string name="video_meter_gpu">1 フレームあたりの GPU 時間（平均 · 最大）</string>
+    <string name="video_meter_pass_format">%1$s：%2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">ディテールプラス</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">画質補正</string>
+    <string name="video_meter_no_gpu">まだ値がありません</string>
+    <string name="video_meter_dropped">計測開始からのドロップフレーム数</string>
+    <string name="video_meter_headroom">熱的余裕</string>
+    <string name="video_meter_headroom_format">%1$s（1.00 で端末の性能が制限されます）</string>
+    <string name="video_meter_headroom_unknown">Android 11以降が必要</string>
+    <string name="video_meter_audio">バッファあたりの音声処理（平均・最大）</string>
+    <string name="video_meter_audio_format">%1$s ms・%2$s ms、直近1秒で%3$dバッファ</string>
+    <string name="video_meter_audio_idle">直近1秒間のバッファなし</string>
+    <string name="video_meter_underruns">音声アンダーラン</string>
+    <string name="video_meter_duration">計測時間</string>
+    <string name="video_meter_share">CSVとして共有</string>
+    <string name="video_player_title">動画プレーヤー</string>
+    <string name="video_player_back">戻る</string>
+    <string name="video_player_play">再生</string>
+    <string name="video_player_pause">一時停止</string>
+    <string name="video_player_rewind">10秒戻る</string>
+    <string name="video_player_forward">10秒進む</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">再生位置</string>
+    <string name="video_player_progress_format">%2$s中%1$s</string>
+    <string name="video_player_show_remaining">残り時間を表示</string>
+    <string name="video_player_show_elapsed">経過時間を表示</string>
+    <string name="video_player_show_controls">コントロールを表示</string>
+    <string name="video_player_previous">前の動画</string>
+    <string name="video_player_next">次の動画</string>
+    <string name="video_player_speed">速度</string>
+    <string name="video_player_speed_title">再生速度</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">画面サイズ</string>
+    <string name="video_player_resize_fit">画面に合わせる</string>
+    <string name="video_player_resize_fill">画面いっぱい</string>
+    <string name="video_player_resize_stretch">引き伸ばす</string>
+    <string name="video_player_rotate">画面を回転</string>
+    <string name="video_player_lock">コントロールをロック</string>
+    <string name="video_player_locked">ロック中</string>
+    <string name="video_player_unlock">ロック解除</string>
+    <string name="video_player_unlock_hint">長押しでロック解除</string>
+    <string name="video_player_resume_format">%1$sから再開</string>
+    <string name="video_player_open_with">別のアプリで開く</string>
+    <string name="video_player_file_info">動画情報</string>
+    <string name="video_player_external_refused">Ordoは他のアプリから共有された動画のみ再生できます。</string>
+    <string name="video_player_error_format">この動画形式はOrdoで再生できません。</string>
+    <string name="video_player_error_damaged">このファイルは破損しているか、不完全なようです。</string>
+    <string name="video_player_error_read">Ordoはこのファイルを読み込めません。</string>
+    <string name="video_player_error">この動画を再生できませんでした。</string>
+    <string name="video_player_brightness_format">明るさ %1$d%%</string>
+    <string name="video_player_volume_format">音量 %1$d%%</string>
+    <string name="video_player_seek_preview_format">%1$s・%2$s</string>
+    <string name="video_library_camera_title_format">%1$s・%2$s</string>
+    <string name="video_player_repeat">リピート</string>
+    <string name="video_player_repeat_stop">最後で停止</string>
+    <string name="video_player_repeat_one">この動画をリピート</string>
+    <string name="video_player_repeat_next">次の動画を自動再生</string>
+    <string name="video_player_watch_again">もう一度再生</string>
+    <string name="video_player_error_device_format">この端末ではこの動画形式（%1$s）を再生できません。</string>
+    <string name="video_player_ten_bit_format">%1$s 10-bit</string>
+    <string name="video_player_audio_unsupported_format">%1$sの音声トラックはこの端末ではサポートされていません。</string>
+    <string name="video_player_audio_switched_format">%1$sの音声トラックはこの端末ではサポートされていません。別の音声トラックを再生しています。</string>
+    <string name="video_settings_cat_playback">再生</string>
+    <string name="video_settings_cat_gestures">ジェスチャー</string>
+    <string name="video_settings_cat_sound">音声</string>
+    <string name="video_settings_cat_library">ライブラリ</string>
+    <string name="video_settings_cat_privacy">プライバシー</string>
+    <string name="video_settings_end">再生終了時</string>
+    <string name="video_settings_resume">続きから再生</string>
+    <string name="video_settings_speed">デフォルトの再生速度</string>
+    <string name="video_settings_jump">ダブルタップのスキップ時間</string>
+    <string name="video_settings_resize">開始時の画面サイズ</string>
+    <string name="video_settings_orientation">画面の向き</string>
+    <string name="video_settings_keep_screen_on">画面をオンのままにする</string>
+    <string name="video_settings_keep_screen_on_summary">動画の再生中</string>
+    <string name="video_settings_g_brightness">スワイプで明るさを調整</string>
+    <string name="video_settings_g_brightness_summary">左半分を上下にスワイプ</string>
+    <string name="video_settings_g_volume">スワイプで音量を調整</string>
+    <string name="video_settings_g_volume_summary">右半分を上下にスワイプ</string>
+    <string name="video_settings_g_seek">スワイプでシーク</string>
+    <string name="video_settings_g_seek_summary">左右にスワイプし、指を離すと移動します</string>
+    <string name="video_settings_g_double_tap">ダブルタップでスキップ</string>
+    <string name="video_settings_g_double_tap_summary">左側で戻る、右側で進む</string>
+    <string name="video_settings_g_hold">長押しで高速再生</string>
+    <string name="video_settings_g_hold_summary">画面を長押ししている間は高速再生</string>
+    <string name="video_settings_hold_speed">長押し時の再生速度</string>
+    <string name="video_settings_remember_brightness">明るさを記憶</string>
+    <string name="video_settings_remember_brightness_summary">次の動画は最後にスワイプで調整した明るさで開始します</string>
+    <string name="video_settings_audio_language">優先する音声言語</string>
+    <string name="video_settings_sort">並び替え</string>
+    <string name="video_settings_view">表示</string>
+    <string name="video_settings_show_continue">「続きを見る」を表示</string>
+    <string name="video_settings_show_continue_summary">ライブラリの上部に表示</string>
+    <string name="video_settings_camera_names">カメラのファイル名を見やすく表示</string>
+    <string name="video_settings_camera_names_summary">「VID_20261118_141941」を日時として表示</string>
+    <string name="video_settings_hidden_folders">非表示フォルダ</string>
+    <string name="video_settings_hidden_folders_none">なし</string>
+    <string name="video_settings_clear_history">「続きを見る」を消去</string>
+    <string name="video_settings_clear_history_summary">すべての動画の再生位置を消去します</string>
+    <string name="video_settings_clear_history_confirm">すべての動画の再生位置を消去しますか？</string>
+    <string name="video_settings_clear_history_action">消去</string>
+    <string name="video_settings_clear_history_done">「続きを見る」は空です。</string>
+    <string name="video_settings_no_history">再生位置を記憶しない</string>
+    <string name="video_settings_no_history_summary">動画は常に最初から再生されます</string>
+    <string-array name="video_settings_end_entries">
+        <item>再生終了時に停止</item>
+        <item>この動画をリピート</item>
+        <item>次の動画を自動再生</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>毎回確認</item>
+        <item>常に自動で再開</item>
+        <item>再開しない</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0.5×</item>
+        <item>0.75×</item>
+        <item>1×（標準）</item>
+        <item>1.25×</item>
+        <item>1.5×</item>
+        <item>2×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>画面に合わせる</item>
+        <item>画面いっぱい</item>
+        <item>引き伸ばす</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>動画に合わせる</item>
+        <item>システム設定に従う</item>
+        <item>常に横向き</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>デバイスの言語</item>
+        <item>オリジナル</item>
+        <item>ドイツ語</item>
+        <item>英語</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>新しい順</item>
+        <item>名前</item>
+        <item>サイズ</item>
+        <item>再生時間</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>グリッド</item>
+        <item>リスト</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d秒戻る</string>
+    <string name="video_player_seek_ahead_n">%1$d秒進む</string>
+    <string name="video_info_title">動画情報</string>
+    <string name="video_info_name">タイトル</string>
+    <string name="video_info_file_name">ファイル名</string>
+    <string name="video_info_duration">再生時間</string>
+    <string name="video_info_resolution">解像度</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">動画コーデック</string>
+    <string name="video_info_bitrate">ビットレート</string>
+    <string name="video_info_audio">音声トラック</string>
+    <string name="video_info_subtitles">字幕</string>
+    <string name="video_info_size">サイズ</string>
+    <string name="video_info_folder">フォルダ</string>
+    <string name="video_info_recorded">撮影日時</string>
+    <string name="video_info_yes">はい</string>
+    <string name="video_info_no">いいえ</string>
+    <string name="video_info_none">なし</string>
+    <string name="video_info_copied">コピーしました</string>
+    <string name="video_info_not_playable">このデバイスでは再生できません</string>
+    <string name="video_info_all_details">すべてのファイル詳細</string>
+    <string name="video_library_continue">続きを見る</string>
+    <string name="video_library_all">すべて</string>
+    <string name="video_library_all_videos">すべての動画</string>
+    <string name="video_library_folders">フォルダ</string>
+    <string name="video_library_left_format">残り %1$s</string>
+    <string name="video_library_empty">動画はまだ見つかっていません。Movies、DCIM、Download などのフォルダに動画を入れると、ここに表示されます。</string>
+    <string name="video_library_access_message">Ordo が動画を見つけられるように、ストレージへのアクセスを許可してください。</string>
+    <string name="video_more_button">その他のオプション</string>
+    <string name="video_more_title">その他</string>
+    <string name="video_more_picture_sound">映像と音声</string>
+    <string name="video_more_playback">再生</string>
+    <string name="video_more_file">ファイル</string>
+    <string name="video_seek_chapters">チャプター</string>
+    <string name="video_seek_chapter_untitled">チャプター %1$d</string>
+    <string name="video_seek_chapter_current">再生中</string>
+    <string name="video_seek_frame_mode">コマ送り</string>
+    <string name="video_seek_frame_back">前のフレーム</string>
+    <string name="video_seek_frame_ahead">次のフレーム</string>
+    <string name="video_seek_frame_close">コマ送りを終了</string>
+    <string name="video_seek_frame_format">フレーム %1$d</string>
+    <string name="video_seek_ab_set_a">ループ開始位置（A）を設定</string>
+    <string name="video_seek_ab_set_b">ループ終了位置（B）を設定</string>
+    <string name="video_seek_ab_clear">A-B ループを終了</string>
+    <string name="video_seek_ab_a_format">A を %1$s に設定しました。次に B を設定してください。</string>
+    <string name="video_seek_ab_looping_format">%1$s – %2$s をループ再生中</string>
+    <string name="video_seek_ab_cleared">A-B ループを終了しました</string>
+    <string name="video_seek_ab_too_short">B は A からもう少し離して設定してください</string>
+    <string name="video_seek_snapshot">フレームを保存</string>
+    <string name="video_seek_snapshot_saved">フレームを Pictures/Ordo に保存しました</string>
+    <string name="video_seek_snapshot_open">開く</string>
+    <string name="video_seek_snapshot_failed">フレームを保存できませんでした</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">ズーム %1$s。タップするとリセットされます。</string>
+    <string name="video_sound_menu">サウンド</string>
+    <string name="video_sound_own_settings">動画専用です（音楽のサウンドはそのまま維持されます）</string>
+    <string name="video_sound_dialog">セリフ強調</string>
+    <string name="video_sound_dialog_summary">音楽や周囲の音より声を 10 LU（弱）または 15 LU（強）引き上げます</string>
+    <string name="video_sound_dialog_light">弱 · 10 LU</string>
+    <string name="video_sound_dialog_strong">強 · 15 LU</string>
+    <string name="video_sound_dialog_state">声は現在、他の音より %1$s LU 大きめです（適用前：%2$s LU）</string>
+    <string name="video_sound_understand">セリフを聞き取りやすく</string>
+    <string name="video_sound_understand_summary">1タップで声を他の音より 15 LU 引き上げ、ナイトモードをオンにします。字幕の併用もおすすめです。</string>
+    <string name="loudness_target_original">オリジナル · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">外出先 · −16 LUFS</string>
+    <string name="video_sound_level_measured">目標 %1$s LUFS · この動画 %2$s LUFS</string>
+    <string name="video_sound_night">ナイトモード</string>
+    <string name="video_sound_night_summary">大きな音のシーンを抑え、小さな声を聞き取りやすくします</string>
+    <string name="video_sound_bass_summary">小型スピーカー向けに低音を強化します</string>
+    <string name="video_sound_surround_format">Ordo ミックス：%1$s 音声を 2 スピーカー向けにミックスし、声をクリアに保ちます</string>
+    <string name="video_sound_spatial_held_back_format">Ordo ミックス：セリフ強調、ナイトモード、またはモノラルがオンの間は、システムの空間オーディオの代わりに Ordo が %1$s 音声をミックスします</string>
+    <string name="video_sound_spatial_format">システムの空間オーディオ：%1$s 音声をそのまま Android に渡します</string>
+    <string name="video_sound_level">音量を均一化</string>
+    <string name="video_sound_level_summary">各動画をバックグラウンドで一度測定し、音の小さい動画も大きい動画も同じくらいの音量で再生します</string>
+    <string name="video_audio_track_menu">音声トラック</string>
+    <string name="video_audio_track_title">音声トラック</string>
+    <string name="video_audio_track_unknown_language">トラック %1$d</string>
+    <string name="video_audio_track_channels">%1$d チャンネル</string>
+    <string name="video_audio_track_unplayable">このデバイスでは再生できません</string>
+    <string name="video_audio_track_none">この動画には音声トラックがありません。</string>
+    <string name="video_audio_sync">音声の同期</string>
+    <string name="video_audio_sync_summary">映像と音声がずれる場合、音声を 50 ms 単位で調整できます。Ordo は Bluetooth ヘッドホンなどの出力先ごとに設定を記憶します。</string>
+    <string name="video_audio_sync_zero">同期済み（0 ms）</string>
+    <string name="video_audio_sync_later">音声を %1$d ms 遅く</string>
+    <string name="video_audio_sync_earlier">音声を %1$d ms 早く</string>
+    <string name="video_audio_sync_earlier_button">音声を早く</string>
+    <string name="video_audio_sync_later_button">音声を遅く</string>
+    <string name="video_audio_sync_device">適用先：%1$s</string>
+    <string name="video_audio_sync_speaker">デバイスのスピーカー</string>
+    <string name="video_audio_sync_unknown_device">この出力先</string>
+    <string name="video_audio_sync_reset">リセット</string>
+    <string name="video_sound_balance_left_button">左寄りに</string>
+    <string name="video_sound_balance_right_button">右寄りに</string>
+    <string name="video_signal_stage_downmix">Ordo ミックス（ステレオ）</string>
+    <string name="video_sound_isolate">セリフ分離プラス</string>
+    <string name="video_sound_isolate_summary">このデバイス上の音声モデルが声と音楽・効果音を分離し、声以外を 9 dB 下げます。映画や動画向けで、音楽には向きません。</string>
+    <string name="video_sound_isolate_downloading">モデルを読み込み中… %1$d%%</string>
+    <string name="video_sound_isolate_failed">モデルを読み込めませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="video_sound_isolate_idle">48 kHz の音声でのみ動作します。この動画は変更せずに再生されます。</string>
+    <string name="video_sound_isolate_note">初期設定ではオフです。初めてオンにするとき、GitHub からモデル（8 MB、DeepFilterNet3、MIT または Apache 2.0）を一度だけ読み込む前に Ordo が確認します。その後はオフラインで動作します。</string>
+    <string name="video_sound_isolate_confirm_title">音声モデルを読み込みますか？</string>
+    <string name="video_sound_isolate_confirm_message">「セリフ分離プラス」には DeepFilterNet3 モデル（8 MB、MIT または Apache 2.0）が必要です。Ordo が GitHub から一度だけ読み込み、その後はこのデバイス上でオフライン動作します。「セリフ強調」と併用できます。</string>
+    <string name="video_sound_isolate_confirm_load">読み込む</string>
+    <string name="video_subtitles_title">字幕</string>
+    <string name="video_subtitles_off">オフ</string>
+    <string name="video_subtitles_load">字幕を読み込む…</string>
+    <string name="video_subtitles_forced">強制</string>
+    <string name="video_subtitles_track_format">トラック %1$d</string>
+    <string name="video_subtitles_delay">遅延</string>
+    <string name="video_subtitles_earlier_format">%1$s 早く表示</string>
+    <string name="video_subtitles_later_format">%1$s 遅く表示</string>
+    <string name="video_subtitles_delay_text_only">タイミングの調整はテキスト字幕にのみ対応しています。</string>
+    <string name="video_subtitles_charset">文字エンコーディング</string>
+    <string name="video_subtitles_charset_auto_format">自動（%1$s）</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>西ヨーロッパ言語（Windows-1252）</item>
+        <item>西ヨーロッパ言語（ISO-8859-15）</item>
+        <item>中央ヨーロッパ言語（Windows-1250）</item>
+        <item>キリル文字（Windows-1251）</item>
+        <item>ギリシャ語（Windows-1253）</item>
+        <item>トルコ語（Windows-1254）</item>
+    </string-array>
+    <string name="video_subtitles_size">サイズ</string>
+    <string name="video_subtitles_size_smaller">小さく</string>
+    <string name="video_subtitles_size_larger">大きく</string>
+    <string name="video_subtitles_style">字幕のスタイル</string>
+    <string name="video_subtitles_style_system">システム設定に従う</string>
+    <string name="video_subtitles_style_system_summary">Android の字幕設定（ユーザー補助 › 字幕）</string>
+    <string name="video_subtitles_style_file">ファイルのスタイル</string>
+    <string name="video_subtitles_style_file_summary">ASS・SSA ファイル独自の色、フォント、サイズをそのまま使用します</string>
+    <string name="video_subtitles_style_reset">スタイルをリセット</string>
+    <string name="video_subtitles_preview_text">ケルンよりご挨拶――\n字幕はこのように表示されます。</string>
+    <string name="video_subtitles_preview_description">明るい画像と暗い画像での字幕プレビュー</string>
+    <string name="video_subtitles_font">フォント</string>
+    <string-array name="video_subtitles_font_names">
+        <item>標準</item>
+        <item>中太</item>
+        <item>幅狭</item>
+        <item>セリフ</item>
+    </string-array>
+    <string name="video_subtitles_position">高さ</string>
+    <string name="video_subtitles_position_summary">画面下端からの距離</string>
+    <string name="video_subtitles_position_lower">低く</string>
+    <string name="video_subtitles_position_higher">高く</string>
+    <string name="video_subtitles_background">縁のスタイル</string>
+    <string-array name="video_subtitles_background_names">
+        <item>輪郭</item>
+        <item>影</item>
+        <item>背景ボックス</item>
+    </string-array>
+    <string name="video_subtitles_color">色</string>
+    <string-array name="video_subtitles_color_names">
+        <item>白</item>
+        <item>黄</item>
+        <item>シアン</item>
+        <item>緑</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">このトラックは画像で構成されているため、サイズや色は反映されません。</string>
+    <string name="video_subtitles_not_subtitle">このファイルは字幕ファイル（SRT、VTT、ASS、SSA、TTML）ではありません。</string>
+    <string name="video_subtitles_read_error">字幕を読み込めませんでした。</string>
+    <string name="video_subtitles_too_large">字幕ファイルが大きすぎます。</string>
+    <string name="video_settings_cat_subtitles">字幕</string>
+    <string name="video_settings_subtitle_language">優先する字幕の言語</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>デバイスの言語</item>
+        <item>ドイツ語</item>
+        <item>英語</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">字幕を自動表示</string>
+    <string name="video_settings_subtitles_auto_summary">音声が別の言語の場合、お使いの言語の字幕を自動で表示します。動画と同じ場所にあるファイルを優先し、なければ動画内のトラックを使用します。</string>
+    <string name="video_settings_subtitle_reading">読み取り補助</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>オフ</item>
+        <item>標準（毎秒17文字）</item>
+        <item>遅め（毎秒13文字）</item>
+        <item>速め（毎秒20文字）</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">速い字幕のときに一時的に減速</string>
+    <string name="video_settings_subtitle_slow_down_summary">字幕が読み取り補助の設定より速い間は、動画を0.9×で再生します。音程は変わりません。</string>
+    <string name="video_settings_subtitle_sounds">音の説明を表示</string>
+    <string name="video_settings_subtitle_sounds_summary">字幕ファイル内の［音楽］や（ドアがバタンと閉まる音）などの注記</string>
+    <string name="video_settings_subtitle_speaker_colors">話者名を色分け</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">ANNA: などの話者名ごとに個別の色を割り当てます（黄、シアン、緑）</string>
+</resources>

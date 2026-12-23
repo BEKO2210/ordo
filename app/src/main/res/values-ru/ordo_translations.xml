@@ -1,0 +1,1824 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo's texts in this language, machine-translated with a fixed glossary and checked by script (placeholders,
+     tags, escaping), see utils/translations. English is the source. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="about_by_developer">от %1$s</string>
+    <string name="about_developer_role">Разработчик · GitHub</string>
+    <string name="ai_open">Дать команду Ordo</string>
+    <string name="ai_title">Что должен сделать Ordo?</string>
+    <string name="ai_subtitle">Введите или продиктуйте команду. Ordo всё покажет, прежде чем что-либо изменить.</string>
+    <string name="ai_hint">например, MP3 из Загрузок в Музыку</string>
+    <string name="ai_send">Отправить</string>
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_thinking">
+        <item>Читаю вашу команду…</item>
+        <item>Планирую действия…</item>
+        <item>Почти готово…</item>
+    </string-array>
+    <string name="ai_finding_files">Поиск файлов…</string>
+    <string name="ai_action_move">Переместить</string>
+    <string name="ai_action_copy">Копировать</string>
+    <string name="ai_action_delete">В корзину</string>
+    <string name="ai_action_organize">Упорядочить</string>
+    <string name="ai_route_from_to">Из %1$s в %2$s</string>
+    <string name="ai_route_from">Из %1$s</string>
+    <string name="ai_route_by_type">Разложить %1$s в папки по типу</string>
+    <string name="ai_route_by_month">Разложить %1$s в папки по месяцам</string>
+    <string name="ai_internal_storage">Внутренняя память</string>
+    <string name="ai_note_trash">Попадёт в корзину — можно восстановить в течение %d дн.</string>
+    <string name="ai_note_new_folder">Будет создана папка «%s».</string>
+    <string name="ai_edit">Изменить</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">Имя содержит «%s»</string>
+    <string name="ai_filter_larger">Больше %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Только дубликаты (оригинал останется)</string>
+    <string name="ai_large_delete_text">Из %1$s, всего %2$s. Это крупное удаление — убедитесь, что вы действительно этого хотите.</string>
+    <string name="ai_kind_audio">Аудио</string>
+    <string name="ai_kind_video">Видео</string>
+    <string name="ai_kind_image">Изображения</string>
+    <string name="ai_kind_document">Документы</string>
+    <string name="ai_kind_archive">Архивы</string>
+    <string name="ai_kind_other">Другое</string>
+    <string name="ai_ask_source">Какую папку вы имеете в виду?</string>
+    <string name="ai_ask_destination">Куда поместить файлы?</string>
+    <string name="ai_ask_text">Выберите папку или укажите её в команде.</string>
+    <string name="ai_refused_unsupported_title">Ordo пока этого не умеет</string>
+    <string name="ai_refused_unsupported_text">Ordo умеет перемещать, копировать, упорядочивать файлы и отправлять их в корзину.</string>
+    <string name="ai_refused_delete_title">Лучше уточнить</string>
+    <string name="ai_refused_delete_text">Хотите удалить файлы? Тогда укажите это прямо, например: «Удалить …».</string>
+    <string name="ai_refused_protected_title">Эта папка защищена</string>
+    <string name="ai_refused_protected_text">Системные и скрытые папки, а также фото с камеры остаются нетронутыми. Укажите камеру явно, если имеете в виду её.</string>
+    <string name="ai_refused_trash_off_title">Корзина отключена</string>
+    <string name="ai_refused_trash_off_text">Ordo удаляет файлы только в корзину. Сначала включите её в настройках.</string>
+    <string name="ai_no_files_title">Подходящих файлов нет</string>
+    <string name="ai_no_files_text">В %s нет файлов, соответствующих вашей команде.</string>
+    <string name="ai_undo">Отменить</string>
+    <string name="ai_setup_title">Настроить Ordo AI</string>
+    <string name="ai_setup_subtitle">Отдавайте команды своими словами. Ordo составит план, а вы его подтвердите.</string>
+    <string name="ai_setup_privacy">Работает полностью на вашем телефоне. Ваши файлы и команды никогда не покидают устройство.</string>
+    <string name="ai_check_ram">Оперативная память: %1$s (нужно %2$s)</string>
+    <string name="ai_check_space">Свободное место: %1$s (нужно %2$s)</string>
+    <string name="ai_check_device_ok">64-битный процессор</string>
+    <string name="ai_check_device_bad">Нужен 64-битный процессор</string>
+    <string name="ai_check_device_old">Нужен более новый процессор</string>
+    <string name="ai_setup_download">Скачать ИИ по Wi-Fi (%s)</string>
+    <string name="ai_setup_not_enough">Этот телефон не поддерживает Ordo AI</string>
+    <string name="ai_setup_retry">Повторить загрузку</string>
+    <string name="ai_download_progress">%1$s из %2$s · %3$d %% · продолжается в фоне</string>
+    <string name="ai_download_paused">Пауза — ожидание подключения</string>
+    <string name="ai_download_failed">Загрузка прервалась. Проверьте подключение и попробуйте снова.</string>
+    <string name="ai_verifying">Проверка загрузки…</string>
+    <string name="ai_verify_failed">Загруженный файл повреждён и был удалён. Попробуйте снова.</string>
+    <string name="ai_ready">Готово. Дайте первую команду.</string>
+    <string name="ai_starting">Запуск ИИ…</string>
+    <string name="ai_start_failed_title">Не удалось запустить ИИ</string>
+    <string name="ai_start_failed_text">Закройте другие приложения, чтобы освободить память, и попробуйте снова.</string>
+    <string name="ai_retry">Повторить</string>
+    <string name="ai_phase_download">Шаг 2 из 3 · Загрузка</string>
+    <string name="ai_phase_verify">Шаг 3 из 3 · Проверка безопасности</string>
+    <string name="ai_phase_ready">Готово</string>
+    <string name="ai_download_progress_rate">%1$s из %2$s · %3$s/s · осталось %4$s</string>
+    <string name="ai_download_starting">Подключение…</string>
+    <string name="ai_running">Ordo выполняет план…</string>
+    <string name="ai_ask_which">Есть несколько папок с таким именем. Какая именно?</string>
+    <string name="ai_check_passed">выполнено</string>
+    <string name="ai_check_failed">не выполнено</string>
+    <string name="ai_download_no_space">Недостаточно свободной памяти. Освободите немного места и попробуйте снова.</string>
+    <string name="ai_download_waiting_wifi">Ожидание Wi-Fi</string>
+    <string name="ai_mobile_data">Скачать по мобильной сети</string>
+    <string name="ai_remove_title">Удалить модель ИИ</string>
+    <string name="ai_remove_text">Освободится %s. Вы сможете скачать её снова в любой момент.</string>
+    <string name="ai_remove_confirm">Удалить</string>
+    <string name="ai_removed">Модель ИИ удалена</string>
+    <string name="ai_show_files">Файлы</string>
+    <string name="ai_show_extension">Файлы %s</string>
+    <string name="ai_show_larger">больше %1$d %2$s</string>
+    <string name="ai_show_today">за сегодня</string>
+    <string name="ai_show_named">с «%s» в имени</string>
+    <string name="ai_show_word">с «%s»</string>
+    <string name="ai_show_in">в %s</string>
+    <string name="ai_show_largest_first">сначала крупные</string>
+    <string name="ai_show_newest_first">сначала новые</string>
+    <string name="ai_show_text_note">Поиск по файлам PDF и Office пока выполняется только по имени.</string>
+    <string name="ai_show_capped">Очень много файлов: Ordo остановился раньше и показывает только часть результатов.</string>
+    <string name="ai_hint_title">Ordo пока не может этого знать</string>
+    <string name="ai_hint_opened">Я не вижу, когда вы в последний раз открывали файл. Могу показать файлы, которые не менялись уже месяц.</string>
+    <string name="ai_hint_opened_action">Показать неизменённые файлы</string>
+    <string name="ai_hint_work">Я не знаю, какие файлы рабочие. Назовите слово из имени или текста — например, название компании.</string>
+    <string name="ai_hint_conversation">Я пока не запоминаю предыдущие команды. Укажите точно, какие файлы вы имеете в виду.</string>
+    <string name="ai_hint_searched">Я не сохраняю историю поиска. Назовите слово из имени файла.</string>
+    <string name="ai_hint_habit">Я пока не запоминаю привычки. Скажите, как сортировать — например, по типу или по месяцам.</string>
+    <string name="ai_hint_dismiss">Нажмите, чтобы ввести новую команду</string>
+    <string name="ai_filter_word">Содержит «%s»</string>
+    <string name="ai_filter_today">Изменено сегодня</string>
+    <string name="ai_net_ask_title">Короткий вопрос</string>
+    <string name="ai_net_ask_refine">Измените команду выше и отправьте снова.</string>
+    <string name="ai_net_ask_model">Какие файлы вы имеете в виду? Укажите, например, папку или период времени.</string>
+    <string name="ai_net_ask_no_source">Какую папку использовать? Назовите её, например «из Загрузок».</string>
+    <string name="ai_net_ask_no_dest">Куда поместить файлы? Назовите папку, например «в Документы».</string>
+    <string name="ai_net_ask_ambiguous_folder">Подходит несколько папок: %1$s. Какую вы имеете в виду?</string>
+    <string name="ai_net_ask_unknown_folder">Не могу найти папку «%1$s». Как она точно называется?</string>
+    <string name="ai_net_ask_uncovered">Что вы имеете в виду под «%1$s»? Если это часть имени файла, скажите «с %1$s в имени».</string>
+    <string name="ai_net_ask_no_reading">Не удалось найти файлы по запросу «%1$s». Это часть имени файла? Если нет, укажите папку или период времени.</string>
+    <string name="ai_net_ask_exception">Некоторые файлы нужно оставить без изменений? Для этого используйте слово «кроме», например: «Удалить все PDF в папке Download, кроме Invoice».</string>
+    <string name="ai_net_ask_vague_time">Что для вас значит «%1$s»? Уточните, например: «старше года».</string>
+    <string name="ai_net_ask_vague_size">Какой размер для вас означает «%1$s»? Например: «больше 100 MB».</string>
+    <string name="ai_net_refuse_memory">Я не помню предыдущие команды и запросы. Укажите точнее, какие файлы вы имеете в виду.</string>
+    <string name="ai_net_refuse_archive">Я пока не умею создавать и распаковывать ZIP-файлы.</string>
+    <string name="ai_net_refuse_convert">Я не умею преобразовывать и объединять файлы.</string>
+    <string name="ai_net_refuse_rename">Я пока не умею переименовывать файлы по команде. Нажмите и удерживайте файл, затем выберите «Переименовать».</string>
+    <string name="ai_net_refuse_share">Я не умею делиться и отправлять файлы по команде. Нажмите и удерживайте файл, затем выберите «Поделиться».</string>
+    <string name="ai_net_refuse_open">Я не умею открывать, воспроизводить и печатать по команде. Я могу показать файл, а вы просто нажмите на него.</string>
+    <string name="ai_net_refuse_restore">Я не умею восстанавливать файлы по команде. Всё удалённое находится в корзине, где вы можете это восстановить.</string>
+    <string name="ai_net_refuse_edit">Я не умею редактировать файлы.</string>
+    <string name="ai_show_between">с %1$s по %2$s</string>
+    <string name="ai_show_since">с %1$s</string>
+    <string name="ai_show_until">до %1$s</string>
+    <string name="ai_show_min_size">от %1$s</string>
+    <string name="ai_show_max_size">до %1$s</string>
+    <string name="ai_show_terms">с «%1$s»</string>
+    <string name="ai_show_without">без %1$s</string>
+    <string name="ai_show_oldest_first">сначала старые</string>
+    <string name="ai_show_smallest_first">сначала маленькие</string>
+    <string name="ai_download_not_published">Дополнение для команд ИИ пока недоступно. Оно появится в одном из следующих обновлений.</string>
+    <string name="ai_net_none">Ordo умеет находить и показывать файлы, перемещать, копировать, упорядочивать и отправлять их в корзину.</string>
+    <string name="ai_net_quoted">«%1$s»</string>
+    <string name="ai_net_dropped">Вместе с %1$s ничего не найдено, поэтому выполнен поиск только по %2$s.</string>
+    <string name="ai_net_dropped_all">По запросу %1$s ничего не найдено, поэтому показано всё остальное, что подходит.</string>
+    <string name="ai_net_count_warning">Вы указали %1$d, но найдено %2$d. Внимательно проверьте список.</string>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="ai_net_and">" и "</string>
+    <string name="analysis_usage_title">Память</string>
+    <string name="analysis_usage_subtitle">%1$s из %2$s</string>
+    <string name="analysis_usage_center_label">занято</string>
+    <string name="analysis_kind_image">Изображения</string>
+    <string name="analysis_kind_audio">Аудио</string>
+    <string name="analysis_kind_document">Документы</string>
+    <string name="analysis_kind_video">Видео</string>
+    <string name="analysis_kind_apps">Файлы APK</string>
+    <string name="analysis_kind_other">Другие файлы</string>
+    <string name="analysis_kind_system">Система &amp; данные приложений</string>
+    <string name="analysis_kind_free">Свободно</string>
+    <string name="analysis_cleanup_title">Можно освободить</string>
+    <string name="analysis_cleanup_headline">%s можно безопасно освободить</string>
+    <string name="analysis_cleanup_none">Очищать нечего — полный порядок.</string>
+    <string name="analysis_cleanup_duplicates">Дубликаты</string>
+    <string name="analysis_cleanup_large">Большие файлы</string>
+    <string name="analysis_cleanup_old">Не использовались 6 месяцев</string>
+    <string name="analysis_cleanup_apks">Файлы APK</string>
+    <string name="analysis_cleanup_trash">Корзина</string>
+    <string name="analysis_cleanup_thumbnails">Кэш миниатюр</string>
+    <string name="analysis_cleanup_thumbnails_hint">Галерея создаст их заново при необходимости</string>
+    <string name="analysis_cleanup_system_trash">Корзина Android</string>
+    <string name="analysis_cleanup_system_trash_hint">Удалено в других приложениях; Android очистит корзину через 30 дней</string>
+    <string name="analysis_cleanup_empty_folders">Пустые папки</string>
+    <string name="analysis_view">Посмотреть</string>
+    <string name="analysis_suggestions_title">Рекомендации</string>
+    <string name="analysis_suggestion_old_downloads">Загрузки старше 6 месяцев</string>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks">Файлы APK в папке «Download»</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="analysis_preview">Предпросмотр</string>
+    <string name="analysis_treemap_title">Что занимает место</string>
+    <string name="analysis_treemap_subtitle">Самые большие папки — нажмите, чтобы открыть</string>
+    <string name="analysis_growth_title">Новые файлы за месяц</string>
+    <string name="analysis_growth_subtitle">В среднем %1$s в месяц · %2$s в этом месяце</string>
+    <string name="analysis_kind_mine">Ваши файлы</string>
+    <string name="analysis_cleanup_safe_none">Нет копий, установочных файлов, миниатюр и содержимого корзины для удаления</string>
+    <string name="analysis_cleanup_review">Стоит проверить</string>
+    <string name="analysis_folder_apps">Файлы приложений (%s)</string>
+    <string name="analysis_folder_hidden">%s (скрытая)</string>
+    <string name="analysis_usage_mine_hint">Фото, видео, музыка, загрузки: всё, что сохраняете вы</string>
+    <string name="analysis_usage_system_hint">Сама система Android, ваши приложения и их данные</string>
+    <string name="analysis_usage_free_hint">Место для новых фото, приложений и обновлений</string>
+    <string name="analysis_open_folder">Открыть в списке файлов</string>
+    <string name="analysis_share_of_files">%s ваших файлов</string>
+    <string name="analysis_share_of_folder">%1$s из %2$s</string>
+    <string name="analysis_files_subtitle">Нажмите на кольцо для сведений, на строку — для просмотра файлов</string>
+    <string name="analysis_scan_walking">Чтение памяти</string>
+    <string name="analysis_scan_comparing">Поиск дубликатов</string>
+    <string name="analysis_chart_show_each">Показать отдельно</string>
+    <string name="analysis_chart_all_types">Все типы</string>
+    <string name="analysis_tile_loose">Отдельные файлы</string>
+    <string name="analysis_tile_direct">Файлы в %s</string>
+    <string name="analysis_map_hint">Нажмите на плитку для сведений</string>
+    <string name="cast_title">Воспроизвести на телевизоре</string>
+    <string name="cast_searching">Поиск телевизоров и колонок в этой сети Wi-Fi…</string>
+    <string name="cast_none_found">Телевизоры пока не найдены. Телефон и телевизор должны быть подключены к одной сети Wi-Fi.</string>
+    <string name="cast_this_phone">Этот телефон</string>
+    <string name="cast_this_phone_summary">Воспроизведение здесь</string>
+    <string name="cast_connecting">Подключение…</string>
+    <string name="cast_playing_here">Сейчас воспроизводится</string>
+    <string name="cast_stop">Остановить трансляцию</string>
+    <string name="cast_chip">Воспроизводится на %1$s</string>
+    <string name="cast_chip_connecting">Подключение к %1$s…</string>
+    <string name="cast_privacy">Ordo отправляет на этот телевизор воспроизводимую песню, обложку, если она есть, и название (или имя файла, если названия нет), а также исполнителя, альбом и номер трека, если они указаны в файле. Только на этот телевизор и только во время воспроизведения.</string>
+    <string name="cast_effects_note">Звуковые эффекты работают только на этом телефоне.</string>
+    <string name="cast_error_connect">Не удалось подключиться к %1$s.</string>
+    <string name="cast_error_identity">%1$s не удалось подтвердить, что это настоящее устройство Cast, поэтому Ordo не подключился.</string>
+    <string name="cast_changed_title">Это действительно %1$s?</string>
+    <string name="cast_changed_message">%1$s определяется как другое устройство. Подключайтесь, только если вы заменили или сбросили его.</string>
+    <string name="cast_changed_connect">Всё равно подключиться</string>
+    <string name="cast_unfamiliar">Устройство отличается от прежнего</string>
+    <string name="cast_error_lost">Соединение с %1$s потеряно. Воспроизведение музыки на телефоне приостановлено.</string>
+    <string name="headphones_title">Наушники</string>
+    <string name="headphones_entry_summary">Выкл. · виртуальный объёмный звук, насыщенный звук на низкой громкости, коррекция наушников</string>
+    <string name="headphones_open">Открыть настройки наушников</string>
+    <string name="headphones_virtual_surround">Виртуальный объёмный звук</string>
+    <string name="headphones_virtual_surround_summary">Звук 5.1 и 7.1 звучит так, будто динамики расположены вокруг вас, а не внутри головы. Только в наушниках и только если Android ещё не использует пространственное аудио. Для музыки: со следующего трека.</string>
+    <string name="headphones_virtual_surround_format">Виртуальный объёмный звук: звук %1$s воспроизводится так, будто динамики расположены вокруг вас</string>
+    <string name="headphones_calibration_title">Насколько громко звучат ваши наушники?</string>
+    <string name="headphones_calibration_summary">Настраивает функцию «Насыщенный звук на низкой громкости» для ваших наушников. Выберите «Громче», если они звучат громко уже при низком уровне громкости.</string>
+    <string name="headphones_calibration_quieter">Тише</string>
+    <string name="headphones_calibration_normal">Нормально</string>
+    <string name="headphones_calibration_louder">Громче</string>
+    <string name="headphones_correction_title">Коррекция наушников</string>
+    <string name="headphones_correction_summary">Выравнивает звучание вашей модели по измерениям AutoEq. Работает только при подключённых наушниках.</string>
+    <string name="headphones_correction_search">Поиск модели, например HD 650</string>
+    <string name="headphones_correction_off">Выключить коррекцию</string>
+    <string name="headphones_correction_state">Коррекция: %1$s</string>
+    <string name="headphones_correction_source">Измерения: %1$s</string>
+    <string name="headphones_correction_selected">%1$s, выбрано</string>
+    <string name="headphones_correction_none">Модель не найдена</string>
+    <string name="headphones_correction_more">Показано %1$d из %2$d. Продолжайте ввод, чтобы уточнить поиск.</string>
+    <string name="headphones_correction_count">Моделей: %1$d</string>
+    <string name="home_storage_open">Открыть</string>
+    <string name="home_storage_analyze">Анализировать</string>
+    <string name="image_editor_title">Редактировать изображение</string>
+    <string name="image_editor_crop">Обрезка и поворот</string>
+    <string name="image_editor_crop_tool">Обрезка</string>
+    <string name="image_editor_light">Свет</string>
+    <string name="image_editor_color">Цвет</string>
+    <string name="image_editor_heal">Ретушь</string>
+    <string name="image_editor_heal_description">Закрасьте пятно, чтобы удалить его</string>
+    <string name="image_editor_heal_limit_reached">Можно отретушировать до 64 пятен.</string>
+    <string name="image_editor_curves">Кривые</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Стили</string>
+    <string name="image_editor_strength">Интенсивность</string>
+    <string name="image_editor_import_lut">Импорт</string>
+    <string name="image_editor_lut_import_error">Не удалось импортировать этот стиль .cube.</string>
+    <string name="image_editor_brush_point_budget_reached">Больше штрихов кисти добавить нельзя.</string>
+    <string name="image_editor_look_warm">Тёплый</string>
+    <string name="image_editor_look_cool">Холодный</string>
+    <string name="image_editor_look_faded">Выцветший</string>
+    <string name="image_editor_look_contrast">Контраст+</string>
+    <string name="image_editor_look_mono">Чёрно-белый</string>
+    <string name="image_editor_look_film">Плёнка</string>
+    <string name="image_editor_look_none">Нет</string>
+    <string name="image_editor_save_look">Сохранить стиль</string>
+    <string name="image_editor_look_name">Название</string>
+    <string name="image_editor_look_saved">Стиль сохранён</string>
+    <string name="image_editor_look_save_error">Не удалось сохранить стиль.</string>
+    <string name="image_editor_look_options">Переименовать или удалить</string>
+    <string name="image_editor_look_delete_confirm">Удалить стиль «%1$s»?</string>
+    <string name="image_editor_exposure">Экспозиция</string>
+    <string name="image_editor_contrast">Контраст</string>
+    <string name="image_editor_levels">Уровни</string>
+    <string name="image_editor_temperature">Температура</string>
+    <string name="image_editor_tint">Оттенок</string>
+    <string name="image_editor_saturation">Насыщенность</string>
+    <string name="image_editor_vibrance">Сочность</string>
+    <string name="image_editor_hue">Тон</string>
+    <string name="image_editor_lightness">Яркость</string>
+    <string name="image_editor_straighten">Выровнять</string>
+    <string name="image_editor_rotate">Повернуть на 90°</string>
+    <string name="image_editor_flip">Отразить</string>
+    <string name="image_editor_free">Свободно</string>
+    <string name="image_editor_original">Оригинал</string>
+    <string name="image_editor_compare">Сравнить до и после</string>
+    <string name="image_editor_edited">Изменено</string>
+    <string name="image_editor_undo">Отменить</string>
+    <string name="image_editor_redo">Повторить</string>
+    <string name="image_editor_reset_all">Сбросить всё</string>
+    <string name="image_editor_panel_bottom">Панель внизу</string>
+    <string name="image_editor_tools">Инструменты</string>
+    <string name="image_editor_export_copy">Экспортировать копию</string>
+    <string name="image_editor_leave_title">Сохранить изменения?</string>
+    <string name="image_editor_cancel">Отмена</string>
+    <string name="image_editor_open">Открыть</string>
+    <string name="image_editor_exporting">Экспорт изображения</string>
+    <string name="image_export_format">Формат</string>
+    <string name="image_export_auto">Автоматически (PNG для PNG и изображений с прозрачностью, иначе JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Размер</string>
+    <string name="image_export_original_size">Исходный размер</string>
+    <string name="image_export_long_edge_4096">Длинная сторона 4096 px</string>
+    <string name="image_export_long_edge_2048">Длинная сторона 2048 px</string>
+    <string name="image_export_long_edge_1080">Длинная сторона 1080 px</string>
+    <string name="image_export_strip_metadata">Удалить данные о местоположении и камере</string>
+    <string name="image_editor_exported">Копия экспортирована</string>
+    <string name="image_editor_error">Не удалось отредактировать изображение.</string>
+    <string name="image_editor_source_missing">Изображение больше не существует. Ваши изменения остаются открытыми, но сохранить их нельзя.</string>
+    <string name="image_editor_decrease">Уменьшить: %1$s</string>
+    <string name="image_editor_increase">Увеличить: %1$s</string>
+    <string name="image_editor_hsl_range">Диапазон тона: %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Не удаётся показать некоторые сохранённые изменения.</string>
+    <string name="image_recipe_copy">Копировать настройки</string>
+    <string name="image_recipe_paste">Вставить настройки</string>
+    <string name="image_recipe_include_crop_rotation">Применить обрезку и поворот</string>
+    <string name="image_recipe_export_copies">Также экспортировать копии</string>
+    <string name="image_recipe_paste_dialog_title">Вставить настройки</string>
+    <string name="image_recipe_copied">Настройки скопированы</string>
+    <string name="image_recipe_copy_error">Не удалось скопировать настройки</string>
+    <string name="image_recipe_batch_progress_title">Применение настроек изображений</string>
+    <string name="image_recipe_batch_progress_format">Изображений: %1$d из %2$d</string>
+    <string name="image_recipe_batch_result_title">Настройки изображений применены</string>
+    <string name="image_recipe_batch_result_summary">Готово: %1$d, пропущено: %2$d, ошибок: %3$d</string>
+    <string name="image_recipe_read_error">Не удаётся прочитать изображение</string>
+    <string name="image_recipe_decode_error">Не удаётся открыть изображение</string>
+    <string name="image_recipe_saved_unreadable">Не удаётся прочитать сохранённые изменения</string>
+    <string name="image_recipe_export_failed">Настройки применены, копия не экспортирована: %1$s</string>
+    <string name="image_editor_highlights">Светлые участки</string>
+    <string name="image_editor_shadows">Тени</string>
+    <string name="image_editor_whites">Белые</string>
+    <string name="image_editor_blacks">Чёрные</string>
+    <string name="image_editor_effects">Эффекты</string>
+    <string name="image_editor_vignette">Виньетка</string>
+    <string name="image_editor_grain">Зернистость</string>
+    <string name="image_editor_sharpen">Резкость</string>
+    <string name="image_editor_vignette_midpoint">Средняя точка</string>
+    <string name="image_editor_vignette_feather">Растушёвка</string>
+    <string name="image_editor_grain_size">Размер зерна</string>
+    <string name="image_editor_sharpen_radius">Радиус</string>
+    <string name="image_editor_sharpen_masking">Маскирование</string>
+    <string name="image_editor_detail">Детализация</string>
+    <string name="image_editor_noise_luminance">Уменьшить шум</string>
+    <string name="image_editor_noise_color">Уменьшить цветовой шум</string>
+    <string name="image_editor_grading">Тонирование</string>
+    <string name="image_editor_midtones">Средние тона</string>
+    <string name="image_editor_grading_balance">Баланс</string>
+    <string name="image_editor_grading_blend">Смешивание</string>
+    <string name="image_editor_clarity">Чёткость</string>
+    <string name="image_editor_texture">Текстура</string>
+    <string name="image_editor_dehaze">Удалить дымку</string>
+    <string name="image_editor_whole_picture">Всё изображение</string>
+    <string name="image_editor_layer_opacity">Непрозрачность</string>
+    <string name="image_editor_layer_hide">Скрыть</string>
+    <string name="image_editor_layer_show">Показать</string>
+    <string name="image_editor_layer_hidden">Скрыт</string>
+    <string name="image_editor_layer_up">Переместить выше</string>
+    <string name="image_editor_layer_down">Переместить ниже</string>
+    <string name="image_editor_auto">Авто</string>
+    <string name="image_editor_histogram">Гистограмма</string>
+    <string name="image_editor_highlights_clipped">Светлые области обрезаны: %1$s</string>
+    <string name="image_editor_shadows_clipped">Тёмные области обрезаны: %1$s</string>
+    <string name="image_viewer_share_which">Какой версией поделиться?</string>
+    <string name="image_viewer_share_preparing">Подготовка отредактированного изображения</string>
+    <string name="image_viewer_share_edited_error">Не удалось поделиться отредактированным изображением.</string>
+    <string name="image_editor_ai">ИИ</string>
+    <string name="image_editor_ai_tap">Коснитесь для выбора</string>
+    <string name="image_editor_ai_subject">Найти объект</string>
+    <string name="image_editor_ai_erase">Удалить объект</string>
+    <string name="image_editor_ai_upscale">Увеличить ×4</string>
+    <string name="image_editor_ai_tap_hint">Коснитесь того, что хотите сохранить. Каждое касание расширяет выделение.</string>
+    <string name="image_editor_ai_subject_hint">Находит главный объект на изображении.</string>
+    <string name="image_editor_ai_subject_small">На этом устройстве используется быстрая модель. Для более точных краёв требуется устройство с 6 GB оперативной памяти.</string>
+    <string name="image_editor_ai_erase_hint">Закрасьте то, что нужно удалить.</string>
+    <string name="image_editor_ai_quality">Лучшее качество</string>
+    <string name="image_editor_ai_quality_needs_ram">Для лучшего качества требуется устройство с 8 GB оперативной памяти.</string>
+    <string name="image_editor_ai_upscale_hint">Сохраняет увеличенную в четыре раза копию размером до 32 мегапикселей.</string>
+    <string name="image_editor_ai_save_cutout">Сохранить вырезанное изображение</string>
+    <string name="image_editor_ai_clear">Очистить</string>
+    <string name="image_editor_ai_erase_run">Удалить</string>
+    <string name="image_editor_ai_upscale_run">Увеличить</string>
+    <string name="image_editor_ai_saving_cutout">Сохранение вырезанного изображения</string>
+    <string name="image_editor_ai_erasing">Удаление объекта</string>
+    <string name="image_editor_ai_upscaling">Увеличение</string>
+    <string name="image_editor_ai_unsupported">Для ИИ обработки изображений требуется 64-разрядное устройство.</string>
+    <string name="image_editor_ai_download">Скачать (%1$s)</string>
+    <string name="image_editor_ai_download_text">Модель (%1$s) скачивается один раз, а затем работает на этом устройстве. Изображение никуда с него не передаётся.</string>
+    <string name="image_editor_ai_download_progress">%1$s из %2$s</string>
+    <string name="image_editor_ai_download_not_found">Модель сейчас недоступна. Повторите попытку позже.</string>
+    <string name="image_editor_ai_remove_models">Удалить модели ИИ (%1$s)</string>
+    <string name="image_viewer_details">Сведения</string>
+    <string name="image_viewer_details_lens">Объектив</string>
+    <string name="image_viewer_details_exposure">Экспозиция</string>
+    <string name="image_viewer_details_show_on_map">Показать на карте</string>
+    <string name="image_export_too_large">Изображение слишком велико для экспорта в исходном размере. Выберите меньший размер.</string>
+    <string name="legal_title">Правовая информация &amp; конфиденциальность</string>
+    <string name="legal_imprint_title">Правовая информация</string>
+    <string name="legal_privacy_title">Политика конфиденциальности</string>
+    <string-array name="legal_imprint_titles">
+        <item>Поставщик (§ 5 DDG, Германия)</item>
+        <item>Контакты</item>
+        <item>Ответственный за содержание</item>
+        <item>Открытый исходный код и ответственность</item>
+        <item>Урегулирование споров</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nГермания</item>
+        <item>Эл. почта: belkis.aslani@gmail.com\nТелефон: +49 176 81462526</item>
+        <item>Belkis Aslani, адрес указан выше.</item>
+        <item>Ordo — бесплатное приложение с открытым исходным кодом. Оно распространяется по лицензии GNU General Public License версии 3 или более поздней. В пределах, допускаемых законом, приложение предоставляется без гарантий.\n\nИсходный код: https://github.com/BEKO2210/ordo\n\nOrdo создано на основе “Material Files” Хая Чжана.</item>
+        <item>Я не участвую в процедурах урегулирования споров в потребительском арбитраже и не обязан это делать.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Коротко</item>
+        <item>Оператор персональных данных</item>
+        <item>Разрешения</item>
+        <item>Данные на вашем устройстве</item>
+        <item>Сейф</item>
+        <item>Резервная копия</item>
+        <item>Ваши серверы</item>
+        <item>Команды ИИ</item>
+        <item>Google Play</item>
+        <item>Сайт</item>
+        <item>Связь по электронной почте</item>
+        <item>Ваши права</item>
+        <item>Обновлено</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>В Ordo нет рекламы, отслеживания и аналитики, и приложение не отправляет мне ваши файлы. Они остаются на вашем устройстве, кроме случаев, когда вы воспроизводите файл на телевизоре, отправляете его на настроенный вами сервер или оставляете включённым встроенный FTP-сервер. Ordo не подключается к сети самостоятельно. Подключение происходит только по вашему запросу: к настроенному вами серверу; через встроенный FTP-сервер, пока он включён, чтобы другое устройство в вашей сети могло получать файлы; при поиске компьютеров в вашей сети Wi-Fi, когда приложение проверяет каждый адрес в домашней сети на наличие общей папки; при выборе функции воспроизведения на телевизоре, когда приложение ищет телевизор в сети Wi-Fi и лишь после вашего выбора отправляет на него воспроизводимую песню или видео, обложку или субтитры и название (для песни также исполнителя, альбом и номер дорожки, если они указаны в файле; если названия нет, используется имя файла; другие файлы не отправляются). Передача файла не шифруется и остаётся в пределах вашей домашней сети. Один раз при настройке команд ИИ приложение загружает языковую модель, а при нажатии «Загрузить» для улучшенного выделения диалогов в видеопроигрывателе — небольшую речевую модель. При загрузке речевой модели также отправляются добавляемые Android сведения о подключении, включая версию Android и модель телефона, а сервер видит ваш IP-адрес. Если вы нажмёте кнопку оценки приложения, отправки приложения или отзыва, Ordo откроет магазин, системное меню «Поделиться» или страницу GitHub. В отзыв уже включены версия приложения, производитель и модель телефона и версия Android, но не имена файлов. Если вы нажмёте «Показать адрес» для фото или видео с геоданными, Ordo обратится к службе определения адресов вашего устройства.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nГермания\nЭл. почта: belkis.aslani@gmail.com</item>
+        <item>Ordo запрашивает только разрешения, необходимые файловому менеджеру:\n\n• Доступ ко всем файлам: просмотр, копирование, перемещение, переименование и удаление файлов.\n• Просмотр установленных приложений: показ списка приложений и открытие файлов в подходящем приложении.\n• Установка и удаление приложений: только по вашей команде в Ordo.\n• Доступ к интернету и состоянию Wi-Fi: для настроенных вами серверов, встроенного FTP-сервера, поиска компьютеров в сети Wi-Fi, воспроизведения на телевизоре, однократной загрузки модели ИИ и дополнительной речевой модели в видеопроигрывателе.\n• Уведомления и фоновая служба: длительные задачи продолжают выполняться и показывают ход работы. Такая же служба продолжает воспроизводить музыку, звук видео после выхода из него и поддерживает работу FTP-сервера.\n• Настройки звука: чтобы передавать музыку на звуковое USB-устройство без изменений.\n• Отпечаток пальца или блокировка экрана: проверку выполняет Android. Ordo узнаёт только о её результате.\n• Ярлыки: только когда вы добавляете ярлык на главный экран.</item>
+        <item>Ordo хранит данные только на вашем устройстве: настройки, закладки и данные для входа на настроенные вами серверы. Удалённые файлы остаются в папке “.OrdoTrash” в той же памяти, обычно в течение 30 дней.\n\nOrdo не отправляет эти данные мне или кому-либо ещё. Ordo исключено из резервного копирования Android: настройки, данные для входа и сейф не попадают в ваш аккаунт Google и не переносятся на новый телефон.\n\nПри удалении Ordo система Android удаляет данные приложения с устройства.\n\nВ свойствах фото или видео с геоданными Ordo сначала показывает только координаты. Адрес запрашивается, только если вы нажмёте «Показать адрес». Тогда Ordo обращается к службе определения адресов вашего устройства, которая обычно отправляет координаты в Google. Само Ordo не сохраняет и не отправляет их.</item>
+        <item>Ordo шифрует файлы в сейфе с помощью AES-256 и сохраняет их в защищённой области приложения. Ключ остаётся в защищённой области ключей вашего устройства и никогда его не покидает.\n\nВажно: если вы удалите Ordo или очистите данные приложения, файлы в сейфе будут потеряны. Сначала извлеките их или создайте резервную копию.</item>
+        <item>Резервная копия представляет собой ZIP-файл в выбранном вами месте, например на USB-накопителе. По вашему желанию Ordo шифрует её вашим паролем (AES-256). Ordo не сохраняет пароль.\n\nЕсли вы выберете облачное хранилище, например Google Drive, файл передаст приложение соответствующего провайдера. В этом случае действует политика конфиденциальности провайдера.</item>
+        <item>При настройке сервера (FTP, SFTP, SMB или WebDAV) Ordo подключается к нему напрямую. Оператор сервера видит ваш IP-адрес и передаваемые файлы. FTP, WebDAV-сервер с обычным веб-адресом и SMB могут работать без шифрования. Другие стороны не участвуют.\n\nВстроенный FTP-сервер работает только тогда, когда вы его включили. Пока он включён, другое устройство в вашей сети может получать файлы, и эта передача не шифруется.\n\nПри поиске компьютеров в сети Wi-Fi Ordo проверяет каждый адрес в вашей домашней сети на наличие общей папки. Файлы при этом не отправляются. Мне ничего не передаётся.\n\nКогда вы открываете функцию воспроизведения на телевизоре, Ordo ищет телевизор в сети Wi-Fi, но пока не подключается к нему. После выбора телевизор получает воспроизводимую песню или видео, обложку или субтитры и название. Для песни также передаются исполнитель, альбом и номер дорожки, если они указаны в файле. Если названия нет, используется имя файла. Другие файлы не передаются, данные получает только выбранный телевизор и только во время воспроизведения. При изменении громкости телевизор также получает эту команду. Передача файла остаётся в пределах вашей домашней сети и не шифруется. Мне ничего из этого не отправляется.</item>
+        <item>Команды ИИ отключены, пока вы их не настроите. После настройки Ordo один раз поручает службе загрузки Android скачать языковую модель Qwen3.5-4B (около 2,6 GB) с Hugging Face (Hugging Face, Inc., США). Для передачи файла Hugging Face видит ваш IP-адрес (ст. 6(1)(f) GDPR): https://huggingface.co/privacy\n\nСамо Ordo указывает этот фиксированный файл, название загрузки “Ordo KI”, разрешение на использование мобильных данных и папку на вашем устройстве. Имена ваших файлов, команды и аккаунт не добавляются. Служба загрузки Android добавляет собственные сведения о подключении, которые не задаются Ordo. После этого ИИ работает только на вашем устройстве. Ваши команды и имена файлов никогда его не покидают. Модель можно в любое время удалить на панели ИИ.\n\nИнструмент ИИ в редакторе изображений работает так же и тоже отключён до первого использования: каждая его модель загружается один раз из репозитория моделей Ordo на Hugging Face, когда вы впервые используете соответствующую функцию и подтверждаете загрузку. Ваши изображения никогда не загружаются на сервер; модели работают только на вашем устройстве. Их можно в любое время удалить в инструменте ИИ.\n\nУлучшенное выделение диалогов в видеопроигрывателе отключено, пока вы не нажмёте «Загрузить» и не подтвердите действие. После этого Ordo один раз загружает небольшую речевую модель (около 8 MB) с GitHub (GitHub, Inc., США). Для передачи файла GitHub видит ваш IP-адрес (ст. 6(1)(f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo запрашивает этот фиксированный файл. Имена ваших файлов, команды и аккаунт не добавляются. Android добавляет обычные сведения о подключении, включая версию Android и модель телефона. GitHub может перенаправить запрос, и Ordo последует этому перенаправлению. Какой именно сервер ответит, не проверялось. После загрузки модель работает только на вашем устройстве.</item>
+        <item>Когда вы загружаете Ordo из Google Play, Google обрабатывает данные по собственным правилам: https://policies.google.com/privacy\n\nGoogle предоставляет мне только сводные данные, например число установок и отчёты о сбоях, если вы разрешили их отправку в Android. По этим данным я не могу установить личность пользователя.</item>
+        <item>Сайт Ordo размещён на GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, США). Когда вы открываете сайт, GitHub обрабатывает технические данные, например ваш IP-адрес, чтобы предоставить и защитить сайт. Правовым основанием является ст. 6(1)(f) GDPR. GitHub также обрабатывает данные в США на основании EU-US Data Privacy Framework и стандартных договорных положений.\n\nСайт не использует файлы cookie и не загружает данные от других провайдеров.\n\nПодробнее: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Когда вы пишете мне по электронной почте, я обрабатываю ваш адрес и сообщение, чтобы ответить вам (ст. 6(1)(f) GDPR). После завершения обращения я удаляю их. Мой поставщик электронной почты — Proton AG, Швейцария.\n\nЕсли работа Ordo неожиданно завершилась, при следующем запуске приложение один раз предложит отправить отчёт о сбое. Только после нажатия «Отправить» откроется ваше почтовое приложение с отчётом: версией приложения, моделью телефона, версией Android, временем и техническими сведениями об ошибке, но без файлов. Перед отправкой вы можете прочитать отчёт и отключить этот вопрос в настройках.</item>
+        <item>Вы имеете право на доступ к данным (ст. 15 GDPR), исправление (ст. 16), удаление (ст. 17), ограничение обработки (ст. 18), переносимость данных (ст. 20) и возражение против обработки (ст. 21). Чтобы воспользоваться этими правами, напишите мне по электронной почте.\n\nВы также можете подать жалобу в надзорный орган (ст. 77 GDPR). Ответственным за меня органом является Уполномоченный земли Баден-Вюртемберг по защите данных и свободе информации: https://www.baden-wuerttemberg.datenschutz.de\n\nПоскольку Ordo не отправляет мне данные, у меня нет полученных через приложение данных о вас.</item>
+        <item>6 декабря 2026 г. Я обновляю этот текст при изменении приложения. Юридическую силу имеет версия на немецком языке.</item>
+    </string-array>
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_next">Далее</string>
+    <string name="onboarding_start">Начать</string>
+    <string name="onboarding_allow">Разрешить доступ</string>
+    <string name="onboarding_page">Страница %1$d из %2$d</string>
+    <string name="onboarding_welcome_title">Добро пожаловать в Ordo</string>
+    <string name="onboarding_welcome_text">Все ваши файлы в полном порядке. Быстро, безопасно и бесплатно – без рекламы и отслеживания.</string>
+    <string name="onboarding_safety_title">Безопасность с самого начала</string>
+    <string name="onboarding_feature_trash">Удалённые файлы хранятся в корзине 30 дней – ничего не потеряется случайно.</string>
+    <string name="onboarding_feature_vault">Сейф защищает личные файлы с помощью AES-256 и блокировки экрана.</string>
+    <string name="onboarding_feature_privacy">Без рекламы, отслеживания и учётной записи. Данные остаются на вашем телефоне.</string>
+    <string name="onboarding_ai_title">ИИ, который не покидает ваш телефон</string>
+    <string name="onboarding_ai_example">Переместить все MP3 из папки «Загрузки» в папку «Музыка»</string>
+    <string name="onboarding_ai_text">Опишите своими словами, что нужно сделать. Ordo сначала покажет план и выполнит его только после подтверждения. Настроить помощника можно в любое время с помощью волшебной палочки в строке поиска.</string>
+    <string name="onboarding_access_title">Доступ к файлам</string>
+    <string name="onboarding_access_text">Чтобы сортировать, перемещать и защищать ваши файлы, Ordo нужен доступ к ним. Android запросит его один раз.</string>
+    <string name="onboarding_access_done">Доступ предоставлен. Всё готово.</string>
+    <string name="onboarding_apps_title">Больше, чем файлы</string>
+    <string name="onboarding_feature_analysis">«Анализ памяти» покажет, какие папки занимают место, и найдёт дубликаты файлов.</string>
+    <string name="onboarding_feature_music">Ordo Music воспроизводит ваши песни, поддерживает эквалайзер и тексты песен.</string>
+    <string name="onboarding_feature_video">Ordo Video воспроизводит ваши фильмы. Добавить значки обоих приложений на главный экран можно в разделе «Настройки › Встроенные приложения».</string>
+    <string name="settings_group_general">Общие</string>
+    <string name="settings_group_files">Файлы</string>
+    <string name="settings_group_more">Ещё</string>
+    <string name="settings_section_appearance">Оформление</string>
+    <string name="settings_section_appearance_summary">Акцентный цвет, тёмная тема, строка поиска, анимация, язык</string>
+    <string name="settings_section_ai">ИИ-помощник</string>
+    <string name="settings_section_ai_summary">Скорость и языковая модель на устройстве</string>
+    <string name="settings_section_files">Файлы &amp; отображение</string>
+    <string name="settings_section_files_summary">Начальный экран, имена файлов, архивы, APK</string>
+    <string name="settings_section_storage">Память &amp; папки</string>
+    <string name="settings_section_storage_summary">Список памяти, стандартные папки, закладки</string>
+    <string name="settings_section_trash_summary">Некоторое время хранить удалённые файлы</string>
+    <string name="settings_link_ftp_server_summary">Поделиться файлами по Wi-Fi</string>
+    <string name="settings_link_legal_summary">Политика конфиденциальности и лицензии</string>
+    <string name="settings_about_summary">Версия %1$s</string>
+    <string name="settings_wallpaper_colors_title">Цвета обоев</string>
+    <string name="settings_wallpaper_colors_summary">Использовать цвета обоев вместо цветов Ordo</string>
+    <string name="settings_accent_title">Акцентный цвет</string>
+    <string-array name="settings_accent_entries">
+        <item>Аврора</item>
+        <item>Синий</item>
+        <item>Мятный</item>
+        <item>Фиолетовый</item>
+        <item>Янтарный</item>
+        <item>Оранжевый</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Свой цвет</string>
+    <string name="settings_accent_custom_summary">Выберите любой цвет для акцента</string>
+    <string name="settings_accent_custom_note">Ordo регулирует яркость, чтобы текст оставался читаемым.</string>
+    <string name="settings_accent_custom_hex">Шестнадцатеричный код</string>
+    <string name="settings_accent_custom_hex_helper">Шесть символов, например #1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Введите шесть символов (0–9, A–F)</string>
+    <string name="settings_accent_custom_apply">Использовать цвет</string>
+    <string name="settings_accent_custom_swatch">%1$s, пара %2$d из %3$d</string>
+    <string name="settings_accent_custom_source">Цветовые пары из Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Красный</item>
+        <item>Оранжевый</item>
+        <item>Жёлтый</item>
+        <item>Лаймовый</item>
+        <item>Зелёный</item>
+        <item>Бирюзовый</item>
+        <item>Голубой</item>
+        <item>Синий</item>
+        <item>Индиго</item>
+        <item>Фиолетовый</item>
+        <item>Пурпурный</item>
+        <item>Розовый</item>
+    </string-array>
+    <string name="settings_design_title">Оформление</string>
+    <string-array name="settings_design_entries">
+        <item>Новый: яркий и понятный</item>
+        <item>Классический: спокойный и простой</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Строка поиска на главном экране</string>
+    <string name="settings_home_customize_summary">Упорядочить, показать или скрыть разделы</string>
+    <string name="settings_home_tiles_title">Плитки на главном экране</string>
+    <string name="settings_home_tiles_summary">Показано %1$d из %2$d</string>
+    <string name="settings_home_tiles_keep_one">На главном экране должна остаться хотя бы одна плитка</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Сверху</item>
+        <item>Снизу – под большим пальцем</item>
+    </string-array>
+    <string name="settings_motion_title">Анимация</string>
+    <string-array name="settings_motion_entries">
+        <item>Полная – все эффекты</item>
+        <item>Умеренная – только переходы</item>
+        <item>Выкл.</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Скорость</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Турбо – быстрее всего, дольше остаётся готовым</item>
+        <item>Сбалансированная</item>
+        <item>Щадящая – медленнее, телефон меньше нагревается</item>
+    </string-array>
+    <string name="settings_ai_model_title">Языковая модель на устройстве</string>
+    <string name="settings_ai_model_ready">Готово · %1$s на этом устройстве</string>
+    <string name="settings_ai_model_missing">Ещё не настроено. Нажмите, чтобы настроить</string>
+    <string name="settings_ai_model_downloading">Загрузка… %1$d %%</string>
+    <string name="settings_ai_model_verifying">Проверка загрузки…</string>
+    <string name="settings_ai_model_failed">Настройка прервана. Нажмите, чтобы повторить</string>
+    <string name="settings_ai_privacy_summary">Ordo распознаёт ваши команды на этом устройстве. Они никуда не отправляются.</string>
+    <string name="settings_section_launcher_icons">Встроенные приложения</string>
+    <string name="settings_section_launcher_icons_summary">Отдельные значки для встроенных приложений и их цвета</string>
+    <string name="launcher_icons_info">Ordo никогда не включает значки самостоятельно.</string>
+    <string name="launcher_music_label">Ordo Музыка</string>
+    <string name="launcher_video_label">Ordo Видео</string>
+    <string name="navigation_app_subtitle">Плеер и медиатека</string>
+    <string name="launcher_images_label">Ordo Изображения</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_notes_label">Заметки</string>
+    <string name="launcher_music_summary">Отдельный значок в списке приложений — сразу к вашей медиатеке</string>
+    <string name="launcher_video_summary">Отдельный значок в списке приложений — сразу ко всем вашим видео</string>
+    <string name="launcher_images_summary">Отдельный значок в списке приложений — сразу к вашим изображениям и редактору</string>
+    <string name="launcher_coming_soon">Появится, как только приложение будет готово</string>
+    <string name="launcher_soon_title">Скоро</string>
+    <string name="launcher_icon_enabled_message">Значок «%1$s» включён. Его появление на главном экране может занять немного времени.</string>
+    <string name="launcher_icon_disabled_message">Значок «%1$s» выключен. Он исчезнет, как только обновится главный экран.</string>
+    <string name="launcher_icon_failed">Не удалось изменить значок.</string>
+    <string name="launcher_colors_title">Цвета значков</string>
+    <string name="launcher_color_description">Цвет значка: %1$s</string>
+    <string name="launcher_color_off_summary">Применится, как только вы включите значок</string>
+    <string name="launcher_color_pending_summary">Изменится, как только вы выйдете из Ordo</string>
+    <string name="launcher_color_changed_message">Для «%1$s» установлен цвет значка «%2$s». Обновление главного экрана может занять немного времени, а иногда значок нужно добавить заново.</string>
+    <string name="launcher_color_saved_message">Сохранено. Значок «%1$s» получит цвет «%2$s», как только вы его включите.</string>
+    <string name="launcher_color_blue">Синий</string>
+    <string name="launcher_color_teal">Бирюзовый</string>
+    <string name="launcher_color_green">Зелёный</string>
+    <string name="launcher_color_amber">Янтарный</string>
+    <string name="launcher_color_red">Красный</string>
+    <string name="launcher_color_pink">Розовый</string>
+    <string name="launcher_color_violet">Фиолетовый</string>
+    <string name="launcher_color_graphite">Графитовый</string>
+    <string name="launcher_music_start_title">Музыка</string>
+    <string name="music_tab_songs">Треки</string>
+    <string name="music_tab_albums">Альбомы</string>
+    <string name="music_tab_artists">Исполнители</string>
+    <string name="music_tab_folders">Папки</string>
+    <string name="music_shuffle_all">Перемешать все (%1$d)</string>
+    <string name="music_shuffle">Перемешать</string>
+    <string name="music_unknown_album">Неизвестный альбом</string>
+    <string name="music_search_hint">Поиск музыки</string>
+    <string name="music_empty">Музыка пока не найдена. Поместите треки в папку, например Music или Download, и они появятся здесь.</string>
+    <string name="music_no_results">По запросу «%1$s» ничего не найдено</string>
+    <string name="music_access_message">Разрешите доступ к памяти, чтобы Ordo мог найти вашу музыку.</string>
+    <string name="music_play_next">Воспроизвести следующим</string>
+    <string name="music_add_to_queue">Добавить в очередь</string>
+    <string name="music_show_file">Показать в папке</string>
+    <string name="music_more_options">Другие действия для %1$s</string>
+    <string name="music_has_lyrics">Есть текст песни</string>
+    <string name="music_added_next">Будет играть следующим</string>
+    <string name="music_added_to_queue">Добавлено в очередь</string>
+    <string name="music_nav_library">Медиатека</string>
+    <string name="music_nav_recent">Недавно прослушанные</string>
+    <string name="music_nav_most">Часто прослушиваемые</string>
+    <string name="music_nav_files">Перейти в файловый менеджер</string>
+    <string name="music_history_empty">Пока ничего не прослушано. Здесь появится то, что вы слушаете.</string>
+    <string name="music_edit_tags">Изменить сведения</string>
+    <string name="music_edit_tags_all">Изменить все</string>
+    <string name="music_tag_change_cover">Изменить обложку</string>
+    <string name="music_tag_remove_cover">Удалить</string>
+    <string name="music_tag_edit_copy">Изменить копию</string>
+    <string name="music_tag_save">Сохранить</string>
+    <string name="music_tag_title">Название</string>
+    <string name="music_tag_artist">Исполнитель</string>
+    <string name="music_tag_album">Альбом</string>
+    <string name="music_tag_album_artist">Исполнитель альбома</string>
+    <string name="music_tag_track">Трек</string>
+    <string name="music_tag_track_total">из</string>
+    <string name="music_tag_disc">Диск</string>
+    <string name="music_tag_year">Год</string>
+    <string name="music_tag_genre">Жанр</string>
+    <string name="music_tag_lyrics">Текст песни</string>
+    <string name="music_tag_several">Несколько значений</string>
+    <string name="music_tag_error_year">Четыре цифры, например 2026</string>
+    <string name="music_tag_error_number">Число от 1 до 999</string>
+    <string name="music_tag_error_track">Больше общего числа треков</string>
+    <string name="music_tag_readonly_format">Ordo пока не может записывать сведения в файлы %1$s, поэтому их можно только просматривать. Редактирование поддерживается для MP3, FLAC, Ogg Vorbis и M4A.</string>
+    <string name="music_tag_readonly_storage">У Ordo нет прав на изменение этого файла на текущем месте (например, на SD-карте без доступа или в защищённой папке). Вместо этого вы можете изменить копию в папке Music.</string>
+    <string name="music_tag_readonly_android">Для редактирования сведений о музыке требуется Android 8 или новее.</string>
+    <string name="music_tag_preview_title">Сохранить эти изменения?</string>
+    <string name="music_tag_preview_files">Файлов: %1$d</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">пусто</string>
+    <string name="music_tag_preview_cover_new">Обложка: новое изображение</string>
+    <string name="music_tag_preview_cover_removed">Обложка: удалена</string>
+    <string name="music_tag_nothing_changed">Ничего не изменилось.</string>
+    <string name="music_tag_saving">Сохранение…</string>
+    <string name="music_tag_saved">Сведения сохранены</string>
+    <string name="music_tag_undo">Отменить</string>
+    <string name="music_tag_undone">Прежние сведения восстановлены</string>
+    <string name="music_tag_failed">Не сохранено, файл не изменён: %1$s</string>
+    <string name="music_tag_restore_error">Не удалось восстановить резервную копию</string>
+    <string name="music_tag_cover_too_large">Это изображение больше 10 MB. Пожалуйста, выберите изображение поменьше.</string>
+    <string name="music_tag_read_failed">Ordo не удалось прочитать сведения этого файла.</string>
+    <string name="music_nav_favorites">Избранное</string>
+    <string name="music_nav_playlists">Плейлисты</string>
+    <string name="music_favorite_add">Добавить в избранное</string>
+    <string name="music_favorite_remove">Удалить из избранного</string>
+    <string name="music_favorite_added">Добавлено в избранное</string>
+    <string name="music_favorite_removed">Удалено из избранного</string>
+    <string name="music_playlist_add">Добавить в плейлист…</string>
+    <string name="music_playlist_new">Новый плейлист</string>
+    <string name="music_playlist_name">Название</string>
+    <string name="music_playlist_added">Добавлено в «%1$s»</string>
+    <string name="music_playlist_remove">Удалить из плейлиста</string>
+    <string name="music_playlist_delete">Удалить плейлист</string>
+    <string name="music_playlist_delete_confirm">Удалить «%1$s»? Сами песни останутся.</string>
+    <string name="music_playlist_failed">Не удалось сохранить плейлист.</string>
+    <string name="music_playlists_empty">Плейлистов пока нет. Нажмите ⋮ рядом с песней или удерживайте песню, чтобы выбрать несколько.</string>
+    <string name="music_favorites_empty">В избранном пока ничего нет. Нажмите сердце в плеере или ⋮ рядом с песней.</string>
+    <string name="music_selection_close">Завершить выбор</string>
+    <string name="music_now_playing">Сейчас играет: %1$s, %2$s. Открывает плеер</string>
+    <string name="music_mini_player_close">Остановить воспроизведение</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Медиатека</string>
+    <string name="settings_music_extra_folders_title">Дополнительные папки с музыкой</string>
+    <string name="settings_music_extra_folders_none">Нет дополнительных папок</string>
+    <string name="settings_music_extra_folders_add">Добавить папку</string>
+    <string name="settings_music_extra_folders_remove">Удалить</string>
+    <string name="settings_music_extra_folders_remove_named">Удалить %1$s</string>
+    <string name="settings_music_extra_folders_local_only">Выберите папку на этом устройстве или подключённом накопителе</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Как в Ordo</string>
+    <string name="settings_app_accent_title">Цвет</string>
+    <string name="settings_music_cover_colors_title">Цвета обложки</string>
+    <string name="settings_music_cover_colors_on">Плеер и мини-плеер принимают цвета текущей обложки</string>
+    <string name="settings_music_cover_colors_off">Плеер использует выбранный ниже акцентный цвет</string>
+    <string name="settings_music_preview_cover">Мини-плеер в цветах текущей обложки</string>
+    <string name="settings_music_preview_accent">Мини-плеер в выбранном акцентном цвете</string>
+    <string name="settings_music_icon_colors_title">Цвет значка Ordo Music</string>
+    <string name="settings_music_icon_colors_summary">Цвет собственного значка на главном экране</string>
+    <string name="settings_music_effects_title">Визуальные эффекты</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Максимальные (немного больше расход батареи)</item>
+        <item>Сбалансированные</item>
+        <item>Экономные (берегут батарею)</item>
+    </string-array>
+    <string name="settings_rate_title">Оценить Ordo</string>
+    <string name="settings_rate_summary">В Google Play — это поможет другим найти Ordo</string>
+    <string name="settings_share_title">Поделиться Ordo</string>
+    <string name="settings_share_summary">Отправить ссылку друзьям</string>
+    <string name="settings_share_text">Я пользуюсь Ordo — бесплатным файловым менеджером без рекламы и отслеживания: %1$s</string>
+    <string name="settings_feedback_title">Оставить отзыв или сообщить об ошибке</string>
+    <string name="settings_feedback_summary">Публично на GitHub, только с версией приложения и моделью устройства</string>
+    <string name="settings_feedback_body">Что произошло или чего вам не хватает?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Нравится Ordo? Оценка поможет другим найти приложение.</string>
+    <string name="rate_hint_action">Оценить</string>
+    <string name="settings_search_hint">Поиск настроек</string>
+    <string name="settings_search_empty">Настройки не найдены</string>
+    <string name="launcher_navigation_title">В боковом меню</string>
+    <string name="launcher_navigation_summary">Какие встроенные приложения показывать в боковом меню</string>
+    <string name="launcher_navigation_none">Нет</string>
+    <string name="navigation_images_subtitle">Галерея и редактор</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+    </string-array>
+    <string name="settings_offer_crash_reports_title">Предлагать отправить отчёт о сбое</string>
+    <string name="settings_offer_crash_reports_summary">Если Ordo неожиданно закроется, один раз предложить отправить отчёт по эл. почте. Без вашего нажатия ничего не отправляется.</string>
+    <string name="crash_report_title">Ordo неожиданно закрылся</string>
+    <string name="crash_report_message">Отправить отчёт? Он содержит версию приложения, модель телефона, версию Android и сведения об ошибке, но не файлы. Сначала вы сможете его прочитать, а затем отправить по эл. почте.</string>
+    <string name="crash_report_show">Показать отчёт</string>
+    <string name="crash_report_send">Отправить</string>
+    <string name="crash_report_not_now">Не сейчас</string>
+    <string name="crash_report_never">Больше не спрашивать</string>
+    <string name="crash_report_subject">Отчёт о сбое Ordo</string>
+    <string name="settings_open_in_other_apps_title">Открывать в других приложениях</string>
+    <string name="settings_open_in_other_apps_hint">При нажатии на отмеченный тип файла откроется выбранное вами приложение Android. Остальные файлы Ordo открывает сам. Команда «Открыть с помощью» в меню файла всегда предлагает оба варианта.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Изображения</item>
+        <item>Музыка</item>
+        <item>Видео</item>
+        <item>PDF</item>
+        <item>Текстовые файлы</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo открывает всё сам</string>
+    <string name="settings_open_in_other_apps_some">В других приложениях открываются: %1$s</string>
+    <string name="too_many_files">Слишком много файлов одновременно. Выберите меньше.</string>
+    <string name="file_open_unavailable">Этот файл больше недоступен</string>
+    <string name="file_list_pick_private">Личными файлами Ordo нельзя делиться с другими приложениями</string>
+    <string name="file_list_folder_gone">Этой папки больше нет</string>
+    <string name="file_job_cannot_replace_type_message">Файл не может заменить папку, а папка — файл.</string>
+    <string name="file_job_read_error_message_format">Не удалось прочитать «%1$s».\n%2$s</string>
+    <string name="file_job_write_changed_title">Файл изменён</string>
+    <string name="file_job_write_changed_message_format">После открытия файла «%1$s» другое приложение изменило или удалило его. Заменить отредактированной версией?</string>
+    <string name="file_share_from_background_title_format">Можно поделиться файлом «%1$s»</string>
+    <string name="file_share_from_background_text">Нажмите, чтобы поделиться</string>
+    <string name="file_list_action_size_small">Мелкий</string>
+    <string name="file_list_action_size_medium">Средний</string>
+    <string name="file_list_action_size_large">Крупный</string>
+    <string name="colour_world_title">Мир цветов</string>
+    <string name="colour_world_ordo">Цвета Ordo</string>
+    <string name="colour_world_number">№ %1$s</string>
+    <string name="colour_world_text">Один из 1 000 000. На любом белый текст хорошо читается.</string>
+    <string name="colour_world_shuffle">Перемешать</string>
+    <string name="colour_world_back">Вернуться к предыдущему</string>
+    <string name="colour_world_apply">Использовать</string>
+    <string name="colour_world_enter">Введите номер</string>
+    <string name="colour_world_enter_hint">От 1 до 1 000 000, как в Combo Studio</string>
+    <string name="colour_world_number_description">Мир цветов %1$s, нажмите, чтобы ввести номер</string>
+    <string name="file_list_view_title">Вид</string>
+    <string name="file_list_sort_title">Сортировать по</string>
+    <string name="file_list_empty_title">Место для чего-то нового</string>
+    <string name="file_list_empty_text">Создайте что-нибудь здесь или переместите файлы в эту папку.</string>
+    <string name="file_list_empty_create">Создать файл или папку</string>
+    <string name="file_properties_media_address_show">Показать адрес</string>
+    <string name="file_properties_media_address_hint">Используется служба адресов вашего устройства, обычно от Google. Координаты отправляются только после вашего нажатия.</string>
+    <string name="file_properties_media_address_loading">Поиск адреса…</string>
+    <string name="file_properties_media_address_failed">Сейчас найти адрес не удалось. Проверьте подключение и повторите попытку.</string>
+    <string name="file_properties_media_address_unavailable">На этом устройстве нет службы адресов.</string>
+    <string name="storage_add_document_tree_permission_failed">Не удалось сохранить доступ к этой папке.</string>
+    <string name="extract_open_with_title">Распаковать</string>
+    <string name="extract_open_with_error">Не удалось прочитать этот архив</string>
+    <string name="extract_open_with_copying">Копирование архива</string>
+    <string name="extract_open_with_no_space">Недостаточно свободного места для распаковки архива</string>
+    <string name="text_editor_external_refused">Ordo открывает только файлы из общей памяти или материалы, которыми поделилось другое приложение.</string>
+    <string name="text_editor_lossy_save_message">Некоторые символы этого файла нельзя сохранить в выбранной кодировке. При сохранении они будут заменены, что может повредить файл.</string>
+    <string name="text_editor_encode_failed">Эта кодировка не позволяет сохранить текст. Выберите другую кодировку и повторите сохранение.</string>
+    <string name="text_editor_save_anyway">Всё равно сохранить</string>
+    <string name="settings_show_home_on_start_title">Показывать главный экран при запуске</string>
+    <string name="home_title">Главный экран</string>
+    <string name="home_recent">Недавние файлы</string>
+    <string name="documents_root_summary">Ваши закладки</string>
+    <string name="documents_recent_summary">Недавно использованные в Ordo</string>
+    <string name="home_recent_empty">Недавних файлов нет</string>
+    <string name="home_recent_file_actions">Действия с файлом %1$s</string>
+    <string name="file_action_show_in_folder">Показать в папке</string>
+    <string name="home_recent_move">Переместить</string>
+    <string name="home_categories">Категории</string>
+    <string name="home_storage">Память</string>
+    <string name="home_quick_access">Быстрый доступ</string>
+    <string name="home_permission_message">Разрешите доступ к памяти, чтобы видеть файлы, категории и сведения об использовании памяти.</string>
+    <string name="home_permission_action">Разрешить доступ</string>
+    <string name="home_category_images">Изображения</string>
+    <string name="home_screenshots">Снимки экрана</string>
+    <string name="gallery_today">Сегодня</string>
+    <string name="gallery_yesterday">Вчера</string>
+    <string name="gallery_timeline">Хронология</string>
+    <string name="gallery_albums">Альбомы</string>
+    <string name="gallery_search_hint">Название или дата</string>
+    <string name="gallery_no_results">Подходящих изображений нет</string>
+    <string name="gallery_show_as_list">Показать списком</string>
+    <string name="gallery_empty">Изображений пока нет</string>
+    <string name="gallery_permission_message">Разрешите доступ к памяти, чтобы видеть изображения.</string>
+    <string name="gallery_load_error">Не удалось загрузить изображения.</string>
+    <string name="gallery_selected">Выбрано</string>
+    <string name="gallery_thumbnail_unavailable">Предпросмотр недоступен</string>
+    <string name="home_category_videos">Видео</string>
+    <string name="home_category_audio">Аудио</string>
+    <string name="home_category_documents">Документы</string>
+    <string name="home_category_downloads">Загрузки</string>
+    <string name="home_category_apks">APK</string>
+    <string name="home_category_archives">Архивы</string>
+    <string name="home_storage_free">Свободно: %1$s</string>
+    <string name="home_storage_other">Другое</string>
+    <string name="home_storage_used">Занято: %1$s</string>
+    <string name="home_storage_of">из %1$s · %2$s</string>
+    <string name="home_storage_summary">Занято %1$s из %2$s</string>
+    <string name="navigation_vault">Сейф</string>
+    <string name="vault_title">Сейф</string>
+    <string name="vault_locked_title">Сейф заблокирован</string>
+    <string name="vault_locked_message">Разблокируйте его отпечатком пальца или блокировкой экрана, чтобы увидеть файлы.</string>
+    <string name="vault_unlock_action">Разблокировать сейф</string>
+    <string name="vault_lock_action">Заблокировать сейф</string>
+    <string name="vault_prompt_title">Разблокировать сейф</string>
+    <string name="vault_no_screen_lock_title">Сначала настройте блокировку экрана</string>
+    <string name="vault_no_screen_lock_message">Сейф защищает файлы с помощью блокировки экрана. Чтобы пользоваться им, настройте PIN-код, графический ключ или отпечаток пальца.</string>
+    <string name="vault_open_settings_action">Открыть настройки безопасности</string>
+    <string name="vault_empty">В сейфе пока нет файлов.\nВыберите файлы и нажмите «Переместить в сейф», чтобы защитить их.</string>
+    <string name="vault_notice">Файлы из сейфа хранятся только на этом устройстве. Восстановите их перед удалением Ordo или очисткой его данных, иначе они будут потеряны.</string>
+    <string name="vault_item_description_format">Добавлено %1$s · %2$s\nИз %3$s</string>
+    <string name="vault_move_action">Переместить в сейф</string>
+    <string name="vault_move_title">Переместить в сейф?</string>
+    <string name="vault_move_confirm_action">Переместить</string>
+    <string name="vault_error_message">Не удалось открыть сейф. Перезапустите устройство и повторите попытку.</string>
+    <string name="vault_key_lost_message">Ключ от этого сейфа утрачен, например после переустановки приложения или сброса защищённой памяти устройства. Его файлы больше нельзя открыть. Файлы из резервной копии можно восстановить.</string>
+    <string name="file_job_vault_move_notification_title">Перемещение в сейф</string>
+    <string name="file_job_vault_restore_notification_title">Восстановление из сейфа</string>
+    <string name="file_job_vault_error_title">Ошибка при перемещении в сейф</string>
+    <string name="file_job_vault_error_message_format">Ошибка при обработке «%1$s».\n%2$s</string>
+    <string name="home_vault_summary_short">Зашифровано</string>
+    <string name="home_cloud">Облако</string>
+    <string name="home_cloud_summary_short">Открыть приложения</string>
+    <string name="home_cloud_title">Облачные приложения</string>
+    <string name="home_cloud_note">Ordo только открывает приложение и не видит ваши файлы в облаке.</string>
+    <string name="home_cloud_empty">Ordo не нашёл на этом устройстве облачных приложений. Поддерживаются Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton Drive и Box. Установленное приложение появится здесь.</string>
+    <string name="home_vault_summary">Защищено блокировкой экрана</string>
+    <string name="navigation_backup">Резервная копия</string>
+    <string name="backup_title">Резервная копия</string>
+    <string name="home_backup_summary">Сохранить резервную копию на USB-накопитель или в облако</string>
+    <string name="backup_target_title">Куда сохранить?</string>
+    <string name="backup_target_usb">USB-накопитель</string>
+    <string name="backup_target_usb_waiting">Подключите USB-накопитель. Он появится здесь автоматически.</string>
+    <string name="backup_target_usb_connected_format">Подключено · свободно %1$s</string>
+    <string name="backup_target_usb_connected">Подключено. Вы выберете его на следующем шаге.</string>
+    <string name="backup_target_sd">SD-карта</string>
+    <string name="backup_target_sd_summary_format">На этом устройстве · свободно %1$s. USB-накопитель надёжнее, потому что хранится отдельно от телефона.</string>
+    <string name="backup_target_other">Google Drive или другое место</string>
+    <string name="backup_target_other_summary">Вы выберете место на следующем шаге</string>
+    <string name="backup_target_usb_missing_error">USB-накопитель пока не найден. Подключите его или выберите другое место.</string>
+    <string name="backup_content_title">Что включить в резервную копию?</string>
+    <string name="backup_add_folder">Добавить папку</string>
+    <string name="backup_remove_folder_format">Удалить %1$s из списка</string>
+    <string name="backup_folder_removed">Папка удалена из списка. Её файлы не изменены.</string>
+    <string name="backup_folder_removed_undo">Отменить</string>
+    <string name="backup_add_folder_error">Эту папку нельзя добавить в резервную копию. Выберите папку на устройстве.</string>
+    <string name="backup_content_empty_error">Выберите хотя бы одну папку.</string>
+    <string name="backup_protection_title">Защита</string>
+    <string name="backup_encrypt">Зашифровать паролем</string>
+    <string name="backup_encrypt_summary">Только вы сможете открыть резервную копию</string>
+    <string name="backup_encrypt_vault_summary">Обязательно для сейфа: его собственное шифрование остаётся на устройстве. В резервной копии его защищает только этот пароль.</string>
+    <string name="backup_password_hint">Пароль</string>
+    <string name="backup_password_repeat_hint">Повторите пароль</string>
+    <string name="backup_password_short_error">Пароль должен содержать не менее 8 символов.</string>
+    <string name="backup_password_short_vault_error">Для сейфа пароль должен содержать не менее 12 символов. Такой пароль гораздо сложнее угадать.</string>
+    <string name="backup_password_mismatch_error">Пароли не совпадают.</string>
+    <string name="backup_password_notice">Хорошо запомните пароль. Без него никто не сможет открыть резервную копию, даже вы. Имена файлов останутся видны.</string>
+    <string name="backup_start_action">Создать резервную копию</string>
+    <string name="backup_file_name_format">Ordo-Резервная-копия-%1$s</string>
+    <string name="backup_vault_prompt_title">Разблокируйте сейф для резервного копирования</string>
+    <string name="backup_notification_title">Создание резервной копии</string>
+    <string name="backup_running_title">Создание резервной копии …</string>
+    <string name="backup_counting">Подсчёт файлов …</string>
+    <string name="backup_running_notice">Резервное копирование продолжится после выхода из Ordo. Не отключайте USB-накопитель до его завершения.</string>
+    <string name="backup_cancel_action">Отменить резервное копирование</string>
+    <string name="backup_done_toast">Резервная копия создана</string>
+    <string name="backup_done_restore_hint">При необходимости вы сможете восстановить эту резервную копию с этого экрана.</string>
+    <string name="backup_done_action">Готово</string>
+    <string name="backup_failed_title">Резервная копия не создана</string>
+    <string name="backup_failed_empty">В выбранных папках нет файлов.</string>
+    <string name="backup_failed_large">Размер резервной копии превышает 4 GB. Многие USB-накопители не поддерживают файлы такого размера. Выберите меньше папок или другое место.</string>
+    <string name="backup_failed_name_taken">Резервная копия или другой файл с таким именем уже существует. Выберите другое имя файла.</string>
+    <string name="backup_failed_message">Убедитесь, что USB-накопитель подключён и на нём достаточно места. Затем повторите попытку.</string>
+    <string name="backup_failed_space_format">Недостаточно места. Для резервной копии требуется %1$s, а свободно только %2$s. Выберите меньше папок или другое место.</string>
+    <string name="backup_failed_read_format">Не удалось полностью прочитать «%1$s», поэтому резервное копирование остановлено. Проверьте файл или исключите его папку и повторите попытку.</string>
+    <string name="backup_retry_action">Повторить</string>
+    <string name="file_job_timeout_title">Задача остановлена</string>
+    <string name="file_job_timeout_message">Android остановил фоновую задачу через 6 часов. Запустите её снова и не закрывайте Ordo до завершения.</string>
+    <string name="restore_section_title">Восстановление из резервной копии</string>
+    <string name="restore_choose_title">Выберите ZIP с резервной копией</string>
+    <string name="restore_choose_summary">Ordo проверит резервную копию и перед записью файлов покажет, что произойдёт</string>
+    <string name="restore_checking_title">Проверка резервной копии …</string>
+    <string name="restore_checking_message">Перед началом записи проверяется каждый файл.</string>
+    <string name="restore_password_title">Требуется пароль</string>
+    <string name="restore_password_message">Эта резервная копия зашифрована. Введите пароль, чтобы Ordo мог её проверить.</string>
+    <string name="restore_password_action">Проверить резервную копию</string>
+    <string name="restore_password_empty_error">Введите пароль резервной копии.</string>
+    <string name="restore_preview_title">Всё готово к восстановлению</string>
+    <string name="restore_preview_destination_format">Файлы будут возвращены в исходные папки в %1$s.</string>
+    <string name="restore_conflict_rule">Существующие файлы не заменяются. Если по тому же пути есть файл того же размера, он будет пропущен. Если размер отличается, перед расширением восстановленного файла будет добавлено «(restored)».</string>
+    <string name="restore_vault_prompt_title">Разблокируйте сейф для восстановления</string>
+    <string name="restore_confirm_action">Восстановить</string>
+    <string name="restore_choose_another_action">Выбрать другую</string>
+    <string name="restore_cancel_action">Отменить восстановление</string>
+    <string name="restore_running_title">Восстановление …</string>
+    <string name="restore_running_notice">Восстановление продолжится после выхода из Ordo. Существующие файлы не заменяются.</string>
+    <string name="restore_notification_title">Идёт восстановление</string>
+    <string name="restore_done_title">Восстановление завершено</string>
+    <string name="restore_done_with_problems_title">Восстановление завершено с ошибками</string>
+    <string name="restore_counts_format">Восстановлено: %1$d · Пропущено: %2$d · Ошибок: %3$d</string>
+    <string name="restore_done_detail">Пропущенные файлы уже существовали по тому же пути и имели тот же размер.</string>
+    <string name="restore_done_failed_detail">Не удалось записать некоторые файлы. Проверьте свободное место и повторите восстановление.</string>
+    <string name="restore_failed_title">Восстановление остановлено</string>
+    <string name="restore_retry_password_action">Ввести пароль снова</string>
+    <string name="restore_error_wrong_password">Этот пароль не подошёл к резервной копии. Восстановление остановлено, новые файлы больше не записывались.</string>
+    <string name="restore_error_corrupt_archive">Резервная копия повреждена или неполна. Восстановление остановлено, новые файлы больше не записывались.</string>
+    <string name="restore_error_unsafe_archive">Эта резервная копия содержит потенциально небезопасный файл, поэтому Ordo не стал его восстанавливать.</string>
+    <string name="restore_error_read_archive">Ordo не удалось прочитать эту резервную копию. Убедитесь, что она по-прежнему доступна, и повторите попытку.</string>
+    <string name="restore_error_write">Не удалось восстановить файл. Восстановление остановлено; уже восстановленные файлы остались на месте, а существующие не были заменены. Проверьте свободное место и повторите попытку.</string>
+    <string name="restore_error_changed_archive">Резервная копия изменилась после проверки Ordo. Восстановление остановлено, новые файлы больше не записывались.</string>
+    <string name="restore_error_empty">В этой резервной копии нет файлов для восстановления.</string>
+    <string name="restore_error_vault_only">Эта резервная копия содержит только файлы сейфа. Их нельзя безопасно восстановить, поскольку в копии недостаточно данных для воссоздания сейфа.</string>
+    <string name="restore_error_cancelled">Восстановление отменено. Уже записанные файлы остались на месте.</string>
+    <string name="navigation_trash">Корзина</string>
+    <string name="trash_title">Корзина</string>
+    <string name="trash_empty">Корзина пуста</string>
+    <string name="trash_empty_retention_days">Удалённые файлы хранятся здесь %1$d дней, а затем удаляются безвозвратно.</string>
+    <string name="trash_empty_retention_never">Удалённые файлы хранятся здесь, пока вы не очистите корзину.</string>
+    <string name="trash_selected_format">Выбрано: %1$d</string>
+    <string name="trash_item_description_format">Удалено %1$s · %2$s\nИз %3$s</string>
+    <string name="trash_restore_action">Восстановить</string>
+    <string name="trash_move_action">Переместить в корзину</string>
+    <string name="trash_delete_permanently_action">Удалить безвозвратно</string>
+    <string name="trash_empty_action">Очистить корзину</string>
+    <string name="trash_move_message_one_format">Переместить «%1$s» в корзину?</string>
+    <string name="trash_not_supported_message">Эти файлы нельзя переместить в корзину. Они будут удалены безвозвратно.</string>
+    <string name="file_job_trash_error_title">Ошибка при перемещении в корзину</string>
+    <string name="file_job_restore_trash_error_title">Ошибка при восстановлении</string>
+    <string name="file_job_restore_renamed_format">“%1$s” уже существует здесь. Восстановлено как “%2$s”.</string>
+    <string name="settings_trash_title">Корзина</string>
+    <string name="settings_trash_enabled_title">Перемещать удалённые файлы в корзину</string>
+    <string name="settings_trash_enabled_summary">Файлы во внутренней памяти и на SD-картах можно восстановить</string>
+    <string name="settings_trash_offer_permanent_title">Предлагать “Удалить навсегда”</string>
+    <string name="settings_trash_offer_permanent_summary">Показывать кнопку удаления без корзины</string>
+    <string name="settings_trash_retention_title">Очищать корзину автоматически</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Через 7 дней</item>
+        <item>Через 30 дней</item>
+        <item>Через 90 дней</item>
+        <item>Никогда</item>
+    </string-array>
+    <string name="navigation_analysis">Анализ памяти</string>
+    <string name="analysis_title">Анализ памяти</string>
+    <string name="analysis_tab_folders">Папки</string>
+    <string name="analysis_empty">Здесь ничего не найдено</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">Выбрано %1$d · %2$s</string>
+    <string name="analysis_delete">Удалить</string>
+    <string name="analysis_select_all_but_newest">Выбрать всё, кроме самого нового</string>
+    <string name="analysis_scan_failed">Анализ остановлен: память больше недоступна для чтения.</string>
+    <string name="analysis_choose_storage">Выбрать память</string>
+    <string name="analysis_rescan">Сканировать снова</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · осталось %3$s</string>
+    <string name="file_list_action_search_content">Искать в содержимом файлов</string>
+    <string name="file_list_action_search_regex">Регулярное выражение</string>
+    <string name="navigation_apps">Приложения</string>
+    <string name="apps_title">Приложения</string>
+    <string name="apps_empty">Приложения не найдены</string>
+    <string name="apps_search_hint">Поиск приложений</string>
+    <string name="apps_show_system">Показывать системные приложения</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Открыть</string>
+    <string name="apps_info">О приложении</string>
+    <string name="apps_backup">Сохранить APK</string>
+    <string name="apps_uninstall">Удалить</string>
+    <string name="apps_backup_done_format">Сохранено в %1$s</string>
+    <string name="apps_backup_failed">Не удалось сохранить APK</string>
+    <string name="file_list_paste_action_move_here">Переместить сюда</string>
+    <string name="file_list_paste_action_copy_here">Копировать сюда</string>
+    <string name="home_storage_internal">Внутренняя память</string>
+    <string name="storage_volume_usb">USB-накопитель</string>
+    <string name="storage_volume_sd">SD-карта</string>
+    <string name="file_action_copy_to">Копировать в…</string>
+    <string name="file_action_move_to">Переместить в…</string>
+    <string name="file_list_selection_more">Ещё</string>
+    <string name="batch_rename_title_format">Переименовать %1$d элементов</string>
+    <string name="batch_rename_pattern_hint">Новое имя ({n} = номер)</string>
+    <string name="batch_rename_default_pattern">Файл_{n}</string>
+    <string name="pdf_viewer_title">Просмотр PDF</string>
+    <string name="pdf_viewer_page_format">Страница %1$d из %2$d</string>
+    <string name="pdf_viewer_error">Не удалось открыть этот PDF. Возможно, он повреждён или защищён паролем.</string>
+    <string name="home_customize_recent">Недавние файлы</string>
+    <string name="home_recent_view_grid">Сетка</string>
+    <string name="home_recent_view_row">Горизонтально</string>
+    <string name="home_recent_view_hidden">Скрыть</string>
+    <string name="home_customize_title">Настроить главный экран</string>
+    <string name="home_customize_hint">Переключатели показывают или скрывают разделы, а стрелки меняют их порядок. Изменения применяются сразу.</string>
+    <string name="home_customize_tiles_button">Выбрать плитки категорий</string>
+    <string name="home_customize_reset_done">Главный экран сброшен</string>
+    <string name="home_customize_tiles">Плитки категорий</string>
+    <string name="home_customize_move_up">Переместить «%1$s» вверх</string>
+    <string name="home_customize_move_down">Переместить «%1$s» вниз</string>
+    <string name="home_customize_moved">«%1$s» теперь на месте %2$d из %3$d</string>
+    <string name="home_customize_shown">показано</string>
+    <string name="home_customize_hidden">скрыто</string>
+    <string name="home_tiles_hint">Отмеченные плитки находятся на главном экране.</string>
+    <string name="home_tile_analysis">Анализ памяти</string>
+    <string name="home_tile_analysis_short">Анализ</string>
+    <string name="home_search_hint">Поиск файлов</string>
+    <string name="home_show_quick_access">Показать быстрый доступ</string>
+    <string name="drag_handle_description">Перетащите, чтобы изменить порядок</string>
+    <string name="audio_player_title">Музыкальный проигрыватель</string>
+    <string name="audio_player_unknown_title">Неизвестное название</string>
+    <string name="audio_player_unknown_artist">Неизвестный исполнитель</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Воспроизвести</string>
+    <string name="audio_player_pause">Пауза</string>
+    <string name="audio_player_previous">Предыдущая</string>
+    <string name="audio_player_next">Следующая</string>
+    <string name="audio_player_shuffle">Перемешать</string>
+    <string name="audio_player_shuffle_on">Перемешивание включено</string>
+    <string name="audio_player_shuffle_off">Перемешивание выключено</string>
+    <string name="audio_player_repeat">Повтор</string>
+    <string name="audio_player_repeat_off">Повтор выключен</string>
+    <string name="audio_player_repeat_all">Повторять все</string>
+    <string name="audio_player_repeat_one">Повторять эту песню</string>
+    <string name="audio_player_position">Позиция</string>
+    <string name="music_queue">Очередь</string>
+    <string name="music_queue_next">Далее · %1$d</string>
+    <string name="music_queue_move_up">Переместить вверх</string>
+    <string name="music_queue_move_down">Переместить вниз</string>
+    <string name="music_queue_remove">Удалить из очереди</string>
+    <string name="music_lyrics">Текст песни</string>
+    <string name="music_lyrics_close">Закрыть текст песни</string>
+    <string name="music_lyrics_jump">Перейти сюда</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s из %2$s</string>
+    <string name="audio_player_external_refused">Ordo воспроизводит из других приложений только аудиофайлы, которыми поделились.</string>
+    <string name="audio_player_error">Не удалось воспроизвести эту песню.</string>
+    <string name="audio_player_connection_error">Не удалось открыть проигрыватель.</string>
+    <string name="music_resume_notice">Продолжение с %1$s</string>
+    <string name="music_resume_from_start">С начала</string>
+    <string name="audio_sound_title">Звук</string>
+    <string name="audio_sound_checking">Проверка звуковых эффектов…</string>
+    <string name="audio_sound_equalizer">Эквалайзер</string>
+    <string name="audio_sound_curve_hint">Удерживайте регулятор 150 ms, затем перетащите.</string>
+    <string name="audio_sound_fine_tune">Точная настройка</string>
+    <string name="audio_sound_collapsed">Свёрнуто</string>
+    <string name="audio_sound_expanded">Развёрнуто</string>
+    <string name="audio_sound_fine_tune_collapsed">Точная настройка свёрнута</string>
+    <string name="audio_sound_fine_tune_expanded">Точная настройка развёрнута</string>
+    <string name="audio_sound_off">Выкл.</string>
+    <string name="audio_sound_pre_gain">Предусиление</string>
+    <string name="audio_sound_bass_boost">Усиление басов</string>
+    <string name="audio_sound_effects_heading">Эффекты</string>
+    <string name="audio_sound_bass_summary">Делает низкие частоты насыщеннее</string>
+    <string name="audio_sound_strength">Интенсивность</string>
+    <string name="audio_sound_normalization_heading">Громкость</string>
+    <string name="audio_sound_normalization">Выровнять громкость</string>
+    <string name="audio_sound_normalization_summary">Теги ReplayGain / R128; для файлов без них — однократное измерение</string>
+    <string name="audio_sound_normalization_preamp">Предусиление</string>
+    <string name="audio_sound_playback_heading">Воспроизведение</string>
+    <string name="audio_output_title">Воспроизводить на…</string>
+    <string name="audio_sound_speed">Темп</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Пропускать тишину</string>
+    <string name="audio_sound_skip_silence_summary">Пропускает тихие фрагменты</string>
+    <string name="audio_sound_mono">Моно</string>
+    <string name="audio_sound_mono_summary">Объединяет оба канала</string>
+    <string name="audio_sound_balance">Баланс</string>
+    <string name="audio_sound_balance_recenter">По центру</string>
+    <string name="audio_sound_balance_center">Центр</string>
+    <string name="audio_sound_balance_left">Л %1$d %%</string>
+    <string name="audio_sound_balance_right">П %1$d %%</string>
+    <string name="audio_sound_focus_title">Когда другие приложения воспроизводят звук</string>
+    <string name="audio_sound_focus_summary">Выберите, что делать при воспроизведении звука другим приложением</string>
+    <string name="audio_sound_focus_duck">Снизить громкость Ordo</string>
+    <string name="audio_sound_focus_pause">Приостановить Ordo</string>
+    <string name="audio_sound_resume_headphones">Продолжать при подключении наушников</string>
+    <string name="audio_sound_headphones_summary">Продолжает приостановленное воспроизведение после подключения</string>
+    <string name="audio_sound_bit_perfect">Bit-perfect на USB DAC</string>
+    <string name="audio_sound_bit_perfect_summary">Передаёт каждую песню без изменений на поддерживающий её USB DAC. В это время звуковые эффекты, выравнивание громкости и лимитер выключены.</string>
+    <string name="audio_sound_bypassed">Bit-perfect на USB DAC – настройки звука не применяются к этой песне</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC не может воспроизвести эту песню без изменений, поэтому она воспроизводится как обычно со всеми настройками звука.</string>
+    <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
+    <string name="audio_output_offload">Offload</string>
+    <string name="audio_sound_sleep_heading">Таймер сна</string>
+    <string name="audio_sound_sleep_summary">Приостанавливает воспроизведение через заданное время или в конце трека</string>
+    <string name="audio_sleep_off">Выкл.</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">Конец трека</string>
+    <string name="audio_sound_decrease">Уменьшить %1$s</string>
+    <string name="audio_sound_increase">Увеличить %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">Эквалайзер недоступен на этом устройстве</string>
+    <string name="audio_preset_flat">Нейтральный</string>
+    <string name="audio_preset_bass">Басы</string>
+    <string name="audio_preset_treble">Высокие частоты</string>
+    <string name="audio_preset_vocal">Вокал</string>
+    <string name="audio_preset_rock">Рок</string>
+    <string name="audio_preset_pop">Поп</string>
+    <string name="audio_preset_jazz">Джаз</string>
+    <string name="audio_preset_classical">Классика</string>
+    <string name="audio_preset_night">Ночь</string>
+    <string name="audio_preset_custom">Свой</string>
+    <string name="audio_sound_presets">Пресеты</string>
+    <string name="audio_sound_status_custom">Своя настройка</string>
+    <string name="audio_sound_curve_off">Эквалайзер выключен</string>
+    <string name="audio_sound_reset">Сбросить</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f децибела</string>
+    <string name="audio_frequency_hz_spoken">%1$d герц</string>
+    <string name="audio_frequency_khz_spoken">%1$d килогерц</string>
+    <string name="audio_sound_unavailable_row">%1$s: недоступно на этом устройстве</string>
+    <string name="audio_sound_speed_hint">Высота тона не меняется</string>
+    <string name="audio_sound_speed_fine">Точная настройка (0,05×)</string>
+    <string name="audio_sleep_remaining">Осталось %1$d мин</string>
+    <string name="audio_sleep_until_end">До конца трека</string>
+    <string name="audio_sleep_cancel">Отменить таймер сна</string>
+    <string name="audio_sound_focus_pause_short">Пауза</string>
+    <string name="audio_sound_focus_duck_short">Тише</string>
+    <string name="audio_sound_balance_picture">Баланс: от левого динамика к правому</string>
+    <string name="audio_sound_crossfeed">Объёмный звук для наушников</string>
+    <string name="audio_sound_crossfeed_summary">Переносит музыку из головы вперёд. Только для наушников.</string>
+    <string name="audio_sound_width">Ширина стерео</string>
+    <string name="audio_sound_width_summary">0 % — моно, 100 % — оригинал, 150 % — широко</string>
+    <string name="audio_sound_reverb">Реверберация</string>
+    <string name="audio_sound_reverb_summary">Добавляет эффект помещения</string>
+    <string name="audio_sound_reverb_mix">Уровень реверберации</string>
+    <string name="audio_reverb_room">Комната</string>
+    <string name="audio_reverb_studio">Студия</string>
+    <string name="audio_reverb_club">Клуб</string>
+    <string name="audio_reverb_hall">Концертный зал</string>
+    <string name="audio_sound_warmth">Аналоговая теплота</string>
+    <string name="audio_sound_warmth_summary">Мягко сглаживает пики, как лента или лампы</string>
+    <string name="audio_sound_clarity">Чёткость</string>
+    <string name="audio_sound_clarity_summary">Выделяет тихие детали без перегрузки</string>
+    <string name="audio_sound_level">Уровень</string>
+    <string name="audio_sound_level_light">Слабый</string>
+    <string name="audio_sound_level_medium">Средний</string>
+    <string name="audio_sound_level_strong">Сильный</string>
+    <string name="audio_sound_on">Вкл.</string>
+    <string name="audio_sound_mono_greyed">Выключено, пока активно моно</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Конец трека</string>
+    <string name="audio_sound_highs">Восстановление высоких частот</string>
+    <string name="audio_sound_highs_summary">Добавляет недостающие высокие частоты в сильно сжатые файлы — тихо и только выше частоты среза</string>
+    <string name="audio_sound_highs_found">Обнаружен срез на %1$.1f kHz, частоты выше дополняются</string>
+    <string name="audio_sound_highs_none">Недостающих высоких частот не найдено, ничего не добавляется</string>
+    <string name="audio_sound_quiet">Полный звук на малой громкости</string>
+    <string name="audio_sound_quiet_summary">На низкой громкости мягко усиливает басы и высокие частоты</string>
+    <string name="audio_sound_quiet_value">до +%1$d dB басов при этой громкости</string>
+    <string name="settings_folder_color_title">Цвет папок</string>
+    <string name="folder_color_theme">Цвет темы</string>
+    <string name="folder_color_yellow">Жёлтый</string>
+    <string name="folder_color_orange">Оранжевый</string>
+    <string name="folder_color_red">Красный</string>
+    <string name="folder_color_pink">Розовый</string>
+    <string name="folder_color_purple">Фиолетовый</string>
+    <string name="folder_color_blue">Синий</string>
+    <string name="folder_color_teal">Бирюзовый</string>
+    <string name="folder_color_green">Зелёный</string>
+    <string name="folder_color_description">Цвет папок: %1$s</string>
+    <string name="folder_color_default">По умолчанию</string>
+    <string name="image_editor_local">Область</string>
+    <string name="image_editor_local_number">Область %1$d</string>
+    <string name="image_editor_linear_gradient">Линейный градиент</string>
+    <string name="image_editor_radial_gradient">Радиальный градиент</string>
+    <string name="image_editor_brush">Кисть</string>
+    <string name="image_editor_brush_size">Размер кисти</string>
+    <string name="image_editor_softness">Мягкость</string>
+    <string name="image_editor_eraser">Ластик</string>
+    <string name="image_editor_show_mask">Показать маску</string>
+    <string name="image_editor_invert">Инвертировать</string>
+    <string name="image_editor_delete_local">Удалить область</string>
+    <string name="image_editor_add_local">Добавить область</string>
+    <string name="image_editor_add_local_hint">Добавьте область, чтобы редактировать отдельные части изображения</string>
+    <string name="image_editor_local_deleted">Область удалена</string>
+    <string name="image_editor_more_local_options">Другие параметры области</string>
+    <string name="image_editor_paint">Рисовать</string>
+    <string name="image_editor_erase">Стирать</string>
+    <string name="image_editor_state_on">Вкл.</string>
+    <string name="image_editor_state_off">Выкл.</string>
+    <string name="image_editor_local_pin">Область %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Область %1$d, %2$s, выбрана</string>
+    <string name="settings_terminal_app_title">Приложение терминала</string>
+    <string name="terminal_app_ask">Спрашивать каждый раз</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="terminal_chooser_always_use">Всегда использовать это приложение</string>
+    <string name="terminal_chooser_open">Открыть</string>
+    <string name="termux_permission_title">Разрешить команды Termux</string>
+    <string name="termux_permission_message">Ordo требуется разрешение, чтобы запустить сессию Termux в этой папке.</string>
+    <string name="termux_permission_settings_message">Разрешите Ordo выполнять команды Termux в настройках приложения, а затем вернитесь сюда.</string>
+    <string name="termux_permission_required">Невозможно открыть Termux без разрешения на выполнение команд.</string>
+    <string name="termux_error_external_apps_title">Termux блокирует Ordo</string>
+    <string name="termux_error_external_apps_message">Termux пока не принимает команды от других приложений. Вставьте эту строку в Termux один раз и попробуйте снова.</string>
+    <string name="termux_error_storage_title">Termux не может открыть эту папку</string>
+    <string name="termux_error_storage_message">У Termux пока нет доступа к вашим файлам. Вставьте эту команду в Termux, разрешите доступ и попробуйте снова.</string>
+    <string name="termux_error_not_installed_title">Termux не найден</string>
+    <string name="termux_error_not_installed_message">Установите Termux из F-Droid или GitHub. Версия из Play Store слишком старая для работы с Ordo.</string>
+    <string name="termux_error_other_title">Termux не удалось открыть эту папку</string>
+    <string name="termux_error_copy_and_open">Скопировать и открыть Termux</string>
+    <string name="termux_error_get_termux">Скачать Termux</string>
+    <string name="termux_error_copied">Команда скопирована</string>
+    <string name="file_job_space_title">Недостаточно места</string>
+    <string name="file_job_space_message_format">Требуется %1$s, а свободно только %2$s. Сначала удалите что-нибудь или выберите другое место.</string>
+    <string name="file_job_space_try">Всё равно попробовать</string>
+    <string name="file_job_interrupted_title_format">Копирование в «%1$s» прервано</string>
+    <string name="file_job_interrupted_message">Некоторых файлов там не хватает. Сохраните оригиналы и начните заново.</string>
+    <string name="file_job_reason_root">Эта папка принадлежит самой системе Android. Открыть её можно только на устройстве с root-доступом.</string>
+    <string name="file_job_reason_in_use">Другое приложение ещё записывает данные в этот файл. Подождите, пока оно закончит, и попробуйте снова.</string>
+    <string name="file_job_reason_name">Такое имя там недопустимо. Переименуйте файл и попробуйте снова.</string>
+    <string name="file_job_reason_full">Память заполнена. Освободите место и повторите попытку.</string>
+    <string name="file_job_reason_too_big">Файл больше 4 GB. На этом диске нельзя хранить такие большие файлы, потому что он отформатирован в FAT32.</string>
+    <string name="file_job_reason_drive">Диск не отвечает. Убедитесь, что он всё ещё подключён, и повторите попытку.</string>
+    <string name="file_job_reason_read_only">Здесь нельзя ничего сохранить: доступно только чтение. Выберите другое место.</string>
+    <string name="file_job_reason_access">Доступ сюда запрещён. Выберите другое место или проверьте разрешения приложения либо сервера.</string>
+    <string name="file_job_reason_gone">Этого больше нет. Файл или папка были перемещены либо удалены.</string>
+    <string name="file_job_reason_connection">Соединение потеряно. Проверьте Wi-Fi и сервер, затем повторите попытку.</string>
+    <string name="trash_undo_action">Отменить</string>
+    <string name="video_settings_background">Продолжать воспроизведение в фоне</string>
+    <string-array name="video_settings_background_entries">
+        <item>Выкл.</item>
+        <item>Только звук</item>
+    </string-array>
+    <string name="video_settings_pip">Картинка в картинке</string>
+    <string name="video_settings_pip_summary">При переходе на главный экран видео продолжит воспроизводиться в небольшом окне</string>
+    <string name="video_settings_back_pip">Продолжать в небольшом окне при нажатии «Назад»</string>
+    <string name="video_settings_back_pip_summary">При возврате назад видео продолжит воспроизводиться в небольшом окне</string>
+    <string name="video_settings_back_pip_unsupported">Недоступно: устройство не поддерживает режим «Картинка в картинке»</string>
+    <string name="video_settings_back_pip_denied">Недоступно: режим «Картинка в картинке» для Ordo отключён в системных настройках</string>
+    <string name="video_background_channel">Воспроизведение видео</string>
+    <string name="video_player_pip">Картинка в картинке</string>
+    <string name="video_player_sleep_timer">Таймер сна</string>
+    <string name="video_sleep_off">Выкл.</string>
+    <string name="video_sleep_minutes_format">%1$d мин</string>
+    <string name="video_sleep_end_of_video">Конец видео</string>
+    <string name="video_sleep_remaining_format">Остановка через %1$d мин</string>
+    <string name="video_sleep_remaining_end">Остановка в конце этого видео</string>
+    <string name="video_sleep_set_format">Видео остановится через %1$d мин.</string>
+    <string name="video_sleep_set_end">Видео остановится в конце.</string>
+    <string name="video_sleep_cancelled">Таймер сна выключен.</string>
+    <string name="video_library_series">Сериалы</string>
+    <string name="video_library_films">Фильмы</string>
+    <string name="video_library_recent">Недавно добавленные</string>
+    <string name="video_library_season_format">Сезон %1$d</string>
+    <string name="video_library_episode_format">Серия %1$d</string>
+    <string name="video_library_next_episode_format">Далее · С%1$d Э%2$d</string>
+    <string name="video_library_next_episode_description_format">Следующая серия: сезон %1$d, серия %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Просмотрено</string>
+    <string name="video_library_unwatched">Не просмотрено</string>
+    <string name="video_library_unwatched_only">Только непросмотренные</string>
+    <string name="video_library_search">Поиск</string>
+    <string name="video_library_search_hint">Видео, папки, сериалы</string>
+    <string name="video_library_results">Результаты</string>
+    <string name="video_library_no_results">Видео по вашему запросу не найдены.</string>
+    <string name="video_library_no_unwatched">Вы уже всё здесь посмотрели.</string>
+    <string name="video_library_select">Выбрать</string>
+    <string name="video_library_vault_title">Видео из сейфа</string>
+    <string name="video_library_deselect">Снять выделение</string>
+    <string name="video_library_selected">Выбрано</string>
+    <string name="video_library_close_selection">Закрыть режим выбора</string>
+    <string name="video_library_play_selection">Воспроизвести</string>
+    <string name="video_library_mark_watched">Отметить как просмотренное</string>
+    <string name="video_library_mark_unwatched">Отметить как непросмотренное</string>
+    <string name="video_library_share">Поделиться</string>
+    <string name="video_library_trash">Переместить в корзину</string>
+    <string name="video_library_delete">Удалить</string>
+    <string name="video_library_trash_message">Их можно восстановить из корзины Ordo.</string>
+    <string name="video_library_delete_message">Корзина отключена, поэтому отменить это действие нельзя.</string>
+    <string name="video_network_buffering_format">Загрузка … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">Соединение прервано. Повторное подключение …</string>
+    <string name="video_network_error_unreachable">Сервер недоступен. Ordo повторит попытку, когда сеть появится.</string>
+    <string name="video_network_error_missing">Этого видео больше нет на сервере.</string>
+    <string name="video_library_network">Сеть</string>
+    <string name="video_library_network_empty">В папках сервера из закладок нет видео.</string>
+    <string name="video_cast_privacy">Ordo отправляет на этот телевизор видео, доступные субтитры и название. Только на этот телевизор и только во время воспроизведения.</string>
+    <string name="video_cast_no_screen">У устройства %1$s нет экрана. Выберите телевизор.</string>
+    <string name="video_cast_format_unsupported">Телевизоры не воспроизводят видео %1$s. Поддерживаются MP4, WebM и MKV.</string>
+    <string name="video_cast_error_format">Телевизор не может воспроизвести это видео. Попробуйте другой формат или посмотрите его здесь.</string>
+    <string name="video_cast_error_lost">Соединение с %1$s потеряно. Здесь видео приостановлено.</string>
+    <string name="video_cast_watch_here">Смотреть на этом телефоне</string>
+    <string name="video_cast_loading">Загрузка на телевизоре …</string>
+    <string name="video_cast_paused">Приостановлено</string>
+    <string name="video_cast_subtitles">Субтитры</string>
+    <string name="video_cast_volume_format">Громкость %1$d %%</string>
+    <string name="video_cast_volume_down">Тише</string>
+    <string name="video_cast_volume_up">Громче</string>
+    <string name="video_cast_continues_here">%1$s Видео продолжает воспроизводиться здесь.</string>
+    <string name="video_settings_cat_picture">Изображение</string>
+    <string name="video_settings_frame_rate">Согласовать частоту кадров</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Выкл.</item>
+        <item>Только без прерывания</item>
+        <item>Всегда (экран может ненадолго погаснуть)</item>
+    </string-array>
+    <string name="video_settings_picture">Улучшение изображения</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Выкл.</item>
+        <item>Сбалансированное</item>
+        <item>Максимальное</item>
+    </string-array>
+    <string name="video_settings_hdr">Отображение HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Автоматически</item>
+        <item>Выкл. (преобразует Android)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR с помощью Ordo для этого экрана: измеренный пик %2$s nits, целевой %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR с помощью Ordo для этого экрана: измерение пика, целевой %2$s nits</string>
+    <string name="video_signal_stages_hdr">Только HDR → SDR (кривая BT.2408, приложение 5, пик измеряется для каждой сцены)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, Android преобразует в SDR: преобразование Ordo здесь оказалось слишком медленным (%2$s ms на кадр, предел %3$s ms)</string>
+    <string name="video_hdr_slow_notice">Преобразование HDR на этом устройстве слишком медленное: видео преобразует Android.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Улучшение изображения</string>
+    <string name="video_picture_on">Улучшение изображения включено</string>
+    <string name="video_picture_off">Улучшение изображения выключено</string>
+    <string name="video_picture_on_idle_format">Улучшение изображения включено, но здесь не используется: %1$s</string>
+    <string name="video_picture_too_slow_notice">Улучшение изображения приостановлено: устройство не справляется с ним в этом видео.</string>
+    <string name="video_software_slow_notice">Это видео декодируется программно и может воспроизводиться с рывками на этом устройстве.</string>
+    <string name="video_picture_off_no_video">изображения пока нет</string>
+    <string name="video_picture_off_hdr">HDR-видео</string>
+    <string name="video_picture_off_drm">защищённое видео</string>
+    <string name="video_picture_off_software">программному декодированию нужна вся мощность</string>
+    <string name="video_picture_off_setting">выключено в настройках</string>
+    <string name="video_picture_off_switched">выключено</string>
+    <string name="video_picture_off_too_slow">устройство не справилось</string>
+    <string name="video_picture_off_not_smaller">видео не меньше экрана</string>
+    <string name="video_picture_off_failed">графическому чипу не удалось запустить обработку</string>
+    <string name="video_signal_title">Путь сигнала</string>
+    <string name="video_signal_picture">Изображение</string>
+    <string name="video_signal_sound">Звук</string>
+    <string name="video_signal_decoder">Декодер</string>
+    <string name="video_signal_codec">Формат</string>
+    <string name="video_signal_resolution">Разрешение</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Частота кадров</string>
+    <string name="video_signal_enhancement">Улучшение</string>
+    <string name="video_signal_dropped">Пропущенные кадры</string>
+    <string name="video_signal_result">Результат</string>
+    <string name="video_signal_sound_stages">Этапы обработки звука</string>
+    <string name="video_signal_output">Вывод</string>
+    <string name="video_signal_sample_rate">Частота дискретизации</string>
+    <string name="video_signal_channels">Каналы</string>
+    <string name="video_signal_hardware_format">Аппаратное декодирование · %1$s</string>
+    <string name="video_signal_software_format">Программное декодирование, повышенный расход заряда · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Программное декодирование (FFmpeg): чип не поддерживает этот формат · %1$s</string>
+    <string name="video_signal_passthrough">Нет: поток передаётся на устройство без изменений</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, масштабирование экраном</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s с Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, пиксель в пиксель</string>
+    <string name="video_signal_sdr">Нет (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, отображается экраном напрямую</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android преобразует в SDR для этого экрана (тональная компрессия)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · экран %2$s Hz · согласование: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">неизвестно · экран %1$s Hz · согласование: %2$s</string>
+    <string name="video_signal_stages_balanced">Масштабирование (Lanczos 3), повышение резкости (CAS), устранение полос, дизеринг · сбалансировано</string>
+    <string name="video_signal_stages_max">Масштабирование (Lanczos 3), повышение резкости (CAS), устранение полос, дизеринг · максимум</string>
+    <string name="video_signal_off_format">Выкл.: %1$s</string>
+    <string name="video_signal_untouched">Без изменений</string>
+    <string name="video_signal_changed_format">Изменено: %1$s</string>
+    <string name="video_signal_change_enhanced">улучшение изображения</string>
+    <string name="video_signal_change_tone_mapped">HDR преобразован в SDR</string>
+    <string name="video_signal_change_stages">этапы обработки звука</string>
+    <string name="video_signal_change_speed">скорость</string>
+    <string name="video_signal_change_resampled">частота дискретизации преобразована</string>
+    <string name="video_signal_change_downmixed">каналы сведены</string>
+    <string name="video_signal_change_spatialized">пространственный звук</string>
+    <string name="video_signal_none">Нет</string>
+    <string name="video_signal_speed_format">Скорость %1$s, высота тона сохранена</string>
+    <string name="video_signal_rate_same_format">%1$s, без изменений</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (преобразовано)</string>
+    <string name="video_signal_channels_downmix_format">%1$s → Android сводит до %2$d каналов</string>
+    <string name="video_signal_channels_spatial_format">%1$s → пространственный звук системы</string>
+    <string name="video_signal_device_speaker">Динамик телефона</string>
+    <string name="video_signal_device_wired">Проводные наушники</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">USB-аудио</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Другое устройство</string>
+    <string name="video_signal_bit_perfect">побитная точность</string>
+    <string name="video_signal_offload">разгрузка (декодирование аудиочипом)</string>
+    <string name="video_signal_waiting">Ожидание воспроизведения</string>
+    <string name="video_info_signal_path">Путь сигнала</string>
+    <string name="video_settings_ambient_gamma">Подстраивать гамму под освещение (экспериментально)</string>
+    <string name="video_settings_ambient_gamma_summary">Осветляет средние тона в ярко освещённых помещениях (ITU-R BT.2390), только при улучшении изображения</string>
+    <string name="video_signal_pacing">Равномерность кадров</string>
+    <string name="video_signal_pacing_even_format">%1$s при %2$s Hz: %3$s равномерно (%4$d вертикальных синхронизаций на кадр, %5$d кадров)</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s при %2$s Hz: пулдаун %3$d:%4$d в %5$s кадров, длительность %6$s (ожидалось %7$s, %8$d кадров)</string>
+    <string name="video_signal_pacing_measuring">Измерение …</string>
+    <string name="video_signal_ambient">Освещение</string>
+    <string name="video_signal_ambient_format">%1$s lx → гамма %2$s (эталон %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, действует только при улучшении изображения</string>
+    <string name="video_picture_adjust_menu">Настроить изображение</string>
+    <string name="video_picture_adjust_title">Изображение</string>
+    <string name="video_picture_adjust_brightness">Яркость</string>
+    <string name="video_picture_adjust_contrast">Контрастность</string>
+    <string name="video_picture_adjust_saturation">Насыщенность</string>
+    <string name="video_picture_adjust_temperature">Цветовая температура</string>
+    <string name="video_picture_adjust_sharpness">Резкость</string>
+    <string name="video_picture_adjust_less_format">Уменьшить %1$s</string>
+    <string name="video_picture_adjust_more_format">Увеличить %1$s</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Сбросить</string>
+    <string name="video_picture_adjust_unavailable">Недоступно для HDR и защищённых видео.</string>
+    <string name="video_picture_adjust_not_remembered">Изменения применены, но не будут сохранены для этого видео.</string>
+    <string name="video_picture_deinterlace">Убрать чересстрочную развёртку</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Автоматически</item>
+        <item>Вкл.</item>
+        <item>Выкл.</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Видео чересстрочное: автоматический режим уберёт чересстрочность.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Видео прогрессивное: автоматический режим оставит его без изменений.</string>
+    <string name="video_picture_deinterlace_detected_unknown">В файле не указано, чересстрочное ли видео. Включите, если при движении видны гребенчатые линии.</string>
+    <string name="video_settings_upscaler">Масштабирование</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Стандартный (Lanczos)</item>
+        <item>Детализация плюс: фильмы</item>
+        <item>Детализация плюс: мультфильмы</item>
+        <item>Автоматически</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Detail plus работает только на устройстве и при увеличении от 1,5×. Если обработка станет слишком медленной, включится Lanczos.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 увеличивает изображение быстро и чётко на любом устройстве.</item>
+        <item>Небольшая нейросеть восстанавливает мелкие детали в фильмах и сериалах. Расходует больше батареи.</item>
+        <item>Нейросеть для чётких линий и однотонных областей. Расходует больше батареи.</item>
+        <item>Выбирает для каждого видео: «Детализация плюс», если устройство достаточно быстрое, режим мультфильмов для аниме, иначе Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Detail plus приостановлен: устройство не успевает обрабатывать это видео. Вместо него используется Lanczos.</string>
+    <string name="video_signal_upscaler">Масштабирование</string>
+    <string name="video_signal_upscaler_detail_format">Detail plus %1$s, затем Lanczos 3</string>
+    <string name="video_signal_upscaler_film">фильм (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">мультфильм (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Detail plus при увеличении от 1,5×)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (Detail plus слишком медленный на этом устройстве)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (для Detail plus требуется OpenGL ES 3 с текстурами с плавающей точкой)</string>
+    <string name="video_signal_upscaler_auto_free_format">свободно %1$s ms</string>
+    <string name="video_signal_upscaler_auto_measuring">идёт измерение времени</string>
+    <string name="video_signal_upscaler_auto_film_format">Автоматически: Detail plus для фильмов, поскольку %1$s → %2$s и %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Автоматически: Detail plus для мультфильмов, поскольку обнаружено аниме, %1$s → %2$s и %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Автоматически: Detail plus для фильмов, поскольку обнаружено аниме, но модель для мультфильмов здесь слишком медленная, %1$s → %2$s и %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Автоматически: Lanczos 3, пока Detail plus измеряется в фоновом режиме</string>
+    <string name="video_signal_upscaler_auto_slow_format">Автоматически: Lanczos 3, поскольку Detail plus потребовалось бы %1$s ms (цель — %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Автоматически: Lanczos 3, поскольку Detail plus здесь слишком медленный</string>
+    <string name="video_signal_upscaler_auto_small_format">Автоматически: Lanczos 3, поскольку увеличение составляет всего %1$s×</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Автоматически: Lanczos 3, поскольку включён HDR или защита от копирования либо отключено улучшение изображения</string>
+    <string name="video_signal_upscaler_auto_unsupported">Автоматически: Lanczos 3, поскольку устройство не поддерживает OpenGL ES 3 с текстурами с плавающей точкой</string>
+    <string name="video_meter_title">Измерения</string>
+    <string name="video_meter_off">Выкл. Нажмите, чтобы начать измерение.</string>
+    <string name="video_meter_on">Идёт измерение. Нажмите, чтобы остановить.</string>
+    <string name="video_meter_expanded">развёрнуто</string>
+    <string name="video_meter_collapsed">свёрнуто</string>
+    <string name="video_meter_timer">Измерение времени</string>
+    <string name="video_meter_timer_gpu">Таймер GPU (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">Часы CPU с glFinish (на устройстве нет таймера GPU)</string>
+    <string name="video_meter_timer_none">Обработка изображения не выполняется</string>
+    <string name="video_meter_gpu">Время GPU на кадр (среднее · максимум)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Detail plus</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Улучшение изображения</string>
+    <string name="video_meter_no_gpu">Значений пока нет</string>
+    <string name="video_meter_dropped">Пропущенные кадры с начала измерения</string>
+    <string name="video_meter_headroom">Тепловой запас</string>
+    <string name="video_meter_headroom_format">%1$s (при 1,00 устройство снижает производительность)</string>
+    <string name="video_meter_headroom_unknown">Требуется Android 11</string>
+    <string name="video_meter_audio">Обработка звука на буфер (среднее · максимум)</string>
+    <string name="video_meter_audio_format">%1$s мс · %2$s мс, буферов за последнюю секунду: %3$d</string>
+    <string name="video_meter_audio_idle">За последнюю секунду буферов не было</string>
+    <string name="video_meter_underruns">Прерывания звука</string>
+    <string name="video_meter_duration">Длительность измерения</string>
+    <string name="video_meter_share">Поделиться в формате CSV</string>
+    <string name="video_player_title">Видеоплеер</string>
+    <string name="video_player_back">Назад</string>
+    <string name="video_player_play">Воспроизвести</string>
+    <string name="video_player_pause">Пауза</string>
+    <string name="video_player_rewind">Назад на 10 секунд</string>
+    <string name="video_player_forward">Вперёд на 10 секунд</string>
+    <string name="video_player_seek_back_format">−%1$d с</string>
+    <string name="video_player_seek_forward_format">+%1$d с</string>
+    <string name="video_player_position">Позиция</string>
+    <string name="video_player_progress_format">%1$s из %2$s</string>
+    <string name="video_player_show_remaining">Показать оставшееся время</string>
+    <string name="video_player_show_elapsed">Показать прошедшее время</string>
+    <string name="video_player_show_controls">Показать элементы управления</string>
+    <string name="video_player_previous">Предыдущее видео</string>
+    <string name="video_player_next">Следующее видео</string>
+    <string name="video_player_speed">Скорость</string>
+    <string name="video_player_speed_title">Скорость воспроизведения</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Формат изображения</string>
+    <string name="video_player_resize_fit">Вписать</string>
+    <string name="video_player_resize_fill">Заполнить</string>
+    <string name="video_player_resize_stretch">Растянуть</string>
+    <string name="video_player_rotate">Повернуть экран</string>
+    <string name="video_player_lock">Заблокировать управление</string>
+    <string name="video_player_locked">Управление заблокировано</string>
+    <string name="video_player_unlock">Разблокировать</string>
+    <string name="video_player_unlock_hint">Удерживайте, чтобы разблокировать</string>
+    <string name="video_player_resume_format">Продолжить с %1$s</string>
+    <string name="video_player_open_with">Открыть в другом приложении</string>
+    <string name="video_player_file_info">Информация о видео</string>
+    <string name="video_player_external_refused">Ordo воспроизводит только видео, переданные другими приложениями.</string>
+    <string name="video_player_error_format">Ordo не поддерживает этот формат видео.</string>
+    <string name="video_player_error_damaged">Похоже, файл повреждён или загружен не полностью.</string>
+    <string name="video_player_error_read">Ordo не может прочитать этот файл.</string>
+    <string name="video_player_error">Не удалось воспроизвести видео.</string>
+    <string name="video_player_brightness_format">Яркость %1$d %%</string>
+    <string name="video_player_volume_format">Громкость %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Повтор</string>
+    <string name="video_player_repeat_stop">Остановить в конце</string>
+    <string name="video_player_repeat_one">Повторять это видео</string>
+    <string name="video_player_repeat_next">Автоматически воспроизводить следующее</string>
+    <string name="video_player_watch_again">Посмотреть ещё раз</string>
+    <string name="video_player_error_device_format">Это устройство не поддерживает данный формат видео (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s 10 бит</string>
+    <string name="video_player_audio_unsupported_format">Аудиодорожка %1$s не поддерживается на этом устройстве.</string>
+    <string name="video_player_audio_switched_format">Аудиодорожка %1$s не поддерживается на этом устройстве. Воспроизводится другая аудиодорожка.</string>
+    <string name="video_settings_cat_playback">Воспроизведение</string>
+    <string name="video_settings_cat_gestures">Жесты</string>
+    <string name="video_settings_cat_sound">Звук</string>
+    <string name="video_settings_cat_library">Библиотека</string>
+    <string name="video_settings_cat_privacy">Конфиденциальность</string>
+    <string name="video_settings_end">В конце воспроизведения</string>
+    <string name="video_settings_resume">Продолжение просмотра</string>
+    <string name="video_settings_speed">Скорость по умолчанию</string>
+    <string name="video_settings_jump">Перемотка двойным касанием</string>
+    <string name="video_settings_resize">Формат изображения при запуске</string>
+    <string name="video_settings_orientation">Ориентация</string>
+    <string name="video_settings_keep_screen_on">Не выключать экран</string>
+    <string name="video_settings_keep_screen_on_summary">Во время воспроизведения видео</string>
+    <string name="video_settings_g_brightness">Регулировать яркость свайпом</string>
+    <string name="video_settings_g_brightness_summary">Вверх и вниз по левой половине</string>
+    <string name="video_settings_g_volume">Регулировать громкость свайпом</string>
+    <string name="video_settings_g_volume_summary">Вверх и вниз по правой половине</string>
+    <string name="video_settings_g_seek">Перематывать свайпом</string>
+    <string name="video_settings_g_seek_summary">Вбок, переход после отпускания</string>
+    <string name="video_settings_g_double_tap">Перематывать двойным касанием</string>
+    <string name="video_settings_g_double_tap_summary">Слева назад, справа вперёд</string>
+    <string name="video_settings_g_hold">Удерживать для ускорения</string>
+    <string name="video_settings_g_hold_summary">Воспроизведение ускоряется, пока палец касается изображения</string>
+    <string name="video_settings_hold_speed">Скорость при удерживании</string>
+    <string name="video_settings_remember_brightness">Запоминать яркость</string>
+    <string name="video_settings_remember_brightness_summary">Следующее видео запускается с последним выбранным уровнем яркости</string>
+    <string name="video_settings_audio_language">Предпочтительный язык аудио</string>
+    <string name="video_settings_sort">Сортировка</string>
+    <string name="video_settings_view">Вид</string>
+    <string name="video_settings_show_continue">Показывать “Продолжить просмотр”</string>
+    <string name="video_settings_show_continue_summary">Вверху библиотеки</string>
+    <string name="video_settings_camera_names">Понятные названия видео с камеры</string>
+    <string name="video_settings_camera_names_summary">“VID_20261118_141941” отображается как дата и время</string>
+    <string name="video_settings_hidden_folders">Скрытые папки</string>
+    <string name="video_settings_hidden_folders_none">Нет</string>
+    <string name="video_settings_clear_history">Очистить “Продолжить просмотр”</string>
+    <string name="video_settings_clear_history_summary">Удалить сохранённые позиции во всех видео</string>
+    <string name="video_settings_clear_history_confirm">Удалить сохранённые позиции во всех видео?</string>
+    <string name="video_settings_clear_history_action">Очистить</string>
+    <string name="video_settings_clear_history_done">Список “Продолжить просмотр” пуст.</string>
+    <string name="video_settings_no_history">Не запоминать позиции</string>
+    <string name="video_settings_no_history_summary">Видео всегда запускаются с начала</string>
+    <string-array name="video_settings_end_entries">
+        <item>Остановить в конце</item>
+        <item>Повторять это видео</item>
+        <item>Автоматически воспроизводить следующее</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Спрашивать</item>
+        <item>Всегда автоматически</item>
+        <item>Никогда</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0.5×</item>
+        <item>0.75×</item>
+        <item>1× (обычная)</item>
+        <item>1.25×</item>
+        <item>1.5×</item>
+        <item>2×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Вместить</item>
+        <item>Заполнить</item>
+        <item>Растянуть</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>По ориентации видео</item>
+        <item>Как в системе</item>
+        <item>Всегда альбомная</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Язык устройства</item>
+        <item>Оригинал</item>
+        <item>Немецкий</item>
+        <item>Английский</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Сначала новые</item>
+        <item>Имя</item>
+        <item>Размер</item>
+        <item>Длительность</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Сетка</item>
+        <item>Список</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d с назад</string>
+    <string name="video_player_seek_ahead_n">%1$d с вперёд</string>
+    <string name="video_info_title">Информация о видео</string>
+    <string name="video_info_name">Название</string>
+    <string name="video_info_file_name">Имя файла</string>
+    <string name="video_info_duration">Длительность</string>
+    <string name="video_info_resolution">Разрешение</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Видеокодек</string>
+    <string name="video_info_bitrate">Битрейт</string>
+    <string name="video_info_audio">Аудиодорожки</string>
+    <string name="video_info_subtitles">Субтитры</string>
+    <string name="video_info_size">Размер</string>
+    <string name="video_info_folder">Папка</string>
+    <string name="video_info_recorded">Дата записи</string>
+    <string name="video_info_yes">Да</string>
+    <string name="video_info_no">Нет</string>
+    <string name="video_info_none">Нет</string>
+    <string name="video_info_copied">Скопировано</string>
+    <string name="video_info_not_playable">не воспроизводится на этом устройстве</string>
+    <string name="video_info_all_details">Все сведения о файле</string>
+    <string name="video_library_continue">Продолжить просмотр</string>
+    <string name="video_library_all">Все</string>
+    <string name="video_library_all_videos">Все видео</string>
+    <string name="video_library_folders">Папки</string>
+    <string name="video_library_left_format">Осталось %1$s</string>
+    <string name="video_library_empty">Видео пока не найдены. Поместите их в папку, например Movies, DCIM или Download, и они появятся здесь.</string>
+    <string name="video_library_access_message">Разрешите доступ к памяти, чтобы Ordo мог найти ваши видео.</string>
+    <string name="video_more_button">Ещё</string>
+    <string name="video_more_title">Ещё</string>
+    <string name="video_more_picture_sound">Изображение и звук</string>
+    <string name="video_more_playback">Воспроизведение</string>
+    <string name="video_more_file">Файл</string>
+    <string name="video_seek_chapters">Главы</string>
+    <string name="video_seek_chapter_untitled">Глава %1$d</string>
+    <string name="video_seek_chapter_current">Сейчас воспроизводится</string>
+    <string name="video_seek_frame_mode">Покадровый режим</string>
+    <string name="video_seek_frame_back">Предыдущий кадр</string>
+    <string name="video_seek_frame_ahead">Следующий кадр</string>
+    <string name="video_seek_frame_close">Выйти из покадрового режима</string>
+    <string name="video_seek_frame_format">Кадр %1$d</string>
+    <string name="video_seek_ab_set_a">Задать начало повтора (A)</string>
+    <string name="video_seek_ab_set_b">Задать конец повтора (B)</string>
+    <string name="video_seek_ab_clear">Завершить повтор A–B</string>
+    <string name="video_seek_ab_a_format">A на %1$s. Теперь задайте B.</string>
+    <string name="video_seek_ab_looping_format">Повтор %1$s – %2$s</string>
+    <string name="video_seek_ab_cleared">Повтор A–B завершён</string>
+    <string name="video_seek_ab_too_short">Задайте B немного дальше от A</string>
+    <string name="video_seek_snapshot">Сохранить кадр</string>
+    <string name="video_seek_snapshot_saved">Кадр сохранён в Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">Открыть</string>
+    <string name="video_seek_snapshot_failed">Не удалось сохранить кадр</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Масштаб %1$s. Нажмите, чтобы сбросить.</string>
+    <string name="video_sound_menu">Звук</string>
+    <string name="video_sound_own_settings">Только для видео – звук музыки не изменится</string>
+    <string name="video_sound_dialog">Чёткий диалог</string>
+    <string name="video_sound_dialog_summary">Делает голоса на 10 LU (Слабо) или 15 LU (Сильно) громче музыки и шума</string>
+    <string name="video_sound_dialog_light">Слабо · 10 LU</string>
+    <string name="video_sound_dialog_strong">Сильно · 15 LU</string>
+    <string name="video_sound_dialog_state">Голоса теперь на %1$s LU громче остального (раньше: %2$s LU)</string>
+    <string name="video_sound_understand">Лучше слышать диалоги</string>
+    <string name="video_sound_understand_summary">Голоса на 15 LU громче остального и ночной режим одним нажатием. Субтитры тоже помогут.</string>
+    <string name="loudness_target_original">Оригинал · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">В дороге · −16 LUFS</string>
+    <string name="video_sound_level_measured">Цель %1$s LUFS · этот фильм %2$s LUFS</string>
+    <string name="video_sound_night">Ночной режим</string>
+    <string name="video_sound_night_summary">Смягчает громкие сцены и усиливает тихую речь</string>
+    <string name="video_sound_bass_summary">Больше низких частот для небольших динамиков</string>
+    <string name="video_sound_surround_format">Микс Ordo: звук %1$s сводится для двух динамиков, а голоса остаются чёткими</string>
+    <string name="video_sound_spatial_held_back_format">Микс Ordo: пока включены чёткий диалог, ночной режим или моно, Ordo микширует звук %1$s вместо пространственного звука системы</string>
+    <string name="video_sound_spatial_format">Пространственный звук системы: звук %1$s передаётся в Android без изменений</string>
+    <string name="video_sound_level">Выровнять громкость</string>
+    <string name="video_sound_level_summary">Один раз измеряет каждый фильм в фоновом режиме, чтобы тихие и громкие фильмы звучали одинаково</string>
+    <string name="video_audio_track_menu">Звуковая дорожка</string>
+    <string name="video_audio_track_title">Звуковая дорожка</string>
+    <string name="video_audio_track_unknown_language">Дорожка %1$d</string>
+    <string name="video_audio_track_channels">%1$d каналов</string>
+    <string name="video_audio_track_unplayable">не воспроизводится на этом устройстве</string>
+    <string name="video_audio_track_none">В этом видео нет звуковой дорожки.</string>
+    <string name="video_audio_sync">Синхронизация звука</string>
+    <string name="video_audio_sync_summary">Если движения губ и голос не совпадают, сдвигайте звук с шагом 50 ms. Ordo запомнит настройку для каждого устройства вывода, например ваших Bluetooth-наушников.</string>
+    <string name="video_audio_sync_zero">Синхронно (0 ms)</string>
+    <string name="video_audio_sync_later">Звук на %1$d ms позже</string>
+    <string name="video_audio_sync_earlier">Звук на %1$d ms раньше</string>
+    <string name="video_audio_sync_earlier_button">Звук раньше</string>
+    <string name="video_audio_sync_later_button">Звук позже</string>
+    <string name="video_audio_sync_device">Применяется к: %1$s</string>
+    <string name="video_audio_sync_speaker">динамик устройства</string>
+    <string name="video_audio_sync_unknown_device">это устройство вывода</string>
+    <string name="video_audio_sync_reset">Сбросить</string>
+    <string name="video_sound_balance_left_button">Левее</string>
+    <string name="video_sound_balance_right_button">Правее</string>
+    <string name="video_signal_stage_downmix">Микс Ordo в стерео</string>
+    <string name="video_sound_isolate">Улучшенное выделение диалога</string>
+    <string name="video_sound_isolate_summary">Модель обработки речи на этом устройстве отделяет голоса от музыки и эффектов и приглушает остальное на 9 dB. Для фильмов, не для музыки.</string>
+    <string name="video_sound_isolate_downloading">Загрузка модели … %1$d %%</string>
+    <string name="video_sound_isolate_failed">Не удалось загрузить модель. Проверьте подключение и повторите попытку.</string>
+    <string name="video_sound_isolate_idle">Работает только со звуком 48 kHz. Этот фильм воспроизводится без изменений.</string>
+    <string name="video_sound_isolate_note">По умолчанию выключено. При первом включении Ordo запросит разрешение на однократную загрузку модели с GitHub (8 MB, DeepFilterNet3, MIT или Apache 2.0). Затем она будет работать офлайн.</string>
+    <string name="video_sound_isolate_confirm_title">Загрузить модель обработки речи?</string>
+    <string name="video_sound_isolate_confirm_message">Для улучшенного выделения диалога нужна модель DeepFilterNet3 (8 MB, MIT или Apache 2.0). Ordo один раз загрузит её с GitHub, после чего она будет работать офлайн на этом устройстве. Совместимо с функцией «Чёткий диалог».</string>
+    <string name="video_sound_isolate_confirm_load">Загрузить</string>
+    <string name="video_subtitles_title">Субтитры</string>
+    <string name="video_subtitles_off">Выкл.</string>
+    <string name="video_subtitles_load">Загрузить субтитры…</string>
+    <string name="video_subtitles_forced">принудительно</string>
+    <string name="video_subtitles_track_format">Дорожка %1$d</string>
+    <string name="video_subtitles_delay">Задержка</string>
+    <string name="video_subtitles_earlier_format">Показывать на %1$s раньше</string>
+    <string name="video_subtitles_later_format">Показывать на %1$s позже</string>
+    <string name="video_subtitles_delay_text_only">Сдвиг доступен только для текстовых субтитров.</string>
+    <string name="video_subtitles_charset">Кодировка</string>
+    <string name="video_subtitles_charset_auto_format">Автоматически (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Западноевропейская (Windows-1252)</item>
+        <item>Западноевропейская (ISO-8859-15)</item>
+        <item>Центральноевропейская (Windows-1250)</item>
+        <item>Кириллица (Windows-1251)</item>
+        <item>Греческая (Windows-1253)</item>
+        <item>Турецкая (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Размер</string>
+    <string name="video_subtitles_size_smaller">Меньше</string>
+    <string name="video_subtitles_size_larger">Больше</string>
+    <string name="video_subtitles_style">Стиль субтитров</string>
+    <string name="video_subtitles_style_system">Как в системе</string>
+    <string name="video_subtitles_style_system_summary">Настройки субтитров Android (Специальные возможности › Субтитры)</string>
+    <string name="video_subtitles_style_file">Стили из файла</string>
+    <string name="video_subtitles_style_file_summary">Файлы ASS и SSA сохраняют собственные цвета, шрифты и размеры</string>
+    <string name="video_subtitles_style_reset">Сбросить стиль</string>
+    <string name="video_subtitles_preview_text">Привет из Кёльна –\nтак выглядят субтитры.</string>
+    <string name="video_subtitles_preview_description">Предпросмотр субтитров на светлом и тёмном изображении</string>
+    <string name="video_subtitles_font">Шрифт</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Стандартный</item>
+        <item>Средний</item>
+        <item>Узкий</item>
+        <item>С засечками</item>
+    </string-array>
+    <string name="video_subtitles_position">Высота</string>
+    <string name="video_subtitles_position_summary">Расстояние от нижнего края изображения</string>
+    <string name="video_subtitles_position_lower">Ниже</string>
+    <string name="video_subtitles_position_higher">Выше</string>
+    <string name="video_subtitles_background">Оформление</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Контур</item>
+        <item>Тень</item>
+        <item>Плашка</item>
+    </string-array>
+    <string name="video_subtitles_color">Цвет</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Белый</item>
+        <item>Жёлтый</item>
+        <item>Голубой</item>
+        <item>Зелёный</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Эта дорожка состоит из изображений, поэтому размер и цвет на неё не влияют.</string>
+    <string name="video_subtitles_not_subtitle">Этот файл не является файлом субтитров (SRT, VTT, ASS, SSA или TTML).</string>
+    <string name="video_subtitles_read_error">Не удалось прочитать субтитры.</string>
+    <string name="video_subtitles_too_large">Файл субтитров слишком большой.</string>
+    <string name="video_settings_cat_subtitles">Субтитры</string>
+    <string name="video_settings_subtitle_language">Предпочитаемый язык субтитров</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Язык устройства</item>
+        <item>Немецкий</item>
+        <item>Английский</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Автоматические субтитры</string>
+    <string name="video_settings_subtitles_auto_summary">Если звук на другом языке, включаются субтитры на вашем языке: сначала файл рядом с видео, затем дорожка внутри него.</string>
+    <string name="video_settings_subtitle_reading">Помощь при чтении</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Выкл.</item>
+        <item>Обычная (17 знаков в секунду)</item>
+        <item>Медленная (13 знаков в секунду)</item>
+        <item>Быстрая (20 знаков в секунду)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Ненадолго замедлять при быстром тексте</string>
+    <string name="video_settings_subtitle_slow_down_summary">Пока строка субтитров идёт быстрее, чем позволяет помощь при чтении, видео воспроизводится со скоростью 0,9×. Высота звука не меняется.</string>
+    <string name="video_settings_subtitle_sounds">Показывать описания звуков</string>
+    <string name="video_settings_subtitle_sounds_summary">Пометки в файлах субтитров, например [МУЗЫКА] или (ХЛОПАЕТ ДВЕРЬ)</string>
+    <string name="video_settings_subtitle_speaker_colors">Выделять имена говорящих цветом</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Каждому имени, например АННА:, назначается свой цвет: жёлтый, голубой, зелёный</string>
+</resources>

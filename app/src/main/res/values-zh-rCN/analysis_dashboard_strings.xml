@@ -27,9 +27,9 @@
     <string name="analysis_view">查看</string>
     <string name="analysis_suggestions_title">建议</string>
     <string name="analysis_suggestion_old_downloads">超过 6 个月的下载内容</string>
-    <string name="analysis_suggestion_old_downloads_command">删除 Download 中超过 6 个月的文件</string>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
     <string name="analysis_suggestion_download_apks">Download 中的安装包（APK）</string>
-    <string name="analysis_suggestion_download_apks_command">删除 Download 中的 APK 文件</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
     <plurals name="analysis_suggestion_detail">
         <item quantity="other">%1$,d 个文件 · %2$s</item>
     </plurals>
