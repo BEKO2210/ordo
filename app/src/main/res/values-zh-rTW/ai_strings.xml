@@ -6,10 +6,10 @@
     <string name="ai_hint">例如：將 Download 中的 MP3 移到 Music</string>
     <string name="ai_send">傳送</string>
     <string-array name="ai_examples">
-        <item>將 Download 中的所有 MP3 移到 Music</item>
-        <item>刪除 Download 中超過 30 天的影片</item>
-        <item>按類型整理 Download</item>
-        <item>將 Download 中的 PDF 複製到 Documents</item>
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
     </string-array>
     <string-array name="ai_thinking">
         <item>正在閱讀你的指令…</item>
@@ -263,8 +263,8 @@
     <string name="ai_net_dropped_all">我沒有找到與 %1$s 相關的內容，因此顯示其餘所有符合的內容。</string>
     <string name="ai_net_count_warning">你說的是 %1$d 個，但我找到了 %2$d 個。請仔細核對清單。</string>
     <string-array name="ai_examples_preview">
-        <item>顯示上週的 PDF</item>
-        <item>我的電話帳單在哪裡？</item>
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
     </string-array>
     <string name="ai_net_and">" 和 "</string>
 </resources>

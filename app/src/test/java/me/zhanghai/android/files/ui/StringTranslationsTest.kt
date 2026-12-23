@@ -80,7 +80,8 @@ class StringTranslationsTest {
         val english = texts("values")
         val strings = listOf("analysis_suggestion_old_downloads_command", "analysis_suggestion_download_apks_command")
         val arrays = listOf("ai_examples", "ai_examples_preview")
-        for (folder in folders) {
+        // Chinese had them translated since before this test: the same chips did nothing there.
+        for (folder in folders + listOf("values-zh-rCN", "values-zh-rTW")) {
             val translated = texts(folder)
             for (name in strings) assertEquals("$folder/$name", english.strings[name], translated.strings[name])
             for (name in arrays) assertEquals("$folder/$name", english.arrays[name], translated.arrays[name])
