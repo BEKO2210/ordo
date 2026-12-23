@@ -5,9 +5,25 @@
 
 package me.zhanghai.android.files.about
 
+import android.content.Context
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.RuntimeEnvironment
+
+private fun rateHintPrefs() =
+    RuntimeEnvironment.getApplication().getSharedPreferences(RateOrdo.PREFS, Context.MODE_PRIVATE)
+
+/** What the rating hint has counted so far, for the Robolectric tests of the places that count. */
+internal fun rateHintSuccesses(): Int = rateHintPrefs().getInt(RateOrdo.KEY_SUCCESSES, 0)
+
+/** Twenty counted uses, the first of them eight days ago. */
+internal fun makeRateHintDue() {
+    rateHintPrefs().edit()
+        .putLong(RateOrdo.KEY_FIRST, System.currentTimeMillis() - 8 * 24L * 60 * 60 * 1000)
+        .putInt(RateOrdo.KEY_SUCCESSES, RateOrdo.MIN_SUCCESSES)
+        .commit()
+}
 
 class RateOrdoTest {
     private val day = 24L * 60 * 60 * 1000

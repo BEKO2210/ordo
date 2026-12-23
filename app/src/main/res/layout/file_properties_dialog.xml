@@ -21,7 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_gravity="bottom"
-            android:background="?colorControlHighlight" />
+            android:background="@drawable/fill_control_highlight" />
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tabLayout"

@@ -544,7 +544,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="?colorControlHighlight" />
+            android:background="@drawable/fill_control_highlight" />
 
         <TextView
             android:id="@+id/errorText"

@@ -20,8 +20,10 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.time.Duration
 import kotlin.math.sin
+import me.zhanghai.android.files.about.rateHintSuccesses
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -145,6 +147,21 @@ class AudioPlaybackServicePlayingTest {
         assertTrue(player.playWhenReady)
         until { !player.playWhenReady }
         assertTrue(player.volume > 0.99f)
+    }
+
+    @Test
+    fun aSongThatStartsToPlayCountsOnceForTheRatingHint() {
+        val player = playing()
+        until { rateHintSuccesses() == 1 }
+        // The same song again after a pause is not a new one. From its start: nothing slows playback down here, so
+        // the tone may have run out by now, and an ended player does not play again by itself.
+        player.pause()
+        until { !player.playWhenReady }
+        player.seekTo(0)
+        player.play()
+        until { player.isPlaying }
+        Thread.sleep(200)
+        assertEquals(1, rateHintSuccesses())
     }
 
     companion object {

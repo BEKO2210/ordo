@@ -50,6 +50,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.ai.CommandSheetFragment
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.apps.AppsActivity
@@ -769,6 +770,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         viewModel.hidden = false
         reloadedOnStart = false
         me.zhanghai.android.files.crash.CrashReports.offer(this)
+        // Also here, for whoever uses Ordo for pictures, music and films and never opens a folder. Above what stands
+        // at the bottom: the mini player, or the search bar when it is down there.
+        RateOrdo.showHintIfDue(this, binding.content) {
+            binding.miniPlayer.root.takeIf { it.isVisible } ?: binding.toolbarBlur.takeIf { headerAtBottom }
+        }
     }
 
     private fun hasStorageAccess(): Boolean =

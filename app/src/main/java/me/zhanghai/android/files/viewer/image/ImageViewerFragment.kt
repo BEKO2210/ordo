@@ -45,6 +45,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeClipboard
@@ -225,7 +226,8 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                 if (paths.getOrNull(binding.viewPager.currentItem) == path) {
                     setDisplayedImageHasGainmap(hasGainmap)
                 }
-            }
+            },
+            loadedListener = { countShown() }
         ).apply {
             replace(paths)
         }
@@ -256,6 +258,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                     updateBottomBar()
                     setDisplayedImageHasGainmap(this@ImageViewerFragment.adapter.hasGainmap(paths[position]))
                     loadCurrentRecipe()
+                    countShown()
                 }
             })
         }
@@ -654,6 +657,15 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         } else {
             null
         }
+    }
+
+    /** The picture on screen counts once for the rating hint (about/RateOrdo), and only when it could be shown. */
+    private fun countShown() {
+        if (view == null) return
+        val path = paths.getOrNull(binding.viewPager.currentItem) ?: return
+        if (!adapter.isLoaded(path) || !pathsModel.countedPaths.add(path)) return
+        val context = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) { RateOrdo.recordSuccess(context) }
     }
 
     private fun loadCurrentRecipe() {

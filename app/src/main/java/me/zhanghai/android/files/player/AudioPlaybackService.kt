@@ -50,6 +50,7 @@ import java.util.concurrent.Executors
 import androidx.media3.session.SessionCommands
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.player.cast.CastManager
 import me.zhanghai.android.files.player.cast.CastPlayer
 import me.zhanghai.android.files.player.headphones.HeadphoneOutput
@@ -72,7 +73,7 @@ class AudioPlaybackService : MediaSessionService() {
     private lateinit var stateStore: PlaybackStateStore
     // Opened on first use, which is on the I/O executor.
     private val playHistory: PlayHistoryStore by lazy { PlayHistoryStore(applicationContext) }
-    // The song last counted in the play history; a pause and resume of the same song is not a new play.
+    // The song last counted (play history, rating hint); a pause and resume of the same song is not a new play.
     private var lastCountedMediaId: String? = null
     // The store is opened and used only on the I/O executor; player callbacks decide from this main-thread copy.
     private var longForm: LongFormPositionStore? = null
@@ -317,13 +318,19 @@ class AudioPlaybackService : MediaSessionService() {
         }
     }
 
-    /** A song that starts to play counts once in Ordo Music's history; `content://` songs of other apps never. */
+    /**
+     * A song that starts to play counts once: for the rating hint, and in Ordo Music's history (`content://` songs
+     * of other apps never get there).
+     */
     private fun countPlay() {
         val mediaId = player.currentMediaItem?.mediaId ?: return
-        if (!player.isPlaying || mediaId == lastCountedMediaId || mediaId.startsWith("content:")) return
+        if (!player.isPlaying || mediaId == lastCountedMediaId) return
         lastCountedMediaId = mediaId
         val now = System.currentTimeMillis()
-        ioExecutor.execute { playHistory.record(mediaId, now) }
+        ioExecutor.execute {
+            RateOrdo.recordSuccess(applicationContext)
+            if (!mediaId.startsWith("content:")) playHistory.record(mediaId, now)
+        }
     }
 
     override fun onCreate() {

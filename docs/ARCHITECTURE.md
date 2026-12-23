@@ -108,6 +108,8 @@ Android's own trash is `.trash-storage` (`SYSTEM_TRASH_DIRECTORY`). `isSystemTra
 
 `HomeRepository.loadRecentFiles` and `loadRecentAudio` read each MediaStore volume newest first and stop once enough rows are kept. Folders, hidden and missing files do not count towards the limit.
 
+`HomeRepository.load` counts the home screen's numbers in batches of `ROW_BATCH` rows and keeps only the counts, the sizes and the newest files, not a list of every row.
+
 `SearchFileListLiveData` calls `path.search`. Only the newest generation may post. It does not search again when a delete finishes. It drops items that are no longer on disk.
 
 `ShowFileListLiveData` shows the files of an AI "show" plan. `FileListActivity` is exported, so the intent carries only a random token. The `Request` (plan, folders, title) stays in this process.

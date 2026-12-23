@@ -741,30 +741,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         maybeShowRateHint()
     }
 
-    private var rateHintChecking = false
-
-    // Once ever, and never on top of a dialog or sheet (players are their own activities, so this is not resumed).
-    private fun maybeShowRateHint() {
-        val dialogOpen = (parentFragmentManager.fragments + childFragmentManager.fragments)
-            .any { it is androidx.fragment.app.DialogFragment && it.isAdded }
-        if (dialogOpen) return
-        val appContext = requireContext().applicationContext
-        if (rateHintChecking) return
-        rateHintChecking = true
-        // The preferences are read off the main thread. The hint counts as shown only once it is on screen.
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                if (!withContext(Dispatchers.IO) { RateOrdo.isDueNow(appContext) }) return@launch
-                Snackbar.make(binding.contentLayout, R.string.rate_hint_text, Snackbar.LENGTH_LONG)
-                    .apply { miniBinding?.root?.takeIf { it.isVisible }?.let { anchorView = it } }
-                    .setAction(R.string.rate_hint_action) { RateOrdo.openStore(it.context) }
-                    .show()
-                withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { RateOrdo.markShown(appContext) }
-            } finally {
-                rateHintChecking = false
-            }
-        }
-    }
+    private fun maybeShowRateHint() =
+        RateOrdo.showHintIfDue(this, binding.contentLayout) { miniBinding?.root?.takeIf { it.isVisible } }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         if (closingLostShow) return
