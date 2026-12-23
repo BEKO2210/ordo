@@ -103,7 +103,12 @@ object RateOrdo {
             val dismissed = CompletableDeferred<Int>()
             val snackbar = Snackbar.make(view, R.string.rate_hint_text, HINT_DURATION_MS)
                 .apply { anchor()?.let { anchorView = it } }
-                .setAction(R.string.rate_hint_action) { openStore(it.context) }
+                .setAction(R.string.rate_hint_action) {
+                    openStore(it.context)
+                    // Whoever taps it has seen it, also after the three seconds below have passed without a mark
+                    // (a dialog was in front then).
+                    markShown(appContext)
+                }
                 .addCallback(object : Snackbar.Callback() {
                     override fun onDismissed(transientBottomBar: Snackbar, event: Int) {
                         dismissed.complete(event)
