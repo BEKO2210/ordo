@@ -64,4 +64,4 @@ File tetap di perangkat, kecuali lewat TV, server Anda, atau server FTP. Online 
 Mengapa Ordo meminta akses ke semua file
 Pengelola file harus membaca dan mengubah file yang Anda buka dengannya. File tidak dikirim ke pengembang. File keluar ke server, FTP, saat dibagikan, atau ke TV.
 
-Bahasa: Inggris, Jerman, dan Mandarin (Sederhana dan Tradisional). Android 7.0 ke atas.
+Bahasa: Indonesia (terjemahan otomatis), Inggris, Jerman, Mandarin. Android 7.0+.

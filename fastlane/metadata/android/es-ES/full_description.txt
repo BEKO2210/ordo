@@ -64,4 +64,4 @@ Los archivos se quedan en el dispositivo, salvo tele, tu servidor o servidor FTP
 Por qué Ordo pide acceso a todos los archivos
 Un gestor de archivos debe leer y cambiar lo que abres con él. No va al desarrollador. Sale a un servidor, por FTP, al compartir o a una tele.
 
-En inglés, alemán y chino (simplificado y tradicional). Android 7.0 o posterior.
+En español (traducción automática), inglés, alemán y chino. Android 7.0+.

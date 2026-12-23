@@ -64,4 +64,4 @@ Les fichiers restent sur l’appareil, sauf TV, votre serveur ou serveur FTP. En
 Pourquoi l’accès à tous les fichiers ?
 Un gestionnaire de fichiers doit lire et modifier ce que vous y ouvrez. Rien ne va au développeur. Cela part vers un serveur, en FTP, au partage ou sur TV.
 
-En anglais, allemand et chinois (simplifié et traditionnel). Dès Android 7.0.
+En français (traduction automatique), anglais, allemand, chinois. Android 7.0+.
