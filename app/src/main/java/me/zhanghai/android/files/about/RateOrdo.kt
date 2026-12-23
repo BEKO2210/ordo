@@ -10,6 +10,15 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.view.View
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.util.createViewAppInMarket
@@ -30,17 +39,24 @@ object RateOrdo {
     const val MIN_DAYS = 7
     const val MIN_SUCCESSES = 20
     private const val DAY_MS = 24L * 60 * 60 * 1000
+    // Long enough to read the sentence and decide; the stock long snackbar is gone after under three seconds.
+    internal const val HINT_DURATION_MS = 10_000
 
-    private const val PREFS = "rate_hint"
-    private const val KEY_FIRST = "first"
-    private const val KEY_SUCCESSES = "successes"
+    internal const val PREFS = "rate_hint"
+    internal const val KEY_FIRST = "first"
+    internal const val KEY_SUCCESSES = "successes"
     private const val KEY_SHOWN = "shown"
 
-    /** Due once: a week after the first finished file operation and at the 20th one. */
+    /** Due once: a week after the first counted use (see [recordSuccess]) and at the 20th one. */
     fun isDue(now: Long, firstUse: Long, successes: Int, shown: Boolean): Boolean =
         !shown && firstUse > 0 && successes >= MIN_SUCCESSES && now - firstUse >= MIN_DAYS * DAY_MS
 
-    /** Called after a file operation finished without an error; only counts, never shows anything. */
+    /**
+     * One use of Ordo that worked: a file operation that finished without an error, a picture shown in the image
+     * viewer, a song or a video that started to play. Only counts, never shows anything. Reads the preferences, so
+     * not for the main thread.
+     */
+    @Synchronized
     fun recordSuccess(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (prefs.getBoolean(KEY_SHOWN, false)) return
@@ -61,6 +77,35 @@ object RateOrdo {
     )
 
     internal fun markShown(store: Store) = store.putBoolean(KEY_SHOWN, true)
+
+    // Main thread only. One check at a time, whichever screen asks.
+    private var hintChecking = false
+
+    /**
+     * Shows the hint in [view] of [fragment] if it is due: once ever, and never on top of a dialog or sheet (players
+     * are their own activities, so their callers are not resumed). The snackbar stays above [anchor], if there is one.
+     */
+    fun showHintIfDue(fragment: Fragment, view: View, anchor: () -> View?) {
+        if (hintChecking) return
+        hintChecking = true
+        val appContext = view.context.applicationContext
+        // The preferences are read off the main thread. The hint counts as shown only once it is on screen.
+        fragment.viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                if (!withContext(Dispatchers.IO) { isDueNow(appContext) }) return@launch
+                val dialogOpen = (fragment.parentFragmentManager.fragments + fragment.childFragmentManager.fragments)
+                    .any { it is DialogFragment && it.isAdded }
+                if (dialogOpen) return@launch
+                Snackbar.make(view, R.string.rate_hint_text, HINT_DURATION_MS)
+                    .apply { anchor()?.let { anchorView = it } }
+                    .setAction(R.string.rate_hint_action) { openStore(it.context) }
+                    .show()
+                withContext(Dispatchers.IO + NonCancellable) { markShown(appContext) }
+            } finally {
+                hintChecking = false
+            }
+        }
+    }
 
     internal interface Store {
         fun getLong(key: String): Long

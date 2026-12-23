@@ -8,6 +8,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import coil.Coil
+import coil.ImageLoader
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.lifecycle.ViewModelProvider
@@ -25,6 +27,8 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.about.rateHintSuccesses
+import me.zhanghai.android.files.coil.initializeCoil
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ExposureOperation
@@ -319,6 +323,30 @@ class ImageViewerScreenTest {
         waitFor("the recreated pages") { recreated.pager()?.adapter?.itemCount == 2 }
         assertEquals("b.png", recreated.title.toString())
         assertEquals("1/2", recreated.toolbar().subtitle.toString())
+    }
+
+    // With the app's own image loader, decoding for real: the default loader of these tests cannot read a path, so
+    // with it no picture ever shows.
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aPictureThatShowsCountsOnceForTheRatingHintAndAFailedOneNever() {
+        val application = RuntimeEnvironment.getApplication()
+        initializeCoil()
+        Coil.setImageLoader(Coil.imageLoader(application).newBuilder().allowHardware(false).build())
+        try {
+            val activity = launchPictures(picture("a.png"), picture("b.png"), File(temp.root, "gone.png"))
+            waitFor("the first picture") { rateHintSuccesses() == 1 }
+            // The second page has loaded beside the first; it counts when it is looked at.
+            activity.pager()!!.setCurrentItem(1, false)
+            waitFor("the second picture") { rateHintSuccesses() == 2 }
+            activity.pager()!!.setCurrentItem(0, false)
+            activity.pager()!!.setCurrentItem(2, false)
+            waitFor("the error") { activity.page(2)?.findViewById<TextView>(R.id.errorText)?.isShown == true }
+            Thread.sleep(200)
+            assertEquals(2, rateHintSuccesses())
+        } finally {
+            Coil.setImageLoader(ImageLoader(application))
+        }
     }
 
     @Test

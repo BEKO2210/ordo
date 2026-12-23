@@ -18,6 +18,7 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.about.rateHintSuccesses
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -197,6 +198,27 @@ class VideoPlayerFileTest {
         sheetView(activity.getString(R.string.video_subtitles_load)).performClick()
         idle()
         assertEquals(Intent.ACTION_OPEN_DOCUMENT, shadowOf(activity).nextStartedActivityForResult.intent.action)
+    }
+
+    @Test
+    fun aVideoThatPlaysCountsOnceForTheRatingHint() {
+        // These files are no films and never play, so the test makes the player's report of playback itself.
+        val activity = launch(film("a.mp4"), film("b.mp4"))
+        val listener = VideoPlayerActivity::class.java.getDeclaredField("playerListener").apply { isAccessible = true }
+            .get(activity) as Player.Listener
+        waitFor("the failed open") { activity.player()!!.playerError != null }
+        assertEquals(0, rateHintSuccesses())
+
+        listener.onIsPlayingChanged(true)
+        waitFor("the first film") { rateHintSuccesses() == 1 }
+        // Playing again after a pause or a seek is the same film.
+        listener.onIsPlayingChanged(false)
+        listener.onIsPlayingChanged(true)
+        activity.player()!!.seekToNextMediaItem()
+        waitFor("the next film") { activity.player()!!.currentMediaItemIndex == 1 }
+        assertEquals(1, rateHintSuccesses())
+        listener.onIsPlayingChanged(true)
+        waitFor("the second film") { rateHintSuccesses() == 2 }
     }
 
     companion object {

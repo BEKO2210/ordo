@@ -129,7 +129,9 @@ Nicht anzugeben, hier nur zur Kontrolle:
 - der gespeicherte Zustand des KI-Modells (`CommandEngine.stateDir`, `noBackupFilesDir/llm-state`)
 - Zertifikatsmerker der Cast-Geräte (SharedPreferences `cast_device_pins`, `player/cast/CastManager.kt`)
 - SFTP-Hostschlüssel und selbstsignierte FTPS-Zertifikate (`noBackupFilesDir`, `provider/sftp/client/TofuHostKeyVerifier.kt`, `provider/ftp/client/TofuTrustManager.kt`)
-- Zähler des Bewertungshinweises (SharedPreferences `rate_hint`, `about/RateOrdo.kt`)
+- Zähler des Bewertungshinweises (SharedPreferences `rate_hint`, `about/RateOrdo.kt`): eine Zahl für fertige
+  Dateiaufträge, gezeigte Bilder und gestartete Lieder und Videos zusammen, dazu der Zeitpunkt des ersten; keine
+  Dateinamen
 - Vorschaubilder für die System-Dateiauswahl (JPEG im App-Cache `document-thumbnails`, `documents/OrdoDocumentsProvider.kt`)
 
 Nichts davon geht in Cloud-Backups oder den Geräteumzug: `res/xml/data_extraction_rules.xml` (ab Android 12) und

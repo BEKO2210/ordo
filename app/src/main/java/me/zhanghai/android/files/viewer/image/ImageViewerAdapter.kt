@@ -73,7 +73,9 @@ import kotlin.math.roundToInt
 class ImageViewerAdapter(
     private val lifecycleOwner: LifecycleOwner,
     private val listener: (View) -> Unit,
-    private val gainmapListener: (Path, Boolean) -> Unit
+    private val gainmapListener: (Path, Boolean) -> Unit,
+    // A picture is on its page; the pages beside the current one load too.
+    private val loadedListener: (Path) -> Unit = {}
 ) : SimpleAdapter<Path, ImageViewerAdapter.ViewHolder>() {
     /** The "Edited" chip's distance from the bottom, just above the glass bar (set by the viewer, which knows its height). */
     var editedChipBottomMargin = -1
@@ -81,6 +83,7 @@ class ImageViewerAdapter(
     // Copies of archive entries made for this viewer (main thread only); all go when the viewer's view is destroyed.
     private val viewerFolders = mutableSetOf<File>()
     private val decodedGainmaps = mutableMapOf<Path, Boolean>()
+    private val loaded = mutableSetOf<Path>()
 
     init {
         lifecycleOwner.lifecycle.addObserver(LifecycleEventObserver { _, event ->
@@ -142,6 +145,14 @@ class ImageViewerAdapter(
     }
 
     fun hasGainmap(path: Path): Boolean = decodedGainmaps[path] == true
+
+    /** Whether [path] was decoded and shown on its page at least once; false for one that failed to open. */
+    fun isLoaded(path: Path): Boolean = path in loaded
+
+    private fun onLoaded(path: Path) {
+        loaded.add(path)
+        loadedListener(path)
+    }
 
     private fun loadImage(holder: ViewHolder, path: Path) {
         val binding = holder.binding
@@ -299,6 +310,7 @@ class ImageViewerAdapter(
                                     && (result.drawable as? BitmapDrawable)?.bitmap?.hasGainmap() == true
                                 decodedGainmaps[path] = hasGainmap
                                 gainmapListener(path, hasGainmap)
+                                onLoaded(path)
                             }
                         },
                         onError = { _, result ->
@@ -320,6 +332,7 @@ class ImageViewerAdapter(
                         setDoubleTapZoomScale(binding.largeImage.cropScale)
                         binding.progress.fadeOutUnsafe()
                         binding.largeImage.fadeInUnsafe(true)
+                        onLoaded(path)
                     }
 
                     override fun onImageLoadError(e: Exception) {

@@ -88,6 +88,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.VideoPlayerActivityBinding
 import me.zhanghai.android.files.file.fileProviderUri
@@ -175,6 +176,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     private var ticks = 0
     // Opened from Ordo Video's "Continue watching": the first video goes straight to its place, no pill.
     private var resumeDirectly = false
+    // The video last counted for the rating hint; a pause, a seek or a retry in the same video is not a new one.
+    private var countedMediaId: String? = null
 
     private val isPhone: Boolean
         get() = resources.configuration.smallestScreenWidthDp < 600
@@ -257,7 +260,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
         // Only real playback clears the end: play() on an ended player changes playWhenReady but plays nothing.
         override fun onIsPlayingChanged(isPlaying: Boolean) {
-            if (isPlaying) showEnd(false)
+            if (isPlaying) {
+                showEnd(false)
+                countPlay()
+            }
             // The session (#100) stays commandable while casting (#97): the TV plays, the phone stays paused.
             if (isPlaying && castSession?.isCasting == true) player?.pause()
         }
@@ -1153,6 +1159,14 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         trackedMediaId = item?.mediaId
         trackedPosition = 0L
         trackedDuration = 0L
+    }
+
+    /** A video that really plays counts once for the rating hint (about/RateOrdo). */
+    private fun countPlay() {
+        val mediaId = player?.currentMediaItem?.mediaId ?: return
+        if (mediaId == countedMediaId) return
+        countedMediaId = mediaId
+        lifecycleScope.launch(Dispatchers.IO) { RateOrdo.recordSuccess(applicationContext) }
     }
 
     private fun saveResume() {

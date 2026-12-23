@@ -54,6 +54,9 @@ class ImageViewerPathsViewModel : ViewModel() {
 
     fun takeFocusPage(): Int? = focusPageAfterPathsUpdate.also { focusPageAfterPathsUpdate = null }
 
+    /** Pictures already counted for the rating hint; here, so that a rotation does not count them again. */
+    val countedPaths = mutableSetOf<Path>()
+
     /** [trashMove]: the move to the trash failed, so the permanent delete is still open as the way out. */
     class DeleteError(val path: Path, val message: String, val trashMove: Boolean)
 
