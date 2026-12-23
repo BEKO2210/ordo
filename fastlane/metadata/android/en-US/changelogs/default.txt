@@ -1,7 +1,8 @@
-Ordo 1.3.1 – a new design to try:
-• Ordo looks the way you know it. You turn on the new design yourself: Settings > Appearance > Design
-• In the new design: colourful tiles on the home screen and your free storage at a glance
-• Colour worlds: 1,000,000 colour combinations, text stays readable on every one
-• File list with larger previews and a colour for each kind of file
-• Songs without a cover get a picture of their own
-• “Show in folder” for pictures, music and videos
+Ordo 1.3.2 – copying and moving are even safer:
+• Better protected when the battery dies or the SD card is pulled out while copying
+• Ordo warns before copying when there is not enough space
+• Names the target cannot take are adapted automatically
+• If a job was interrupted, Ordo tells you at the next start
+• A summary shows what was copied, skipped or renamed
+• Error messages in plain sentences
+• Menus only show what actually works
