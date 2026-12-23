@@ -1,6 +1,2 @@
-Ordo 1.3.4 – more stable:
-• Android 7 to 9: crash when opening trash, vault, backup and properties fixed
-• Android 7 to 10: the file list no longer redraws all the time when idle – saves battery
-• Storage analysis no longer crashes on very large photos
-• The home screen copes with very many files
-• Picture editor: crash when changing a look's strength fixed
+Ordo 1.3.5 – better translated:
+• Plural texts such as “3 files” are now translated in Spanish, French, Russian, Japanese, Indonesian, Hindi and Bengali too

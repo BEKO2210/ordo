@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d फ़ाइल · %2$s</item>
+        <item quantity="other">%1$d फ़ाइलें · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">%1$d फ़ाइल दिखाएँ</item>
+        <item quantity="other">सभी %1$d फ़ाइलें दिखाएँ</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">प्रभावित फ़ाइल (%1$d)</item>
+        <item quantity="other">प्रभावित फ़ाइलें (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">%d दिन से पुरानी</item>
+        <item quantity="other">%d दिन से पुरानी</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">%d हफ़्ते से पुरानी</item>
+        <item quantity="other">%d हफ़्ते से पुरानी</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">%d महीने से पुरानी</item>
+        <item quantity="other">%d महीने से पुरानी</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">%d साल से पुरानी</item>
+        <item quantity="other">%d साल से पुरानी</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">क्या %d फ़ाइल को ट्रैश में भेजें?</item>
+        <item quantity="other">क्या %d फ़ाइलों को ट्रैश में भेजें?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d फ़ाइल ले जाई गई</item>
+        <item quantity="other">%d फ़ाइलें ले जाई गईं</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d फ़ाइल कॉपी की गई</item>
+        <item quantity="other">%d फ़ाइलें कॉपी की गईं</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d फ़ाइल ट्रैश में भेजी गई</item>
+        <item quantity="other">%d फ़ाइलें ट्रैश में भेजी गईं</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d फ़ाइल क्रमबद्ध की गई</item>
+        <item quantity="other">%d फ़ाइलें क्रमबद्ध की गईं</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d मिनट</item>
+        <item quantity="other">%d मिनट</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d सेकंड</item>
+        <item quantity="other">%d सेकंड</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d छोड़ी गई</item>
+        <item quantity="other">%d छोड़ी गईं</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d फ़ाइल वापस रखी गई</item>
+        <item quantity="other">%d फ़ाइलें वापस रखी गईं</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">कल से</item>
+        <item quantity="other">पिछले %d दिनों की</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">पिछले हफ़्ते की</item>
+        <item quantity="other">पिछले %d हफ़्तों की</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">पिछले महीने की</item>
+        <item quantity="other">पिछले %d महीनों की</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">पिछले साल की</item>
+        <item quantity="other">पिछले %d सालों की</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">%d दिन से पुरानी</item>
+        <item quantity="other">%d दिन से पुरानी</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">%d हफ़्ते से पुरानी</item>
+        <item quantity="other">%d हफ़्ते से पुरानी</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">%d महीने से पुरानी</item>
+        <item quantity="other">%d महीने से पुरानी</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">%d साल से पुरानी</item>
+        <item quantity="other">%d साल से पुरानी</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">केवल पहली</item>
+        <item quantity="other">पहली %d</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">पिछले दिन में बदली गई</item>
+        <item quantity="other">पिछले %d दिनों में बदली गई</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">पिछले हफ़्ते में बदली गई</item>
+        <item quantity="other">पिछले %d हफ़्तों में बदली गई</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">पिछले महीने में बदली गई</item>
+        <item quantity="other">पिछले %d महीनों में बदली गई</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">पिछले साल में बदली गई</item>
+        <item quantity="other">पिछले %d सालों में बदली गई</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">सिर्फ़ सबसे बड़ी</item>
+        <item quantity="other">सिर्फ़ %d सबसे बड़ी</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">सिर्फ़ सबसे पुरानी</item>
+        <item quantity="other">सिर्फ़ %d सबसे पुरानी</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">सिर्फ़ सबसे छोटी</item>
+        <item quantity="other">सिर्फ़ %d सबसे छोटी</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">सिर्फ़ सबसे नई</item>
+        <item quantity="other">सिर्फ़ %d सबसे नई</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d फ़ाइल पूर्वावलोकन के बाद बदल गई, इसलिए छोड़ दी गई</item>
+        <item quantity="other">%d फ़ाइलें पूर्वावलोकन के बाद बदल गईं, इसलिए छोड़ दी गईं</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d फ़ाइल · %2$s</item>
+        <item quantity="other">%1$,d फ़ाइलें · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">%d और फ़ोल्डर</item>
+        <item quantity="other">%d और फ़ोल्डर</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d फ़ोल्डर</item>
+        <item quantity="other">%,d फ़ोल्डर</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d फ़ाइल</item>
+        <item quantity="other">%,d फ़ाइलें</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">फ़ाइल</item>
+        <item quantity="other">फ़ाइलें</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d छोटा प्रकार</item>
+        <item quantity="other">%d छोटे प्रकार</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">%1$d खाली फ़ोल्डर को ट्रैश में भेजें?</item>
+        <item quantity="other">%1$d खाली फ़ोल्डर को ट्रैश में भेजें?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">%1$d खाली फ़ोल्डर हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
+        <item quantity="other">%1$d खाली फ़ोल्डर हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d गाना</item>
+        <item quantity="other">%d गाने</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d चुना गया</item>
+        <item quantity="other">%d चुने गए</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d सेटिंग मिली</item>
+        <item quantity="other">%d सेटिंग मिलीं</item>
+    </plurals>
+    <plurals name="size_in_bytes_format">
+        <item quantity="one">%1$,d बाइट</item>
+        <item quantity="other">%1$,d बाइट</item>
+    </plurals>
+    <plurals name="file_job_archive_scan_notification_title_format">
+        <item quantity="one">%1$,d फ़ाइल (%2$s) कंप्रेस करने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलें (%2$s) कंप्रेस करने की तैयारी</item>
+    </plurals>
+    <plurals name="file_job_archive_notification_title_multiple_format">
+        <item quantity="one">%1$,d फ़ाइल को “%2$s” में कंप्रेस किया जा रहा है</item>
+        <item quantity="other">%1$,d फ़ाइलों को “%2$s” में कंप्रेस किया जा रहा है</item>
+    </plurals>
+    <plurals name="file_job_copy_scan_notification_title_format">
+        <item quantity="one">%1$,d फ़ाइल (%2$s) कॉपी करने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलें (%2$s) कॉपी करने की तैयारी</item>
+    </plurals>
+    <plurals name="file_job_copy_notification_title_multiple_format">
+        <item quantity="one">%1$,d फ़ाइल “%2$s” में कॉपी की जा रही है</item>
+        <item quantity="other">%1$,d फ़ाइलें “%2$s” में कॉपी की जा रही हैं</item>
+    </plurals>
+    <plurals name="file_job_extract_scan_notification_title_format">
+        <item quantity="one">%1$,d फ़ाइल (%2$s) एक्सट्रैक्ट करने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलें (%2$s) एक्सट्रैक्ट करने की तैयारी</item>
+    </plurals>
+    <plurals name="file_job_extract_notification_title_multiple_format">
+        <item quantity="one">%1$,d फ़ाइल “%2$s” में एक्सट्रैक्ट की जा रही है</item>
+        <item quantity="other">%1$,d फ़ाइलें “%2$s” में एक्सट्रैक्ट की जा रही हैं</item>
+    </plurals>
+    <plurals name="file_job_move_scan_notification_title_format">
+        <item quantity="one">%1$,d फ़ाइल (%2$s) ले जाने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलें (%2$s) ले जाने की तैयारी</item>
+    </plurals>
+    <plurals name="file_job_move_notification_title_multiple_format">
+        <item quantity="one">%1$,d फ़ाइल “%2$s” में ले जाई जा रही है</item>
+        <item quantity="other">%1$,d फ़ाइलें “%2$s” में ले जाई जा रही हैं</item>
+    </plurals>
+    <plurals name="file_job_delete_scan_notification_title_format">
+        <item quantity="one">%1$,d फ़ाइल मिटाने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलें मिटाने की तैयारी</item>
+    </plurals>
+    <plurals name="file_job_delete_notification_title_multiple_format">
+        <item quantity="one">%1$,d फ़ाइल मिटाई जा रही है</item>
+        <item quantity="other">%1$,d फ़ाइलें मिटाई जा रही हैं</item>
+    </plurals>
+    <plurals name="file_job_set_owner_scan_notification_title_format">
+        <item quantity="one">%1$,d फ़ाइल का मालिक बदलने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलों का मालिक बदलने की तैयारी</item>
+    </plurals>
+    <plurals name="file_job_set_owner_notification_title_multiple_format">
+        <item quantity="one">%1$,d फ़ाइल का मालिक बदला जा रहा है</item>
+        <item quantity="other">%1$,d फ़ाइलों का मालिक बदला जा रहा है</item>
+    </plurals>
+    <plurals name="file_job_set_group_scan_notification_title_format">
+        <item quantity="one">%1$,d फ़ाइल का समूह बदलने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलों का समूह बदलने की तैयारी</item>
+    </plurals>
+    <plurals name="file_job_set_group_notification_title_multiple_format">
+        <item quantity="one">%1$,d फ़ाइल का समूह बदला जा रहा है</item>
+        <item quantity="other">%1$,d फ़ाइलों का समूह बदला जा रहा है</item>
+    </plurals>
+    <plurals name="file_job_set_mode_scan_notification_title_format">
+        <item quantity="one">%1$,d फ़ाइल का मोड बदलने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलों का मोड बदलने की तैयारी</item>
+    </plurals>
+    <plurals name="file_job_set_mode_notification_title_multiple_format">
+        <item quantity="one">%1$,d फ़ाइल का मोड बदला जा रहा है</item>
+        <item quantity="other">%1$,d फ़ाइलों का मोड बदला जा रहा है</item>
+    </plurals>
+    <plurals name="file_job_set_selinux_context_scan_notification_title_format">
+        <item quantity="one">%1$,d फ़ाइल का SELinux कॉन्टेक्स्ट बदलने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलों का SELinux कॉन्टेक्स्ट बदलने की तैयारी</item>
+    </plurals>
+    <plurals name="file_job_set_selinux_context_notification_title_multiple_format">
+        <item quantity="one">%1$,d फ़ाइल का SELinux कॉन्टेक्स्ट बदला जा रहा है</item>
+        <item quantity="other">%1$,d फ़ाइलों का SELinux कॉन्टेक्स्ट बदला जा रहा है</item>
+    </plurals>
+    <plurals name="file_job_restore_selinux_context_scan_notification_title_format">
+        <item quantity="one">%1$,d फ़ाइल का SELinux कॉन्टेक्स्ट बहाल करने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलों का SELinux कॉन्टेक्स्ट बहाल करने की तैयारी</item>
+    </plurals>
+    <plurals name="file_job_restore_selinux_context_notification_title_multiple_format">
+        <item quantity="one">%1$,d फ़ाइल का SELinux कॉन्टेक्स्ट बहाल किया जा रहा है</item>
+        <item quantity="other">%1$,d फ़ाइलों का SELinux कॉन्टेक्स्ट बहाल किया जा रहा है</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_files_format">
+        <item quantity="one">%1$,d फ़ाइल मिटाएँ?</item>
+        <item quantity="other">%1$,d फ़ाइलें मिटाएँ?</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_directories_format">
+        <item quantity="one">%1$,d फ़ोल्डर और उसकी सामग्री मिटाएँ?</item>
+        <item quantity="other">%1$,d फ़ोल्डर और उनकी सामग्री मिटाएँ?</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_mixed_format">
+        <item quantity="one">%1$,d आइटम मिटाएँ?</item>
+        <item quantity="other">%1$,d आइटम मिटाएँ?</item>
+    </plurals>
+    <plurals name="file_list_title_open_file">
+        <item quantity="one">फ़ाइल चुनें</item>
+        <item quantity="other">फ़ाइलें चुनें</item>
+    </plurals>
+    <plurals name="file_list_title_open_directory">
+        <item quantity="one">फ़ोल्डर चुनें</item>
+        <item quantity="other">फ़ोल्डर चुनें</item>
+    </plurals>
+    <plurals name="file_list_subtitle_directory_count_format">
+        <item quantity="one">%1$,d फ़ोल्डर</item>
+        <item quantity="other">%1$,d फ़ोल्डर</item>
+    </plurals>
+    <plurals name="file_list_subtitle_file_count_format">
+        <item quantity="one">%1$,d फ़ाइल</item>
+        <item quantity="other">%1$,d फ़ाइलें</item>
+    </plurals>
+    <plurals name="file_properties_basic_contents_format">
+        <item quantity="one">%1$,d आइटम, आकार %2$s</item>
+        <item quantity="other">%1$,d आइटम, कुल आकार %2$s</item>
+    </plurals>
+    <plurals name="file_properties_apk_requested_permissions_positive_format">
+        <item quantity="one">%1$,d अनुमति माँगी गई</item>
+        <item quantity="other">%1$,d अनुमतियाँ माँगी गईं</item>
+    </plurals>
+    <plurals name="settings_root_strategy_message_format">
+        <item quantity="one">आपका %1$,d फ़ाइल ऑपरेशन चल रहा है और अभी रूट एक्सेस मोड बदलने से अनपेक्षित त्रुटि हो सकती है। क्या आप इसे अभी बदलना चाहते हैं?</item>
+        <item quantity="other">आपके %1$,d फ़ाइल ऑपरेशन चल रहे हैं और अभी रूट एक्सेस मोड बदलने से अनपेक्षित त्रुटि हो सकती है। क्या आप इसे अभी बदलना चाहते हैं?</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d फ़ोटो</item>
+        <item quantity="other">%1$d फ़ोटो</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d फ़ाइल एन्क्रिप्ट होगी और उसके फ़ोल्डर से हटा दी जाएगी। फिर वह सिर्फ़ इस डिवाइस के वॉल्ट में रहेगी। Ordo अनइंस्टॉल करने से पहले उसे वापस लाएँ।</item>
+        <item quantity="other">%1$d फ़ाइलें एन्क्रिप्ट होंगी और उनके फ़ोल्डर से हटा दी जाएँगी। फिर वे सिर्फ़ इस डिवाइस के वॉल्ट में रहेंगी। Ordo अनइंस्टॉल करने से पहले उन्हें वापस लाएँ।</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d फ़ाइल, सिर्फ़ पासवर्ड से</item>
+        <item quantity="other">%1$d फ़ाइलें, सिर्फ़ पासवर्ड से</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">%1$d फ़ाइल का बैकअप लिया गया (%2$s)</item>
+        <item quantity="other">%1$d फ़ाइलों का बैकअप लिया गया (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">%1$d फ़ाइल का बैकअप नहीं लिया जा सका और वह छूट गई:\n%2$s</item>
+        <item quantity="other">%1$d फ़ाइलों का बैकअप नहीं लिया जा सका और वे छूट गईं:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d फ़ाइल · %2$s</item>
+        <item quantity="other">%1$d फ़ाइलें · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">बैकअप में %1$d वॉल्ट फ़ाइल भी है। वॉल्ट अनलॉक न होने से उसे छोड़ दिया गया। उसे वापस पाने के लिए बैकअप दोबारा रीस्टोर करें और वॉल्ट अनलॉक करें।</item>
+        <item quantity="other">बैकअप में %1$d वॉल्ट फ़ाइलें भी हैं। वॉल्ट अनलॉक न होने से उन्हें छोड़ दिया गया। उन्हें वापस पाने के लिए बैकअप दोबारा रीस्टोर करें और वॉल्ट अनलॉक करें।</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">बैकअप में %1$d वॉल्ट फ़ाइल भी है। वह इस डिवाइस के लिए एन्क्रिप्ट होकर वॉल्ट में वापस जाएगी। Ordo पहले आपसे वॉल्ट अनलॉक करने को कहेगा। ऐसा न करने पर सिर्फ़ बाकी फ़ाइलें रीस्टोर होंगी।</item>
+        <item quantity="other">बैकअप में %1$d वॉल्ट फ़ाइलें भी हैं। वे इस डिवाइस के लिए एन्क्रिप्ट होकर वॉल्ट में वापस जाएँगी। Ordo पहले आपसे वॉल्ट अनलॉक करने को कहेगा। ऐसा न करने पर सिर्फ़ बाकी फ़ाइलें रीस्टोर होंगी।</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d फ़ाइल वॉल्ट में वापस आ गई।</item>
+        <item quantity="other">%1$d फ़ाइलें वॉल्ट में वापस आ गईं।</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">%1$d आइटम को ट्रैश में भेजें?</item>
+        <item quantity="other">%1$d आइटम को ट्रैश में भेजें?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">%1$d आइटम हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
+        <item quantity="other">%1$d आइटम हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">ट्रैश का %1$d आइटम हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
+        <item quantity="other">ट्रैश के सभी %1$d आइटम हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d फ़ाइल नए नाम से बहाल की गई, क्योंकि उसका नाम पहले से मौजूद था।</item>
+        <item quantity="other">%1$d फ़ाइलें नए नामों से बहाल की गईं, क्योंकि उनके नाम पहले से मौजूद थे।</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d कॉपी · %2$s जगह खाली हो सकती है</item>
+        <item quantity="other">%1$d कॉपी · %2$s जगह खाली हो सकती है</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">%1$d फ़ाइल (%2$s) को ट्रैश में भेजें?</item>
+        <item quantity="other">%1$d फ़ाइलें (%2$s) ट्रैश में भेजें?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">%1$d फ़ाइल (%2$s) हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
+        <item quantity="other">%1$d फ़ाइलें (%2$s) हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d ऐप</item>
+        <item quantity="other">%1$d ऐप</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d फ़ाइल कॉपी की गई।</item>
+        <item quantity="other">%1$,d फ़ाइलें कॉपी की गईं।</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d फ़ाइल ले जाई गई।</item>
+        <item quantity="other">%1$,d फ़ाइलें ले जाई गईं।</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d फ़ाइल एक्सट्रैक्ट की गई।</item>
+        <item quantity="other">%1$,d फ़ाइलें एक्सट्रैक्ट की गईं।</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d फ़ाइल पैक की गई।</item>
+        <item quantity="other">%1$,d फ़ाइलें पैक की गईं।</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">%1$,d छोड़ी गई।</item>
+        <item quantity="other">%1$,d छोड़ी गईं।</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">%1$,d नाम बदला गया, क्योंकि कुछ वर्ण वहाँ मान्य नहीं हैं।</item>
+        <item quantity="other">%1$,d नाम बदले गए, क्योंकि कुछ वर्ण वहाँ मान्य नहीं हैं।</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d आइटम ट्रैश में भेजा गया</item>
+        <item quantity="other">%1$d आइटम ट्रैश में भेजे गए</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d सीज़न</item>
+        <item quantity="other">%1$d सीज़न</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d एपिसोड</item>
+        <item quantity="other">%1$d एपिसोड</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d चुना गया</item>
+        <item quantity="other">%1$d चुने गए</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">%1$d वीडियो को ट्रैश में भेजें?</item>
+        <item quantity="other">%1$d वीडियो ट्रैश में भेजें?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">%1$d वीडियो मिटाएँ?</item>
+        <item quantity="other">%1$d वीडियो मिटाएँ?</item>
+    </plurals>
+</resources>

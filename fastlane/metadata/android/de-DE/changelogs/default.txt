@@ -1,6 +1,2 @@
-Ordo 1.3.4 – stabiler:
-• Android 7 bis 9: Absturz beim Öffnen von Papierkorb, Tresor, Backup und Eigenschaften behoben
-• Android 7 bis 10: Die Dateiliste zeichnet im Leerlauf nicht mehr dauernd neu – das spart Akku
-• Speicheranalyse stürzt bei sehr großen Fotos nicht mehr ab
-• Die Startseite kommt auch mit sehr vielen Dateien zurecht
-• Bildeditor: Absturz beim Ändern der Look-Stärke behoben
+Ordo 1.3.5 – besser übersetzt:
+• Mehrzahl-Texte wie „3 Dateien“ sind jetzt auch auf Spanisch, Französisch, Russisch, Japanisch, Indonesisch, Hindi und Bengalisch übersetzt

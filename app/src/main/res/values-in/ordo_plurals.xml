@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <plurals name="ai_summary">
+        <item quantity="other">%1$d berkas · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="other">Tampilkan semua %1$d berkas</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="other">Berkas terdampak (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="other">Lebih lama dari %d hari</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="other">Lebih lama dari %d minggu</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="other">Lebih lama dari %d bulan</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="other">Lebih lama dari %d tahun</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="other">Yakin pindahkan %d berkas ke Sampah?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="other">%d berkas dipindahkan</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="other">%d berkas disalin</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="other">%d berkas dipindahkan ke Sampah</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="other">%d berkas dirapikan</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="other">%d mnt</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="other">%d dtk</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="other">%d dilewati</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="other">%d berkas dikembalikan</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="other">dari %d hari terakhir</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="other">dari %d minggu terakhir</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="other">dari %d bulan terakhir</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="other">dari %d tahun terakhir</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="other">lebih lama dari %d hari</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="other">lebih lama dari %d minggu</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="other">lebih lama dari %d bulan</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="other">lebih lama dari %d tahun</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="other">%d pertama</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="other">Diubah dalam %d hari terakhir</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="other">Diubah dalam %d minggu terakhir</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="other">Diubah dalam %d bulan terakhir</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="other">Diubah dalam %d tahun terakhir</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="other">Hanya %d terbesar</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="other">Hanya %d terlama</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="other">Hanya %d terkecil</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="other">Hanya %d terbaru</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="other">%d berubah sejak pratinjau dan dibiarkan apa adanya</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="other">%1$,d berkas · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="other">%d folder lainnya</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="other">%,d folder</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="other">%,d berkas</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="other">berkas</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="other">%d jenis lebih kecil</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="other">Pindahkan %1$d folder kosong ke Sampah?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="other">Hapus permanen %1$d folder kosong? Tindakan ini tidak dapat dibatalkan.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="other">%d lagu</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="other">%d dipilih</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="other">%d pengaturan ditemukan</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="other">%1$d gambar</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="other">%1$d berkas akan dienkripsi dan dihapus dari foldernya. Setelah itu berkas hanya ada di brankas pada perangkat ini. Pulihkan berkas sebelum Anda menghapus instalasi Ordo.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="other">%1$d berkas, hanya dengan sandi</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="other">%1$d berkas dicadangkan (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="other">%1$d berkas tidak dapat dicadangkan dan hilang:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="other">%1$d berkas · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="other">Cadangan ini juga berisi %1$d berkas brankas. Berkas tersebut dilewati karena brankas tidak dibuka. Pulihkan cadangan sekali lagi dan buka brankas untuk mengembalikannya.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="other">Cadangan ini juga berisi %1$d berkas brankas. Berkas tersebut dikembalikan ke brankas, terenkripsi untuk perangkat ini. Ordo akan meminta Anda membuka brankas terlebih dahulu. Jika tidak, hanya berkas lainnya yang dipulihkan.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="other">%1$d berkas kembali ke brankas.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="other">Pindahkan %1$d item ke Sampah?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="other">Hapus permanen %1$d item? Tindakan ini tidak dapat dibatalkan.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="other">Hapus permanen semua %1$d item di Sampah? Tindakan ini tidak dapat dibatalkan.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="other">%1$d berkas dipulihkan dengan nama baru karena namanya sudah dipakai.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="other">%1$d salinan · %2$s dapat dibebaskan</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="other">Pindahkan %1$d berkas (%2$s) ke Sampah?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="other">Hapus permanen %1$d berkas (%2$s)? Tindakan ini tidak dapat dibatalkan.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="other">%1$d aplikasi</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="other">%1$,d berkas disalin.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="other">%1$,d berkas dipindahkan.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="other">%1$,d berkas diekstrak.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="other">%1$,d berkas dikompres.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="other">%1$,d dilewati.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="other">%1$,d nama disesuaikan karena sebagian karakter tidak diizinkan.</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="other">%1$d item dipindahkan ke Sampah</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="other">%1$d musim</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="other">%1$d episode</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="other">%1$d dipilih</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="other">Pindahkan %1$d video ke Sampah?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="other">Hapus %1$d video?</item>
+    </plurals>
+</resources>
