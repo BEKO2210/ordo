@@ -246,7 +246,8 @@ Issues:
 
 ## Änderungen seit v1\.3\.5
 
-- Keine zusammengeführten Pull Requests.
+- [\#501 docs: what's new lists Ordo 1\.3\.5](https://github.com/BEKO2210/ordo/pull/501)
+- [\#502 docs: store listing in eight more languages](https://github.com/BEKO2210/ordo/pull/502)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
