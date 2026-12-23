@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.databinding.AboutFragmentBinding
 import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.ui.LicensesDialogFragment
@@ -39,6 +40,8 @@ class AboutFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        // Not a string resource: Google Play translates every generated one and froze an old version in seven languages.
+        binding.versionText.text = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
         binding.byDeveloperText.text = getString(R.string.about_by_developer, getString(R.string.about_developer_name))
         binding.developerLayout.setOnClickListener { startActivitySafe(DEVELOPER_URI.createViewIntent()) }
         binding.gitHubLayout.setOnClickListener { startActivitySafe(GITHUB_URI.createViewIntent()) }
