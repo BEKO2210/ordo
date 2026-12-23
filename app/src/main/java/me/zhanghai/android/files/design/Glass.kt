@@ -18,7 +18,6 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
-import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.getColorByAttr
@@ -27,20 +26,14 @@ private val Context.isNight: Boolean
     get() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
 /**
- * A pane of glass: a sheer fill that lets the [AmbientDrawable] behind it through, a rim that is bright where the
- * light comes from (above) and fades downwards, and, with [glow], the colour of what lies on it shining through
- * around [glowAt] of its height. No blur: a blur per tile costs frames, and over soft light it shows nothing more.
+ * A pane of glass: a sheer fill that lets the [AmbientDrawable] behind it through and a rim that is bright where the
+ * light comes from (above) and fades downwards. One material for every pane, with no colour of its own: colour is
+ * what lies on it. No blur: a blur per tile costs frames, and over soft light it shows nothing more.
  */
-class GlassDrawable(
-    context: Context,
-    @ColorInt private val glow: Int? = null,
-    private val glowAt: Float = 0.34f,
-    private val radius: Float = context.dpToDimension(21f)
-) : Drawable() {
+class GlassDrawable(context: Context, private val radius: Float = context.dpToDimension(21f)) : Drawable() {
     private val night = context.isNight
     private val rimWidth = context.dpToDimension(1f)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val shine = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = rimWidth }
     private val rect = RectF()
     private val inner = RectF()
@@ -53,27 +46,40 @@ class GlassDrawable(
         fill.shader = LinearGradient(0f, rect.top, 0f, rect.bottom, fillTop, fillBottom, Shader.TileMode.CLAMP)
         val (rimTop, rimBottom) = if (night) 0x66FFFFFF to 0x0DFFFFFF else 0xFFFFFFFF.toInt() to 0x1F5B6B8A
         rim.shader = LinearGradient(0f, rect.top, 0f, rect.bottom, rimTop, rimBottom, Shader.TileMode.CLAMP)
-        shine.shader = glow?.let {
-            RadialGradient(
-                rect.centerX(), rect.top + rect.height() * glowAt, maxOf(1f, rect.width() * 0.72f),
-                ColorUtils.setAlphaComponent(it, if (night) 0x5C else 0x30), ColorUtils.setAlphaComponent(it, 0),
-                Shader.TileMode.CLAMP
-            )
-        }
     }
 
     override fun draw(canvas: Canvas) {
         canvas.drawRoundRect(rect, radius, radius, fill)
-        if (shine.shader != null) canvas.drawRoundRect(rect, radius, radius, shine)
         canvas.drawRoundRect(inner, radius - rimWidth / 2, radius - rimWidth / 2, rim)
     }
 
     override fun setAlpha(alpha: Int) {
         fill.alpha = alpha
-        shine.alpha = alpha
         rim.alpha = alpha
         invalidateSelf()
     }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {}
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
+/** [sign] in the middle of a pane of glass, [size] wide: what stands for a file that has no picture of its own. */
+class SignOnGlassDrawable(private val glass: Drawable, private val sign: Drawable, private val size: Int) : Drawable() {
+    override fun onBoundsChange(bounds: Rect) {
+        glass.bounds = bounds
+        val left = bounds.centerX() - size / 2
+        val top = bounds.centerY() - size / 2
+        sign.setBounds(left, top, left + size, top + size)
+    }
+
+    override fun draw(canvas: Canvas) {
+        glass.draw(canvas)
+        sign.draw(canvas)
+    }
+
+    override fun setAlpha(alpha: Int) {}
 
     override fun setColorFilter(colorFilter: ColorFilter?) {}
 

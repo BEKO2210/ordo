@@ -751,6 +751,7 @@
     </plurals>
     <string name="home_storage_free">%1$s frei</string>
     <string name="home_storage_other">Sonstiges</string>
+    <string name="home_storage_used">%1$s belegt</string>
     <string name="home_storage_of">von %1$s · %2$s</string>
     <string name="home_storage_summary">%1$s von %2$s belegt</string>
 

@@ -722,6 +722,7 @@
     </plurals>
     <string name="home_storage_free">可用 %1$s</string>
     <string name="home_storage_other">其他</string>
+    <string name="home_storage_used">已用 %1$s</string>
     <string name="home_storage_of">共 %1$s · %2$s</string>
     <string name="home_storage_summary">已用 %1$s，共 %2$s</string>
     <string name="navigation_vault">保险库</string>

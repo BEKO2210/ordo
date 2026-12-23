@@ -34,8 +34,10 @@ import coil.load
 import me.zhanghai.android.files.databinding.HomeGoldenTileBinding
 import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.KindTileDrawable
+import me.zhanghai.android.files.design.SignOnGlassDrawable
 import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.design.clipToRoundRect
+import me.zhanghai.android.files.design.kind
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.MimeTypeIcon
 import me.zhanghai.android.files.file.asMimeTypeOrNull
@@ -141,6 +143,19 @@ class RecentFileAdapter(
                         // Songs without a cover are told apart by the one painted from their title.
                         val note = ContextCompat.getDrawable(context, R.drawable.audio_icon_white_24dp)
                         setImageDrawable(TitleCoverDrawable(item.name, note))
+                    } else if (!isDirectory) {
+                        // The kind's sign on glass, as on the tiles: filled with the kind's colour, a row of
+                        // files without pictures read as grey placeholders.
+                        val sign = KindTileDrawable(
+                            tile.kind.tone(context), AppCompatResources.getDrawable(context, tile.resourceId),
+                            context.dpToDimension(34f)
+                        )
+                        setImageDrawable(
+                            SignOnGlassDrawable(
+                                GlassDrawable(context, context.dpToDimension(13f)), sign,
+                                resources.getDimensionPixelSize(R.dimen.home_golden_sign)
+                            )
+                        )
                     }
                     val picture = drawable
                     item.attributes?.let { attributes ->
@@ -244,12 +259,12 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
             if (Settings.isNewDesign) {
                 val context = itemView.context
                 val tone = kindOf(item.colorRes).tone(context)
-                // The kind's colour as a round sign (its radius is more than half, so it is a circle) on glass that
-                // lets this colour shine through behind it.
+                // The kind's colour as a round sign (its radius is more than half, so it is a circle) on plain glass:
+                // with a colour in every pane as well the tiles added up to a wall of colour.
                 iconImage.setImageDrawable(
                     KindTileDrawable(tone, AppCompatResources.getDrawable(context, item.iconRes), context.dpToDimension(34f))
                 )
-                itemView.background = GlassDrawable(context, tone.at(0.5f))
+                itemView.background = GlassDrawable(context)
             } else {
                 iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
             }

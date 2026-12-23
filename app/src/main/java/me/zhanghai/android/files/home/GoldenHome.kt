@@ -14,6 +14,7 @@ import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.appcompat.content.res.AppCompatResources
@@ -106,6 +107,20 @@ class GoldenHome(
                 clipToRoundRect(context.dpToDimension(21f))
             }
         }
+        // Two or three storages stand side by side where the screen is wide: stacked, each was a wide, empty card.
+        val count = state.storages.size
+        val beside = count in 2..3 && storages.resources.configuration.screenWidthDp >= 600
+        storages.orientation = if (beside) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        val side = storages.resources.getDimensionPixelSize(R.dimen.phi_21)
+        val between = storages.resources.getDimensionPixelSize(R.dimen.home_golden_tile_margin)
+        storages.children.forEachIndexed { index, view ->
+            view.updateLayoutParams<LinearLayout.LayoutParams> {
+                width = if (beside) 0 else ViewGroup.LayoutParams.MATCH_PARENT
+                weight = if (beside) 1f else 0f
+                marginStart = if (beside && index > 0) between else side
+                marginEnd = if (beside && index < count - 1) between else side
+            }
+        }
         state.storages.forEachIndexed { index, storage -> bindStorage(storages.getChildAt(index), storage, state) }
     }
 
@@ -130,10 +145,15 @@ class GoldenHome(
             } ?: listOf(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary) to storage.used),
             storage.total, storage.path
         )
-        view.findViewById<TextView>(R.id.storageLegend).apply {
-            isVisible = parts != null
-            text = parts?.let { storageLegend(context, it) }
-        }
+        view.findViewById<TextView>(R.id.storageLegend).text = parts?.let { storageLegend(context, it) }
+            // Says at least what the filled part of the bar is.
+            ?: SpannableStringBuilder().apply {
+                append(
+                    "●", ForegroundColorSpan(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                append("\u00a0" + context.getString(R.string.home_storage_used, storage.used.asFileSize().formatHumanReadable(context)))
+            }
         view.findViewById<View>(R.id.analyzeButton).setOnClickListener { onAnalyze(storage) }
         view.setOnClickListener { onStorage(storage) }
     }
