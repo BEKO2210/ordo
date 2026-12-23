@@ -132,7 +132,7 @@ class GoldenHome(
             context.getString(R.string.home_storage_of, total, storage.name)
         val bar = view.findViewById<StackedBarView>(R.id.usageBar)
         // The kinds are counted over all storages, so only a single one can be divided by them.
-        val parts = if (state.storages.size == 1) storageParts(storage.used, state.categories) else null
+        val parts = if (state.storages.size == 1) legendParts(storageParts(storage.used, state.categories)) else null
         bar.setParts(
             parts?.map { (category, size) ->
                 val color = if (category != null) {
@@ -160,14 +160,16 @@ class GoldenHome(
 
 /** What the colours of the bar stand for: the three largest kinds by name, everything else as one. */
 private fun storageLegend(context: Context, parts: List<Pair<HomeCategory?, Long>>): CharSequence {
-    val kinds = parts.filter { it.first != null }.take(3)
-    val rest = parts.sumOf { it.second } - kinds.sumOf { it.second }
-    val entries = kinds.map { (category, size) ->
-        Triple(kindOf(category!!.colorRes).tone(context).at(0.35f), context.getString(category.titleRes), size)
-    } + Triple(
-        context.getColorByAttr(com.google.android.material.R.attr.colorOutline),
-        context.getString(R.string.home_storage_other), rest
-    )
+    val entries = parts.map { (category, size) ->
+        if (category != null) {
+            Triple(kindOf(category.colorRes).tone(context).at(0.35f), context.getString(category.titleRes), size)
+        } else {
+            Triple(
+                context.getColorByAttr(com.google.android.material.R.attr.colorOutline),
+                context.getString(R.string.home_storage_other), size
+            )
+        }
+    }
     return SpannableStringBuilder().apply {
         for ((color, name, size) in entries.filter { it.third > 0 }) {
             if (isNotEmpty()) append("     ")
@@ -176,6 +178,13 @@ private fun storageLegend(context: Context, parts: List<Pair<HomeCategory?, Long
             append("\u00a0$name\u00a0${size.asFileSize().formatHumanReadable(context)}".replace(' ', '\u00a0'))
         }
     }
+}
+
+/** What the bar and its legend both show of [parts]: the three largest kinds, everything else as one (null). */
+internal fun legendParts(parts: List<Pair<HomeCategory?, Long>>): List<Pair<HomeCategory?, Long>> {
+    val kinds = parts.filter { it.first != null }.take(3)
+    val rest = parts.sumOf { it.second } - kinds.sumOf { it.second }
+    return if (rest > 0) kinds + (null to rest) else kinds
 }
 
 /**

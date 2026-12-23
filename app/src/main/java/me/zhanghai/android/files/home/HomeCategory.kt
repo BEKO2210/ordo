@@ -110,7 +110,10 @@ object HomeTiles {
     fun isShown(key: String, hidden: Set<String>, extra: Set<String>): Boolean =
         if (key in EXTRA_KEYS) key in extra else key !in hidden
 
-    /** Hiding is fine while at least one tile stays on the home screen; unknown keys hide and add nothing. */
+    /**
+     * Hiding is fine while at least one tile stays on the home screen; unknown keys hide and add nothing. Screenshots
+     * do not count: without a screenshot folder that tile is not there.
+     */
     fun canHide(hidden: Set<String>, extra: Set<String> = emptySet()): Boolean =
-        KEYS.any { isShown(it, hidden, extra) }
+        (KEYS - SCREENSHOTS).any { isShown(it, hidden, extra) }
 }

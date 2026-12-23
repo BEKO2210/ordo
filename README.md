@@ -42,7 +42,7 @@ Current version 1.3.3 · [release v1.3.3](https://github.com/BEKO2210/ordo/relea
 > - Customise the home screen: hide sections and put them in your order
 > - Choose the tiles – new: FTP server and storage analysis
 > - New design (Settings > Appearance > Design): glass tiles over soft light
-> - In the new design, storage shows which kind of file takes how much
+> - In the new design, a single storage shows which kind of file takes how much
 > - On tablets, several storages stand side by side
 <!-- /AUTO:new -->
 

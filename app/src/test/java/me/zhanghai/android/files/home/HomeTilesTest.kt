@@ -64,4 +64,26 @@ class HomeTilesTest {
             assertFalse(key, HomeTiles.isShown(key, setOf(key), emptySet()))
         }
     }
+
+    @Test
+    fun screenshotsAloneDoNotKeepTheGridAlive() {
+        // Without a screenshot folder that tile is not drawn, so it cannot be the one that stays.
+        assertFalse(HomeTiles.canHide((HomeTiles.KEYS - "SCREENSHOTS").toSet()))
+        assertTrue(HomeTiles.canHide((HomeTiles.KEYS - "SCREENSHOTS").toSet(), setOf("ANALYSIS")))
+    }
+
+    @Test
+    fun theBarAndItsLegendShowTheSameParts() {
+        val four = listOf(
+            HomeCategory.VIDEOS to 400L, HomeCategory.IMAGES to 300L, HomeCategory.AUDIO to 200L,
+            HomeCategory.DOCUMENTS to 100L, null to 0L
+        )
+        assertEquals(
+            listOf(HomeCategory.VIDEOS to 400L, HomeCategory.IMAGES to 300L, HomeCategory.AUDIO to 200L, null to 100L),
+            legendParts(four)
+        )
+        // Three kinds or fewer stay as they are, and nothing grey appears where nothing is left over.
+        assertEquals(four.take(2), legendParts(four.take(2)))
+        assertEquals(four.take(2) + (null to 50L), legendParts(four.take(2) + (null to 50L)))
+    }
 }

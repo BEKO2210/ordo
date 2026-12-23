@@ -42,7 +42,7 @@ Aktuelle Version 1.3.3 · [Release v1.3.3](https://github.com/BEKO2210/ordo/rele
 > - Startseite anpassen: Abschnitte ausblenden und in deine Reihenfolge bringen
 > - Kacheln auswählen – neu dabei: FTP-Server und Speicheranalyse
 > - Neues Design (Einstellungen > Aussehen > Design): Kacheln aus Glas über sanftem Licht
-> - Im neuen Design zeigt der Speicher, welche Dateiart wie viel belegt
+> - Im neuen Design: Bei einem einzelnen Speicher siehst du, welche Dateiart wie viel belegt
 > - Am Tablet stehen mehrere Speicher nebeneinander
 <!-- /AUTO:new -->
 
