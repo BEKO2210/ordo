@@ -5,6 +5,11 @@
 Nach jeder Änderung auf `main` baut GitHub Actions das signierte App-Bundle (AAB) und lädt es in den
 **geschlossenen Test** auf Google Play. Tester bekommen die neue Version, ohne dass jemand etwas hochlädt.
 
+> **Seit 23.12.2026: offener Test statt geschlossenem.** Die Repo-Variable `PLAY_TRACK` steht auf `beta`. Jeder Merge
+> auf `main` geht damit in den offenen Test, dem jeder bei Google Play als Beta-Tester beitreten kann. In die Produktion
+> kommt eine Version danach über die Play Console (*Offener Test › Release hochstufen*) oder direkt aus der
+> Bundle-Bibliothek. Wo unten „geschlossener Test“ und `alpha` steht, gilt das nur noch, wenn die Variable gelöscht wird.
+
 - Workflow: [`.github/workflows/play-internal.yml`](../.github/workflows/play-internal.yml)
 - Store-Texte (nur von Hand): [`.github/workflows/play-listing.yml`](../.github/workflows/play-listing.yml)
 - Secrets eintragen: [`utils/play-secrets.sh`](../utils/play-secrets.sh)
