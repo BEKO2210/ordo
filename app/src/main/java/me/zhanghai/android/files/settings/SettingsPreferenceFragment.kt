@@ -42,6 +42,8 @@ import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.home.HomeCustomizeDialogFragment
 import me.zhanghai.android.files.home.HomeTiles
+import me.zhanghai.android.files.filelist.OpenWith
+import me.zhanghai.android.files.filelist.OpenWithDialogFragment
 import me.zhanghai.android.files.home.HomeTilesDialogFragment
 import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -88,6 +90,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         }
         if (section == SettingsActivity.SECTION_VIDEO) bindVideo()
         if (section == SettingsActivity.SECTION_APPEARANCE) bindHome()
+        bindOpenWith()
         if (section == null) {
             bindOverview()
         } else {
@@ -233,6 +236,25 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             }.isSelected = chosen
         }
         sheet.show()
+    }
+
+    /** "Open with other apps" (#497): the row says what is chosen, the dialog what a tick does. */
+    private fun bindOpenWith() {
+        preferenceScreen.findPreference<Preference>(getString(R.string.pref_key_open_in_other_apps))?.let { row ->
+            row.setOnPreferenceClickListener {
+                OpenWithDialogFragment().showOnce(this)
+                true
+            }
+            Settings.OPEN_IN_OTHER_APPS.observe(this) { others ->
+                val names = resources.getStringArray(R.array.settings_open_in_other_apps_entries)
+                val chosen = OpenWith.KINDS.withIndex().filter { it.value.key in others }.map { names[it.index] }
+                row.summary = if (chosen.isEmpty()) {
+                    getString(R.string.settings_open_in_other_apps_none)
+                } else {
+                    getString(R.string.settings_open_in_other_apps_some, chosen.joinToString(", "))
+                }
+            }
+        }
     }
 
     /** The home screen's sections and tiles: the dialogs of the home screen itself; the summary counts the tiles. */

@@ -267,7 +267,7 @@
     <string name="crash_report_never">Don\'t ask again</string>
     <string name="crash_report_subject">Ordo crash report</string>
     <string name="settings_open_in_other_apps_title">Open with other apps</string>
-    <string name="settings_open_in_other_apps_summary">Ticked kinds open in the app you choose in Android, not in Ordo. “Open with” in a file’s menu always offers both.</string>
+    <string name="settings_open_in_other_apps_hint">A tap on a ticked kind opens the app you choose in Android. Ordo opens all others itself. “Open with” in a file’s menu always offers both.</string>
     <string-array name="settings_open_in_other_apps_entries">
         <item>Pictures</item>
         <item>Music</item>
@@ -275,4 +275,6 @@
         <item>PDFs</item>
         <item>Text files</item>
     </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo opens everything itself</string>
+    <string name="settings_open_in_other_apps_some">Other apps open: %1$s</string>
 </resources>

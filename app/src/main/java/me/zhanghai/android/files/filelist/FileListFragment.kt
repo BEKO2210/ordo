@@ -2229,7 +2229,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     if (own && mimeType.isTextEditorType()) {
                         setClass(requireContext(), TextEditorInternalActivity::class.java)
                     }
-                    maybeAddImageViewerActivityExtras(this, path, mimeType)
+                    // The neighbours' paths are for Ordo's viewer: none of them when the tap goes to another app.
+                    if (own || withChooser) maybeAddImageViewerActivityExtras(this, path, mimeType)
                     if (own) maybeAddAudioPlayerActivityExtras(this, path, mimeType)
                     if (own) maybeAddVideoPlayerActivityExtras(this, path, mimeType)
                     // PDFs open in Ordo's own viewer; "Open with" still offers every other app.

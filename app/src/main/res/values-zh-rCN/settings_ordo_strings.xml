@@ -252,7 +252,7 @@
     <string name="crash_report_never">不再询问</string>
     <string name="crash_report_subject">Ordo 崩溃报告</string>
     <string name="settings_open_in_other_apps_title">用其他应用打开</string>
-    <string name="settings_open_in_other_apps_summary">勾选的文件类型会用你在 Android 中选择的应用打开，而不是用 Ordo。文件菜单中的“打开方式”始终提供两种选择。</string>
+    <string name="settings_open_in_other_apps_hint">点按已勾选的文件类型时，会用你在 Android 中选择的应用打开。其余类型由 Ordo 自己打开。文件菜单中的“打开方式”始终提供两种选择。</string>
     <string-array name="settings_open_in_other_apps_entries">
         <item>图片</item>
         <item>音乐</item>
@@ -260,4 +260,6 @@
         <item>PDF</item>
         <item>文本文件</item>
     </string-array>
+    <string name="settings_open_in_other_apps_none">全部由 Ordo 打开</string>
+    <string name="settings_open_in_other_apps_some">由其他应用打开：%1$s</string>
 </resources>
