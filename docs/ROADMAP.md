@@ -245,7 +245,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.4
 
-- Keine zusammengeführten Pull Requests.
+- [\#500 release: Ordo 1\.3\.5, installs from Google Play again, plurals translated](https://github.com/BEKO2210/ordo/pull/500)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
