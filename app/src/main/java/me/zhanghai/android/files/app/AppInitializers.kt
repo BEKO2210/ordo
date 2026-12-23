@@ -22,6 +22,7 @@ import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
 import me.zhanghai.android.files.provider.FileSystemProviders
+import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
 import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.FtpServerAuthenticator
@@ -156,6 +157,8 @@ private fun putBackCutOffFiles() {
         // Must never take the app down.
         try {
             putBackReplacedFiles()
+            // Not only before the next file job: the half of a big file would hold its space until then.
+            cleanUpLeftOverPartFiles()
         } catch (e: Exception) {
             e.printStackTrace()
         }
