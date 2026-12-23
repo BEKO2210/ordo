@@ -48,6 +48,12 @@
         android:entryValues="@array/pref_entry_values_open_apk_default_action"
         app:useSimpleSummaryProvider="true" />
 
+    <!-- Opens OpenWithDialogFragment, which keeps the ticked kinds (#497). -->
+    <Preference
+        android:key="@string/pref_key_open_in_other_apps"
+        android:icon="@drawable/action_open_with_icon_24dp"
+        android:title="@string/settings_open_in_other_apps_title" />
+
     <me.zhanghai.android.files.settings.CharsetPreference
         android:key="@string/pref_key_archive_file_name_encoding"
         android:icon="@drawable/archive_icon_white_24dp"

@@ -1,7 +1,2 @@
-Ordo 1.3.5 – deine Startseite, stabiler, besser übersetzt:
-• Startseite anpassen: Abschnitte ausblenden und in deine Reihenfolge bringen
-• Kacheln auswählen – neu: FTP-Server und Speicheranalyse
-• Android 7 bis 9: Absturz bei Papierkorb, Tresor, Backup und Eigenschaften behoben
-• Android 7 bis 10: Die Dateiliste zeichnet im Leerlauf nicht mehr dauernd neu – spart Akku
-• Mehrzahl-Texte wie „3 Dateien“ in 7 weiteren Sprachen übersetzt
-• Abstürze in Speicheranalyse und Bildeditor behoben
+Ordo 1.3.6:
+• Neu: Bilder, Musik, Videos, PDFs und Textdateien wahlweise mit anderen Apps öffnen statt mit Ordo (Einstellungen > Dateien & Ansicht > Mit anderen Apps öffnen)

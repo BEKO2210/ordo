@@ -251,4 +251,15 @@
     <string name="crash_report_not_now">以後再說</string>
     <string name="crash_report_never">不再詢問</string>
     <string name="crash_report_subject">Ordo 當機報告</string>
+    <string name="settings_open_in_other_apps_title">用其他應用程式開啟</string>
+    <string name="settings_open_in_other_apps_hint">輕觸已勾選的檔案類型時，會用你在 Android 中選擇的應用程式開啟。其餘類型由 Ordo 自己開啟。檔案選單中的「開啟方式」一律提供兩種選擇。</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>圖片</item>
+        <item>音樂</item>
+        <item>影片</item>
+        <item>PDF</item>
+        <item>文字檔</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">全部由 Ordo 開啟</string>
+    <string name="settings_open_in_other_apps_some">由其他應用程式開啟：%1$s</string>
 </resources>

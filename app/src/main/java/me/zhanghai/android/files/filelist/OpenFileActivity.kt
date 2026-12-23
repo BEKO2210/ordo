@@ -111,12 +111,17 @@ class OpenFileActivity : AppActivity() {
             openApk(path)
             return
         }
-        val intent = if (mimeType.isTextEditorType()) {
+        // Only for a start from Ordo itself (#497).
+        val other = isOwnStart && !intent.getBooleanExtra(OpenWith.EXTRA_IN_ORDO, false) &&
+            OpenWith.handsOver(this, path, mimeType)
+        val intent = if (mimeType.isTextEditorType() && !other) {
             Uri.fromFile(File(path.toString())).createViewIntent(mimeType)
                 .setClass(this, TextEditorActivity::class.java)
         } else {
             path.fileProviderUri.createViewIntent(mimeType).apply {
                 extraPath = path
+                // Handed to other apps: the intent stays open and Android picks the app.
+                if (other) return@apply
                 if (mimeType.isImage) {
                     setClass(this@OpenFileActivity, ImageViewerActivity::class.java)
                     ImageViewerActivity.putExtras(this, listOf(path), 0)

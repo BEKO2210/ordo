@@ -2216,27 +2216,30 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (path.isArchivePath) {
             FileJobService.open(path, mimeType, withChooser, requireContext())
         } else {
+            // A kind the user handed to other apps opens like a type Ordo has no viewer for (#497).
+            val own = !withChooser && !OpenWith.handsOver(requireContext(), path, mimeType)
             val intent = path.fileProviderUri.createViewIntent(mimeType)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 .apply {
                     extraPath = path
                     // Token only after the intent is explicit. The chooser and other image apps must not see it.
-                    if (!withChooser && mimeType.isImage) {
+                    if (own && mimeType.isImage) {
                         setClass(requireContext(), ImageViewerActivity::class.java)
                     }
-                    if (!withChooser && mimeType.isTextEditorType()) {
+                    if (own && mimeType.isTextEditorType()) {
                         setClass(requireContext(), TextEditorInternalActivity::class.java)
                     }
-                    maybeAddImageViewerActivityExtras(this, path, mimeType)
-                    if (!withChooser) maybeAddAudioPlayerActivityExtras(this, path, mimeType)
-                    if (!withChooser) maybeAddVideoPlayerActivityExtras(this, path, mimeType)
+                    // The neighbours' paths are for Ordo's viewer: none of them when the tap goes to another app.
+                    if (own || withChooser) maybeAddImageViewerActivityExtras(this, path, mimeType)
+                    if (own) maybeAddAudioPlayerActivityExtras(this, path, mimeType)
+                    if (own) maybeAddVideoPlayerActivityExtras(this, path, mimeType)
                     // PDFs open in Ordo's own viewer; "Open with" still offers every other app.
-                    if (!withChooser && mimeType.value == "application/pdf") {
+                    if (own && mimeType.value == "application/pdf") {
                         setClass(requireContext(), PdfViewerActivity::class.java)
                         FileListOrigin.stamp(this)
-                    } else if (!withChooser && mimeType.isPlayableAudio) {
+                    } else if (own && mimeType.isPlayableAudio) {
                         setClass(requireContext(), AudioPlayerActivity::class.java)
-                    } else if (!withChooser && mimeType.isVideo) {
+                    } else if (own && mimeType.isVideo) {
                         setClass(requireContext(), VideoPlayerActivity::class.java)
                     }
                 }

@@ -1,0 +1,99 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.filelist
+
+import android.app.Activity
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.SystemClock
+import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
+import me.zhanghai.android.files.R
+import java8.nio.file.Path
+import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.isImage
+import me.zhanghai.android.files.file.isVideo
+import me.zhanghai.android.files.player.isPlayableAudio
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.viewer.text.isTextEditorType
+
+/**
+ * Ordo opens pictures, music, videos, PDFs and text files in its own viewers. For each of these kinds the user can
+ * hand a tap to other apps instead (Settings > Files, #497): Android then opens the app chosen there, or asks.
+ */
+object OpenWith {
+    /** A kind as the setting stores it, with its sign; the names are `settings_open_in_other_apps_entries`. */
+    class Kind(val key: String, @DrawableRes val iconRes: Int, @ColorRes val colorRes: Int)
+
+    val KINDS = listOf(
+        Kind("IMAGES", R.drawable.image_icon_white_24dp, R.color.home_images),
+        Kind("AUDIO", R.drawable.audio_icon_white_24dp, R.color.home_audio),
+        Kind("VIDEO", R.drawable.video_icon_white_24dp, R.color.home_videos),
+        Kind("PDF", R.drawable.settings_pdf_icon_white_24dp, R.color.home_documents),
+        Kind("TEXT", R.drawable.text_file_icon_white_24dp, R.color.home_downloads)
+    )
+
+    /** The kind of a type Ordo has a viewer for, as stored in the setting, or null. */
+    fun kindOf(mimeType: MimeType): String? = when {
+        mimeType.isImage -> "IMAGES"
+        mimeType.isPlayableAudio -> "AUDIO"
+        mimeType.isVideo -> "VIDEO"
+        mimeType == MimeType.PDF -> "PDF"
+        mimeType.isTextEditorType() -> "TEXT"
+        else -> null
+    }
+
+    fun isHandedToOtherApps(mimeType: MimeType, otherApps: Set<String>): Boolean = kindOf(mimeType) in otherApps
+
+    /** Set on a start of [OpenFileActivity] that must end in Ordo's own viewer whatever the setting says. */
+    const val EXTRA_IN_ORDO = "me.zhanghai.android.files.extra.OPEN_IN_ORDO"
+
+    private const val TAKE_BACK_MILLIS = 120_000L
+
+    // Files a tap has just handed to Android, with the time of it. Android's list of apps holds Ordo's own viewers
+    // too, and they refuse Ordo's provider addresses from outside: a pick of one of them comes back through
+    // takeBack. Only in this process, and nothing of it leaves with the intent.
+    private val handedOver = LinkedHashMap<String, Triple<Path, MimeType, Long>>()
+
+    /**
+     * Whether a tap on this file goes to another app. Not for shared media, which no other app may be granted, and
+     * not when nothing else can open the type or Ordo is the app Android would start anyway.
+     */
+    fun handsOver(context: Context, path: Path, mimeType: MimeType): Boolean {
+        if (!mimeType.isHandedToOtherApps || Trash.isSharedMedia(path.toString())) return false
+        val uri = path.fileProviderUri
+        val target = context.packageManager
+            .resolveActivity(uri.createViewIntent(mimeType), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
+        if (target == null || target.packageName == context.packageName) return false
+        synchronized(handedOver) {
+            handedOver[uri.toString()] = Triple(path, mimeType, SystemClock.elapsedRealtime())
+            while (handedOver.size > 16) handedOver.remove(handedOver.keys.first())
+        }
+        return true
+    }
+
+    /**
+     * For Ordo's exported viewers: true when [activity] was picked in Android's list for a file Ordo itself handed
+     * over a moment ago. The file then opens the trusted way and [activity] finishes.
+     */
+    fun takeBack(activity: Activity): Boolean {
+        val key = activity.intent.data?.toString() ?: return false
+        val (path, mimeType, time) = synchronized(handedOver) { handedOver.remove(key) } ?: return false
+        if (!isFresh(time, SystemClock.elapsedRealtime())) return false
+        activity.startActivity(OpenFileActivity.createOwnIntent(path, mimeType).putExtra(EXTRA_IN_ORDO, true))
+        activity.finish()
+        return true
+    }
+
+    internal fun isFresh(handedOverAt: Long, now: Long): Boolean = now - handedOverAt in 0..TAKE_BACK_MILLIS
+}
+
+internal val MimeType.isHandedToOtherApps: Boolean
+    get() = OpenWith.isHandedToOtherApps(this, Settings.OPEN_IN_OTHER_APPS.valueCompat)
