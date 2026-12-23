@@ -111,8 +111,9 @@ class OpenFileActivity : AppActivity() {
             openApk(path)
             return
         }
-        // Only for a start from Ordo itself, and never for shared media, which no other app may be granted (#497).
-        val other = isOwnStart && mimeType.isHandedToOtherApps && !Trash.isSharedMedia(path.toString())
+        // Only for a start from Ordo itself (#497).
+        val other = isOwnStart && !intent.getBooleanExtra(OpenWith.EXTRA_IN_ORDO, false) &&
+            OpenWith.handsOver(this, path, mimeType)
         val intent = if (mimeType.isTextEditorType() && !other) {
             Uri.fromFile(File(path.toString())).createViewIntent(mimeType)
                 .setClass(this, TextEditorActivity::class.java)

@@ -2217,7 +2217,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             FileJobService.open(path, mimeType, withChooser, requireContext())
         } else {
             // A kind the user handed to other apps opens like a type Ordo has no viewer for (#497).
-            val own = !withChooser && !mimeType.isHandedToOtherApps
+            val own = !withChooser && !OpenWith.handsOver(requireContext(), path, mimeType)
             val intent = path.fileProviderUri.createViewIntent(mimeType)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 .apply {

@@ -105,7 +105,7 @@ import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
-import me.zhanghai.android.files.filelist.isHandedToOtherApps
+import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
@@ -2035,7 +2035,7 @@ class OpenFileJob(
             file, "open", R.string.file_open_from_background_title_format,
             R.string.file_open_from_background_text
         ) { file ->
-            val own = !withChooser && !mimeType.isHandedToOtherApps
+            val own = !withChooser && !OpenWith.handsOver(service, file, mimeType)
             file.fileProviderUri.createViewIntent(mimeType)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 .apply {

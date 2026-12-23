@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.app.AppActivity
@@ -35,6 +36,8 @@ class ImageViewerActivity : AppActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
+        if (savedInstanceState == null && OpenWith.takeBack(this)) return
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             // The full-screen image may use the cutout area on every rotation.

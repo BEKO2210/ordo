@@ -36,4 +36,13 @@ class OpenWithTest {
         // A type without a viewer in Ordo is never "handed over": there is nothing to choose.
         assertFalse(OpenWith.isHandedToOtherApps("application/zip".asMimeType(), setOf("AUDIO", "IMAGES")))
     }
+
+    @Test
+    fun aPickOfOrdosOwnViewerComesBackOnlyForAMoment() {
+        // Android's list was open for a while: still the file the user tapped.
+        assertTrue(OpenWith.isFresh(handedOverAt = 1_000, now = 61_000))
+        // Much later the address could come from anyone: Ordo's viewer refuses it as before.
+        assertFalse(OpenWith.isFresh(handedOverAt = 1_000, now = 200_000))
+        assertFalse(OpenWith.isFresh(handedOverAt = 5_000, now = 1_000))
+    }
 }

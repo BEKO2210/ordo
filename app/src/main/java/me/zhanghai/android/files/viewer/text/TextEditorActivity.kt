@@ -28,6 +28,7 @@ import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
@@ -49,6 +50,8 @@ class TextEditorActivity : AppActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
+        if (savedInstanceState == null && OpenWith.takeBack(this)) return
 
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)

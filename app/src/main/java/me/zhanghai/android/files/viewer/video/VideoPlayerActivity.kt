@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.viewer.video
 
+import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
@@ -294,6 +295,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
+        if (savedInstanceState == null && OpenWith.takeBack(this)) return
         binding = VideoPlayerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
         resumeStore = VideoResumeStore(this)
