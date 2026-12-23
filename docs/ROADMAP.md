@@ -246,6 +246,8 @@ Issues:
 
 ## Änderungen seit v1\.3\.5
 
+- [\#504 feat: open pictures, music, videos, PDFs and text files with other apps \(\#497\)](https://github.com/BEKO2210/ordo/pull/504)
+- [\#503 ci: install what Google Play made of the bundle after every upload](https://github.com/BEKO2210/ordo/pull/503)
 - [\#501 docs: what's new lists Ordo 1\.3\.5](https://github.com/BEKO2210/ordo/pull/501)
 - [\#502 docs: store listing in eight more languages](https://github.com/BEKO2210/ordo/pull/502)
 
