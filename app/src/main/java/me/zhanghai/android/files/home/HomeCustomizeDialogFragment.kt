@@ -8,6 +8,7 @@ package me.zhanghai.android.files.home
 import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.CompoundButton
@@ -18,6 +19,7 @@ import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.HomeCustomizeDialogBinding
@@ -54,6 +56,10 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         super.onStart()
         // Not in the builder: a button set there closes the dialog, and the rows should show what the reset did.
         (requireDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { reset() }
+        // A phone needs the width the dialog would leave beside itself, or the names break inside a word.
+        if (resources.configuration.screenWidthDp < 600) {
+            requireDialog().window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
     }
 
     /** The home screen as it was before anyone customised it: order, sections and tiles. */
@@ -81,6 +87,8 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         row.icon.setTintedCircleIconColor(
             section.iconRes, context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         )
+        // On a narrow phone the sign would cost the name its line: "Schnellzugriff" broke inside the word.
+        row.icon.isVisible = resources.configuration.run { hasRoomForSigns(screenWidthDp, fontScale) }
         row.title.text = title
         inflater.inflate(
             if (context.isMaterial3Theme) {
@@ -149,6 +157,8 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
             val row = HomeCustomizeRowBinding.bind(view)
             row.upButton.isEnabled = index > 0
             row.downButton.isEnabled = index < rows.childCount - 1
+            // The grey circle of a disabled button stood out more than the tonal one of a button that works.
+            listOf(row.upButton, row.downButton).forEach { it.alpha = if (it.isEnabled) 1f else 0.5f }
         }
     }
 }
@@ -176,3 +186,9 @@ internal fun View.reportChecked(button: CompoundButton, state: (() -> CharSequen
         }
     })
 }
+
+/**
+ * Whether a row of the dialog can carry its sign next to the name. On a phone the dialog leaves the name about
+ * `width - 270` dp beside sign, switch and the two buttons; the longest German name needs about 100 dp.
+ */
+internal fun hasRoomForSigns(screenWidthDp: Int, fontScale: Float): Boolean = screenWidthDp / fontScale >= 380
