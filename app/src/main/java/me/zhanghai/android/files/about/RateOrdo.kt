@@ -13,12 +13,15 @@ import android.os.Build
 import android.view.View
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.util.createViewAppInMarket
@@ -41,6 +44,8 @@ object RateOrdo {
     private const val DAY_MS = 24L * 60 * 60 * 1000
     // Long enough to read the sentence and decide; the stock long snackbar is gone after under three seconds.
     internal const val HINT_DURATION_MS = 10_000
+    // How long the hint has to stand on the screen uncovered before it counts as seen.
+    internal const val HINT_SEEN_MS = 3_000L
 
     internal const val PREFS = "rate_hint"
     internal const val KEY_FIRST = "first"
@@ -69,7 +74,7 @@ object RateOrdo {
     /** Whether the hint is due now; marks nothing, so a hint that could not be shown stays due. */
     fun isDueNow(context: Context): Boolean = isDueNow(PrefsStore(context))
 
-    /** Called once the hint is on screen: it never comes back. */
+    /** Called once the hint was seen: it never comes back. */
     fun markShown(context: Context) = markShown(PrefsStore(context))
 
     internal fun isDueNow(store: Store): Boolean = isDue(
@@ -78,34 +83,54 @@ object RateOrdo {
 
     internal fun markShown(store: Store) = store.putBoolean(KEY_SHOWN, true)
 
-    // Main thread only. One check at a time, whichever screen asks.
+    // Main thread only. One hint at a time, whichever screen asks: from the check until it is known whether it was seen.
     private var hintChecking = false
 
     /**
      * Shows the hint in [view] of [fragment] if it is due: once ever, and never on top of a dialog or sheet (players
      * are their own activities, so their callers are not resumed). The snackbar stays above [anchor], if there is one.
+     *
+     * The hint is spent only once it was seen: it stood on the resumed screen for [HINT_SEEN_MS] with no dialog over
+     * it, or the user swiped it away or tapped its action before that. Anything else leaves it due.
      */
     fun showHintIfDue(fragment: Fragment, view: View, anchor: () -> View?) {
         if (hintChecking) return
         hintChecking = true
         val appContext = view.context.applicationContext
-        // The preferences are read off the main thread. The hint counts as shown only once it is on screen.
         fragment.viewLifecycleOwner.lifecycleScope.launch {
             try {
-                if (!withContext(Dispatchers.IO) { isDueNow(appContext) }) return@launch
-                val dialogOpen = (fragment.parentFragmentManager.fragments + fragment.childFragmentManager.fragments)
-                    .any { it is DialogFragment && it.isAdded }
-                if (dialogOpen) return@launch
-                Snackbar.make(view, R.string.rate_hint_text, HINT_DURATION_MS)
+                // The preferences are read off the main thread; the screen may have been left meanwhile.
+                if (!withContext(Dispatchers.IO) { isDueNow(appContext) } || !fragment.isInFront()) return@launch
+                val dismissed = CompletableDeferred<Int>()
+                val snackbar = Snackbar.make(view, R.string.rate_hint_text, HINT_DURATION_MS)
                     .apply { anchor()?.let { anchorView = it } }
                     .setAction(R.string.rate_hint_action) { openStore(it.context) }
-                    .show()
-                withContext(Dispatchers.IO + NonCancellable) { markShown(appContext) }
+                    .addCallback(object : Snackbar.Callback() {
+                        override fun onDismissed(transientBottomBar: Snackbar, event: Int) {
+                            dismissed.complete(event)
+                        }
+                    })
+                snackbar.show()
+                val event = withTimeoutOrNull(HINT_SEEN_MS) { dismissed.await() }
+                val seen = if (event == null) {
+                    snackbar.isShown && fragment.isInFront()
+                } else {
+                    // Another snackbar or a screen that closed took it away; only the user's own hand counts.
+                    event == Snackbar.Callback.DISMISS_EVENT_SWIPE || event == Snackbar.Callback.DISMISS_EVENT_ACTION
+                }
+                // Written only now: if the app dies in between, the hint is shown again rather than lost.
+                if (seen) withContext(Dispatchers.IO + NonCancellable) { markShown(appContext) }
             } finally {
                 hintChecking = false
             }
         }
     }
+
+    /** Resumed, and no dialog or sheet of this screen is open. */
+    private fun Fragment.isInFront(): Boolean =
+        viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            (parentFragmentManager.fragments + childFragmentManager.fragments)
+                .none { it is DialogFragment && it.isAdded }
 
     internal interface Store {
         fun getLong(key: String): Long
