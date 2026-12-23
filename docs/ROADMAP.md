@@ -243,6 +243,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.1
 
+- [\#493 release: Ordo 1\.3\.2, safer copying, zoom in the picture editor](https://github.com/BEKO2210/ordo/pull/493)
 - [\#492 docs: what's new lists Ordo 1\.3\.1](https://github.com/BEKO2210/ordo/pull/492)
 
 ## Testabdeckung auf dem Weg zu 2.0
