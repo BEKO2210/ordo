@@ -1,8 +1,8 @@
-Ordo 1.3.2 – Kopieren und Verschieben noch sicherer:
+Ordo 1.3.2 – sicherer kopieren, besser bearbeiten:
+• Bildeditor: mit zwei Fingern zoomen, per Doppeltipp vergrößern
+• Bildeditor: Verläufe lassen sich sofort mit dem Finger ziehen
 • Besser geschützt, wenn beim Kopieren der Akku leer wird oder die SD-Karte herausgezogen wird
-• Vor dem Kopieren warnt Ordo, wenn der Platz nicht reicht
+• Ordo warnt vor dem Kopieren, wenn der Platz nicht reicht
 • Namen, die das Ziel nicht annimmt, passt Ordo selbst an
-• Wurde ein Vorgang unterbrochen, sagt Ordo beim nächsten Start Bescheid
-• Am Ende steht, was kopiert, übersprungen oder umbenannt wurde
+• Nach einer Unterbrechung sagt Ordo beim nächsten Start Bescheid
 • Fehlermeldungen in verständlichen Sätzen
-• Menüs zeigen nur noch, was auch funktioniert
