@@ -1010,6 +1010,7 @@
     <string name="home_customize_tiles">カテゴリタイル</string>
     <string name="home_customize_move_up">「%1$s」を上へ移動</string>
     <string name="home_customize_move_down">「%1$s」を下へ移動</string>
+    <string name="home_customize_move">「%1$s」を移動</string>
     <string name="home_customize_moved">「%1$s」は現在%3$d件中%2$d番目です</string>
     <string name="home_customize_shown">表示</string>
     <string name="home_customize_hidden">非表示</string>

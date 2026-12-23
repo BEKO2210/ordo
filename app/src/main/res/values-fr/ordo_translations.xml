@@ -1010,6 +1010,7 @@
     <string name="home_customize_tiles">Tuiles de catégories</string>
     <string name="home_customize_move_up">Déplacer « %1$s » vers le haut</string>
     <string name="home_customize_move_down">Déplacer « %1$s » vers le bas</string>
+    <string name="home_customize_move">Déplacer « %1$s »</string>
     <string name="home_customize_moved">« %1$s » est maintenant en position %2$d sur %3$d</string>
     <string name="home_customize_shown">affiché</string>
     <string name="home_customize_hidden">masqué</string>

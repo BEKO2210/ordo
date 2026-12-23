@@ -1566,6 +1566,7 @@
     <string name="home_customize_tiles">ক্যাটাগরি টাইল</string>
     <string name="home_customize_move_up">“%1$s” উপরে সরান</string>
     <string name="home_customize_move_down">“%1$s” নিচে সরান</string>
+    <string name="home_customize_move">“%1$s” সরান</string>
     <string name="home_customize_moved">“%1$s” এখন %3$dটির মধ্যে %2$d নম্বরে আছে</string>
     <string name="home_customize_shown">দেখানো হচ্ছে</string>
     <string name="home_customize_hidden">লুকানো আছে</string>

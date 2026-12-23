@@ -60,4 +60,13 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         app:icon="@drawable/expand_more_icon_24dp" />
+
+    <!-- A narrow phone has no room for sign, name, switch and two buttons: one button there, both ways in its menu. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/moveButton"
+        style="?materialIconButtonFilledTonalStyle"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:visibility="gone"
+        app:icon="@drawable/swap_vert_icon_24dp" />
 </LinearLayout>

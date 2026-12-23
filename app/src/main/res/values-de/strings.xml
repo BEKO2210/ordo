@@ -1040,6 +1040,7 @@
     <string name="home_customize_tiles">Kacheln der Kategorien</string>
     <string name="home_customize_move_up">„%1$s“ nach oben</string>
     <string name="home_customize_move_down">„%1$s“ nach unten</string>
+    <string name="home_customize_move">„%1$s“ verschieben</string>
     <string name="home_customize_moved">„%1$s“ steht jetzt an Stelle %2$d von %3$d</string>
     <string name="home_customize_shown">eingeblendet</string>
     <string name="home_customize_hidden">ausgeblendet</string>

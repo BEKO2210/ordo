@@ -1010,6 +1010,7 @@
     <string name="home_customize_tiles">Плитки категорий</string>
     <string name="home_customize_move_up">Переместить «%1$s» вверх</string>
     <string name="home_customize_move_down">Переместить «%1$s» вниз</string>
+    <string name="home_customize_move">Переместить «%1$s»</string>
     <string name="home_customize_moved">«%1$s» теперь на месте %2$d из %3$d</string>
     <string name="home_customize_shown">показано</string>
     <string name="home_customize_hidden">скрыто</string>

@@ -41,6 +41,7 @@ Aktuelle Version 1.3.6 · [Release v1.3.6](https://github.com/BEKO2210/ordo/rele
 > **Neu in 1.3.6**
 > - Neu: Bilder, Musik, Videos, PDFs und Textdateien wahlweise mit anderen Apps öffnen statt mit Ordo (Einstellungen > Dateien & Ansicht > Mit anderen Apps öffnen)
 > - Übersetzungen in Bengalisch, Französisch, Hindi, Indonesisch, Japanisch, Russisch und Spanisch neu gemacht: vollständig und mit einheitlichen Begriffen
+> - Startseite anpassen: Auf schmalen Handys stehen die Zeichen wieder vor den Namen, eine Taste verschiebt nach oben oder unten
 <!-- /AUTO:new -->
 
 ## Was Ordo kann

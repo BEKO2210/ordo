@@ -1010,6 +1010,7 @@
     <string name="home_customize_tiles">Mosaicos de categorías</string>
     <string name="home_customize_move_up">Subir “%1$s”</string>
     <string name="home_customize_move_down">Bajar “%1$s”</string>
+    <string name="home_customize_move">Mover “%1$s”</string>
     <string name="home_customize_moved">“%1$s” está ahora en la posición %2$d de %3$d</string>
     <string name="home_customize_shown">visible</string>
     <string name="home_customize_hidden">oculto</string>
