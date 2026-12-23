@@ -65,12 +65,22 @@ enum class HomeCategory(
     }
 }
 
-/** The home grid's tiles a user can hide (#315): the categories by name, then the apps and trash tiles. */
+/**
+ * The home grid's tiles a user can hide (#315): the categories by name, then the apps and trash tiles. The tools in
+ * [EXTRA_KEYS] are the other way round: only there once chosen (#491).
+ */
 object HomeTiles {
     const val APPS = "APPS"
     const val TRASH = "TRASH"
+    const val FTP = "FTP"
+    const val ANALYSIS = "ANALYSIS"
     val KEYS: List<String> = HomeCategory.entries.map { it.name } + APPS + TRASH
+    val EXTRA_KEYS: List<String> = listOf(FTP, ANALYSIS)
 
-    /** Hiding is fine while at least one tile stays on the home screen; unknown keys hide nothing. */
-    fun canHide(hidden: Set<String>): Boolean = KEYS.any { it !in hidden }
+    fun isShown(key: String, hidden: Set<String>, extra: Set<String>): Boolean =
+        if (key in EXTRA_KEYS) key in extra else key !in hidden
+
+    /** Hiding is fine while at least one tile stays on the home screen; unknown keys hide and add nothing. */
+    fun canHide(hidden: Set<String>, extra: Set<String> = emptySet()): Boolean =
+        (KEYS + EXTRA_KEYS).any { isShown(it, hidden, extra) }
 }

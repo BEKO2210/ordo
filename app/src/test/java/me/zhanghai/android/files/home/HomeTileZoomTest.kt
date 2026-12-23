@@ -30,7 +30,10 @@ import org.robolectric.annotation.GraphicsMode
 @Config(qualifiers = "de-w320dp-h640dp")
 class HomeTileZoomTest {
     private val titles = HomeCategory.entries.map { it.titleRes } +
-        listOf(R.string.home_screenshots, R.string.navigation_apps, R.string.navigation_trash)
+        listOf(
+            R.string.home_screenshots, R.string.navigation_apps, R.string.navigation_trash,
+            R.string.navigation_ftp_server, R.string.home_tile_analysis
+        )
 
     private fun tileTexts(columns: Int, count: Int = titles.size): List<TextView> {
         useRobolectricApplication()
@@ -65,7 +68,7 @@ class HomeTileZoomTest {
     @Test
     fun titlesAndSummariesAreShownInFull() {
         assertEquals(320, RuntimeEnvironment.getApplication().resources.configuration.screenWidthDp)
-        // Ten tiles fill the rows; nine leave a strip across the whole width.
+        // Twelve tiles fill the rows; eleven leave a strip across the whole width.
         for (count in listOf(titles.size, titles.size - 1)) {
             for (text in tileTexts(homeCategoryColumns(320, 1.3f), count)) {
                 assertTrue("\"${text.text}\" is cut", !isCut(text))

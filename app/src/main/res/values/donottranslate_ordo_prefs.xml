@@ -163,6 +163,11 @@
         <item>off</item>
     </string-array>
     <string name="pref_key_home_hidden_tiles">key_home_hidden_tiles</string>
+    <string name="pref_key_home_extra_tiles">key_home_extra_tiles</string>
+    <string name="pref_key_home_section_order">key_home_section_order</string>
+    <string name="pref_default_value_home_section_order">recent,categories,storage,quick_access</string>
+    <string name="pref_key_home_hidden_sections">key_home_hidden_sections</string>
+    <string name="pref_key_home_customize">key_home_customize</string>
     <string name="pref_key_navigation_apps">key_navigation_apps</string>
     <string-array name="pref_default_value_navigation_apps">
         <item>MUSIC</item>
@@ -174,18 +179,7 @@
         <item>VIDEO</item>
         <item>IMAGES</item>
     </string-array>
-    <!-- HomeTiles.KEYS: the home category names, then the apps and trash tiles. -->
-    <string-array name="pref_entry_values_home_tiles">
-        <item>IMAGES</item>
-        <item>VIDEOS</item>
-        <item>AUDIO</item>
-        <item>DOCUMENTS</item>
-        <item>DOWNLOADS</item>
-        <item>APKS</item>
-        <item>ARCHIVES</item>
-        <item>APPS</item>
-        <item>TRASH</item>
-    </string-array>
+    <!-- HomeTiles.KEYS, then HomeTiles.EXTRA_KEYS: the home categories, the apps and trash tiles, the tools. -->
     <string-array name="settings_home_tiles_entries">
         <item>@string/home_category_images</item>
         <item>@string/home_category_videos</item>
@@ -196,6 +190,8 @@
         <item>@string/home_category_archives</item>
         <item>@string/navigation_apps</item>
         <item>@string/navigation_trash</item>
+        <item>@string/navigation_ftp_server</item>
+        <item>@string/navigation_analysis</item>
     </string-array>
     <string name="pref_key_design">key_design</string>
     <string name="pref_default_value_design">classic</string>
@@ -208,12 +204,6 @@
     <string name="pref_key_home_header_position">key_home_header_position</string>
     <string name="pref_default_value_home_header_position">top</string>
     <string-array name="pref_entry_values_home_header_position">
-        <item>top</item>
-        <item>bottom</item>
-    </string-array>
-    <string name="pref_key_home_recent_position">key_home_recent_position</string>
-    <string name="pref_default_value_home_recent_position">top</string>
-    <string-array name="pref_entry_values_home_recent_position">
         <item>top</item>
         <item>bottom</item>
     </string-array>

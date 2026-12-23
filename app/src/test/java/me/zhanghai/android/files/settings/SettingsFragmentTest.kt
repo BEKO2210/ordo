@@ -8,6 +8,8 @@ package me.zhanghai.android.files.settings
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.home.HomeCustomizeDialogFragment
+import me.zhanghai.android.files.home.HomeTilesDialogFragment
 import me.zhanghai.android.files.launcher.BuiltInApp
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.getArgsOrNull
@@ -135,6 +137,34 @@ class SettingsFragmentTest {
         assertFalse(preference.isSelectable)
         assertFalse(preference.isPersistent)
         assertEquals(Settings.MUSIC_ACCENT, activity.appAccent)
+    }
+
+    @Test
+    fun appearanceOpensTheDialogsOfTheHomeScreenAndCountsItsTiles() {
+        Settings.HOME_HIDDEN_TILES.putValue(setOf("VIDEOS"))
+        Settings.HOME_EXTRA_TILES.putValue(setOf("FTP"))
+        try {
+            launch(SettingsActivity.SECTION_APPEARANCE)
+            val fragment = preferenceFragment()
+            val tiles = fragment.preferenceScreen
+                .findPreference<Preference>(activity.getString(R.string.pref_key_home_hidden_tiles))!!
+            assertEquals(activity.getString(R.string.settings_home_tiles_summary, 9, 11), tiles.summary.toString())
+            Settings.HOME_EXTRA_TILES.putValue(emptySet())
+            assertEquals(activity.getString(R.string.settings_home_tiles_summary, 8, 11), tiles.summary.toString())
+
+            fragment.preferenceScreen
+                .findPreference<Preference>(activity.getString(R.string.pref_key_home_customize))!!.performClick()
+            tiles.performClick()
+            fragment.childFragmentManager.executePendingTransactions()
+
+            assertEquals(
+                listOf(HomeCustomizeDialogFragment::class, HomeTilesDialogFragment::class),
+                fragment.childFragmentManager.fragments.map { it::class }
+            )
+        } finally {
+            Settings.HOME_HIDDEN_TILES.putValue(emptySet())
+            Settings.HOME_EXTRA_TILES.putValue(emptySet())
+        }
     }
 
     private fun launch(section: String?) {

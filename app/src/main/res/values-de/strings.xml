@@ -1033,8 +1033,14 @@
     <string name="home_recent_view_grid">Raster</string>
     <string name="home_recent_view_row">Waagerecht</string>
     <string name="home_recent_view_hidden">Ausblenden</string>
-    <string name="home_recent_position_top">Oben</string>
-    <string name="home_recent_position_bottom">Unten</string>
+    <string name="home_customize_title">Startseite anpassen</string>
+    <string name="home_customize_tiles">Kacheln auswählen</string>
+    <string name="home_customize_move_up">„%1$s“ nach oben</string>
+    <string name="home_customize_move_down">„%1$s“ nach unten</string>
+    <string name="home_customize_moved">„%1$s“ steht jetzt an Stelle %2$d von %3$d</string>
+    <string name="home_customize_shown">eingeblendet</string>
+    <string name="home_customize_hidden">ausgeblendet</string>
+    <string name="home_tile_analysis">Analyse</string>
     <string name="home_search_hint">Dateien suchen</string>
     <string name="home_show_quick_access">Schnellzugriff anzeigen</string>
     <string name="drag_handle_description">Zum Umsortieren ziehen</string>

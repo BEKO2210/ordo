@@ -946,8 +946,14 @@
     <string name="home_recent_view_grid">网格</string>
     <string name="home_recent_view_row">横向</string>
     <string name="home_recent_view_hidden">隐藏</string>
-    <string name="home_recent_position_top">顶部</string>
-    <string name="home_recent_position_bottom">底部</string>
+    <string name="home_customize_title">自定义主页</string>
+    <string name="home_customize_tiles">选择显示的项目</string>
+    <string name="home_customize_move_up">上移“%1$s”</string>
+    <string name="home_customize_move_down">下移“%1$s”</string>
+    <string name="home_customize_moved">“%1$s”现在排在第 %2$d 位，共 %3$d 位</string>
+    <string name="home_customize_shown">已显示</string>
+    <string name="home_customize_hidden">已隐藏</string>
+    <string name="home_tile_analysis">分析</string>
     <string name="home_search_hint">搜索文件</string>
     <string name="home_show_quick_access">显示快速访问</string>
     <string name="drag_handle_description">拖动以重新排序</string>

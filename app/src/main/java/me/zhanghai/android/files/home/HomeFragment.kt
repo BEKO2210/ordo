@@ -68,6 +68,7 @@ import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
 import me.zhanghai.android.files.gallery.GalleryActivity
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
+import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.settings.Settings
@@ -83,6 +84,7 @@ import me.zhanghai.android.files.ui.setGlassAmount
 import me.zhanghai.android.files.ui.setUpGlass
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
+import me.zhanghai.android.files.util.show
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
@@ -215,8 +217,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 R.id.action_recent_grid -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_GRID)
                 R.id.action_recent_row -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_ROW)
                 R.id.action_recent_hidden -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_HIDDEN)
-                R.id.action_recent_top -> Settings.HOME_RECENT_POSITION.putValue("top")
-                R.id.action_recent_bottom -> Settings.HOME_RECENT_POSITION.putValue("bottom")
+                R.id.action_customize -> HomeCustomizeDialogFragment().show(this)
                 R.id.action_show_hidden_files -> {
                     Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(!it.isChecked)
                     viewModel.reload()
@@ -253,24 +254,21 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             binding.recentTitle.isVisible = isVisible
             binding.recentList.isVisible = isVisible
             updateRecentEmpty()
+            applySections()
             updateMenu()
         }
-        Settings.HOME_RECENT_POSITION.observe(viewLifecycleOwner) { position ->
-            // Above everything else, or below it; the note about missing access always stays first.
-            val sections = binding.recentList.parent as ViewGroup
-            val recent = listOf(binding.recentTitle, binding.recentEmpty, binding.recentList)
-            recent.forEach(sections::removeView)
-            val index = if (position == "bottom") sections.childCount else sections.indexOfChild(binding.categoryTitle)
-            recent.forEachIndexed { offset, view -> sections.addView(view, index + offset) }
-            updateMenu()
-        }
-        Settings.HOME_HIDDEN_TILES.observe(viewLifecycleOwner) {
-            viewModel.state.value?.let(::updateTiles)
-            applyHomeLayout()
+        Settings.HOME_SECTION_ORDER.observe(viewLifecycleOwner) { applySections() }
+        Settings.HOME_HIDDEN_SECTIONS.observe(viewLifecycleOwner) { applySections() }
+        for (tiles in listOf(Settings.HOME_HIDDEN_TILES, Settings.HOME_EXTRA_TILES)) {
+            tiles.observe(viewLifecycleOwner) {
+                viewModel.state.value?.let(::updateTiles)
+                applyHomeLayout()
+            }
         }
         Settings.HOME_SHOW_QUICK_ACCESS.observe(viewLifecycleOwner) {
             binding.quickAccessTitle.isVisible = it
             binding.quickAccessList.isVisible = it
+            applySections()
             updateMenu()
         }
         binding.permissionButton.setOnClickListener { requestStorageAccess() }
@@ -587,6 +585,23 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         )
     }
 
+    // The sections in the order the user chose, without the hidden ones (#491); the note about missing access
+    // always stays first.
+    private fun applySections() {
+        val views = mapOf(
+            HomeSection.RECENT to binding.recentSection, HomeSection.CATEGORIES to binding.categorySection,
+            HomeSection.STORAGE to binding.storageSection, HomeSection.QUICK_ACCESS to binding.quickAccessSection
+        )
+        val order = homeSectionOrder(Settings.HOME_SECTION_ORDER.valueCompat).map(views::getValue)
+        val parent = binding.recentSection.parent as ViewGroup
+        // Only a new order moves them: a list that is taken out and put back lays out again and flickers.
+        if (parent.children.filter { it in order }.toList() != order) {
+            order.forEach(parent::removeView)
+            order.forEach(parent::addView)
+        }
+        for ((section, view) in views) view.isVisible = section.isShown
+    }
+
     private fun RecyclerView.setColumns(columns: Int) {
         val manager = layoutManager
         val current = (manager as? GridLayoutManager)?.spanCount ?: if (manager != null) 1 else 0
@@ -617,13 +632,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 else -> R.id.action_recent_grid
             }
         ).isChecked = true
-        menu.findItem(
-            if (Settings.HOME_RECENT_POSITION.valueCompat == "bottom") R.id.action_recent_bottom else R.id.action_recent_top
-        ).isChecked = true
-        // Where a hidden section stands is no choice to offer.
-        val isRecentShown = Settings.HOME_RECENT_VIEW.valueCompat != RECENT_VIEW_HIDDEN
-        menu.findItem(R.id.action_recent_top).isEnabled = isRecentShown
-        menu.findItem(R.id.action_recent_bottom).isEnabled = isRecentShown
         menu.findItem(R.id.action_show_hidden_files).isChecked =
             Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         menu.findItem(R.id.action_show_quick_access).isChecked =
@@ -666,6 +674,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             return context.getQuantityString(R.plurals.home_category_summary, count, count, sizeText)
         }
         val hidden = Settings.HOME_HIDDEN_TILES.valueCompat
+        val extra = Settings.HOME_EXTRA_TILES.valueCompat
         val categoryTiles = state.categories.filter { it.category.name !in hidden }.map { summary ->
             HomeTile(
                 summary.category.iconRes, summary.category.titleRes, summary.category.colorRes,
@@ -695,7 +704,20 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             HomeTile(
                 R.drawable.delete_icon_white_24dp, R.string.navigation_trash, R.color.home_trash,
                 state.trashCount?.let { summary(it, state.trashSize) }
-            ) { startActivity(Intent(context, TrashActivity::class.java)) }.takeIf { HomeTiles.TRASH !in hidden }
+            ) { startActivity(Intent(context, TrashActivity::class.java)) }.takeIf { HomeTiles.TRASH !in hidden },
+            HomeTile(
+                R.drawable.shared_directory_icon_white_24dp, R.string.navigation_ftp_server, R.color.home_backup, null
+            ) { startActivity(FtpServerActivity::class.createIntent()) }.takeIf { HomeTiles.FTP in extra },
+            // "Analyse storage" does not fit a tile's one line.
+            HomeTile(
+                R.drawable.storage_analysis_icon_white_24dp, R.string.home_tile_analysis, R.color.home_analysis,
+                getString(R.string.home_storage)
+            ) {
+                @Suppress("DEPRECATION")
+                startActivity(
+                    AnalysisActivity.createIntent(context, Environment.getExternalStorageDirectory().absolutePath)
+                )
+            }.takeIf { HomeTiles.ANALYSIS in extra }
         )
     }
 
@@ -808,7 +830,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
         private const val RECENT_VIEW_GRID = "grid"
         private const val RECENT_VIEW_ROW = "row"
-        private const val RECENT_VIEW_HIDDEN = "hidden"
+        const val RECENT_VIEW_HIDDEN = "hidden"
         private const val HEADER_POSITION_BOTTOM = "bottom"
         private const val STATE_TRANSFER_COPY = "recentTransferCopy"
         private const val STATE_TRANSFER_PATH = "recentTransferPath"

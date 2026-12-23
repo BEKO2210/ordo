@@ -55,14 +55,10 @@
         <item>经典：沉稳简洁</item>
     </string-array>
     <string name="settings_home_header_position_title">主页搜索栏</string>
-    <string name="settings_home_recent_position_title">主屏幕上的“最近的文件”</string>
-    <string-array name="settings_home_recent_position_entries">
-        <item>顶部</item>
-        <item>底部</item>
-    </string-array>
-    <string name="settings_home_hidden_tiles_title">在主页上隐藏</string>
-    <string name="settings_home_hidden_tiles_none">显示所有类别</string>
-    <string name="settings_home_hidden_tiles_keep_one">主页上至少保留一个类别</string>
+    <string name="settings_home_customize_summary">调整各部分的顺序，显示或隐藏</string>
+    <string name="settings_home_tiles_title">主页上的项目</string>
+    <string name="settings_home_tiles_summary">显示 %1$d 项，共 %2$d 项</string>
+    <string name="settings_home_tiles_keep_one">主页上至少保留一项</string>
     <string-array name="settings_home_header_position_entries">
         <item>顶部</item>
         <item>底部——拇指易于触及</item>

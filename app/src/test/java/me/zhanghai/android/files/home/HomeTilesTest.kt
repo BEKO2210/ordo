@@ -28,5 +28,20 @@ class HomeTilesTest {
         assertFalse(HomeTiles.canHide(HomeTiles.KEYS.toSet()))
         // A stale key from an older version hides nothing, so it cannot keep a tile "visible" either.
         assertFalse(HomeTiles.canHide(HomeTiles.KEYS.toSet() + "OLD"))
+        assertFalse(HomeTiles.canHide(HomeTiles.KEYS.toSet(), setOf("OLD")))
+    }
+
+    @Test
+    fun aChosenToolIsATileThatStays() {
+        assertEquals(listOf("FTP", "ANALYSIS"), HomeTiles.EXTRA_KEYS)
+        assertTrue(HomeTiles.canHide(HomeTiles.KEYS.toSet(), setOf("FTP")))
+    }
+
+    @Test
+    fun toolsShowOnceChosenTheOtherTilesUntilHidden() {
+        assertFalse(HomeTiles.isShown("FTP", emptySet(), emptySet()))
+        assertTrue(HomeTiles.isShown("FTP", setOf("FTP"), setOf("FTP")))
+        assertTrue(HomeTiles.isShown("IMAGES", emptySet(), setOf("IMAGES")))
+        assertFalse(HomeTiles.isShown("IMAGES", setOf("IMAGES"), emptySet()))
     }
 }

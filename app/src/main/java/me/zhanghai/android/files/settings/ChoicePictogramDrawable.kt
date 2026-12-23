@@ -41,7 +41,7 @@ class ChoicePictogramDrawable(
     enum class Kind(val duration: Long) {
         NIGHT_FOLLOW(320), NIGHT_OFF(300), NIGHT_ON(350), NIGHT_TIME(500), NIGHT_BATTERY(280),
         MOTION_FULL(560), MOTION_SUBTLE(260), MOTION_OFF(0),
-        HEADER_TOP(250), HEADER_BOTTOM(250), RECENT_TOP(250), RECENT_BOTTOM(250),
+        HEADER_TOP(250), HEADER_BOTTOM(250),
         AI_TURBO(420), AI_BALANCED(420), AI_ECO(420),
         TRASH_SHORT(480), TRASH_MEDIUM(480), TRASH_LONG(480), TRASH_NEVER(520),
         ELLIPSIZE_START(320), ELLIPSIZE_MIDDLE(320), ELLIPSIZE_END(320), ELLIPSIZE_MARQUEE(600),
@@ -184,7 +184,6 @@ class ChoicePictogramDrawable(
             Kind.NIGHT_BATTERY -> drawBatterySaver(canvas)
             Kind.MOTION_FULL, Kind.MOTION_SUBTLE, Kind.MOTION_OFF -> drawBars(canvas)
             Kind.HEADER_TOP, Kind.HEADER_BOTTOM -> drawHeader(canvas)
-            Kind.RECENT_TOP, Kind.RECENT_BOTTOM -> drawRecent(canvas)
             Kind.AI_TURBO, Kind.AI_BALANCED, Kind.AI_ECO -> drawGauge(canvas)
             Kind.TRASH_SHORT, Kind.TRASH_MEDIUM, Kind.TRASH_LONG -> drawRetention(canvas)
             Kind.TRASH_NEVER -> drawNever(canvas)
@@ -358,27 +357,6 @@ class ChoicePictogramDrawable(
         val y = origin + (target - origin) * emphasized(seg(0f, 1f))
         rect.set(19f, y, 37f, y + 8f)
         canvas.drawRoundRect(rect, 2.5f, 2.5f, fillIn(accent))
-    }
-
-    // A page with a row of three pictures, the files used last, that moves to its place above or below the rest.
-    private fun drawRecent(canvas: Canvas) {
-        rect.set(15f, 7f, 41f, 49f)
-        canvas.drawRoundRect(rect, 5f, 5f, strokeIn(ink))
-        val isTop = kind == Kind.RECENT_TOP
-        val moved = emphasized(seg(0f, 1f))
-        val top = 12f
-        val bottom = 37f
-        val y = if (isTop) bottom + (top - bottom) * moved else top + (bottom - top) * moved
-        for (index in 0..2) {
-            val left = 19f + index * 6.5f
-            rect.set(left, y, left + 5f, y + 7f)
-            canvas.drawRoundRect(rect, 1.5f, 1.5f, fillIn(accent))
-        }
-        val lines = strokeIn(ink, 0.35f)
-        val first = if (isTop) 26f else 17f
-        canvas.drawLine(20f, first, 36f, first, lines)
-        canvas.drawLine(20f, first + 5f, 36f, first + 5f, lines)
-        canvas.drawLine(20f, first + 10f, 29f, first + 10f, lines)
     }
 
     // A gauge: the needle swings from the left stop to its position and the track fills behind it.

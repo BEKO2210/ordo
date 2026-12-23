@@ -81,10 +81,6 @@ class GoldenHome(
         binding.assistantButton.imageTintList = ColorStateList.valueOf(accent)
         binding.storageList.isVisible = false
         storages.isVisible = true
-        // The storages stand under their title.
-        val sections = storages.parent as ViewGroup
-        sections.removeView(storages)
-        sections.addView(storages, sections.indexOfChild(binding.storageTitle) + 1)
         for (title in listOf(binding.recentTitle, binding.categoryTitle, binding.storageTitle, binding.quickAccessTitle)) {
             TextViewCompat.setTextAppearance(title, R.style.TextAppearance_Ordo_Display_Section)
         }
@@ -200,7 +196,7 @@ internal fun kindOf(@ColorRes classic: Int): Kind = when (classic) {
     R.color.home_downloads -> Kind.DOWNLOAD
     R.color.home_apks -> Kind.APP
     R.color.home_archives -> Kind.ARCHIVE
-    R.color.home_apps -> Kind.TOOLS
+    R.color.home_apps, R.color.home_analysis -> Kind.TOOLS
     R.color.home_vault, R.color.home_backup -> Kind.SAFE
     else -> Kind.OTHER
 }
