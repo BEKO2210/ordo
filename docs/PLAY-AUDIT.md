@@ -31,6 +31,7 @@ Status: **ok** = nichts zu tun. **Play Console** = Belkis trägt etwas ein. **Ä
 | 16 | 16-KB-Speicherseiten (Pflicht ab 01.02.2027) | **ok**: `-Wl,-z,max-page-size=16384` in `llm/src/main/cpp/CMakeLists.txt`, Prüfung mit `utils/check-16k.sh` |
 | 17 | Käufe und Bezahlinhalte | **ok**: Ordo ist ganz kostenlos, ohne In-App-Kauf und ohne Werbung |
 | 18 | Store-Eintrag nennt den Dateimanager als Kernfunktion | **ok**: Store-Texte Deutsch und Englisch in `fastlane/metadata/android/`, Abschnitt I |
+| 19 | Edge-to-edge-Hinweise der Play Console (veraltete Leistenfarben) | **ok**: kein eigener Aufruf, die gemeldeten Stellen liegen in `androidx.activity`, Abschnitt J |
 
 ## 1. Ziel-API
 
@@ -174,6 +175,33 @@ Titel, Kurz- und Langbeschreibung liegen in `fastlane/metadata/android/en-US` un
 AI“, „Ordo – Dateimanager mit KI“). Sie nennen „file manager“ / „Dateimanager“ als Kernfunktion, die Grundlage für die
 Formulare A und B. Die Texte und Bilder von Material Files sind entfernt. Datensicherheit und Altersfreigabe:
 [PLAY-DATENSICHERHEIT.md](PLAY-DATENSICHERHEIT.md).
+
+## J. Edge-to-edge-Hinweise der Play Console
+
+Stand: 23. Dezember 2026, Quelltext von Ordo 1.3.3 (`origin/main`). Die Play Console meldet zur Version 1.3.3 zwei
+Hinweise: (a) „Edge-to-edge may not display for all users … call enableEdgeToEdge()“ und (b) „Your app uses
+deprecated APIs or parameters for edge-to-edge“ mit `android.view.Window.setStatusBarColor` und
+`android.view.Window.setNavigationBarColor` an den verschleierten Stellen `im1.b`, `jm1.b`, `lm1.b`, `nm1.b`.
+
+- **Eigener Code:** kein Treffer für `setStatusBarColor`, `setNavigationBarColor`, `statusBarColor` oder
+  `navigationBarColor` in `app/src/main`, `llm/` und `ffmpeg/` (Kotlin, Java, XML, Themes). Die eigenen Aufrufe sind
+  seit Ordo 1.0.5 entfernt (Commit `916e98e36`). `SystemBarsTest` hält das fest.
+- **enableEdgeToEdge:** `app/AppActivity.kt` ruft es in `onCreate` auf. Alle Activities im Manifest erben davon, außer
+  `VideoSessionActivity` (`Theme.NoDisplay`, zeigt nichts).
+- **Die vier Stellen:** im Bytecode von `androidx.activity:activity:1.13.0` (`javap` auf `classes.jar` des AAR) rufen
+  genau vier Klassen beide Methoden auf, jeweils in `setUp`: `EdgeToEdgeApi23`, `EdgeToEdgeApi26`, `EdgeToEdgeApi29`,
+  `EdgeToEdgeApi35`. `EdgeToEdgeApi28` und `EdgeToEdgeApi30` dazwischen stellen nur den Ausschnitt-Modus ein. Das ist
+  das Muster der Meldung: sechs aufeinanderfolgende Namen `im1` bis `nm1`, davon der erste, zweite, vierte und sechste
+  gemeldet, überall dieselbe Methode `b`. Die Stellen sind also die Bibliothek hinter `enableEdgeToEdge()`, das Google
+  in Hinweis (a) selbst empfiehlt. Bis Android 14 braucht die Bibliothek diese Aufrufe für durchsichtige Leisten.
+- **Weitere Bibliotheken mit solchen Aufrufen:** Material 1.14.0 (`BottomSheetDialog`, `SheetDialog`,
+  `internal.EdgeToEdgeUtils`) und `androidx.core` 1.19.1 (`WindowCompat`). Play hat sie nicht genannt.
+- **Nicht geändert:** `enableEdgeToEdge()` durch eigenen Code zu ersetzen würde Hinweis (b) nur loswerden, wenn Ordo
+  die Leisten auf Android 7 bis 14 gar nicht mehr einfärbt. Das ändert das Aussehen und lässt sich ohne Geräte nicht
+  prüfen.
+- **Nicht belegt:** Die R8-Zuordnung (`mapping.txt`) des Play-Builds 1.3.3 lag nicht vor; die Zuordnung der vier Namen
+  ist aus dem Bytecode geschlossen. Ob Hinweis (a) verschwindet, wenn jede Activity `enableEdgeToEdge()` aufruft, ist
+  nicht belegt: Ordo tut das seit 1.0.5 und der Hinweis steht weiter da.
 
 ## Nicht geprüft
 
