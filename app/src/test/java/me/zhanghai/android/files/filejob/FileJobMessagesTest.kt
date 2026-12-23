@@ -1,0 +1,84 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.filejob
+
+import android.system.ErrnoException
+import android.system.OsConstants
+import java.io.File
+import java.io.IOException
+import java.net.ConnectException
+import java8.nio.file.AccessDeniedException
+import java8.nio.file.NoSuchFileException
+import java8.nio.file.Paths
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.InvalidFileNameException
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FileJobMessagesTest : FileJobTestBase() {
+    private fun reason(errno: Int) = IOException(ErrnoException("write", errno)).userMessageRes()
+
+    @Test
+    fun theUsualTroublesHaveWords() {
+        assertEquals(R.string.file_job_reason_full, reason(OsConstants.ENOSPC))
+        assertEquals(R.string.file_job_reason_full, IOException("write failed: ENOSPC (No space left)").userMessageRes())
+        assertEquals(R.string.file_job_reason_too_big, reason(OsConstants.EFBIG))
+        assertEquals(R.string.file_job_reason_drive, reason(OsConstants.EIO))
+        assertEquals(R.string.file_job_reason_access, AccessDeniedException("a").userMessageRes())
+        assertEquals(R.string.file_job_reason_gone, NoSuchFileException("a").userMessageRes())
+        assertEquals(R.string.file_job_reason_name, InvalidFileNameException("a").userMessageRes())
+        assertEquals(R.string.file_job_reason_in_use, FileInUseException("a").userMessageRes())
+        assertEquals(R.string.file_job_reason_connection, IOException(ConnectException()).userMessageRes())
+        assertNull(IOException("something else").userMessageRes())
+    }
+
+    @Test
+    fun namesChangeOnlyWhereTheyMust() {
+        assertEquals("Notiz 12_30.txt", adaptFileName("Notiz 12:30.txt"))
+        assertEquals("a_b_c_d_e_f_g_h", adaptFileName("a\"b*c<d>e?f\\g|h"))
+        assertNull(adaptFileName("Größe (1) – 日本.txt"))
+    }
+
+    @Test
+    fun spaceIsOnlyShortWhenItIsKnown() {
+        assertEquals(7L, missingSpace(12, 5))
+        assertNull(missingSpace(5, 5))
+        assertNull(missingSpace(12, 0))
+    }
+
+    @Test
+    fun aJobThatWasCutOffIsToldOnce() {
+        val jobs = RunningJobs(File(folder.root, "running"))
+        val now = System.currentTimeMillis()
+        jobs.started(1, Paths.get("/storage/emulated/0/Ziel"))
+        jobs.started(2, Paths.get("/storage/emulated/0/Fertig"))
+        jobs.ended(2)
+
+        // Of this process: still running.
+        assertTrue(jobs.takeInterrupted(now - 60_000).isEmpty())
+        assertEquals(listOf("Ziel"), jobs.takeInterrupted(now + 60_000).map { it.fileName.toString() })
+        assertTrue(jobs.takeInterrupted(now + 60_000).isEmpty())
+    }
+
+    @Test
+    fun skippedFilesAreNamedAtTheEnd() {
+        val source = dir("source")
+        file("a.txt", "new", source)
+        file("b.txt", "new", source)
+        val target = dir("target")
+        file("a.txt", "old", target)
+        val prompts = ScriptedPrompts().apply { answerConflicts(FileJobConflictAction.SKIP) }
+        val job = CopyFileJob(source.listFiles()!!.map { it.path() }, target.path())
+
+        job.runJob(prompts)
+
+        assertEquals("1 file copied. 1 skipped.", job.summary())
+        assertEquals(mapOf("a.txt" to "old", "b.txt" to "new"), tree(target))
+    }
+}

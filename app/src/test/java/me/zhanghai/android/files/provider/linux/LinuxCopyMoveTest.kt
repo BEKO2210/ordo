@@ -83,13 +83,17 @@ class LinuxCopyMoveTest {
             .substringBefore("} else if (OsConstants.S_ISDIR(sourceStat.st_mode))")
         val sync = copy.indexOf("destFd.sync()")
         assertTrue(sync >= 0)
-        assertTrue(copy.substring(0, sync).contains("if (sync)"))
+        assertTrue(copy.substring(0, sync).contains("if (sync || targetStat != null || isRemovable("))
         assertTrue(sync < copy.indexOf("successful = true"))
         assertTrue(sync < copy.indexOf("Syscall.close(destFd)"))
         val move = source.substringAfter("fun move(").substringBefore("internal fun partFile")
         val copyInMove = move.indexOf("copy(source, target, copyOptions, sync = true)")
         assertTrue(copyInMove >= 0)
-        assertTrue(copyInMove < move.indexOf("Syscall.remove(source)"))
+        // The new name must be on disk as well, or a power loss brings back the part file and the cleanup deletes it.
+        val syncDirectory = move.indexOf("syncDirectoryOf(target.toString())")
+        assertTrue(copyInMove < move.indexOf("hasChanged(sourceStat, newSourceStat)"))
+        assertTrue(move.indexOf("hasChanged(sourceStat, newSourceStat)") < syncDirectory)
+        assertTrue(syncDirectory < move.indexOf("Syscall.remove(source)"))
     }
 
     @Test

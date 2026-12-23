@@ -16,7 +16,9 @@ import android.net.Uri
 import android.os.IBinder
 import android.os.Handler
 import android.os.Looper
+import android.widget.Toast
 import androidx.annotation.MainThread
+import androidx.annotation.WorkerThread
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
@@ -24,24 +26,29 @@ import java8.nio.file.Path
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ai.CommandRunner
+import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.app.NotificationIds
+import me.zhanghai.android.files.app.backgroundActivityStartNotificationTemplate
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
 import me.zhanghai.android.files.compat.stopForegroundCompat
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.ImageExportOptions
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.home.HomeActivity
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
 import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
+import me.zhanghai.android.files.provider.common.processStartedAt
 import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.util.ForegroundNotificationManager
 import me.zhanghai.android.files.util.WakeWifiLock
 import me.zhanghai.android.files.util.removeFirst
+import me.zhanghai.android.files.util.showToast
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import me.zhanghai.android.files.compat.removeFirstCompat
@@ -115,6 +122,28 @@ class FileJobService : Service() {
             )
             .build()
         NotificationManagerCompat.from(this).notify(NotificationIds.FILE_JOB_TIMEOUT, notification)
+    }
+
+    /** The end of a job: on screen for a moment, or as a notification when the user is elsewhere. */
+    @SuppressLint("MissingPermission")
+    internal fun showFinished(jobId: Int, message: String, isError: Boolean) {
+        val isInForeground = BackgroundActivityStarter.isInForeground
+        if (isError || isInForeground) showToast(message, Toast.LENGTH_LONG)
+        if (isInForeground) return
+        val notification = fileJobNotificationTemplate.createBuilder(this)
+            .setOngoing(false)
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setContentTitle(message)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    this, 0, Intent(this, HomeActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+            .build()
+        // Not the job's own id: the progress shown under that one is removed now.
+        NotificationManagerCompat.from(this).notify(jobId.inv(), notification)
     }
 
     private val jobCount: Int
@@ -224,6 +253,32 @@ class FileJobService : Service() {
                     && notification.category == NotificationCompat.CATEGORY_PROGRESS) {
                     manager.cancel(leftover.tag, leftover.id)
                 }
+            }
+        }
+
+        /** Tells about the copies that ended with the last process. */
+        @WorkerThread
+        @SuppressLint("MissingPermission")
+        fun notifyInterrupted(context: Context) {
+            for (target in runningJobs.takeInterrupted(processStartedAt)) {
+                val title = context.getString(
+                    R.string.file_job_interrupted_title_format, target.fileName?.toString() ?: target.toString()
+                )
+                val message = context.getString(R.string.file_job_interrupted_message)
+                val notification = backgroundActivityStartNotificationTemplate.createBuilder(context)
+                    .setOngoing(false)
+                    .setContentTitle(title)
+                    .setContentText(message)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                    .setContentIntent(
+                        PendingIntent.getActivity(
+                            context, target.hashCode(), FileListActivity.createLaunchIntent(target),
+                            PendingIntent.FLAG_IMMUTABLE
+                        )
+                    )
+                    .build()
+                NotificationManagerCompat.from(context)
+                    .notify(target.toString(), NotificationIds.FILE_JOB_INTERRUPTED, notification)
             }
         }
 

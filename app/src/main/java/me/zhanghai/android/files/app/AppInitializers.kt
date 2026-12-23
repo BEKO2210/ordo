@@ -22,6 +22,7 @@ import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
 import me.zhanghai.android.files.provider.FileSystemProviders
+import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
 import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.FtpServerAuthenticator
@@ -62,6 +63,7 @@ val appInitializers = listOf(
     ::cleanUpExtractCopies,
     ::reconcileLauncherIcon,
     ::putBackCutOffFiles,
+    ::initializeOpenQuestions,
     ::encryptServerPasswords
 )
 
@@ -142,6 +144,11 @@ private fun createNotificationChannels() {
 
 private fun removeStaleServiceNotifications() {
     FileJobService.cancelStaleNotifications(application)
+    Thread({ FileJobService.notifyInterrupted(application) }, "InterruptedJobs").start()
+}
+
+private fun initializeOpenQuestions() {
+    BackgroundActivityStarter.initialize(application)
 }
 
 // Needs the file systems and the servers' passwords, both set up above.
@@ -150,6 +157,8 @@ private fun putBackCutOffFiles() {
         // Must never take the app down.
         try {
             putBackReplacedFiles()
+            // Not only before the next file job: the half of a big file would hold its space until then.
+            cleanUpLeftOverPartFiles()
         } catch (e: Exception) {
             e.printStackTrace()
         }

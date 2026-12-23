@@ -167,6 +167,27 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
         assertFalse(archive.exists())
     }
 
+    @Test
+    fun archiveLeavesOutWhatCannotBeReadAndKeepsTheRest() {
+        val locked = file("locked.txt").apply {
+            setReadable(false)
+            assumeLocked(canRead())
+        }
+        val fine = file("fine.txt", "fine")
+        val archive = File(folder.root, "out.zip")
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+        val job = ArchiveFileJob(
+            listOf(locked.path(), fine.path()), archive.path(), Archive.FORMAT_ZIP, Archive.FILTER_NONE, null
+        )
+
+        job.runJobOk(prompts)
+
+        assertEquals(mapOf("fine.txt" to "fine"), unzip(archive))
+        assertEquals("1 file packed. 1 skipped.", job.summary())
+        // No part file stays next to the archive.
+        assertEquals(listOf("fine.txt", "locked.txt", "out.zip"), folder.root.list()!!.sorted())
+    }
+
     // Backup
 
     private val target: File

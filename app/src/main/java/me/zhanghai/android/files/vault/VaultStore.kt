@@ -19,6 +19,7 @@ import java.nio.channels.SeekableByteChannel
 import java.security.GeneralSecurityException
 import java.util.Properties
 import java.util.UUID
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 
 class VaultEntry(val id: String, val originalPath: String, val size: Long, val addedAt: Long) {
     val name: String
@@ -52,6 +53,9 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
                 throw IOException("Cannot finish vault entry $id")
             }
             isAdded = true
+            // The original is deleted next: after a power loss the content must not have its temporary name again,
+            // which purgeLeftovers() deletes.
+            LinuxCopyMove.syncDirectoryOf(File(directory, id).path)
             return entry
         } finally {
             if (!isAdded) {

@@ -14,6 +14,7 @@ import android.content.Intent
 import android.os.Looper
 import androidx.appcompat.app.AlertDialog
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.testing.idleMainUntil
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -89,5 +90,23 @@ class BackgroundPromptTest : FileJobTestBase() {
         awaitIdle()
 
         assertEquals(mapOf("here.txt" to "here"), tree(target))
+    }
+
+    /** Opening a file, sharing or installing is no question: started once, never kept to be started again. */
+    @Test
+    fun onlyQuestionsOfOrdoAreKeptToBeAskedAgain() {
+        val foreign = Intent(Intent.ACTION_VIEW).setClassName("com.example.viewer", "com.example.viewer.Main")
+        val plain = Intent(context, FileJobErrorDialogActivity::class.java)
+        val question = Intent(context, FileJobErrorDialogActivity::class.java)
+
+        BackgroundActivityStarter.startActivity(foreign, "t", null, context, isQuestion = true)
+        BackgroundActivityStarter.startActivity(plain, "t", null, context)
+        BackgroundActivityStarter.startActivity(question, "t", null, context, isQuestion = true)
+
+        val key = "me.zhanghai.android.files.extra.QUESTION_ID"
+        assertEquals(false, foreign.hasExtra(key))
+        assertEquals(false, plain.hasExtra(key))
+        assertEquals(true, question.hasExtra(key))
+        BackgroundActivityStarter.cancel(question)
     }
 }

@@ -191,10 +191,10 @@ internal val replaceJournal: PartFileJournal? by lazy {
 internal fun Path.toJournalString(): String = if (isLinuxPath) toString() else toUri().toString()
 
 // When this process started, as a wall-clock time: what a file's modification time is compared with.
-private val processStartedAt: Long
+internal val processStartedAt: Long
     get() = System.currentTimeMillis() - (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime())
 
-private fun String.toJournalPath(): Path =
+internal fun String.toJournalPath(): Path =
     if (startsWith("/")) Paths.get(this) else Paths.get(URI.create(this))
 
 @Throws(IOException::class)

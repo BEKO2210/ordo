@@ -24,6 +24,9 @@ import java.nio.channels.ClosedByInterruptException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Future
 
+// What every server has to accept.
+private const val MAX_WRITE_SIZE = 32 * 1024
+
 class FileByteChannel(
     private val file: RemoteFile,
     isAppend: Boolean
@@ -64,7 +67,13 @@ class FileByteChannel(
         val length = source.remaining()
         val (array, offset) = source.consumeToArray()
         try {
-            file.write(position, array, offset, length)
+            // One packet each: servers refuse larger ones (OpenSSH above 256 KiB, others above 32 KiB).
+            var written = 0
+            while (written < length) {
+                val size = (length - written).coerceAtMost(MAX_WRITE_SIZE)
+                file.write(position + written, array, offset + written, size)
+                written += size
+            }
         } catch (e: IOException) {
             throw e.maybeToSpecificException()
         }

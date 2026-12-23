@@ -13,10 +13,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.provider.DocumentsContract
 import androidx.annotation.RequiresApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.file.MimeType
@@ -33,11 +35,16 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.SocketTimeoutException
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.coroutines.resume
 
 object DocumentResolver {
+    // As long as Android's own Files app waits for a folder that is still loading.
+    private const val LOADING_TIMEOUT_MILLIS = 60_000L
+    private const val LOADING_RETRY_MILLIS = 5_000L
+
     // @see com.android.shell.BugreportStorageProvider#AUTHORITY
     private const val BUGREPORT_STORAGE_PROVIDER_AUTHORITY = "com.android.shell.documents"
     // @see com.android.mtp.MtpDocumentsProvider#AUTHORITY
@@ -167,10 +174,10 @@ object DocumentResolver {
                 Resolver.openOutputStream(targetUri, "wt").use { outputStream ->
                     val copiedSize = inputStream.copyTo(outputStream, intervalMillis, listener)
                     if (isMove) {
-                        // The source is deleted next, so the copy must be whole and on disk.
+                        // The source is deleted next, so the copy must be whole.
                         requireWholeDocument(sourceUri, copiedSize)
-                        ForeignCopyMove.syncIfLocal(outputStream)
                     }
+                    ForeignCopyMove.syncIfLocal(outputStream)
                 }
             }
         } catch (e: Exception) {
@@ -433,12 +440,16 @@ object DocumentResolver {
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
             parentPath.treeUri, parentDocumentId
         )
+        val deadline = SystemClock.elapsedRealtime() + LOADING_TIMEOUT_MILLIS
         while (true) {
             // A null projection means all supported columns should be included according to
             // [DocumentsProvider.queryChildDocuments]. This is fine for functionality and
             // performance as DocumentsProviderHelper in DocumentsUI is doing the same thing.
             query(childrenUri, null, null).use { cursor ->
                 if (cursor.extras.getBoolean(DocumentsContract.EXTRA_LOADING)) {
+                    if (SystemClock.elapsedRealtime() > deadline) {
+                        throw ResolverException(SocketTimeoutException("Still loading $childrenUri"))
+                    }
                     cursor.waitUntilChanged()
                     return@use
                 }
@@ -627,7 +638,8 @@ object DocumentResolver {
     private fun Cursor.waitUntilChanged() {
         try {
             runBlocking {
-                suspendCancellableCoroutine<Unit> { continuation ->
+                // Asks again by itself: the change may have come before the observer was there.
+                withTimeoutOrNull(LOADING_RETRY_MILLIS) { suspendCancellableCoroutine<Unit> { continuation ->
                     val observer = object : ContentObserver(null) {
                         override fun onChange(selfChange: Boolean) {
                             unregisterContentObserver(this)
@@ -642,7 +654,7 @@ object DocumentResolver {
                         // while waiting to be dispatched.
                         } catch (ignored: IllegalStateException) {}
                     }
-                }
+                } }
             }
         } catch (e: InterruptedException) {
             throw ResolverException(e)

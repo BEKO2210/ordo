@@ -240,18 +240,7 @@ class ImageEditorFragment : Fragment() {
             configureRuler()
         }
         binding.valueRow?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> balanceValueText() }
-        localOverlay.onPanZoom = { scale, focusX, focusY, dx, dy ->
-            val preview = binding.preview
-            val matrix = android.graphics.Matrix(preview.imageMatrix)
-            if (preview.scaleType != android.widget.ImageView.ScaleType.MATRIX) {
-                preview.scaleType = android.widget.ImageView.ScaleType.MATRIX
-                preview.imageMatrix = matrix
-            }
-            matrix.postScale(scale, scale, focusX - preview.left, focusY - preview.top)
-            matrix.postTranslate(dx, dy)
-            preview.imageMatrix = matrix
-            updateCropBounds()
-        }
+        localOverlay.onPanZoom = ::panZoomPreview
         binding.preview.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateCropBounds() }
         buildTools()
         binding.toolScroll.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
@@ -272,7 +261,7 @@ class ImageEditorFragment : Fragment() {
         }
         showTool(Tool.LIGHT)
         configureRulerButtons()
-        configureOriginalHold()
+        configurePreviewTouch()
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = leave()
         })
@@ -582,8 +571,8 @@ class ImageEditorFragment : Fragment() {
         tool = selected
         // A cut-out belongs to its tool; leaving it frees the model.
         if (selected != Tool.AI) model.clearCutout()
-        // Pinch-zoom exists in Local and Heal only; every other tool shows the whole picture again.
-        if (selected != Tool.LOCAL && selected != Tool.HEAL) {
+        // Cropping and the AI tools work on the whole picture; every other tool keeps the zoom.
+        if (selected == Tool.CROP || selected == Tool.AI) {
             binding.preview.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
         }
         binding.toolRow.children.forEach { it.isSelected = it.tag == selected }
@@ -2040,16 +2029,111 @@ class ImageEditorFragment : Fragment() {
     private fun percentValue(value: Float): String =
         String.format("%.0f", value) + if (Locale.getDefault().language == "de") "\u202F%" else "%"
 
-    private fun configureOriginalHold() {
+    /** How many times its fitted size the picture is shown at. */
+    private fun previewZoom(): Float {
+        val preview = binding.preview
+        val drawable = preview.drawable ?: return 1f
+        val fit = minOf(
+            (preview.width - preview.paddingLeft - preview.paddingRight) / drawable.intrinsicWidth.toFloat(),
+            (preview.height - preview.paddingTop - preview.paddingBottom) / drawable.intrinsicHeight.toFloat()
+        )
+        if (preview.scaleType != android.widget.ImageView.ScaleType.MATRIX || !(fit > 0f) || fit.isInfinite()) return 1f
+        return FloatArray(9).also(preview.imageMatrix::getValues)[android.graphics.Matrix.MSCALE_X] / fit
+    }
+
+    /**
+     * Zooms the picture by [scale] around ([focusX], [focusY]) and moves it by ([dx], [dy]), all in the preview
+     * container's coordinates. It never gets smaller than fitted and never leaves an empty band where it fills.
+     */
+    private fun panZoomPreview(scale: Float, focusX: Float, focusY: Float, dx: Float, dy: Float) {
+        val preview = binding.preview
+        val drawable = preview.drawable ?: return
+        val width = drawable.intrinsicWidth.toFloat()
+        val height = drawable.intrinsicHeight.toFloat()
+        val viewWidth = (preview.width - preview.paddingLeft - preview.paddingRight).toFloat()
+        val viewHeight = (preview.height - preview.paddingTop - preview.paddingBottom).toFloat()
+        if (width <= 0f || height <= 0f || viewWidth <= 0f || viewHeight <= 0f) return
+        val matrix = android.graphics.Matrix(preview.imageMatrix)
+        val step = previewZoomStep(previewZoom(), scale)
+        matrix.postScale(
+            step, step, focusX - preview.left - preview.paddingLeft, focusY - preview.top - preview.paddingTop
+        )
+        matrix.postTranslate(dx, dy)
+        val values = FloatArray(9).also(matrix::getValues)
+        val shown = values[android.graphics.Matrix.MSCALE_X]
+        val x = values[android.graphics.Matrix.MTRANS_X]
+        val y = values[android.graphics.Matrix.MTRANS_Y]
+        matrix.postTranslate(
+            previewOffset(x, width * shown, viewWidth) - x, previewOffset(y, height * shown, viewHeight) - y
+        )
+        preview.scaleType = android.widget.ImageView.ScaleType.MATRIX
+        preview.imageMatrix = matrix
+        updateCropBounds()
+    }
+
+    /**
+     * The picture under the fingers: two zoom and move it, one moves it while it is zoomed, a double tap zooms in
+     * or shows it whole again, and a finger that rests shows the original for as long as it stays.
+     */
+    private fun configurePreviewTouch() {
+        val container = binding.previewContainer
         val show = Runnable { setShowingOriginal(true) }
-        binding.previewContainer.setOnTouchListener { _, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> binding.previewContainer.postDelayed(show, 250)
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    binding.previewContainer.removeCallbacks(show)
-                    if (showingOriginal) setShowingOriginal(false)
+        val stopShowing = {
+            container.removeCallbacks(show)
+            if (showingOriginal) setShowingOriginal(false)
+        }
+        val slop = android.view.ViewConfiguration.get(requireContext()).scaledTouchSlop
+        val taps = android.view.GestureDetector(
+            requireContext(),
+            object : android.view.GestureDetector.SimpleOnGestureListener() {
+                override fun onDoubleTap(e: MotionEvent): Boolean {
+                    if (previewZoom() > 1.01f) {
+                        binding.preview.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                        updateCropBounds()
+                    } else {
+                        panZoomPreview(DOUBLE_TAP_ZOOM, e.x, e.y, 0f, 0f)
+                    }
+                    return true
                 }
             }
+        )
+        val last = PointF()
+        var span = 0f
+        var moving = false
+        container.setOnTouchListener { _, event ->
+            taps.onTouchEvent(event)
+            // The middle of the fingers that stay down and how far they are apart.
+            val leaving = if (event.actionMasked == MotionEvent.ACTION_POINTER_UP) event.actionIndex else -1
+            val fingers = (0 until event.pointerCount).filter { it != leaving }
+            val x = fingers.map { event.getX(it) }.average().toFloat()
+            val y = fingers.map { event.getY(it) }.average().toFloat()
+            val apart = if (fingers.size < 2) 0f else {
+                2 * fingers.map { kotlin.math.hypot(event.getX(it) - x, event.getY(it) - y) }.average().toFloat()
+            }
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    moving = false
+                    container.postDelayed(show, 250)
+                }
+                // Another finger, or one fewer: measure anew, so that the picture does not jump.
+                MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_POINTER_UP -> {
+                    stopShowing()
+                    moving = true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val zooming = fingers.size >= 2 || previewZoom() > 1.01f
+                    if (!moving) {
+                        if (!zooming || kotlin.math.hypot(x - last.x, y - last.y) < slop) return@setOnTouchListener true
+                        moving = true
+                    } else if (zooming) {
+                        stopShowing()
+                        panZoomPreview(if (span > 0f && apart > 0f) apart / span else 1f, x, y, x - last.x, y - last.y)
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> stopShowing()
+            }
+            last.set(x, y)
+            span = apart
             true
         }
     }
@@ -2291,6 +2375,7 @@ class ImageEditorFragment : Fragment() {
 
     companion object {
         private const val ARG_PATH = "path"
+        private const val DOUBLE_TAP_ZOOM = 2.5f
         private const val STATE_DRAFT = "draft_recipe"
         private const val STATE_LEAVE_DIALOG = "leave_dialog"
         private const val TAG = "ImageEditorFragment"

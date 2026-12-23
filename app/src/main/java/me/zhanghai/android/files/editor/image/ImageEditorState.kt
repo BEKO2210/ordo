@@ -531,7 +531,16 @@ fun rulerPositionForValue(value: Float, width: Float, minimum: Float, maximum: F
     return (value.coerceIn(minimum, maximum) - minimum) / (maximum - minimum) * width
 }
 
-const val RULER_HOLD_MILLIS = 250L
+/** A zoomed preview goes from fitted (1) to this many times that. */
+const val PREVIEW_MAX_ZOOM = 8f
 
-fun rulerMayStart(downTimeMillis: Long, eventTimeMillis: Long, movedBeyondSlop: Boolean): Boolean =
-    !movedBeyondSlop && eventTimeMillis - downTimeMillis >= RULER_HOLD_MILLIS
+/** The factor a pinch may really apply to a picture that stands at [current] times its fitted size. */
+fun previewZoomStep(current: Float, wanted: Float): Float =
+    (current * wanted).coerceIn(1f, PREVIEW_MAX_ZOOM) / current
+
+/**
+ * Where a picture [image] long may begin in a view [view] long: in the middle while it fits, else wherever it
+ * leaves no empty band at either end.
+ */
+fun previewOffset(position: Float, image: Float, view: Float): Float =
+    if (image <= view) (view - image) / 2 else position.coerceIn(view - image, 0f)

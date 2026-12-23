@@ -109,6 +109,7 @@ import me.zhanghai.android.files.file.foreignStartPathRejected
 import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
+import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.RecipeBatchTarget
 import me.zhanghai.android.files.editor.image.EditRecipeClipboard
@@ -834,6 +835,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun onPrepareOptionsMenu(menu: Menu) {
         super.onPrepareOptionsMenu(menu)
+        // Without a terminal app the entry could only say that none was found.
+        menu.findItem(R.id.action_open_in_terminal)?.isVisible =
+            Terminal.installedApps(requireContext()).isNotEmpty()
 
         updateViewSortMenuItems()
         updateSelectAllMenuItem()
@@ -941,10 +945,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_show_hidden_files -> {
                 setShowHiddenFiles(!menuBinding.showHiddenFilesItem.isChecked)
-                true
-            }
-            R.id.action_share -> {
-                share()
                 true
             }
             R.id.action_copy_path -> {
@@ -1116,7 +1116,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val throwable = (stateful as? Failure)?.throwable
         if (throwable != null) {
             throwable.printStackTrace()
-            val error = throwable.toString()
+            val error = throwable.toUserMessage(requireContext())
             if (hasFiles) {
                 showToast(error)
             } else {
@@ -1289,10 +1289,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         val showHiddenFiles = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         menuBinding.showHiddenFilesItem.isChecked = showHiddenFiles
-    }
-
-    private fun share() {
-        shareFile(currentPath, MimeType.DIRECTORY)
     }
 
     private fun copyPath() {
