@@ -1173,6 +1173,7 @@
     <string name="home_customize_tiles">Category tiles</string>
     <string name="home_customize_move_up">Move “%1$s” up</string>
     <string name="home_customize_move_down">Move “%1$s” down</string>
+    <string name="home_customize_move">Move “%1$s”</string>
     <string name="home_customize_moved">“%1$s” is now number %2$d of %3$d</string>
     <string name="home_customize_shown">shown</string>
     <string name="home_customize_hidden">hidden</string>

@@ -15,6 +15,7 @@ import android.widget.CompoundButton
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialogFragment
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -87,8 +88,6 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         row.icon.setTintedCircleIconColor(
             section.iconRes, context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         )
-        // On a narrow phone the sign would cost the name its line: "Schnellzugriff" broke inside the word.
-        row.icon.isVisible = resources.configuration.run { hasRoomForSigns(screenWidthDp, fontScale) }
         row.title.text = title
         inflater.inflate(
             if (context.isMaterial3Theme) {
@@ -122,6 +121,21 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         row.downButton.contentDescription = getString(R.string.home_customize_move_down, title)
         row.upButton.setOnClickListener { move(row, -1) }
         row.downButton.setOnClickListener { move(row, 1) }
+        // On a narrow phone the two buttons would cost the name its line ("Schnellzugriff" broke inside the word) or
+        // the row its sign: one button there, with both ways in its menu.
+        val narrow = !resources.configuration.run { hasRoomForTwoButtons(screenWidthDp, fontScale) }
+        row.upButton.isVisible = !narrow
+        row.downButton.isVisible = !narrow
+        row.moveButton.isVisible = narrow
+        row.moveButton.contentDescription = getString(R.string.home_customize_move, title)
+        row.moveButton.setOnClickListener { button ->
+            PopupMenu(button.context, button).apply {
+                menu.add(getString(R.string.home_customize_move_up, title)).setEnabled(row.upButton.isEnabled)
+                    .setOnMenuItemClickListener { move(row, -1); true }
+                menu.add(getString(R.string.home_customize_move_down, title)).setEnabled(row.downButton.isEnabled)
+                    .setOnMenuItemClickListener { move(row, 1); true }
+            }.show()
+        }
     }
 
     private fun setShown(section: HomeSection, shown: Boolean) {
@@ -144,7 +158,12 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         updateMoveButtons()
         // Taking the row out dropped the focus: back to the button that was pressed, at an end to the other one.
         val pressed = if (by < 0) row.upButton else row.downButton
-        val button = if (pressed.isEnabled) pressed else if (by < 0) row.downButton else row.upButton
+        val button = when {
+            row.moveButton.isVisible -> row.moveButton
+            pressed.isEnabled -> pressed
+            by < 0 -> row.downButton
+            else -> row.upButton
+        }
         button.requestFocus()
         button.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
         rows.announceForAccessibility(
@@ -188,7 +207,7 @@ internal fun View.reportChecked(button: CompoundButton, state: (() -> CharSequen
 }
 
 /**
- * Whether a row of the dialog can carry its sign next to the name. On a phone the dialog leaves the name about
- * `width - 270` dp beside sign, switch and the two buttons; the longest German name needs about 100 dp.
+ * Whether a row of the dialog has room for two move buttons beside sign, name and switch. On a phone the dialog
+ * leaves the name about `width - 270` dp then; the longest German name needs about 100 dp.
  */
-internal fun hasRoomForSigns(screenWidthDp: Int, fontScale: Float): Boolean = screenWidthDp / fontScale >= 380
+internal fun hasRoomForTwoButtons(screenWidthDp: Int, fontScale: Float): Boolean = screenWidthDp / fontScale >= 380

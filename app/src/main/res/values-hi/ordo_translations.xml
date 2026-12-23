@@ -1566,6 +1566,7 @@
     <string name="home_customize_tiles">कैटेगरी टाइलें</string>
     <string name="home_customize_move_up">“%1$s” को ऊपर ले जाएं</string>
     <string name="home_customize_move_down">“%1$s” को नीचे ले जाएं</string>
+    <string name="home_customize_move">“%1$s” को ले जाएँ</string>
     <string name="home_customize_moved">“%1$s” अब %3$d में से %2$d नंबर पर है</string>
     <string name="home_customize_shown">दिखाया गया</string>
     <string name="home_customize_hidden">छिपाया गया</string>

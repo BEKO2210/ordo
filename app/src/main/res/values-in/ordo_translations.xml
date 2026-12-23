@@ -1012,6 +1012,7 @@
     <string name="home_customize_tiles">Ubin kategori</string>
     <string name="home_customize_move_up">Pindahkan “%1$s” ke atas</string>
     <string name="home_customize_move_down">Pindahkan “%1$s” ke bawah</string>
+    <string name="home_customize_move">Pindahkan “%1$s”</string>
     <string name="home_customize_moved">“%1$s” kini di urutan %2$d dari %3$d</string>
     <string name="home_customize_shown">ditampilkan</string>
     <string name="home_customize_hidden">disembunyikan</string>
