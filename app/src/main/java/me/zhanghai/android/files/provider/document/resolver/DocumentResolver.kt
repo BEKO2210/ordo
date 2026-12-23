@@ -38,6 +38,7 @@ import java.io.OutputStream
 import java.net.SocketTimeoutException
 import java.util.Collections
 import java.util.WeakHashMap
+import java8.nio.file.DirectoryNotEmptyException
 import kotlin.coroutines.resume
 
 object DocumentResolver {
@@ -393,6 +394,11 @@ object DocumentResolver {
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
     ): Uri {
+        // Only the folder itself would arrive, and the delete below takes everything in it. A listing that fails
+        // throws here as well.
+        if (getMimeType(sourcePath) == MimeType.DIRECTORY.value && queryChildren(sourcePath).isNotEmpty()) {
+            throw ResolverException(DirectoryNotEmptyException(sourcePath.toString()))
+        }
         val targetUri = copy(sourcePath, targetPath, true, intervalMillis, listener)
         try {
             val sourceUri = getDocumentUri(sourcePath)
