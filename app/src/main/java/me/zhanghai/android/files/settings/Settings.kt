@@ -423,6 +423,10 @@ object Settings {
             R.string.pref_default_value_archive_file_name_encoding
         )
 
+    // Kinds of files (OpenWith.kindOf) a tap hands to other apps instead of Ordo's own viewers (#497).
+    val OPEN_IN_OTHER_APPS: SettingLiveData<Set<String>> =
+        StringSetSettingLiveData(R.string.pref_key_open_in_other_apps, R.array.pref_default_value_empty_set)
+
     val OPEN_APK_DEFAULT_ACTION: SettingLiveData<OpenApkDefaultAction> =
         EnumSettingLiveData(
             R.string.pref_key_open_apk_default_action,

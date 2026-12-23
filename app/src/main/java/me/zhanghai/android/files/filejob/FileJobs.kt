@@ -105,6 +105,7 @@ import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
+import me.zhanghai.android.files.filelist.isHandedToOtherApps
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
@@ -2034,25 +2035,26 @@ class OpenFileJob(
             file, "open", R.string.file_open_from_background_title_format,
             R.string.file_open_from_background_text
         ) { file ->
+            val own = !withChooser && !mimeType.isHandedToOtherApps
             file.fileProviderUri.createViewIntent(mimeType)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 .apply {
                     extraPath = file
                     // The same viewers as for a file outside an archive (FileListFragment.openFileWithIntent), so an
                     // entry of a ZIP does not end in the system's "Open with" (#304).
-                    if (!withChooser && mimeType.isImage) {
+                    if (own && mimeType.isImage) {
                         setClass(service, ImageViewerActivity::class.java)
                         ImageViewerActivity.putExtras(this, listOf(file), 0)
-                    } else if (!withChooser && mimeType.isPlayableAudio) {
+                    } else if (own && mimeType.isPlayableAudio) {
                         setClass(service, AudioPlayerActivity::class.java)
                         AudioPlayerActivity.putExtras(this, listOf(file), 0)
-                    } else if (!withChooser && mimeType.isVideo) {
+                    } else if (own && mimeType.isVideo) {
                         setClass(service, VideoPlayerActivity::class.java)
                         VideoPlayerActivity.putExtras(this, listOf(file), 0)
-                    } else if (!withChooser && mimeType.value == "application/pdf") {
+                    } else if (own && mimeType.value == "application/pdf") {
                         setClass(service, PdfViewerActivity::class.java)
                         FileListOrigin.stamp(this)
-                    } else if (!withChooser && mimeType.isTextEditorType()) {
+                    } else if (own && mimeType.isTextEditorType()) {
                         setClass(service, TextEditorInternalActivity::class.java)
                     }
                 }

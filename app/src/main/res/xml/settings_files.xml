@@ -48,6 +48,15 @@
         android:entryValues="@array/pref_entry_values_open_apk_default_action"
         app:useSimpleSummaryProvider="true" />
 
+    <MultiSelectListPreference
+        android:key="@string/pref_key_open_in_other_apps"
+        android:icon="@drawable/action_open_with_icon_24dp"
+        android:title="@string/settings_open_in_other_apps_title"
+        android:summary="@string/settings_open_in_other_apps_summary"
+        android:defaultValue="@array/pref_default_value_empty_set"
+        android:entries="@array/settings_open_in_other_apps_entries"
+        android:entryValues="@array/pref_entry_values_open_in_other_apps" />
+
     <me.zhanghai.android.files.settings.CharsetPreference
         android:key="@string/pref_key_archive_file_name_encoding"
         android:icon="@drawable/archive_icon_white_24dp"

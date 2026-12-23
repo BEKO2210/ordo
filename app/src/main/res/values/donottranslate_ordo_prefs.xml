@@ -205,4 +205,13 @@
     <string name="pref_default_value_folder_color">theme</string>
     <string name="pref_key_offer_crash_reports">key_offer_crash_reports</string>
     <bool name="pref_default_value_offer_crash_reports">true</bool>
+    <!-- Kinds of files a tap hands to other apps instead of Ordo's own viewers (#497). -->
+    <string name="pref_key_open_in_other_apps">key_open_in_other_apps</string>
+    <string-array name="pref_entry_values_open_in_other_apps">
+        <item>IMAGES</item>
+        <item>AUDIO</item>
+        <item>VIDEO</item>
+        <item>PDF</item>
+        <item>TEXT</item>
+    </string-array>
 </resources>

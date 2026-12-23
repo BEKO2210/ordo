@@ -260,4 +260,13 @@
     <string name="crash_report_not_now">Nicht jetzt</string>
     <string name="crash_report_never">Nicht mehr fragen</string>
     <string name="crash_report_subject">Ordo-Absturzbericht</string>
+    <string name="settings_open_in_other_apps_title">Mit anderen Apps öffnen</string>
+    <string name="settings_open_in_other_apps_summary">Angehakte Dateiarten öffnen sich in der App, die du in Android wählst, statt in Ordo. „Öffnen mit“ im Menü einer Datei bietet immer beides an.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Bilder</item>
+        <item>Musik</item>
+        <item>Videos</item>
+        <item>PDFs</item>
+        <item>Textdateien</item>
+    </string-array>
 </resources>

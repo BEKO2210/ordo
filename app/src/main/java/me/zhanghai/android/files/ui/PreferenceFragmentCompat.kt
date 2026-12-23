@@ -8,6 +8,7 @@ package me.zhanghai.android.files.ui
 import android.os.Bundle
 import android.view.View
 import androidx.preference.ListPreference
+import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
 import me.zhanghai.android.files.settings.RootStrategyPreference
 import com.takisoft.preferencex.PreferenceFragmentCompat as TakisoftPreferenceFragmentCompat
@@ -27,6 +28,9 @@ abstract class PreferenceFragmentCompat : TakisoftPreferenceFragmentCompat() {
         if (parentFragmentManager.findFragmentByTag(DIALOG_FRAGMENT_TAG) == null
             && preference is ListPreference && preference !is RootStrategyPreference) {
             displayPreferenceDialog(MaterialListPreferenceDialogFragmentCompat(), preference.key)
+        } else if (parentFragmentManager.findFragmentByTag(DIALOG_FRAGMENT_TAG) == null
+            && preference is MultiSelectListPreference) {
+            displayPreferenceDialog(MaterialMultiSelectListPreferenceDialogFragmentCompat(), preference.key)
         } else {
             super.onDisplayPreferenceDialog(preference)
         }
