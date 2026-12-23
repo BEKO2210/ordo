@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.gallery
 
 import android.os.Looper
+import android.os.Parcel
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -17,6 +18,7 @@ import java.net.URI
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
+import kotlinx.parcelize.parcelableCreator
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.content.ContentFileSystemProvider
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -103,6 +105,31 @@ class ConfirmDeleteGalleryImagesDialogFragmentTest {
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(host.requests.isEmpty())
+    }
+
+    /** Android ends the app when a saved state passes about 1 MB; thousands of pictures are more than that. */
+    @Test
+    fun aLargeSelectionStaysInTheProcessWhenItIsSaved() {
+        fun restored(args: ConfirmDeleteGalleryImagesDialogFragment.Args): Pair<Int, List<Path>> {
+            val parcel = Parcel.obtain()
+            args.writeToParcel(parcel, 0)
+            val size = parcel.dataSize()
+            parcel.setDataPosition(0)
+            val copy = parcelableCreator<ConfirmDeleteGalleryImagesDialogFragment.Args>().createFromParcel(parcel)
+            parcel.recycle()
+            return size to copy.paths
+        }
+        val few = List(3) { Paths.get("/tmp/picture $it.jpg") }
+        assertEquals(few, restored(ConfirmDeleteGalleryImagesDialogFragment.Args(few)).second)
+        val many = List(3_000) { Paths.get("/tmp/picture $it.jpg") }
+        val (size, copy) = restored(ConfirmDeleteGalleryImagesDialogFragment.Args(many))
+        assertTrue("$size bytes", size < 1_000)
+        assertEquals(many, copy)
+        // The process has been ended since: nothing is there, and nothing must be deleted by accident.
+        val parcel = Parcel.obtain().apply { writeString("a token of another process") }
+        parcel.setDataPosition(0)
+        assertTrue(parcelableCreator<ConfirmDeleteGalleryImagesDialogFragment.Args>().createFromParcel(parcel).paths.isEmpty())
+        parcel.recycle()
     }
 
     private fun show(vararg paths: Path): AlertDialog {
