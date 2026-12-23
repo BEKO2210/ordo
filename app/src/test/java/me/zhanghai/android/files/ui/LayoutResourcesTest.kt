@@ -131,6 +131,32 @@ class LayoutResourcesTest {
         assertEquals(12, loadingIndicators)
     }
 
+    // Before Android 10 a selector colour is no drawable: a view that takes one as its background or foreground
+    // throws Resources.NotFoundException while it is inflated (Play Vitals, VaultFragmentBinding.inflate on Android 9).
+    // A shape drawable with the colour as its fill works everywhere (fill_control_highlight.xml).
+    @Test
+    fun noViewTakesASelectorColourAsItsBackground() {
+        val selectors = File("src/main/res/color").list()!!.map { it.removeSuffix(".xml") }.toSet()
+        // Theme attributes that some theme points at a selector colour.
+        val selectorAttributes = File("src/main/res").listFiles { file -> file.name.startsWith("values") }!!
+            .flatMap { it.listFiles { file -> file.extension == "xml" }!!.toList() }
+            .flatMap { elements(it) }
+            .filter { it.tagName == "item" && it.textContent.trim().removePrefix("@color/") in selectors }
+            .map { it.getAttribute("name").removePrefix("android:") }
+            .toSet()
+        assertTrue("colorControlHighlight" in selectorAttributes)
+        val offenders = layouts.flatMap { file ->
+            elements(file).flatMap { element ->
+                listOf("android:background", "android:foreground").map { element.getAttribute(it) }
+            }.filter { value ->
+                value.removePrefix("@color/") in selectors ||
+                    value.startsWith("?") && value.substringAfterLast('/').substringAfterLast(':')
+                        .removePrefix("?") in selectorAttributes
+            }.map { "${file.parentFile!!.name}/${file.name}: $it" }
+        }
+        assertEquals(emptyList<String>(), offenders)
+    }
+
     // Code casts a view by its id; a size variant (layout-w600dp, layout-land) that keeps the old view class under
     // that id crashes only on the devices that load it.
     @Test
