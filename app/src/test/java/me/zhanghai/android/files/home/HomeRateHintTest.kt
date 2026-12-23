@@ -149,6 +149,19 @@ class HomeRateHintTest {
     }
 
     @Test
+    fun aScreenClosedRightAfterTheHintLetsTheNextScreenShowIt() {
+        makeRateHintDue()
+        val activity = launch()
+        waitFor("the hint") { activity.hint() != null }
+        idle(1_000)
+        controllers.last().pause().stop().destroy()
+        assertTrue(isDue)
+
+        val next = launch()
+        waitFor("the hint on the next screen") { next.hint() != null }
+    }
+
+    @Test
     fun tappingTheActionAtOnceSpendsTheHint() {
         makeRateHintDue()
         val activity = launch()

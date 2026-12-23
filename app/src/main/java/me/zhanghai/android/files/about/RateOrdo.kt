@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -83,9 +84,6 @@ object RateOrdo {
 
     internal fun markShown(store: Store) = store.putBoolean(KEY_SHOWN, true)
 
-    // Main thread only. One hint at a time, whichever screen asks: from the check until it is known whether it was seen.
-    private var hintChecking = false
-
     /**
      * Shows the hint in [view] of [fragment] if it is due: once ever, and never on top of a dialog or sheet (players
      * are their own activities, so their callers are not resumed). The snackbar stays above [anchor], if there is one.
@@ -94,36 +92,35 @@ object RateOrdo {
      * it, or the user swiped it away or tapped its action before that. Anything else leaves it due.
      */
     fun showHintIfDue(fragment: Fragment, view: View, anchor: () -> View?) {
-        if (hintChecking) return
-        hintChecking = true
+        // One hint per screen at a time, from the check until it is known whether it was seen. The job is kept on the
+        // view and ends with it. Not a flag in this object: if its release ever fails to run, it stays set and no
+        // screen can show the hint again.
+        if ((view.getTag(R.id.rate_hint_job) as? Job)?.isActive == true) return
         val appContext = view.context.applicationContext
-        fragment.viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                // The preferences are read off the main thread; the screen may have been left meanwhile.
-                if (!withContext(Dispatchers.IO) { isDueNow(appContext) } || !fragment.isInFront()) return@launch
-                val dismissed = CompletableDeferred<Int>()
-                val snackbar = Snackbar.make(view, R.string.rate_hint_text, HINT_DURATION_MS)
-                    .apply { anchor()?.let { anchorView = it } }
-                    .setAction(R.string.rate_hint_action) { openStore(it.context) }
-                    .addCallback(object : Snackbar.Callback() {
-                        override fun onDismissed(transientBottomBar: Snackbar, event: Int) {
-                            dismissed.complete(event)
-                        }
-                    })
-                snackbar.show()
-                val event = withTimeoutOrNull(HINT_SEEN_MS) { dismissed.await() }
-                val seen = if (event == null) {
-                    snackbar.isShown && fragment.isInFront()
-                } else {
-                    // Another snackbar or a screen that closed took it away; only the user's own hand counts.
-                    event == Snackbar.Callback.DISMISS_EVENT_SWIPE || event == Snackbar.Callback.DISMISS_EVENT_ACTION
-                }
-                // Written only now: if the app dies in between, the hint is shown again rather than lost.
-                if (seen) withContext(Dispatchers.IO + NonCancellable) { markShown(appContext) }
-            } finally {
-                hintChecking = false
+        val job = fragment.viewLifecycleOwner.lifecycleScope.launch {
+            // The preferences are read off the main thread; the screen may have been left meanwhile.
+            if (!withContext(Dispatchers.IO) { isDueNow(appContext) } || !fragment.isInFront()) return@launch
+            val dismissed = CompletableDeferred<Int>()
+            val snackbar = Snackbar.make(view, R.string.rate_hint_text, HINT_DURATION_MS)
+                .apply { anchor()?.let { anchorView = it } }
+                .setAction(R.string.rate_hint_action) { openStore(it.context) }
+                .addCallback(object : Snackbar.Callback() {
+                    override fun onDismissed(transientBottomBar: Snackbar, event: Int) {
+                        dismissed.complete(event)
+                    }
+                })
+            snackbar.show()
+            val event = withTimeoutOrNull(HINT_SEEN_MS) { dismissed.await() }
+            val seen = if (event == null) {
+                snackbar.isShown && fragment.isInFront()
+            } else {
+                // Another snackbar or a screen that closed took it away; only the user's own hand counts.
+                event == Snackbar.Callback.DISMISS_EVENT_SWIPE || event == Snackbar.Callback.DISMISS_EVENT_ACTION
             }
+            // Written only now: if the app dies in between, the hint is shown again rather than lost.
+            if (seen) withContext(Dispatchers.IO + NonCancellable) { markShown(appContext) }
         }
+        view.setTag(R.id.rate_hint_job, job)
     }
 
     /** Resumed, and no dialog or sheet of this screen is open. */

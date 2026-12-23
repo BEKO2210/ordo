@@ -11,4 +11,5 @@
     <item name="lyricsChip" type="id" />
     <item name="queueChip" type="id" />
     <item name="lyricsPlayPause" type="id" />
+    <item name="rate_hint_job" type="id" />
 </resources>

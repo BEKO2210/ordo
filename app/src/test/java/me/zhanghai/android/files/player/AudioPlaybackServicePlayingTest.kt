@@ -153,9 +153,11 @@ class AudioPlaybackServicePlayingTest {
     fun aSongThatStartsToPlayCountsOnceForTheRatingHint() {
         val player = playing()
         until { rateHintSuccesses() == 1 }
-        // The same song again after a pause is not a new one.
+        // The same song again after a pause is not a new one. From its start: nothing slows playback down here, so
+        // the tone may have run out by now, and an ended player does not play again by itself.
         player.pause()
-        until { !player.isPlaying }
+        until { !player.playWhenReady }
+        player.seekTo(0)
         player.play()
         until { player.isPlaying }
         Thread.sleep(200)
