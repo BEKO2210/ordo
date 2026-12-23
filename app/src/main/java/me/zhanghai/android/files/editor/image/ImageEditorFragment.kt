@@ -1815,6 +1815,9 @@ class ImageEditorFragment : Fragment() {
             return
         }
         if (tool != Tool.LOCAL) {
+            // No Look chosen, nothing to set the strength of: a −/+ still held when the Look goes (the "None" tile
+            // under a second finger, Undo) repeats into here and would fail operationFor's requireNotNull.
+            if (spec == Adjustment.LUT_STRENGTH && selectedLutId == null) return
             model.set(operationFor(spec, value), final)
             return
         }
@@ -2212,8 +2215,12 @@ class ImageEditorFragment : Fragment() {
             showToast(R.string.image_recipe_saved_unreadable); unreadableShown = true
         }
         if (tool == Tool.LOOKS && state.looks.isNotEmpty()) {
-            selectedLutId = state.recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.lutId
+            val lutId = state.recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.lutId
+            // Undo, Redo or Reset took the Look away or brought one back: the strength row follows, as after a tile.
+            val lookChanged = lutId != selectedLutId
+            selectedLutId = lutId
             renderLookChoices(state.looks)
+            if (lookChanged) configureRuler()
         }
         if (tool == Tool.LOCAL) {
             val local = currentLocal()
