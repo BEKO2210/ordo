@@ -1169,7 +1169,7 @@
     <string name="home_customize_hint">The switches show or hide a section, the arrows change the order. Changes apply at once.</string>
     <string name="home_customize_tiles_button">Choose category tiles</string>
     <string name="home_customize_reset_done">Home screen reset</string>
-    <string name="home_customize_tiles">Choose tiles</string>
+    <string name="home_customize_tiles">Category tiles</string>
     <string name="home_customize_move_up">Move “%1$s” up</string>
     <string name="home_customize_move_down">Move “%1$s” down</string>
     <string name="home_customize_moved">“%1$s” is now number %2$d of %3$d</string>

@@ -950,7 +950,7 @@
     <string name="home_customize_hint">開關可顯示或隱藏各區塊，箭頭可調整順序。變更會立即生效。</string>
     <string name="home_customize_tiles_button">選擇分類中的項目</string>
     <string name="home_customize_reset_done">首頁已重設</string>
-    <string name="home_customize_tiles">選擇顯示的項目</string>
+    <string name="home_customize_tiles">分類中的項目</string>
     <string name="home_customize_move_up">上移「%1$s」</string>
     <string name="home_customize_move_down">下移「%1$s」</string>
     <string name="home_customize_moved">「%1$s」現在排在第 %2$d 位，共 %3$d 位</string>

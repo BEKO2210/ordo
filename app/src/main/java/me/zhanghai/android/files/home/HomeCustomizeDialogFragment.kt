@@ -45,7 +45,7 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         return builder
             .setTitle(R.string.home_customize_title)
             .setView(binding.root)
-            .setPositiveButton(R.string.backup_done_action, null)
+            .setPositiveButton(R.string.close, null)
             .setNeutralButton(R.string.reset, null)
             .create()
     }
@@ -98,8 +98,16 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         row.toggleRow.reportChecked(switch) {
             getString(if (switch.isChecked) R.string.home_customize_shown else R.string.home_customize_hidden)
         }
+        // A hidden section steps back in its row as well.
+        val dim = {
+            val alpha = if (switch.isChecked) 1f else 0.5f
+            row.icon.alpha = alpha
+            row.title.alpha = alpha
+        }
+        dim()
         row.toggleRow.setOnClickListener {
             switch.toggle()
+            dim()
             setShown(section, switch.isChecked)
         }
         row.upButton.contentDescription = getString(R.string.home_customize_move_up, title)

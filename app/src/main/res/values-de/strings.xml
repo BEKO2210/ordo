@@ -1037,7 +1037,7 @@
     <string name="home_customize_hint">Schalter blenden einen Abschnitt ein oder aus, die Pfeile ändern die Reihenfolge. Änderungen gelten sofort.</string>
     <string name="home_customize_tiles_button">Kacheln der Kategorien wählen</string>
     <string name="home_customize_reset_done">Startseite zurückgesetzt</string>
-    <string name="home_customize_tiles">Kacheln auswählen</string>
+    <string name="home_customize_tiles">Kacheln der Kategorien</string>
     <string name="home_customize_move_up">„%1$s“ nach oben</string>
     <string name="home_customize_move_down">„%1$s“ nach unten</string>
     <string name="home_customize_moved">„%1$s“ steht jetzt an Stelle %2$d von %3$d</string>

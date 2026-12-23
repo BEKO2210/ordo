@@ -44,7 +44,7 @@ class HomeTilesDialogFragment : AppCompatDialogFragment() {
         return builder
             .setTitle(R.string.home_customize_tiles)
             .setView(binding.root)
-            .setPositiveButton(R.string.backup_done_action, null)
+            .setPositiveButton(R.string.close, null)
             .create()
     }
 
