@@ -65,12 +65,55 @@ enum class HomeCategory(
     }
 }
 
-/** The home grid's tiles a user can hide (#315): the categories by name, then the apps and trash tiles. */
+/** A tile as the tile choice lists it: its key with the sign and the name it has on the home screen. */
+class HomeTileSign(
+    val key: String,
+    @DrawableRes val iconRes: Int,
+    @StringRes val titleRes: Int,
+    @ColorRes val colorRes: Int
+)
+
+/**
+ * The home screen's tiles in its order: the categories by name, then the tools. A user can hide them (#315); the
+ * ones in [EXTRA_KEYS] are the other way round: only there once chosen (#491).
+ */
 object HomeTiles {
+    const val SCREENSHOTS = "SCREENSHOTS"
     const val APPS = "APPS"
     const val TRASH = "TRASH"
-    val KEYS: List<String> = HomeCategory.entries.map { it.name } + APPS + TRASH
+    const val FTP = "FTP"
+    const val ANALYSIS = "ANALYSIS"
+    const val VAULT = "VAULT"
+    const val CLOUD = "CLOUD"
+    val SIGNS: List<HomeTileSign> =
+        HomeCategory.entries.map { HomeTileSign(it.name, it.iconRes, it.titleRes, it.colorRes) } + listOf(
+            HomeTileSign(
+                SCREENSHOTS, R.drawable.screenshot_icon_white_24dp, R.string.home_screenshots, R.color.home_screenshots
+            ),
+            HomeTileSign(APPS, R.drawable.apps_icon_white_24dp, R.string.navigation_apps, R.color.home_apps),
+            HomeTileSign(TRASH, R.drawable.delete_icon_white_24dp, R.string.navigation_trash, R.color.home_trash),
+            HomeTileSign(
+                FTP, R.drawable.shared_directory_icon_white_24dp, R.string.navigation_ftp_server, R.color.home_backup
+            ),
+            HomeTileSign(
+                ANALYSIS, R.drawable.storage_analysis_icon_white_24dp, R.string.home_tile_analysis,
+                R.color.home_analysis
+            ),
+            HomeTileSign(VAULT, R.drawable.lock_icon_white_24dp, R.string.navigation_vault, R.color.home_vault),
+            HomeTileSign(CLOUD, R.drawable.cloud_icon_white_24dp, R.string.home_cloud, R.color.home_backup)
+        )
+    val KEYS: List<String> = SIGNS.map { it.key }
+    val EXTRA_KEYS: List<String> = listOf(FTP, ANALYSIS)
 
-    /** Hiding is fine while at least one tile stays on the home screen; unknown keys hide nothing. */
-    fun canHide(hidden: Set<String>): Boolean = KEYS.any { it !in hidden }
+    fun sign(key: String): HomeTileSign = SIGNS.first { it.key == key }
+
+    fun isShown(key: String, hidden: Set<String>, extra: Set<String>): Boolean =
+        if (key in EXTRA_KEYS) key in extra else key !in hidden
+
+    /**
+     * Hiding is fine while at least one tile stays on the home screen; unknown keys hide and add nothing. Screenshots
+     * do not count: without a screenshot folder that tile is not there.
+     */
+    fun canHide(hidden: Set<String>, extra: Set<String> = emptySet()): Boolean =
+        (KEYS - SCREENSHOTS).any { isShown(it, hidden, extra) }
 }

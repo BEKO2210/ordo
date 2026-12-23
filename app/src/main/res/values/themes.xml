@@ -54,6 +54,7 @@
         <item name="colorOutline">?android:textColorSecondary</item>
         <item name="colorOutlineVariant">?android:textColorSecondary</item>
         <item name="colorSurfaceContainerHigh">?colorSurface</item>
+        <item name="materialIconButtonFilledTonalStyle">@style/Widget.Ordo.MaterialComponents.IconButton.Tonal</item>
     </style>
     <style name="Theme.MaterialFiles" parent="Base.Theme.MaterialFiles" />
 

@@ -25,15 +25,19 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import coil.dispose
 import coil.load
 import me.zhanghai.android.files.databinding.HomeGoldenTileBinding
+import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.KindTileDrawable
+import me.zhanghai.android.files.design.SignOnGlassDrawable
 import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.design.clipToRoundRect
+import me.zhanghai.android.files.design.kind
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.MimeTypeIcon
 import me.zhanghai.android.files.file.asMimeTypeOrNull
@@ -139,6 +143,19 @@ class RecentFileAdapter(
                         // Songs without a cover are told apart by the one painted from their title.
                         val note = ContextCompat.getDrawable(context, R.drawable.audio_icon_white_24dp)
                         setImageDrawable(TitleCoverDrawable(item.name, note))
+                    } else if (!isDirectory) {
+                        // The kind's sign on glass, as on the tiles: filled with the kind's colour, a row of
+                        // files without pictures read as grey placeholders.
+                        val sign = KindTileDrawable(
+                            tile.kind.tone(context), AppCompatResources.getDrawable(context, tile.resourceId),
+                            context.dpToDimension(34f)
+                        )
+                        setImageDrawable(
+                            SignOnGlassDrawable(
+                                GlassDrawable(context, context.dpToDimension(13f)), sign,
+                                resources.getDimensionPixelSize(R.dimen.home_golden_sign)
+                            )
+                        )
                     }
                     val picture = drawable
                     item.attributes?.let { attributes ->
@@ -240,16 +257,21 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
     ) : RecyclerView.ViewHolder(root) {
         fun bind(item: HomeTile) {
             if (Settings.isNewDesign) {
-                iconImage.setImageResource(item.iconRes)
                 val context = itemView.context
-                itemView.background =
-                    KindTileDrawable(kindOf(item.colorRes).tone(context), radius = context.dpToDimension(21f))
+                val tone = kindOf(item.colorRes).tone(context)
+                // The kind's colour as a round sign (its radius is more than half, so it is a circle) on glass that
+                // lets this colour shine through behind it: the owner's choice (23.12.2026) over plain glass.
+                iconImage.setImageDrawable(
+                    KindTileDrawable(tone, AppCompatResources.getDrawable(context, item.iconRes), context.dpToDimension(34f))
+                )
+                itemView.background = GlassDrawable(context, glow = tone.at(0.5f))
             } else {
                 iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
             }
             nameText.setText(item.titleRes)
             descriptionText.text = item.summary
             descriptionText.isInvisible = item.summary == null
+            itemView.contentDescription = item.description
             itemView.setOnClickListener { item.onClick() }
         }
     }
@@ -335,10 +357,11 @@ class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
         }
         // The form of the category tiles in a quiet colour.
         val binding = HomeGoldenTileBinding.inflate(inflater, parent, false)
-        binding.root.setBackgroundResource(R.drawable.design_quiet_tile)
+        binding.root.background = GlassDrawable(parent.context)
         binding.root.clipToRoundRect(parent.context.dpToDimension(21f))
         binding.root.minimumHeight = parent.context.dpToDimensionPixelSize(76)
         binding.iconImage.setBackgroundResource(R.drawable.home_icon_circle)
+        binding.iconImage.scaleType = ImageView.ScaleType.CENTER
         binding.nameText.setTextColor(
             parent.context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
         )
@@ -371,6 +394,20 @@ internal fun quickAccessColor(@DrawableRes iconRes: Int): Int = when (iconRes) {
     R.drawable.document_icon_white_24dp -> R.color.home_documents
     R.drawable.download_icon_white_24dp -> R.color.home_downloads
     else -> R.color.home_backup
+}
+
+/** A tile's round sign as the home screen draws it in the design in use; the view comes laid out for the classic one. */
+fun ImageView.setTileSign(@DrawableRes iconRes: Int, @ColorRes colorRes: Int) {
+    if (!Settings.isNewDesign) return setTintedCircleIcon(iconRes, colorRes)
+    background = null
+    setPadding(0, 0, 0, 0)
+    imageTintList = null
+    setImageDrawable(
+        KindTileDrawable(
+            kindOf(colorRes).tone(context), AppCompatResources.getDrawable(context, iconRes),
+            context.dpToDimension(34f)
+        )
+    )
 }
 
 // Icon in its category color on a 15 % tinted circle, the tonal look of Material 3.

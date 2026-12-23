@@ -155,4 +155,27 @@ class HomeLayoutTest {
         assertEquals(2, homeGoldenColumns(9, 360, 1.5f))
         assertEquals(3, homeGoldenColumns(7, 412))
     }
+
+    @Test
+    fun sectionOrder_followsWhatIsStored() {
+        assertEquals(HomeSection.entries, homeSectionOrder("recent,categories,storage,quick_access"))
+        assertEquals(
+            listOf(HomeSection.STORAGE, HomeSection.QUICK_ACCESS, HomeSection.RECENT, HomeSection.CATEGORIES),
+            homeSectionOrder("storage,quick_access,recent,categories")
+        )
+    }
+
+    @Test
+    fun sectionOrder_dropsUnknownIdsIgnoresRepeatsAndAppendsWhatIsMissing() {
+        assertEquals(HomeSection.entries, homeSectionOrder(""))
+        assertEquals(HomeSection.entries, homeSectionOrder("old,,RECENT, storage"))
+        assertEquals(
+            listOf(HomeSection.STORAGE, HomeSection.RECENT, HomeSection.CATEGORIES, HomeSection.QUICK_ACCESS),
+            homeSectionOrder("storage,old,storage,recent,storage")
+        )
+        assertEquals(
+            listOf(HomeSection.QUICK_ACCESS, HomeSection.RECENT, HomeSection.CATEGORIES, HomeSection.STORAGE),
+            homeSectionOrder("quick_access")
+        )
+    }
 }

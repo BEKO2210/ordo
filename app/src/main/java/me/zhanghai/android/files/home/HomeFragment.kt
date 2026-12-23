@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.home
 
+import kotlin.math.roundToInt
+import androidx.annotation.ColorInt
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -34,6 +36,7 @@ import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import me.zhanghai.android.files.design.AmbientDrawable
 import me.zhanghai.android.files.design.ColourWorldSheet
 import me.zhanghai.android.files.viewer.audio.MiniPlayer
 import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
@@ -65,6 +68,7 @@ import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
 import me.zhanghai.android.files.gallery.GalleryActivity
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
+import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.settings.Settings
@@ -80,6 +84,7 @@ import me.zhanghai.android.files.ui.setGlassAmount
 import me.zhanghai.android.files.ui.setUpGlass
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
+import me.zhanghai.android.files.util.showOnce
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
@@ -173,7 +178,12 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             }
         }
         storageAdapter = StorageAdapter(::analyze, ::openStorage)
-        if (Settings.isNewDesign) goldenHome = GoldenHome(binding, ::openStorage, ::analyze)
+        if (Settings.isNewDesign) {
+            goldenHome = GoldenHome(binding, ::openStorage, ::analyze)
+            // Light for the glass of the tiles to let through. On the window, so that it reaches under the system
+            // bars and past the side margins; the search bar blurs it with the content.
+            requireActivity().window.setBackgroundDrawable(AmbientDrawable(requireContext()))
+        }
         binding.storageList.apply { adapter = storageAdapter; isNestedScrollingEnabled = false }
         quickAccessAdapter = QuickAccessAdapter { startActivity(FileListActivity.createViewIntent(it.path)) }
         binding.quickAccessList.apply { adapter = quickAccessAdapter; isNestedScrollingEnabled = false }
@@ -207,6 +217,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 R.id.action_recent_grid -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_GRID)
                 R.id.action_recent_row -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_ROW)
                 R.id.action_recent_hidden -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_HIDDEN)
+                R.id.action_customize -> HomeCustomizeDialogFragment().showOnce(this)
                 R.id.action_show_hidden_files -> {
                     Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(!it.isChecked)
                     viewModel.reload()
@@ -243,15 +254,21 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             binding.recentTitle.isVisible = isVisible
             binding.recentList.isVisible = isVisible
             updateRecentEmpty()
+            applySections()
             updateMenu()
         }
-        Settings.HOME_HIDDEN_TILES.observe(viewLifecycleOwner) {
-            viewModel.state.value?.let(::updateTiles)
-            applyHomeLayout()
+        Settings.HOME_SECTION_ORDER.observe(viewLifecycleOwner) { applySections() }
+        Settings.HOME_HIDDEN_SECTIONS.observe(viewLifecycleOwner) { applySections() }
+        for (tiles in listOf(Settings.HOME_HIDDEN_TILES, Settings.HOME_EXTRA_TILES)) {
+            tiles.observe(viewLifecycleOwner) {
+                viewModel.state.value?.let(::updateTiles)
+                applyHomeLayout()
+            }
         }
         Settings.HOME_SHOW_QUICK_ACCESS.observe(viewLifecycleOwner) {
             binding.quickAccessTitle.isVisible = it
             binding.quickAccessList.isVisible = it
+            applySections()
             updateMenu()
         }
         binding.permissionButton.setOnClickListener { requestStorageAccess() }
@@ -365,6 +382,26 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     // The content scrolls under the search bar, at the top or (Settings > Appearance) at the bottom within thumb
     // reach. Android 12+ blurs it; older versions get a solid bar.
+    /**
+     * Classic: from the page's solid colour to glass. Over the light of the new design a bar in the page's colour
+     * would stand there as a box, so at rest it is clear and only gets its tint once content is under it.
+     */
+    private fun setBarGlass(@ColorInt barColor: Int, amount: Float) {
+        if (goldenHome == null) {
+            binding.toolbarBlur.setGlassAmount(barColor, amount)
+            return
+        }
+        val blurs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val tint = ColorUtils.setAlphaComponent(barColor, ((if (blurs) 0x99 else 0xF2) * amount).roundToInt())
+        if (blurs) {
+            // Even without a tint the blurred copy of the light is not quite the light itself: off at rest.
+            binding.toolbarBlur.setBlurEnabled(amount > 0f)
+            binding.toolbarBlur.setOverlayColor(tint)
+        } else {
+            binding.toolbarBlur.setBackgroundColor(tint)
+        }
+    }
+
     private fun setUpGlassToolbar() {
         val context = requireContext()
         // Exactly the page colour: at rest there is no seam; glass and hairline show once content is under the bar.
@@ -377,13 +414,13 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         // Glass, edge and hairline appear over the first 21 dp of content under the bar: flat at rest, layered in
         // motion. The status bar scrim of the bottom position follows the scrolled distance the same way.
         val edgeDistance = resources.getDimension(R.dimen.phi_21)
-        binding.toolbarBlur.setGlassAmount(barColor, 0f)
+        setBarGlass(barColor, 0f)
         updateGlass = {
             val scroll = binding.scrollView
             val range = scroll.getChildAt(0).height + scroll.paddingTop + scroll.paddingBottom - scroll.height
             val amount = homeHeaderGlassAmount(headerAtBottom, scroll.scrollY, range, edgeDistance)
             binding.toolbarEdge.alpha = amount
-            binding.toolbarBlur.setGlassAmount(barColor, amount)
+            setBarGlass(barColor, amount)
             binding.statusScrim.alpha = homeHeaderGlassAmount(false, scroll.scrollY, range, edgeDistance)
         }
         binding.scrollView.setOnScrollChangeListener { _, _, _, _, _ -> updateGlass() }
@@ -548,6 +585,23 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         )
     }
 
+    // The sections in the order the user chose, without the hidden ones (#491); the note about missing access
+    // always stays first.
+    private fun applySections() {
+        val views = mapOf(
+            HomeSection.RECENT to binding.recentSection, HomeSection.CATEGORIES to binding.categorySection,
+            HomeSection.STORAGE to binding.storageSection, HomeSection.QUICK_ACCESS to binding.quickAccessSection
+        )
+        val order = homeSectionOrder(Settings.HOME_SECTION_ORDER.valueCompat).map(views::getValue)
+        val parent = binding.recentSection.parent as ViewGroup
+        // Only a new order moves them: a list that is taken out and put back lays out again and flickers.
+        if (parent.children.filter { it in order }.toList() != order) {
+            order.forEach(parent::removeView)
+            order.forEach(parent::addView)
+        }
+        for ((section, view) in views) view.isVisible = section.isShown
+    }
+
     private fun RecyclerView.setColumns(columns: Int) {
         val manager = layoutManager
         val current = (manager as? GridLayoutManager)?.spanCount ?: if (manager != null) 1 else 0
@@ -588,6 +642,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     private fun updateTiles(state: HomeState) {
         val tiles = createTiles(state)
+        // Vault and cloud are tiles to hide like the others; without both, their row is gone.
+        val hidden = Settings.HOME_HIDDEN_TILES.valueCompat
+        binding.vaultCard.isVisible = HomeTiles.VAULT !in hidden
+        binding.cloudCard.isVisible = HomeTiles.CLOUD !in hidden
+        binding.toolCards.isVisible = binding.vaultCard.isVisible || binding.cloudCard.isVisible
         val golden = goldenHome
         if (golden == null) {
             tileAdapter.items = tiles
@@ -596,14 +655,16 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         tileAdapter.items = golden.arrange(
             tiles,
-            HomeTile(
-                R.drawable.lock_icon_white_24dp, R.string.navigation_vault, R.color.home_vault,
-                getString(R.string.home_vault_summary_short)
-            ) { binding.vaultCard.performClick() },
-            HomeTile(
-                R.drawable.cloud_icon_white_24dp, R.string.home_cloud, R.color.home_backup,
-                getString(R.string.home_cloud_summary_short)
-            ) { binding.cloudCard.performClick() }
+            listOfNotNull(
+                HomeTile(
+                    R.drawable.lock_icon_white_24dp, R.string.navigation_vault, R.color.home_vault,
+                    getString(R.string.home_vault_summary_short)
+                ) { binding.vaultCard.performClick() }.takeIf { binding.vaultCard.isVisible },
+                HomeTile(
+                    R.drawable.cloud_icon_white_24dp, R.string.home_cloud, R.color.home_backup,
+                    getString(R.string.home_cloud_summary_short)
+                ) { binding.cloudCard.performClick() }.takeIf { binding.cloudCard.isVisible }
+            )
         )
         golden.bindStorages(state)
     }
@@ -620,6 +681,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             return context.getQuantityString(R.plurals.home_category_summary, count, count, sizeText)
         }
         val hidden = Settings.HOME_HIDDEN_TILES.valueCompat
+        val extra = Settings.HOME_EXTRA_TILES.valueCompat
         val categoryTiles = state.categories.filter { it.category.name !in hidden }.map { summary ->
             HomeTile(
                 summary.category.iconRes, summary.category.titleRes, summary.category.colorRes,
@@ -632,24 +694,36 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 }
             }
         }
-        val screenshotTile = state.screenshotDirectory?.let { path ->
-            HomeTile(
-                R.drawable.screenshot_icon_white_24dp, R.string.home_screenshots, R.color.home_screenshots,
-                summary(state.screenshotCount.toInt(), state.screenshotSize)
-            ) { startActivity(FileListActivity.createViewIntent(path)) }
+        // Sign and name are the ones the tile choice lists (HomeTiles.SIGNS).
+        fun tile(key: String, summary: String?, shortTitleRes: Int? = null, onClick: () -> Unit): HomeTile? {
+            if (!HomeTiles.isShown(key, hidden, extra)) return null
+            val sign = HomeTiles.sign(key)
+            return HomeTile(
+                sign.iconRes, shortTitleRes ?: sign.titleRes, sign.colorRes, summary,
+                getString(sign.titleRes).takeIf { shortTitleRes != null }, onClick
+            )
         }
         return categoryTiles + listOfNotNull(
-            screenshotTile,
-            HomeTile(
-                R.drawable.apps_icon_white_24dp, R.string.navigation_apps, R.color.home_apps,
-                state.appCount?.let {
-                    context.getQuantityString(R.plurals.home_apps_summary, it, it)
+            state.screenshotDirectory?.let { path ->
+                tile(HomeTiles.SCREENSHOTS, summary(state.screenshotCount.toInt(), state.screenshotSize)) {
+                    startActivity(FileListActivity.createViewIntent(path))
                 }
-            ) { startActivity(Intent(context, AppsActivity::class.java)) }.takeIf { HomeTiles.APPS !in hidden },
-            HomeTile(
-                R.drawable.delete_icon_white_24dp, R.string.navigation_trash, R.color.home_trash,
-                state.trashCount?.let { summary(it, state.trashSize) }
-            ) { startActivity(Intent(context, TrashActivity::class.java)) }.takeIf { HomeTiles.TRASH !in hidden }
+            },
+            tile(
+                HomeTiles.APPS, state.appCount?.let { context.getQuantityString(R.plurals.home_apps_summary, it, it) }
+            ) { startActivity(Intent(context, AppsActivity::class.java)) },
+            tile(HomeTiles.TRASH, state.trashCount?.let { summary(it, state.trashSize) }) {
+                startActivity(Intent(context, TrashActivity::class.java))
+            },
+            tile(HomeTiles.FTP, null) { startActivity(FtpServerActivity::class.createIntent()) },
+            // A tile's title has one line, and "Storage analysis" is too long for it on a phone (measured at
+            // 360 dp, HomeTileZoomTest): shortened, with the storage in the line below; TalkBack reads the name.
+            tile(HomeTiles.ANALYSIS, getString(R.string.home_storage), R.string.home_tile_analysis_short) {
+                @Suppress("DEPRECATION")
+                startActivity(
+                    AnalysisActivity.createIntent(context, Environment.getExternalStorageDirectory().absolutePath)
+                )
+            }
         )
     }
 
@@ -762,7 +836,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
         private const val RECENT_VIEW_GRID = "grid"
         private const val RECENT_VIEW_ROW = "row"
-        private const val RECENT_VIEW_HIDDEN = "hidden"
+        const val RECENT_VIEW_HIDDEN = "hidden"
         private const val HEADER_POSITION_BOTTOM = "bottom"
         private const val STATE_TRANSFER_COPY = "recentTransferCopy"
         private const val STATE_TRANSFER_PATH = "recentTransferPath"

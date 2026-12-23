@@ -58,9 +58,10 @@
         <item>Classic: calm and plain</item>
     </string-array>
     <string name="settings_home_header_position_title">Home search bar</string>
-    <string name="settings_home_hidden_tiles_title">Hide on the home screen</string>
-    <string name="settings_home_hidden_tiles_none">Every category is shown</string>
-    <string name="settings_home_hidden_tiles_keep_one">At least one category stays on the home screen</string>
+    <string name="settings_home_customize_summary">Order, show or hide the sections</string>
+    <string name="settings_home_tiles_title">Tiles on the home screen</string>
+    <string name="settings_home_tiles_summary">%1$d of %2$d shown</string>
+    <string name="settings_home_tiles_keep_one">At least one tile stays on the home screen</string>
     <string-array name="settings_home_header_position_entries">
         <item>Top</item>
         <item>Bottom – within thumb reach</item>

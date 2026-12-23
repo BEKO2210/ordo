@@ -20,5 +20,6 @@
     <!-- New design: 21 dp to the screen edge, 8 dp between tiles of one size -->
     <dimen name="home_golden_tile_margin">4dp</dimen>
     <dimen name="home_golden_list_padding">17dp</dimen>
-    <dimen name="home_golden_tile_height">98dp</dimen>
+    <dimen name="home_golden_tile_height">110dp</dimen>
+    <dimen name="home_golden_sign">42dp</dimen>
 </resources>

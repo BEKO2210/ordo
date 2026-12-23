@@ -5,11 +5,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?selectableItemBackground"
+    android:layout_marginHorizontal="@dimen/phi_21"
+    android:layout_marginTop="@dimen/home_golden_tile_margin"
+    android:layout_marginBottom="@dimen/phi_8"
+    android:foreground="?selectableItemBackground"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/phi_21"
-    android:paddingTop="@dimen/phi_21"
-    android:paddingBottom="@dimen/phi_8">
+    android:padding="@dimen/phi_21">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,29 +18,16 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/storageFree"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/storageFree"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Ordo.Display"
-                app:autoSizeMaxTextSize="34sp"
-                app:autoSizeMinTextSize="18sp"
-                app:autoSizeTextType="uniform" />
-
-            <TextView
-                android:id="@+id/storageOf"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="?textAppearanceBodyMedium"
-                android:textColor="?colorOnSurfaceVariant" />
-        </LinearLayout>
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Ordo.Display"
+            app:autoSizeMaxTextSize="34sp"
+            app:autoSizeMinTextSize="18sp"
+            app:autoSizeTextType="uniform" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/analyzeButton"
@@ -51,10 +39,42 @@
             app:chipIcon="@drawable/storage_analysis_icon_white_24dp" />
     </LinearLayout>
 
+    <!-- Under both, with the whole width: beside the button a storage's name broke into two lines. -->
+    <TextView
+        android:id="@+id/storageOf"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="?textAppearanceBodyMedium"
+        android:textColor="?colorOnSurfaceVariant" />
+
     <me.zhanghai.android.files.analysis.StackedBarView
         android:id="@+id/usageBar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/phi_13"
-        android:layout_marginTop="@dimen/phi_8"
+        android:layout_marginTop="@dimen/phi_13"
         android:importantForAccessibility="no" />
+    <!-- The user's own files by kind, as the ring of the analysis shows them: in the bar above they are a sliver
+         beside system and apps, and the bar looked grey. Only where one storage can be divided by kinds. -->
+    <TextView
+        android:id="@+id/kindTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/phi_13"
+        android:textAppearance="?textAppearanceBodySmall"
+        android:textColor="?colorOnSurfaceVariant" />
+    <me.zhanghai.android.files.analysis.StackedBarView
+        android:id="@+id/kindBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/phi_8"
+        android:layout_marginTop="@dimen/phi_5"
+        android:importantForAccessibility="no" />
+    <!-- What the colours stand for. -->
+    <TextView
+        android:id="@+id/storageLegend"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/phi_13"
+        android:lineSpacingExtra="@dimen/phi_3"
+        android:textAppearance="?textAppearanceBodySmall"
+        android:textColor="?colorOnSurfaceVariant" />
 </LinearLayout>

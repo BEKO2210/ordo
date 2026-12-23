@@ -69,6 +69,16 @@ object Settings {
             TerminalApp::class.java
         )
 
+    /** The ids of the home screen's sections (HomeSection), comma-separated, top to bottom. */
+    val HOME_SECTION_ORDER: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_home_section_order, R.string.pref_default_value_home_section_order
+        )
+
+    // "categories" and "storage"; recent files and quick access are hidden by their own settings below.
+    val HOME_HIDDEN_SECTIONS: SettingLiveData<Set<String>> =
+        StringSetSettingLiveData(R.string.pref_key_home_hidden_sections, R.array.pref_default_value_empty_set)
+
     val HOME_RECENT_VIEW: SettingLiveData<String> =
         StringSettingLiveData(
             R.string.pref_key_home_recent_view, R.string.pref_default_value_home_recent_view
@@ -77,6 +87,10 @@ object Settings {
     // Home tiles the user hid (HomeTiles.KEYS), so new tiles show up by themselves (#315).
     val HOME_HIDDEN_TILES: SettingLiveData<Set<String>> =
         StringSetSettingLiveData(R.string.pref_key_home_hidden_tiles, R.array.pref_default_value_empty_set)
+
+    // Home tiles the user added (HomeTiles.EXTRA_KEYS): nobody's home screen changes by itself.
+    val HOME_EXTRA_TILES: SettingLiveData<Set<String>> =
+        StringSetSettingLiveData(R.string.pref_key_home_extra_tiles, R.array.pref_default_value_empty_set)
 
     // Built-in apps (BuiltInApp names) listed at the top of the side menu.
     val NAVIGATION_APPS: SettingLiveData<Set<String>> =

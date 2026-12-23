@@ -5,6 +5,25 @@
 
 package me.zhanghai.android.files.home
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import me.zhanghai.android.files.R
+
+/** The home screen's sections in their default order; [id] is what the settings store. */
+enum class HomeSection(val id: String, @StringRes val titleRes: Int, @DrawableRes val iconRes: Int) {
+    RECENT("recent", R.string.home_recent, R.drawable.history_icon_white_24dp),
+    CATEGORIES("categories", R.string.home_categories, R.drawable.design_grid_icon_24dp),
+    STORAGE("storage", R.string.home_storage, R.drawable.device_icon_white_24dp),
+    QUICK_ACCESS("quick_access", R.string.home_quick_access, R.drawable.directory_icon_white_24dp)
+}
+
+/**
+ * The sections in the [stored] order (ids, comma-separated): unknown ids are dropped, a repeated one counts once
+ * and the ones left out follow in their default order, so a section added later shows up by itself.
+ */
+fun homeSectionOrder(stored: String): List<HomeSection> =
+    (stored.split(',').mapNotNull { id -> HomeSection.entries.find { it.id == id } } + HomeSection.entries).distinct()
+
 private const val TABLET_MIN_WIDTH_DP = 600
 private const val WIDE_MIN_WIDTH_DP = 840
 // A phone on its side at 560 dpi is about 309 dp tall; 480 keeps tablets and portrait on the two-row grid.

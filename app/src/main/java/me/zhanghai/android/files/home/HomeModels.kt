@@ -81,5 +81,7 @@ class HomeTile(
     @StringRes val titleRes: Int,
     @ColorRes val colorRes: Int,
     val summary: String?,
+    // What TalkBack reads where the title had to be shortened to fit; null reads title and summary.
+    val description: String? = null,
     val onClick: () -> Unit
 )

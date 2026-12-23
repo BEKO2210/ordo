@@ -31,6 +31,11 @@
     </item>
 
     <item
+        android:id="@+id/action_customize"
+        android:title="@string/home_customize_title"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_refresh"
         android:title="@string/refresh"
         app:showAsAction="never" />

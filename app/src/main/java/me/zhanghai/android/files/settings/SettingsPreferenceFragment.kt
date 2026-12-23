@@ -40,6 +40,9 @@ import me.zhanghai.android.files.backup.BackupActivity
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
+import me.zhanghai.android.files.home.HomeCustomizeDialogFragment
+import me.zhanghai.android.files.home.HomeTiles
+import me.zhanghai.android.files.home.HomeTilesDialogFragment
 import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
@@ -50,8 +53,9 @@ import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.createIntent
-import me.zhanghai.android.files.util.showToast
+import me.zhanghai.android.files.util.showOnce
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.video.background.VideoBackground
 import me.zhanghai.android.files.viewer.video.background.VideoBackgroundRules.PipAvailability
 
@@ -83,7 +87,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             }
         }
         if (section == SettingsActivity.SECTION_VIDEO) bindVideo()
-        if (section == SettingsActivity.SECTION_APPEARANCE) bindHomeHiddenTiles()
+        if (section == SettingsActivity.SECTION_APPEARANCE) bindHome()
         if (section == null) {
             bindOverview()
         } else {
@@ -231,20 +235,27 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         sheet.show()
     }
 
-    /** The home tiles to hide: the summary names them, and the last tile on the home screen cannot go (#315). */
-    private fun bindHomeHiddenTiles() {
-        val hidden = preferenceScreen.findPreference<androidx.preference.MultiSelectListPreference>(
-            getString(R.string.pref_key_home_hidden_tiles)
-        ) ?: return
-        hidden.summaryProvider = Preference.SummaryProvider<androidx.preference.MultiSelectListPreference> { pref ->
-            pref.entryValues.indices.filter { pref.entryValues[it] in pref.values }.joinToString(", ") {
-                pref.entries[it]
-            }.ifEmpty { getString(R.string.settings_home_hidden_tiles_none) }
+    /** The home screen's sections and tiles: the dialogs of the home screen itself; the summary counts the tiles. */
+    private fun bindHome() {
+        preferenceScreen.findPreference<Preference>(getString(R.string.pref_key_home_customize))
+            ?.setOnPreferenceClickListener {
+                HomeCustomizeDialogFragment().showOnce(this)
+                true
+            }
+        val tiles = preferenceScreen.findPreference<Preference>(getString(R.string.pref_key_home_hidden_tiles))
+            ?: return
+        tiles.setOnPreferenceClickListener {
+            HomeTilesDialogFragment().showOnce(this)
+            true
         }
-        hidden.setOnPreferenceChangeListener { _, value ->
-            @Suppress("UNCHECKED_CAST")
-            me.zhanghai.android.files.home.HomeTiles.canHide(value as Set<String>).also {
-                if (!it) showToast(R.string.settings_home_hidden_tiles_keep_one)
+        for (setting in listOf(Settings.HOME_HIDDEN_TILES, Settings.HOME_EXTRA_TILES)) {
+            setting.observe(this) {
+                val hidden = Settings.HOME_HIDDEN_TILES.valueCompat
+                val extra = Settings.HOME_EXTRA_TILES.valueCompat
+                tiles.summary = getString(
+                    R.string.settings_home_tiles_summary, HomeTiles.KEYS.count { HomeTiles.isShown(it, hidden, extra) },
+                    HomeTiles.KEYS.size
+                )
             }
         }
     }

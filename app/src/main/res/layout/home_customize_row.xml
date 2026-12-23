@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- A section of the home screen: its sign, name and switch are one control, then the buttons that move it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:id="@+id/toggleRow"
+        android:focusable="true"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="?selectableItemBackground"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/phi_row_min"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/phi_13"
+        android:paddingEnd="@dimen/phi_8">
+
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_width="@dimen/phi_icon_box"
+            android:layout_height="@dimen/phi_icon_box"
+            android:background="@drawable/home_icon_circle"
+            android:importantForAccessibility="no"
+            android:padding="@dimen/space_related" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/phi_13"
+            android:layout_marginEnd="@dimen/phi_13"
+            android:layout_weight="1"
+            android:hyphenationFrequency="none"
+            android:textAppearance="?textAppearanceBody1" />
+
+        <!-- The switch of the theme in use (HomeCustomizeDialogFragment): MaterialSwitch needs Material 3. -->
+        <FrameLayout
+            android:id="@+id/switchFrame"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <!-- Tonal icon buttons: a 40 dp container in a 48 dp target; the style greys them out at the ends. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/upButton"
+        style="?materialIconButtonFilledTonalStyle"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        app:icon="@drawable/expand_less_icon_24dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/downButton"
+        style="?materialIconButtonFilledTonalStyle"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        app:icon="@drawable/expand_more_icon_24dp" />
+</LinearLayout>
