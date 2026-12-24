@@ -248,6 +248,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.7
 
+- [\#528 fix: a command about a protected folder is refused, not asked about or planned next door \(\#522\)](https://github.com/BEKO2210/ordo/pull/528)
 - [\#527 feat: a misspelt folder is found \(\#522\)](https://github.com/BEKO2210/ordo/pull/527)
 - [\#526 feat: a word that only stresses is no reason to ask back \(\#522\)](https://github.com/BEKO2210/ordo/pull/526)
 - [\#525 feat: a request put as a question is carried out \(\#522\)](https://github.com/BEKO2210/ordo/pull/525)
