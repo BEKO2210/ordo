@@ -277,3 +277,4 @@ Issues:
 - [\#299 Launch: F\-Droid submission and awesome lists](https://github.com/BEKO2210/ordo/issues/299) · offen
 - [\#480 External review 22\.12\.2026: data safety, server trust and AI findings](https://github.com/BEKO2210/ordo/issues/480) · offen
 - [\#485 Audit 22\.12\.2026: large selections, main\-thread diff, services, cast, image AI](https://github.com/BEKO2210/ordo/issues/485) · offen
+- [\#522 AI: only one in three commands written by others is understood \(23 of 67\)](https://github.com/BEKO2210/ordo/issues/522) · offen
