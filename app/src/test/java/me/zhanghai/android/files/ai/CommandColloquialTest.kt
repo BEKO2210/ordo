@@ -51,7 +51,9 @@ class CommandColloquialTest {
             "Die Fotos in Download nach Monat einsortieren" to "Die Fotos in Download nach Monat sortieren",
             "Fotos aus Download in den Ordner Urlaub einsortieren" to "Fotos aus Download in den Ordner Urlaub einsortieren",
             "Die Fotos in Einsortiert nach Monat einsortieren" to "Die Fotos in Einsortiert nach Monat sortieren",
-            "Einsortieren nach Typ: alles in Download" to "sortieren nach Typ: alles in Download"
+            "Einsortieren nach Typ: alles in Download" to "sortieren nach Typ: alles in Download",
+            "Die Fotos in Einsortieren nach Monat sortieren" to "Die Fotos in Einsortieren nach Monat sortieren",
+            "Die Fotos im Ordner Einsortieren nach Monat einsortieren" to "Die Fotos im Ordner Einsortieren nach Monat sortieren"
         )) assertEquals(typed, plain, CommandColloquial.plain(typed))
     }
 
