@@ -830,7 +830,7 @@
     <string name="vault_notice">Файлы из сейфа хранятся только на этом устройстве. Восстановите их перед удалением Ordo или очисткой его данных, иначе они будут потеряны.</string>
     <string name="vault_item_description_format">Добавлено %1$s · %2$s\nИз %3$s</string>
     <string name="vault_recovered_file_name">Восстановленный файл</string>
-    <string name="vault_item_recovered_description_format">Добавлено %1$s · %2$s\nСодержимое цело, имя и папка утеряны. При восстановлении файл попадёт в Download.</string>
+    <string name="vault_item_recovered_description_format">Добавлено %1$s · %2$s\nИмя и папка утеряны. При восстановлении файл попадёт в Download.</string>
     <string name="vault_damaged_file_name">Повреждённый файл</string>
     <string name="vault_item_damaged_description_format">Добавлено %1$s · %2$s\nВосстановить нельзя. Файл можно только удалить.</string>
     <string name="vault_restore_damaged_skipped">Остальные файлы восстанавливаются. Повреждённые остаются в сейфе.</string>

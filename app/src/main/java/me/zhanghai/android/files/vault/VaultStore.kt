@@ -33,7 +33,7 @@ class VaultEntry(
         get() = damage != Damage.CONTENT
 
     enum class Damage {
-        /** Name and folder are gone, the content still opens. */
+        /** Name and folder are gone and the content's start still opens; the rest is only read when it is restored. */
         INFO,
 
         /** The content cannot be read either: only deleting is left. */
@@ -127,6 +127,8 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
     /**
      * What is left of an entry whose info is damaged ([entries] names those). The content opens without the info, so
      * only name and folder are gone: the entry goes to [folder] as [name], with an ending guessed from its first bytes.
+     * Only those first bytes are read here, so a fault further in shows when the file is opened or restored, as it does
+     * for a whole entry.
      */
     fun recover(id: String, folder: String, name: String): VaultEntry {
         val file = File(directory, id)

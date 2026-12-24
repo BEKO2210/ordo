@@ -67,6 +67,19 @@ class VaultFragmentTest {
         }
         VaultProvider.revokeAll()
         clearVault()
+        // No entries any more, so clearVault() leaves them for the next test.
+        damagedEntries.forEach { Vault.store.delete(it) }
+    }
+
+    private val damagedEntries = mutableListOf<VaultEntry>()
+
+    /** Overwrites the entry's info, and its content too when [content] is set. */
+    private fun damage(entry: VaultEntry, content: Boolean = false) {
+        damagedEntries += entry
+        File(vaultDirectory(), "${entry.id}.info").writeText("damaged")
+        if (content) {
+            File(vaultDirectory(), entry.id).writeBytes(ByteArray(500))
+        }
     }
 
     private fun add(name: String, addedAt: Long): VaultEntry =
@@ -149,12 +162,12 @@ class VaultFragmentTest {
     fun aFileThatLostItsInfoIsListedFirstAndStillOpens() {
         add("whole.txt", 2)
         val damaged = Vault.store.add("/storage/emulated/0/DCIM/a.pdf", "%PDF-1.7 text".toByteArray().inputStream(), 1)
-        File(vaultDirectory(), "${damaged.id}.info").writeText("damaged")
+        damage(damaged)
         launch()
         unlock(2)
         assertEquals("Recovered file.pdf", row(0).findViewById<TextView>(R.id.nameText).text)
         val description = row(0).findViewById<TextView>(R.id.descriptionText).text.toString()
-        assertTrue(description, description.endsWith("Content intact, name and folder missing. Restoring puts it in Download."))
+        assertTrue(description, description.endsWith("Name and folder are missing. Restoring puts it in Download."))
         assertEquals("whole.txt", row(1).findViewById<TextView>(R.id.nameText).text)
         row(0).performClick()
         shadowOf(Looper.getMainLooper()).idle()
@@ -166,8 +179,7 @@ class VaultFragmentTest {
     @Test
     fun aFileThatCannotBeReadSaysSoAndIsOnlySelected() {
         val damaged = add("gone.txt", 1)
-        File(vaultDirectory(), "${damaged.id}.info").writeText("damaged")
-        File(vaultDirectory(), damaged.id).writeBytes(ByteArray(500))
+        damage(damaged, content = true)
         launch()
         unlock(1)
         assertEquals("Damaged file", row(0).findViewById<TextView>(R.id.nameText).text)
@@ -292,8 +304,7 @@ class VaultFragmentTest {
     fun restoreLeavesAFileThatCannotBeReadSelectedAndSaysSo() {
         add("whole.txt", 2)
         val damaged = add("gone.txt", 1)
-        File(vaultDirectory(), "${damaged.id}.info").writeText("damaged")
-        File(vaultDirectory(), damaged.id).writeBytes(ByteArray(500))
+        damage(damaged, content = true)
         launch()
         unlock(2)
         @Suppress("DEPRECATION")

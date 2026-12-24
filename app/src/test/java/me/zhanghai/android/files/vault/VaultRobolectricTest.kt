@@ -42,9 +42,7 @@ import org.robolectric.shadows.ShadowSystemClock
 
 /** Clears what earlier tests left in the vault, so every test starts with an empty one. */
 internal fun clearVault() {
-    val damagedIds = mutableListOf<String>()
-    Vault.store.entries(damagedIds).forEach { Vault.store.delete(it) }
-    damagedIds.forEach { Vault.store.delete(Vault.store.recover(it, "", "")) }
+    Vault.store.entries().forEach { Vault.store.delete(it) }
 }
 
 /** Where the store keeps its files: it is made once, so not in the data folder of the test that runs now. */

@@ -1386,7 +1386,7 @@
     <string name="vault_notice">ভল্টের ফাইলগুলো শুধু এই ডিভাইসেই থাকে। Ordo আনইনস্টল করার বা এর ডেটা মুছে ফেলার আগে সেগুলো পুনরুদ্ধার করে নিন, নইলে সেগুলো হারিয়ে যাবে।</string>
     <string name="vault_item_description_format">যোগ করা হয়েছে %1$s · %2$s\n%3$s থেকে</string>
     <string name="vault_recovered_file_name">উদ্ধার করা ফাইল</string>
-    <string name="vault_item_recovered_description_format">যোগ করা হয়েছে %1$s · %2$s\nবিষয়বস্তু অক্ষত, নাম ও ফোল্ডার হারিয়ে গেছে। পুনরুদ্ধার করলে এটি Download-এ যাবে।</string>
+    <string name="vault_item_recovered_description_format">যোগ করা হয়েছে %1$s · %2$s\nনাম ও ফোল্ডার হারিয়ে গেছে। পুনরুদ্ধার করলে এটি Download-এ যাবে।</string>
     <string name="vault_damaged_file_name">ক্ষতিগ্রস্ত ফাইল</string>
     <string name="vault_item_damaged_description_format">যোগ করা হয়েছে %1$s · %2$s\nপুনরুদ্ধার করা যাবে না। ফাইলটি শুধু মুছে ফেলা যাবে।</string>
     <string name="vault_restore_damaged_skipped">বাকি ফাইল পুনরুদ্ধার হচ্ছে। ক্ষতিগ্রস্ত ফাইল ভল্টেই থাকছে।</string>
