@@ -69,7 +69,7 @@ Issues:
 
 ## [1\.1\.9 – Stabilität](https://github.com/BEKO2210/ordo/milestone/16)
 
-Fortschritt: `▓▓▓░░ 6/10`
+Fortschritt: `▓▓▓░░ 7/10`
 
 Only bug fixes and stability: every logic package tested (≥ 80 %), nothing hangs, device tests for interrupted writes, vault and backup. No new features (exception: gallery delete/share).
 
@@ -79,7 +79,7 @@ Issues:
 - [\#411 1\.1\.0 review: findings for 1\.1\.1](https://github.com/BEKO2210/ordo/issues/411) · geschlossen
 - [\#441 Trash: payload files without an info record stay in \.OrdoTrash/files](https://github.com/BEKO2210/ordo/issues/441) · geschlossen
 - [\#445 AI commands: dangerous plans as a release gate, full file list before confirming](https://github.com/BEKO2210/ordo/issues/445) · geschlossen
-- [\#446 Device tests for interrupted writes: full storage, lost NAS, removed SD card, killed process](https://github.com/BEKO2210/ordo/issues/446) · offen
+- [\#446 Device tests for interrupted writes: full storage, lost NAS, removed SD card, killed process](https://github.com/BEKO2210/ordo/issues/446) · geschlossen
 - [\#447 Vault \+ backup: restore on a second device, wrong password, damaged archive, cancel](https://github.com/BEKO2210/ordo/issues/447) · geschlossen
 - [\#449 Per\-release quality report: commit, jobs run/skipped, test counts, devices, Android versions](https://github.com/BEKO2210/ordo/issues/449) · geschlossen
 - [\#451 Android 17/18 readiness: implicit URI grants, local network permission, background starts, 16 KB RELRO](https://github.com/BEKO2210/ordo/issues/451) · offen
@@ -248,7 +248,9 @@ Issues:
 
 ## Änderungen seit v1\.3\.7
 
-- Keine zusammengeführten Pull Requests.
+- [\#519 docs: the Play Store start check of 1\.3\.7; 1\.3\.6 never had one](https://github.com/BEKO2210/ordo/pull/519)
+- [\#517 docs: what's new lists Ordo 1\.3\.7](https://github.com/BEKO2210/ordo/pull/517)
+- [\#518 docs: quality report for Ordo 1\.3\.7](https://github.com/BEKO2210/ordo/pull/518)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
