@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-23**.
+Stand der neuesten Quelldaten: **2026-12-24**.
 
 ## Aktuelle Version
 
@@ -69,7 +69,7 @@ Issues:
 
 ## [1\.1\.9 – Stabilität](https://github.com/BEKO2210/ordo/milestone/16)
 
-Fortschritt: `▓▓░░░ 4/10`
+Fortschritt: `▓▓░░░ 5/10`
 
 Only bug fixes and stability: every logic package tested (≥ 80 %), nothing hangs, device tests for interrupted writes, vault and backup. No new features (exception: gallery delete/share).
 
@@ -78,7 +78,7 @@ Issues:
 - [\#340 Bilder phase 5: hardening](https://github.com/BEKO2210/ordo/issues/340) · offen · `enhancement`
 - [\#411 1\.1\.0 review: findings for 1\.1\.1](https://github.com/BEKO2210/ordo/issues/411) · geschlossen
 - [\#441 Trash: payload files without an info record stay in \.OrdoTrash/files](https://github.com/BEKO2210/ordo/issues/441) · geschlossen
-- [\#445 AI commands: dangerous plans as a release gate, full file list before confirming](https://github.com/BEKO2210/ordo/issues/445) · offen
+- [\#445 AI commands: dangerous plans as a release gate, full file list before confirming](https://github.com/BEKO2210/ordo/issues/445) · geschlossen
 - [\#446 Device tests for interrupted writes: full storage, lost NAS, removed SD card, killed process](https://github.com/BEKO2210/ordo/issues/446) · offen
 - [\#447 Vault \+ backup: restore on a second device, wrong password, damaged archive, cancel](https://github.com/BEKO2210/ordo/issues/447) · geschlossen
 - [\#449 Per\-release quality report: commit, jobs run/skipped, test counts, devices, Android versions](https://github.com/BEKO2210/ordo/issues/449) · geschlossen
