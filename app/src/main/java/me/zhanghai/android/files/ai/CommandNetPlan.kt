@@ -53,14 +53,32 @@ internal object CommandNetPlan {
     fun guarded(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.guarded(text, raw, known, now) { count(plan(it)) }), count)
+        return careful(text, outcome(CommandNetDecide.guarded(rolling(text, known), raw, known, now) { count(plan(it)) }), count)
     }
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.tuned(text, raw, known, now)), null)
+        return careful(text, outcome(CommandNetDecide.tuned(rolling(text, known), raw, known, now)), null)
     }
+
+    /**
+     * English "the last month", with the article, is the 30 days up to now. The frozen net reads the calendar month before
+     * this one, as for "last month": a command from another hand (#480) would have copied other PDFs than meant. So the
+     * net gets the words it reads that way ("the last 30 days"); a folder of that name keeps its name.
+     */
+    private fun rolling(text: String, folders: List<String>): String {
+        val named = folders.map { it.substringAfterLast('/') }.filter { THE_LAST.containsMatchIn(it) }
+            .flatMap { Regex(Regex.escape(it), RegexOption.IGNORE_CASE).findAll(text).map { hit -> hit.range } }
+        return THE_LAST.replace(text) { m ->
+            if (named.any { m.range.first in it && m.range.last in it }) m.value
+            else "the last ${DAYS.getValue(m.groupValues[1].lowercase())} days"
+        }
+    }
+
+    // not "the last week of October"
+    private val THE_LAST = Regex("(?<!\\p{L})the (?:last|past) (week|month|year)(?!\\p{L}| of )", RegexOption.IGNORE_CASE)
+    private val DAYS = mapOf("week" to 7, "month" to 30, "year" to 365)
 
     /**
      * A new folder of several words or steps the user named as the target ("nach Steuer 2026", "nach Backup/Uni"). The

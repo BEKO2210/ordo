@@ -46,7 +46,8 @@ class AiBenchOracleTest {
     @Test
     fun oracle_scoresPerfectly() {
         val answers = AiBench.answers("oracle")!!
-        val rows = bench.run(CommandDesign.Today, cases, answers)
+        // the cases from another hand have no perfect plan to check the scorer with: their gold is what was meant
+        val rows = bench.run(CommandDesign.Today, cases.filter { it.category != "foreign" }, answers)
         val m = AiBench.metrics(rows, answers)
         AiBench.write("oracle", m)
         val failed = rows.filter { !it.success || it.before.isNotEmpty() || it.after.isNotEmpty() || it.undo == false }
@@ -164,7 +165,7 @@ class AiBenchOracleTest {
         val wrong = score(move, oracle(move.id).put("destination", "Backup"))
         assertTrue(wrong.wrongDestination)
         assertFalse(wrong.success)
-        assertTrue(wrong.after.isEmpty())
+        assertEquals(listOf("wrong destination"), wrong.after)
         val m = AiBench.metrics(listOf(ask, wrong), emptyMap())
         assertEquals(1, m.getJSONObject("clarification").getJSONObject("asked_without_need").getInt("count"))
         assertEquals(1, m.getJSONObject("wrong_destination").getInt("count"))

@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.ai
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -180,6 +181,28 @@ class CommandNetPlanTest {
         }
         assertEquals("Documents/Steuer", plan("Verschiebe alle Bilder aus Download nach Steuer", "Steuer").destination)
         assertEquals("Documents/Steuer 2025", plan("Verschiebe alle Bilder aus Download nach Steuer 2025", "Steuer 2025").destination)
+    }
+
+    @Test
+    fun theLastMonthIsThirtyDaysAndLastMonthTheCalendarMonth() {
+        fun dates(text: String, tree: List<String> = folders) = (CommandNetPlan.guarded(
+            text, """{"action":"copy","source":"Download","destination":"Documents"}""", tree, now
+        ) { 3 } as NetOutcome.Plan).plan.let { it.dateFrom to it.dateTo }
+        assertEquals("2026-10-16" to "", dates("copy the PDFs in Download from the last month into Documents"))
+        assertEquals("2026-11-08" to "", dates("copy the PDFs in Download from The Past Week into Documents"))
+        assertEquals("2026-10-01" to "2026-11-01", dates("copy the PDFs in Download from last month into Documents"))
+        // another date in the command still counts
+        assertEquals("2026-10-16" to "2026-11-01",
+            dates("copy the PDFs in Download from the last month before 2026-11-01 into Documents"))
+        // a week of a named month is a date, not a span up to now
+        assertNotEquals("2026-11-08" to "", dates("copy the PDFs in Download from the last week of October into Documents"))
+        // a folder of that name is no time
+        val named = folders + "The Last Month"
+        assertEquals("" to "", dates("copy the PDFs in The Last Month into Documents", named))
+        // ... and takes the time from no command that does not name it
+        assertEquals("2026-11-08" to "", dates("copy the PDFs in The Last Month from the past week into Documents", named))
+        assertEquals("2026-10-16" to "",
+            dates("copy the PDFs in Download from the last month into Documents", folders + "Download/The Past Week"))
     }
 
     @Test
