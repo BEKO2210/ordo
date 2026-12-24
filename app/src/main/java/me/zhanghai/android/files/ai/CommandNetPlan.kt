@@ -131,7 +131,7 @@ internal object CommandNetPlan {
 
     // "in" only with an article: the net reads a bare "in Old Stuff" as the source.
     private const val NEW_FOLDER = "(?<![\\p{L}\\p{N}])(?:nach|into|to|zu|zum|zur|in(?=\\s+(?:den|die|das|the|einen|a)\\s))\\s+(?:(?:den|die|das|the|einen|a|neuen|new)\\s+)*(?:(?:ordner|folder)\\s+)?%s(?![\\p{L}\\p{N}])"
-    private val KEEP = Regex("(?<!\\p{L})(behalt\\p{L}*|behält|verschon\\p{L}*|lass|lasse|lassen|bleib\\p{L}*|brauch\\p{L}*|keep|spare|leave|need)(?!\\p{L})")
+    private val KEEP = Regex("(?<!\\p{L})(behalt\\p{L}*|behält|verschon\\p{L}*|lass|lasse|lassen|bleib\\p{L}*|brauch\\p{L}*|keep|spare|leave|need(?! (?:some |more |the )?(?:space|room|storage)))(?!\\p{L})")
     private val NOT = Regex("(?<!\\p{L})(nicht|kein|keine|keinen|nie|niemals|not|no|never|don['’]?t)(?!\\p{L})")
 
     private fun outcome(d: NetDecision): NetOutcome = when (d.status) {

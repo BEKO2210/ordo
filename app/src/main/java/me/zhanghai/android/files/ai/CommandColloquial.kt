@@ -22,7 +22,9 @@ internal object CommandColloquial {
         "(?<!\\p{L})(?:mach|mache|macht) $OBJECT weg(?!\\p{L})" to "$DE $1",
         "^\\s*weg mit " to "$DE ",
         "^$OBJECT (?:können|koennen|kann|könnten|koennten|könnte|koennte|dürfen|duerfen|darf|müssen|muessen|muss) (?:alle |jetzt |echt |dann |bitte )*weg(?!\\p{L})" to "$DE $1",
-        "(?<!\\p{L})entsorg(?:e|en|t)?(?!\\p{L})" to DE,
+        // asked for, not told about ("ich habe die PDFs entsorgt"): the imperative where a command starts, or the infinitive
+        "(^\\s*|[,;:.!\\u2013\\u2014-]\\s*|(?<!\\p{L})(?:bitte|und|dann|jetzt) )entsorge?(?!\\p{L})" to "$1$DE",
+        "(?<!\\p{L})entsorgen(?=\\s*(?:$|[,;.!]))" to DE,
         "(?<!\\p{L})get rid of(?!\\p{L})" to EN,
         "(?<!\\p{L})throw (?:away|out) $WHAT" to "$EN ",
         "(?<!\\p{L})throw $OBJECT (?:away|out)(?!\\p{L})" to "$EN $1",

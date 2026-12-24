@@ -22,6 +22,7 @@ class CommandColloquialTest {
             "alle hintergrundbilder bei Wallpapers die älter als 2 jahre sind können weg" to
                 "lösche alle hintergrundbilder bei Wallpapers die älter als 2 jahre sind",
             "die jpg dateien in Download koennen weg" to "lösche die jpg dateien in Download",
+            "die alten ZIPs in Download bitte entsorgen" to "die alten ZIPs in Download bitte lösche",
             "Entsorge die ZIPs in Download" to "lösche die ZIPs in Download",
             "get rid of the mkv movies over 2 gb" to "delete the mkv movies over 2 gb",
             "need some space, trash every video in downloads bigger than 500 mb" to
@@ -45,7 +46,9 @@ class CommandColloquialTest {
             "was kann weg", "Welche Fotos in Download können weg", "which files can I trash all at once",
             // the bin as a thing, a noun that only starts like the verb
             "move the junk all into Archiv", "put it in the trash the next time", "Zeig mir die Rechnung der Entsorgung",
-            "copy the files to bin all"
+            "copy the files to bin all",
+            // told about, not asked for; a file called like the verb
+            "ich habe die PDFs in Download entsorgt", "copy PDFs named entsorge from Download to Backup"
         )) assertEquals(typed, typed, CommandColloquial.plain(typed))
     }
 }

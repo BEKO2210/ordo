@@ -104,10 +104,13 @@ class CommandNetPlanTest {
             "Lösche alle PDFs in Download, den Lebenslauf brauche ich noch",
             "Lösche alle PDFs in Download, aber lass den Lebenslauf da",
             "Lösche alle PDFs in Download, den Lebenslauf nicht",
-            "Delete all PDFs in Download, don't delete Lebenslauf"
+            "Delete all PDFs in Download, don't delete Lebenslauf",
+            "Delete all PDFs in Download, I still need the CV"
         )) {
             assertEquals(text, ask, CommandNetPlan.guarded(text, model, folders, now) { 1 })
         }
+        // Room is needed, no file: nothing to spare.
+        assertTrue(CommandNetPlan.guarded("need some space, delete all PDFs in Download", model, folders, now) { 1 } is NetOutcome.Plan)
         // Looking at files harms nobody.
         assertTrue(CommandNetPlan.guarded("Zeig PDFs, die ich noch brauche", """{"action":"show"}""", folders, now) { 1 } is NetOutcome.Plan)
     }
