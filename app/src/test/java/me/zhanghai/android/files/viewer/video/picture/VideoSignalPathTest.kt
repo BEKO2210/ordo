@@ -23,6 +23,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.player.AudioSettings
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
@@ -308,5 +309,64 @@ class VideoSignalPathTest {
             listOf(activity.getString(R.string.video_signal_ffmpeg_format, "ffmpegVideoDecoder")),
             values(R.string.video_signal_decoder)
         )
+    }
+
+    @Test
+    fun theSignalPathSaysWhichUpscalerRunsAndWhy() {
+        fun field(name: String) = VideoPicture::class.java.getDeclaredField(name).apply { isAccessible = true }
+        val text = VideoPicture::class.java.getDeclaredMethod(
+            "upscalerText", PicturePolicy.Decision::class.java, String::class.java, String::class.java
+        ).apply { isAccessible = true }
+        fun upscaler(automatic: DetailPlus.Auto? = null, scale: Float = 2f): String {
+            field("autoDecision").set(picture, automatic)
+            return text.invoke(
+                picture, PicturePolicy.Decision(PicturePolicy.Level.BALANCED, null, scale), "1280 × 720", "2560 × 1440"
+            ) as String
+        }
+        fun automatic(reason: DetailPlus.Reason, ms: Float? = null) = upscaler(DetailPlus.Auto(null, reason, ms))
+
+        Settings.VIDEO_UPSCALER.putValue("auto")
+        idleFor(10)
+        assertEquals(
+            "Automatic: Detail plus film, because 1280 × 720 → 2560 × 1440 and 3.0 ms free",
+            automatic(DetailPlus.Reason.FILM, 5f)
+        )
+        assertEquals(
+            "Automatic: Detail plus cartoon, because anime was detected, 1280 × 720 → 2560 × 1440 and 6.0 ms free",
+            automatic(DetailPlus.Reason.ANIME, 2f)
+        )
+        // No time yet: it says so instead of a number.
+        assertTrue(automatic(DetailPlus.Reason.ANIME_FILM).endsWith("1280 × 720 → 2560 × 1440 and time is being measured"))
+        assertEquals(
+            "Automatic: Lanczos 3, because Detail plus would need 12.5 ms here (target 8.0 ms)",
+            automatic(DetailPlus.Reason.TOO_SLOW, 12.5f)
+        )
+        // Within the time but it dropped frames: the time would not explain it, so no number.
+        assertEquals(
+            "Automatic: Lanczos 3, because Detail plus was too slow here", automatic(DetailPlus.Reason.TOO_SLOW, 6f)
+        )
+        assertEquals(
+            "Automatic: Lanczos 3, because it is enlarged only 1.2×",
+            upscaler(DetailPlus.Auto(null, DetailPlus.Reason.SMALL, null), scale = 1.2f)
+        )
+        val calm = listOf(DetailPlus.Reason.NOT_ENHANCED, DetailPlus.Reason.UNSUPPORTED, DetailPlus.Reason.MEASURING)
+            .map { automatic(it) }
+        assertEquals(calm.toString(), 3, calm.toSet().size)
+        assertTrue(calm.toString(), calm.all { it.startsWith("Automatic: Lanczos 3") && '%' !in it })
+        // Before the first decision it is the sentence for "not enhanced".
+        assertEquals(calm[0], upscaler())
+
+        Settings.VIDEO_UPSCALER.putValue("standard")
+        idleFor(10)
+        assertEquals("Lanczos 3", upscaler())
+        Settings.VIDEO_UPSCALER.putValue("film")
+        idleFor(10)
+        assertEquals("Lanczos 3 (Detail plus from 1.5× enlargement)", upscaler(scale = 1.2f))
+        field("detailFellBack").set(picture, true)
+        assertEquals("Lanczos 3 (Detail plus was too slow on this device)", upscaler())
+        field("model").set(picture, DetailPlus.Model.FILM)
+        assertEquals("Detail plus film (FSRCNNX x2), then Lanczos 3", upscaler())
+        field("model").set(picture, DetailPlus.Model.CARTOON)
+        assertEquals("Detail plus cartoon (Anime4K CNN x2 M), then Lanczos 3", upscaler())
     }
 }
