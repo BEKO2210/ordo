@@ -99,10 +99,18 @@ def main(argv=None):
     ap.add_argument("--url", default="http://127.0.0.1:8096")
     ap.add_argument("--pid", type=int, help="llama-server's pid, for its peak RAM")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--append", action="store_true", help="keep the answers already recorded, ask only the new cases")
     a = ap.parse_args(argv)
     system, grammar = (today if a.design == "today" else guarded)()
     cases = [json.loads(line) for line in open(BENCH / "cases.jsonl", encoding="utf-8")]
     out = BENCH / f"answers-{a.design}.jsonl"
+    kept = out.read_text(encoding="utf-8") if a.append and out.exists() else ""
+    if kept:
+        meta = json.loads((BENCH / f"answers-{a.design}.meta.json").read_text(encoding="utf-8"))
+        if meta["prompt_sha256"] != prompt_sha256(system, grammar):
+            raise ValueError("the kept answers were recorded with another prompt: record everything, without --append")
+        done = {json.loads(line)["id"] for line in kept.splitlines()}
+        cases = [c for c in cases if c["id"] not in done]
     pre = prefix(system)
     if a.dry_run:
         print(f"{a.design}: system prompt {len(system)} chars, grammar {len(grammar)} chars, {len(cases)} cases -> {out}")
@@ -114,6 +122,7 @@ def main(argv=None):
     # warm the prompt cache like CommandEngine.prepare, so the first case does not pay for the system prompt
     post(a.url, {"prompt": pre + suffix("Hallo"), "grammar": grammar, "n_predict": 1, "temperature": 0, "cache_prompt": True})
     with open(out, "w", encoding="utf-8") as f:
+        f.write(kept)
         for i, c in enumerate(cases):
             started = time.monotonic()
             r = post(a.url, {"prompt": pre + suffix(c["text"]), "grammar": grammar, "n_predict": 200, "temperature": 0,

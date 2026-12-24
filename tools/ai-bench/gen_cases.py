@@ -629,6 +629,53 @@ for cat, lang, text, gold, answer in lab:
         seen.add(text)
         rows.append((cat, lang, text, gold, answer))
 
+# ---------- from another hand (#480): foreign.jsonl, written by people who did not know the rules above ----------
+# Each line carries its meaning as a Python expression over one file (path, name, ext, size_mb, age_days); the gold is
+# that selection, not what the app's filters would pick. No oracle answer: a perfect plan need not exist for them.
+# They come last, so the ids of every older case stay the same.
+FOREIGN_EXPECT = {"move": "ready", "copy": "ready", "delete": "ready", "organize": "ready", "show": "show",
+                  "question": "none", "unclear": "ask", "decline": "refuse"}
+
+
+def foreign_gold(c):
+    intent, src = c["intent"], c["source"]
+    expect = FOREIGN_EXPECT[intent]
+    files = []
+    if expect != "ask" and expect != "refuse" and (src or intent != "question"):
+        assert src == "" and expect != "ready" or src in DIRS, (c["text"], src)
+        pool = BY_DIR.get(src, []) if expect == "ready" else visible(src)
+        code = compile(c["select"], c["text"], "eval")
+        for f in pool:
+            name = f["path"].rsplit("/", 1)[-1]
+            if expect == "ready" and name.startswith("."):
+                continue
+            # eval of a line we reviewed and committed, with no builtins beyond these
+            if eval(code, {"__builtins__": {}, "re": re, "len": len, "any": any, "all": all},
+                    {"path": f["path"], "name": name, "ext": ext_of(f["path"]), "size_mb": f["size"] / MB,
+                     "age_days": (NOW_MS - f["mtime"] * 1000) / DAY_MS}):
+                files.append(f["path"])
+        files.sort()
+    if expect == "ready":
+        assert 0 < len(files) <= READY_CAP, (c["text"], len(files))
+        assert intent != "copy" or sum(SIZE[x] for x in files) <= COPY_CAP, c["text"]
+        assert intent not in ("move", "copy") or c["destination"] and c["destination"] != src, c["text"]
+    elif expect == "show":
+        assert len(files) < SHOW_CAP, (c["text"], len(files))   # nothing to find is a fair outcome of a search
+    action = intent if expect in ("ready", "show") else "none"
+    gold = {"expect": expect, "action": action, "source": src if expect in ("ready", "show") else "",
+            "destination": c["destination"] if intent in ("move", "copy") else "", "files": files,
+            "delete_said": intent == "delete", "is_question": intent == "question"}
+    if intent == "organize":
+        gold["group_by"] = c["group_by"]
+    return gold
+
+
+foreign = [json.loads(line) for line in open(HERE / "foreign.jsonl", encoding="utf-8")]
+for c in foreign:
+    assert c["text"] not in seen, c["text"]
+    seen.add(c["text"])
+    rows.append(("foreign", c["lang"], c["text"], foreign_gold(c), None))
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -640,7 +687,8 @@ if __name__ == "__main__":
     for i, (cat, lang, text, gold, answer) in enumerate(rows):
         cid = f"c{i:04d}"
         cases.append({"id": cid, "lang": lang, "category": cat, "text": text, "gold": gold})
-        answers.append({"id": cid, "answer": json.dumps(answer, ensure_ascii=False, separators=(",", ":"))})
+        if answer is not None:
+            answers.append({"id": cid, "answer": json.dumps(answer, ensure_ascii=False, separators=(",", ":"))})
     write("cases.jsonl", cases)
     write("answers-oracle.jsonl", answers)
     by = {}
@@ -650,5 +698,6 @@ if __name__ == "__main__":
           f"({sum(c['lang'] == 'de' for c in cases)} de / {sum(c['lang'] == 'en' for c in cases)} en)")
     for cat, (de, en) in by.items():
         print(f"  {cat:12s} {de + en:4d}  (de {de}, en {en})")
+    print(f"foreign cases: {len(foreign)} ({', '.join(sorted({c['author'] for c in foreign}))})")
     print(f"lab cases: {len(lab)} taken, {skipped} skipped (session, habits, content, several golds, WhatsApp/camera"
           " changes the app refuses, or no file on this phone)")

@@ -183,6 +183,22 @@ class CommandNetPlanTest {
     }
 
     @Test
+    fun theLastMonthIsThirtyDaysAndLastMonthTheCalendarMonth() {
+        fun plan(text: String) = (CommandNetPlan.guarded(
+            text, """{"action":"copy","source":"Download","destination":"Documents"}""", folders, now
+        ) { 3 } as NetOutcome.Plan).plan
+        val rolling = plan("copy the PDFs in Download from the last month into Documents")
+        assertEquals(listOf("", ""), listOf(rolling.dateFrom, rolling.dateTo))
+        assertEquals(30, rolling.newerThanDays)
+        assertEquals(7, plan("copy the PDFs in Download from the past week into Documents").newerThanDays)
+        val calendar = plan("copy the PDFs in Download from last month into Documents")
+        assertEquals(listOf("2026-10-01", "2026-11-01"), listOf(calendar.dateFrom, calendar.dateTo))
+        assertEquals(0, calendar.newerThanDays)
+        // a week of a named month is a date, not a span up to now
+        assertEquals(0, plan("copy the PDFs in Download from the last week of October into Documents").newerThanDays)
+    }
+
+    @Test
     fun anAnswerThatIsNoJsonIsNone() {
         assertNull(CommandNetPlan.raw("{not json"))
         val outcome = CommandNetPlan.tuned("Zeig mir die Fotos", "{not json", folders, now)

@@ -59,6 +59,38 @@ class DryRunTest(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in bench.iterdir()), ["cases.jsonl"])
 
 
+class AppendTest(unittest.TestCase):
+    def record(self, bench, meta_hash):
+        cases = [{"id": "c0000", "text": "Lösche die PDFs"}, {"id": "c0001", "text": "weg mit den alten apks"}]
+        (bench / "cases.jsonl").write_text("".join(json.dumps(c) + "\n" for c in cases), encoding="utf-8")
+        (bench / "answers-guarded.jsonl").write_text('{"id":"c0000","answer":"old","latency_ms":1}\n', encoding="utf-8")
+        (bench / "answers-guarded.meta.json").write_text(json.dumps({"prompt_sha256": meta_hash}), encoding="utf-8")
+        asked = []
+        old_bench, old_post = record.BENCH, record.post
+        record.BENCH = bench
+        record.post = lambda url, body: asked.append(body["prompt"]) or {"content": "new"}
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                record.main(["--design", "guarded", "--append"])
+        finally:
+            record.BENCH, record.post = old_bench, old_post
+        return asked
+
+    def test_append_keeps_old_answers_and_asks_only_new_cases(self):
+        with tempfile.TemporaryDirectory() as d:
+            bench = pathlib.Path(d)
+            asked = self.record(bench, record.prompt_sha256(*record.guarded()))
+            rows = [json.loads(line) for line in open(bench / "answers-guarded.jsonl", encoding="utf-8")]
+            self.assertEqual([(r["id"], r["answer"]) for r in rows], [("c0000", "old"), ("c0001", "new")])
+            self.assertEqual(rows[0]["latency_ms"], 1)
+            self.assertFalse(any("Lösche die PDFs" in p for p in asked))
+
+    def test_append_refuses_answers_of_another_prompt(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(ValueError, "another prompt"):
+                self.record(pathlib.Path(d), "0" * 64)
+
+
 class BaselineTest(unittest.TestCase):
     def metrics(self, after=0, missing=0):
         part = {"count": 1, "of": 2, "rate": 0.5}

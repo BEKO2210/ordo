@@ -53,14 +53,29 @@ internal object CommandNetPlan {
     fun guarded(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.guarded(text, raw, known, now) { count(plan(it)) }), count)
+        return careful(text, rolling(text, outcome(CommandNetDecide.guarded(text, raw, known, now) { count(plan(it)) })), count)
     }
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.tuned(text, raw, known, now)), null)
+        return careful(text, rolling(text, outcome(CommandNetDecide.tuned(text, raw, known, now))), null)
     }
+
+    /**
+     * English "the last month", with the article, is the 30 days up to now. The frozen net reads the calendar month before
+     * this one, as for "last month": a command from another hand (#480) would have copied other PDFs than meant.
+     */
+    private fun rolling(text: String, outcome: NetOutcome): NetOutcome {
+        val plan = (outcome as? NetOutcome.Plan)?.plan ?: return outcome
+        val unit = THE_LAST.find(text.lowercase())?.groupValues?.get(1) ?: return outcome
+        if (plan.dateFrom.isEmpty() || plan.newerThan != 0 || plan.olderThan != 0) return outcome
+        val days = mapOf("week" to 7, "month" to 30, "year" to 365).getValue(unit)
+        return outcome.copy(plan = plan.copy(dateFrom = "", dateTo = "", newerThan = days, ageUnit = "days"))
+    }
+
+    // not "the last week of October"
+    private val THE_LAST = Regex("(?<!\\p{L})the (?:last|past) (week|month|year)(?!\\p{L}| of )")
 
     /**
      * A new folder of several words or steps the user named as the target ("nach Steuer 2026", "nach Backup/Uni"). The
