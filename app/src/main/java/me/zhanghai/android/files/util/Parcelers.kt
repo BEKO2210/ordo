@@ -38,6 +38,27 @@ object ParcelableListParceler : Parceler<List<Any?>> {
     }
 }
 
+/**
+ * A list that may hold thousands of paths: above [ProcessMemory.MAX_PARCELED_FILES] only a token is parceled, and
+ * after the end of the process the list comes back empty.
+ */
+object LargeListParceler : Parceler<List<Any?>> {
+    override fun create(parcel: Parcel): List<Any?> {
+        val token = parcel.readString() ?: return ParcelableListParceler.create(parcel)
+        @Suppress("UNCHECKED_CAST")
+        return ProcessMemory.get(token) as? List<Any?> ?: emptyList()
+    }
+
+    override fun List<Any?>.write(parcel: Parcel, flags: Int) {
+        if (size <= ProcessMemory.MAX_PARCELED_FILES) {
+            parcel.writeString(null)
+            with(ParcelableListParceler) { write(parcel, flags) }
+        } else {
+            parcel.writeString(ProcessMemory.put(this))
+        }
+    }
+}
+
 object ValueParceler : Parceler<Any?> {
     override fun create(parcel: Parcel): Any? = parcel.readValue(appClassLoader)
 

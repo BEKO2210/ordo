@@ -7,6 +7,8 @@ import androidx.fragment.app.DialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
+import kotlinx.parcelize.WriteWith
+import me.zhanghai.android.files.util.LargeListParceler
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.FolderColorDialogBinding
@@ -23,6 +25,15 @@ val FileItem.canSetFolderColor: Boolean
 
 class FolderColorDialogFragment : DialogFragment() {
     private val args by args<Args>()
+
+    override fun onStart() {
+        super.onStart()
+
+        // The folders were too many to survive the end of the process.
+        if (args.paths.isEmpty()) {
+            dismiss()
+        }
+    }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val paths = args.paths
@@ -46,7 +57,7 @@ class FolderColorDialogFragment : DialogFragment() {
     }
 
     @Parcelize
-    class Args(val paths: List<@kotlinx.parcelize.RawValue Path>) : ParcelableArgs
+    class Args(val paths: @WriteWith<LargeListParceler> List<Path>) : ParcelableArgs
 
     companion object {
         fun show(files: Collection<FileItem>, fragment: FileListFragment) {

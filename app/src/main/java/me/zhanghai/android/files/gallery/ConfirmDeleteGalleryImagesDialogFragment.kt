@@ -17,7 +17,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.ParcelableArgs
-import me.zhanghai.android.files.util.ParcelableListParceler
+import me.zhanghai.android.files.util.LargeListParceler
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.putArgs
@@ -26,6 +26,15 @@ import me.zhanghai.android.files.util.show
 /** The file list's trash choices, with an explicit permanent-delete warning for URI-only images. */
 class ConfirmDeleteGalleryImagesDialogFragment : AppCompatDialogFragment() {
     private val args by args<Args>()
+
+    override fun onStart() {
+        super.onStart()
+
+        // The pictures were too many to survive the end of the process.
+        if (args.paths.isEmpty()) {
+            dismiss()
+        }
+    }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val paths = args.paths
@@ -68,7 +77,7 @@ class ConfirmDeleteGalleryImagesDialogFragment : AppCompatDialogFragment() {
     }
 
     @Parcelize
-    class Args(val paths: @WriteWith<ParcelableListParceler> List<Path>) : ParcelableArgs
+    class Args(val paths: @WriteWith<LargeListParceler> List<Path>) : ParcelableArgs
 
     interface Listener {
         fun deleteGalleryImages(paths: List<Path>, permanently: Boolean)
