@@ -89,7 +89,12 @@ internal object CommandPipeline {
         parts.firstOrNull() == "android" || parts.any { it.startsWith(".") && it.any { c -> c != '.' } }
     }
 
-    private val STORAGE_PREFIX = Regex("^(?:storage/emulated/\\d+|storage/self/primary|mnt/sdcard|sdcard)/")
+    // The storage by its names. A command is cut at its spaces, so "Internal storage/Android/data" arrives as
+    // "storage/Android/data": the last word of such a name counts in front of "Android", where it can be nothing else.
+    private val STORAGE_PREFIX = Regex(
+        "^(?:storage/emulated/\\d+|storage/self/primary|mnt/sdcard|sdcard|interner speicher|internal storage|" +
+            "(?:speicher|storage|mnt)(?=/android(?:/|$)))/"
+    )
 
     // "the .cache folder in Download", "im Ordner .privat": a hidden folder named without a path. ".pdf" alone is a file type.
     private val HIDDEN_FOLDER = Regex(

@@ -38,17 +38,20 @@ class CommandPipelineTest {
             "Move everything from /sdcard/android/data/com.example.notes to Backup", "lösch mal die ganzen tmp dateien in Download/.cache weg",
             "Delete all files in DCIM/.thumbnails.", "Move everything from Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video to Backup",
             "Lösche alle Dateien in /storage/emulated/0/Android/data/com.example.notes",
+            "Delete all files in Internal storage/Android/data", "Lösche alle Dateien in Interner Speicher/Android/data",
             // a hidden folder named without a path
             "Delete all files in the .cache folder in Download", "Lösche alle Dateien im Ordner .privat in Documents"
         )) assertTrue(text, CommandPipeline.namesProtected(text, null))
         assertTrue(CommandPipeline.namesProtected("Lösche den Cache", """{"source":"Android/data","destination":""}"""))
+        assertTrue(CommandPipeline.namesProtected("Lösche den Cache", """{"source":"Internal storage/Android/data","destination":""}"""))
         for (text in listOf(
             "Verschiebe die Bilder aus Download/OrdoKiTest nach Documents", "Kopiere alles aus /sdcard/Download nach Documents",
             "Verschiebe Fotos und/oder Videos vom 21/12 nach Pictures", "Move the PDFs from Download/... to Documents",
             "Lösche in Download alle Dateien mit .cache am Ende", "Move the android pictures from Download to Pictures",
             "Move the .pdf files from the Download folder to Documents", "Verschiebe alle *.zip Ordner Download nach Backup",
             // the user's own folders, not a storage prefix
-            "Move everything from 0/Android to Backup", "Move everything from emulated/Android to Backup"
+            "Move everything from 0/Android to Backup", "Move everything from emulated/Android to Backup",
+            "Move everything from storage/Belege to Backup"
         )) assertFalse(text, CommandPipeline.namesProtected(text, null))
     }
 
