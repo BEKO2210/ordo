@@ -693,6 +693,9 @@ class BackupFragment : Fragment() {
         val lastStatus = lastStatus
         val isChanged = lastStatus != null && lastStatus::class != status::class
         if (isChanged) {
+            // A status that lasts less than the fade (a restore that fails or finishes at once) would lose its button:
+            // the fade still running for the status before hides again, at its end, what it was fading out.
+            TransitionManager.endTransitions(binding.contentLayout)
             TransitionManager.beginDelayedTransition(
                 binding.contentLayout,
                 // The transition would put the icon's scale back to where its own animation starts.
