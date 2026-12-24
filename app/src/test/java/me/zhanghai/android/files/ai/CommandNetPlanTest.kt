@@ -115,7 +115,21 @@ class CommandNetPlanTest {
         assertTrue(CommandNetPlan.guarded("Zeig PDFs, die ich noch brauche", """{"action":"show"}""", folders, now) { 1 } is NetOutcome.Plan)
     }
 
-    /** What the question recommends must work, in the whole path up to the files. */
+    /** "kannst du …?" asks for it to be done; "kann ich …?" asks whether one may (#522). */
+    @Test
+    fun aRequestPutAsAQuestionIsCarriedOut() {
+        val model = """{"action":"delete","source":"Download","extensions":["pdf"]}"""
+        fun action(text: String) = (CommandNetPlan.guarded(text, model, folders, now) { 1 } as? NetOutcome.Plan)?.plan?.action
+        for (text in listOf(
+            "Kannst du die PDFs in Download löschen?", "could you please delete the PDFs in Download?",
+            "Die PDFs in Download brauch ich nicht mehr"
+        )) assertEquals(text, "delete", action(text))
+        for (text in listOf(
+            "Kann ich die PDFs in Download löschen?", "Kannst du mir sagen, ob ich die PDFs in Download löschen kann?",
+            "Welche PDFs in Download brauch ich nicht mehr?"
+        )) assertNotEquals(text, "delete", action(text))
+    }
+
     @Test
     fun exceptSparesTheFileOrAsks() {
         val root = tmp.newFolder("except")

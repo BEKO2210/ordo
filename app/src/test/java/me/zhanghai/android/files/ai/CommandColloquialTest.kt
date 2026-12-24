@@ -31,8 +31,43 @@ class CommandColloquialTest {
             "throw the old installers in Download away" to "delete the old installers in Download",
             "old zip downloads, older than a year — bin em" to "delete old zip downloads, older than a year",
             "please bin the old zips in Download" to "please delete the old zips in Download",
-            "Trash all APKs in Download" to "delete all APKs in Download"
+            "Trash all APKs in Download" to "delete all APKs in Download",
+            "Das Lasagne-Rezept in Dokumente brauch ich nich mehr" to "lösche Das Lasagne-Rezept in Dokumente",
+            "die alten APKs in Download brauche ich echt nicht mehr." to "lösche die alten APKs in Download",
+            "I don't need the old installers in Download anymore" to "delete the old installers in Download"
         )) assertEquals(typed, plain, CommandColloquial.plain(typed))
+    }
+
+    @Test
+    fun aRequestPutAsAQuestionIsARequest() {
+        for ((typed, plain) in listOf(
+            "kannst du Downloads mal nach Dateityp einsortieren? alles da drin" to "Downloads mal nach Dateityp sortieren. alles da drin",
+            "kannst du meinen download ordner mal nach dateityp aufräumen? da herrscht totales chaos" to
+                "meinen download ordner mal nach dateityp aufräumen. da herrscht totales chaos",
+            "Hey, könntest du bitte die PDFs aus Download nach Archiv verschieben?" to "die PDFs aus Download nach Archiv verschieben.",
+            "Could you please move the PDFs from Download to Archiv?" to "move the PDFs from Download to Archiv.",
+            "can you get rid of the mkv movies in Movies?" to "delete the mkv movies in Movies.",
+            // into subfolders by type, not into one folder
+            "Die Fotos in Download nach Monat einsortieren" to "Die Fotos in Download nach Monat sortieren",
+            "Fotos aus Download in den Ordner Urlaub einsortieren" to "Fotos aus Download in den Ordner Urlaub einsortieren"
+        )) assertEquals(typed, plain, CommandColloquial.plain(typed))
+    }
+
+    @Test
+    fun askingHowWhetherOrWhichStaysAQuestion() {
+        for (typed in listOf(
+            "Kannst du mir sagen, wie ich die Fotos in Download lösche?", "kannst du mir zeigen welche PDFs in Download weg können?",
+            "Can you tell me how to delete the videos in Movies?", "could you check if the APKs in Download can be trashed?",
+            // what Ordo can do at all, a choice, a clause about the user
+            "Kannst du überhaupt Dateien in Download löschen?", "Kannst du die Fotos in Download löschen oder ist das gefährlich?",
+            "Kannst du mir die PDFs in Download zeigen, die ich löschen kann?", "can you even delete files in Download?",
+            "could you delete the photos in Download or is that risky?",
+            // asked about oneself, or no question at all
+            "Kann ich die PDFs in Download löschen?", "Can I delete the videos in Movies?", "Kannst du auch Fotos löschen",
+            // not the whole command, or something is kept
+            "Die Fotos in Download brauch ich nicht mehr, die PDFs schon", "Zeig mir, was brauch ich nicht mehr",
+            "Verschiebe die PDFs, die ich nicht mehr brauche, aus Download nach Archiv"
+        )) assertEquals(typed, typed, CommandColloquial.plain(typed))
     }
 
     @Test
