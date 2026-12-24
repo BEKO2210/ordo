@@ -31,6 +31,11 @@ internal object CommandColloquial {
         // a verb opens the command or its clause, or follows a word like "please"; after "the" or "to" it is the bin itself
         "(^\\s*|[,;:.!\\u2013\\u2014-]\\s*|(?<!\\p{L})(?:please|pls|just|and|then|now|you) )(?:trash|bin|toss|ditch|nuke|junk) $WHAT" to
             "$1$EN ",
+        // why it should be tidied up, said after the command: "… aufräumen. da herrscht totales chaos". Never with a word
+        // that could narrow the command: every exception the net knows ("außer", "bis auf", "apart from") and nur, nicht, aber.
+        "[.,;!]\\s*(?:da|dort|hier|es|das|there|it|that)(?:['’]s| is| ist| herrscht| sieht)(?![^.,;!?]*(?<!\\p{L})" +
+            "(?:nicht|nur|aber|kein\\p{L}*|but|not|only)(?!\\p{L}))(?![^.,;!?]*${CommandNetLexicon.EXCL})[^.,;!?]*(?<!\\p{L})" +
+            "(?:chaos|durcheinander|unordnung|mess|chaotisch|chaotic)(?!\\p{L})[^.,;!?]*[.!]*\\s*$" to "",
         // "old zip downloads, older than a year: bin em"
         "^(.*?)[\\s,;:\\u2013\\u2014-]+(?:trash|bin|toss|ditch|nuke|junk) (?:em|them|it|those|these)\\W*$" to "$EN $1"
     ).map { (pattern, plain) -> Regex(pattern, RegexOption.IGNORE_CASE) to plain }

@@ -43,7 +43,7 @@ class CommandColloquialTest {
         for ((typed, plain) in listOf(
             "kannst du Downloads mal nach Dateityp einsortieren? alles da drin" to "Downloads mal nach Dateityp sortieren. alles da drin",
             "kannst du meinen download ordner mal nach dateityp aufräumen? da herrscht totales chaos" to
-                "meinen download ordner mal nach dateityp aufräumen. da herrscht totales chaos",
+                "meinen download ordner mal nach dateityp aufräumen",
             "Hey, könntest du bitte die PDFs aus Download nach Archiv verschieben?" to "die PDFs aus Download nach Archiv verschieben.",
             "Could you please move the PDFs from Download to Archiv?" to "move the PDFs from Download to Archiv.",
             "can you get rid of the mkv movies in Movies?" to "delete the mkv movies in Movies.",
@@ -57,6 +57,24 @@ class CommandColloquialTest {
             "Alles aus Download, Einsortieren nach Monat sortieren" to "Alles aus Download, Einsortieren nach Monat sortieren",
             "Die Fotos im Ordner Einsortieren nach Monat einsortieren" to "Die Fotos im Ordner Einsortieren nach Monat sortieren"
         )) assertEquals(typed, plain, CommandColloquial.plain(typed))
+    }
+
+    @Test
+    fun aRemarkAboutTheMessIsNoPartOfTheCommand() {
+        for ((typed, plain) in listOf(
+            "Räum Download nach Dateityp auf. Da herrscht totales Chaos!" to "Räum Download nach Dateityp auf",
+            "Sort Download by type, it's a mess in there" to "Sort Download by type",
+            "Sortiere Download nach Monat, das ist ein einziges Durcheinander" to "Sortiere Download nach Monat"
+        )) assertEquals(typed, plain, CommandColloquial.plain(typed))
+        for (typed in listOf(
+            // it narrows the command, or the word is a folder
+            "Räum Download auf, da herrscht Chaos außer bei den PDFs", "Lösche in Download alles, da ist nur Chaos drin",
+            "Sort Download by type, it is a mess but not the PDFs", "Verschiebe die PDFs aus Download nach Chaos",
+            "Move all files from Download to Documents, it is a mess apart from the PDFs",
+            "Move all files from Download to Documents, it is a mess excluding the PDFs",
+            "Verschiebe alles aus Download nach Documents, da herrscht Chaos bis auf die PDFs",
+            "Zeig mir den Ordner Durcheinander"
+        )) assertEquals(typed, typed, CommandColloquial.plain(typed))
     }
 
     @Test

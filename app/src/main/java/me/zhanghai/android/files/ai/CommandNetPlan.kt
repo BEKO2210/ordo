@@ -54,16 +54,52 @@ internal object CommandNetPlan {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
         // in plain words also for the exceptions: "brauch ich nicht mehr" keeps nothing
-        val said = CommandColloquial.plain(text)
-        return careful(said, outcome(CommandNetDecide.guarded(rolling(said, known), raw, known, now) { count(plan(it)) }), count)
+        return withoutFillers(CommandColloquial.plain(text), known) { said ->
+            careful(said, outcome(CommandNetDecide.guarded(rolling(said, known), raw, known, now) { count(plan(it)) }), count)
+        }
     }
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
+        // no second reading without fillers here: Tuned counts no files, so it cannot tell a filler from a file's name
         val said = CommandColloquial.plain(text)
         return careful(said, outcome(CommandNetDecide.tuned(rolling(said, known), raw, known, now)), null)
     }
+
+    /**
+     * The net takes a word it does not know for part of a file's name and asks back when no file has it, also when the
+     * word only stresses or is slang for a file: "obviously", "die ZIP-Klopper" (#522). When the words it is stuck on are
+     * all of that kind, it reads the command once more without them. A file that does carry such a word is found with
+     * it, so the net is not stuck there; any other unknown word is still asked about.
+     */
+    private fun withoutFillers(said: String, folders: List<String>, read: (String) -> NetOutcome): NetOutcome {
+        val first = read(said)
+        val stuck = (first as? NetOutcome.Ask)?.takeIf { it.reason == "uncovered" || it.reason == "no_reading" } ?: return first
+        val words = stuck.args.flatMap { it.lowercase().split(' ') }.filter { it.isNotEmpty() }
+        if (words.isEmpty() || !words.all { it in FILLERS || it in LOOSE }) return first
+        // a folder called "Monster" keeps its name
+        val named = folders.flatMap { listOf(it, it.substringAfterLast('/')) }.distinct()
+            .filter { name -> words.any { name.contains(it, ignoreCase = true) } }
+            .flatMap { Regex(Regex.escape(it), RegexOption.IGNORE_CASE).findAll(said).map { hit -> hit.range } }
+        val plain = words.fold(said) { t, w ->
+            Regex("-?(?<![\\p{L}\\p{N}])${Regex.escape(w)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE).replace(t) { m ->
+                // same length, so the folders' places still hold for the next word
+                if (named.any { m.range.first >= it.first && m.range.last <= it.last }) m.value else " ".repeat(m.value.length)
+            }
+        }
+        if (plain == said) return first
+        val again = read(plain)
+        // "lose" means what lies in the folder itself. Tidying up takes only that anyway; a move would take the subfolders too.
+        return if (words.any { it in LOOSE } && (again as? NetOutcome.Plan)?.plan?.action != "organize") first else again
+    }
+
+    // a thank-you, a word that only stresses, a slang word for a big file
+    private val FILLERS = setOf(
+        "pls", "plz", "thx", "obviously", "course", "natürlich", "natuerlich", "selbstverständlich", "logischerweise",
+        "klopper", "brocken", "dinger", "monster"
+    )
+    private val LOOSE = setOf("lose", "losen", "loose", "stray", "herumliegende", "herumliegenden", "rumliegende", "rumliegenden")
 
     /**
      * English "the last month", with the article, is the 30 days up to now. The frozen net reads the calendar month before
