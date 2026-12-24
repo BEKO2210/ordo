@@ -90,7 +90,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private var ready: Outcome.Ready? = null
     private var files: List<File> = emptyList()
     // Size and time of [files] when the preview was made: the runner skips a file that changed since.
-    private var seen: Map<String, Pair<Long, Long>> = emptyMap()
+    private var seen: Map<String, CommandFiles.Seen> = emptyMap()
     private var filesDialog: AlertDialog? = null
     private lateinit var design: CommandDesign
     private var pendingDesignState: Bundle? = null
@@ -817,7 +817,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         bindFilters(outcome)
         binding.summaryText.text = context.quantity(
             R.plurals.ai_summary, files.size, files.size,
-            files.sumOf { seen.getValue(it.path).first }.asFileSize().formatHumanReadable(context)
+            files.sumOf { seen.getValue(it.path).length }.asFileSize().formatHumanReadable(context)
         )
         binding.fileListText.text = files.take(FILES_SHOWN).joinToString("\n") { it.name }
         binding.showAllFilesButton.text = context.quantity(R.plurals.ai_show_all_files, files.size, files.size)

@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.ai
 
+import android.system.ErrnoException
+import android.system.Os
 import me.zhanghai.android.files.analysis.ScannedFile
 import me.zhanghai.android.files.analysis.StorageAnalysis
 import me.zhanghai.android.files.filelist.ContentSearch
@@ -93,9 +95,33 @@ object CommandFiles {
         return if (plan.limit > 0) sorted.take(plan.limit) else sorted
     }
 
-    /** Size and time of each file when the preview was made, to recognise a file replaced since. */
-    fun snapshot(files: List<File>): Map<String, Pair<Long, Long>> =
-        files.associate { it.path to (it.length() to it.lastModified()) }
+    /** What a file was when the preview was made: [key] is null where the system does not tell it. */
+    data class Seen(val length: Long, val modified: Long, val key: Any?) {
+        /**
+         * Still that file. Size and time alone would take a file put under the same name in the same two seconds, with
+         * the same size, for the old one; device and inode tell them apart.
+         */
+        fun matches(file: File, fileKey: (File) -> Any?): Boolean {
+            // Shared storage (FUSE) reports milliseconds right after a write and whole seconds later on.
+            if (file.length() != length || kotlin.math.abs(file.lastModified() - modified) >= 2_000) return false
+            val now = fileKey(file)
+            return key == null || now == null || key == now
+        }
+    }
+
+    /** Each file as it was when the preview was made, to recognise a file replaced since. */
+    fun snapshot(files: List<File>, fileKey: (File) -> Any? = ::fileKey): Map<String, Seen> =
+        files.associate { it.path to seen(it, fileKey) }
+
+    fun seen(file: File, fileKey: (File) -> Any?) = Seen(file.length(), file.lastModified(), fileKey(file))
+
+    /** Device and inode: they stay through a rename, and another file under the same name has others. */
+    fun fileKey(file: File): Any? =
+        try {
+            Os.lstat(file.path).let { it.st_dev to it.st_ino }
+        } catch (e: ErrnoException) {
+            null
+        }
 
     /** The plan's filters: ending or kind, name, word, age, size. */
     internal class Filter(

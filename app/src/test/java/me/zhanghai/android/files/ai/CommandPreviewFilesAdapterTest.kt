@@ -37,8 +37,8 @@ class CommandPreviewFilesAdapterTest {
             }
         }
         val seen = mapOf(
-            "/storage/folder0/same name.pdf" to (0L to 1L),
-            "/storage/folder9999/same name.pdf" to (6_000_000_000L to 2L)
+            "/storage/folder0/same name.pdf" to CommandFiles.Seen(0L, 1L, null),
+            "/storage/folder9999/same name.pdf" to CommandFiles.Seen(6_000_000_000L, 2L, null)
         )
         val adapter = CommandPreviewFilesAdapter(files, seen)
         assertEquals(10_000, adapter.count)

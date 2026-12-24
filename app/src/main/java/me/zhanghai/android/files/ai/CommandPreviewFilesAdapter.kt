@@ -16,7 +16,7 @@ import java.io.File
 /** Read-only dialog rows, recycled by ListView; sizes come from the preview, without disk I/O. */
 internal class CommandPreviewFilesAdapter(
     private val files: List<File>,
-    private val seen: Map<String, Pair<Long, Long>>
+    private val seen: Map<String, CommandFiles.Seen>
 ) : BaseAdapter() {
     override fun getCount(): Int = files.size
 
@@ -34,7 +34,7 @@ internal class CommandPreviewFilesAdapter(
                 .apply { root.tag = this }
         val file = getItem(position)
         binding.nameText.text = file.name
-        binding.sizeText.text = seen.getValue(file.path).first.asFileSize().formatHumanReadable(parent.context)
+        binding.sizeText.text = seen.getValue(file.path).length.asFileSize().formatHumanReadable(parent.context)
         binding.folderText.text = file.parent
         return binding.root
     }

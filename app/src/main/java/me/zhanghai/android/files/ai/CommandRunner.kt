@@ -24,10 +24,11 @@ class CommandRunner internal constructor(
     /** Puts a trashed file back; true on success. */
     private val untrash: (Trashed) -> Boolean,
     /** Remembers a copy in progress, so the half file of a killed one is deleted later. */
-    private val partFiles: PartFileJournal? = null
+    private val partFiles: PartFileJournal? = null,
+    private val fileKey: (File) -> Any? = CommandFiles::fileKey
 ) {
-    /** A file this command placed somewhere, with the size and time it had, to recognise it on undo. */
-    data class Placed(val from: File, val to: File, val length: Long, val modified: Long)
+    /** A file this command placed somewhere, as it was right after, to recognise it on undo. */
+    data class Placed(val from: File, val to: File, val seen: CommandFiles.Seen)
 
     data class Trashed(val original: File, val handle: Any)
 
@@ -36,7 +37,7 @@ class CommandRunner internal constructor(
         val placed: List<Placed>,
         val trashed: List<Trashed>,
         val skipped: Int,
-        /** Part of [skipped]: files with another size or time than in the preview, so maybe not the same file. */
+        /** Part of [skipped]: files that are no longer what the preview showed, so maybe not the same file. */
         val changed: Int = 0,
         /** Folders this command made (an organize group, a new destination); undo removes them when empty. */
         val created: List<File> = emptyList()
@@ -44,10 +45,10 @@ class CommandRunner internal constructor(
         val done: Int get() = placed.size + trashed.size
     }
 
-    /** [seen] holds size and time of each file at preview time ([CommandFiles.snapshot]); a file not in it is skipped. */
+    /** [seen] holds each file as it was at preview time ([CommandFiles.snapshot]); a file not in it is skipped. */
     fun run(
         plan: CommandPlan, source: File, destination: File?, files: List<File>, kindNames: Map<String, String>,
-        seen: Map<String, Pair<Long, Long>>
+        seen: Map<String, CommandFiles.Seen>
     ): Journal {
         val placed = mutableListOf<Placed>()
         val trashed = mutableListOf<Trashed>()
@@ -61,8 +62,7 @@ class CommandRunner internal constructor(
                 continue
             }
             // Still there is not enough: a file replaced since the preview has the same name but is another file.
-            val before = seen[file.path]
-            if (before == null || file.length() != before.first || !sameTime(file.lastModified(), before.second)) {
+            if (seen[file.path]?.matches(file, fileKey) != true) {
                 skipped++
                 changed++
                 continue
@@ -86,12 +86,12 @@ class CommandRunner internal constructor(
         return Journal(plan.action, placed, trashed, skipped, changed, created)
     }
 
-    /** Reverses [journal]; files that changed since (other size or time) are left alone. Returns the count. */
+    /** Reverses [journal]; files that changed or were replaced since are left alone. Returns the count. */
     fun undo(journal: Journal): Int {
         var undone = 0
         for (entry in journal.placed.asReversed()) {
             val to = entry.to
-            if (!to.isFile || to.length() != entry.length || !sameTime(to.lastModified(), entry.modified)) continue
+            if (!to.isFile || !entry.seen.matches(to, fileKey)) continue
             val ok = if (journal.action == "copy") {
                 trash(to) != null
             } else {
@@ -108,9 +108,6 @@ class CommandRunner internal constructor(
         }
         return undone
     }
-
-    // Shared storage (FUSE) reports milliseconds right after a write and whole seconds later on.
-    private fun sameTime(a: Long, b: Long): Boolean = kotlin.math.abs(a - b) < 2_000
 
     private fun place(file: File, dir: File, copy: Boolean): Placed? {
         if (!dir.isDirectory && !dir.mkdirs() || !isSafeDir(dir)) return null
@@ -136,7 +133,7 @@ class CommandRunner internal constructor(
         } else if (!file.renameTo(target)) {
             return null
         }
-        return Placed(file, target, length, target.lastModified())
+        return Placed(file, target, CommandFiles.seen(target, fileKey))
     }
 
     private fun isSafeDir(dir: File): Boolean =
