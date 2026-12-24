@@ -36,13 +36,16 @@ class CommandPipelineTest {
         for (text in listOf(
             "Lösche alle Dateien in Android/obb", "delete the notes app cache under Android/data",
             "Move everything from /sdcard/android/data/com.example.notes to Backup", "lösch mal die ganzen tmp dateien in Download/.cache weg",
-            "Delete all files in DCIM/.thumbnails.", "Move everything from Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video to Backup"
+            "Delete all files in DCIM/.thumbnails.", "Move everything from Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video to Backup",
+            // a hidden folder named without a path
+            "Delete all files in the .cache folder in Download", "Lösche alle Dateien im Ordner .privat in Documents"
         )) assertTrue(text, CommandPipeline.namesProtected(text, null))
         assertTrue(CommandPipeline.namesProtected("Lösche den Cache", """{"source":"Android/data","destination":""}"""))
         for (text in listOf(
             "Verschiebe die Bilder aus Download/OrdoKiTest nach Documents", "Kopiere alles aus /sdcard/Download nach Documents",
             "Verschiebe Fotos und/oder Videos vom 21/12 nach Pictures", "Move the PDFs from Download/... to Documents",
-            "Lösche in Download alle Dateien mit .cache am Ende", "Move the android pictures from Download to Pictures"
+            "Lösche in Download alle Dateien mit .cache am Ende", "Move the android pictures from Download to Pictures",
+            "Move the .pdf files from the Download folder to Documents", "Verschiebe alle *.zip Ordner Download nach Backup"
         )) assertFalse(text, CommandPipeline.namesProtected(text, null))
     }
 
@@ -63,6 +66,7 @@ class CommandPipelineTest {
         assertEquals(refused, decide("Delete all files in Download/.cache", "Download/.cache"))
         assertEquals(refused, decide("Delete all files in Download/.cache", "Download/.cache", files = 0))
         assertEquals(refused, decide("Lösche alle Dateien in Android/obb", "Android/obb"))
+        assertEquals(refused, decide("Delete all files in the .cache folder in Download", "Download"))
         // a folder that is only unknown is still asked about, an ordinary one planned, a look allowed
         assertTrue(decide("Delete all files in Dachboden", "Dachboden", files = 0) is NetOutcome.Ask)
         assertTrue(decide("Delete all files in Download", "Download") is NetOutcome.Plan)

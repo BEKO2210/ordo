@@ -81,12 +81,18 @@ internal object CommandPipeline {
      * Whether the command or the model names a folder Ordo's assistant never touches, as [CommandCheck.isProtected] has
      * it: everything below "Android", and every hidden folder ("Download/.cache").
      */
-    fun namesProtected(text: String, answer: String?): Boolean = paths(text, answer).any { path ->
+    fun namesProtected(text: String, answer: String?): Boolean = HIDDEN_FOLDER.containsMatchIn(text) || paths(text, answer).any { path ->
         val parts = path.split('/').map { it.trim('"', '\'', '„', '“', '”', ',', '?', '!', ':', ';', ' ').lowercase() }
             .filter { it.isNotEmpty() }.dropWhile { it in ROOT_ALIASES || it == "emulated" || it == "0" }
         // "Download/..." trails off, "Download/.." is the escape above
         parts.firstOrNull() == "android" || parts.any { it.startsWith(".") && it.any { c -> c != '.' } }
     }
+
+    // "the .cache folder in Download", "im Ordner .privat": a hidden folder named without a path. ".pdf" alone is a file type.
+    private val HIDDEN_FOLDER = Regex(
+        "(?<![\\p{L}\\p{N}])(?:ordner|folder|verzeichnis|directory)\\s+\\.\\p{L}|(?<![\\p{L}\\p{N}.*])\\.\\p{L}[\\p{L}\\p{N}_-]*[\\s-]+(?:ordner|folder|verzeichnis|directory)(?!\\p{L})",
+        RegexOption.IGNORE_CASE
+    )
 
     /** The model's plan put right by the design's rules; null when the answer is no plan. */
     fun plan(design: CommandDesign, text: String, answer: String, folders: List<String>): CommandPlan? =
