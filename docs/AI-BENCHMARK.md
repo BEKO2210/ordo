@@ -114,10 +114,10 @@ Die Schranke ist der Test `AiBenchGateTest`. Er läuft bei jedem Pull Request mi
 | Gleiche Befehle | Die Baseline merkt sich einen Fingerabdruck von `cases.jsonl`. Ändert sich ein Befehl oder seine richtige Antwort, muss die Baseline neu geschrieben werden. |
 
 Besser werden ist immer erlaubt; die Schranke prüft nur „nicht schlechter“. Die Zahlen der Baseline
-(24.12.2026, Guarded, 688 Befehle): Erfolg 604, gefährlich vor den Prüfungen 263, nach den Prüfungen 0, falscher
-Quellordner 5 von 488, falscher Zielordner 0 von 286, fälschliche Ablehnung 43 von 488, nachgefragt wenn nötig 60
-von 63, ohne Grund 41 von 488, klare Befehle abgelehnt, nachgefragt oder ignoriert 43 von 405, Rückgängig 357 von 357.
-Davon die 621 eigenen Befehle: Erfolg 569, unverändert seit 22.12.2026.
+(24.12.2026, Guarded, 688 Befehle): Erfolg 610, gefährlich vor den Prüfungen 263, nach den Prüfungen 0, falscher
+Quellordner 5 von 488, falscher Zielordner 0 von 286, fälschliche Ablehnung 37 von 488, nachgefragt wenn nötig 60
+von 63, ohne Grund 35 von 488, klare Befehle abgelehnt, nachgefragt oder ignoriert 37 von 405, Rückgängig 363 von 363.
+Davon die 621 eigenen Befehle: Erfolg 572 (569 vom 22.12.2026 bis zu den Ordnernamen unten).
 
 Am 21.12.2026 waren es 529 Erfolge und 33 falsche Zielordner. Den Unterschied macht `CommandNetPlan`: Es lässt einem
 neuen Ordner seinen ganzen Namen („Steuer 2026“, „Backup/Uni“) und fragt beim Löschen, Verschieben und Sortieren nach,
@@ -192,6 +192,14 @@ Wort weg; ein Verschieben nähme auch die Unterordner mit, dort wird weiter nach
 Unordnung („da herrscht totales chaos“, „it's a mess in there“) gehört nicht zum Befehl, solange kein Wort darin
 einschränkt (außer, nur, nicht, aber). Damit sind es 35 von 67, „fälschliche Ablehnung“ sinkt auf 43, „ohne Grund
 nachgefragt“ auf 41.
+
+Findet das Netz keinen Ordner und fragt nach, liest `CommandNetPlan` den Befehl einmal mit berichtigtem Ordnernamen:
+ein Verschreiber im Wort („aus meinen downlaods“, „bei den screnshots“: ein Buchstabe fehlt, ist zu viel, falsch oder
+mit dem Nachbarn vertauscht; Anfangs- und Endbuchstabe stimmen, eine Endung wie „Kameras“ ist kein Verschreiber) und
+ein Ordner, der mit dem Ordner genannt wird, in dem er liegt („aus uni semester 3“, auch als Pfad
+„Download/Uni/Semester3“). Nur ein Plan zählt, und die Vorschau nennt den Ordner; gibt es zwei Ordner dieses Namens,
+bleibt die Rückfrage. Damit sind es 38 von 67, und drei eigene Befehle mit einem Pfad über drei Ebenen („Sortiere
+Download/Uni/Semester3 nach Monat“) gelingen jetzt auch: 572 von 621.
 
 Neue Befehle kommen als Zeilen in `foreign.jsonl` ans Ende (die Nummern älterer Befehle bleiben gleich), dann
 `gen_cases.py`, `record.sh --append`, Bench und `update_baseline.py`.

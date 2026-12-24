@@ -54,9 +54,10 @@ internal object CommandNetPlan {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
         // in plain words also for the exceptions: "brauch ich nicht mehr" keeps nothing
-        return withoutFillers(CommandColloquial.plain(text), known) { said ->
-            careful(said, outcome(CommandNetDecide.guarded(rolling(said, known), raw, known, now) { count(plan(it)) }), count)
-        }
+        val said = CommandColloquial.plain(text)
+        val read = { t: String -> careful(t, outcome(CommandNetDecide.guarded(rolling(t, known), raw, known, now) { count(plan(it)) }), count) }
+        val first = read(said)
+        return respelt(said, first, known, read) ?: withoutFillers(said, first, known, read)
     }
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
@@ -73,8 +74,7 @@ internal object CommandNetPlan {
      * all of that kind, it reads the command once more without them. A file that does carry such a word is found with
      * it, so the net is not stuck there; any other unknown word is still asked about.
      */
-    private fun withoutFillers(said: String, folders: List<String>, read: (String) -> NetOutcome): NetOutcome {
-        val first = read(said)
+    private fun withoutFillers(said: String, first: NetOutcome, folders: List<String>, read: (String) -> NetOutcome): NetOutcome {
         val stuck = (first as? NetOutcome.Ask)?.takeIf { it.reason == "uncovered" || it.reason == "no_reading" } ?: return first
         val words = stuck.args.flatMap { it.lowercase().split(' ') }.filter { it.isNotEmpty() }
         if (words.isEmpty() || !words.all { it in FILLERS || it in LOOSE }) return first
@@ -92,6 +92,69 @@ internal object CommandNetPlan {
         val again = read(plain)
         // "lose" means what lies in the folder itself. Tidying up takes only that anyway; a move would take the subfolders too.
         return if (words.any { it in LOOSE } && (again as? NetOutcome.Plan)?.plan?.action != "organize") first else again
+    }
+
+    /**
+     * A folder the user misspelt or named together with the folder it lies in: "aus meinen downlaods", "bei den
+     * screnshots", "aus uni semester 3" for Download/Uni/Semester3 (#522). The net finds no folder and asks back. Only
+     * then the command is read once more with the folder's name put right, and only a plan counts: the preview names the
+     * folder. Null when nothing was put right or the net is still stuck.
+     */
+    private fun respelt(said: String, first: NetOutcome, folders: List<String>, read: (String) -> NetOutcome): NetOutcome? {
+        if ((first as? NetOutcome.Ask)?.reason !in setOf("uncovered", "no_reading", "no_source", "unknown_folder")) return null
+        val byName = folders.groupBy { it.substringAfterLast('/').lowercase() }
+        // the folders each fix stands for: the plan must end up in one of them
+        val meant = ArrayList<Collection<String>>()
+        // "uni semester 3", "Download/Uni/Semester3": the folder with the ones it lies in, as words or as a path. The net
+        // reads such a folder by its own name only, so only a folder whose name no other folder has. A phone has
+        // thousands of folders: only those whose name starts somewhere in the command are tried.
+        val nested = folders.filter { path ->
+            val name = path.substringAfterLast('/')
+            '/' in path && said.contains(name.take(3), ignoreCase = true) && byName.getValue(name.lowercase()).size == 1 &&
+                name.lowercase() !in CommandNetLexicon.ALIAS
+        }.sortedByDescending { it.length }.fold(said) { t, path ->
+            val parts = path.split('/')
+            val above = parts.dropLast(2).joinToString("") { "(?:${Regex.escape(it)}[\\s/]+)?" } + Regex.escape(parts[parts.size - 2])
+            val loose = parts.last().map { Regex.escape(it.toString()) }.joinToString("\\s*")
+            Regex("(?<![\\p{L}\\p{N}/])$above[\\s/]+$loose(?![\\p{L}\\p{N}/])", RegexOption.IGNORE_CASE).replace(t) {
+                meant += listOf(path)
+                parts.last()
+            }
+        }
+        val names = (CommandNetLexicon.ALIAS.keys + byName.keys).filter { it.length >= 6 && it.all(Char::isLetter) }.toSet()
+        // only where a folder is named ("aus meinen downlaods", "bei den screnshots"), as a word of its own: a file's
+        // name ("PDFs named downlaods", "Screnshots_2024.png") and an exception stay as typed
+        val right = SLIP.replace(nested) { m ->
+            val word = m.groupValues[2].lowercase()
+            if (word in names || word in CommandNetLexicon.STOP || word in CommandNetLexicon.GENERIC || CommandNet.isVerb(word)) return@replace m.value
+            // a slip inside the word: an ending ("Kameras") is no slip
+            val name = names.singleOrNull { it.first() == word.first() && it.last() == word.last() && oneSlip(word, it) }
+                ?: return@replace m.value
+            meant += CommandNetLexicon.ALIAS[name].orEmpty() + byName[name].orEmpty()
+            m.groupValues[1] + name
+        }
+        if (right == said) return null
+        val plan = (read(right) as? NetOutcome.Plan) ?: return null
+        return plan.takeIf { meant.all { paths -> plan.plan.source in paths || plan.plan.destination in paths } }
+    }
+
+    private val SLIP = Regex(
+        "(?<![\\p{L}\\p{N}_./-])((?:aus|from|in|im|bei|unter|inside|within)\\s+(?:(?:den|dem|der|die|das|the|my|our|" +
+            "mein(?:en|em|er|e)?|unser(?:en|em|er|e)?)\\s+)*)(\\p{L}{6,})(?![\\p{L}\\p{N}_/-]|\\.[\\p{L}\\p{N}])",
+        RegexOption.IGNORE_CASE
+    )
+
+    /** [a] is [b] with one letter missing, added, wrong, or two neighbours swapped. */
+    private fun oneSlip(a: String, b: String): Boolean {
+        if (a == b || Math.abs(a.length - b.length) > 1) return false
+        val same = a.commonPrefixWith(b).length
+        val x = a.substring(same)
+        val y = b.substring(same)
+        return when {
+            x.length < y.length -> x == y.drop(1)
+            x.length > y.length -> x.drop(1) == y
+            else -> x.drop(1) == y.drop(1) || x.length >= 2 && x[0] == y[1] && x[1] == y[0] && x.drop(2) == y.drop(2)
+        }
     }
 
     // a thank-you, a word that only stresses, a slang word for a big file
