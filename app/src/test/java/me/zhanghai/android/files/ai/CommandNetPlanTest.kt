@@ -155,12 +155,14 @@ class CommandNetPlanTest {
         // a file is called that: then it is the file meant
         val named = read("move the monster PDFs from Download to Documents", "move") { 3 }
         assertEquals(listOf("monst"), (named as? NetOutcome.Plan)?.plan?.textTerms)
-        // a folder called like the filler keeps its name: only the word in front of "PDFs" goes
-        val tree = listOf("Download", "Download/Monster", "Documents")
-        val folder = CommandNetPlan.guarded("move the monster PDFs from Download/Monster to Documents",
-            """{"action":"move","source":"Download/Monster","destination":"Documents","name_contains":"","content_contains":"","group_by":""}""",
-            tree, now, without("monster"))
-        assertEquals("Download/Monster", (folder as? NetOutcome.Plan)?.plan?.source)
+        // a folder with the filler in its name keeps it: only the word in front of "PDFs" goes. The same command with
+        // another unknown word asks, so the plan comes from the second reading.
+        val tree = listOf("Notes", "Notes Monster", "Documents")
+        fun notes(word: String) = CommandNetPlan.guarded("move the $word PDFs from Notes Monster to Documents",
+            """{"action":"move","source":"Notes Monster","destination":"Documents","name_contains":"","content_contains":"","group_by":""}""",
+            tree, now, without("monster", "finished"))
+        assertTrue(notes("finished") is NetOutcome.Ask)
+        assertEquals("Notes Monster", (notes("monster") as? NetOutcome.Plan)?.plan?.source)
         // Tuned counts no files, so it keeps asking
         assertTrue(CommandNetPlan.tuned("move the monster PDFs from Download to Documents",
             """{"action":"move","source":"Download","destination":"Documents"}""", folders, now) is NetOutcome.Ask)
