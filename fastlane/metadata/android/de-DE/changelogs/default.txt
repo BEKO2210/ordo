@@ -1,5 +1,7 @@
 Ordo 1.3.7:
-• Behoben: Beim Verschieben eines Ordners im Speicher einer anderen App oder über den FTP-Server konnte sein Inhalt verloren gehen
-• Archive, die eine Datei doppelt enthalten, zeigen und lesen den letzten Eintrag, wie beim Entpacken
-• Umbenennen auf einem Netzlaufwerk (SMB) klappt jetzt auch, wenn sich nur Groß- und Kleinschreibung ändert
-• Eine Benachrichtigung meldet, wenn eine in einer anderen App bearbeitete Datei nicht zurückgespeichert werden konnte
+• Tresor: Einträge mit beschädigten Angaben erscheinen wieder und lassen sich öffnen und wiederherstellen
+• Behoben: Beim Verschieben eines Ordners über FTP oder in den Speicher einer anderen App konnte Inhalt verloren gehen
+• Behoben: Nach einer gescheiterten Wiederherstellung fehlte der Knopf „Fertig“
+• SMB: Umbenennen nur in Groß-/Kleinschreibung klappt
+• Archive mit doppelten Dateien zeigen den letzten Eintrag
+• Kein Absturz mehr bei Tausenden gewählten Bildern oder Ordnern
