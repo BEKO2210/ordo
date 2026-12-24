@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-23**.
+Stand der neuesten Quelldaten: **2026-12-24**.
 
 ## Aktuelle Version
 
@@ -265,7 +265,7 @@ Issues:
 | `provider/common` | 84 % | 100 % |
 | `trash` | 92 % | 100 % |
 | `vault` | 88 % | 100 % |
-| `viewer` | 75 % | 100 % |
+| `viewer` | 78 % | 100 % |
 
 ## Noch nicht geplant
 
