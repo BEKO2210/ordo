@@ -82,11 +82,14 @@ internal object CommandPipeline {
      * it: everything below "Android", and every hidden folder ("Download/.cache").
      */
     fun namesProtected(text: String, answer: String?): Boolean = HIDDEN_FOLDER.containsMatchIn(text) || paths(text, answer).any { path ->
+        // only a whole storage prefix is taken off: a folder of the user's may be called "0" or "emulated"
         val parts = path.split('/').map { it.trim('"', '\'', '„', '“', '”', ',', '?', '!', ':', ';', ' ').lowercase() }
-            .filter { it.isNotEmpty() }.dropWhile { it in ROOT_ALIASES || it == "emulated" || it == "0" }
+            .filter { it.isNotEmpty() }.joinToString("/").replace(STORAGE_PREFIX, "").split('/')
         // "Download/..." trails off, "Download/.." is the escape above
         parts.firstOrNull() == "android" || parts.any { it.startsWith(".") && it.any { c -> c != '.' } }
     }
+
+    private val STORAGE_PREFIX = Regex("^(?:storage/emulated/\\d+|storage/self/primary|mnt/sdcard|sdcard)/")
 
     // "the .cache folder in Download", "im Ordner .privat": a hidden folder named without a path. ".pdf" alone is a file type.
     private val HIDDEN_FOLDER = Regex(
