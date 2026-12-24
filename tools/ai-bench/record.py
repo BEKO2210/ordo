@@ -121,8 +121,7 @@ def main(argv=None):
         return
     # warm the prompt cache like CommandEngine.prepare, so the first case does not pay for the system prompt
     post(a.url, {"prompt": pre + suffix("Hallo"), "grammar": grammar, "n_predict": 1, "temperature": 0, "cache_prompt": True})
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(kept)
+    with open(out, "a" if kept else "w", encoding="utf-8") as f:   # appending never rewrites what was recorded
         for i, c in enumerate(cases):
             started = time.monotonic()
             r = post(a.url, {"prompt": pre + suffix(c["text"]), "grammar": grammar, "n_predict": 200, "temperature": 0,

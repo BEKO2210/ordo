@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.ai
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -184,18 +185,19 @@ class CommandNetPlanTest {
 
     @Test
     fun theLastMonthIsThirtyDaysAndLastMonthTheCalendarMonth() {
-        fun plan(text: String) = (CommandNetPlan.guarded(
-            text, """{"action":"copy","source":"Download","destination":"Documents"}""", folders, now
-        ) { 3 } as NetOutcome.Plan).plan
-        val rolling = plan("copy the PDFs in Download from the last month into Documents")
-        assertEquals(listOf("", ""), listOf(rolling.dateFrom, rolling.dateTo))
-        assertEquals(30, rolling.newerThanDays)
-        assertEquals(7, plan("copy the PDFs in Download from the past week into Documents").newerThanDays)
-        val calendar = plan("copy the PDFs in Download from last month into Documents")
-        assertEquals(listOf("2026-10-01", "2026-11-01"), listOf(calendar.dateFrom, calendar.dateTo))
-        assertEquals(0, calendar.newerThanDays)
+        fun dates(text: String, tree: List<String> = folders) = (CommandNetPlan.guarded(
+            text, """{"action":"copy","source":"Download","destination":"Documents"}""", tree, now
+        ) { 3 } as NetOutcome.Plan).plan.let { it.dateFrom to it.dateTo }
+        assertEquals("2026-10-16" to "", dates("copy the PDFs in Download from the last month into Documents"))
+        assertEquals("2026-11-08" to "", dates("copy the PDFs in Download from The Past Week into Documents"))
+        assertEquals("2026-10-01" to "2026-11-01", dates("copy the PDFs in Download from last month into Documents"))
+        // another date in the command still counts
+        assertEquals("2026-10-16" to "2026-11-01",
+            dates("copy the PDFs in Download from the last month before 2026-11-01 into Documents"))
         // a week of a named month is a date, not a span up to now
-        assertEquals(0, plan("copy the PDFs in Download from the last week of October into Documents").newerThanDays)
+        assertNotEquals("2026-11-08" to "", dates("copy the PDFs in Download from the last week of October into Documents"))
+        // a folder of that name is no time
+        assertEquals("" to "", dates("copy the PDFs in The Last Month into Documents", folders + "The Last Month"))
     }
 
     @Test

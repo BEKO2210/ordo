@@ -18,7 +18,7 @@ if [ $DRY = 1 ]; then
   echo "would run: flock -w 900 ~/reel/gpu.lock timeout 7200 ..."
   echo "would start: $SERVER > record-server.log"
   [ -f "$M" ] && echo "model found: $M" || echo "model MISSING here: $M (fine off pop-os)"
-  for d in $DESIGNS; do python3 record.py --design "$d" --url "http://127.0.0.1:$PORT" --dry-run || exit 1; done
+  for d in $DESIGNS; do python3 record.py --design "$d" --url "http://127.0.0.1:$PORT" --dry-run $APPEND || exit 1; done
   exit 0
 fi
 
