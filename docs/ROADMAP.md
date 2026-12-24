@@ -247,6 +247,10 @@ Issues:
 
 ## Änderungen seit v1\.3\.6
 
+- [\#515 fix\(player\): the session extras name the continued track by a key, not by its path](https://github.com/BEKO2210/ordo/pull/515)
+- [\#514 test: writes cut off by a full target; fix: the Done button after a fast restore](https://github.com/BEKO2210/ordo/pull/514)
+- [\#513 feat\(vault\): show entries whose info is damaged and bring them back](https://github.com/BEKO2210/ordo/pull/513)
+- [\#512 fix\(ai\): know a file by device and inode, not only size and time](https://github.com/BEKO2210/ordo/pull/512)
 - [\#511 fix: thousands of pictures or folders no longer end Ordo in two more dialogs \(\#485\)](https://github.com/BEKO2210/ordo/pull/511)
 - [\#510 test: viewer reaches the 80 % line coverage of the other logic packages \(\#298\)](https://github.com/BEKO2210/ordo/pull/510)
 - [\#509 fix: the last four data\-safety findings of the audit \(\#486\)](https://github.com/BEKO2210/ordo/pull/509)
