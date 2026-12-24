@@ -91,6 +91,25 @@ class AppendTest(unittest.TestCase):
                 self.record(pathlib.Path(d), "0" * 64)
 
 
+class ForeignSelectTest(unittest.TestCase):
+    """foreign.jsonl is data anyone may add to: its file test must never run as code."""
+    FILE = dict(path="Download/Rechnung_Telekom.pdf", name="Rechnung_Telekom.pdf", ext="pdf", size_mb=2.5, age_days=40.0)
+
+    def test_reads_comparisons_and_string_tests(self):
+        import gen_cases
+        for expr, want in [('ext == "pdf" and "telekom" in name.lower() and age_days > 30', True),
+                           ('name.startswith("Rechnung_") and not size_mb > 3', True),
+                           ('1 < size_mb <= 2', False), ('"download/" in path.lower() or False', True)]:
+            self.assertEqual(gen_cases.select(expr, "t")(**self.FILE), want, expr)
+
+    def test_refuses_everything_else(self):
+        import gen_cases
+        for expr in ['__import__("os").system("id")', '().__class__.__mro__', 'name.__class__', 'open("/etc/passwd")',
+                     'name.format(1)', '[x for x in ()]', 'path.lower(x=1)', 'size_mb + 1 > 2', 'unknown == 1']:
+            with self.assertRaises(ValueError, msg=expr):
+                gen_cases.select(expr, "t")(**self.FILE)
+
+
 class BaselineTest(unittest.TestCase):
     def metrics(self, after=0, missing=0):
         part = {"count": 1, "of": 2, "rate": 0.5}

@@ -132,7 +132,9 @@ Trefferquote wenig darüber, wie gut Ordo fremde Formulierungen versteht. `tools
 Befehle, die codex und Gemini geschrieben haben. Beide sahen nur das erfundene Handy und die Liste dessen, was der
 Assistent kann, nicht die Regeln, den Prompt oder die eigenen Befehle. Der Auftrag: schreiben, wie Leute tippen
 (Umgangssprache, Tippfehler, lose Ordnernamen), und zu jedem Befehl genau angeben, was gemeint ist. Die gemeinten
-Dateien stehen als Python-Ausdruck über eine Datei (`path`, `name`, `ext`, `size_mb`, `age_days`) in der Zeile;
+Dateien stehen als Ausdruck in Python-Schreibweise über eine Datei (`path`, `name`, `ext`, `size_mb`, `age_days`) in
+der Zeile. Er wird nicht ausgeführt, sondern gelesen: erlaubt sind nur Vergleiche, `and`, `or`, `not`, `in` und vier
+Text-Methoden;
 `gen_cases.py` rechnet daraus die Dateiliste. Maßstab ist also, was der Mensch meinte, nicht, was Ordos Filter
 ausdrücken können. Eine perfekte Antwort (`answers-oracle.jsonl`) gibt es für diese Befehle deshalb nicht.
 

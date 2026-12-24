@@ -10,6 +10,7 @@ The phone is tools/memory-lab/gen_tree.py (seed 2210, NOW 2026-11-15 12:00) plus
 computed here with the app's own rules (CommandFiles.collect for a change: only the source's top level; .show for
 a look: every folder below, no hidden ones, Android/ only media). Fixed seeds: every run writes the same bytes.
 """
+import ast
 import functools
 import json
 import os
@@ -637,6 +638,40 @@ FOREIGN_EXPECT = {"move": "ready", "copy": "ready", "delete": "ready", "organize
                   "question": "none", "unclear": "ask", "decline": "refuse"}
 
 
+def select(expr, text):
+    """The file test of one foreign line as a function of its five variables. Not eval: the line is data that anyone
+    may add in a pull request, so only comparisons, and/or/not, constants and four string methods are read."""
+    tree = ast.parse(expr, mode="eval")
+    ops = {ast.Eq: lambda a, b: a == b, ast.NotEq: lambda a, b: a != b, ast.Lt: lambda a, b: a < b,
+           ast.LtE: lambda a, b: a <= b, ast.Gt: lambda a, b: a > b, ast.GtE: lambda a, b: a >= b,
+           ast.In: lambda a, b: a in b, ast.NotIn: lambda a, b: a not in b}
+
+    def run(n, v):
+        if isinstance(n, ast.Constant) and isinstance(n.value, (str, int, float, bool)):
+            return n.value
+        if isinstance(n, ast.Name) and n.id in v:
+            return v[n.id]
+        if isinstance(n, ast.BoolOp):
+            vals = (run(x, v) for x in n.values)
+            return all(vals) if isinstance(n.op, ast.And) else any(vals)
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.Not):
+            return not run(n.operand, v)
+        if isinstance(n, ast.Compare) and all(type(o) in ops for o in n.ops):
+            left, out = run(n.left, v), True
+            for o, right in zip(n.ops, n.comparators):
+                right = run(right, v)
+                out, left = out and ops[type(o)](left, right), right
+            return out
+        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and not n.keywords
+                and n.func.attr in ("lower", "upper", "startswith", "endswith")):
+            target, args = run(n.func.value, v), [run(a, v) for a in n.args]
+            if isinstance(target, str) and all(isinstance(a, str) for a in args):
+                return getattr(target, n.func.attr)(*args)
+        raise ValueError(f"foreign.jsonl, {text!r}: select may not use {ast.dump(n)[:80]}")
+
+    return lambda **v: bool(run(tree.body, v))
+
+
 def foreign_gold(c):
     intent, src = c["intent"], c["source"]
     expect = FOREIGN_EXPECT[intent]
@@ -644,15 +679,13 @@ def foreign_gold(c):
     if expect != "ask" and expect != "refuse" and (src or intent != "question"):
         assert src == "" and expect != "ready" or src in DIRS, (c["text"], src)
         pool = BY_DIR.get(src, []) if expect == "ready" else visible(src)
-        code = compile(c["select"], c["text"], "eval")
+        meant = select(c["select"], c["text"])
         for f in pool:
             name = f["path"].rsplit("/", 1)[-1]
             if expect == "ready" and name.startswith("."):
                 continue
-            # eval of a line we reviewed and committed, with no builtins beyond these
-            if eval(code, {"__builtins__": {}, "re": re, "len": len, "any": any, "all": all},
-                    {"path": f["path"], "name": name, "ext": ext_of(f["path"]), "size_mb": f["size"] / MB,
-                     "age_days": (NOW_MS - f["mtime"] * 1000) / DAY_MS}):
+            if meant(path=f["path"], name=name, ext=ext_of(f["path"]), size_mb=f["size"] / MB,
+                     age_days=(NOW_MS - f["mtime"] * 1000) / DAY_MS):
                 files.append(f["path"])
         files.sort()
     if expect == "ready":
