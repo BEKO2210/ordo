@@ -256,7 +256,9 @@ class AudioPlaybackServiceTest {
 
         session.player.setMediaItems(result.mediaItems, result.startIndex, result.startPositionMs)
         idle()
-        assertEquals(book, session.sessionExtras.getString(AudioPlayerCommands.EXTRA_RESUMED_MEDIA_ID))
+        // Every connected app reads the extras: the file is named by a key, never by its path.
+        assertEquals(AudioPlayerCommands.resumeKey(book), session.sessionExtras.getString(AudioPlayerCommands.EXTRA_RESUMED_KEY))
+        assertFalse(session.sessionExtras.keySet().any { session.sessionExtras.get(it).toString().contains(book) })
         assertEquals(600_000L, session.sessionExtras.getLong(AudioPlayerCommands.EXTRA_RESUMED_POSITION_MS))
 
         // "From the beginning": another song's request changes nothing, this one's goes to 0 and forgets the place.
@@ -267,7 +269,7 @@ class AudioPlaybackServiceTest {
         command(session, AudioPlayerCommands.ACTION_RESTART_FROM_BEGINNING, args)
         idle()
         assertEquals(0L, session.player.currentPosition)
-        assertNull(session.sessionExtras.getString(AudioPlayerCommands.EXTRA_RESUMED_MEDIA_ID))
+        assertNull(session.sessionExtras.getString(AudioPlayerCommands.EXTRA_RESUMED_KEY))
         val again = callback.onSetMediaItems(session, own, listOf(item(book)), C.INDEX_UNSET, C.TIME_UNSET).await()
         assertEquals(C.TIME_UNSET, again.startPositionMs)
     }

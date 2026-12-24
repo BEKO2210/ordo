@@ -590,7 +590,7 @@ class AudioPlaybackService : MediaSessionService() {
         mediaSession.setSessionExtras(
             bundleOf(
                 AudioPlayerCommands.EXTRA_OUTPUT to outputLabel,
-                AudioPlayerCommands.EXTRA_RESUMED_MEDIA_ID to resumedMediaId,
+                AudioPlayerCommands.EXTRA_RESUMED_KEY to resumedMediaId?.let { AudioPlayerCommands.resumeKey(it) },
                 AudioPlayerCommands.EXTRA_RESUMED_POSITION_MS to resumedPositionMs,
                 AudioPlayerCommands.EXTRA_RESUMED_AT to resumedAtMs
             )
