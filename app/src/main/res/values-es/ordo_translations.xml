@@ -829,6 +829,11 @@
     <string name="vault_empty">Aún no hay archivos en la bóveda.\nSelecciona archivos y toca “Mover a la bóveda” para protegerlos.</string>
     <string name="vault_notice">Los archivos de la bóveda solo existen en este dispositivo. Restáuralos antes de desinstalar Ordo o borrar sus datos, o se perderán.</string>
     <string name="vault_item_description_format">Añadido %1$s · %2$s\nDesde %3$s</string>
+    <string name="vault_recovered_file_name">Archivo recuperado</string>
+    <string name="vault_item_recovered_description_format">Añadido %1$s · %2$s\nFaltan el nombre y la carpeta. Al restaurarlo va a Download.</string>
+    <string name="vault_damaged_file_name">Archivo dañado</string>
+    <string name="vault_item_damaged_description_format">Añadido %1$s · %2$s\nNo se puede restaurar. Solo puedes eliminar el archivo.</string>
+    <string name="vault_restore_damaged_skipped">Los demás archivos se están restaurando. Los dañados se quedan en la bóveda.</string>
     <string name="vault_move_action">Mover a la bóveda</string>
     <string name="vault_move_title">¿Mover a la bóveda?</string>
     <string name="vault_move_confirm_action">Mover</string>

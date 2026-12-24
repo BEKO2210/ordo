@@ -13,6 +13,7 @@
         android:id="@+id/action_lock"
         android:icon="@drawable/lock_icon_white_24dp"
         android:title="@string/vault_lock_action"
+        app:iconTint="?colorControlNormal"
         app:showAsAction="ifRoom" />
 
     <item

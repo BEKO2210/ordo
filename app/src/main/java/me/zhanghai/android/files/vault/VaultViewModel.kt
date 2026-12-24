@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.vault
 
 import android.net.Uri
+import android.os.Environment
 import android.os.SystemClock
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -16,6 +17,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 
 class VaultViewModel : ViewModel() {
@@ -91,7 +94,10 @@ class VaultViewModel : ViewModel() {
             var keyLost = false
             val items = withContext(Dispatchers.IO) {
                 try {
-                    Vault.store.entries()
+                    val damagedIds = mutableListOf<String>()
+                    val whole = Vault.store.entries(damagedIds)
+                    // First, so they are seen: a file that lost its name belongs nowhere until it is restored.
+                    damagedIds.sorted().map { Vault.store.recover(it, recoveredFolder, recoveredName) } + whole
                 } catch (e: IOException) {
                     e.printStackTrace()
                     keyLost = e is VaultKeyLostException
@@ -144,6 +150,12 @@ class VaultViewModel : ViewModel() {
         VaultProvider.revokeAll()
         VaultVideos.revokeAll()
     }
+
+    private val recoveredFolder: String
+        get() = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).path
+
+    private val recoveredName: String
+        get() = application.getString(R.string.vault_recovered_file_name)
 
     companion object {
         private const val VIEWER_TIMEOUT_MILLIS = 2 * 60 * 1000L

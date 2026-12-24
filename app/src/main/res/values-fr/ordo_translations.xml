@@ -829,6 +829,11 @@
     <string name="vault_empty">Aucun fichier dans le coffre-fort pour l\'instant.\nSélectionnez des fichiers et appuyez sur « Déplacer dans le coffre-fort » pour les protéger.</string>
     <string name="vault_notice">Les fichiers du coffre-fort n\'existent que sur cet appareil. Restaurez-les avant de désinstaller Ordo ou d\'effacer ses données, sinon ils seront perdus.</string>
     <string name="vault_item_description_format">Ajouté %1$s · %2$s\nDepuis %3$s</string>
+    <string name="vault_recovered_file_name">Fichier récupéré</string>
+    <string name="vault_item_recovered_description_format">Ajouté %1$s · %2$s\nNom et dossier manquants. La restauration le place dans Download.</string>
+    <string name="vault_damaged_file_name">Fichier endommagé</string>
+    <string name="vault_item_damaged_description_format">Ajouté %1$s · %2$s\nRestauration impossible. Vous pouvez seulement supprimer ce fichier.</string>
+    <string name="vault_restore_damaged_skipped">Les autres fichiers sont en cours de restauration. Les fichiers endommagés restent dans le coffre-fort.</string>
     <string name="vault_move_action">Déplacer dans le coffre-fort</string>
     <string name="vault_move_title">Déplacer dans le coffre-fort ?</string>
     <string name="vault_move_confirm_action">Déplacer</string>

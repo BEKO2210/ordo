@@ -21,9 +21,24 @@ import java.util.Properties
 import java.util.UUID
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 
-class VaultEntry(val id: String, val originalPath: String, val size: Long, val addedAt: Long) {
+class VaultEntry(
+    val id: String, val originalPath: String, val size: Long, val addedAt: Long,
+    /** Null for a whole entry; see [VaultStore.recover]. */
+    val damage: Damage? = null
+) {
     val name: String
         get() = originalPath.substringAfterLast('/')
+
+    val isReadable: Boolean
+        get() = damage != Damage.CONTENT
+
+    enum class Damage {
+        /** Name and folder are gone and the content's start still opens; the rest is only read when it is restored. */
+        INFO,
+
+        /** The content cannot be read either: only deleting is left. */
+        CONTENT
+    }
 }
 
 /**
@@ -109,6 +124,29 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
             entry
         }.sortedByDescending { it.addedAt }
 
+    /**
+     * What is left of an entry whose info is damaged ([entries] names those). The content opens without the info, so
+     * only name and folder are gone: the entry goes to [folder] as [name], with an ending guessed from its first bytes.
+     * Only those first bytes are read here, so a fault further in shows when the file is opened or restored, as it does
+     * for a whole entry.
+     */
+    fun recover(id: String, folder: String, name: String): VaultEntry {
+        val file = File(directory, id)
+        // The id starts with the time it was added.
+        val addedAt = id.substringBefore('-').toLongOrNull() ?: file.lastModified()
+        return try {
+            openSeekable(id).use { channel ->
+                val head = ByteBuffer.allocate(SNIFF_BYTES)
+                while (head.hasRemaining() && channel.read(head) > 0) Unit
+                val ending = sniffExtension(head.array().copyOf(head.position()))?.let { ".$it" }.orEmpty()
+                VaultEntry(id, "$folder/$name$ending", channel.size(), addedAt, VaultEntry.Damage.INFO)
+            }
+        } catch (e: IOException) {
+            e.printStackTrace()
+            VaultEntry(id, "$folder/$name", file.length(), addedAt, VaultEntry.Damage.CONTENT)
+        }
+    }
+
     fun delete(entry: VaultEntry): Boolean =
         File(directory, entry.id).delete() && File(directory, entry.id + INFO_SUFFIX).delete()
 
@@ -177,6 +215,7 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
 
     companion object {
         const val INFO_SUFFIX = ".info"
+        private const val SNIFF_BYTES = 12
         const val TEMP_SUFFIX = ".tmp"
         const val LEFTOVER_AGE_MILLIS = 24L * 60 * 60 * 1000
         private const val KEY_PATH = "path"
@@ -200,5 +239,35 @@ fun InputStream.copyInterruptiblyTo(output: OutputStream): Long {
         }
         output.write(buffer, 0, length)
         size += length
+    }
+}
+
+/**
+ * The file ending that [head], a file's first bytes, stands for; null when they tell nothing. Only for an entry that
+ * lost its name: with an ending the right app opens it again.
+ */
+internal fun sniffExtension(head: ByteArray): String? {
+    fun at(offset: Int, text: String) =
+        head.size >= offset + text.length && text.indices.all { head[offset + it] == text[it].code.toByte() }
+    return when {
+        at(0, "\u00FF\u00D8\u00FF") -> "jpg"
+        at(0, "\u0089PNG") -> "png"
+        at(0, "GIF8") -> "gif"
+        at(0, "RIFF") && at(8, "WEBP") -> "webp"
+        at(0, "RIFF") && at(8, "WAVE") -> "wav"
+        at(4, "ftyp") -> when {
+            listOf("heic", "heix", "mif1", "msf1").any { at(8, it) } -> "heic"
+            at(8, "avif") -> "avif"
+            at(8, "qt  ") -> "mov"
+            at(8, "M4A ") -> "m4a"
+            else -> "mp4"
+        }
+        at(0, "\u001AE\u00DF\u00A3") -> "mkv"
+        at(0, "%PDF") -> "pdf"
+        at(0, "PK\u0003\u0004") -> "zip"
+        at(0, "ID3") || at(0, "\u00FF\u00FB") || at(0, "\u00FF\u00F3") -> "mp3"
+        at(0, "OggS") -> "ogg"
+        at(0, "fLaC") -> "flac"
+        else -> null
     }
 }

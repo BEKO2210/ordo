@@ -912,6 +912,11 @@
     <string name="vault_empty">No files in the vault yet.\nSelect files and tap “Move to vault” to protect them.</string>
     <string name="vault_notice">Files in the vault exist only on this device. Restore them before you uninstall Ordo or clear its data, or they are lost.</string>
     <string name="vault_item_description_format">Added %1$s · %2$s\nFrom %3$s</string>
+    <string name="vault_recovered_file_name">Recovered file</string>
+    <string name="vault_item_recovered_description_format">Added %1$s · %2$s\nName and folder are missing. Restoring puts it in Download.</string>
+    <string name="vault_damaged_file_name">Damaged file</string>
+    <string name="vault_item_damaged_description_format">Added %1$s · %2$s\nCan’t be restored. You can only delete this file.</string>
+    <string name="vault_restore_damaged_skipped">The other files are being restored. Damaged files stay in the vault.</string>
     <string name="vault_move_action">Move to vault</string>
     <string name="vault_move_title">Move to vault?</string>
     <string name="vault_move_confirm_action">Move</string>
