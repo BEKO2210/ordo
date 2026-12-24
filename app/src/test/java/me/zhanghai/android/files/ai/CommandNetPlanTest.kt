@@ -195,7 +195,9 @@ class CommandNetPlanTest {
         )) assertEquals(text, folder, (read(text, typed) as? NetOutcome.Plan)?.plan?.source)
         // another word, or more than one slip, is still asked about
         for ((text, typed) in listOf(
-            "move the PDFs from my Dachboden to Documents" to "Dachboden", "move the PDFs from my donwlaods to Documents" to "donwlaods"
+            "move the PDFs from my Dachboden to Documents" to "Dachboden", "move the PDFs from my donwlaods to Documents" to "donwlaods",
+            // a file's name is no folder
+            "move downlaods_2024.pdf to Documents" to ""
         )) assertTrue(text, read(text, typed) is NetOutcome.Ask)
     }
 

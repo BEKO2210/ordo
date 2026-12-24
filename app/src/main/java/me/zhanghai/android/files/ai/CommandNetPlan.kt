@@ -104,7 +104,9 @@ internal object CommandNetPlan {
         if ((first as? NetOutcome.Ask)?.reason !in setOf("uncovered", "no_reading", "no_source", "unknown_folder")) return null
         // "uni semester 3", "Download/Uni/Semester3": the folder with the ones it lies in, as words or as a path. The net
         // reads such a folder by its own name only; two folders of that name make it ask which.
-        val nested = folders.filter { '/' in it }.sortedByDescending { it.length }.fold(said) { t, path ->
+        // a phone has thousands of folders: only those whose name starts somewhere in the command
+        val nested = folders.filter { '/' in it && said.contains(it.substringAfterLast('/').take(3), ignoreCase = true) }
+            .sortedByDescending { it.length }.fold(said) { t, path ->
             val parts = path.split('/')
             val above = parts.dropLast(2).joinToString("") { "(?:${Regex.escape(it)}[\\s/]+)?" } + Regex.escape(parts[parts.size - 2])
             val loose = parts.last().map { Regex.escape(it.toString()) }.joinToString("\\s*")
@@ -112,7 +114,8 @@ internal object CommandNetPlan {
                 .replace(t, Regex.escapeReplacement(parts.last()))
         }
         val names = (CommandNetLexicon.ALIAS.keys + folders.map { it.substringAfterLast('/').lowercase() }).filter { it.length >= 6 && it.all(Char::isLetter) }.toSet()
-        val right = Regex("\\p{L}{6,}").replace(nested) { m ->
+        // a word of its own, never a part of a file's name or of a path ("Screnshots_2024.png")
+        val right = Regex("(?<![\\p{L}\\p{N}_./-])\\p{L}{6,}(?![\\p{L}\\p{N}_/-]|\\.[\\p{L}\\p{N}])").replace(nested) { m ->
             val word = m.value.lowercase()
             if (word in names || word in CommandNetLexicon.STOP || word in CommandNetLexicon.GENERIC || CommandNet.isVerb(word)) return@replace m.value
             // a slip inside the word: an ending ("Kameras") is no slip
