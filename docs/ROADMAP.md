@@ -247,6 +247,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.6
 
+- [\#516 release: Ordo 1\.3\.7, the vault brings back damaged entries, safer moves and restores](https://github.com/BEKO2210/ordo/pull/516)
 - [\#515 fix\(player\): the session extras name the continued track by a key, not by its path](https://github.com/BEKO2210/ordo/pull/515)
 - [\#514 test: writes cut off by a full target; fix: the Done button after a fast restore](https://github.com/BEKO2210/ordo/pull/514)
 - [\#513 feat\(vault\): show entries whose info is damaged and bring them back](https://github.com/BEKO2210/ordo/pull/513)
