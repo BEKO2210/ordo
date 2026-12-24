@@ -248,6 +248,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.7
 
+- [\#525 feat: a request put as a question is carried out \(\#522\)](https://github.com/BEKO2210/ordo/pull/525)
 - [\#523 feat: the AI understands everyday words for deleting \(\#522\)](https://github.com/BEKO2210/ordo/pull/523)
 - [\#524 docs: "What's new" leads the landing page and the README](https://github.com/BEKO2210/ordo/pull/524)
 - [\#521 fix: AI benchmark with commands from another hand; a wrong destination counts as dangerous \(\#480\)](https://github.com/BEKO2210/ordo/pull/521)
