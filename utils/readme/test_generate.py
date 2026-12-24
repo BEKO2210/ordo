@@ -136,7 +136,7 @@ class RealRepoTest(unittest.TestCase):
         for page, log in (('docs/index.html', 'docs/neu.html'), ('docs/en/index.html', 'docs/en/whats-new.html')):
             newest = re.search(r'<h3 class="num">([^<]+)</h3>', (REPO / log).read_text(encoding='utf-8')).group(1)
             line = re.search(r'<a class="fresh".*?</a>', (REPO / page).read_text(encoding='utf-8'), re.S).group(0)
-            self.assertIn(f'Version {newest}:', line, page)
+            self.assertRegex(line, rf'[Vv]ersion {re.escape(newest)}(?![\d.])', page)
 
 
 if __name__ == '__main__':

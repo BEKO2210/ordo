@@ -77,8 +77,8 @@ p { margin: 0; text-wrap: pretty; }
 .bar nav a:hover, .lang:hover { color: var(--text); background: rgb(230 237 245 / 0.06); }
 .lang { font-weight: 500; }
 .bar .btn { padding: 10px 18px; min-height: 44px; }
-/* six links need 940px in German; below that the line above the headline leads to what is new */
-@media (min-width: 960px) { .bar nav { display: flex; } }
+/* six links need 940px in German, more with a larger text size; below that the line above the headline leads there */
+@media (min-width: 1000px) { .bar nav { display: flex; } }
 
 /* ---------- Buttons ---------- */
 .btn {
