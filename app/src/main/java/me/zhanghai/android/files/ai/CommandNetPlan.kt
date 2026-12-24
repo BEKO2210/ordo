@@ -54,7 +54,7 @@ internal object CommandNetPlan {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
         // in plain words also for the exceptions: "brauch ich nicht mehr" keeps nothing
-        return withoutFillers(CommandColloquial.plain(text)) { said ->
+        return withoutFillers(CommandColloquial.plain(text), known) { said ->
             careful(said, outcome(CommandNetDecide.guarded(rolling(said, known), raw, known, now) { count(plan(it)) }), count)
         }
     }
@@ -62,9 +62,9 @@ internal object CommandNetPlan {
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return withoutFillers(CommandColloquial.plain(text)) { said ->
-            careful(said, outcome(CommandNetDecide.tuned(rolling(said, known), raw, known, now)), null)
-        }
+        // no second reading without fillers here: Tuned counts no files, so it cannot tell a filler from a file's name
+        val said = CommandColloquial.plain(text)
+        return careful(said, outcome(CommandNetDecide.tuned(rolling(said, known), raw, known, now)), null)
     }
 
     /**
@@ -73,14 +73,23 @@ internal object CommandNetPlan {
      * all of that kind, it reads the command once more without them. A file that does carry such a word is found with
      * it, so the net is not stuck there; any other unknown word is still asked about.
      */
-    private fun withoutFillers(said: String, read: (String) -> NetOutcome): NetOutcome {
+    private fun withoutFillers(said: String, folders: List<String>, read: (String) -> NetOutcome): NetOutcome {
         val first = read(said)
         val stuck = (first as? NetOutcome.Ask)?.takeIf { it.reason == "uncovered" || it.reason == "no_reading" } ?: return first
         val words = stuck.args.flatMap { it.lowercase().split(' ') }.filter { it.isNotEmpty() }
         if (words.isEmpty() || !words.all { it in FILLERS || it in LOOSE }) return first
-        val again = read(words.fold(said) { t, w ->
-            Regex("-?(?<![\\p{L}\\p{N}])${Regex.escape(w)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE).replace(t, "")
-        })
+        // a folder called "Monster" keeps its name
+        val named = folders.flatMap { listOf(it, it.substringAfterLast('/')) }.distinct()
+            .filter { name -> words.any { name.contains(it, ignoreCase = true) } }
+            .flatMap { Regex(Regex.escape(it), RegexOption.IGNORE_CASE).findAll(said).map { hit -> hit.range } }
+        val plain = words.fold(said) { t, w ->
+            Regex("-?(?<![\\p{L}\\p{N}])${Regex.escape(w)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE).replace(t) { m ->
+                // same length, so the folders' places still hold for the next word
+                if (named.any { m.range.first >= it.first && m.range.last <= it.last }) m.value else " ".repeat(m.value.length)
+            }
+        }
+        if (plain == said) return first
+        val again = read(plain)
         // "lose" means what lies in the folder itself. Tidying up takes only that anyway; a move would take the subfolders too.
         return if (words.any { it in LOOSE } && (again as? NetOutcome.Plan)?.plan?.action != "organize") first else again
     }

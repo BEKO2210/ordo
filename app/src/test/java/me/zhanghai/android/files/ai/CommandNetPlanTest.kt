@@ -155,6 +155,15 @@ class CommandNetPlanTest {
         // a file is called that: then it is the file meant
         val named = read("move the monster PDFs from Download to Documents", "move") { 3 }
         assertEquals(listOf("monst"), (named as? NetOutcome.Plan)?.plan?.textTerms)
+        // a folder called like the filler keeps its name: only the word in front of "PDFs" goes
+        val tree = listOf("Download", "Download/Monster", "Documents")
+        val folder = CommandNetPlan.guarded("move the monster PDFs from Download/Monster to Documents",
+            """{"action":"move","source":"Download/Monster","destination":"Documents","name_contains":"","content_contains":"","group_by":""}""",
+            tree, now, without("monster"))
+        assertEquals("Download/Monster", (folder as? NetOutcome.Plan)?.plan?.source)
+        // Tuned counts no files, so it keeps asking
+        assertTrue(CommandNetPlan.tuned("move the monster PDFs from Download to Documents",
+            """{"action":"move","source":"Download","destination":"Documents"}""", folders, now) is NetOutcome.Ask)
         // the exception stays: only the word behind it goes
         val spared = read("move the mp3 files from Download to Documents, except the podcasts obviously", "move") { p ->
             10 - 4 * p.excludeTerms.count { it.startsWith("podcast") }

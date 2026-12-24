@@ -70,6 +70,9 @@ class CommandColloquialTest {
             // it narrows the command, or the word is a folder
             "Räum Download auf, da herrscht Chaos außer bei den PDFs", "Lösche in Download alles, da ist nur Chaos drin",
             "Sort Download by type, it is a mess but not the PDFs", "Verschiebe die PDFs aus Download nach Chaos",
+            "Move all files from Download to Documents, it is a mess apart from the PDFs",
+            "Move all files from Download to Documents, it is a mess excluding the PDFs",
+            "Verschiebe alles aus Download nach Documents, da herrscht Chaos bis auf die PDFs",
             "Zeig mir den Ordner Durcheinander"
         )) assertEquals(typed, typed, CommandColloquial.plain(typed))
     }
