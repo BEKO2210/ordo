@@ -31,7 +31,7 @@ internal class ResumeNotice(
 
     fun show(controller: MediaController, extras: Bundle) {
         val at = extras.getLong(AudioPlayerCommands.EXTRA_RESUMED_AT)
-        val mediaId = extras.getString(AudioPlayerCommands.EXTRA_RESUMED_MEDIA_ID) ?: return
+        val mediaId = resumedMediaId(extras, controller.currentMediaItem?.mediaId) ?: return
         if (!active()) return
         if (!LongFormPositionStore.shouldAnnounce(
                 mediaId, controller.currentMediaItem?.mediaId, at, lastShownMs, System.currentTimeMillis()
@@ -54,6 +54,15 @@ internal class ResumeNotice(
         snackbar?.dismiss()
         snackbar = null
     }
+}
+
+/**
+ * The track the extras announce as continued, when it is the one that plays ([currentMediaId]). The extras name it
+ * only by a key, because other apps read them too; a key for another track is about one that is gone already.
+ */
+internal fun resumedMediaId(extras: Bundle, currentMediaId: String?): String? {
+    val key = extras.getString(AudioPlayerCommands.EXTRA_RESUMED_KEY) ?: return null
+    return currentMediaId?.takeIf { AudioPlayerCommands.resumeKey(it) == key }
 }
 
 // Longer than LENGTH_LONG: the action is read before it is tapped.

@@ -17,8 +17,12 @@ object AudioPlayerCommands {
     /** Seeks the track that continued at its stored position back to 0 and drops that position. */
     const val ACTION_RESTART_FROM_BEGINNING = "me.zhanghai.android.files.player.RESTART_FROM_BEGINNING"
     const val EXTRA_MEDIA_ID = "mediaId"
-    /** Session extras: the long-form track that continued where it stopped, at what position, and when (wall clock). */
-    const val EXTRA_RESUMED_MEDIA_ID = "resumedMediaId"
+    /**
+     * Session extras: the long-form track that continued where it stopped, at what position, and when (wall clock).
+     * Every app that connects reads the extras, and a media id is a full path, with the user name for a server: the
+     * track is named by its [resumeKey], which only this process can match against the item that plays.
+     */
+    const val EXTRA_RESUMED_KEY = "resumedKey"
     const val EXTRA_RESUMED_POSITION_MS = "resumedPositionMs"
     const val EXTRA_RESUMED_AT = "resumedAt"
     const val EXTRA_SLEEP_MINUTES = "sleepMinutes"
@@ -45,4 +49,12 @@ object AudioPlayerCommands {
     val SLEEP_TIMER = SessionCommand(ACTION_SLEEP_TIMER, bundleOf())
     val CLOSE = SessionCommand(ACTION_CLOSE, bundleOf())
     val RESTART_FROM_BEGINNING = SessionCommand(ACTION_RESTART_FROM_BEGINNING, bundleOf())
+
+    // New with every process: the key says nothing to an app that knows or guesses the path.
+    private val resumeSalt = java.util.UUID.randomUUID().toString()
+
+    /** What stands for [mediaId] in the session extras ([EXTRA_RESUMED_KEY]). */
+    fun resumeKey(mediaId: String): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest((resumeSalt + mediaId).toByteArray())
+            .joinToString("") { "%02x".format(it) }
 }
