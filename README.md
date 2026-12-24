@@ -12,7 +12,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.3.6"><img alt="release 1.3.6" src="https://img.shields.io/badge/release-1.3.6-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.3.7"><img alt="release 1.3.7" src="https://img.shields.io/badge/release-1.3.7-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -34,14 +34,15 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Current version 1.3.6 · [release v1.3.6](https://github.com/BEKO2210/ordo/releases/tag/v1.3.6) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.3.7 · [release v1.3.7](https://github.com/BEKO2210/ordo/releases/tag/v1.3.7) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <!-- AUTO:new -->
-> **New in 1.3.6**
-> - New: open pictures, music, videos, PDFs and text files with other apps instead of Ordo if you like (Settings > Files & view > Open with other apps)
-> - Translations into Bengali, French, Hindi, Indonesian, Japanese, Russian and Spanish redone: complete and with consistent terms
-> - Customise home screen: on narrow phones the signs are back in front of the names, one button moves a section up or down
+> **New in 1.3.7**
+> - Fixed: moving a folder in another app's storage or through the FTP server could lose its content
+> - Archives that hold a file twice show and read the last entry, as unpacking does
+> - Renaming on a network drive (SMB) now works when only upper and lower case change
+> - A notification tells you when a file edited in another app could not be saved back
 <!-- /AUTO:new -->
 
 ## What Ordo can do
@@ -269,7 +270,7 @@ Changes to app behaviour also update the README and relevant docs. Add unit test
 <summary>Generated test inventory</summary>
 
 <!-- AUTO:tests -->
-Device tests: 107 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 89 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 3390 tests in 583 test classes in `app/src/test`.
+Device tests: 107 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 89 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 3400 tests in 584 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 </details>

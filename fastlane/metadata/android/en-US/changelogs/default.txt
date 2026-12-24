@@ -1,4 +1,5 @@
-Ordo 1.3.6:
-• New: open pictures, music, videos, PDFs and text files with other apps instead of Ordo if you like (Settings > Files & view > Open with other apps)
-• Translations into Bengali, French, Hindi, Indonesian, Japanese, Russian and Spanish redone: complete and with consistent terms
-• Customise home screen: on narrow phones the signs are back in front of the names, one button moves a section up or down
+Ordo 1.3.7:
+• Fixed: moving a folder in another app's storage or through the FTP server could lose its content
+• Archives that hold a file twice show and read the last entry, as unpacking does
+• Renaming on a network drive (SMB) now works when only upper and lower case change
+• A notification tells you when a file edited in another app could not be saved back

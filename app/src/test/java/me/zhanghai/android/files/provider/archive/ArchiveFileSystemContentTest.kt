@@ -175,7 +175,8 @@ class ArchiveFileSystemContentTest {
         )
         // The escaping entry is still readable, inside the archive.
         assertEquals("e", provider.newInputStream(root.resolve("escape.txt")).use { it.readBytes() }.decodeToString())
-        assertEquals("first", provider.newInputStream(root.resolve("dup.txt")).use { it.readBytes() }.decodeToString())
+        // Of two entries with one name the later one counts, as when the archive is unpacked.
+        assertEquals("second", provider.newInputStream(root.resolve("dup.txt")).use { it.readBytes() }.decodeToString())
     }
 
     @Test
@@ -356,6 +357,34 @@ class ArchiveFileSystemContentTest {
         val readsBefore = opens
         assertEquals(setOf("/a.txt"), list(root))
         assertTrue(opens > readsBefore)
+    }
+
+    /** tar appends a newer version under the same name; unpacking keeps the last one, so does the view. */
+    @Test
+    fun theLastEntryOfANameIsTheOneShownAndRead() {
+        val root = open(
+            fakeEntry("notes.txt", data = "old".toByteArray()),
+            fakeEntry("other.txt", data = "other".toByteArray()),
+            fakeEntry("notes.txt", data = "the new one".toByteArray())
+        )
+
+        assertEquals(setOf("/notes.txt", "/other.txt"), list(root))
+        val notes = root.resolve("notes.txt")
+        assertEquals(11L, provider.readAttributes(notes, BasicFileAttributes::class.java).size())
+        assertEquals("the new one", provider.newInputStream(notes).use { it.readBytes() }.decodeToString())
+        assertEquals("other", provider.newInputStream(root.resolve("other.txt")).use { it.readBytes() }.decodeToString())
+    }
+
+    @Test
+    fun aFileNamedLikeAnEarlierFolderDoesNotHideWhatIsInIt() {
+        val root = open(
+            fakeEntry("dir", PosixFileType.DIRECTORY),
+            fakeEntry("dir/a.txt", data = "a".toByteArray()),
+            fakeEntry("dir", data = "a file".toByteArray())
+        )
+
+        assertEquals(setOf("/dir/a.txt"), list(root.resolve("dir")))
+        assertEquals("a", provider.newInputStream(root.resolve("dir/a.txt")).use { it.readBytes() }.decodeToString())
     }
 
     private fun open(vararg entries: FakeLibArchive.Entry): ArchivePath {

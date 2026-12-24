@@ -193,6 +193,17 @@ internal object SmbCopyMove {
                 ?: throw FileSystemException(target.toString(), null, "Cannot move shares")
             if (SmbFileKey(source, sourceInformation.fileId)
                 == SmbFileKey(target, targetInformation.fileId)) {
+                // The same file under a name that differs in upper and lower case only: the server finds the source
+                // under the new name too, but the name has not changed yet.
+                val oldName = source.toString()
+                val newName = target.toString()
+                if (oldName != newName && oldName.equals(newName, ignoreCase = true)) {
+                    try {
+                        Client.rename(source, target)
+                    } catch (e: ClientException) {
+                        throw e.toFileSystemException(oldName, newName)
+                    }
+                }
                 copyOptions.progressListener?.invoke(sourceInformation.endOfFile)
                 return
             }

@@ -230,6 +230,9 @@ class ReadArchive : Closeable {
         val mode: Set<PosixFileModeBit>,
         val symbolicLinkTarget: String?
     ) {
+        /** Where the entry stands in its archive, or -1 for one that was not read from it. */
+        var index = -1
+
         val isDirectory: Boolean
             get() = type == PosixFileType.DIRECTORY
 

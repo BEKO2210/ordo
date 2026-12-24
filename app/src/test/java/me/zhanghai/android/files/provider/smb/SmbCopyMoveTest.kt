@@ -21,6 +21,7 @@ import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.smb.client.Authority
 import me.zhanghai.android.files.provider.smb.client.Client
 import me.zhanghai.android.files.provider.smb.client.ClientException
 import me.zhanghai.android.files.provider.smb.client.FileInformation
@@ -51,6 +52,38 @@ class SmbCopyMoveTest {
     @After
     fun tearDown() {
         unmockkAll()
+    }
+
+    /** Both names lie on one share of one server, as the file IDs of two names are only compared there. */
+    private fun sameShare(sourceName: String, targetName: String) {
+        val authority = mockk<Authority>()
+        val sharePath = Client.Path.SharePath("share", "")
+        for ((path, name) in listOf(source to sourceName, target to targetName)) {
+            every { path.authority } returns authority
+            every { path.sharePath } returns sharePath
+            every { path.toString() } returns name
+        }
+    }
+
+    /** The server finds "Photo.JPG" under "photo.jpg" as well and names the same file: the rename is still to do. */
+    @Test(timeout = 10_000)
+    fun aRenameThatOnlyChangesTheCaseIsDone() {
+        sameShare("smb://server/share/Photo.JPG", "smb://server/share/photo.jpg")
+        every { Client.getPathInformation(any(), true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 7)
+        every { Client.rename(source, target) } just runs
+        SmbCopyMove.move(source, target, replace)
+        verify(exactly = 1) { Client.rename(source, target) }
+        verify(exactly = 0) { Client.delete(any()) }
+    }
+
+    /** Two names of one file that differ in more than the case (a linked folder): nothing is renamed or deleted. */
+    @Test(timeout = 10_000)
+    fun aMoveOntoTheSameFileUnderAnotherPathChangesNothing() {
+        sameShare("smb://server/share/a/photo.jpg", "smb://server/share/link/photo.jpg")
+        every { Client.getPathInformation(any(), true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 7)
+        SmbCopyMove.move(source, target, replace)
+        verify(exactly = 0) { Client.rename(any(), any()) }
+        verify(exactly = 0) { Client.delete(any()) }
     }
 
     /** The link appeared after the check: once it is replaced, the copy has succeeded. */

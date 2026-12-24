@@ -55,7 +55,12 @@ object ArchiveReader {
                     continue
                 }
             }
-            entries.getOrPut(path) { entry }
+            // A name may stand in an archive more than once (tar appends a later version); unpacking keeps the last.
+            // A file and a folder of one name stay as they came first, or what is in the folder would be out of reach.
+            val previous = entries[path]
+            if (previous == null || previous.isDirectory == entry.isDirectory) {
+                entries[path] = entry
+            }
         }
         entries.getOrPut(rootPath) { createDirectoryEntry("") }
         val tree = mutableMapOf<Path, MutableList<Path>>()
@@ -95,7 +100,7 @@ object ArchiveReader {
         return closeable.use {
             buildList {
                 while (true) {
-                    this += archive.readEntry(charset) ?: break
+                    this += (archive.readEntry(charset) ?: break).also { it.index = size }
                 }
             }
         }
@@ -107,12 +112,17 @@ object ArchiveReader {
         val (archive, closeable) = openArchive(file, passwords)
         var successful = false
         return try {
+            var index = 0
             while (true) {
                 val currentEntry = archive.readEntry(charset) ?: break
-                if (currentEntry.name != entry.name) {
+                // By its place where the listing knows it: the name alone would find an older entry of the same name.
+                val isEntry = if (entry.index >= 0) index == entry.index else currentEntry.name == entry.name
+                index++
+                if (!isEntry) {
                     continue
                 }
-                successful = true
+                // Another name at that place: the archive has changed since it was listed.
+                successful = currentEntry.name == entry.name
                 break
             }
             if (successful) {

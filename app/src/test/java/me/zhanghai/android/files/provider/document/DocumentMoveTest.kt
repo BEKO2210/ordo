@@ -26,7 +26,9 @@ import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -116,6 +118,23 @@ class DocumentMoveTest {
         assertThrows(IOException::class.java) { path("a/other.txt").moveTo(path("b/other.txt")) }
         // The copy cannot be taken back either, but nothing is lost.
         assertEquals("only", state()["a/other.txt"])
+    }
+
+    /** A provider that cannot move: only the empty folder would arrive, and the delete would take its content. */
+    @Test
+    fun aFolderWithContentIsNotMovedByCopy() {
+        file("a/album/one.txt", "one")
+        assertThrows(IOException::class.java) { path("a/album").moveTo(path("b/album")) }
+        assertEquals("one", state()["a/album/one.txt"])
+        assertFalse(File(root, "b/album").exists())
+    }
+
+    @Test
+    fun anEmptyFolderIsMovedByCopy() {
+        File(root, "a/empty").mkdirs()
+        path("a/empty").moveTo(path("b/empty"))
+        assertTrue(File(root, "b/empty").isDirectory)
+        assertFalse(File(root, "a/empty").exists())
     }
 
     /** The other app deleted the source and then failed: the copy is the only file left. */

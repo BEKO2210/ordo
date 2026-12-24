@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.file
 
+import android.annotation.SuppressLint
 import android.content.ContentProvider
 import android.content.ContentResolver
 import android.content.ContentValues
@@ -26,6 +27,8 @@ import android.provider.OpenableColumns
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.FileSystemException
@@ -36,9 +39,13 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardOpenOption
 import me.zhanghai.android.files.BuildConfig
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.NotificationIds
+import me.zhanghai.android.files.app.backgroundActivityStartNotificationTemplate
 import me.zhanghai.android.files.app.storageManager
 import me.zhanghai.android.files.compat.ProxyFileDescriptorCallbackCompat
 import me.zhanghai.android.files.compat.openProxyFileDescriptorCompat
+import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.IsDirectoryException
 import me.zhanghai.android.files.provider.common.force
@@ -231,9 +238,12 @@ class FileProvider : ContentProvider() {
             throw e.toFileNotFoundException()
         }
         return try {
-            storageManager.openProxyFileDescriptorCompat(
-                modeBits, ChannelCallback(channel), callbackHandler
-            )
+            val callback = ChannelCallback(channel) { e ->
+                if (modeBits and ParcelFileDescriptor.MODE_READ_ONLY != modeBits) {
+                    notifyWriteBackFailed(context!!, path, e)
+                }
+            }
+            storageManager.openProxyFileDescriptorCompat(modeBits, callback, callbackHandler)
         } catch (e: IOException) {
             throw e.toFileNotFoundException()
         }
@@ -329,8 +339,26 @@ class FileProvider : ContentProvider() {
             FileNotFoundException(message).apply { initCause(this@toFileNotFoundException) }
         }
 
-    private class ChannelCallback(
-        private val channel: SeekableByteChannel
+    /**
+     * The other app has closed the file by then and cannot be told any more, and for a file on a server the close is
+     * where the upload fails. So the user is told.
+     */
+    @SuppressLint("MissingPermission")
+    internal fun notifyWriteBackFailed(context: Context, path: Path, e: IOException) {
+        val name = path.fileName?.toString() ?: path.toString()
+        val message = context.getString(R.string.file_job_write_error_message_format, name, e.toUserMessage(context))
+        val notification = backgroundActivityStartNotificationTemplate.createBuilder(context)
+            .setOngoing(false)
+            .setContentTitle(context.getString(R.string.file_job_write_error_title))
+            .setContentText(message)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .build()
+        NotificationManagerCompat.from(context).notify(path.toString(), NotificationIds.WRITE_BACK_FAILED, notification)
+    }
+
+    internal class ChannelCallback(
+        private val channel: SeekableByteChannel,
+        private val onCloseFailed: (IOException) -> Unit
     ) : ProxyFileDescriptorCallbackCompat() {
         private var offset = 0L
         private var released = false
@@ -417,8 +445,10 @@ class FileProvider : ContentProvider() {
             }
             try {
                 channel.close()
-            } catch (e: IOException) {
+            } catch (e: Exception) {
+                // Not only IOException: the WebDAV client has exceptions of its own for an upload the server refuses.
                 e.printStackTrace()
+                onCloseFailed(e as? IOException ?: IOException(e.message, e))
             }
             released = true
         }

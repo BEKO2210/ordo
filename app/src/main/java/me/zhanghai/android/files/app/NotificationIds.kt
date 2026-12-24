@@ -10,4 +10,5 @@ object NotificationIds {
     const val FILE_JOB_TIMEOUT = 2
     const val IMAGE_RECIPE_BATCH_RESULT = 3
     const val FILE_JOB_INTERRUPTED = 4
+    const val WRITE_BACK_FAILED = 5
 }
