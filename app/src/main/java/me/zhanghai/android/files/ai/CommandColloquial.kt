@@ -9,7 +9,7 @@ package me.zhanghai.android.files.ai
  * Everyday ways to say "delete", put into the plain word the frozen net and the delete check know (#522): of 67
  * commands written by people who did not know the rules, these were shown as a list or refused instead of carried
  * out. Only phrases that mean nothing else. "trash" and "bin" count only as verbs in front of what goes: "open the
- * trash" must never become a delete.
+ * trash" must never become a delete. A request put as a question ("kannst du …?") is read as the request it is.
  */
 internal object CommandColloquial {
     private const val DE = "lösche"
@@ -37,11 +37,46 @@ internal object CommandColloquial {
 
     private val QUESTION = Regex(CommandNetLexicon.QUESTION_START, RegexOption.IGNORE_CASE)
 
+    // "kannst du Downloads mal nach Dateityp einsortieren?" asks for it to be done. The net reads no command in a question,
+    // so the request goes on without its opening and its mark. Not when it asks how, whether or which, what Ordo can do
+    // at all ("kannst du überhaupt …?"), offers a choice ("… oder …?") or speaks of the user ("…, die ich löschen kann?"),
+    // and not with a negation ("kannst du nicht die PDFs …?": the net would spare the PDFs) or about the past.
+    private val REQUEST = Regex(
+        "^\\s*(?:(?:hey|hi|hallo|bitte|please)[,!]?\\s+)*(?:kannst du|kannste|könntest du|koenntest du|würdest du|wuerdest du|" +
+            "can you|could you|would you|will you)(?: (?:mir|bitte|mal|eben|kurz|vielleicht|please|pls|just))*\\s+" +
+            "(?![^?]*(?<!\\p{L})(?:wie|was|ob|wo|wann|warum|wieso|wieviel|welche[nrsm]?|oder|überhaupt|eigentlich|denn|ich|wir|" +
+            "nicht|nich|kein\\p{L}*|nie|niemals|haben|hast|hättest|haettest|" +
+            "how|what|which|whether|if|why|when|where|or|even|actually|i|we|not|no|never|have|had)(?!\\p{L}))" +
+            "([^?]*?)\\s*\\?",
+        RegexOption.IGNORE_CASE
+    )
+
+    // "nach Dateityp einsortieren" tidies up into subfolders; the net reads "einsortieren" as a move and asks where to
+    // only the verb: after its "nach Dateityp", or in front of it as the first word of the command. Anywhere else the
+    // word may be a folder ("in Einsortiert", "in dem Einsortieren nach Monat sortieren") and keeps its name.
+    private const val BY_GROUP = "nach (?:%s)"
+    private val SORT_IN = listOf("(?<!\\p{L})($BY_GROUP\\s+)ein(sortier(?:en|e)?)(?!\\p{L})" to "$1$2", "^(\\s*)ein(sortier(?:en|e)?)(?=\\s+$BY_GROUP(?!\\p{L}))" to "$1$2")
+        .map { (pattern, plain) -> Regex(pattern.format(CommandNetLexicon.GROUP.values.joinToString("|")), RegexOption.IGNORE_CASE) to plain }
+
+    // the whole command says the files are no longer needed: "Das Lasagne-Rezept in Dokumente brauch ich nich mehr"
+    private val UNNEEDED = listOf(
+        "^$OBJECT (?:brauch|brauche|brauchen) (?:ich|wir) (?:echt |wirklich |eh |jetzt )*(?:nich|nicht|nimmer|net) mehr\\W*$" to DE,
+        "^\\s*(?:i|we) (?:don['’]?t|do not) need $OBJECT (?:anymore|any more|any longer)\\W*$" to EN
+    ).map { (pattern, verb) -> Regex(pattern, RegexOption.IGNORE_CASE) to verb }
+
+    // "I don't need to delete the PDFs anymore", "die PDFs zu löschen brauche ich nicht mehr": that calls an action off
+    private fun namesAnAction(words: String): Boolean =
+        Regex("[\\p{L}']+").findAll(words.lowercase()).any { it.value == "zu" || it.value == "to" || CommandNet.verbOf(it.value) != null }
+
     /**
      * [text] with its everyday delete in plain words. A question stays as typed, with or without its mark ("Was kann
      * weg", "Welche Fotos können weg?"): it must never read as a command to delete.
      */
-    fun plain(text: String): String =
-        if (text.trimEnd().endsWith('?') || QUESTION.containsMatchIn(text)) text
-        else RULES.fold(text) { t, (rule, plain) -> rule.replace(t, plain) }
+    fun plain(text: String): String {
+        val told = SORT_IN.fold(REQUEST.replaceFirst(text, "$1.")) { t, (rule, plain) -> rule.replace(t, plain) }
+        if (told.trimEnd().endsWith('?') || QUESTION.containsMatchIn(told)) return told
+        return UNNEEDED.fold(RULES.fold(told) { t, (rule, plain) -> rule.replace(t, plain) }) { t, (rule, verb) ->
+            rule.replace(t) { m -> if (namesAnAction(m.groupValues[1])) m.value else "$verb ${m.groupValues[1]}" }
+        }
+    }
 }

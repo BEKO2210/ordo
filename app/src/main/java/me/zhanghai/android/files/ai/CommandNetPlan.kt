@@ -53,13 +53,16 @@ internal object CommandNetPlan {
     fun guarded(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.guarded(rolling(CommandColloquial.plain(text), known), raw, known, now) { count(plan(it)) }), count)
+        // in plain words also for the exceptions: "brauch ich nicht mehr" keeps nothing
+        val said = CommandColloquial.plain(text)
+        return careful(said, outcome(CommandNetDecide.guarded(rolling(said, known), raw, known, now) { count(plan(it)) }), count)
     }
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.tuned(rolling(CommandColloquial.plain(text), known), raw, known, now)), null)
+        val said = CommandColloquial.plain(text)
+        return careful(said, outcome(CommandNetDecide.tuned(rolling(said, known), raw, known, now)), null)
     }
 
     /**
