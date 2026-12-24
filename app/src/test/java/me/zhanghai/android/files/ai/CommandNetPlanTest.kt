@@ -197,8 +197,11 @@ class CommandNetPlanTest {
         for ((text, typed) in listOf(
             "move the PDFs from my Dachboden to Documents" to "Dachboden", "move the PDFs from my donwlaods to Documents" to "donwlaods",
             // a file's name is no folder
-            "move downlaods_2024.pdf to Documents" to ""
+            "move downlaods_2024.pdf to Documents" to "", "move the PDFs named downlaods in Download to Documents" to "Download"
         )) assertTrue(text, read(text, typed) is NetOutcome.Ask)
+        // two folders of that name: the net would take the nearer one, so the question stays
+        assertTrue(CommandNetPlan.guarded("move the PDFs from uni semester 3 to Documents", model("uni semester 3"),
+            tree + "Documents/Semester3", now) { p -> if ((p.nameTerms + p.textTerms).isEmpty()) 3 else 0 } is NetOutcome.Ask)
     }
 
     /** What the question recommends must work, in the whole path up to the files. */

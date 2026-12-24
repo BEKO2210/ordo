@@ -102,28 +102,47 @@ internal object CommandNetPlan {
      */
     private fun respelt(said: String, first: NetOutcome, folders: List<String>, read: (String) -> NetOutcome): NetOutcome? {
         if ((first as? NetOutcome.Ask)?.reason !in setOf("uncovered", "no_reading", "no_source", "unknown_folder")) return null
+        val byName = folders.groupBy { it.substringAfterLast('/').lowercase() }
+        // the folders each fix stands for: the plan must end up in one of them
+        val meant = ArrayList<Collection<String>>()
         // "uni semester 3", "Download/Uni/Semester3": the folder with the ones it lies in, as words or as a path. The net
-        // reads such a folder by its own name only; two folders of that name make it ask which.
-        // a phone has thousands of folders: only those whose name starts somewhere in the command
-        val nested = folders.filter { '/' in it && said.contains(it.substringAfterLast('/').take(3), ignoreCase = true) }
-            .sortedByDescending { it.length }.fold(said) { t, path ->
+        // reads such a folder by its own name only, so only a folder whose name no other folder has. A phone has
+        // thousands of folders: only those whose name starts somewhere in the command are tried.
+        val nested = folders.filter { path ->
+            val name = path.substringAfterLast('/')
+            '/' in path && said.contains(name.take(3), ignoreCase = true) && byName.getValue(name.lowercase()).size == 1 &&
+                name.lowercase() !in CommandNetLexicon.ALIAS
+        }.sortedByDescending { it.length }.fold(said) { t, path ->
             val parts = path.split('/')
             val above = parts.dropLast(2).joinToString("") { "(?:${Regex.escape(it)}[\\s/]+)?" } + Regex.escape(parts[parts.size - 2])
             val loose = parts.last().map { Regex.escape(it.toString()) }.joinToString("\\s*")
-            Regex("(?<![\\p{L}\\p{N}/])$above[\\s/]+$loose(?![\\p{L}\\p{N}/])", RegexOption.IGNORE_CASE)
-                .replace(t, Regex.escapeReplacement(parts.last()))
+            Regex("(?<![\\p{L}\\p{N}/])$above[\\s/]+$loose(?![\\p{L}\\p{N}/])", RegexOption.IGNORE_CASE).replace(t) {
+                meant += listOf(path)
+                parts.last()
+            }
         }
-        val names = (CommandNetLexicon.ALIAS.keys + folders.map { it.substringAfterLast('/').lowercase() }).filter { it.length >= 6 && it.all(Char::isLetter) }.toSet()
-        // a word of its own, never a part of a file's name or of a path ("Screnshots_2024.png")
-        val right = Regex("(?<![\\p{L}\\p{N}_./-])\\p{L}{6,}(?![\\p{L}\\p{N}_/-]|\\.[\\p{L}\\p{N}])").replace(nested) { m ->
-            val word = m.value.lowercase()
+        val names = (CommandNetLexicon.ALIAS.keys + byName.keys).filter { it.length >= 6 && it.all(Char::isLetter) }.toSet()
+        // only where a folder is named ("aus meinen downlaods", "bei den screnshots"), as a word of its own: a file's
+        // name ("PDFs named downlaods", "Screnshots_2024.png") and an exception stay as typed
+        val right = SLIP.replace(nested) { m ->
+            val word = m.groupValues[2].lowercase()
             if (word in names || word in CommandNetLexicon.STOP || word in CommandNetLexicon.GENERIC || CommandNet.isVerb(word)) return@replace m.value
             // a slip inside the word: an ending ("Kameras") is no slip
-            val meant = names.filter { it.first() == word.first() && it.last() == word.last() && oneSlip(word, it) }
-            meant.singleOrNull() ?: m.value
+            val name = names.singleOrNull { it.first() == word.first() && it.last() == word.last() && oneSlip(word, it) }
+                ?: return@replace m.value
+            meant += CommandNetLexicon.ALIAS[name].orEmpty() + byName[name].orEmpty()
+            m.groupValues[1] + name
         }
-        return if (right == said) null else read(right) as? NetOutcome.Plan
+        if (right == said) return null
+        val plan = (read(right) as? NetOutcome.Plan) ?: return null
+        return plan.takeIf { meant.all { paths -> plan.plan.source in paths || plan.plan.destination in paths } }
     }
+
+    private val SLIP = Regex(
+        "(?<![\\p{L}\\p{N}_./-])((?:aus|from|in|im|bei|unter|inside|within)\\s+(?:(?:den|dem|der|die|das|the|my|our|" +
+            "mein(?:en|em|er|e)?|unser(?:en|em|er|e)?)\\s+)*)(\\p{L}{6,})(?![\\p{L}\\p{N}_/-]|\\.[\\p{L}\\p{N}])",
+        RegexOption.IGNORE_CASE
+    )
 
     /** [a] is [b] with one letter missing, added, wrong, or two neighbours swapped. */
     private fun oneSlip(a: String, b: String): Boolean {
