@@ -178,6 +178,27 @@ class CommandNetPlanTest {
         assertTrue(read("move the loose PDFs from Download to Documents", "move", count = without("loose")) is NetOutcome.Ask)
     }
 
+    /** A slip in a folder's name, or the folder said with the one it lies in, is put right when the net is stuck (#522). */
+    @Test
+    fun aMisspeltFolderIsFound() {
+        fun model(source: String) =
+            """{"action":"move","source":"$source","destination":"Documents","name_contains":"","content_contains":"","group_by":""}"""
+        val tree = listOf("Download", "Download/Uni", "Download/Uni/Semester3", "Documents", "Pictures", "Pictures/Screenshots")
+        // no file is called like a word the net takes for a name
+        fun read(text: String, source: String) =
+            CommandNetPlan.guarded(text, model(source), tree, now) { p -> if ((p.nameTerms + p.textTerms).isEmpty()) 3 else 0 }
+        for ((text, typed, folder) in listOf(
+            Triple("move the PDFs from my downlaods to Documents", "downlaods", "Download"),
+            Triple("verschiebe die PDFs aus den screnshots nach Documents", "screnshots", "Pictures/Screenshots"),
+            Triple("move the PDFs from uni semester 3 to Documents", "uni semester 3", "Download/Uni/Semester3"),
+            Triple("move the PDFs from Download/Uni/Semester3 to Documents", "Download/Uni/Semester3", "Download/Uni/Semester3")
+        )) assertEquals(text, folder, (read(text, typed) as? NetOutcome.Plan)?.plan?.source)
+        // another word, or more than one slip, is still asked about
+        for ((text, typed) in listOf(
+            "move the PDFs from my Dachboden to Documents" to "Dachboden", "move the PDFs from my donwlaods to Documents" to "donwlaods"
+        )) assertTrue(text, read(text, typed) is NetOutcome.Ask)
+    }
+
     /** What the question recommends must work, in the whole path up to the files. */
     @Test
     fun exceptSparesTheFileOrAsks() {
