@@ -247,6 +247,8 @@ Issues:
 
 ## Änderungen seit v1\.3\.6
 
+- [\#509 fix: the last four data\-safety findings of the audit \(\#486\)](https://github.com/BEKO2210/ordo/pull/509)
+- [\#507 docs: what's new lists Ordo 1\.3\.6](https://github.com/BEKO2210/ordo/pull/507)
 - [\#508 feat: a checkable quality report per release \(\#449\)](https://github.com/BEKO2210/ordo/pull/508)
 
 ## Testabdeckung auf dem Weg zu 2.0
@@ -272,4 +274,3 @@ Issues:
 - [\#299 Launch: F\-Droid submission and awesome lists](https://github.com/BEKO2210/ordo/issues/299) · offen
 - [\#480 External review 22\.12\.2026: data safety, server trust and AI findings](https://github.com/BEKO2210/ordo/issues/480) · offen
 - [\#485 Audit 22\.12\.2026: large selections, main\-thread diff, services, cast, image AI](https://github.com/BEKO2210/ordo/issues/485) · offen
-- [\#486 Audit 22\.12\.2026: data safety in SAF, WebDAV writing, channels and archives](https://github.com/BEKO2210/ordo/issues/486) · offen
