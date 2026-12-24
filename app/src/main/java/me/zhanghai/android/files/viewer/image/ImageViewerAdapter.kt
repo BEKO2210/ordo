@@ -85,6 +85,10 @@ class ImageViewerAdapter(
     private val decodedGainmaps = mutableMapOf<Path, Boolean>()
     private val loaded = mutableSetOf<Path>()
 
+    // The pages that show a file now; a page waiting in the pool is not among them.
+    private val bound = mutableSetOf<ViewHolder>()
+    private var released = false
+
     init {
         lifecycleOwner.lifecycle.addObserver(LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_DESTROY) {
@@ -126,20 +130,49 @@ class ImageViewerAdapter(
         if (editedChipBottomMargin >= 0) {
             binding.editedChip.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = editedChipBottomMargin }
         }
-        loadImage(holder, path)
+        bound += holder
+        // A page bound while the viewer is not on screen loads when it is again.
+        if (!released) loadImage(holder, path)
+    }
+
+    /**
+     * Gives up the picture of every page while the viewer is not on screen: three pages of 12 megapixels are 144 MB
+     * that would stay in memory behind Home (#485). [restorePictures] loads them again.
+     */
+    fun releasePictures() {
+        if (released) return
+        released = true
+        bound.forEach { clearPictures(it) }
+    }
+
+    fun restorePictures() {
+        if (!released) return
+        released = false
+        bound.toList().forEach { holder ->
+            val position = holder.bindingAdapterPosition
+            if (position != RecyclerView.NO_POSITION) onBindViewHolder(holder, position)
+        }
+    }
+
+    private fun clearPictures(holder: ViewHolder) {
+        holder.loadJob?.cancel()
+        holder.loadJob = null
+        val binding = holder.binding
+        binding.image.dispose()
+        // dispose() only stops the request: without this a page waiting to be used again kept its whole picture
+        // (48 MB for 12 megapixels), and a handful of such pages stayed in memory behind Home (#485).
+        binding.image.setImageDrawable(null)
+        binding.editedImage.dispose()
+        binding.editedImage.setImageDrawable(null)
+        binding.largeImage.recycle()
     }
 
     override fun onViewRecycled(holder: ViewHolder) {
         super.onViewRecycled(holder)
 
-        holder.loadJob?.cancel()
-        holder.loadJob = null
-        val binding = holder.binding
-        binding.root.tag = null
-        binding.image.dispose()
-        binding.editedImage.dispose()
-        binding.editedImage.setImageDrawable(null)
-        binding.largeImage.recycle()
+        bound -= holder
+        clearPictures(holder)
+        holder.binding.root.tag = null
         discard(holder.cacheCopy)
         holder.cacheCopy = null
     }

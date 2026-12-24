@@ -243,6 +243,9 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         binding.viewPager.apply {
             // 1 is the default for the old androidx.viewpager.widget.ViewPager.
             offscreenPageLimit = 1
+            // The pager's list keeps two pages that left the screen as they are, pictures included; with 0 they are
+            // recycled at once and give their picture up. Coming back to one loads it from Coil's cache.
+            (getChildAt(0) as? RecyclerView)?.setItemViewCacheSize(0)
             adapter = this@ImageViewerFragment.adapter
             // ViewPager saves its position and will restore it later.
             setCurrentItem(args.position, false)
@@ -303,6 +306,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     override fun onStart() {
         super.onStart()
 
+        if (::adapter.isInitialized) adapter.restorePictures()
         // Do not clear the leave time here. A recreate in the background also runs onStart, and
         // clearing it would let the following onStop start the two minutes over.
         if (!::paths.isInitialized || paths.none { VaultProvider.isVault(it) }) {
@@ -337,6 +341,8 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     override fun onStop() {
         super.onStop()
 
+        // Not for a rotation: the pages are made anew then anyway.
+        if (::adapter.isInitialized && activity?.isChangingConfigurations != true) adapter.releasePictures()
         val host = activity ?: return
         // A rotation must not count as leaving. A debug timeout of 0 would otherwise close on rotate.
         vaultStoppedAt = vaultLeaveOnStop(

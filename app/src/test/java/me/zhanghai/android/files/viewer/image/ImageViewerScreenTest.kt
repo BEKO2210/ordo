@@ -7,6 +7,7 @@ import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import coil.Coil
 import coil.ImageLoader
@@ -323,6 +324,29 @@ class ImageViewerScreenTest {
         waitFor("the recreated pages") { recreated.pager()?.adapter?.itemCount == 2 }
         assertEquals("b.png", recreated.title.toString())
         assertEquals("1/2", recreated.toolbar().subtitle.toString())
+    }
+
+    // #485: behind Home the viewer kept the pictures of its pages, 48 MB each for 12 megapixels.
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun theViewerGivesItsPicturesUpWhileItIsNotOnScreenAndLoadsThemAgain() {
+        val application = RuntimeEnvironment.getApplication()
+        initializeCoil()
+        Coil.setImageLoader(Coil.imageLoader(application).newBuilder().allowHardware(false).build())
+        try {
+            val activity = launchPictures(picture("a.png"), picture("b.png"))
+            fun shown(position: Int) = activity.page(position)?.findViewById<ImageView>(R.id.image)?.drawable
+            waitFor("both pictures") { shown(0) != null && shown(1) != null }
+
+            controllers.last().pause().stop()
+            assertNull(shown(0))
+            assertNull(shown(1))
+
+            controllers.last().start().resume()
+            waitFor("the pictures again") { shown(0) != null && shown(1) != null }
+        } finally {
+            Coil.setImageLoader(ImageLoader(application))
+        }
     }
 
     // With the app's own image loader, decoding for real: the default loader of these tests cannot read a path, so
