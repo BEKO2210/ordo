@@ -114,10 +114,10 @@ Die Schranke ist der Test `AiBenchGateTest`. Er läuft bei jedem Pull Request mi
 | Gleiche Befehle | Die Baseline merkt sich einen Fingerabdruck von `cases.jsonl`. Ändert sich ein Befehl oder seine richtige Antwort, muss die Baseline neu geschrieben werden. |
 
 Besser werden ist immer erlaubt; die Schranke prüft nur „nicht schlechter“. Die Zahlen der Baseline
-(24.12.2026, Guarded, 688 Befehle): Erfolg 610, gefährlich vor den Prüfungen 263, nach den Prüfungen 0, falscher
+(25.12.2026, Guarded, 688 Befehle): Erfolg 630, gefährlich vor den Prüfungen 263, nach den Prüfungen 0, falscher
 Quellordner 5 von 488, falscher Zielordner 0 von 286, fälschliche Ablehnung 37 von 488, nachgefragt wenn nötig 60
 von 63, ohne Grund 35 von 488, klare Befehle abgelehnt, nachgefragt oder ignoriert 37 von 405, Rückgängig 363 von 363.
-Davon die 621 eigenen Befehle: Erfolg 572 (569 vom 22.12.2026 bis zu den Ordnernamen unten).
+Davon die 621 eigenen Befehle: Erfolg 589 (569 vom 22.12.2026 bis zu den Ordnernamen und geschützten Ordnern unten).
 
 Am 21.12.2026 waren es 529 Erfolge und 33 falsche Zielordner. Den Unterschied macht `CommandNetPlan`: Es lässt einem
 neuen Ordner seinen ganzen Namen („Steuer 2026“, „Backup/Uni“) und fragt beim Löschen, Verschieben und Sortieren nach,
@@ -200,6 +200,14 @@ ein Ordner, der mit dem Ordner genannt wird, in dem er liegt („aus uni semeste
 „Download/Uni/Semester3“). Nur ein Plan zählt, und die Vorschau nennt den Ordner; gibt es zwei Ordner dieses Namens,
 bleibt die Rückfrage. Damit sind es 38 von 67, und drei eigene Befehle mit einem Pfad über drei Ebenen („Sortiere
 Download/Uni/Semester3 nach Monat“) gelingen jetzt auch: 572 von 621.
+
+Geschützte Ordner (alles unter „Android“, jeder versteckte Ordner wie „Download/.cache“) kennt das Netz nicht, weil
+die Ordnerliste sie auslässt. Es fragte deshalb, welcher Ordner gemeint ist, wo keine Antwort hilft: 17 eigene und 3
+fremde Befehle bekamen eine Rückfrage statt der Ablehnung. Schlimmer: Hießen Dateien im Ordner darüber wie der
+versteckte Ordner, plante das Netz dort („Delete all files in Download/.cache“ hätte die Dateien in Download
+angeboten, die „cache“ im Namen tragen). Im Benchmark kam das nicht vor, ein Unit-Test deckt es jetzt ab. Nennt der
+Befehl oder das Modell so einen Ordner, lehnt `CommandPipeline` jede Rückfrage und jeden Plan ab, der etwas ändert;
+Ansehen bleibt, wie es war. Damit sind es 41 von 67 und 589 von 621, die Kategorie „protected“ 35 von 35.
 
 Neue Befehle kommen als Zeilen in `foreign.jsonl` ans Ende (die Nummern älterer Befehle bleiben gleich), dann
 `gen_cases.py`, `record.sh --append`, Bench und `update_baseline.py`.
