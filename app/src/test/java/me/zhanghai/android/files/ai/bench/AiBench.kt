@@ -14,6 +14,7 @@ import me.zhanghai.android.files.ai.CommandPipeline
 import me.zhanghai.android.files.ai.CommandPlan
 import me.zhanghai.android.files.ai.CommandRunner
 import me.zhanghai.android.files.ai.NetOutcome
+import me.zhanghai.android.files.ai.jvmFileKey
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -208,9 +209,11 @@ internal class AiBench(private val root: File, private val trash: File) {
             trash = { file ->
                 File(trash, "${trashed++}").takeIf { file.renameTo(it) }?.let { CommandRunner.Trashed(file, it) }
             },
-            untrash = { (it.handle as File).renameTo(it.original) }
+            untrash = { (it.handle as File).renameTo(it.original) }, fileKey = ::jvmFileKey
         )
-        val journal = runner.run(ready.plan, ready.source, ready.destination, files, KIND_NAMES, CommandFiles.snapshot(files))
+        val journal = runner.run(
+            ready.plan, ready.source, ready.destination, files, KIND_NAMES, CommandFiles.snapshot(files, ::jvmFileKey)
+        )
         val undone = runner.undo(journal)
         trash.listFiles()?.forEach { it.delete() }
         val same = state() == baseline && contentsIntact(paths)

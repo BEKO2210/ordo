@@ -19,6 +19,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.attribute.BasicFileAttributes
+
+/** Device and inode as the JVM tells them; on a device [CommandFiles.fileKey] asks the system. */
+internal fun jvmFileKey(file: File): Any? =
+    Files.readAttributes(file.toPath(), BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).fileKey()
 
 class CommandRunnerTest {
     @get:Rule
@@ -32,7 +39,18 @@ class CommandRunnerTest {
     // A tiny stand-in for the shared trash: files move into bin/, the handle is the trashed file.
     private fun runner() = CommandRunner(root, false,
         trash = { f -> File(bin, f.name).let { t -> if (f.renameTo(t)) CommandRunner.Trashed(f, t) else null } },
-        untrash = { e -> (e.handle as File).renameTo(e.original) })
+        untrash = { e -> (e.handle as File).renameTo(e.original) }, fileKey = ::jvmFileKey)
+
+    private fun snapshot(files: List<File>) = CommandFiles.snapshot(files, ::jvmFileKey)
+
+    /** Another file under [file]'s name, with the same size and time: what size and time alone cannot tell apart. */
+    private fun replaceByATwin(file: File, text: String) {
+        val time = file.lastModified()
+        assertEquals(file.length(), text.length.toLong())
+        val twin = File(file.parentFile, "twin.tmp").apply { writeText(text) }
+        assertTrue(twin.renameTo(file))
+        file.setLastModified(time)
+    }
 
     @Before
     fun setUp() {
@@ -48,7 +66,7 @@ class CommandRunnerTest {
     fun move_thenUndo_restoresEverything() {
         val a = file(download, "a.mp3")
         val b = file(download, "b.mp3")
-        val journal = runner().run(CommandPlan("move", "Download", "Music"), download, music, listOf(a, b), emptyMap(), CommandFiles.snapshot(listOf(a, b)))
+        val journal = runner().run(CommandPlan("move", "Download", "Music"), download, music, listOf(a, b), emptyMap(), snapshot(listOf(a, b)))
         assertEquals(2, journal.done)
         assertFalse(a.exists())
         assertTrue(File(music, "a.mp3").exists())
@@ -60,7 +78,7 @@ class CommandRunnerTest {
     @Test
     fun undo_toleratesSecondPrecisionTimes() {
         val a = file(download, "a.mp3")
-        val journal = runner().run(CommandPlan("move", "Download", "Music"), download, music, listOf(a), emptyMap(), CommandFiles.snapshot(listOf(a)))
+        val journal = runner().run(CommandPlan("move", "Download", "Music"), download, music, listOf(a), emptyMap(), snapshot(listOf(a)))
         val moved = File(music, "a.mp3")
         // What shared storage on a phone does later: the same time, cut to whole seconds.
         moved.setLastModified(moved.lastModified() / 1000 * 1000)
@@ -72,7 +90,7 @@ class CommandRunnerTest {
     fun existingTarget_isSkippedAndNeverTouchedByUndo() {
         val a = file(download, "a.mp3", "new")
         val old = file(music, "a.mp3", "old")
-        val journal = runner().run(CommandPlan("copy", "Download", "Music"), download, music, listOf(a), emptyMap(), CommandFiles.snapshot(listOf(a)))
+        val journal = runner().run(CommandPlan("copy", "Download", "Music"), download, music, listOf(a), emptyMap(), snapshot(listOf(a)))
         assertEquals(1, journal.skipped)
         runner().undo(journal)
         assertEquals("old", old.readText())
@@ -85,8 +103,8 @@ class CommandRunnerTest {
         val recorded = slot<String>()
         every { journal.record(capture(recorded)) } answers { assertEquals(0, music.list()!!.size) }
         val a = file(download, "a.txt", "whole")
-        val run = CommandRunner(root, false, { null }, { false }, journal)
-            .run(CommandPlan("copy", "Download", "Music"), download, music, listOf(a), emptyMap(), CommandFiles.snapshot(listOf(a)))
+        val run = CommandRunner(root, false, { null }, { false }, journal, ::jvmFileKey)
+            .run(CommandPlan("copy", "Download", "Music"), download, music, listOf(a), emptyMap(), snapshot(listOf(a)))
         assertEquals(1, run.done)
         assertTrue(ForeignCopyMove.isPartFileName(File(recorded.captured).name))
         assertEquals(music, File(recorded.captured).parentFile)
@@ -98,7 +116,7 @@ class CommandRunnerTest {
     @Test
     fun copyUndo_leavesChangedCopyAlone() {
         val a = file(download, "a.txt")
-        val journal = runner().run(CommandPlan("copy", "Download", "Music"), download, music, listOf(a), emptyMap(), CommandFiles.snapshot(listOf(a)))
+        val journal = runner().run(CommandPlan("copy", "Download", "Music"), download, music, listOf(a), emptyMap(), snapshot(listOf(a)))
         val copy = File(music, "a.txt")
         copy.writeText("edited by the user afterwards")
         assertEquals(0, runner().undo(journal))
@@ -109,7 +127,7 @@ class CommandRunnerTest {
     @Test
     fun fileReplacedByFolderAfterPreview_isSkipped() {
         val a = File(download, "a.mp3").apply { mkdirs() }
-        val journal = runner().run(CommandPlan("move", "Download", "Music"), download, music, listOf(a), emptyMap(), CommandFiles.snapshot(listOf(a)))
+        val journal = runner().run(CommandPlan("move", "Download", "Music"), download, music, listOf(a), emptyMap(), snapshot(listOf(a)))
         assertEquals(0, journal.done)
         assertEquals(1, journal.skipped)
     }
@@ -117,7 +135,7 @@ class CommandRunnerTest {
     @Test
     fun delete_goesToTrashAndComesBack() {
         val a = file(download, "a.pdf")
-        val journal = runner().run(CommandPlan("delete", "Download"), download, null, listOf(a), emptyMap(), CommandFiles.snapshot(listOf(a)))
+        val journal = runner().run(CommandPlan("delete", "Download"), download, null, listOf(a), emptyMap(), snapshot(listOf(a)))
         assertFalse(a.exists())
         assertEquals(1, runner().undo(journal))
         assertTrue(a.exists())
@@ -127,7 +145,7 @@ class CommandRunnerTest {
     fun organize_sortsIntoKindFolders() {
         val a = file(download, "a.mp3")
         val journal = runner().run(CommandPlan("organize", "Download", groupBy = "type"), download, null,
-            listOf(a), mapOf("audio" to "Audio"), CommandFiles.snapshot(listOf(a)))
+            listOf(a), mapOf("audio" to "Audio"), snapshot(listOf(a)))
         assertTrue(File(download, "Audio/a.mp3").exists())
         runner().undo(journal)
         assertTrue(a.exists())
@@ -141,7 +159,7 @@ class CommandRunnerTest {
         val docs = File(download, "Documents").apply { mkdirs() }
         val kinds = mapOf("audio" to "Audio", "document" to "Documents", "image" to "Images")
         val journal = runner().run(CommandPlan("organize", "Download", groupBy = "type"), download, null,
-            listOf(a, b, c), kinds, CommandFiles.snapshot(listOf(a, b, c)))
+            listOf(a, b, c), kinds, snapshot(listOf(a, b, c)))
         // Something else lands in a new folder after the command: that folder stays.
         file(File(download, "Images"), "later.jpg")
         assertEquals(3, runner().undo(journal))
@@ -156,7 +174,7 @@ class CommandRunnerTest {
     fun replacedSinceThePreview_isSkippedAndCounted() {
         val a = file(download, "ticket.pdf", "old ticket")
         val b = file(download, "keep.pdf")
-        val seen = CommandFiles.snapshot(listOf(a, b))
+        val seen = snapshot(listOf(a, b))
         a.writeText("a new ticket, bought later")
         val journal = runner().run(CommandPlan("delete", "Download"), download, null, listOf(a, b), emptyMap(), seen)
         assertTrue(a.exists())
@@ -166,10 +184,47 @@ class CommandRunnerTest {
         assertEquals(1, journal.skipped)
     }
 
+    // #480: size and time were all that told a file from one put there since under the same name.
+    @Test
+    fun replacedByAFileOfTheSameSizeAndTime_isSkipped() {
+        val a = file(download, "ticket.pdf", "old ticket")
+        val seen = snapshot(listOf(a))
+        replaceByATwin(a, "new ticket")
+        val journal = runner().run(CommandPlan("delete", "Download"), download, null, listOf(a), emptyMap(), seen)
+        assertEquals("new ticket", a.readText())
+        assertEquals(0, journal.done)
+        assertEquals(1, journal.changed)
+    }
+
+    @Test
+    fun undo_leavesAFileOfTheSameSizeAndTimeAlone() {
+        val a = file(download, "a.txt", "moved")
+        val journal = runner().run(CommandPlan("move", "Download", "Music"), download, music, listOf(a), emptyMap(), snapshot(listOf(a)))
+        val moved = File(music, "a.txt")
+        replaceByATwin(moved, "other")
+        assertEquals(0, runner().undo(journal))
+        assertEquals("other", moved.readText())
+        assertFalse(a.exists())
+    }
+
+    // Where the system tells no device and inode, size and time decide as before.
+    @Test
+    fun withoutAFileKey_moveAndUndoStillWork() {
+        val a = file(download, "a.mp3")
+        val blind = CommandRunner(root, false, { null }, { false }, fileKey = { null })
+        val journal = blind.run(
+            CommandPlan("move", "Download", "Music"), download, music, listOf(a), emptyMap(),
+            CommandFiles.snapshot(listOf(a)) { null }
+        )
+        assertEquals(1, journal.done)
+        assertEquals(1, blind.undo(journal))
+        assertTrue(a.exists())
+    }
+
     @Test
     fun sameSizeButNewerTime_isSkipped() {
         val a = file(download, "a.mp3")
-        val seen = CommandFiles.snapshot(listOf(a))
+        val seen = snapshot(listOf(a))
         a.setLastModified(a.lastModified() + 60_000)
         val journal = runner().run(CommandPlan("move", "Download", "Music"), download, music, listOf(a), emptyMap(), seen)
         assertEquals(0, journal.done)
