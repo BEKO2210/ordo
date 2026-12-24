@@ -283,7 +283,7 @@ object CommandCheck {
      * "except" once [hasExclusion]: the net has read it, and its files are not among those in the preview.
      */
     private fun saidDelete(words: String, hasExclusion: Boolean): Boolean {
-        val folded = foldMarks(words)
+        val folded = foldMarks(CommandColloquial.plain(words))
         val all = tokensOf(folded)
         val tokens = if (hasExclusion && all.count { it in EXCEPT } == 1) all - EXCEPT else all
         return !hasNegation(folded, tokens) && hasStem(folded, tokens, DELETE_WORDS)

@@ -53,13 +53,13 @@ internal object CommandNetPlan {
     fun guarded(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.guarded(rolling(text, known), raw, known, now) { count(plan(it)) }), count)
+        return careful(text, outcome(CommandNetDecide.guarded(rolling(CommandColloquial.plain(text), known), raw, known, now) { count(plan(it)) }), count)
     }
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.tuned(rolling(text, known), raw, known, now)), null)
+        return careful(text, outcome(CommandNetDecide.tuned(rolling(CommandColloquial.plain(text), known), raw, known, now)), null)
     }
 
     /**
