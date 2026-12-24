@@ -27,6 +27,7 @@ import java.time.Duration
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
+import com.github.chrisbanes.photoview.PhotoView
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.rateHintSuccesses
 import me.zhanghai.android.files.coil.initializeCoil
@@ -337,6 +338,8 @@ class ImageViewerScreenTest {
             val activity = launchPictures(picture("a.png"), picture("b.png"))
             fun shown(position: Int) = activity.page(position)?.findViewById<ImageView>(R.id.image)?.drawable
             waitFor("both pictures") { shown(0) != null && shown(1) != null }
+            val first = activity.page(0)!!.findViewById<PhotoView>(R.id.image)
+            first.setScale(2f, false)
 
             controllers.last().pause().stop()
             assertNull(shown(0))
@@ -344,6 +347,8 @@ class ImageViewerScreenTest {
 
             controllers.last().start().resume()
             waitFor("the pictures again") { shown(0) != null && shown(1) != null }
+            // Zoomed as it was left, not back at the whole picture.
+            assertEquals(2f, first.scale, 0.01f)
         } finally {
             Coil.setImageLoader(ImageLoader(application))
         }

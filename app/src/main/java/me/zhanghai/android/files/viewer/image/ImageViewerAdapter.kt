@@ -7,6 +7,7 @@ package me.zhanghai.android.files.viewer.image
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Build
@@ -142,7 +143,7 @@ class ImageViewerAdapter(
     fun releasePictures() {
         if (released) return
         released = true
-        bound.forEach { clearPictures(it) }
+        bound.forEach { clearPictures(it, keepView = true) }
     }
 
     fun restorePictures() {
@@ -154,24 +155,30 @@ class ImageViewerAdapter(
         }
     }
 
-    private fun clearPictures(holder: ViewHolder) {
+    /** [keepView]: the same file comes back into this page, zoomed and moved as it was. */
+    private fun clearPictures(holder: ViewHolder, keepView: Boolean) {
         holder.loadJob?.cancel()
         holder.loadJob = null
         val binding = holder.binding
+        holder.keptView = if (keepView && binding.image.isVisible && binding.image.drawable != null) {
+            Matrix().also { binding.image.getSuppMatrix(it) }
+        } else {
+            null
+        }
         binding.image.dispose()
         // dispose() only stops the request: without this a page waiting to be used again kept its whole picture
         // (48 MB for 12 megapixels), and a handful of such pages stayed in memory behind Home (#485).
         binding.image.setImageDrawable(null)
         binding.editedImage.dispose()
         binding.editedImage.setImageDrawable(null)
-        binding.largeImage.recycle()
+        binding.largeImage.recycle(keepView)
     }
 
     override fun onViewRecycled(holder: ViewHolder) {
         super.onViewRecycled(holder)
 
         bound -= holder
-        clearPictures(holder)
+        clearPictures(holder, keepView = false)
         holder.binding.root.tag = null
         discard(holder.cacheCopy)
         holder.cacheCopy = null
@@ -337,6 +344,9 @@ class ImageViewerAdapter(
                     listener(
                         onSuccess = { _, result ->
                             if (binding.root.tag == path) {
+                                // Back from behind Home: zoomed and moved as the picture was left.
+                                holder.keptView?.let { binding.image.setSuppMatrix(it) }
+                                holder.keptView = null
                                 binding.progress.fadeOutUnsafe()
                                 val hasGainmap = Build.VERSION.SDK_INT >=
                                     Build.VERSION_CODES.UPSIDE_DOWN_CAKE
@@ -454,6 +464,9 @@ class ImageViewerAdapter(
     class ViewHolder(val binding: ImageViewerItemBinding) : RecyclerView.ViewHolder(binding.root) {
         var loadJob: Job? = null
         var cacheCopy: File? = null
+
+        /** Zoom and position of the plain picture view while its picture is given up ([releasePictures]). */
+        var keptView: Matrix? = null
 
         /** False while the picture is zoomed in: a vertical drag then pans it instead of opening the details. */
         val isAtFitScale: Boolean
