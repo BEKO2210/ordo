@@ -24,6 +24,7 @@ LANGS = {
     'README.md': dict(
         locale='en-US', release='release', license='License: {lic}', badge_license='license',
         new='New in {v}',
+        all_new='[All versions and what changed in each](https://beko2210.github.io/ordo/en/whats-new.html)',
         status='Current version {v} · [release v{v}]({url}) · Android {min} and later '
                '(minSdk {mins}, targetSdk {tgts} = Android {tgt}) · [{lic}](LICENSE)',
         shots_lang='en', shots_alt=('Home with categories and recent files',
@@ -35,6 +36,7 @@ LANGS = {
     'README.de.md': dict(
         locale='de-DE', release='Version', license='Lizenz: {lic}', badge_license='Lizenz',
         new='Neu in {v}',
+        all_new='[Alle Versionen und was sich jeweils geändert hat](https://beko2210.github.io/ordo/neu.html)',
         status='Aktuelle Version {v} · [Release v{v}]({url}) · ab Android {min} '
                '(minSdk {mins}, targetSdk {tgts} = Android {tgt}) · [{lic}](LICENSE)',
         shots_lang='de', shots_alt=('Startseite mit Kategorien und zuletzt verwendeten Dateien',
@@ -153,7 +155,8 @@ def render(root, t, g, lic):
             f'{shield(android(g["mins"]))}%2B-3DDC84">',
             f'  <a href="LICENSE"><img alt="{t["license"].format(lic=lic)}" src="https://img.shields.io/badge/'
             f'{t["badge_license"]}-{shield(lic)}-blue"></a>']),
-        'new': '\n'.join([f'> **{t["new"].format(v=v)}**'] + [f'> - {b}' for b in bullets(read(root, log), log)]),
+        'new': '\n'.join([f'> **{t["new"].format(v=v)}**'] + [f'> - {b}' for b in bullets(read(root, log), log)]
+                         + ['>', f'> {t["all_new"]}']),
         'status': t['status'].format(v=v, url=url, min=android(g['mins']), mins=g['mins'], tgts=g['tgts'],
                                      tgt=android(g['tgts']), lic=lic),
         'features': t['features_note'].format(loc=loc) + '\n\n' + features(root, loc),

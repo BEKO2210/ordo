@@ -2,6 +2,7 @@
 import pathlib
 import shutil
 import tempfile
+import re
 import unittest
 
 import generate
@@ -57,7 +58,7 @@ class GenerateTest(RepoFixture):
         self.assertNotIn('\nold\n', out)
         self.assertIn('Current version 1.2.3 ·', out)
         self.assertIn('Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16)', out)
-        self.assertIn('> **New in 1.2.3**\n> - change en-US\n<!--', out)
+        self.assertIn('> **New in 1.2.3**\n> - change en-US\n>\n> [All versions and what changed in each](', out)
         self.assertNotIn('Feedback', out)
         self.assertIn('**Find**\n\n- one\n- two', out)
         self.assertIn('**Ask**\n\nSay it.\n\n- three', out)
@@ -69,7 +70,7 @@ class GenerateTest(RepoFixture):
 
     def test_german_readme_uses_german_sources(self):
         out = generate.generate(self.root)[self.root / 'README.de.md']
-        self.assertIn('> **Neu in 1.2.3**\n> - change de-DE', out)
+        self.assertIn('> **Neu in 1.2.3**\n> - change de-DE\n>\n> [Alle Versionen', out)
         self.assertIn('docs/screenshots/de/home.png', out)
         self.assertIn('Musik-Player im dunklen Design', out)
         self.assertNotIn('docs/screenshots/en/', out)
@@ -129,6 +130,13 @@ class RealRepoTest(unittest.TestCase):
     def test_committed_readmes_are_current(self):
         for path, text in generate.generate(REPO).items():
             self.assertEqual(path.read_text(encoding='utf-8'), text, f'{path.name}: run utils/readme/generate.py')
+
+    def test_the_landing_page_names_the_newest_version(self):
+        # written by hand on a release: the line above the headline must not stay behind the list it leads to
+        for page, log in (('docs/index.html', 'docs/neu.html'), ('docs/en/index.html', 'docs/en/whats-new.html')):
+            newest = re.search(r'<h3 class="num">([^<]+)</h3>', (REPO / log).read_text(encoding='utf-8')).group(1)
+            line = re.search(r'<a class="fresh".*?</a>', (REPO / page).read_text(encoding='utf-8'), re.S).group(0)
+            self.assertIn(f'Version {newest}:', line, page)
 
 
 if __name__ == '__main__':

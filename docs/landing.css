@@ -73,11 +73,12 @@ p { margin: 0; text-wrap: pretty; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 1.125rem; margin-right: auto; }
 .brand img { width: 32px; height: 32px; border-radius: 9px; }
 .bar nav { display: none; gap: 2px; }
-.bar nav a, .lang { color: var(--muted); text-decoration: none; padding: 10px 14px; border-radius: 999px; font-size: 0.9375rem; transition: color 120ms, background-color 120ms; }
+.bar nav a, .lang { color: var(--muted); text-decoration: none; white-space: nowrap; padding: 10px 14px; border-radius: 999px; font-size: 0.9375rem; transition: color 120ms, background-color 120ms; }
 .bar nav a:hover, .lang:hover { color: var(--text); background: rgb(230 237 245 / 0.06); }
 .lang { font-weight: 500; }
 .bar .btn { padding: 10px 18px; min-height: 44px; }
-@media (min-width: 860px) { .bar nav { display: flex; } }
+/* six links need 940px in German; below that the line above the headline leads to what is new */
+@media (min-width: 960px) { .bar nav { display: flex; } }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -114,6 +115,10 @@ p { margin: 0; text-wrap: pretty; }
 /* ---------- Hero ---------- */
 .hero { padding: 56px 0 32px; }
 .hero .wrap { display: grid; gap: 48px; align-items: center; }
+/* the newest version, one tap from the first screen: the header's links are hidden on a phone */
+.fresh { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-bottom: 21px; padding: 6px 16px 6px 10px; border: 1px solid rgb(230 237 245 / 0.4); border-radius: 999px; color: var(--text); text-decoration: none; font-size: 0.9375rem; transition: border-color 120ms, background-color 120ms; }
+.fresh:hover { border-color: var(--cyan); background: rgb(230 237 245 / 0.06); }
+.fresh .tag { padding: 3px 11px; border-radius: 999px; background: var(--cyan); color: var(--cyan-ink); font-size: 0.8125rem; font-weight: 600; }
 .hero h1 { font-size: clamp(2.75rem, 11vw, 5.75rem); line-height: 0.98; letter-spacing: -0.035em; }
 .hero .lede { margin-top: 24px; font-size: clamp(1.125rem, 2.2vw, 1.3125rem); color: var(--muted); max-width: 34ch; }
 .hero .lede strong { color: var(--text); font-weight: 500; }
