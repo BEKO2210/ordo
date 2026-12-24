@@ -31,9 +31,6 @@ internal object CommandColloquial {
         // a verb opens the command or its clause, or follows a word like "please"; after "the" or "to" it is the bin itself
         "(^\\s*|[,;:.!\\u2013\\u2014-]\\s*|(?<!\\p{L})(?:please|pls|just|and|then|now|you) )(?:trash|bin|toss|ditch|nuke|junk) $WHAT" to
             "$1$EN ",
-        // the whole command says so: "Das Lasagne-Rezept in Dokumente brauch ich nich mehr"
-        "^$OBJECT (?:brauch|brauche|brauchen) (?:ich|wir) (?:echt |wirklich |eh |jetzt )*(?:nich|nicht|nimmer|net) mehr\\W*$" to "$DE $1",
-        "^\\s*(?:i|we) (?:don['’]?t|do not) need $OBJECT (?:anymore|any more|any longer)\\W*$" to "$EN $1",
         // "old zip downloads, older than a year: bin em"
         "^(.*?)[\\s,;:\\u2013\\u2014-]+(?:trash|bin|toss|ditch|nuke|junk) (?:em|them|it|those|these)\\W*$" to "$EN $1"
     ).map { (pattern, plain) -> Regex(pattern, RegexOption.IGNORE_CASE) to plain }
@@ -42,27 +39,43 @@ internal object CommandColloquial {
 
     // "kannst du Downloads mal nach Dateityp einsortieren?" asks for it to be done. The net reads no command in a question,
     // so the request goes on without its opening and its mark. Not when it asks how, whether or which, what Ordo can do
-    // at all ("kannst du überhaupt …?"), offers a choice ("… oder …?") or speaks of the user ("…, die ich löschen kann?").
+    // at all ("kannst du überhaupt …?"), offers a choice ("… oder …?") or speaks of the user ("…, die ich löschen kann?"),
+    // and not with a negation ("kannst du nicht die PDFs …?": the net would spare the PDFs) or about the past.
     private val REQUEST = Regex(
         "^\\s*(?:(?:hey|hi|hallo|bitte|please)[,!]?\\s+)*(?:kannst du|kannste|könntest du|koenntest du|würdest du|wuerdest du|" +
             "can you|could you|would you|will you)(?: (?:mir|bitte|mal|eben|kurz|vielleicht|please|pls|just))*\\s+" +
             "(?![^?]*(?<!\\p{L})(?:wie|was|ob|wo|wann|warum|wieso|wieviel|welche[nrsm]?|oder|überhaupt|eigentlich|denn|ich|wir|" +
-            "how|what|which|whether|if|why|when|where|or|even|actually|i|we)(?!\\p{L}))" +
+            "nicht|nich|kein\\p{L}*|nie|niemals|haben|hast|hättest|haettest|" +
+            "how|what|which|whether|if|why|when|where|or|even|actually|i|we|not|no|never|have|had)(?!\\p{L}))" +
             "([^?]*?)\\s*\\?",
         RegexOption.IGNORE_CASE
     )
 
     // "nach Dateityp einsortieren" tidies up into subfolders; the net reads "einsortieren" as a move and asks where to
-    private val BY_GROUP = Regex("(?<!\\p{L})nach (?:${CommandNetLexicon.GROUP.values.joinToString("|")})(?!\\p{L})", RegexOption.IGNORE_CASE)
-    private val SORT_IN = Regex("(?<!\\p{L})ein(sortier\\p{L}*)", RegexOption.IGNORE_CASE)
+    // only the verb next to its "nach Dateityp": a folder called "Einsortiert" keeps its name
+    private const val BY_GROUP = "nach (?:%s)"
+    private val SORT_IN = listOf("(?<!\\p{L})($BY_GROUP\\s+)ein(sortier(?:en|e)?)(?!\\p{L})" to "$1$2", "(?<!\\p{L})ein(sortier(?:en|e)?)(?=\\s+$BY_GROUP(?!\\p{L}))" to "$1")
+        .map { (pattern, plain) -> Regex(pattern.format(CommandNetLexicon.GROUP.values.joinToString("|")), RegexOption.IGNORE_CASE) to plain }
+
+    // the whole command says the files are no longer needed: "Das Lasagne-Rezept in Dokumente brauch ich nich mehr"
+    private val UNNEEDED = listOf(
+        "^$OBJECT (?:brauch|brauche|brauchen) (?:ich|wir) (?:echt |wirklich |eh |jetzt )*(?:nich|nicht|nimmer|net) mehr\\W*$" to DE,
+        "^\\s*(?:i|we) (?:don['’]?t|do not) need $OBJECT (?:anymore|any more|any longer)\\W*$" to EN
+    ).map { (pattern, verb) -> Regex(pattern, RegexOption.IGNORE_CASE) to verb }
+
+    // "I don't need to delete the PDFs anymore", "die PDFs zu löschen brauche ich nicht mehr": that calls an action off
+    private fun namesAnAction(words: String): Boolean =
+        Regex("[\\p{L}']+").findAll(words.lowercase()).any { it.value == "zu" || it.value == "to" || CommandNet.verbOf(it.value) != null }
 
     /**
      * [text] with its everyday delete in plain words. A question stays as typed, with or without its mark ("Was kann
      * weg", "Welche Fotos können weg?"): it must never read as a command to delete.
      */
     fun plain(text: String): String {
-        val told = REQUEST.replaceFirst(text, "$1.").let { if (BY_GROUP.containsMatchIn(it)) SORT_IN.replace(it, "$1") else it }
-        return if (told.trimEnd().endsWith('?') || QUESTION.containsMatchIn(told)) told
-        else RULES.fold(told) { t, (rule, plain) -> rule.replace(t, plain) }
+        val told = SORT_IN.fold(REQUEST.replaceFirst(text, "$1.")) { t, (rule, plain) -> rule.replace(t, plain) }
+        if (told.trimEnd().endsWith('?') || QUESTION.containsMatchIn(told)) return told
+        return UNNEEDED.fold(RULES.fold(told) { t, (rule, plain) -> rule.replace(t, plain) }) { t, (rule, verb) ->
+            rule.replace(t) { m -> if (namesAnAction(m.groupValues[1])) m.value else "$verb ${m.groupValues[1]}" }
+        }
     }
 }

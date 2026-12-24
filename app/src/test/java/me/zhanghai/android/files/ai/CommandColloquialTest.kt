@@ -49,7 +49,9 @@ class CommandColloquialTest {
             "can you get rid of the mkv movies in Movies?" to "delete the mkv movies in Movies.",
             // into subfolders by type, not into one folder
             "Die Fotos in Download nach Monat einsortieren" to "Die Fotos in Download nach Monat sortieren",
-            "Fotos aus Download in den Ordner Urlaub einsortieren" to "Fotos aus Download in den Ordner Urlaub einsortieren"
+            "Fotos aus Download in den Ordner Urlaub einsortieren" to "Fotos aus Download in den Ordner Urlaub einsortieren",
+            "Die Fotos in Einsortiert nach Monat einsortieren" to "Die Fotos in Einsortiert nach Monat sortieren",
+            "Einsortieren nach Typ: alles in Download" to "sortieren nach Typ: alles in Download"
         )) assertEquals(typed, plain, CommandColloquial.plain(typed))
     }
 
@@ -62,6 +64,12 @@ class CommandColloquialTest {
             "Kannst du überhaupt Dateien in Download löschen?", "Kannst du die Fotos in Download löschen oder ist das gefährlich?",
             "Kannst du mir die PDFs in Download zeigen, die ich löschen kann?", "can you even delete files in Download?",
             "could you delete the photos in Download or is that risky?",
+            // a negation the net would read as "all but", the past
+            "Kannst du nicht die PDFs in Download löschen?", "can you not delete the PDFs in Download?",
+            "Would you have deleted the PDFs in Download?", "Hättest du die PDFs in Download gelöscht?",
+            // the action is no longer needed, not the files
+            "I don't need to delete the PDFs in Download anymore", "Die PDFs in Download zu löschen brauche ich nicht mehr",
+            "Die PDFs in Download verschieben brauch ich nicht mehr",
             // asked about oneself, or no question at all
             "Kann ich die PDFs in Download löschen?", "Can I delete the videos in Movies?", "Kannst du auch Fotos löschen",
             // not the whole command, or something is kept
