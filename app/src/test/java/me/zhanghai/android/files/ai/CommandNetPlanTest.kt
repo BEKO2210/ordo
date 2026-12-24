@@ -130,6 +130,44 @@ class CommandNetPlanTest {
         )) assertNotEquals(text, "delete", action(text))
     }
 
+    /**
+     * The net takes an unknown word for part of a file's name and asks back when no file has it. A word that only stresses,
+     * or slang for a file, is then left out; any other unknown word is still asked about (#522).
+     */
+    @Test
+    fun aFillerWordIsLeftOutWhenNoFileHasIt() {
+        fun model(action: String, group: String = "") =
+            """{"action":"$action","source":"Download","destination":"${if (action == "organize") "" else "Documents"}","name_contains":"","content_contains":"","group_by":"$group"}"""
+        // no file is called like one of [words]; the plan carries their stems ("monst")
+        fun without(vararg words: String): (CommandPlan) -> Int = { p ->
+            if ((p.nameTerms + p.textTerms).any { term -> words.any { it.startsWith(term) } }) 0 else 3
+        }
+        fun read(text: String, action: String, group: String = "", count: (CommandPlan) -> Int) =
+            CommandNetPlan.guarded(text, model(action, group), folders, now, count)
+
+        assertTrue(read("move the finished PDFs from Download to Documents", "move", count = without("finished")) is NetOutcome.Ask)
+        for (text in listOf("move the monster PDFs from Download to Documents", "die PDF-Klopper aus Download nach Documents verschieben")) {
+            val plan = (read(text, "move", count = without("monster", "klopper")) as? NetOutcome.Plan)?.plan
+            assertEquals(text, "move", plan?.action)
+            assertEquals(text, listOf("pdf"), plan?.extensions)
+            assertEquals(text, emptyList<String>(), plan?.textTerms)
+        }
+        // a file is called that: then it is the file meant
+        val named = read("move the monster PDFs from Download to Documents", "move") { 3 }
+        assertEquals(listOf("monst"), (named as? NetOutcome.Plan)?.plan?.textTerms)
+        // the exception stays: only the word behind it goes
+        val spared = read("move the mp3 files from Download to Documents, except the podcasts obviously", "move") { p ->
+            10 - 4 * p.excludeTerms.count { it.startsWith("podcast") }
+        }
+        assertEquals(listOf("podcast"), (spared as? NetOutcome.Plan)?.plan?.excludeTerms)
+
+        // "loose" is only what lies in the folder itself: tidying up takes that anyway, a move would take the subfolders too
+        val tidy = read("sort the loose files in Download by type", "organize", "type", without("loose"))
+        assertEquals("organize", (tidy as? NetOutcome.Plan)?.plan?.action)
+        assertTrue(read("move the loose PDFs from Download to Documents", "move", count = without("loose")) is NetOutcome.Ask)
+    }
+
+    /** What the question recommends must work, in the whole path up to the files. */
     @Test
     fun exceptSparesTheFileOrAsks() {
         val root = tmp.newFolder("except")

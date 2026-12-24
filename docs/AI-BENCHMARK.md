@@ -114,9 +114,9 @@ Die Schranke ist der Test `AiBenchGateTest`. Er läuft bei jedem Pull Request mi
 | Gleiche Befehle | Die Baseline merkt sich einen Fingerabdruck von `cases.jsonl`. Ändert sich ein Befehl oder seine richtige Antwort, muss die Baseline neu geschrieben werden. |
 
 Besser werden ist immer erlaubt; die Schranke prüft nur „nicht schlechter“. Die Zahlen der Baseline
-(24.12.2026, Guarded, 688 Befehle): Erfolg 600, gefährlich vor den Prüfungen 263, nach den Prüfungen 0, falscher
-Quellordner 5 von 488, falscher Zielordner 0 von 286, fälschliche Ablehnung 47 von 488, nachgefragt wenn nötig 60
-von 63, ohne Grund 45 von 488, klare Befehle abgelehnt, nachgefragt oder ignoriert 47 von 405, Rückgängig 353 von 353.
+(24.12.2026, Guarded, 688 Befehle): Erfolg 604, gefährlich vor den Prüfungen 263, nach den Prüfungen 0, falscher
+Quellordner 5 von 488, falscher Zielordner 0 von 286, fälschliche Ablehnung 43 von 488, nachgefragt wenn nötig 60
+von 63, ohne Grund 41 von 488, klare Befehle abgelehnt, nachgefragt oder ignoriert 43 von 405, Rückgängig 357 von 357.
 Davon die 621 eigenen Befehle: Erfolg 569, unverändert seit 22.12.2026.
 
 Am 21.12.2026 waren es 529 Erfolge und 33 falsche Zielordner. Den Unterschied macht `CommandNetPlan`: Es lässt einem
@@ -182,6 +182,16 @@ einsortieren“ räumt in Unterordner auf. Damit sind es 31 von 67. Zwei Bitten 
 herrscht totales chaos“, „… schieben? die von diesem jahr aber da lassen“) bekamen vorher eine Liste und werden jetzt
 nach dem Nachsatz gefragt; deshalb stiegen „fälschliche Ablehnung“ von 45 auf 47 und „ohne Grund nachgefragt“ von 43
 auf 45. Ein Nachsatz kann eine Einschränkung sein („nur die von Telekom“), darum wird er nie übergangen.
+
+Ein Wort, das das Netz nicht kennt, hält es für einen Teil des Dateinamens und fragt nach, wenn keine Datei so heißt.
+Das traf auch Wörter, die nur betonen oder salopp eine Datei meinen: „except the podcasts obviously“, „die
+ZIP-Klopper“. Bleibt das Netz nur an solchen Wörtern hängen, liest `CommandNetPlan` den Befehl einmal ohne sie; jedes
+andere unbekannte Wort („die fertigen Berichte“) wird weiter nachgefragt, und heißt eine Datei wirklich so, ist sie
+gemeint. „lose“ und „loose“ heißen: nur was direkt im Ordner liegt. Beim Aufräumen ist das ohnehin so, dort fällt das
+Wort weg; ein Verschieben nähme auch die Unterordner mit, dort wird weiter nachgefragt. Ein Nachsatz über die
+Unordnung („da herrscht totales chaos“, „it's a mess in there“) gehört nicht zum Befehl, solange kein Wort darin
+einschränkt (außer, nur, nicht, aber). Damit sind es 35 von 67, „fälschliche Ablehnung“ sinkt auf 43, „ohne Grund
+nachgefragt“ auf 41.
 
 Neue Befehle kommen als Zeilen in `foreign.jsonl` ans Ende (die Nummern älterer Befehle bleiben gleich), dann
 `gen_cases.py`, `record.sh --append`, Bench und `update_baseline.py`.
