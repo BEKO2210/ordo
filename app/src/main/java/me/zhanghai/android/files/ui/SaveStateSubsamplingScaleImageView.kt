@@ -26,6 +26,15 @@ class SaveStateSubsamplingScaleImageView : SubsamplingScaleImageView {
         pendingState = null
     }
 
+    /**
+     * Gives the picture up and keeps where it was zoomed and moved to, for the same picture set again with
+     * [setImageRestoringSavedState]; with [keepState] false the next picture starts fresh.
+     */
+    fun recycle(keepState: Boolean) {
+        pendingState = if (keepState) state else null
+        recycle()
+    }
+
     override fun onSaveInstanceState(): Parcelable = State(super.onSaveInstanceState(), state)
 
     override fun onRestoreInstanceState(state: Parcelable) {
