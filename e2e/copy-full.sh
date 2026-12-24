@@ -5,9 +5,9 @@
 # file of random bytes, an empty folder ordoe2e-dst and a folder ordoe2e-old with a small file of the same name. The
 # storage is filled up to the last few KB (only on an emulator or with E2E_FILL_DISK=1, else SKIP; the fill is removed
 # again in every case). First the file is pasted into ordoe2e-dst, then over the old file in ordoe2e-old with
-# "Replace". Expected each time, once there is space again and the job's error dialog is closed: no cut-off file
-# under the real name, no part file beside it, the old file still whole, the source unchanged, no crash; and with
-# space the same copy gives the source's MD5.
+# "Replace". Expected each time, once there is space again: the job's error dialog is in front (the proof that the
+# write did fail), and after it is closed no file under the real name, no part file beside it, the old file still
+# whole, the source unchanged, no crash; and with space the same copy gives the source's MD5.
 . "$(dirname "$0")/lib.sh" "$@"
 DIR=/storage/emulated/0/ordo-e2e-copyfull
 SRC=$DIR/ordoe2e-src
@@ -81,10 +81,12 @@ guard
 a shell input tap $(((px1 + px2) / 2)) $(((py1 + py2) / 2)); sleep 8
 unfill; sleep 2
 guard
+# Without this a copy that only started after the fill was gone would pass as "nothing broken".
+check "the copy stopped with an error dialog" job_error
 close_job_error
 guard
 echo "INFO destination after the failed copy: $(all_files $DST)"
-check "no cut-off file stands under the real name" eval '! mv_exists "$DST/$NAME" || [ "$(mv_sum "$DST/$NAME")" = "$src_sum" ]'
+check "no file stands under the real name" eval '! mv_exists "$DST/$NAME"'
 check "no part file is left beside it" eval '[ -z "$(all_files $DST | tr " " "\n" | grep -v "^$NAME\$" | grep .)" ]'
 check "the source is unchanged" eval '[ "$(mv_sum "$SRC/$NAME")" = "$src_sum" ]'
 check "Ordo is still in front" eval 'ordo_front'
@@ -104,10 +106,11 @@ fi
 a shell input tap $(((rx1 + rx2) / 2)) $(((ry1 + ry2) / 2)); sleep 8
 unfill; sleep 2
 guard
+check "the replace stopped with an error dialog" job_error
 close_job_error
 guard
 echo "INFO old folder after the failed replace: $(all_files $OLDDIR)"
-check "the old file is still whole" eval '[ "$(a shell "cat $OLDDIR/$NAME" | tr -d "\r")" = "$OLD" ] || [ "$(mv_sum "$OLDDIR/$NAME")" = "$src_sum" ]'
+check "the old file is still whole" eval '[ "$(a shell "cat $OLDDIR/$NAME" | tr -d "\r")" = "$OLD" ]'
 check "no part or backup file is left beside it" eval '[ -z "$(all_files $OLDDIR | tr " " "\n" | grep -v "^$NAME\$" | grep .)" ]'
 check "the source is unchanged" eval '[ "$(mv_sum "$SRC/$NAME")" = "$src_sum" ]'
 check "Ordo is still in front" eval 'ordo_front'

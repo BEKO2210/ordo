@@ -114,6 +114,7 @@ class TargetFailsMidWriteTest : FileJobTestBase() {
 
         MoveFileJob(source.sources(), otherVolume.path(target)).runJobOk(prompts)
 
+        assertEquals(1, prompts.errors.size)
         assertEquals(listOf("2.bin", "3.bin"), names(source))
         assertEquals(listOf("1.bin"), names(target))
         assertWhole("2.bin", source)
