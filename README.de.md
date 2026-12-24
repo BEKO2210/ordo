@@ -23,7 +23,19 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Deutsch</b></p>
 
-<p align="center"><a href="#was-ordo-kann">Funktionen</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#ki-auf-dem-gerät">KI auf dem Gerät</a> · <a href="#installation">Installation</a> · <a href="#für-entwickler">Entwickler</a></p>
+<p align="center"><a href="https://beko2210.github.io/ordo/neu.html">Was ist neu</a> · <a href="#was-ordo-kann">Funktionen</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#ki-auf-dem-gerät">KI auf dem Gerät</a> · <a href="#installation">Installation</a> · <a href="#für-entwickler">Entwickler</a></p>
+
+<!-- AUTO:new -->
+> **Neu in 1.3.7**
+> - Tresor: Einträge mit beschädigten Angaben erscheinen wieder und lassen sich öffnen und wiederherstellen
+> - Behoben: Beim Verschieben eines Ordners über FTP oder in den Speicher einer anderen App konnte Inhalt verloren gehen
+> - Behoben: Nach einer gescheiterten Wiederherstellung fehlte der Knopf „Fertig“
+> - SMB: Umbenennen nur in Groß-/Kleinschreibung klappt
+> - Archive mit doppelten Dateien zeigen den letzten Eintrag
+> - Kein Absturz mehr bei Tausenden gewählten Bildern oder Ordnern
+>
+> [Alle Versionen und was sich jeweils geändert hat](https://beko2210.github.io/ordo/neu.html)
+<!-- /AUTO:new -->
 
 <!-- AUTO:screenshots -->
 <p align="center">
@@ -36,16 +48,6 @@
 <!-- AUTO:status -->
 Aktuelle Version 1.3.7 · [Release v1.3.7](https://github.com/BEKO2210/ordo/releases/tag/v1.3.7) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
-
-<!-- AUTO:new -->
-> **Neu in 1.3.7**
-> - Tresor: Einträge mit beschädigten Angaben erscheinen wieder und lassen sich öffnen und wiederherstellen
-> - Behoben: Beim Verschieben eines Ordners über FTP oder in den Speicher einer anderen App konnte Inhalt verloren gehen
-> - Behoben: Nach einer gescheiterten Wiederherstellung fehlte der Knopf „Fertig“
-> - SMB: Umbenennen nur in Groß-/Kleinschreibung klappt
-> - Archive mit doppelten Dateien zeigen den letzten Eintrag
-> - Kein Absturz mehr bei Tausenden gewählten Bildern oder Ordnern
-<!-- /AUTO:new -->
 
 ## Was Ordo kann
 

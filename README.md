@@ -23,7 +23,19 @@
 
 <p align="center"><b>English</b> · <a href="README.de.md">Deutsch</a></p>
 
-<p align="center"><a href="#what-ordo-can-do">Features</a> · <a href="#privacy">Privacy</a> · <a href="#on-device-ai">On-device AI</a> · <a href="#installation">Install</a> · <a href="#for-developers">Developers</a></p>
+<p align="center"><a href="https://beko2210.github.io/ordo/en/whats-new.html">What’s new</a> · <a href="#what-ordo-can-do">Features</a> · <a href="#privacy">Privacy</a> · <a href="#on-device-ai">On-device AI</a> · <a href="#installation">Install</a> · <a href="#for-developers">Developers</a></p>
+
+<!-- AUTO:new -->
+> **New in 1.3.7**
+> - Vault: entries with damaged details show up again and can be opened and restored
+> - Fixed: moving a folder through the FTP server or into another app's storage could lose content
+> - Fixed: after a failed restore the Done button was missing
+> - SMB: renaming that only changes upper and lower case works
+> - Archives that hold a file twice show the last entry
+> - No more crash with thousands of selected pictures or folders
+>
+> [All versions and what changed in each](https://beko2210.github.io/ordo/en/whats-new.html)
+<!-- /AUTO:new -->
 
 <!-- AUTO:screenshots -->
 <p align="center">
@@ -36,16 +48,6 @@
 <!-- AUTO:status -->
 Current version 1.3.7 · [release v1.3.7](https://github.com/BEKO2210/ordo/releases/tag/v1.3.7) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
-
-<!-- AUTO:new -->
-> **New in 1.3.7**
-> - Vault: entries with damaged details show up again and can be opened and restored
-> - Fixed: moving a folder through the FTP server or into another app's storage could lose content
-> - Fixed: after a failed restore the Done button was missing
-> - SMB: renaming that only changes upper and lower case works
-> - Archives that hold a file twice show the last entry
-> - No more crash with thousands of selected pictures or folders
-<!-- /AUTO:new -->
 
 ## What Ordo can do
 
