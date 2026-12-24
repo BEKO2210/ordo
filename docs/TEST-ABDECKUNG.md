@@ -92,6 +92,23 @@ bleiben Laden und Antworten des Modells sowie die Zeichenansichten (AuroraView, 
 - `provider.common`: Die atomaren Fremdprovider-Helfer sind teilweise abgedeckt; Channels, Watch-Service,
   Pfadimplementierungen und providerabhängige Fehlerpfade sind weitgehend offen.
 
+### Unterbrochene Schreibvorgänge (#446)
+
+Was nach einem Vorgang, der erst gelingt und dann scheitert, heil sein muss, und welcher Test die Dateien an Quelle
+und Ziel danach prüft (nicht nur, dass ein Dialog zugeht):
+
+| Fall | Danach muss gelten | Geprüft durch | Offen |
+|---|---|---|---|
+| Ziel läuft mitten in der Datei voll | Jede Datei steht ganz an genau einem Ort. Eine Datei, die ersetzt werden sollte, hat ihren alten Inhalt. Am Ziel liegt keine halbe Datei und keine Teil-Datei. | `TargetFailsMidWriteTest` (Verschieben, Kopieren, Ersetzen, „Wiederholen“, Abbrechen); `WriteForeignReplacingTest`, `WriteLocalReplacingTest` (Speichern); auf dem Gerät `e2e/copy-full.sh`, `e2e/archive-extract-full.sh`, `e2e/text-editor-atomic-save.sh` | – |
+| Netzfreigabe reißt beim Ersetzen ab | Altes Ziel und Quelle bleiben, keine `.ordo-`-Datei bleibt liegen; ein Ersetzen, das zwischen seinen Umbenennungen endet, wird beim nächsten Start zurückgestellt. | `ForeignCopyMoveReplaceTest`, `AbortedTransferTest` (echter Socket, 426/451), `TargetFailsMidWriteTest` (derselbe providerneutrale Kopierweg), `DocumentMoveTest`; auf dem Gerät `e2e/ftp-aborted-move.sh` | Echte SMB-, SFTP- und WebDAV-Server, deren Verbindung mitten im Hochladen endet: nur von Hand. |
+| SD-Karte oder USB-Stick wird beim Verschieben gezogen | Die Quelle bleibt ganz, solange die Kopie nicht ganz angekommen ist. | `TargetFailsMidWriteTest` als Ersatz (das Ziel nimmt mitten in der Datei nichts mehr an); `PartFileJournalTest.cleanUpKeepsTheRecordOfAnUnreachablePath` | Das Ziehen selbst: nur von Hand am Gerät. |
+| Prozess endet zwischen Datei- und Metadaten-Änderung | Teil-Dateien und halbe Sicherungen sind nach dem nächsten Start weg, ein abgeschnittenes Ersetzen ist zurückgestellt, Tresor und Papierkorb listen keine halben Einträge. | `PartFileJournalTest`, `ForeignCopyMoveReplaceTest`, `BackupRestoreJobTest`, `VaultStoreTest`, `VaultRobolectricTest`, `TrashStorageTest`; auf dem Gerät `e2e/filejob-safety.sh` (Nachtlauf), `e2e/copy-replace.sh` | Die temporäre Datei beim Speichern eines Bildrezepts (`EditRecipeStore`) und einer Wiedergabeliste steht in keinem Journal; nach einem Abbruch räumt sie niemand weg. Das Ersetz-Journal des Linux-Anbieters hat keinen Test (nativer Code). |
+| Wiederherstellen auf ein Ziel, das voll läuft | Fertige Dateien bleiben, keine halbe oder temporäre Datei bleibt liegen, vorhandene Dateien sind unverändert, und der Bildschirm sagt, dass Dateien fehlen. | Auf dem Gerät `e2e/restore-full.sh`; Abbruch und beschädigte Sicherung mitten im Wiederherstellen: `ArchiveBackupRestoreTest`, `BackupRestoreSafetyTest` | Ein JVM-Test für den Schreibfehler selbst: `RestoreEntrySink` schreibt über einen `FileOutputStream` ohne Einhängepunkt. |
+
+`e2e/restore-full.sh` fand am 24.12.2026 einen Fehler: Nach einer Wiederherstellung, die sofort scheitert, fehlte
+auf dem Bildschirm der Knopf „Fertig“, weil die noch laufende Überblendung des Zustands davor ihn am Ende wieder
+ausblendete (`BackupFragment.updateStatus`). Der Test prüft den Knopf seither.
+
 Der HTML-Bericht entsteht mit `./gradlew :app:koverHtmlReportDebug` unter
 `app/build/reports/kover/debug/html`. Der XML-Bericht liegt unter
 `app/build/reports/kover/debug/report.xml`.

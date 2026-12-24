@@ -8,6 +8,8 @@ package me.zhanghai.android.files.filejob
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.FilterOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.net.URI
@@ -350,4 +352,18 @@ internal class NioTestPath : ByteStringListPath<NioTestPath> {
         events: Array<WatchEvent.Kind<*>>,
         vararg modifiers: WatchEvent.Modifier
     ) = throw UnsupportedOperationException()
+}
+
+/** Lets [limit] bytes through, then fails like a server that went away, a volume that filled up or a pulled card. */
+internal class FailingAfter(
+    out: OutputStream, private var limit: Int, private val message: String = "connection lost"
+) : FilterOutputStream(out) {
+    override fun write(b: Int) {
+        if (limit-- <= 0) throw IOException(message)
+        out.write(b)
+    }
+
+    override fun write(b: ByteArray, off: Int, len: Int) {
+        for (i in off until off + len) write(b[i].toInt())
+    }
 }

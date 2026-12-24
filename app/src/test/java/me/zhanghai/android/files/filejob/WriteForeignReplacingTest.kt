@@ -5,26 +5,11 @@
 
 package me.zhanghai.android.files.filejob
 
-import java.io.FilterOutputStream
-import java.io.IOException
-import java.io.OutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** The text editor's save on a network or SAF path: a dropped connection mid-write must not cost the original. */
 class WriteForeignReplacingTest : FileJobTestBase() {
-    /** Lets [limit] bytes through, then fails like a server that went away. */
-    private class FailingAfter(out: OutputStream, private var limit: Int) : FilterOutputStream(out) {
-        override fun write(b: Int) {
-            if (limit-- <= 0) throw IOException("connection lost")
-            out.write(b)
-        }
-
-        override fun write(b: ByteArray, off: Int, len: Int) {
-            for (i in off until off + len) write(b[i].toInt())
-        }
-    }
-
     @Test(timeout = 60_000)
     fun aWriteThatFailsMidwayLeavesTheOriginalAndNoPartFile() {
         val target = file("a.txt", "original content")
