@@ -67,9 +67,14 @@ internal object CommandNetPlan {
      * this one, as for "last month": a command from another hand (#480) would have copied other PDFs than meant. So the
      * net gets the words it reads that way ("the last 30 days"); a folder of that name keeps its name.
      */
-    private fun rolling(text: String, folders: List<String>): String =
-        if (folders.any { THE_LAST.containsMatchIn(it) }) text
-        else THE_LAST.replace(text) { "the last ${DAYS.getValue(it.groupValues[1].lowercase())} days" }
+    private fun rolling(text: String, folders: List<String>): String {
+        val named = folders.map { it.substringAfterLast('/') }.filter { THE_LAST.containsMatchIn(it) }
+            .flatMap { Regex(Regex.escape(it), RegexOption.IGNORE_CASE).findAll(text).map { hit -> hit.range } }
+        return THE_LAST.replace(text) { m ->
+            if (named.any { m.range.first in it && m.range.last in it }) m.value
+            else "the last ${DAYS.getValue(m.groupValues[1].lowercase())} days"
+        }
+    }
 
     // not "the last week of October"
     private val THE_LAST = Regex("(?<!\\p{L})the (?:last|past) (week|month|year)(?!\\p{L}| of )", RegexOption.IGNORE_CASE)

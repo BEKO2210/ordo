@@ -197,7 +197,12 @@ class CommandNetPlanTest {
         // a week of a named month is a date, not a span up to now
         assertNotEquals("2026-11-08" to "", dates("copy the PDFs in Download from the last week of October into Documents"))
         // a folder of that name is no time
-        assertEquals("" to "", dates("copy the PDFs in The Last Month into Documents", folders + "The Last Month"))
+        val named = folders + "The Last Month"
+        assertEquals("" to "", dates("copy the PDFs in The Last Month into Documents", named))
+        // ... and takes the time from no command that does not name it
+        assertEquals("2026-11-08" to "", dates("copy the PDFs in The Last Month from the past week into Documents", named))
+        assertEquals("2026-10-16" to "",
+            dates("copy the PDFs in Download from the last month into Documents", folders + "Download/The Past Week"))
     }
 
     @Test
