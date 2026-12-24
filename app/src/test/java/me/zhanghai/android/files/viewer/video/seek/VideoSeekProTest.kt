@@ -2,6 +2,7 @@
 package me.zhanghai.android.files.viewer.video.seek
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.media.AudioManager
 import android.os.Bundle
 import android.os.Looper
@@ -10,11 +11,17 @@ import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.Surface
+import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.FrameLayout
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.time.Duration
 import java.util.Locale
 import java8.nio.file.Paths
@@ -37,6 +44,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowToast
 
 /**
  * Pro seeking on the video player's real screen: pinch to zoom and the two-finger tap that resets it, frame by frame
@@ -64,8 +72,7 @@ class VideoSeekProTest {
         controller = Robolectric.buildActivity(VideoPlayerActivity::class.java, intent).setup()
         waitFor("the player") { playerView().player != null }
         player = playerView().player!!
-        seekPro = VideoPlayerActivity::class.java.getDeclaredField("seekPro").apply { isAccessible = true }
-            .get(activity) as VideoSeekPro
+        seekPro = activity.seekPro!!
         idle()
     }
 
@@ -90,9 +97,7 @@ class VideoSeekProTest {
 
     private fun root(): ViewGroup = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
 
-    private fun moreMenu(): Menu =
-        VideoPlayerActivity::class.java.getDeclaredMethod("getMoreMenu").apply { isAccessible = true }
-            .invoke(activity) as Menu
+    private fun moreMenu(): Menu = activity.moreMenu
 
     private fun moreItem(title: Int): MenuItem {
         val menu = moreMenu()
@@ -259,5 +264,24 @@ class VideoSeekProTest {
         key(KeyEvent.KEYCODE_DPAD_DOWN)
         key(KeyEvent.KEYCODE_DPAD_DOWN)
         assertEquals(4, audio.getStreamVolume(AudioManager.STREAM_MUSIC))
+    }
+
+    @Test
+    fun previewFrameUsesItsAspectRatioAndStaysInsideThePlayer() {
+        val bitmap = Bitmap.createBitmap(160, 320, Bitmap.Config.ARGB_8888)
+        seekPro.showFrame(bitmap)
+        val image = seekPro.previewImage
+        assertTrue(image.isShown)
+        assertEquals(image.layoutParams.width, image.layoutParams.height)
+
+        seekPro.place(-1f)
+        val preview = seekPro.preview
+        assertTrue(preview.translationX >= 0f)
+        assertTrue((preview.layoutParams as FrameLayout.LayoutParams).bottomMargin > 0)
+    }
+
+    @Test
+    fun aSnapshotIsNamedAfterTheFilmAndItsPlace() {
+        assertEquals("Urlaub_00-00-00.000.jpg", seekPro.snapshotName())
     }
 }

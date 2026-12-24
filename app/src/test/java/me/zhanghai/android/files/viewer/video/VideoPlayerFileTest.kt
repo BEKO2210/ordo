@@ -93,9 +93,7 @@ class VideoPlayerFileTest {
 
     private fun VideoPlayerActivity.player(): Player? = findViewById<PlayerView>(R.id.playerView).player
 
-    private fun VideoPlayerActivity.moreMenu(): Menu =
-        VideoPlayerActivity::class.java.getDeclaredMethod("getMoreMenu").apply { isAccessible = true }
-            .invoke(this) as Menu
+    private fun VideoPlayerActivity.moreMenu(): Menu = moreMenu
 
     private fun remember(file: File, positionMs: Long) {
         val key = VideoResumeStore.key(nio(file).toUri().toString(), file.length(), file.lastModified())

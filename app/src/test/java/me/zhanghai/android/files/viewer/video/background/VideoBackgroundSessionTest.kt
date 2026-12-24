@@ -4,6 +4,10 @@ package me.zhanghai.android.files.viewer.video.background
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Looper
+import android.app.Dialog
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -32,6 +36,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * The video player's session from the outside: Ordo's own [VideoActions] over a real MediaController (sleep timer,
@@ -62,8 +67,7 @@ class VideoBackgroundSessionTest {
         controller = Robolectric.buildActivity(VideoPlayerActivity::class.java, intent).setup()
         waitFor("the player") { activity.findViewById<PlayerView>(R.id.playerView).player != null }
         player = activity.findViewById<PlayerView>(R.id.playerView).player!!
-        background = VideoPlayerActivity::class.java.getDeclaredField("background").apply { isAccessible = true }
-            .get(activity) as VideoBackgroundController
+        background = activity.background!!
     }
 
     @After
@@ -92,6 +96,16 @@ class VideoBackgroundSessionTest {
         val built = MediaController.Builder(activity, session.token).buildAsync().await()
         mediaController = built
         return VideoBackground.actions(activity, built)
+    }
+
+    private fun dialogText(text: String): View {
+        val dialog = ShadowDialog.getLatestDialog() as Dialog
+        fun find(view: View): View? {
+            if (view is TextView && view.text.toString() == text) return view
+            if (view is ViewGroup) repeat(view.childCount) { find(view.getChildAt(it))?.let { found -> return found } }
+            return null
+        }
+        return find(dialog.window!!.decorView) ?: error("missing dialog text: $text")
     }
 
     @Test
@@ -133,8 +147,7 @@ class VideoBackgroundSessionTest {
 
     @Test
     fun thePictureInPictureButtonsJumpAndPlay() {
-        assertTrue(VideoPlayerActivity::class.java.getDeclaredMethod("getMoreMenu").apply { isAccessible = true }
-            .invoke(activity).let { it as android.view.Menu }.findItem(R.id.actionPip).isVisible)
+        assertTrue(activity.moreMenu.findItem(R.id.actionPip).isVisible)
         fun press(control: Int) {
             activity.sendBroadcast(
                 Intent("me.zhanghai.android.files.video.PIP_CONTROL").setPackage(activity.packageName)
@@ -154,5 +167,26 @@ class VideoBackgroundSessionTest {
         player.pause()
         press(2)
         assertTrue(player.playWhenReady)
+    }
+
+    @Test
+    fun sleepTimerSheetShowsTheCurrentChoiceAndItsSegmentsSetAndCancelTheTimer() {
+        background.showSleepTimerSheet()
+        val fifteen = activity.getString(R.string.video_sleep_minutes_format, 15)
+        assertTrue(dialogText(activity.getString(R.string.video_sleep_off)).isShown)
+        dialogText(fifteen).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(background.sleepTimer.isActive)
+        assertEquals(15, background.sleepTimer.minutes)
+
+        background.showSleepTimerSheet()
+        val remaining = activity.getString(
+            R.string.video_sleep_remaining_format,
+            me.zhanghai.android.files.viewer.audio.KlangMath.remainingMinutes(background.sleepTimer.remainingMs)
+        )
+        assertTrue(dialogText(remaining).isShown)
+        dialogText(activity.getString(R.string.video_sleep_off)).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(background.sleepTimer.isActive)
     }
 }

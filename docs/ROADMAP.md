@@ -265,7 +265,7 @@ Issues:
 | `provider/common` | 84 % | 100 % |
 | `trash` | 92 % | 100 % |
 | `vault` | 88 % | 100 % |
-| `viewer` | 75 % | 100 % |
+| `viewer` | 78 % | 100 % |
 
 ## Noch nicht geplant
 

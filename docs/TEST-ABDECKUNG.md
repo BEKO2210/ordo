@@ -27,7 +27,7 @@ Messung vom 17.12.2026 (Branch integrate/1.1.3, ganze Suite, 2765 Tests, OpenJDK
 | `trash` | 94,87 % | 92 % |
 | `player` | 85,41 % | 83 % |
 | `filejob` | 84,65 % | 82 % |
-| `viewer` | 77,30 % | 75 % |
+| `viewer` | 80,11 % | 78 % |
 
 `filejob` gemessen am 09.12.2026 (Branch test/r107-filejob-jobs, ganze Suite). Robolectric-Tests lassen die Jobs
 synchron auf echten temporären Ordnern laufen: Ein java.nio-Testdateisystem (`NioTestFileSystem`) ersetzt den
@@ -51,7 +51,9 @@ Netzwerk-Sheet, die Videositzung über einen echten MediaController, der Videopl
 Zeichenansichten mit nativer Grafik. Offen bleiben die GL-Bildeffekte (`viewer/video/picture`, auch die
 Pipeline-Entscheidung, die echte Videospuren braucht), Cast mit einem echten Empfänger, die Videobibliothek mit
 Einträgen (sie liest Dateiinfos über den Linux-Provider), Löschen und Bearbeiten von Linux-Pfaden und der PDF-Renderer
-(auf der JVM nicht verfügbar).
+(auf der JVM nicht verfügbar). Vierte Runde am 24.12.2026 (Branch test/viewer-coverage, CI, 3415 Tests,
+80,11 %): die Videobibliothek mit Regalen und Weiterschauen, Cast-Quellen und Untertitel, Profi-Spulen, Entpacken, und
+im Signalweg der Satz, welcher Hochskalierer läuft und warum.
 
 `launcher` gemessen am 17.12.2026 (Branch test/cov-launcher, ganze Suite). Robolectric-Tests schalten die
 Icon-Aliase über den echten Komponentenstatus, prüfen den verzögerten Farbwechsel von Ordos eigenem Icon bis zum
