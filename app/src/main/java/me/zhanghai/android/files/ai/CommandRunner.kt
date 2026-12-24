@@ -133,7 +133,8 @@ class CommandRunner internal constructor(
         } else if (!file.renameTo(target)) {
             return null
         }
-        return Placed(file, target, CommandFiles.seen(target, fileKey))
+        // The length from before it was placed: what somebody appends right after is theirs, and undo leaves it alone.
+        return Placed(file, target, CommandFiles.Seen(length, target.lastModified(), fileKey(target)))
     }
 
     private fun isSafeDir(dir: File): Boolean =

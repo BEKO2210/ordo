@@ -111,9 +111,7 @@ object CommandFiles {
 
     /** Each file as it was when the preview was made, to recognise a file replaced since. */
     fun snapshot(files: List<File>, fileKey: (File) -> Any? = ::fileKey): Map<String, Seen> =
-        files.associate { it.path to seen(it, fileKey) }
-
-    fun seen(file: File, fileKey: (File) -> Any?) = Seen(file.length(), file.lastModified(), fileKey(file))
+        files.associate { it.path to Seen(it.length(), it.lastModified(), fileKey(it)) }
 
     /** Device and inode: they stay through a rename, and another file under the same name has others. */
     fun fileKey(file: File): Any? =
