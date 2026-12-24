@@ -39,6 +39,8 @@ with zipfile.ZipFile(d + "/ordo-e2e-restorefull.zip", "w", zipfile.ZIP_STORED) a
     z.writestr("ordo-e2e-restorefull/two.txt", "zwei\n")
 PY
 big_sum=$(md5sum < "$tmp/big.bin" | cut -d' ' -f1)
+# By checksum: a command substitution drops the last newline, so a cut-off "eins" would read like the whole file.
+one_sum=$(printf 'eins\n' | md5sum | cut -d' ' -f1); two_sum=$(printf 'zwei\n' | md5sum | cut -d' ' -f1)
 a shell "rm -rf $DIR; rm -f $ZIP"
 a push "$tmp/ordo-e2e-restorefull.zip" "$ZIP" >/dev/null
 # The system picker lists what the media store knows: without this the new ZIP is not under "Recent".
@@ -84,7 +86,7 @@ said=$(status)
 echo "INFO the screen after the restore without space: $said"
 echo "INFO the folder after it: $(all_files)"
 check "no cut-off file stands under the real name" eval '! mv_exists "$DIR/big.bin" || [ "$(mv_sum "$DIR/big.bin")" = "$big_sum" ]'
-check "what is there of the small files is whole" eval '{ ! mv_exists "$DIR/one.txt" || [ "$(a shell "cat $DIR/one.txt" | tr -d "\r")" = eins ]; } && { ! mv_exists "$DIR/two.txt" || [ "$(a shell "cat $DIR/two.txt" | tr -d "\r")" = zwei ]; }'
+check "what is there of the small files is whole" eval '{ ! mv_exists "$DIR/one.txt" || [ "$(mv_sum "$DIR/one.txt")" = "$one_sum" ]; } && { ! mv_exists "$DIR/two.txt" || [ "$(mv_sum "$DIR/two.txt")" = "$two_sum" ]; }'
 check "no temporary file is left in the folder" eval '[ -z "$(all_files | tr " " "\n" | grep -vE "^(one\.txt|big\.bin|two\.txt)\$" | grep .)" ]'
 check "the screen says that files could not be written" eval 'echo "$said" | grep -qE "mit Problemen|with problems|gestoppt|stopped"'
 check "Ordo is still in front" eval 'ordo_front'
@@ -99,7 +101,7 @@ check "with space the restore finishes" ui see "Wiederherstellung fertig|Restore
 guard
 echo "INFO the folder after the restore with space: $(all_files)"
 check "the big file has the backup's MD5" eval '[ "$(mv_sum "$DIR/big.bin")" = "$big_sum" ]'
-check "the small files are back" eval '[ "$(a shell "cat $DIR/one.txt" | tr -d "\r")" = eins ] && [ "$(a shell "cat $DIR/two.txt" | tr -d "\r")" = zwei ]'
+check "the small files are back" eval '[ "$(mv_sum "$DIR/one.txt")" = "$one_sum" ] && [ "$(mv_sum "$DIR/two.txt")" = "$two_sum" ]'
 check "still no temporary file in the folder" eval '[ -z "$(all_files | tr " " "\n" | grep -vE "^(one\.txt|big\.bin|two\.txt)\$" | grep .)" ]'
 E2E_FAST=0 ui tap statusButton >/dev/null
 finish

@@ -103,6 +103,7 @@ if ! fill; then
     echo "SKIP the storage could not be filled the second time"
     finish
 fi
+guard
 a shell input tap $(((rx1 + rx2) / 2)) $(((ry1 + ry2) / 2)); sleep 8
 unfill; sleep 2
 guard
