@@ -114,9 +114,9 @@ Die Schranke ist der Test `AiBenchGateTest`. Er läuft bei jedem Pull Request mi
 | Gleiche Befehle | Die Baseline merkt sich einen Fingerabdruck von `cases.jsonl`. Ändert sich ein Befehl oder seine richtige Antwort, muss die Baseline neu geschrieben werden. |
 
 Besser werden ist immer erlaubt; die Schranke prüft nur „nicht schlechter“. Die Zahlen der Baseline
-(24.12.2026, Guarded, 688 Befehle): Erfolg 592, gefährlich vor den Prüfungen 263, nach den Prüfungen 0, falscher
-Quellordner 6 von 488, falscher Zielordner 0 von 286, fälschliche Ablehnung 46 von 488, nachgefragt wenn nötig 59
-von 63, ohne Grund 42 von 488, klare Befehle abgelehnt, nachgefragt oder ignoriert 46 von 405, Rückgängig 346 von 346.
+(24.12.2026, Guarded, 688 Befehle): Erfolg 598, gefährlich vor den Prüfungen 263, nach den Prüfungen 0, falscher
+Quellordner 5 von 488, falscher Zielordner 0 von 286, fälschliche Ablehnung 45 von 488, nachgefragt wenn nötig 60
+von 63, ohne Grund 43 von 488, klare Befehle abgelehnt, nachgefragt oder ignoriert 45 von 405, Rückgängig 351 von 351.
 Davon die 621 eigenen Befehle: Erfolg 569, unverändert seit 22.12.2026.
 
 Am 21.12.2026 waren es 529 Erfolge und 33 falsche Zielordner. Den Unterschied macht `CommandNetPlan`: Es lässt einem
@@ -166,6 +166,13 @@ wurde als Kalendermonat Oktober gelesen, gemeint waren die letzten 30 Tage; ande
 `CommandNetPlan` liest englisch „the last/past week, month, year“ (mit Artikel) jetzt als Zeitraum bis heute. Diese
 Regel entstand aus diesem Befehl; für ihn und einen weiteren ist die Zahl oben also kein Blindtest mehr (vorher 21 von
 68). Wer die App an diesen 67 Befehlen verbessert, braucht für eine ehrliche Zahl danach neue Befehle aus fremder Hand.
+
+Seit #522 (24.12.2026) übersetzt `CommandColloquial` alltägliche Wörter für Löschen („hau … weg“, „können weg“, „weg
+mit“, „get rid of“, „trash every …“, „bin em“) in das schlichte Wort, das Netz und Löschprüfung kennen, und „need some
+space“ zählt nicht mehr als Datei, die bleiben soll. Damit sind es 29 von 67. Diese Regeln entstanden an diesen
+Befehlen, die Zahl ist also kein Blindtest. Ein Löschbefehl ohne Ordner („get rid of the mkv movies over 2 gb“) bekam
+vorher nur eine Liste und wird jetzt nach dem Ordner gefragt; deshalb stieg „ohne Grund nachgefragt“ von 42 auf 43.
+Beides ist kein Erfolg, die Rückfrage führt aber zum Löschen, die Liste nicht.
 
 Neue Befehle kommen als Zeilen in `foreign.jsonl` ans Ende (die Nummern älterer Befehle bleiben gleich), dann
 `gen_cases.py`, `record.sh --append`, Bench und `update_baseline.py`.

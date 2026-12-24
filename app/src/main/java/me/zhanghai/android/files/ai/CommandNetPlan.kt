@@ -53,13 +53,13 @@ internal object CommandNetPlan {
     fun guarded(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.guarded(rolling(text, known), raw, known, now) { count(plan(it)) }), count)
+        return careful(text, outcome(CommandNetDecide.guarded(rolling(CommandColloquial.plain(text), known), raw, known, now) { count(plan(it)) }), count)
     }
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
-        return careful(text, outcome(CommandNetDecide.tuned(rolling(text, known), raw, known, now)), null)
+        return careful(text, outcome(CommandNetDecide.tuned(rolling(CommandColloquial.plain(text), known), raw, known, now)), null)
     }
 
     /**
@@ -131,7 +131,7 @@ internal object CommandNetPlan {
 
     // "in" only with an article: the net reads a bare "in Old Stuff" as the source.
     private const val NEW_FOLDER = "(?<![\\p{L}\\p{N}])(?:nach|into|to|zu|zum|zur|in(?=\\s+(?:den|die|das|the|einen|a)\\s))\\s+(?:(?:den|die|das|the|einen|a|neuen|new)\\s+)*(?:(?:ordner|folder)\\s+)?%s(?![\\p{L}\\p{N}])"
-    private val KEEP = Regex("(?<!\\p{L})(behalt\\p{L}*|behält|verschon\\p{L}*|lass|lasse|lassen|bleib\\p{L}*|brauch\\p{L}*|keep|spare|leave|need)(?!\\p{L})")
+    private val KEEP = Regex("(?<!\\p{L})(behalt\\p{L}*|behält|verschon\\p{L}*|lass|lasse|lassen|bleib\\p{L}*|brauch\\p{L}*|keep|spare|leave|need(?! (?:some |more |the )?(?:space|room|storage)))(?!\\p{L})")
     private val NOT = Regex("(?<!\\p{L})(nicht|kein|keine|keinen|nie|niemals|not|no|never|don['’]?t)(?!\\p{L})")
 
     private fun outcome(d: NetDecision): NetOutcome = when (d.status) {
