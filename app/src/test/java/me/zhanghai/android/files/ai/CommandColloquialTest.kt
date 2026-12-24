@@ -21,13 +21,16 @@ class CommandColloquialTest {
             "die Screenshots älter als 19 Monate können weg" to "lösche die Screenshots älter als 19 Monate",
             "alle hintergrundbilder bei Wallpapers die älter als 2 jahre sind können weg" to
                 "lösche alle hintergrundbilder bei Wallpapers die älter als 2 jahre sind",
+            "die jpg dateien in Download koennen weg" to "lösche die jpg dateien in Download",
             "Entsorge die ZIPs in Download" to "lösche die ZIPs in Download",
             "get rid of the mkv movies over 2 gb" to "delete the mkv movies over 2 gb",
             "need some space, trash every video in downloads bigger than 500 mb" to
                 "need some space, delete every video in downloads bigger than 500 mb",
             "throw away the old installers in Download" to "delete the old installers in Download",
             "throw the old installers in Download away" to "delete the old installers in Download",
-            "old zip downloads, older than a year — bin em" to "delete old zip downloads, older than a year"
+            "old zip downloads, older than a year — bin em" to "delete old zip downloads, older than a year",
+            "please bin the old zips in Download" to "please delete the old zips in Download",
+            "Trash all APKs in Download" to "delete all APKs in Download"
         )) assertEquals(typed, plain, CommandColloquial.plain(typed))
     }
 
@@ -37,7 +40,12 @@ class CommandColloquialTest {
             "open the trash", "show me what is in the trash bin", "Zeig mir den Ordner weg", "Verschiebe die PDFs aus Download nach Archiv",
             "mach einen Ordner Backup, die Fotos kommen da rein", "I bin the files, right?", "Was kann weg?",
             "Hau die Fotos nach Backup", "mach die Fotos aus Download raus und pack sie nach Backup",
-            "die Fotos können raus aus Download"
+            "die Fotos können raus aus Download",
+            // a question, with or without its mark
+            "was kann weg", "Welche Fotos in Download können weg", "which files can I trash all at once",
+            // the bin as a thing, a noun that only starts like the verb
+            "move the junk all into Archiv", "put it in the trash the next time", "Zeig mir die Rechnung der Entsorgung",
+            "copy the files to bin all"
         )) assertEquals(typed, typed, CommandColloquial.plain(typed))
     }
 }

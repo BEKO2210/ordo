@@ -21,17 +21,25 @@ internal object CommandColloquial {
         "(?<!\\p{L})(?:hau|haue|haut|hauen) $OBJECT (?:weg|raus)(?!\\p{L})" to "$DE $1",
         "(?<!\\p{L})(?:mach|mache|macht) $OBJECT weg(?!\\p{L})" to "$DE $1",
         "^\\s*weg mit " to "$DE ",
-        "^$OBJECT (?:können|kann|könnten|könnte|dürfen|darf|müssen|muss) (?:alle |jetzt |echt |dann |bitte )*weg(?!\\p{L})" to "$DE $1",
-        "(?<!\\p{L})entsorg\\p{L}*" to DE,
+        "^$OBJECT (?:können|koennen|kann|könnten|koennten|könnte|koennte|dürfen|duerfen|darf|müssen|muessen|muss) (?:alle |jetzt |echt |dann |bitte )*weg(?!\\p{L})" to "$DE $1",
+        "(?<!\\p{L})entsorg(?:e|en|t)?(?!\\p{L})" to DE,
         "(?<!\\p{L})get rid of(?!\\p{L})" to EN,
         "(?<!\\p{L})throw (?:away|out) $WHAT" to "$EN ",
         "(?<!\\p{L})throw $OBJECT (?:away|out)(?!\\p{L})" to "$EN $1",
-        "(?<!\\p{L})(?:trash|bin|toss|ditch|nuke|junk) $WHAT" to "$EN ",
+        // a verb opens the command or its clause, or follows a word like "please"; after "the" or "to" it is the bin itself
+        "(^\\s*|[,;:.!\\u2013\\u2014-]\\s*|(?<!\\p{L})(?:please|pls|just|and|then|now|you) )(?:trash|bin|toss|ditch|nuke|junk) $WHAT" to
+            "$1$EN ",
         // "old zip downloads, older than a year: bin em"
         "^(.*?)[\\s,;:\\u2013\\u2014-]+(?:trash|bin|toss|ditch|nuke|junk) (?:em|them|it|those|these)\\W*$" to "$EN $1"
     ).map { (pattern, plain) -> Regex(pattern, RegexOption.IGNORE_CASE) to plain }
 
-    /** [text] with its everyday delete in plain words; a question stays as typed ("Was kann weg?"). */
+    private val QUESTION = Regex(CommandNetLexicon.QUESTION_START, RegexOption.IGNORE_CASE)
+
+    /**
+     * [text] with its everyday delete in plain words. A question stays as typed, with or without its mark ("Was kann
+     * weg", "Welche Fotos können weg?"): it must never read as a command to delete.
+     */
     fun plain(text: String): String =
-        if (text.trimEnd().endsWith('?')) text else RULES.fold(text) { t, (rule, plain) -> rule.replace(t, plain) }
+        if (text.trimEnd().endsWith('?') || QUESTION.containsMatchIn(text)) text
+        else RULES.fold(text) { t, (rule, plain) -> rule.replace(t, plain) }
 }
