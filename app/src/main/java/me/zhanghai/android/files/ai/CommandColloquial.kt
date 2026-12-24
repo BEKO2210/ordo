@@ -52,9 +52,10 @@ internal object CommandColloquial {
     )
 
     // "nach Dateityp einsortieren" tidies up into subfolders; the net reads "einsortieren" as a move and asks where to
-    // only the verb next to its "nach Dateityp": a folder called "Einsortiert", or "in Einsortieren", keeps its name
+    // only the verb: after its "nach Dateityp", or in front of it as the first word of the command. Anywhere else the
+    // word may be a folder ("in Einsortiert", "in dem Einsortieren nach Monat sortieren") and keeps its name.
     private const val BY_GROUP = "nach (?:%s)"
-    private val SORT_IN = listOf("(?<!\\p{L})($BY_GROUP\\s+)ein(sortier(?:en|e)?)(?!\\p{L})" to "$1$2", "(?<!\\p{L})(?<!(?:^|\\P{L})(?:in|im|aus|von|vom|bei|unter|ordner|folder) )ein(sortier(?:en|e)?)(?=\\s+$BY_GROUP(?!\\p{L}))" to "$1")
+    private val SORT_IN = listOf("(?<!\\p{L})($BY_GROUP\\s+)ein(sortier(?:en|e)?)(?!\\p{L})" to "$1$2", "^(\\s*)ein(sortier(?:en|e)?)(?=\\s+$BY_GROUP(?!\\p{L}))" to "$1$2")
         .map { (pattern, plain) -> Regex(pattern.format(CommandNetLexicon.GROUP.values.joinToString("|")), RegexOption.IGNORE_CASE) to plain }
 
     // the whole command says the files are no longer needed: "Das Lasagne-Rezept in Dokumente brauch ich nich mehr"
