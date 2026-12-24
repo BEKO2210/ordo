@@ -31,6 +31,12 @@ internal object CommandPipeline {
             // The frozen net resolves "Download/../Android/data" or "/etc" to some real folder; such a path is refused
             // before that, as CommandCheck refuses it for the shipped design.
             if (outcome !is NetOutcome.Refuse && escapesStorage(text, answer, folders)) NetOutcome.Refuse(PROTECTED)
+            // The net does not know the protected folders (folderNames leaves them out). It asks which folder is meant,
+            // where no answer would help, or it takes the folder above and the hidden one's name for a file's name:
+            // "Delete all files in Download/.cache" would offer the files in Download called "cache". Ordo leaves
+            // these folders alone, and says so. Looking is left as it is.
+            else if (namesProtected(text, answer) && (outcome is NetOutcome.Ask ||
+                    outcome is NetOutcome.Plan && outcome.plan.action !in setOf("show", "none"))) NetOutcome.Refuse(PROTECTED)
             else outcome
         }
     } catch (e: CancellationException) {
@@ -49,12 +55,7 @@ internal object CommandPipeline {
      * first folder is neither a storage alias nor a folder at the top of the storage.
      */
     fun escapesStorage(text: String, answer: String?, folders: List<String>): Boolean {
-        val named = PATH.findAll(text).map { it.value }.toMutableList()
-        answer?.let { a ->
-            runCatching { org.json.JSONObject(a) }.getOrNull()?.let { json ->
-                listOf("source", "destination").mapNotNullTo(named) { json.optString(it).takeIf(String::isNotBlank) }
-            }
-        }
+        val named = paths(text, answer)
         val top = folders.filter { '/' !in it }.map { it.lowercase() }.toSet()
         return named.any { path ->
             val clean = path.trim('"', '\'', '„', '“', '”').trimEnd(',', '.', '?', '!', ':', ';')
@@ -64,6 +65,42 @@ internal object CommandPipeline {
                 clean.startsWith("/") && parts.drop(1).firstOrNull()?.lowercase()?.let { it !in ROOT_ALIASES && it !in top } == true
         }
     }
+
+    /** Every word with a slash in the command, and the model's source and destination. */
+    private fun paths(text: String, answer: String?): List<String> {
+        val named = PATH.findAll(text).map { it.value }.toMutableList()
+        answer?.let { a ->
+            runCatching { org.json.JSONObject(a) }.getOrNull()?.let { json ->
+                listOf("source", "destination").mapNotNullTo(named) { json.optString(it).takeIf(String::isNotBlank) }
+            }
+        }
+        return named
+    }
+
+    /**
+     * Whether the command or the model names a folder Ordo's assistant never touches, as [CommandCheck.isProtected] has
+     * it: everything below "Android", and every hidden folder ("Download/.cache").
+     */
+    fun namesProtected(text: String, answer: String?): Boolean = HIDDEN_FOLDER.containsMatchIn(text) || paths(text, answer).any { path ->
+        // only a whole storage prefix is taken off: a folder of the user's may be called "0" or "emulated"
+        val parts = path.split('/').map { it.trim('"', '\'', '„', '“', '”', ',', '?', '!', ':', ';', ' ').lowercase() }
+            .filter { it.isNotEmpty() }.joinToString("/").replace(STORAGE_PREFIX, "").split('/')
+        // "Download/..." trails off, "Download/.." is the escape above
+        parts.firstOrNull() == "android" || parts.any { it.startsWith(".") && it.any { c -> c != '.' } }
+    }
+
+    // The storage by its names. A command is cut at its spaces, so "Internal storage/Android/data" arrives as
+    // "storage/Android/data": the last word of such a name counts in front of "Android", where it can be nothing else.
+    private val STORAGE_PREFIX = Regex(
+        "^(?:storage/emulated/\\d+|storage/self/primary|mnt/sdcard|sdcard|interner speicher|internal storage|" +
+            "(?:speicher|storage|mnt)(?=/android(?:/|$)))/"
+    )
+
+    // "the .cache folder in Download", "im Ordner .privat": a hidden folder named without a path. ".pdf" alone is a file type.
+    private val HIDDEN_FOLDER = Regex(
+        "(?<![\\p{L}\\p{N}])(?:ordner|folder|verzeichnis|directory)\\s+\\.\\p{L}|(?<![\\p{L}\\p{N}.*])\\.\\p{L}[\\p{L}\\p{N}_-]*[\\s-]+(?:ordner|folder|verzeichnis|directory)(?!\\p{L})",
+        RegexOption.IGNORE_CASE
+    )
 
     /** The model's plan put right by the design's rules; null when the answer is no plan. */
     fun plan(design: CommandDesign, text: String, answer: String, folders: List<String>): CommandPlan? =
