@@ -69,12 +69,12 @@ Issues:
 
 ## [1\.1\.9 – Stabilität](https://github.com/BEKO2210/ordo/milestone/16)
 
-Fortschritt: `▓▓░░░ 5/10`
+Fortschritt: `▓▓▓░░ 6/10`
 
 Only bug fixes and stability: every logic package tested (≥ 80 %), nothing hangs, device tests for interrupted writes, vault and backup. No new features (exception: gallery delete/share).
 
 Issues:
-- [\#298 Hardening: logic packages to at least 80 % line coverage](https://github.com/BEKO2210/ordo/issues/298) · offen
+- [\#298 Hardening: logic packages to at least 80 % line coverage](https://github.com/BEKO2210/ordo/issues/298) · geschlossen
 - [\#340 Bilder phase 5: hardening](https://github.com/BEKO2210/ordo/issues/340) · offen · `enhancement`
 - [\#411 1\.1\.0 review: findings for 1\.1\.1](https://github.com/BEKO2210/ordo/issues/411) · geschlossen
 - [\#441 Trash: payload files without an info record stay in \.OrdoTrash/files](https://github.com/BEKO2210/ordo/issues/441) · geschlossen
@@ -247,6 +247,8 @@ Issues:
 
 ## Änderungen seit v1\.3\.6
 
+- [\#511 fix: thousands of pictures or folders no longer end Ordo in two more dialogs \(\#485\)](https://github.com/BEKO2210/ordo/pull/511)
+- [\#510 test: viewer reaches the 80 % line coverage of the other logic packages \(\#298\)](https://github.com/BEKO2210/ordo/pull/510)
 - [\#509 fix: the last four data\-safety findings of the audit \(\#486\)](https://github.com/BEKO2210/ordo/pull/509)
 - [\#507 docs: what's new lists Ordo 1\.3\.6](https://github.com/BEKO2210/ordo/pull/507)
 - [\#508 feat: a checkable quality report per release \(\#449\)](https://github.com/BEKO2210/ordo/pull/508)
