@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-24**.
 
 ## Aktuelle Version
 
-[v1\.3\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.3.6) – Ordo 1\.3\.6 (2026-12-23)
+[v1\.3\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.3.7) – Ordo 1\.3\.7 (2026-12-24)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -168,6 +168,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.3\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.3.7) (2026-12-24) – Ordo 1\.3\.7: Ordo 1\.3\.7:
 - [v1\.3\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.3.6) (2026-12-23) – Ordo 1\.3\.6: Ordo 1\.3\.6:
 - [v1\.3\.5](https://github.com/BEKO2210/ordo/releases/tag/v1.3.5) (2026-12-23) – Ordo 1\.3\.5: Ordo 1\.3\.5 – your home screen, more stable, better translated:
 - [v1\.3\.4](https://github.com/BEKO2210/ordo/releases/tag/v1.3.4) (2026-12-23) – Ordo 1\.3\.4: Ordo 1\.3\.4 – your home screen, and more stable:
@@ -245,18 +246,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.3\.6
+## Änderungen seit v1\.3\.7
 
-- [\#516 release: Ordo 1\.3\.7, the vault brings back damaged entries, safer moves and restores](https://github.com/BEKO2210/ordo/pull/516)
-- [\#515 fix\(player\): the session extras name the continued track by a key, not by its path](https://github.com/BEKO2210/ordo/pull/515)
-- [\#514 test: writes cut off by a full target; fix: the Done button after a fast restore](https://github.com/BEKO2210/ordo/pull/514)
-- [\#513 feat\(vault\): show entries whose info is damaged and bring them back](https://github.com/BEKO2210/ordo/pull/513)
-- [\#512 fix\(ai\): know a file by device and inode, not only size and time](https://github.com/BEKO2210/ordo/pull/512)
-- [\#511 fix: thousands of pictures or folders no longer end Ordo in two more dialogs \(\#485\)](https://github.com/BEKO2210/ordo/pull/511)
-- [\#510 test: viewer reaches the 80 % line coverage of the other logic packages \(\#298\)](https://github.com/BEKO2210/ordo/pull/510)
-- [\#509 fix: the last four data\-safety findings of the audit \(\#486\)](https://github.com/BEKO2210/ordo/pull/509)
-- [\#507 docs: what's new lists Ordo 1\.3\.6](https://github.com/BEKO2210/ordo/pull/507)
-- [\#508 feat: a checkable quality report per release \(\#449\)](https://github.com/BEKO2210/ordo/pull/508)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
