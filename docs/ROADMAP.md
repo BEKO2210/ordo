@@ -248,6 +248,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.7
 
+- [\#520 fix: pictures leave memory once Ordo is behind Home](https://github.com/BEKO2210/ordo/pull/520)
 - [\#519 docs: the Play Store start check of 1\.3\.7; 1\.3\.6 never had one](https://github.com/BEKO2210/ordo/pull/519)
 - [\#517 docs: what's new lists Ordo 1\.3\.7](https://github.com/BEKO2210/ordo/pull/517)
 - [\#518 docs: quality report for Ordo 1\.3\.7](https://github.com/BEKO2210/ordo/pull/518)
