@@ -738,6 +738,11 @@
     <string name="vault_empty">保险库中还没有文件。\n选择文件并点按“移至保险库”即可保护它们。</string>
     <string name="vault_notice">保险库中的文件只存在于此设备上。卸载 Ordo 或清除其数据之前，请先将它们恢复，否则文件会丢失。</string>
     <string name="vault_item_description_format">添加于 %1$s · %2$s\n来自 %3$s</string>
+    <string name="vault_recovered_file_name">已恢复的文件</string>
+    <string name="vault_item_recovered_description_format">添加于 %1$s · %2$s\n内容完好，名称和文件夹已丢失。恢复后会放入 Download。</string>
+    <string name="vault_damaged_file_name">已损坏的文件</string>
+    <string name="vault_item_damaged_description_format">添加于 %1$s · %2$s\n无法恢复，只能删除此文件。</string>
+    <string name="vault_restore_damaged_skipped">正在恢复其他文件。已损坏的文件仍留在保险库中。</string>
     <string name="vault_move_action">移至保险库</string>
     <string name="vault_move_title">移至保险库？</string>
     <string name="vault_move_confirm_action">移动</string>

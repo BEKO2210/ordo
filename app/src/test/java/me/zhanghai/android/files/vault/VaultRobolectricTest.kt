@@ -42,8 +42,14 @@ import org.robolectric.shadows.ShadowSystemClock
 
 /** Clears what earlier tests left in the vault, so every test starts with an empty one. */
 internal fun clearVault() {
-    Vault.store.entries().forEach { Vault.store.delete(it) }
+    val damagedIds = mutableListOf<String>()
+    Vault.store.entries(damagedIds).forEach { Vault.store.delete(it) }
+    damagedIds.forEach { Vault.store.delete(Vault.store.recover(it, "", "")) }
 }
+
+/** Where the store keeps its files: it is made once, so not in the data folder of the test that runs now. */
+internal fun vaultDirectory(): File =
+    VaultStore::class.java.getDeclaredField("directory").apply { isAccessible = true }.get(Vault.store) as File
 
 /**
  * The vault with its real key handling (Tink's keyset, wrapped by an in-memory stand-in for the Android Keystore):

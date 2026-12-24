@@ -738,6 +738,11 @@
     <string name="vault_empty">保險庫中還沒有檔案。\n選擇檔案並輕觸「移至保險庫」即可保護它們。</string>
     <string name="vault_notice">保險庫中的檔案只存在於此裝置上。解除安裝 Ordo 或清除其資料之前，請先將它們還原，否則檔案會遺失。</string>
     <string name="vault_item_description_format">新增於 %1$s · %2$s\n來自 %3$s</string>
+    <string name="vault_recovered_file_name">已復原的檔案</string>
+    <string name="vault_item_recovered_description_format">新增於 %1$s · %2$s\n內容完好，名稱和資料夾已遺失。還原後會放入 Download。</string>
+    <string name="vault_damaged_file_name">已損毀的檔案</string>
+    <string name="vault_item_damaged_description_format">新增於 %1$s · %2$s\n無法還原，只能刪除此檔案。</string>
+    <string name="vault_restore_damaged_skipped">正在還原其他檔案。已損毀的檔案仍留在保險庫中。</string>
     <string name="vault_move_action">移至保險庫</string>
     <string name="vault_move_title">移至保險庫？</string>
     <string name="vault_move_confirm_action">移動</string>

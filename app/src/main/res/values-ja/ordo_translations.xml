@@ -829,6 +829,11 @@
     <string name="vault_empty">保管庫にファイルはまだありません。\n保護したいファイルを選択し、「保管庫に移動」をタップしてください。</string>
     <string name="vault_notice">保管庫内のファイルはこの端末にのみ保存されます。Ordoをアンインストールしたりアプリデータを消去したりする前に復元しないと、ファイルは失われます。</string>
     <string name="vault_item_description_format">追加日：%1$s・%2$s\n移動元：%3$s</string>
+    <string name="vault_recovered_file_name">復元されたファイル</string>
+    <string name="vault_item_recovered_description_format">追加日：%1$s・%2$s\n内容は無事ですが、名前とフォルダが失われました。復元すると Download に保存されます。</string>
+    <string name="vault_damaged_file_name">破損したファイル</string>
+    <string name="vault_item_damaged_description_format">追加日：%1$s・%2$s\n復元できません。削除のみ可能です。</string>
+    <string name="vault_restore_damaged_skipped">ほかのファイルを復元しています。破損したファイルは保管庫に残ります。</string>
     <string name="vault_move_action">保管庫に移動</string>
     <string name="vault_move_title">保管庫に移動しますか？</string>
     <string name="vault_move_confirm_action">移動</string>

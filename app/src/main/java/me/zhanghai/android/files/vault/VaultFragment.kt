@@ -7,6 +7,7 @@ package me.zhanghai.android.files.vault
 
 import android.app.KeyguardManager
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -18,6 +19,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
@@ -26,6 +28,7 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.view.isVisible
+import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
@@ -54,6 +57,7 @@ import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
 import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
@@ -105,8 +109,14 @@ class VaultFragment : Fragment() {
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
             onRestore = {
-                FileJobService.restoreFromVault(selectedEntries(), requireContext())
-                viewModel.selectedIds.clear()
+                val restorable = selectedEntries().filter { it.isReadable }
+                FileJobService.restoreFromVault(restorable, requireContext())
+                // A file that cannot be read stays selected: it was not restored, and deleting it is the next step.
+                viewModel.selectedIds -= restorable.map { it.id }.toSet()
+                if (viewModel.selectedIds.isNotEmpty()) {
+                    showToast(R.string.vault_restore_damaged_skipped, Toast.LENGTH_LONG)
+                }
+                adapter.notifyDataSetChanged()
                 updateSelection()
                 reloadWhileJobsRun()
             },
@@ -327,6 +337,8 @@ class VaultFragment : Fragment() {
         }
         requireView().findViewById<View>(R.id.restoreDeleteBar)
             .showRestoreDeleteBar(count > 0, binding.recyclerView)
+        // Nothing to bring back from files that cannot be read: restoring them would only end in an error.
+        requireView().findViewById<View>(R.id.restoreButton).isEnabled = selectedEntries().any { it.isReadable }
         requireActivity().invalidateOptionsMenu()
     }
 
@@ -372,18 +384,40 @@ class VaultFragment : Fragment() {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val entry = items[position]
             val context = holder.binding.root.context
-            holder.binding.iconImage.setImageResource(MimeType.guessFromPath(entry.name).iconRes)
-            holder.binding.nameText.text = entry.name
+            // The file's kind while it can be read; a sign of its own, in the colour of an error, once it cannot.
+            holder.binding.iconImage.setImageResource(
+                if (entry.isReadable) MimeType.guessFromPath(entry.name).iconRes else R.drawable.error_icon_white_24dp
+            )
+            ImageViewCompat.setImageTintList(
+                holder.binding.iconImage,
+                ColorStateList.valueOf(
+                    context.getColorByAttr(
+                        if (entry.isReadable) {
+                            androidx.appcompat.R.attr.colorControlNormal
+                        } else {
+                            androidx.appcompat.R.attr.colorError
+                        }
+                    )
+                )
+            )
+            val isUnreadable = !entry.isReadable
+            holder.binding.nameText.text = if (isUnreadable) getString(R.string.vault_damaged_file_name) else entry.name
             val addedAt = DateUtils.formatDateTime(
                 context, entry.addedAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NUMERIC_DATE
             )
-            holder.binding.descriptionText.text = getString(
-                R.string.vault_item_description_format, addedAt,
-                entry.size.asFileSize().formatHumanReadable(context),
-                // "Download/Urlaub" reads better than the full "/storage/emulated/0/…" path.
-                entry.originalPath.substringBeforeLast('/')
-                    .removePrefix(Environment.getExternalStorageDirectory().path + "/")
-            )
+            val size = entry.size.asFileSize().formatHumanReadable(context)
+            // Two lines are for a long path, cut at its start; what happened to a damaged file must be read whole.
+            holder.binding.descriptionText.maxLines = if (entry.damage != null) 4 else 2
+            holder.binding.descriptionText.text = when (entry.damage) {
+                VaultEntry.Damage.INFO -> getString(R.string.vault_item_recovered_description_format, addedAt, size)
+                VaultEntry.Damage.CONTENT -> getString(R.string.vault_item_damaged_description_format, addedAt, size)
+                null -> getString(
+                    R.string.vault_item_description_format, addedAt, size,
+                    // "Download/Urlaub" reads better than the full "/storage/emulated/0/…" path.
+                    entry.originalPath.substringBeforeLast('/')
+                        .removePrefix(Environment.getExternalStorageDirectory().path + "/")
+                )
+            }
             holder.binding.checkBox.isChecked = entry.id in viewModel.selectedIds
             holder.binding.checkBox.setOnClickListener {
                 toggleSelection(entry, holder.bindingAdapterPosition)
@@ -394,9 +428,10 @@ class VaultFragment : Fragment() {
                     val videos = items.filter { MimeType.guessFromPath(it.name).isVideo }
                     VaultVideos.play(requireContext(), videos, entry)
                     viewModel.onViewerStarted()
-                } else if (viewModel.selectedIds.isEmpty()) {
+                } else if (viewModel.selectedIds.isEmpty() && !isUnreadable) {
                     viewModel.open(entry)
                 } else {
+                    // Also the only thing left for a file that cannot be read: select it to delete it.
                     toggleSelection(entry, holder.bindingAdapterPosition)
                 }
             }

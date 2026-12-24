@@ -131,6 +131,53 @@ class VaultStoreTest {
         assertEquals(listOf(damaged.id), unreadableIds)
     }
 
+    // #480: a damaged info file took the whole entry off the vault screen, though its content still opens.
+    @Test
+    fun recover_bringsBackAllButNameAndFolder() {
+        val store = newStore()
+        val photo = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + content
+        val damaged = store.add("/storage/emulated/0/DCIM/Urlaub.jpg", photo.inputStream(), 42)
+        folder.root.resolve(damaged.id + ".info").writeText("damaged")
+        val recovered = store.recover(damaged.id, "/storage/emulated/0/Download", "Recovered file")
+        assertEquals(VaultEntry.Damage.INFO, recovered.damage)
+        assertEquals("/storage/emulated/0/Download/Recovered file.jpg", recovered.originalPath)
+        assertEquals(photo.size.toLong(), recovered.size)
+        assertEquals(42, recovered.addedAt)
+        assertArrayEquals(photo, store.open(recovered).use { it.readBytes() })
+        assertTrue(store.delete(recovered))
+        assertEquals(0, folder.root.list()!!.size)
+    }
+
+    @Test
+    fun recover_saysWhenTheContentIsGoneToo() {
+        val store = newStore()
+        val damaged = store.add("/a/damaged.bin", content.inputStream(), 42)
+        folder.root.resolve(damaged.id + ".info").delete()
+        folder.root.resolve(damaged.id).writeBytes(ByteArray(500))
+        val recovered = store.recover(damaged.id, "/storage/emulated/0/Download", "Recovered file")
+        assertEquals(VaultEntry.Damage.CONTENT, recovered.damage)
+        assertEquals("Recovered file", recovered.name)
+        assertEquals(500, recovered.size)
+    }
+
+    @Test
+    fun sniffExtension_knowsCommonFilesByTheirFirstBytes() {
+        fun head(text: String, at: Int = 0) = ByteArray(at) + text.toByteArray(Charsets.ISO_8859_1)
+        assertEquals("jpg", sniffExtension(head("\u00FF\u00D8\u00FF\u00E0")))
+        assertEquals("png", sniffExtension(head("\u0089PNG\r\n")))
+        assertEquals("pdf", sniffExtension(head("%PDF-1.7")))
+        assertEquals("mp4", sniffExtension(head("ftypisom", 4)))
+        assertEquals("heic", sniffExtension(head("ftypheic", 4)))
+        assertEquals("mov", sniffExtension(head("ftypqt  ", 4)))
+        assertEquals("webp", sniffExtension(head("RIFF") + head("WEBP", 4)))
+        assertEquals("zip", sniffExtension(head("PK\u0003\u0004")))
+        assertEquals("mp3", sniffExtension(head("ID3\u0004")))
+        assertEquals(null, sniffExtension(head("Dear diary")))
+        // Too short to tell: no ending, and no read past the end.
+        assertEquals(null, sniffExtension(head("RIFF")))
+        assertEquals(null, sniffExtension(ByteArray(0)))
+    }
+
     @Test
     fun add_cleansUpWhenInterrupted() {
         val store = newStore()

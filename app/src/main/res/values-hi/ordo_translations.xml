@@ -1385,6 +1385,11 @@
     <string name="vault_empty">वॉल्ट में अभी कोई फ़ाइल नहीं है।\nफ़ाइलों को सुरक्षित रखने के लिए उन्हें चुनें और “वॉल्ट में ले जाएं” पर टैप करें।</string>
     <string name="vault_notice">वॉल्ट की फ़ाइलें केवल इसी डिवाइस पर रहती हैं। Ordo को अनइंस्टॉल करने या इसका डेटा मिटाने से पहले उन्हें रीस्टोर कर लें, वरना वे खो जाएंगी।</string>
     <string name="vault_item_description_format">जोड़ा गया %1$s · %2$s\n%3$s से</string>
+    <string name="vault_recovered_file_name">पुनर्प्राप्त फ़ाइल</string>
+    <string name="vault_item_recovered_description_format">जोड़ा गया %1$s · %2$s\nसामग्री सुरक्षित है, नाम और फ़ोल्डर खो गए हैं। पुनर्स्थापित करने पर यह Download में जाती है।</string>
+    <string name="vault_damaged_file_name">क्षतिग्रस्त फ़ाइल</string>
+    <string name="vault_item_damaged_description_format">जोड़ा गया %1$s · %2$s\nपुनर्स्थापित नहीं हो सकती। आप इस फ़ाइल को केवल हटा सकते हैं।</string>
+    <string name="vault_restore_damaged_skipped">बाकी फ़ाइलें पुनर्स्थापित हो रही हैं। क्षतिग्रस्त फ़ाइलें वॉल्ट में रहती हैं।</string>
     <string name="vault_move_action">वॉल्ट में ले जाएं</string>
     <string name="vault_move_title">वॉल्ट में ले जाएं?</string>
     <string name="vault_move_confirm_action">ले जाएं</string>

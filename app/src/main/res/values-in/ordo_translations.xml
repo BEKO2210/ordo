@@ -831,6 +831,11 @@
     <string name="vault_empty">Belum ada berkas di brankas.\nPilih berkas lalu ketuk “Pindahkan ke brankas” untuk melindunginya.</string>
     <string name="vault_notice">Berkas di brankas hanya ada di perangkat ini. Pulihkan sebelum Anda mencopot pemasangan Ordo atau menghapus datanya agar tidak hilang.</string>
     <string name="vault_item_description_format">Ditambahkan %1$s · %2$s\nDari %3$s</string>
+    <string name="vault_recovered_file_name">File yang dipulihkan</string>
+    <string name="vault_item_recovered_description_format">Ditambahkan %1$s · %2$s\nIsi utuh, nama dan folder hilang. Saat dipulihkan, file masuk ke Download.</string>
+    <string name="vault_damaged_file_name">File rusak</string>
+    <string name="vault_item_damaged_description_format">Ditambahkan %1$s · %2$s\nTidak bisa dipulihkan. Anda hanya bisa menghapus file ini.</string>
+    <string name="vault_restore_damaged_skipped">File lainnya sedang dipulihkan. File yang rusak tetap di brankas.</string>
     <string name="vault_move_action">Pindahkan ke brankas</string>
     <string name="vault_move_title">Pindahkan ke brankas?</string>
     <string name="vault_move_confirm_action">Pindahkan</string>

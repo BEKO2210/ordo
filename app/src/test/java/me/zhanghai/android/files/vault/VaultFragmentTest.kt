@@ -16,6 +16,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.content.getSystemService
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
+import java.io.File
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.testing.idleMainUntil
@@ -23,6 +24,7 @@ import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -33,6 +35,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.fakes.RoboMenuItem
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowToast
 
 /** The vault screen: what it shows locked and unlocked, and what selection, delete, restore and lock do. */
 @RunWith(RobolectricTestRunner::class)
@@ -143,6 +146,42 @@ class VaultFragmentTest {
     }
 
     @Test
+    fun aFileThatLostItsInfoIsListedFirstAndStillOpens() {
+        add("whole.txt", 2)
+        val damaged = Vault.store.add("/storage/emulated/0/DCIM/a.pdf", "%PDF-1.7 text".toByteArray().inputStream(), 1)
+        File(vaultDirectory(), "${damaged.id}.info").writeText("damaged")
+        launch()
+        unlock(2)
+        assertEquals("Recovered file.pdf", row(0).findViewById<TextView>(R.id.nameText).text)
+        val description = row(0).findViewById<TextView>(R.id.descriptionText).text.toString()
+        assertTrue(description, description.endsWith("Content intact, name and folder missing. Restoring puts it in Download."))
+        assertEquals("whole.txt", row(1).findViewById<TextView>(R.id.nameText).text)
+        row(0).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val intent = shadowOf(activity).nextStartedActivity!!
+        assertEquals(Intent.ACTION_VIEW, intent.action)
+        assertEquals("application/pdf", intent.type)
+    }
+
+    @Test
+    fun aFileThatCannotBeReadSaysSoAndIsOnlySelected() {
+        val damaged = add("gone.txt", 1)
+        File(vaultDirectory(), "${damaged.id}.info").writeText("damaged")
+        File(vaultDirectory(), damaged.id).writeBytes(ByteArray(500))
+        launch()
+        unlock(1)
+        assertEquals("Damaged file", row(0).findViewById<TextView>(R.id.nameText).text)
+        val description = row(0).findViewById<TextView>(R.id.descriptionText).text.toString()
+        assertTrue(description, description.endsWith("Can’t be restored. You can only delete this file."))
+        row(0).performClick()
+        assertEquals(setOf(damaged.id), viewModel.selectedIds)
+        assertNull(shadowOf(activity).nextStartedActivity)
+        // Deleting is what is left; restoring it would only fail.
+        assertFalse(view<View>(R.id.restoreButton).isEnabled)
+        assertTrue(view<View>(R.id.deletePermanentlyButton).isEnabled)
+    }
+
+    @Test
     fun unlockedVaultListsFilesBelowTheNotice() {
         add("old.txt", 1)
         add("new.pdf", 2)
@@ -247,6 +286,23 @@ class VaultFragmentTest {
         assertTrue(viewModel.selectedIds.isEmpty())
         // The files stay in the vault until the job has written them out.
         assertEquals(2, Vault.store.entries().size)
+    }
+
+    @Test
+    fun restoreLeavesAFileThatCannotBeReadSelectedAndSaysSo() {
+        add("whole.txt", 2)
+        val damaged = add("gone.txt", 1)
+        File(vaultDirectory(), "${damaged.id}.info").writeText("damaged")
+        File(vaultDirectory(), damaged.id).writeBytes(ByteArray(500))
+        launch()
+        unlock(2)
+        @Suppress("DEPRECATION")
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+        assertTrue(view<View>(R.id.restoreButton).isEnabled)
+        view<View>(R.id.restoreButton).performClick()
+        assertEquals(setOf(damaged.id), viewModel.selectedIds)
+        assertFalse(view<View>(R.id.restoreButton).isEnabled)
+        assertEquals(activity.getString(R.string.vault_restore_damaged_skipped), ShadowToast.getTextOfLatestToast())
     }
 
     @Test
