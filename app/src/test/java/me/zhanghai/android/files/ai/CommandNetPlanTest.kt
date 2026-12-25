@@ -245,7 +245,9 @@ class CommandNetPlanTest {
         for (text in listOf(
             "Lösche alle PDFs in Download, aber nix von Telekom", "Lösche alle PDFs in Download aber nichts von Telekom",
             "delete all PDFs in Download but nothing from Telekom", "Lösche alle PDFs in Download, aber nix mit Telekom",
-            "delete all PDFs in Download but none with Telekom in the name"
+            "delete all PDFs in Download but none with Telekom in the name",
+            "Lösche alle PDFs in Download, aber nichts, was von Telekom ist", "Lösche alle PDFs in Download, aber nichts in Telekom",
+            "delete all PDFs in Download but nothing which is from Telekom"
         )) {
             val outcome = CommandNetPlan.guarded(text, model, folders, now) { p -> 10 - 4 * p.excludeTerms.size - 6 * p.nameTerms.size }
             assertTrue("$text: $outcome", outcome is NetOutcome.Ask ||
@@ -360,6 +362,10 @@ class CommandNetPlanTest {
             assertNotEquals(plain, "" to "", meant)
             assertEquals(typed, meant, dates("copy $typed PDFs from Download into Documents"))
         }
+        val year = dates("copy the PDFs in Download from this year into Documents")
+        assertEquals(year, dates("copy the PDFs in Download since the beginning of the year into Documents"))
+        assertEquals(year, dates("kopiere die PDFs in Download seit Jahresanfang nach Documents"))
+        assertEquals("" to "", dates("kopiere die Datei \"Seit Jahresanfang\" aus Download nach Documents"))
         // a folder of that name is no time, and neither is a file's name spelt out
         assertEquals("" to "", dates("copy the PDFs in This Years into Documents", folders + "This Years"))
         for (name in listOf("named This Year's Budget", "'This Year's Budget'", "\"Plan; This Year's Budget\"")) {

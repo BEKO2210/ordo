@@ -31,8 +31,6 @@ internal object CommandColloquial {
         // "alle Rechnungen, aber nix von Amazon": the net knows "außer", and took Amazon for what to look for
         "(?:,\\s*(?:aber |und )?| aber | und )(?:nix|nichts|keine) (?:von|vom) (?=\\p{L})" to " außer von ",
         "[, ]+but (?:nothing|none) (?:from|by|of) (?=\\p{L})" to " except from ",
-        "(?<!\\p{L})seit (?:dem )?(?:Jahresanfang|Jahresbeginn|(?:Anfang|Beginn) (?:des Jahres|dieses Jahres))(?!\\p{L})" to "aus diesem Jahr",
-        "(?<!\\p{L})since the (?:start|beginning) of (?:the|this) year(?!\\p{L})" to "from this year",
         "(?<!\\p{L})throw $OBJECT (?:away|out)(?!\\p{L})" to "$EN $1",
         // a verb opens the command or its clause, or follows a word like "please"; after "the" or "to" it is the bin itself
         "(^\\s*|[,;:.!\\u2013\\u2014-]\\s*|(?<!\\p{L})(?:please|pls|just|and|then|now|you) )(?:trash|bin|toss|ditch|nuke|junk) $WHAT" to

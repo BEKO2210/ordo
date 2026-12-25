@@ -30,8 +30,6 @@ class CommandColloquialTest {
             "throw away the old installers in Download" to "delete the old installers in Download",
             "throw away wallpapers older than a year" to "delete wallpapers older than a year",
             "finde unter Dokumente alle Rechnungen, aber nix von Amazon" to "finde unter Dokumente alle Rechnungen außer von Amazon",
-            "Zeig alle PDFs in Dokumente seit Jahresanfang" to "Zeig alle PDFs in Dokumente aus diesem Jahr",
-            "show the PDFs in Documents since the beginning of the year" to "show the PDFs in Documents from this year",
             "find all invoices in Documents but nothing from Amazon" to "find all invoices in Documents except from Amazon",
             "throw the old installers in Download away" to "delete the old installers in Download",
             "old zip downloads, older than a year — bin em" to "delete old zip downloads, older than a year",

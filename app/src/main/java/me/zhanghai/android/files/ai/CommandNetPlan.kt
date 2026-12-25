@@ -178,7 +178,8 @@ internal object CommandNetPlan {
      * net gets the words it reads that way ("the last 30 days"); a folder of that name keeps its name.
      */
     private fun rolling(text: String, folders: List<String>): String {
-        val plain = outsideFolders(text, folders, POSSESSIVE) { m -> m.groupValues[1] + m.groupValues[2] }
+        val year = outsideFolders(text, folders, YEAR_START) { m -> if (m.value.startsWith("seit", true)) "aus diesem Jahr" else "from this year" }
+        val plain = outsideFolders(year, folders, POSSESSIVE) { m -> m.groupValues[1] + m.groupValues[2] }
         return outsideFolders(plain, folders, THE_LAST) { m -> "the last ${DAYS.getValue(m.groupValues[1].lowercase())} days" }
     }
 
@@ -204,6 +205,12 @@ internal object CommandNetPlan {
     private val NAMED = Regex(
         "(?<!\\p{L})(?:named|called|titled|names?|namens|namen|genannt|heißt|heisst|heißen|heissen)(?!\\p{L})" +
             "(?:(?![,;]| (?:in|into|from|to|under|within|nach|aus|im|ins|von|vom|unter|bei) ).)*$",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val YEAR_START = Regex(
+        "(?<!\\p{L})(?:seit (?:dem )?(?:Jahresanfang|Jahresbeginn|(?:Anfang|Beginn) (?:des Jahres|dieses Jahres))|" +
+            "since the (?:start|beginning) of (?:the|this) year)(?!\\p{L})",
         RegexOption.IGNORE_CASE
     )
 
@@ -260,6 +267,7 @@ internal object CommandNetPlan {
         val lower = text.lowercase()
         return when {
             KEEP.containsMatchIn(lower) || !plan.hasExclusion && NOT.containsMatchIn(lower) ||
+                !plan.hasExclusion && plan.action != "organize" && NOTHING.containsMatchIn(lower) ||
                 hasUnreadException(lower) -> NetOutcome.Ask("exception", emptyList())
             outcome.dropped.isNotEmpty() ->
                 NetOutcome.Ask("no_reading", listOf(outcome.dropped.joinToString(" ") { typed(text, it) }))
@@ -288,8 +296,9 @@ internal object CommandNetPlan {
     // "in" only with an article: the net reads a bare "in Old Stuff" as the source.
     private const val NEW_FOLDER = "(?<![\\p{L}\\p{N}])(?:nach|into|to|zu|zum|zur|in(?=\\s+(?:den|die|das|the|einen|a)\\s))\\s+(?:(?:den|die|das|the|einen|a|neuen|new)\\s+)*(?:(?:ordner|folder)\\s+)?%s(?![\\p{L}\\p{N}])"
     private val KEEP = Regex("(?<!\\p{L})(behalt\\p{L}*|behält|verschon\\p{L}*|lass|lasse|lassen|bleib\\p{L}*|brauch\\p{L}*|keep|spare|leave|need(?! (?:some |more |the )?(?:space|room|storage)))(?!\\p{L})")
-    // "nix mit Telekom" is an exception, "aufräumen, aber nichts löschen" is none
-    private val NOT = Regex("(?<!\\p{L})(nicht|nich|(?:nichts|nix|nothing|none)(?= (?:von|vom|mit|aus|was|of|from|by|with|that) )|kein|keine|keinen|nie|niemals|not|no|never|don['’]?t)(?!\\p{L})")
+    // "aber nix mit Telekom", "but nothing in Download". Tidying up "aber nichts löschen" is no exception.
+    private val NOTHING = Regex("(?<!\\p{L})(nichts|nix|nothing|none)(?!\\p{L})")
+    private val NOT = Regex("(?<!\\p{L})(nicht|nich|kein|keine|keinen|nie|niemals|not|no|never|don['’]?t)(?!\\p{L})")
 
     private fun outcome(d: NetDecision): NetOutcome = when (d.status) {
         "refuse" -> NetOutcome.Refuse(d.reason)
