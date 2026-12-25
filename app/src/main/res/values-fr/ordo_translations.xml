@@ -126,6 +126,8 @@
     <string name="ai_net_ask_unknown_folder">Je ne trouve pas de dossier nommé « %1$s ». Quel est son nom exact ?</string>
     <string name="ai_net_ask_uncovered">Que voulez-vous dire par « %1$s » ? Si c\'est dans le nom du fichier, dites « avec %1$s dans le nom ».</string>
     <string name="ai_net_ask_no_reading">Je ne trouve aucun fichier pour « %1$s ». Est-ce dans le nom du fichier ? Sinon, indiquez-moi le dossier ou une période.</string>
+    <string name="ai_net_ask_without">Continuer sans %1$s</string>
+    <string name="ai_net_left_out">J\'ai laissé de côté %1$s. Vérifiez bien les fichiers.</string>
     <string name="ai_net_ask_exception">Certains fichiers doivent-ils rester tels quels ? Je ne le comprends qu\'avec « sauf », par exemple « Supprimer tous les PDF dans Download sauf Facture ».</string>
     <string name="ai_net_ask_vague_time">Que signifie « %1$s » pour vous ? Soyez plus précis, par exemple « datant de plus d\'un an ».</string>
     <string name="ai_net_ask_vague_size">Quelle taille correspond à « %1$s » pour vous ? Par exemple « plus de 100 MB ».</string>

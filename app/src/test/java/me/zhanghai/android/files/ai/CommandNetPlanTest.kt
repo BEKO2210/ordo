@@ -265,6 +265,43 @@ class CommandNetPlanTest {
         assertTrue(read("move the PDFs from Nothing to Documents, but nothing with Telekom") is NetOutcome.Ask)
     }
 
+    /** Going on without a word is offered, never done, and not when the word may be what matters (#522). */
+    @Test
+    fun goingOnWithoutAWordIsOfferedOnlyWhereItIsHarmless() {
+        fun ask(text: String, action: String, name: String = "", files: (CommandPlan) -> Int = { p ->
+            if ((p.nameTerms + p.textTerms).any { !it.startsWith("podcast") }) 0 else if (p.nameTerms.isEmpty() && p.extensions.isEmpty()) 5 else 2
+        }) = CommandNetPlan.guarded(text,
+            """{"action":"$action","source":"Download","destination":"${if (action == "delete") "" else "Documents"}","name_contains":"$name","content_contains":"","group_by":""}""",
+            folders, now, files) as NetOutcome.Ask
+
+        val offered = ask("lösch die podcast folgen in Download", "delete", "podcast")
+        assertEquals(listOf("folgen"), offered.without?.leftOut)
+        assertEquals("delete" to listOf("podcast"), offered.without?.plan?.let { it.action to it.nameTerms })
+
+        for ((text, action) in listOf(
+            // whose files go, which way a time points, a name spelt out, an exception
+            "lösch die podcast mp3 von Vodafone in Download" to "delete",
+            "lösch die podcast mp3 von der Telekom in Download" to "delete",
+            "lösch die podcast mp3 der Telekom in Download" to "delete",
+            "delete the podcast mp3 from my Vodafone in Download" to "delete",
+            "delete Vodafone's podcast mp3 in Download" to "delete",
+            "delete the podcast mp3 in Download named Vodafone" to "delete",
+            "lösch die podcast folgen in Download, aber behalte die neuen" to "delete",
+            // the check refuses this delete, so the button would lead nowhere
+            "delete the podcast folgen in Download, except" to "delete",
+            // nothing else narrows the command
+            "move the thingies from Download to Documents" to "move"
+        )) assertNull(text, ask(text, action, if ("podcast" in text) "podcast" else "").without)
+        // no file is left without it either
+        assertNull(ask("lösch die podcast folgen in Download", "delete", "podcast") { 0 }.without)
+        // the folder holds nothing but podcasts: without the word every file would go
+        val onlyPodcasts = { p: CommandPlan -> if ((p.nameTerms + p.textTerms).any { !it.startsWith("podcast") }) 0 else 2 }
+        assertNull(ask("lösch die podcast folgen in Download", "delete", "podcast", onlyPodcasts).without)
+        // a move can be undone and loses nothing
+        assertEquals(listOf("folgen"),
+            ask("verschiebe die podcast folgen aus Download nach Documents", "move", "podcast", onlyPodcasts).without?.leftOut)
+    }
+
     /** What the question recommends must work, in the whole path up to the files. */
     @Test
     fun exceptSparesTheFileOrAsks() {

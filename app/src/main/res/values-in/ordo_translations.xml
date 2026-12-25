@@ -126,6 +126,8 @@
     <string name="ai_net_ask_unknown_folder">Saya tidak menemukan folder bernama “%1$s”. Apa nama persisnya?</string>
     <string name="ai_net_ask_uncovered">Apa maksud Anda dengan “%1$s”? Jika ada di nama berkas, katakan “dengan %1$s di nama”.</string>
     <string name="ai_net_ask_no_reading">Saya tidak menemukan berkas untuk “%1$s”. Apakah ada di nama berkas? Jika tidak, sebutkan folder atau rentang waktunya.</string>
+    <string name="ai_net_ask_without">Lanjutkan tanpa %1$s</string>
+    <string name="ai_net_left_out">Saya mengabaikan %1$s. Periksa berkasnya dengan teliti.</string>
     <string name="ai_net_ask_exception">Ada berkas yang ingin dibiarkan? Saya hanya memahaminya dengan “kecuali”, misalnya “Hapus semua PDF di Download kecuali Faktur”.</string>
     <string name="ai_net_ask_vague_time">Apa arti “%1$s” bagi Anda? Sebutkan lebih spesifik, misalnya “lebih lama dari setahun”.</string>
     <string name="ai_net_ask_vague_size">Seberapa besar “%1$s” menurut Anda? Misalnya “lebih besar dari 100 MB”.</string>

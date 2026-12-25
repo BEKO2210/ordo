@@ -98,6 +98,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private var downloadStart: Job? = null
     // What the net left out or doubts about the current plan, said in the preview or under the list (net designs).
     private var netNote: String? = null
+    private var leftOut: List<String> = emptyList()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         _binding = CommandSheetBinding.inflate(inflater, container, false)
@@ -158,12 +159,14 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
         binding.editButton.setOnClickListener { showInput() }
         binding.confirmButton.setOnClickListener {
+            val outcome = ready ?: return@setOnClickListener  // a second tap: the command runs already
             it.performHapticFeedback(
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM
                 else HapticFeedbackConstants.VIRTUAL_KEY
             )
-            val outcome = ready
-            if (outcome != null && CommandCheck.needsSecondConfirm(outcome.plan, outcome.source, root, files.size)) {
+            // a filter just taken away: its wider list must not appear behind the confirmation
+            job?.cancel()
+            if (CommandCheck.needsSecondConfirm(outcome.plan, outcome.source, root, files.size)) {
                 confirmLargeDelete(outcome)
             } else {
                 execute()
@@ -188,7 +191,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             text = arguments?.getString(ARG_TEXT).orEmpty()
             binding.commandEdit.setText(text)
             binding.removeModelButton.isVisible = false
-            viewLifecycleOwner.lifecycleScope.launch { evaluate(presetPlan) }
+            startJob { evaluate(presetPlan) }
             return
         }
         val restoredText = state?.getString(STATE_TEXT)
@@ -552,6 +555,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
         hideKeyboard()
         netNote = null
+        leftOut = emptyList()
         if (job?.isActive == true) CommandEngine.cancel()
         job?.cancel()
         val context = requireContext().applicationContext
@@ -634,6 +638,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             is NetOutcome.Plan -> {
                 if (outcome.warnings.isNotEmpty()) Log.i(TAG, "net warnings: ${outcome.warnings}")
                 netNote = netNote(outcome)
+                leftOut = outcome.leftOut
                 if (outcome.plan.action == "none") {
                     // chat, or something no file command does: say what Ordo can do, "show" included
                     showMessage(R.string.ai_refused_unsupported_title, getString(R.string.ai_net_none))
@@ -651,11 +656,6 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
 
     /** Words the net left out and a count that does not fit, in words; null when there is nothing to say. */
     private fun netNote(outcome: NetOutcome.Plan): String? {
-        val quote = { words: List<String> ->
-            val q = words.map { typed(it) }.distinct().map { getString(R.string.ai_net_quoted, it) }
-            // „Telekom“, „Vodafone“ und „Rechnung“
-            if (q.size < 2) q.joinToString() else q.dropLast(1).joinToString(", ") + getString(R.string.ai_net_and) + q.last()
-        }
         val kept = outcome.plan.nameTerms + outcome.plan.textTerms
         val dropped = outcome.dropped.takeIf { it.isNotEmpty() }?.let {
             if (kept.isEmpty()) getString(R.string.ai_net_dropped_all, quote(it))
@@ -666,6 +666,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             getString(R.string.ai_net_count_warning, it.groupValues[1].toInt(), it.groupValues[2].toInt())
         }
         return listOfNotNull(dropped, count).joinToString("\n").ifEmpty { null }
+    }
+
+    /** „Telekom“, „Vodafone“ und „Rechnung“ */
+    private fun quote(words: List<String>): String {
+        val q = words.map { typed(it) }.distinct().map { getString(R.string.ai_net_quoted, it) }
+        return if (q.size < 2) q.joinToString() else q.dropLast(1).joinToString(", ") + getString(R.string.ai_net_and) + q.last()
     }
 
     /** A question back from the net: friendly, with the typed command kept above so it can be refined. */
@@ -687,6 +693,15 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         binding.messageIcon.setTintedCircleIcon(R.drawable.ai_hint_icon_white_24dp, R.color.ai_accent)
         binding.messageIcon.isVisible = true
         popIcon()
+        // Only on a tap, and only up to the preview, which names the words that were left out.
+        outcome.without?.let { without ->
+            binding.folderChips.addView(glassChip(getString(R.string.ai_net_ask_without, quote(without.leftOut))).apply {
+                setChipIconResource(R.drawable.arrow_end_icon_white_24dp)
+                chipIconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ai_accent))
+                setOnClickListener { startJob { onNet(without) } }
+                reveal(60)
+            })
+        }
     }
 
     /** Something Ordo cannot do or cannot know: the hint style of the older designs. */
@@ -705,6 +720,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }), title)
     }
 
+    /** Work towards a preview: a new command or Cancel stops it, so no late preview replaces what is shown by then. */
+    private fun startJob(block: suspend () -> Unit) {
+        job?.cancel()
+        job = viewLifecycleOwner.lifecycleScope.launch { block() }
+    }
+
     private suspend fun evaluate(plan: CommandPlan) {
         if (plan.action == "show") {
             showResults(plan)
@@ -720,7 +741,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 }
                 show(binding.loadingLayout)
                 binding.loadingText.setText(getString(R.string.ai_finding_files))
-                withContext(Dispatchers.IO) { collect(outcome.plan, outcome.source) }
+                collect(outcome.plan, outcome.source)
                 if (files.isEmpty()) {
                     showMessage(
                         R.string.ai_no_files_title, getString(R.string.ai_no_files_text, display(outcome.source))
@@ -751,7 +772,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                     } else {
                         outcome.plan.copy(source = folder.path)
                     }
-                    viewLifecycleOwner.lifecycleScope.launch { evaluate(plan) }
+                    startJob { evaluate(plan) }
                 }
                 reveal(60L + 40L * i)
             })
@@ -772,9 +793,16 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
-    private fun collect(plan: CommandPlan, source: File) {
-        val found = CommandFiles.collect(plan, source)
-        seen = CommandFiles.snapshot(found)
+    /**
+     * Sets [files] on the main thread, right before the preview that shows them, and not at all once the job is
+     * cancelled: Confirm takes this list, so it must never be another one than the user sees.
+     */
+    private suspend fun collect(plan: CommandPlan, source: File) {
+        val running = currentCoroutineContext()[Job]
+        val (found, stamps) = withContext(Dispatchers.IO) {
+            CommandFiles.collect(plan, source, active = { running?.isActive != false }).let { it to CommandFiles.snapshot(it) }
+        }
+        seen = stamps
         files = found
     }
 
@@ -815,6 +843,14 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             else -> getString(R.string.ai_route_from, display(outcome.source))
         }
         bindFilters(outcome)
+        binding.leftOutText.isVisible = leftOut.isNotEmpty()
+        if (leftOut.isNotEmpty()) {
+            val words = quote(leftOut)
+            binding.leftOutText.text = android.text.SpannableString(getString(R.string.ai_net_left_out, words)).apply {
+                val start = indexOf(words)
+                setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, start + words.length, 0)
+            }
+        }
         binding.summaryText.text = context.quantity(
             R.plurals.ai_summary, files.size, files.size,
             files.sumOf { seen.getValue(it.path).length }.asFileSize().formatHumanReadable(context)
@@ -863,10 +899,11 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             binding.filterChips.addView(glassChip(label).apply {
                 isCloseIconVisible = true
                 setOnCloseIconClickListener {
+                    if (ready == null) return@setOnCloseIconClickListener  // confirmed: the job is the command itself now
                     // the net's note was about the plan it made; after the user widened it, it may no longer apply
                     netNote = null
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        withContext(Dispatchers.IO) { collect(without, outcome.source) }
+                    startJob {
+                        collect(without, outcome.source)
                         showPreview(outcome.copy(plan = without))
                     }
                 }
@@ -941,6 +978,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
 
     private fun execute() {
         val outcome = ready ?: return
+        ready = null
         val plan = outcome.plan
         val context = requireContext().applicationContext
         val chosen = files
@@ -1184,7 +1222,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             binding.hintActionButton.isVisible = true
             binding.hintActionButton.setOnClickListener {
                 // Offered, never done on its own: files unchanged for a month, the closest thing Ordo can see.
-                viewLifecycleOwner.lifecycleScope.launch {
+                startJob {
                     evaluate(CommandPlan("show", "", olderThan = 1, ageUnit = "months", sort = "newest"))
                 }
             }

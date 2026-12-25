@@ -126,6 +126,8 @@
     <string name="ai_net_ask_unknown_folder">Не могу найти папку «%1$s». Как она точно называется?</string>
     <string name="ai_net_ask_uncovered">Что вы имеете в виду под «%1$s»? Если это часть имени файла, скажите «с %1$s в имени».</string>
     <string name="ai_net_ask_no_reading">Не удалось найти файлы по запросу «%1$s». Это часть имени файла? Если нет, укажите папку или период времени.</string>
+    <string name="ai_net_ask_without">Продолжить без %1$s</string>
+    <string name="ai_net_left_out">Я не учитываю %1$s. Проверьте файлы.</string>
     <string name="ai_net_ask_exception">Некоторые файлы нужно оставить без изменений? Для этого используйте слово «кроме», например: «Удалить все PDF в папке Download, кроме Invoice».</string>
     <string name="ai_net_ask_vague_time">Что для вас значит «%1$s»? Уточните, например: «старше года».</string>
     <string name="ai_net_ask_vague_size">Какой размер для вас означает «%1$s»? Например: «больше 100 MB».</string>

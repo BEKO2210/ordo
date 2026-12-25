@@ -365,6 +365,72 @@ class CommandSheetFragmentTest {
         assertTrue(shown(R.id.messageIcon))
     }
 
+    /** A word the app can do nothing with: one tap goes on without it, up to a preview that says so (#522). */
+    @Test
+    fun aQuestionAboutAWordOffersToGoOnWithoutIt() {
+        Settings.TRASH_ENABLED.putValue(true)
+        CommandDesign.setDesign(context, "guarded")
+        file("Download/podcast_1.mp3")
+        file("Download/podcast_2.mp3")
+        file("Download/song.mp3")
+        open(CommandSheetFragment.withModelAnswer("Lösch die podcast folgen in Download",
+            """{"action":"delete","source":"Download","destination":"","name_contains":"podcast"}"""))
+        waitForMessage(R.string.ai_net_ask_title)
+        val word = context.getString(R.string.ai_net_quoted, "folgen")
+        val chip = chips(R.id.folderChips).single()
+        assertEquals(context.getString(R.string.ai_net_ask_without, word), chip.text.toString())
+        assertTrue(File(root, "Download/podcast_1.mp3").exists())
+
+        chip.performClick()
+        waitFor("the preview") { shown(R.id.previewCard) }
+        assertEquals("podcast_1.mp3\npodcast_2.mp3", text(R.id.fileListText))
+        assertTrue(shown(R.id.leftOutText))
+        assertEquals(context.getString(R.string.ai_net_left_out, word), text(R.id.leftOutText))
+        // still only a preview
+        assertTrue(File(root, "Download/podcast_1.mp3").exists())
+    }
+
+    /** Confirm does what the preview shows, also when a wider list was found but is not shown yet. */
+    @Test
+    fun confirmTakesOnlyTheFilesThePreviewShows() {
+        val pdf = file("Download/a.pdf")
+        val note = file("Download/notes.txt")
+        folder("Documents")
+        open(moveSheet())
+        waitFor("the preview") { shown(R.id.previewCard) }
+        assertEquals("a.pdf", text(R.id.fileListText))
+        chips(R.id.filterChips).single().performCloseIconClick()
+        // the list without the filter is ready in the background, the screen still shows the old one
+        Thread.sleep(500)
+        assertEquals("a.pdf", text(R.id.fileListText))
+        // a second tap neither stops the command nor starts it again
+        repeat(2) { click(R.id.confirmButton) }
+        waitFor("the result") { snackbarText() != null }
+        assertEquals(context.resources.getQuantityString(R.plurals.ai_done_move, 1, 1), snackbarText())
+        assertFalse(pdf.exists())
+        assertTrue(note.exists())
+    }
+
+    /** Cancel right after the tap stops the look for files: no late preview over the command being typed. */
+    @Test
+    fun cancelStopsGoingOnWithoutTheWord() {
+        Settings.TRASH_ENABLED.putValue(true)
+        CommandDesign.setDesign(context, "guarded")
+        file("Download/podcast_1.mp3")
+        file("Download/song.mp3")
+        open(CommandSheetFragment.withModelAnswer("Lösch die podcast folgen in Download",
+            """{"action":"delete","source":"Download","destination":"","name_contains":"podcast"}"""))
+        waitForMessage(R.string.ai_net_ask_title)
+        chips(R.id.folderChips).single().performClick()
+        click(R.id.cancelButton)
+        repeat(20) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            Thread.sleep(20)
+        }
+        assertFalse(shown(R.id.previewCard))
+        assertTrue(shown(R.id.commandLayout))
+    }
+
     @Test
     fun theGuardedDesignPreviewsTheNetsPlan() {
         CommandDesign.setDesign(context, "guarded")

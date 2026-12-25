@@ -13,13 +13,19 @@ import java.time.LocalDateTime
 sealed interface NetOutcome {
     /**
      * A plan for the usual checks, preview or result list. [warnings]: rules2's count check; [dropped]: words left out
-     * because together with the others they found nothing. Both are said in the preview or under the list.
+     * because together with the others they found nothing; [leftOut]: words the user chose to go on without. All are said
+     * in the preview or under the list.
      */
-    data class Plan(val plan: CommandPlan, val warnings: List<String> = emptyList(), val dropped: List<String> = emptyList()) :
-        NetOutcome
+    data class Plan(
+        val plan: CommandPlan, val warnings: List<String> = emptyList(), val dropped: List<String> = emptyList(),
+        val leftOut: List<String> = emptyList()
+    ) : NetOutcome
 
-    /** The net is unsure and asks back; [args] fill the question (a folder, a word). The typed command stays. */
-    data class Ask(val reason: String, val args: List<String>) : NetOutcome
+    /**
+     * The net is unsure and asks back; [args] fill the question (a folder, a word). The typed command stays. [without]: what
+     * the command means without the words the net is stuck on, for the user to choose; never carried out by itself.
+     */
+    data class Ask(val reason: String, val args: List<String>, val without: Plan? = null) : NetOutcome
 
     /** Something Ordo cannot do ([reason]: archive, convert, rename, share, open, restore, edit) or cannot know (memory). */
     data class Refuse(val reason: String) : NetOutcome
@@ -58,7 +64,8 @@ internal object CommandNetPlan {
         val said = CommandColloquial.plain(text)
         val read = { t: String -> careful(t, outcome(CommandNetDecide.guarded(rolling(t, known), raw, known, now) { count(plan(it)) }), count) }
         val first = read(said)
-        return respelt(said, first, known, read) ?: withoutFillers(said, first, known, read)
+        val outcome = respelt(said, first, known, read) ?: withoutFillers(said, first, known, read)
+        return offerWithout(text, said, outcome, known, read, count)
     }
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
@@ -79,16 +86,7 @@ internal object CommandNetPlan {
         val stuck = (first as? NetOutcome.Ask)?.takeIf { it.reason == "uncovered" || it.reason == "no_reading" } ?: return first
         val words = stuck.args.flatMap { it.lowercase().split(' ') }.filter { it.isNotEmpty() }
         if (words.isEmpty() || !words.all { it in FILLERS || it in LOOSE }) return first
-        // a folder called "Monster" keeps its name
-        val named = folders.flatMap { listOf(it, it.substringAfterLast('/')) }.distinct()
-            .filter { name -> words.any { name.contains(it, ignoreCase = true) } }
-            .flatMap { Regex(Regex.escape(it), RegexOption.IGNORE_CASE).findAll(said).map { hit -> hit.range } }
-        val plain = words.fold(said) { t, w ->
-            Regex("-?(?<![\\p{L}\\p{N}_])${Regex.escape(w)}(?![\\p{L}\\p{N}_]|\\.\\p{L})", RegexOption.IGNORE_CASE).replace(t) { m ->
-                // same length, so the folders' places still hold for the next word
-                if (saidAsName(t, m) || named.any { m.range.first >= it.first && m.range.last <= it.last }) m.value else " ".repeat(m.value.length)
-            }
-        }
+        val plain = blank(said, words, folders)
         if (plain == said) return first
         val again = read(plain)
         // Without the word nothing narrows the command any more: a noun like "Klopper" then stood for some of the files, and
@@ -160,6 +158,65 @@ internal object CommandNetPlan {
             else -> x.drop(1) == y.drop(1) || x.length >= 2 && x[0] == y[1] && x[1] == y[0] && x.drop(2) == y.drop(2)
         }
     }
+
+    /** [said] without [words], but not inside the name of a folder or one the user spells out. */
+    private fun blank(said: String, words: List<String>, folders: List<String>): String {
+        // a folder called "Monster" keeps its name
+        val named = folders.flatMap { listOf(it, it.substringAfterLast('/')) }.distinct()
+            .filter { name -> words.any { name.contains(it, ignoreCase = true) } }
+            .flatMap { Regex(Regex.escape(it), RegexOption.IGNORE_CASE).findAll(said).map { hit -> hit.range } }
+        return words.fold(said) { t, w ->
+            Regex("-?(?<![\\p{L}\\p{N}_])${Regex.escape(w)}(?![\\p{L}\\p{N}_]|\\.\\p{L})", RegexOption.IGNORE_CASE).replace(t) { m ->
+                // same length, so the folders' places still hold for the next word
+                if (saidAsName(t, m) || named.any { m.range.first >= it.first && m.range.last <= it.last }) m.value else " ".repeat(m.value.length)
+            }
+        }
+    }
+
+    /**
+     * A question about a word the net can do nothing with ("die podcast folgen") gets the plan without it, for the user to
+     * choose (#522). Not when the word may be what matters: a name spelt out, one that says which way or what to spare, or
+     * the only thing that narrows the command. In a delete also not one that says whose files go ("von Vodafone").
+     */
+    private fun offerWithout(
+        text: String, said: String, outcome: NetOutcome, folders: List<String>, read: (String) -> NetOutcome,
+        count: (CommandPlan) -> Int
+    ): NetOutcome {
+        val ask = (outcome as? NetOutcome.Ask)?.takeIf { it.reason == "uncovered" || it.reason == "no_reading" } ?: return outcome
+        val words = ask.args.flatMap { it.lowercase().split(' ') }.filter { it.isNotEmpty() }
+        if (words.isEmpty() || words.any { it in MATTERS }) return outcome
+        val plain = blank(said, words, folders)
+        // each word must have gone: a part of a compound ("rechnung" of "Rechnungsordner") or of a name stays in the text
+        if (words.any { Regex("(?<![\\p{L}\\p{N}])${Regex.escape(it)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE).let { w -> !w.containsMatchIn(said) || w.containsMatchIn(plain) } }) return outcome
+        // the exceptions of the whole command count, the words left out included
+        val plan = careful(said, read(plain), count) as? NetOutcome.Plan ?: return outcome
+        val p = plan.plan
+        if (p.action !in setOf("move", "copy", "delete", "organize") || p.action == "delete" && words.any { saysWhose(said, it) }) return outcome
+        val files = count(p)
+        if (files == 0) return outcome
+        if (p.action != "organize" && takesAll(p)) return outcome
+        // a delete also not when the rest still names files, but every file of the folder is one of them
+        if (p.action == "delete" && files == count(CommandPlan("delete", p.source))) return outcome
+        // the check would refuse it on the tap: "…, except" with nothing behind it
+        if (p.action == "delete" && !CommandCheck.deleteSaid(text, p)) return outcome
+        return ask.copy(without = plan.copy(leftOut = words.map { typed(said, it) }))
+    }
+
+    /** "von Telekom", "von der Telekom", "der Telekom", "from my Vodafone", "Vodafone's": [word] says whose files are meant. */
+    private fun saysWhose(said: String, word: String): Boolean {
+        val w = Regex.escape(word)
+        return Regex(
+            "(?<!\\p{L})(?:(?:von|vom|mit|from|of|by|with)(?: (?:der|dem|den|the|my|our|mein\\p{L}*|unser\\p{L}*))*|der|des) $w(?!\\p{L})|" +
+                "(?<!\\p{L})$w['’]s(?!\\p{L})", RegexOption.IGNORE_CASE
+        ).containsMatchIn(said)
+    }
+
+    // older or newer, more or less, before or after, this or not
+    private val MATTERS = setOf(
+        "over", "under", "above", "below", "than", "more", "less", "before", "after", "since", "until", "older", "newer", "old", "new",
+        "bigger", "smaller", "über", "unter", "mehr", "weniger", "vor", "nach", "seit", "bis", "älter", "jünger", "neuer", "alt", "neu",
+        "größer", "kleiner", "only", "just", "nur", "bloß", "without", "ohne", "außer", "lose", "losen", "loose"
+    )
 
     private fun takesAll(p: CommandPlan) = p == CommandPlan(p.action, p.source, p.destination)
 

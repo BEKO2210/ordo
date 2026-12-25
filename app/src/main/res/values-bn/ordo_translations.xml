@@ -126,6 +126,8 @@
     <string name="ai_net_ask_unknown_folder">“%1$s” নামে কোনো ফোল্ডার খুঁজে পাচ্ছি না। এটির সঠিক নাম কী?</string>
     <string name="ai_net_ask_uncovered">“%1$s” বলতে আপনি কী বোঝাতে চাইছেন? এটি ফাইলের নামে থাকলে বলুন “নামে %1$s আছে”।</string>
     <string name="ai_net_ask_no_reading">“%1$s”-এর জন্য কোনো ফাইল খুঁজে পাচ্ছি না। এটি কি ফাইলের নামে আছে? না হলে ফোল্ডার বা সময়সীমা বলুন।</string>
+    <string name="ai_net_ask_without">%1$s ছাড়া চালিয়ে যান</string>
+    <string name="ai_net_left_out">আমি %1$s বাদ দিয়েছি। ফাইলগুলো ভালো করে দেখে নিন।</string>
     <string name="ai_net_ask_exception">কিছু ফাইল কি যেমন আছে তেমনই থাকবে? আমি এটি শুধু “ছাড়া” দিয়ে বুঝতে পারি, যেমন “Download-এ ইনভয়েস ছাড়া সব PDF মুছুন”।</string>
     <string name="ai_net_ask_vague_time">আপনার কাছে “%1$s” বলতে কী বোঝায়? আরেকটু নির্দিষ্ট করে বলুন, যেমন “এক বছরের বেশি পুরনো”।</string>
     <string name="ai_net_ask_vague_size">আপনার কাছে “%1$s” কত বড়? যেমন “১০০ MB-এর বেশি”।</string>

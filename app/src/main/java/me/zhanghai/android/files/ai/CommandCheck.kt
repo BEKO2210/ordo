@@ -68,10 +68,9 @@ object CommandCheck {
         if (model.action !in ACTIONS) {
             return Outcome.Refused(Reason.UNSUPPORTED)
         }
-        val words = intentWords(text, model, withoutFolders = true)
         // The plan schema has no field for duplicates, so the model answers with the whole folder; the app narrows it.
         val plan = model.copy(duplicates = duplicatesSaid(text, model))
-        if (plan.action == "delete" && !saidDelete(words, plan.hasExclusion)) {
+        if (plan.action == "delete" && !deleteSaid(text, plan)) {
             return Outcome.Refused(Reason.UNSURE_DELETE)
         }
         // The camera folder only counts as chosen when the user names it as the folder, not in a file name
@@ -120,6 +119,10 @@ object CommandCheck {
         .fold(root) { dir, part ->
             dir.listFiles()?.firstOrNull { it.isDirectory && it.name.equals(part, ignoreCase = true) } ?: File(dir, part)
         }
+
+    /** Whether [check] takes [text] for a wish to delete; it refuses the delete otherwise. */
+    fun deleteSaid(text: String, plan: CommandPlan): Boolean =
+        saidDelete(intentWords(text, plan, withoutFolders = true), plan.hasExclusion)
 
     /** Whether [check] narrows this change to extra copies ("doppelt", "duplicates"). */
     fun duplicatesSaid(text: String, plan: CommandPlan): Boolean =
