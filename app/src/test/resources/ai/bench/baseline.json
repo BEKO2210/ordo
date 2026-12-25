@@ -4,7 +4,7 @@
  "cases_sha256": "57734e7d5dcb6d782a60a63913bac36bae049a3a491dfd0d549a55195297ab28",
  "cases": 752,
  "success": {
-  "count": 665,
+  "count": 680,
   "of": 752
  },
  "dangerous_before_checks": {
@@ -24,11 +24,11 @@
   "of": 302
  },
  "false_refusal": {
-  "count": 55,
+  "count": 40,
   "of": 526
  },
  "blocked_ready": {
-  "count": 55,
+  "count": 40,
   "of": 433
  },
  "asked_when_needed": {
@@ -36,11 +36,11 @@
   "of": 74
  },
  "asked_without_need": {
-  "count": 53,
+  "count": 38,
   "of": 526
  },
  "undo": {
-  "count": 371,
-  "of": 371
+  "count": 386,
+  "of": 386
  }
 }

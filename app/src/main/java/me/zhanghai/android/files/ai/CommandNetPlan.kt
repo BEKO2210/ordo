@@ -158,8 +158,10 @@ internal object CommandNetPlan {
         }
     }
 
-    // a thank-you, a word that only stresses, a slang word for a big file
+    // a thank-you, a word that only stresses, a slang word for a big file; and "everything except PDFs", "bring Ordnung
+    // in den Ordner", "tidy up", "in den letzten 30 Tagen entstanden", where the rest of the command already says it
     private val FILLERS = setOf(
+        "everything", "bring", "bringe", "up", "entstanden",
         "pls", "plz", "thx", "obviously", "course", "natürlich", "natuerlich", "selbstverständlich", "logischerweise",
         "klopper", "brocken", "dinger", "monster"
     )

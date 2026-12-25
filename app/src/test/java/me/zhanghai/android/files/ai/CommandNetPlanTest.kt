@@ -152,6 +152,13 @@ class CommandNetPlanTest {
             assertEquals(text, listOf("pdf"), plan?.extensions)
             assertEquals(text, emptyList<String>(), plan?.textTerms)
         }
+        // the exception stays when "everything" goes
+        val rest = read("move everything except PDFs from Download to Documents", "move", count = without("everything"))
+        assertEquals(listOf("pdf"), (rest as? NetOutcome.Plan)?.plan?.excludeExtensions)
+        for (text in listOf("Bring Ordnung in den Ordner Download", "Tidy up the Download folder")) {
+            val plan = (read(text, "organize", "type", without("bring", "up")) as? NetOutcome.Plan)?.plan
+            assertEquals(text, "organize" to "Download", plan?.action to plan?.source)
+        }
         // a file is called that: then it is the file meant
         val named = read("move the monster PDFs from Download to Documents", "move") { 3 }
         assertEquals(listOf("monst"), (named as? NetOutcome.Plan)?.plan?.textTerms)

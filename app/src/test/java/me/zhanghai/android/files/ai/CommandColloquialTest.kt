@@ -64,6 +64,7 @@ class CommandColloquialTest {
         for ((typed, plain) in listOf(
             "Räum Download nach Dateityp auf. Da herrscht totales Chaos!" to "Räum Download nach Dateityp auf",
             "Sort Download by type, it's a mess in there" to "Sort Download by type",
+            "can u sort Download by type, its a mess" to "can u sort Download by type",
             "Sortiere Download nach Monat, das ist ein einziges Durcheinander" to "Sortiere Download nach Monat"
         )) assertEquals(typed, plain, CommandColloquial.plain(typed))
         for (typed in listOf(
