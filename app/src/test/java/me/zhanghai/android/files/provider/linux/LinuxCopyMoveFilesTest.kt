@@ -1,0 +1,234 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.provider.linux
+
+import android.system.OsConstants
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java8.nio.file.FileAlreadyExistsException
+import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.toByteString
+import me.zhanghai.android.files.provider.linux.syscall.SyscallException
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Copy and move on real files: what is on disk at every moment something can go wrong (#480, #298). */
+@RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowSyscall::class, ShadowFolderSync::class], instrumentedPackages = [SYSCALL_PACKAGE])
+class LinuxCopyMoveFilesTest {
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    private lateinit var source: File
+    private lateinit var folder: File
+    private lateinit var target: File
+
+    @Before
+    fun setUp() {
+        useRobolectricApplication()
+        SyscallLog.reset()
+        source = File(temp.newFolder("from"), "photo.jpg").apply { writeText("content") }
+        folder = temp.newFolder("to")
+        target = File(folder, "photo.jpg")
+    }
+
+    private fun options(replace: Boolean = false) = CopyOptions(replace, false, false, true, 0, null)
+
+    private fun copy(replace: Boolean = false) =
+        LinuxCopyMove.copy(source.path.toByteString(), target.path.toByteString(), options(replace))
+
+    private fun move(replace: Boolean = false) =
+        LinuxCopyMove.move(source.path.toByteString(), target.path.toByteString(), options(replace))
+
+    /** [action] when the first call that starts with [call] is made. */
+    private fun on(call: String, action: () -> Unit) {
+        var done = false
+        val next = SyscallLog.before
+        SyscallLog.before = {
+            next(it)
+            if (!done && it.startsWith(call)) {
+                done = true
+                action()
+            }
+        }
+    }
+
+    private fun fail(errno: Int): Nothing = throw SyscallException("test", errno)
+
+    /** Source and target on two drives: a rename cannot do it. */
+    private fun twoDrives() = on("rename ${source.path}") { fail(OsConstants.EXDEV) }
+
+    private fun assertOnlyTheTarget(text: String = "content") {
+        assertEquals(listOf("photo.jpg"), folder.list()!!.toList())
+        assertEquals(text, target.readText())
+    }
+
+    @Test
+    fun aCopyHasItsRealNameOnlyWhenItIsComplete() {
+        var seen = emptyList<String>()
+        on("sendfile") { seen = folder.list()!!.toList() }
+        copy()
+        assertEquals(listOf(".photo.jpg.ordo-part"), seen)
+        assertOnlyTheTarget()
+        assertTrue(source.exists())
+        assertTrue(SyscallLog.calls.toString(), "open exclusively ${folder.path}/.photo.jpg.ordo-part" in SyscallLog.calls)
+    }
+
+    @Test
+    fun aFailedCopyLeavesNothingBehind() {
+        on("sendfile") { fail(OsConstants.ENOSPC) }
+        assertThrows(IOException::class.java) { copy() }
+        assertEquals(emptyList<String>(), folder.list()!!.toList())
+        assertEquals("content", source.readText())
+    }
+
+    @Test
+    fun aFailedReplaceKeepsTheOldFile() {
+        target.writeText("old")
+        on("sendfile") { fail(OsConstants.ENOSPC) }
+        assertThrows(IOException::class.java) { copy(replace = true) }
+        assertOnlyTheTarget("old")
+    }
+
+    @Test
+    fun aFileThatHasThePartFilesNameIsLeftAlone() {
+        val other = File(folder, ".photo.jpg.ordo-part").apply { writeText("somebody else's") }
+        copy()
+        assertEquals("content", target.readText())
+        assertEquals("somebody else's", other.readText())
+        assertEquals(2, folder.list()!!.size)
+        // not even tried: the name is written down before the open, and the cleanup deletes what is written down
+        assertFalse(SyscallLog.calls.toString(), "open exclusively ${other.path}" in SyscallLog.calls)
+    }
+
+    @Test
+    fun aFileThatAppearsDuringTheCopyIsNotReplaced() {
+        on("sendfile") { target.writeText("somebody else's") }
+        assertThrows(FileAlreadyExistsException::class.java) { copy() }
+        assertOnlyTheTarget("somebody else's")
+        assertEquals("content", source.readText())
+    }
+
+    @Test
+    fun aMoveToAnotherDriveWritesTheNewNameToDiskBeforeTheSourceGoes() {
+        twoDrives()
+        move()
+        assertOnlyTheTarget()
+        assertFalse(source.exists())
+        val calls = SyscallLog.calls
+        val named = calls.indexOf("rename ${folder.path}/.photo.jpg.ordo-part -> ${target.path}")
+        val synced = calls.indexOf("fsync ${folder.path}")
+        val removed = calls.indexOf("remove ${source.path}")
+        assertTrue(calls.toString(), named in 0 until synced && synced < removed)
+    }
+
+    @Test
+    fun aMoveKeepsTheSourceWhenTheCopyDoesNotReachTheDisk() {
+        twoDrives()
+        SyscallLog.unsyncable = true
+        assertThrows(IOException::class.java) { move() }
+        assertEquals("content", source.readText())
+        assertEquals(emptyList<String>(), folder.list()!!.toList())
+    }
+
+    @Test
+    fun aMoveKeepsTheSourceWhenTheNewNameDoesNotReachTheDisk() {
+        twoDrives()
+        on("fsync") { fail(OsConstants.EIO) }
+        assertThrows(IOException::class.java) { move() }
+        assertEquals("content", source.readText())
+    }
+
+    @Test
+    fun aMoveKeepsASourceThatWasStillWrittenTo() {
+        twoDrives()
+        // after the last byte was copied, before the source is looked at again
+        on("rename ${folder.path}") { source.appendText(" and more") }
+        assertThrows(FileInUseException::class.java) { move() }
+        assertEquals("content and more", source.readText())
+        assertFalse(target.exists())
+    }
+
+    @Test
+    fun aMoveWhoseSourceCannotBeDeletedTakesItsCopyBack() {
+        twoDrives()
+        on("remove ${source.path}") { fail(OsConstants.EACCES) }
+        assertThrows(IOException::class.java) { move() }
+        assertEquals("content", source.readText())
+        assertFalse(target.exists())
+    }
+
+    @Test
+    fun aMoveThatReplacedAFileKeepsItsCopyWhenTheSourceCannotBeDeleted() {
+        target.writeText("old")
+        twoDrives()
+        on("remove ${source.path}") { fail(OsConstants.EACCES) }
+        assertThrows(IOException::class.java) { move(replace = true) }
+        assertEquals("content", source.readText())
+        assertOnlyTheTarget()
+    }
+
+    /** Some drives do not rename over a file: the old one steps aside. */
+    @Test
+    fun aReplaceWorksWhereRenameDoesNotReplace() {
+        target.writeText("old")
+        on("rename ${folder.path}/.photo.jpg.ordo-part") { fail(OsConstants.EEXIST) }
+        copy(replace = true)
+        assertOnlyTheTarget()
+    }
+
+    @Test
+    fun theOldFileComesBackWhenTheNewOneCannotTakeItsPlace() {
+        target.writeText("old")
+        SyscallLog.before = { if (it.startsWith("rename ${folder.path}/.photo.jpg.ordo-part")) fail(OsConstants.EIO) }
+        assertThrows(IOException::class.java) { copy(replace = true) }
+        assertOnlyTheTarget("old")
+    }
+
+    @Test
+    fun aReplaceWaitsForTheDiskAndAPlainCopyDoesNot() {
+        SyscallLog.unsyncable = true
+        copy()
+        assertOnlyTheTarget()
+        source.writeText("newer")
+        assertThrows(IOException::class.java) { copy(replace = true) }
+        assertOnlyTheTarget("content")
+    }
+
+    @Test
+    fun aLinkReplacesAFileWithoutAnError() {
+        val link = File(source.parentFile, "link")
+        Files.createSymbolicLink(link.toPath(), source.toPath())
+        target.writeText("old")
+        LinuxCopyMove.copy(link.path.toByteString(), target.path.toByteString(), options(replace = true))
+        assertEquals(source.toPath(), Files.readSymbolicLink(target.toPath()))
+        assertThrows(FileAlreadyExistsException::class.java) {
+            LinuxCopyMove.copy(link.path.toByteString(), target.path.toByteString(), options())
+        }
+    }
+
+    @Test
+    fun extendedAttributesComeFromTheSource() {
+        SyscallLog.xattrs[source.path] = mutableMapOf("user.tag" to byteArrayOf(1, 2), "security.x" to byteArrayOf(3))
+        copy()
+        assertArrayEquals(byteArrayOf(1, 2), SyscallLog.xattrs.getValue(target.path).getValue("user.tag"))
+        // without "copy attributes" only the user's own
+        assertEquals(setOf("user.tag"), SyscallLog.xattrs.getValue(target.path).keys)
+    }
+}
