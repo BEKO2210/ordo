@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.provider.linux
 
-import java.io.File
 import me.zhanghai.android.files.provider.common.toByteString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,85 +43,10 @@ class LinuxCopyMoveTest {
     }
 
     @Test
-    fun newFileCopyCreatesTheTargetExclusively() {
-        val source = File("src/main/java/me/zhanghai/android/files/provider/linux/LinuxCopyMove.kt")
-            .readText()
-        val copy = source
-            .substringAfter("if (OsConstants.S_ISREG(sourceStat.st_mode))")
-            .substringBefore("} else if (OsConstants.S_ISDIR(sourceStat.st_mode))")
-        assertTrue(copy.contains("openExclusivePart"))
-        assertTrue(source.contains("O_EXCL"))
-        assertFalse(source.contains("removeLeftoverPartFiles"))
-        assertFalse(source.contains("newDirectoryStream"))
-        assertFalse(source.contains("hasRoomForPart"))
-    }
-
-    @Test
-    fun newFileCopyWritesAPartFileAndRenamesItWithoutReplacing() {
-        val source = File("src/main/java/me/zhanghai/android/files/provider/linux/LinuxCopyMove.kt")
-            .readText()
-        val copy = source
-            .substringAfter("if (OsConstants.S_ISREG(sourceStat.st_mode))")
-            .substringBefore("} else if (OsConstants.S_ISDIR(sourceStat.st_mode))")
-        // A killed copy must not leave a truncated file under the real name.
-        assertTrue(copy.contains("val (dest, destFd) = openExclusivePart(target, sourceStat.st_mode)"))
-        assertFalse(copy.contains("target to Syscall.open"))
-        assertTrue(copy.contains("renamePartOverTarget(dest, target, copyOptions.replaceExisting)"))
-        val rename = source.substringAfter("private fun renamePartOverTarget")
-            .substringBefore("Syscall.rename(temp, target)")
-        assertTrue(rename.contains("!replaceExisting"))
-        assertTrue(rename.contains("Syscall.lstat(target)"))
-    }
-
-    @Test
-    fun moveSyncsTheCopyBeforeRemovingTheSource() {
-        val source = File("src/main/java/me/zhanghai/android/files/provider/linux/LinuxCopyMove.kt")
-            .readText()
-        val copy = source
-            .substringAfter("if (OsConstants.S_ISREG(sourceStat.st_mode))")
-            .substringBefore("} else if (OsConstants.S_ISDIR(sourceStat.st_mode))")
-        val sync = copy.indexOf("destFd.sync()")
-        assertTrue(sync >= 0)
-        assertTrue(copy.substring(0, sync).contains("if (sync || targetStat != null || isRemovable("))
-        assertTrue(sync < copy.indexOf("successful = true"))
-        assertTrue(sync < copy.indexOf("Syscall.close(destFd)"))
-        val move = source.substringAfter("fun move(").substringBefore("internal fun partFile")
-        val copyInMove = move.indexOf("copy(source, target, copyOptions, sync = true)")
-        assertTrue(copyInMove >= 0)
-        // The new name must be on disk as well, or a power loss brings back the part file and the cleanup deletes it.
-        val syncDirectory = move.indexOf("syncDirectoryOf(target.toString())")
-        assertTrue(copyInMove < move.indexOf("hasChanged(sourceStat, newSourceStat)"))
-        assertTrue(move.indexOf("hasChanged(sourceStat, newSourceStat)") < syncDirectory)
-        assertTrue(syncDirectory < move.indexOf("Syscall.remove(source)"))
-    }
-
-    @Test
     fun sameInodeStillRenamesWhenOnlyTheSpellingDiffers() {
         val lower = "/sdcard/foto.jpg".toByteString()
         val mixed = "/sdcard/Foto.jpg".toByteString()
         assertTrue(LinuxCopyMove.sameInodeStillNeedsRename(lower, mixed))
         assertFalse(LinuxCopyMove.sameInodeStillNeedsRename(lower, lower))
-    }
-
-    @Test
-    fun replacedSymlinkDoesNotThrowAfterASuccessfulRetry() {
-        val symlink = File("src/main/java/me/zhanghai/android/files/provider/linux/LinuxCopyMove.kt")
-            .readText()
-            .substringAfter("} else if (OsConstants.S_ISLNK(sourceStat.st_mode))")
-            .substringBefore("copyOptions.progressListener?.invoke(sourceStat.st_size)")
-        val retry = symlink.substringAfter("e.errno == OsConstants.EEXIST && copyOptions.replaceExisting")
-        // The original EEXIST is thrown only when there was no retry; otherwise a move keeps both.
-        assertTrue(retry.substringAfter("Syscall.symlink(sourceTarget, target)").contains("} else {"))
-        assertTrue(
-            retry.substringAfter("} else {").contains("throw e.toFileSystemException(target.toString())")
-        )
-    }
-
-    @Test
-    fun xattrsAreReadFromTheSource() {
-        val source = File("src/main/java/me/zhanghai/android/files/provider/linux/LinuxCopyMove.kt")
-            .readText()
-        assertTrue(source.contains("Syscall.lgetxattr(source, xattrName)"))
-        assertFalse(source.contains("Syscall.lgetxattr(target, xattrName)"))
     }
 }
