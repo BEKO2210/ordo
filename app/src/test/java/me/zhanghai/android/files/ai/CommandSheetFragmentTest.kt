@@ -384,7 +384,8 @@ class CommandSheetFragmentTest {
         chip.performClick()
         waitFor("the preview") { shown(R.id.previewCard) }
         assertEquals("podcast_1.mp3\npodcast_2.mp3", text(R.id.fileListText))
-        assertTrue(text(R.id.noteText), text(R.id.noteText).startsWith(context.getString(R.string.ai_net_left_out, word)))
+        assertTrue(shown(R.id.leftOutText))
+        assertEquals(context.getString(R.string.ai_net_left_out, word), text(R.id.leftOutText))
         // still only a preview
         assertTrue(File(root, "Download/podcast_1.mp3").exists())
     }

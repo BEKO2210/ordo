@@ -98,6 +98,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private var downloadStart: Job? = null
     // What the net left out or doubts about the current plan, said in the preview or under the list (net designs).
     private var netNote: String? = null
+    private var leftOut: List<String> = emptyList()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         _binding = CommandSheetBinding.inflate(inflater, container, false)
@@ -552,6 +553,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
         hideKeyboard()
         netNote = null
+        leftOut = emptyList()
         if (job?.isActive == true) CommandEngine.cancel()
         job?.cancel()
         val context = requireContext().applicationContext
@@ -634,6 +636,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             is NetOutcome.Plan -> {
                 if (outcome.warnings.isNotEmpty()) Log.i(TAG, "net warnings: ${outcome.warnings}")
                 netNote = netNote(outcome)
+                leftOut = outcome.leftOut
                 if (outcome.plan.action == "none") {
                     // chat, or something no file command does: say what Ordo can do, "show" included
                     showMessage(R.string.ai_refused_unsupported_title, getString(R.string.ai_net_none))
@@ -660,8 +663,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         val count = outcome.warnings.firstNotNullOfOrNull { Regex("count (\\d+) said, (\\d+) matched").find(it) }?.let {
             getString(R.string.ai_net_count_warning, it.groupValues[1].toInt(), it.groupValues[2].toInt())
         }
-        val leftOut = outcome.leftOut.takeIf { it.isNotEmpty() }?.let { getString(R.string.ai_net_left_out, quote(it)) }
-        return listOfNotNull(leftOut, dropped, count).joinToString("\n").ifEmpty { null }
+        return listOfNotNull(dropped, count).joinToString("\n").ifEmpty { null }
     }
 
     /** „Telekom“, „Vodafone“ und „Rechnung“ */
@@ -826,6 +828,14 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             else -> getString(R.string.ai_route_from, display(outcome.source))
         }
         bindFilters(outcome)
+        binding.leftOutText.isVisible = leftOut.isNotEmpty()
+        if (leftOut.isNotEmpty()) {
+            val words = quote(leftOut)
+            binding.leftOutText.text = android.text.SpannableString(getString(R.string.ai_net_left_out, words)).apply {
+                val start = indexOf(words)
+                setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, start + words.length, 0)
+            }
+        }
         binding.summaryText.text = context.quantity(
             R.plurals.ai_summary, files.size, files.size,
             files.sumOf { seen.getValue(it.path).length }.asFileSize().formatHumanReadable(context)

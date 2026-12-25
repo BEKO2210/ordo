@@ -435,6 +435,21 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_card_v" />
 
+            <!-- Words the user went on without: above the files, which are to be checked because of it. -->
+            <TextView
+                android:id="@+id/leftOutText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_card_v"
+                android:drawablePadding="@dimen/phi_13"
+                android:gravity="center_vertical"
+                android:hyphenationFrequency="none"
+                android:textAppearance="?textAppearanceBody2"
+                android:textColor="?android:textColorPrimary"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/information_icon_white_24dp"
+                app:drawableTint="@color/ai_accent" />
+
             <TextView
                 android:id="@+id/summaryText"
                 android:layout_width="match_parent"
