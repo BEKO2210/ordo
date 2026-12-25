@@ -84,13 +84,16 @@ internal object CommandNetPlan {
             .filter { name -> words.any { name.contains(it, ignoreCase = true) } }
             .flatMap { Regex(Regex.escape(it), RegexOption.IGNORE_CASE).findAll(said).map { hit -> hit.range } }
         val plain = words.fold(said) { t, w ->
-            Regex("-?(?<![\\p{L}\\p{N}])${Regex.escape(w)}(?![\\p{L}\\p{N}_]|\\.\\p{L})", RegexOption.IGNORE_CASE).replace(t) { m ->
+            Regex("-?(?<![\\p{L}\\p{N}_])${Regex.escape(w)}(?![\\p{L}\\p{N}_]|\\.\\p{L})", RegexOption.IGNORE_CASE).replace(t) { m ->
                 // same length, so the folders' places still hold for the next word
                 if (saidAsName(t, m) || named.any { m.range.first >= it.first && m.range.last <= it.last }) m.value else " ".repeat(m.value.length)
             }
         }
         if (plain == said) return first
         val again = read(plain)
+        // Without the word nothing narrows the command any more: a noun like "Klopper" then stood for some of the files, and
+        // every file of the folder would go. "pls" and "everything" stand for none.
+        if (words.any { it !in SAYS_NOTHING } && (again as? NetOutcome.Plan)?.plan?.let { it.action != "organize" && takesAll(it) } == true) return first
         // "lose" means what lies in the folder itself. Tidying up takes only that anyway; a move would take the subfolders too.
         return if (words.any { it in LOOSE } && (again as? NetOutcome.Plan)?.plan?.action != "organize") first else again
     }
@@ -158,13 +161,15 @@ internal object CommandNetPlan {
         }
     }
 
-    // a thank-you, a word that only stresses, a slang word for a big file; and "everything except PDFs", "bring Ordnung
-    // in den Ordner", "tidy up", "in den letzten 30 Tagen entstanden", where the rest of the command already says it
-    private val FILLERS = setOf(
-        "everything", "bring", "bringe", "up", "entstanden",
-        "pls", "plz", "thx", "obviously", "course", "natürlich", "natuerlich", "selbstverständlich", "logischerweise",
-        "klopper", "brocken", "dinger", "monster"
+    private fun takesAll(p: CommandPlan) = p == CommandPlan(p.action, p.source, p.destination)
+
+    // a thank-you, a word that only stresses, and "everything"
+    private val SAYS_NOTHING = setOf(
+        "everything", "pls", "plz", "thx", "obviously", "course", "natürlich", "natuerlich", "selbstverständlich", "logischerweise"
     )
+    // slang for a big file, and "bring Ordnung in den Ordner", "tidy up", "in den letzten 30 Tagen entstanden", where the
+    // rest of the command already says it
+    private val FILLERS = SAYS_NOTHING + setOf("bring", "bringe", "up", "entstanden", "klopper", "brocken", "dinger", "monster")
     private val LOOSE = setOf("lose", "losen", "loose", "stray", "herumliegende", "herumliegenden", "rumliegende", "rumliegenden")
 
     /**
@@ -186,14 +191,20 @@ internal object CommandNetPlan {
         }
     }
 
-    /** Whether [m] is part of a name the user spells out: "the file named Bring", "called This Year's Budget", in quotes. */
-    private fun saidAsName(text: String, m: MatchResult): Boolean {
-        val before = text.substring(0, m.range.first).substringAfterLast(',').substringAfterLast(';')
-        return NAMED.containsMatchIn(before) || before.count { it in "\"„“”«»" } % 2 == 1
-    }
+    /**
+     * Whether [m] is part of a name the user spells out: "the file named Bring", "called This Year's Budget", or anything
+     * in quotes. A name without quotes ends at a comma or where the command goes on ("named Budget in Download from …").
+     */
+    private fun saidAsName(text: String, m: MatchResult): Boolean =
+        QUOTED.findAll(text).any { m.range.first in it.range && m.range.last in it.range } ||
+            NAMED.containsMatchIn(text.substring(0, m.range.first))
 
+    // an apostrophe inside a word closes no quote: 'This Year's Budget'
+    private val QUOTED = Regex("[\"„“”«»][^\"„“”«»]*[\"„“”«»]|(?<!\\p{L})['‘‚](?:[^'’‘]|['’](?=\\p{L}))*['’‘](?!\\p{L})")
     private val NAMED = Regex(
-        "(?<!\\p{L})(?:named|called|titled|names?|namens|namen|genannt|heißt|heisst|heißen|heissen)(?!\\p{L})", RegexOption.IGNORE_CASE
+        "(?<!\\p{L})(?:named|called|titled|names?|namens|namen|genannt|heißt|heisst|heißen|heissen)(?!\\p{L})" +
+            "(?:(?![,;]| (?:in|into|from|to|under|within|nach|aus|im|ins|von|vom|unter|bei) ).)*$",
+        RegexOption.IGNORE_CASE
     )
 
     // "this year's payslips", also typed "this years payslips": the net knows only "this year" and would take every year

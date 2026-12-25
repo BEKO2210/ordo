@@ -159,10 +159,16 @@ class CommandNetPlanTest {
             val plan = (read(text, "organize", "type", without("bring", "up")) as? NetOutcome.Plan)?.plan
             assertEquals(text, "organize" to "Download", plan?.action to plan?.source)
         }
+        // a thank-you is no reason to ask, also when every file is meant
+        val all = read("move all files from Download to Documents obviously", "move", count = without("obviously"))
+        assertEquals("Download", (all as? NetOutcome.Plan)?.plan?.source)
         // a name spelt out stays, also when no file has it: never every file instead
         for (text in listOf(
             "move the file named Bring from Download to Documents", "move \"Up\" from Download to Documents",
-            "verschiebe die Datei namens Klopper aus Download nach Documents"
+            "verschiebe die Datei namens Klopper aus Download nach Documents", "move _Bring from Download to Documents",
+            "move \"A, Bring\" from Download to Documents", "move 'Bring' from Download to Documents",
+            // no name spelt out, but without the word every file would go
+            "move the Klopper from Download to Documents"
         )) assertTrue(text, read(text, "move", count = without("bring", "up", "klopper")) is NetOutcome.Ask)
         // a file is called that: then it is the file meant
         val named = read("move the monster PDFs from Download to Documents", "move") { 3 }
@@ -341,7 +347,11 @@ class CommandNetPlanTest {
         }
         // a folder of that name is no time, and neither is a file's name spelt out
         assertEquals("" to "", dates("copy the PDFs in This Years into Documents", folders + "This Years"))
-        assertEquals("" to "", dates("copy the file named This Year's Budget from Download into Documents"))
+        for (name in listOf("named This Year's Budget", "'This Year's Budget'", "\"Plan; This Year's Budget\"")) {
+            assertEquals(name, "" to "", dates("copy the file $name from Download into Documents"))
+        }
+        // ... but a name before it does not hide a time
+        assertEquals("2026-10-16" to "", dates("copy PDFs named Budget in Download from the last month into Documents"))
     }
 
     @Test
