@@ -189,7 +189,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             text = arguments?.getString(ARG_TEXT).orEmpty()
             binding.commandEdit.setText(text)
             binding.removeModelButton.isVisible = false
-            viewLifecycleOwner.lifecycleScope.launch { evaluate(presetPlan) }
+            startJob { evaluate(presetPlan) }
             return
         }
         val restoredText = state?.getString(STATE_TEXT)
@@ -696,7 +696,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             binding.folderChips.addView(glassChip(getString(R.string.ai_net_ask_without, quote(without.leftOut))).apply {
                 setChipIconResource(R.drawable.arrow_end_icon_white_24dp)
                 chipIconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ai_accent))
-                setOnClickListener { viewLifecycleOwner.lifecycleScope.launch { onNet(without) } }
+                setOnClickListener { startJob { onNet(without) } }
                 reveal(60)
             })
         }
@@ -716,6 +716,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             "restore" -> R.string.ai_net_refuse_restore
             else -> R.string.ai_net_refuse_edit
         }), title)
+    }
+
+    /** Work towards a preview: a new command or Cancel stops it, so no late preview replaces what is shown by then. */
+    private fun startJob(block: suspend () -> Unit) {
+        job?.cancel()
+        job = viewLifecycleOwner.lifecycleScope.launch { block() }
     }
 
     private suspend fun evaluate(plan: CommandPlan) {
@@ -764,7 +770,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                     } else {
                         outcome.plan.copy(source = folder.path)
                     }
-                    viewLifecycleOwner.lifecycleScope.launch { evaluate(plan) }
+                    startJob { evaluate(plan) }
                 }
                 reveal(60L + 40L * i)
             })
@@ -1205,7 +1211,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             binding.hintActionButton.isVisible = true
             binding.hintActionButton.setOnClickListener {
                 // Offered, never done on its own: files unchanged for a month, the closest thing Ordo can see.
-                viewLifecycleOwner.lifecycleScope.launch {
+                startJob {
                     evaluate(CommandPlan("show", "", olderThan = 1, ageUnit = "months", sort = "newest"))
                 }
             }

@@ -189,10 +189,23 @@ internal object CommandNetPlan {
         if (words.any { Regex("(?<![\\p{L}\\p{N}])${Regex.escape(it)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE).let { w -> !w.containsMatchIn(said) || w.containsMatchIn(plain) } }) return outcome
         // the exceptions of the whole command count, the words left out included
         val plan = careful(said, read(plain), count) as? NetOutcome.Plan ?: return outcome
-        if (plan.plan.action !in setOf("move", "copy", "delete", "organize") || plan.plan.action != "organize" && takesAll(plan.plan)) return outcome
-        if (plan.plan.action == "delete" && words.any { Regex("(?<!\\p{L})(?:von|vom|mit|from|of|by|with) ${Regex.escape(it)}(?!\\p{L})", RegexOption.IGNORE_CASE).containsMatchIn(said) }) return outcome
-        if (count(plan.plan) == 0) return outcome
+        val p = plan.plan
+        if (p.action !in setOf("move", "copy", "delete", "organize") || p.action == "delete" && words.any { saysWhose(said, it) }) return outcome
+        val files = count(p)
+        if (files == 0) return outcome
+        if (p.action != "organize" && takesAll(p)) return outcome
+        // a delete also not when the rest still names files, but every file of the folder is one of them
+        if (p.action == "delete" && files == count(CommandPlan("delete", p.source))) return outcome
         return ask.copy(without = plan.copy(leftOut = words.map { typed(said, it) }))
+    }
+
+    /** "von Telekom", "von der Telekom", "der Telekom", "from my Vodafone", "Vodafone's": [word] says whose files are meant. */
+    private fun saysWhose(said: String, word: String): Boolean {
+        val w = Regex.escape(word)
+        return Regex(
+            "(?<!\\p{L})(?:(?:von|vom|mit|from|of|by|with)(?: (?:der|dem|den|the|my|our|mein\\p{L}*|unser\\p{L}*))*|der|des) $w(?!\\p{L})|" +
+                "(?<!\\p{L})$w['’]s(?!\\p{L})", RegexOption.IGNORE_CASE
+        ).containsMatchIn(said)
     }
 
     // older or newer, more or less, before or after, this or not

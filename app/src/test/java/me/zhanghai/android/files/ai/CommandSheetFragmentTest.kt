@@ -390,6 +390,26 @@ class CommandSheetFragmentTest {
         assertTrue(File(root, "Download/podcast_1.mp3").exists())
     }
 
+    /** Cancel right after the tap stops the look for files: no late preview over the command being typed. */
+    @Test
+    fun cancelStopsGoingOnWithoutTheWord() {
+        Settings.TRASH_ENABLED.putValue(true)
+        CommandDesign.setDesign(context, "guarded")
+        file("Download/podcast_1.mp3")
+        file("Download/song.mp3")
+        open(CommandSheetFragment.withModelAnswer("Lösch die podcast folgen in Download",
+            """{"action":"delete","source":"Download","destination":"","name_contains":"podcast"}"""))
+        waitForMessage(R.string.ai_net_ask_title)
+        chips(R.id.folderChips).single().performClick()
+        click(R.id.cancelButton)
+        repeat(20) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            Thread.sleep(20)
+        }
+        assertFalse(shown(R.id.previewCard))
+        assertTrue(shown(R.id.commandLayout))
+    }
+
     @Test
     fun theGuardedDesignPreviewsTheNetsPlan() {
         CommandDesign.setDesign(context, "guarded")
