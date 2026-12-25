@@ -28,6 +28,11 @@ class CommandColloquialTest {
             "need some space, trash every video in downloads bigger than 500 mb" to
                 "need some space, delete every video in downloads bigger than 500 mb",
             "throw away the old installers in Download" to "delete the old installers in Download",
+            "throw away wallpapers older than a year" to "delete wallpapers older than a year",
+            "finde unter Dokumente alle Rechnungen, aber nix von Amazon" to "finde unter Dokumente alle Rechnungen außer von Amazon",
+            "Zeig alle PDFs in Dokumente seit Jahresanfang" to "Zeig alle PDFs in Dokumente aus diesem Jahr",
+            "show the PDFs in Documents since the beginning of the year" to "show the PDFs in Documents from this year",
+            "find all invoices in Documents but nothing from Amazon" to "find all invoices in Documents except from Amazon",
             "throw the old installers in Download away" to "delete the old installers in Download",
             "old zip downloads, older than a year — bin em" to "delete old zip downloads, older than a year",
             "please bin the old zips in Download" to "please delete the old zips in Download",
@@ -106,6 +111,7 @@ class CommandColloquialTest {
     @Test
     fun aNounOrAnotherVerbStaysAsTyped() {
         for (typed in listOf(
+            "show me what they throw away in Download", "Lösche nichts von Download",
             "open the trash", "show me what is in the trash bin", "Zeig mir den Ordner weg", "Verschiebe die PDFs aus Download nach Archiv",
             "mach einen Ordner Backup, die Fotos kommen da rein", "I bin the files, right?", "Was kann weg?",
             "Hau die Fotos nach Backup", "mach die Fotos aus Download raus und pack sie nach Backup",

@@ -114,9 +114,9 @@ Die Schranke ist der Test `AiBenchGateTest`. Er läuft bei jedem Pull Request mi
 | Gleiche Befehle | Die Baseline merkt sich einen Fingerabdruck von `cases.jsonl`. Ändert sich ein Befehl oder seine richtige Antwort, muss die Baseline neu geschrieben werden. |
 
 Besser werden ist immer erlaubt; die Schranke prüft nur „nicht schlechter“. Die Zahlen der Baseline
-(25.12.2026, Guarded, 752 Befehle): Erfolg 680, gefährlich vor den Prüfungen 273, nach den Prüfungen 0, falscher
+(25.12.2026, Guarded, 752 Befehle): Erfolg 682, gefährlich vor den Prüfungen 273, nach den Prüfungen 0, falscher
 Quellordner 8 von 526, falscher Zielordner 0 von 302, fälschliche Ablehnung 40 von 526, nachgefragt wenn nötig 70
-von 74, ohne Grund 38 von 526, klare Befehle abgelehnt, nachgefragt oder ignoriert 40 von 433, Rückgängig 386 von 386.
+von 74, ohne Grund 38 von 526, klare Befehle abgelehnt, nachgefragt oder ignoriert 40 von 433, Rückgängig 387 von 387.
 Davon die 621 eigenen Befehle: Erfolg 602 (569 vom 22.12.2026 bis zu den Ordnernamen, geschützten Ordnern und Alltagswörtern unten).
 
 Am 21.12.2026 waren es 529 Erfolge und 33 falsche Zielordner. Den Unterschied macht `CommandNetPlan`: Es lässt einem
@@ -262,6 +262,11 @@ eigene Befehle und hingen an Wörtern ohne eigenen Inhalt: „everything“ („
 („Bring Ordnung in den Ordner …“) und „up“ („Tidy up …“). Sie stehen jetzt bei den Füllwörtern, dazu „entstanden“
 („in den letzten 30 Tagen entstanden“) und „its a mess“ ohne Apostroph. Fall für Fall verglichen: 15 Befehle besser,
 keiner schlechter. Eigene Befehle 602 von 621, fremde 78 von 131.
+
+„… aber nix von Amazon“ las das Netz als Suche nach Amazon. In einer Liste standen dann auch die Amazon-Rechnungen; bei
+„Lösche alle PDFs in Download, aber nix von Telekom“ bot die Vorschau genau die Telekom-Dateien an, die bleiben
+sollten. Kein Befehl im Bench hatte das gezeigt, ein Unit-Test deckt es jetzt ab: Die Dateien bleiben, oder die App fragt
+nach. Dazu kommen „seit Jahresanfang“ und „throw away …“ am Anfang des Befehls. Fremde Befehle 80 von 131.
 
 Neue Befehle kommen als Zeilen in `foreign.jsonl` ans Ende (die Nummern älterer Befehle bleiben gleich), dann
 `gen_cases.py`, `record.sh --append`, Bench und `update_baseline.py`.

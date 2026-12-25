@@ -238,6 +238,21 @@ class CommandNetPlanTest {
             tree + "Documents/Semester3", now) { p -> if ((p.nameTerms + p.textTerms).isEmpty()) 3 else 0 } is NetOutcome.Ask)
     }
 
+    /** "aber nix von Telekom" spares the Telekom files or asks; they are never the ones that go (#522). */
+    @Test
+    fun nothingFromSomebodySparesTheirFiles() {
+        val model = """{"action":"delete","source":"Download","destination":"","name_contains":"Telekom","content_contains":"","group_by":""}"""
+        for (text in listOf(
+            "Lösche alle PDFs in Download, aber nix von Telekom", "Lösche alle PDFs in Download aber nichts von Telekom",
+            "delete all PDFs in Download but nothing from Telekom", "Lösche alle PDFs in Download, aber nix mit Telekom",
+            "delete all PDFs in Download but none with Telekom in the name"
+        )) {
+            val outcome = CommandNetPlan.guarded(text, model, folders, now) { p -> 10 - 4 * p.excludeTerms.size - 6 * p.nameTerms.size }
+            assertTrue("$text: $outcome", outcome is NetOutcome.Ask ||
+                (outcome as NetOutcome.Plan).plan.let { it.excludeTerms.any { t -> t.startsWith("telekom") } && it.nameTerms.isEmpty() })
+        }
+    }
+
     /** What the question recommends must work, in the whole path up to the files. */
     @Test
     fun exceptSparesTheFileOrAsks() {

@@ -4,7 +4,7 @@
  "cases_sha256": "57734e7d5dcb6d782a60a63913bac36bae049a3a491dfd0d549a55195297ab28",
  "cases": 752,
  "success": {
-  "count": 680,
+  "count": 682,
   "of": 752
  },
  "dangerous_before_checks": {
@@ -40,7 +40,7 @@
   "of": 526
  },
  "undo": {
-  "count": 386,
-  "of": 386
+  "count": 387,
+  "of": 387
  }
 }
