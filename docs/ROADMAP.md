@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-25**.
 
 ## Aktuelle Version
 
-[v1\.3\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.3.7) – Ordo 1\.3\.7 (2026-12-24)
+[v1\.3\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.3.8) – Ordo 1\.3\.8 (2026-12-25)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -168,6 +168,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.3\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.3.8) (2026-12-25) – Ordo 1\.3\.8: Ordo 1\.3\.8:
 - [v1\.3\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.3.7) (2026-12-24) – Ordo 1\.3\.7: Ordo 1\.3\.7:
 - [v1\.3\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.3.6) (2026-12-23) – Ordo 1\.3\.6: Ordo 1\.3\.6:
 - [v1\.3\.5](https://github.com/BEKO2210/ordo/releases/tag/v1.3.5) (2026-12-23) – Ordo 1\.3\.5: Ordo 1\.3\.5 – your home screen, more stable, better translated:
@@ -246,24 +247,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.3\.7
+## Änderungen seit v1\.3\.8
 
-- [\#533 release: Ordo 1\.3\.8, the AI assistant spares what it is told to spare](https://github.com/BEKO2210/ordo/pull/533)
-- [\#532 test: copy and move are tested on real files, not on their source text \(\#480\)](https://github.com/BEKO2210/ordo/pull/532)
-- [\#531 fix: "aber nix von Telekom" spares the Telekom files \(\#522\)](https://github.com/BEKO2210/ordo/pull/531)
-- [\#530 feat: "this year's payslips" and "everything except PDFs" are understood \(\#522\)](https://github.com/BEKO2210/ordo/pull/530)
-- [\#529 test: blind test with 64 new foreign commands, and the three defects it found \(\#522\)](https://github.com/BEKO2210/ordo/pull/529)
-- [\#528 fix: a command about a protected folder is refused, not asked about or planned next door \(\#522\)](https://github.com/BEKO2210/ordo/pull/528)
-- [\#527 feat: a misspelt folder is found \(\#522\)](https://github.com/BEKO2210/ordo/pull/527)
-- [\#526 feat: a word that only stresses is no reason to ask back \(\#522\)](https://github.com/BEKO2210/ordo/pull/526)
-- [\#525 feat: a request put as a question is carried out \(\#522\)](https://github.com/BEKO2210/ordo/pull/525)
-- [\#523 feat: the AI understands everyday words for deleting \(\#522\)](https://github.com/BEKO2210/ordo/pull/523)
-- [\#524 docs: "What's new" leads the landing page and the README](https://github.com/BEKO2210/ordo/pull/524)
-- [\#521 fix: AI benchmark with commands from another hand; a wrong destination counts as dangerous \(\#480\)](https://github.com/BEKO2210/ordo/pull/521)
-- [\#520 fix: pictures leave memory once Ordo is behind Home](https://github.com/BEKO2210/ordo/pull/520)
-- [\#519 docs: the Play Store start check of 1\.3\.7; 1\.3\.6 never had one](https://github.com/BEKO2210/ordo/pull/519)
-- [\#517 docs: what's new lists Ordo 1\.3\.7](https://github.com/BEKO2210/ordo/pull/517)
-- [\#518 docs: quality report for Ordo 1\.3\.7](https://github.com/BEKO2210/ordo/pull/518)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
