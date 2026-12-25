@@ -248,6 +248,8 @@ Issues:
 
 ## Änderungen seit v1\.3\.7
 
+- [\#533 release: Ordo 1\.3\.8, the AI assistant spares what it is told to spare](https://github.com/BEKO2210/ordo/pull/533)
+- [\#532 test: copy and move are tested on real files, not on their source text \(\#480\)](https://github.com/BEKO2210/ordo/pull/532)
 - [\#531 fix: "aber nix von Telekom" spares the Telekom files \(\#522\)](https://github.com/BEKO2210/ordo/pull/531)
 - [\#530 feat: "this year's payslips" and "everything except PDFs" are understood \(\#522\)](https://github.com/BEKO2210/ordo/pull/530)
 - [\#529 test: blind test with 64 new foreign commands, and the three defects it found \(\#522\)](https://github.com/BEKO2210/ordo/pull/529)
