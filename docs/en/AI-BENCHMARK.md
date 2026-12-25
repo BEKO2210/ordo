@@ -160,6 +160,8 @@ After that, every question about a clear command that hung on an unknown word wa
 
 The net read “… aber nix von Amazon” (but nothing from Amazon) as a search for Amazon. A list then held the Amazon invoices too; for “Lösche alle PDFs in Download, aber nix von Telekom” the preview offered exactly the Telekom files that were to stay. No command in the bench had shown it, a unit test covers it now: the files are spared, or the app asks. Also new: “seit Jahresanfang” and “throw away …” at the start of a command. Foreign commands 80 of 131.
 
+When the app is stuck on a word only, the question offers to go on without it (“Continue without “folgen””). In the bench this still counts as a question, so the success does not change. Measured with one tap: the button appears for 6 of the 16 clear commands that hang on a word; for 5 of them the preview then holds exactly the right files, for one it holds one too many. The preview names the word that was left out. There is no offer when the word may matter: a name spelt out, “older” or “over”, an exception, “from Vodafone” in a delete, or when everything in the folder would go.
+
 New commands go to the end of `foreign.jsonl` as lines (the ids of older commands stay the same), then `gen_cases.py`, `record.sh --append`, the benchmark and `update_baseline.py`.
 
 ### When the gate trips

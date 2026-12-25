@@ -126,6 +126,8 @@
     <string name="ai_net_ask_unknown_folder">「%1$s」というフォルダが見つかりません。正確な名前を教えてください。</string>
     <string name="ai_net_ask_uncovered">「%1$s」とはどのような意味ですか？ファイル名に含まれる場合は、「名前に%1$sを含む」と指定してください。</string>
     <string name="ai_net_ask_no_reading">「%1$s」に該当するファイルが見つかりません。ファイル名に含まれていますか？そうでなければ、フォルダや期間を教えてください。</string>
+    <string name="ai_net_ask_without">%1$sを除いて続ける</string>
+    <string name="ai_net_left_out">%1$sを無視しました。ファイルをよく確認してください。</string>
     <string name="ai_net_ask_exception">そのまま残したいファイルがありますか？「以外」を使った表現でのみ指定できます（例：「DownloadのPDFを請求書以外すべて削除」）。</string>
     <string name="ai_net_ask_vague_time">「%1$s」とは具体的にどのくらいですか？たとえば「1年以上前」のように具体的に指定してください。</string>
     <string name="ai_net_ask_vague_size">「%1$s」とはどのくらいのサイズですか？たとえば「100 MBより大きい」のように指定してください。</string>

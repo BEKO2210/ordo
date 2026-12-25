@@ -265,6 +265,31 @@ class CommandNetPlanTest {
         assertTrue(read("move the PDFs from Nothing to Documents, but nothing with Telekom") is NetOutcome.Ask)
     }
 
+    /** Going on without a word is offered, never done, and not when the word may be what matters (#522). */
+    @Test
+    fun goingOnWithoutAWordIsOfferedOnlyWhereItIsHarmless() {
+        fun ask(text: String, action: String, name: String = "", files: (CommandPlan) -> Int = { p ->
+            if ((p.nameTerms + p.textTerms).any { !it.startsWith("podcast") }) 0 else 2
+        }) = CommandNetPlan.guarded(text,
+            """{"action":"$action","source":"Download","destination":"${if (action == "delete") "" else "Documents"}","name_contains":"$name","content_contains":"","group_by":""}""",
+            folders, now, files) as NetOutcome.Ask
+
+        val offered = ask("lösch die podcast folgen in Download", "delete", "podcast")
+        assertEquals(listOf("folgen"), offered.without?.leftOut)
+        assertEquals("delete" to listOf("podcast"), offered.without?.plan?.let { it.action to it.nameTerms })
+
+        for ((text, action) in listOf(
+            // whose files go, which way a time points, a name spelt out, an exception
+            "lösch die podcast mp3 von Vodafone in Download" to "delete",
+            "delete the podcast mp3 in Download named Vodafone" to "delete",
+            "lösch die podcast folgen in Download, aber behalte die neuen" to "delete",
+            // nothing else narrows the command
+            "move the thingies from Download to Documents" to "move"
+        )) assertNull(text, ask(text, action, if ("podcast" in text) "podcast" else "").without)
+        // no file is left without it either
+        assertNull(ask("lösch die podcast folgen in Download", "delete", "podcast") { 0 }.without)
+    }
+
     /** What the question recommends must work, in the whole path up to the files. */
     @Test
     fun exceptSparesTheFileOrAsks() {

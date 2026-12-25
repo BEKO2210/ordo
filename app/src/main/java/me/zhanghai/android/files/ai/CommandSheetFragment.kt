@@ -651,11 +651,6 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
 
     /** Words the net left out and a count that does not fit, in words; null when there is nothing to say. */
     private fun netNote(outcome: NetOutcome.Plan): String? {
-        val quote = { words: List<String> ->
-            val q = words.map { typed(it) }.distinct().map { getString(R.string.ai_net_quoted, it) }
-            // „Telekom“, „Vodafone“ und „Rechnung“
-            if (q.size < 2) q.joinToString() else q.dropLast(1).joinToString(", ") + getString(R.string.ai_net_and) + q.last()
-        }
         val kept = outcome.plan.nameTerms + outcome.plan.textTerms
         val dropped = outcome.dropped.takeIf { it.isNotEmpty() }?.let {
             if (kept.isEmpty()) getString(R.string.ai_net_dropped_all, quote(it))
@@ -665,7 +660,14 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         val count = outcome.warnings.firstNotNullOfOrNull { Regex("count (\\d+) said, (\\d+) matched").find(it) }?.let {
             getString(R.string.ai_net_count_warning, it.groupValues[1].toInt(), it.groupValues[2].toInt())
         }
-        return listOfNotNull(dropped, count).joinToString("\n").ifEmpty { null }
+        val leftOut = outcome.leftOut.takeIf { it.isNotEmpty() }?.let { getString(R.string.ai_net_left_out, quote(it)) }
+        return listOfNotNull(leftOut, dropped, count).joinToString("\n").ifEmpty { null }
+    }
+
+    /** „Telekom“, „Vodafone“ und „Rechnung“ */
+    private fun quote(words: List<String>): String {
+        val q = words.map { typed(it) }.distinct().map { getString(R.string.ai_net_quoted, it) }
+        return if (q.size < 2) q.joinToString() else q.dropLast(1).joinToString(", ") + getString(R.string.ai_net_and) + q.last()
     }
 
     /** A question back from the net: friendly, with the typed command kept above so it can be refined. */
@@ -687,6 +689,15 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         binding.messageIcon.setTintedCircleIcon(R.drawable.ai_hint_icon_white_24dp, R.color.ai_accent)
         binding.messageIcon.isVisible = true
         popIcon()
+        // Only on a tap, and only up to the preview, which names the words that were left out.
+        outcome.without?.let { without ->
+            binding.folderChips.addView(glassChip(getString(R.string.ai_net_ask_without, quote(without.leftOut))).apply {
+                setChipIconResource(R.drawable.arrow_end_icon_white_24dp)
+                chipIconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ai_accent))
+                setOnClickListener { viewLifecycleOwner.lifecycleScope.launch { onNet(without) } }
+                reveal(60)
+            })
+        }
     }
 
     /** Something Ordo cannot do or cannot know: the hint style of the older designs. */

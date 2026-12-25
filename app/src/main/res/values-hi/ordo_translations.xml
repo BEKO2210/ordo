@@ -126,6 +126,8 @@
     <string name="ai_net_ask_unknown_folder">मुझे “%1$s” नाम का कोई फ़ोल्डर नहीं मिला। उसका सही नाम क्या है?</string>
     <string name="ai_net_ask_uncovered">“%1$s” से आपका क्या मतलब है? अगर यह फ़ाइल के नाम में है, तो कहें “नाम में %1$s के साथ”।</string>
     <string name="ai_net_ask_no_reading">मुझे “%1$s” के लिए कोई फ़ाइल नहीं मिली। क्या यह फ़ाइल के नाम में है? वरना मुझे फ़ोल्डर या समय अवधि बताएं।</string>
+    <string name="ai_net_ask_without">%1$s के बिना जारी रखें</string>
+    <string name="ai_net_left_out">मैंने %1$s को छोड़ दिया है। कृपया फ़ाइलें ध्यान से देखें।</string>
     <string name="ai_net_ask_exception">क्या कुछ फ़ाइलें जैसी हैं वैसी ही रहनी चाहिए? मुझे यह सिर्फ़ “को छोड़कर” से समझ आता है, जैसे “Download में बिल को छोड़कर सभी PDF डिलीट करें”।</string>
     <string name="ai_net_ask_vague_time">आपके लिए “%1$s” का क्या मतलब है? थोड़ा और स्पष्ट बताएं, जैसे “एक साल से पुरानी”।</string>
     <string name="ai_net_ask_vague_size">आपके लिए “%1$s” कितना बड़ा है? जैसे “100 MB से बड़ी”।</string>

@@ -268,6 +268,13 @@ keiner schlechter. Eigene Befehle 602 von 621, fremde 78 von 131.
 sollten. Kein Befehl im Bench hatte das gezeigt, ein Unit-Test deckt es jetzt ab: Die Dateien bleiben, oder die App fragt
 nach. Dazu kommen „seit Jahresanfang“ und „throw away …“ am Anfang des Befehls. Fremde Befehle 80 von 131.
 
+Hängt die App nur an einem Wort, bietet die Rückfrage an, ohne es weiterzumachen („Ohne „folgen“ weiter“). Das zählt im
+Bench weiter als Rückfrage, der Erfolg ändert sich also nicht. Gemessen mit einem Tipp: Bei 6 der 16 klaren Befehle, die
+an einem Wort hängen, erscheint der Knopf, bei 5 davon stehen danach genau die richtigen Dateien in der Vorschau, bei
+einem eine zu viel. Die Vorschau nennt das weggelassene Wort. Kein Angebot gibt es, wenn das Wort wichtig sein kann:
+ein ausgeschriebener Name, „älter“ oder „über“, eine Ausnahme, beim Löschen „von Vodafone“, oder wenn danach alles im
+Ordner dran wäre.
+
 Neue Befehle kommen als Zeilen in `foreign.jsonl` ans Ende (die Nummern älterer Befehle bleiben gleich), dann
 `gen_cases.py`, `record.sh --append`, Bench und `update_baseline.py`.
 
