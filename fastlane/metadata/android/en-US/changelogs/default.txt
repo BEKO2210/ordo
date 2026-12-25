@@ -1,7 +1,6 @@
-Ordo 1.3.7:
-• Vault: entries with damaged details show up again and can be opened and restored
-• Fixed: moving a folder through the FTP server or into another app's storage could lose content
-• Fixed: after a failed restore the Done button was missing
-• SMB: renaming that only changes upper and lower case works
-• Archives that hold a file twice show the last entry
-• No more crash with thousands of selected pictures or folders
+Ordo 1.3.8:
+• AI assistant, fixed: "Delete all PDFs but nothing from Telekom" previewed exactly the Telekom files
+• Understands more everyday language: "get rid of …", "can you sort …?", typos in folder names
+• "This year's" counts as a time span, and protected folders are clearly refused
+• Undo after an AI command removes every folder it made
+• Uses less memory: pictures leave memory when Ordo is in the background

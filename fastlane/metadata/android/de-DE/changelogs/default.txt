@@ -1,7 +1,6 @@
-Ordo 1.3.7:
-• Tresor: Einträge mit beschädigten Angaben erscheinen wieder und lassen sich öffnen und wiederherstellen
-• Behoben: Beim Verschieben eines Ordners über FTP oder in den Speicher einer anderen App konnte Inhalt verloren gehen
-• Behoben: Nach einer gescheiterten Wiederherstellung fehlte der Knopf „Fertig“
-• SMB: Umbenennen nur in Groß-/Kleinschreibung klappt
-• Archive mit doppelten Dateien zeigen den letzten Eintrag
-• Kein Absturz mehr bei Tausenden gewählten Bildern oder Ordnern
+Ordo 1.3.8:
+• KI-Assistent, behoben: Bei „Lösche alle PDFs, aber nix von Telekom“ zeigte die Vorschau genau die Telekom-Dateien
+• Versteht mehr Alltagssprache: „hau … weg“, „kannst du … sortieren?“, Tippfehler in Ordnernamen
+• „this year's“ zählt als Zeitraum, geschützte Ordner lehnt der Assistent klar ab
+• Rückgängig nach einem KI-Befehl entfernt alle dabei angelegten Ordner
+• Weniger Speicherbedarf: Bilder verlassen den Speicher, wenn Ordo im Hintergrund ist
