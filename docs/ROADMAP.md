@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#537 fix: the assistant's text field has a visible outline in the dark theme](https://github.com/BEKO2210/ordo/pull/537)
 - [\#534 feat: a question about one word offers to go on without it \(\#522\)](https://github.com/BEKO2210/ordo/pull/534)
 - [\#536 docs: quality report for Ordo 1\.3\.8](https://github.com/BEKO2210/ordo/pull/536)
 - [\#535 docs: what's new lists Ordo 1\.3\.8](https://github.com/BEKO2210/ordo/pull/535)

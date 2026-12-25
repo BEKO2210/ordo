@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- With a single colour the text field draws its outline at rest in a fixed black, invisible in the dark theme. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/ai_accent" android:state_focused="true" />
+    <item android:alpha="0.5" android:color="?colorOnSurface" />
+</selector>

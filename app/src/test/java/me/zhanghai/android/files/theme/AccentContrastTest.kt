@@ -111,7 +111,8 @@ class AccentContrastTest {
 
     @Test
     fun accentScreensTakeTheAccentFromTheTheme() {
-        val allowed = listOf("/ai/", "command_sheet.xml", "onboarding_activity.xml", "OnboardingActivity.kt", "ai_colors.xml")
+        val allowed = listOf("/ai/", "command_sheet.xml", "onboarding_activity.xml", "OnboardingActivity.kt", "ai_colors.xml",
+            "ai_field_outline.xml")
         val offenders = listOf("java", "res").map { File(repo, "app/src/main/$it") }
             .flatMap { it.walkTopDown().filter { f -> f.isFile && f.extension in setOf("kt", "xml") }.toList() }
             .filter { f -> allowed.none { f.path.replace('\\', '/').contains(it) } }

@@ -13,9 +13,13 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.shape.MaterialShapeDrawable
+import com.google.android.material.textfield.TextInputLayout
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.filelist.FileListActivity
@@ -34,6 +38,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import java.io.File
 import java.io.RandomAccessFile
@@ -108,6 +113,27 @@ class CommandSheetFragmentTest {
             .putString("stamp", "${model.length()}:${model.lastModified()}").commit()
         return model
     }
+
+    private fun assertFieldOutlineShows() {
+        open(moveSheet())
+        waitFor("the sheet") { find<View>(R.id.commandLayout) != null }
+        val field = find<TextInputLayout>(R.id.commandLayout)!!.apply { isVisible = true }
+        shadowOf(Looper.getMainLooper()).idle()
+        val edit = field.editText!!.apply { clearFocus() }
+        field.refreshDrawableState()
+        assertFalse(edit.isFocused)
+        val surface = MaterialColors.getColor(field, com.google.android.material.R.attr.colorSurface)
+        val outline = (edit.background as MaterialShapeDrawable).strokeColor!!.defaultColor
+        val contrast = ColorUtils.calculateContrast(ColorUtils.compositeColors(outline, surface), surface)
+        assertTrue("$contrast", contrast >= 3)
+    }
+
+    @Test
+    fun theFieldHasAnOutlineInLight() = assertFieldOutlineShows()
+
+    @Test
+    @Config(qualifiers = "night")
+    fun theFieldHasAnOutlineInDark() = assertFieldOutlineShows()
 
     private fun moveSheet() = CommandSheetFragment.withPlan(
         "Verschiebe die PDFs aus Download nach Documents",
