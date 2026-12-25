@@ -248,6 +248,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.7
 
+- [\#530 feat: "this year's payslips" and "everything except PDFs" are understood \(\#522\)](https://github.com/BEKO2210/ordo/pull/530)
 - [\#529 test: blind test with 64 new foreign commands, and the three defects it found \(\#522\)](https://github.com/BEKO2210/ordo/pull/529)
 - [\#528 fix: a command about a protected folder is refused, not asked about or planned next door \(\#522\)](https://github.com/BEKO2210/ordo/pull/528)
 - [\#527 feat: a misspelt folder is found \(\#522\)](https://github.com/BEKO2210/ordo/pull/527)
