@@ -75,6 +75,19 @@ class CommandRunnerTest {
         assertEquals(0, music.list()!!.size)
     }
 
+    /** A new destination two folders deep: undo takes both away again, not only the inner one. */
+    @Test
+    fun undo_removesEveryFolderTheCommandMade() {
+        val a = file(download, "a.mp3")
+        val deep = File(root, "Backup/Neu/2026")
+        File(root, "Backup").mkdirs()
+        val journal = runner().run(CommandPlan("copy", "Download", "Backup/Neu/2026"), download, deep, listOf(a), emptyMap(), snapshot(listOf(a)))
+        assertTrue(File(deep, "a.mp3").exists())
+        assertEquals(1, runner().undo(journal))
+        assertFalse(File(root, "Backup/Neu").exists())
+        assertTrue(File(root, "Backup").isDirectory)
+    }
+
     @Test
     fun undo_toleratesSecondPrecisionTimes() {
         val a = file(download, "a.mp3")
