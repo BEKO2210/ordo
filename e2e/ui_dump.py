@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 """Queries on a uiautomator XML dump that do not need adb."""
 
+import html
 import re
 import xml.etree.ElementTree as ET
 
@@ -63,3 +64,23 @@ def sideways_scroller_around(xml, x, y):
         if x1 <= x <= x2 and y1 <= y <= y2 and (best is None or area < best[0]):
             best = (area, (x1, y1, x2, y2))
     return best[1] if best else None
+
+
+def hand_xml(nodes):
+    """What Phone Hand's `tree` names (a flat list with depths), written the way uiautomator writes a screen."""
+    lines, open_depths = ["<hierarchy>"], []
+    for index, n in enumerate(nodes):
+        while open_depths and open_depths[-1] >= n["depth"]:
+            open_depths.pop()
+            lines.append("</node>")
+        open_depths.append(n["depth"])
+        text = n["text"] or n.get("hint", "")  # uiautomator reads the hint of an empty field as its text
+        values = {
+            "index": index, "text": text, "resource-id": n["id"], "class": n["type"], "package": "",
+            "content-desc": n["desc"], **{key: str(key in n["is"]).lower() for key in (
+                "checkable", "checked", "clickable", "enabled", "focused", "scrollable", "selected")},
+            "bounds": "[%d,%d][%d,%d]" % tuple(n["box"])
+        }
+        lines.append("<node " + " ".join(
+            '%s="%s"' % (key, html.escape(str(value)).replace("\n", "&#10;")) for key, value in values.items()) + ">")
+    return "".join(lines) + "</node>" * len(open_depths) + "</hierarchy>"

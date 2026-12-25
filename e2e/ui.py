@@ -22,6 +22,11 @@
 TARGET may list alternatives with "|" (e.g. "Aussehen|Appearance"), so one test runs in German and English.
 With ID only nodes with that resource id count: for a text that stands on the screen twice, as an entry of the
 side menu and on the page behind it.
+
+With E2E_HAND=<folder of github.com/BEKO2210/phone-hand, v0.1.0 or newer> the screen is read and touched through its helper
+app instead of uiautomator (milliseconds instead of 2-3 s a look). Start it before the test and stop it afterwards:
+    hand.py SERIAL start $PKG; E2E_HAND=~/phone-hand e2e/<test>.sh SERIAL; hand.py SERIAL stop
+It sees the apps named at the start only. A person's finger on the glass stops every further touch.
 """
 import html
 import os
@@ -31,7 +36,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
-from ui_dump import scrollable_bounds, sideways_scroller_around
+from ui_dump import hand_xml, scrollable_bounds, sideways_scroller_around
 
 ADB = [os.environ.get("ADB", "adb"), "-s", sys.argv[1]]
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
@@ -63,6 +68,19 @@ def sh(*args):
     return subprocess.run(ADB + ["shell", *args], capture_output=True, text=True).stdout
 
 
+def hand():
+    """The helper app of Phone Hand, or None: this run uses uiautomator. One connection per call of this script."""
+    global HAND
+    if HAND is None and os.environ.get("E2E_HAND"):
+        sys.path.insert(0, os.path.expanduser(os.environ["E2E_HAND"]))
+        import hand as phone_hand
+        HAND = phone_hand.Hand(sys.argv[1])
+    return HAND
+
+
+HAND = None
+
+
 # The last screen read, reused by checks that follow it within 2 s with no action in between (a dump takes 2-3 s).
 # Every tap here and every `input`/`am` call through lib.sh's `a` deletes it, so a check never sees a stale screen.
 DUMP = os.path.join(os.path.expanduser("~"), ".cache", "ordo-e2e", re.sub(r"[^A-Za-z0-9]", "_", sys.argv[1]) + ".xml")
@@ -76,6 +94,11 @@ def nodes(fresh=False):
     if reuse:
         with open(DUMP) as f:
             xml = f.read()
+    elif hand():
+        xml = hand_xml(hand().tree())
+        os.makedirs(os.path.dirname(DUMP), exist_ok=True)
+        with open(DUMP, "w") as f:
+            f.write(xml)
     else:
         # One round trip: over Tailscale every adb call costs latency.
         # A busy app (e.g. right after an install) can make the dump give up on waiting for idle: try again.
@@ -198,6 +221,12 @@ def act(*gesture):
     """Sends a tap or swipe, but only into Ordo: with another app resumed nothing is touched and the exit code is 3
     (lib.sh's `ui` then stops the test like guard()). A test that means to tap a system screen it opened itself (the
     file picker, the share chooser) says so with E2E_TAP_ANY=1 for that one call."""
+    if hand():
+        answer = hand().do("longtap" if gesture[0] == "swipe" else "tap", x=int(gesture[1]), y=int(gesture[2]))
+        if not answer["ok"]:
+            print(f"ABORT: not tapped: {answer.get('error') or answer.get('why')}", file=sys.stderr)
+            sys.exit(3 if answer.get("why") == "refused" else 1)
+        return
     if os.environ.get("E2E_TAP_ANY") == "1":
         sh("input", *gesture)
         return
@@ -233,19 +262,20 @@ if command == "tap" and os.environ.get("E2E_FAST") == "1":
             cache_store(key, target, point)
     act("tap", str(point[0]), str(point[1]))
     forget_screen()
-    time.sleep(0.5)
+    time.sleep(0 if hand() else 0.5)
 elif command == "tap":
     x, y = need(sys.argv[3], *sys.argv[4:5])
     act("tap", str(x), str(y))
     forget_screen()
     # Deliberate: the tap's ripple and focus change. The next screen read waits for an idle UI by itself (uiautomator
     # dump returns after 1 s without accessibility events), so 0.5 s is enough here (it was 1.2 s).
-    time.sleep(0.5)
+    # Phone Hand waits for the screen to come to rest itself.
+    time.sleep(0 if hand() else 0.5)
 elif command == "longtap":
     x, y = need(sys.argv[3], *sys.argv[4:5])
     act("swipe", str(x), str(y), str(x), str(y), "900")
     forget_screen()
-    time.sleep(0.5)  # deliberate, as after a tap
+    time.sleep(0 if hand() else 0.5)  # deliberate, as after a tap
 elif command == "visible":
     sys.exit(0 if visible(sys.argv[3]) else 1)
 elif command == "checked":
