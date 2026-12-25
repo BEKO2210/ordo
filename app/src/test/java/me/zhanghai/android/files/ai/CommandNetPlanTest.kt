@@ -152,6 +152,24 @@ class CommandNetPlanTest {
             assertEquals(text, listOf("pdf"), plan?.extensions)
             assertEquals(text, emptyList<String>(), plan?.textTerms)
         }
+        // the exception stays when "everything" goes
+        val rest = read("move everything except PDFs from Download to Documents", "move", count = without("everything"))
+        assertEquals(listOf("pdf"), (rest as? NetOutcome.Plan)?.plan?.excludeExtensions)
+        for (text in listOf("Bring Ordnung in den Ordner Download", "Tidy up the Download folder")) {
+            val plan = (read(text, "organize", "type", without("bring", "up")) as? NetOutcome.Plan)?.plan
+            assertEquals(text, "organize" to "Download", plan?.action to plan?.source)
+        }
+        // a thank-you is no reason to ask, also when every file is meant
+        val all = read("move all files from Download to Documents obviously", "move", count = without("obviously"))
+        assertEquals("Download", (all as? NetOutcome.Plan)?.plan?.source)
+        // a name spelt out stays, also when no file has it: never every file instead
+        for (text in listOf(
+            "move the file named Bring from Download to Documents", "move \"Up\" from Download to Documents",
+            "verschiebe die Datei namens Klopper aus Download nach Documents", "move _Bring from Download to Documents",
+            "move \"A, Bring\" from Download to Documents", "move 'Bring' from Download to Documents",
+            // no name spelt out, but without the word every file would go
+            "move the Klopper from Download to Documents"
+        )) assertTrue(text, read(text, "move", count = without("bring", "up", "klopper")) is NetOutcome.Ask)
         // a file is called that: then it is the file meant
         val named = read("move the monster PDFs from Download to Documents", "move") { 3 }
         assertEquals(listOf("monst"), (named as? NetOutcome.Plan)?.plan?.textTerms)
@@ -311,6 +329,29 @@ class CommandNetPlanTest {
         assertEquals("2026-11-08" to "", dates("copy the PDFs in The Last Month from the past week into Documents", named))
         assertEquals("2026-10-16" to "",
             dates("copy the PDFs in Download from the last month into Documents", folders + "Download/The Past Week"))
+    }
+
+    /** "this year's PDFs", with or without the apostrophe, are not the PDFs of every year (#522). */
+    @Test
+    fun aPossessiveTimeIsATime() {
+        fun dates(text: String, tree: List<String> = folders) = (CommandNetPlan.guarded(
+            text, """{"action":"copy","source":"Download","destination":"Documents"}""", tree, now
+        ) { 3 } as NetOutcome.Plan).plan.let { it.dateFrom to it.dateTo }
+        for ((typed, plain) in listOf(
+            "this year's" to "this year", "this years" to "this year", "This Year’s" to "this year",
+            "last month's" to "last month", "last weeks" to "last week", "yesterday's" to "yesterday", "today's" to "today"
+        )) {
+            val meant = dates("copy the PDFs in Download from $plain into Documents")
+            assertNotEquals(plain, "" to "", meant)
+            assertEquals(typed, meant, dates("copy $typed PDFs from Download into Documents"))
+        }
+        // a folder of that name is no time, and neither is a file's name spelt out
+        assertEquals("" to "", dates("copy the PDFs in This Years into Documents", folders + "This Years"))
+        for (name in listOf("named This Year's Budget", "'This Year's Budget'", "\"Plan; This Year's Budget\"")) {
+            assertEquals(name, "" to "", dates("copy the file $name from Download into Documents"))
+        }
+        // ... but a name before it does not hide a time
+        assertEquals("2026-10-16" to "", dates("copy PDFs named Budget in Download from the last month into Documents"))
     }
 
     @Test

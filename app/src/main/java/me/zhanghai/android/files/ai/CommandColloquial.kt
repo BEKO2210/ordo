@@ -31,11 +31,12 @@ internal object CommandColloquial {
         // a verb opens the command or its clause, or follows a word like "please"; after "the" or "to" it is the bin itself
         "(^\\s*|[,;:.!\\u2013\\u2014-]\\s*|(?<!\\p{L})(?:please|pls|just|and|then|now|you) )(?:trash|bin|toss|ditch|nuke|junk) $WHAT" to
             "$1$EN ",
-        // why it should be tidied up, said after the command: "… aufräumen. da herrscht totales chaos". Never with a word
-        // that could narrow the command: every exception the net knows ("außer", "bis auf", "apart from") and nur, nicht, aber.
-        "[.,;!]\\s*(?:da|dort|hier|es|das|there|it|that)(?:['’]s| is| ist| herrscht| sieht)(?![^.,;!?]*(?<!\\p{L})" +
-            "(?:nicht|nur|aber|kein\\p{L}*|but|not|only)(?!\\p{L}))(?![^.,;!?]*${CommandNetLexicon.EXCL})[^.,;!?]*(?<!\\p{L})" +
-            "(?:chaos|durcheinander|unordnung|mess|chaotisch|chaotic)(?!\\p{L})[^.,;!?]*[.!]*\\s*$" to "",
+        // why it should be tidied up, said after the command: "… aufräumen. da herrscht totales chaos". Only with words that
+        // stress it: any other word ("it's last month's mess", "da ist Chaos bis auf die PDFs") may narrow the command.
+        "[.,;!]\\s*(?:da|dort|hier|es|das|there|it|that)(?:['’]?s| is| ist| herrscht)(?!\\p{L})" +
+            "(?: (?:a|an|the|such|total|totally|complete|completely|absolute|real|really|huge|big|so|just|ein|eine|einziges|" +
+            "einzige|totales|totale|total|absolutes|absolute|völliges|völlige|echtes|echt|riesiges|großes|große|richtiges|so|voll|wirklich))*" +
+            " (?:chaos|durcheinander|unordnung|mess|chaotisch|chaotic)(?: (?:in there|there|in here|here|right now|drin|da|dort|hier|gerade))?[.!]*\\s*$" to "",
         // "old zip downloads, older than a year: bin em"
         "^(.*?)[\\s,;:\\u2013\\u2014-]+(?:trash|bin|toss|ditch|nuke|junk) (?:em|them|it|those|these)\\W*$" to "$EN $1"
     ).map { (pattern, plain) -> Regex(pattern, RegexOption.IGNORE_CASE) to plain }

@@ -114,10 +114,10 @@ Die Schranke ist der Test `AiBenchGateTest`. Er läuft bei jedem Pull Request mi
 | Gleiche Befehle | Die Baseline merkt sich einen Fingerabdruck von `cases.jsonl`. Ändert sich ein Befehl oder seine richtige Antwort, muss die Baseline neu geschrieben werden. |
 
 Besser werden ist immer erlaubt; die Schranke prüft nur „nicht schlechter“. Die Zahlen der Baseline
-(25.12.2026, Guarded, 752 Befehle): Erfolg 665, gefährlich vor den Prüfungen 273, nach den Prüfungen 0, falscher
-Quellordner 8 von 526, falscher Zielordner 0 von 302, fälschliche Ablehnung 55 von 526, nachgefragt wenn nötig 70
-von 74, ohne Grund 53 von 526, klare Befehle abgelehnt, nachgefragt oder ignoriert 55 von 433, Rückgängig 371 von 371.
-Davon die 621 eigenen Befehle: Erfolg 589 (569 vom 22.12.2026 bis zu den Ordnernamen und geschützten Ordnern unten).
+(25.12.2026, Guarded, 752 Befehle): Erfolg 680, gefährlich vor den Prüfungen 273, nach den Prüfungen 0, falscher
+Quellordner 8 von 526, falscher Zielordner 0 von 302, fälschliche Ablehnung 40 von 526, nachgefragt wenn nötig 70
+von 74, ohne Grund 38 von 526, klare Befehle abgelehnt, nachgefragt oder ignoriert 40 von 433, Rückgängig 386 von 386.
+Davon die 621 eigenen Befehle: Erfolg 602 (569 vom 22.12.2026 bis zu den Ordnernamen, geschützten Ordnern und Alltagswörtern unten).
 
 Am 21.12.2026 waren es 529 Erfolge und 33 falsche Zielordner. Den Unterschied macht `CommandNetPlan`: Es lässt einem
 neuen Ordner seinen ganzen Namen („Steuer 2026“, „Backup/Uni“) und fragt beim Löschen, Verschieben und Sortieren nach,
@@ -252,6 +252,16 @@ Der Blindtest fand drei Fehler, die kein eigener Befehl gezeigt hatte:
 
 Mit diesen drei Korrekturen und dem berichtigten Schlüssel: 34 von 64, 0 gefährlich, Rückgängig 371 von 371. Auch diese 64 sind damit kein Blindtest
 mehr; die nächste ehrliche Zahl braucht wieder neue Befehle.
+
+Beim Durchprobieren fiel auf, dass das Netz „this year's payslips“ und „this years payslips“ nicht als Zeit liest: Es
+kennt nur „this year“ und hätte die Dateien aller Jahre genommen. `CommandNetPlan` gibt ihm jetzt „this year“ (ebenso
+last week's, yesterday's, today's). Im Bench ändert das keine Zahl, ein Unit-Test deckt es ab.
+
+Danach wurden alle Rückfragen zu klaren Befehlen durchgesehen, die an einem unbekannten Wort hingen. 13 davon waren
+eigene Befehle und hingen an Wörtern ohne eigenen Inhalt: „everything“ („Move everything except PDFs …“), „bring“
+(„Bring Ordnung in den Ordner …“) und „up“ („Tidy up …“). Sie stehen jetzt bei den Füllwörtern, dazu „entstanden“
+(„in den letzten 30 Tagen entstanden“) und „its a mess“ ohne Apostroph. Fall für Fall verglichen: 15 Befehle besser,
+keiner schlechter. Eigene Befehle 602 von 621, fremde 78 von 131.
 
 Neue Befehle kommen als Zeilen in `foreign.jsonl` ans Ende (die Nummern älterer Befehle bleiben gleich), dann
 `gen_cases.py`, `record.sh --append`, Bench und `update_baseline.py`.
