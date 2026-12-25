@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-24**.
+Stand der neuesten Quelldaten: **2026-12-25**.
 
 ## Aktuelle Version
 
@@ -248,6 +248,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.7
 
+- [\#529 test: blind test with 64 new foreign commands, and the three defects it found \(\#522\)](https://github.com/BEKO2210/ordo/pull/529)
 - [\#528 fix: a command about a protected folder is refused, not asked about or planned next door \(\#522\)](https://github.com/BEKO2210/ordo/pull/528)
 - [\#527 feat: a misspelt folder is found \(\#522\)](https://github.com/BEKO2210/ordo/pull/527)
 - [\#526 feat: a word that only stresses is no reason to ask back \(\#522\)](https://github.com/BEKO2210/ordo/pull/526)
