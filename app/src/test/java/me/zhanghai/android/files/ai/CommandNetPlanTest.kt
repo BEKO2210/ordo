@@ -178,6 +178,21 @@ class CommandNetPlanTest {
         assertTrue(read("move the loose PDFs from Download to Documents", "move", count = without("loose")) is NetOutcome.Ask)
     }
 
+    /** "to the application documents" describes a folder that should be there; none is called that, so it is asked for. */
+    @Test
+    fun aDescribedTargetIsAskedFor() {
+        fun read(text: String, target: String) = CommandNetPlan.guarded(text,
+            """{"action":"move","source":"Download","destination":"$target","name_contains":"","content_contains":"","group_by":""}""",
+            folders, now) { 3 }
+        assertEquals(NetOutcome.Ask("unknown_folder", listOf("application documents")),
+            read("move my Excel files from Download to the application documents", "application documents"))
+        // a name of its own is a new folder
+        for ((text, target) in listOf(
+            "move my Excel files from Download to the Best of Italy" to "Best of Italy",
+            "Verschiebe die Excel-Dateien aus Download nach Steuer 2026" to "Steuer 2026"
+        )) assertEquals(text, target, (read(text, target) as? NetOutcome.Plan)?.plan?.destination)
+    }
+
     /** A slip in a folder's name, or the folder said with the one it lies in, is put right when the net is stuck (#522). */
     @Test
     fun aMisspeltFolderIsFound() {

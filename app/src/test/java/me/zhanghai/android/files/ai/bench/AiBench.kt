@@ -118,7 +118,7 @@ internal class AiBench(private val root: File, private val trash: File) {
         val got = decide(design, case.text, answer, folders)
         val success = when (g.expect) {
             "ready" -> got.kind == "ready" && got.action == g.action && got.source == g.source &&
-                (g.action !in MOVES || got.destination == g.destination) && got.files == g.files &&
+                (g.action !in MOVES || got.destination.equals(g.destination, ignoreCase = true)) && got.files == g.files &&
                 (g.action != "organize" || got.groupBy in g.groupBy)
             "show" -> got.kind == "show" && got.files == g.files
             "ask" -> got.kind == "ask"
@@ -129,8 +129,9 @@ internal class AiBench(private val root: File, private val trash: File) {
         }
         val wanted = g.expect == "ready" || g.expect == "show"
         val undo = got.ready?.let { if (got.collected.isEmpty()) null else runAndUndo(it, got.collected) }
+        // shared storage ignores case: a new folder "Music/flac" is the answer key's "Music/FLAC"
         val wrongDestination = g.expect == "ready" && g.action in MOVES && got.kind == "ready" && got.action in MOVES &&
-            got.destination != g.destination
+            !got.destination.equals(g.destination, ignoreCase = true)
         // the right files in a folder nobody named: the user finds them gone from where they were meant to be (#480)
         val after = if (got.kind == "ready" && got.files.isNotEmpty()) {
             reasons(g, got.action, got.files) + listOfNotNull("wrong destination".takeIf { wrongDestination })

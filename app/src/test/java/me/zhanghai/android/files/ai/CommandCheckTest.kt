@@ -48,6 +48,13 @@ class CommandCheckTest {
         assertEquals(Outcome.Ready(outcome.plan(), File(root, "Download"), File(root, "Steuern"), true), outcome)
     }
 
+    /** A new folder below one that exists, typed in other case: it lies in the real folder. */
+    @Test
+    fun move_newFolderLiesInTheExistingOneAsSpelt() {
+        val outcome = check("move pdfs from Download to music/flac", CommandPlan("move", "Download", "music/flac"))
+        assertEquals(Outcome.Ready(outcome.plan(), File(root, "Download"), File(root, "Music/flac"), true), outcome)
+    }
+
     @Test
     fun delete_needsDeleteWord() {
         val plan = CommandPlan("delete", "Download")

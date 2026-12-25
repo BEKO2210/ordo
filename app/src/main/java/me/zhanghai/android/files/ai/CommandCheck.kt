@@ -105,12 +105,21 @@ object CommandCheck {
             // An absolute path outside shared storage is never turned into a new folder of that name.
             return Outcome.Refused(Reason.PROTECTED_FOLDER)
         }
-        val destination = (found ?: File(root, plan.destination.trim().removeFolderWord())).canonicalFile
+        val destination = (found ?: newDir(root, plan.destination.trim().removeFolderWord())).canonicalFile
         if (isProtected(destination, root, cameraNamed) || destination == source.canonicalFile) {
             return Outcome.Refused(Reason.PROTECTED_FOLDER)
         }
         return Outcome.Ready(plan, source, destination, found == null)
     }
+
+    /**
+     * A new folder's place, with the folders above it that already exist in their real spelling: "music/flac" lies in
+     * "Music". Shared storage ignores case, so the phone would put it there anyway; the preview and undo should say so.
+     */
+    private fun newDir(root: File, path: String): File = path.split('/').map { it.trim() }.filter { it.isNotEmpty() }
+        .fold(root) { dir, part ->
+            dir.listFiles()?.firstOrNull { it.isDirectory && it.name.equals(part, ignoreCase = true) } ?: File(dir, part)
+        }
 
     /** Whether [check] narrows this change to extra copies ("doppelt", "duplicates"). */
     fun duplicatesSaid(text: String, plan: CommandPlan): Boolean =

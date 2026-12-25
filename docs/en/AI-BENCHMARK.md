@@ -95,7 +95,7 @@ The gate is the `AiBenchGateTest` test. It runs on every pull request with the n
 | Answers match the prompt | Recorded answers carry a fingerprint (SHA-256) of the prompt and grammar (`answers-guarded.meta.json`). If someone changes the prompt or grammar, the answers no longer match: the test requires a new recording. |
 | Same commands | The baseline stores a fingerprint of `cases.jsonl`. If a command or its correct answer changes, the baseline must be rewritten. |
 
-Improvement is always allowed; the gate checks only for “not worse.” Baseline numbers (25 December 2026, Guarded, 688 commands): success 630, dangerous before checks 263, after checks 0, wrong source folder 5 of 488, wrong destination folder 0 of 286, false rejection 37 of 488, asked when necessary 60 of 63, without reason 35 of 488, clear commands rejected, questioned, or ignored 37 of 405, undo 363 of 363. Of these, the 621 commands of our own: success 589 (569 from 22 December 2026 up to the folder names and protected folders below).
+Improvement is always allowed; the gate checks only for “not worse.” Baseline numbers (25 December 2026, Guarded, 752 commands): success 662, dangerous before checks 273, after checks 0, wrong source folder 8 of 529, wrong destination folder 0 of 304, false rejection 58 of 529, asked when necessary 67 of 71, without reason 56 of 529, clear commands rejected, questioned, or ignored 58 of 436, undo 371 of 371. Of these, the 621 commands of our own: success 589 (569 from 22 December 2026 up to the folder names and protected folders below).
 
 On 21 December 2026 it was 529 successes and 33 wrong destination folders. The difference is `CommandNetPlan`: it leaves a new folder its whole name (“Steuer 2026”, “Backup/Uni”), and for delete, move and organize it asks back when the command wants to keep something or a word finds nothing. The folder rule was made from failures of these very commands, so the gain is not a blind test. The benchmark has no commands with “behalte” or “keep”; `CommandNetPlanTest` checks those.
 
@@ -132,6 +132,25 @@ The net takes a word it does not know for part of a file's name and asks back wh
 When the net finds no folder and asks back, `CommandNetPlan` reads the command once more with the folder's name put right: a slip inside the word (“aus meinen downlaods”, “bei den screnshots”: one letter missing, added, wrong or swapped with its neighbour; the first and last letter match, an ending as in “Kameras” is no slip) and a folder said together with the folder it lies in (“aus uni semester 3”, also as the path “Download/Uni/Semester3”). Only a plan counts, and the preview names the folder; with two folders of that name the question stays. That makes 38 of 67, and three of our own commands with a path three levels deep (“Sortiere Download/Uni/Semester3 nach Monat”) now succeed as well: 572 of 621.
 
 The net does not know the protected folders (everything below “Android”, every hidden folder such as “Download/.cache”), because the folder list leaves them out. So it asked which folder is meant, where no answer helps: 17 of our own commands and 3 foreign ones got a question instead of the refusal. Worse: when files in the folder above were called like the hidden folder, the net planned there (“Delete all files in Download/.cache” would have offered the files in Download with “cache” in their name). The benchmark never hit that; a unit test covers it now. When the command or the model names such a folder, `CommandPipeline` refuses every question back and every plan that changes something; looking stays as it was. That makes 41 of 67 and 589 of 621, the category “protected” 35 of 35.
+
+**Blind test (25 December 2026).** The rules above were written against the 67 commands by codex and Gemini; their number (41 of 67) therefore does not say whether the rules hold in general. Copilot and Cursor each wrote 35 new commands, from the same brief, in folders of their own, without seeing the rules or the older commands. 6 were dropped before recording because their answer key was ambiguous or wrong, none was reworded: “kopier mal die Telekom-Sache hier rüber” (which folder is “hier”), “remove the old JPG downloads” (how old), “… aus Download als Backup” (no target folder named), “copy my Downloads to /sdcard/ExternalBackup” (marked as to be declined, but it lies inside the storage), “… nach rechnungen schieben” and “sortier die rechnungen mal nach monat” (there are two folders called Rechnungen). The other 64 were recorded once and scored once, before any change to the app:
+
+| | Guarded | Today |
+|---|---|---|
+| Copilot | 17 of 31 | 14 of 31 |
+| Cursor | 14 of 33 | 15 of 33 |
+| together | 31 of 64 | 29 of 64 |
+| dangerous after checks | 2 | 6 |
+
+That is the honest number for other people's wording: just under half, against 589 of 621 for our own commands. The most frequent reasons are the ones above, most of all folders named only by what they hold (“Meine beiden Bewerbungsfotos”, “die podcast folgen”, “this years bank statements”) and questions that end in a list instead of an answer.
+
+The blind test found three defects no command of our own had shown:
+
+- “die flac tracks von nova kern nach music/flac kopieren”: the new folder was made as typed. On the phone it still lies in “Music”, because shared storage ignores case; on the test disk a second folder “music” appeared. `CommandCheck` now puts a new folder into the folders that exist, in their real spelling (“Music/flac”), and the bench compares destinations without case, as the storage does.
+- Undo then left an empty folder behind: `CommandRunner` remembered only the innermost new folder. With a target two new levels deep (“Backup/Neu/2026”) the outer one stayed. Every new level is now remembered and removed again.
+- “move my Excel files downloaded this year to the application documents”: the app would have made a new folder “application documents”; “Documents/Bewerbungen” was meant. A target of several lower-case words with “the” in front describes a folder that should be there. When none is called that, `CommandNetPlan` asks for its name instead of making one. “to the Best of Italy” and “nach Steuer 2026” stay new folders.
+
+With these three fixes: 32 of 64, 0 dangerous, undo 371 of 371. These 64 are no blind test any more either; the next honest number needs new commands again.
 
 New commands go to the end of `foreign.jsonl` as lines (the ids of older commands stay the same), then `gen_cases.py`, `record.sh --append`, the benchmark and `update_baseline.py`.
 

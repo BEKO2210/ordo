@@ -74,9 +74,10 @@ class CommandRunner internal constructor(
                         "organize" -> File(source, CommandFiles.organizeFolder(file, plan.groupBy, kindNames))
                         else -> destination
                     }
-                    val fresh = target != null && !target.exists()
+                    // every level that is new, the outer one first: "Backup/Neu/2026" may make two folders
+                    val fresh = generateSequence(target) { it.parentFile }.takeWhile { !it.exists() }.toList().asReversed()
                     val ok = target != null && place(file, target, plan.action == "copy")?.also { placed += it } != null
-                    if (fresh && target!!.isDirectory) created += target
+                    created += fresh.filter { it.isDirectory }
                     ok
                 }
                 else -> false

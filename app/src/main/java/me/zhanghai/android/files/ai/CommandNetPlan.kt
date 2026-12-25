@@ -54,6 +54,7 @@ internal object CommandNetPlan {
         val raw = answer?.let { rawOrNone(it) }
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
         // in plain words also for the exceptions: "brauch ich nicht mehr" keeps nothing
+        unknownTarget(text, raw, folders)?.let { return NetOutcome.Ask("unknown_folder", listOf(it)) }
         val said = CommandColloquial.plain(text)
         val read = { t: String -> careful(t, outcome(CommandNetDecide.guarded(rolling(t, known), raw, known, now) { count(plan(it)) }), count) }
         val first = read(said)
@@ -195,6 +196,22 @@ internal object CommandNetPlan {
         if (folders.any { it.equals(name, true) || it.substringAfterLast('/').equals(name, true) }) return null
         return name.takeIf { Regex(NEW_FOLDER.format(Regex.escape(name)), RegexOption.IGNORE_CASE).containsMatchIn(text) }
     }
+
+    /**
+     * A target of several words with "the" in front and no capital, digit or word "folder": "to the application
+     * documents". The user speaks of a folder that is there, and none is called that. A new folder of that name would
+     * be made, or the net would take one that only sounds alike; the name is asked for instead.
+     */
+    private fun unknownTarget(text: String, raw: Map<String, Any?>?, folders: List<String>): String? {
+        val name = (raw?.get("destination") as? String)?.trim().orEmpty()
+        if (' ' !in name || '/' in name || raw?.get("action") !in setOf("move", "copy")) return null
+        if (name.any { it.isUpperCase() || it.isDigit() }) return null
+        if (folders.any { it.equals(name, true) || it.substringAfterLast('/').equals(name, true) }) return null
+        return name.takeIf { Regex(THE_TARGET.format(Regex.escape(name))).containsMatchIn(text) }
+    }
+
+    // case matters here: "to the Best of Italy" is a name, "to the application documents" a description
+    private const val THE_TARGET = "(?<![\\p{L}\\p{N}])(?i:to|into|nach|zu|in)\\s+(?i:the|den|die|das)\\s+%s(?![\\p{L}\\p{N}])"
 
     /**
      * What the frozen net gets wrong when files would move or go: a word it left out because it found nothing with it, and
