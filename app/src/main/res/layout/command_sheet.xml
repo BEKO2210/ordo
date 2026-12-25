@@ -218,7 +218,7 @@
             app:boxCornerRadiusBottomStart="@dimen/phi_radius_xl"
             app:boxCornerRadiusTopEnd="@dimen/phi_radius_xl"
             app:boxCornerRadiusTopStart="@dimen/phi_radius_xl"
-            app:boxStrokeColor="@color/ai_accent"
+            app:boxStrokeColor="@color/ai_field_outline"
             app:endIconContentDescription="@string/ai_send"
             app:endIconDrawable="@drawable/send_icon_white_24dp"
             app:endIconMode="custom"
