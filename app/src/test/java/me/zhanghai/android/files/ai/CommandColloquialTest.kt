@@ -74,6 +74,8 @@ class CommandColloquialTest {
             "Move all files from Download to Documents, it is a mess apart from the PDFs",
             "Move all files from Download to Documents, it is a mess excluding the PDFs",
             "Verschiebe alles aus Download nach Documents, da herrscht Chaos bis auf die PDFs",
+            "Delete files in Download, it's last month's mess", "Räum Download auf, dass das Chaos endet",
+            "Delete the files in Download, its the PDF mess",
             "Zeig mir den Ordner Durcheinander"
         )) assertEquals(typed, typed, CommandColloquial.plain(typed))
     }

@@ -159,6 +159,11 @@ class CommandNetPlanTest {
             val plan = (read(text, "organize", "type", without("bring", "up")) as? NetOutcome.Plan)?.plan
             assertEquals(text, "organize" to "Download", plan?.action to plan?.source)
         }
+        // a name spelt out stays, also when no file has it: never every file instead
+        for (text in listOf(
+            "move the file named Bring from Download to Documents", "move \"Up\" from Download to Documents",
+            "verschiebe die Datei namens Klopper aus Download nach Documents"
+        )) assertTrue(text, read(text, "move", count = without("bring", "up", "klopper")) is NetOutcome.Ask)
         // a file is called that: then it is the file meant
         val named = read("move the monster PDFs from Download to Documents", "move") { 3 }
         assertEquals(listOf("monst"), (named as? NetOutcome.Plan)?.plan?.textTerms)
@@ -334,8 +339,9 @@ class CommandNetPlanTest {
             assertNotEquals(plain, "" to "", meant)
             assertEquals(typed, meant, dates("copy $typed PDFs from Download into Documents"))
         }
-        // a folder of that name is no time
+        // a folder of that name is no time, and neither is a file's name spelt out
         assertEquals("" to "", dates("copy the PDFs in This Years into Documents", folders + "This Years"))
+        assertEquals("" to "", dates("copy the file named This Year's Budget from Download into Documents"))
     }
 
     @Test

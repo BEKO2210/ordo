@@ -84,9 +84,9 @@ internal object CommandNetPlan {
             .filter { name -> words.any { name.contains(it, ignoreCase = true) } }
             .flatMap { Regex(Regex.escape(it), RegexOption.IGNORE_CASE).findAll(said).map { hit -> hit.range } }
         val plain = words.fold(said) { t, w ->
-            Regex("-?(?<![\\p{L}\\p{N}])${Regex.escape(w)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE).replace(t) { m ->
+            Regex("-?(?<![\\p{L}\\p{N}])${Regex.escape(w)}(?![\\p{L}\\p{N}_]|\\.\\p{L})", RegexOption.IGNORE_CASE).replace(t) { m ->
                 // same length, so the folders' places still hold for the next word
-                if (named.any { m.range.first >= it.first && m.range.last <= it.last }) m.value else " ".repeat(m.value.length)
+                if (saidAsName(t, m) || named.any { m.range.first >= it.first && m.range.last <= it.last }) m.value else " ".repeat(m.value.length)
             }
         }
         if (plain == said) return first
@@ -182,9 +182,19 @@ internal object CommandNetPlan {
         val named = folders.map { it.substringAfterLast('/') }.filter { time.containsMatchIn(it) }
             .flatMap { Regex(Regex.escape(it), RegexOption.IGNORE_CASE).findAll(text).map { hit -> hit.range } }
         return time.replace(text) { m ->
-            if (named.any { m.range.first in it && m.range.last in it }) m.value else plain(m)
+            if (saidAsName(text, m) || named.any { m.range.first in it && m.range.last in it }) m.value else plain(m)
         }
     }
+
+    /** Whether [m] is part of a name the user spells out: "the file named Bring", "called This Year's Budget", in quotes. */
+    private fun saidAsName(text: String, m: MatchResult): Boolean {
+        val before = text.substring(0, m.range.first).substringAfterLast(',').substringAfterLast(';')
+        return NAMED.containsMatchIn(before) || before.count { it in "\"„“”«»" } % 2 == 1
+    }
+
+    private val NAMED = Regex(
+        "(?<!\\p{L})(?:named|called|titled|names?|namens|namen|genannt|heißt|heisst|heißen|heissen)(?!\\p{L})", RegexOption.IGNORE_CASE
+    )
 
     // "this year's payslips", also typed "this years payslips": the net knows only "this year" and would take every year
     // (#522). "the last months" without the apostrophe is a plural and stays.
