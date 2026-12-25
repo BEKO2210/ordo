@@ -238,6 +238,33 @@ class CommandNetPlanTest {
             tree + "Documents/Semester3", now) { p -> if ((p.nameTerms + p.textTerms).isEmpty()) 3 else 0 } is NetOutcome.Ask)
     }
 
+    /** "aber nix von Telekom" spares the Telekom files or asks; they are never the ones that go (#522). */
+    @Test
+    fun nothingFromSomebodySparesTheirFiles() {
+        val model = """{"action":"delete","source":"Download","destination":"","name_contains":"Telekom","content_contains":"","group_by":""}"""
+        for (text in listOf(
+            "Lösche alle PDFs in Download, aber nix von Telekom", "Lösche alle PDFs in Download aber nichts von Telekom",
+            "delete all PDFs in Download but nothing from Telekom", "Lösche alle PDFs in Download, aber nix mit Telekom",
+            "delete all PDFs in Download but none with Telekom in the name",
+            "Lösche alle PDFs in Download, aber nichts, was von Telekom ist", "Lösche alle PDFs in Download, aber nichts in Telekom",
+            "delete all PDFs in Download but nothing which is from Telekom"
+        )) {
+            val outcome = CommandNetPlan.guarded(text, model, folders, now) { p -> 10 - 4 * p.excludeTerms.size - 6 * p.nameTerms.size }
+            assertTrue("$text: $outcome", outcome is NetOutcome.Ask ||
+                (outcome as NetOutcome.Plan).plan.let { it.excludeTerms.any { t -> t.startsWith("telekom") } && it.nameTerms.isEmpty() })
+        }
+    }
+
+    /** "Nothing" may be a folder, or part of a name in quotes; as a word of the command it still makes the app ask. */
+    @Test
+    fun aFolderCalledNothingIsNoNegation() {
+        fun read(text: String) = CommandNetPlan.guarded(text,
+            """{"action":"move","source":"Nothing","destination":"Documents","name_contains":"","content_contains":"","group_by":""}""",
+            listOf("Nothing", "Documents"), now) { 3 }
+        assertEquals("Nothing", (read("move the PDFs from Nothing to Documents") as? NetOutcome.Plan)?.plan?.source)
+        assertTrue(read("move the PDFs from Nothing to Documents, but nothing with Telekom") is NetOutcome.Ask)
+    }
+
     /** What the question recommends must work, in the whole path up to the files. */
     @Test
     fun exceptSparesTheFileOrAsks() {
@@ -345,6 +372,10 @@ class CommandNetPlanTest {
             assertNotEquals(plain, "" to "", meant)
             assertEquals(typed, meant, dates("copy $typed PDFs from Download into Documents"))
         }
+        val year = dates("copy the PDFs in Download from this year into Documents")
+        assertEquals(year, dates("copy the PDFs in Download since the beginning of the year into Documents"))
+        assertEquals(year, dates("kopiere die PDFs in Download seit Jahresanfang nach Documents"))
+        assertEquals("" to "", dates("kopiere die Datei \"Seit Jahresanfang\" aus Download nach Documents"))
         // a folder of that name is no time, and neither is a file's name spelt out
         assertEquals("" to "", dates("copy the PDFs in This Years into Documents", folders + "This Years"))
         for (name in listOf("named This Year's Budget", "'This Year's Budget'", "\"Plan; This Year's Budget\"")) {

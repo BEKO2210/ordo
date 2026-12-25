@@ -27,6 +27,10 @@ internal object CommandColloquial {
         "(?<!\\p{L})entsorgen(?=\\s*(?:$|[,;.!]))" to DE,
         "(?<!\\p{L})get rid of(?!\\p{L})" to EN,
         "(?<!\\p{L})throw (?:away|out) $WHAT" to "$EN ",
+        "^\\s*(?:please |pls |just )?throw (?:away|out) " to "$EN ",
+        // "alle Rechnungen, aber nix von Amazon": the net knows "außer", and took Amazon for what to look for
+        "(?:,\\s*(?:aber |und )?| aber | und )(?:nix|nichts|keine) (?:von|vom) (?=\\p{L})" to " außer von ",
+        "[, ]+but (?:nothing|none) (?:from|by|of) (?=\\p{L})" to " except from ",
         "(?<!\\p{L})throw $OBJECT (?:away|out)(?!\\p{L})" to "$EN $1",
         // a verb opens the command or its clause, or follows a word like "please"; after "the" or "to" it is the bin itself
         "(^\\s*|[,;:.!\\u2013\\u2014-]\\s*|(?<!\\p{L})(?:please|pls|just|and|then|now|you) )(?:trash|bin|toss|ditch|nuke|junk) $WHAT" to
@@ -40,6 +44,19 @@ internal object CommandColloquial {
         // "old zip downloads, older than a year: bin em"
         "^(.*?)[\\s,;:\\u2013\\u2014-]+(?:trash|bin|toss|ditch|nuke|junk) (?:em|them|it|those|these)\\W*$" to "$EN $1"
     ).map { (pattern, plain) -> Regex(pattern, RegexOption.IGNORE_CASE) to plain }
+
+    // an apostrophe inside a word closes no quote: 'This Year's Budget'
+    val QUOTED = Regex("[\"„“”«»][^\"„“”«»]*[\"„“”«»]|(?<!\\p{L})['‘‚](?:[^'’‘]|['’](?=\\p{L}))*['’‘](?!\\p{L})")
+
+    /** [rule] applied, but not inside a name in quotes: "Report but nothing from Amazon" is one file. */
+    private fun outsideQuotes(text: String, rule: Regex, plain: String): String {
+        val quoted = QUOTED.findAll(text).map { it.range }.toList()
+        if (quoted.isEmpty()) return rule.replace(text, plain)
+        return rule.replace(text) { m ->
+            if (quoted.any { m.range.first >= it.first && m.range.last <= it.last }) m.value
+            else plain.replace("$1", m.groupValues.getOrElse(1) { "" })
+        }
+    }
 
     private val QUESTION = Regex(CommandNetLexicon.QUESTION_START, RegexOption.IGNORE_CASE)
 
@@ -81,7 +98,7 @@ internal object CommandColloquial {
     fun plain(text: String): String {
         val told = SORT_IN.fold(REQUEST.replaceFirst(text, "$1.")) { t, (rule, plain) -> rule.replace(t, plain) }
         if (told.trimEnd().endsWith('?') || QUESTION.containsMatchIn(told)) return told
-        return UNNEEDED.fold(RULES.fold(told) { t, (rule, plain) -> rule.replace(t, plain) }) { t, (rule, verb) ->
+        return UNNEEDED.fold(RULES.fold(told) { t, (rule, plain) -> outsideQuotes(t, rule, plain) }) { t, (rule, verb) ->
             rule.replace(t) { m -> if (namesAnAction(m.groupValues[1])) m.value else "$verb ${m.groupValues[1]}" }
         }
     }
