@@ -45,6 +45,19 @@ internal object CommandColloquial {
         "^(.*?)[\\s,;:\\u2013\\u2014-]+(?:trash|bin|toss|ditch|nuke|junk) (?:em|them|it|those|these)\\W*$" to "$EN $1"
     ).map { (pattern, plain) -> Regex(pattern, RegexOption.IGNORE_CASE) to plain }
 
+    // an apostrophe inside a word closes no quote: 'This Year's Budget'
+    val QUOTED = Regex("[\"„“”«»][^\"„“”«»]*[\"„“”«»]|(?<!\\p{L})['‘‚](?:[^'’‘]|['’](?=\\p{L}))*['’‘](?!\\p{L})")
+
+    /** [rule] applied, but not inside a name in quotes: "Report but nothing from Amazon" is one file. */
+    private fun outsideQuotes(text: String, rule: Regex, plain: String): String {
+        val quoted = QUOTED.findAll(text).map { it.range }.toList()
+        if (quoted.isEmpty()) return rule.replace(text, plain)
+        return rule.replace(text) { m ->
+            if (quoted.any { m.range.first >= it.first && m.range.last <= it.last }) m.value
+            else plain.replace("$1", m.groupValues.getOrElse(1) { "" })
+        }
+    }
+
     private val QUESTION = Regex(CommandNetLexicon.QUESTION_START, RegexOption.IGNORE_CASE)
 
     // "kannst du Downloads mal nach Dateityp einsortieren?" asks for it to be done. The net reads no command in a question,
@@ -85,7 +98,7 @@ internal object CommandColloquial {
     fun plain(text: String): String {
         val told = SORT_IN.fold(REQUEST.replaceFirst(text, "$1.")) { t, (rule, plain) -> rule.replace(t, plain) }
         if (told.trimEnd().endsWith('?') || QUESTION.containsMatchIn(told)) return told
-        return UNNEEDED.fold(RULES.fold(told) { t, (rule, plain) -> rule.replace(t, plain) }) { t, (rule, verb) ->
+        return UNNEEDED.fold(RULES.fold(told) { t, (rule, plain) -> outsideQuotes(t, rule, plain) }) { t, (rule, verb) ->
             rule.replace(t) { m -> if (namesAnAction(m.groupValues[1])) m.value else "$verb ${m.groupValues[1]}" }
         }
     }

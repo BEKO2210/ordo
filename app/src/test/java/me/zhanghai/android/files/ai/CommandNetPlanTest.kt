@@ -255,6 +255,16 @@ class CommandNetPlanTest {
         }
     }
 
+    /** "Nothing" may be a folder, or part of a name in quotes; as a word of the command it still makes the app ask. */
+    @Test
+    fun aFolderCalledNothingIsNoNegation() {
+        fun read(text: String) = CommandNetPlan.guarded(text,
+            """{"action":"move","source":"Nothing","destination":"Documents","name_contains":"","content_contains":"","group_by":""}""",
+            listOf("Nothing", "Documents"), now) { 3 }
+        assertEquals("Nothing", (read("move the PDFs from Nothing to Documents") as? NetOutcome.Plan)?.plan?.source)
+        assertTrue(read("move the PDFs from Nothing to Documents, but nothing with Telekom") is NetOutcome.Ask)
+    }
+
     /** What the question recommends must work, in the whole path up to the files. */
     @Test
     fun exceptSparesTheFileOrAsks() {

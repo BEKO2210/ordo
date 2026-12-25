@@ -109,6 +109,7 @@ class CommandColloquialTest {
     @Test
     fun aNounOrAnotherVerbStaysAsTyped() {
         for (typed in listOf(
+            "delete the file named \"Report but nothing from Amazon\" from Download",
             "show me what they throw away in Download", "Lösche nichts von Download",
             "open the trash", "show me what is in the trash bin", "Zeig mir den Ordner weg", "Verschiebe die PDFs aus Download nach Archiv",
             "mach einen Ordner Backup, die Fotos kommen da rein", "I bin the files, right?", "Was kann weg?",

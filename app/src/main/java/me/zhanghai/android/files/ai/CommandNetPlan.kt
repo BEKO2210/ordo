@@ -197,11 +197,9 @@ internal object CommandNetPlan {
      * in quotes. A name without quotes ends at a comma or where the command goes on ("named Budget in Download from …").
      */
     private fun saidAsName(text: String, m: MatchResult): Boolean =
-        QUOTED.findAll(text).any { m.range.first in it.range && m.range.last in it.range } ||
+        CommandColloquial.QUOTED.findAll(text).any { m.range.first in it.range && m.range.last in it.range } ||
             NAMED.containsMatchIn(text.substring(0, m.range.first))
 
-    // an apostrophe inside a word closes no quote: 'This Year's Budget'
-    private val QUOTED = Regex("[\"„“”«»][^\"„“”«»]*[\"„“”«»]|(?<!\\p{L})['‘‚](?:[^'’‘]|['’](?=\\p{L}))*['’‘](?!\\p{L})")
     private val NAMED = Regex(
         "(?<!\\p{L})(?:named|called|titled|names?|namens|namen|genannt|heißt|heisst|heißen|heissen)(?!\\p{L})" +
             "(?:(?![,;]| (?:in|into|from|to|under|within|nach|aus|im|ins|von|vom|unter|bei) ).)*$",
@@ -265,9 +263,14 @@ internal object CommandNetPlan {
         val plan = (outcome as? NetOutcome.Plan)?.plan ?: return outcome
         if (plan.action !in setOf("move", "delete", "organize")) return outcome
         val lower = text.lowercase()
+        // a folder of the plan may be called "Nothing", and a name in quotes says no "not"
+        val said = listOf(plan.source, plan.destination).map { it.substringAfterLast('/').lowercase() }.filter { it.isNotEmpty() }
+            .fold(CommandColloquial.QUOTED.replace(lower, " ")) { t, name ->
+                Regex("(?<!\\p{L})(from|in|to|into|aus|im|nach) ${Regex.escape(name)}(?![\\p{L}\\p{N}])").replace(t, "$1")
+            }
         return when {
-            KEEP.containsMatchIn(lower) || !plan.hasExclusion && NOT.containsMatchIn(lower) ||
-                !plan.hasExclusion && plan.action != "organize" && NOTHING.containsMatchIn(lower) ||
+            KEEP.containsMatchIn(lower) || !plan.hasExclusion && NOT.containsMatchIn(said) ||
+                !plan.hasExclusion && plan.action != "organize" && NOTHING.containsMatchIn(said) ||
                 hasUnreadException(lower) -> NetOutcome.Ask("exception", emptyList())
             outcome.dropped.isNotEmpty() ->
                 NetOutcome.Ask("no_reading", listOf(outcome.dropped.joinToString(" ") { typed(text, it) }))
