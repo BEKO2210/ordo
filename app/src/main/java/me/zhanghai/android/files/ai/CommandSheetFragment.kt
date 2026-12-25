@@ -159,12 +159,14 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
         binding.editButton.setOnClickListener { showInput() }
         binding.confirmButton.setOnClickListener {
+            val outcome = ready ?: return@setOnClickListener  // a second tap: the command runs already
             it.performHapticFeedback(
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM
                 else HapticFeedbackConstants.VIRTUAL_KEY
             )
-            val outcome = ready
-            if (outcome != null && CommandCheck.needsSecondConfirm(outcome.plan, outcome.source, root, files.size)) {
+            // a filter just taken away: its wider list must not appear behind the confirmation
+            job?.cancel()
+            if (CommandCheck.needsSecondConfirm(outcome.plan, outcome.source, root, files.size)) {
                 confirmLargeDelete(outcome)
             } else {
                 execute()
@@ -739,7 +741,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 }
                 show(binding.loadingLayout)
                 binding.loadingText.setText(getString(R.string.ai_finding_files))
-                withContext(Dispatchers.IO) { collect(outcome.plan, outcome.source) }
+                collect(outcome.plan, outcome.source)
                 if (files.isEmpty()) {
                     showMessage(
                         R.string.ai_no_files_title, getString(R.string.ai_no_files_text, display(outcome.source))
@@ -791,9 +793,15 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
-    private fun collect(plan: CommandPlan, source: File) {
-        val found = CommandFiles.collect(plan, source)
-        seen = CommandFiles.snapshot(found)
+    /**
+     * Sets [files] on the main thread, right before the preview that shows them, and not at all once the job is
+     * cancelled: Confirm takes this list, so it must never be another one than the user sees.
+     */
+    private suspend fun collect(plan: CommandPlan, source: File) {
+        val (found, stamps) = withContext(Dispatchers.IO) {
+            CommandFiles.collect(plan, source).let { it to CommandFiles.snapshot(it) }
+        }
+        seen = stamps
         files = found
     }
 
@@ -890,10 +898,11 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             binding.filterChips.addView(glassChip(label).apply {
                 isCloseIconVisible = true
                 setOnCloseIconClickListener {
+                    if (ready == null) return@setOnCloseIconClickListener  // confirmed: the job is the command itself now
                     // the net's note was about the plan it made; after the user widened it, it may no longer apply
                     netNote = null
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        withContext(Dispatchers.IO) { collect(without, outcome.source) }
+                    startJob {
+                        collect(without, outcome.source)
                         showPreview(outcome.copy(plan = without))
                     }
                 }
@@ -968,6 +977,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
 
     private fun execute() {
         val outcome = ready ?: return
+        ready = null
         val plan = outcome.plan
         val context = requireContext().applicationContext
         val chosen = files

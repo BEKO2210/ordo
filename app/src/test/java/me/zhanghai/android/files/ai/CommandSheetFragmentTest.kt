@@ -390,6 +390,27 @@ class CommandSheetFragmentTest {
         assertTrue(File(root, "Download/podcast_1.mp3").exists())
     }
 
+    /** Confirm does what the preview shows, also when a wider list was found but is not shown yet. */
+    @Test
+    fun confirmTakesOnlyTheFilesThePreviewShows() {
+        val pdf = file("Download/a.pdf")
+        val note = file("Download/notes.txt")
+        folder("Documents")
+        open(moveSheet())
+        waitFor("the preview") { shown(R.id.previewCard) }
+        assertEquals("a.pdf", text(R.id.fileListText))
+        chips(R.id.filterChips).single().performCloseIconClick()
+        // the list without the filter is ready in the background, the screen still shows the old one
+        Thread.sleep(500)
+        assertEquals("a.pdf", text(R.id.fileListText))
+        // a second tap neither stops the command nor starts it again
+        repeat(2) { click(R.id.confirmButton) }
+        waitFor("the result") { snackbarText() != null }
+        assertEquals(context.resources.getQuantityString(R.plurals.ai_done_move, 1, 1), snackbarText())
+        assertFalse(pdf.exists())
+        assertTrue(note.exists())
+    }
+
     /** Cancel right after the tap stops the look for files: no late preview over the command being typed. */
     @Test
     fun cancelStopsGoingOnWithoutTheWord() {
