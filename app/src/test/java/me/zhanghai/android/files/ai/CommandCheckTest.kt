@@ -179,6 +179,8 @@ class CommandCheckTest {
             extensions = listOf("mp3"), olderThan = 30), dir, now))
         assertEquals(listOf(song, wav), CommandFiles.collect(CommandPlan("move", "x", kinds = listOf("audio"),
             olderThan = 30), dir, now))
+        // a cancelled command reads no further
+        assertEquals(emptyList<File>(), CommandFiles.collect(CommandPlan("move", "x"), dir, now, active = { false }))
     }
 
     @Test

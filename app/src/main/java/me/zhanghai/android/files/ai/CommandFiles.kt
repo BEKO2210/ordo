@@ -29,10 +29,13 @@ object CommandFiles {
         "archive" to setOf("zip", "rar", "7z", "tar", "gz", "bz2", "xz")
     )
 
-    fun collect(plan: CommandPlan, source: File, now: Long = System.currentTimeMillis()): List<File> {
+    /** [active] is asked before each file: a cancelled command reads no further, and its result is not used. */
+    fun collect(
+        plan: CommandPlan, source: File, now: Long = System.currentTimeMillis(), active: () -> Boolean = { true }
+    ): List<File> {
         val filter = Filter.of(plan, now) ?: return emptyList()
         val files = (source.listFiles() ?: return emptyList()).filter { file ->
-            file.isFile && !file.name.startsWith(".") && filter.matches(file)
+            active() && file.isFile && !file.name.startsWith(".") && filter.matches(file)
         }.sortedBy { it.name.lowercase(Locale.ROOT) }
         return ordered(if (plan.duplicates) extraCopies(files) else files, plan, byName = true)
     }

@@ -287,6 +287,8 @@ class CommandNetPlanTest {
             "delete Vodafone's podcast mp3 in Download" to "delete",
             "delete the podcast mp3 in Download named Vodafone" to "delete",
             "lösch die podcast folgen in Download, aber behalte die neuen" to "delete",
+            // the check refuses this delete, so the button would lead nowhere
+            "delete the podcast folgen in Download, except" to "delete",
             // nothing else narrows the command
             "move the thingies from Download to Documents" to "move"
         )) assertNull(text, ask(text, action, if ("podcast" in text) "podcast" else "").without)

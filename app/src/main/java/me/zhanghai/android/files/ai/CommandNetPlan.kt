@@ -65,7 +65,7 @@ internal object CommandNetPlan {
         val read = { t: String -> careful(t, outcome(CommandNetDecide.guarded(rolling(t, known), raw, known, now) { count(plan(it)) }), count) }
         val first = read(said)
         val outcome = respelt(said, first, known, read) ?: withoutFillers(said, first, known, read)
-        return offerWithout(said, outcome, known, read, count)
+        return offerWithout(text, said, outcome, known, read, count)
     }
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
@@ -179,7 +179,8 @@ internal object CommandNetPlan {
      * the only thing that narrows the command. In a delete also not one that says whose files go ("von Vodafone").
      */
     private fun offerWithout(
-        said: String, outcome: NetOutcome, folders: List<String>, read: (String) -> NetOutcome, count: (CommandPlan) -> Int
+        text: String, said: String, outcome: NetOutcome, folders: List<String>, read: (String) -> NetOutcome,
+        count: (CommandPlan) -> Int
     ): NetOutcome {
         val ask = (outcome as? NetOutcome.Ask)?.takeIf { it.reason == "uncovered" || it.reason == "no_reading" } ?: return outcome
         val words = ask.args.flatMap { it.lowercase().split(' ') }.filter { it.isNotEmpty() }
@@ -196,6 +197,8 @@ internal object CommandNetPlan {
         if (p.action != "organize" && takesAll(p)) return outcome
         // a delete also not when the rest still names files, but every file of the folder is one of them
         if (p.action == "delete" && files == count(CommandPlan("delete", p.source))) return outcome
+        // the check would refuse it on the tap: "…, except" with nothing behind it
+        if (p.action == "delete" && !CommandCheck.deleteSaid(text, p)) return outcome
         return ask.copy(without = plan.copy(leftOut = words.map { typed(said, it) }))
     }
 

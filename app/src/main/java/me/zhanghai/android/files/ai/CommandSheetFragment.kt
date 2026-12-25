@@ -798,8 +798,9 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
      * cancelled: Confirm takes this list, so it must never be another one than the user sees.
      */
     private suspend fun collect(plan: CommandPlan, source: File) {
+        val running = currentCoroutineContext()[Job]
         val (found, stamps) = withContext(Dispatchers.IO) {
-            CommandFiles.collect(plan, source).let { it to CommandFiles.snapshot(it) }
+            CommandFiles.collect(plan, source, active = { running?.isActive != false }).let { it to CommandFiles.snapshot(it) }
         }
         seen = stamps
         files = found
