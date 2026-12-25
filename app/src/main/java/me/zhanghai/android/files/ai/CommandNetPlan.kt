@@ -171,13 +171,26 @@ internal object CommandNetPlan {
      * net gets the words it reads that way ("the last 30 days"); a folder of that name keeps its name.
      */
     private fun rolling(text: String, folders: List<String>): String {
-        val named = folders.map { it.substringAfterLast('/') }.filter { THE_LAST.containsMatchIn(it) }
+        val plain = outsideFolders(text, folders, POSSESSIVE) { m -> m.groupValues[1] + m.groupValues[2] }
+        return outsideFolders(plain, folders, THE_LAST) { m -> "the last ${DAYS.getValue(m.groupValues[1].lowercase())} days" }
+    }
+
+    /** [text] with every [time] replaced, but not inside the name of a folder the text names. */
+    private fun outsideFolders(text: String, folders: List<String>, time: Regex, plain: (MatchResult) -> String): String {
+        val named = folders.map { it.substringAfterLast('/') }.filter { time.containsMatchIn(it) }
             .flatMap { Regex(Regex.escape(it), RegexOption.IGNORE_CASE).findAll(text).map { hit -> hit.range } }
-        return THE_LAST.replace(text) { m ->
-            if (named.any { m.range.first in it && m.range.last in it }) m.value
-            else "the last ${DAYS.getValue(m.groupValues[1].lowercase())} days"
+        return time.replace(text) { m ->
+            if (named.any { m.range.first in it && m.range.last in it }) m.value else plain(m)
         }
     }
+
+    // "this year's payslips", also typed "this years payslips": the net knows only "this year" and would take every year
+    // (#522). "the last months" without the apostrophe is a plural and stays.
+    private val POSSESSIVE = Regex(
+        "(?<!\\p{L})((?:this|last) (?:week|month|year)|today|yesterday)['’]s(?!\\p{L})|" +
+            "(?<!\\p{L})(?<!(?:the|these|those) )((?:this|last) (?:week|month|year))s(?!\\p{L})",
+        RegexOption.IGNORE_CASE
+    )
 
     // not "the last week of October"
     private val THE_LAST = Regex("(?<!\\p{L})the (?:last|past) (week|month|year)(?!\\p{L}| of )", RegexOption.IGNORE_CASE)

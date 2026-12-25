@@ -313,6 +313,24 @@ class CommandNetPlanTest {
             dates("copy the PDFs in Download from the last month into Documents", folders + "Download/The Past Week"))
     }
 
+    /** "this year's PDFs", with or without the apostrophe, are not the PDFs of every year (#522). */
+    @Test
+    fun aPossessiveTimeIsATime() {
+        fun dates(text: String, tree: List<String> = folders) = (CommandNetPlan.guarded(
+            text, """{"action":"copy","source":"Download","destination":"Documents"}""", tree, now
+        ) { 3 } as NetOutcome.Plan).plan.let { it.dateFrom to it.dateTo }
+        for ((typed, plain) in listOf(
+            "this year's" to "this year", "this years" to "this year", "This Year’s" to "this year",
+            "last month's" to "last month", "last weeks" to "last week", "yesterday's" to "yesterday", "today's" to "today"
+        )) {
+            val meant = dates("copy the PDFs in Download from $plain into Documents")
+            assertNotEquals(plain, "" to "", meant)
+            assertEquals(typed, meant, dates("copy $typed PDFs from Download into Documents"))
+        }
+        // a folder of that name is no time
+        assertEquals("" to "", dates("copy the PDFs in This Years into Documents", folders + "This Years"))
+    }
+
     @Test
     fun anAnswerThatIsNoJsonIsNone() {
         assertNull(CommandNetPlan.raw("{not json"))

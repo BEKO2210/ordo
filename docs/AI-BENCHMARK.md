@@ -253,6 +253,10 @@ Der Blindtest fand drei Fehler, die kein eigener Befehl gezeigt hatte:
 Mit diesen drei Korrekturen und dem berichtigten Schlüssel: 34 von 64, 0 gefährlich, Rückgängig 371 von 371. Auch diese 64 sind damit kein Blindtest
 mehr; die nächste ehrliche Zahl braucht wieder neue Befehle.
 
+Beim Durchprobieren fiel auf, dass das Netz „this year's payslips“ und „this years payslips“ nicht als Zeit liest: Es
+kennt nur „this year“ und hätte die Dateien aller Jahre genommen. `CommandNetPlan` gibt ihm jetzt „this year“ (ebenso
+last week's, yesterday's, today's). Im Bench ändert das keine Zahl, ein Unit-Test deckt es ab.
+
 Neue Befehle kommen als Zeilen in `foreign.jsonl` ans Ende (die Nummern älterer Befehle bleiben gleich), dann
 `gen_cases.py`, `record.sh --append`, Bench und `update_baseline.py`.
 

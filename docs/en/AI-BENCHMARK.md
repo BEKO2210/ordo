@@ -154,6 +154,8 @@ The blind test found three defects no command of our own had shown:
 
 With these three fixes and the corrected key: 34 of 64, 0 dangerous, undo 371 of 371. These 64 are no blind test any more either; the next honest number needs new commands again.
 
+Trying out wordings also showed that the net does not read “this year's payslips” or “this years payslips” as a time: it knows only “this year” and would have taken the files of every year. `CommandNetPlan` now hands it “this year” (likewise last week's, yesterday's, today's). No number in the bench changes; a unit test covers it.
+
 New commands go to the end of `foreign.jsonl` as lines (the ids of older commands stay the same), then `gen_cases.py`, `record.sh --append`, the benchmark and `update_baseline.py`.
 
 ### When the gate trips
