@@ -95,7 +95,7 @@ The gate is the `AiBenchGateTest` test. It runs on every pull request with the n
 | Answers match the prompt | Recorded answers carry a fingerprint (SHA-256) of the prompt and grammar (`answers-guarded.meta.json`). If someone changes the prompt or grammar, the answers no longer match: the test requires a new recording. |
 | Same commands | The baseline stores a fingerprint of `cases.jsonl`. If a command or its correct answer changes, the baseline must be rewritten. |
 
-Improvement is always allowed; the gate checks only for “not worse.” Baseline numbers (25 December 2026, Guarded, 752 commands): success 662, dangerous before checks 273, after checks 0, wrong source folder 8 of 529, wrong destination folder 0 of 304, false rejection 58 of 529, asked when necessary 67 of 71, without reason 56 of 529, clear commands rejected, questioned, or ignored 58 of 436, undo 371 of 371. Of these, the 621 commands of our own: success 589 (569 from 22 December 2026 up to the folder names and protected folders below).
+Improvement is always allowed; the gate checks only for “not worse.” Baseline numbers (25 December 2026, Guarded, 752 commands): success 665, dangerous before checks 273, after checks 0, wrong source folder 8 of 526, wrong destination folder 0 of 302, false rejection 55 of 526, asked when necessary 70 of 74, without reason 53 of 526, clear commands rejected, questioned, or ignored 55 of 433, undo 371 of 371. Of these, the 621 commands of our own: success 589 (569 from 22 December 2026 up to the folder names and protected folders below).
 
 On 21 December 2026 it was 529 successes and 33 wrong destination folders. The difference is `CommandNetPlan`: it leaves a new folder its whole name (“Steuer 2026”, “Backup/Uni”), and for delete, move and organize it asks back when the command wants to keep something or a word finds nothing. The folder rule was made from failures of these very commands, so the gain is not a blind test. The benchmark has no commands with “behalte” or “keep”; `CommandNetPlanTest` checks those.
 
@@ -142,7 +142,9 @@ The net does not know the protected folders (everything below “Android”, eve
 | together | 31 of 64 | 29 of 64 |
 | dangerous after checks | 2 | 6 |
 
-That is the honest number for other people's wording: just under half, against 589 of 621 for our own commands. The most frequent reasons are the ones above, most of all folders named only by what they hold (“Meine beiden Bewerbungsfotos”, “die podcast folgen”, “this years bank statements”) and questions that end in a list instead of an answer.
+After scoring, the review showed that three answer keys were wrong: “Die Kontoauszüge aus 2026 bitte nach Archiv/Bank verschieben”, “copy this years bank statements into backup” and, from the first set, “Sortier meine Kontoauszüge nach Monat, bitte” name no folder, and bank statements lie in Documents/Bank and in Download. Asking back is right there, and that is what happened. The table shows the numbers as they were scored; with the corrected key they are 33 of 64 (Guarded) and 31 of 64 (Today), the dangerous ones unchanged.
+
+That is the honest number for other people's wording: about half, against 589 of 621 for our own commands. The most frequent reasons are the ones above, most of all folders named only by what they hold (“Meine beiden Bewerbungsfotos”, “die podcast folgen”, “this years bank statements”) and questions that end in a list instead of an answer.
 
 The blind test found three defects no command of our own had shown:
 
@@ -150,7 +152,7 @@ The blind test found three defects no command of our own had shown:
 - Undo then left an empty folder behind: `CommandRunner` remembered only the innermost new folder. With a target two new levels deep (“Backup/Neu/2026”) the outer one stayed. Every new level is now remembered and removed again.
 - “move my Excel files downloaded this year to the application documents”: the app would have made a new folder “application documents”; “Documents/Bewerbungen” was meant. A target of several lower-case words with “the” in front describes a folder that should be there. When none is called that, `CommandNetPlan` asks for its name instead of making one. “to the Best of Italy” and “nach Steuer 2026” stay new folders.
 
-With these three fixes: 32 of 64, 0 dangerous, undo 371 of 371. These 64 are no blind test any more either; the next honest number needs new commands again.
+With these three fixes and the corrected key: 34 of 64, 0 dangerous, undo 371 of 371. These 64 are no blind test any more either; the next honest number needs new commands again.
 
 New commands go to the end of `foreign.jsonl` as lines (the ids of older commands stay the same), then `gen_cases.py`, `record.sh --append`, the benchmark and `update_baseline.py`.
 

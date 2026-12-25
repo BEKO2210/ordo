@@ -186,8 +186,9 @@ class CommandNetPlanTest {
             folders, now) { 3 }
         assertEquals(NetOutcome.Ask("unknown_folder", listOf("application documents")),
             read("move my Excel files from Download to the application documents", "application documents"))
-        // a name of its own is a new folder
+        // a name of its own is a new folder, and so is one said to be a folder's
         for ((text, target) in listOf(
+            "move my Excel files from Download to the summer photos folder" to "summer photos",
             "move my Excel files from Download to the Best of Italy" to "Best of Italy",
             "Verschiebe die Excel-Dateien aus Download nach Steuer 2026" to "Steuer 2026"
         )) assertEquals(text, target, (read(text, target) as? NetOutcome.Plan)?.plan?.destination)

@@ -211,7 +211,8 @@ internal object CommandNetPlan {
     }
 
     // case matters here: "to the Best of Italy" is a name, "to the application documents" a description
-    private const val THE_TARGET = "(?<![\\p{L}\\p{N}])(?i:to|into|nach|zu|in)\\s+(?i:the|den|die|das)\\s+%s(?![\\p{L}\\p{N}])"
+    private const val THE_TARGET = "(?<![\\p{L}\\p{N}])(?i:to|into|nach|zu|in)\\s+(?i:the|den|die|das)\\s+%s(?![\\p{L}\\p{N}])" +
+        "(?!\\s+(?i:folder|directory|ordner|verzeichnis)(?!\\p{L}))"  // "the summer photos folder" gives the name itself
 
     /**
      * What the frozen net gets wrong when files would move or go: a word it left out because it found nothing with it, and

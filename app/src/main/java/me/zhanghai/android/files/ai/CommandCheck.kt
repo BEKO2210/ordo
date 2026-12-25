@@ -116,7 +116,7 @@ object CommandCheck {
      * A new folder's place, with the folders above it that already exist in their real spelling: "music/flac" lies in
      * "Music". Shared storage ignores case, so the phone would put it there anyway; the preview and undo should say so.
      */
-    private fun newDir(root: File, path: String): File = path.split('/').map { it.trim() }.filter { it.isNotEmpty() }
+    private fun newDir(root: File, path: String): File = path.split('/').filter { it.isNotEmpty() }
         .fold(root) { dir, part ->
             dir.listFiles()?.firstOrNull { it.isDirectory && it.name.equals(part, ignoreCase = true) } ?: File(dir, part)
         }

@@ -53,6 +53,10 @@ class CommandCheckTest {
     fun move_newFolderLiesInTheExistingOneAsSpelt() {
         val outcome = check("move pdfs from Download to music/flac", CommandPlan("move", "Download", "music/flac"))
         assertEquals(Outcome.Ready(outcome.plan(), File(root, "Download"), File(root, "Music/flac"), true), outcome)
+        // a space at the end of a folder's name is part of it
+        File(root, "Alben ").mkdirs()
+        val spaced = check("move pdfs from Download to Alben /flac", CommandPlan("move", "Download", "Alben /flac"))
+        assertEquals(File(root, "Alben /flac"), (spaced as Outcome.Ready).destination)
     }
 
     @Test
