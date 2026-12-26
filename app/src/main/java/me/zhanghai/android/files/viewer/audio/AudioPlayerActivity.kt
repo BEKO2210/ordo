@@ -97,6 +97,7 @@ import me.zhanghai.android.files.viewer.deleteViewerFile
 import me.zhanghai.android.files.viewer.ownPath
 import me.zhanghai.android.files.viewer.removeDeletedCurrent
 import me.zhanghai.android.files.viewer.trashFailedDialog
+import me.zhanghai.android.files.viewer.video.network.VideoBuffering
 import me.zhanghai.android.files.util.startActivitySafe
 
 /**
@@ -176,7 +177,39 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         }
     }
 
+    // Heard, then silent: the server is away and the service keeps asking it.
+    private var heard = false
+    private var reconnectNotice: Snackbar? = null
+    private val showReconnecting = Runnable {
+        reconnectNotice = Snackbar.make(binding.root, R.string.video_network_reconnecting, Snackbar.LENGTH_INDEFINITE)
+            // Over the cover: at the bottom it would lie on the pause button for minutes.
+            .setAnchorView(binding.title)
+            .also(Snackbar::show)
+    }
+
+    internal fun updateReconnecting(player: Player) {
+        if (player.isPlaying || player.currentPosition > 0) heard = true
+        val waits = heard && player.playWhenReady && player.playbackState == Player.STATE_BUFFERING &&
+            VideoBuffering.isNetwork(player.currentMediaItem?.mediaId)
+        if (!waits) {
+            hideReconnecting()
+        } else if (reconnectNotice == null) {
+            handler.removeCallbacks(showReconnecting)
+            handler.postDelayed(showReconnecting, RECONNECT_NOTICE_DELAY_MS)
+        }
+    }
+
+    private fun hideReconnecting() {
+        handler.removeCallbacks(showReconnecting)
+        reconnectNotice?.dismiss()
+        reconnectNotice = null
+    }
+
     private val playerListener = object : Player.Listener {
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) heard = false
+        }
+
         override fun onEvents(player: Player, events: Player.Events) {
             // The service's extras arrive before the item they are about: the notice waits for it.
             if (events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_TIMELINE_CHANGED)) {
@@ -399,6 +432,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     override fun onStop() {
         CastManager.removeListener(castListener)
         resumeNotice.dismiss()
+        hideReconnecting()
         handler.removeCallbacks(progressUpdater)
         handler.removeCallbacks(lyricsTicker)
         artworkJob?.cancel()
@@ -707,6 +741,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 }
             }
         }
+        updateReconnecting(player)
         val metadata = player.mediaMetadata
         updateLyrics(player)
         val item = player.currentMediaItem
@@ -1334,6 +1369,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         // Once per displayed second, on the second: the times only change then, and a screen that redraws twice a
         // second never goes idle for accessibility tools (uiautomator could not read the player while it played).
         private const val PROGRESS_UPDATE_INTERVAL_MS = 1_000L
+        private const val RECONNECT_NOTICE_DELAY_MS = 3_000L
         private const val INACTIVE_CONTROL_ALPHA = 0.70f
         private const val DISABLED_CONTROL_ALPHA = 0.38f
         private const val VEIL_SAMPLE_STEP = 3

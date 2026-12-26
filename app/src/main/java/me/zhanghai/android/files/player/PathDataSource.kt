@@ -22,6 +22,8 @@ import java.io.IOException
 import java.net.URI
 import java.nio.ByteBuffer
 import java8.nio.channels.SeekableByteChannel
+import java8.nio.file.AccessDeniedException
+import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardOpenOption
@@ -50,7 +52,7 @@ class PathDataSource(isNetwork: Boolean = false) : BaseDataSource(isNetwork) {
         } catch (e: Exception) {
             throw IOException("Unsupported path URI: ${dataSpec.uri}", e)
         }
-        val length = open(path, dataSpec.position, dataSpec.length)
+        val length = withMedia3Codes { open(path, dataSpec.position, dataSpec.length) }
         currentUri = dataSpec.uri
         opened = true
         transferStarted(dataSpec)
@@ -100,7 +102,7 @@ class PathDataSource(isNetwork: Boolean = false) : BaseDataSource(isNetwork) {
             var result: Int
             do {
                 if (canceled) throw IOException("Read canceled")
-                result = channel.read(byteBuffer)
+                result = withMedia3Codes { channel.read(byteBuffer) }
             } while (result == 0)
             result
         } catch (e: IOException) {
@@ -114,6 +116,15 @@ class PathDataSource(isNetwork: Boolean = false) : BaseDataSource(isNetwork) {
             bytesTransferred(read)
         }
         return read
+    }
+
+    /** Media3 only knows java.io's exceptions; without the code a deleted film is "Server not reachable". */
+    private inline fun <T> withMedia3Codes(block: () -> T): T = try {
+        block()
+    } catch (e: NoSuchFileException) {
+        throw DataSourceException(e, PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND)
+    } catch (e: AccessDeniedException) {
+        throw DataSourceException(e, PlaybackException.ERROR_CODE_IO_NO_PERMISSION)
     }
 
     override fun getUri(): Uri? = currentUri

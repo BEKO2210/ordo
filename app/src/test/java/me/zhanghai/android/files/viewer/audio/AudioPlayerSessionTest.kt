@@ -18,6 +18,7 @@ import me.zhanghai.android.files.filejob.NioTestFileSystem
 import androidx.media3.session.MediaSessionService
 import androidx.recyclerview.widget.RecyclerView
 import java.io.File
+import java.lang.reflect.Proxy
 import java.time.Duration
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.AudioPlaybackService
@@ -143,6 +144,44 @@ class AudioPlayerSessionTest {
 
     private fun RecyclerView.titles(): List<String> =
         (0 until adapter!!.itemCount).map { row(it).findViewById<TextView>(R.id.title).text.toString() }
+
+    @Test
+    fun aServerThatGoesAwayWhileItPlaysIsNamed() {
+        val activity = launchShared()
+        val text = context.getString(R.string.video_network_reconnecting)
+        fun shown(): Boolean = arrayListOf<View>().also {
+            activity.window.decorView.findViewsWithText(it, text, View.FIND_VIEWS_WITH_TEXT)
+        }.isNotEmpty()
+        fun player(uri: String, state: Int) = Proxy.newProxyInstance(
+            Player::class.java.classLoader, arrayOf(Player::class.java)
+        ) { _, method, _ ->
+            when (method.name) {
+                "getCurrentMediaItem" -> AudioPlaybackService.mediaItem(uri, "song")
+                "getPlaybackState" -> state
+                "getPlayWhenReady" -> true
+                "isPlaying" -> false
+                "getCurrentPosition" -> 5_000L
+                else -> error(method.name)
+            }
+        } as Player
+        fun after(seconds: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(seconds))
+        activity.player().pause()
+        waitFor("the pause") { !activity.player().playWhenReady }
+        idle()
+
+        activity.updateReconnecting(player("file:///sdcard/song.mp3", Player.STATE_BUFFERING))
+        after(4)
+        assertFalse(shown())
+        activity.updateReconnecting(player("smb://nas/song.mp3", Player.STATE_BUFFERING))
+        // A short wait is no news.
+        after(2)
+        assertFalse(shown())
+        after(2)
+        assertTrue(shown())
+        activity.updateReconnecting(player("smb://nas/song.mp3", Player.STATE_READY))
+        after(1)
+        assertFalse(shown())
+    }
 
     @Test
     fun aSharedSongPlaysAndTheScreenShowsIt() {

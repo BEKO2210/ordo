@@ -16,7 +16,6 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
-import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -26,13 +25,12 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
-import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
-import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.PathDataSource
+import me.zhanghai.android.files.player.ServerRetryPolicy
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 
 /**
@@ -64,7 +62,7 @@ class VideoNetworkPlayback private constructor(val config: VideoBuffering.Config
             VaultVideos.Factory(PathDataSource.Factory(context))
         }
         val mediaSources = DefaultMediaSourceFactory(dataSources)
-        if (isNetwork) mediaSources.setLoadErrorHandlingPolicy(RetryPolicy(config.retries))
+        if (isNetwork) mediaSources.setLoadErrorHandlingPolicy(ServerRetryPolicy { config.retries })
         return builder.setMediaSourceFactory(mediaSources).setLoadControl(
             DefaultLoadControl.Builder()
                 .setBufferDurationsMs(config.minBufferMs, config.maxBufferMs, config.playbackMs, config.rebufferMs)
@@ -200,14 +198,6 @@ class VideoNetworkPlayback private constructor(val config: VideoBuffering.Config
         handler.removeCallbacks(showPill)
         lastTickMs = 0
         pill?.isVisible = false
-    }
-
-    /** Media3's default policy, but more tries with calm, growing pauses: a Wi-Fi hiccup becomes a short buffering. */
-    private class RetryPolicy(retries: Int) : DefaultLoadErrorHandlingPolicy(retries) {
-        override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
-            val delay = super.getRetryDelayMsFor(loadErrorInfo)
-            return if (delay == C.TIME_UNSET) delay else VideoBuffering.retryDelayMs(loadErrorInfo.errorCount)
-        }
     }
 
     companion object {
