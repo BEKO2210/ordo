@@ -492,7 +492,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         if (::controls.isInitialized) controls.cancelGestures()
         // The film pauses with the screen, its place is kept; "Sound only" keeps it playing without the picture.
         player?.let {
-            trackedPosition = castSession?.castPositionMs ?: it.currentPosition
+            trackedPosition = castSession?.positionOf(trackedMediaId) ?: it.currentPosition
             saveResume()
             // Not for recreate() (VideoPicture leaving its pipeline for an FFmpeg-decoded film): onSaveInstanceState
             // runs after onStop and would keep the pause, the new screen stood still at 0:00 (Tab, 20.11.2026).
@@ -507,7 +507,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         handler.removeCallbacksAndMessages(null)
         network?.release()
         // The film may have gone on on the TV since onStop.
-        castSession?.castPositionMs?.let {
+        castSession?.positionOf(trackedMediaId)?.let {
             trackedPosition = it
             saveResume()
         }

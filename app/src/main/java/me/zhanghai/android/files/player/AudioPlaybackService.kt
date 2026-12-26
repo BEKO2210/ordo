@@ -26,6 +26,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences
 import androidx.media3.exoplayer.ExoPlayer
@@ -204,6 +205,10 @@ class AudioPlaybackService : MediaSessionService() {
     private var missingInARow = 0
 
     private val playerListener = object : Player.Listener {
+        override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+            if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) missingInARow = 0
+        }
+
         /** A song that was deleted, moved or renamed since it was queued does not end the music: on with the next. */
         override fun onPlayerError(error: PlaybackException) {
             val isMissing = generateSequence<Throwable>(error) { it.cause }

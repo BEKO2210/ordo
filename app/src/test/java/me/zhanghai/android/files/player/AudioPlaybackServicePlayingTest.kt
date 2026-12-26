@@ -121,6 +121,11 @@ class AudioPlaybackServicePlayingTest {
             idle()
         }
         assertEquals(Player.STATE_IDLE, player.playbackState)
+
+        // A new queue starts its own count.
+        player.setMediaItems(listOf(gone("c"), AudioPlaybackService.mediaItem("content://$AUTHORITY/tone.wav", "Tone")))
+        player.prepare()
+        until { player.isPlaying && player.currentMediaItemIndex == 1 }
     }
 
     @Test

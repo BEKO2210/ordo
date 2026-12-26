@@ -101,6 +101,10 @@ class BackupRestoreJobTest : FileJobTestBase() {
             markBackupUnfinished(Uri.fromFile(away))
             assertTrue(away.renameTo(pulledOut))
             deleteUnfinishedBackup()
+            // A backup elsewhere in the meantime does not make Ordo forget it.
+            val elsewhere = file("elsewhere.zip", "whole")
+            markBackupUnfinished(Uri.fromFile(elsewhere))
+            markBackupFinished(Uri.fromFile(elsewhere))
             assertTrue(pulledOut.renameTo(away))
             deleteUnfinishedBackup()
             assertFalse(away.exists())

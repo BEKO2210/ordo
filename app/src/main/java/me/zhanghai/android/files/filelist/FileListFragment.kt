@@ -1062,7 +1062,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (stateful is Success) {
             loadedPath = currentPath
         } else if (loadedPath == currentPath && !isVirtualList && !viewModel.searchState.isSearching &&
-            isVanishedFolder((stateful as? Failure)?.throwable, currentPath.toString())) {
+            isVanishedFolder(
+                (stateful as? Failure)?.throwable, currentPath.toString(), currentPath.isLinuxPath
+            )) {
             // Opened on this folder from elsewhere: the parent becomes the place where back leaves.
             val backStop = backStopPath
             if (backStop == currentPath) backStopPath = currentPath.parent
@@ -2813,7 +2815,7 @@ internal fun shouldFinishLostShow(
 ): Boolean = restored && action == null && !showToken.isNullOrEmpty() && !requestFound
 
 /** The open folder itself is gone (not a file inside it). */
-internal fun isVanishedFolder(throwable: Throwable?, currentPath: String): Boolean =
+internal fun isVanishedFolder(throwable: Throwable?, currentPath: String, isLocal: Boolean = true): Boolean =
     throwable is NoSuchFileException && throwable.file == currentPath &&
         // A card or stick that was pulled out: the folder above holds nothing an app may see.
-        currentPath.substringBeforeLast('/') != "/storage"
+        !(isLocal && currentPath.substringBeforeLast('/') == "/storage")

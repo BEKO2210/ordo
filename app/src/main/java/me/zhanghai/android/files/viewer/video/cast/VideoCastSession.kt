@@ -86,6 +86,7 @@ class VideoCastSession(
     private var panel: VideoCastPanelBinding? = null
     private var hiddenSiblings = emptyList<Pair<View, Int>>()
     internal var status: CastProtocol.MediaStatus? = null
+    internal var castMediaId: String? = null
     internal var statusAtMs = 0L
     @Volatile private var loadRequest = 0
     private var resumeOnFailure = false
@@ -137,6 +138,7 @@ class VideoCastSession(
         val currentAttempt = ++attempt
         device = target
         title = media.title
+        castMediaId = media.mediaId
         failed = false
         resumeOnFailure = media.playWhenReady
         setPhase(CastManager.Phase.CONNECTING)
@@ -246,8 +248,8 @@ class VideoCastSession(
 
     val isCasting: Boolean get() = phase == CastManager.Phase.CASTING
 
-    /** Where the TV is in the film; null while nothing is cast. */
-    val castPositionMs: Long? get() = if (isCasting) positionMs() else null
+    /** Where the TV is in the film [mediaId]; null while it plays nothing or another one. */
+    fun positionOf(mediaId: String?): Long? = if (isCasting && mediaId == castMediaId) positionMs() else null
 
     /** For the sleep timer. */
     fun pause() {

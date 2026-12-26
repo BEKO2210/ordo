@@ -2248,7 +2248,7 @@ class ImageEditorFragment : Fragment() {
         if (state.savedRecipeUnreadable && !unreadableShown) {
             showToast(R.string.image_recipe_saved_unreadable); unreadableShown = true
         }
-        if (tool == Tool.LOOKS && state.looks.isNotEmpty()) {
+        if (tool == Tool.LOOKS && !state.loading) {
             val lutId = state.recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.lutId
             // Undo, Redo or Reset took the Look away or brought one back: the strength row follows, as after a tile.
             val lookChanged = lutId != selectedLutId
