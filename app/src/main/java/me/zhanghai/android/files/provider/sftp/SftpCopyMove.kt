@@ -254,7 +254,7 @@ internal object SftpCopyMove {
             0
         }
         if (targetAttributes != null) {
-            if (source == target) {
+            if (source == target || ForeignCopyMove.renameInOtherCase(source, target)) {
                 copyOptions.progressListener?.invoke(sourceSize)
                 return
             }

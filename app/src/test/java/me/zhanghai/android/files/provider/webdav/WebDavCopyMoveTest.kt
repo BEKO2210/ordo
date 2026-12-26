@@ -20,6 +20,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.webdav.client.Client
 import me.zhanghai.android.files.provider.webdav.client.isDirectory
 import me.zhanghai.android.files.provider.webdav.client.isSymbolicLink
@@ -38,7 +39,7 @@ class WebDavCopyMoveTest {
 
     @Before
     fun setUp() {
-        mockkObject(Client)
+        mockkObject(Client, ForeignCopyMove)
         mockkStatic("me.zhanghai.android.files.provider.webdav.client.ResponseExtensionsKt")
         val response = mockk<Response>()
         every { response.isDirectory } returns false
@@ -55,6 +56,15 @@ class WebDavCopyMoveTest {
     @After
     fun tearDown() {
         unmockkAll()
+    }
+
+    /** The server finds the same file under both names. */
+    @Test(timeout = 10_000)
+    fun aNameThatOnlyChangesInCaseIsNotTakenForASecondFile() {
+        every { Client.findPropertiesOrNull(target, any()) } returns Client.findProperties(source, true)
+        every { ForeignCopyMove.renameInOtherCase(source, target) } returns true
+        WebDavCopyMove.move(source, target, CopyOptions(false, false, true, true, 0, null))
+        verify { ForeignCopyMove.renameInOtherCase(source, target) }
     }
 
     /** A proxy's timeout says nothing about whether the server deleted the source. */

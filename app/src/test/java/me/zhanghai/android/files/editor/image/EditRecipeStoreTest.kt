@@ -34,6 +34,20 @@ class EditRecipeStoreTest {
     }
 
     @Test
+    fun aPictureWithAVeryLongNameKeepsItsEditInOrdo() {
+        val directory = temporaryFolder.newFolder("pictures")
+        val original = directory.resolve("ü".repeat(125) + ".jpg").also { it.writeBytes(byteArrayOf(1, 2, 3)) }
+        val privateDirectory = temporaryFolder.newFolder("private").toPath()
+        val store = EditRecipeStore(privateDirectory)
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+
+        assertEquals(privateDirectory, store.save(original.toPath(), recipe).parent)
+
+        assertEquals(recipe.toJson(), store.load(original.toPath())!!.recipe.toJson())
+        assertEquals(listOf(original.name), directory.list()!!.toList())
+    }
+
+    @Test
     fun takingBackEveryEditLeavesNoFileBehind() {
         val directory = temporaryFolder.newFolder("pictures")
         val original = directory.resolve("image.jpg").also { it.writeBytes(byteArrayOf(1, 2, 3)) }

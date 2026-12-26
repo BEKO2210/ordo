@@ -27,6 +27,16 @@ class WalkFileTreeSearchableTest {
         assertFalse(batches.flatten().contains(folder.root.name))
     }
 
+    /** A Mac writes "ü" as "u" and a combining mark; a keyboard types one character. */
+    @Test fun findsANameFromAMac() {
+        folder.newFile("Bu\u0308cher.pdf")
+        val found = mutableListOf<String>()
+        WalkFileTreeSearchable.search(JvmTestFileSystems.path(folder.root), "b\u00fcch", 0) { paths ->
+            found += paths.map { it.fileName.toString() }
+        }
+        assertEquals(listOf("Bu\u0308cher.pdf"), found)
+    }
+
     @Test fun interruptedSearchThrowsAndClearsInterruptStatus() {
         folder.newFile("file.txt")
         Thread.currentThread().interrupt()

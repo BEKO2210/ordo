@@ -56,6 +56,14 @@ class ExportDirectoryTest {
     }
 
     @Test
+    fun aCopyOfAPictureWithAVeryLongNameGetsAShorterOne() {
+        val directory = folder.newFolder("long")
+        val name = "ü".repeat(125)
+        assertEquals("ü".repeat(120) + "-bearbeitet.jpg", freeExportFile(directory, name, "jpg").name)
+        assertEquals("ü".repeat(119) + "-bearbeitet-2.jpg", freeExportFile(directory, name, "jpg").name)
+    }
+
+    @Test
     fun twoExportsAtTheSameTimeNeverGetTheSameName() {
         val directory = folder.newFolder("parallel")
         val names = java.util.Collections.synchronizedList(mutableListOf<String>())

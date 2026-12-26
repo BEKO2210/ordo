@@ -70,6 +70,14 @@ class FtpCopyMoveTest {
         verify(exactly = 0) { Client.delete(target, any()) }
     }
 
+    /** The server finds the same file under both names. */
+    @Test(timeout = 10_000)
+    fun aNameThatOnlyChangesInCaseIsNotTakenForASecondFile() {
+        every { ForeignCopyMove.renameInOtherCase(source, target) } returns true
+        FtpCopyMove.move(source, target, CopyOptions(false, false, true, true, 0, null))
+        verify { ForeignCopyMove.renameInOtherCase(source, target) }
+    }
+
     @Test(timeout = 10_000)
     fun moveRenamesTheTargetAsideInsteadOfDeletingIt() {
         every { ForeignCopyMove.moveReplacing(source, target, 3, replace) } just runs

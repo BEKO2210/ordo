@@ -34,6 +34,18 @@ class PlaylistsTest {
     }
 
     @Test
+    fun songsWithUnusualNamesComeBack() {
+        val songs = listOf(
+            song("Rock/ends with a space "), song("Playlists/ begins with one.mp3"), song("Playlists/#1 Hit.mp3"),
+            song("Playlists/AC\\DC.mp3"), song("Rock/AC\\DC.mp3"), song("Playlists/#more/a.mp3")
+        )
+        store.write("Mix.m3u8", songs)
+        assertEquals(songs, store.read("Mix.m3u8"))
+        assertTrue(store.toggleFavorite(songs[0]))
+        assertFalse(store.toggleFavorite(songs[0]))
+    }
+
+    @Test
     fun readsWhatOtherAppsWrite() {
         store.dir.mkdirs()
         File(store.dir, "Other.m3u").writeText(
@@ -91,6 +103,8 @@ class PlaylistsTest {
         assertEquals("ab.m3u8", PlaylistStore.fileName("a/b"))
         assertEquals("hidden.m3u8", PlaylistStore.fileName("..hidden"))
         assertNull(PlaylistStore.fileName(" / "))
+        // A file name has at most 255 bytes, and half an emoji is no character.
+        assertEquals("\uD83C\uDFB5".repeat(50) + ".m3u8", PlaylistStore.fileName("\uD83C\uDFB5".repeat(90)))
         assertEquals("Party", PlaylistStore.title("Party.m3u8"))
     }
 

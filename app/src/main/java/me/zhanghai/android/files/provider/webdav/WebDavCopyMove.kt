@@ -142,7 +142,7 @@ internal object WebDavCopyMove {
         }
         val sourceSize = sourceResponse.size
         if (targetResponse != null) {
-            if (source == target) {
+            if (source == target || ForeignCopyMove.renameInOtherCase(source, target)) {
                 copyOptions.progressListener?.invoke(sourceSize)
                 return
             }

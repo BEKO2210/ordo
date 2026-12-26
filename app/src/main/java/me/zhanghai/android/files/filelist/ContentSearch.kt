@@ -14,20 +14,21 @@ import java8.nio.file.Path
 import java8.nio.file.SimpleFileVisitor
 import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.provider.common.newInputStream
+import me.zhanghai.android.files.util.composed
 
 // Name search with optional regex plus full-text search, used when the plain name search is not enough.
 class ContentSearch(query: String, useRegex: Boolean, private val searchContent: Boolean) {
     private val pattern: Regex = if (useRegex) {
         try {
-            Regex(query, RegexOption.IGNORE_CASE)
+            Regex(query.composed(), RegexOption.IGNORE_CASE)
         } catch (e: IllegalArgumentException) {
-            Regex(Regex.escape(query), RegexOption.IGNORE_CASE)
+            Regex(Regex.escape(query.composed()), RegexOption.IGNORE_CASE)
         }
     } else {
-        Regex(Regex.escape(query), RegexOption.IGNORE_CASE)
+        Regex(Regex.escape(query.composed()), RegexOption.IGNORE_CASE)
     }
 
-    fun nameMatches(name: String): Boolean = pattern.containsMatchIn(name)
+    fun nameMatches(name: String): Boolean = pattern.containsMatchIn(name.composed())
 
     // Binary files (a NUL byte in the first 4 KiB) are skipped; lines are matched one by one.
     @Throws(IOException::class)
@@ -45,7 +46,7 @@ class ContentSearch(query: String, useRegex: Boolean, private val searchContent:
                 if (Thread.interrupted()) {
                     throw InterruptedIOException()
                 }
-                if (pattern.containsMatchIn(line)) {
+                if (pattern.containsMatchIn(line.composed())) {
                     return true
                 }
             }

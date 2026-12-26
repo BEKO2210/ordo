@@ -153,9 +153,9 @@ internal class GalleryFolderIndex(
         val filePath = if (listed) folder!!.sharedPath?.let { "$it/${file.name}" } else sharedStoragePath(data)
         // The listing compares names exactly, shared storage ignores case: a name not found is asked for on the disk.
         if (filePath == null && !listed && !file.exists()) return GalleryRowFile(null, true, null)
-        // As readRecipeThumbnail looks: the file beside the picture, else a private one when the folder is read-only.
+        // As readRecipeThumbnail looks: the file beside the picture, else a private one when none can lie there.
         val mayHaveRecipe = !listed || file.name + EditRecipeStore.SUFFIX in folder!!.names ||
-            hasPrivateRecipes && !folder.writable
+            hasPrivateRecipes && !(folder.writable && EditRecipeStore.fitsBeside(file.name))
         val recipe = if (filePath != null && mayHaveRecipe) {
             runCatching { Paths.get(filePath) }.getOrNull()?.let(readRecipe)
         } else {

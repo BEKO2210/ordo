@@ -34,6 +34,14 @@ class ContentSearchTest {
     }
 
     @Test
+    fun findsUmlautsFromAMac() {
+        for (search in listOf(ContentSearch("b\u00fcch", false, true), ContentSearch("^b\u00fc.h", true, true))) {
+            assertTrue(search.nameMatches("Bu\u0308cher.pdf"))
+            assertTrue(search.contentMatches(stream("Bu\u0308cher\n")))
+        }
+    }
+
+    @Test
     fun invalidRegexFallsBackToLiteral() {
         val search = ContentSearch("a(b", true, false)
         assertTrue(search.nameMatches("xa(by"))

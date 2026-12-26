@@ -24,7 +24,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
     fun sidecarFor(original: Path): Path {
         val sibling = original.resolveSibling(original.fileName.toString() + SUFFIX)
         val parent = original.parent
-        return if (parent != null && Files.isWritable(parent)) sibling else privateDirectory.resolve(privateName(original))
+        return if (parent != null && Files.isWritable(parent) && fitsBeside(original.fileName.toString())) sibling else privateDirectory.resolve(privateName(original))
     }
 
     /**
@@ -112,6 +112,10 @@ class EditRecipeStore(private val privateDirectory: Path) {
 
     companion object {
         const val SUFFIX = ".ordo-edit.json"
+
+        /** A file name has at most 255 bytes. */
+        fun fitsBeside(name: String): Boolean = (name + SUFFIX).toByteArray().size <= 255
+
         private const val KEY_PREFIX = "k"
         private val LEGACY_NAME = Regex("[0-9a-f]{64}" + Regex.escape(SUFFIX))
     }
