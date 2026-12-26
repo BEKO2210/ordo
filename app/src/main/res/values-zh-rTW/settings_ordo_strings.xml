@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_group_general">常規</string>
+    <string name="settings_group_general">一般</string>
     <string name="settings_group_files">檔案</string>
     <string name="settings_group_more">更多</string>
     <string name="settings_section_appearance">外觀</string>
@@ -13,7 +13,7 @@
     <string name="settings_section_storage_summary">儲存空間清單、標準資料夾、書籤</string>
     <string name="settings_section_trash_summary">將已刪除的檔案保留一段時間</string>
     <string name="settings_link_ftp_server_summary">透過 Wi-Fi 分享檔案</string>
-    <string name="settings_link_legal_summary">隱私政策和許可</string>
+    <string name="settings_link_legal_summary">隱私權政策與授權條款</string>
     <string name="settings_about_summary">版本 %1$s</string>
     <string name="settings_wallpaper_colors_title">桌布顏色</string>
     <string name="settings_wallpaper_colors_summary">使用桌布的顏色，而不是 Ordo 的顏色</string>
@@ -81,7 +81,7 @@
     <string name="settings_ai_model_downloading">正在下載… %1$d %%</string>
     <string name="settings_ai_model_verifying">正在檢查下載內容…</string>
     <string name="settings_ai_model_failed">設定已中止。輕觸即可重試</string>
-    <string name="settings_ai_privacy_summary">Ordo 在此裝置上理解你的命令，絕不會將其傳送到任何地方。</string>
+    <string name="settings_ai_privacy_summary">Ordo 會在此裝置上理解你的指令，絕不會將指令傳送到其他地方。</string>
     <string name="settings_section_launcher_icons">內建應用程式</string>
     <string name="settings_section_launcher_icons_summary">內建應用程式的獨立圖示和圖示顏色</string>
     <string name="launcher_icons_info">Ordo 絕不會自動啟用圖示。</string>
@@ -130,7 +130,7 @@
     <string name="music_access_message">請允許存取儲存空間，以便 Ordo 找到你的音樂。</string>
     <string name="music_play_next">下一首播放</string>
     <string name="music_add_to_queue">新增到播放佇列</string>
-    <string name="music_show_file">顯示檔案</string>
+    <string name="music_show_file">在資料夾中顯示</string>
     <string name="music_more_options">%1$s 的更多選項</string>
     <string name="music_has_lyrics">有歌詞</string>
     <string name="music_added_next">將在下一首播放</string>
@@ -154,7 +154,7 @@
     <string name="music_tag_track_total">共</string>
     <string name="music_tag_disc">光碟</string>
     <string name="music_tag_year">年份</string>
-    <string name="music_tag_genre">類型</string>
+    <string name="music_tag_genre">曲風</string>
     <string name="music_tag_lyrics">歌詞</string>
     <string name="music_tag_several">多個值</string>
     <string name="music_tag_error_year">四位數字，例如 2026</string>

@@ -13,7 +13,7 @@
 
     <string name="close">Fechar</string>
     <string name="copy">Copiar</string>
-    <string name="cut">Recortar</string>
+    <string name="cut">Mover</string>
     <string name="default_">Padrão</string>
     <string name="delete">Apagar</string>
     <string name="discard">Descartar</string>
@@ -36,7 +36,7 @@
     <string name="rename">Renomear</string>
     <string name="replace">Substituir</string>
     <string name="reset">Redefinir</string>
-    <string name="retry">Repetir</string>
+    <string name="retry">Tentar novamente</string>
     <string name="save">Salvar</string>
     <string name="search">Pesquisar</string>
     <string name="select">Selecionar</string>
@@ -279,7 +279,7 @@
         <item quantity="many">Apagar %1$,d de itens?</item>
         <item quantity="other">Apagar %1$,d itens?</item>
     </plurals>
-    <string name="file_create_archive_title">Criar arquivo</string>
+    <string name="file_create_archive_title">Criar arquivo compactado</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>
     <string name="file_create_archive_type_7z">.7z</string>
@@ -332,11 +332,11 @@
     <string name="file_list_action_add_bookmark">Adicionar aos favoritos</string>
     <string name="file_list_action_create_shortcut">Criar atalho</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Abrir em uma nova janela</string>
-    <string name="file_list_select_title_format">%1$,d</string>
+    <string name="file_list_select_title_format">%1$,d selecionados</string>
     <string name="file_list_create_file_name_hint">Nome do arquivo</string>
     <string name="file_list_open_current_directory_format">Selecionar \"%1$s\"</string>
-    <string name="file_list_paste_move_title_format">Movendo %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Copiando %1$,d</string>
+    <string name="file_list_paste_move_title_format">%1$,d selecionados</string>
+    <string name="file_list_paste_copy_title_format">%1$,d selecionados</string>
     <string name="file_list_paste_extract_title_format">Extraindo %1$,d</string>
     <string name="file_list_paste_action_extract_here">Extrair aqui</string>
     <string name="file_list_empty">Nenhum arquivo</string>
@@ -366,8 +366,8 @@
     </plurals>
     <string name="file_properties_basic_last_modification_time">Última modificação</string>
     <string name="file_properties_basic_parent_directory">Pasta mãe</string>
-    <string name="file_properties_basic_archive_file">Arquivo</string>
-    <string name="file_properties_basic_archive_entry">Entrada de arquivo</string>
+    <string name="file_properties_basic_archive_file">Arquivo compactado</string>
+    <string name="file_properties_basic_archive_entry">Item no arquivo compactado</string>
     <string name="file_properties_basic_free_space">Espaço livre</string>
     <string name="file_properties_permission">Permissões</string>
     <string name="file_properties_permission_owner">Proprietário</string>
@@ -598,8 +598,8 @@
     <string name="navigation_standard_directory_dcim">DCIM</string>
     <string name="navigation_standard_directory_documents">Documentos</string>
     <string name="navigation_standard_directory_downloads">Downloads</string>
-    <string name="navigation_standard_directory_movies">Vídeos</string>
-    <string name="navigation_standard_directory_music">Músicas</string>
+    <string name="navigation_standard_directory_movies">Filmes</string>
+    <string name="navigation_standard_directory_music">Música</string>
     <string name="navigation_standard_directory_notifications">Notificações</string>
     <string name="navigation_standard_directory_pictures">Imagens</string>
     <string name="navigation_standard_directory_podcasts">Podcasts</string>
@@ -610,7 +610,7 @@
     <string name="navigation_edit_bookmark_directory_title">Pasta de favoritos</string>
     <string name="navigation_edit_bookmark_directory_name">Nome</string>
     <string name="navigation_edit_bookmark_directory_path">Caminho</string>
-    <string name="archive_viewer_title">Visualizador de arquivos</string>
+    <string name="archive_viewer_title">Visualizador de arquivos compactados</string>
     <string name="image_viewer_title">Visualizador de imagens</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">Salvar como</string>
@@ -687,7 +687,7 @@
         <item>Automático</item>
         <item>Apenas acesso root</item>
     </string-array>
-    <string name="settings_archive_file_name_encoding_title">Codificação do nome do arquivo</string>
+    <string name="settings_archive_file_name_encoding_title">Codificação dos nomes em arquivos compactados</string>
     <string name="settings_open_apk_default_action_title">Abrir pacote do Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Instalar</item>
@@ -703,7 +703,7 @@
     <string name="about_github_title">Ver no GitHub</string>
     <string name="about_licenses_title">Licenças</string>
     <string name="about_privacy_policy_title">Política de privacidade</string>
-    <string name="about_author_title">Autor</string>
+    <string name="about_author_title">Baseado no Material Files, de</string>
     <string name="about_author_name_title">Hai Zhang</string>
     <string name="about_author_github_title">Seguir no GitHub</string>
     <string name="about_author_twitter_title">Seguir no Twitter</string>

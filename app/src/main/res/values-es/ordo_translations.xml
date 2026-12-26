@@ -39,7 +39,7 @@
     <string name="ai_filter_name">El nombre contiene “%s”</string>
     <string name="ai_filter_larger">Más de %1$d %2$s</string>
     <string name="ai_filter_duplicates">Solo copias duplicadas (se conserva el original)</string>
-    <string name="ai_large_delete_text">De %1$s, %2$s en total. Es una eliminación grande, así que asegúrate de que es lo que quieres.</string>
+    <string name="ai_large_delete_text">De %1$s, %2$s en total. Es una eliminación masiva, así que asegúrate de que esto es lo que quieres.</string>
     <string name="ai_kind_audio">Audio</string>
     <string name="ai_kind_video">Videos</string>
     <string name="ai_kind_image">Imágenes</string>
@@ -52,7 +52,7 @@
     <string name="ai_refused_unsupported_title">Ordo aún no puede hacer eso</string>
     <string name="ai_refused_unsupported_text">Ordo puede mover, copiar, organizar y enviar archivos a la papelera.</string>
     <string name="ai_refused_delete_title">Mejor preguntar primero</string>
-    <string name="ai_refused_delete_text">¿Quieres eliminar archivos? Entonces dilo claramente, p. ej., “Eliminar …”.</string>
+    <string name="ai_refused_delete_text">¿Quieres eliminar archivos? Entonces dilo claramente, p. ej., “Delete …”.</string>
     <string name="ai_refused_protected_title">Esta carpeta está protegida</string>
     <string name="ai_refused_protected_text">Las carpetas del sistema, las carpetas ocultas y las fotos de tu cámara no se tocan. Menciona la cámara si te refieres a ella.</string>
     <string name="ai_refused_trash_off_title">La papelera está desactivada</string>
@@ -63,7 +63,7 @@
     <string name="ai_setup_title">Configurar la IA de Ordo</string>
     <string name="ai_setup_subtitle">Da comandos con tus propias palabras. Ordo los convierte en un plan que tú confirmas.</string>
     <string name="ai_setup_privacy">Se ejecuta por completo en tu teléfono. Tus archivos y comandos nunca salen del dispositivo.</string>
-    <string name="ai_check_ram">Memoria: %1$s (necesita %2$s)</string>
+    <string name="ai_check_ram">Memoria RAM: %1$s (se necesitan %2$s)</string>
     <string name="ai_check_space">Espacio libre: %1$s (necesita %2$s)</string>
     <string name="ai_check_device_ok">Procesador de 64 bits</string>
     <string name="ai_check_device_bad">Necesita un procesador de 64 bits</string>
@@ -129,7 +129,7 @@
     <string name="ai_net_ask_no_reading">No encuentro ningún archivo para “%1$s”. ¿Está en el nombre del archivo? Si no, dime la carpeta o un periodo de tiempo.</string>
     <string name="ai_net_ask_without">Continuar sin %1$s</string>
     <string name="ai_net_left_out">He omitido %1$s. Revisa bien los archivos.</string>
-    <string name="ai_net_ask_exception">¿Algunos archivos deben quedarse como están? Solo lo entiendo con “excepto”, por ejemplo “Elimina todos los PDF en Download excepto Factura”.</string>
+    <string name="ai_net_ask_exception">¿Algunos archivos deben quedarse como están? Solo lo entiendo con “except”, por ejemplo “Delete all PDFs in Download except Invoice”.</string>
     <string name="ai_net_ask_vague_time">¿Qué significa “%1$s” para ti? Dime algo más concreto, por ejemplo “de más de un año”.</string>
     <string name="ai_net_ask_vague_size">¿Qué tamaño es “%1$s” para ti? Por ejemplo “más de 100 MB”.</string>
     <string name="ai_net_refuse_memory">No recuerdo comandos ni búsquedas anteriores. Dime exactamente a qué archivos te refieres.</string>
@@ -221,7 +221,7 @@
     <string name="cast_this_phone_summary">Se reproduce aquí</string>
     <string name="cast_connecting">Conectando…</string>
     <string name="cast_playing_here">Reproduciendo ahora</string>
-    <string name="cast_stop">Dejar de enviar</string>
+    <string name="cast_stop">Detener transmisión</string>
     <string name="cast_chip">Reproduciendo en %1$s</string>
     <string name="cast_chip_connecting">Conectando con %1$s…</string>
     <string name="cast_privacy">Ordo envía a este televisor la canción que está sonando, su carátula si la hay y el título (el nombre del archivo si no tiene), además del artista, álbum y número de pista si el archivo los incluye. Solo a este televisor, y solo mientras suena.</string>
@@ -813,7 +813,7 @@
     <string name="home_category_documents">Documentos</string>
     <string name="home_category_downloads">Descargas</string>
     <string name="home_category_apks">APKs</string>
-    <string name="home_category_archives">Comprimidos</string>
+    <string name="home_category_archives">Archivos comprimidos</string>
     <string name="home_storage_free">%1$s libres</string>
     <string name="home_storage_other">Otros</string>
     <string name="home_storage_used">%1$s usados</string>
@@ -1497,7 +1497,7 @@
     <string name="video_meter_headroom_unknown">Requiere Android 11</string>
     <string name="video_meter_audio">Procesamiento de sonido por búfer (media · máximo)</string>
     <string name="video_meter_audio_idle">Sin búferes en el último segundo</string>
-    <string name="video_meter_underruns">Subdesbordamientos de sonido</string>
+    <string name="video_meter_underruns">Cortes de audio</string>
     <string name="video_meter_duration">Tiempo de medición</string>
     <string name="video_meter_share">Compartir como CSV</string>
     <string name="video_player_title">Reproductor de video</string>

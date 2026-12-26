@@ -130,7 +130,7 @@
     <string name="music_access_message">请允许访问存储空间，以便 Ordo 找到你的音乐。</string>
     <string name="music_play_next">下一首播放</string>
     <string name="music_add_to_queue">添加到播放队列</string>
-    <string name="music_show_file">显示文件</string>
+    <string name="music_show_file">在文件夹中显示</string>
     <string name="music_more_options">%1$s 的更多选项</string>
     <string name="music_has_lyrics">有歌词</string>
     <string name="music_added_next">将在下一首播放</string>
@@ -150,7 +150,7 @@
     <string name="music_tag_artist">艺术家</string>
     <string name="music_tag_album">专辑</string>
     <string name="music_tag_album_artist">专辑艺术家</string>
-    <string name="music_tag_track">曲目</string>
+    <string name="music_tag_track">曲目编号</string>
     <string name="music_tag_track_total">共</string>
     <string name="music_tag_disc">光盘</string>
     <string name="music_tag_year">年份</string>
@@ -242,7 +242,7 @@
     <string name="launcher_navigation_summary">侧边菜单显示哪些内置应用</string>
     <string name="launcher_navigation_none">无</string>
     <string name="navigation_images_subtitle">图库和编辑器</string>
-    <string name="settings_offer_crash_reports_title">提供崩溃报告</string>
+    <string name="settings_offer_crash_reports_title">询问是否发送崩溃报告</string>
     <string name="settings_offer_crash_reports_summary">Ordo 意外关闭后，询问一次是否通过电子邮件发送报告。未经你点按，不会发送任何内容。</string>
     <string name="crash_report_title">Ordo 意外关闭</string>
     <string name="crash_report_message">发送报告吗？报告包含应用版本、手机型号、Android 版本和错误详情，不含任何文件。你可以先查看，再通过电子邮件发送。</string>

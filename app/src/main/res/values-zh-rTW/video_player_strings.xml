@@ -56,7 +56,7 @@
     <string name="video_settings_end">播放結束時</string>
     <string name="video_settings_resume">繼續播放</string>
     <string name="video_settings_speed">預設速度</string>
-    <string name="video_settings_jump">雙擊跳轉</string>
+    <string name="video_settings_jump">雙擊跳轉秒數</string>
     <string name="video_settings_resize">啟動時的畫面比例</string>
     <string name="video_settings_orientation">螢幕方向</string>
     <string name="video_settings_keep_screen_on">保持螢幕常亮</string>

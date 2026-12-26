@@ -16,7 +16,7 @@
     <string name="cut">Вырезать</string>
     <string name="default_">По умолчанию</string>
     <string name="delete">Удалить</string>
-    <string name="discard">Отказаться</string>
+    <string name="discard">Отбросить</string>
     <string name="edit">Редактировать</string>
     <string name="empty">Пусто</string>
     <string name="empty_placeholder">(Пусто)</string>
@@ -77,7 +77,7 @@
     <string name="notification_channel_ftp_server_description">Отображать и управлять FTP-сервером</string>
 
     <string name="file_action_archive_password_title">Нужен пароль</string>
-    <string name="file_action_archive_password_message_format">“%1$s” защищённый паролем.</string>
+    <string name="file_action_archive_password_message_format">Файл «%1$s» защищён паролем.</string>
     <string name="file_action_archive_password_error_empty">Пароль не может быть пустым</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
@@ -223,16 +223,16 @@
     <string name="file_job_cannot_copy_over_itself_title">Невозможно скопировать файл поверх самого себя</string>
     <string name="file_job_cannot_extract_over_itself_title">Невозможно извлечь файл поверх самого себя</string>
     <string name="file_job_cannot_move_over_itself_title">Невозможно переместить файл поверх самого себя</string>
-    <string name="file_job_cannot_copy_move_over_itself_message">Исходный файл будет перезаписан файлов назначения.</string>
+    <string name="file_job_cannot_copy_move_over_itself_message">Исходный файл был бы перезаписан файлом назначения.</string>
     <string name="file_job_replace_title_format">Заменить файл “%1$s”?</string>
     <string name="file_job_replace_message_format">Другой файл с таким именем уже существует в “%1$s”.\nЗамена перезапишет его содержимое.</string>
-    <string name="file_job_replace_target_name">Исходный файл</string>
+    <string name="file_job_replace_target_name">Существующий файл</string>
     <string name="file_job_replace_source_name">Заменить на</string>
     <string name="file_job_merge_title_format">Объединить папку “%1$s”?</string>
     <string name="file_job_merge_copy_message_format">Объединение будет запрашивать подтверждение перед заменой любых файлов в папке, конфликтующих с копируемыми файлами.</string>
     <string name="file_job_merge_extract_message_format">Объединение будет запрашивать подтверждение перед заменой любых файлов в папке, конфликтующих с извлекаемыми файлами.</string>
     <string name="file_job_merge_move_message_format">Объединение будет запрашивать подтверждение перед заменой любых файлов в папке, конфликтующих с перемещаемыми файлами.</string>
-    <string name="file_job_merge_target_name">Исходная папка</string>
+    <string name="file_job_merge_target_name">Существующая папка</string>
     <string name="file_job_merge_source_name">Объединить с</string>
     <string name="file_job_conflict_show_name">Выберите новое имя для файла назначения</string>
     <string name="file_job_conflict_name_hint">Новое имя</string>
@@ -341,7 +341,7 @@
     <string name="file_list_subtitle_separator">,\u0020</string>
     <string name="file_list_path_error_empty">Путь не может быть пустым</string>
     <string name="file_list_path_error_invalid">Неверный путь</string>
-    <string name="file_list_action_view_sort">Настройки просмотра</string>
+    <string name="file_list_action_view_sort">Вид и сортировка</string>
     <string name="file_list_action_view_list">Список</string>
     <string name="file_list_action_view_grid">Сетка</string>
     <string name="file_list_action_sort_by_name">Имя</string>
@@ -491,7 +491,7 @@
     <string name="file_properties_checksum_compare">Сравнить</string>
     <string name="file_properties_checksum_compare_placeholder">Введите контрольную сумму</string>
     <string name="file_properties_checksum_compare_match_format">Контрольная сумма совпадает с %1$s</string>
-    <string name="file_properties_checksum_compare_prefix_match_format">Префикс совпадает с %1$s</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">Совпадает с началом контрольной суммы %1$s</string>
     <string name="file_properties_checksum_compare_no_match">Нет совпадающей контрольной суммы</string>
     <string name="storage_file_system_root_title">Root</string>
     <string name="storage_list_title">Накопитель</string>
@@ -507,8 +507,8 @@
     <string name="storage_edit_device_storage_path">Путь</string>
     <string name="storage_add_external_storage_shortcut_title">Добавить ярлык внешнего хранилища</string>
     <string name="storage_edit_external_storage_shortcut_title">Изменить ярлык внешнего хранилища</string>
-    <string name="storage_edit_external_storage_shortcut_root_id">Объем хранилища</string>
-    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Введите объем хранилища</string>
+    <string name="storage_edit_external_storage_shortcut_root_id">Том хранилища</string>
+    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Введите том хранилища</string>
     <string name="storage_edit_external_storage_shortcut_path">Путь</string>
     <string name="storage_add_document_tree_title">Добавить внешний накопитель</string>
     <string name="storage_edit_document_tree_title">Редактировать внешний накопитель</string>
@@ -525,7 +525,7 @@
     <string name="storage_edit_ftp_server_path">Путь</string>
     <string name="storage_edit_ftp_server_path_placeholder">Может быть пустым</string>
     <string name="storage_edit_ftp_server_name">Имя</string>
-    <string name="storage_edit_ftp_server_name_placeholder">Используйте имя хоста</string>
+    <string name="storage_edit_ftp_server_name_placeholder">Используется имя хоста</string>
     <string name="storage_edit_ftp_server_protocol">Протокол</string>
     <string name="storage_edit_ftp_server_authentication_type">Авторизация</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
@@ -690,7 +690,7 @@
         <item>На основе времени</item>
         <item>На основе энергосберегающего режима</item>
     </string-array>
-    <string name="settings_black_night_mode">Ночная тема</string>
+    <string name="settings_black_night_mode">Чёрный ночной режим</string>
     <string name="settings_file_list_animation_title">Анимация списка файлов</string>
     <string name="settings_file_name_ellipsize_title">Отображение длинных имен файлов</string>
     <string-array name="settings_file_name_ellipsize_entries">
@@ -718,7 +718,7 @@
         <item>Автоматически</item>
         <item>Только root-доступ</item>
     </string-array>
-    <string name="settings_archive_file_name_encoding_title">Кодировка имени файла архива</string>
+    <string name="settings_archive_file_name_encoding_title">Кодировка имён файлов в архиве</string>
     <string name="settings_open_apk_default_action_title">Открытие Android-пакета</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Установка</item>
@@ -734,7 +734,7 @@
     <string name="about_github_title">Посмотреть на GitHub</string>
     <string name="about_licenses_title">Лицензии</string>
     <string name="about_privacy_policy_title">Политика конфиденциальности</string>
-    <string name="about_author_title">Автор</string>
+    <string name="about_author_title">На основе Material Files от</string>
     <string name="about_author_name_title">Hai Zhang</string>
     <string name="about_author_github_title">Подписаться на GitHub</string>
     <string name="about_author_twitter_title">Подписаться в Twitter</string>

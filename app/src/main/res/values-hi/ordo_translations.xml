@@ -52,11 +52,11 @@
     <string name="ai_refused_unsupported_title">Ordo अभी यह नहीं कर सकता</string>
     <string name="ai_refused_unsupported_text">Ordo फ़ाइलों को मूव, कॉपी, व्यवस्थित कर सकता है और उन्हें ट्रैश में भेज सकता है।</string>
     <string name="ai_refused_delete_title">पहले पूछ लेना बेहतर है</string>
-    <string name="ai_refused_delete_text">क्या आप फ़ाइलें डिलीट करना चाहते हैं? तो कृपया साफ़ कहें, जैसे “डिलीट करें …”।</string>
+    <string name="ai_refused_delete_text">क्या आप फ़ाइलें डिलीट करना चाहते हैं? तो कृपया साफ़ कहें, जैसे “Delete …”।</string>
     <string name="ai_refused_protected_title">यह फ़ोल्डर सुरक्षित है</string>
     <string name="ai_refused_protected_text">सिस्टम फ़ोल्डर, छिपे हुए फ़ोल्डर और आपके कैमरा फ़ोटो में कोई बदलाव नहीं किया जाता। अगर आप कैमरा की बात कर रहे हैं, तो उसका नाम लिखें।</string>
     <string name="ai_refused_trash_off_title">ट्रैश बंद है</string>
-    <string name="ai_refused_trash_off_text">Ordo केवल ट्रैश में डिलीट करता है। पहले इसे सेटिंग में जाकर चालू करें।</string>
+    <string name="ai_refused_trash_off_text">Ordo डिलीट की गई फ़ाइलें केवल ट्रैश में भेजता है। पहले सेटिंग में जाकर ट्रैश चालू करें।</string>
     <string name="ai_no_files_title">मेल खाने वाली कोई फ़ाइल नहीं</string>
     <string name="ai_no_files_text">%s में आपके कमांड से मेल खाने वाली कोई फ़ाइल नहीं है।</string>
     <string name="ai_undo">पहले जैसा करें</string>
@@ -129,7 +129,7 @@
     <string name="ai_net_ask_no_reading">मुझे “%1$s” के लिए कोई फ़ाइल नहीं मिली। क्या यह फ़ाइल के नाम में है? वरना मुझे फ़ोल्डर या समय अवधि बताएं।</string>
     <string name="ai_net_ask_without">%1$s के बिना जारी रखें</string>
     <string name="ai_net_left_out">मैंने %1$s को छोड़ दिया है। कृपया फ़ाइलें ध्यान से देखें।</string>
-    <string name="ai_net_ask_exception">क्या कुछ फ़ाइलें जैसी हैं वैसी ही रहनी चाहिए? मुझे यह सिर्फ़ “को छोड़कर” से समझ आता है, जैसे “Download में बिल को छोड़कर सभी PDF डिलीट करें”।</string>
+    <string name="ai_net_ask_exception">क्या कुछ फ़ाइलें जैसी हैं वैसी ही रहनी चाहिए? मुझे यह सिर्फ़ “except” से समझ आता है, जैसे “Delete all PDFs in Download except Invoice”।</string>
     <string name="ai_net_ask_vague_time">आपके लिए “%1$s” का क्या मतलब है? थोड़ा और स्पष्ट बताएं, जैसे “एक साल से पुरानी”।</string>
     <string name="ai_net_ask_vague_size">आपके लिए “%1$s” कितना बड़ा है? जैसे “100 MB से बड़ी”।</string>
     <string name="ai_net_refuse_memory">मुझे पिछले कमांड या खोज याद नहीं रहते। कृपया साफ़ बताएं कि आप किन फ़ाइलों की बात कर रहे हैं।</string>
@@ -240,7 +240,7 @@
     <string name="headphones_virtual_surround_summary">5.1 और 7.1 की आवाज़ आपके सिर के अंदर के बजाय चारों ओर लगे स्पीकर जैसी लगती है। सिर्फ़ हेडफ़ोन के साथ, और तभी जब Android पहले से स्पैशियल ऑडियो न चला रहा हो। म्यूज़िक: अगले ट्रैक से।</string>
     <string name="headphones_virtual_surround_format">वर्चुअल सराउंड: %1$s साउंड आपके चारों ओर लगे स्पीकर जैसा चलता है</string>
     <string name="headphones_calibration_title">आपके हेडफ़ोन कितनी तेज़ आवाज़ देते हैं?</string>
-    <string name="headphones_calibration_summary">“धीमी आवाज़ में पूरा साउंड” को आपके हेडफ़ोन के हिसाब से ट्यून करता है। अगर कम वॉल्यूम पर ही आवाज़ तेज़ लगती है, तो “ज़्यादा तेज़” चुनें।</string>
+    <string name="headphones_calibration_summary">“धीमी आवाज़ में भी पूरा साउंड” को आपके हेडफ़ोन के हिसाब से ट्यून करता है। अगर कम वॉल्यूम पर ही आवाज़ तेज़ लगती है, तो “तेज़” चुनें।</string>
     <string name="headphones_calibration_quieter">धीमा</string>
     <string name="headphones_calibration_normal">सामान्य</string>
     <string name="headphones_calibration_louder">तेज़</string>
@@ -287,7 +287,7 @@
     <string name="image_editor_exposure">एक्सपोज़र</string>
     <string name="image_editor_contrast">कॉन्ट्रास्ट</string>
     <string name="image_editor_levels">लेवल्स</string>
-    <string name="image_editor_temperature">तापमान</string>
+    <string name="image_editor_temperature">टेम्परेचर</string>
     <string name="image_editor_tint">टिंट</string>
     <string name="image_editor_saturation">सैचुरेशन</string>
     <string name="image_editor_vibrance">वाइब्रेंस</string>
@@ -296,7 +296,7 @@
     <string name="image_editor_straighten">सीधा करें</string>
     <string name="image_editor_rotate">90° घुमाएं</string>
     <string name="image_editor_flip">पलटें</string>
-    <string name="image_editor_free">फ़्री</string>
+    <string name="image_editor_free">फ़्रीफ़ॉर्म</string>
     <string name="image_editor_original">मूल</string>
     <string name="image_editor_compare">पहले और बाद की तुलना करें</string>
     <string name="image_editor_edited">एडिट की गई</string>
@@ -382,7 +382,7 @@
     <string name="image_viewer_share_preparing">एडिट की गई तस्वीर तैयार की जा रही है</string>
     <string name="image_viewer_share_edited_error">एडिट की गई तस्वीर शेयर नहीं की जा सकी।</string>
     <string name="image_editor_ai">AI</string>
-    <string name="image_editor_ai_tap">चुनने के लिए टैप करें</string>
+    <string name="image_editor_ai_tap">टैप कर चुनें</string>
     <string name="image_editor_ai_subject">सब्जेक्ट ढूंढें</string>
     <string name="image_editor_ai_erase">ऑब्जेक्ट हटाएं</string>
     <string name="image_editor_ai_upscale">अपस्केल ×4</string>
@@ -792,7 +792,7 @@
     <string name="reload">फिर से लोड करें</string>
     <string name="remove">हटाएं</string>
     <string name="rename">नाम बदलें</string>
-    <string name="replace">बदलें</string>
+    <string name="replace">रिप्लेस करें</string>
     <string name="reset">रीसेट करें</string>
     <string name="retry">फिर से कोशिश करें</string>
     <string name="save">सेव करें</string>
@@ -852,7 +852,7 @@
     <string name="file_job_cannot_move_over_itself_title">फ़ाइल को उसी के ऊपर मूव नहीं किया जा सकता</string>
     <string name="file_job_cannot_copy_move_over_itself_message">डेस्टिनेशन से सोर्स फ़ाइल ओवरराइट हो जाएगी।</string>
     <string name="file_job_cannot_replace_type_message">कोई फ़ाइल किसी फ़ोल्डर की जगह नहीं ले सकती, और कोई फ़ोल्डर किसी फ़ाइल की जगह नहीं ले सकता।</string>
-    <string name="file_job_replace_title_format">फ़ाइल “%1$s” को बदलें?</string>
+    <string name="file_job_replace_title_format">फ़ाइल “%1$s” को रिप्लेस करें?</string>
     <string name="file_job_replace_message_format">“%1$s” में इसी नाम की एक और फ़ाइल पहले से मौजूद है।\nइसे बदलने पर इसका कंटेंट ओवरराइट हो जाएगा।</string>
     <string name="file_job_replace_target_name">मूल फ़ाइल</string>
     <string name="file_job_replace_source_name">इससे बदलें</string>
@@ -890,7 +890,7 @@
     <string name="file_job_write_error_title">लिखने में गड़बड़ी</string>
     <string name="file_job_write_error_message_format">“%1$s” को लिखने में गड़बड़ी हुई।\n%2$s</string>
     <string name="file_job_write_changed_title">फ़ाइल बदल गई है</string>
-    <string name="file_job_write_changed_message_format">खोले जाने के बाद किसी दूसरे ऐप ने “%1$s” को बदल दिया या हटा दिया है। क्या इसे एडिट किए गए वर्ज़न से बदलें?</string>
+    <string name="file_job_write_changed_message_format">खोले जाने के बाद किसी दूसरे ऐप ने “%1$s” को बदल दिया या हटा दिया है। क्या इसे एडिट किए गए वर्ज़न से रिप्लेस करें?</string>
     <string name="file_job_get_information_error_message_format">“%1$s” के बारे में जानकारी पाने में गड़बड़ी हुई।</string>
     <string name="file_job_remount_format">“%1$s” को रीड-राइट के रूप में फिर से माउंट करें</string>
     <string name="file_job_remount_loading_format">“%1$s” को रीड-राइट के रूप में फिर से माउंट किया जा रहा है…</string>
@@ -914,7 +914,7 @@
     <string name="file_name_error_empty">फ़ाइल का नाम खाली नहीं हो सकता</string>
     <string name="file_name_error_invalid">अमान्य फ़ाइल नाम</string>
     <string name="file_name_error_already_exists">इस नाम की फ़ाइल पहले से मौजूद है</string>
-    <string name="file_replace_message_format">“%1$s” को बदलें?</string>
+    <string name="file_replace_message_format">“%1$s” को रिप्लेस करें?</string>
     <string name="file_delete_message_file_format">“%1$s” को डिलीट करें?</string>
     <string name="file_delete_message_directory_format">फ़ोल्डर “%1$s” और इसकी सामग्री को डिलीट करें?</string>
     <string name="file_create_archive_title">आर्काइव बनाएं</string>
@@ -1025,7 +1025,7 @@
         <item>GID सेट करें</item>
         <item>स्टिकी बिट</item>
     </string-array>
-    <string name="file_properties_permission_set_mode_uppercase_x">शामिल फ़ाइलों के लिए “चलाएँ” न जोड़ें</string>
+    <string name="file_properties_permission_set_mode_uppercase_x">अंदर की फ़ाइलों के लिए “एक्ज़ीक्यूट” न जोड़ें</string>
     <string name="file_properties_permission_selinux_context">SELinux कॉन्टेक्स्ट</string>
     <string name="file_properties_permission_set_selinux_context_title">SELinux कॉन्टेक्स्ट बदलें</string>
     <string name="file_properties_permission_set_selinux_context_restore">रीस्टोर करें</string>
@@ -1251,7 +1251,7 @@
     <string name="text_editor_title">टेक्स्ट एडिटर</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
-    <string name="text_editor_external_refused">Ordo केवल शेयर किए गए स्टोरेज की फ़ाइलें या किसी दूसरे ऐप द्वारा शेयर की गई सामग्री ही खोलता है।</string>
+    <string name="text_editor_external_refused">Ordo केवल सामान्य स्टोरेज की फ़ाइलें या किसी दूसरे ऐप द्वारा शेयर की गई सामग्री ही खोलता है।</string>
     <string name="text_editor_save_success">सेव किया गया</string>
     <string name="text_editor_reload_message">क्या आप वाकई रीलोड करना चाहते हैं? इस दस्तावेज़ में सेव न किए गए बदलाव खो जाएंगे।</string>
     <string name="text_editor_encoding">एन्कोडिंग</string>
@@ -1391,7 +1391,7 @@
     <string name="vault_recovered_file_name">पुनर्प्राप्त फ़ाइल</string>
     <string name="vault_item_recovered_description_format">जोड़ा गया %1$s · %2$s\nनाम और फ़ोल्डर खो गए हैं। पुनर्स्थापित करने पर यह Download में जाती है।</string>
     <string name="vault_damaged_file_name">क्षतिग्रस्त फ़ाइल</string>
-    <string name="vault_item_damaged_description_format">जोड़ा गया %1$s · %2$s\nपुनर्स्थापित नहीं हो सकती। आप इस फ़ाइल को केवल हटा सकते हैं।</string>
+    <string name="vault_item_damaged_description_format">जोड़ा गया %1$s · %2$s\nरीस्टोर नहीं हो सकती। आप इस फ़ाइल को केवल डिलीट कर सकते हैं।</string>
     <string name="vault_restore_damaged_skipped">बाकी फ़ाइलें पुनर्स्थापित हो रही हैं। क्षतिग्रस्त फ़ाइलें वॉल्ट में रहती हैं।</string>
     <string name="vault_move_action">वॉल्ट में ले जाएं</string>
     <string name="vault_move_title">वॉल्ट में ले जाएं?</string>
@@ -1550,7 +1550,7 @@
     <string name="apps_uninstall">अनइंस्टॉल करें</string>
     <string name="apps_backup_done_format">%1$s में सेव किया गया</string>
     <string name="apps_backup_failed">APK सेव नहीं हो सका</string>
-    <string name="file_list_paste_action_move_here">यहां ले जाएं</string>
+    <string name="file_list_paste_action_move_here">यहाँ मूव करें</string>
     <string name="file_list_paste_action_copy_here">यहां कॉपी करें</string>
     <string name="home_storage_internal">इंटरनल स्टोरेज</string>
     <string name="storage_volume_usb">USB ड्राइव</string>
@@ -1602,7 +1602,7 @@
     <string name="audio_player_repeat_all">सभी दोहराएं</string>
     <string name="audio_player_repeat_one">यह गाना दोहराएं</string>
     <string name="audio_player_position">पोज़िशन</string>
-    <string name="music_queue">कतार</string>
+    <string name="music_queue">क्यू</string>
     <string name="music_queue_next">इसके बाद · %1$d</string>
     <string name="music_queue_move_up">ऊपर ले जाएं</string>
     <string name="music_queue_move_down">नीचे ले जाएं</string>
@@ -1641,7 +1641,7 @@
     <string name="audio_output_title">इस पर चलाएँ…</string>
     <string name="audio_sound_speed">टेम्पो</string>
     <string name="audio_sound_speed_value">%1$.2f×</string>
-    <string name="audio_sound_skip_silence">खामोशी छोड़ें</string>
+    <string name="audio_sound_skip_silence">शांत हिस्से स्किप करें</string>
     <string name="audio_sound_skip_silence_summary">शांत हिस्सों को स्किप करता है</string>
     <string name="audio_sound_mono">मोनो ऑडियो</string>
     <string name="audio_sound_mono_summary">दोनों चैनलों को मिला देता है</string>
@@ -1850,7 +1850,7 @@
     <string name="video_library_close_selection">चयन बंद करें</string>
     <string name="video_library_play_selection">चलाएँ</string>
     <string name="video_library_mark_watched">देखा गया के रूप में मार्क करें</string>
-    <string name="video_library_mark_unwatched">नहीं देखा गया के रूप में मार्क करें</string>
+    <string name="video_library_mark_unwatched">न देखा गया मार्क करें</string>
     <string name="video_library_share">शेयर करें</string>
     <string name="video_library_trash">ट्रैश में भेजें</string>
     <string name="video_library_delete">डिलीट करें</string>
@@ -2025,7 +2025,7 @@
     <string name="video_signal_upscaler_auto_measuring">समय मापा जा रहा है</string>
     <string name="video_signal_upscaler_auto_film_format">ऑटोमैटिक: Detail plus फ़िल्म, क्योंकि %1$s → %2$s और %3$s</string>
     <string name="video_signal_upscaler_auto_anime_format">ऑटोमैटिक: Detail plus कार्टून, क्योंकि एनीमे मिला, %1$s → %2$s और %3$s</string>
-    <string name="video_signal_upscaler_auto_anime_film_format">ऑटोमैटिक: Detail plus फ़िल्म, क्योंकि एनीमे मिला लेकिन कार्टून नेटवर्क यहाँ बहुत धीमा है, %1$s → %2$s और %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">ऑटोमैटिक: Detail plus फ़िल्म, क्योंकि एनीमे मिला लेकिन कार्टून मॉडल यहाँ बहुत धीमा है, %1$s → %2$s और %3$s</string>
     <string name="video_signal_upscaler_auto_measuring_offscreen">ऑटोमैटिक: बैकग्राउंड में Detail plus को मापे जाने तक Lanczos 3</string>
     <string name="video_signal_upscaler_auto_slow_format">ऑटोमैटिक: Lanczos 3, क्योंकि Detail plus को यहाँ %1$s ms लगेंगे (लक्ष्य %2$s ms)</string>
     <string name="video_signal_upscaler_auto_slow_unknown">ऑटोमैटिक: Lanczos 3, क्योंकि Detail plus यहाँ बहुत धीमा था</string>
@@ -2059,12 +2059,12 @@
     <string name="video_player_title">वीडियो प्लेयर</string>
     <string name="video_player_back">पीछे जाएं</string>
     <string name="video_player_play">चलाएं</string>
-    <string name="video_player_pause">रोकें</string>
+    <string name="video_player_pause">पॉज़ करें</string>
     <string name="video_player_rewind">10 सेकंड पीछे</string>
     <string name="video_player_forward">10 सेकंड आगे</string>
     <string name="video_player_seek_back_format">−%1$d s</string>
     <string name="video_player_seek_forward_format">+%1$d s</string>
-    <string name="video_player_position">स्थिति</string>
+    <string name="video_player_position">पोज़िशन</string>
     <string name="video_player_progress_format">%2$s में से %1$s</string>
     <string name="video_player_show_remaining">बाकी समय दिखाएं</string>
     <string name="video_player_show_elapsed">बीता समय दिखाएं</string>
@@ -2144,7 +2144,7 @@
     <string name="video_settings_clear_history_confirm">हर वीडियो कहाँ तक देखा था, यह हटा दें?</string>
     <string name="video_settings_clear_history_action">साफ़ करें</string>
     <string name="video_settings_clear_history_done">“देखना जारी रखें” खाली है।</string>
-    <string name="video_settings_no_history">वीडियो की स्थिति याद न रखें</string>
+    <string name="video_settings_no_history">कहाँ तक देखा, याद न रखें</string>
     <string name="video_settings_no_history_summary">वीडियो हमेशा शुरुआत से चलेंगे</string>
     <string-array name="video_settings_end_entries">
         <item>अंत में रोकें</item>
@@ -2271,8 +2271,8 @@
     <string name="video_sound_night_summary">तेज़ सीन की आवाज़ घटाता है और धीमी बातचीत बढ़ाता है</string>
     <string name="video_sound_bass_summary">छोटे स्पीकर के लिए ज़्यादा बेस</string>
     <string name="video_sound_surround_format">Ordo मिक्स: %1$s साउंड को दो स्पीकर के लिए मिक्स किया जाता है, आवाज़ें साफ़ रहती हैं</string>
-    <string name="video_sound_spatial_held_back_format">Ordo मिक्स: जब तक साफ़ डायलॉग, नाइट मोड या मोनो चालू है, सिस्टम के स्पेशल ऑडियो के बजाय Ordo %1$s साउंड मिक्स करता है</string>
-    <string name="video_sound_spatial_format">सिस्टम स्पेशल ऑडियो: %1$s साउंड बिना बदलाव के Android को भेजा जाता है</string>
+    <string name="video_sound_spatial_held_back_format">Ordo मिक्स: जब तक साफ़ डायलॉग, नाइट मोड या मोनो चालू है, सिस्टम के स्पैशियल ऑडियो के बजाय Ordo %1$s साउंड मिक्स करता है</string>
+    <string name="video_sound_spatial_format">सिस्टम स्पैशियल ऑडियो: %1$s साउंड बिना बदलाव के Android को भेजा जाता है</string>
     <string name="video_sound_level">वॉल्यूम एक समान करें</string>
     <string name="video_sound_level_summary">बैकग्राउंड में हर फ़िल्म को एक बार मापता है, ताकि धीमी और तेज़ फ़िल्में एक जैसी आवाज़ में चलें</string>
     <string name="video_audio_track_menu">ऑडियो ट्रैक</string>
@@ -2346,7 +2346,7 @@
     <string name="video_subtitles_position_summary">तस्वीर के निचले हिस्से से दूरी</string>
     <string name="video_subtitles_position_lower">नीचे</string>
     <string name="video_subtitles_position_higher">ऊपर</string>
-    <string name="video_subtitles_background">किनारा</string>
+    <string name="video_subtitles_background">टेक्स्ट बॉर्डर</string>
     <string-array name="video_subtitles_background_names">
         <item>आउटलाइन</item>
         <item>शैडो</item>

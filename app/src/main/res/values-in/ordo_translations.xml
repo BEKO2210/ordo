@@ -52,7 +52,7 @@
     <string name="ai_refused_unsupported_title">Ordo belum bisa melakukan itu</string>
     <string name="ai_refused_unsupported_text">Ordo dapat memindahkan, menyalin, merapikan, dan memasukkan berkas ke Sampah.</string>
     <string name="ai_refused_delete_title">Lebih baik tanyakan dulu</string>
-    <string name="ai_refused_delete_text">Apakah Anda ingin menghapus berkas? Jika ya, sebutkan dengan jelas, mis. “Hapus …”.</string>
+    <string name="ai_refused_delete_text">Apakah Anda ingin menghapus berkas? Jika ya, sebutkan dengan jelas, mis. “Delete …”.</string>
     <string name="ai_refused_protected_title">Folder ini dilindungi</string>
     <string name="ai_refused_protected_text">Folder sistem, folder tersembunyi, dan foto kamera Anda tidak akan disentuh. Sebutkan kamera secara langsung jika itu yang Anda maksud.</string>
     <string name="ai_refused_trash_off_title">Sampah dinonaktifkan</string>
@@ -129,7 +129,7 @@
     <string name="ai_net_ask_no_reading">Saya tidak menemukan berkas untuk “%1$s”. Apakah ada di nama berkas? Jika tidak, sebutkan folder atau rentang waktunya.</string>
     <string name="ai_net_ask_without">Lanjutkan tanpa %1$s</string>
     <string name="ai_net_left_out">Saya mengabaikan %1$s. Periksa berkasnya dengan teliti.</string>
-    <string name="ai_net_ask_exception">Ada berkas yang ingin dibiarkan? Saya hanya memahaminya dengan “kecuali”, misalnya “Hapus semua PDF di Download kecuali Faktur”.</string>
+    <string name="ai_net_ask_exception">Ada berkas yang ingin dibiarkan? Saya hanya memahaminya dengan “except”, misalnya “Delete all PDFs in Download except Invoice”.</string>
     <string name="ai_net_ask_vague_time">Apa arti “%1$s” bagi Anda? Sebutkan lebih spesifik, misalnya “lebih lama dari setahun”.</string>
     <string name="ai_net_ask_vague_size">Seberapa besar “%1$s” menurut Anda? Misalnya “lebih besar dari 100 MB”.</string>
     <string name="ai_net_refuse_memory">Saya tidak mengingat perintah atau pencarian sebelumnya. Mohon sebutkan dengan tepat berkas mana yang Anda maksud.</string>
@@ -206,7 +206,7 @@
     <string name="analysis_open_folder">Buka di daftar berkas</string>
     <string name="analysis_share_of_files">%s dari berkas Anda</string>
     <string name="analysis_share_of_folder">%1$s dari %2$s</string>
-    <string name="analysis_files_subtitle">Ketuk cincin untuk detail, baris untuk berkasnya</string>
+    <string name="analysis_files_subtitle">Ketuk lingkaran untuk detail, baris untuk berkasnya</string>
     <string name="analysis_scan_walking">Membaca penyimpanan Anda</string>
     <string name="analysis_scan_comparing">Mencari duplikat</string>
     <string name="analysis_chart_show_each">Tampilkan terpisah</string>

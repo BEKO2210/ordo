@@ -13,10 +13,10 @@
 
     <string name="close">Fermer</string>
     <string name="copy">Copier</string>
-    <string name="cut">Couper</string>
+    <string name="cut">Déplacer</string>
     <string name="default_">Par défaut</string>
     <string name="delete">Supprimer</string>
-    <string name="discard">Jeter</string>
+    <string name="discard">Abandonner</string>
     <string name="edit">Modifier</string>
     <string name="empty">Vide</string>
     <string name="empty_placeholder">(vide)</string>
@@ -32,13 +32,13 @@
     <string name="paste">Coller</string>
     <string name="refresh">Rafraîchir</string>
     <string name="reload">Recharger</string>
-    <string name="remove">Supprimer</string>
+    <string name="remove">Retirer</string>
     <string name="rename">Renommer</string>
     <string name="replace">Remplacer</string>
     <string name="reset">Remettre à zéro</string>
     <string name="retry">Ré-essayer</string>
-    <string name="save">Sauvegarder</string>
-    <string name="search">Recherche</string>
+    <string name="save">Enregistrer</string>
+    <string name="search">Rechercher</string>
     <string name="select">Sélectionner</string>
     <string name="select_all">Sélectionner tout</string>
     <string name="share">Partager</string>
@@ -204,7 +204,7 @@
     <string name="file_job_cannot_move_over_itself_title">Impossible de déplacer un fichier sur lui-même</string>
     <string name="file_job_cannot_copy_move_over_itself_message">Le fichier source serait écrasé par la destination.</string>
     <string name="file_job_replace_title_format">Remplacer le fichier “%1$s” ?</string>
-    <string name="file_job_replace_message_format">Un autre fichier portant le même nom existe déjà dans \"%1$s\".\nLe remplacer réecrira son contenu.</string>
+    <string name="file_job_replace_message_format">Un autre fichier portant le même nom existe déjà dans « %1$s ».\nLe remplacer écrasera son contenu.</string>
     <string name="file_job_replace_target_name">Fichier original</string>
     <string name="file_job_replace_source_name">Remplacer par</string>
     <string name="file_job_merge_title_format">Fusionner le dossier “%1$s” ?</string>
@@ -246,7 +246,7 @@
     <string name="file_job_action_all">Appliquer cette action à tous les fichiers</string>
 
     <string name="file_open_apk_message">Ce fichier est un package Android. Voulez-vous l\'installer ou afficher son contenu?</string>
-    <string name="file_open_as_title">Ouvrir avec…</string>
+    <string name="file_open_as_title">Ouvrir en tant que…</string>
     <string name="file_open_as_title_format">Ouvrir “%1$s” comme</string>
     <string name="file_open_as_type_text">Texte</string>
     <string name="file_open_as_type_image">Image</string>
@@ -324,7 +324,7 @@
     <string name="file_list_action_sort_directories_first">Dossiers en premier</string>
     <string name="file_list_action_view_sort_path_specific">Seulement pour ce dossier</string>
     <string name="file_list_action_new_task">Nouvelle fenêtre</string>
-    <string name="file_list_action_navigate_up">Aller en haut</string>
+    <string name="file_list_action_navigate_up">Remonter d’un niveau</string>
     <string name="file_list_action_navigate_to">Aller à</string>
     <string name="file_list_action_show_hidden_files">Voir les fichiers cachés</string>
     <string name="file_list_action_copy_path">Copier le chemin</string>
@@ -332,7 +332,7 @@
     <string name="file_list_action_add_bookmark">Ajouter un marque-page</string>
     <string name="file_list_action_create_shortcut">Créer un raccourci</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Ouvrir dans une nouvelle fenêtre</string>
-    <string name="file_list_select_title_format">%1$,d</string>
+    <string name="file_list_select_title_format">%1$,d sélectionné(s)</string>
     <string name="file_list_create_file_name_hint">Nom de fichier</string>
     <string name="file_list_open_current_directory_format">Sélectionner \"%1$s\"</string>
     <string name="file_list_paste_move_title_format">Déplacer %1$,d</string>
@@ -349,8 +349,8 @@
     <string name="file_item_action_archive">Compresser</string>
     <string name="file_item_action_properties">Propriétés</string>
 
-    <string name="file_properties_title_format">“%1$s” propriétés</string>
-    <string name="file_properties_basic">Basique</string>
+    <string name="file_properties_title_format">Propriétés de « %1$s »</string>
+    <string name="file_properties_basic">Général</string>
     <string name="file_properties_basic_name">Nom</string>
     <string name="file_properties_basic_type">Type</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -397,11 +397,11 @@
         <item>Définir le GID</item>
         <item>Sticky bit</item>
     </string-array>
-    <string name="file_properties_permission_set_mode_uppercase_x">N\'ajoutez pas \"Exécuter\" pour les fichiers joints</string>
+    <string name="file_properties_permission_set_mode_uppercase_x">Ne pas ajouter « Exécuter » aux fichiers contenus</string>
     <string name="file_properties_permission_selinux_context">Contexte SELinux</string>
     <string name="file_properties_permission_set_selinux_context_title">Changer le contexte SELinux</string>
     <string name="file_properties_permission_set_selinux_context_restore">Restaurer</string>
-    <string name="file_properties_permission_recursive">Appliquer aux fichiers joints</string>
+    <string name="file_properties_permission_recursive">Appliquer aux éléments contenus</string>
     <string name="file_properties_image">Image</string>
     <string name="file_properties_media_dimensions">Dimensions</string>
     <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
@@ -619,7 +619,7 @@
     <string name="text_editor_title">Éditeur de texte</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
-    <string name="text_editor_save_success">Sauvegarder</string>
+    <string name="text_editor_save_success">Enregistré</string>
     <string name="text_editor_reload_message">Êtes-vous sûr de vouloir recharger ? Les modifications non enregistrées apportées à ce document seront perdues.</string>
     <string name="text_editor_encoding">Encodage</string>
     <string name="text_editor_close_message">Êtes-vous sûr de vouloir rejeter les modifications non enregistrées apportées à ce document ?</string>
@@ -644,11 +644,11 @@
     <string name="ftp_server_username_title">Nom d\'utilisateur</string>
     <string name="ftp_server_password_title">Mot de passe</string>
     <string name="ftp_server_port_title">Port</string>
-    <string name="ftp_server_home_directory_title">Dossier root</string>
+    <string name="ftp_server_home_directory_title">Dossier racine</string>
     <string name="ftp_server_writable_title">Autoriser l\'écriture</string>
     <string name="settings_title">Réglages</string>
     <string name="settings_interface_title">Interface</string>
-    <string name="settings_locale_title">Langage </string>
+    <string name="settings_locale_title">Langue</string>
     <string name="settings_theme_color_title">Couleur du thème</string>
     <string name="settings_theme_color_summary">Couleur qui apparaît le plus souvent dans l’application</string>
     <string name="settings_material_design_3_title">Material Design 3</string>
@@ -662,7 +662,7 @@
     </string-array>
     <string name="settings_black_night_mode">Mode nuit noire</string>
     <string name="settings_file_list_animation_title">Animation de liste de fichiers</string>
-    <string name="settings_file_name_ellipsize_title">Affichage du nom de fichier</string>
+    <string name="settings_file_name_ellipsize_title">Afficher les noms de fichiers longs</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Tronquer le début</item>
         <item>Tronquer le milieu</item>
@@ -672,7 +672,7 @@
     <string name="settings_behavior_title">Comportement</string>
     <string name="settings_default_directory_title">Dossier par défaut</string>
     <string name="settings_standard_directories_title">Dossiers standard</string>
-    <string name="settings_standard_directories_summary_empty">Aucuns dossiers standard activés</string>
+    <string name="settings_standard_directories_summary_empty">Aucun dossier standard activé</string>
     <string name="settings_bookmark_directory_screenshots">Captures d\'écran</string>
     <string name="settings_bookmark_directories_title">Dossiers de marque-pages</string>
     <string name="settings_bookmark_directories_summary_empty">Pas de dossiers de marque-pages</string>
@@ -687,7 +687,7 @@
         <item>Automatique</item>
         <item>Accès root uniquement</item>
     </string-array>
-    <string name="settings_archive_file_name_encoding_title">Encodage du nom de l\'archive</string>
+    <string name="settings_archive_file_name_encoding_title">Encodage des noms de fichiers dans les archives</string>
     <string name="settings_open_apk_default_action_title">Ouvrir le paquet Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Installer</item>
@@ -698,12 +698,12 @@
     <string name="settings_show_pdf_thumbnail_pre_28_summary">Pourrait rendre l’application instable sur les anciennes versions d’Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Lire les fichiers distants pour les vignettes</string>
 
-    <string name="about_title">A propos</string>
+    <string name="about_title">À propos</string>
     <string name="about_version_title">Version</string>
     <string name="about_github_title">Voir sur GitHub</string>
     <string name="about_licenses_title">Licences</string>
     <string name="about_privacy_policy_title">Politique de confidentialité</string>
-    <string name="about_author_title">Auteur</string>
+    <string name="about_author_title">Basé sur Material Files, par</string>
     <string name="about_author_name_title">Hai Zhang</string>
     <string name="about_author_github_title">Suivre sur GitHub</string>
     <string name="about_author_twitter_title">Suivre sur Twitter</string>

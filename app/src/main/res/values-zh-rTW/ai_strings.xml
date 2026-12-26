@@ -71,7 +71,7 @@
     <string name="ai_refused_unsupported_title">Ordo 暫時還做不到</string>
     <string name="ai_refused_unsupported_text">Ordo 可以移動、複製、整理檔案，以及將檔案移到資源回收筒。</string>
     <string name="ai_refused_delete_title">最好先確認</string>
-    <string name="ai_refused_delete_text">你想刪除檔案嗎？請明確說明，例如「刪除……」。</string>
+    <string name="ai_refused_delete_text">你想刪除檔案嗎？請明確說明，例如「Delete …」。</string>
     <string name="ai_refused_protected_title">此資料夾受保護</string>
     <string name="ai_refused_protected_text">系統資料夾、隱藏資料夾和你的相機照片不會被改動。如確有需要，請明確指出相機。</string>
     <string name="ai_refused_trash_off_title">資源回收筒已關閉</string>

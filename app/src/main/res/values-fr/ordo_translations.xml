@@ -52,9 +52,9 @@
     <string name="ai_refused_unsupported_title">Ordo ne peut pas encore faire cela</string>
     <string name="ai_refused_unsupported_text">Ordo peut déplacer, copier, ranger et mettre des fichiers à la corbeille.</string>
     <string name="ai_refused_delete_title">Mieux vaut demander d’abord</string>
-    <string name="ai_refused_delete_text">Vous souhaitez supprimer des fichiers ? Dites-le clairement, par ex. « Supprimer… ».</string>
+    <string name="ai_refused_delete_text">Vous souhaitez supprimer des fichiers ? Dites-le clairement, par ex. « Delete … ».</string>
     <string name="ai_refused_protected_title">Ce dossier est protégé</string>
-    <string name="ai_refused_protected_text">Les dossiers système, les dossiers cachés et vos photos restent protégés. Nommez explicitement l’appareil photo si c’est ce que vous voulez.</string>
+    <string name="ai_refused_protected_text">Les dossiers système, les dossiers cachés et vos photos prises avec l’appareil restent intacts. Si vous voulez agir sur ces photos, mentionnez explicitement l’appareil photo.</string>
     <string name="ai_refused_trash_off_title">La corbeille est désactivée</string>
     <string name="ai_refused_trash_off_text">Ordo supprime uniquement vers la corbeille. Activez-la d’abord dans les paramètres.</string>
     <string name="ai_no_files_title">Aucun fichier correspondant</string>
@@ -129,7 +129,7 @@
     <string name="ai_net_ask_no_reading">Je ne trouve aucun fichier pour « %1$s ». Est-ce dans le nom du fichier ? Sinon, indiquez-moi le dossier ou une période.</string>
     <string name="ai_net_ask_without">Continuer sans %1$s</string>
     <string name="ai_net_left_out">J\'ai laissé de côté %1$s. Vérifiez bien les fichiers.</string>
-    <string name="ai_net_ask_exception">Certains fichiers doivent-ils rester tels quels ? Je ne le comprends qu\'avec « sauf », par exemple « Supprimer tous les PDF dans Download sauf Facture ».</string>
+    <string name="ai_net_ask_exception">Certains fichiers doivent-ils rester tels quels ? Je ne le comprends qu\'avec « except », par exemple « Delete all PDFs in Download except Invoice ».</string>
     <string name="ai_net_ask_vague_time">Que signifie « %1$s » pour vous ? Soyez plus précis, par exemple « datant de plus d\'un an ».</string>
     <string name="ai_net_ask_vague_size">Quelle taille correspond à « %1$s » pour vous ? Par exemple « plus de 100 MB ».</string>
     <string name="ai_net_refuse_memory">Je ne retiens pas les commandes ni les recherches précédentes. Veuillez m\'indiquer exactement de quels fichiers vous parlez.</string>
@@ -1083,7 +1083,7 @@
     <string name="audio_sound_normalization_preamp">Préampli</string>
     <string name="audio_sound_playback_heading">Lecture</string>
     <string name="audio_output_title">Lire sur…</string>
-    <string name="audio_sound_speed">Tempo</string>
+    <string name="audio_sound_speed">Vitesse</string>
     <string name="audio_sound_speed_value">%1$.2f×</string>
     <string name="audio_sound_skip_silence">Ignorer les silences</string>
     <string name="audio_sound_skip_silence_summary">Saute les passages calmes</string>

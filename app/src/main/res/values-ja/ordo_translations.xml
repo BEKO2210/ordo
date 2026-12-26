@@ -52,7 +52,7 @@
     <string name="ai_refused_unsupported_title">Ordoではまだ対応していません</string>
     <string name="ai_refused_unsupported_text">Ordoはファイルの移動、コピー、整理、ゴミ箱への移動ができます。</string>
     <string name="ai_refused_delete_title">念のため確認させてください</string>
-    <string name="ai_refused_delete_text">ファイルを削除しますか？その場合は「…を削除」のようにはっきり指示してください。</string>
+    <string name="ai_refused_delete_text">ファイルを削除しますか？その場合は「Delete …」のようにはっきり指示してください。</string>
     <string name="ai_refused_protected_title">このフォルダは保護されています</string>
     <string name="ai_refused_protected_text">システムフォルダ、隠しフォルダ、カメラの写真は変更されません。カメラを対象にする場合は、「カメラ」と明記してください。</string>
     <string name="ai_refused_trash_off_title">ゴミ箱がオフになっています</string>
@@ -129,7 +129,7 @@
     <string name="ai_net_ask_no_reading">「%1$s」に該当するファイルが見つかりません。ファイル名に含まれていますか？そうでなければ、フォルダや期間を教えてください。</string>
     <string name="ai_net_ask_without">%1$sを除いて続ける</string>
     <string name="ai_net_left_out">%1$sを無視しました。ファイルをよく確認してください。</string>
-    <string name="ai_net_ask_exception">そのまま残したいファイルがありますか？「以外」を使った表現でのみ指定できます（例：「DownloadのPDFを請求書以外すべて削除」）。</string>
+    <string name="ai_net_ask_exception">そのまま残したいファイルがありますか？「except」を使った表現でのみ指定できます（例：「Delete all PDFs in Download except Invoice」）。</string>
     <string name="ai_net_ask_vague_time">「%1$s」とは具体的にどのくらいですか？たとえば「1年以上前」のように具体的に指定してください。</string>
     <string name="ai_net_ask_vague_size">「%1$s」とはどのくらいのサイズですか？たとえば「100 MBより大きい」のように指定してください。</string>
     <string name="ai_net_refuse_memory">以前のコマンドや検索は記憶していません。どのファイルのことか具体的に教えてください。</string>
@@ -678,8 +678,8 @@
     <string name="settings_music_extra_folders_title">追加の音楽フォルダ</string>
     <string name="settings_music_extra_folders_none">追加のフォルダなし</string>
     <string name="settings_music_extra_folders_add">フォルダを追加</string>
-    <string name="settings_music_extra_folders_remove">削除</string>
-    <string name="settings_music_extra_folders_remove_named">%1$s を削除</string>
+    <string name="settings_music_extra_folders_remove">除外</string>
+    <string name="settings_music_extra_folders_remove_named">%1$s を一覧から除外</string>
     <string name="settings_music_extra_folders_local_only">このデバイスまたは接続されたストレージ上のフォルダを選択してください</string>
     <string name="settings_video_title">Ordo Video</string>
     <string name="settings_accent_same_as_ordo">Ordo と同じ</string>
@@ -1172,7 +1172,7 @@
     <string name="audio_sound_highs_summary">高圧縮ファイルで失われた高音を、カットされた周波数より上だけに控えめに補います</string>
     <string name="audio_sound_highs_found">%1$.1f kHzでのカットを検出し、それ以上を補完しています</string>
     <string name="audio_sound_highs_none">高音の欠落は検出されなかったため、補完していません</string>
-    <string name="audio_sound_quiet">小音量でも豊かなサウンド</string>
+    <string name="audio_sound_quiet">小音量でも豊かな音</string>
     <string name="audio_sound_quiet_summary">小音量での再生時に、低音と高音をやさしく持ち上げます</string>
     <string name="audio_sound_quiet_value">この音量では低音を最大+%1$d dB強調</string>
     <string name="settings_folder_color_title">フォルダの色</string>
@@ -1383,7 +1383,7 @@
     <string name="video_signal_sdr">いいえ（SDR）</string>
     <string name="video_signal_hdr_direct_format">%1$s（画面で直接表示）</string>
     <string name="video_signal_hdr_mapped_format">%1$s、この画面向けに Android が SDR に変換（トーンマッピング）</string>
-    <string name="video_signal_frame_rate_format">%1$s fps · 画面 %2$s Hz · 一致：%3$s</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · 画面 %2$s Hz · 自動調整：%3$s</string>
     <string name="video_signal_frame_rate_unknown_format">不明 · 画面 %1$s Hz · 一致：%2$s</string>
     <string name="video_signal_stages_balanced">アップスケール（Lanczos 3）、シャープ化（CAS）、デバンディング、ディザリング · バランス</string>
     <string name="video_signal_stages_max">アップスケール（Lanczos 3）、シャープ化（CAS）、デバンディング、ディザリング · 最大</string>
@@ -1474,7 +1474,7 @@
     <string name="video_signal_upscaler_auto_slow_format">自動：Lanczos 3（ディテールプラスはこの端末で %1$s ms かかるため、目標 %2$s ms）</string>
     <string name="video_signal_upscaler_auto_slow_unknown">自動：Lanczos 3（ディテールプラスはこの端末では遅すぎたため）</string>
     <string name="video_signal_upscaler_auto_small_format">自動：Lanczos 3（拡大率が %1$s倍のみのため）</string>
-    <string name="video_signal_upscaler_auto_not_enhanced">自動：Lanczos 3（HDR、コピー保護、または画質補正がオフのため）</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">自動：Lanczos 3（HDR動画、コピー保護付き動画、または高画質化がオフのため）</string>
     <string name="video_signal_upscaler_auto_unsupported">自動：Lanczos 3（端末が浮動小数点テクスチャ対応の OpenGL ES 3 に非対応のため）</string>
     <string name="video_meter_title">計測値</string>
     <string name="video_meter_off">オフ。タップして計測を開始します。</string>
