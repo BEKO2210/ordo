@@ -1,6 +1,6 @@
 # Ordo's translations
 
-Ordo brings its texts in Bengali, French, Hindi, Indonesian, Japanese, Russian and Spanish itself
+Ordo brings its texts in Bengali, French, Hindi, Indonesian, Japanese, Portuguese, Russian and Spanish itself
 (`app/src/main/res/values-*/ordo_translations.xml`, plurals in `ordo_plurals.xml`). They are machine-translated
 with a fixed glossary per language and checked line by line; no native speaker has read them. English is the source.
 
@@ -20,7 +20,7 @@ folder's `out/<chunk>.json`.
 
 The tools cover strings and string arrays. A new **plural** is written by hand into each language's
 `ordo_plurals.xml` with the quantities that language tells apart: `other` for Indonesian and Japanese, `one` and
-`other` for Bengali and Hindi, `one`, `many`, `other` for French and Spanish, `one`, `few`, `many`, `other` for Russian.
+`other` for Bengali and Hindi, `one`, `many`, `other` for French, Portuguese and Spanish, `one`, `few`, `many`, `other` for Russian.
 
 Texts the command reader executes stay English in these languages, because it reads German and English only: the
 example commands (`ai_examples`, `ai_examples_preview`) and the two clean-up commands of the storage analysis.

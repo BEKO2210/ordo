@@ -18,7 +18,8 @@ import org.w3c.dom.Element
  */
 class StringTranslationsTest {
     private val res = File("src/main/res")
-    private val folders = listOf("values-bn", "values-es", "values-fr", "values-hi", "values-in", "values-ja", "values-ru")
+    private val folders = listOf("values-bn", "values-es", "values-fr", "values-hi", "values-in", "values-ja", "values-pt",
+        "values-ru")
 
     private class Texts(val strings: Map<String, String>, val arrays: Map<String, List<String>>)
 

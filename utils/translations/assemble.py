@@ -5,7 +5,7 @@ import glob, json, os, xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = os.path.join(HERE, '..', '..', 'app', 'src', 'main', 'res')
 W = os.environ.get('ORDO_TRANSLATIONS_WORK', os.path.join(HERE, '..', '..', 'build', 'translations'))
-DIRS = {'es': 'values-es', 'fr': 'values-fr', 'id': 'values-in', 'ja': 'values-ja', 'ru': 'values-ru', 'bn': 'values-bn', 'hi': 'values-hi'}
+DIRS = {'es': 'values-es', 'fr': 'values-fr', 'id': 'values-in', 'ja': 'values-ja', 'pt': 'values-pt', 'ru': 'values-ru', 'bn': 'values-bn', 'hi': 'values-hi'}
 NS = ' xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2"'
 # Texts the command reader executes: it reads German and English only, so they stay English (StringTranslationsTest).
 ENGLISH_ONLY = {'analysis_suggestion_old_downloads_command', 'analysis_suggestion_download_apks_command',

@@ -26,6 +26,7 @@ class PluralTranslationsTest {
         "values-hi" to setOf("one", "other"),
         "values-in" to setOf("other"),
         "values-ja" to setOf("other"),
+        "values-pt" to setOf("one", "many", "other"),
         "values-ru" to setOf("one", "few", "many", "other")
     )
 
