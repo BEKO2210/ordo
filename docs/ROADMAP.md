@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#547 Fix five ways to lose a file: skipped files, short copies, vault restore, long names, WebDAV](https://github.com/BEKO2210/ordo/pull/547)
 - [\#546 fix: songs at 352\.8 and 384 kHz play on devices that refuse these rates](https://github.com/BEKO2210/ordo/pull/546)
 - [\#545 fix: the assistant's result and its Undo appear after the screen turned](https://github.com/BEKO2210/ordo/pull/545)
 - [\#544 test: the device tests know the new home page and the new file list](https://github.com/BEKO2210/ordo/pull/544)
