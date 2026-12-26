@@ -182,6 +182,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     private var reconnectNotice: Snackbar? = null
     private val showReconnecting = Runnable {
         reconnectNotice = Snackbar.make(binding.root, R.string.video_network_reconnecting, Snackbar.LENGTH_INDEFINITE)
+            // Over the cover: at the bottom it would lie on the pause button for minutes.
+            .setAnchorView(binding.title)
             .also(Snackbar::show)
     }
 
