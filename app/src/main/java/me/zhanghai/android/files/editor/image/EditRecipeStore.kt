@@ -27,7 +27,8 @@ class EditRecipeStore(private val privateDirectory: Path) {
         return if (parent != null && Files.isWritable(parent)) sibling else privateDirectory.resolve(privateName(original))
     }
 
-    /** [keepBackup] keeps the file being replaced as `<sidecar>.bak` (an edit this version could not read). */
+    /**
+     * Without any edit left in [recipe] the saved file goes. [keepBackup] keeps the file being replaced as `<sidecar>.bak` (an edit this version could not read). */
     fun save(original: Path, recipe: EditRecipe, keepBackup: Boolean = false): Path {
         // A picture deleted while it was edited: no sidecar for nothing, and the caller learns why.
         if (!Files.isRegularFile(original)) throw NoSuchFileException(original.toString())
@@ -36,6 +37,11 @@ class EditRecipeStore(private val privateDirectory: Path) {
         if (keepBackup && Files.isRegularFile(sidecar, LinkOption.NOFOLLOW_LINKS)) {
             Files.copy(sidecar, sidecar.resolveSibling(sidecar.fileName.toString() + ".bak"),
                 StandardCopyOption.REPLACE_EXISTING)
+        }
+        if (recipe.operations.isEmpty()) {
+            // Every edit was taken back: no empty file stays beside the picture. A private one of an earlier version
+            // may turn up once the current one is gone, hence until none is found.
+            while (true) Files.delete(find(original) ?: return sidecar)
         }
         // A name of its own, created new: a file that happens to have the temporary name is never written over.
         val temporary = sidecar.resolveSibling(".ordo-${UUID.randomUUID()}.tmp")
