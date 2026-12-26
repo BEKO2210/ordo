@@ -77,6 +77,7 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.AudioPlayerActivityBinding
+import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioPlayerCommands
 import me.zhanghai.android.files.player.AudioQueueRequests
@@ -654,10 +655,11 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                     it.seekTo(index, position)
                 }
                 if (permanently) {
-                    Toast.makeText(this@AudioPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
+                    val message = e.toUserMessage(this@AudioPlayerActivity)
+                    Toast.makeText(this@AudioPlayerActivity, message, Toast.LENGTH_LONG).show()
                 } else if (!isFinishing && !isDestroyed) {
                     // Back was pressed meanwhile: a dialog on the closing screen would leak its window.
-                    trashFailedDialog(this@AudioPlayerActivity, path, e.toString()) {
+                    trashFailedDialog(this@AudioPlayerActivity, path, e.toUserMessage(this@AudioPlayerActivity)) {
                         deleteCurrent(mediaId, path, true)
                     }.show()
                 }

@@ -94,6 +94,7 @@ import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.VideoPlayerActivityBinding
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.viewer.audio.CastChooserSheet
@@ -1500,10 +1501,11 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 e.printStackTrace()
                 player.prepare()
                 if (permanently) {
-                    Toast.makeText(this@VideoPlayerActivity, e.toString(), Toast.LENGTH_LONG).show()
+                    val message = e.toUserMessage(this@VideoPlayerActivity)
+                    Toast.makeText(this@VideoPlayerActivity, message, Toast.LENGTH_LONG).show()
                 } else if (!isFinishing && !isDestroyed) {
                     // Back was pressed meanwhile: a dialog on the closing screen would leak its window.
-                    trashFailedDialog(this@VideoPlayerActivity, path, e.toString()) {
+                    trashFailedDialog(this@VideoPlayerActivity, path, e.toUserMessage(this@VideoPlayerActivity)) {
                         deleteCurrent(mediaId, path, true)
                     }.show()
                 }

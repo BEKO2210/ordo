@@ -57,6 +57,7 @@ import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filejob.OPEN_CACHE_MAX_AGE_MILLIS
 import me.zhanghai.android.files.filejob.deleteStaleCacheEntries
+import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.newInputStream
@@ -434,7 +435,7 @@ class ImageViewerAdapter(
         binding.errorText.text = if (isMissingFile(throwable)) {
             binding.root.context.getString(R.string.file_open_unavailable)
         } else {
-            throwable.toString()
+            throwable.toUserMessage(binding.root.context)
         }
         binding.errorText.fadeInUnsafe(true)
         binding.image.isVisible = false

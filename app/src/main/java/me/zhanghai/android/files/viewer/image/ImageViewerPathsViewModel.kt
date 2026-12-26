@@ -26,6 +26,8 @@ import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.trash.TrashUndo
 import me.zhanghai.android.files.ai.CommandRunner
+import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.filejob.toUserMessage
 import java.io.File
 
 /**
@@ -92,7 +94,7 @@ class ImageViewerPathsViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                _deleteError.tryEmit(DeleteError(path, e.toString(), trashMove))
+                _deleteError.tryEmit(DeleteError(path, e.toUserMessage(application), trashMove))
                 return@launch
             }
             withContext(NonCancellable) {
@@ -124,7 +126,7 @@ class ImageViewerPathsViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                _renameError.tryEmit(RenameError(path, e.toString(), e is FileAlreadyExistsException))
+                _renameError.tryEmit(RenameError(path, e.toUserMessage(application), e is FileAlreadyExistsException))
                 return@launch
             }
             withContext(NonCancellable) {

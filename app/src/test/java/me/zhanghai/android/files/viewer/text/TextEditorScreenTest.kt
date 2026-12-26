@@ -234,7 +234,7 @@ class TextEditorScreenTest {
         }
         val error = { activity.findViewById<TextView>(R.id.errorText) }
         waitFor("the error") { error()?.isShown == true }
-        assertTrue(error().text.toString(), error().text.contains("gone.txt"))
+        assertEquals(activity.getString(R.string.file_job_reason_gone), error().text.toString())
         assertFalse(activity.menu().findItem(R.id.action_save).isEnabled)
     }
 
