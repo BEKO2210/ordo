@@ -170,8 +170,10 @@ Infrastruktur gebaut; Nutzer bekommen weiter den bisherigen Entwurf.
   Links oder „..“ aus dem Speicher führen, werden nie gelesen. Das Schließen des Blatts beendet die Suche; das
   Blatt sucht nur bis zum ersten Treffer. Höchstens 2.000 Treffer und 200 MB gelesener Text je Suche, sonst sagt die
   Liste, dass sie früh aufgehört hat.
-- **Weiche ohne Modell:** Speicherfragen und „die größten Dateien“ öffnen die Speicheranalyse auf „Große Dateien“,
-  „doppelt“ auf „Duplikate“; Zurück führt zur Übersicht. Sätze, die ein Gedächtnis bräuchten, bekommen einen
+- **Weiche ohne Modell:** Fragen zum ganzen Handy („was frisst so viel Speicher“, „mach mein Handy sauber“) öffnen die
+  Übersicht der Speicheranalyse, „doppelt“ die Seite „Duplikate“; Zurück führt zur Übersicht. Seit 1.3.9 auch im
+  ausgelieferten Assistenten, aber nie bei einem Ordner, einer Dateiart oder einem Wort fürs Ändern im Satz
+  (`CommandRules.analysis`). Sätze, die ein Gedächtnis bräuchten, bekommen einen
   animierten Hinweis (Glühbirne, Antippen = neuer Befehl), bei „nicht geöffnet“ mit Knopf „Unveränderte Dateien
   zeigen“ (älter als ein Monat), nie automatisch.
 - **Inhaltssuche:** `ContentSearch` liest nur reinen Text (txt, md, csv, log, json, xml, html, rtf, ics, vcf; bis

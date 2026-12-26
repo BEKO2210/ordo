@@ -1255,9 +1255,13 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         when (route) {
             is CommandRules.Route.Refuse -> showHint(route.reason)
             is CommandRules.Route.Screen -> {
-                // Storage questions and "the biggest files" open the analysis on its largest files, duplicates
-                // on its duplicates page; back from there leads to the analysis overview.
-                val page = if (route.screen == CommandRules.Kind.DUPLICATES) "duplicates" else "large"
+                // The overview says what fills the phone and what can go; "the biggest files" and duplicates have a page
+                // of their own, back from there leads to the overview.
+                val page = when (route.screen) {
+                    CommandRules.Kind.STORAGE -> null
+                    CommandRules.Kind.DUPLICATES -> "duplicates"
+                    CommandRules.Kind.LARGEST -> "large"
+                }
                 startActivity(AnalysisActivity.createIntent(requireContext(), root.path, page))
                 dismiss()
             }

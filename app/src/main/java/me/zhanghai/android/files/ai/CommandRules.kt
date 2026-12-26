@@ -187,6 +187,34 @@ object CommandRules {
         return null
     }
 
+    private val CHANGE = re(
+        "\\b(verschieb\\w*|schieb\\w*|pack\\w*|kopier\\w*|sortier\\w*|move|copy|sort|put|weg|wegwerfen|wegmachen|trash)\\b"
+    )
+    private val STORAGE_QUESTION = re(
+        "\\b(was|wer|wo|wohin|wodurch|wieso|warum|wie viel|what|what's|why|where|how much)\\b.*" +
+            "\\b(speicher|speicherplatz|platz|storage|space)\\b|\\b(speicher|handy|telefon|storage|phone) (ist |is )?(schon |fast |almost |wieder )?(voll|full)\\b"
+    )
+    private val CLEAN_PHONE = re(
+        "\\b(handy|telefon|smartphone|speicher)\\b.*\\b(sauber|aufräum\\w*|aufraeum\\w*|entrümpel\\w*|ausmist\\w*|putz\\w*)\\b|" +
+            "\\b(räum|putz|säuber|entrümpel|miste?)\\w*\\b.*\\b(handy|telefon|smartphone|speicher)\\b|" +
+            "\\bclean(ing)?( up)?\\b.*\\b(phone|device|storage)\\b"
+    )
+
+    /**
+     * Questions about the phone as a whole that Ordo's storage analysis answers and no list of files does: what fills it,
+     * what is there twice, tidy it up. Never with a folder, a kind of file or a word for changing files in the sentence.
+     */
+    fun analysis(text: String): Route.Screen? {
+        val t = norm(text)
+        val isChange = CHANGE.containsMatchIn(t) || DELETE.containsMatchIn(t) && !NO_DELETE.containsMatchIn(t)
+        if (isChange || FOLDERS.any { it.second.containsMatchIn(t) } || NAMED_FOLDER_WORD.containsMatchIn(t)) return null
+        val show = CommandPlan("show", "")
+        if (DUPS.containsMatchIn(t)) return Route.Screen(Kind.DUPLICATES, show)
+        if (KINDS.any { it.second.containsMatchIn(t) } || EXT_PATTERNS.any { it.second.containsMatchIn(t) }) return null
+        if (STORAGE_QUESTION.containsMatchIn(t) || CLEAN_PHONE.containsMatchIn(t)) return Route.Screen(Kind.STORAGE, show)
+        return null
+    }
+
     private val DOC_WORDS = setOf(
         "rechnung", "rechnungen", "vertrag", "verträge", "brief", "briefe", "dokument", "dokumente", "datei", "dateien",
         "unterlagen", "papiere"

@@ -101,7 +101,7 @@ Tab S9 Ultra（Snapdragon 8 Gen 2，12 GB），带 KleidiAI 的应用构建，4 
 - **下一套规则的预备**：计划已含 rules2.py 字段（`exclude_kinds`、`exclude_extensions`、`exclude_terms`、`date_from`/`date_to` 为 ISO 日或分钟、`min_bytes`/`max_bytes`），搜索会按此过滤；不可读日期则选不到。现行规则从不设置；预览标签与列表标题尚未显示它们。
 - **计划 K** 有 15 个字段：另含 `show`、`content_contains`、`newer_than`、`sort`、`limit`；`today` 仅由代码设置。`CommandFiles` 的共享过滤器也用于移动/删除：「heute」「letzte Woche」和关键词会收窄，不会放宽。它们计入二次确认时的过滤器。
 - **show** 从不改动任何内容。在文件夹下递归搜索（不含隐藏文件夹和 `Android/data`，含 WhatsApp 的 `Android/media`），按请求排序（否则最新优先），截到 `limit`，用理解摘要作标题打开普通文件列表。点击打开，长按选择与别处相同。任务不经 Intent 传递（`FileListActivity` 已 export），而是同进程随机 token 查询；外来 Intent 落到普通文件列表。经链接或「..」离开存储的源与文件夹从不读取。关闭面板结束搜索；面板只搜到第一个结果。每次搜索最多 2000 个命中、读取文本 200 MB，否则列表说明提前停止。
-- **无模型的捷径**：存储问题与「die größten Dateien」打开存储分析「大文件」，「doppelt」打开「重复项」；返回回到概览。需要记忆的句子显示动画提示（灯泡，点击 = 新命令），「nicht geöffnet」带按钮「显示未更改文件」（早于一个月），从不自动执行。
+- **无模型的捷径**：关于整部手机的问题（“什么占用了存储空间”“清理我的手机”）打开存储分析的概览，「doppelt」打开「重复项」；返回回到概览。自 1.3.9 起正式版助手也如此，但句中含有文件夹、文件类型或更改类动词时从不如此（`CommandRules.analysis`）。需要记忆的句子显示动画提示（灯泡，点击 = 新命令），「nicht geöffnet」带按钮「显示未更改文件」（早于一个月），从不自动执行。
 - **内容搜索**：`ContentSearch` 只读纯文本（txt、md、csv、log、json、xml、html、rtf、ics、vcf；最多 20 MB）。PDF 与 Office 仅按文件名找；列表会说明。后续选项，未建：
 
   | 途径 | 许可证 | 大小 | 备注 |
