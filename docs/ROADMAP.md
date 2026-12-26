@@ -249,6 +249,8 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#570 SMB: a share the server closed is opened again, its files do not count as gone](https://github.com/BEKO2210/ordo/pull/570)
+- [\#569 e2e: sheets\-polish scrolls to the film in landscape](https://github.com/BEKO2210/ordo/pull/569)
 - [\#568 Tests: two waits that could never end, and a reason for those that time out](https://github.com/BEKO2210/ordo/pull/568)
 - [\#567 Store listing: the film and one title picture in every language](https://github.com/BEKO2210/ordo/pull/567)
 - [\#564 Playback: music from a server waits for a lost connection](https://github.com/BEKO2210/ordo/pull/564)

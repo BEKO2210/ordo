@@ -240,6 +240,17 @@ class RealServerCopyTest(private val kind: String) {
         assertEquals(listOf("a.txt", "b.txt", "c.txt"), target.list()!!.sorted())
         assertEquals("hello", File(target, "a.txt").readText())
         assertEquals("from the phone", File(target, "b.txt").readText())
+    /** The file is still there: it must not count as gone, and the next look must find it without a restart of Ordo. */
+    @Test(timeout = 60_000)
+    fun aShareTheServerClosedIsOpenedAgain() {
+        assumeTrue(kind == "smb")
+        File(server.folder, "a.txt").writeText("hello")
+        fun read() = path("a.txt").newInputStream().use { String(it.readBytes()) }
+        assertEquals("hello", read())
+        server.closeShare()
+        val first = runCatching { read() }
+        assertFalse("${first.exceptionOrNull()}", first.exceptionOrNull() is NoSuchFileException)
+        assertEquals("hello", read())
     }
 
     @Test(timeout = 60_000)

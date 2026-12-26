@@ -47,7 +47,8 @@ class FileJobMessagesTest : FileJobTestBase() {
         for (e in listOf(
             net.schmizz.sshj.transport.TransportException("Broken transport; encountered EOF"),
             SMBRuntimeException(TransportException("EOF while reading packet")),
-            SMBRuntimeException("DiskShare has already been closed"), ProtocolException("unexpected end of stream")
+            SMBRuntimeException("DiskShare has already been closed"), ProtocolException("unexpected end of stream"),
+            SMBRuntimeException("STATUS_NETWORK_NAME_DELETED (0xc00000c9): Create failed")
         )) {
             assertEquals(R.string.file_job_reason_connection, IOException(e).userMessageRes())
         }
