@@ -11,6 +11,8 @@ import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.Looper
+import android.os.Handler
 import android.os.SystemClock
 import android.util.Log
 import android.os.Environment
@@ -1024,41 +1026,60 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
-    /** The screen in front from now on, for a result that is ready when this one has turned or was left. */
-    private class ScreenInFront(private var activity: Activity?) : SimpleActivityLifecycleCallbacks {
-        private var pending: ((Activity) -> Unit)? = null
+    /**
+     * Ordo's screens in front from now on, for a result that is ready when [origin] has turned or was left. For as long
+     * as Undo is offered, a screen that takes over (turned again, another one opened) shows it too.
+     */
+    private class ScreenInFront(private val origin: Activity) : SimpleActivityLifecycleCallbacks {
+        // Two in split screen.
+        private val inFront = mutableListOf(origin)
+        private var result: ((Activity) -> Snackbar)? = null
+        private var shownOn: Activity? = null
 
         init {
             application.registerActivityLifecycleCallbacks(this)
         }
 
         /** Shows it there at once, or on the next screen when Ordo is in the background. */
-        fun show(result: (Activity) -> Unit) {
-            pending = result
-            activity?.let(::deliver)
+        fun show(result: (Activity) -> Snackbar) {
+            this.result = result
+            (inFront.find { it === origin } ?: inFront.lastOrNull())?.let(::deliver)
         }
 
         override fun onActivityResumed(activity: Activity) {
-            this.activity = activity
+            if (activity !in inFront) inFront += activity
             deliver(activity)
         }
 
         override fun onActivityPaused(activity: Activity) {
-            if (this.activity === activity) this.activity = null
+            inFront -= activity
         }
 
         private fun deliver(activity: Activity) {
-            val result = pending ?: return
-            pending = null
+            val result = result ?: return
+            if (activity === shownOn) return
+            if (shownOn == null) Handler(Looper.getMainLooper()).postDelayed(::end, UNDO_MILLIS.toLong())
+            shownOn = activity
+            result(activity).addCallback(object : Snackbar.Callback() {
+                override fun onDismissed(snackbar: Snackbar, event: Int) {
+                    // Manual is also what the end of its screen counts as.
+                    if (event != DISMISS_EVENT_MANUAL && activity === shownOn) end()
+                }
+            })
+        }
+
+        private fun end() {
+            result = null
+            shownOn = null
+            inFront.clear()
             application.unregisterActivityLifecycleCallbacks(this)
-            result(activity)
         }
     }
 
     /** The result with Undo; uses no fragment state, as the sheet may be gone by now. */
     private fun showDone(
         activity: Activity, message: String, journal: CommandRunner.Journal, runner: CommandRunner, context: Context
-    ) {
+    ): Snackbar {
         val anchor = activity.findViewById<View>(android.R.id.content)
         val snackbar = Snackbar.make(anchor, message, UNDO_MILLIS).setTextMaxLines(3)
         if (journal.done > 0) {
@@ -1075,6 +1096,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             }
         }
         snackbar.show()
+        return snackbar
     }
 
     private fun runner(context: Context, outcome: Outcome.Ready) = CommandRunner(

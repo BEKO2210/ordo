@@ -193,6 +193,26 @@ class CommandSheetFragmentTest {
     }
 
     @Test
+    fun undoStaysWhenTheScreenTurnsWhileItIsOffered() {
+        val pdf = file("Download/a.pdf")
+        folder("Documents")
+        open(moveSheet())
+        waitFor("the preview") { shown(R.id.previewCard) }
+        click(R.id.confirmButton)
+        waitFor("the result") { snackbarText() != null }
+
+        controller.recreate()
+
+        waitFor("the result on the turned screen") { snackbarText() != null }
+        undoFromTheSnackbar(pdf)
+        // taken: it does not come up once more
+        waitFor("the end of the message") { snackbarText() != context.resources.getQuantityString(R.plurals.ai_done_move, 1, 1) }
+        controller.recreate()
+        repeat(20) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)) }
+        assertEquals(null, snackbarText())
+    }
+
+    @Test
     fun theResultAndItsUndoWaitForTheNextScreenWhenOrdoIsLeft() {
         val pdf = file("Download/a.pdf")
         folder("Documents")
