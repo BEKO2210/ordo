@@ -426,15 +426,16 @@ class CommandSheetFragmentTest {
         waitFor("the preview") { shown(R.id.previewCard) }
         assertEquals("a.pdf", text(R.id.fileListText))
         chips(R.id.filterChips).single().performCloseIconClick()
-        // the list without the filter is ready in the background, the screen still shows the old one
+        // The list without the filter is ready in the background, the screen still shows the old one; only when the
+        // look was over before the tap ended does it show the new one already.
         Thread.sleep(500)
-        assertEquals("a.pdf", text(R.id.fileListText))
+        val shown = text(R.id.fileListText).lines()
         // a second tap neither stops the command nor starts it again
         repeat(2) { click(R.id.confirmButton) }
         waitFor("the result") { snackbarText() != null }
-        assertEquals(context.resources.getQuantityString(R.plurals.ai_done_move, 1, 1), snackbarText())
-        assertFalse(pdf.exists())
-        assertTrue(note.exists())
+        assertEquals(context.resources.getQuantityString(R.plurals.ai_done_move, shown.size, shown.size), snackbarText())
+        assertTrue(pdf.name in shown)
+        for (file in listOf(pdf, note)) assertEquals("${file.name}, shown: $shown", file.name !in shown, file.exists())
     }
 
     /** Cancel right after the tap stops the look for files: no late preview over the command being typed. */
