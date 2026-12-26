@@ -10,5 +10,8 @@ javac -nowarn --release 11 -cp "$J" -d build/classes src/*.java
 "$T/aapt2" link -o build/raw.apk --manifest AndroidManifest.xml -I "$J"
 (cd build && zip -q raw.apk classes.dex)
 "$T/zipalign" -f 4 build/raw.apk build/trouble.apk
-"$T/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android build/trouble.apk
+K=$HOME/.android/debug.keystore # the key Gradle makes on its first build
+[ -f "$K" ] || { mkdir -p "${K%/*}"; keytool -genkeypair -keystore "$K" -storepass android -keypass android -alias androiddebugkey \
+    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"; }
+"$T/apksigner" sign --ks "$K" --ks-pass pass:android build/trouble.apk
 ls -l build/trouble.apk

@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Belkis Aslani
 # SPDX-License-Identifier: Apache-2.0
 """smoke.py SERIAL: the basics on Android's own Settings app (English), with the time every step took."""
+import atexit
 import os
 import subprocess
 import sys
@@ -34,6 +35,7 @@ def refused():
     return False
 
 
+atexit.register(hand.stop, SERIAL)  # also after an interruption: left running, it would keep uiautomator out
 hand.start(SERIAL, APP)
 h = hand.Hand(SERIAL)
 h.key("HOME")

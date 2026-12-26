@@ -58,6 +58,8 @@ public class Trouble extends Activity {
             socket.setSoTimeout(3000);
             socket.getOutputStream().write((token + "\n{\"do\":\"top\"}\n").getBytes());
             answer = socket.getInputStream().read() < 0 ? "shut out" : "answered";
+        } catch (java.net.SocketTimeoutException e) {
+            answer = "let in, no answer";
         } catch (java.io.IOException e) {
             answer = "shut out";
         }

@@ -18,6 +18,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import socket
 import subprocess
 import sys
@@ -25,7 +26,8 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APK = os.path.join(HERE, "app", "build", "phone-hand.apk")
-ADB = os.environ.get("ADB") or os.path.expanduser("~/Android/Sdk/platform-tools/adb")
+SDK = os.environ.get("ANDROID_HOME") or os.path.expanduser("~/Android/Sdk")
+ADB = os.environ.get("ADB") or shutil.which("adb") or os.path.join(SDK, "platform-tools", "adb")
 NAME = "io.github.beko2210.phonehand"
 
 
@@ -204,11 +206,12 @@ class Hand:
     def scroll_to(self, target=None, turns=30, **more):
         """Scrolls the largest list on the screen down, then up, until the thing is there."""
         last = None
+        also = {"also": more["also"]} if "also" in more else {}
         for finger_up in (True, False):
             for _ in range(turns):
                 if self.has(target, **more):
                     return self.see(target, **more)
-                nodes = self.tree()
+                nodes = self.tree(**also)
                 lists = [n for n in nodes if "scrollable" in n["is"] and n["type"] != "HorizontalScrollView"]
                 if not lists:
                     break
@@ -218,7 +221,7 @@ class Hand:
                     break  # the end of the list
                 last = seen
                 x, low, high = (x1 + x2) // 2, y2 - (y2 - y1) // 6, y1 + (y2 - y1) // 6
-                self.swipe(x, low if finger_up else high, x, high if finger_up else low, hold=300)
+                self.swipe(x, low if finger_up else high, x, high if finger_up else low, hold=300, **also)
             last = None
         raise Missing(f"not in the list: {target or more}")
 

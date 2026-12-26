@@ -68,13 +68,22 @@ def sh(*args):
     return subprocess.run(ADB + ["shell", *args], capture_output=True, text=True).stdout
 
 
+def no_screen(why):
+    """Ends the whole test (lib.sh's `ui`): what could not be read must not pass for "it is not there" (exit code 1)."""
+    print(f"ABORT: Phone Hand: {why}", file=sys.stderr)
+    sys.exit(4)
+
+
 def hand():
     """The helper app of Phone Hand, or None: this run uses uiautomator. One connection per call of this script."""
     global HAND
     if HAND is None and os.environ.get("E2E_HAND") == "1":
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "hand"))
         import hand as phone_hand
-        HAND = phone_hand.Hand(sys.argv[1])
+        try:
+            HAND = phone_hand.Hand(sys.argv[1])
+        except (OSError, EOFError) as e:
+            no_screen(e)
     return HAND
 
 
@@ -95,7 +104,10 @@ def nodes(fresh=False):
         with open(DUMP) as f:
             xml = f.read()
     elif hand():
-        xml = hand_xml(hand().tree())
+        try:
+            xml = hand_xml(hand().tree())
+        except (OSError, EOFError, RuntimeError, AssertionError) as e:
+            no_screen(e)
         os.makedirs(os.path.dirname(DUMP), exist_ok=True)
         with open(DUMP, "w") as f:
             f.write(xml)
@@ -222,8 +234,13 @@ def act(*gesture):
     (lib.sh's `ui` then stops the test like guard()). A test that means to tap a system screen it opened itself (the
     file picker, the share chooser) says so with E2E_TAP_ANY=1 for that one call."""
     if hand():
-        answer = hand().do("longtap" if gesture[0] == "swipe" else "tap", x=int(gesture[1]), y=int(gesture[2]))
+        try:
+            answer = hand().do("longtap" if gesture[0] == "swipe" else "tap", x=int(gesture[1]), y=int(gesture[2]))
+        except (OSError, EOFError) as e:
+            no_screen(e)
         if not answer["ok"]:
+            if answer.get("trouble") in ("human", "no brake"):
+                no_screen(answer["error"])
             print(f"ABORT: not tapped: {answer.get('error') or answer.get('why')}", file=sys.stderr)
             sys.exit(3 if answer.get("why") == "refused" else 1)
         return

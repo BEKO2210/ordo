@@ -52,6 +52,9 @@ def step(name, action):
         good, why = True, ""
     except Exception as e:
         good, why = False, f"  {type(e).__name__}: {e}"
+        if getattr(e, "trouble", None) == "human":
+            # somebody has the phone in the hand: starting the app again and again would take it away from them
+            sys.exit(f"STOP  {name}: a person touched the phone")
         try:
             why += f"\n     on the screen: {h.do('top')} {[n['text'] or n['type'] for n in h.tree(settle=False)]}"
         except Exception as gone:
@@ -129,6 +132,7 @@ def no_brake():
     try:
         fails(hand.Refused, "no brake", lambda: h.tap("Top"))
         fails(hand.Refused, "no brake", lambda: h.type("x", target="Write here"))
+        fails(hand.Refused, "no brake", lambda: h.key("HOME"))
     finally:
         hand.start(SERIAL, APP, DIALOG)
         h = hand.Hand(SERIAL)
@@ -477,8 +481,11 @@ def every_app():
 hand.adb(SERIAL, "install", "-r", "-t", "--user", "current", os.path.join(HERE, "app", "build", "trouble.apk"))
 if SERIAL.startswith("emulator-"):
     # its keyboard believes in a pen and covers the app with lessons in handwriting
+    pen = shell("settings", "get", "secure", "stylus_handwriting_enabled").strip()
+    atexit.register(shell, "settings", *(["delete", "secure", "stylus_handwriting_enabled"] if pen in ("", "null")
+                                         else ["put", "secure", "stylus_handwriting_enabled", pen]))
     shell("settings", "put", "secure", "stylus_handwriting_enabled", "0")
-    atexit.register(shell, "settings", "delete", "secure", "stylus_handwriting_enabled")
+atexit.register(hand.stop, SERIAL)  # also after an interruption: left running, it would keep uiautomator out
 hand.start(SERIAL, APP, DIALOG)
 h = hand.Hand(SERIAL)
 step("a spinner is not at rest", lambda: loading("Load with a spinner"))

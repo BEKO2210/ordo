@@ -370,7 +370,12 @@ public class Hand extends Instrumentation {
                 if (keys != null) {
                     for (KeyEvent k : keys) {
                         // keys go to whatever has the focus, which may change in the middle of a word
-                        if (k.getAction() == KeyEvent.ACTION_DOWN) mayWrite(c, ui.findFocus(AccessibilityNodeInfo.FOCUS_INPUT));
+                        if (k.getAction() == KeyEvent.ACTION_DOWN) {
+                            mayWrite(c, field);
+                            if (!field.equals(ui.findFocus(AccessibilityNodeInfo.FOCUS_INPUT))) {
+                                throw new Refused("the focus left the field", "changing");
+                            }
+                        }
                         ui.injectInputEvent(k, true);
                     }
                 } else {
@@ -398,7 +403,8 @@ public class Hand extends Instrumentation {
                 int code = KeyEvent.keyCodeFromString("KEYCODE_" + c.getString("key"));
                 if (code == KeyEvent.KEYCODE_UNKNOWN) throw new IllegalArgumentException("unknown key");
                 // Home leaves the app and touches nothing in another one
-                if (code != KeyEvent.KEYCODE_HOME) mayTouch(c);
+                if (code == KeyEvent.KEYCODE_HOME) stopped();
+                else mayTouch(c);
                 press(code);
                 if (c.optBoolean("settle", true)) settle(c);
                 return answer;
@@ -945,7 +951,7 @@ public class Hand extends Instrumentation {
     private void gesture(JSONObject c, float x1, float y1, float x2, float y2, long ms) throws Refused {
         long down = SystemClock.uptimeMillis();
         touch(down, down, MotionEvent.ACTION_DOWN, x1, y1);
-        for (long t; (t = SystemClock.uptimeMillis() - down) < ms && !human; ) {
+        for (long t; (t = SystemClock.uptimeMillis() - down) < ms && !human && brake; ) {
             float f = (float) t / ms;
             if (x1 != x2 || y1 != y2) touch(down, down + t, MotionEvent.ACTION_MOVE, x1 + (x2 - x1) * f, y1 + (y2 - y1) * f);
             SystemClock.sleep(Math.min(8, ms - t));
