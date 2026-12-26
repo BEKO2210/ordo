@@ -23,6 +23,7 @@ import me.zhanghai.android.files.databinding.CastDeviceRowBinding
 import me.zhanghai.android.files.player.cast.CastDevice
 import me.zhanghai.android.files.player.cast.CastDiscovery
 import me.zhanghai.android.files.player.cast.CastManager
+import me.zhanghai.android.files.ui.glideSheetHeight
 
 /** Lists this phone and the cast devices on the Wi-Fi; picking one moves playback there. */
 @OptIn(UnstableApi::class)
@@ -102,6 +103,7 @@ class CastChooserSheet : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        dialog?.glideSheetHeight()
         // Open in full: on a landscape tablet the collapsed peek showed only the title (Tab, 20.11.2026), and the
         // rest would need a swipe up from the bottom.
         (dialog as? com.google.android.material.bottomsheet.BottomSheetDialog)?.behavior?.apply {

@@ -61,6 +61,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
@@ -243,6 +244,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             ?.setBackgroundResource(R.drawable.ai_sheet_background)
+        dialog.glideSheetHeight()
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val windowManager = requireContext().getSystemService(WindowManager::class.java)

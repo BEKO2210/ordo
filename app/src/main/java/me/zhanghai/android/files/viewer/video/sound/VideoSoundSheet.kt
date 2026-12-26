@@ -31,6 +31,7 @@ import me.zhanghai.android.files.player.LoudnessTarget
 import me.zhanghai.android.files.player.headphones.HeadphonesHost
 import me.zhanghai.android.files.player.headphones.HeadphonesSheet
 import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.viewer.audio.KlangMath
 
 /** The player screen that owns the sound; the sheet reads and writes through it. */
@@ -171,6 +172,7 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
 
     override fun onStart() {
         super.onStart()
+        dialog?.glideSheetHeight()
         val dialog = dialog as? BottomSheetDialog ?: return
         if (!Motion.any) dialog.window?.setWindowAnimations(0)
         val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
