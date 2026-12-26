@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#565 Portuguese: Ordo's own texts and plurals](https://github.com/BEKO2210/ordo/pull/565)
 - [\#563 File picker: offer Ordo's places without reading MediaStore](https://github.com/BEKO2210/ordo/pull/563)
 - [\#561 WebDAV: a refused upload is a question, not the end of the job](https://github.com/BEKO2210/ordo/pull/561)
 - [\#560 Servers: survive a lost connection and upload at full speed](https://github.com/BEKO2210/ordo/pull/560)
