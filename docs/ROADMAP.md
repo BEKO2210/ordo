@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#567 Store listing: the film and one title picture in every language](https://github.com/BEKO2210/ordo/pull/567)
 - [\#564 Playback: music from a server waits for a lost connection](https://github.com/BEKO2210/ordo/pull/564)
 - [\#562 README: show which code is new in Ordo](https://github.com/BEKO2210/ordo/pull/562)
 - [\#566 fix\(i18n\): correct ten translations after a second reading](https://github.com/BEKO2210/ordo/pull/566)
