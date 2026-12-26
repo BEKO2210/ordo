@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#542 fix: taking back every edit of a picture leaves no file behind](https://github.com/BEKO2210/ordo/pull/542)
 - [\#539 fix: an FTP answer that comes too late is never taken for the next command's](https://github.com/BEKO2210/ordo/pull/539)
 - [\#540 test: ten checks look at what the app does instead of its source text](https://github.com/BEKO2210/ordo/pull/540)
 - [\#538 test: Phone Hand becomes part of the device tests](https://github.com/BEKO2210/ordo/pull/538)
