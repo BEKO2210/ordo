@@ -36,8 +36,8 @@ import me.zhanghai.android.files.util.valueCompat
 
 /**
  * Ordo as a place in Android's own file picker (Storage Access Framework), read-only: "Ordo – Your bookmarks" with the
- * user's bookmark folders, and "Ordo – Recently used" with the files home lists as recent (at most 50), each hidden
- * while empty. Another app gets only what the user picks, read-only. Nothing without all-files access, nothing
+ * user's bookmark folders (hidden without one), and "Ordo – Recently used" with the files home lists as recent (at most
+ * 50). Another app gets only what the user picks, read-only. Nothing without all-files access, nothing
  * outside those folders and files, never app-private folders or the vault. Only the system may call it
  * (android.permission.MANAGE_DOCUMENTS in the manifest).
  */
@@ -104,7 +104,9 @@ class OrdoDocumentsProvider : DocumentsProvider() {
             }
         }
         if (favourites().isNotEmpty()) addRoot(ROOT_ID, OrdoDocumentIds.ROOT, R.string.documents_root_summary)
-        if (recent().isNotEmpty()) addRoot(RECENT_ROOT_ID, OrdoDocumentIds.RECENT, R.string.documents_recent_summary)
+        // Not loaded here: every picker in every app waits for this answer, also when nobody opens the place, and reading
+        // MediaStore took so long on slow phones that Android reported "ContentProvider not responding" (Play Vitals).
+        if (hasAccess()) addRoot(RECENT_ROOT_ID, OrdoDocumentIds.RECENT, R.string.documents_recent_summary)
         return cursor
     }
 
@@ -233,7 +235,9 @@ class OrdoDocumentsProvider : DocumentsProvider() {
         }
 
     private fun fileOf(documentId: String): File =
-        OrdoDocumentIds.fileOf(documentId, bases(), recent()) ?: throw FileNotFoundException(documentId)
+        OrdoDocumentIds.fileOf(documentId, bases())
+            ?: OrdoDocumentIds.fileOf(documentId, emptyList(), recent())
+            ?: throw FileNotFoundException(documentId)
 
     private fun addFile(cursor: MatrixCursor, file: File, name: String?) {
         val mimeType = mimeTypeOf(file)

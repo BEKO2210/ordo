@@ -63,6 +63,7 @@ class OrdoDocumentsProviderTest {
         override fun query(
             uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, order: String?
         ): Cursor {
+            queries++
             val columns = arrayOf("_id", "_data", "_display_name", "mime_type", "_size", "date_modified")
             return MatrixCursor(columns).also { cursor ->
                 val indexed = rows.withIndex().toList()
@@ -78,6 +79,7 @@ class OrdoDocumentsProviderTest {
 
         companion object {
             var rows: List<File> = emptyList()
+            var queries = 0
         }
     }
 
@@ -135,10 +137,24 @@ class OrdoDocumentsProviderTest {
 
     private fun id(file: File) = OrdoDocumentIds.idOf(file)
 
+    /** Every picker in every app waits for the places (Play Vitals: "ContentProvider not responding"). */
+    @Test
+    fun thePlacesAndBookmarkedFilesAreAnsweredWithoutReadingMediaStore() {
+        FakeMedia.rows = listOf(song)
+        FakeMedia.queries = 0
+        provider.queryRoots(null).close()
+        provider.queryDocument(id(song), null).close()
+        provider.openDocument(id(song), "r", null).close()
+        children(id(music)).close()
+        assertEquals(0, FakeMedia.queries)
+        children(OrdoDocumentIds.RECENT).close()
+        assertTrue(FakeMedia.queries > 0)
+    }
+
     @Test
     fun theBookmarkPlaceIsOfferedAndSupportsTreeGrants() {
         val roots = provider.queryRoots(null)
-        assertEquals(1, roots.count)
+        assertEquals(2, roots.count)
         roots.moveToFirst()
         assertEquals(OrdoDocumentIds.ROOT, roots.getString(roots.getColumnIndexOrThrow(Root.COLUMN_DOCUMENT_ID)))
         assertEquals(Root.FLAG_SUPPORTS_IS_CHILD, roots.getInt(roots.getColumnIndexOrThrow(Root.COLUMN_FLAGS)))
@@ -146,9 +162,9 @@ class OrdoDocumentsProviderTest {
     }
 
     @Test
-    fun noPlacesWithoutFavouritesOrWithoutStorageAccess() {
+    fun noBookmarkPlaceWithoutFavouritesAndNoPlaceWithoutStorageAccess() {
         Settings.BOOKMARK_DIRECTORIES.putValue(emptyList())
-        assertEquals(0, provider.queryRoots(null).count)
+        assertEquals(listOf(OrdoDocumentIds.RECENT), provider.queryRoots(null).column(Root.COLUMN_DOCUMENT_ID))
         assertEquals(emptyList<String?>(), children(OrdoDocumentIds.ROOT).column(Document.COLUMN_DOCUMENT_ID))
 
         Settings.BOOKMARK_DIRECTORIES.putValue(listOf(BookmarkDirectory(null, Paths.get(music.path))))

@@ -22,7 +22,8 @@ bleibt daneben bestehen.
   die Ordner, die du dir gemerkt hast.
 - **Zweiter Ort „Ordo – Zuletzt verwendet in Ordo“**, damit Ordo auch ohne Lesezeichen erscheint: die Dateien, die die
   Startseite unter „Zuletzt verwendet“ zeigt (MediaStore, neueste zuerst, höchstens 50, alle 10 s neu gelesen), mit
-  denselben Prüfungen; leer ist der Ort ausgeblendet.
+  denselben Prüfungen. Gelesen wird erst, wenn jemand den Ort öffnet: Auf die Liste der Orte wartet jeder
+  Dateiwähler in jeder App, und auf langsamen Handys meldete Android dabei „ContentProvider not responding“.
 - **Vorschaubilder** für Bilder (unterabgetastet dekodiert, nie in voller Größe) und Musik (eingebettetes Cover),
   höchstens 512 px auf der längeren Seite; keine für Dateien über 64 MB oder Bilder über 50 Megapixel, und fehlt
   Speicher, gibt es eben kein Vorschaubild. Jedes erzeugte Bild schreibt `openDocumentThumbnail` als JPEG in den
