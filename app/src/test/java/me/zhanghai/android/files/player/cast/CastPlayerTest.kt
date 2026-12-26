@@ -14,6 +14,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.PlayerTransferState
 import java.io.IOException
 import java.util.Collections
+import me.zhanghai.android.files.testing.busyWorkers
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -57,7 +58,7 @@ class CastPlayerTest {
     private fun until(condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 5_000
         while (!condition()) {
-            check(System.currentTimeMillis() < end) { "timed out" }
+            check(System.currentTimeMillis() < end) { "timed out\n${busyWorkers()}" }
             Thread.sleep(5)
             idle()
         }

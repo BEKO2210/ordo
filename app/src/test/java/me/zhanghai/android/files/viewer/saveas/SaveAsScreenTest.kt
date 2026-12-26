@@ -9,6 +9,7 @@ import java.time.Duration
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.content.ContentFileSystemProvider
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.Assert.assertEquals
@@ -41,7 +42,7 @@ class SaveAsScreenTest {
     private fun waitFor(what: String, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 20_000
         while (!condition()) {
-            check(System.currentTimeMillis() < end) { "timed out: $what" }
+            check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
             Thread.sleep(5)
         }

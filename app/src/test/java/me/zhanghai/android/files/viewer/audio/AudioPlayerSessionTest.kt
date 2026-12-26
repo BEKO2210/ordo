@@ -23,6 +23,7 @@ import java.time.Duration
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioPlaybackServicePlayingTest
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
@@ -85,7 +86,7 @@ class AudioPlayerSessionTest {
     private fun waitFor(what: String, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 20_000
         while (!condition()) {
-            check(System.currentTimeMillis() < end) { "timed out: $what" }
+            check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
             Thread.sleep(10)
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10))
         }

@@ -17,6 +17,7 @@ import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -70,7 +71,7 @@ class TextEditorScreenTest {
     private fun waitFor(what: String, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 20_000
         while (!condition()) {
-            check(System.currentTimeMillis() < end) { "timed out: $what" }
+            check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
             Thread.sleep(5)
         }
@@ -107,9 +108,10 @@ class TextEditorScreenTest {
 
     /**
      * Runs the write the editor handed to FileJobService (Robolectric starts no service). The service stays until
-     * [done] too: on the slow CI runner the editor's result came after a job count of 0 (17.12.2026).
+     * [done] too: the editor encodes the text on a worker first, so on the slow CI runner the job itself came after a job
+     * count of 0 and nobody ran it.
      */
-    private fun runStartedJobs(done: () -> Boolean = { true }) {
+    private fun runStartedJobs(done: () -> Boolean) {
         val service = Robolectric.buildService(FileJobService::class.java).create()
         idleMainUntil { FileJobService.runningJobCount == 0 && done() }
         service.destroy()
@@ -203,8 +205,7 @@ class TextEditorScreenTest {
         activity.action(R.id.action_save)
         latestDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
         idle()
-        runStartedJobs()
-        waitFor("the lossy save") { !file.readBytes().contentEquals(bytes) }
+        runStartedJobs { !file.readBytes().contentEquals(bytes) }
     }
 
     @Test
@@ -221,8 +222,7 @@ class TextEditorScreenTest {
         activity.textEdit()!!.setText("Grüße!")
         idle()
         activity.action(R.id.action_save)
-        runStartedJobs()
-        waitFor("the save") { file.readBytes().contentEquals("Grüße!".toByteArray(Charsets.ISO_8859_1)) }
+        runStartedJobs { file.readBytes().contentEquals("Grüße!".toByteArray(Charsets.ISO_8859_1)) }
     }
 
     @Test

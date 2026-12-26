@@ -24,6 +24,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.player.AudioSettings
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
@@ -95,7 +96,7 @@ class VideoSignalPathTest {
     private fun waitFor(what: String, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 20_000
         while (!condition()) {
-            check(System.currentTimeMillis() < end) { "timed out: $what" }
+            check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
             idleFor(20)
             Thread.sleep(5)
         }
