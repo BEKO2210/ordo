@@ -70,6 +70,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.fakes.RoboMenuItem
 import org.robolectric.shadows.ShadowEnvironment
 import org.robolectric.shadows.ShadowToast
@@ -283,6 +284,48 @@ class FileListFragmentTest {
         assertFalse(fragment.requireView().findViewById<View>(R.id.emptyView).isVisible)
         assertFalse(selectionBar.isVisible)
     }
+
+    /** The bar's two lines grow with the system's font size; the bar has to grow with them, and the selection's bar too. */
+    private fun assertTitleAndCountFit(fontScale: Float) {
+        file("a.txt")
+        RuntimeEnvironment.setFontScale(fontScale)
+        launch()
+        val count = (0 until toolbar.childCount).map { toolbar.getChildAt(it) }.single { it is TextView && it.text == toolbar.subtitle }
+        fun layOutScreen() = fragment.requireView().run {
+            measure(
+                View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY)
+            )
+            layout(0, 0, 1080, 2400)
+        }
+        layOutScreen()
+        count as TextView
+        // Too little room squeezes the view, it does not stick out: what matters is whether its line fits into it.
+        assertTrue("font $fontScale: ${count.height} px for a line of ${count.layout.height}", count.height >= count.layout.height)
+        assertTrue("font $fontScale", count.bottom <= toolbar.height)
+
+        assertTrue(row("a.txt").performLongClick())
+        settle()
+        layOutScreen()
+        assertTrue(overlayToolbar.isVisible)
+        assertEquals("font $fontScale", toolbar.height, overlayToolbar.height)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // measures text with the real fonts
+    fun titleAndCountFitWithTheNormalFont() = inTheNewDesign { assertTitleAndCountFit(1f) }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // measures text with the real fonts
+    fun titleAndCountFitWithASlightlyLargerFont() = inTheNewDesign { assertTitleAndCountFit(1.08f) }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // measures text with the real fonts
+    fun titleAndCountFitWithTheLargestFont() = inTheNewDesign { assertTitleAndCountFit(2f) }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // measures text with the real fonts
+    fun titleAndCountFitWithTheLargestFontInTheClassicDesign() = assertTitleAndCountFit(2f)
 
     @Test
     fun anEmptyFolderShowsTheEmptyView() = inTheNewDesign {

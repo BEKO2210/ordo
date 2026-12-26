@@ -7,7 +7,10 @@ package me.zhanghai.android.files.ui
 
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.children
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java8.nio.file.Paths
@@ -157,4 +160,30 @@ class ZoomLayoutTest {
         assertStorageButtonsWhole(card)
         assertEquals(LinearLayout.HORIZONTAL, card.findViewById<LinearLayout>(R.id.actionsRow).orientation)
     }
+
+    /** Title and line below it; at a fixed height the lower one was cut off, and gone with the largest font. */
+    private fun assertBothTitleLinesFit(layoutRes: Int, fontScale: Float) {
+        val activity = activity(fontScale)
+        activity.theme.applyStyle(R.style.ThemeOverlay_Ordo_NewDesign, true)
+        activity.setContentView(layoutRes)
+        val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+        toolbar.title = "Bilder"
+        toolbar.subtitle = "195 MB"
+        settleLayout(activity)
+        val lines = toolbar.children.filterIsInstance<TextView>().toList()
+        assertEquals(2, lines.size)
+        for (line in lines) {
+            assertTrue("font $fontScale: ${line.height} px for a line of ${line.layout.height}", line.height >= line.layout.height)
+            assertTrue("font $fontScale", line.bottom <= toolbar.height)
+        }
+    }
+
+    @Test
+    fun bothTitleLinesFitInTheAnalysis() = assertBothTitleLinesFit(R.layout.analysis_fragment, 2f)
+
+    @Test
+    fun bothTitleLinesFitInThePictureViewer() = assertBothTitleLinesFit(R.layout.image_viewer_fragment, 2f)
+
+    @Test
+    fun bothTitleLinesFitInThePdfViewer() = assertBothTitleLinesFit(R.layout.pdf_viewer_activity, 2f)
 }
