@@ -23,6 +23,8 @@ import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.util.getQuantityString
+import org.json.JSONArray
+import org.json.JSONException
 
 private const val SKIPPED_NAMES_MAX = 5
 
@@ -140,16 +142,24 @@ fun markBackupUnfinished(uri: Uri) {
     writeUnfinishedBackups(unfinishedBackups() - uri + uri)
 }
 
-// Several: one whose stick is away stays while the next backup runs. URIs have no line break.
-private fun unfinishedBackups(): List<Uri> =
-    defaultSharedPreferences.getString(KEY_UNFINISHED_BACKUP, null).orEmpty().lines().filter { it.isNotEmpty() }
-        .map { Uri.parse(it) }
+// Several: one whose stick is away stays while the next backup runs. As JSON, since the URI comes from another app and
+// may hold any separator: a part of it must never be taken for a document to delete.
+private fun unfinishedBackups(): List<Uri> {
+    val value = defaultSharedPreferences.getString(KEY_UNFINISHED_BACKUP, null) ?: return emptyList()
+    val uris = try {
+        JSONArray(value).let { array -> List(array.length()) { array.getString(it) } }
+    } catch (e: JSONException) {
+        // Until 1.3.8 the one URI itself.
+        listOf(value)
+    }
+    return uris.map { Uri.parse(it) }
+}
 
 private fun writeUnfinishedBackups(uris: List<Uri>) {
     // A stick that never comes back: the oldest go, or their records and permissions would pile up.
     uris.dropLast(MAX_UNFINISHED_BACKUPS).forEach { releasePermission(it) }
     defaultSharedPreferences.edit(commit = true) {
-        putString(KEY_UNFINISHED_BACKUP, uris.takeLast(MAX_UNFINISHED_BACKUPS).joinToString("\n"))
+        putString(KEY_UNFINISHED_BACKUP, JSONArray(uris.takeLast(MAX_UNFINISHED_BACKUPS).map { it.toString() }).toString())
     }
 }
 
