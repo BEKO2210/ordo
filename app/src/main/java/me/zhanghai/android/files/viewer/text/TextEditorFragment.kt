@@ -28,6 +28,7 @@ import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
+import me.zhanghai.android.files.util.LargeDrafts
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.addOnBackPressedCallback
@@ -61,6 +62,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     /** Unsaved text kept over process death, shown instead of the file once it is read again. */
     private var restoredText: String? = null
+    // Where unsaved text is kept that is too large for the saved state.
+    private var draftFileName: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -121,7 +124,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 ?.let { viewModel.encoding.value = Charset.forName(it) }
             // A changed text is still in the view model unless the process died.
             if (!viewModel.isTextChanged.value) {
-                restoredText = savedInstanceState.getString(STATE_UNSAVED_TEXT)
+                draftFileName = savedInstanceState.getString(STATE_UNSAVED_TEXT_FILE)
+                restoredText = savedInstanceState.getString(STATE_UNSAVED_TEXT) ?: TextEditorDrafts.read(draftFileName)
             }
         }
         binding.textEdit.doAfterTextChanged {
@@ -143,9 +147,21 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
         outState.putString(STATE_ENCODING, viewModel.encoding.value.name())
-        (restoredText ?: unsavedTextToKeep(
-            binding.textEdit.text.toString(), viewModel.isTextChanged.value
-        ))?.let { outState.putString(STATE_UNSAVED_TEXT, it) }
+        val text = restoredText
+            ?: binding.textEdit.text.toString().takeIf { viewModel.isTextChanged.value }
+            ?: return
+        if (text.length <= MAX_KEPT_UNSAVED_TEXT_LENGTH) {
+            outState.putString(STATE_UNSAVED_TEXT, text)
+        } else {
+            draftFileName = TextEditorDrafts.write(text, draftFileName)
+            outState.putString(STATE_UNSAVED_TEXT_FILE, draftFileName)
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+
+        if (requireActivity().isFinishing) TextEditorDrafts.delete(draftFileName)
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -349,13 +365,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
 private const val STATE_ENCODING = "encoding"
 private const val STATE_UNSAVED_TEXT = "unsaved_text"
+private const val STATE_UNSAVED_TEXT_FILE = "unsaved_text_file"
 
 // A saved state is limited (about 1 MB for everything); a string takes 2 bytes per character.
 private const val MAX_KEPT_UNSAVED_TEXT_LENGTH = 100_000
 
-/** The changed text to keep over process death; null when unchanged or too large for the saved state. */
-internal fun unsavedTextToKeep(text: String, changed: Boolean): String? =
-    text.takeIf { changed && it.length <= MAX_KEPT_UNSAVED_TEXT_LENGTH }
+internal val TextEditorDrafts = LargeDrafts("text-editor-drafts")
 
 /**
  * Save writes only text that was read: while loading or after a failed read the field holds no file

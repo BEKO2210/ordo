@@ -45,6 +45,20 @@ class AppsViewModelTest {
             assertFalse(File(out, "Notes 1.0 (com.one)").exists())
             val saved = AppsViewModel.writeBackup(listOf(base, base.copyTo(File(dir, "split.apk"))), out, "N")
             assertEquals(setOf("base.apk", "split.apk"), saved.list()!!.toSet())
+
+            // The same version again, with another part: nothing of the first set stays, but what the user put there does.
+            File(saved, "notes.txt").writeText("mine")
+            AppsViewModel.writeBackup(listOf(base, base.copyTo(File(dir, "split_config.en.apk"))), out, "N")
+            assertEquals(setOf("base.apk", "split_config.en.apk", "notes.txt"), saved.list()!!.toSet())
+
+            // A failed copy over an earlier backup leaves that one whole.
+            val single = AppsViewModel.writeBackup(listOf(base), out, "One")
+            try {
+                AppsViewModel.writeBackup(listOf(missing), out, "One")
+                fail("expected an exception")
+            } catch (e: Exception) {
+            }
+            assertEquals("base", single.readText())
         } finally {
             dir.deleteRecursively()
         }

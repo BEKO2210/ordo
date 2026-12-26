@@ -14,8 +14,10 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import java.io.File
+import java.io.IOException
 import java.text.Collator
 import java.text.Normalizer
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -142,9 +144,12 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
             val existed = target.exists()
             try {
                 if (apkFiles.size == 1) {
-                    apkFiles[0].copyTo(target, true)
+                    copyWhole(apkFiles[0], target)
                 } else {
-                    apkFiles.forEach { it.copyTo(File(target, it.name), true) }
+                    apkFiles.forEach { copyWhole(it, File(target, it.name)) }
+                    // From an earlier backup: Android refuses a set with parts that do not belong together.
+                    val names = apkFiles.map { it.name }
+                    target.listFiles()?.filter { it.extension == "apk" && it.name !in names }?.forEach { it.delete() }
                 }
             } catch (e: Exception) {
                 // shortcut: an earlier backup of the same app and version is left as it is.
@@ -152,6 +157,17 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
                 throw e
             }
             return target
+        }
+
+        // An earlier backup of that name stays whole until the new one is.
+        private fun copyWhole(source: File, target: File) {
+            val temporary = File(target.parentFile, ".ordo-${UUID.randomUUID()}.tmp")
+            try {
+                source.copyTo(temporary)
+                if (!temporary.renameTo(target)) throw IOException("Cannot rename $temporary to $target")
+            } finally {
+                temporary.delete()
+            }
         }
 
         // The package name keeps two apps with the same label and version apart.

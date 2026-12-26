@@ -53,6 +53,17 @@ class BookmarkDirectoriesTest {
     }
 
     @Test
+    fun aBookmarkMovedToTheFolderOfAnotherTakesItsPlace() {
+        val first = BookmarkDirectory("Mine", Paths.get("/storage/emulated/0/First"))
+        val second = BookmarkDirectory(null, Paths.get("/storage/emulated/0/Second"))
+        BookmarkDirectories.add(first)
+        BookmarkDirectories.add(second)
+        val moved = first.copy(path = second.path)
+        BookmarkDirectories.replace(moved)
+        assertEquals(listOf(moved), Settings.BOOKMARK_DIRECTORIES.valueCompat)
+    }
+
+    @Test
     fun theSameFolderIsBookmarkedOnlyOnce() {
         val folder = Paths.get("/storage/emulated/0/Download")
         val first = BookmarkDirectory(null, folder)

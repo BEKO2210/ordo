@@ -63,6 +63,8 @@ class FilePropertiesChecksumTabFragment : FilePropertiesTabFragment() {
                     binding.root.tag = binding
                     binding.compareEdit.doAfterTextChanged { onCompareTextChanged(binding, it!!.toString()) }
                 }
+        // The file may have changed since: what was typed is compared with the new sums.
+        onCompareTextChanged(binding, binding.compareEdit.text.toString())
     }
 
     private fun onCompareTextChanged(

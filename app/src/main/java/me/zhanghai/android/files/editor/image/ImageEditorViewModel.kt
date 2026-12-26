@@ -21,14 +21,12 @@ import coil.size.Precision
 import coil.size.Scale
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.probeFallbackImageFormat
-import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.ai.ImageAi
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.upscaleInputSize
+import me.zhanghai.android.files.util.LargeDrafts
 import me.zhanghai.android.files.util.utf8Prefix
 import java.io.File
-import java.util.UUID
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -742,53 +740,7 @@ private data class LoadedEditor(
     val draft: EditRecipe?
 )
 
-/** Drafts too large for the saved state, as files that only live until the editor is left. */
-internal object ImageEditorDrafts {
-    private const val TAG = "ImageEditorDrafts"
-    private const val DIRECTORY = "image-editor-drafts"
-    private val MAX_AGE_MILLIS = TimeUnit.DAYS.toMillis(7)
-    private val NAME = Regex("[0-9a-f-]+\\.json")
-
-    fun write(json: String, previousName: String?): String? {
-        var output: File? = null
-        return try {
-            val directory = File(application.cacheDir, DIRECTORY)
-            if (!directory.exists() && !directory.mkdirs()) throw java.io.IOException("Cannot create draft directory")
-            val cutoff = System.currentTimeMillis() - MAX_AGE_MILLIS
-            directory.listFiles()?.filter { it.isFile && it.lastModified() < cutoff }?.forEach { it.delete() }
-            val name = "${UUID.randomUUID()}.json"
-            val file = File(directory, name)
-            output = file
-            file.writeText(json)
-            delete(previousName)
-            name
-        } catch (e: Exception) {
-            output?.delete()
-            Log.w(TAG, "Could not cache unsaved image edit", e)
-            // The draft written before is better than none.
-            previousName
-        }
-    }
-
-    fun read(name: String?): String? {
-        val file = file(name) ?: return null
-        return try {
-            file.readText()
-        } catch (e: Exception) {
-            Log.w(TAG, "Could not restore cached image edit", e)
-            null
-        }
-    }
-
-    fun delete(name: String?) {
-        file(name)?.delete()
-    }
-
-    private fun file(name: String?): File? {
-        if (name == null || !NAME.matches(name) || File(name).name != name) return null
-        return File(File(application.cacheDir, DIRECTORY), name)
-    }
-}
+internal val ImageEditorDrafts = LargeDrafts("image-editor-drafts")
 
 private data class PreviewAnalysis(val histogram: Histogram, val clippingOverlay: ClippingOverlay)
 
