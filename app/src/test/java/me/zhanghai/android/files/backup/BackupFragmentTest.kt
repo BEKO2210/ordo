@@ -10,6 +10,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.os.Looper
+import android.os.storage.StorageManager
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -22,9 +23,15 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.textfield.TextInputLayout
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import java.io.File
+import java.time.Duration
+import java.util.concurrent.CopyOnWriteArrayList
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
@@ -165,6 +172,27 @@ class BackupFragmentTest {
         // Choosing another target clears the error.
         chooseOtherTarget()
         assertFalse(view<View>(R.id.errorText).isVisible())
+    }
+
+    /** Asking for drives can stall for seconds while one mounts. */
+    @Test
+    fun drivesAreNeverLookedForOnTheMainThread() {
+        mockkStatic(StorageManager::storageVolumesCompat)
+        try {
+            val threads = CopyOnWriteArrayList<Thread>()
+            every { any<StorageManager>().storageVolumesCompat } answers {
+                // The folder list asks as well; only the target's own look for drives counts.
+                if (Throwable().stackTrace.any { it.methodName.contains("scanUsb") }) threads += Thread.currentThread()
+                emptyList()
+            }
+            launch()
+            idleMainUntil { threads.isNotEmpty() }
+            controller.pause().resume()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+            assertFalse(threads.any { it === Looper.getMainLooper().thread })
+        } finally {
+            unmockkStatic(StorageManager::storageVolumesCompat)
+        }
     }
 
     @Test
@@ -405,6 +433,8 @@ class BackupFragmentTest {
         assertEquals(string(R.string.restore_cancel_action), cancel.text.toString())
         cancel.performClick()
         assertFalse(cancel.isEnabled)
+        // The status stays until the job itself has stopped: the next check must not start before.
+        assertTrue(BackupStatusLiveData.value is BackupStatus.RestoreChecking)
         post(BackupStatus.RestoreChecking(8001, Uri.parse("content://x/1")))
         assertFalse(view<Button>(R.id.cancelButton).isEnabled)
     }

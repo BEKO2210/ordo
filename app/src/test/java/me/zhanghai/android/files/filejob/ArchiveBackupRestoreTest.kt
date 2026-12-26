@@ -225,6 +225,18 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
     }
 
     @Test
+    fun finishedBackupWhoseScreenMovedOnDoesNotReportDone() {
+        file("DCIM/a.jpg", "a", storage)
+        val job = BackupJob(listOf(File(storage, "DCIM").path()), false, pickedTarget(), null)
+        BackupStatusLiveData.value = BackupStatus.Running(job.id + 1, -1, null)
+
+        job.runJobOk()
+
+        assertEquals("a", unzip(target)["DCIM/a.jpg"])
+        assertFalse(status() is BackupStatus.Done)
+    }
+
+    @Test
     fun backupLeavesOutAppDataAndReportsWhatItCouldNotRead() {
         file("Android/data/app/x.txt", "x", storage)
         file("DCIM/a.jpg", "a", storage)
