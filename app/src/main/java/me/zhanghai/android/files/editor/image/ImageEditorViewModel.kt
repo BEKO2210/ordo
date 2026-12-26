@@ -21,10 +21,13 @@ import coil.size.Precision
 import coil.size.Scale
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.probeFallbackImageFormat
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.ai.ImageAi
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.upscaleInputSize
 import java.io.File
+import java.util.UUID
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -97,7 +100,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     private var cropping = false
     private var keepUnreadableBackup = false
 
-    fun initialize(file: File, previewEdge: Int, draftJson: String? = null) {
+    fun initialize(file: File, previewEdge: Int, draftJson: String? = null, draftFileName: String? = null) {
         if (::sourceFile.isInitialized) return
         require(previewEdge > 0)
         this.previewEdge = previewEdge
@@ -108,6 +111,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch {
             try {
                 val loaded = withContext(Dispatchers.IO) {
+                    val draft = draftJson ?: ImageEditorDrafts.read(draftFileName)
                     // A recipe this version cannot read must not lock the picture out of the editor.
                     val loadedRecipe = try {
                         store.load(file.toPath())
@@ -129,22 +133,24 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                     }
                     val missingLut = recipe.operations.filterIsInstance<LutOperation>()
                         .any { !lutStore.contains(it.lutId) }
-                    Triple(decodeOriented(file, previewEdge), recipe,
-                        loadedRecipe?.unknownOperationTypes?.isNotEmpty() == true || missingLut)
+                    LoadedEditor(
+                        decodeOriented(file, previewEdge), recipe,
+                        loadedRecipe?.unknownOperationTypes?.isNotEmpty() == true || missingLut,
+                        draft?.let { runCatching { EditRecipe.parse(it).recipe }.getOrNull() }
+                    )
                 }
-                sourcePreview = loaded.first
+                sourcePreview = loaded.preview
                 val sourceAnalysis = withContext(Dispatchers.Default) { analyzePreview(sourcePreview) }
                 originalHistogram = sourceAnalysis.histogram
                 originalClippingOverlay = sourceAnalysis.clippingOverlay
                 // Unsaved edits that survived process death (see draftJson) replace the saved recipe but keep it as the baseline.
-                val draft = draftJson?.let { runCatching { EditRecipe.parse(it).recipe }.getOrNull() }
                 val sourceSize = ImageSize(sourcePreview.width, sourcePreview.height)
-                editor = if (draft != null) ImageEditorState(draft, loaded.second, sourceSize)
-                    else ImageEditorState(loaded.second, sourceSize = sourceSize)
+                editor = if (loaded.draft != null) ImageEditorState(loaded.draft, loaded.recipe, sourceSize)
+                    else ImageEditorState(loaded.recipe, sourceSize = sourceSize)
                 if (editor.recipe.operations.isEmpty()) {
-                    mutableUiState.update { it.snapshot(sourcePreview, sourcePreview, loaded.third, sourceAnalysis) }
+                    mutableUiState.update { it.snapshot(sourcePreview, sourcePreview, loaded.unknown, sourceAnalysis) }
                 } else {
-                    mutableUiState.update { it.snapshot(originalPreview = sourcePreview, unknown = loaded.third) }
+                    mutableUiState.update { it.snapshot(originalPreview = sourcePreview, unknown = loaded.unknown) }
                     requestPreview(immediate = true)
                 }
                 if (keepUnreadableBackup) mutableUiState.update { it.copy(savedRecipeUnreadable = true) }
@@ -368,6 +374,10 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             onComplete(listed.isSuccess)
         }
     }
+
+    /** False while the picture and a draft that survived process death are still being read. */
+    val isLoaded: Boolean
+        get() = ::editor.isInitialized
 
     /** The unsaved recipe for the fragment's saved state; null when nothing is unsaved. */
     fun draftJson(): String? = if (::editor.isInitialized && editor.isDirty) editor.recipe.toJson() else null
@@ -722,6 +732,61 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         histogram = analysis?.histogram ?: histogram,
         clippingOverlay = analysis?.clippingOverlay ?: clippingOverlay
     )
+}
+
+private data class LoadedEditor(
+    val preview: Bitmap,
+    val recipe: EditRecipe,
+    val unknown: Boolean,
+    val draft: EditRecipe?
+)
+
+/** Drafts too large for the saved state, as files that only live until the editor is left. */
+internal object ImageEditorDrafts {
+    private const val TAG = "ImageEditorDrafts"
+    private const val DIRECTORY = "image-editor-drafts"
+    private val MAX_AGE_MILLIS = TimeUnit.DAYS.toMillis(7)
+    private val NAME = Regex("[0-9a-f-]+\\.json")
+
+    fun write(json: String, previousName: String?): String? {
+        var output: File? = null
+        return try {
+            val directory = File(application.cacheDir, DIRECTORY)
+            if (!directory.exists() && !directory.mkdirs()) throw java.io.IOException("Cannot create draft directory")
+            val cutoff = System.currentTimeMillis() - MAX_AGE_MILLIS
+            directory.listFiles()?.filter { it.isFile && it.lastModified() < cutoff }?.forEach { it.delete() }
+            val name = "${UUID.randomUUID()}.json"
+            val file = File(directory, name)
+            output = file
+            file.writeText(json)
+            delete(previousName)
+            name
+        } catch (e: Exception) {
+            output?.delete()
+            Log.w(TAG, "Could not cache unsaved image edit", e)
+            // The draft written before is better than none.
+            previousName
+        }
+    }
+
+    fun read(name: String?): String? {
+        val file = file(name) ?: return null
+        return try {
+            file.readText()
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not restore cached image edit", e)
+            null
+        }
+    }
+
+    fun delete(name: String?) {
+        file(name)?.delete()
+    }
+
+    private fun file(name: String?): File? {
+        if (name == null || !NAME.matches(name) || File(name).name != name) return null
+        return File(File(application.cacheDir, DIRECTORY), name)
+    }
 }
 
 private data class PreviewAnalysis(val histogram: Histogram, val clippingOverlay: ClippingOverlay)

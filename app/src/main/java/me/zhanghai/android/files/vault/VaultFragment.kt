@@ -21,6 +21,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -78,6 +79,7 @@ class VaultFragment : Fragment() {
     private val adapter = Adapter()
 
     private var wasUnlocked: Boolean? = null
+    private var deleteDialog: AlertDialog? = null
 
     private val isDeviceSecure: Boolean
         get() = requireContext().getSystemService<KeyguardManager>()!!.isDeviceSecure
@@ -152,6 +154,7 @@ class VaultFragment : Fragment() {
                 }
             }
         )
+        var restoreDeleteDialog = savedInstanceState?.getBoolean(STATE_DELETE_DIALOG) == true
         viewModel.isUnlocked.observe(viewLifecycleOwner) { updateState() }
         viewModel.isLoading.observe(viewLifecycleOwner) {
             binding.swipeRefreshLayout.isRefreshing = it
@@ -162,6 +165,10 @@ class VaultFragment : Fragment() {
             adapter.items = it
             updateState()
             updateSelection()
+            if (restoreDeleteDialog) {
+                restoreDeleteDialog = false
+                confirmDelete(selectedEntries())
+            }
         }
         viewModel.openedFile.observe(viewLifecycleOwner) {
             if (it != null) {
@@ -169,6 +176,17 @@ class VaultFragment : Fragment() {
                 view(it.first, it.second)
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_DELETE_DIALOG, deleteDialog?.isShowing == true)
+    }
+
+    override fun onDestroyView() {
+        deleteDialog?.dismiss()
+        deleteDialog = null
+        super.onDestroyView()
     }
 
     override fun onStart() {
@@ -203,6 +221,10 @@ class VaultFragment : Fragment() {
 
     private fun updateState() {
         val isUnlocked = viewModel.isUnlocked.value == true
+        if (!isUnlocked) {
+            deleteDialog?.dismiss()
+            deleteDialog = null
+        }
         if (wasUnlocked != null && wasUnlocked != isUnlocked) {
             TransitionManager.beginDelayedTransition(binding.contentLayout, MaterialFadeThrough())
         }
@@ -277,7 +299,8 @@ class VaultFragment : Fragment() {
         adapter.items.filter { it.id in viewModel.selectedIds }
 
     private fun confirmDelete(entries: List<VaultEntry>) {
-        MaterialAlertDialogBuilder(requireContext())
+        if (viewModel.isUnlocked.value != true || entries.isEmpty()) return
+        deleteDialog = MaterialAlertDialogBuilder(requireContext())
             .setMessage(
                 requireContext().getQuantityString(
                     R.plurals.trash_delete_message_format, entries.size, entries.size
@@ -288,6 +311,10 @@ class VaultFragment : Fragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    companion object {
+        private const val STATE_DELETE_DIALOG = "delete_dialog"
     }
 
     // Restoring runs in FileJobService without a callback, so the list follows by polling.
