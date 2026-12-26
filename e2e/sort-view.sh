@@ -154,7 +154,7 @@ check "list, Large: a row is at least 89 dp high (${hl}px at $dens dpi)" test "$
 check "list: Large rows are higher than Small rows" test "$hl" -gt "$hs"
 # On a wide window the new design puts two columns side by side (LIST_TWO_COLUMNS_MIN_WIDTH_DP).
 check "list, Large: one entry per row, or two on a wide window" \
-    eval 'set -- $shape_l; [ "$1" = 1 ] || { [ "$1" = 2 ] && [ "$(a shell am get-config | grep -oE "w[0-9]+dp" | head -1 | tr -dc 0-9)" -ge 600 ]; }'
+    eval 'set -- $shape_l; [ "$1" = 1 ] || { [ "$1" = 2 ] && [ "$(a shell am get-config | grep -oE "w[0-9]+dp" | head -1 | tr -dc 0-9)" -ge 840 ]; }'
 check "list: the order is still the name order" order_is "$NAME_ASC_DF"
 pick "$GRID"; pick "$SMALL"
 check "Grid is selected" checked_now "$GRID"
