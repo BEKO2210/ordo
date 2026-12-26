@@ -3404,38 +3404,12 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
 
     @Throws(IOException::class)
     private fun restore(entry: VaultEntry) {
+        // A retry after the copy goes on from there instead of restoring a second one.
+        var restored: Path? = null
         while (true) {
             try {
-                val target = Paths.get(Trash.restoreTarget(entry.originalPath) { File(it).exists() })
-                target.parent?.createDirectories()
-                // A kill during the copy must not leave a half file under the real name.
-                val part = ForeignCopyMove.partFile(target)
-                // A file or symlink already under that name is not ours: never cut, write through or delete it,
-                // and never record it, or the cleanup after a kill would delete it.
-                if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
-                    throw FileAlreadyExistsException(part.toString())
-                }
-                val journalPath = part.toJournalString()
-                Vault.store.open(entry).use { input ->
-                    partFileJournal?.record(journalPath)
-                    var created = false
-                    try {
-                        part.newByteChannel(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use {
-                            created = true
-                            input.copyInterruptiblyTo(Channels.newOutputStream(it))
-                            // The vault copy is deleted next, so the restored file must be on disk.
-                            (it as? FileChannel)?.force(true)
-                        }
-                        part.moveTo(target)
-                    } catch (e: IOException) {
-                        if (created) {
-                            part.deleteIfExists()
-                        }
-                        throw e
-                    } finally {
-                        partFileJournal?.forget(journalPath)
-                    }
-                }
+                val target = restored?.takeIf { it.exists(LinkOption.NOFOLLOW_LINKS) }
+                    ?: copyOut(entry).also { restored = it }
                 LinuxCopyMove.syncDirectoryOf(target.toString())
                 Vault.store.delete(entry)
                 return
@@ -3462,6 +3436,42 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                 }
             }
         }
+    }
+
+    /** Copies the file out of the vault, to its old name when that is free. */
+    @Throws(IOException::class)
+    private fun copyOut(entry: VaultEntry): Path {
+        val target = Paths.get(Trash.restoreTarget(entry.originalPath) { File(it).exists() })
+        target.parent?.createDirectories()
+        // A kill during the copy must not leave a half file under the real name.
+        val part = ForeignCopyMove.partFile(target)
+        // A file or symlink already under that name is not ours: never cut, write through or delete it,
+        // and never record it, or the cleanup after a kill would delete it.
+        if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
+            throw FileAlreadyExistsException(part.toString())
+        }
+        val journalPath = part.toJournalString()
+        Vault.store.open(entry).use { input ->
+            partFileJournal?.record(journalPath)
+            var created = false
+            try {
+                part.newByteChannel(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use {
+                    created = true
+                    input.copyInterruptiblyTo(Channels.newOutputStream(it))
+                    // The vault copy is deleted next, so the restored file must be on disk.
+                    (it as? FileChannel)?.force(true)
+                }
+                part.moveTo(target)
+            } catch (e: IOException) {
+                if (created) {
+                    part.deleteIfExists()
+                }
+                throw e
+            } finally {
+                partFileJournal?.forget(journalPath)
+            }
+        }
+        return target
     }
 }
 
