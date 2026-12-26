@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#558 Keep both when an archive holds a file and a folder of the same name](https://github.com/BEKO2210/ordo/pull/558)
 - [\#557 Plain error messages in the viewers, the text editor and the properties](https://github.com/BEKO2210/ordo/pull/557)
 - [\#556 A backup that was cut off never looks like a whole one; sort tests for the new design](https://github.com/BEKO2210/ordo/pull/556)
 - [\#554 Files that are gone, sticks that are pulled out, films on the TV](https://github.com/BEKO2210/ordo/pull/554)
