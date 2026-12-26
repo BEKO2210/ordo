@@ -46,6 +46,7 @@ import org.junit.rules.TemporaryFolder
 class ProviderFtpFileTest {
     companion object {
         private lateinit var fileSystem: JvmFileSystem
+        private var openListings = 0
 
         @JvmStatic
         @BeforeClass
@@ -87,6 +88,7 @@ class ProviderFtpFileTest {
         assertEquals(content.size.toLong(), source.size)
         assertArrayEquals(content, source.createInputStream(0).use { it.readBytes() })
         assertEquals(listOf("source.bin"), directory.listFiles()!!.map { it.name })
+        assertEquals("every listing gives its folder handle back", 0, openListings)
 
         val target = file(directoryPath.resolve("target.bin"), root)
         assertTrue(source.move(target))
@@ -168,9 +170,14 @@ class ProviderFtpFileTest {
             filter: DirectoryStream.Filter<in Path>
         ): DirectoryStream<Path> {
             val children = directory.asFile().listFiles() ?: throw IOException(directory.toString())
-            return PathListDirectoryStream(
-                children.map { fileSystem.getPath(it.name) }, filter
-            )
+            val stream = PathListDirectoryStream(children.map { fileSystem.getPath(it.name) }, filter)
+            openListings++
+            return object : DirectoryStream<Path> by stream {
+                override fun close() {
+                    openListings--
+                    stream.close()
+                }
+            }
         }
 
         override fun createDirectory(directory: Path, vararg attributes: FileAttribute<*>) {

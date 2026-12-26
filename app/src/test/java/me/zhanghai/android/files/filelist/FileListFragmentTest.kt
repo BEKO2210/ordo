@@ -34,6 +34,7 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ai.CommandPlan
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filejob.FileJobService
@@ -396,6 +397,18 @@ class FileListFragmentTest {
         assertEquals(nio(rootDir), viewModel.currentPath)
         assertEquals(setOf("b.txt"), selectedNames())
         assertTrue(selectionBar.isVisible)
+    }
+
+    @Test
+    fun showInFolderSelectsTheRightFileInAnySortOrder() {
+        for (name in listOf("a.txt", "b.txt", "c.txt", "d.txt")) file(name)
+        Settings.FILE_LIST_SORT_OPTIONS.putValue(
+            FileSortOptions(FileSortOptions.By.NAME, FileSortOptions.Order.DESCENDING, true)
+        )
+        launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "a.txt"))))
+
+        assertEquals(listOf("d.txt", "c.txt", "b.txt", "a.txt"), names())
+        assertEquals(setOf("a.txt"), selectedNames())
     }
 
     @Test
@@ -968,6 +981,26 @@ class FileListFragmentTest {
         awaitList(nio(docs))
 
         assertEquals(listOf("inner.txt"), names())
+    }
+
+    @Test
+    fun aResultListWhoseRequestDiedWithTheProcessClosesItself() {
+        val request = ShowFileListLiveData.Request(CommandPlan("show", rootDir.path), listOf(rootDir), "Results", "")
+        val intent = FileListActivity.createShowIntent(request)
+        launch(intent, expectSuccess = false)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(activity.isFinishing)
+        val state = Bundle()
+        controller.saveInstanceState(state)
+        controller.pause().stop().destroy()
+        // What the end of the process does: the request is gone, the system still has the intent.
+        ShowFileListLiveData.Request.release(intent)
+
+        controller = Robolectric.buildActivity(FileListActivity::class.java, intent)
+        controller.create(state).start()
+
+        assertTrue(activity.isFinishing)
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     // A start folder that another app names
