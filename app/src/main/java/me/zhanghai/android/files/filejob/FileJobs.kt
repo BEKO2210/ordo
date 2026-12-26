@@ -155,6 +155,9 @@ import me.zhanghai.android.files.provider.common.setOwner
 import me.zhanghai.android.files.provider.common.setSeLinuxContext
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.common.toModeString
+import me.zhanghai.android.files.provider.ftp.isFtpPath
+import me.zhanghai.android.files.provider.sftp.isSftpPath
+import me.zhanghai.android.files.provider.smb.isSmbPath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
@@ -1405,19 +1408,29 @@ class DeleteFileJob(
         transferInfo: TransferInfo,
         actionAllInfo: ActionAllInfo
     ) {
+        // The folders of what was skipped stay without another question.
+        val retainedDirectories = mutableSetOf<String>()
         Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                delete(file, transferInfo, actionAllInfo)
+                if (!delete(file, transferInfo, actionAllInfo) && file != path) {
+                    retainDirectoryAndParents(file.parent, path, retainedDirectories)
+                }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
 
             @Throws(IOException::class)
-            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult =
-                handleVisitFailed(
+            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
+                val result = handleVisitFailed(
                     file, exception, this, transferInfo, actionAllInfo, null
                 )
+                // Skipped, not deleted by a retry.
+                if (!Files.notExists(file, LinkOption.NOFOLLOW_LINKS)) {
+                    retainDirectoryAndParents(file, path, retainedDirectories)
+                }
+                return result
+            }
 
             @Throws(IOException::class)
             override fun postVisitDirectory(
@@ -1425,7 +1438,16 @@ class DeleteFileJob(
                 exception: IOException?
             ): FileVisitResult {
                 if (exception != null) return visitFileFailed(directory, exception)
-                delete(directory, transferInfo, actionAllInfo)
+                // Cloud apps (SAF) and WebDAV delete a folder with its content: only an empty one may go.
+                if (directory.toString() in retainedDirectories ||
+                    !directory.keepsFolderWithContent && !isEmptyDirectory(directory)
+                ) {
+                    retainDirectoryAndParents(directory, path, retainedDirectories)
+                    transferInfo.skipFileIgnoringSize()
+                    postDeleteNotification(transferInfo, directory)
+                } else if (!delete(directory, transferInfo, actionAllInfo)) {
+                    retainDirectoryAndParents(directory, path, retainedDirectories)
+                }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -1433,11 +1455,12 @@ class DeleteFileJob(
     }
 }
 
+/** False when it was skipped and is still there. */
 @Throws(IOException::class)
 private fun FileJob.delete(
     path: Path, transferInfo: TransferInfo?, actionAllInfo: ActionAllInfo, movedTo: Path? = null,
     targetCreated: Boolean = false
-) {
+): Boolean {
     var retry: Boolean
     do {
         retry = false
@@ -1460,7 +1483,7 @@ private fun FileJob.delete(
                     transferInfo.skipFileIgnoringSize()
                     postDeleteNotification(transferInfo, path)
                 }
-                return
+                return false
             }
             if (e is UserActionRequiredException) {
                 val result = showUserAction(e)
@@ -1493,20 +1516,21 @@ private fun FileJob.delete(
                         transferInfo.skipFileIgnoringSize()
                         postDeleteNotification(transferInfo, path)
                     }
-                    return
+                    return false
                 }
                 FileJobErrorAction.CANCELED -> {
                     if (transferInfo != null) {
                         transferInfo.skipFileIgnoringSize()
                         postDeleteNotification(transferInfo, path)
                     }
-                    return
+                    return false
                 }
                 FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
                 else -> throw AssertionError(result.action)
             }
         }
     } while (retry)
+    return true
 }
 
 private fun FileJob.postDeleteNotification(transferInfo: TransferInfo, currentPath: Path) {
@@ -1664,6 +1688,10 @@ private class DirectoryTargets(private val source: Path, private val target: Pat
 
 internal fun shouldDeleteMovedDirectory(directory: Path, retainedDirectories: Set<String>): Boolean =
     directory.toString() !in retainedDirectories
+
+/** Refuses to delete a folder that is not empty, so nobody has to look first. */
+private val Path.keepsFolderWithContent: Boolean
+    get() = isLinuxPath || isFtpPath || isSftpPath || isSmbPath
 
 /** False also when the folder cannot be listed: then it is kept. */
 private fun isEmptyDirectory(directory: Path): Boolean =

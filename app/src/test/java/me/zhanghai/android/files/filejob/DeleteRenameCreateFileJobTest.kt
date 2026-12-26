@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import java.io.File
+import java.io.IOException
 import me.zhanghai.android.files.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,6 +43,41 @@ class DeleteRenameCreateFileJobTest : FileJobTestBase() {
 
         assertEquals(listOf(string(R.string.file_job_delete_error_title)), prompts.errors)
         assertEquals(mapOf("album" to "/", "album/locked" to "/", "album/locked/x.txt" to "x.txt"), tree(folder.root))
+    }
+
+    /** The same where deleting a folder takes its content along: a skipped file must not go with it (WebDAV, cloud apps). */
+    @Test
+    fun aSkippedFileSurvivesWhereFoldersAreDeletedWithTheirContent() {
+        val album = dir("album")
+        val inner = dir("inner", album)
+        file("keep.txt", parent = inner)
+        file("gone.txt", parent = inner)
+        file("other/gone.txt", parent = album)
+        fs.recursiveDelete = true
+        fs.beforeDelete = { if (it.fileName.toString() == "keep.txt") throw IOException("locked") }
+        for (action in listOf(FileJobErrorAction.NEGATIVE, FileJobErrorAction.CANCELED)) {
+            val prompts = ScriptedPrompts().apply { answerErrors(action) }
+
+            DeleteFileJob(listOf(album.path()), permanently = true).runJobOk(prompts)
+
+            assertEquals("asked once, for the file", listOf(string(R.string.file_job_delete_error_title)), prompts.errors)
+            assertEquals(
+                mapOf("album" to "/", "album/inner" to "/", "album/inner/keep.txt" to "keep.txt"), tree(folder.root)
+            )
+        }
+    }
+
+    /** Nobody was asked about a file that came into the folder while it was being deleted. */
+    @Test
+    fun aFileThatCameMeanwhileSurvivesWhereFoldersAreDeletedWithTheirContent() {
+        val album = dir("album")
+        file("a.txt", parent = album)
+        fs.recursiveDelete = true
+        fs.afterDelete = { if (it.fileName.toString() == "a.txt") file("new.txt", parent = album) }
+
+        DeleteFileJob(listOf(album.path()), permanently = true).runJobOk()
+
+        assertEquals(mapOf("album" to "/", "album/new.txt" to "new.txt"), tree(folder.root))
     }
 
     @Test
