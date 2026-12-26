@@ -25,6 +25,8 @@ import com.google.crypto.tink.RegistryConfiguration
 import com.google.crypto.tink.StreamingAead
 import com.google.crypto.tink.streamingaead.PredefinedStreamingAeadParameters
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
 import java.io.FileDescriptor
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -270,6 +272,33 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
             target.writeText("changed later")
             deleteUnfinishedBackup()
             assertEquals("changed later", target.readText())
+        } finally {
+            unmockkStatic(DocumentsContract::class)
+        }
+    }
+
+    /** A file cannot be read to its end, and the half ZIP cannot be deleted: a later start does it. */
+    @Test(timeout = 60_000)
+    fun aHalfBackupThatCannotBeDeletedIsRemembered() {
+        mockkStatic(DocumentsContract::class)
+        try {
+            every { DocumentsContract.deleteDocument(any(), any()) } returns false
+            file("DCIM/a.jpg", "a", storage)
+            fs.wrapInput = { input ->
+                input.close()
+                object : InputStream() {
+                    override fun read(): Int = throw IOException("gone")
+                }
+            }
+
+            runBackup(File(storage, "DCIM"))
+
+            assertTrue(status() is BackupStatus.Failed)
+            assertTrue("half a ZIP is left", target.exists())
+
+            every { DocumentsContract.deleteDocument(any(), any()) } answers { File(secondArg<Uri>().path!!).delete() }
+            deleteUnfinishedBackup()
+            assertFalse(target.exists())
         } finally {
             unmockkStatic(DocumentsContract::class)
         }

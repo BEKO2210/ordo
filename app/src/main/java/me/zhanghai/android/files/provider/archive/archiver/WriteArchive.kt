@@ -64,6 +64,15 @@ class WriteArchive @Throws(ArchiveException::class) constructor(
     @Throws(ArchiveException::class)
     fun newDataOutputStream(): OutputStream = DataOutputStream()
 
+    /** Nothing more is written, not even what ends the archive; [close] is still needed. */
+    fun fail() {
+        try {
+            Archive.writeFail(archive)
+        } catch (e: ArchiveException) {
+            // Its way to say that the archive has failed, which is what was asked for.
+        }
+    }
+
     @Throws(ArchiveException::class)
     override fun close() {
         Archive.writeFree(archive)

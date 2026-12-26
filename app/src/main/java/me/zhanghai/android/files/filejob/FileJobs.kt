@@ -4211,7 +4211,7 @@ class BackupJob(
                     isTargetCut = true
                     markBackupUnfinished(target)
                 }
-                ArchiveWriter(channel, Archive.FORMAT_ZIP, Archive.FILTER_NONE, password).use {
+                ArchiveWriter(channel, Archive.FORMAT_ZIP, Archive.FILTER_NONE, password).useWhole {
                     writer ->
                     // Comes first, so the restore knows how vault files are named before it reads one.
                     writer.writeDirectory(
