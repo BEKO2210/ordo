@@ -34,6 +34,35 @@ class EditRecipeStoreTest {
     }
 
     @Test
+    fun takingBackEveryEditLeavesNoFileBehind() {
+        val directory = temporaryFolder.newFolder("pictures")
+        val original = directory.resolve("image.jpg").also { it.writeBytes(byteArrayOf(1, 2, 3)) }
+        val store = EditRecipeStore(temporaryFolder.newFolder("private").toPath())
+        store.save(original.toPath(), EditRecipe(listOf(ExposureOperation(1f))))
+
+        store.save(original.toPath(), EditRecipe(emptyList()))
+
+        assertEquals(listOf("image.jpg"), directory.list()!!.toList())
+        assertEquals(null, store.load(original.toPath()))
+        // Nothing saved before, nothing to take back.
+        store.save(original.toPath(), EditRecipe(emptyList()))
+        assertEquals(listOf("image.jpg"), directory.list()!!.toList())
+    }
+
+    @Test
+    fun takingBackEveryEditKeepsTheBackupOfAnUnreadableOne() {
+        val directory = temporaryFolder.newFolder("pictures")
+        val original = directory.resolve("image.jpg").also { it.writeBytes(byteArrayOf(1, 2, 3)) }
+        directory.resolve("image.jpg.ordo-edit.json").writeText("from a newer version")
+
+        EditRecipeStore(temporaryFolder.newFolder("private").toPath())
+            .save(original.toPath(), EditRecipe(emptyList()), keepBackup = true)
+
+        assertEquals("from a newer version", directory.resolve("image.jpg.ordo-edit.json.bak").readText())
+        assertFalse(directory.resolve("image.jpg.ordo-edit.json").exists())
+    }
+
+    @Test
     fun aFileWithTheTemporaryNameIsNotWrittenOver() {
         val directory = temporaryFolder.newFolder("pictures")
         val original = directory.resolve("image.jpg").also { it.writeBytes(byteArrayOf(1, 2, 3)) }
