@@ -5,7 +5,7 @@
   ~ All Rights Reserved.
   -->
 
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
 
     <!-- The library's styles for switch and list rows keep the title on one line and cut it off ("Farben vom
          Hintergr…" at 320 dp); its plain rows wrap. Every settings title wraps. -->
@@ -23,7 +23,7 @@
     </style>
 
     <style name="TextAppearance.AppCompat.Widget.ActionBar.Subtitle.Small">
-        <item name="android:textSize" tools:ignore="SpUsage">12dp</item>
+        <item name="android:textSize">12sp</item>
     </style>
 
     <!--
