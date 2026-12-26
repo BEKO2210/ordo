@@ -384,8 +384,56 @@ class ArchiveFileSystemContentTest {
         )
 
         assertEquals(setOf("/dir/a.txt"), list(root.resolve("dir")))
-        assertEquals("a", provider.newInputStream(root.resolve("dir/a.txt")).use { it.readBytes() }.decodeToString())
+        assertEquals("a", read(root.resolve("dir/a.txt")))
+        assertEquals(setOf("/dir", "/dir (1)"), list(root))
+        assertEquals("a file", read(root.resolve("dir (1)")))
     }
+
+    /** Neither the file nor what is in the folder may go missing without a word when the archive is unpacked. */
+    @Test
+    fun aFolderNamedLikeAFileKeepsItsContentAndTheFileStaysBesideIt() {
+        val file = fakeEntry("x/data.txt", data = "a file".toByteArray())
+        val taken = fakeEntry("x/data (1).txt", data = "taken".toByteArray())
+        val inFolder = fakeEntry("x/data.txt/deep/b.txt", data = "b".toByteArray())
+        for (entries in listOf(arrayOf(file, taken, inFolder), arrayOf(inFolder, taken, file))) {
+            val root = open(*entries)
+
+            assertEquals(setOf("/x"), list(root))
+            assertEquals(setOf("/x/data.txt", "/x/data (1).txt", "/x/data (2).txt"), list(root.resolve("x")))
+            assertEquals("b", read(root.resolve("x/data.txt/deep/b.txt")))
+            assertEquals("taken", read(root.resolve("x/data (1).txt")))
+            assertEquals("a file", read(root.resolve("x/data (2).txt")))
+        }
+    }
+
+    @Test
+    fun aFileThatMovesAsideKeepsAReadableName() {
+        val root = open(
+            fakeEntry(".profile", data = "p".toByteArray()),
+            fakeEntry(".profile/a", data = "a".toByteArray()),
+            fakeEntry("Über.tar.gz", data = "t".toByteArray()),
+            fakeEntry("Über.tar.gz/", PosixFileType.DIRECTORY)
+        )
+
+        assertEquals(setOf("/.profile", "/.profile (1)", "/Über.tar.gz", "/Über (1).tar.gz"), list(root))
+        assertEquals("p", read(root.resolve(".profile (1)")))
+        assertEquals("t", read(root.resolve("Über (1).tar.gz")))
+    }
+
+    /** Unpacked as a link, the folder's files would land wherever the link points. */
+    @Test
+    fun aLinkNamedLikeAFolderDoesNotTakeItsPlace() {
+        val root = open(
+            fakeEntry("dir", PosixFileType.SYMBOLIC_LINK) { symlink = "/elsewhere".toByteArray() },
+            fakeEntry("dir/a.txt", data = "a".toByteArray())
+        )
+
+        assertTrue(provider.readAttributes(root.resolve("dir"), BasicFileAttributes::class.java).isDirectory)
+        assertEquals("a", read(root.resolve("dir/a.txt")))
+        assertEquals("/elsewhere", provider.readSymbolicLink(root.resolve("dir (1)")).toString())
+    }
+
+    private fun read(file: Path): String = provider.newInputStream(file).use { it.readBytes() }.decodeToString()
 
     private fun open(vararg entries: FakeLibArchive.Entry): ArchivePath {
         val file = temporary.newFile()
