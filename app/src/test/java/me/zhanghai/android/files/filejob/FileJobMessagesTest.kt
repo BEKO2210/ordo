@@ -7,6 +7,9 @@ package me.zhanghai.android.files.filejob
 
 import android.system.ErrnoException
 import android.system.OsConstants
+import com.hierynomus.mserref.NtStatus
+import com.hierynomus.mssmb2.SMB2MessageCommandCode
+import com.hierynomus.mssmb2.SMBApiException
 import com.hierynomus.protocol.transport.TransportException
 import com.hierynomus.smbj.common.SMBRuntimeException
 import java.io.File
@@ -38,6 +41,8 @@ class FileJobMessagesTest : FileJobTestBase() {
         assertEquals(R.string.file_job_reason_name, InvalidFileNameException("a").userMessageRes())
         assertEquals(R.string.file_job_reason_in_use, FileInUseException("a").userMessageRes())
         assertEquals(R.string.file_job_reason_connection, IOException(ConnectException()).userMessageRes())
+        val fullShare = SMBApiException(NtStatus.STATUS_DISK_FULL.value, SMB2MessageCommandCode.SMB2_WRITE, null)
+        assertEquals(R.string.file_job_reason_full, IOException(fullShare).userMessageRes())
         // sshj, smbj and OkHttp.
         for (e in listOf(
             net.schmizz.sshj.transport.TransportException("Broken transport; encountered EOF"),

@@ -97,11 +97,7 @@ internal object WebDavCopyMove {
                             )
                             ForeignCopyMove.requireWholeFile(source, sourceSize, copiedSize)
                         } finally {
-                            try {
-                                targetOutputStream.close()
-                            } catch (e: DavException) {
-                                throw e.toFileSystemException(target.toString())
-                            }
+                            targetOutputStream.close()
                         }
                         // Only after close: the server reports a failed upload there.
                         successful = true
