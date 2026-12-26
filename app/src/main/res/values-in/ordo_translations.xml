@@ -1831,4 +1831,16 @@
     <string name="video_settings_subtitle_sounds_summary">Catatan seperti [MUSIK] atau (PINTU DIBANTING) dalam berkas subtitel</string>
     <string name="video_settings_subtitle_speaker_colors">Warnai nama pembicara</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Setiap nama pembicara, seperti ANNA:, mendapat warnanya sendiri: kuning, sian, hijau</string>
+    <string name="image_editor_ai_studio">Studio AI</string>
+    <string name="image_editor_ai_studio_text">Semuanya terjadi di perangkat Anda</string>
+    <string name="image_editor_ai_card_cutout">Potong subjek</string>
+    <string name="image_editor_ai_card_cutout_text">Latar belakang hilang dengan sekali ketuk</string>
+    <string name="image_editor_ai_card_erase_text">Sapukan kuas, objek pun hilang</string>
+    <string name="image_editor_ai_card_upscale_text">Lebih banyak piksel, lebih detail</string>
+    <string name="image_editor_ai_card_auto">Sulap otomatis</string>
+    <string name="image_editor_ai_card_auto_text">Cahaya dan kontras dengan sekali ketuk</string>
+    <string name="image_editor_ai_card_heal">Hapus noda</string>
+    <string name="image_editor_ai_card_heal_text">Cukup ketuk nodanya</string>
+    <string name="image_editor_ai_card_download">Mengunduh %1$s satu kali</string>
+    <string name="image_editor_reset_value">Atur ulang nilai</string>
 </resources>

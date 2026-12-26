@@ -89,4 +89,16 @@
     <string name="image_viewer_details_exposure">曝光</string>
     <string name="image_viewer_details_show_on_map">在地图上显示</string>
     <string name="image_export_too_large">图片过大，无法以原始尺寸导出。请选择较小的尺寸。</string>
+    <string name="image_editor_ai_studio">AI 工作室</string>
+    <string name="image_editor_ai_studio_text">一切都在你的设备上完成</string>
+    <string name="image_editor_ai_card_cutout">抠出主体</string>
+    <string name="image_editor_ai_card_cutout_text">轻点一下，背景消失</string>
+    <string name="image_editor_ai_card_erase_text">涂抹一下，物体消失</string>
+    <string name="image_editor_ai_card_upscale_text">更多像素，更多细节</string>
+    <string name="image_editor_ai_card_auto">自动魔法</string>
+    <string name="image_editor_ai_card_auto_text">一键调整光线和对比度</string>
+    <string name="image_editor_ai_card_heal">修复斑点</string>
+    <string name="image_editor_ai_card_heal_text">轻点斑点即可</string>
+    <string name="image_editor_ai_card_download">只需下载一次，%1$s</string>
+    <string name="image_editor_reset_value">重置数值</string>
 </resources>

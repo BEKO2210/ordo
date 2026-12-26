@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<!-- What the chosen tool offers, under the picture. The ids are those of image_editor_fragment.xml, so
+     ImageEditorFragment fills both designs the same way. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:id="@+id/studioRow" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="48dp" android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="13dp" android:paddingEnd="13dp">
+        <FrameLayout android:id="@+id/histogramControl" android:layout_width="104dp" android:layout_height="48dp"
+            android:visibility="gone" />
+        <TextView android:id="@+id/valueText" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1000" android:gravity="center"
+            android:textAppearance="@style/TextAppearance.Ordo.Studio.Value" />
+        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/autoButton"
+            style="@style/Widget.Material3.Button.TonalButton.Icon" android:layout_width="wrap_content"
+            android:layout_height="48dp" android:minHeight="0dp" android:visibility="gone"
+            android:layout_marginEnd="8dp" android:insetTop="3dp" android:insetBottom="3dp"
+            android:text="@string/image_editor_auto" android:textAllCaps="false"
+            android:textAppearance="@style/TextAppearance.Ordo.Studio.Button" android:textColor="@android:color/white"
+            app:backgroundTint="#1FFFFFFF" app:strokeColor="#40FFFFFF" app:strokeWidth="1dp"
+            app:cornerRadius="21dp" app:icon="@drawable/image_editor_auto_icon_24dp" />
+        <ImageButton android:id="@+id/studioCompare" style="@style/Widget.Ordo.Studio.Icon"
+            android:src="@drawable/image_editor_compare_icon_24dp"
+            android:contentDescription="@string/image_editor_compare" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/specialControl" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingTop="8dp" android:paddingBottom="5dp"
+        android:paddingStart="13dp" android:paddingEnd="13dp" android:visibility="gone" />
+    <HorizontalScrollView android:id="@+id/choiceScroll" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:scrollbars="none"
+        android:paddingStart="8dp" android:paddingEnd="8dp" android:clipToPadding="false">
+        <com.google.android.material.chip.ChipGroup android:id="@+id/choiceRow"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            app:singleLine="true" app:singleSelection="true" app:selectionRequired="true" />
+    </HorizontalScrollView>
+    <LinearLayout android:id="@+id/rulerRow" android:layout_width="match_parent" android:layout_height="60dp"
+        android:layout_marginStart="13dp" android:layout_marginEnd="13dp" android:layout_marginTop="5dp"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="5dp" android:paddingEnd="5dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/minus"
+            style="?attr/materialIconButtonStyle" android:layout_width="48dp" android:layout_height="48dp"
+            android:minWidth="48dp" android:minHeight="48dp" app:iconTint="@color/image_editor_studio_icon"
+            app:icon="@drawable/audio_remove_icon_24dp" />
+        <me.zhanghai.android.files.editor.image.ValueRulerView android:id="@+id/ruler"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/plus"
+            style="?attr/materialIconButtonStyle" android:layout_width="48dp" android:layout_height="48dp"
+            android:minWidth="48dp" android:minHeight="48dp" app:iconTint="@color/image_editor_studio_icon"
+            app:icon="@drawable/audio_add_icon_24dp" />
+    </LinearLayout>
+</merge>

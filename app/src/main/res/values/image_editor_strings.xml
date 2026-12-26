@@ -156,4 +156,16 @@
     <string name="image_viewer_details_show_on_map">Show on map</string>
     <string name="image_viewer_details_resolution_format" translatable="false">%1$d × %2$d · %3$.1f MP</string>
     <string name="image_export_too_large">The picture is too large to export at its original size. Choose a smaller size.</string>
+    <string name="image_editor_ai_studio">AI studio</string>
+    <string name="image_editor_ai_studio_text">Everything happens on your device</string>
+    <string name="image_editor_ai_card_cutout">Cut out subject</string>
+    <string name="image_editor_ai_card_cutout_text">Background gone with one tap</string>
+    <string name="image_editor_ai_card_erase_text">Paint over it and it is gone</string>
+    <string name="image_editor_ai_card_upscale_text">More pixels, finer detail</string>
+    <string name="image_editor_ai_card_auto">Auto magic</string>
+    <string name="image_editor_ai_card_auto_text">Light and contrast in one tap</string>
+    <string name="image_editor_ai_card_heal">Heal spots</string>
+    <string name="image_editor_ai_card_heal_text">One tap on the spot is enough</string>
+    <string name="image_editor_ai_card_download">Downloads %1$s once</string>
+    <string name="image_editor_reset_value">Reset value</string>
 </resources>

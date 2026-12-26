@@ -1829,4 +1829,16 @@
     <string name="video_settings_subtitle_sounds_summary">Пометки в файлах субтитров, например [МУЗЫКА] или (ХЛОПАЕТ ДВЕРЬ)</string>
     <string name="video_settings_subtitle_speaker_colors">Выделять имена говорящих цветом</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Каждому имени, например АННА:, назначается свой цвет: жёлтый, голубой, зелёный</string>
+    <string name="image_editor_ai_studio">ИИ-студия</string>
+    <string name="image_editor_ai_studio_text">Всё происходит на вашем устройстве</string>
+    <string name="image_editor_ai_card_cutout">Вырезать объект</string>
+    <string name="image_editor_ai_card_cutout_text">Фон исчезает одним касанием</string>
+    <string name="image_editor_ai_card_erase_text">Закрасьте, и объект исчезнет</string>
+    <string name="image_editor_ai_card_upscale_text">Больше пикселей, больше деталей</string>
+    <string name="image_editor_ai_card_auto">Автомагия</string>
+    <string name="image_editor_ai_card_auto_text">Свет и контраст одним касанием</string>
+    <string name="image_editor_ai_card_heal">Убрать пятна</string>
+    <string name="image_editor_ai_card_heal_text">Достаточно коснуться пятна</string>
+    <string name="image_editor_ai_card_download">Однократная загрузка: %1$s</string>
+    <string name="image_editor_reset_value">Сбросить значение</string>
 </resources>

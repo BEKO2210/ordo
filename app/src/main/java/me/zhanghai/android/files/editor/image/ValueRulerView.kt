@@ -22,6 +22,7 @@ import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sign
+import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.util.getColorByAttr
 
 /**
@@ -51,6 +52,12 @@ class ValueRulerView @JvmOverloads constructor(
             requestLayout()
             invalidate()
         }
+    /** New design: the needle glows in the tool's tone and the scale fades out towards both ends. */
+    var tone: KindTone? = null
+        set(newValue) {
+            field = newValue
+            invalidate()
+        }
     var valueLabel: (Float) -> String = { String.format("%+.1f", it) }
     var onValueChanged: ((Float, Boolean) -> Unit)? = null
 
@@ -64,6 +71,7 @@ class ValueRulerView @JvmOverloads constructor(
         strokeWidth = 3 * resources.displayMetrics.density
         strokeCap = Paint.Cap.ROUND
     }
+    private val glowPaint = Paint(markPaint)
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private var downX = 0f
     private var downY = 0f
@@ -96,7 +104,8 @@ class ValueRulerView @JvmOverloads constructor(
         // Beyond the range the scale continues faintly, so the ruler never looks cut off at an end.
         outsidePaint.color = tickColor and 0xffffff or (0x26 shl 24)
         majorPaint.color = tickColor
-        markPaint.color = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+        val tone = tone
+        markPaint.color = tone?.light ?: context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         // Upright, the canvas turns a quarter: the scale's length is the view's height and higher values lie above.
         if (vertical) {
             canvas.save()
@@ -116,6 +125,12 @@ class ValueRulerView @JvmOverloads constructor(
                 val tickValue = (centreStep + offset) * step
                 val major = (centreStep + offset) % 5 == 0
                 val x = (centreStep + offset - position) * pixelsPerStep
+                if (tone != null) {
+                    val near = (1f - abs(x) / centre).coerceIn(0f, 1f).let { it * (2f - it) }
+                    tickPaint.alpha = (0x80 * near).roundToInt()
+                    outsidePaint.alpha = (0x33 * near).roundToInt()
+                    majorPaint.alpha = (0xFF * near).roundToInt()
+                }
                 if (tickValue < minimum - step / 2 || tickValue > maximum + step / 2) {
                     drawLine(x, height * .48f, x, height * .66f, outsidePaint)
                 } else if (abs(tickValue - neutral) < step / 2 && minimum < 0f && maximum > 0f) {
@@ -124,6 +139,12 @@ class ValueRulerView @JvmOverloads constructor(
                     drawCircle(x, height * .22f, 2.5f * resources.displayMetrics.density, majorPaint)
                 } else if (major) drawLine(x, height * .34f, x, height * .74f, majorPaint)
                 else drawLine(x, height * .48f, x, height * .66f, tickPaint)
+            }
+            if (tone != null) for (ring in 3 downTo 1) {
+                // Wider and fainter lines: a glow without a blur.
+                glowPaint.color = tone.light and 0xffffff or (0x22 shl 24)
+                glowPaint.strokeWidth = markPaint.strokeWidth * (1 + 1.6f * ring)
+                drawLine(0f, height * .2f, 0f, height * .8f, glowPaint)
             }
             drawLine(0f, height * .16f, 0f, height * .84f, markPaint)
         }

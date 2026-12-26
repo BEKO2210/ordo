@@ -264,6 +264,8 @@ check_or_abort "the AI tool opens" tool "KI|AI"
 if ui wait "Die Bild-KI braucht ein 64-Bit-Gerät.|The picture AI needs a 64-bit device." 3; then
     echo "SKIP image AI (no 64-bit runtime on this device)"; finish
 fi
+# The new design opens the AI studio first, whose top card offers this step; in the classic one it is chosen already.
+chip "Antippen|Tap to select" >/dev/null
 check "Tap to select is the first mode, with its hint" ui wait "Tipp an, was bleiben soll. Jedes Antippen erweitert die Auswahl.|Tap what you want to keep. Each tap adds to the selection." 6
 check "Save cut-out waits for a selection" ui disabled "$SAVE"
 check_or_abort "a tap on the vase asks to download MobileSAM" ask_after tap_vase

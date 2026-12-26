@@ -1,0 +1,127 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.editor.image.studio
+
+import android.graphics.Bitmap
+import android.os.Handler
+import android.os.Looper
+import android.view.PixelCopy
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.children
+import androidx.lifecycle.ViewModelProvider
+import java.io.File
+import java.time.Duration
+import java8.nio.file.Paths
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.editor.image.ImageEditorActivity
+import me.zhanghai.android.files.editor.image.ImageEditorViewModel
+import me.zhanghai.android.files.editor.image.LinearGradientMask
+import me.zhanghai.android.files.editor.image.LocalAdjustmentOperation
+import me.zhanghai.android.files.editor.image.MaskPoint
+import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.editor.image.Tool
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.settleLayout
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.theme.night.NightModeHelper
+import org.robolectric.Robolectric
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+
+/** Draws the studio with a real photo into PNG files, the way a device's hardware renderer does. */
+internal class StudioShots(private val folder: File) {
+    private lateinit var activity: ImageEditorActivity
+
+    fun run() {
+        System.setProperty("robolectric.pixelCopyRenderMode", "hardware")
+        session("de-w411dp-h891dp-xxhdpi", 1f, "phone", "lake.jpg", STUDIO_TOOLS)
+        session("de-w411dp-h891dp-xxhdpi", 1f, "tall", "lake-tall.jpg", listOf(Tool.LIGHT, Tool.LOOKS))
+        session("de-w360dp-h740dp-xxhdpi", 1f, "small", "dog.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOCAL))
+        session("de-w320dp-h640dp-xhdpi", 2f, "font200", "dog.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOOKS, Tool.CROP, Tool.DETAIL))
+        session("de-w891dp-h411dp-land-xxhdpi", 1f, "side", "lake.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOOKS))
+        session("de-w1280dp-h800dp-land-xhdpi", 1f, "tablet", "lake.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOOKS))
+    }
+
+    private fun session(qualifiers: String, font: Float, name: String, photo: String, tools: List<Tool>) {
+        RuntimeEnvironment.setQualifiers(qualifiers)
+        RuntimeEnvironment.setFontScale(font)
+        useRobolectricApplication()
+        Settings.DESIGN.putValue("golden")
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        val file = File(folder, photo)
+        val intent = ImageEditorActivity.createIntent(RuntimeEnvironment.getApplication(), Paths.get(file.path))
+        val controller = Robolectric.buildActivity(ImageEditorActivity::class.java, intent).setup()
+        activity = controller.get()
+        val model = ViewModelProvider(activity.supportFragmentManager.fragments.single())[ImageEditorViewModel::class.java]
+        waitFor { model.uiState.value.preview != null }
+        settle()
+        for (tool in tools) {
+            activity.findViewById<ViewGroup>(R.id.toolRow).children.single { it.tag == tool }.performClick()
+            settle()
+            when (tool) {
+                Tool.LIGHT -> {
+                    repeat(9) { activity.findViewById<View>(R.id.plus).performClick() }
+                    model.set(me.zhanghai.android.files.editor.image.ExposureOperation(.36f))
+                    model.set(me.zhanghai.android.files.editor.image.ContrastOperation(1.18f))
+                    model.set(me.zhanghai.android.files.editor.image.ToneOperation(highlights = -.5f, shadows = .24f))
+                }
+                Tool.LOOKS -> {
+                    waitFor { model.uiState.value.looks.isNotEmpty() && model.uiState.value.looks.all { it.bitmap != null } }
+                    settle()
+                    activity.findViewById<View>(R.id.specialControl).cards().first { it.contentDescription == "Warm" }.performClick()
+                    repeat(20) { activity.findViewById<View>(R.id.minus).performClick() }
+                }
+                Tool.LOCAL -> {
+                    shot("$name-local-empty")
+                    activity.findViewById<View>(R.id.specialControl).find("Linearer Verlauf").performClick()
+                }
+                Tool.GRADING -> model.set(me.zhanghai.android.files.editor.image.ColorGradingOperation(
+                    shadowsHue = 210f, shadowsAmount = .6f, highlightsHue = 35f, highlightsAmount = .7f))
+                else -> Unit
+            }
+            settle()
+            if (tool == Tool.AI) {
+                Thread.sleep(600)
+                settle()
+            }
+            shot("$name-${tool.name.lowercase()}")
+            if (tool == Tool.AI) {
+                activity.findViewById<View>(R.id.studioContent).aiCards()[AiCard.ERASE.ordinal].performClick()
+                Thread.sleep(300)
+                settle()
+                shot("$name-ai-erase")
+            }
+        }
+        controller.pause().stop().destroy()
+    }
+
+    private fun View.each(): Sequence<View> = sequenceOf(this) + ((this as? ViewGroup)?.children?.flatMap { it.each() } ?: emptySequence())
+    private fun View.cards() = each().filterIsInstance<LookCardView>()
+    private fun View.aiCards() = each().filterIsInstance<AiCardView>().toList()
+    private fun View.find(text: String) = each().filterIsInstance<android.widget.TextView>().first { it.text.toString() == text }
+
+    private fun settle() = repeat(8) { settleLayout(activity) }
+
+    private fun waitFor(condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + 20_000
+        while (!condition()) {
+            check(System.currentTimeMillis() < end) { "timed out" }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+            Thread.sleep(5)
+        }
+    }
+
+    private fun shot(name: String) {
+        val decor = activity.window.decorView
+        val bitmap = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
+        var result = -1
+        PixelCopy.request(activity.window, bitmap, { result = it }, Handler(Looper.getMainLooper()))
+        shadowOf(Looper.getMainLooper()).idle()
+        check(result == PixelCopy.SUCCESS) { "PixelCopy $result" }
+        File(folder, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}

@@ -1829,4 +1829,16 @@
     <string name="video_settings_subtitle_sounds_summary">Indicaciones como [MÚSICA] o (PORTAZO) en los archivos de subtítulos</string>
     <string name="video_settings_subtitle_speaker_colors">Colorear nombres de hablantes</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Cada nombre de hablante, como ANNA:, recibe su propio color: amarillo, cian, verde</string>
+    <string name="image_editor_ai_studio">Estudio de IA</string>
+    <string name="image_editor_ai_studio_text">Todo ocurre en tu dispositivo</string>
+    <string name="image_editor_ai_card_cutout">Recortar motivo</string>
+    <string name="image_editor_ai_card_cutout_text">El fondo desaparece con un toque</string>
+    <string name="image_editor_ai_card_erase_text">Píntalo y desaparece</string>
+    <string name="image_editor_ai_card_upscale_text">Más píxeles, más detalle</string>
+    <string name="image_editor_ai_card_auto">Magia automática</string>
+    <string name="image_editor_ai_card_auto_text">Luz y contraste con un toque</string>
+    <string name="image_editor_ai_card_heal">Quitar manchas</string>
+    <string name="image_editor_ai_card_heal_text">Basta con tocar la mancha</string>
+    <string name="image_editor_ai_card_download">Se descargan %1$s una sola vez</string>
+    <string name="image_editor_reset_value">Restablecer valor</string>
 </resources>

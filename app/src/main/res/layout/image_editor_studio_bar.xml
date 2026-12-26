@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<!-- The studio's top bar. The toolbar stays out of sight: it only keeps the menu, so the buttons and the classic
+     bar run the very same actions. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/appBar" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <androidx.appcompat.widget.Toolbar android:id="@+id/toolbar" android:layout_width="match_parent"
+        android:layout_height="?actionBarSize" android:visibility="gone" />
+    <LinearLayout android:id="@+id/studioBar" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="13dp" android:paddingEnd="13dp" android:paddingTop="5dp" android:paddingBottom="3dp">
+        <ImageButton android:id="@+id/studioClose" style="@style/Widget.Ordo.Studio.Icon"
+            android:src="@drawable/close_icon_white_24dp"
+            android:contentDescription="@string/abc_action_bar_up_description" />
+        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <LinearLayout android:id="@+id/studioHistory" android:layout_width="wrap_content"
+            android:layout_height="48dp" android:orientation="horizontal">
+            <ImageButton android:id="@+id/studioUndo" style="@style/Widget.Ordo.Studio.Icon"
+                android:src="@drawable/image_editor_undo_24dp" android:contentDescription="@string/image_editor_undo" />
+            <ImageButton android:id="@+id/studioRedo" style="@style/Widget.Ordo.Studio.Icon"
+                android:src="@drawable/image_editor_redo_24dp" android:contentDescription="@string/image_editor_redo" />
+        </LinearLayout>
+        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <LinearLayout android:id="@+id/studioMoreGroup" android:layout_width="wrap_content"
+            android:layout_height="48dp" android:orientation="horizontal">
+            <ImageButton android:id="@+id/studioExport" style="@style/Widget.Ordo.Studio.Icon"
+                android:src="@drawable/image_editor_export_icon_24dp"
+                android:contentDescription="@string/image_editor_export_copy" />
+            <ImageButton android:id="@+id/studioMore" style="@style/Widget.Ordo.Studio.Icon"
+                android:src="@drawable/image_editor_more_vert_icon_24dp"
+                android:contentDescription="@string/abc_action_menu_overflow_description" />
+        </LinearLayout>
+        <TextView android:id="@+id/studioSave" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:minWidth="48dp" android:minHeight="48dp" android:layout_marginStart="8dp"
+            android:paddingStart="17dp" android:paddingEnd="17dp" android:gravity="center" android:maxLines="1"
+            android:clickable="true" android:focusable="true" android:text="@string/save"
+            android:textAppearance="@style/TextAppearance.Ordo.Studio.Button" />
+    </LinearLayout>
+</FrameLayout>

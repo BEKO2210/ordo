@@ -24,6 +24,7 @@ import me.zhanghai.android.files.coil.probeFallbackImageFormat
 import me.zhanghai.android.files.editor.image.ai.ImageAi
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.upscaleInputSize
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.LargeDrafts
 import me.zhanghai.android.files.util.utf8Prefix
 import java.io.File
@@ -95,6 +96,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     private var lookBasePreview: Bitmap? = null
     private var lookPreviewRecipe: EditRecipe? = null
     private val lookPreviewCache = mutableMapOf<String, Bitmap>()
+    private val lookPreviewEdge get() = if (Settings.isNewDesign) LOOK_CARD_EDGE else LOOK_PREVIEW_EDGE
     private var lookPreviewsActive = false
     private var cropping = false
     private var keepUnreadableBackup = false
@@ -277,7 +279,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         looksJob = viewModelScope.launch {
             if (!immediate) delay(LOOK_PREVIEW_DEBOUNCE_MILLIS)
             val dimensions = RecipeRenderer.outputSize(ImageSize(sourcePreview.width, sourcePreview.height), baseRecipe)
-            val size = fitInside(dimensions.width, dimensions.height, LOOK_PREVIEW_EDGE)
+            val size = fitInside(dimensions.width, dimensions.height, lookPreviewEdge)
             val lookList = looks
             val savedList = savedLooks
             val sourceSize = ImageSize(sourcePreview.width, sourcePreview.height)
@@ -881,6 +883,8 @@ private const val QUICK_PREVIEW_DIVISOR = 3
 private const val QUICK_PREVIEW_THRESHOLD_MILLIS = 120L
 private const val LOOK_PREVIEW_DEBOUNCE_MILLIS = 150L
 private const val LOOK_PREVIEW_EDGE = 96
+/** The tall look cards of the new design. */
+private const val LOOK_CARD_EDGE = 420
 
 /** Beside the original when that folder takes files, otherwise [fallback] (created when missing). */
 internal fun exportDirectory(sourceDirectory: File?, fallback: File): File =

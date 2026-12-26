@@ -1829,4 +1829,16 @@
     <string name="video_settings_subtitle_sounds_summary">字幕ファイル内の［音楽］や（ドアがバタンと閉まる音）などの注記</string>
     <string name="video_settings_subtitle_speaker_colors">話者名を色分け</string>
     <string name="video_settings_subtitle_speaker_colors_summary">ANNA: などの話者名ごとに個別の色を割り当てます（黄、シアン、緑）</string>
+    <string name="image_editor_ai_studio">AIスタジオ</string>
+    <string name="image_editor_ai_studio_text">すべてこのデバイス上で行われます</string>
+    <string name="image_editor_ai_card_cutout">被写体を切り抜く</string>
+    <string name="image_editor_ai_card_cutout_text">ワンタップで背景が消えます</string>
+    <string name="image_editor_ai_card_erase_text">なぞるだけで消えます</string>
+    <string name="image_editor_ai_card_upscale_text">画素を増やして、より細やかに</string>
+    <string name="image_editor_ai_card_auto">おまかせ補正</string>
+    <string name="image_editor_ai_card_auto_text">明るさとコントラストをワンタップで</string>
+    <string name="image_editor_ai_card_heal">シミを消す</string>
+    <string name="image_editor_ai_card_heal_text">シミをタップするだけ</string>
+    <string name="image_editor_ai_card_download">初回のみ%1$sをダウンロード</string>
+    <string name="image_editor_reset_value">値をリセット</string>
 </resources>

@@ -2385,4 +2385,16 @@
     <string name="video_settings_subtitle_sounds_summary">সাবটাইটেল ফাইলে থাকা [সঙ্গীত] বা (দরজা বন্ধ হওয়ার শব্দ)-এর মতো নির্দেশনা</string>
     <string name="video_settings_subtitle_speaker_colors">বক্তার নাম রঙিন করুন</string>
     <string name="video_settings_subtitle_speaker_colors_summary">প্রতিটি বক্তার নাম, যেমন ANNA:, নিজস্ব রঙ পায়: হলুদ, সায়ান, সবুজ</string>
+    <string name="image_editor_ai_studio">AI স্টুডিও</string>
+    <string name="image_editor_ai_studio_text">সবকিছু আপনার ডিভাইসেই হয়</string>
+    <string name="image_editor_ai_card_cutout">বিষয় কেটে নিন</string>
+    <string name="image_editor_ai_card_cutout_text">এক ট্যাপেই পটভূমি উধাও</string>
+    <string name="image_editor_ai_card_erase_text">উপরে আঁকুন, আর তা মুছে যাবে</string>
+    <string name="image_editor_ai_card_upscale_text">আরও পিক্সেল, আরও সূক্ষ্মতা</string>
+    <string name="image_editor_ai_card_auto">অটো ম্যাজিক</string>
+    <string name="image_editor_ai_card_auto_text">এক ট্যাপেই আলো ও কনট্রাস্ট</string>
+    <string name="image_editor_ai_card_heal">দাগ সারান</string>
+    <string name="image_editor_ai_card_heal_text">দাগে একবার ট্যাপ করলেই হয়</string>
+    <string name="image_editor_ai_card_download">একবার %1$s ডাউনলোড হবে</string>
+    <string name="image_editor_reset_value">মান রিসেট করুন</string>
 </resources>

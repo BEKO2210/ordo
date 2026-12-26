@@ -37,10 +37,19 @@ import kotlin.math.min
 import kotlin.math.sin
 import me.zhanghai.android.files.util.getColorByAttr
 
+/** One entry of the Looks row: [LookTileView], or the tall card of the new design. */
+internal interface LookTile {
+    val view: View
+    val tileWidth: Int
+    var lookSelected: Boolean
+    fun bind(text: CharSequence, bitmap: Bitmap?, placeholder: Drawable? = null)
+}
+
 /** A fixed-width Looks item whose picture, outline and label are independent of button icon tinting. */
-class LookTileView @JvmOverloads constructor(
+internal class LookTileView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
-) : LinearLayout(context, attrs) {
+) : LinearLayout(context, attrs), LookTile {
+    override val view get() = this
     private val density = resources.displayMetrics.density
     private val selectedColor = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
     private val outlineColor = MaterialColors.getColor(
@@ -67,7 +76,7 @@ class LookTileView @JvmOverloads constructor(
         setTextColor(context.getColorByAttr(android.R.attr.textColorPrimary))
     }
 
-    var lookSelected: Boolean = false
+    override var lookSelected: Boolean = false
         set(value) {
             field = value
             isSelected = value
@@ -92,13 +101,13 @@ class LookTileView @JvmOverloads constructor(
     }
 
     /** 80 dp, or as wide as the label's longest word needs at a large font, so no name breaks inside a word. */
-    val tileWidth: Int
+    override val tileWidth: Int
         get() = maxOf(
             dp(80),
             label.text.split(' ').maxOf { label.paint.measureText(it) }.toInt() + dp(8)
         )
 
-    fun bind(text: CharSequence, bitmap: Bitmap?, placeholder: Drawable? = null) {
+    override fun bind(text: CharSequence, bitmap: Bitmap?, placeholder: Drawable?) {
         label.text = text
         image.setImageBitmap(bitmap)
         if (bitmap == null) image.setImageDrawable(placeholder)

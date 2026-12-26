@@ -2385,4 +2385,16 @@
     <string name="video_settings_subtitle_sounds_summary">सबटाइटल फ़ाइलों में [संगीत] या (दरवाज़ा ज़ोर से बंद होता है) जैसे नोट्स</string>
     <string name="video_settings_subtitle_speaker_colors">बोलने वालों के नाम रंगीन करें</string>
     <string name="video_settings_subtitle_speaker_colors_summary">हर बोलने वाले का नाम, जैसे ANNA:, अलग रंग में दिखता है: पीला, सियान, हरा</string>
+    <string name="image_editor_ai_studio">AI स्टूडियो</string>
+    <string name="image_editor_ai_studio_text">सब कुछ आपके डिवाइस पर ही होता है</string>
+    <string name="image_editor_ai_card_cutout">विषय काटकर निकालें</string>
+    <string name="image_editor_ai_card_cutout_text">एक टैप में बैकग्राउंड गायब</string>
+    <string name="image_editor_ai_card_erase_text">उस पर पेंट करें और वह गायब</string>
+    <string name="image_editor_ai_card_upscale_text">ज़्यादा पिक्सेल, ज़्यादा बारीकी</string>
+    <string name="image_editor_ai_card_auto">ऑटो जादू</string>
+    <string name="image_editor_ai_card_auto_text">एक टैप में रोशनी और कंट्रास्ट</string>
+    <string name="image_editor_ai_card_heal">दाग हटाएं</string>
+    <string name="image_editor_ai_card_heal_text">दाग पर एक टैप काफ़ी है</string>
+    <string name="image_editor_ai_card_download">एक बार %1$s डाउनलोड होगा</string>
+    <string name="image_editor_reset_value">मान रीसेट करें</string>
 </resources>
