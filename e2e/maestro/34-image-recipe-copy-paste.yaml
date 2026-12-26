@@ -41,5 +41,5 @@ name: Copy image settings from one fixture and paste them onto another
 - tapOn: "Alles zurücksetzen|Reset all"
 - tapOn: "Speichern|Save"
 - back
-- assertNotVisible: "e2e-image-next.png, .*(Bearbeitet|Edited)"
-- assertNotVisible: "e2e-image.png, .*(Bearbeitet|Edited)"
+- assertNotVisible: "e2e-image-next.png, .*(Bearbeitet|Edited).*"
+- assertNotVisible: "e2e-image.png, .*(Bearbeitet|Edited).*"

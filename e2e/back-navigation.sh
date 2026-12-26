@@ -27,7 +27,7 @@ PY
 }
 # Same as smoke: one swipe does not reach the storage card on a landscape phone.
 storage_card() { scroll_to analyzeButton 6 scrollView; }
-if storage_card && ui tap storageFree >/dev/null 2>&1; then
+if storage_card && ui tap "storageFree|openButton" >/dev/null 2>&1; then
     sleep 3; guard
     check "storage opens in the file list" on filelist.FileListActivity
     # Found 21.11.2026 on the owner's Pixel: on phones the toolbar slid away with the list, and a list without menu,

@@ -66,4 +66,4 @@ name: Image editor crop aspects, rotate, flip, straighten, undo, redo, compare, 
 - assertVisible: "Bearbeiten|Edit"
 - back
 - assertVisible: "e2e-image.png, .*"
-- assertNotVisible: "e2e-image.png, .*(Bearbeitet|Edited)"
+- assertNotVisible: "e2e-image.png, .*(Bearbeitet|Edited).*"

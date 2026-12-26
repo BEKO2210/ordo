@@ -30,4 +30,4 @@ name: Gallery thumbnails show a saved edit and clear it after reset
 - back
 # Back in the gallery: this cell carries no edited badge any more (other pictures may).
 - assertVisible: "e2e-image.png, .*"
-- assertNotVisible: "e2e-image.png, .*(Bearbeitet|Edited)"
+- assertNotVisible: "e2e-image.png, .*(Bearbeitet|Edited).*"

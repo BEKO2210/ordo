@@ -28,6 +28,7 @@ remove_servers() {
     for _ in 1 2 3 4 5 6 7 8; do
         launch; open_drawer; scroll_to "$NAME" 8 navigationFragment >/dev/null 2>&1 || return 0
         ui longtap "$NAME" >/dev/null; ui wait removeOrAddButton 5 >/dev/null 2>&1 && ui tap removeOrAddButton >/dev/null; sleep 1
+        [ "$(crashes)" = 0 ] || { fail "removing the server crashed Ordo"; crash_report; } # the next start empties the log
     done
 }
 field() { ui tap "$1" >/dev/null; sleep 0.5; a shell input text "$2"; ime_off; }

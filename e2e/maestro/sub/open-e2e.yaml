@@ -2,13 +2,13 @@ appId: com.beko2210.ordo.dev
 name: "Sub: open /sdcard/Download/OrdoE2E via Gehe zu"
 ---
 - launchApp
-# The storage card opens the storage; the internal one comes first.
+# The storage card opens the storage, in the classic design its button; the internal one comes first.
 - scrollUntilVisible:
     element:
-      id: "storageFree"
+      id: "storageFree|openButton"
     direction: DOWN
 - tapOn:
-    id: "storageFree"
+    id: "storageFree|openButton"
     index: 0
 # The toolbar overflow has no id; it is the first "Weitere Optionen" on screen.
 - tapOn:

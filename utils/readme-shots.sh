@@ -269,7 +269,7 @@ vault() {
         ui tap selectionMoreButton >/dev/null; ui tap "In den Tresor|Move to vault" >/dev/null
         ui tap "Verschieben|Move" >/dev/null; sleep 3; FILLED=1
     fi
-    home; ui tap "Tresor|Vault" nameText >/dev/null; sleep 2
+    home; { ui tap vaultCard || ui tap "Tresor|Vault" nameText; } >/dev/null 2>&1; sleep 2
     a shell input text "$PIN"; a shell input keyevent ENTER
     shot vault 3
     a shell locksettings clear --old "$PIN" >/dev/null; PIN=
