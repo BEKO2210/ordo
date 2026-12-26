@@ -16,16 +16,31 @@ import java.nio.ByteBuffer
 
 class FileByteChannel(
     private val client: FTPClient,
-    private val releaseClient: (FTPClient) -> Unit,
+    private val releaseClient: (isInSync: Boolean) -> Unit,
     private val path: String,
     isAppend: Boolean
 ) : AbstractFileByteChannel(isAppend, joinCancelledRead = true) {
     private val clientLock = Any()
 
+    // False once a command ended without its answer: that may still come, and the next command would take it for its own.
+    private var isInSync = true
+
+    private inline fun <R> useClient(block: () -> R): R =
+        synchronized(clientLock) {
+            if (!isInSync) throw IOException("The connection was lost during an earlier transfer")
+            isInSync = false
+            try {
+                block().also { isInSync = true }
+            } catch (e: NegativeReplyCodeException) {
+                isInSync = true
+                throw e
+            }
+        }
+
     @Throws(IOException::class)
     override fun onRead(position: Long, size: Int): ByteBuffer {
         val destination = ByteBuffer.allocate(size)
-        synchronized(clientLock) {
+        useClient {
             client.restartOffset = position
             val inputStream = client.retrieveFileStream(path)
                 ?: client.throwNegativeReplyCodeException()
@@ -51,7 +66,7 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onWrite(position: Long, source: ByteBuffer) {
-        synchronized(clientLock) {
+        useClient {
             client.restartOffset = position
             ByteBufferInputStream(source).use {
                 if (!client.storeFile(path, it)) {
@@ -63,7 +78,7 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onAppend(source: ByteBuffer) {
-        synchronized(clientLock) {
+        useClient {
             ByteBufferInputStream(source).use {
                 if (!client.appendFile(path, it)) {
                     client.throwNegativeReplyCodeException()
@@ -74,7 +89,7 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onTruncate(size: Long) {
-        synchronized(clientLock) {
+        useClient {
             client.restartOffset = size
             InputStream::class.nullInputStream().use {
                 if (!client.storeFile(path, it)) {
@@ -86,7 +101,7 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onSize(): Long {
-        val sizeString = synchronized(clientLock) {
+        val sizeString = useClient {
             client.getSize(path) ?: client.throwNegativeReplyCodeException()
         }
         return sizeString.toLongOrNull() ?: throw IOException("Invalid size $sizeString")
@@ -94,6 +109,6 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onClose() {
-        synchronized(clientLock) { releaseClient(client) }
+        synchronized(clientLock) { releaseClient(isInSync) }
     }
 }

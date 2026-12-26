@@ -152,9 +152,10 @@ object Client {
         }
     }
 
+    /** For a connection that lost its place: without the farewell, whose answer could take another minute. */
     private fun closeQuietly(client: FTPClient) {
         try {
-            closeClient(client)
+            client.disconnect()
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -252,8 +253,12 @@ object Client {
         val client = acquireClient(authority)
         val inputStream = try {
             client.retrieveFileStream(path.remotePath) ?: client.throwNegativeReplyCodeException()
-        } catch (t: Throwable) {
+        } catch (e: NegativeReplyCodeException) {
             releaseClient(authority, client)
+            throw e
+        } catch (t: Throwable) {
+            // An answer may still be on its way; the next command would take it for its own.
+            closeQuietly(client)
             throw t
         }
         return CompletePendingCommandInputStream(inputStream, authority, client)
@@ -322,7 +327,8 @@ object Client {
         }
         return NotifyEntryModifiedSeekableByteChannel(
             FileByteChannel(
-                client, { releaseClient(authority, client) }, path.remotePath, isAppend
+                client, { isInSync -> if (isInSync) releaseClient(authority, client) else closeQuietly(client) },
+                path.remotePath, isAppend
             ), path as Java8Path
         )
     }
@@ -344,8 +350,12 @@ object Client {
         val client = acquireClient(authority)
         val outputStream = try {
             client.storeFileStream(path.remotePath) ?: client.throwNegativeReplyCodeException()
-        } catch (t: Throwable) {
+        } catch (e: NegativeReplyCodeException) {
             releaseClient(authority, client)
+            throw e
+        } catch (t: Throwable) {
+            // An answer may still be on its way; the next command would take it for its own.
+            closeQuietly(client)
             throw t
         }
         return NotifyEntryModifiedOutputStream(
