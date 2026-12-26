@@ -33,12 +33,14 @@ if storage_card && ui tap storageFree >/dev/null 2>&1; then
     # Found 21.11.2026 on the owner's Pixel: on phones the toolbar slid away with the list, and a list without menu,
     # search and sort read as broken. It stays now, and its icons stand out from the bar. Only a phone held sideways
     # (values-land, below 600 dp) still lets it slide away: there it has to come back with the first scroll up.
+    # The new design sorts through chips above the list, which scroll away with it; only the classic bar has the icon.
+    sort_icon=action_view_sort; ui has sortChip && sort_icon=
     dpi=$(a shell wm density | tail -1 | sed 's/.*: //' | tr -d '\r')
     swipe_up
     if [ "$W" -gt "$H" ] && [ $((H * 160 / dpi)) -lt 600 ]; then
         a shell input swipe $((W / 2)) $((H / 2)) $((W / 2)) $((H * 3 / 4)) 500; sleep 1.5
     fi
-    for icon in "Navigationsmenü öffnen|Open navigation drawer" action_search action_view_sort "Weitere Optionen|More options"; do
+    for icon in "Navigationsmenü öffnen|Open navigation drawer" action_search $sort_icon "Weitere Optionen|More options"; do
         check "scrolled down, the toolbar still shows ${icon##*|} (contrast >= 3:1)" icon_visible "$icon"
     done
     # The end of the list scrolls clear of the + button, so the last row's menu stays reachable.
