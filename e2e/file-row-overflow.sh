@@ -20,7 +20,7 @@ open_folder() {
     wait_on filelist.FileListActivity 6 && ui wait row.txt 8
 }
 choose_view() {
-    ui tap action_view_sort >/dev/null
+    ui tap "sortChip|action_view_sort" >/dev/null
     ui tap "$1" >/dev/null
     ui wait row.txt 5
 }
@@ -38,7 +38,7 @@ check "opening and closing the list-row menu leaves the file byte-for-byte" unch
 
 check_or_abort "grid view is selected" choose_view "Raster|Grid"
 # Large grid tiles keep the explicit overflow button visible even on narrow phones.
-ui tap action_view_sort >/dev/null
+ui tap "sortChip|action_view_sort" >/dev/null
 ui tap "Groß|Large" >/dev/null
 check_or_abort "the large grid tile is visible" ui see row.txt nameText
 check "the grid-tile overflow button has the TalkBack label" ui has "Weitere Optionen|More options" menuButton

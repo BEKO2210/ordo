@@ -52,7 +52,7 @@ TIME_DESC_DF=$(nl bdir ddir echo alpha.txt bravo.png delta.TXT charlie.dat)
 TIME_ASC=$(nl charlie.dat delta.TXT bravo.png alpha.txt echo ddir bdir)
 TIME_DESC=$(nl bdir ddir echo alpha.txt bravo.png delta.TXT charlie.dat)
 
-menu_open() { ui tap action_view_sort >/dev/null; ui wait "$LIST" 5 >/dev/null; }
+menu_open() { ui tap "sortChip|action_view_sort" >/dev/null; ui wait "$LIST" 5 >/dev/null; }
 # pick LABEL: a radio entry of the menu (the menu closes by itself).
 pick() { menu_open && scroll_to "$1" 6 && ui tap "$1" >/dev/null; sleep 1; }
 # set_check LABEL on|off: a check entry is tapped only when it is not yet in that state.
