@@ -267,6 +267,8 @@ object Client {
                 sshClient.connect(authority.host, authority.port)
                 // Idle sessions stay open: keep-alive, not the socket, notices a dead connection.
                 sshClient.socket.soTimeout = 0
+                // Each block of an upload would wait for the server's delayed acknowledgement, 40 ms for 32 KiB.
+                sshClient.socket.tcpNoDelay = true
             } catch (e: IOException) {
                 sshClient.closeSafe()
                 throw ClientException(e)

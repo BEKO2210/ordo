@@ -35,14 +35,12 @@ import com.rapid7.client.dcerpc.mssrvs.ServerService
 import com.rapid7.client.dcerpc.transport.SMBTransportFactories
 import java8.nio.channels.SeekableByteChannel
 import jcifs.context.SingletonContext
-import me.zhanghai.android.files.provider.common.CloseableIterator
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.util.closeSafe
 import me.zhanghai.android.files.util.enumSetOf
 import me.zhanghai.android.files.util.hasBits
-import java.io.Closeable
 import java.io.IOException
 import java.net.Inet4Address
 import java.net.InetAddress
@@ -107,7 +105,7 @@ object Client {
     }
 
     @Throws(ClientException::class)
-    fun openDirectoryIterator(path: Path): CloseableIterator<Path> {
+    fun findDirectoryMembers(path: Path): List<Path> {
         val session = getSession(path.authority)
         val sharePath = path.sharePath
         if (sharePath == null) {
@@ -126,7 +124,7 @@ object Client {
             } catch (e: SMBRuntimeException) {
                 throw ClientException(e)
             }
-            val sharePaths = netShareInfos.mapNotNull {
+            return netShareInfos.mapNotNull {
                 if (!(it.type.hasBits(ShareTypes.STYPE_PRINTQ.value)
                         || it.type.hasBits(ShareTypes.STYPE_DEVICE.value)
                         || it.type.hasBits(ShareTypes.STYPE_IPC.value))) {
@@ -134,9 +132,6 @@ object Client {
                 } else {
                     null
                 }
-            }
-            return object : CloseableIterator<Path>, Iterator<Path> by sharePaths.iterator() {
-                override fun close() {}
             }
         } else {
             val share = getDiskShare(session, sharePath.name)
@@ -150,19 +145,23 @@ object Client {
             } catch (e: SMBRuntimeException) {
                 throw ClientException(e)
             }
-            val directoryIterator = directory.iterator(FileIdFullDirectoryInformation::class.java)
-                .asSequence()
-                .filter { fileInformation ->
-                    !fileInformation.fileName.let { it == "." || it == ".." }
-                }
-                .map { fileInformation ->
-                    path.resolve(fileInformation.fileName).also {
-                        directoryFileInformationCache[it] = fileInformation.toFileInformation()
+            // All of it at once: in the middle of a listing nobody expects an error of the network.
+            return try {
+                directory.iterator(FileIdFullDirectoryInformation::class.java).asSequence()
+                    .filter { fileInformation ->
+                        !fileInformation.fileName.let { it == "." || it == ".." }
                     }
-                }
-                .iterator()
-            return object : CloseableIterator<Path>, Iterator<Path> by directoryIterator,
-                Closeable by directory {}
+                    .map { fileInformation ->
+                        path.resolve(fileInformation.fileName).also {
+                            directoryFileInformationCache[it] = fileInformation.toFileInformation()
+                        }
+                    }
+                    .toList()
+            } catch (e: SMBRuntimeException) {
+                throw ClientException(e)
+            } finally {
+                directory.closeSafe()
+            }
         }
     }
 
@@ -687,12 +686,35 @@ object Client {
 
     @Throws(ClientException::class)
     private fun getShare(session: Session, shareName: String): Share {
-        return try {
+        val share = connectShare(session, shareName)
+        // Only pipes and printers are ever closed on purpose.
+        if (share.isConnected || share !is DiskShare) {
+            return share
+        }
+        // The connection was lost. smbj says goodbye to each share first and waits a minute for every answer; until
+        // then the connection counts as connected and each request fails.
+        val authority = currentAuthority.get()!!
+        synchronized(sessions) {
+            // Otherwise it was dropped already, and its connection may carry another session by now.
+            if (sessions[authority] === session) {
+                sessions -= authority
+                try {
+                    session.connection.close(true)
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                }
+            }
+        }
+        return connectShare(getSession(authority), shareName)
+    }
+
+    @Throws(ClientException::class)
+    private fun connectShare(session: Session, shareName: String): Share =
+        try {
             session.connectShare(shareName)
         } catch (e: SMBRuntimeException) {
             throw ClientException(e)
         }
-    }
 
     @Throws(ClientException::class)
     private fun getDiskShare(session: Session, shareName: String): DiskShare =
@@ -717,6 +739,7 @@ private class ConnectTimeoutSocketFactory(
     override fun createSocket(): Socket = object : Socket() {
         override fun connect(endpoint: SocketAddress?, timeout: Int) {
             super.connect(endpoint, if (timeout > 0) timeout else timeoutMillis)
+            tcpNoDelay = true
         }
     }
 

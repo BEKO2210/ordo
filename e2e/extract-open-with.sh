@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # --write: "Extract" in the chooser when another app opens a ZIP (issue #241). Makes /storage/emulated/0/ordo-e2e-extract
-# with its own zip (two files, one nested, and an entry named ../ordo-e2e-evil.txt), fires the VIEW intent at
+# with its own zip (two files, one nested, a file and a folder of one name, and an entry named ../ordo-e2e-evil.txt), fires the VIEW intent at
 # ExtractActivity as a browser's "Open with" does, takes the folder picker's default (Download) and checks that the
 # picker names the archive, that the files are in Download/ordo-e2e-open, that the "../" entry did not leave that
 # folder, that the picker comes back after a rotation, and that a non-archive type is refused with no picker.
@@ -24,6 +24,8 @@ with zipfile.ZipFile(sys.argv[1], "w") as z:
     z.writestr("hello.txt", "ordo-e2e-extract hello\n")
     z.writestr("sub/deep.txt", "ordo-e2e-extract deep\n")
     z.writestr("../ordo-e2e-evil.txt", "must not be written\n")
+    z.writestr("same.txt", "ordo-e2e-extract file\n")
+    z.writestr("same.txt/in.txt", "ordo-e2e-extract in folder\n")
 PY
 push_checked "$zip" "$DIR/ordo-e2e-open.zip"; rc=$?; rm -f "$zip"
 [ $rc = 0 ] || { echo "ABORT: the test zip did not arrive"; exit 1; }
@@ -48,6 +50,8 @@ check_or_abort "the picker is there in portrait again" ui has "Ordner wählen|Se
 ui tap action_open >/dev/null
 check "hello.txt is extracted" eventually 20 eval '[ "$(a shell "cat $OUT/hello.txt" | tr -d "\r")" = "ordo-e2e-extract hello" ]'
 check "the nested file is extracted" eventually 5 eval '[ "$(a shell "cat $OUT/sub/deep.txt" | tr -d "\r")" = "ordo-e2e-extract deep" ]'
+check "a folder named like a file keeps its content" eventually 5 eval '[ "$(a shell "cat $OUT/same.txt/in.txt" | tr -d "\r")" = "ordo-e2e-extract in folder" ]'
+check "the file of that name is beside it" eventually 5 eval '[ "$(a shell "cat \"$OUT/same (1).txt\"" | tr -d "\r")" = "ordo-e2e-extract file" ]'
 check "the ../ entry did not leave the folder" eval '! a shell "test -e $EVIL"'
 check "Ordo shows the target folder" eventually 8 eval 'ui has "ordo-e2e-open"'
 a shell am force-stop "$PKG"

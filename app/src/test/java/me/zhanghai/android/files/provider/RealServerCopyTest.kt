@@ -10,20 +10,13 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import java.io.File
 import java.io.IOException
-import java.net.InetAddress
-import java.net.ServerSocket
-import java.net.Socket
 import java.nio.ByteBuffer
-import java.util.Collections
-import java.util.Properties
-import java.util.UUID
 import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.Files
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
-import kotlin.concurrent.thread
 import kotlin.random.Random
 import me.zhanghai.android.files.filejob.writeForeignReplacing
 import me.zhanghai.android.files.provider.common.CopyOptions
@@ -36,9 +29,7 @@ import me.zhanghai.android.files.provider.common.newByteChannel
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.partFileJournal
-import me.zhanghai.android.files.provider.sftp.SftpFileSystemProvider
-import me.zhanghai.android.files.provider.smb.SmbFileSystemProvider
-import me.zhanghai.android.files.provider.webdav.WebDavFileSystemProvider
+import me.zhanghai.android.files.testing.RealServer
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -54,19 +45,10 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
-import me.zhanghai.android.files.provider.sftp.client.Authority as SftpAuthority
-import me.zhanghai.android.files.provider.sftp.client.Client as SftpClient
-import me.zhanghai.android.files.provider.sftp.client.PasswordAuthentication as SftpPassword
-import me.zhanghai.android.files.provider.smb.client.Authority as SmbAuthority
-import me.zhanghai.android.files.provider.smb.client.Client as SmbClient
-import me.zhanghai.android.files.provider.webdav.client.Authority as WebDavAuthority
-import me.zhanghai.android.files.provider.webdav.client.Client as WebDavClient
-import me.zhanghai.android.files.provider.webdav.client.PasswordAuthentication as WebDavPassword
-import me.zhanghai.android.files.provider.webdav.client.Protocol as WebDavProtocol
 
 /**
- * Copies, renames and saves on OpenSSH, Samba and Apache, with everything between a job and the socket. Skipped
- * unless ORDO_TEST_SERVERS names the folder that e2e/servers/run.sh was started with.
+ * Copies, renames and saves on OpenSSH, Samba and Apache, with everything between a job and the socket; see
+ * [RealServer] for how to run it.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -76,48 +58,24 @@ class RealServerCopyTest(private val kind: String) {
 
     private val journalFile by lazy { File(local.root, "part-files") }
 
-    private lateinit var folder: File
-    private lateinit var password: String
-    private lateinit var plug: Plug
+    private lateinit var server: RealServer
+    private val folder get() = server.folder
 
     @Before
     fun setUp() {
-        val servers = System.getenv("ORDO_TEST_SERVERS")
-        assumeTrue("no test servers", servers != null)
-        val properties = Properties().apply { File(servers, "servers.properties").inputStream().use { load(it) } }
-        password = properties.getProperty("password")
-        folder = File(servers, "data/${UUID.randomUUID()}").apply { assertTrue(mkdir()) }
-        plug = Plug(properties.getProperty(kind).toInt())
         useRobolectricApplication()
+        server = RealServer(kind)
         mockkStatic("me.zhanghai.android.files.provider.common.PartFileJournalKt")
         every { partFileJournal } returns PartFileJournal(journalFile)
-        SftpClient.authenticator = object : me.zhanghai.android.files.provider.sftp.client.Authenticator {
-            override fun getAuthentication(authority: SftpAuthority) = SftpPassword(password)
-        }
-        SmbClient.authenticator = object : me.zhanghai.android.files.provider.smb.client.Authenticator {
-            override fun getPassword(authority: SmbAuthority) = password
-        }
-        WebDavClient.authenticator = object : me.zhanghai.android.files.provider.webdav.client.Authenticator {
-            override fun getAuthentication(authority: WebDavAuthority) = WebDavPassword(password)
-        }
     }
 
     @After
     fun tearDown() {
         unmockkAll()
-        if (::plug.isInitialized) plug.close()
-        if (::folder.isInitialized) folder.deleteRecursively()
+        if (::server.isInitialized) server.close()
     }
 
-    private fun path(name: String): Path = when (kind) {
-        "sftp" -> SftpFileSystemProvider.getOrNewFileSystem(SftpAuthority(HOST, plug.port, "user"))
-            .getPath("/srv/data/${folder.name}/$name")
-        "smb" -> SmbFileSystemProvider.getOrNewFileSystem(SmbAuthority(HOST, plug.port, "user", null))
-            .getPath("/data/${folder.name}/$name")
-        else -> WebDavFileSystemProvider
-            .getOrNewFileSystem(WebDavAuthority(WebDavProtocol.DAV, HOST, plug.port, "user"))
-            .getPath("/${folder.name}/$name")
-    }
+    private fun path(name: String) = server.path(name)
 
     private fun localPath(name: String): Path = JvmTestFileSystems.path(File(local.root, name))
 
@@ -294,13 +252,15 @@ class RealServerCopyTest(private val kind: String) {
     @Test(timeout = 120_000)
     fun anUploadCutOffHasNotTheFinalNameAndTheNextOneWorks() {
         File(local.root, "up").writeBytes(ByteArray(30_000_000))
-        plug.cutAfter(5_000_000)
+        server.cutAfter(5_000_000)
 
         assertThrows(IOException::class.java) { localPath("up").copyTo(path("a.bin"), *options()) }
         assertFalse(names().toString(), "a.bin" in names())
-        assertTrue(names().toString(), names().all { ForeignCopyMove.isPartFileName(it) })
+        // Apache writes under a name of its own first.
+        val left = names().filterNot { it.startsWith(".davfs.tmp") }
+        assertTrue(left.toString(), left.all { ForeignCopyMove.isPartFileName(it) })
 
-        plug.cutAfter(Long.MAX_VALUE)
+        server.cutAfter(Long.MAX_VALUE)
         localPath("up").copyTo(path("a.bin"), *options())
         assertEquals(30_000_000L, File(folder, "a.bin").length())
     }
@@ -309,7 +269,7 @@ class RealServerCopyTest(private val kind: String) {
     fun aDownloadCutOffKeepsTheServersFile() {
         File(folder, "a.bin").writeBytes(ByteArray(30_000_000))
         path("a.bin").newInputStream().use { it.read() }
-        plug.cutAfter(5_000_000)
+        server.cutAfter(5_000_000)
 
         assertThrows(IOException::class.java) { path("a.bin").moveTo(localPath("down")) }
 
@@ -317,77 +277,26 @@ class RealServerCopyTest(private val kind: String) {
         assertFalse(File(local.root, "down").exists())
     }
 
-    /** Stands between the client and the server and can be pulled out in the middle of a transfer. */
-    private class Plug(private val target: Int) {
-        private val server = ServerSocket(0, 50, InetAddress.getByName(HOST))
-        private val sockets = Collections.synchronizedList(mutableListOf<Socket>())
-        val port = server.localPort
+    /** Small blocks that each wait for an acknowledgement made this take half a minute. */
+    @Test(timeout = 60_000)
+    fun aTransferIsNotHeldUpByAcknowledgements() {
+        File(local.root, "up").writeBytes(ByteArray(20_000_000))
+        Files.exists(path("a.bin"))
 
-        @Volatile
-        private var left = Long.MAX_VALUE
+        val start = System.nanoTime()
+        localPath("up").copyTo(path("a.bin"), *options())
+        val up = (System.nanoTime() - start) / 1_000_000
+        path("a.bin").copyTo(localPath("down"), *options())
+        val down = (System.nanoTime() - start) / 1_000_000 - up
 
-        init {
-            thread(isDaemon = true) {
-                while (true) {
-                    val near = try {
-                        server.accept()
-                    } catch (e: IOException) {
-                        break
-                    }
-                    val far = Socket(HOST, target)
-                    sockets += near
-                    sockets += far
-                    pump(near, far)
-                    pump(far, near)
-                }
-            }
-        }
-
-        /** Lets [bytes] more pass in both directions together, then drops every connection. */
-        fun cutAfter(bytes: Long) {
-            left = bytes
-        }
-
-        private fun pump(from: Socket, to: Socket) = thread(isDaemon = true) {
-            val buffer = ByteArray(16 * 1024)
-            try {
-                while (true) {
-                    val size = from.getInputStream().read(buffer)
-                    if (size == -1) break
-                    if (left != Long.MAX_VALUE) {
-                        left -= size
-                        if (left < 0) {
-                            drop()
-                            break
-                        }
-                    }
-                    to.getOutputStream().write(buffer, 0, size)
-                }
-            } catch (e: IOException) {
-                // The other side is gone.
-            }
-            runCatching { from.close() }
-            runCatching { to.close() }
-        }
-
-        private fun drop() {
-            synchronized(sockets) {
-                sockets.forEach { runCatching { it.close() } }
-                sockets.clear()
-            }
-        }
-
-        fun close() {
-            server.close()
-            drop()
-        }
+        println("$kind: 20 MB up in $up ms, down in $down ms")
+        assertEquals(20_000_000L, File(local.root, "down").length())
+        assertTrue("up $up ms, down $down ms", up < 8_000 && down < 8_000)
     }
 
     companion object {
-        private const val HOST = "127.0.0.1"
-
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun kinds() = listOf("sftp", "smb", "webdav")
+        fun kinds() = RealServer.KINDS
     }
 }

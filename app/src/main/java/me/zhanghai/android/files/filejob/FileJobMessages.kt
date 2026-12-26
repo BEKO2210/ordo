@@ -9,6 +9,7 @@ import android.content.Context
 import android.system.ErrnoException
 import android.system.OsConstants
 import androidx.annotation.StringRes
+import com.hierynomus.protocol.transport.TransportException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.SocketException
@@ -46,11 +47,15 @@ internal fun Throwable.userMessageRes(): Int? {
         causes.any { it is NoSuchFileException } -> R.string.file_job_reason_gone
         causes.any {
             it is ConnectException || it is NoRouteToHostException || it is SocketException
-                || it is SocketTimeoutException || it is UnknownHostException
+                || it is SocketTimeoutException || it is UnknownHostException || it is TransportException
+                || LOST_CONNECTION_TEXTS.any { text -> text in it.message.orEmpty() }
         } -> R.string.file_job_reason_connection
         else -> null
     }
 }
+
+/** How sshj, smbj and OkHttp say it, in this order; none of them has an exception for it alone. */
+private val LOST_CONNECTION_TEXTS = listOf("Broken transport", "Share has already been closed", "unexpected end of stream")
 
 private const val INVALID_NAME_CHARACTERS = "\"*/:<>?\\|"
 
