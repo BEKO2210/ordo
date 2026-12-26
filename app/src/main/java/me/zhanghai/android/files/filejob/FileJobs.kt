@@ -15,6 +15,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.provider.DocumentsContract
 import android.system.ErrnoException
@@ -416,7 +417,7 @@ private class ScanInfo {
     var size = 0L
         private set
 
-    private var lastNotificationTimeMillis = 0L
+    private var lastNotificationTimeMillis = -NOTIFICATION_INTERVAL_MILLIS
 
     fun incrementFileCount() {
         ++fileCount
@@ -427,7 +428,7 @@ private class ScanInfo {
     }
 
     fun shouldPostNotification(): Boolean {
-        val currentTimeMillis = System.currentTimeMillis()
+        val currentTimeMillis = SystemClock.elapsedRealtime()
         return if (fileCount % 100 == 0
             || lastNotificationTimeMillis + NOTIFICATION_INTERVAL_MILLIS < currentTimeMillis) {
             lastNotificationTimeMillis = currentTimeMillis
@@ -467,7 +468,7 @@ private fun deviceOf(path: Path): Long? =
 /** What to tell at the end: always when something is missing or renamed, else only after a job one had to wait for. */
 private fun FileJob.summaryOf(transferInfo: TransferInfo?, target: Path, @PluralsRes doneRes: Int): String? {
     transferInfo ?: return null
-    val took = System.currentTimeMillis() - transferInfo.startTimeMillis
+    val took = SystemClock.elapsedRealtime() - transferInfo.startTimeMillis
     val isPlain = transferInfo.skippedFileCount == 0 && transferInfo.adaptedNameCount == 0
     if (isPlain && took < SUMMARY_AFTER_MILLIS && !LinuxCopyMove.isRemovable(target.toString())) return null
     val done = transferInfo.finishedFileCount
@@ -515,7 +516,7 @@ private fun FileJob.postTransferSizeNotification(
         )
     }
     val estimate = estimateTransfer(
-        transferredSize, size, System.currentTimeMillis() - transferInfo.startTimeMillis
+        transferredSize, size, SystemClock.elapsedRealtime() - transferInfo.startTimeMillis
     )
     if (estimate != null) {
         text = getString(
@@ -588,9 +589,9 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
     var transferredSize = 0L
         private set
 
-    private var lastNotificationTimeMillis = 0L
+    private var lastNotificationTimeMillis = -NOTIFICATION_INTERVAL_MILLIS
 
-    val startTimeMillis = System.currentTimeMillis()
+    val startTimeMillis = SystemClock.elapsedRealtime()
 
     fun incrementTransferredFileCount() {
         ++transferredFileCount
@@ -636,7 +637,7 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
     }
 
     fun shouldPostNotification(): Boolean {
-        val currentTimeMillis = System.currentTimeMillis()
+        val currentTimeMillis = SystemClock.elapsedRealtime()
         return if (lastNotificationTimeMillis + NOTIFICATION_INTERVAL_MILLIS < currentTimeMillis) {
             lastNotificationTimeMillis = currentTimeMillis
             true
@@ -3627,7 +3628,7 @@ class RestoreBackupJob(
     private var processedSize = 0L
     private var normalFileCount = 0
     private var seenVaultFileCount = 0
-    private var lastProgressMillis = 0L
+    private var lastProgressMillis = -NOTIFICATION_INTERVAL_MILLIS
 
     @Throws(IOException::class)
     override fun run() {
@@ -3877,7 +3878,7 @@ class RestoreBackupJob(
     }
 
     private fun postProgressIfNeeded(fileName: String) {
-        val currentTimeMillis = System.currentTimeMillis()
+        val currentTimeMillis = SystemClock.elapsedRealtime()
         if (currentTimeMillis >= lastProgressMillis + NOTIFICATION_INTERVAL_MILLIS) {
             lastProgressMillis = currentTimeMillis
             val progress = if (expectedSize == 0L) {
@@ -4147,7 +4148,7 @@ class BackupJob(
             }
             val totalSize = sources.sumOf { it.size }.coerceAtLeast(1)
             var fileCount = 0
-            var lastProgressMillis = 0L
+            var lastProgressMillis = -NOTIFICATION_INTERVAL_MILLIS
             // The system picker can hand out an older backup: it is cut only once the new one
             // surely fits. Providers without "rw", like cloud apps, cut it at once, as before.
             val existingPfd = try {
@@ -4235,7 +4236,7 @@ class BackupJob(
                                 PROGRESS_INTERVAL_MILLIS
                             ) { size ->
                                 writtenSize += size
-                                val currentTimeMillis = System.currentTimeMillis()
+                                val currentTimeMillis = SystemClock.elapsedRealtime()
                                 if (currentTimeMillis >=
                                     lastProgressMillis + NOTIFICATION_INTERVAL_MILLIS) {
                                     lastProgressMillis = currentTimeMillis

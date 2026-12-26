@@ -433,6 +433,24 @@ class FileListFragmentTest {
     }
 
     @Test
+    fun aFolderWithHiddenFilesOnlyLooksEmptyUntilTheyAreShown() {
+        file(".nomedia")
+        launch()
+        fun looksEmpty() = listOf(R.id.emptyView, R.id.goldenEmpty)
+            .any { fragment.requireView().findViewById<View>(it).isVisible }
+        val oneFile = quantity(R.plurals.file_list_subtitle_file_count_format, 1)
+        assertEquals(emptyList<String>(), names())
+        assertTrue(looksEmpty())
+        assertFalse(subtitle(), subtitle() == oneFile)
+
+        option(R.id.action_show_hidden_files)
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
+
+        assertEquals(oneFile, subtitle())
+        assertFalse(looksEmpty())
+    }
+
+    @Test
     fun showInFolderOpensTheParentWithTheFileSelected() {
         file("a.txt")
         file("b.txt")

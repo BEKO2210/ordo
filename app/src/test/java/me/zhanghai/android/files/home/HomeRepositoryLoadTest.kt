@@ -69,7 +69,9 @@ class HomeRepositoryLoadTest {
         FakeMedia.rows = listOf(row(song, "audio/mpeg", 7, 5)) +
             photos.mapIndexed { index, file -> row(file, "image/jpeg", 10, 1000L + index) } +
             // Indexed but deleted: neither counted nor listed, however new.
-            listOf(row(gone, "image/jpeg", 1000, 99_999))
+            listOf(row(gone, "image/jpeg", 1000, 99_999)) +
+            // MediaStore lists folders too: a folder is no file, whatever its name says.
+            listOf(row(File(pictures, "album.jpg").apply { mkdir() }, "image/jpeg", 4096, 99_998))
 
         val state = HomeRepository(RuntimeEnvironment.getApplication()).load(emptyList(), emptyList())
 

@@ -70,6 +70,14 @@ class StorageAnalysisTest {
     }
 
     @Test
+    fun duplicates_ofTheSameTimeKeepTheShorterName() {
+        val names = listOf("foto (1).jpg", "foto.jpg", "foto (2).jpg")
+        val files = names.map { ScannedFile("/$it", 5, 7) }
+        val group = StorageAnalysis.duplicates(files, { "x" }, { "x" }).single()
+        assertEquals(listOf("foto.jpg", "foto (1).jpg", "foto (2).jpg"), group.files.map { it.name })
+    }
+
+    @Test
     fun duplicates_realFiles() {
         val dir = Files.createTempDirectory("dup").toFile()
         val big = ByteArray(200 * 1024) { (it % 251).toByte() }

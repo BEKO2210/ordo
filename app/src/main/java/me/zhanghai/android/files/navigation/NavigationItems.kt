@@ -233,7 +233,7 @@ private fun getStorageSubtitle(linuxPath: String, context: Context): String? {
     var totalSpace = JavaFile.getTotalSpace(linuxPath)
     val freeSpace: Long
     when {
-        totalSpace != 0L -> freeSpace = JavaFile.getFreeSpace(linuxPath)
+        totalSpace != 0L -> freeSpace = JavaFile.getUsableSpace(linuxPath)
         linuxPath == FileSystemRoot.LINUX_PATH -> {
             // Root directory may not be an actual partition on legacy Android versions (can be
             // a ramdisk instead). On modern Android the system partition will be mounted as
@@ -241,7 +241,7 @@ private fun getStorageSubtitle(linuxPath: String, context: Context): String? {
             // @see https://source.android.com/devices/bootloader/system-as-root
             val systemPath = Environment.getRootDirectory().path
             totalSpace = JavaFile.getTotalSpace(systemPath)
-            freeSpace = JavaFile.getFreeSpace(systemPath)
+            freeSpace = JavaFile.getUsableSpace(systemPath)
         }
         else -> freeSpace = 0
     }

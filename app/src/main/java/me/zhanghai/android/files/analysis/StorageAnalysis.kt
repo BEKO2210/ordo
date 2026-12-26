@@ -210,7 +210,14 @@ object StorageAnalysis {
                 else samePartialHash.groupByNotNull { runHash(it, Long.MAX_VALUE, fullHash) }
                     .values.filter { it.size > 1 }
             }
-            .map { group -> DuplicateGroup(group.sortedByDescending { it.lastModified }) }
+            .map { group ->
+                DuplicateGroup(
+                    group.sortedWith(
+                        compareByDescending<ScannedFile> { it.lastModified }.thenBy { it.name.length }
+                            .thenBy { it.name }
+                    )
+                )
+            }
             .sortedByDescending { it.wastedSize }
         if (!isCancelled()) reporter?.finish()
         return groups

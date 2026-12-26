@@ -1073,6 +1073,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             backStopPath = backStop
         }
         val files = stateful.value
+        val visibleFiles = files?.let(::visibleFiles)
         val isSearching = viewModel.searchState.isSearching
         // A directory pick opened for one archive keeps that name. The count, and the
         // loading and error lines, must not replace it.
@@ -1084,10 +1085,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             stateful is Loading && (!isSearching || files == null) ->
                 binding.toolbar.setSubtitle(R.string.loading)
             // An AI list: the count, then what was understood ("1 Datei · über 500 MB").
-            else -> binding.toolbar.subtitle = getSubtitle(files!!) +
+            else -> binding.toolbar.subtitle = getSubtitle(visibleFiles!!) +
                 (showRequest?.detail?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "")
         }
-        val hasFiles = !files.isNullOrEmpty()
+        val hasFiles = !visibleFiles.isNullOrEmpty()
         binding.swipeRefreshLayout.isRefreshing = stateful is Loading && (hasFiles || isSearching)
         binding.progress.fadeToVisibilityUnsafe(stateful is Loading && !(hasFiles || isSearching))
         binding.errorText.fadeToVisibilityUnsafe(stateful is Failure && !hasFiles)
@@ -1248,15 +1249,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun onShowHiddenFilesChanged(showHiddenFiles: Boolean) {
-        updateAdapterFileList()
+        onFileListChanged(viewModel.fileListStateful)
         updateShowHiddenFilesMenuItem()
     }
 
+    private fun visibleFiles(files: List<FileItem>): List<FileItem> =
+        if (Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat) files else files.filterNot { it.isHidden }
+
     private fun updateAdapterFileList() {
-        var files = viewModel.fileListStateful.value ?: return
-        if (!Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat) {
-            files = files.filterNot { it.isHidden }
-        }
+        val files = viewModel.fileListStateful.value?.let(::visibleFiles) ?: return
         // An AI list keeps its own order (largest or newest first), like search results.
         adapter.replaceListAndIsSearching(files, viewModel.searchState.isSearching || showRequest != null)
     }

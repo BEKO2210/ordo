@@ -71,6 +71,14 @@ class VideoLibraryTest {
     }
 
     @Test
+    fun aSeriesIsInTheOrderOfItsNumbers() {
+        val episodes = listOf(10, 2, 1).map { video("/Movies/Serie/Episode $it.mp4", 5) }
+        val library = VideoLibrary(episodes, false, Collator.getInstance(Locale.GERMAN), VideoPrefs.Sort.NAME)
+        assertEquals(episodes.reversed(), library.videos)
+        assertEquals(episodes.reversed(), library.queueOf(episodes[0]))
+    }
+
+    @Test
     fun theQueueIsTheFolderByName() {
         assertEquals(listOf(b, a), library.queueOf(a))
     }
