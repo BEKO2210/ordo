@@ -166,8 +166,8 @@ fun deleteUnfinishedBackup() {
             while (tail.hasRemaining() && channel.read(tail) >= 0) Unit
             hasZipEnd(tail.array())
         }
-        if (!isComplete) {
-            DocumentsContract.deleteDocument(contentResolver, uri)
+        if (!isComplete && !DocumentsContract.deleteDocument(contentResolver, uri)) {
+            throw IOException("Cannot delete $uri")
         }
     } catch (e: Exception) {
         // The stick it lies on is not plugged in, for one: the record stays for a later start.

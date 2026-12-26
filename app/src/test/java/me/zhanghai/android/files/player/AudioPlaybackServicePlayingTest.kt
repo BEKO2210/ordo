@@ -105,6 +105,8 @@ class AudioPlaybackServicePlayingTest {
         player.setMediaItems(
             listOf(gone("a"), gone("b"), AudioPlaybackService.mediaItem("content://$AUTHORITY/tone.wav", "Tone"))
         )
+        // Repeating one song means the songs that can be heard.
+        player.repeatMode = Player.REPEAT_MODE_ONE
         player.prepare()
         player.play()
         until { player.isPlaying && player.currentMediaItemIndex == 2 }

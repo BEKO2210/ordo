@@ -86,6 +86,15 @@ class BackupRestoreJobTest : FileJobTestBase() {
             deleteUnfinishedBackup()
             assertFalse(half.exists())
 
+            // A provider may also refuse without an exception: tried again at the next start.
+            val refused = file("refused.zip", "PK\u0003\u0004 cut off")
+            markBackupUnfinished(Uri.fromFile(refused))
+            every { DocumentsContract.deleteDocument(any(), any()) } returns false
+            deleteUnfinishedBackup()
+            every { DocumentsContract.deleteDocument(any(), any()) } answers { File(secondArg<Uri>().path!!).delete() }
+            deleteUnfinishedBackup()
+            assertFalse(refused.exists())
+
             // The stick it lies on is not plugged in at the next start: the one after that deletes it.
             val away = file("away.zip", "PK\u0003\u0004 cut off")
             val pulledOut = File(folder.root, "pulled-out")
