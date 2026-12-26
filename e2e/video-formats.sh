@@ -237,8 +237,15 @@ plays_on() {
     local before=$1 duration=$2 after st
     a shell input keyevent KEYCODE_MEDIA_PLAY >/dev/null
     if awk -v d="$duration" 'BEGIN { exit !(d < 1) }'; then sleep 0.3; else sleep 1; fi
-    after=$(pos); st=$(state)
-    [ -n "$after" ] && { [ "$after" -gt "$before" ] || [ "$st" = STOPPED ]; }
+    # These clips have one key frame, at their start: after a seek the decoder first works through all of it, on a
+    # Pixel 9 for up to 2 s at 1080p. A clip of half a second is over and starts anew.
+    local i; for i in 1 2 3 4 5 6 7 8; do
+        after=$(pos); st=$(state)
+        [ -n "$after" ] && { [ "$after" -gt "$before" ] || [ "$st" = STOPPED ]; } && return 0
+        [ "$st" = PLAYING ] && awk -v d="$duration" 'BEGIN { exit !(d < 1) }' && return 0
+        sleep 0.3
+    done
+    return 1
 }
 # On the device, like playback_errors: with the whole log pulled in between, the clip was over before the next step.
 decoder_info() {

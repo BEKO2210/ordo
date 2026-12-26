@@ -11,6 +11,7 @@ import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import java.nio.ByteBuffer
 import kotlin.math.PI
 import kotlin.math.cos
@@ -23,22 +24,34 @@ import kotlin.math.sin
  * A low-pass at a quarter of the rate comes first, else ultrasonic noise would fold into the audible range.
  */
 @UnstableApi
-class HalveRateProcessor(private val accepts: (Int) -> Boolean = ::deviceAccepts) : BaseAudioProcessor() {
+class HalveRateProcessor(
+    private val accepts: (AudioProcessor.AudioFormat) -> Boolean = ::deviceAccepts
+) : BaseAudioProcessor() {
     /** The last [TAPS] samples of each channel, twice in a row, so that a window never wraps. */
     private var history = arrayOf<FloatArray>()
     private var position = 0
     private var isOddFrame = false
+    private var hasEnded = false
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         val rate = inputAudioFormat.sampleRate
-        return if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT && rate > MAX_COMMON_RATE && !accepts(rate)) {
+        return if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT && rate > MAX_COMMON_RATE && !accepts(inputAudioFormat)) {
             AudioProcessor.AudioFormat(rate / 2, inputAudioFormat.channelCount, C.ENCODING_PCM_16BIT)
         } else {
             AudioProcessor.AudioFormat.NOT_SET
         }
     }
 
+    override fun onQueueEndOfStream() {
+        hasEnded = true
+    }
+
     override fun onFlush() {
+        // After the end of a song the next one follows without a gap: the filter goes on, else its start from silence
+        // would be a tick between two parts of one recording. After a seek it starts anew.
+        val goesOn = hasEnded && history.size == inputAudioFormat.channelCount
+        hasEnded = false
+        if (goesOn) return
         history = Array(inputAudioFormat.channelCount) { FloatArray(2 * TAPS) }
         position = 0
         isOddFrame = false
@@ -86,8 +99,10 @@ class HalveRateProcessor(private val accepts: (Int) -> Boolean = ::deviceAccepts
             for (i in kernel.indices) kernel[i] /= sum
         }
 
-        private fun deviceAccepts(sampleRate: Int): Boolean = AudioTrack.getMinBufferSize(
-            sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT
-        ) > 0
+        private fun deviceAccepts(format: AudioProcessor.AudioFormat): Boolean {
+            val channels = Util.getAudioTrackChannelConfig(format.channelCount)
+            return channels == AudioFormat.CHANNEL_INVALID ||
+                AudioTrack.getMinBufferSize(format.sampleRate, channels, AudioFormat.ENCODING_PCM_16BIT) > 0
+        }
     }
 }

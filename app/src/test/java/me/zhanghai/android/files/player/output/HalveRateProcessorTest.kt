@@ -23,7 +23,7 @@ class HalveRateProcessorTest {
     private fun format(rate: Int, channels: Int = 2, encoding: Int = C.ENCODING_PCM_16BIT) =
         AudioProcessor.AudioFormat(rate, channels, encoding)
 
-    private fun processor(rate: Int, channels: Int = 2) = HalveRateProcessor { it <= 192_000 }.apply {
+    private fun processor(rate: Int, channels: Int = 2) = HalveRateProcessor { it.sampleRate <= 192_000 }.apply {
         assertEquals(format(rate / 2, channels), configure(format(rate, channels)))
         flush()
     }
@@ -62,6 +62,10 @@ class HalveRateProcessorTest {
         accepted.configure(format(384_000))
         assertFalse(accepted.isActive)
         assertEquals(format(176_400), HalveRateProcessor { false }.configure(format(352_800)))
+        // Asked for the song's own channels: a device may take a rate in stereo and refuse it in 5.1.
+        val onlyStereo = HalveRateProcessor { it.channelCount == 2 }
+        assertEquals(AudioProcessor.AudioFormat.NOT_SET, onlyStereo.configure(format(384_000)))
+        assertEquals(format(192_000, 6), onlyStereo.configure(format(384_000, 6)))
     }
 
     @Test
@@ -97,6 +101,17 @@ class HalveRateProcessorTest {
         val first = processor.run(samples)
         processor.flush()
         assertEquals(first, processor.run(samples))
+    }
+
+    @Test
+    fun aRecordingInTwoPartsPlaysAsOne() {
+        val samples = tone(384_000, 1_000, 4_000)
+        val whole = processor(384_000).run(samples)
+        val parts = processor(384_000)
+        val first = parts.run(samples.copyOfRange(0, 4_002))
+        parts.queueEndOfStream()
+        parts.flush()
+        assertEquals(whole, first + parts.run(samples.copyOfRange(4_002, samples.size)))
     }
 
     @Test
