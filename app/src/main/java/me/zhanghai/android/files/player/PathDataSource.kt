@@ -52,14 +52,7 @@ class PathDataSource(isNetwork: Boolean = false) : BaseDataSource(isNetwork) {
         } catch (e: Exception) {
             throw IOException("Unsupported path URI: ${dataSpec.uri}", e)
         }
-        val length = try {
-            open(path, dataSpec.position, dataSpec.length)
-        } catch (e: NoSuchFileException) {
-            // Media3 only knows java.io's exception; without the code a deleted film is "Server not reachable".
-            throw DataSourceException(e, PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND)
-        } catch (e: AccessDeniedException) {
-            throw DataSourceException(e, PlaybackException.ERROR_CODE_IO_NO_PERMISSION)
-        }
+        val length = withMedia3Codes { open(path, dataSpec.position, dataSpec.length) }
         currentUri = dataSpec.uri
         opened = true
         transferStarted(dataSpec)
@@ -109,7 +102,7 @@ class PathDataSource(isNetwork: Boolean = false) : BaseDataSource(isNetwork) {
             var result: Int
             do {
                 if (canceled) throw IOException("Read canceled")
-                result = channel.read(byteBuffer)
+                result = withMedia3Codes { channel.read(byteBuffer) }
             } while (result == 0)
             result
         } catch (e: IOException) {
@@ -123,6 +116,15 @@ class PathDataSource(isNetwork: Boolean = false) : BaseDataSource(isNetwork) {
             bytesTransferred(read)
         }
         return read
+    }
+
+    /** Media3 only knows java.io's exceptions; without the code a deleted film is "Server not reachable". */
+    private inline fun <T> withMedia3Codes(block: () -> T): T = try {
+        block()
+    } catch (e: NoSuchFileException) {
+        throw DataSourceException(e, PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND)
+    } catch (e: AccessDeniedException) {
+        throw DataSourceException(e, PlaybackException.ERROR_CODE_IO_NO_PERMISSION)
     }
 
     override fun getUri(): Uri? = currentUri

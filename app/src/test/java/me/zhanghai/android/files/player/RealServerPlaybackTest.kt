@@ -66,8 +66,8 @@ class RealServerPlaybackTest(kind: String) {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
     }
 
-    private fun until(what: String, condition: () -> Boolean) {
-        val end = System.currentTimeMillis() + 60_000
+    private fun until(what: String, seconds: Int = 60, condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + seconds * 1_000
         while (!condition()) {
             check(System.currentTimeMillis() < end) {
                 "timed out: $what (state ${player.playbackState}, error ${player.playerError?.cause}, at " +
@@ -114,6 +114,16 @@ class RealServerPlaybackTest(kind: String) {
         player.play()
         until("error") { player.playerError != null }
         assertEquals(Player.STATE_IDLE, player.playbackState)
+
+        // Also for a song that was heard before and is picked again.
+        server.cutAfter(Long.MAX_VALUE)
+        player.prepare()
+        until("plays") { player.isPlaying }
+        server.cutAfter(0)
+        server.drop()
+        player.setMediaItem(song("song.wav"))
+        player.prepare()
+        until("second error", seconds = 20) { player.playerError != null }
     }
 
     @Test
