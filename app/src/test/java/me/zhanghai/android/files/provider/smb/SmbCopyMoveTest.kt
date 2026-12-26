@@ -19,6 +19,7 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
+import java8.nio.file.Path
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.smb.client.Authority
@@ -34,6 +35,7 @@ import org.junit.Test
 class SmbCopyMoveTest {
     private val source = mockk<SmbPath>(relaxed = true)
     private val target = mockk<SmbPath>(relaxed = true)
+    private val part = mockk<SmbPath>(relaxed = true)
     private val replace = CopyOptions(true, false, false, true, 0, null)
 
     private fun information(attributes: FileAttributes, id: Long) =
@@ -45,6 +47,9 @@ class SmbCopyMoveTest {
     @Before
     fun setUp() {
         mockkObject(Client, ForeignCopyMove)
+        // What a copy writes first; it gets the name of the target once it is complete.
+        every { ForeignCopyMove.isPartFile(any()) } answers { firstArg<Any>() === part }
+        every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
         every { Client.delete(any()) } just runs
         every { Client.setFileInformation(any(), any(), any()) } just runs
     }
@@ -110,8 +115,9 @@ class SmbCopyMoveTest {
             information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 1)
         every { Client.getPathInformation(target, true) } throws
             error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
         every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
-        every { Client.copyFile(source, target, any(), any(), any(), any()) } just runs
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } just runs
         every { Client.delete(source) } throws error(NtStatus.STATUS_IO_TIMEOUT)
         every {
             source.fileSystem.provider().readAttributes(source, any<Class<BasicFileAttributes>>(), any())

@@ -71,6 +71,11 @@ internal object SmbCopyMove {
             }
             return
         }
+        // A lost connection leaves half a file that cannot be removed: it must not have the final name.
+        if (sourceIsRegularFile && !ForeignCopyMove.isPartFile(target)) {
+            ForeignCopyMove.createThroughPart(target) { part -> copy(source, part as SmbPath, copyOptions) }
+            return
+        }
         val attributesToCopy = if (copyOptions.copyAttributes) {
             EnumWithValue.EnumUtils.toEnumSet(
                 sourceInformation.fileAttributes, FileAttributes::class.java

@@ -302,6 +302,8 @@ internal object ForeignCopyMove {
     internal fun uniquePartFile(target: Path): Path =
         sidecarFile(target, "part", uniqueSidecarId())
 
+    internal fun isPartFile(path: Path): Boolean = path.fileName?.let { isPartFileName(it.toString()) } == true
+
     internal fun isPartFileName(name: String): Boolean =
         (name.startsWith(".") && name.endsWith(".ordo-part")
             && name.length > ".ordo-part".length + 1)
@@ -373,6 +375,10 @@ internal object ForeignCopyMove {
             throw FileAlreadyExistsException(target.toString())
         }
         val part = uniquePartFile(target)
+        // A name that is taken is not this copy's part file and must never be recorded or deleted.
+        if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
+            throw FileAlreadyExistsException(part.toString())
+        }
         val journalPath = part.toJournalString()
         partFileJournal?.record(journalPath)
         try {

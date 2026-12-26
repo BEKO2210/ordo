@@ -19,6 +19,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
+import java8.nio.file.Path
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.webdav.client.Client
@@ -35,11 +36,15 @@ import org.junit.Test
 class WebDavCopyMoveTest {
     private val source = mockk<WebDavPath>(relaxed = true)
     private val target = mockk<WebDavPath>(relaxed = true)
+    private val part = mockk<WebDavPath>(relaxed = true)
     private val options = CopyOptions(false, false, false, true, 0, null)
 
     @Before
     fun setUp() {
         mockkObject(Client, ForeignCopyMove)
+        // What a copy writes first; it gets the name of the target once it is complete.
+        every { ForeignCopyMove.isPartFile(any()) } answers { firstArg<Any>() === part }
+        every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
         mockkStatic("me.zhanghai.android.files.provider.webdav.client.ResponseExtensionsKt")
         val response = mockk<Response>()
         every { response.isDirectory } returns false
@@ -47,9 +52,9 @@ class WebDavCopyMoveTest {
         every { response.lastModifiedTime } returns null
         every { response.size } returns 3
         every { Client.findProperties(source, any()) } returns response
-        every { Client.findPropertiesOrNull(target, any()) } returns null
+        every { Client.findPropertiesOrNull(any(), any()) } returns null
         every { Client.move(source, target) } throws HttpException(502, "Bad Gateway")
-        every { Client.put(target) } answers { ByteArrayOutputStream() }
+        every { Client.put(part) } answers { ByteArrayOutputStream() }
         every { Client.delete(any()) } just runs
     }
 
@@ -86,6 +91,6 @@ class WebDavCopyMoveTest {
         every { Client.get(source) } answers { ByteArrayInputStream(byteArrayOf(1, 2)) }
         assertThrows(IOException::class.java) { WebDavCopyMove.move(source, target, options) }
         verify(exactly = 0) { Client.delete(source) }
-        verify { Client.delete(target) }
+        verify { Client.delete(part) }
     }
 }

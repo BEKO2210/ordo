@@ -51,6 +51,11 @@ internal object FtpCopyMove {
                 throw e.toFileSystemExceptionForFtp(target.toString())
             }
         }
+        // A lost connection leaves half a file that cannot be removed: it must not have the final name.
+        if (!sourceFile.isDirectory && !sourceFile.isSymbolicLink && !ForeignCopyMove.isPartFile(target)) {
+            ForeignCopyMove.createThroughPart(target) { part -> copy(source, part as FtpPath, copyOptions) }
+            return
+        }
         when {
             sourceFile.isDirectory -> {
                 try {

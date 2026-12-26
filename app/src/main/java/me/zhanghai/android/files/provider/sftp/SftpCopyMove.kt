@@ -72,6 +72,11 @@ internal object SftpCopyMove {
             // Symbolic links may not be supported so we cannot simply delete the target here.
         }
         val sourceType = sourceAttributes.type
+        // A lost connection leaves half a file that cannot be removed: it must not have the final name.
+        if (sourceType == FileMode.Type.REGULAR && !ForeignCopyMove.isPartFile(target)) {
+            ForeignCopyMove.createThroughPart(target) { part -> copy(source, part as SftpPath, copyOptions) }
+            return
+        }
         val sourceModeAttributes = FileAttributes.Builder()
             .apply {
                 if (sourceAttributes.has(FileAttributes.Flag.MODE)) {

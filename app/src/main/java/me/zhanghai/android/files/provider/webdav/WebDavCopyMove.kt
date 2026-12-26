@@ -56,6 +56,11 @@ internal object WebDavCopyMove {
                 throw e.toFileSystemException(target.toString())
             }
         }
+        // A lost connection leaves half a file that cannot be removed: it must not have the final name.
+        if (!sourceResponse.isDirectory && !sourceResponse.isSymbolicLink && !ForeignCopyMove.isPartFile(target)) {
+            ForeignCopyMove.createThroughPart(target) { part -> copy(source, part as WebDavPath, copyOptions) }
+            return
+        }
         when {
             sourceResponse.isDirectory -> {
                 try {
