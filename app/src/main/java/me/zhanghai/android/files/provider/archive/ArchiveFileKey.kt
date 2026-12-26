@@ -14,5 +14,7 @@ import me.zhanghai.android.files.util.ParcelableParceler
 @Parcelize
 internal data class ArchiveFileKey(
     private val archiveFile: @WriteWith<ParcelableParceler> Path,
-    private val entryName: String
+    private val entryName: String,
+    // Two entries of an archive can have the same name.
+    private val entryIndex: Int
 ) : Parcelable

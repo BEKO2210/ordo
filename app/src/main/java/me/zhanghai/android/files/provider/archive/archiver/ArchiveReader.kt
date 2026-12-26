@@ -21,6 +21,8 @@ import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.root.isRunningAsRoot
 import me.zhanghai.android.files.provider.root.rootContext
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.FileName
+import me.zhanghai.android.files.util.utf8Prefix
 import me.zhanghai.android.files.util.valueCompat
 import java.io.Closeable
 import java.io.IOException
@@ -35,6 +37,8 @@ object ArchiveReader {
         rootPath: Path
     ): Pair<Map<Path, ReadArchive.Entry>, Map<Path, List<Path>>> {
         val entries = mutableMapOf<Path, ReadArchive.Entry>()
+        val others = mutableMapOf<Path, ReadArchive.Entry>()
+        val folders = mutableSetOf<Path>()
         val rawEntries = readEntries(file, passwords)
         for (entry in rawEntries) {
             var path = rootPath.resolve(entry.name)
@@ -56,11 +60,30 @@ object ArchiveReader {
                 }
             }
             // A name may stand in an archive more than once (tar appends a later version); unpacking keeps the last.
-            // A file and a folder of one name stay as they came first, or what is in the folder would be out of reach.
-            val previous = entries[path]
-            if (previous == null || previous.isDirectory == entry.isDirectory) {
+            if (entry.isDirectory) {
                 entries[path] = entry
+                folders.add(path)
+            } else {
+                others[path] = entry
             }
+            var parentPath = path.parent
+            while (parentPath != null && folders.add(parentPath)) {
+                parentPath = parentPath.parent
+            }
+        }
+        // A folder keeps its name, or what is in it would be out of reach. A file or link of that name moves aside.
+        for ((path, entry) in others) {
+            var freePath = path
+            var number = 1
+            while (freePath in folders || freePath != path && (freePath in others || freePath in entries)) {
+                val name = path.fileName.toString()
+                // ".profile" has no extension, only a name.
+                val baseName = FileName(name).baseName.ifEmpty { name }
+                val ending = " (${number++})${name.substring(baseName.length)}"
+                // No file system takes more than 255 bytes.
+                freePath = path.resolveSibling(baseName.utf8Prefix(255 - ending.toByteArray().size) + ending)
+            }
+            entries[freePath] = entry
         }
         entries.getOrPut(rootPath) { createDirectoryEntry("") }
         val tree = mutableMapOf<Path, MutableList<Path>>()
