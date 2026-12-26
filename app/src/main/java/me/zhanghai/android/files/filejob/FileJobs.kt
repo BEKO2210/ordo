@@ -902,20 +902,27 @@ class ArchiveFileJob(
         // A killed process must not leave a cut archive under the real name.
         ForeignCopyMove.createThroughPart(archiveFile) { part ->
             val channel = part.newByteChannel(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
-            channel.use {
-                ArchiveWriter(channel, format, filter, password).use { writer ->
-                    val transferInfo = TransferInfo(scanInfo, archiveFile)
-                    this.transferInfo = transferInfo
-                    for (source in sources) {
-                        val target = getTargetFileName(source)
-                        archiveRecursively(source, writer, target, transferInfo)
-                        throwIfInterrupted()
-                    }
-                    // Nothing could be read: no archive is better than an empty one.
-                    if (transferInfo.finishedFileCount == 0 && transferInfo.skippedFileCount > 0) {
-                        throw InterruptedIOException()
+            var isComplete = false
+            try {
+                channel.use {
+                    ArchiveWriter(channel, format, filter, password).use { writer ->
+                        val transferInfo = TransferInfo(scanInfo, archiveFile)
+                        this.transferInfo = transferInfo
+                        for (source in sources) {
+                            val target = getTargetFileName(source)
+                            archiveRecursively(source, writer, target, transferInfo)
+                            throwIfInterrupted()
+                        }
+                        // Nothing could be read: no archive is better than an empty one.
+                        if (transferInfo.finishedFileCount == 0 && transferInfo.skippedFileCount > 0) {
+                            throw InterruptedIOException()
+                        }
                     }
                 }
+                isComplete = true
+            } finally {
+                // On some servers this is the archive's own name already, see createThroughPart().
+                if (!isComplete) runCatching { part.deleteIfExists() }
             }
             // The originals are often deleted next.
             if (part.isLinuxPath) {

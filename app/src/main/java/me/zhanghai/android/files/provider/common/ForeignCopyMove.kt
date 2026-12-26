@@ -245,8 +245,18 @@ internal object ForeignCopyMove {
                 }
             }
         }
+        fun copyToTarget(listener: ((Long) -> Unit)?) {
+            var isCreated = false
+            var isCopied = false
+            try {
+                copyTo(target, listener) { isCreated = true }
+                isCopied = true
+            } finally {
+                if (isCreated && !isCopied) deleteQuietly(target)
+            }
+        }
         if (isRenameRefused(target) && target.notExists(LinkOption.NOFOLLOW_LINKS)) {
-            writeDirectly(target) { copyTo(target, copyOptions.progressListener, it) }
+            copyToTarget(copyOptions.progressListener)
             return
         }
         var lastExists: FileAlreadyExistsException? = null
@@ -268,11 +278,10 @@ internal object ForeignCopyMove {
                 // Only after both are closed: network streams report a failed transfer there.
                 copied = true
                 try {
-                    replaceWithPart(source.takeIf { sync }, dest, target, copyOptions.replaceExisting)
-                } catch (e: FileSystemException) {
-                    if (!noteRenameRefused(target, e)) throw e
+                    namePart(source.takeIf { sync }, dest, target, copyOptions.replaceExisting)
+                } catch (e: RenameRefusedException) {
                     // Its bytes were counted already.
-                    writeDirectly(target) { copyTo(target, null, it) }
+                    copyToTarget(null)
                 }
                 return
             } catch (e: FileAlreadyExistsException) {
@@ -363,7 +372,12 @@ internal object ForeignCopyMove {
      */
     @Throws(IOException::class)
     fun copyReplacing(target: Path, copyOptions: CopyOptions, copy: (Path, CopyOptions) -> Unit) {
-        throughPart(target, true) { part -> copy(part, partOptions(copyOptions)) }
+        try {
+            throughPart(target, true) { part -> copy(part, partOptions(copyOptions)) }
+        } catch (e: RenameRefusedException) {
+            // The old file is gone by now.
+            copy(target, partOptions(copyOptions))
+        }
     }
 
     /** The options for writing a part file: always a new file. */
@@ -373,28 +387,25 @@ internal object ForeignCopyMove {
             copyOptions.progressIntervalMillis, copyOptions.progressListener
         )
 
-    /** Lets [write] create a new file under a part name; it gets the name of [target] only once it is complete. */
+    /**
+     * Lets [write] create a new file under a part name; it gets the name of [target] only once it is complete. Where the
+     * server does not let it, [write] makes the target itself. A half target is then its own to remove: only [write]
+     * knows whether the file there is the one it created.
+     */
     @Throws(IOException::class)
     fun createThroughPart(target: Path, write: (Path) -> Unit) {
         if (target.exists(LinkOption.NOFOLLOW_LINKS)) {
             throw FileAlreadyExistsException(target.toString())
         }
-        if (isRenameRefused(target)) {
-            writeDirectly(target) {
-                it()
-                write(target)
-            }
-            return
-        }
-        try {
-            throughPart(target, false, write)
-        } catch (e: FileSystemException) {
-            if (!noteRenameRefused(target, e)) throw e
-            writeDirectly(target) {
-                it()
-                write(target)
+        if (!isRenameRefused(target)) {
+            try {
+                throughPart(target, false, write)
+                return
+            } catch (e: RenameRefusedException) {
+                // The part file is gone again, see below.
             }
         }
+        write(target)
     }
 
     /**
@@ -405,25 +416,24 @@ internal object ForeignCopyMove {
 
     private fun isRenameRefused(target: Path): Boolean = target.parent.let { it != null && it in renameRefused }
 
-    /** Whether [e] is the server's "no" to the new name of a complete part file, and [target] is still free. */
-    private fun noteRenameRefused(target: Path, e: FileSystemException): Boolean {
-        val isRefused = e is AccessDeniedException || (e.cause as? NegativeReplyCodeException)?.isRefusal == true
-        val parent = target.parent
-        if (!isRefused || target.isLinuxPath || parent == null || !target.notExists(LinkOption.NOFOLLOW_LINKS)) return false
-        renameRefused.add(parent)
-        return true
+    /** A complete part file could not get the free name [target], and never will for this account. */
+    private class RenameRefusedException(target: Path, cause: FileSystemException) :
+        FileSystemException(target.toString(), null, cause.message) {
+        init {
+            initCause(cause)
+        }
     }
 
-    /** Lets [write] make [target] itself; it calls its argument once the file is there. A half one is not left behind. */
-    private fun writeDirectly(target: Path, write: (onCreated: () -> Unit) -> Unit) {
-        var isCreated = false
+    /** Gives the complete file [part] the name [target], see [replaceWithPart]; a clear "no" to that name is told apart. */
+    private fun namePart(movedSource: Path?, part: Path, target: Path, replaceExisting: Boolean) {
         try {
-            write { isCreated = true }
-        } catch (e: FileAlreadyExistsException) {
-            throw e
-        } catch (e: Exception) {
-            if (isCreated) deleteQuietly(target, e)
-            throw e
+            replaceWithPart(movedSource, part, target, replaceExisting)
+        } catch (e: FileSystemException) {
+            val isRefused = e is AccessDeniedException || (e.cause as? NegativeReplyCodeException)?.isRefusal == true
+            val parent = target.parent
+            if (!isRefused || target.isLinuxPath || parent == null || !target.notExists(LinkOption.NOFOLLOW_LINKS)) throw e
+            renameRefused.add(parent)
+            throw RenameRefusedException(target, e)
         }
     }
 
@@ -447,7 +457,7 @@ internal object ForeignCopyMove {
                 deleteQuietly(part, e)
                 throw e
             }
-            replaceWithPart(null, part, target, replaceExisting)
+            namePart(null, part, target, replaceExisting)
             mayBeLeft = false
         } finally {
             // Without a connection it could not be deleted: its record stays for the cleanup.

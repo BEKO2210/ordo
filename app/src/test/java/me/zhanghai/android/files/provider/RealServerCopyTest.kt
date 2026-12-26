@@ -235,6 +235,8 @@ class RealServerCopyTest(private val kind: String) {
         assertThrows(FileAlreadyExistsException::class.java) {
             ForeignCopyMove.copy(localPath("b.txt"), path("no-move/c.txt"), *options())
         }
+        assertThrows(FileAlreadyExistsException::class.java) { path("a.txt").copyTo(path("no-move/c.txt"), *options()) }
+        assertEquals("from the phone", File(target, "c.txt").readText())
         assertEquals(listOf("a.txt", "b.txt", "c.txt"), target.list()!!.sorted())
         assertEquals("hello", File(target, "a.txt").readText())
         assertEquals("from the phone", File(target, "b.txt").readText())
