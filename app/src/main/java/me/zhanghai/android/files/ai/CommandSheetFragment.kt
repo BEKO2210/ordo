@@ -11,6 +11,8 @@ import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.Looper
+import android.os.Handler
 import android.os.SystemClock
 import android.util.Log
 import android.os.Environment
@@ -34,7 +36,6 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.transition.TransitionManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -99,6 +100,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     // What the net left out or doubts about the current plan, said in the preview or under the list (net designs).
     private var netNote: String? = null
     private var leftOut: List<String> = emptyList()
+    private var executing = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         _binding = CommandSheetBinding.inflate(inflater, container, false)
@@ -106,6 +108,11 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
+        if (state?.getString(STATE_EXECUTING) == PROCESS) {
+            // The screen turned while the command runs: asking for it again would do it twice. Its result comes by itself.
+            dismiss()
+            return
+        }
         // No controls can submit a command until its saved design has loaded.
         binding.contentLayout.isInvisible = true
         pendingDesignState = state
@@ -222,6 +229,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         _binding?.let {
             outState.putString(STATE_TEXT, it.commandEdit.text.toString())
             outState.putBoolean(STATE_PENDING, ready != null || it.loadingLayout.isVisible)
+            if (executing) outState.putString(STATE_EXECUTING, PROCESS)
         }
     }
 
@@ -979,13 +987,14 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private fun execute() {
         val outcome = ready ?: return
         ready = null
+        executing = true
         val plan = outcome.plan
         val context = requireContext().applicationContext
         val chosen = files
         val chosenSeen = seen
         val kindNames = KINDS.associateWith { kindName(it) }
         val runner = runner(context, outcome)
-        val started = requireActivity()
+        val screen = ScreenInFront(requireActivity())
         job?.cancel()
         show(binding.loadingLayout)
         binding.cancelButton.isVisible = false
@@ -1009,18 +1018,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 message += " · " + context.quantity(R.plurals.ai_changed, journal.changed, journal.changed)
             }
             withContext(Dispatchers.Main) {
-                val host = if (isAdded) requireActivity() else started
-                if (host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                    showDone(host, message, journal, runner, context)
-                } else {
-                    // Rotated or left while the command ran: the result and its Undo go to the next screen shown.
-                    application.registerActivityLifecycleCallbacks(object : SimpleActivityLifecycleCallbacks {
-                        override fun onActivityResumed(activity: Activity) {
-                            application.unregisterActivityLifecycleCallbacks(this)
-                            showDone(activity, message, journal, runner, context)
-                        }
-                    })
-                }
+                screen.show { showDone(it, message, journal, runner, context) }
                 if (!isAdded) return@withContext
                 // The operation runs on past the fragment's lifecycle: it may end after onSaveInstanceState.
                 if (parentFragmentManager.isStateSaved) dismissAllowingStateLoss() else dismiss()
@@ -1028,10 +1026,60 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
+    /**
+     * Ordo's screens in front from now on, for a result that is ready when [origin] has turned or was left. For as long
+     * as Undo is offered, a screen that takes over (turned again, another one opened) shows it too.
+     */
+    private class ScreenInFront(private val origin: Activity) : SimpleActivityLifecycleCallbacks {
+        // Two in split screen.
+        private val inFront = mutableListOf(origin)
+        private var result: ((Activity) -> Snackbar)? = null
+        private var shownOn: Activity? = null
+
+        init {
+            application.registerActivityLifecycleCallbacks(this)
+        }
+
+        /** Shows it there at once, or on the next screen when Ordo is in the background. */
+        fun show(result: (Activity) -> Snackbar) {
+            this.result = result
+            (inFront.find { it === origin } ?: inFront.lastOrNull())?.let(::deliver)
+        }
+
+        override fun onActivityResumed(activity: Activity) {
+            if (activity !in inFront) inFront += activity
+            deliver(activity)
+        }
+
+        override fun onActivityPaused(activity: Activity) {
+            inFront -= activity
+        }
+
+        private fun deliver(activity: Activity) {
+            val result = result ?: return
+            if (activity === shownOn) return
+            if (shownOn == null) Handler(Looper.getMainLooper()).postDelayed(::end, UNDO_MILLIS.toLong())
+            shownOn = activity
+            result(activity).addCallback(object : Snackbar.Callback() {
+                override fun onDismissed(snackbar: Snackbar, event: Int) {
+                    // Manual is also what the end of its screen counts as.
+                    if (event != DISMISS_EVENT_MANUAL && activity === shownOn) end()
+                }
+            })
+        }
+
+        private fun end() {
+            result = null
+            shownOn = null
+            inFront.clear()
+            application.unregisterActivityLifecycleCallbacks(this)
+        }
+    }
+
     /** The result with Undo; uses no fragment state, as the sheet may be gone by now. */
     private fun showDone(
         activity: Activity, message: String, journal: CommandRunner.Journal, runner: CommandRunner, context: Context
-    ) {
+    ): Snackbar {
         val anchor = activity.findViewById<View>(android.R.id.content)
         val snackbar = Snackbar.make(anchor, message, UNDO_MILLIS).setTextMaxLines(3)
         if (journal.done > 0) {
@@ -1048,6 +1096,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             }
         }
         snackbar.show()
+        return snackbar
     }
 
     private fun runner(context: Context, outcome: Outcome.Ready) = CommandRunner(
@@ -1363,6 +1412,9 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         private const val UNDO_MILLIS = 8_000
         private const val STATE_TEXT = "text"
         private const val STATE_PENDING = "pending"
+        private const val STATE_EXECUTING = "executing"
+        /** Tells a turned screen from one restored after the process, and the command with it, was gone. */
+        private val PROCESS = java.util.UUID.randomUUID().toString()
         private val KINDS = CommandFiles.KINDS.keys + "other"
         // Undo outlives the sheet: it runs after the sheet is gone, from the snackbar.
         private val UNDO_SCOPE = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)

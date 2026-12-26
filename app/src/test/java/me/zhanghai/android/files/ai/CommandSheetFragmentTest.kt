@@ -40,6 +40,10 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import io.mockk.verify
 import java.io.File
 import java.io.RandomAccessFile
 import java.time.Duration
@@ -163,6 +167,68 @@ class CommandSheetFragmentTest {
         activity.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick()
         waitFor("the undo") { pdfs.all { it.exists() } }
         assertTrue(pdfs.none { File(root, "Documents/${it.name}").exists() })
+    }
+
+    private fun undoFromTheSnackbar(pdf: File) {
+        activity.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick()
+        waitFor("the undo") { pdf.exists() }
+        assertFalse(File(root, "Documents/a.pdf").exists())
+    }
+
+    @Test
+    fun theResultAndItsUndoSurviveARotationWhileTheCommandRuns() {
+        val pdf = file("Download/a.pdf")
+        folder("Documents")
+        open(moveSheet())
+        waitFor("the preview") { shown(R.id.previewCard) }
+
+        click(R.id.confirmButton)
+        controller.recreate()
+
+        waitFor("the result") { snackbarText() != null }
+        assertFalse(pdf.exists())
+        // the sheet neither covers it nor asks for the command a second time
+        assertEquals(null, activity.supportFragmentManager.findFragmentByTag(CommandSheetFragment.TAG))
+        undoFromTheSnackbar(pdf)
+    }
+
+    @Test
+    fun undoStaysWhenTheScreenTurnsWhileItIsOffered() {
+        val pdf = file("Download/a.pdf")
+        folder("Documents")
+        open(moveSheet())
+        waitFor("the preview") { shown(R.id.previewCard) }
+        click(R.id.confirmButton)
+        waitFor("the result") { snackbarText() != null }
+
+        controller.recreate()
+
+        waitFor("the result on the turned screen") { snackbarText() != null }
+        undoFromTheSnackbar(pdf)
+        // taken: it does not come up once more
+        waitFor("the end of the message") { snackbarText() != context.resources.getQuantityString(R.plurals.ai_done_move, 1, 1) }
+        controller.recreate()
+        repeat(20) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)) }
+        assertEquals(null, snackbarText())
+    }
+
+    @Test
+    fun theResultAndItsUndoWaitForTheNextScreenWhenOrdoIsLeft() {
+        val pdf = file("Download/a.pdf")
+        folder("Documents")
+        open(moveSheet())
+        waitFor("the preview") { shown(R.id.previewCard) }
+
+        click(R.id.confirmButton)
+        controller.pause()
+        waitFor("the move") { File(root, "Documents/a.pdf").exists() }
+        // the message is ready by now, but nobody would see it
+        repeat(20) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)); Thread.sleep(5) }
+        assertEquals(null, snackbarText())
+
+        controller.resume()
+        waitFor("the result") { snackbarText() != null }
+        undoFromTheSnackbar(pdf)
     }
 
     @Test
@@ -603,6 +669,25 @@ class CommandSheetFragmentTest {
         assertEquals(null, shadowOf(manager).getRequest(id))
         val newId = context.getSharedPreferences("command_model", Context.MODE_PRIVATE).getLong("download_id", -1)
         assertTrue(shadowOf(shadowOf(manager).getRequest(newId)).allowedOverMetered)
+    }
+
+    /** The sheet opens on a download that waits for Wi-Fi: "Use mobile data" is there without the setup page before it. */
+    @Test
+    fun aDownloadWaitingForWifiCanGoOnOverMobileData() {
+        // Robolectric's download service cannot say what a download waits for.
+        mockkObject(CommandModel)
+        try {
+            every { CommandModel.state(any(), any()) } returns
+                CommandModel.State.Downloading(1, CommandModel.SIZE, paused = true, waitingForWifi = true)
+            every { CommandModel.startDownload(any(), any<Boolean>(), any<CommandDesign>()) } returns true
+            open(CommandSheetFragment())
+            waitFor("the offer") { shown(R.id.mobileDataButton) }
+
+            click(R.id.mobileDataButton)
+            waitFor("the start") { runCatching { verify(exactly = 1) { CommandModel.startDownload(any(), true, any<CommandDesign>()) } }.isSuccess }
+        } finally {
+            unmockkObject(CommandModel)
+        }
     }
 
     @Test
