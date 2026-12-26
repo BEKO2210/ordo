@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#566 fix\(i18n\): correct ten translations after a second reading](https://github.com/BEKO2210/ordo/pull/566)
 - [\#565 Portuguese: Ordo's own texts and plurals](https://github.com/BEKO2210/ordo/pull/565)
 - [\#563 File picker: offer Ordo's places without reading MediaStore](https://github.com/BEKO2210/ordo/pull/563)
 - [\#561 WebDAV: a refused upload is a question, not the end of the job](https://github.com/BEKO2210/ordo/pull/561)
