@@ -175,21 +175,32 @@ class RestoreFileJobTest : FileJobTestBase() {
 
     /** The vault copy is all that is left of it by then. */
     @Test
-    fun aRetryRestoresAgainWhenTheRestoredFileWasReplacedMeanwhile() {
+    fun aRetryRestoresAgainWhenTheRestoredFileIsReplacedOrGone() {
         val file = File(folder.root, "docs/secret.bin")
-        val entry = Vault.store.add(file.path, "secret".byteInputStream())
-        mockkObject(LinuxCopyMove)
-        try {
-            every { LinuxCopyMove.syncDirectoryOf(any()) } answers {}
-            every { LinuxCopyMove.syncDirectoryOf(file.path) } answers {
-                file.writeText("something else")
-                throw IOException("sync")
+        val whatHappens = listOf<Pair<() -> Unit, Map<String, String>>>(
+            // The same length, so only the time or the file itself tells them apart.
+            { file.delete(); file.writeText("public") } to mapOf("secret.bin" to "public", "secret (1).bin" to "secret"),
+            { file.delete(); Unit } to mapOf("secret.bin" to "secret")
+        )
+        for ((change, expected) in whatHappens) {
+            file.parentFile!!.deleteRecursively()
+            val entry = Vault.store.add(file.path, "secret".byteInputStream())
+            var calls = 0
+            mockkObject(LinuxCopyMove)
+            try {
+                every { LinuxCopyMove.syncDirectoryOf(any()) } answers {
+                    if (calls++ == 0) {
+                        change()
+                        throw IOException("sync")
+                    }
+                }
+                RestoreVaultJob(listOf(entry))
+                    .runJobOk(ScriptedPrompts().apply { answerErrors(FileJobErrorAction.POSITIVE) })
+            } finally {
+                unmockkObject(LinuxCopyMove)
             }
-            RestoreVaultJob(listOf(entry)).runJobOk(ScriptedPrompts().apply { answerErrors(FileJobErrorAction.POSITIVE) })
-        } finally {
-            unmockkObject(LinuxCopyMove)
+            assertEquals(expected, docs())
         }
-        assertEquals(mapOf("secret.bin" to "something else", "secret (1).bin" to "secret"), docs())
     }
 
     /** The name of the file it is written to first is longer, and a file name has at most 255 bytes. */

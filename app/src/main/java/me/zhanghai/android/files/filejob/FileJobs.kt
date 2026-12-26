@@ -3405,11 +3405,13 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
     @Throws(IOException::class)
     private fun restore(entry: VaultEntry) {
         // A retry after the copy goes on from there instead of restoring a second one, as long as the file is untouched.
-        var restored: Pair<Path, Pair<Long, Long>>? = null
+        var restored: Pair<Path, Any>? = null
         while (true) {
             try {
-                val target = restored?.takeIf { sizeAndTime(it.first) == it.second }?.first
-                    ?: copyOut(entry).also { restored = it to sizeAndTime(it) }
+                val target = restored?.takeIf { fileState(it.first) == it.second }?.first
+                    ?: copyOut(entry).also {
+                        restored = it to (fileState(it) ?: throw NoSuchFileException(it.toString()))
+                    }
                 LinuxCopyMove.syncDirectoryOf(target.toString())
                 Vault.store.delete(entry)
                 return
@@ -3438,8 +3440,13 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
         }
     }
 
-    private fun sizeAndTime(path: Path): Pair<Long, Long> =
-        File(path.toString()).let { it.length() to it.lastModified() }
+    /** What tells a file from another one under its name; null when it is gone or cannot be read. */
+    private fun fileState(path: Path): Any? = try {
+        path.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+            .let { Triple(it.fileKey(), it.size(), it.lastModifiedTime()) }
+    } catch (e: IOException) {
+        null
+    }
 
     /** Copies the file out of the vault, to its old name when that is free. */
     @Throws(IOException::class)
