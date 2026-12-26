@@ -207,12 +207,17 @@ class HomeRepository(private val context: Context) {
     // One stat per row is most of loading the home screen once there are tens of thousands of files (measured: 600 of
     // 770 ms for 20,000), so the rows are checked on all cores.
     private fun dropMissing(rows: List<MediaRow>): List<MediaRow> {
-        val exists = BooleanArray(rows.size)
+        val state = IntArray(rows.size)
         java.util.stream.IntStream.range(0, rows.size).parallel().forEach {
-            exists[it] = java.io.File(rows[it].data).exists()
+            val file = java.io.File(rows[it].data)
+            state[it] = when {
+                file.isFile -> 1
+                file.exists() -> 2
+                else -> 0
+            }
         }
-        val present = rows.filterIndexed { index, _ -> exists[index] }
-        val missing = rows.filterIndexed { index, _ -> !exists[index] }
+        val present = rows.filterIndexed { index, _ -> state[index] == 1 }
+        val missing = rows.filterIndexed { index, _ -> state[index] == 0 }
         StaleMedia.forget(missing.map { it.data }, missing.map { android.content.ContentUris.parseId(it.uri) })
         return present
     }
@@ -222,7 +227,7 @@ class HomeRepository(private val context: Context) {
         return storageManager.storageVolumesCompat.mapNotNull { volume ->
             val directory = volume.directoryCompat ?: return@mapNotNull null
             val total = directory.totalSpace.coerceAtLeast(0)
-            val free = directory.freeSpace.coerceAtLeast(0)
+            val free = directory.usableSpace.coerceAtLeast(0)
             StorageSummary(
                 volume.getDescriptionCompat(context),
                 Paths.get(directory.path),

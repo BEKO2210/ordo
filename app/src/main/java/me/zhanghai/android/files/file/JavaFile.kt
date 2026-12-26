@@ -10,7 +10,7 @@ import java.io.File
 object JavaFile {
     fun isDirectory(path: String): Boolean = File(path).isDirectory
 
-    fun getFreeSpace(path: String): Long = File(path).freeSpace
+    fun getUsableSpace(path: String): Long = File(path).usableSpace
 
     fun getTotalSpace(path: String): Long = File(path).totalSpace
 }

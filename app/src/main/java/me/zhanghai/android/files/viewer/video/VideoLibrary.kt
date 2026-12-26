@@ -10,9 +10,12 @@ import android.content.Context
 import android.os.Build
 import android.provider.MediaStore
 import java.net.URI
+import java.text.CollationKey
+import java.text.Collator
 import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.provider.common.readAttributes
+import me.zhanghai.android.files.filelist.getCollationKeyForFileName
 
 /** One video as MediaStore lists it; [size] is the file's own, so it matches the player's resume key. */
 data class VideoItem(
@@ -38,7 +41,7 @@ data class ContinueItem(val video: VideoItem, val positionMs: Long)
 class VideoLibrary(
     videos: List<VideoItem>,
     showHiddenFiles: Boolean,
-    private val collator: Comparator<in String>,
+    private val collator: Collator,
     sort: VideoPrefs.Sort = VideoPrefs.Sort.NEWEST,
     /** Folders the user hid in the settings (WhatsApp, Telegram …): none of their videos show. */
     hiddenFolders: Set<String> = emptySet(),
@@ -53,7 +56,7 @@ class VideoLibrary(
         .sortedWith(
             when (sort) {
                 VideoPrefs.Sort.NEWEST -> compareByDescending<VideoItem> { it.dateAddedMs }
-                VideoPrefs.Sort.NAME -> compareBy<VideoItem, String>(collator) { it.title }
+                VideoPrefs.Sort.NAME -> byTitle()
                 VideoPrefs.Sort.SIZE -> compareByDescending { it.size }
                 VideoPrefs.Sort.LENGTH -> compareByDescending { it.durationMs }
             }.thenBy { it.path }
@@ -65,13 +68,18 @@ class VideoLibrary(
 
     fun folderName(folder: String): String = folderName(folder, internalStorageName, sdCardName)
 
+    /** As the file list sorts names, with "Episode 2" before "Episode 10"; a key is made once per title. */
+    private fun byTitle(): Comparator<VideoItem> {
+        val keys = HashMap<String, CollationKey>()
+        return compareBy { video -> keys.getOrPut(video.title) { collator.getCollationKeyForFileName(video.title) } }
+    }
+
     /**
-     * What the player hands over as its queue: the folder's videos by name, the way a series is numbered
-     * ("Episode 2" before "Episode 10" needs the file list's own sorting; the collator is close enough).
+     * What the player hands over as its queue: the folder's videos by name, the way a series is numbered.
      */
     fun queueOf(video: VideoItem): List<VideoItem> =
         videos.filter { it.folder == video.folder }
-            .sortedWith(compareBy<VideoItem, String>(collator) { it.path.substringAfterLast('/') }.thenBy { it.path })
+            .sortedWith(byTitle().thenBy { it.path })
 
     /** Saved places of videos still here (same path and size), last watched first. */
     fun continueWatching(entries: List<VideoResumeStore.Entry>, max: Int = CONTINUE_MAX): List<ContinueItem> {

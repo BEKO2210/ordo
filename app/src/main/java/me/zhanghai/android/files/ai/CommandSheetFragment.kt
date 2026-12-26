@@ -424,14 +424,15 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             while (isActive) {
                 when (val state = withContext(Dispatchers.IO) { CommandModel.state(context, design) }) {
                     is CommandModel.State.Downloading -> {
+                        val bytes = state.bytes.coerceIn(0L, state.total.coerceAtLeast(0L))
                         val now = System.nanoTime()
-                        if (lastBytes >= 0 && state.bytes > lastBytes) {
-                            val sample = (state.bytes - lastBytes) / ((now - lastTime) / 1e9)
+                        if (lastBytes >= 0 && bytes > lastBytes) {
+                            val sample = (bytes - lastBytes) / ((now - lastTime) / 1e9)
                             rate = if (rate == 0.0) sample else rate * 0.8 + sample * 0.2
                         }
-                        lastBytes = state.bytes
+                        lastBytes = bytes
                         lastTime = now
-                        val fraction = state.bytes.toFloat() / state.total
+                        val fraction = if (state.total > 0) bytes.toFloat() / state.total else 0f
                         binding.setupOrb.progress = fraction
                         binding.percentText.text = percent((fraction * 100).toInt())
                         binding.downloadProgress.setProgressCompat((fraction * 1000).toInt(), true)
@@ -441,8 +442,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                             state.paused -> getString(R.string.ai_download_paused)
                             rate <= 0.0 -> getString(R.string.ai_download_starting)
                             else -> getString(
-                                R.string.ai_download_progress_rate, gigabytes(state.bytes), gigabytes(state.total),
-                                gigabytes(rate.toLong()), eta(((state.total - state.bytes) / rate).toLong())
+                                R.string.ai_download_progress_rate, gigabytes(bytes), gigabytes(state.total),
+                                gigabytes(rate.toLong()), eta(((state.total - bytes) / rate).toLong())
                             )
                         }
                     }

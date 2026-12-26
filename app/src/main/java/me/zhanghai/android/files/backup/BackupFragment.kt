@@ -376,7 +376,7 @@ class BackupFragment : Fragment() {
         val usb = split.usb?.let { removable[it] }
         val sd = split.sd?.let { removable[it] }
         return UsbScan(
-            usb, sd, massStorage, usb?.directoryCompat?.freeSpace ?: 0, sd?.directoryCompat?.freeSpace ?: 0
+            usb, sd, massStorage, usb?.directoryCompat?.usableSpace ?: 0, sd?.directoryCompat?.usableSpace ?: 0
         )
     }
 
