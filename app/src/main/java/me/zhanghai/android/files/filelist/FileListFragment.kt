@@ -1571,7 +1571,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             try {
                 withContext(Dispatchers.IO) { Files.createFile(path) }
             } catch (e: IOException) {
-                showToast(getString(R.string.file_job_create_error_message_format, path.fileName.toString(), e.toString()))
+                showToast(
+                    getString(
+                        R.string.file_job_create_error_message_format, path.fileName.toString(),
+                        e.toUserMessage(requireContext())
+                    )
+                )
                 return@launch
             }
             pickPaths(linkedSetOf(path))

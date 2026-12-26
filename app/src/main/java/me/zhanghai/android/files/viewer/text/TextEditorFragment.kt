@@ -25,6 +25,7 @@ import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
+import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
@@ -249,7 +250,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 state.throwable.printStackTrace()
                 binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeInUnsafe()
-                binding.errorText.text = state.throwable.toString()
+                binding.errorText.text = state.throwable.toUserMessage(requireContext())
                 binding.textEdit.fadeOutUnsafe()
             }
         }

@@ -26,6 +26,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.FilePropertiesAddressItemBinding
 import me.zhanghai.android.files.databinding.FilePropertiesTabFragmentBinding
 import me.zhanghai.android.files.databinding.FilePropertiesTabItemBinding
+import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
@@ -109,6 +110,8 @@ abstract class FilePropertiesTabFragment : Fragment() {
         }
     }
 
+    protected fun errorMessage(throwable: Throwable): String = throwable.toUserMessage(requireContext())
+
     protected inline fun <T> bindView(stateful: Stateful<T>, block: ViewBuilder.(T) -> Unit) {
         val value = stateful.value
         val hasValue = value != null
@@ -117,7 +120,7 @@ abstract class FilePropertiesTabFragment : Fragment() {
         binding.errorText.fadeToVisibilityUnsafe(stateful is Failure && !hasValue)
         if (stateful is Failure) {
             stateful.throwable.printStackTrace()
-            val error = stateful.throwable.toString()
+            val error = errorMessage(stateful.throwable)
             if (hasValue) {
                 if (stateful.throwable !== lastToastedFailure) {
                     lastToastedFailure = stateful.throwable

@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.viewer.image
 
+import androidx.core.content.ContextCompat
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java8.nio.file.FileAlreadyExistsException
@@ -26,6 +28,8 @@ import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.trash.TrashUndo
 import me.zhanghai.android.files.ai.CommandRunner
+import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.filejob.toUserMessage
 import java.io.File
 
 /**
@@ -60,6 +64,10 @@ class ImageViewerPathsViewModel : ViewModel() {
     /** [trashMove]: the move to the trash failed, so the permanent delete is still open as the way out. */
     class DeleteError(val path: Path, val message: String, val trashMove: Boolean)
 
+    // Before Android 13 the language chosen for Ordo reaches activities only.
+    private val languageContext: Context
+        get() = ContextCompat.getContextForLanguage(application)
+
     private val _deleteError = MutableSharedFlow<DeleteError>(extraBufferCapacity = 1)
     val deleteError: SharedFlow<DeleteError> = _deleteError
 
@@ -92,7 +100,7 @@ class ImageViewerPathsViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                _deleteError.tryEmit(DeleteError(path, e.toString(), trashMove))
+                _deleteError.tryEmit(DeleteError(path, e.toUserMessage(languageContext), trashMove))
                 return@launch
             }
             withContext(NonCancellable) {
@@ -124,7 +132,7 @@ class ImageViewerPathsViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                _renameError.tryEmit(RenameError(path, e.toString(), e is FileAlreadyExistsException))
+                _renameError.tryEmit(RenameError(path, e.toUserMessage(languageContext), e is FileAlreadyExistsException))
                 return@launch
             }
             withContext(NonCancellable) {

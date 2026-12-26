@@ -400,17 +400,33 @@ class CommandSheetFragmentTest {
     @Test
     fun aSearchThatEndsBehindAnotherAppOpensTheListLater() {
         file("Download/a.pdf")
-        open(CommandSheetFragment.withPlan("Zeig mir die PDFs in Download", CommandPlan("show", "Download", extensions = listOf("pdf"))))
-        controller.pause().stop().saveInstanceState(android.os.Bundle())
-        repeat(20) {
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
-            Thread.sleep(10)
-        }
-        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        // The search waits until Ordo is behind the other app, however fast or slow this computer is.
+        val isBehind = java.util.concurrent.CountDownLatch(1)
+        val hasEnded = java.util.concurrent.CountDownLatch(1)
+        mockkObject(CommandFiles)
+        try {
+            every { CommandFiles.show(any(), any(), any(), any(), any(), any()) } answers {
+                isBehind.await()
+                callOriginal().also { hasEnded.countDown() }
+            }
+            open(CommandSheetFragment.withPlan("Zeig mir die PDFs in Download", CommandPlan("show", "Download", extensions = listOf("pdf"))))
+            waitFor("the search") { shown(R.id.loadingLayout) }
+            controller.pause().stop().saveInstanceState(android.os.Bundle())
+            isBehind.countDown()
+            assertTrue(hasEnded.await(20, java.util.concurrent.TimeUnit.SECONDS))
+            repeat(20) {
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+                Thread.sleep(10)
+            }
+            assertEquals(null, shadowOf(activity).nextStartedActivity)
 
-        controller.restart().start().resume()
-        waitFor("the list") { !sheet.isAdded }
-        assertEquals(FileListActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
+            controller.restart().start().resume()
+            waitFor("the list") { !sheet.isAdded }
+            assertEquals(FileListActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
+        } finally {
+            isBehind.countDown()
+            unmockkObject(CommandFiles)
+        }
     }
 
     @Test

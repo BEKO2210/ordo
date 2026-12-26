@@ -63,7 +63,8 @@ sleep 1
 ui tap "In den Papierkorb|Move to trash|OK" >/dev/null
 sleep 2
 check "the picture is gone from the folder" gone
-check "the viewer closes when the list is empty" not_on viewer.image.ImageViewerActivity
+# It stays as long as it offers Undo for the last picture (TrashUndo.keepsViewerOpen).
+check "the viewer closes when the list is empty" eventually 25 not_on viewer.image.ImageViewerActivity
 trash_drop ordo-e2e-image
 a shell "rm -rf $DIR"
 finish
