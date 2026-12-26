@@ -17,14 +17,14 @@ import me.zhanghai.android.files.util.takeIfNotBlank
 fun MediaMetadataRetriever.extractMetadataNotBlank(keyCode: Int): String? =
     extractMetadata(keyCode)?.takeIfNotBlank()
 
-private val dateFormat = SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.US)
-    .apply { timeZone = TimeZone.getTimeZone("UTC") }
-
 // @see com.android.providers.media.scan.ModernMediaScanner.parseOptionalDate
 val MediaMetadataRetriever.date: Instant?
     get() {
         val date = extractMetadataNotBlank(MediaMetadataRetriever.METADATA_KEY_DATE) ?: return null
         // QuickTime files without a date store 0 = 1904-01-01 (the video info screen drops it the same way).
+        // A new one each time: a SimpleDateFormat must not be used by two threads at once.
+        val dateFormat = SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.US)
+            .apply { timeZone = TimeZone.getTimeZone("UTC") }
         return dateFormat.parse(date, ParsePosition(0))?.time?.takeIf { it > 0 }?.let { Instant.ofEpochMilli(it) }
     }
 
