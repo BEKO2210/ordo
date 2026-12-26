@@ -1562,6 +1562,7 @@
     <string name="pdf_viewer_title">PDF ভিউয়ার</string>
     <string name="pdf_viewer_page_format">পৃষ্ঠা %1$d / %2$d</string>
     <string name="pdf_viewer_error">এই PDF খোলা যাচ্ছে না। এটি ক্ষতিগ্রস্ত বা পাসওয়ার্ড-সুরক্ষিত হতে পারে।</string>
+    <string name="pdf_viewer_page_error_format">পৃষ্ঠা %1$d দেখানো যাচ্ছে না। এটি ক্ষতিগ্রস্ত বা খুব বড় হতে পারে।</string>
     <string name="home_customize_recent">সাম্প্রতিক ফাইল</string>
     <string name="home_recent_view_grid">গ্রিড</string>
     <string name="home_recent_view_row">অনুভূমিক</string>

@@ -1006,6 +1006,7 @@
     <string name="pdf_viewer_title">Lecteur PDF</string>
     <string name="pdf_viewer_page_format">Page %1$d sur %2$d</string>
     <string name="pdf_viewer_error">Impossible d’ouvrir ce PDF. Il est peut-être endommagé ou protégé par mot de passe.</string>
+    <string name="pdf_viewer_page_error_format">Impossible d’afficher la page %1$d. Elle est peut-être endommagée ou trop grande.</string>
     <string name="home_customize_recent">Fichiers récents</string>
     <string name="home_recent_view_grid">Grille</string>
     <string name="home_recent_view_row">Horizontal</string>

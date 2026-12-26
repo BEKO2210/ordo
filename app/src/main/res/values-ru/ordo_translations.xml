@@ -1006,6 +1006,7 @@
     <string name="pdf_viewer_title">Просмотр PDF</string>
     <string name="pdf_viewer_page_format">Страница %1$d из %2$d</string>
     <string name="pdf_viewer_error">Не удалось открыть этот PDF. Возможно, он повреждён или защищён паролем.</string>
+    <string name="pdf_viewer_page_error_format">Не удаётся показать страницу %1$d. Возможно, она повреждена или слишком велика.</string>
     <string name="home_customize_recent">Недавние файлы</string>
     <string name="home_recent_view_grid">Сетка</string>
     <string name="home_recent_view_row">Горизонтально</string>
