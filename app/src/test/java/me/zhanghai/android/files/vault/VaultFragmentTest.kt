@@ -283,6 +283,24 @@ class VaultFragmentTest {
     }
 
     @Test
+    fun permanentDeleteConfirmationSurvivesRotationOnlyWhileUnlocked() {
+        add("gone.txt", 1)
+        launch()
+        unlock(1)
+        row(0).findViewById<CheckBox>(R.id.checkBox).performClick()
+        view<View>(R.id.deletePermanentlyButton).performClick()
+        val before = ShadowDialog.getLatestDialog() as AlertDialog
+        assertTrue(before.isShowing)
+
+        controller.recreate()
+        shadowOf(Looper.getMainLooper()).idle()
+        val restored = ShadowDialog.getLatestDialog() as AlertDialog
+        assertTrue(restored.isShowing)
+        viewModel.lock()
+        assertFalse(restored.isShowing)
+    }
+
+    @Test
     fun selectAllThenRestoreHandsTheFilesToAJob() {
         add("a.txt", 1)
         add("b.txt", 2)

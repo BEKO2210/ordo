@@ -35,6 +35,7 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.content.edit
@@ -103,6 +104,9 @@ class ImageEditorFragment : Fragment() {
     private var aiMode = AiMode.TAP
     private var aiBestQuality = false
     private var aiSaveButton: View? = null
+    // What the saved state brought, or the draft last written to a file (see ImageEditorDrafts).
+    private var restoredDraft: String? = null
+    private var draftFileName: String? = null
     private val openLut = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data ?: return@registerForActivityResult
         val resolver = requireContext().contentResolver
@@ -125,18 +129,38 @@ class ImageEditorFragment : Fragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         // Heavy brush masks make a draft of several hundred KB, past the Binder limit (TransactionTooLargeException).
+        if (!model.isLoaded) {
+            // Left again before the draft was read: it is still the only copy.
+            outState.putString(STATE_DRAFT, restoredDraft)
+            outState.putString(STATE_DRAFT_FILE, draftFileName)
+        }
         model.draftJson()?.let { draft ->
-            if (draft.length <= MAX_DRAFT_CHARS) outState.putString(STATE_DRAFT, draft)
-            else android.util.Log.w(TAG, "Unsaved edit of ${draft.length} chars not kept for process death")
+            if (draft.length <= MAX_DRAFT_CHARS) {
+                ImageEditorDrafts.delete(draftFileName)
+                draftFileName = null
+                outState.putString(STATE_DRAFT, draft)
+            } else {
+                draftFileName = ImageEditorDrafts.write(draft, draftFileName)
+                outState.putString(STATE_DRAFT_FILE, draftFileName)
+            }
         }
         outState.putBoolean(STATE_LEAVE_DIALOG, leaveDialog?.isShowing == true)
+        (exportOptionsDialog as? AlertDialog)?.takeIf { it.isShowing }?.let {
+            val options = imageExportOptions(it)
+            outState.putBoolean(STATE_EXPORT_DIALOG, true)
+            outState.putString(STATE_EXPORT_FORMAT, options.format?.name)
+            outState.putString(STATE_EXPORT_SIZE, options.size.name)
+            outState.putBoolean(STATE_EXPORT_METADATA, options.stripMetadata)
+        }
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
         val source = File(requireArguments().getString(ARG_PATH)!!)
+        restoredDraft = state?.getString(STATE_DRAFT)
+        draftFileName = state?.getString(STATE_DRAFT_FILE)
         applyPanelPosition()
         binding.previewContainer.doOnLayout { preview ->
-            model.initialize(source, maxOf(1, preview.width, preview.height), state?.getString(STATE_DRAFT))
+            model.initialize(source, maxOf(1, preview.width, preview.height), restoredDraft, draftFileName)
         }
         // "Save changes?" was open before a rotation: ask again.
         if (state?.getBoolean(STATE_LEAVE_DIALOG) == true && model.uiState.value.dirty) leave()
@@ -181,6 +205,16 @@ class ImageEditorFragment : Fragment() {
                 }
             }
             true
+        }
+        if (state?.getBoolean(STATE_EXPORT_DIALOG) == true) {
+            val options = ImageExportOptions(
+                state.getString(STATE_EXPORT_FORMAT)?.let(ImageExportFormat::valueOf),
+                state.getString(STATE_EXPORT_SIZE)?.let(ImageExportSize::valueOf) ?: ImageExportSize.ORIGINAL,
+                state.getBoolean(STATE_EXPORT_METADATA)
+            )
+            exportOptionsDialog = showImageExportDialog(
+                requireContext(), R.string.image_editor_export_copy, options, model::export
+            )
         }
         applySystemBarInsets()
         clippingOverlay = ClippingOverlayView(requireContext()).apply { visibility = View.GONE }
@@ -2287,6 +2321,7 @@ class ImageEditorFragment : Fragment() {
     // A plain dialog outlives its window on rotation (WindowLeaked); the export result and progress stay and show
     // it again, "Save changes?" comes back from the saved state.
     override fun onDestroyView() {
+        if (activity?.isFinishing == true) ImageEditorDrafts.delete(draftFileName)
         exportedDialog?.dismiss()
         exportOptionsDialog?.dismiss()
         exportOptionsDialog = null
@@ -2384,7 +2419,12 @@ class ImageEditorFragment : Fragment() {
         private const val ARG_PATH = "path"
         private const val DOUBLE_TAP_ZOOM = 2.5f
         private const val STATE_DRAFT = "draft_recipe"
+        private const val STATE_DRAFT_FILE = "draft_recipe_file"
         private const val STATE_LEAVE_DIALOG = "leave_dialog"
+        private const val STATE_EXPORT_DIALOG = "export_dialog"
+        private const val STATE_EXPORT_FORMAT = "export_format"
+        private const val STATE_EXPORT_SIZE = "export_size"
+        private const val STATE_EXPORT_METADATA = "export_metadata"
         private const val TAG = "ImageEditorFragment"
         private const val MAX_DRAFT_CHARS = 50_000
         private const val KEY_PANEL_BOTTOM = "image_editor_panel_bottom"

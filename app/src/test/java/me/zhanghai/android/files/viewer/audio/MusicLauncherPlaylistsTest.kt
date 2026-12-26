@@ -21,6 +21,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -214,6 +215,76 @@ class MusicLauncherPlaylistsTest {
         assertEquals("Abend", pick.listView.adapter.getItem(1).toString())
         pick.listView.performItemClick(null, 1, 1)
         waitFor("the song in the list") { File(playlistDir, "Abend.m3u8").readText().contains("03.mp3") }
+    }
+
+    @Test
+    fun newPlaylistDialogNameAndSelectedSongsSurviveRotation() {
+        val activity = launch()
+        activity.row("Erstes Lied").performLongClick()
+        activity.row("Drittes Lied").performClick()
+        activity.toolbarAction(R.id.actionSelectionPlaylist)
+        latestDialog().listView.performItemClick(null, 0, 0)
+        idle()
+        fun input(view: View): EditText? = when (view) {
+            is EditText -> view
+            is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { input(view.getChildAt(it)) }
+            else -> null
+        }
+        input(latestDialog().window!!.decorView)!!.setText("Drehung")
+
+        controllers.last().recreate()
+        idle()
+        val restored = latestDialog()
+        assertTrue(restored.isShowing)
+        assertEquals("Drehung", input(restored.window!!.decorView)!!.text.toString())
+        restored.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+        waitFor("both selected songs in the restored playlist") {
+            File(playlistDir, "Drehung.m3u8").takeIf(File::exists)?.readText()?.let {
+                "01.mp3" in it && "03.mp3" in it
+            } == true
+        }
+    }
+
+    @Test
+    fun theSelectionAndTheOpenListOfPlaylistsSurviveRotationButNotADismissedOne() {
+        val activity = launch()
+        activity.row("Erstes Lied").performLongClick()
+        controllers.last().recreate()
+        idle()
+        val turned = controllers.last().get()
+        waitFor("the restored selection") {
+            turned.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.actionSelectionPlaylist).isVisible
+        }
+
+        turned.toolbarAction(R.id.actionSelectionPlaylist)
+        val before = latestDialog()
+        controllers.last().recreate()
+        waitFor("the list of playlists") { latestDialog() !== before && latestDialog().isShowing }
+
+        latestDialog().cancel()
+        val dismissed = latestDialog()
+        controllers.last().recreate()
+        repeat(20) {
+            idle()
+            Thread.sleep(10)
+        }
+        assertSame(dismissed, latestDialog())
+    }
+
+    /** The system ends an app whose saved state is too large. */
+    @Test
+    fun aVeryLargeSelectionIsNotPutIntoTheSavedState() {
+        val activity = launch()
+        activity.row("Erstes Lied").performLongClick()
+        val field = MusicLauncherActivity::class.java.getDeclaredField("selection").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        (field.get(activity) as MutableSet<String>) += List(20_000) { "/storage/emulated/0/Music/song $it.mp3" }
+        val state = android.os.Bundle()
+        controllers.last().saveInstanceState(state)
+        val parcel = android.os.Parcel.obtain()
+        state.writeToParcel(parcel, 0)
+        assertTrue("${parcel.dataSize()}", parcel.dataSize() < 200_000)
+        parcel.recycle()
     }
 
     @Test

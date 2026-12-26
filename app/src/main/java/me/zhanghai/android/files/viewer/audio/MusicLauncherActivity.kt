@@ -30,6 +30,8 @@ import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.widget.ImageView
+import android.widget.EditText
+import androidx.appcompat.app.AlertDialog
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.activity.OnBackPressedCallback
@@ -143,6 +145,9 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private var playlistName: String? = null
     // Songs selected with a long press (paths, in the order they were picked).
     private val selection = linkedSetOf<String>()
+    private var playlistDialog: PlaylistDialog? = null
+    // "Add to playlist" was open before a rotation; it comes back once the lists are read.
+    private var playlistPickToRestore: List<String>? = null
     private var keepQueryOnCollapse = false
     // Ordo's play history (PlayHistoryStore), as paths.
     private var history = emptyList<PlayHistoryStore.Entry>()
@@ -240,6 +245,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             query = it.getString(STATE_QUERY).orEmpty()
             section = it.getInt(STATE_SECTION)
             playlistName = it.getString(STATE_PLAYLIST)
+            selection += it.getStringArrayList(STATE_SELECTION).orEmpty()
         }
         onBackPressedDispatcher.addCallback(this, backInLibrary)
         binding.content.recyclerView.adapter = adapter
@@ -284,6 +290,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         setUpNavigation()
         binding.content.toolbar.setOnMenuItemClickListener { item -> onToolbarItem(item.itemId) }
         binding.content.accessButton.setOnClickListener { requestAccess() }
+        savedInstanceState?.getStringArrayList(STATE_PLAYLIST_DIALOG_SONGS)?.let { paths ->
+            val name = savedInstanceState.getString(STATE_PLAYLIST_DIALOG_NAME)
+            if (name != null) newPlaylist(paths, name) else playlistPickToRestore = paths
+        }
     }
 
     private fun setUpTabs() {
@@ -305,6 +315,15 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         outState.putString(STATE_QUERY, query)
         outState.putInt(STATE_SECTION, section)
         outState.putString(STATE_PLAYLIST, playlistName)
+        outState.putPaths(STATE_SELECTION, selection)
+        val open = playlistDialog?.takeIf { it.dialog.isShowing }
+        (open?.paths ?: playlistPickToRestore)?.let { outState.putPaths(STATE_PLAYLIST_DIALOG_SONGS, it) }
+        outState.putString(STATE_PLAYLIST_DIALOG_NAME, open?.name?.text?.toString())
+    }
+
+    /** Thousands of songs would be past the limit for saved state, and the app would crash: they are not kept. */
+    private fun Bundle.putPaths(key: String, paths: Collection<String>) {
+        if (paths.sumOf { it.length } <= MAX_STATE_CHARS) putStringArrayList(key, ArrayList(paths))
     }
 
     override fun onStart() {
@@ -396,6 +415,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             history = withContext(Dispatchers.IO) { PlayHistoryStore(context).read() }
             positions = withContext(Dispatchers.IO) { readPositions() }
             playlistData = withContext(Dispatchers.IO) { readPlaylists() }
+            playlistPickToRestore?.let {
+                playlistPickToRestore = null
+                pickPlaylist(it)
+            }
             val (loaded, savedState) = withContext(Dispatchers.IO) {
                 MusicLibrary(
                     queryMusic(context), showHiddenFiles, Collator.getInstance(),
@@ -936,11 +959,14 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         }
     }
 
+    /** The open dialog for [paths]: "add to playlist", or "new playlist" with its field for the [name]. */
+    private class PlaylistDialog(val dialog: AlertDialog, val paths: List<String>, val name: EditText?)
+
     /** "Add to playlist": the existing lists (favourites aside) and a new one. */
     private fun pickPlaylist(paths: List<String>) {
         val names = playlistData.keys.filter { it != PlaylistStore.FAVORITES_FILE }
         val labels = (listOf(getString(R.string.music_playlist_new)) + names.map(PlaylistStore::title)).toTypedArray()
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(R.string.music_playlist_add)
             .setItems(labels) { _, which ->
                 if (which == 0) {
@@ -951,10 +977,12 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 }
             }
             .show()
+        playlistDialog = PlaylistDialog(dialog, paths, null)
     }
 
-    private fun newPlaylist(paths: List<String>) {
+    private fun newPlaylist(paths: List<String>, initialName: String = "") {
         val input = com.google.android.material.textfield.TextInputEditText(this)
+        input.setText(initialName)
         val layout = com.google.android.material.textfield.TextInputLayout(this).apply {
             hint = getString(R.string.music_playlist_name)
             setStartIconDrawable(R.drawable.queue_music_icon_white_24dp)
@@ -962,7 +990,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             val gutter = resources.getDimensionPixelSize(R.dimen.space_gutter)
             setPadding(gutter, resources.getDimensionPixelSize(R.dimen.phi_8), gutter, 0)
         }
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(R.string.music_playlist_new)
             .setView(layout)
             .setPositiveButton(R.string.music_tag_save) { _, _ ->
@@ -971,6 +999,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        playlistDialog = PlaylistDialog(dialog, paths, input)
         input.requestFocus()
     }
 
@@ -1594,6 +1623,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         private const val STATE_QUERY = "query"
         private const val STATE_SECTION = "section"
         private const val STATE_PLAYLIST = "playlist"
+        private const val STATE_SELECTION = "selection"
+        private const val STATE_PLAYLIST_DIALOG_SONGS = "playlist_dialog_songs"
+        private const val STATE_PLAYLIST_DIALOG_NAME = "playlist_dialog_name"
+        private const val MAX_STATE_CHARS = 50_000
         private const val SECTION_FAVORITES = 3
         private const val SECTION_PLAYLISTS = 4
         private const val SECTION_LIBRARY = 0

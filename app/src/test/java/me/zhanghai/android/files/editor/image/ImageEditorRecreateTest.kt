@@ -7,7 +7,21 @@ package me.zhanghai.android.files.editor.image
 
 import android.graphics.Bitmap
 import android.os.Looper
+import android.os.Bundle
+import android.widget.CheckBox
+import android.widget.RadioButton
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.Toolbar
+import androidx.lifecycle.ViewModelProvider
+import java.io.File
+import java.time.Duration
+import java.util.concurrent.TimeUnit
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import java8.nio.file.Paths
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.Rule
@@ -18,6 +32,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * A configuration change (display zoom, font size, rotation) can destroy the editor before the work it posted while
@@ -41,5 +56,94 @@ class ImageEditorRecreateTest {
         // The posted tool-width and crop work is still queued; the activity goes away first.
         controller.pause().stop().destroy()
         shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    @Test
+    fun largeUnsavedDraftSurvivesProcessRecreationThroughTheCache() {
+        useRobolectricApplication()
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        val file = picture("large-draft.png")
+        val draftDirectory = File(RuntimeEnvironment.getApplication().cacheDir,
+            "image-editor-drafts")
+        draftDirectory.listFiles()?.forEach { it.delete() }
+        draftDirectory.mkdirs()
+        val abandoned = File(draftDirectory, "abandoned.json").apply {
+            writeText("old")
+            setLastModified(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(8))
+        }
+        val intent = ImageEditorActivity.createIntent(RuntimeEnvironment.getApplication(), Paths.get(file.path))
+        val first = Robolectric.buildActivity(ImageEditorActivity::class.java, intent).setup()
+        val firstFragment = first.get().supportFragmentManager.fragments.single() as ImageEditorFragment
+        val firstModel = ViewModelProvider(firstFragment)[ImageEditorViewModel::class.java]
+        waitFor { !firstModel.uiState.value.loading }
+        val points = List(1_000) { MaskPoint((it % 100) / 100f, (it % 80) / 80f) }
+        firstModel.addLocal(LocalAdjustmentOperation(
+            BrushMask(List(8) { BrushStroke(points, .1f, .5f) }), listOf(ExposureOperation(.5f))
+        ))
+        assertTrue(firstModel.draftJson()!!.length > 50_000)
+
+        val saved = Bundle()
+        first.saveInstanceState(saved).pause().stop().destroy()
+        assertFalse(abandoned.exists())
+        assertEquals(1, draftDirectory.listFiles().orEmpty().size)
+
+        // Left again before the draft was read: it must still be there the next time.
+        val early = Robolectric.buildActivity(ImageEditorActivity::class.java, intent).create(saved).start()
+        val savedAgain = Bundle()
+        early.saveInstanceState(savedAgain).stop().destroy()
+
+        val second = Robolectric.buildActivity(ImageEditorActivity::class.java, intent)
+            .create(savedAgain).start().resume().visible()
+        val secondFragment = second.get().supportFragmentManager.fragments.single() as ImageEditorFragment
+        val secondModel = ViewModelProvider(secondFragment)[ImageEditorViewModel::class.java]
+        waitFor { !secondModel.uiState.value.loading }
+        assertEquals(points.size, ((secondModel.uiState.value.recipe.operations.single() as LocalAdjustmentOperation)
+            .mask as BrushMask).strokes.last().points.size)
+        assertTrue(secondModel.uiState.value.dirty)
+        // Kept while the editor is open, for a process that ends once more; gone once it is left.
+        assertEquals(1, draftDirectory.list()!!.size)
+        File(draftDirectory.parentFile, "draft.json").writeText("foreign")
+        assertNull(ImageEditorDrafts.read("../draft.json"))
+        second.get().finish()
+        second.pause().stop().destroy()
+        assertEquals(0, draftDirectory.list()!!.size)
+    }
+
+    @Test
+    fun exportChoicesAndDialogSurviveRotation() {
+        useRobolectricApplication()
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        val file = picture("export-dialog.png")
+        val intent = ImageEditorActivity.createIntent(RuntimeEnvironment.getApplication(), Paths.get(file.path))
+        val controller = Robolectric.buildActivity(ImageEditorActivity::class.java, intent).setup()
+        controller.get().findViewById<Toolbar>(R.id.toolbar).menu
+            .performIdentifierAction(R.id.action_export, 0)
+        val before = ShadowDialog.getLatestDialog() as AlertDialog
+        before.findViewById<RadioButton>(R.id.imageExportPng)!!.isChecked = true
+        before.findViewById<RadioButton>(R.id.imageExport2048)!!.isChecked = true
+        before.findViewById<CheckBox>(R.id.imageExportStripMetadata)!!.isChecked = false
+
+        controller.recreate()
+        val restored = ShadowDialog.getLatestDialog() as AlertDialog
+        assertTrue(restored.isShowing)
+        assertTrue(restored.findViewById<RadioButton>(R.id.imageExportPng)!!.isChecked)
+        assertTrue(restored.findViewById<RadioButton>(R.id.imageExport2048)!!.isChecked)
+        assertFalse(restored.findViewById<CheckBox>(R.id.imageExportStripMetadata)!!.isChecked)
+        controller.pause().stop().destroy()
+    }
+
+    private fun picture(name: String): File = temp.newFile(name).also { file ->
+        file.outputStream().use {
+            Bitmap.createBitmap(64, 48, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    private fun waitFor(condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + 10_000
+        while (!condition()) {
+            check(System.currentTimeMillis() < end) { "timed out" }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+            Thread.sleep(5)
+        }
     }
 }
