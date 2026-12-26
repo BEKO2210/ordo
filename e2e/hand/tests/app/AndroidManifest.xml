@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only for tests: an app that misbehaves on request. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.beko2210.phonehand.trouble">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <application android:label="Trouble" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" android:allowBackup="false">
+        <activity android:name=".Trouble" android:exported="true" android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

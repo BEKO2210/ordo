@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No internet: it speaks through a local socket that adb forwards. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.beko2210.phonehand">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
+    <!-- the only permission: keep the screen on while it works -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- which apps there are, to open one by its name -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+    <application android:label="Phone Hand" android:hasCode="true" android:allowBackup="false" />
+    <instrumentation android:name=".Hand" android:targetPackage="io.github.beko2210.phonehand" />
+</manifest>

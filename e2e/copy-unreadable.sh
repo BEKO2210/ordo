@@ -7,6 +7,13 @@ DIR=/sdcard/ordo-e2e-unreadable
 TO=/sdcard/ordo-e2e-unreadable-to
 sdk=$(a shell getprop ro.build.version.sdk | tr -d '\r')
 [ "${sdk:-0}" -ge 30 ] || { echo "SKIP: needs Android 11+"; exit 0; }
+# The whole Android folder is copied. On a phone in use Android/media holds the owner's messenger pictures (4 GB of them
+# were copied on 26.12.2026, and stayed when the test failed): never there.
+# Only a count of 0 lets the test go on; a phone that did not answer or a folder that cannot be read does not.
+M=/sdcard/Android/media
+[ "$(a shell "[ ! -d $M ] && echo 0 || { find $M -type f >/dev/null 2>&1 && find $M -type f | wc -l; }" | tr -d '\r ')" = 0 ] ||
+    { echo "SKIP: Android/media holds files of other apps (or cannot be read), which this test would copy"; exit 0; }
+trap 'a shell am force-stop "$PKG"; a shell "rm -rf $DIR $TO"' EXIT
 a shell "rm -rf $DIR $TO; mkdir -p $DIR/src $TO && echo eins > $DIR/src/a.txt"
 # list_to NAME: scrolls the file list until NAME stands above the selection bar. The list runs on behind the bar; on a
 # landscape phone the swipe of scroll_to starts on the bar and moves nothing, and a row behind it is no row to tap

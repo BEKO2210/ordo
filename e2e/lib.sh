@@ -36,7 +36,9 @@ push_to_app() {
 # Package flags work for beta/release too, without starting a missing debug activity or trying run-as.
 is_debuggable() { a shell dumpsys package "$PKG" | grep -E 'pkgFlags=\[.*[[:space:]]DEBUGGABLE[[:space:]]' >/dev/null; }
 # ui.py never taps while another app is in front (exit code 3): the test then stops as with guard().
-ui() { python3 "$HERE/ui.py" "$SERIAL" "$@" < /dev/null; local c=$?; [ $c = 3 ] && guard >&2; return $c; }
+# Exit code 4: a person touched the phone, or the screen could not be read. The whole test ends, also from a $(ui ...),
+# before a plain `input swipe` goes on without the brake; the clean-up of the test's own EXIT trap still runs.
+ui() { python3 "$HERE/ui.py" "$SERIAL" "$@" < /dev/null; local c=$?; [ $c = 3 ] && guard >&2; [ $c = 4 ] && kill -TERM $$; return $c; }
 top() { a shell "dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity" | grep -o 'com[^ }]*'; }
 crash_report() {
     a logcat -b crash -d | awk -v marker="Process: $PKG," '

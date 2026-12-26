@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -15,6 +16,7 @@ import importlib
 a11y = importlib.import_module("a11y-scan")
 import logcheck
 import ui_dump
+from ui_dump import hand_xml, scrollable_bounds
 
 PKG = "com.beko2210.ordo"
 
@@ -180,6 +182,22 @@ class UiDump(unittest.TestCase):
                'bounds="[0,0][1000,2000]"><node class="android.widget.SeekBar" scrollable="true" '
                'bounds="[100,500][226,626]"/></node></hierarchy>')
         self.assertEqual((0, 0, 1000, 2000), ui_dump.scrollable_bounds(xml))
+
+    def test_a_screen_from_phone_hand_reads_like_one_from_uiautomator(self):
+        def item(depth, box, text="", desc="", id="", type="View", **more):
+            return {"depth": depth, "box": box, "text": text, "desc": desc, "id": id, "type": type, "is": ["enabled"], **more}
+        xml = hand_xml([
+            item(0, [0, 0, 400, 800]),
+            {**item(1, [0, 100, 400, 700], type="RecyclerView"), "is": ["scrollable"]},
+            item(2, [0, 100, 400, 200], text='a "b" <c> & d\ne'),
+            item(1, [0, 700, 400, 800], id="edit", type="EditText", hint="Name"),
+        ])
+        root = ET.fromstring(xml)
+        self.assertEqual([1, 2], [len(root), len(root[0])])
+        self.assertEqual('a "b" <c> & d\ne', root[0][0][0].get("text"))
+        self.assertEqual("Name", root[0][1].get("text"))
+        self.assertEqual((0, 100, 400, 700), scrollable_bounds(xml, 'a "b" <c> & d\ne'))
+        self.assertEqual(4, len(re.findall(r"<node [^>]*>", xml)))
 
     def test_scrollable_bounds_requires_anchor_in_container(self):
         xml = ('<hierarchy><node scrollable="true" bounds="[0,0][1000,700]">'
