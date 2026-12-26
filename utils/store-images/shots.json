@@ -1,10 +1,5 @@
 {
   "locales": {"en": "en-US", "de": "de-DE"},
-  "feature": {
-    "raw": ["home", "pictures", "video"],
-    "accent": "#608CFA",
-    "headline": {"en": "Files, photos, music, video. *Private, offline.*", "de": "Dateien, Bilder, Musik, Video. *Privat, offline.*"}
-  },
   "sets": {
     "phoneScreenshots": {
       "prefix": "", "canvas": [1080, 1920], "headline": 96, "width": 820, "radius": 58, "bezel": 18,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Play Store screenshots and feature graphic for Ordo: real device screenshots in a device frame on a soft Ordo
+"""Play Store screenshots for Ordo: real device screenshots in a device frame on a soft Ordo
 blue, one short headline per image. Reproducible: the same raw shots give the same images.
 
 Usage: compose.py <raw dir> <repo root> [strip dir]
@@ -8,12 +8,12 @@ What is made stands in shots.json next to this file (README.md explains every fi
 the glow colour. A new app in the suite is a few lines there, no code.
 <raw dir>/<en|de>/<prefix><raw>.png are the screenshots from capture.sh (only taken while Ordo is in front, demo
 files only). A shot whose raw file is missing is left out with a note; a set without any raw file keeps its images.
-Writes fastlane/metadata/android/<locale>/images/{phone,sevenInch,tenInch}Screenshots/*.jpg and featureGraphic.png,
+Writes fastlane/metadata/android/<locale>/images/{phone,sevenInch,tenInch}Screenshots/*.jpg,
 and with a strip dir a row of 200 px wide thumbnails per set: the size at which Play shows them first, to read.
 
 Rules followed (Play Console help "Add preview assets", read 21.11.2026): 9:16 at 1080x1920 and 16:9 at 1920x1080,
 the UI is the main thing, the headline takes far less than 20 % of the image, no small text, no "best", "free" or
-call to action, no pure white or black background, and no app icon on the feature graphic (it would repeat the icon).
+call to action, no pure white or black background.
 Font: Geologica (OFL), the font of Ordo's website (docs/fonts).
 """
 import json, os, sys
@@ -174,27 +174,6 @@ def image(lang, kind, shot):
     return im
 
 
-def feature(lang):
-    """1024x500: the name as a word and one promise on the left, the suite's screens on the right. No app icon:
-    Play shows it next to the graphic."""
-    F = M["feature"]
-    W, H = 1024, 500
-    im = background(W, H, (380, 60, 1100, 620), F["accent"])
-    ImageDraw.Draw(im).text((56, 96), "Ordo", font=font(132), fill=INK)
-    headline(im, F["headline"][lang], 60, 276, 450, 40, align="left")
-    phone = M["sets"]["phoneScreenshots"]
-    get = lambda n: raw(lang, phone, {}, n)
-    a, b, film = (get(n) for n in F["raw"])
-    if a and b and film:
-        dev, pad = device(b, 190, 18, 7)
-        put(im, dev, pad, 770, 96, -5)
-        dev, pad = device(a, 210, 20, 7)
-        put(im, dev, pad, 520, 60, 4)
-        dev, pad = device(film, 400, 16, 7)
-        put(im, dev, pad, 556, 286)
-    return im
-
-
 def save(im, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     im.convert("RGB").save(path, quality=93, optimize=True)
@@ -232,5 +211,4 @@ for lang, locale in M["locales"].items():
             save(im, os.path.join(d, f"{i:02d}_{id_}.jpg"))
         if STRIP:
             strip([im for _, im in made], os.path.join(STRIP, f"strip-{lang}-{name}.jpg"))
-    save(feature(lang), os.path.join(base, "featureGraphic.png"))
     print(lang, "done")

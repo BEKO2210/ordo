@@ -1,4 +1,4 @@
-# Sends the store listing texts in fastlane/metadata/android/<lang>/ to Google Play. Manual only,
+# Sends the store listing texts and the video link (video.txt) in fastlane/metadata/android/<lang>/ to Google Play. Manual only,
 # never on push. Icon, feature graphic and screenshots in images/ go up only when `images` is ticked; Play then
 # replaces each language's screenshots with the ones in the repo.
 name: Play store listing
@@ -14,6 +14,10 @@ on:
         description: 'A versionCode that is live in the closed test (fastlane needs one release to attach to)'
         type: string
         required: true
+      graphics:
+        description: 'Also replace the icon and the feature graphic, but not the screenshots'
+        type: boolean
+        default: false
       images:
         description: 'Also replace icon, feature graphic and screenshots with fastlane/metadata/android/<lang>/images'
         type: boolean
@@ -50,6 +54,6 @@ jobs:
           SUPPLY_SKIP_UPLOAD_APK: 'true'
           SUPPLY_SKIP_UPLOAD_AAB: 'true'
           SUPPLY_SKIP_UPLOAD_CHANGELOGS: 'true'
-          SUPPLY_SKIP_UPLOAD_IMAGES: ${{ !inputs.images }}
+          SUPPLY_SKIP_UPLOAD_IMAGES: ${{ !inputs.images && !inputs.graphics }}
           SUPPLY_SKIP_UPLOAD_SCREENSHOTS: ${{ !inputs.images }}
         run: fastlane supply

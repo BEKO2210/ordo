@@ -30,7 +30,6 @@ Play takes at most 8 screenshots per device class: for `pictures` and `editor`, 
 | Field | Meaning |
 |---|---|
 | `locales` | Language of the raw folder → Play locale folder. A new language is one entry here plus its headlines |
-| `feature` | The 1024×500 graphic: the word "Ordo", `headline`, and three phone raw shots (two upright, one wide) |
 | `sets.<folder>` | One device class: `prefix` of its raw files, `canvas` size, `headline` font size, device `width`, `radius`, `bezel`, and `bars` (status bar and navigation bar in raw pixels, cut off because they show the capture device's own clock and icons) |
 | `shots[].id` | File name part; the order in the list is the order in the store |
 | `shots[].raw` | Raw file name(s) without prefix and `.png`. One for a single device; three with `"layout": "trio"` (two upright, one wide); two with `"layout": "stack"` (one above the other). An entry may be `["name", [left, top, right, bottom]]`: that raw shot with a crop of its own, so two parts of one screen can stand as two cards (Sound: the curve and the presets, without the line between them) |
@@ -59,3 +58,10 @@ A shot whose raw file is missing is left out with a note, so a set can be built 
   lock, which a test device does not have: in the same build, add `viewModel.unlock()` after `viewModel.onStart()` in
   `VaultFragment.onStart`. Never commit that build's changes; install the normal "Ordo Dev" again afterwards.
 - AI pictures (`art/`) are only content inside the app: covers and photos. Screens are never generated.
+
+## Feature graphic and video
+
+`featureGraphic.png` (1024×500) shows the same scene in every language, the app's own home screen on the phone and one
+promise; it is made with the film (the scene behind the phone is generated with AI) and not by `compose.py`. No app icon
+on it: Play shows the icon next to the graphic. `video.txt` holds the YouTube link of the film in that language. Both go up
+with the workflow "Play store listing" (`graphics` ticked).
