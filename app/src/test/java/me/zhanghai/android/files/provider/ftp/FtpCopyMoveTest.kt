@@ -18,6 +18,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.OutputStream
 import java8.nio.file.attribute.BasicFileAttributes
+import java8.nio.file.Path
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.ftp.client.Client
@@ -39,6 +40,8 @@ class FtpCopyMoveTest {
     @Before
     fun setUp() {
         mockkObject(Client, ForeignCopyMove)
+        // What a copy writes first; it gets the name of the target once it is complete.
+        every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
         every { Client.listFile(source, any()) } returns file()
         every { Client.listFileOrNull(target, any()) } returns file()
         every { Client.listFileOrNull(part, any()) } returns null
@@ -93,7 +96,7 @@ class FtpCopyMoveTest {
         every { Client.listFileOrNull(target, any()) } returns null
         every { Client.renameFile(source, target) } throws IOException("553 Cross-device link")
         every { Client.retrieveFile(source) } answers { ByteArrayInputStream(byteArrayOf(1, 2, 3)) }
-        every { Client.storeFile(target) } answers { ByteArrayOutputStream() }
+        every { Client.storeFile(part) } answers { ByteArrayOutputStream() }
         every { Client.delete(source, any()) } throws IOException("Connection lost")
         every {
             source.fileSystem.provider().readAttributes(source, any<Class<BasicFileAttributes>>(), any())
@@ -110,10 +113,10 @@ class FtpCopyMoveTest {
         every { Client.listFileOrNull(target, any()) } returns null
         every { Client.renameFile(source, target) } throws IOException("553 Cross-device link")
         every { Client.retrieveFile(source) } answers { ByteArrayInputStream(byteArrayOf(1, 2)) }
-        every { Client.storeFile(target) } answers { ByteArrayOutputStream() }
+        every { Client.storeFile(part) } answers { ByteArrayOutputStream() }
         assertThrows(IOException::class.java) { FtpCopyMove.move(source, target, replace) }
         verify(exactly = 0) { Client.delete(source, any()) }
-        verify { Client.delete(target, false) }
+        verify { Client.delete(part, false) }
     }
 
     @Test(timeout = 10_000)

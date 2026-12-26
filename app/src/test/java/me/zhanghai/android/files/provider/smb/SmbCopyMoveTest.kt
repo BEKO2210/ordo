@@ -19,6 +19,7 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
+import java8.nio.file.Path
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.smb.client.Authority
@@ -34,6 +35,7 @@ import org.junit.Test
 class SmbCopyMoveTest {
     private val source = mockk<SmbPath>(relaxed = true)
     private val target = mockk<SmbPath>(relaxed = true)
+    private val part = mockk<SmbPath>(relaxed = true)
     private val replace = CopyOptions(true, false, false, true, 0, null)
 
     private fun information(attributes: FileAttributes, id: Long) =
@@ -45,6 +47,8 @@ class SmbCopyMoveTest {
     @Before
     fun setUp() {
         mockkObject(Client, ForeignCopyMove)
+        // What a copy writes first; it gets the name of the target once it is complete.
+        every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
         every { Client.delete(any()) } just runs
         every { Client.setFileInformation(any(), any(), any()) } just runs
     }
@@ -70,10 +74,20 @@ class SmbCopyMoveTest {
     fun aRenameThatOnlyChangesTheCaseIsDone() {
         sameShare("smb://server/share/Photo.JPG", "smb://server/share/photo.jpg")
         every { Client.getPathInformation(any(), true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 7)
-        every { Client.rename(source, target) } just runs
+        every { Client.rename(source, target, true) } just runs
         SmbCopyMove.move(source, target, replace)
-        verify(exactly = 1) { Client.rename(source, target) }
+        verify(exactly = 1) { Client.rename(source, target, true) }
         verify(exactly = 0) { Client.delete(any()) }
+    }
+
+    /** A file that took the name since it was looked at must not be replaced: the server refuses. */
+    @Test(timeout = 10_000)
+    fun aRenameToAFreeNameNeverReplaces() {
+        every { Client.getPathInformation(source, true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 1)
+        every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(any(), any(), any()) } just runs
+        SmbCopyMove.move(source, target, replace)
+        verify(exactly = 1) { Client.rename(source, target, false) }
     }
 
     /** Two names of one file that differ in more than the case (a linked folder): nothing is renamed or deleted. */
@@ -82,7 +96,7 @@ class SmbCopyMoveTest {
         sameShare("smb://server/share/a/photo.jpg", "smb://server/share/link/photo.jpg")
         every { Client.getPathInformation(any(), true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 7)
         SmbCopyMove.move(source, target, replace)
-        verify(exactly = 0) { Client.rename(any(), any()) }
+        verify(exactly = 0) { Client.rename(any(), any(), any()) }
         verify(exactly = 0) { Client.delete(any()) }
     }
 
@@ -110,8 +124,9 @@ class SmbCopyMoveTest {
             information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 1)
         every { Client.getPathInformation(target, true) } throws
             error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
         every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
-        every { Client.copyFile(source, target, any(), any(), any(), any()) } just runs
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } just runs
         every { Client.delete(source) } throws error(NtStatus.STATUS_IO_TIMEOUT)
         every {
             source.fileSystem.provider().readAttributes(source, any<Class<BasicFileAttributes>>(), any())

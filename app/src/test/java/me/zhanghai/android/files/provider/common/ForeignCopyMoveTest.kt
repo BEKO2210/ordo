@@ -41,6 +41,7 @@ class ForeignCopyMoveTest {
         assertNotEquals(ForeignCopyMove.partFile(target), unique)
         val name = unique.fileName.toString()
         assertTrue(name.startsWith(".clip.mp4.ordo-part-") || name.startsWith(".ordo-part-"))
+        assertTrue("the cleanup knows it", ForeignCopyMove.isPartFileName(name))
     }
 
     @Test
@@ -59,6 +60,9 @@ class ForeignCopyMoveTest {
         assertFalse(ForeignCopyMove.isPartFileName(".ordo-restore-notes.txt"))
         assertTrue(ForeignCopyMove.isPartFileName(".clip.mp4.ordo-part"))
         assertTrue(ForeignCopyMove.isPartFileName(".ordo-part-deadbeef"))
+        assertTrue(ForeignCopyMove.isPartFileName(".clip.mp4.ordo-part-1b2c3d4e"))
+        assertFalse(ForeignCopyMove.isPartFileName(".clip.mp4.ordo-part-of my film"))
+        assertFalse(ForeignCopyMove.isPartFileName("clip.mp4.ordo-part-1b2c3d4e"))
         assertFalse(ForeignCopyMove.isPartFileName("clip.mp4"))
         assertFalse(ForeignCopyMove.isPartFileName("notes.ordo-part"))
     }

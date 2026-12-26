@@ -16,6 +16,7 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
+import java8.nio.file.Path
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.sftp.client.Client
@@ -32,6 +33,7 @@ import org.junit.Test
 class SftpCopyMoveTest {
     private val source = mockk<SftpPath>(relaxed = true)
     private val target = mockk<SftpPath>(relaxed = true)
+    private val part = mockk<SftpPath>(relaxed = true)
     private val replace = CopyOptions(true, false, false, true, 0, null)
 
     private fun attributes(type: FileMode.Type) =
@@ -42,6 +44,8 @@ class SftpCopyMoveTest {
     @Before
     fun setUp() {
         mockkObject(Client, ForeignCopyMove)
+        // What a copy writes first; it gets the name of the target once it is complete.
+        every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
         every { Client.remove(any()) } just runs
     }
 
@@ -80,6 +84,7 @@ class SftpCopyMoveTest {
         every { Client.lstat(source) } returns
             FileAttributes.Builder().withType(FileMode.Type.REGULAR).withPermissions(0x1a4).withSize(3).build()
         every { Client.lstat(target) } throws error(Response.StatusCode.NO_SUCH_FILE)
+        every { Client.lstat(part) } throws error(Response.StatusCode.NO_SUCH_FILE)
         val input = mockk<SeekableByteChannel>(relaxed = true)
         var reads = 0
         every { input.isOpen } returns true
@@ -92,9 +97,9 @@ class SftpCopyMoveTest {
             firstArg<ByteBuffer>().let { buffer -> buffer.remaining().also { buffer.position(buffer.limit()) } }
         }
         every { Client.openByteChannel(source, any(), any()) } returns input
-        every { Client.openByteChannel(target, any(), any()) } returns output
+        every { Client.openByteChannel(part, any(), any()) } returns output
         assertThrows(IOException::class.java) { SftpCopyMove.copy(source, target, replace) }
-        verify { Client.remove(target) }
+        verify { Client.remove(part) }
     }
 
     /** The server finds the same file under both names. */

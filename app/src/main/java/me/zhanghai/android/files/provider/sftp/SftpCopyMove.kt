@@ -25,7 +25,7 @@ import net.schmizz.sshj.sftp.OpenMode
 
 internal object SftpCopyMove {
     @Throws(IOException::class)
-    fun copy(source: SftpPath, target: SftpPath, copyOptions: CopyOptions) {
+    fun copy(source: SftpPath, target: SftpPath, copyOptions: CopyOptions, isPart: Boolean = false) {
         if (copyOptions.atomicMove) {
             throw UnsupportedOperationException(StandardCopyOption.ATOMIC_MOVE.toString())
         }
@@ -65,13 +65,20 @@ internal object SftpCopyMove {
             if (sourceAttributes.type != FileMode.Type.DIRECTORY) {
                 // Keeps the target until the new copy is complete.
                 ForeignCopyMove.copyReplacing(target, copyOptions) { part, options ->
-                    copy(source, part as SftpPath, options)
+                    copy(source, part as SftpPath, options, true)
                 }
                 return
             }
             // Symbolic links may not be supported so we cannot simply delete the target here.
         }
         val sourceType = sourceAttributes.type
+        // A lost connection leaves half a file that cannot be removed: it must not have the final name.
+        if (sourceType == FileMode.Type.REGULAR && !isPart) {
+            ForeignCopyMove.createThroughPart(target) { part ->
+                copy(source, part as SftpPath, ForeignCopyMove.partOptions(copyOptions), true)
+            }
+            return
+        }
         val sourceModeAttributes = FileAttributes.Builder()
             .apply {
                 if (sourceAttributes.has(FileAttributes.Flag.MODE)) {
