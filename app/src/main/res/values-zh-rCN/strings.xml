@@ -11,7 +11,7 @@
 
     <string name="close">关闭</string>
     <string name="copy">复制</string>
-    <string name="cut">剪切</string>
+    <string name="cut">移动</string>
     <string name="default_">默认</string>
     <string name="delete">删除</string>
     <string name="discard">舍弃</string>
@@ -163,9 +163,9 @@
     <string name="file_job_replace_target_name">原始文件</string>
     <string name="file_job_replace_source_name">替换为</string>
     <string name="file_job_merge_title_format">合并文件夹“%1$s”？</string>
-    <string name="file_job_merge_copy_message_format">文件中有文件与正在被复制的文件冲突时，合并将在替换前请求确认。</string>
-    <string name="file_job_merge_extract_message_format">文件中有文件与正在被提取的文件冲突时，合并将在替换前请求确认。</string>
-    <string name="file_job_merge_move_message_format">文件中有文件与正在被移动的文件冲突时，合并将在替换前请求确认。</string>
+    <string name="file_job_merge_copy_message_format">文件夹中有文件与正在被复制的文件冲突时，合并将在替换前请求确认。</string>
+    <string name="file_job_merge_extract_message_format">文件夹中有文件与正在被提取的文件冲突时，合并将在替换前请求确认。</string>
+    <string name="file_job_merge_move_message_format">文件夹中有文件与正在被移动的文件冲突时，合并将在替换前请求确认。</string>
     <string name="file_job_merge_target_name">原始文件夹</string>
     <string name="file_job_merge_source_name">合并</string>
     <string name="file_job_conflict_show_name">为目标选择新的名称</string>
@@ -194,6 +194,8 @@
     <string name="file_job_restore_selinux_context_error_message_format">在还原“%1$s”的 SELinux 上下文时发生错误。\n%2$s</string>
     <string name="file_job_write_error_title">写入时发生错误</string>
     <string name="file_job_write_error_message_format">在写入“%1$s”时发生错误。\n%2$s</string>
+    <string name="file_job_write_changed_title">文件已更改</string>
+    <string name="file_job_write_changed_message_format">另一个应用在打开后更改或删除了“%1$s”。要用编辑后的版本替换吗？</string>
     <string name="file_job_get_information_error_message_format">在获取“%1$s”的信息时发生错误。</string>
     <string name="file_job_remount_format">重新挂载“%1$s”为读写模式</string>
     <string name="file_job_remount_loading_format">正在重新挂载“%1$s”为读写模式…</string>
@@ -275,7 +277,7 @@
     <string name="file_list_action_add_bookmark">添加书签</string>
     <string name="file_list_action_create_shortcut">创建快捷方式</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">在新窗口中打开</string>
-    <string name="file_list_select_title_format">%1$,d</string>
+    <string name="file_list_select_title_format">已选择 %1$,d 项</string>
     <string name="file_list_create_file_name_hint">文件名</string>
     <string name="file_list_open_current_directory_format">选择“%1$s”</string>
     <string name="file_list_paste_move_title_format">移动 %1$,d</string>
@@ -436,6 +438,7 @@
     <string name="storage_edit_external_storage_shortcut_root_id_error_empty">输入存储卷</string>
     <string name="storage_edit_external_storage_shortcut_path">路径</string>
     <string name="storage_add_document_tree_title">添加外部存储空间</string>
+    <string name="storage_add_document_tree_permission_failed">无法保存对此文件夹的访问权限。</string>
     <string name="storage_edit_document_tree_title">编辑外部存储空间</string>
     <string name="storage_edit_document_tree_name">名称</string>
     <string name="storage_edit_document_tree_uri">URI</string>
@@ -587,6 +590,9 @@
     <string name="text_editor_reload_message">您确定要重新加载吗？对此文档未保存的变更将丢失。</string>
     <string name="text_editor_encoding">编码</string>
     <string name="text_editor_close_message">您确定要舍弃对此文档未保存的变更吗？</string>
+    <string name="text_editor_lossy_save_message">此文件中的部分字符无法用所选编码保存。保存时会替换它们，可能损坏文件。</string>
+    <string name="text_editor_encode_failed">此编码无法保存该文本。请选择其他编码后再保存。</string>
+    <string name="text_editor_save_anyway">仍然保存</string>
 
     <string name="ftp_server_title">FTP 服务器</string>
     <string name="ftp_server_unencrypted_warning">传输未加密。请仅在可信网络中使用，并在使用后关闭服务器。</string>
@@ -666,7 +672,7 @@
     <string name="about_github_title">在 GitHub 上查看</string>
     <string name="about_licenses_title">许可证</string>
     <string name="about_privacy_policy_title">隐私权政策</string>
-    <string name="about_author_title">作者</string>
+    <string name="about_author_title">基于 Material Files，作者</string>
     <string name="about_author_name_title">张海</string>
     <string name="about_author_github_title">在 GitHub 上关注</string>
     <string name="about_author_twitter_title">在 Twitter 上关注</string>
@@ -688,6 +694,7 @@
     <string name="documents_recent_summary">最近在 Ordo 中使用</string>
     <string name="home_recent_empty">没有最近的文件</string>
     <string name="home_recent_file_actions">%1$s 的文件操作</string>
+    <string name="file_action_show_in_folder">在文件夹中显示</string>
     <string name="home_recent_move">移动</string>
     <string name="home_categories">分类</string>
     <string name="home_storage">存储空间</string>
@@ -787,10 +794,11 @@
     <string name="backup_protection_title">保护</string>
     <string name="backup_encrypt">使用密码加密</string>
     <string name="backup_encrypt_summary">只有你能打开备份</string>
-    <string name="backup_encrypt_vault_summary">因包含保险库，必须加密</string>
+    <string name="backup_encrypt_vault_summary">保险库需要加密：它自己的加密只留在这台设备上。在备份里，只有这个密码能保护它。</string>
     <string name="backup_password_hint">密码</string>
     <string name="backup_password_repeat_hint">再次输入密码</string>
     <string name="backup_password_short_error">密码至少需要 8 个字符。</string>
+    <string name="backup_password_short_vault_error">包含保险库时，密码至少需要 12 个字符。这样更难被猜到。</string>
     <string name="backup_password_mismatch_error">两次输入的密码不一致。</string>
     <string name="backup_password_notice">请牢记密码。没有密码，任何人（包括你自己）都无法打开备份。文件名仍可读取。</string>
     <string name="backup_start_action">立即备份</string>
@@ -834,10 +842,17 @@
         <item quantity="other">%1$d 个文件 · %2$s</item>
     </plurals>
     <string name="restore_preview_destination_format">文件将放回 %1$s 下的原文件夹。</string>
-    <string name="restore_conflict_rule">不会替换现有文件。路径相同且大小相同的文件会被跳过；如果大小不同，恢复的文件会在扩展名前加上“(restored)”。</string>
+    <string name="restore_conflict_rule">不会替换现有文件。路径相同且内容相同的文件会被跳过；如果内容不同，恢复的文件会在扩展名前加上“(restored)”。</string>
     <plurals name="restore_vault_not_supported_format">
-        <item quantity="other">此备份还包含 %1$d 个保险库文件。由于备份中的信息不足，无法安全地重建保险库，因此不会恢复这些文件。</item>
+        <item quantity="other">此备份还包含 %1$d 个保险库文件。由于保险库未解锁，这些文件被跳过。请再次恢复备份并解锁保险库，即可取回它们。</item>
     </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="other">此备份还包含 %1$d 个保险库文件。它们会回到保险库，并为此设备加密。Ordo 会先请你解锁保险库。如果不解锁，只会恢复其余文件。</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="other">%1$d 个文件已回到保险库。</item>
+    </plurals>
+    <string name="restore_vault_prompt_title">为恢复解锁保险库</string>
     <string name="restore_confirm_action">立即恢复</string>
     <string name="restore_choose_another_action">选择其他备份</string>
     <string name="restore_cancel_action">取消恢复</string>
@@ -847,7 +862,7 @@
     <string name="restore_done_title">恢复完成</string>
     <string name="restore_done_with_problems_title">恢复完成，但有问题</string>
     <string name="restore_counts_format">已恢复 %1$d 个 · 已跳过 %2$d 个 · 失败 %3$d 个</string>
-    <string name="restore_done_detail">被跳过的文件在相同路径下已存在，且大小相同。</string>
+    <string name="restore_done_detail">被跳过的文件在相同路径下已存在，且内容相同。</string>
     <string name="restore_done_failed_detail">部分文件无法写入。请检查可用空间，然后重新恢复。</string>
     <string name="restore_failed_title">恢复已停止</string>
     <string name="restore_retry_password_action">重新输入密码</string>
@@ -884,6 +899,7 @@
     <string name="trash_not_supported_message">这些文件无法移至回收站，将被永久删除。</string>
     <string name="file_job_trash_error_title">移至回收站时出错</string>
     <string name="file_job_restore_trash_error_title">恢复时出错</string>
+    <string name="file_job_restore_error_message_format">在恢复“%1$s”时发生错误。\n%2$s</string>
     <string name="settings_trash_title">回收站</string>
     <string name="settings_trash_enabled_title">将删除的文件移至回收站</string>
     <string name="settings_trash_enabled_summary">内部存储空间和 SD 卡上的文件可以恢复</string>
@@ -907,6 +923,7 @@
     <string name="analysis_selection_format">已选择 %1$d 项 · %2$s</string>
     <string name="analysis_delete">删除</string>
     <string name="analysis_select_all_but_newest">选择除最新项以外的全部</string>
+    <string name="analysis_scan_failed">分析已停止：存储空间无法再读取。</string>
     <string name="analysis_choose_storage">选择存储空间</string>
     <string name="analysis_rescan">重新扫描</string>
     <plurals name="analysis_trash_message_format">
@@ -1147,7 +1164,7 @@
     <string name="image_editor_state_off">关闭</string>
     <string name="image_editor_local_pin">局部 %1$d，%2$s</string>
     <string name="image_editor_local_pin_selected">局部 %1$d，%2$s，已选择</string>
-    <string name="vault_key_lost_message">这个保险箱的密钥已不存在，例如在重新安装或重置安全存储之后。这些文件无法再打开。备份中的内容可以从备份恢复。</string>
+    <string name="vault_key_lost_message">这个保险库的密钥已不存在，例如在重新安装或重置安全存储之后。这些文件无法再打开。备份中的内容可以从备份恢复。</string>
     <string name="file_job_restore_renamed_format">此处已有“%1$s”。已恢复为“%2$s”。</string>
     <plurals name="file_job_restore_renamed_count">
         <item quantity="other">已有同名文件，%1$d 个文件已以新名称恢复。</item>

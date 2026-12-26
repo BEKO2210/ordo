@@ -87,7 +87,10 @@
     <string name="video_signal_speed_format">Tempo %1$s, Tonhöhe bleibt</string>
     <string name="video_signal_rate_same_format">%1$s, unverändert</string>
     <string name="video_signal_rate_converted_format">%1$s → Android %2$s (umgerechnet)</string>
-    <string name="video_signal_channels_downmix_format">%1$s → Android mischt auf %2$d Kanäle ab</string>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android mischt auf %2$d Kanal ab</item>
+        <item quantity="other">%1$s → Android mischt auf %2$d Kanäle ab</item>
+    </plurals>
     <string name="video_signal_channels_spatial_format">%1$s → Raumklang des Systems</string>
     <string name="video_signal_device_speaker">Lautsprecher des Geräts</string>
     <string name="video_signal_device_wired">Kopfhörer mit Kabel</string>
@@ -102,7 +105,10 @@
     <string name="video_settings_ambient_gamma">Gamma an Raumlicht anpassen (experimentell)</string>
     <string name="video_settings_ambient_gamma_summary">Hellt mittlere Töne in hellen Räumen auf (ITU-R BT.2390), nur bei laufender Bildverbesserung</string>
     <string name="video_signal_pacing">Bildtakt</string>
-    <string name="video_signal_pacing_even_format">%1$s auf %2$s Hz: %3$s gleichmäßig (%4$d Vsyncs je Bild, %5$d Bilder)</string>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s auf %2$s Hz: %3$s gleichmäßig (%4$d Vsync je Bild, %5$d Bilder)</item>
+        <item quantity="other">%1$s auf %2$s Hz: %3$s gleichmäßig (%4$d Vsyncs je Bild, %5$d Bilder)</item>
+    </plurals>
     <string name="video_signal_pacing_pulldown_format">%1$s auf %2$s Hz: Pulldown %3$d:%4$d bei %5$s der Bilder, %6$s lang (erwartet %7$s, %8$d Bilder)</string>
     <string name="video_signal_pacing_measuring">Wird gemessen …</string>
     <string name="video_signal_ambient">Raumlicht</string>
@@ -186,7 +192,10 @@
     <string name="video_meter_headroom_format">%1$s (ab 1,00 drosselt das Gerät)</string>
     <string name="video_meter_headroom_unknown">Braucht Android 11</string>
     <string name="video_meter_audio">Tonverarbeitung je Puffer (Mittel · Spitze)</string>
-    <string name="video_meter_audio_format">%1$s ms · %2$s ms, %3$d Puffer in der letzten Sekunde</string>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d Puffer in der letzten Sekunde</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d Puffer in der letzten Sekunde</item>
+    </plurals>
     <string name="video_meter_audio_idle">Keine Puffer in der letzten Sekunde</string>
     <string name="video_meter_underruns">Ton-Unterläufe</string>
     <string name="video_meter_duration">Messdauer</string>

@@ -32,6 +32,7 @@
     <string name="ai_route_by_month">Разложить %1$s в папки по месяцам</string>
     <string name="ai_internal_storage">Внутренняя память</string>
     <string name="ai_note_trash">Попадёт в корзину — можно восстановить в течение %d дн.</string>
+    <string name="ai_note_trash_never">Попадёт в корзину и останется там, пока вы не очистите корзину.</string>
     <string name="ai_note_new_folder">Будет создана папка «%s».</string>
     <string name="ai_edit">Изменить</string>
     <string name="ai_confirm_format">%1$s (%2$d)</string>
@@ -914,7 +915,7 @@
     <string name="restore_password_empty_error">Введите пароль резервной копии.</string>
     <string name="restore_preview_title">Всё готово к восстановлению</string>
     <string name="restore_preview_destination_format">Файлы будут возвращены в исходные папки в %1$s.</string>
-    <string name="restore_conflict_rule">Существующие файлы не заменяются. Если по тому же пути есть файл того же размера, он будет пропущен. Если размер отличается, перед расширением восстановленного файла будет добавлено «(restored)».</string>
+    <string name="restore_conflict_rule">Существующие файлы не заменяются. Если по тому же пути есть файл с тем же содержимым, он будет пропущен. Если содержимое отличается, перед расширением восстановленного файла будет добавлено «(restored)».</string>
     <string name="restore_vault_prompt_title">Разблокируйте сейф для восстановления</string>
     <string name="restore_confirm_action">Восстановить</string>
     <string name="restore_choose_another_action">Выбрать другую</string>
@@ -925,7 +926,7 @@
     <string name="restore_done_title">Восстановление завершено</string>
     <string name="restore_done_with_problems_title">Восстановление завершено с ошибками</string>
     <string name="restore_counts_format">Восстановлено: %1$d · Пропущено: %2$d · Ошибок: %3$d</string>
-    <string name="restore_done_detail">Пропущенные файлы уже существовали по тому же пути и имели тот же размер.</string>
+    <string name="restore_done_detail">Пропущенные файлы уже существовали по тому же пути и имели то же содержимое.</string>
     <string name="restore_done_failed_detail">Не удалось записать некоторые файлы. Проверьте свободное место и повторите восстановление.</string>
     <string name="restore_failed_title">Восстановление остановлено</string>
     <string name="restore_retry_password_action">Ввести пароль снова</string>
@@ -953,6 +954,7 @@
     <string name="trash_not_supported_message">Эти файлы нельзя переместить в корзину. Они будут удалены безвозвратно.</string>
     <string name="file_job_trash_error_title">Ошибка при перемещении в корзину</string>
     <string name="file_job_restore_trash_error_title">Ошибка при восстановлении</string>
+    <string name="file_job_restore_error_message_format">Произошла ошибка при восстановлении “%1$s”.\n%2$s</string>
     <string name="file_job_restore_renamed_format">“%1$s” уже существует здесь. Восстановлено как “%2$s”.</string>
     <string name="settings_trash_title">Корзина</string>
     <string name="settings_trash_enabled_title">Перемещать удалённые файлы в корзину</string>
@@ -1399,7 +1401,6 @@
     <string name="video_signal_speed_format">Скорость %1$s, высота тона сохранена</string>
     <string name="video_signal_rate_same_format">%1$s, без изменений</string>
     <string name="video_signal_rate_converted_format">%1$s → Android %2$s (преобразовано)</string>
-    <string name="video_signal_channels_downmix_format">%1$s → Android сводит до %2$d каналов</string>
     <string name="video_signal_channels_spatial_format">%1$s → пространственный звук системы</string>
     <string name="video_signal_device_speaker">Динамик телефона</string>
     <string name="video_signal_device_wired">Проводные наушники</string>
@@ -1414,7 +1415,6 @@
     <string name="video_settings_ambient_gamma">Подстраивать гамму под освещение (экспериментально)</string>
     <string name="video_settings_ambient_gamma_summary">Осветляет средние тона в ярко освещённых помещениях (ITU-R BT.2390), только при улучшении изображения</string>
     <string name="video_signal_pacing">Равномерность кадров</string>
-    <string name="video_signal_pacing_even_format">%1$s при %2$s Hz: %3$s равномерно (%4$d вертикальных синхронизаций на кадр, %5$d кадров)</string>
     <string name="video_signal_pacing_pulldown_format">%1$s при %2$s Hz: пулдаун %3$d:%4$d в %5$s кадров, длительность %6$s (ожидалось %7$s, %8$d кадров)</string>
     <string name="video_signal_pacing_measuring">Измерение …</string>
     <string name="video_signal_ambient">Освещение</string>
@@ -1496,7 +1496,6 @@
     <string name="video_meter_headroom_format">%1$s (при 1,00 устройство снижает производительность)</string>
     <string name="video_meter_headroom_unknown">Требуется Android 11</string>
     <string name="video_meter_audio">Обработка звука на буфер (среднее · максимум)</string>
-    <string name="video_meter_audio_format">%1$s мс · %2$s мс, буферов за последнюю секунду: %3$d</string>
     <string name="video_meter_audio_idle">За последнюю секунду буферов не было</string>
     <string name="video_meter_underruns">Прерывания звука</string>
     <string name="video_meter_duration">Длительность измерения</string>

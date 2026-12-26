@@ -1019,7 +1019,7 @@
         <item quantity="other">%1$d files · %2$s</item>
     </plurals>
     <string name="restore_preview_destination_format">Files go back to their original folders under %1$s.</string>
-    <string name="restore_conflict_rule">Existing files are never replaced. A file at the same path with the same size is skipped. If its size differs, the restored file gets “(restored)” before its extension.</string>
+    <string name="restore_conflict_rule">Existing files are never replaced. A file at the same path with the same content is skipped. If its content differs, the restored file gets “(restored)” before its extension.</string>
     <plurals name="restore_vault_not_supported_format">
         <item quantity="one">The backup also contains %1$d vault file. It was left out because the vault was not unlocked. Restore the backup again and unlock the vault to bring it back.</item>
         <item quantity="other">The backup also contains %1$d vault files. They were left out because the vault was not unlocked. Restore the backup again and unlock the vault to bring them back.</item>
@@ -1042,7 +1042,7 @@
     <string name="restore_done_title">Restore finished</string>
     <string name="restore_done_with_problems_title">Restore finished with problems</string>
     <string name="restore_counts_format">%1$d restored · %2$d skipped · %3$d failed</string>
-    <string name="restore_done_detail">Skipped files already existed at the same path with the same size.</string>
+    <string name="restore_done_detail">Skipped files already existed at the same path with the same content.</string>
     <string name="restore_done_failed_detail">Some files could not be written. Check free space and try the restore again.</string>
     <string name="restore_failed_title">Restore stopped</string>
     <string name="restore_retry_password_action">Enter password again</string>
@@ -1084,6 +1084,7 @@
     <string name="trash_not_supported_message">These files can’t be moved to trash and will be deleted permanently.</string>
     <string name="file_job_trash_error_title">Error while moving to trash</string>
     <string name="file_job_restore_trash_error_title">Error while restoring</string>
+    <string name="file_job_restore_error_message_format">There was an error restoring “%1$s”.\n%2$s</string>
     <string name="file_job_restore_renamed_format">“%1$s” already exists here. Restored as “%2$s”.</string>
     <plurals name="file_job_restore_renamed_count">
         <item quantity="one">%1$d file was restored under a new name because its name was already taken.</item>

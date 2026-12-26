@@ -262,7 +262,7 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
     @Test
     fun existingFileStaysByteIdenticalAndConflictUsesRestoredSuffix() {
         val existing = Random(3).nextBytes(12_345)
-        // Restore skips same-sized files; a different size forces the " (restored)" conflict path.
+        // Restore skips same-content files; other content forces the "(restored)" conflict path.
         val fromBackup = Random(4).nextBytes(12_346)
         File(storage, "Photos/pic.bin").apply {
             parentFile!!.mkdirs()

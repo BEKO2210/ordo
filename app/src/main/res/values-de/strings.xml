@@ -104,8 +104,8 @@
     </plurals>
     <string name="file_job_extract_notification_title_one_format">Extrahiere \"%1$s\" nach \"%2$s\"</string>
     <plurals name="file_job_extract_notification_title_multiple_format">
-        <item quantity="one">Extrahiere %1$,d Datei nach \"%2$s”</item>
-        <item quantity="other">Extrahiere %1$,d Dateien nach \"%2$s”</item>
+        <item quantity="one">Extrahiere %1$,d Datei nach \"%2$s\"</item>
+        <item quantity="other">Extrahiere %1$,d Dateien nach \"%2$s\"</item>
     </plurals>
     <plurals name="file_job_move_scan_notification_title_format">
         <item quantity="one">Bereite Verschieben von %1$,d Datei vor (%2$s)</item>
@@ -212,7 +212,7 @@
     <string name="file_job_rename_error_message_format">Es ist ein Fehler beim Umbenennen der Datei nach \"%1$s\" aufgetreten.\n%2$s</string>
     <string name="file_job_set_owner_error_title_format">Fehler beim Ändern des Besitzers von \"%1$s\"</string>
     <string name="file_job_set_owner_error_message_format">Es ist ein Fehler beim Ändern des Besitzers nach \"%1$s\" aufgetreten.\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">Fehler beim Ändern der Gruppe \"%1$s\"</string>
+    <string name="file_job_set_group_error_title_format">Fehler beim Ändern der Gruppe von \"%1$s\"</string>
     <string name="file_job_set_group_error_message_format">Es ist ein Fehler beim Ändern der Gruppe nach \"%1$s\" aufgetreten.\n%2$s</string>
     <string name="file_job_set_mode_error_title_format">Fehler beim Ändern des Modus von \"%1$s\"</string>
     <string name="file_job_set_mode_error_message_format">Es ist ein Fehler beim Ändern des Modus nach \"%1$s\" aufgetreten.\n%2$s</string>
@@ -248,7 +248,7 @@
     <string name="file_name_error_empty">Dateiname darf nicht leer sein</string>
     <string name="file_name_error_invalid">Ungültiger Dateiname</string>
     <string name="file_name_error_already_exists">Eine Datei mit diesem Namen existiert bereits</string>
-    <string name="file_replace_message_format">\"%1$s\" ersetzten?</string>
+    <string name="file_replace_message_format">\"%1$s\" ersetzen?</string>
     <string name="file_delete_message_file_format">“%1$s” löschen?</string>
     <string name="file_delete_message_directory_format">Ordner “%1$s” und dessen Inhalt löschen?</string>
     <plurals name="file_delete_message_multiple_files_format">
@@ -344,7 +344,7 @@
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
     <string name="file_item_action_open_with">Öffnen mit</string>
     <string name="file_item_action_extract">Extrahieren</string>
-    <string name="file_item_action_archive">Komprimieren </string>
+    <string name="file_item_action_archive">Komprimieren</string>
     <string name="file_item_action_properties">Eigenschaften</string>
 
     <string name="file_properties_title_format">Eigenschaften von \"%1$s\"</string>
@@ -363,8 +363,8 @@
     </plurals>
     <string name="file_properties_basic_last_modification_time">Zuletzt geändert</string>
     <string name="file_properties_basic_parent_directory">Übergeordneter Ordner</string>
-    <string name="file_properties_basic_archive_file">Archiviere Datei</string>
-    <string name="file_properties_basic_archive_entry">Archiviere Eintrag</string>
+    <string name="file_properties_basic_archive_file">Archivdatei</string>
+    <string name="file_properties_basic_archive_entry">Archiveintrag</string>
     <string name="file_properties_basic_free_space">Freier Speicher</string>
     <string name="file_properties_permission">Berechtigungen</string>
     <string name="file_properties_permission_owner">Besitzer</string>
@@ -461,8 +461,8 @@
     <string name="file_properties_checksum">Prüfsummen</string>
     <string name="file_properties_checksum_compare">Vergleichen</string>
     <string name="file_properties_checksum_compare_placeholder">Jede Prüfsumme</string>
-    <string name="file_properties_checksum_compare_match_format">Entspricht %1$sPrüfsumme</string>
-    <string name="file_properties_checksum_compare_prefix_match_format">Entspricht dem Prefix der %1$s Prüfsumme</string>
+    <string name="file_properties_checksum_compare_match_format">Entspricht der %1$s-Prüfsumme</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">Entspricht dem Präfix der %1$s-Prüfsumme</string>
     <string name="file_properties_checksum_compare_no_match">Keine passende Prüfsumme gefunden</string>
     <string name="storage_file_system_root_title">Stammverzeichnis</string>
     <string name="storage_list_title">Speicher</string>
@@ -477,7 +477,7 @@
     <string name="storage_edit_device_storage_name">Name</string>
     <string name="storage_edit_device_storage_path">Pfad</string>
     <string name="storage_add_external_storage_shortcut_title">Shortcut für externen Speicher hinzufügen</string>
-    <string name="storage_edit_external_storage_shortcut_title">Schortcut für externen Speicher bearbeiten</string>
+    <string name="storage_edit_external_storage_shortcut_title">Shortcut für externen Speicher bearbeiten</string>
     <string name="storage_edit_external_storage_shortcut_root_id">Speichervolumen</string>
     <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Speichervolumen eingeben</string>
     <string name="storage_edit_external_storage_shortcut_path">Pfad</string>
@@ -548,7 +548,7 @@
     <string name="storage_edit_smb_server_title_edit">SMB-Server bearbeiten</string>
     <string name="storage_edit_smb_server_title_add">SMB-Server hinzufügen</string>
     <string name="storage_edit_smb_server_host">Hostname</string>
-    <string name="storage_edit_smb_server_host_error_empty">Benutzernamen eingeben</string>
+    <string name="storage_edit_smb_server_host_error_empty">Hostname eingeben</string>
     <string name="storage_edit_smb_server_host_error_invalid">Ungültiger Hostname</string>
     <string name="storage_edit_smb_server_port">Port</string>
     <string name="storage_edit_smb_server_port_error_invalid">Ungültiger Port</string>
@@ -621,7 +621,7 @@
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">Speichern als</string>
     <string name="save_as_error">Fehler beim Speichern der Datei</string>
-    <string name="save_as_success_format">\"%1$s\" wurde als \"%2$s\" gespeichert</string>
+    <string name="save_as_success_format">\"%1$s\" wurde in \"%2$s\" gespeichert</string>
     <string name="text_editor_title">Textbearbeitung</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
@@ -642,10 +642,10 @@
     <string name="ftp_server_state_summary_stopping">Beendet…</string>
     <string name="ftp_server_state_summary_stopped">Nicht gestartet</string>
     <string name="ftp_server_url_title">URL</string>
-    <string name="ftp_server_url_summary_no_local_inet_address">Die Lokale IP-Adresse ist unbekannt</string>
+    <string name="ftp_server_url_summary_no_local_inet_address">Die lokale IP-Adresse ist unbekannt</string>
     <string name="ftp_server_url_menu_copy_url">Kopiere URL</string>
     <string name="ftp_server_url_menu_copy_password">Kopiere Passwort</string>
-    <string name="ftp_server_add_tile_title">Zu  den Schnell-Einstellungen hinzufügen</string>
+    <string name="ftp_server_add_tile_title">Zu den Schnell-Einstellungen hinzufügen</string>
     <string name="ftp_server_add_tile_result_added">\"FTP-Server\" wurde zu den Schnelleinstellungen hinzugefügt</string>
     <string name="ftp_server_add_tile_result_already_added">\"FTP-Server\" wurde bereits zu den Schnelleinstellungen hinzugefügt</string>
     <string name="ftp_server_add_tile_result_error">Fehler beim Hinzufügen von \"FTP-Server\" zu den Schnelleinstellungen</string>
@@ -886,7 +886,7 @@
         <item quantity="other">%1$d Dateien · %2$s</item>
     </plurals>
     <string name="restore_preview_destination_format">Die Dateien kommen zurück in ihre ursprünglichen Ordner unter %1$s.</string>
-    <string name="restore_conflict_rule">Vorhandene Dateien werden nie ersetzt. Eine Datei am selben Ort mit derselben Größe wird übersprungen. Bei anderer Größe erhält die wiederhergestellte Datei den Zusatz „(restored)“ vor der Endung.</string>
+    <string name="restore_conflict_rule">Vorhandene Dateien werden nie ersetzt. Eine Datei am selben Ort mit demselben Inhalt wird übersprungen. Bei anderem Inhalt erhält die wiederhergestellte Datei den Zusatz „(restored)“ vor der Endung.</string>
     <plurals name="restore_vault_not_supported_format">
         <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie wurde ausgelassen, weil der Tresor nicht entsperrt wurde. Stelle die Sicherung erneut wieder her und entsperre den Tresor, um sie zurückzuholen.</item>
         <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie wurden ausgelassen, weil der Tresor nicht entsperrt wurde. Stelle die Sicherung erneut wieder her und entsperre den Tresor, um sie zurückzuholen.</item>
@@ -909,7 +909,7 @@
     <string name="restore_done_title">Wiederherstellung fertig</string>
     <string name="restore_done_with_problems_title">Wiederherstellung mit Problemen beendet</string>
     <string name="restore_counts_format">%1$d wiederhergestellt · %2$d übersprungen · %3$d fehlgeschlagen</string>
-    <string name="restore_done_detail">Übersprungene Dateien lagen bereits am selben Ort und hatten dieselbe Größe.</string>
+    <string name="restore_done_detail">Übersprungene Dateien lagen bereits am selben Ort und hatten denselben Inhalt.</string>
     <string name="restore_done_failed_detail">Einige Dateien konnten nicht geschrieben werden. Prüfe den freien Speicherplatz und starte die Wiederherstellung erneut.</string>
     <string name="restore_failed_title">Wiederherstellung abgebrochen</string>
     <string name="restore_retry_password_action">Passwort erneut eingeben</string>
@@ -951,6 +951,7 @@
     <string name="trash_not_supported_message">Diese Dateien können nicht in den Papierkorb verschoben werden und werden endgültig gelöscht.</string>
     <string name="file_job_trash_error_title">Fehler beim Verschieben in den Papierkorb</string>
     <string name="file_job_restore_trash_error_title">Fehler beim Wiederherstellen</string>
+    <string name="file_job_restore_error_message_format">Es ist ein Fehler beim Wiederherstellen von \"%1$s\" aufgetreten.\n%2$s</string>
     <string name="file_job_restore_renamed_format">„%1$s“ gibt es hier schon. Wiederhergestellt als „%2$s“.</string>
     <plurals name="file_job_restore_renamed_count">
         <item quantity="one">%1$d Datei wurde unter neuem Namen wiederhergestellt, weil ihr Name schon vergeben war.</item>
@@ -1166,7 +1167,7 @@
     <string name="audio_sound_speed_fine">Fein einstellen (0,05×)</string>
     <string name="audio_sleep_remaining">Noch %1$d Min.</string>
     <string name="audio_sleep_until_end">Bis zum Titelende</string>
-    <string name="audio_sleep_cancel">Schlaf-Timer abbrechen</string>
+    <string name="audio_sleep_cancel">Einschlaf-Timer abbrechen</string>
     <string name="audio_sound_focus_pause_short">Pausieren</string>
     <string name="audio_sound_focus_duck_short">Leiser</string>
     <string name="audio_sound_balance_picture">Balance: linker Lautsprecher bis rechter Lautsprecher</string>

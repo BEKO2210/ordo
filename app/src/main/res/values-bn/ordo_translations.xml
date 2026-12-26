@@ -32,6 +32,7 @@
     <string name="ai_route_by_month">%1$s-এর ফাইল মাস অনুযায়ী ফোল্ডারে সাজান</string>
     <string name="ai_internal_storage">ইন্টারনাল স্টোরেজ</string>
     <string name="ai_note_trash">ট্র্যাশে যাবে এবং %d দিন পর্যন্ত ফিরিয়ে আনা যাবে।</string>
+    <string name="ai_note_trash_never">ট্র্যাশে যাবে এবং আপনি ট্র্যাশ খালি না করা পর্যন্ত সেখানেই থাকবে।</string>
     <string name="ai_note_new_folder">“%s” ফোল্ডারটি তৈরি করা হবে।</string>
     <string name="ai_edit">পরিবর্তন করুন</string>
     <string name="ai_confirm_format">%1$s (%2$d)</string>
@@ -1470,7 +1471,7 @@
     <string name="restore_password_empty_error">ব্যাকআপের পাসওয়ার্ড লিখুন।</string>
     <string name="restore_preview_title">পুনরুদ্ধারের জন্য প্রস্তুত</string>
     <string name="restore_preview_destination_format">ফাইলগুলো %1$s-এর অধীনে তাদের মূল ফোল্ডারে ফিরে যাবে।</string>
-    <string name="restore_conflict_rule">আগের ফাইলগুলো কখনো প্রতিস্থাপন করা হয় না। একই অবস্থানে একই আকারের ফাইল থাকলে সেটি এড়িয়ে যাওয়া হয়। আকার ভিন্ন হলে পুনরুদ্ধার করা ফাইলের এক্সটেনশনের আগে “(restored)” যুক্ত হয়।</string>
+    <string name="restore_conflict_rule">আগের ফাইলগুলো কখনো প্রতিস্থাপন করা হয় না। একই অবস্থানে একই বিষয়বস্তুর ফাইল থাকলে সেটি এড়িয়ে যাওয়া হয়। বিষয়বস্তু ভিন্ন হলে পুনরুদ্ধার করা ফাইলের এক্সটেনশনের আগে “(restored)” যুক্ত হয়।</string>
     <string name="restore_vault_prompt_title">পুনরুদ্ধারের জন্য ভল্ট আনলক করুন</string>
     <string name="restore_confirm_action">এখনই পুনরুদ্ধার করুন</string>
     <string name="restore_choose_another_action">অন্যটি বেছে নিন</string>
@@ -1481,7 +1482,7 @@
     <string name="restore_done_title">পুনরুদ্ধার সম্পন্ন হয়েছে</string>
     <string name="restore_done_with_problems_title">সমস্যাসহ পুনরুদ্ধার সম্পন্ন হয়েছে</string>
     <string name="restore_counts_format">%1$dটি পুনরুদ্ধার · %2$dটি এড়িয়ে যাওয়া · %3$dটি ব্যর্থ</string>
-    <string name="restore_done_detail">এড়িয়ে যাওয়া ফাইলগুলো একই আকারে একই অবস্থানে আগে থেকেই ছিল।</string>
+    <string name="restore_done_detail">এড়িয়ে যাওয়া ফাইলগুলো একই বিষয়বস্তু নিয়ে একই অবস্থানে আগে থেকেই ছিল।</string>
     <string name="restore_done_failed_detail">কিছু ফাইল লেখা যায়নি। খালি জায়গা যাচাই করে পুনরুদ্ধারটি আবার চেষ্টা করুন।</string>
     <string name="restore_failed_title">পুনরুদ্ধার থামানো হয়েছে</string>
     <string name="restore_retry_password_action">আবার পাসওয়ার্ড দিন</string>
@@ -1509,6 +1510,7 @@
     <string name="trash_not_supported_message">এই ফাইলগুলো ট্র্যাশে সরানো যাবে না এবং স্থায়ীভাবে মুছে ফেলা হবে।</string>
     <string name="file_job_trash_error_title">ট্র্যাশে সরানোর সময় ত্রুটি</string>
     <string name="file_job_restore_trash_error_title">রিস্টোর করার সময় ত্রুটি</string>
+    <string name="file_job_restore_error_message_format">“%1$s” ফিরিয়ে আনার সময় ত্রুটি হয়েছে।\n%2$s</string>
     <string name="file_job_restore_renamed_format">“%1$s” এখানে আগে থেকেই আছে। “%2$s” নামে রিস্টোর করা হয়েছে।</string>
     <string name="settings_trash_title">ট্র্যাশ</string>
     <string name="settings_trash_enabled_title">মুছে ফেলা ফাইল ট্র্যাশে সরান</string>
@@ -1955,7 +1957,6 @@
     <string name="video_signal_speed_format">গতি %1$s, পিচ অপরিবর্তিত</string>
     <string name="video_signal_rate_same_format">%1$s, অপরিবর্তিত</string>
     <string name="video_signal_rate_converted_format">%1$s → Android %2$s (রূপান্তরিত)</string>
-    <string name="video_signal_channels_downmix_format">%1$s → Android %2$d চ্যানেলে ডাউনমিক্স করছে</string>
     <string name="video_signal_channels_spatial_format">%1$s → সিস্টেমের স্প্যাশিয়াল অডিও</string>
     <string name="video_signal_device_speaker">ফোনের স্পিকার</string>
     <string name="video_signal_device_wired">তারযুক্ত হেডফোন</string>
@@ -1970,7 +1971,6 @@
     <string name="video_settings_ambient_gamma">ঘরের আলো অনুযায়ী গামা সামঞ্জস্য করুন (পরীক্ষামূলক)</string>
     <string name="video_settings_ambient_gamma_summary">উজ্জ্বল ঘরে মিড-টোন উজ্জ্বল করে (ITU-R BT.2390), কেবল ছবির মান উন্নয়ন চালু থাকলেই</string>
     <string name="video_signal_pacing">ফ্রেম পেসিং</string>
-    <string name="video_signal_pacing_even_format">%2$s Hz-এ %1$s: %3$s সুষম (প্রতি ফ্রেমে %4$d vsyncs, %5$dটি ফ্রেম)</string>
     <string name="video_signal_pacing_pulldown_format">%2$s Hz-এ %1$s: %5$s ফ্রেমে %3$d:%4$d পুলডাউন, %6$s দীর্ঘ (প্রত্যাশিত %7$s, %8$dটি ফ্রেম)</string>
     <string name="video_signal_pacing_measuring">মাপা হচ্ছে …</string>
     <string name="video_signal_ambient">ঘরের আলো</string>
@@ -2052,7 +2052,6 @@
     <string name="video_meter_headroom_format">%1$s (1.00-এ পৌঁছালে ডিভাইসের গতি কমে যায়)</string>
     <string name="video_meter_headroom_unknown">Android 11 প্রয়োজন</string>
     <string name="video_meter_audio">প্রতি বাফারে সাউন্ড প্রসেসিং (গড় · সর্বোচ্চ)</string>
-    <string name="video_meter_audio_format">%1$s ms · %2$s ms, শেষ সেকেন্ডে %3$dটি বাফার</string>
     <string name="video_meter_audio_idle">শেষ সেকেন্ডে কোনো বাফার নেই</string>
     <string name="video_meter_underruns">সাউন্ড আন্ডাররান</string>
     <string name="video_meter_duration">পরিমাপের সময়কাল</string>

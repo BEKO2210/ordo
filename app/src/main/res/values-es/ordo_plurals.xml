@@ -376,4 +376,19 @@
         <item quantity="many">¿Eliminar %1$d vídeos?</item>
         <item quantity="other">¿Eliminar %1$d vídeos?</item>
     </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android reduce la mezcla a %2$d canal</item>
+        <item quantity="many">%1$s → Android reduce la mezcla a %2$d canales</item>
+        <item quantity="other">%1$s → Android reduce la mezcla a %2$d canales</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s en %2$s Hz: %3$s uniforme (%4$d vsync por fotograma, %5$d fotogramas)</item>
+        <item quantity="many">%1$s en %2$s Hz: %3$s uniforme (%4$d vsyncs por fotograma, %5$d fotogramas)</item>
+        <item quantity="other">%1$s en %2$s Hz: %3$s uniforme (%4$d vsyncs por fotograma, %5$d fotogramas)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d búfer en el último segundo</item>
+        <item quantity="many">%1$s ms · %2$s ms, %3$d búferes en el último segundo</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d búferes en el último segundo</item>
+    </plurals>
 </resources>

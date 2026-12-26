@@ -36,6 +36,7 @@
         <item quantity="other">受影响的文件（%1$d）</item>
     </plurals>
     <string name="ai_note_trash">将移到回收站，%d 天内可恢复。</string>
+    <string name="ai_note_trash_never">将移到回收站，并一直保留，直到你清空回收站。</string>
     <string name="ai_note_new_folder">将创建文件夹“%s”。</string>
     <string name="ai_edit">更改</string>
     <string name="ai_confirm_format">%1$s（%2$d）</string>

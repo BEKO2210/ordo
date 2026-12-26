@@ -18,7 +18,10 @@ value class FileSize(val value: Long) {
         get() = value <= 900
 
     fun formatInBytes(context: Context): String =
-        context.getQuantityString(R.plurals.size_in_bytes_format, value.toInt(), value)
+        // Quantity is an Int; sizes past 2 GiB wrap and can pick the singular form.
+        context.getQuantityString(
+            R.plurals.size_in_bytes_format, value.coerceIn(0, Int.MAX_VALUE.toLong()).toInt(), value
+        )
 
     fun formatHumanReadable(context: Context): String =
         Formatter.formatFileSize(context, value)
