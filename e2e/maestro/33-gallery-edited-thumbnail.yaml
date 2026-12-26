@@ -20,7 +20,7 @@ name: Gallery thumbnails show a saved edit and clear it after reset
 - tapOn: "Speichern|Save"
 - assertVisible: "Bearbeitet|Edited"
 - back
-- assertVisible: "Bearbeitet|Edited"
+- assertVisible: "e2e-image.png, .*(Bearbeitet|Edited)"
 - tapOn: "e2e-image.png, .*"
 - tapOn: "Weitere Optionen|More options"
 - tapOn: "Bearbeiten|Edit"
@@ -28,6 +28,6 @@ name: Gallery thumbnails show a saved edit and clear it after reset
 - tapOn: "Alles zurücksetzen|Reset all"
 - tapOn: "Speichern|Save"
 - back
-# Back in the gallery: the cell carries no edited badge any more.
+# Back in the gallery: this cell carries no edited badge any more (other pictures may).
 - assertVisible: "e2e-image.png, .*"
-- assertNotVisible: "Bearbeitet|Edited"
+- assertNotVisible: "e2e-image.png, .*(Bearbeitet|Edited)"

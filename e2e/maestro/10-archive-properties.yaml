@@ -2,18 +2,18 @@ appId: com.beko2210.ordo.dev
 name: Archive create + extract (in-app and ExtractActivity), properties tabs
 ---
 - runFlow: sub/open-e2e.yaml
-# Properties: each item menu is found next to its name; an index shifts when a folder from another flow is left over.
-# The anchor row and the one below it must both be on screen (phone), so put the anchor in the middle.
+# Properties: each menu is found in the row that holds the name; on a tablet the list has two columns.
 - runFlow:
     file: sub/center-row.yaml
     env:
-      ROW: "e2e-archive.zip"
+      ROW: "e2e-audio.mp3"
 - tapOn:
     id: "menuButton"
-    # The nearest menu below the previous name is this row's (e2e-audio.mp3).
-    below:
-      id: "nameText"
-      text: "e2e-archive.zip"
+    childOf:
+      id: "itemLayout"
+      containsDescendants:
+        - id: "nameText"
+          text: "e2e-audio.mp3"
 # On a phone the item menu is longer than the screen; "Eigenschaften" sits below the fold. Swipe inside the
 # menu: a swipe in the screen centre misses a menu opened low and closes it.
 - swipe:
@@ -28,17 +28,17 @@ name: Archive create + extract (in-app and ExtractActivity), properties tabs
 - tapOn: "Berechtigungen"
 - takeScreenshot: flow10-props-permissions
 - tapOn: "OK"
-# The anchor row and the one below it must both be on screen (phone), so put the anchor in the middle.
 - runFlow:
     file: sub/center-row.yaml
     env:
-      ROW: "e2e-doc.pdf"
+      ROW: "e2e-image.png"
 - tapOn:
     id: "menuButton"
-    # The nearest menu below the previous name is this row's (e2e-image.png).
-    below:
-      id: "nameText"
-      text: "e2e-doc.pdf"
+    childOf:
+      id: "itemLayout"
+      containsDescendants:
+        - id: "nameText"
+          text: "e2e-image.png"
 # On a phone the item menu is longer than the screen; "Eigenschaften" sits below the fold. Swipe inside the
 # menu: a swipe in the screen centre misses a menu opened low and closes it.
 - swipe:
@@ -49,17 +49,17 @@ name: Archive create + extract (in-app and ExtractActivity), properties tabs
 - takeScreenshot: flow10-props-image
 - assertVisible: "64 × 64"
 - tapOn: "OK"
-# The anchor row and the one below it must both be on screen (phone), so put the anchor in the middle.
 - runFlow:
     file: sub/center-row.yaml
     env:
-      ROW: "e2e-text.txt"
+      ROW: "e2e-video.mp4"
 - tapOn:
     id: "menuButton"
-    # The nearest menu below the previous name is this row's (e2e-video.mp4).
-    below:
-      id: "nameText"
-      text: "e2e-text.txt"
+    childOf:
+      id: "itemLayout"
+      containsDescendants:
+        - id: "nameText"
+          text: "e2e-video.mp4"
 # On a phone the item menu is longer than the screen; "Eigenschaften" sits below the fold. Swipe inside the
 # menu: a swipe in the screen centre misses a menu opened low and closes it.
 - swipe:
@@ -171,14 +171,17 @@ name: Archive create + extract (in-app and ExtractActivity), properties tabs
 # ExtractActivity: the chooser's "Entpacken" entry of Ordo Dev (exact label, never the store app "Ordo").
 # Known limit: index 2 is the third "Ordo Dev" target as the Tab's chooser lists them; a phone's chooser
 # (Galaxy S21, 21.12.2026) shows fewer at once, so this step is meant for the Tab.
-# index 0 must be the archive's menu: e2e-archive.zip is the first row, so with it on screen its menu is the first.
 - runFlow:
     file: sub/show-row.yaml
     env:
       ROW: "e2e-archive.zip"
 - tapOn:
     id: "menuButton"
-    index: 0
+    childOf:
+      id: "itemLayout"
+      containsDescendants:
+        - id: "nameText"
+          text: "e2e-archive.zip"
 - takeScreenshot: flow10-item-menu
 - tapOn: "Öffnen mit"
 - takeScreenshot: flow10-chooser

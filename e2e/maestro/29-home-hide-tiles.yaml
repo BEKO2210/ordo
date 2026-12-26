@@ -19,11 +19,13 @@ name: Hide the Archive tile on the home screen, see it gone, show it again (#315
 - tapOn: "Einstellungen"
 - tapOn: "Aussehen"
 - scrollUntilVisible:
-    element: "Auf der Startseite ausblenden"
-- tapOn: "Auf der Startseite ausblenden"
+    element: "Kacheln der Startseite"
+- tapOn: "Kacheln der Startseite"
+- scrollUntilVisible:
+    element: "Archive"
 - tapOn: "Archive"
-- tapOn: "OK"
-- assertVisible: "Archive"
+- tapOn: "Schließen"
+- assertVisible: ".* von .* angezeigt"
 - takeScreenshot: flow29-setting
 - back
 - back
@@ -46,11 +48,13 @@ name: Hide the Archive tile on the home screen, see it gone, show it again (#315
 - tapOn: "Einstellungen"
 - tapOn: "Aussehen"
 - scrollUntilVisible:
-    element: "Auf der Startseite ausblenden"
-- tapOn: "Auf der Startseite ausblenden"
+    element: "Kacheln der Startseite"
+- tapOn: "Kacheln der Startseite"
+- scrollUntilVisible:
+    element: "Archive"
 - tapOn: "Archive"
-- tapOn: "OK"
-- assertVisible: "Alle Kategorien werden angezeigt"
+- tapOn: "Schließen"
+- assertVisible: ".* von .* angezeigt"
 - back
 - back
 - waitForAnimationToEnd

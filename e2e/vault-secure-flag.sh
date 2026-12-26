@@ -92,8 +92,8 @@ ui tap "Verschieben|Move" >/dev/null; sleep 4; guard
 check "both test files went into the Tresor" a shell "test ! -e $DIR/$IMG -a ! -e $DIR/$PDF"
 
 launch
-scroll_to vaultCard 4 >/dev/null
-ui tap vaultCard >/dev/null; sleep 2
+scroll_to "Tresor|Vault" 4 >/dev/null
+ui tap "Tresor|Vault" nameText >/dev/null; sleep 2
 check "the Tresor screen opens" wait_on vault.VaultActivity 6
 if ui has "Richte zuerst eine Bildschirmsperre ein|Set up a screen lock first"; then
     echo "SKIP no screen lock on this device: the Tresor cannot be unlocked"

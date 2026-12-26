@@ -1,0 +1,10 @@
+appId: com.beko2210.ordo.dev
+name: "Sub: choose ${CHOICE} in the sheet for viewing and sorting (env CHOICE, the entry's id)"
+---
+# The sheet stays open while one tries things out; Back closes it.
+- tapOn:
+    id: "sortChip"
+- tapOn:
+    id: "${CHOICE}"
+- pressKey: Back
+- waitForAnimationToEnd

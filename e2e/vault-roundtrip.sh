@@ -56,8 +56,8 @@ unlock_vault() {
 }
 open_vault() {
     launch
-    scroll_to vaultCard 6 scrollView >/dev/null
-    ui tap vaultCard >/dev/null
+    scroll_to "Tresor|Vault" 6 scrollView >/dev/null
+    ui tap "Tresor|Vault" nameText >/dev/null
     wait_on vault.VaultActivity 6
 }
 # Rows with the test name in the Tresor's list.

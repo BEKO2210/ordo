@@ -5,15 +5,21 @@ name: File list view/sort, hidden toggle, breadcrumbs, speed dial new folder + f
 - takeScreenshot: flow08-list
 # Sort and view changes stay scoped to OrdoE2E and are reverted at the end.
 - tapOn:
-    id: "action_view_sort"
+    id: "sortChip"
 - takeScreenshot: flow08-view-sort-menu
-- tapOn: "Nur für diesen Ordner"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Größe"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Raster"
+- pressKey: Back
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_view_sort_path_specific"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_sort_by_size"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_view_grid"
 # Grid labels contain zero-width break hints.
 - runFlow:
     file: sub/show-row.yaml
@@ -23,28 +29,35 @@ name: File list view/sort, hidden toggle, breadcrumbs, speed dial new folder + f
     id: "nameText"
     text: "e2e-.*text.*"
 - takeScreenshot: flow08-grid
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Klein"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_size_small"
 - takeScreenshot: flow08-grid-small
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Groß"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Zuletzt geändert"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Typ"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Name"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Liste"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Nur für diesen Ordner"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_size_large"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_sort_by_last_modified"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_sort_by_type"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_sort_by_name"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_view_list"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_view_sort_path_specific"
 - runFlow:
     file: sub/show-row.yaml
     env:

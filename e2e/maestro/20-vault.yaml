@@ -3,7 +3,8 @@ name: Vault screen opens and closes locked (no unlock, no setup)
 ---
 - launchApp
 - tapOn:
-    id: "vaultCard"
+    id: "nameText"
+    text: "Tresor"
 # Opening raises the biometric prompt (a secure window, so the shot is black); Back cancels it.
 - takeScreenshot: flow20-vault-prompt
 - back

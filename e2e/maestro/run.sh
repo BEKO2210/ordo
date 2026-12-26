@@ -13,6 +13,12 @@ export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=tru
 # Write flows only touch this folder; it is rebuilt from fixtures/ before and removed after every run.
 E2E=/sdcard/Download/OrdoE2E; FIX=$(dirname "$0")/fixtures
 scan() { adb -s "$S" shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$E2E/$1" >/dev/null; }
+# Its files in Ordo's trash go too: one left by an ended run has the same name as the one flow 09 restores.
+drop_trash() {
+  adb -s "$S" shell "cd /storage/emulated/0/.OrdoTrash/info 2>/dev/null || exit 0
+    grep -lE '^path=(/storage/emulated/0|/sdcard)/Download/OrdoE2E/' *.info 2>/dev/null | while IFS= read -r i; do rm -rf \"\$i\" \"../files/\${i%.info}\"; done"
+}
+drop_trash
 adb -s "$S" shell rm -rf "$E2E"; adb -s "$S" shell mkdir -p "$E2E"
 for f in "$FIX"/*; do
   n=$(basename "$f"); adb -s "$S" push -q "$f" "$E2E/$n" >/dev/null
@@ -43,6 +49,7 @@ if [ "$rc" -ne 0 ] && [ -n "${E2E_ISSUE:-}" ]; then
   fi
 fi
 adb -s "$S" shell cmd statusbar send-disable-flag none
+drop_trash
 names=$(adb -s "$S" shell ls "$E2E" 2>/dev/null); adb -s "$S" shell rm -rf "$E2E"
 for n in $names; do scan "$n"; done
 for p in dev.mobile.maestro dev.mobile.maestro.test; do adb -s "$S" uninstall "$p" >/dev/null 2>&1; done
