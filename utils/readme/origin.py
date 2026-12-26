@@ -65,11 +65,15 @@ def area(path):
     return found[0] if found else next(i for i, (_, folders) in enumerate(AREAS) if folders == ('',))
 
 
+# Three -C: code copied from a file the commit did not touch counts as original, too.
+BLAME = ('blame', '-w', '-M', '-C', '-C', '-C', '--line-porcelain')
+
+
 def measure():
     files = [f for f in git('ls-files', APP).splitlines() if re.search(r'\.(kt|java)$', f)]
     totals = [[0, 0] for _ in AREAS]
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
-        blames = pool.map(lambda f: count(git('blame', '-w', '-M', '-C', '-C', '-C', '--line-porcelain', f'{FORK}..HEAD', '--', f)), files)
+        blames = pool.map(lambda f: count(git(*BLAME, f'{FORK}..HEAD', '--', f)), files)
         for file, (original, new) in zip(files, blames):
             total = totals[area(file[len(APP):])]
             total[0] += original
