@@ -32,6 +32,7 @@
     <string name="ai_route_by_month">%1$s को महीने के अनुसार फ़ोल्डरों में सॉर्ट करें</string>
     <string name="ai_internal_storage">इंटरनल स्टोरेज</string>
     <string name="ai_note_trash">ट्रैश में जाएगा और %d दिनों तक रीस्टोर किया जा सकता है।</string>
+    <string name="ai_note_trash_never">ट्रैश में जाएगा और तब तक वहीं रहेगा जब तक आप ट्रैश खाली नहीं करते।</string>
     <string name="ai_note_new_folder">“%s” फ़ोल्डर बनाया जाएगा।</string>
     <string name="ai_edit">बदलें</string>
     <string name="ai_confirm_format">%1$s (%2$d)</string>
@@ -1470,7 +1471,7 @@
     <string name="restore_password_empty_error">बैकअप का पासवर्ड डालें।</string>
     <string name="restore_preview_title">रीस्टोर के लिए तैयार</string>
     <string name="restore_preview_destination_format">फ़ाइलें %1$s के अंदर अपने मूल फ़ोल्डरों में वापस जाएंगी।</string>
-    <string name="restore_conflict_rule">मौजूदा फ़ाइलें कभी बदली नहीं जातीं। एक ही जगह और एक ही साइज़ वाली फ़ाइल छोड़ दी जाती है। अगर साइज़ अलग हो, तो रीस्टोर की गई फ़ाइल के एक्सटेंशन से पहले “(restored)” जुड़ जाता है।</string>
+    <string name="restore_conflict_rule">मौजूदा फ़ाइलें कभी बदली नहीं जातीं। एक ही जगह और एक ही सामग्री वाली फ़ाइल छोड़ दी जाती है। अगर सामग्री अलग हो, तो रीस्टोर की गई फ़ाइल के एक्सटेंशन से पहले “(restored)” जुड़ जाता है।</string>
     <string name="restore_vault_prompt_title">रीस्टोर के लिए वॉल्ट अनलॉक करें</string>
     <string name="restore_confirm_action">अभी रीस्टोर करें</string>
     <string name="restore_choose_another_action">दूसरा चुनें</string>
@@ -1481,7 +1482,7 @@
     <string name="restore_done_title">रीस्टोर पूरा हुआ</string>
     <string name="restore_done_with_problems_title">कुछ समस्याओं के साथ रीस्टोर पूरा हुआ</string>
     <string name="restore_counts_format">%1$d रीस्टोर · %2$d छोड़ी गईं · %3$d विफल</string>
-    <string name="restore_done_detail">छोड़ी गई फ़ाइलें पहले से ही उसी जगह और उसी साइज़ में मौजूद थीं।</string>
+    <string name="restore_done_detail">छोड़ी गई फ़ाइलें पहले से ही उसी जगह और उसी सामग्री के साथ मौजूद थीं।</string>
     <string name="restore_done_failed_detail">कुछ फ़ाइलें लिखी नहीं जा सकीं। खाली जगह जांचें और दोबारा रीस्टोर करने की कोशिश करें।</string>
     <string name="restore_failed_title">रीस्टोर रुक गया</string>
     <string name="restore_retry_password_action">पासवर्ड दोबारा डालें</string>
@@ -1509,6 +1510,7 @@
     <string name="trash_not_supported_message">इन फ़ाइलों को ट्रैश में नहीं भेजा जा सकता और ये हमेशा के लिए डिलीट हो जाएंगी।</string>
     <string name="file_job_trash_error_title">ट्रैश में भेजते समय त्रुटि</string>
     <string name="file_job_restore_trash_error_title">रीस्टोर करते समय त्रुटि</string>
+    <string name="file_job_restore_error_message_format">“%1$s” को रीस्टोर करने में गड़बड़ी हुई।\n%2$s</string>
     <string name="file_job_restore_renamed_format">“%1$s” यहां पहले से मौजूद है। “%2$s” के रूप में रीस्टोर किया गया।</string>
     <string name="settings_trash_title">ट्रैश</string>
     <string name="settings_trash_enabled_title">डिलीट की गई फ़ाइलें ट्रैश में भेजें</string>
@@ -1955,7 +1957,6 @@
     <string name="video_signal_speed_format">स्पीड %1$s, पिच बरकरार</string>
     <string name="video_signal_rate_same_format">%1$s, बिना बदलाव के</string>
     <string name="video_signal_rate_converted_format">%1$s → Android %2$s (कन्वर्ट किया गया)</string>
-    <string name="video_signal_channels_downmix_format">%1$s → Android %2$d चैनलों में डाउनमिक्स करता है</string>
     <string name="video_signal_channels_spatial_format">%1$s → सिस्टम का स्पैशल ऑडियो</string>
     <string name="video_signal_device_speaker">फ़ोन स्पीकर</string>
     <string name="video_signal_device_wired">वायर्ड हेडफ़ोन</string>
@@ -1970,7 +1971,6 @@
     <string name="video_settings_ambient_gamma">कमरे की रोशनी के अनुसार गामा एडजस्ट करें (प्रयोगात्मक)</string>
     <string name="video_settings_ambient_gamma_summary">तेज़ रोशनी वाले कमरों में मिड-टोन को उभारता है (ITU-R BT.2390), केवल पिक्चर सुधार चालू रहने पर</string>
     <string name="video_signal_pacing">फ़्रेम पेसिंग</string>
-    <string name="video_signal_pacing_even_format">%2$s Hz पर %1$s: %3$s एकसमान (%4$d vsyncs प्रति फ़्रेम, %5$d फ़्रेम)</string>
     <string name="video_signal_pacing_pulldown_format">%2$s Hz पर %1$s: %5$s फ़्रेम में %3$d:%4$d पुलडाउन, %6$s लंबे (अपेक्षित %7$s, %8$d फ़्रेम)</string>
     <string name="video_signal_pacing_measuring">मापा जा रहा है …</string>
     <string name="video_signal_ambient">कमरे की रोशनी</string>
@@ -2052,7 +2052,6 @@
     <string name="video_meter_headroom_format">%1$s (1.00 पर डिवाइस की गति धीमी हो जाती है)</string>
     <string name="video_meter_headroom_unknown">Android 11 चाहिए</string>
     <string name="video_meter_audio">प्रति बफ़र साउंड प्रोसेसिंग (औसत · अधिकतम)</string>
-    <string name="video_meter_audio_format">%1$s ms · %2$s ms, पिछले सेकंड में %3$d बफ़र</string>
     <string name="video_meter_audio_idle">पिछले सेकंड में कोई बफ़र नहीं</string>
     <string name="video_meter_underruns">साउंड अंडररन</string>
     <string name="video_meter_duration">माप की अवधि</string>

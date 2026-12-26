@@ -8,7 +8,7 @@
     <string name="image_editor_look_options">重新命名或刪除</string>
     <string name="image_editor_look_delete_confirm">刪除濾鏡「%1$s」？</string>
     <string name="image_editor_exposure">曝光</string><string name="image_editor_contrast">對比度</string><string name="image_editor_levels">色階</string><string name="image_editor_temperature">色溫</string><string name="image_editor_tint">色調</string><string name="image_editor_saturation">飽和度</string><string name="image_editor_vibrance">自然飽和度</string><string name="image_editor_hue">色相</string><string name="image_editor_lightness">明度</string><string name="image_editor_straighten">校正</string>
-    <string name="image_editor_rotate">旋轉 90°</string><string name="image_editor_flip">翻轉</string><string name="image_editor_free">自由</string><string name="image_editor_original">原圖</string><string name="image_editor_edited">已編輯</string><string name="image_editor_undo">復原</string><string name="image_editor_redo">重做</string><string name="image_editor_reset_all">全部重設</string><string name="image_editor_export_copy">匯出副本</string><string name="image_editor_leave_title">儲存變更？</string><string name="image_editor_cancel">取消</string><string name="image_editor_open">開啟</string><string name="image_editor_exporting">正在匯出圖片</string><string name="image_editor_exported">副本已匯出</string><string name="image_editor_error">無法編輯此圖片。</string><string name="image_editor_decrease">降低%1$s</string><string name="image_editor_increase">提高%1$s</string><string name="image_editor_value">%1$s：%2$s</string><string name="image_editor_unknown">部分已儲存的編輯無法顯示。</string>
+    <string name="image_editor_rotate">旋轉 90°</string><string name="image_editor_flip">翻轉</string><string name="image_editor_free">自由</string><string name="image_editor_original">原圖</string><string name="image_editor_edited">已編輯</string><string name="image_editor_undo">復原</string><string name="image_editor_redo">重做</string><string name="image_editor_reset_all">全部重設</string><string name="image_editor_export_copy">匯出副本</string><string name="image_editor_leave_title">儲存變更？</string><string name="image_editor_cancel">取消</string><string name="image_editor_open">開啟</string><string name="image_editor_exporting">正在匯出圖片</string><string name="image_editor_exported">副本已匯出</string><string name="image_editor_error">無法編輯此圖片。</string><string name="image_editor_source_missing">圖片已不存在。你的變更仍保持開啟，但無法儲存。</string><string name="image_editor_decrease">降低%1$s</string><string name="image_editor_increase">提高%1$s</string><string name="image_editor_value">%1$s：%2$s</string><string name="image_editor_unknown">部分已儲存的編輯無法顯示。</string>
     <string name="image_export_format">格式</string><string name="image_export_auto">自動（PNG 與透明圖片為 PNG，其他為 JPEG）</string><string name="image_export_jpeg">JPEG</string><string name="image_export_png">PNG</string><string name="image_export_webp">WebP</string><string name="image_export_size">尺寸</string><string name="image_export_original_size">原始尺寸</string><string name="image_export_long_edge_4096">長邊 4096 像素</string><string name="image_export_long_edge_2048">長邊 2048 像素</string><string name="image_export_long_edge_1080">長邊 1080 像素</string><string name="image_export_strip_metadata">移除位置和相機資訊</string>
     <string name="image_editor_compare">前後對比</string>
     <string name="image_editor_panel_bottom">面板置於底部</string>
@@ -19,6 +19,8 @@
     <string name="image_recipe_batch_progress_title">正在套用圖片設定</string><string name="image_recipe_batch_progress_format">%1$d/%2$d 張圖片</string>
     <string name="image_recipe_batch_result_title">圖片設定已套用</string><string name="image_recipe_batch_result_summary">完成 %1$d，略過 %2$d，失敗 %3$d</string>
     <string name="image_recipe_read_error">無法讀取圖片</string><string name="image_recipe_decode_error">無法解碼圖片</string>
+    <string name="image_recipe_saved_unreadable">無法讀取已儲存的編輯</string>
+    <string name="image_recipe_export_failed">設定已套用，但未能匯出副本：%1$s</string>
     <string name="image_editor_brush_point_budget_reached">已達到筆刷筆畫上限。</string>
     <string name="image_editor_highlights">亮部</string>
     <string name="image_editor_shadows">陰影</string>
@@ -54,6 +56,9 @@
     <string name="image_editor_histogram">色階分佈圖</string>
     <string name="image_editor_highlights_clipped">亮部剪裁：%1$s</string>
     <string name="image_editor_shadows_clipped">陰影剪裁：%1$s</string>
+    <string name="image_viewer_share_which">要分享哪個版本？</string>
+    <string name="image_viewer_share_preparing">正在準備已編輯的圖片</string>
+    <string name="image_viewer_share_edited_error">無法分享已編輯的圖片。</string>
     <string name="image_editor_ai">AI</string>
     <string name="image_editor_ai_tap">點選</string>
     <string name="image_editor_ai_subject">識別主體</string>

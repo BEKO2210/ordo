@@ -876,9 +876,11 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 .show()
         }
         val note = listOfNotNull(netNote, when {
-            plan.action == "delete" -> getString(
-                R.string.ai_note_trash, Settings.TRASH_RETENTION_DAYS.valueCompat.toIntOrNull() ?: 30
-            )
+            plan.action == "delete" -> {
+                val days = Settings.TRASH_RETENTION_DAYS.valueCompat.toIntOrNull() ?: 30
+                if (days > 0) getString(R.string.ai_note_trash, days)
+                else getString(R.string.ai_note_trash_never)
+            }
             outcome.newDestination -> getString(R.string.ai_note_new_folder, outcome.destination!!.name)
             else -> null
         }).joinToString("\n\n").ifEmpty { null }

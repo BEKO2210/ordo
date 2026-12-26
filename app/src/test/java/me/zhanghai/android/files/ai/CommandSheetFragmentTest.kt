@@ -70,6 +70,7 @@ class CommandSheetFragmentTest {
     fun tearDown() {
         if (::controller.isInitialized) runCatching { controller.pause().stop().destroy() }
         Settings.TRASH_ENABLED.putValue(false)
+        Settings.TRASH_RETENTION_DAYS.putValue("30")
     }
 
     private val activity get() = controller.get()
@@ -334,6 +335,17 @@ class CommandSheetFragmentTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(files.all { it.exists() })
         assertTrue(shown(R.id.previewCard))
+    }
+
+    @Test
+    fun aDeleteNoteWithTrashRetentionNeverDoesNotSayZeroDays() {
+        Settings.TRASH_ENABLED.putValue(true)
+        Settings.TRASH_RETENTION_DAYS.putValue("0")
+        file("Download/a.pdf")
+        open(CommandSheetFragment.withPlan("Lösche die PDFs in Download", CommandPlan("delete", "Download", extensions = listOf("pdf"))))
+        waitFor("the preview") { shown(R.id.previewCard) }
+        assertEquals(context.getString(R.string.ai_note_trash_never), text(R.id.noteText))
+        assertFalse(text(R.id.noteText).contains("0"))
     }
 
     @Test

@@ -70,6 +70,7 @@ import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.util.createSendStreamIntent
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.video.VideoInfo
 import me.zhanghai.android.files.viewer.video.audioCodecName
@@ -1101,7 +1102,9 @@ class VideoPicture(
                     SignalPath.AudioChange.SPATIALIZED in changes ->
                         activity.getString(R.string.video_signal_channels_spatial_format, it)
                     SignalPath.AudioChange.DOWNMIXED in changes ->
-                        activity.getString(R.string.video_signal_channels_downmix_format, it, deviceChannels)
+                        activity.getQuantityString(
+                            R.plurals.video_signal_channels_downmix_format, deviceChannels, it, deviceChannels
+                        )
                     else -> it
                 }
             },
@@ -1127,9 +1130,9 @@ class VideoPicture(
         val rate = "${formatNumber(fps)} fps"
         val percent = NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 }
         return when (verdict) {
-            is FramePacing.Verdict.Even -> activity.getString(
-                R.string.video_signal_pacing_even_format, rate, hz, percent.format(verdict.share), verdict.vsyncs,
-                verdict.frames
+            is FramePacing.Verdict.Even -> activity.getQuantityString(
+                R.plurals.video_signal_pacing_even_format, verdict.vsyncs, rate, hz, percent.format(verdict.share),
+                verdict.vsyncs, verdict.frames
             )
             is FramePacing.Verdict.Pulldown -> activity.getString(
                 R.string.video_signal_pacing_pulldown_format, rate, hz, verdict.longer, verdict.shorter,
@@ -1233,8 +1236,9 @@ class VideoPicture(
             } else {
                 activity.getString(R.string.video_meter_headroom_format, ms.format(headroom.toDouble()))
             },
-            if (audio.count == 0) activity.getString(R.string.video_meter_audio_idle) else activity.getString(
-                R.string.video_meter_audio_format, ms.format(audio.mean), ms.format(audio.max), audio.count
+            if (audio.count == 0) activity.getString(R.string.video_meter_audio_idle) else activity.getQuantityString(
+                R.plurals.video_meter_audio_format, audio.count, ms.format(audio.mean), ms.format(audio.max),
+                audio.count
             ),
             underrunsTotal.toString(),
             String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)

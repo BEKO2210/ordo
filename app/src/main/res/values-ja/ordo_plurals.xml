@@ -226,4 +226,13 @@
     <plurals name="video_library_delete_title_format">
         <item quantity="other">動画 %1$d 件を削除しますか？</item>
     </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="other">%1$s → Android が %2$d チャンネルにダウンミックス</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="other">%1$s（%2$s Hz）：%3$s 均一（1 フレームあたり %4$d Vsync、%5$d フレーム）</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="other">%1$s ms・%2$s ms、直近1秒で%3$dバッファ</item>
+    </plurals>
 </resources>

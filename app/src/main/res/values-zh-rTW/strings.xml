@@ -11,7 +11,7 @@
 
     <string name="close">關閉</string>
     <string name="copy">複製</string>
-    <string name="cut">剪下</string>
+    <string name="cut">移動</string>
     <string name="default_">預設</string>
     <string name="delete">刪除</string>
     <string name="discard">捨棄</string>
@@ -163,9 +163,9 @@
     <string name="file_job_replace_target_name">原始檔案</string>
     <string name="file_job_replace_source_name">取代為</string>
     <string name="file_job_merge_title_format">合併資料夾「%1$s」？</string>
-    <string name="file_job_merge_copy_message_format">檔案中有檔案與正在被複製的檔案衝突時，合併將在取代前請求確認。</string>
-    <string name="file_job_merge_extract_message_format">檔案中有檔案與正在被解開的檔案衝突時，合併將在取代前請求確認。</string>
-    <string name="file_job_merge_move_message_format">檔案中有檔案與正在被移動的檔案衝突時，合併將在取代前請求確認。</string>
+    <string name="file_job_merge_copy_message_format">資料夾中有檔案與正在被複製的檔案衝突時，合併將在取代前請求確認。</string>
+    <string name="file_job_merge_extract_message_format">資料夾中有檔案與正在被解開的檔案衝突時，合併將在取代前請求確認。</string>
+    <string name="file_job_merge_move_message_format">資料夾中有檔案與正在被移動的檔案衝突時，合併將在取代前請求確認。</string>
     <string name="file_job_merge_target_name">原始資料夾</string>
     <string name="file_job_merge_source_name">合併</string>
     <string name="file_job_conflict_show_name">為目標選取新的名稱</string>
@@ -194,6 +194,8 @@
     <string name="file_job_restore_selinux_context_error_message_format">在還原「%1$s」的 SELinux 上下文時發生錯誤。\n%2$s</string>
     <string name="file_job_write_error_title">寫入時發生錯誤</string>
     <string name="file_job_write_error_message_format">在寫入「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_write_changed_title">檔案已變更</string>
+    <string name="file_job_write_changed_message_format">另一個應用程式在開啟後變更或刪除了「%1$s」。要用編輯後的版本取代嗎？</string>
     <string name="file_job_get_information_error_message_format">在取得「%1$s」的資訊時發生錯誤。</string>
     <string name="file_job_remount_format">重新掛接「%1$s」為讀寫模式</string>
     <string name="file_job_remount_loading_format">正在重新掛接「%1$s」為讀寫模式…</string>
@@ -275,7 +277,7 @@
     <string name="file_list_action_add_bookmark">加入書籤</string>
     <string name="file_list_action_create_shortcut">建立捷徑</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">在新視窗中開啟</string>
-    <string name="file_list_select_title_format">%1$,d</string>
+    <string name="file_list_select_title_format">已選擇 %1$,d 項</string>
     <string name="file_list_create_file_name_hint">檔案名稱</string>
     <string name="file_list_open_current_directory_format">選取「%1$s」</string>
     <string name="file_list_paste_move_title_format">移動 %1$,d</string>
@@ -436,6 +438,7 @@
     <string name="storage_edit_external_storage_shortcut_root_id_error_empty">輸入儲存空間</string>
     <string name="storage_edit_external_storage_shortcut_path">路徑</string>
     <string name="storage_add_document_tree_title">新增外部儲存空間</string>
+    <string name="storage_add_document_tree_permission_failed">無法儲存對此資料夾的存取權限。</string>
     <string name="storage_edit_document_tree_title">編輯外部儲存空間</string>
     <string name="storage_edit_document_tree_name">名稱</string>
     <string name="storage_edit_document_tree_uri">URI</string>
@@ -587,6 +590,9 @@
     <string name="text_editor_reload_message">你確定要重新載入嗎？對此文件未儲存的變更將遺失。</string>
     <string name="text_editor_encoding">編碼</string>
     <string name="text_editor_close_message">你確定要捨棄對此文件未儲存的變更嗎？</string>
+    <string name="text_editor_lossy_save_message">此檔案中的部分字元無法用所選編碼儲存。儲存時會替換它們，可能損壞檔案。</string>
+    <string name="text_editor_encode_failed">此編碼無法儲存該文字。請選擇其他編碼後再儲存。</string>
+    <string name="text_editor_save_anyway">仍然儲存</string>
 
     <string name="ftp_server_title">FTP 伺服器</string>
     <string name="ftp_server_unencrypted_warning">傳輸未加密。請僅在可信任的網路中使用，並在使用後關閉伺服器。</string>
@@ -666,7 +672,7 @@
     <string name="about_github_title">在 GitHub 上查看</string>
     <string name="about_licenses_title">許可證</string>
     <string name="about_privacy_policy_title">隱私權政策</string>
-    <string name="about_author_title">作者</string>
+    <string name="about_author_title">基於 Material Files，作者</string>
     <string name="about_author_name_title">張海</string>
     <string name="about_author_github_title">在 GitHub 上關注</string>
     <string name="about_author_twitter_title">在 Twitter 上關注</string>
@@ -688,6 +694,7 @@
     <string name="documents_recent_summary">最近在 Ordo 中使用</string>
     <string name="home_recent_empty">沒有最近的檔案</string>
     <string name="home_recent_file_actions">%1$s 的檔案操作</string>
+    <string name="file_action_show_in_folder">在資料夾中顯示</string>
     <string name="home_recent_move">移動</string>
     <string name="home_categories">分類</string>
     <string name="home_storage">儲存空間</string>
@@ -787,10 +794,11 @@
     <string name="backup_protection_title">保護</string>
     <string name="backup_encrypt">使用密碼加密</string>
     <string name="backup_encrypt_summary">只有你能開啟備份</string>
-    <string name="backup_encrypt_vault_summary">因包含保險庫，必須加密</string>
+    <string name="backup_encrypt_vault_summary">保險庫需要加密：它自己的加密只留在這台裝置上。在備份裡，只有這個密碼能保護它。</string>
     <string name="backup_password_hint">密碼</string>
     <string name="backup_password_repeat_hint">再次輸入密碼</string>
     <string name="backup_password_short_error">密碼至少需要 8 個字元。</string>
+    <string name="backup_password_short_vault_error">包含保險庫時，密碼至少需要 12 個字元。這樣更難被猜到。</string>
     <string name="backup_password_mismatch_error">兩次輸入的密碼不一致。</string>
     <string name="backup_password_notice">請牢記密碼。沒有密碼，任何人（包括你自己）都無法開啟備份。檔名仍可讀取。</string>
     <string name="backup_start_action">立即備份</string>
@@ -834,10 +842,17 @@
         <item quantity="other">%1$d 個檔案 · %2$s</item>
     </plurals>
     <string name="restore_preview_destination_format">檔案將放回 %1$s 下的原資料夾。</string>
-    <string name="restore_conflict_rule">不會替換現有檔案。路徑相同且大小相同的檔案會被跳過；如果大小不同，還原的檔案會在副檔名前加上「(restored)」。</string>
+    <string name="restore_conflict_rule">不會替換現有檔案。路徑相同且內容相同的檔案會被跳過；如果內容不同，還原的檔案會在副檔名前加上「(restored)」。</string>
     <plurals name="restore_vault_not_supported_format">
-        <item quantity="other">此備份還包含 %1$d 個保險庫檔案。由於備份中的資訊不足，無法安全地重建保險庫，因此不會還原這些檔案。</item>
+        <item quantity="other">此備份還包含 %1$d 個保險庫檔案。由於保險庫未解鎖，這些檔案被略過。請再次還原備份並解鎖保險庫，即可取回它們。</item>
     </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="other">此備份還包含 %1$d 個保險庫檔案。它們會回到保險庫，並為此裝置加密。Ordo 會先請你解鎖保險庫。如果不解鎖，只會還原其餘檔案。</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="other">%1$d 個檔案已回到保險庫。</item>
+    </plurals>
+    <string name="restore_vault_prompt_title">為還原而解鎖保險庫</string>
     <string name="restore_confirm_action">立即還原</string>
     <string name="restore_choose_another_action">選擇其他備份</string>
     <string name="restore_cancel_action">取消還原</string>
@@ -847,7 +862,7 @@
     <string name="restore_done_title">還原完成</string>
     <string name="restore_done_with_problems_title">還原完成，但有問題</string>
     <string name="restore_counts_format">已還原 %1$d 個 · 已跳過 %2$d 個 · 失敗 %3$d 個</string>
-    <string name="restore_done_detail">被跳過的檔案在相同路徑下已存在，且大小相同。</string>
+    <string name="restore_done_detail">被跳過的檔案在相同路徑下已存在，且內容相同。</string>
     <string name="restore_done_failed_detail">部分檔案無法寫入。請檢查可用空間，然後重新還原。</string>
     <string name="restore_failed_title">還原已停止</string>
     <string name="restore_retry_password_action">重新輸入密碼</string>
@@ -884,6 +899,7 @@
     <string name="trash_not_supported_message">這些檔案無法移至資源回收筒，將被永久刪除。</string>
     <string name="file_job_trash_error_title">移至資源回收筒時出錯</string>
     <string name="file_job_restore_trash_error_title">還原時出錯</string>
+    <string name="file_job_restore_error_message_format">在還原「%1$s」時發生錯誤。\n%2$s</string>
     <string name="settings_trash_title">資源回收筒</string>
     <string name="settings_trash_enabled_title">將刪除的檔案移至資源回收筒</string>
     <string name="settings_trash_enabled_summary">內部儲存空間和 SD 卡上的檔案可以還原</string>
@@ -907,6 +923,7 @@
     <string name="analysis_selection_format">已選擇 %1$d 項 · %2$s</string>
     <string name="analysis_delete">刪除</string>
     <string name="analysis_select_all_but_newest">選擇除最新項以外的全部</string>
+    <string name="analysis_scan_failed">分析已停止：儲存空間無法再讀取。</string>
     <string name="analysis_choose_storage">選擇儲存空間</string>
     <string name="analysis_rescan">重新掃描</string>
     <plurals name="analysis_trash_message_format">
@@ -1147,7 +1164,7 @@
     <string name="image_editor_state_off">關閉</string>
     <string name="image_editor_local_pin">局部 %1$d，%2$s</string>
     <string name="image_editor_local_pin_selected">局部 %1$d，%2$s，已選取</string>
-    <string name="vault_key_lost_message">這個保險箱的金鑰已不存在，例如在重新安裝或重設安全儲存空間之後。這些檔案無法再開啟。備份中的內容可以從備份還原。</string>
+    <string name="vault_key_lost_message">這個保險庫的金鑰已不存在，例如在重新安裝或重設安全儲存空間之後。這些檔案無法再開啟。備份中的內容可以從備份還原。</string>
     <string name="file_job_restore_renamed_format">此處已有「%1$s」。已還原為「%2$s」。</string>
     <plurals name="file_job_restore_renamed_count">
         <item quantity="other">已有同名檔案，%1$d 個檔案已以新名稱還原。</item>

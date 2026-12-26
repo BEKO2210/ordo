@@ -124,6 +124,23 @@ class RestoreFileJobTest : FileJobTestBase() {
     }
 
     @Test
+    fun restoreFromTrashReportsARestoreError() {
+        val gone = trashed("gone.txt", "x").apply { file.delete() }
+        val prompts = ScriptedPrompts()
+        var message = ""
+        prompts.onError = { _, text ->
+            message = text
+            ErrorResult(FileJobErrorAction.NEGATIVE, false)
+        }
+
+        RestoreTrashJob(listOf(gone)).runJobOk(prompts)
+
+        assertEquals(listOf(string(R.string.file_job_restore_trash_error_title)), prompts.errors)
+        assertTrue(message, message.startsWith("There was an error restoring “gone.txt”."))
+        assertFalse(message, message.contains("deleting"))
+    }
+
+    @Test
     fun restoreFromVaultWritesTheFileAndThenDropsTheVaultCopy() {
         val bytes = Random(11).nextBytes(90_000)
         val entry = Vault.store.add(File(folder.root, "docs/secret.bin").path, bytes.inputStream())

@@ -82,7 +82,9 @@
     <string name="video_signal_speed_format">速度 %1$s，保持音調</string>
     <string name="video_signal_rate_same_format">%1$s，未改變</string>
     <string name="video_signal_rate_converted_format">%1$s → Android %2$s（已轉換）</string>
-    <string name="video_signal_channels_downmix_format">%1$s → Android 混縮為 %2$d 個聲道</string>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="other">%1$s → Android 混縮為 %2$d 個聲道</item>
+    </plurals>
     <string name="video_signal_channels_spatial_format">%1$s → 系統空間音訊</string>
     <string name="video_signal_device_speaker">手機揚聲器</string>
     <string name="video_signal_device_wired">有線耳機</string>
@@ -97,7 +99,9 @@
     <string name="video_settings_ambient_gamma">根據室內光線調整 Gamma（實驗性）</string>
     <string name="video_settings_ambient_gamma_summary">在明亮的房間中提亮中間調（ITU-R BT.2390），僅在畫質增強執行時生效</string>
     <string name="video_signal_pacing">畫格節奏</string>
-    <string name="video_signal_pacing_even_format">%1$s，%2$s Hz：%3$s 均勻（每畫格 %4$d 個垂直同步，共 %5$d 畫格）</string>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="other">%1$s，%2$s Hz：%3$s 均勻（每畫格 %4$d 個垂直同步，共 %5$d 畫格）</item>
+    </plurals>
     <string name="video_signal_pacing_pulldown_format">%1$s，%2$s Hz：%3$d:%4$d 下拉，佔 %5$s 的畫格，持續 %6$s（預期 %7$s，共 %8$d 畫格）</string>
     <string name="video_signal_pacing_measuring">正在測量…</string>
     <string name="video_signal_ambient">室內光線</string>
@@ -179,7 +183,9 @@
     <string name="video_meter_headroom_format">%1$s（裝置在 1.00 時降頻）</string>
     <string name="video_meter_headroom_unknown">需要 Android 11</string>
     <string name="video_meter_audio">每個緩衝區的聲音處理耗時（平均 · 最大）</string>
-    <string name="video_meter_audio_format">%1$s 毫秒 · %2$s 毫秒，最近一秒 %3$d 個緩衝區</string>
+    <plurals name="video_meter_audio_format">
+        <item quantity="other">%1$s 毫秒 · %2$s 毫秒，最近一秒 %3$d 個緩衝區</item>
+    </plurals>
     <string name="video_meter_audio_idle">最近一秒沒有緩衝區</string>
     <string name="video_meter_underruns">聲音緩衝不足次數</string>
     <string name="video_meter_duration">測量時間</string>

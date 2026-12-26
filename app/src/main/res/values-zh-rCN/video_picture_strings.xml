@@ -82,7 +82,9 @@
     <string name="video_signal_speed_format">速度 %1$s，保持音调</string>
     <string name="video_signal_rate_same_format">%1$s，未改变</string>
     <string name="video_signal_rate_converted_format">%1$s → Android %2$s（已转换）</string>
-    <string name="video_signal_channels_downmix_format">%1$s → Android 混缩为 %2$d 个声道</string>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="other">%1$s → Android 混缩为 %2$d 个声道</item>
+    </plurals>
     <string name="video_signal_channels_spatial_format">%1$s → 系统空间音频</string>
     <string name="video_signal_device_speaker">手机扬声器</string>
     <string name="video_signal_device_wired">有线耳机</string>
@@ -97,7 +99,9 @@
     <string name="video_settings_ambient_gamma">根据室内光线调整 Gamma（实验性）</string>
     <string name="video_settings_ambient_gamma_summary">在明亮的房间中提亮中间调（ITU-R BT.2390），仅在画质增强运行时生效</string>
     <string name="video_signal_pacing">帧节奏</string>
-    <string name="video_signal_pacing_even_format">%1$s，%2$s Hz：%3$s 均匀（每帧 %4$d 个垂直同步，共 %5$d 帧）</string>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="other">%1$s，%2$s Hz：%3$s 均匀（每帧 %4$d 个垂直同步，共 %5$d 帧）</item>
+    </plurals>
     <string name="video_signal_pacing_pulldown_format">%1$s，%2$s Hz：%3$d:%4$d 下拉，占 %5$s 的帧，持续 %6$s（预期 %7$s，共 %8$d 帧）</string>
     <string name="video_signal_pacing_measuring">正在测量…</string>
     <string name="video_signal_ambient">室内光线</string>
@@ -179,7 +183,9 @@
     <string name="video_meter_headroom_format">%1$s（设备在 1.00 时降频）</string>
     <string name="video_meter_headroom_unknown">需要 Android 11</string>
     <string name="video_meter_audio">每个缓冲区的声音处理耗时（平均 · 最大）</string>
-    <string name="video_meter_audio_format">%1$s 毫秒 · %2$s 毫秒，最近一秒 %3$d 个缓冲区</string>
+    <plurals name="video_meter_audio_format">
+        <item quantity="other">%1$s 毫秒 · %2$s 毫秒，最近一秒 %3$d 个缓冲区</item>
+    </plurals>
     <string name="video_meter_audio_idle">最近一秒没有缓冲区</string>
     <string name="video_meter_underruns">声音缓冲不足次数</string>
     <string name="video_meter_duration">测量时长</string>

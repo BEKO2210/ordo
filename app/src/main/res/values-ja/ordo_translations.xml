@@ -32,6 +32,7 @@
     <string name="ai_route_by_month">%1$sを月別にフォルダへ整理</string>
     <string name="ai_internal_storage">内部ストレージ</string>
     <string name="ai_note_trash">ゴミ箱に移動され、%d日間は復元できます。</string>
+    <string name="ai_note_trash_never">ゴミ箱に移動され、ゴミ箱を空にするまで残ります。</string>
     <string name="ai_note_new_folder">フォルダ「%s」が新しく作成されます。</string>
     <string name="ai_edit">変更</string>
     <string name="ai_confirm_format">%1$s（%2$d）</string>
@@ -914,7 +915,7 @@
     <string name="restore_password_empty_error">バックアップのパスワードを入力してください。</string>
     <string name="restore_preview_title">復元の準備ができました</string>
     <string name="restore_preview_destination_format">ファイルは%1$s配下の元のフォルダに復元されます。</string>
-    <string name="restore_conflict_rule">既存のファイルが上書きされることはありません。同じ場所に同じサイズのファイルがある場合はスキップされます。サイズが異なる場合は、復元されたファイルの拡張子の前に「(restored)」が付きます。</string>
+    <string name="restore_conflict_rule">既存のファイルが上書きされることはありません。同じ場所に同じ内容のファイルがある場合はスキップされます。内容が異なる場合は、復元されたファイルの拡張子の前に「(restored)」が付きます。</string>
     <string name="restore_vault_prompt_title">復元のために保管庫のロックを解除</string>
     <string name="restore_confirm_action">今すぐ復元</string>
     <string name="restore_choose_another_action">別のバックアップを選択</string>
@@ -925,7 +926,7 @@
     <string name="restore_done_title">復元が完了しました</string>
     <string name="restore_done_with_problems_title">復元が完了しました（問題あり）</string>
     <string name="restore_counts_format">%1$d件復元 · %2$d件スキップ · %3$d件失敗</string>
-    <string name="restore_done_detail">スキップされたファイルは、同じ場所に同じサイズで存在していたものです。</string>
+    <string name="restore_done_detail">スキップされたファイルは、同じ場所に同じ内容で存在していたものです。</string>
     <string name="restore_done_failed_detail">一部のファイルを書き込めませんでした。空き容量を確認してから、もう一度復元をお試しください。</string>
     <string name="restore_failed_title">復元が停止しました</string>
     <string name="restore_retry_password_action">パスワードを再入力</string>
@@ -953,6 +954,7 @@
     <string name="trash_not_supported_message">これらのファイルはゴミ箱に移動できないため、完全に削除されます。</string>
     <string name="file_job_trash_error_title">ゴミ箱への移動中にエラーが発生しました</string>
     <string name="file_job_restore_trash_error_title">復元中にエラーが発生しました</string>
+    <string name="file_job_restore_error_message_format">「%1$s」の復元中にエラーが発生しました。\n%2$s</string>
     <string name="file_job_restore_renamed_format">「%1$s」はすでにここに存在します。「%2$s」として復元しました。</string>
     <string name="settings_trash_title">ゴミ箱</string>
     <string name="settings_trash_enabled_title">削除したファイルをゴミ箱に移動</string>
@@ -1399,7 +1401,6 @@
     <string name="video_signal_speed_format">再生速度 %1$s（音程維持）</string>
     <string name="video_signal_rate_same_format">%1$s（変更なし）</string>
     <string name="video_signal_rate_converted_format">%1$s → Android %2$s（変換済み）</string>
-    <string name="video_signal_channels_downmix_format">%1$s → Android が %2$d チャンネルにダウンミックス</string>
     <string name="video_signal_channels_spatial_format">%1$s → システムの空間オーディオ</string>
     <string name="video_signal_device_speaker">端末のスピーカー</string>
     <string name="video_signal_device_wired">有線ヘッドホン</string>
@@ -1414,7 +1415,6 @@
     <string name="video_settings_ambient_gamma">部屋の明るさに合わせてガンマを調整（試験運用）</string>
     <string name="video_settings_ambient_gamma_summary">明るい部屋で中間調を明るくします（ITU-R BT.2390、画質補正の実行中のみ）</string>
     <string name="video_signal_pacing">フレームペーシング</string>
-    <string name="video_signal_pacing_even_format">%1$s（%2$s Hz）：%3$s 均一（1 フレームあたり %4$d Vsync、%5$d フレーム）</string>
     <string name="video_signal_pacing_pulldown_format">%1$s（%2$s Hz）：フレームの %5$s で %3$d:%4$d プルダウン、長フレーム %6$s（期待値 %7$s、%8$d フレーム）</string>
     <string name="video_signal_pacing_measuring">計測中…</string>
     <string name="video_signal_ambient">部屋の明るさ</string>
@@ -1496,7 +1496,6 @@
     <string name="video_meter_headroom_format">%1$s（1.00 で端末の性能が制限されます）</string>
     <string name="video_meter_headroom_unknown">Android 11以降が必要</string>
     <string name="video_meter_audio">バッファあたりの音声処理（平均・最大）</string>
-    <string name="video_meter_audio_format">%1$s ms・%2$s ms、直近1秒で%3$dバッファ</string>
     <string name="video_meter_audio_idle">直近1秒間のバッファなし</string>
     <string name="video_meter_underruns">音声アンダーラン</string>
     <string name="video_meter_duration">計測時間</string>

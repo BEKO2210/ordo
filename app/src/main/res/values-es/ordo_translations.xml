@@ -32,6 +32,7 @@
     <string name="ai_route_by_month">Ordenar %1$s en carpetas por mes</string>
     <string name="ai_internal_storage">Almacenamiento interno</string>
     <string name="ai_note_trash">Va a la papelera y se puede restaurar durante %d días.</string>
+    <string name="ai_note_trash_never">Va a la papelera y permanece allí hasta que la vacíes.</string>
     <string name="ai_note_new_folder">Se creará la carpeta “%s”.</string>
     <string name="ai_edit">Cambiar</string>
     <string name="ai_confirm_format">%1$s (%2$d)</string>
@@ -914,7 +915,7 @@
     <string name="restore_password_empty_error">Introduce la contraseña de la copia de seguridad.</string>
     <string name="restore_preview_title">Listo para restaurar</string>
     <string name="restore_preview_destination_format">Los archivos volverán a sus carpetas originales dentro de %1$s.</string>
-    <string name="restore_conflict_rule">Los archivos existentes nunca se reemplazan. Si hay un archivo en la misma ruta con el mismo tamaño, se omite. Si su tamaño difiere, el archivo restaurado añade “(restored)” antes de su extensión.</string>
+    <string name="restore_conflict_rule">Los archivos existentes nunca se reemplazan. Si hay un archivo en la misma ruta con el mismo contenido, se omite. Si su contenido difiere, el archivo restaurado añade “(restored)” antes de su extensión.</string>
     <string name="restore_vault_prompt_title">Desbloquear la bóveda para restaurar</string>
     <string name="restore_confirm_action">Restaurar ahora</string>
     <string name="restore_choose_another_action">Elegir otra</string>
@@ -925,7 +926,7 @@
     <string name="restore_done_title">Restauración finalizada</string>
     <string name="restore_done_with_problems_title">Restauración finalizada con problemas</string>
     <string name="restore_counts_format">%1$d restaurados · %2$d omitidos · %3$d fallidos</string>
-    <string name="restore_done_detail">Los archivos omitidos ya existían en la misma ruta con el mismo tamaño.</string>
+    <string name="restore_done_detail">Los archivos omitidos ya existían en la misma ruta con el mismo contenido.</string>
     <string name="restore_done_failed_detail">No se pudieron escribir algunos archivos. Comprueba el espacio libre e intenta restaurar de nuevo.</string>
     <string name="restore_failed_title">Restauración detenida</string>
     <string name="restore_retry_password_action">Introducir contraseña de nuevo</string>
@@ -953,6 +954,7 @@
     <string name="trash_not_supported_message">Estos archivos no se pueden mover a la papelera y se eliminarán permanentemente.</string>
     <string name="file_job_trash_error_title">Error al mover a la papelera</string>
     <string name="file_job_restore_trash_error_title">Error al restaurar</string>
+    <string name="file_job_restore_error_message_format">Se produjo un error al restaurar “%1$s”.\n%2$s</string>
     <string name="file_job_restore_renamed_format">“%1$s” ya existe aquí. Restaurado como “%2$s”.</string>
     <string name="settings_trash_title">Papelera</string>
     <string name="settings_trash_enabled_title">Mover archivos eliminados a la papelera</string>
@@ -1399,7 +1401,6 @@
     <string name="video_signal_speed_format">Velocidad %1$s, sin cambiar el tono</string>
     <string name="video_signal_rate_same_format">%1$s, sin cambios</string>
     <string name="video_signal_rate_converted_format">%1$s → Android %2$s (convertida)</string>
-    <string name="video_signal_channels_downmix_format">%1$s → Android reduce la mezcla a %2$d canales</string>
     <string name="video_signal_channels_spatial_format">%1$s → audio espacial del sistema</string>
     <string name="video_signal_device_speaker">Altavoz del teléfono</string>
     <string name="video_signal_device_wired">Auriculares con cable</string>
@@ -1414,7 +1415,6 @@
     <string name="video_settings_ambient_gamma">Adaptar gamma a la luz ambiental (experimental)</string>
     <string name="video_settings_ambient_gamma_summary">Aclara los tonos medios en habitaciones luminosas (ITU-R BT.2390), solo con la mejora de imagen activa</string>
     <string name="video_signal_pacing">Cadencia de fotogramas</string>
-    <string name="video_signal_pacing_even_format">%1$s en %2$s Hz: %3$s uniforme (%4$d vsyncs por fotograma, %5$d fotogramas)</string>
     <string name="video_signal_pacing_pulldown_format">%1$s en %2$s Hz: pulldown %3$d:%4$d en %5$s de los fotogramas, %6$s largos (esperado %7$s, %8$d fotogramas)</string>
     <string name="video_signal_pacing_measuring">Midiendo …</string>
     <string name="video_signal_ambient">Luz ambiental</string>
@@ -1496,7 +1496,6 @@
     <string name="video_meter_headroom_format">%1$s (el dispositivo reduce el rendimiento a partir de 1,00)</string>
     <string name="video_meter_headroom_unknown">Requiere Android 11</string>
     <string name="video_meter_audio">Procesamiento de sonido por búfer (media · máximo)</string>
-    <string name="video_meter_audio_format">%1$s ms · %2$s ms, %3$d búferes en el último segundo</string>
     <string name="video_meter_audio_idle">Sin búferes en el último segundo</string>
     <string name="video_meter_underruns">Subdesbordamientos de sonido</string>
     <string name="video_meter_duration">Tiempo de medición</string>

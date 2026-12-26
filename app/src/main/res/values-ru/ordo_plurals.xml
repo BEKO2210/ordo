@@ -451,4 +451,22 @@
         <item quantity="many">Удалить %1$d видео?</item>
         <item quantity="other">Удалить %1$d видео?</item>
     </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android сводит до %2$d канала</item>
+        <item quantity="few">%1$s → Android сводит до %2$d каналов</item>
+        <item quantity="many">%1$s → Android сводит до %2$d каналов</item>
+        <item quantity="other">%1$s → Android сводит до %2$d канала</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s при %2$s Hz: %3$s равномерно (%4$d вертикальная синхронизация на кадр, %5$d кадров)</item>
+        <item quantity="few">%1$s при %2$s Hz: %3$s равномерно (%4$d вертикальные синхронизации на кадр, %5$d кадров)</item>
+        <item quantity="many">%1$s при %2$s Hz: %3$s равномерно (%4$d вертикальных синхронизаций на кадр, %5$d кадров)</item>
+        <item quantity="other">%1$s при %2$s Hz: %3$s равномерно (%4$d вертикальной синхронизации на кадр, %5$d кадров)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s мс · %2$s мс, буфер за последнюю секунду: %3$d</item>
+        <item quantity="few">%1$s мс · %2$s мс, буфера за последнюю секунду: %3$d</item>
+        <item quantity="many">%1$s мс · %2$s мс, буферов за последнюю секунду: %3$d</item>
+        <item quantity="other">%1$s мс · %2$s мс, буфера за последнюю секунду: %3$d</item>
+    </plurals>
 </resources>

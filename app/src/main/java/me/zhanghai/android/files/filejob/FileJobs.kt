@@ -3308,7 +3308,7 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
                 val result = showErrorDialog(
                     getString(R.string.file_job_restore_trash_error_title),
                     getString(
-                        R.string.file_job_delete_error_message_format, entry.name, e.toUserMessage(service)
+                        R.string.file_job_restore_error_message_format, entry.name, e.toUserMessage(service)
                     ),
                     null,
                     false,

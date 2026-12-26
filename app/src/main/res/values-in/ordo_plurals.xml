@@ -226,4 +226,13 @@
     <plurals name="video_library_delete_title_format">
         <item quantity="other">Hapus %1$d video?</item>
     </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="other">%1$s → Android menggabungkannya ke %2$d saluran</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="other">%1$s pada %2$s Hz: %3$s merata (%4$d vsync per frame, %5$d frame)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="other">%1$s ms · %2$s ms, %3$d buffer dalam detik terakhir</item>
+    </plurals>
 </resources>
