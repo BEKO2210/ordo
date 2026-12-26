@@ -764,7 +764,8 @@ internal object ImageEditorDrafts {
         } catch (e: Exception) {
             output?.delete()
             Log.w(TAG, "Could not cache unsaved image edit", e)
-            null
+            // The draft written before is better than none.
+            previousName
         }
     }
 

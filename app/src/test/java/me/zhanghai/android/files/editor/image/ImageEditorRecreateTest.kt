@@ -110,6 +110,23 @@ class ImageEditorRecreateTest {
     }
 
     @Test
+    fun aDraftThatCannotBeWrittenLeavesTheOneBefore() {
+        useRobolectricApplication()
+        val name = ImageEditorDrafts.write("first", null)
+        val directory = File(RuntimeEnvironment.getApplication().cacheDir, "image-editor-drafts")
+        val aside = File(directory.parentFile, "aside")
+        assertTrue(directory.renameTo(aside))
+        directory.writeText("no folder, so nothing can be written into it")
+
+        assertEquals(name, ImageEditorDrafts.write("second", name))
+
+        directory.delete()
+        aside.renameTo(directory)
+        assertEquals("first", ImageEditorDrafts.read(name))
+        ImageEditorDrafts.delete(name)
+    }
+
+    @Test
     fun exportChoicesAndDialogSurviveRotation() {
         useRobolectricApplication()
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
