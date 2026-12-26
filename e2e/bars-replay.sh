@@ -14,12 +14,12 @@ read -r W H < <(screen_size)
 # at 600 dpi), then remember where each bar is.
 for _ in 1 2 3 4; do
     first=$(ui bounds usageBar | head -1 | cut -d' ' -f4)
-    [ -n "$first" ] && [ "$first" -le $((H - 200)) ] && ui has openButton && break
+    [ -n "$first" ] && [ "$first" -le $((H - 200)) ] && ui has "storageFree|openButton" && break
     swipe_up
 done
 ui has usageBar || fail "no storage bar on the home screen"
 ui bounds usageBar > "$tmp/bars.txt"
-ui tap openButton >/dev/null
+ui tap "storageFree|openButton" >/dev/null
 check "left the home screen" wait_on filelist.FileListActivity 6; guard
 record 6 /sdcard/ordo-e2e-bars.mp4 &
 sleep 1.5; back 0; wait

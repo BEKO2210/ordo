@@ -22,6 +22,15 @@ trap 'kill $SERVER 2>/dev/null; rm -r "$SERVED"; a shell rm -rf "$DST" >/dev/nul
 a shell "rm -rf $DST; mkdir -p $DST"
 
 open_drawer() { ui visible navigationFragment || { ui tap menuButton >/dev/null 2>&1; sleep 1; }; }
+# The entries of this test in the side menu, also those an ended run left behind.
+remove_servers() {
+    local _
+    for _ in 1 2 3 4 5 6 7 8; do
+        launch; open_drawer; scroll_to "$NAME" 8 navigationFragment >/dev/null 2>&1 || return 0
+        ui longtap "$NAME" >/dev/null; ui wait removeOrAddButton 5 >/dev/null 2>&1 && ui tap removeOrAddButton >/dev/null; sleep 1
+        [ "$(crashes)" = 0 ] || { fail "removing the server crashed Ordo"; crash_report; } # the next start empties the log
+    done
+}
 field() { ui tap "$1" >/dev/null; sleep 0.5; a shell input text "$2"; ime_off; }
 # move_from_server FILE: cuts FILE on the server and pastes it into DST.
 move_from_server() {
@@ -31,6 +40,7 @@ move_from_server() {
     ui tap action_paste >/dev/null; sleep 4
 }
 
+remove_servers
 launch
 open_drawer
 scroll_to "Speicher hinzufügen…|Add storage…" 8 navigationFragment >/dev/null 2>&1
@@ -45,6 +55,8 @@ scroll_to usernameEdit 4 scrollView >/dev/null 2>&1; field usernameEdit test
 scroll_to passwordEdit 4 scrollView >/dev/null 2>&1; field passwordEdit test
 ui tap saveOrConnectAndAddButton >/dev/null
 check_or_abort "the server is added" ui waitgone saveOrConnectAndAddButton 15
+# Android may ask over Ordo whether to save the password (Pixel 9): Back says neither yes nor "never".
+sleep 1; [[ $(focus_window) == *" android}"* ]] && a shell input keyevent BACK
 
 check_or_abort "a file is cut on the server and pasted" move_from_server abort.bin
 check "the aborted move is reported" ui has alertTitle
@@ -57,7 +69,6 @@ check "it arrives byte for byte" eventually 8 eval '[ "$(mv_sum $DST/whole.bin)"
 check "it is gone from the server" test ! -e "$SERVED/whole.bin"
 
 # The storage goes again.
-launch; open_drawer; scroll_to "$NAME" 8 navigationFragment >/dev/null 2>&1
-ui longtap "$NAME" >/dev/null; sleep 1
-ui wait removeOrAddButton 5 >/dev/null 2>&1 && ui tap removeOrAddButton >/dev/null; sleep 1
+remove_servers
+check "the server is out of the side menu again" eval 'ui visible navigationFragment && ! ui has "$NAME"'
 finish

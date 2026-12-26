@@ -5,15 +5,24 @@ name: File list view/sort, hidden toggle, breadcrumbs, speed dial new folder + f
 - takeScreenshot: flow08-list
 # Sort and view changes stay scoped to OrdoE2E and are reverted at the end.
 - tapOn:
-    id: "action_view_sort"
+    id: "sortChip|action_view_sort"
 - takeScreenshot: flow08-view-sort-menu
-- tapOn: "Nur für diesen Ordner"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Größe"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Raster"
+- pressKey: Back
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_view_sort_path_specific"
+      LABEL: "Nur für diesen Ordner"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_sort_by_size"
+      LABEL: "Größe"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_view_grid"
+      LABEL: "Raster"
 # Grid labels contain zero-width break hints.
 - runFlow:
     file: sub/show-row.yaml
@@ -23,28 +32,42 @@ name: File list view/sort, hidden toggle, breadcrumbs, speed dial new folder + f
     id: "nameText"
     text: "e2e-.*text.*"
 - takeScreenshot: flow08-grid
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Klein"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_size_small"
+      LABEL: "Klein"
 - takeScreenshot: flow08-grid-small
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Groß"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Zuletzt geändert"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Typ"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Name"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Liste"
-- tapOn:
-    id: "action_view_sort"
-- tapOn: "Nur für diesen Ordner"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_size_large"
+      LABEL: "Groß"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_sort_by_last_modified"
+      LABEL: "Zuletzt geändert"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_sort_by_type"
+      LABEL: "Typ"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_sort_by_name"
+      LABEL: "Name"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_view_list"
+      LABEL: "Liste"
+- runFlow:
+    file: sub/view-sort.yaml
+    env:
+      CHOICE: "action_view_sort_path_specific"
+      LABEL: "Nur für diesen Ordner"
 - runFlow:
     file: sub/show-row.yaml
     env:

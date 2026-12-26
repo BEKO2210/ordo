@@ -1,0 +1,24 @@
+appId: com.beko2210.ordo.dev
+name: "Sub: choose ${LABEL} for viewing and sorting (env LABEL, the entry's text, and CHOICE, its id in the new design)"
+---
+# New design: a sheet that stays open while one tries things out; Back closes it.
+- runFlow:
+    when:
+      visible:
+        id: "sortChip"
+    commands:
+      - tapOn:
+          id: "sortChip"
+      - tapOn:
+          id: "${CHOICE}"
+      - pressKey: Back
+      - waitForAnimationToEnd
+# Classic design: a menu that closes with the choice.
+- runFlow:
+    when:
+      notVisible:
+        id: "sortChip"
+    commands:
+      - tapOn:
+          id: "action_view_sort"
+      - tapOn: "${LABEL}"
