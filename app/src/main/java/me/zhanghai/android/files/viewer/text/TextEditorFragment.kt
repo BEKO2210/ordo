@@ -38,6 +38,7 @@ import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.isReady
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.viewModels
+import me.zhanghai.android.files.vault.VaultProvider
 import java.nio.charset.CoderMalfunctionError
 import java.nio.charset.Charset
 
@@ -147,6 +148,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
         outState.putString(STATE_ENCODING, viewModel.encoding.value.name())
+        if (!mayKeepUnsavedText(argsFile)) return
         val text = restoredText
             ?: binding.textEdit.text.toString().takeIf { viewModel.isTextChanged.value }
             ?: return
@@ -371,6 +373,9 @@ private const val STATE_UNSAVED_TEXT_FILE = "unsaved_text_file"
 private const val MAX_KEPT_UNSAVED_TEXT_LENGTH = 100_000
 
 internal val TextEditorDrafts = LargeDrafts("text-editor-drafts")
+
+/** Text from the vault leaves it neither into the cache nor into the saved state. */
+internal fun mayKeepUnsavedText(file: Path): Boolean = !VaultProvider.isVault(file)
 
 /**
  * Save writes only text that was read: while loading or after a failed read the field holds no file

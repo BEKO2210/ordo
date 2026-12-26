@@ -267,6 +267,15 @@ class TextEditorScreenTest {
     }
 
     @Test
+    fun textFromTheVaultIsNeverKeptOutsideIt() {
+        fun path(value: String) = io.mockk.mockk<Path> { io.mockk.every { this@mockk.toString() } returns value }
+        val packageName = RuntimeEnvironment.getApplication().packageName
+        assertFalse(mayKeepUnsavedText(path("content://$packageName.vault/1")) )
+        assertTrue(mayKeepUnsavedText(path("content://com.example.documents/1")))
+        assertTrue(mayKeepUnsavedText(path("/storage/emulated/0/a.txt")))
+    }
+
+    @Test
     fun aRecreateKeepsTheTypedText() {
         val file = textFile("a.txt", "eins".toByteArray())
         open(file).textEdit()!!.setText("getippt")
