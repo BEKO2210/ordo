@@ -15,7 +15,7 @@ import java.io.IOException
 
 internal object FtpCopyMove {
     @Throws(IOException::class)
-    fun copy(source: FtpPath, target: FtpPath, copyOptions: CopyOptions) {
+    fun copy(source: FtpPath, target: FtpPath, copyOptions: CopyOptions, isPart: Boolean = false) {
         if (copyOptions.atomicMove) {
             throw UnsupportedOperationException(StandardCopyOption.ATOMIC_MOVE.toString())
         }
@@ -41,7 +41,7 @@ internal object FtpCopyMove {
             if (!sourceFile.isDirectory) {
                 // Keeps the target until the new copy is complete.
                 ForeignCopyMove.copyReplacing(target, copyOptions) { part, options ->
-                    copy(source, part as FtpPath, options)
+                    copy(source, part as FtpPath, options, true)
                 }
                 return
             }
@@ -52,8 +52,10 @@ internal object FtpCopyMove {
             }
         }
         // A lost connection leaves half a file that cannot be removed: it must not have the final name.
-        if (!sourceFile.isDirectory && !sourceFile.isSymbolicLink && !ForeignCopyMove.isPartFile(target)) {
-            ForeignCopyMove.createThroughPart(target) { part -> copy(source, part as FtpPath, copyOptions) }
+        if (!sourceFile.isDirectory && !sourceFile.isSymbolicLink && !isPart) {
+            ForeignCopyMove.createThroughPart(target) { part ->
+                copy(source, part as FtpPath, ForeignCopyMove.partOptions(copyOptions), true)
+            }
             return
         }
         when {

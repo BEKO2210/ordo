@@ -5,6 +5,9 @@
 
 package me.zhanghai.android.files.provider.ftp
 
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkAll
 import java.io.File
 import java.io.IOException
 import java8.nio.file.FileAlreadyExistsException
@@ -12,8 +15,11 @@ import java8.nio.file.Files
 import java8.nio.file.Path
 import kotlin.random.Random
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.ftp.client.Authenticator
 import me.zhanghai.android.files.provider.ftp.client.Authority
 import me.zhanghai.android.files.provider.ftp.client.Client
@@ -47,12 +53,19 @@ class FtpServerCopyTest {
     @get:Rule
     val folder = TemporaryFolder()
 
+    @get:Rule
+    val appFolder = TemporaryFolder()
+
+    private val journalFile by lazy { File(appFolder.root, "part-files") }
+
     private lateinit var server: FtpServer
     private lateinit var authority: Authority
 
     @Before
     fun setUp() {
         useRobolectricApplication()
+        mockkStatic("me.zhanghai.android.files.provider.common.PartFileJournalKt")
+        every { partFileJournal } returns PartFileJournal(journalFile)
         Client.authenticator = object : Authenticator {
             override fun getPassword(authority: Authority) = "password"
         }
@@ -60,6 +73,7 @@ class FtpServerCopyTest {
 
     @After
     fun tearDown() {
+        unmockkAll()
         if (!server.isStopped) server.stop()
     }
 
@@ -91,10 +105,13 @@ class FtpServerCopyTest {
         val bytes = Random(1).nextBytes(300_000)
         File(folder.root, "a.bin").writeBytes(bytes)
 
-        path("a.bin").copyTo(path("b.bin"))
+        val seen = mutableSetOf<String>()
+        path("a.bin").copyTo(path("b.bin"), *CopyOptions(false, false, false, true, 0) { seen += names() }.toArray())
 
+        assertEquals("one name in between: $seen", 1, (seen - "a.bin" - "b.bin").size)
         assertArrayEquals(bytes, File(folder.root, "b.bin").readBytes())
         assertEquals(listOf("a.bin", "b.bin"), names())
+        assertEquals("", journalFile.readText())
     }
 
     @Test(timeout = 120_000)
@@ -107,6 +124,10 @@ class FtpServerCopyTest {
 
         assertTrue(names().toString(), names().size == 2)
         assertFalse(names().toString(), "b.bin" in names())
+        // It could not be deleted without a connection: the next start knows about it.
+        val left = names().single { it != "a.bin" }
+        assertTrue(ForeignCopyMove.isPartFileName(left))
+        assertTrue(journalFile.readText(), left in journalFile.readText())
     }
 
     @Test(timeout = 60_000)

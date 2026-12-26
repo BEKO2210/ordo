@@ -20,7 +20,7 @@ import java.io.IOException
 
 internal object WebDavCopyMove {
     @Throws(IOException::class)
-    fun copy(source: WebDavPath, target: WebDavPath, copyOptions: CopyOptions) {
+    fun copy(source: WebDavPath, target: WebDavPath, copyOptions: CopyOptions, isPart: Boolean = false) {
         if (copyOptions.atomicMove) {
             throw UnsupportedOperationException(StandardCopyOption.ATOMIC_MOVE.toString())
         }
@@ -46,7 +46,7 @@ internal object WebDavCopyMove {
             if (!sourceResponse.isDirectory) {
                 // Keeps the target until the new copy is complete.
                 ForeignCopyMove.copyReplacing(target, copyOptions) { part, options ->
-                    copy(source, part as WebDavPath, options)
+                    copy(source, part as WebDavPath, options, true)
                 }
                 return
             }
@@ -57,8 +57,10 @@ internal object WebDavCopyMove {
             }
         }
         // A lost connection leaves half a file that cannot be removed: it must not have the final name.
-        if (!sourceResponse.isDirectory && !sourceResponse.isSymbolicLink && !ForeignCopyMove.isPartFile(target)) {
-            ForeignCopyMove.createThroughPart(target) { part -> copy(source, part as WebDavPath, copyOptions) }
+        if (!sourceResponse.isDirectory && !sourceResponse.isSymbolicLink && !isPart) {
+            ForeignCopyMove.createThroughPart(target) { part ->
+                copy(source, part as WebDavPath, ForeignCopyMove.partOptions(copyOptions), true)
+            }
             return
         }
         when {

@@ -302,13 +302,13 @@ internal object ForeignCopyMove {
     internal fun uniquePartFile(target: Path): Path =
         sidecarFile(target, "part", uniqueSidecarId())
 
-    internal fun isPartFile(path: Path): Boolean = path.fileName?.let { isPartFileName(it.toString()) } == true
-
     internal fun isPartFileName(name: String): Boolean =
-        (name.startsWith(".") && name.endsWith(".ordo-part")
-            && name.length > ".ordo-part".length + 1)
+        PART_FILE_NAME.matches(name)
             || (name.startsWith(".ordo-part-") && name.length > ".ordo-part-".length)
             || (name.startsWith(RESTORE_PART_PREFIX) && name.endsWith(RESTORE_PART_SUFFIX))
+
+    // ".photo.jpg.ordo-part", and with the id of [uniquePartFile] ".photo.jpg.ordo-part-1b2c3d4e".
+    private val PART_FILE_NAME = Regex("""\..+\.ordo-part(-[0-9a-f]+)?""", RegexOption.DOT_MATCHES_ALL)
 
     /** The part files of a backup's restore (RestoreEntrySink). */
     internal const val RESTORE_PART_PREFIX = ".ordo-restore-"
@@ -343,30 +343,15 @@ internal object ForeignCopyMove {
      */
     @Throws(IOException::class)
     fun copyReplacing(target: Path, copyOptions: CopyOptions, copy: (Path, CopyOptions) -> Unit) {
-        val part = uniquePartFile(target)
-        // A name that is taken is not this copy's part file and must never be recorded or deleted.
-        if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
-            throw FileAlreadyExistsException(part.toString())
-        }
-        val journalPath = part.toJournalString()
-        partFileJournal?.record(journalPath)
-        try {
-            try {
-                copy(
-                    part, CopyOptions(
-                        false, copyOptions.copyAttributes, false, copyOptions.noFollowLinks,
-                        copyOptions.progressIntervalMillis, copyOptions.progressListener
-                    )
-                )
-            } catch (e: Exception) {
-                deleteQuietly(part, e)
-                throw e
-            }
-            replaceWithPart(null, part, target, true)
-        } finally {
-            partFileJournal?.forget(journalPath)
-        }
+        throughPart(target, true) { part -> copy(part, partOptions(copyOptions)) }
     }
+
+    /** The options for writing a part file: always a new file. */
+    internal fun partOptions(copyOptions: CopyOptions): CopyOptions =
+        CopyOptions(
+            false, copyOptions.copyAttributes, false, copyOptions.noFollowLinks,
+            copyOptions.progressIntervalMillis, copyOptions.progressListener
+        )
 
     /** Lets [write] create a new file under a part name; it gets the name of [target] only once it is complete. */
     @Throws(IOException::class)
@@ -374,6 +359,10 @@ internal object ForeignCopyMove {
         if (target.exists(LinkOption.NOFOLLOW_LINKS)) {
             throw FileAlreadyExistsException(target.toString())
         }
+        throughPart(target, false, write)
+    }
+
+    private fun throughPart(target: Path, replaceExisting: Boolean, write: (Path) -> Unit) {
         val part = uniquePartFile(target)
         // A name that is taken is not this copy's part file and must never be recorded or deleted.
         if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
@@ -381,16 +370,27 @@ internal object ForeignCopyMove {
         }
         val journalPath = part.toJournalString()
         partFileJournal?.record(journalPath)
+        var mayBeLeft = true
         try {
             try {
                 write(part)
+            } catch (e: FileAlreadyExistsException) {
+                // Someone else made a file of that name just now.
+                mayBeLeft = false
+                throw e
             } catch (e: Exception) {
                 deleteQuietly(part, e)
                 throw e
             }
-            replaceWithPart(null, part, target, false)
+            replaceWithPart(null, part, target, replaceExisting)
+            mayBeLeft = false
         } finally {
-            partFileJournal?.forget(journalPath)
+            // Without a connection it could not be deleted: its record stays for the cleanup.
+            if (mayBeLeft && !part.notExists(LinkOption.NOFOLLOW_LINKS)) {
+                partFileJournal?.release(journalPath)
+            } else {
+                partFileJournal?.forget(journalPath)
+            }
         }
     }
 

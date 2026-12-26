@@ -48,7 +48,6 @@ class SmbCopyMoveTest {
     fun setUp() {
         mockkObject(Client, ForeignCopyMove)
         // What a copy writes first; it gets the name of the target once it is complete.
-        every { ForeignCopyMove.isPartFile(any()) } answers { firstArg<Any>() === part }
         every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
         every { Client.delete(any()) } just runs
         every { Client.setFileInformation(any(), any(), any()) } just runs
@@ -75,10 +74,20 @@ class SmbCopyMoveTest {
     fun aRenameThatOnlyChangesTheCaseIsDone() {
         sameShare("smb://server/share/Photo.JPG", "smb://server/share/photo.jpg")
         every { Client.getPathInformation(any(), true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 7)
-        every { Client.rename(source, target) } just runs
+        every { Client.rename(source, target, true) } just runs
         SmbCopyMove.move(source, target, replace)
-        verify(exactly = 1) { Client.rename(source, target) }
+        verify(exactly = 1) { Client.rename(source, target, true) }
         verify(exactly = 0) { Client.delete(any()) }
+    }
+
+    /** A file that took the name since it was looked at must not be replaced: the server refuses. */
+    @Test(timeout = 10_000)
+    fun aRenameToAFreeNameNeverReplaces() {
+        every { Client.getPathInformation(source, true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 1)
+        every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(any(), any(), any()) } just runs
+        SmbCopyMove.move(source, target, replace)
+        verify(exactly = 1) { Client.rename(source, target, false) }
     }
 
     /** Two names of one file that differ in more than the case (a linked folder): nothing is renamed or deleted. */
@@ -87,7 +96,7 @@ class SmbCopyMoveTest {
         sameShare("smb://server/share/a/photo.jpg", "smb://server/share/link/photo.jpg")
         every { Client.getPathInformation(any(), true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 7)
         SmbCopyMove.move(source, target, replace)
-        verify(exactly = 0) { Client.rename(any(), any()) }
+        verify(exactly = 0) { Client.rename(any(), any(), any()) }
         verify(exactly = 0) { Client.delete(any()) }
     }
 

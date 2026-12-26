@@ -25,7 +25,7 @@ import java.io.InterruptedIOException
 
 internal object SmbCopyMove {
     @Throws(IOException::class)
-    fun copy(source: SmbPath, target: SmbPath, copyOptions: CopyOptions) {
+    fun copy(source: SmbPath, target: SmbPath, copyOptions: CopyOptions, isPart: Boolean = false) {
         if (copyOptions.atomicMove) {
             throw UnsupportedOperationException(StandardCopyOption.ATOMIC_MOVE.toString())
         }
@@ -67,13 +67,15 @@ internal object SmbCopyMove {
         if (targetInformation != null && !sourceIsDirectory) {
             // Keeps the target until the new copy is complete.
             ForeignCopyMove.copyReplacing(target, copyOptions) { part, options ->
-                copy(source, part as SmbPath, options)
+                copy(source, part as SmbPath, options, true)
             }
             return
         }
         // A lost connection leaves half a file that cannot be removed: it must not have the final name.
-        if (sourceIsRegularFile && !ForeignCopyMove.isPartFile(target)) {
-            ForeignCopyMove.createThroughPart(target) { part -> copy(source, part as SmbPath, copyOptions) }
+        if (sourceIsRegularFile && !isPart) {
+            ForeignCopyMove.createThroughPart(target) { part ->
+                copy(source, part as SmbPath, ForeignCopyMove.partOptions(copyOptions), true)
+            }
             return
         }
         val attributesToCopy = if (copyOptions.copyAttributes) {
@@ -204,7 +206,7 @@ internal object SmbCopyMove {
                 val newName = target.toString()
                 if (oldName != newName && oldName.equals(newName, ignoreCase = true)) {
                     try {
-                        Client.rename(source, target)
+                        Client.rename(source, target, true)
                     } catch (e: ClientException) {
                         throw e.toFileSystemException(oldName, newName)
                     }

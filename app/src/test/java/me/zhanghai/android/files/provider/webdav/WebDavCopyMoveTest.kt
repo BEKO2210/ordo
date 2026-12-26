@@ -43,7 +43,6 @@ class WebDavCopyMoveTest {
     fun setUp() {
         mockkObject(Client, ForeignCopyMove)
         // What a copy writes first; it gets the name of the target once it is complete.
-        every { ForeignCopyMove.isPartFile(any()) } answers { firstArg<Any>() === part }
         every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
         mockkStatic("me.zhanghai.android.files.provider.webdav.client.ResponseExtensionsKt")
         val response = mockk<Response>()
