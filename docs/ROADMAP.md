@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#544 test: the device tests know the new home page and the new file list](https://github.com/BEKO2210/ordo/pull/544)
 - [\#543 fix: the keyboard no longer puts a space into a typed file name](https://github.com/BEKO2210/ordo/pull/543)
 - [\#541 fix: the line below the title is no longer cut off with a larger font](https://github.com/BEKO2210/ordo/pull/541)
 - [\#542 fix: taking back every edit of a picture leaves no file behind](https://github.com/BEKO2210/ordo/pull/542)
