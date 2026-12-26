@@ -173,6 +173,25 @@ class RestoreFileJobTest : FileJobTestBase() {
         assertEquals(emptyList<Any>(), Vault.store.entries())
     }
 
+    /** The vault copy is all that is left of it by then. */
+    @Test
+    fun aRetryRestoresAgainWhenTheRestoredFileWasReplacedMeanwhile() {
+        val file = File(folder.root, "docs/secret.bin")
+        val entry = Vault.store.add(file.path, "secret".byteInputStream())
+        mockkObject(LinuxCopyMove)
+        try {
+            every { LinuxCopyMove.syncDirectoryOf(any()) } answers {}
+            every { LinuxCopyMove.syncDirectoryOf(file.path) } answers {
+                file.writeText("something else")
+                throw IOException("sync")
+            }
+            RestoreVaultJob(listOf(entry)).runJobOk(ScriptedPrompts().apply { answerErrors(FileJobErrorAction.POSITIVE) })
+        } finally {
+            unmockkObject(LinuxCopyMove)
+        }
+        assertEquals(mapOf("secret.bin" to "something else", "secret (1).bin" to "secret"), docs())
+    }
+
     /** The name of the file it is written to first is longer, and a file name has at most 255 bytes. */
     @Test
     fun aFileWithAVeryLongNameComesBackFromTheVault() {
