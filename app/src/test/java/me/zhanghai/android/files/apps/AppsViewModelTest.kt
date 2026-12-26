@@ -51,6 +51,18 @@ class AppsViewModelTest {
             AppsViewModel.writeBackup(listOf(base, base.copyTo(File(dir, "split_config.en.apk"))), out, "N")
             assertEquals(setOf("base.apk", "split_config.en.apk", "notes.txt"), saved.list()!!.toSet())
 
+            // One part cannot be read: nothing of the set before has changed.
+            val before = saved.listFiles()!!.associate { it.name to it.readText() }
+            base.writeText("newer")
+            try {
+                AppsViewModel.writeBackup(listOf(base, missing), out, "N")
+                fail("expected an exception")
+            } catch (e: Exception) {
+            }
+            assertEquals(before, saved.listFiles()!!.associate { it.name to it.readText() })
+            base.writeText("base")
+            assertEquals(listOf("N"), out.list()!!.toList())
+
             // A failed copy over an earlier backup leaves that one whole.
             val single = AppsViewModel.writeBackup(listOf(base), out, "One")
             try {

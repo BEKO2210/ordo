@@ -138,36 +138,26 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
             return text.isEmpty() || fold(text) in fold(label) || packageName.contains(text, true)
         }
 
-        /** Copies the APK(s) to [directory]; a failed copy removes the file or folder it created. */
+        /** Copies the APK(s) to [directory]. An earlier backup of that name stays whole until all of the new one is there. */
         fun writeBackup(apkFiles: List<File>, directory: File, baseName: String): File {
-            val target = File(directory, if (apkFiles.size == 1) "$baseName.apk" else baseName)
-            val existed = target.exists()
+            val temporary = File(directory, ".ordo-${UUID.randomUUID()}")
             try {
-                if (apkFiles.size == 1) {
-                    copyWhole(apkFiles[0], target)
-                } else {
-                    apkFiles.forEach { copyWhole(it, File(target, it.name)) }
-                    // From an earlier backup: Android refuses a set with parts that do not belong together.
-                    val names = apkFiles.map { it.name }
-                    target.listFiles()?.filter { it.extension == "apk" && it.name !in names }?.forEach { it.delete() }
-                }
-            } catch (e: Exception) {
-                // shortcut: an earlier backup of the same app and version is left as it is.
-                if (!existed) target.deleteRecursively()
-                throw e
+                val copies = apkFiles.map { it.copyTo(File(temporary, it.name)) }
+                if (copies.size == 1) return copies[0].moveTo(File(directory, "$baseName.apk"))
+                val target = File(directory, baseName).apply { mkdirs() }
+                copies.forEach { it.moveTo(File(target, it.name)) }
+                // Of an earlier backup: Android refuses a set with parts that do not belong together.
+                val names = copies.map { it.name }
+                target.listFiles()?.filter { it.extension == "apk" && it.name !in names }?.forEach { it.delete() }
+                return target
+            } finally {
+                temporary.deleteRecursively()
             }
-            return target
         }
 
-        // An earlier backup of that name stays whole until the new one is.
-        private fun copyWhole(source: File, target: File) {
-            val temporary = File(target.parentFile, ".ordo-${UUID.randomUUID()}.tmp")
-            try {
-                source.copyTo(temporary)
-                if (!temporary.renameTo(target)) throw IOException("Cannot rename $temporary to $target")
-            } finally {
-                temporary.delete()
-            }
+        private fun File.moveTo(target: File): File {
+            if (!renameTo(target)) throw IOException("Cannot rename $this to $target")
+            return target
         }
 
         // The package name keeps two apps with the same label and version apart.
