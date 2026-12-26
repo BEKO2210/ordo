@@ -74,6 +74,9 @@ internal class RealServer(private val kind: String) : AutoCloseable {
     /** Lets [bytes] more pass in both directions together, then drops every connection until it is called again. */
     fun cutAfter(bytes: Long) = plug.cutAfter(bytes)
 
+    /** Drops every connection, as a server or a router does with one that was quiet for long. */
+    fun drop() = plug.drop()
+
     override fun close() {
         plug.close()
         folder.deleteRecursively()
@@ -138,7 +141,7 @@ internal class RealServer(private val kind: String) : AutoCloseable {
             runCatching { to.close() }
         }
 
-        private fun drop() {
+        fun drop() {
             synchronized(sockets) {
                 sockets.forEach { runCatching { it.close() } }
                 sockets.clear()

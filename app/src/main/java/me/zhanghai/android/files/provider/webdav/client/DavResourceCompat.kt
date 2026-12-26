@@ -55,7 +55,7 @@ fun DavResource.getRangeCompat(
         .also {
             checkStatus(it)
             if (it.code != HttpURLConnection.HTTP_PARTIAL) {
-                throw HttpException(it)
+                throw it.use { response -> HttpException(response) }
             }
         }
         .body!!.byteStream()
@@ -231,7 +231,13 @@ fun DavResource.putRangeCompat(
 
 @Throws(HttpException::class)
 private fun DavResource.checkStatus(response: Response) {
-    DavResourceAccessor.checkStatus(this, response)
+    try {
+        DavResourceAccessor.checkStatus(this, response)
+    } catch (e: HttpException) {
+        // Nobody reads it any more, and its connection would stay taken.
+        response.close()
+        throw e
+    }
 }
 
 private fun DavResource.followRedirects(sendRequest: () -> Response): Response =

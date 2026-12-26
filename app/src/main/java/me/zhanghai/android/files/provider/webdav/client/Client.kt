@@ -33,9 +33,11 @@ import java.util.Collections
 import java.util.WeakHashMap
 import java8.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.app.okHttpClient
+import me.zhanghai.android.files.provider.common.DelegateOutputStream
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedOutputStream
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
+import me.zhanghai.android.files.provider.webdav.toFileSystemException
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -96,7 +98,7 @@ object Client {
     @Throws(DavException::class)
     fun makeFile(path: Path) {
         try {
-            put(path).close()
+            DavResource(getClient(path.authority), path.url).putCompat().close()
         } catch (e: IOException) {
             throw e.toDavException()
         }
@@ -240,8 +242,18 @@ object Client {
     @Throws(DavException::class)
     fun put(path: Path): OutputStream =
         try {
+            val outputStream = DavResource(getClient(path.authority), path.url).putCompat()
             NotifyEntryModifiedOutputStream(
-                DavResource(getClient(path.authority), path.url).putCompat(), path as Java8Path
+                object : DelegateOutputStream(outputStream) {
+                    // The server's answer comes here, and whoever closes a stream expects an IOException.
+                    override fun close() {
+                        try {
+                            super.close()
+                        } catch (e: DavException) {
+                            throw e.toFileSystemException(path.toString())
+                        }
+                    }
+                }, path as Java8Path
             )
         } catch (e: IOException) {
             throw e.toDavException()

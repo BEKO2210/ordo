@@ -6,11 +6,13 @@
 package me.zhanghai.android.files.filejob
 
 import java.io.File
+import java8.nio.file.Files
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.testing.RealServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -176,6 +178,101 @@ class RealServerFileJobTest(private val kind: String) : FileJobTestBase() {
             assertTrue("$up ${tree(source.parentFile!!).keys}", !source.exists())
             File(target, "box").deleteRecursively()
         }
+    }
+
+    /** The phone slept, the server hung up: the next tap must work without an error. */
+    @Test(timeout = 180_000)
+    fun aConnectionDroppedWhileIdleIsReplacedWithoutAWord() {
+        File(server.folder, "a.txt").writeText("a")
+        assertEquals(listOf("a.txt"), list(""))
+        for (pause in listOf(0L, 300L)) {
+            server.drop()
+            Thread.sleep(pause)
+            assertEquals("after $pause ms", listOf("a.txt"), list(""))
+        }
+        server.drop()
+        Thread.sleep(300)
+        CopyFileJob(listOf(server.path("a.txt")), dir("back").path()).runJobOk()
+        assertEquals(mapOf("a.txt" to "a"), tree(dir("back")))
+        server.drop()
+        Thread.sleep(300)
+        MoveFileJob(listOf(file("b.txt", "b").path()), server.path("")).runJobOk()
+        assertEquals("b", File(server.folder, "b.txt").readText())
+        server.drop()
+        Thread.sleep(300)
+        DeleteFileJob(listOf(server.path("a.txt"))).runJobOk()
+        assertEquals(mapOf("b.txt" to "b"), tree(server.folder))
+    }
+
+    private fun list(name: String) =
+        Files.newDirectoryStream(server.path(name)).use { stream -> stream.map { it.fileName.toString() } }
+
+    /** A folder the server does not let anyone write to: a clear reason, and the source of a move stays. */
+    @Test(timeout = 120_000)
+    fun aLockedFolderKeepsTheSource() {
+        val locked = File(server.folder, "locked").apply { mkdir() }
+        File(locked, "inside.txt").writeText("inside")
+        locked.setWritable(false)
+        val source = file("a.txt", "a")
+        val messages = mutableListOf<String>()
+        val prompts = ScriptedPrompts().apply {
+            onError = { _, message ->
+                messages += message
+                ErrorResult(FileJobErrorAction.NEGATIVE, false)
+            }
+        }
+        try {
+            MoveFileJob(listOf(source.path()), server.path("locked")).runJobOk(prompts)
+            MoveFileJob(listOf(server.path("locked/inside.txt")), dir("back").path()).runJobOk(prompts)
+            DeleteFileJob(listOf(server.path("locked/inside.txt"))).runJobOk(prompts)
+        } finally {
+            locked.setWritable(true)
+        }
+
+        assertEquals("a", source.readText())
+        assertEquals("inside", File(locked, "inside.txt").readText())
+        assertEquals(listOf("inside.txt"), locked.list()!!.toList())
+        assertEquals(3, messages.size)
+        // Apache only says "internal error".
+        assumeTrue(kind != "webdav")
+        val reason = controller.get().getString(R.string.file_job_reason_access)
+        assertEquals(emptyList<String>(), messages.filterNot { reason in it })
+    }
+
+    /** The answer to an upload comes with its last byte; it must be a question like any other, not the end of the job. */
+    @Test(timeout = 120_000)
+    fun aServerWithoutSpaceIsAskedAboutForEachFile() {
+        assumeTrue(kind == "webdav")
+        File(server.folder, "no-space").mkdir()
+        val sources = listOf(file("a.txt", "a"), file("b.bin", "b".repeat(3_000_000)))
+        val messages = mutableListOf<String>()
+        val prompts = ScriptedPrompts().apply {
+            onError = { _, message ->
+                messages += message
+                ErrorResult(FileJobErrorAction.NEGATIVE, false)
+            }
+        }
+
+        MoveFileJob(sources.map { it.path() }, server.path("no-space")).runJobOk(prompts)
+
+        val reason = controller.get().getString(R.string.file_job_reason_full)
+        assertEquals(messages.toString(), 2, messages.size)
+        assertEquals(emptyList<String>(), messages.filterNot { reason in it })
+        assertTrue(sources.all { it.exists() })
+        assertEquals(mapOf("no-space" to "/"), tree(server.folder))
+    }
+
+    /** A link to a folder is deleted as a link; what it points to stays. */
+    @Test(timeout = 120_000)
+    fun aLinkedFolderSurvivesDeletingTheLink() {
+        assumeTrue("only SFTP shows links", kind == "sftp")
+        album(server.folder)
+        val box = File(server.folder, "box").apply { mkdir() }
+        java.nio.file.Files.createSymbolicLink(File(box, "link").toPath(), File("../Älbum").toPath())
+
+        DeleteFileJob(listOf(server.path("box"))).runJobOk()
+
+        assertEquals(expected, tree(server.folder))
     }
 
     companion object {

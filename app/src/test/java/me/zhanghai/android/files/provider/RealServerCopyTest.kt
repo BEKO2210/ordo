@@ -13,8 +13,10 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.FileAlreadyExistsException
+import java8.nio.file.FileSystemException
 import java8.nio.file.Files
 import java8.nio.file.LinkOption
+import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
 import kotlin.random.Random
@@ -217,6 +219,23 @@ class RealServerCopyTest(private val kind: String) {
         assertEquals(emptyList<String>(), source.list()!!.toList())
         path("no-move").moveTo(path("other"))
         assertEquals(listOf("a.txt", "other"), names())
+    }
+
+    @Test(timeout = 60_000)
+    fun whatIsThereAndWhatIsMissingIsToldApart() {
+        Files.createDirectory(path("dir"))
+        // SFTP only says "failure".
+        val taken = if (kind == "sftp") FileSystemException::class.java else FileAlreadyExistsException::class.java
+        assertThrows(taken) { Files.createDirectory(path("dir")) }
+
+        // The folder was deleted meanwhile: nothing to ask about replacing.
+        assertThrows(NoSuchFileException::class.java) { Files.createDirectory(path("gone/dir")) }
+        assertThrows(NoSuchFileException::class.java) {
+            path("gone/a.txt").newOutputStream().use { it.write("a".toByteArray()) }
+        }
+        assertThrows(NoSuchFileException::class.java) { path("gone/a.txt").newInputStream().use { it.read() } }
+        assertThrows(NoSuchFileException::class.java) { Files.delete(path("gone")) }
+        assertEquals(listOf("dir"), names())
     }
 
     @Test(timeout = 60_000)
