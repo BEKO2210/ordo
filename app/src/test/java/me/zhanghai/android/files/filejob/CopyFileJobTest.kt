@@ -22,6 +22,21 @@ import org.robolectric.shadows.ShadowToast
 
 /** Copying real files: what lands in the target, what the source keeps, and what a cancel leaves behind. */
 class CopyFileJobTest : FileJobTestBase() {
+    /** A server's transfer can end early without an error: the rest must not be missing under the file's name. */
+    @Test
+    fun aCopyThatArrivesShortIsReportedAndLeavesNoFile() {
+        val source = file("a.bin", "0123456789")
+        val target = dir("target")
+        fs.wrapInput = { input -> input.use { it.readBytes().copyOf(4).inputStream() } }
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        CopyFileJob(listOf(source.path()), target.path()).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals(emptyList<String>(), target.list()!!.toList())
+        assertEquals("0123456789", source.readText())
+    }
+
     private val big = Random(3).nextBytes(300_000)
 
     @Test

@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.provider.sftp
 
+import java8.nio.channels.SeekableByteChannel
+import java.nio.ByteBuffer
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -70,6 +72,29 @@ class SftpCopyMoveTest {
         SftpCopyMove.copy(source, target, replace)
         verify { ForeignCopyMove.copyReplacing(target, replace, any()) }
         verify(exactly = 0) { Client.remove(target) }
+    }
+
+    /** The data ends early, and the server says all is well. */
+    @Test(timeout = 10_000)
+    fun aShortCopyIsRemovedAndReported() {
+        every { Client.lstat(source) } returns
+            FileAttributes.Builder().withType(FileMode.Type.REGULAR).withPermissions(0x1a4).withSize(3).build()
+        every { Client.lstat(target) } throws error(Response.StatusCode.NO_SUCH_FILE)
+        val input = mockk<SeekableByteChannel>(relaxed = true)
+        var reads = 0
+        every { input.isOpen } returns true
+        every { input.read(any()) } answers {
+            if (reads++ == 0) 2.also { firstArg<ByteBuffer>().put(byteArrayOf(1, 2)) } else -1
+        }
+        val output = mockk<SeekableByteChannel>(relaxed = true)
+        every { output.isOpen } returns true
+        every { output.write(any()) } answers {
+            firstArg<ByteBuffer>().let { buffer -> buffer.remaining().also { buffer.position(buffer.limit()) } }
+        }
+        every { Client.openByteChannel(source, any(), any()) } returns input
+        every { Client.openByteChannel(target, any(), any()) } returns output
+        assertThrows(IOException::class.java) { SftpCopyMove.copy(source, target, replace) }
+        verify { Client.remove(target) }
     }
 
     /** The server may have deleted the source although its answer never came. */

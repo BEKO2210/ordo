@@ -78,6 +78,10 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var afterDelete: (Path) -> Unit = {}
 
+    /** Called before a delete; throws for one that must fail. */
+    @Volatile
+    var beforeDelete: (Path) -> Unit = {}
+
     /** Wraps every stream opened for reading, e.g. to end it early. */
     @Volatile
     var wrapInput: (InputStream) -> InputStream = { it }
@@ -165,6 +169,7 @@ internal class NioTestFileSystem : FileSystem() {
             ByteStringPath(io { NioFiles.readSymbolicLink(link.nio) }.toString().toByteString())
 
         override fun delete(path: Path) {
+            beforeDelete(path)
             if (recursiveDelete) File(path.toString()).deleteRecursively() else io { NioFiles.delete(path.nio) }
             afterDelete(path)
         }

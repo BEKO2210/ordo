@@ -81,3 +81,16 @@ private val String.isValidFileName: Boolean
 /** For names the user types for a new file: common file systems cap a name at 255 bytes. */
 val String.isValidNewFileName: Boolean
     get() = isValidFileName && toByteArray(Charsets.UTF_8).size <= 255
+
+/** As much of the start as fits into [limit] bytes of UTF-8, never half a character. */
+fun String.utf8Prefix(limit: Int): String {
+    var end = 0
+    var bytes = 0
+    while (end < length) {
+        val next = end + Character.charCount(Character.codePointAt(this, end))
+        bytes += substring(end, next).toByteArray(Charsets.UTF_8).size
+        if (bytes > limit) break
+        end = next
+    }
+    return substring(0, end)
+}

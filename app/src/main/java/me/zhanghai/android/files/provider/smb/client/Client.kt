@@ -396,12 +396,12 @@ object Client {
                 targetFile.use {
                     var successful = false
                     try {
+                        val length = try {
+                            sourceFile.getFileInformation(FileStandardInformation::class.java)
+                        } catch (e: SMBRuntimeException) {
+                            throw ClientException(e)
+                        }.endOfFile
                         if (sourceSession == targetSession) {
-                            val length = try {
-                                sourceFile.getFileInformation(FileStandardInformation::class.java)
-                            } catch (e: SMBRuntimeException) {
-                                throw ClientException(e)
-                            }.endOfFile
                             val progressListener = listener?.let {
                                 var lastCopiedSize = 0L
                                 ProgressListener { copiedSize, _ ->
@@ -419,7 +419,10 @@ object Client {
                                 .newInputStream()
                             val targetOutputStream = FileByteChannel(targetFile, false)
                                 .newOutputStream()
-                            sourceInputStream.copyTo(targetOutputStream, intervalMillis, listener)
+                            val copiedSize = sourceInputStream.copyTo(targetOutputStream, intervalMillis, listener)
+                            if (copiedSize < length) {
+                                throw ClientException("Only $copiedSize of $length bytes were transferred")
+                            }
                         }
                         successful = true
                     } finally {

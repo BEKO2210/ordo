@@ -25,6 +25,8 @@ import java.io.InterruptedIOException
 import java.io.OutputStream
 import java.io.SyncFailedException
 import java.util.concurrent.ThreadLocalRandom
+import me.zhanghai.android.files.provider.content.isContentPath
+import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 
@@ -241,9 +243,12 @@ internal object ForeignCopyMove {
                             outputStream, copyOptions.progressIntervalMillis,
                             copyOptions.progressListener
                         )
-                        if (sync) {
-                            // Only for a move: a document provider may name a size it does not deliver.
+                        // Not for a plain copy of a document or a local file: a cloud app may name a size it does not
+                        // deliver, and so does the system for its own files (/sys).
+                        if (sync || !(source.isDocumentPath || source.isContentPath || source.isLinuxPath)) {
                             requireWholeFile(source, sourceSize, copiedSize)
+                        }
+                        if (sync) {
                             syncIfLocal(outputStream)
                         } else if (copyOptions.replaceExisting || LinuxCopyMove.isRemovable(target.toString())) {
                             // The old file goes away next, or the stick may be pulled out once this looks done.

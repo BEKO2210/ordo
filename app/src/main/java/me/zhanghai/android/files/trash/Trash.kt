@@ -21,6 +21,7 @@ import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.FolderColors
+import me.zhanghai.android.files.util.utf8Prefix
 import me.zhanghai.android.files.util.valueCompat
 
 class TrashEntry(
@@ -293,12 +294,15 @@ object Trash {
         }
         val directory = originalPath.substringBeforeLast('/')
         val name = originalPath.substringAfterLast('/')
-        val dotIndex = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
+        // A very long "extension" is part of the name: it can be cut.
+        val dotIndex = name.lastIndexOf('.').takeIf { it > 0 && name.length - it <= 32 } ?: name.length
         val baseName = name.substring(0, dotIndex)
         val extension = name.substring(dotIndex)
         var number = 1
         while (true) {
-            val candidate = "$directory/$baseName ($number)$extension"
+            val ending = " ($number)$extension"
+            // A file name has at most 255 bytes.
+            val candidate = "$directory/${baseName.utf8Prefix(255 - ending.toByteArray().size)}$ending"
             if (!exists(candidate)) {
                 return candidate
             }
