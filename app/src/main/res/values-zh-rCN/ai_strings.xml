@@ -71,9 +71,9 @@
     <string name="ai_refused_unsupported_title">Ordo 暂时还做不到</string>
     <string name="ai_refused_unsupported_text">Ordo 可以移动、复制、整理文件，以及将文件移到回收站。</string>
     <string name="ai_refused_delete_title">最好先确认</string>
-    <string name="ai_refused_delete_text">您想删除文件吗？请明确说明，例如“删除……”。</string>
+    <string name="ai_refused_delete_text">您想删除文件吗？请明确说明，例如“Delete …”。</string>
     <string name="ai_refused_protected_title">此文件夹受保护</string>
-    <string name="ai_refused_protected_text">系统文件夹、隐藏文件夹和您的相机照片不会被改动。如确有需要，请明确指出相机。</string>
+    <string name="ai_refused_protected_text">系统文件夹、隐藏文件夹和您的相机照片不会被改动。如果您要处理相机照片，请在指令中明确提到相机。</string>
     <string name="ai_refused_trash_off_title">回收站已关闭</string>
     <string name="ai_refused_trash_off_text">Ordo 只会将文件删除到回收站。请先在设置中开启回收站。</string>
     <string name="ai_no_files_title">没有匹配的文件</string>

@@ -31,7 +31,7 @@
     <string name="ai_route_by_type">Organizar %1$s em pastas por tipo</string>
     <string name="ai_route_by_month">Organizar %1$s em pastas por mês</string>
     <string name="ai_internal_storage">Armazenamento interno</string>
-    <string name="ai_note_trash">Vai para a lixeira e pode ser restaurado por %d dias.</string>
+    <string name="ai_note_trash">Vai para a lixeira e pode ser restaurado durante %d dias.</string>
     <string name="ai_note_trash_never">Vai para a lixeira e fica lá até você esvaziá-la.</string>
     <string name="ai_note_new_folder">A pasta “%s” será criada.</string>
     <string name="ai_edit">Alterar</string>
@@ -39,7 +39,7 @@
     <string name="ai_filter_name">Nome contém “%s”</string>
     <string name="ai_filter_larger">Maior que %1$d %2$s</string>
     <string name="ai_filter_duplicates">Apenas cópias extras (o original permanece)</string>
-    <string name="ai_large_delete_text">De %1$s, %2$s no total. Essa é uma exclusão grande, então confirme se é isso mesmo que você quer.</string>
+    <string name="ai_large_delete_text">De %1$s, %2$s no total. É muita coisa para excluir, então confirme se era isso mesmo que você queria.</string>
     <string name="ai_kind_audio">Áudio</string>
     <string name="ai_kind_video">Vídeos</string>
     <string name="ai_kind_image">Imagens</string>
@@ -52,7 +52,7 @@
     <string name="ai_refused_unsupported_title">O Ordo ainda não consegue fazer isso</string>
     <string name="ai_refused_unsupported_text">O Ordo pode mover, copiar, organizar e colocar arquivos na lixeira.</string>
     <string name="ai_refused_delete_title">Melhor confirmar antes</string>
-    <string name="ai_refused_delete_text">Quer excluir arquivos? Então diga isso claramente, por ex.: “Excluir …”.</string>
+    <string name="ai_refused_delete_text">Quer excluir arquivos? Então diga isso claramente, por ex.: “Delete …”.</string>
     <string name="ai_refused_protected_title">Esta pasta está protegida</string>
     <string name="ai_refused_protected_text">Pastas do sistema, pastas ocultas e fotos da câmera não são alteradas. Cite a câmera se for o que você quer.</string>
     <string name="ai_refused_trash_off_title">A lixeira está desativada</string>
@@ -63,7 +63,7 @@
     <string name="ai_setup_title">Configurar a IA do Ordo</string>
     <string name="ai_setup_subtitle">Dê comandos com as suas próprias palavras. O Ordo transforma tudo em um plano para você confirmar.</string>
     <string name="ai_setup_privacy">Funciona totalmente no seu celular. Seus arquivos e comandos nunca saem do dispositivo.</string>
-    <string name="ai_check_ram">Memória: %1$s (precisa de %2$s)</string>
+    <string name="ai_check_ram">Memória RAM: %1$s (requer %2$s)</string>
     <string name="ai_check_space">Espaço livre: %1$s (precisa de %2$s)</string>
     <string name="ai_check_device_ok">Processador de 64 bits</string>
     <string name="ai_check_device_bad">Precisa de um processador de 64 bits</string>
@@ -129,7 +129,7 @@
     <string name="ai_net_ask_no_reading">Não encontro nenhum arquivo para “%1$s”. Está no nome do arquivo? Caso contrário, informe a pasta ou um período.</string>
     <string name="ai_net_ask_without">Continuar sem %1$s</string>
     <string name="ai_net_left_out">Deixei %1$s de fora. Confira os arquivos.</string>
-    <string name="ai_net_ask_exception">Alguns arquivos devem permanecer como estão? Só entendo isso com “exceto”, por exemplo: “Excluir todos os PDFs em Download, exceto Fatura”.</string>
+    <string name="ai_net_ask_exception">Alguns arquivos devem permanecer como estão? Só entendo isso com “except”, por exemplo: “Delete all PDFs in Download except Invoice”.</string>
     <string name="ai_net_ask_vague_time">O que “%1$s” significa para você? Seja mais específico, por exemplo: “há mais de um ano”.</string>
     <string name="ai_net_ask_vague_size">Qual tamanho você considera “%1$s”? Por exemplo: “maior que 100 MB”.</string>
     <string name="ai_net_refuse_memory">Não me lembro de comandos ou pesquisas anteriores. Diga exatamente quais arquivos você quer.</string>
@@ -234,13 +234,13 @@
     <string name="cast_unfamiliar">Dispositivo diferente do anterior</string>
     <string name="cast_error_lost">A conexão com %1$s foi perdida. Sua música está pausada aqui.</string>
     <string name="headphones_title">Fones de ouvido</string>
-    <string name="headphones_entry_summary">Desativado · oferece surround virtual, som pleno em volume baixo e correção para fones de ouvido</string>
+    <string name="headphones_entry_summary">Desativado · oferece surround virtual, som encorpado em volume baixo e correção para fones de ouvido</string>
     <string name="headphones_open">Abrir configurações dos fones de ouvido</string>
     <string name="headphones_virtual_surround">Surround virtual</string>
     <string name="headphones_virtual_surround_summary">O áudio 5.1 e 7.1 soa como alto-falantes ao seu redor, em vez de dentro da sua cabeça. Somente com fones de ouvido e quando o Android ainda não estiver usando áudio espacial. Música: a partir da próxima faixa.</string>
     <string name="headphones_virtual_surround_format">Surround virtual: o som %1$s toca como alto-falantes ao seu redor</string>
     <string name="headphones_calibration_title">Como é o volume dos seus fones de ouvido?</string>
-    <string name="headphones_calibration_summary">Ajusta “Som completo em volume baixo” aos seus fones de ouvido. Escolha “Mais alto” se eles já ficarem altos em volume baixo.</string>
+    <string name="headphones_calibration_summary">Ajusta “Som encorpado em volume baixo” aos seus fones de ouvido. Escolha “Mais alto” se eles já ficarem altos em volume baixo.</string>
     <string name="headphones_calibration_quieter">Mais baixo</string>
     <string name="headphones_calibration_normal">Normal</string>
     <string name="headphones_calibration_louder">Mais alto</string>
@@ -290,7 +290,7 @@
     <string name="image_editor_temperature">Temperatura</string>
     <string name="image_editor_tint">Tonalidade</string>
     <string name="image_editor_saturation">Saturação</string>
-    <string name="image_editor_vibrance">Vibração</string>
+    <string name="image_editor_vibrance">Vivacidade</string>
     <string name="image_editor_hue">Matiz</string>
     <string name="image_editor_lightness">Luminosidade</string>
     <string name="image_editor_straighten">Endireitar</string>
@@ -673,7 +673,7 @@
     <string name="music_selection_close">Encerrar seleção</string>
     <string name="music_now_playing">Tocando agora: %1$s, %2$s. Abre o player</string>
     <string name="music_mini_player_close">Parar reprodução</string>
-    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_title">Ordo Música</string>
     <string name="settings_music_library_category">Biblioteca</string>
     <string name="settings_music_extra_folders_title">Pastas de música adicionais</string>
     <string name="settings_music_extra_folders_none">Nenhuma pasta adicional</string>
@@ -689,7 +689,7 @@
     <string name="settings_music_cover_colors_off">O player usa a cor de destaque escolhida abaixo</string>
     <string name="settings_music_preview_cover">O miniplayer com as cores da capa em reprodução</string>
     <string name="settings_music_preview_accent">O miniplayer com a cor de destaque escolhida</string>
-    <string name="settings_music_icon_colors_title">Cor do ícone do Ordo Music</string>
+    <string name="settings_music_icon_colors_title">Cor do ícone do Ordo Música</string>
     <string name="settings_music_icon_colors_summary">A cor do próprio ícone na tela inicial</string>
     <string name="settings_music_effects_title">Efeitos visuais</string>
     <string-array name="settings_music_effects_entries">

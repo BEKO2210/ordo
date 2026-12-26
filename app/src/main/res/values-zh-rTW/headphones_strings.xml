@@ -8,9 +8,9 @@
     <string name="headphones_virtual_surround_format">虛擬環繞聲：%1$s 聲音聽起來像揚聲器環繞在你周圍</string>
     <string name="headphones_calibration_title">你的耳機聲音有多大？</string>
     <string name="headphones_calibration_summary">根據你的耳機調整「低音量完整音質」。如果耳機在低音量時就很響，請選擇「更大」。</string>
-    <string name="headphones_calibration_quieter">更小</string>
+    <string name="headphones_calibration_quieter">較小聲</string>
     <string name="headphones_calibration_normal">正常</string>
-    <string name="headphones_calibration_louder">更大</string>
+    <string name="headphones_calibration_louder">較大聲</string>
     <string name="headphones_correction_title">耳機校正</string>
     <string name="headphones_correction_summary">根據 AutoEq 測量資料，均衡你的型號的聲音。僅在連接耳機時有效。</string>
     <string name="headphones_correction_search">搜尋型號，例如 HD 650</string>

@@ -26,7 +26,7 @@
     <string name="maybe_later">以后再说</string>
     <string name="merge">合并</string>
     <string name="none">无</string>
-    <string name="open_navigation_drawer">打开抽屉式导航栏</string>
+    <string name="open_navigation_drawer">打开导航菜单</string>
     <string name="paste">粘贴</string>
     <string name="refresh">刷新</string>
     <string name="reload">重新加载</string>
@@ -63,7 +63,7 @@
     <string name="notification_permission_rationale_message">应用需要发布文件操作相关通知的权限。请在接下来的系统对话框中点击“允许”。</string>
     <string name="notification_permission_permanently_denied_message">应用需要发布文件操作相关通知的权限。请在系统设置中授予“通知”权限。</string>
 
-    <string name="notification_channel_background_activity_start_name">后台期间动作</string>
+    <string name="notification_channel_background_activity_start_name">后台操作</string>
     <string name="notification_channel_background_activity_start_description">在应用处于后台期间采取动作</string>
     <string name="notification_channel_file_job_name">文件操作</string>
     <string name="notification_channel_file_job_description">显示和控制文件操作</string>
@@ -167,7 +167,7 @@
     <string name="file_job_merge_extract_message_format">文件夹中有文件与正在被提取的文件冲突时，合并将在替换前请求确认。</string>
     <string name="file_job_merge_move_message_format">文件夹中有文件与正在被移动的文件冲突时，合并将在替换前请求确认。</string>
     <string name="file_job_merge_target_name">原始文件夹</string>
-    <string name="file_job_merge_source_name">合并</string>
+    <string name="file_job_merge_source_name">要合并的文件夹</string>
     <string name="file_job_conflict_show_name">为目标选择新的名称</string>
     <string name="file_job_conflict_name_hint">新名称</string>
     <string name="file_job_archive_error_title_format">压缩“%1$s”时发生错误</string>
@@ -283,7 +283,7 @@
     <string name="file_list_paste_move_title_format">移动 %1$,d</string>
     <string name="file_list_paste_copy_title_format">复制 %1$,d</string>
     <string name="file_list_paste_extract_title_format">提取 %1$,d</string>
-    <string name="file_list_paste_action_extract_here">提取到此处</string>
+    <string name="file_list_paste_action_extract_here">解压到此处</string>
     <string name="colour_world_title">色彩世界</string>
     <string name="colour_world_ordo">Ordo 配色</string>
     <string name="colour_world_number">%1$s 号</string>
@@ -305,7 +305,7 @@
 
     <string name="file_item_description_separator">"    "</string>
     <string name="file_item_action_open_with">打开方式</string>
-    <string name="file_item_action_extract">提取</string>
+    <string name="file_item_action_extract">解压</string>
     <string name="file_item_action_archive">压缩</string>
     <string name="file_item_action_properties">属性</string>
 
@@ -355,11 +355,11 @@
         <item>设置 GID</item>
         <item>粘滞位</item>
     </string-array>
-    <string name="file_properties_permission_set_mode_uppercase_x">不要为包含的文件添加“执行”</string>
+    <string name="file_properties_permission_set_mode_uppercase_x">不为文件夹内的文件添加“执行”权限</string>
     <string name="file_properties_permission_selinux_context">SELinux 上下文</string>
     <string name="file_properties_permission_set_selinux_context_title">更改 SELinux 上下文</string>
     <string name="file_properties_permission_set_selinux_context_restore">还原</string>
-    <string name="file_properties_permission_recursive">应用到包含的文件</string>
+    <string name="file_properties_permission_recursive">应用于文件夹内的文件</string>
     <string name="file_properties_image">图片</string>
     <string name="file_properties_media_dimensions">尺寸</string>
     <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
@@ -569,7 +569,7 @@
     <string name="navigation_edit_bookmark_directory_name">名称</string>
     <string name="navigation_edit_bookmark_directory_path">路径</string>
 
-    <string name="archive_viewer_title">归档文件查看器</string>
+    <string name="archive_viewer_title">压缩文件查看器</string>
     <string name="extract_open_with_title">解压</string>
     <string name="extract_open_with_error">无法读取此压缩文件</string>
     <string name="extract_open_with_copying">正在复制压缩文件</string>
@@ -585,7 +585,7 @@
     <string name="text_editor_title">文本编辑器</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
-    <string name="text_editor_external_refused">Ordo 只会为其他应用打开共享存储中的文件或由其他应用共享的内容。</string>
+    <string name="text_editor_external_refused">Ordo 只能打开共享存储中的文件，或由其他应用共享给 Ordo 的内容。</string>
     <string name="text_editor_save_success">已保存</string>
     <string name="text_editor_reload_message">您确定要重新加载吗？对此文档未保存的变更将丢失。</string>
     <string name="text_editor_encoding">编码</string>
@@ -622,7 +622,7 @@
     <string name="settings_locale_title">语言</string>
     <string name="settings_theme_color_title">主题色</string>
     <string name="settings_theme_color_summary">应用中最常见的颜色</string>
-    <string name="settings_material_design_3_title">质感设计 3</string>
+    <string name="settings_material_design_3_title">Material Design 3</string>
     <string name="settings_night_mode_title">夜间模式</string>
     <string-array name="settings_night_mode_entries">
         <item>跟随系统</item>

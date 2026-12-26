@@ -52,7 +52,7 @@
     <string name="ai_refused_unsupported_title">Ordo пока этого не умеет</string>
     <string name="ai_refused_unsupported_text">Ordo умеет перемещать, копировать, упорядочивать файлы и отправлять их в корзину.</string>
     <string name="ai_refused_delete_title">Лучше уточнить</string>
-    <string name="ai_refused_delete_text">Хотите удалить файлы? Тогда укажите это прямо, например: «Удалить …».</string>
+    <string name="ai_refused_delete_text">Хотите удалить файлы? Тогда укажите это прямо, например: «Delete …».</string>
     <string name="ai_refused_protected_title">Эта папка защищена</string>
     <string name="ai_refused_protected_text">Системные и скрытые папки, а также фото с камеры остаются нетронутыми. Укажите камеру явно, если имеете в виду её.</string>
     <string name="ai_refused_trash_off_title">Корзина отключена</string>
@@ -129,7 +129,7 @@
     <string name="ai_net_ask_no_reading">Не удалось найти файлы по запросу «%1$s». Это часть имени файла? Если нет, укажите папку или период времени.</string>
     <string name="ai_net_ask_without">Продолжить без %1$s</string>
     <string name="ai_net_left_out">Я не учитываю %1$s. Проверьте файлы.</string>
-    <string name="ai_net_ask_exception">Некоторые файлы нужно оставить без изменений? Для этого используйте слово «кроме», например: «Удалить все PDF в папке Download, кроме Invoice».</string>
+    <string name="ai_net_ask_exception">Некоторые файлы нужно оставить без изменений? Для этого используйте слово «except», например: «Delete all PDFs in Download except Invoice».</string>
     <string name="ai_net_ask_vague_time">Что для вас значит «%1$s»? Уточните, например: «старше года».</string>
     <string name="ai_net_ask_vague_size">Какой размер для вас означает «%1$s»? Например: «больше 100 MB».</string>
     <string name="ai_net_refuse_memory">Я не помню предыдущие команды и запросы. Укажите точнее, какие файлы вы имеете в виду.</string>
@@ -393,7 +393,7 @@
     <string name="image_editor_ai_quality">Лучшее качество</string>
     <string name="image_editor_ai_quality_needs_ram">Для лучшего качества требуется устройство с 8 GB оперативной памяти.</string>
     <string name="image_editor_ai_upscale_hint">Сохраняет увеличенную в четыре раза копию размером до 32 мегапикселей.</string>
-    <string name="image_editor_ai_save_cutout">Сохранить вырезанное изображение</string>
+    <string name="image_editor_ai_save_cutout">Сохранить фрагмент</string>
     <string name="image_editor_ai_clear">Очистить</string>
     <string name="image_editor_ai_erase_run">Удалить</string>
     <string name="image_editor_ai_upscale_run">Увеличить</string>
@@ -489,7 +489,7 @@
     <string name="settings_section_files">Файлы &amp; отображение</string>
     <string name="settings_section_files_summary">Начальный экран, имена файлов, архивы, APK</string>
     <string name="settings_section_storage">Память &amp; папки</string>
-    <string name="settings_section_storage_summary">Список памяти, стандартные папки, закладки</string>
+    <string name="settings_section_storage_summary">Хранилища, стандартные папки, закладки</string>
     <string name="settings_section_trash_summary">Некоторое время хранить удалённые файлы</string>
     <string name="settings_link_ftp_server_summary">Поделиться файлами по Wi-Fi</string>
     <string name="settings_link_legal_summary">Политика конфиденциальности и лицензии</string>
@@ -528,7 +528,7 @@
         <item>Пурпурный</item>
         <item>Розовый</item>
     </string-array>
-    <string name="settings_design_title">Оформление</string>
+    <string name="settings_design_title">Дизайн</string>
     <string-array name="settings_design_entries">
         <item>Новый: яркий и понятный</item>
         <item>Классический: спокойный и простой</item>
@@ -668,7 +668,7 @@
     <string name="music_playlist_delete">Удалить плейлист</string>
     <string name="music_playlist_delete_confirm">Удалить «%1$s»? Сами песни останутся.</string>
     <string name="music_playlist_failed">Не удалось сохранить плейлист.</string>
-    <string name="music_playlists_empty">Плейлистов пока нет. Нажмите ⋮ рядом с песней или удерживайте песню, чтобы выбрать несколько.</string>
+    <string name="music_playlists_empty">Плейлистов пока нет. Чтобы создать плейлист, нажмите ⋮ рядом с треком или удерживайте трек, чтобы выбрать несколько.</string>
     <string name="music_favorites_empty">В избранном пока ничего нет. Нажмите сердце в плеере или ⋮ рядом с песней.</string>
     <string name="music_selection_close">Завершить выбор</string>
     <string name="music_now_playing">Сейчас играет: %1$s, %2$s. Открывает плеер</string>
@@ -679,7 +679,7 @@
     <string name="settings_music_extra_folders_none">Нет дополнительных папок</string>
     <string name="settings_music_extra_folders_add">Добавить папку</string>
     <string name="settings_music_extra_folders_remove">Удалить</string>
-    <string name="settings_music_extra_folders_remove_named">Удалить %1$s</string>
+    <string name="settings_music_extra_folders_remove_named">Убрать %1$s из списка</string>
     <string name="settings_music_extra_folders_local_only">Выберите папку на этом устройстве или подключённом накопителе</string>
     <string name="settings_video_title">Ordo Video</string>
     <string name="settings_accent_same_as_ordo">Как в Ordo</string>
@@ -959,7 +959,7 @@
     <string name="settings_trash_title">Корзина</string>
     <string name="settings_trash_enabled_title">Перемещать удалённые файлы в корзину</string>
     <string name="settings_trash_enabled_summary">Файлы во внутренней памяти и на SD-картах можно восстановить</string>
-    <string name="settings_trash_offer_permanent_title">Предлагать “Удалить навсегда”</string>
+    <string name="settings_trash_offer_permanent_title">Предлагать «Удалить безвозвратно»</string>
     <string name="settings_trash_offer_permanent_summary">Показывать кнопку удаления без корзины</string>
     <string name="settings_trash_retention_title">Очищать корзину автоматически</string>
     <string-array name="settings_trash_retention_entries">
@@ -1172,7 +1172,7 @@
     <string name="audio_sound_highs_summary">Добавляет недостающие высокие частоты в сильно сжатые файлы — тихо и только выше частоты среза</string>
     <string name="audio_sound_highs_found">Обнаружен срез на %1$.1f kHz, частоты выше дополняются</string>
     <string name="audio_sound_highs_none">Недостающих высоких частот не найдено, ничего не добавляется</string>
-    <string name="audio_sound_quiet">Полный звук на малой громкости</string>
+    <string name="audio_sound_quiet">Насыщенный звук на низкой громкости</string>
     <string name="audio_sound_quiet_summary">На низкой громкости мягко усиливает басы и высокие частоты</string>
     <string name="audio_sound_quiet_value">до +%1$d dB басов при этой громкости</string>
     <string name="settings_folder_color_title">Цвет папок</string>
@@ -1556,7 +1556,7 @@
     <string name="video_settings_end">В конце воспроизведения</string>
     <string name="video_settings_resume">Продолжение просмотра</string>
     <string name="video_settings_speed">Скорость по умолчанию</string>
-    <string name="video_settings_jump">Перемотка двойным касанием</string>
+    <string name="video_settings_jump">Шаг перемотки двойным касанием</string>
     <string name="video_settings_resize">Формат изображения при запуске</string>
     <string name="video_settings_orientation">Ориентация</string>
     <string name="video_settings_keep_screen_on">Не выключать экран</string>
@@ -1814,7 +1814,7 @@
         <item>Немецкий</item>
         <item>Английский</item>
     </string-array>
-    <string name="video_settings_subtitles_auto">Автоматические субтитры</string>
+    <string name="video_settings_subtitles_auto">Включать субтитры автоматически</string>
     <string name="video_settings_subtitles_auto_summary">Если звук на другом языке, включаются субтитры на вашем языке: сначала файл рядом с видео, затем дорожка внутри него.</string>
     <string name="video_settings_subtitle_reading">Помощь при чтении</string>
     <string-array name="video_settings_subtitle_reading_entries">
