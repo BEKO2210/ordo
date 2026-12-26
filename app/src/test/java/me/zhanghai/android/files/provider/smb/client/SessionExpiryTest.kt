@@ -8,6 +8,7 @@ package me.zhanghai.android.files.provider.smb.client
 import com.hierynomus.mserref.NtStatus
 import com.hierynomus.mssmb2.SMB2MessageCommandCode
 import com.hierynomus.mssmb2.SMBApiException
+import com.hierynomus.smbj.connection.Connection
 import com.hierynomus.smbj.session.Session
 import com.hierynomus.smbj.share.DiskShare
 import io.mockk.every
@@ -88,8 +89,8 @@ class SessionExpiryTest {
     /** Dropped by another thread, e.g. because the server was edited: the connection may carry another session. */
     @Test(timeout = 10_000)
     fun aSessionDroppedElsewhereDoesNotTakeTheConnectionAlong() {
-        val session = mockk<Session>(relaxed = true)
-        every { session.connection.isConnected } returns true
+        val healthy = mockk<Connection>(relaxed = true) { every { isConnected } returns true }
+        val session = mockk<Session>(relaxed = true) { every { connection } returns healthy }
         every { session.connectShare("data") } answers {
             sessions -= authority
             mockk<DiskShare> { every { isConnected } returns false }
@@ -101,7 +102,7 @@ class SessionExpiryTest {
 
         assertThrows(ClientException::class.java) { Client.findDirectoryMembers(TestPath(authority)) }
 
-        verify(exactly = 0) { session.connection.close(true) }
+        verify(exactly = 0) { healthy.close(any()) }
     }
 
     private class TestPath(override val authority: Authority) : Client.Path {
