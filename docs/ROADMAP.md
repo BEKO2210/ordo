@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#548 Keep large picture edits, a new playlist and two dialogs when the screen turns or the app restarts](https://github.com/BEKO2210/ordo/pull/548)
 - [\#547 Fix five ways to lose a file: skipped files, short copies, vault restore, long names, WebDAV](https://github.com/BEKO2210/ordo/pull/547)
 - [\#546 fix: songs at 352\.8 and 384 kHz play on devices that refuse these rates](https://github.com/BEKO2210/ordo/pull/546)
 - [\#545 fix: the assistant's result and its Undo appear after the screen turned](https://github.com/BEKO2210/ordo/pull/545)
