@@ -24,9 +24,8 @@ import java8.nio.file.attribute.FileAttribute
 import java8.nio.file.attribute.FileAttributeView
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.provider.common.ByteStringPath
-import me.zhanghai.android.files.provider.common.CloseableIterator
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
-import me.zhanghai.android.files.provider.common.PathIteratorDirectoryStream
+import me.zhanghai.android.files.provider.common.PathListDirectoryStream
 import me.zhanghai.android.files.provider.common.PathObservable
 import me.zhanghai.android.files.provider.common.PathObservableProvider
 import me.zhanghai.android.files.provider.common.Searchable
@@ -163,13 +162,13 @@ object SmbFileSystemProvider : FileSystemProvider(), PathObservableProvider, Sea
         filter: DirectoryStream.Filter<in Path>
     ): DirectoryStream<Path> {
         directory as? SmbPath ?: throw ProviderMismatchException(directory.toString())
-        val iterator = try {
+        val children = try {
             @Suppress("UNCHECKED_CAST")
-            Client.openDirectoryIterator(directory) as CloseableIterator<Path>
+            Client.findDirectoryMembers(directory) as List<Path>
         } catch (e: ClientException) {
             throw e.toFileSystemException(directory.toString())
         }
-        return PathIteratorDirectoryStream(iterator, iterator, filter)
+        return PathListDirectoryStream(children, filter)
     }
 
     @Throws(IOException::class)

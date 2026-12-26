@@ -7,9 +7,12 @@ package me.zhanghai.android.files.filejob
 
 import android.system.ErrnoException
 import android.system.OsConstants
+import com.hierynomus.protocol.transport.TransportException
+import com.hierynomus.smbj.common.SMBRuntimeException
 import java.io.File
 import java.io.IOException
 import java.net.ConnectException
+import java.net.ProtocolException
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.Paths
@@ -35,6 +38,14 @@ class FileJobMessagesTest : FileJobTestBase() {
         assertEquals(R.string.file_job_reason_name, InvalidFileNameException("a").userMessageRes())
         assertEquals(R.string.file_job_reason_in_use, FileInUseException("a").userMessageRes())
         assertEquals(R.string.file_job_reason_connection, IOException(ConnectException()).userMessageRes())
+        // sshj, smbj and OkHttp.
+        for (e in listOf(
+            net.schmizz.sshj.transport.TransportException("Broken transport; encountered EOF"),
+            SMBRuntimeException(TransportException("EOF while reading packet")),
+            SMBRuntimeException("DiskShare has already been closed"), ProtocolException("unexpected end of stream")
+        )) {
+            assertEquals(R.string.file_job_reason_connection, IOException(e).userMessageRes())
+        }
         assertNull(IOException("something else").userMessageRes())
     }
 
