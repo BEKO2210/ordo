@@ -28,6 +28,7 @@ class WriteArchive @Throws(ArchiveException::class) constructor(
     password: String?
 ) : Closeable {
     private val archive = Archive.writeNew()
+    private var hasFailed = false
 
     init {
         var successful = false
@@ -46,7 +47,9 @@ class WriteArchive @Throws(ArchiveException::class) constructor(
                 )
             }
             Archive.writeOpen(
-                archive, null, null, { _, _, buffer -> channel.write(buffer) }, null
+                archive, null, null, { _, _, buffer ->
+                    if (hasFailed) buffer.position(buffer.limit()) else channel.write(buffer)
+                }, null
             )
             successful = true
         } finally {
@@ -64,13 +67,9 @@ class WriteArchive @Throws(ArchiveException::class) constructor(
     @Throws(ArchiveException::class)
     fun newDataOutputStream(): OutputStream = DataOutputStream()
 
-    /** Nothing more is written, not even what ends the archive; [close] is still needed. */
+    /** Nothing more reaches the channel, not even what [close] writes to end the archive: the library always does. */
     fun fail() {
-        try {
-            Archive.writeFail(archive)
-        } catch (e: ArchiveException) {
-            // Its way to say that the archive has failed, which is what was asked for.
-        }
+        hasFailed = true
     }
 
     @Throws(ArchiveException::class)

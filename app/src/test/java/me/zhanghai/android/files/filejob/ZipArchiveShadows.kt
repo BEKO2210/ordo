@@ -207,7 +207,7 @@ class ShadowZipArchiveWriter {
         zip.closeEntry()
     }
 
-    /** As libarchive: no central directory after a failure. */
+    /** As the real one (ArchiveWriterTest): no central directory after a failure. */
     @Implementation
     fun fail() {
         failed = true

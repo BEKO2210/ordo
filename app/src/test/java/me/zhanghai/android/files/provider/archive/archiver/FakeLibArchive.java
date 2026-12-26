@@ -32,6 +32,8 @@ public final class FakeLibArchive {
     static final byte[] MAGIC = "FAKEARC1".getBytes(StandardCharsets.US_ASCII);
     private static final byte RECORD_ENTRY = 'E';
     private static final byte RECORD_DATA = 'D';
+    /** What ends the archive, as a ZIP's central directory. */
+    static final byte RECORD_END = 'X';
 
     public static final class Entry {
         public byte[] pathname;
@@ -156,10 +158,14 @@ public final class FakeLibArchive {
         emit(state, out.toByteArray());
     }
 
-    static void writeFree(long archive) {
+    /** Like the JNI: the archive is always ended, also after a failure. */
+    static void writeFree(long archive) throws ArchiveException {
         WriteState state = write(archive);
         state.freed = true;
         freedWrites++;
+        if (state.callback != null) {
+            emit(state, new byte[] {RECORD_END});
+        }
     }
 
     private static void emit(WriteState state, byte[] bytes) throws ArchiveException {
@@ -380,6 +386,8 @@ public final class FakeLibArchive {
                     entry.password = password != null
                             ? new String(password, StandardCharsets.UTF_8) : null;
                     result.add(entry);
+                } else if (record == RECORD_END) {
+                    break;
                 } else if (record == RECORD_DATA && entry != null) {
                     byte[] chunk = readNullable(in);
                     byte[] data = new byte[entry.data.length + chunk.length];

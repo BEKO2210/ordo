@@ -20,7 +20,7 @@ open_folder() {
     wait_on filelist.FileListActivity 6 && ui wait row.txt 8
 }
 # The classic menu closes after a tap, the sheet of the new design stays open.
-sheet_close() { sleep 1; ui has "Nur für diesen Ordner|Only for this folder" && back; return 0; }
+sheet_close() { sleep 1; ui has sheetView && back; return 0; }
 choose_view() {
     ui tap "sortChip|action_view_sort" >/dev/null
     ui tap "$1" >/dev/null

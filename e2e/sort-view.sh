@@ -54,7 +54,7 @@ TIME_DESC=$(nl bdir ddir echo alpha.txt bravo.png delta.TXT charlie.dat)
 
 menu_open() { ui tap "sortChip|action_view_sort" >/dev/null; ui wait "$LIST" 5 >/dev/null; }
 # The classic menu closes after a tap, the sheet of the new design stays open and would cover the list.
-menu_close() { local _; for _ in 1 2 3; do ui has "$ONLY" || break; back; done; }
+menu_close() { local _; for _ in 1 2 3; do ui has sheetView || break; back; done; }
 # pick LABEL: a radio entry of the menu.
 pick() { menu_open && scroll_to "$1" 6 && ui tap "$1" >/dev/null; sleep 1; menu_close; }
 # set_check LABEL on|off: a check entry is tapped only when it is not yet in that state.
@@ -154,7 +154,7 @@ check "list, Large: a row is at least 89 dp high (${hl}px at $dens dpi)" test "$
 check "list: Large rows are higher than Small rows" test "$hl" -gt "$hs"
 # On a wide window the new design puts two columns side by side (LIST_TWO_COLUMNS_MIN_WIDTH_DP).
 check "list, Large: one entry per row, or two on a wide window" \
-    eval 'set -- $shape_l; [ "$1" = 1 ] || { [ "$1" = 2 ] && [ "$(a shell am get-config | grep -oE "w[0-9]+dp" | head -1 | tr -dc 0-9)" -ge 840 ]; }'
+    eval 'set -- $shape_l; [ "$1" = 1 ] || { [ "$1" = 2 ] && [ "$(a shell am get-config | grep -oE "[-]w[0-9]+dp" | head -1 | tr -dc 0-9)" -ge 840 ]; }'
 check "list: the order is still the name order" order_is "$NAME_ASC_DF"
 pick "$GRID"; pick "$SMALL"
 check "Grid is selected" checked_now "$GRID"
