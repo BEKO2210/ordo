@@ -249,6 +249,8 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#546 fix: songs at 352\.8 and 384 kHz play on devices that refuse these rates](https://github.com/BEKO2210/ordo/pull/546)
+- [\#545 fix: the assistant's result and its Undo appear after the screen turned](https://github.com/BEKO2210/ordo/pull/545)
 - [\#544 test: the device tests know the new home page and the new file list](https://github.com/BEKO2210/ordo/pull/544)
 - [\#543 fix: the keyboard no longer puts a space into a typed file name](https://github.com/BEKO2210/ordo/pull/543)
 - [\#541 fix: the line below the title is no longer cut off with a larger font](https://github.com/BEKO2210/ordo/pull/541)
