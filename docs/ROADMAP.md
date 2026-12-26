@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#561 WebDAV: a refused upload is a question, not the end of the job](https://github.com/BEKO2210/ordo/pull/561)
 - [\#560 Servers: survive a lost connection and upload at full speed](https://github.com/BEKO2210/ordo/pull/560)
 - [\#559 Never delete a server folder with its content when only the folder was meant](https://github.com/BEKO2210/ordo/pull/559)
 - [\#558 Keep both when an archive holds a file and a folder of the same name](https://github.com/BEKO2210/ordo/pull/558)
