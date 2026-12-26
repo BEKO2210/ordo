@@ -14,6 +14,7 @@ import com.hierynomus.smbj.share.DiskShare
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java8.nio.file.FileSystemException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,14 +46,16 @@ class SessionExpiryTest {
     @Test(timeout = 10_000)
     fun anExpiredSessionIsDroppedAndClosed() {
         for (status in listOf(
-            NtStatus.STATUS_NETWORK_SESSION_EXPIRED, NtStatus.STATUS_USER_SESSION_DELETED
+            NtStatus.STATUS_NETWORK_SESSION_EXPIRED, NtStatus.STATUS_USER_SESSION_DELETED, NtStatus.STATUS_NETWORK_NAME_DELETED
         )) {
             val session = mockk<Session>(relaxed = true)
             sessions[authority] = session
             currentAuthority.set(authority)
-            error(status)
+            val error = error(status).toFileSystemException("a.txt")
             assertFalse(sessions.containsKey(authority))
             verify { session.close() }
+            // Neither gone nor forbidden: a job would skip the file, a player go on to the next song.
+            assertEquals(FileSystemException::class.java, error.javaClass)
         }
     }
 
