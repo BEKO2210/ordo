@@ -28,7 +28,9 @@ class EditRecipeStore(private val privateDirectory: Path) {
     }
 
     /**
-     * Without any edit left in [recipe] the saved file goes. [keepBackup] keeps the file being replaced as `<sidecar>.bak` (an edit this version could not read). */
+     * Without any edit left in [recipe] the saved file goes. [keepBackup] keeps the file being replaced as
+     * `<sidecar>.bak` (an edit this version could not read).
+     */
     fun save(original: Path, recipe: EditRecipe, keepBackup: Boolean = false): Path {
         // A picture deleted while it was edited: no sidecar for nothing, and the caller learns why.
         if (!Files.isRegularFile(original)) throw NoSuchFileException(original.toString())
