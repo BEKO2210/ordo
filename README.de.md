@@ -247,6 +247,17 @@ Ordo gibt es bei **[Google Play](https://play.google.com/store/apps/details?id=c
 
 Die App unterstützt **Android 7.0 und neuer**. Die höheren Hardwareanforderungen oben gelten für KI-Befehle. Erlaube bei der Einrichtung den Dateizugriff, damit Ordo den gemeinsamen Speicher verwalten kann; weitere Speicherorte wählst du bei Bedarf aus.
 
+## Was in Ordo neu ist
+
+Ordo begann am 14. November 2026 als Fork von [Material Files](https://github.com/zhanghai/MaterialFiles) von Hai Zhang. Dessen Server-, Archiv- und Speicherzugriff trägt die App bis heute. Musik, Video, Bild-Editor, KI-Assistent, Speicheranalyse, Tresor und Sicherung entstanden für Ordo.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/origin-de-dark.svg">
+  <img src="docs/media/origin-de-light.svg" width="680" alt="Anteil neuer Code je Bereich: KI-Assistent, Musik und Video 99 %, Start, Analyse und Apps 98 %, Bilder, Tresor und Sicherung 96 %, Einstellungen 49 %, Dateien 34 %, Grundlagen 30 %, Server und Archive 10 %">
+</picture>
+
+<sub>App-Code in Kotlin und Java, Zeile für Zeile mit `git blame` gemessen; verschobene und kopierte Zeilen zählen als Original, geänderte als neu ([Skript](utils/readme/origin.py)).</sub>
+
 ## Für Entwickler
 
 Ordo baut auf [Material Files](https://github.com/zhanghai/MaterialFiles) auf. Einstiegspunkte sind die [Architektur](docs/ARCHITECTURE.md), [Beitragsregeln](AGENTS.md) und die [generierte Roadmap](docs/ROADMAP.md). Die Roadmap beschreibt zukünftige Arbeit getrennt von den hier verfügbaren Funktionen.
