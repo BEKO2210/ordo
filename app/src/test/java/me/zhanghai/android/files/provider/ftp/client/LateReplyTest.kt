@@ -66,7 +66,7 @@ class LateReplyTest {
     }
 
     /** The first answer that starts with [lateReply] comes too late; deleting is always refused. */
-    private fun withServer(lateReply: String, block: (Client.Path) -> Unit) {
+    private fun withServer(lateReply: String, endOfDownload: String = "226 Done", block: (Client.Path) -> Unit) {
         val loopback = InetAddress.getLoopbackAddress()
         val wasLate = AtomicBoolean()
         ServerSocket(0, 5, loopback).use { server ->
@@ -87,7 +87,7 @@ class LateReplyTest {
                             "RETR" -> {
                                 send("150 Here it comes")
                                 dataServer.accept().use { it.getOutputStream().write(ByteArray(10)) }
-                                send("226 Done")
+                                send(endOfDownload)
                             }
                             "STOR" -> {
                                 send("150 Go on")
@@ -119,6 +119,17 @@ class LateReplyTest {
     @Test(timeout = 30_000)
     fun afterALateEndOfAChannelReadTheNextCommandGetsItsOwnAnswer() {
         withServer("226") { path ->
+            Client.openByteChannel(path, false).use { channel ->
+                assertThrows(IOException::class.java) { channel.read(ByteBuffer.allocate(10)) }
+            }
+            assertDeleteIsRefused(path)
+        }
+    }
+
+    /** Some servers answer a transfer that was closed early twice. */
+    @Test(timeout = 30_000)
+    fun afterTwoAnswersToOneDownloadTheNextCommandGetsItsOwnAnswer() {
+        withServer("never", "426 Closed early\r\n226 Done") { path ->
             Client.openByteChannel(path, false).use { channel ->
                 assertThrows(IOException::class.java) { channel.read(ByteBuffer.allocate(10)) }
             }

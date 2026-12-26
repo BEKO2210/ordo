@@ -50,14 +50,15 @@ object Client {
                 client.disconnect()
                 continue
             }
+            // Exactly 200: any other good answer is one left over from an earlier command, and all later ones would be too.
             val isAlive = try {
-                client.sendNoOp()
+                client.noop() == FTPReply.COMMAND_OK
             } catch (e: IOException) {
                 e.printStackTrace()
                 false
             }
             if (!isAlive) {
-                closeClient(client)
+                closeQuietly(client)
                 continue
             }
             return client
