@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-25**.
+Stand der neuesten Quelldaten: **2026-12-26**.
 
 ## Aktuelle Version
 
@@ -249,6 +249,8 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#540 test: ten checks look at what the app does instead of its source text](https://github.com/BEKO2210/ordo/pull/540)
+- [\#538 test: Phone Hand becomes part of the device tests](https://github.com/BEKO2210/ordo/pull/538)
 - [\#537 fix: the assistant's text field has a visible outline in the dark theme](https://github.com/BEKO2210/ordo/pull/537)
 - [\#534 feat: a question about one word offers to go on without it \(\#522\)](https://github.com/BEKO2210/ordo/pull/534)
 - [\#536 docs: quality report for Ordo 1\.3\.8](https://github.com/BEKO2210/ordo/pull/536)
