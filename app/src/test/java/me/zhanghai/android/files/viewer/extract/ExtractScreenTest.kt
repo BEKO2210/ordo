@@ -18,6 +18,7 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.extraPath
@@ -65,7 +66,7 @@ class ExtractScreenTest {
     private fun waitFor(what: String, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 20_000
         while (!condition()) {
-            check(System.currentTimeMillis() < end) { "timed out: $what" }
+            check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
             Thread.sleep(5)
         }
@@ -77,9 +78,11 @@ class ExtractScreenTest {
     private fun shared(uri: Uri = Uri.parse("content://$AUTHORITY/Fotos.zip"), type: String = "application/zip") =
         Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
-    private fun cacheFiles(): List<File> =
-        File(RuntimeEnvironment.getApplication().cacheDir, ExtractCache.DIRECTORY).walkTopDown().filter { it.isFile }
-            .toList()
+    private fun cacheFiles() = filesIn(File(RuntimeEnvironment.getApplication().cacheDir, ExtractCache.DIRECTORY))
+
+    // Not walkTopDown(): it throws when the worker deletes a folder it is about to look into.
+    private fun filesIn(directory: File): List<File> =
+        directory.listFiles().orEmpty().flatMap { if (it.isDirectory) filesIn(it) else listOf(it) }
 
     private fun ExtractActivity.awaitPicker(): Intent {
         var picker: Intent? = null

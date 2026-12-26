@@ -25,6 +25,7 @@ import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -90,7 +91,7 @@ class CommandSheetFragmentTest {
         while (true) {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
             if (condition()) return
-            check(System.currentTimeMillis() < end) { "timed out waiting for $what" }
+            check(System.currentTimeMillis() < end) { "timed out waiting for $what\n${busyWorkers()}" }
             Thread.sleep(5)
         }
     }

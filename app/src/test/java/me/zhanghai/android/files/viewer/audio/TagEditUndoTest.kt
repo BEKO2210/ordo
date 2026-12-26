@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import java.io.File
 import java.time.Duration
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -60,7 +61,7 @@ class TagEditUndoTest {
     private fun waitFor(what: String, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 20_000
         while (!condition()) {
-            check(System.currentTimeMillis() < end) { "timed out: $what" }
+            check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
             idleFor(50)
             Thread.sleep(5)
         }

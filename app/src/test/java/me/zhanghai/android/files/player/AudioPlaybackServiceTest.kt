@@ -20,6 +20,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import java.io.File
 import java.time.Duration
 import java.util.concurrent.ExecutionException
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -88,7 +89,7 @@ class AudioPlaybackServiceTest {
     private fun until(condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 5_000
         while (!condition()) {
-            check(System.currentTimeMillis() < end) { "timed out" }
+            check(System.currentTimeMillis() < end) { "timed out\n${busyWorkers()}" }
             Thread.sleep(5)
             idle()
         }

@@ -26,6 +26,7 @@ import java.time.Duration
 import java.util.Locale
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
@@ -87,7 +88,7 @@ class VideoSeekProTest {
     private fun waitFor(what: String, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 20_000
         while (!condition()) {
-            check(System.currentTimeMillis() < end) { "timed out: $what" }
+            check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
             Thread.sleep(5)
         }

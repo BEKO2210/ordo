@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -49,7 +50,7 @@ class VideoProbeTracksTest {
         }
         val end = System.currentTimeMillis() + 20_000
         while (!result.isCompleted) {
-            check(System.currentTimeMillis() < end) { "timed out probing ${file.name}" }
+            check(System.currentTimeMillis() < end) { "timed out probing ${file.name}\n${busyWorkers()}" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
             Thread.sleep(5)
         }

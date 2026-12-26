@@ -17,6 +17,7 @@ import me.zhanghai.android.files.player.cast.CastDeviceAuth
 import me.zhanghai.android.files.player.cast.CastManager
 import me.zhanghai.android.files.player.cast.CastProtocol
 import me.zhanghai.android.files.provider.common.JvmTestFileSystems
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
@@ -91,7 +92,7 @@ class VideoCastSessionTest {
     private fun untilIdle() {
         val end = System.currentTimeMillis() + 10_000
         while (session.phase != CastManager.Phase.IDLE) {
-            check(System.currentTimeMillis() < end) { "timed out" }
+            check(System.currentTimeMillis() < end) { "timed out\n${busyWorkers()}" }
             shadowOf(Looper.getMainLooper()).idle()
             Thread.yield()
         }

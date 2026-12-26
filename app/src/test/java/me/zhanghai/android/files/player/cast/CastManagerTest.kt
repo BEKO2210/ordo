@@ -11,6 +11,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import java.net.ServerSocket
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.testing.busyWorkers
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -57,7 +58,7 @@ class CastManagerTest {
         assertEquals("Living room", CastManager.device?.name)
         val end = System.currentTimeMillis() + 10_000
         while (CastManager.phase != CastManager.Phase.IDLE) {
-            check(System.currentTimeMillis() < end) { "timed out" }
+            check(System.currentTimeMillis() < end) { "timed out\n${busyWorkers()}" }
             Thread.sleep(10)
             shadowOf(Looper.getMainLooper()).idle()
         }

@@ -21,6 +21,7 @@ import java.nio.ByteOrder
 import java.time.Duration
 import kotlin.math.sin
 import me.zhanghai.android.files.about.rateHintSuccesses
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -77,7 +78,7 @@ class AudioPlaybackServicePlayingTest {
     private fun until(condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 10_000
         while (!condition()) {
-            check(System.currentTimeMillis() < end) { "timed out" }
+            check(System.currentTimeMillis() < end) { "timed out\n${busyWorkers()}" }
             Thread.sleep(10)
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10))
         }

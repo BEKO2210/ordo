@@ -89,8 +89,17 @@ fun idleMainUntil(condition: () -> Boolean) {
         }
         Thread.sleep(10)
     }
-    fail("Condition not reached on the main looper")
+    fail("Condition not reached on the main looper\n${busyWorkers()}")
 }
+
+/**
+ * What holds the worker threads, for the message of a wait that timed out. Some waits only fail in CI, with the full suite in
+ * one JVM: the work never came to a thread, and only the threads tell why.
+ */
+fun busyWorkers(): String =
+    Thread.getAllStackTraces().filterKeys { it.name.startsWith("DefaultDispatcher") || it.name.startsWith("pool-") }
+        .map { (thread, stack) -> "${thread.name} ${thread.state}: ${stack.take(12).joinToString(" < ")}" }
+        .joinToString("\n")
 
 /**
  * An in-memory "AndroidKeyStore": AES keys generated through it are kept by alias, like the device keystore keeps

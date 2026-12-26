@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.tabs.TabLayout
 import java.time.Duration
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
@@ -129,7 +130,7 @@ class MusicLauncherScreenTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
 
-    private fun waitFor(what: String, condition: () -> Boolean) = check(eventually(condition)) { "timed out: $what" }
+    private fun waitFor(what: String, condition: () -> Boolean) = check(eventually(condition)) { "timed out: $what\n${busyWorkers()}" }
 
     private fun launch(): MusicLauncherActivity {
         val controller = Robolectric.buildActivity(MusicLauncherActivity::class.java).setup()
