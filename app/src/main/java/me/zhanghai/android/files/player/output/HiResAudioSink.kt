@@ -44,7 +44,9 @@ class HiResAudioSink(
     processors: Array<AudioProcessor>,
     private val output: HiResOutput
 ) : AudioSink {
-    private val mixing: AudioSink = DefaultAudioSink.Builder(context).setAudioProcessors(processors).build()
+    // Two, as 705.6 and 768 kHz have to be halved twice.
+    private val mixing: AudioSink = DefaultAudioSink.Builder(context)
+        .setAudioProcessors(arrayOf(HalveRateProcessor(), HalveRateProcessor(), *processors)).build()
     private val pure: AudioSink? = if (output.allowsBitPerfect && Build.VERSION.SDK_INT >= OutputPolicy.MIN_SDK) {
         DefaultAudioSink.Builder(context)
             .setEnableFloatOutput(true)
