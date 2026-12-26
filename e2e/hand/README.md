@@ -46,8 +46,7 @@ h.see(part="Dark theme")     # waits, up to 5 s
 h.back()
 ```
 
-`h.open("Settings")` opens an app by the name under its icon, `h.apps()` names them all, and
-`h.install("org.example.app")` gets a free one from the Play Store (not tried out yet).
+`h.open("Settings")` opens an app by the name under its icon, `h.apps()` names them all.
 `h.tap(x=540, y=1200)` touches a place seen in a picture, for what an app does not name. A target is a visible text, a description or a resource id; `"Search|Suchen"` takes either. `python3 tests/smoke.py SERIAL`
 tries the basics on Android's Settings app (in English).
 
@@ -61,7 +60,7 @@ tries the basics on Android's Settings app (in English).
   named twice: at the start (`hand.py SERIAL start PACKAGE ALSO`) and with `also` in the command itself.
 - Otherwise it reads only the named apps. Notifications, the keyboard and other apps are left out, and in pictures they are painted black.
 - Emergency brake: as soon as a person touches the glass, the hand lifts its finger and refuses every further touch until
-  `resume`.
+  `resume`. Where the glass cannot be watched, it touches nothing at all.
 - Right before the finger goes down, and again before it is lifted, it checks which app lies at that place. If something else
   came under the finger, the touch is cancelled and refused.
 

@@ -121,6 +121,23 @@ def unnamed():
         h = hand.Hand(SERIAL)
 
 
+def no_brake():
+    """When nobody could stop the hand any more, it stops by itself."""
+    global h
+    shell("pkill", "-f", "'^getevent -qq$'")
+    time.sleep(0.5)
+    try:
+        fails(hand.Refused, "no brake", lambda: h.tap("Top"))
+        fails(hand.Refused, "no brake", lambda: h.type("x", target="Write here"))
+    finally:
+        hand.start(SERIAL, APP, DIALOG)
+        h = hand.Hand(SERIAL)
+
+
+def key_by_key():
+    assert h.must("type", target="Write here", text="abc 123", keys=True)["text"] == "abc 123"
+
+
 def other_app_speaks():
     with open(hand.state_file(SERIAL)) as f:
         state = json.load(f)
@@ -445,7 +462,6 @@ def every_app():
         shell("am", "start", "-W", "-a", "android.settings.SETTINGS")
         assert h.tree(), "nothing read"
         assert "com.android.settings" in h.apps().values(), "the settings are missing"  # their name depends on the language
-        assert h.install(APP) is False, "it is there already"
         assert h.top() == "com.android.settings", h.top()
         h.back()
         fresh()
@@ -474,6 +490,8 @@ step("a hang is reported", hang)
 step("a permission dialog is reported", permission)
 step("a system screen not named at the start stays unread", unnamed)
 step("another app cannot speak to the helper", other_app_speaks)
+step("without the emergency brake nothing is touched", no_brake)
+step("writes key by key", key_by_key)
 if shell("settings", "get", "global", "zen_mode").strip() in ("0", "null", ""):
     step("a notification over the button is not touched", notification)
 else:

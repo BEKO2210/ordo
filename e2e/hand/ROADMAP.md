@@ -1,7 +1,6 @@
 # Roadmap
 
-The goal: say one sentence, such as "open ChatGPT and have it make a picture of a cat in space", and the phone does it, the way a
-person would, and shows the result.
+The goal: test Ordo the way a person uses it, fast and without ever touching anything else on the phone.
 
 ## Now
 
@@ -25,66 +24,6 @@ person would, and shows the result.
    to happen again, before or after, so this is not proven. Done when: 20 full rounds on that phone without it.
 8. [ ] **A phone dropped off the network** in the third round of tests, cause unknown. Done when: the cause is known, or 20 rounds
    on that phone pass.
-
-## Next: one sentence, one errand
-
-- [x] **Open an app by its name**, know which ones there are (`open`, `apps`; tests/trouble.py).
-- [ ] **Get a missing app from the Play Store.** Built (`install`), only free ones, only by package. Done when: one was really
-  installed that way on a phone with the Play Store; the emulator has none.
-- [ ] **Write into any text field**, also in apps built with Compose or a web view. Done when: the text read back is the text sent.
-  So far: two long messages in the ChatGPT app on a real phone (the first 680 characters), both the same when read back.
-- [x] **Touch a place seen in the picture**, for apps that do not name their text field at all. Done when: `tap` takes x and y, with all the checks a named target gets.
-- [ ] (built and tested with our own app, not yet in that messenger) **Tell a hint from a draft.** One messenger reports the grey hint of its empty field as text. Done when: `tree` marks a hint as
-  one, or says that it cannot tell, so that nobody's draft is overwritten.
-- [ ] **Wait for an answer that takes long**, such as a picture being made. Done when: it notices the end by itself, up to 3 minutes,
-  without a fixed pause.
-- [ ] **The first errand on a real phone:** open the ChatGPT app, ask for a picture, wait, bring back a screenshot of it.
-  Done when: 5 of 5 work, and nothing but that app was touched. So far 1 of 1: the picture was there 73 s after sending, with only
-  that app allowed.
-
-## The buddy: say it, and the phone does it
-
-For everybody, and from the start usable without seeing the screen or without hands: speech in, speech out, large text, no step
-that needs a fine touch. The hand is the part that touches; the buddy is the part that understands, plans and asks back.
-
-- [ ] **Buddy on the computer.** One sentence in, the errand done, one sentence back. Done when: 10 different everyday errands
-  (message somebody, find a video, look something up) work 9 of 10 times without help, and none touches the wrong thing.
-  First try, 25 December 2026: "find three videos that show this, with touch controls" in the YouTube app. Three searches with the
-  ads and Shorts left out took 38 s each and gave 42 titles with their channels; one video was looked into at five places. Then the
-  phone changed its network address, and a person's touch ended the errand. Second try on a tablet, muted:
-  three videos looked into at six places each, 40 s per video, touch controls seen in all three. To be fixed, each with a test:
-  - [ ] An advert inside a video that offers "skip" only in the picture was not skipped. Done when: it is.
-  - [x] Two apps of the same name: `open` names both packages, and takes a package instead of a name.
-  - [ ] Quiet: media sound off before an errand, read back that it is off (one of two commands silently did nothing on one phone),
-    and put back afterwards. Done when: `start` can do it.
-  - [x] A false alarm, three times: "it moved, look again" although the tap had worked, because the new window shows the same word.
-    Fixed: a thing in another window is not the one that was touched (tests/trouble.py).
-  - [ ] The phone gets a new address: it is found again by itself, and the errand goes on. Done when: Wi-Fi off and on in the middle
-    of an errand, and it is still finished.
-  - [ ] Lists that name their rows only sometimes (seen after scrolling): notice it and read the picture instead.
-  - [ ] Every command needs a script written for it. Done when: search, skip ads, open the second one work from sentences alone.
-- [ ] **The buddy finds the steps itself** (`buddy.py`, first version 26 December 2026, local models of 9 to 12 billion parameters, a
-  file manager on a tablet, checked on the disk). An experiment, not released:
-  - rename one file: 6 of 6 right after the first prompt (0 of 2 before it was told how apps usually work), 38 to 66 s;
-  - delete a file: stopped and asked 5 of 5 times;
-  - move two pictures into a new folder: 0 of 7 with three models, with and without a plan made first. One run put them into an
-    existing folder nobody had named; two others were about to move everything or the whole folder.
-  - Done when: that errand works 9 of 10 times, and one the prompt was not written for as well. The hand is not the limit here (the
-    written script does it in 16 s), the thinking is.
-- [x] **A file errand without a stop**, 25 December 2026, in a file manager on a tablet, checked on the disk: open the app, go to a
-  folder, rename a file, select two pictures, make a folder, move them there. 17 touches and texts, 22.7 s, 1 of 1 right.
-  - [ ] Faster: two thirds of the time went into waiting after a tap. Now 16.2 s on average (14.9 to 18.8, 5 of 5 right) instead of
-    22: no pause for a window that fills the screen, and in the middle of an errand `settle=False`, because the next touch looks for
-    itself whether its target stands still. Done when: less than 15 s on average, and every check still passes.
-  - [ ] A button under the keyboard: refused, rightly; a person would close the keyboard and go on. Done when: `tap` can do that.
-- [ ] **Asks before it counts.** In `buddy.py` the code decides this from the words on the button, not the model; tried on a device for
-  deleting only. Sending, posting, paying, deleting, permissions: it says what it is about to do, and to whom, and
-  waits for a yes. Done when: a test errand of each kind stops there every time.
-- [ ] **Buddy app on the phone:** a text field and a microphone, answers read aloud; the thinking still happens on the computer at
-  home. Done when: an errand spoken into the phone is done with the eyes closed.
-- [ ] **Without a computer:** the hand as an accessibility service in the app. Google Play forbids apps that plan and act by
-  themselves through that interface, except real accessibility tools. Decide before building: such a tool, or only outside the store.
-- [ ] **Editing pictures and videos** (such as CapCut): needs drag, hold and two fingers first (stage 3).
 
 ## Later
 

@@ -362,11 +362,17 @@ public class Hand extends Instrumentation {
                     field = ui.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
                     if (field == null) return answer.put("ok", false).put("why", "no field has the focus");
                 }
+                // looking for the field took time: is it still allowed, and is it a field of an allowed app at all?
+                mayWrite(c, field);
                 String text = c.getString("text");
                 KeyEvent[] keys = c.optBoolean("keys") ? KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD)
                         .getEvents(text.toCharArray()) : null;
                 if (keys != null) {
-                    for (KeyEvent k : keys) ui.injectInputEvent(k, true);
+                    for (KeyEvent k : keys) {
+                        // keys go to whatever has the focus, which may change in the middle of a word
+                        if (k.getAction() == KeyEvent.ACTION_DOWN) mayWrite(c, ui.findFocus(AccessibilityNodeInfo.FOCUS_INPUT));
+                        ui.injectInputEvent(k, true);
+                    }
                 } else {
                     Bundle b = new Bundle();
                     b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
@@ -836,6 +842,13 @@ public class Hand extends Instrumentation {
 
     private void stopped() throws Refused {
         if (human) throw new Refused("a person touched the phone: ask, then \"resume\"", "human");
+        if (!brake) throw new Refused("the glass cannot be watched, a person could not stop this", "no brake");
+    }
+
+    private void mayWrite(JSONObject c, AccessibilityNodeInfo field) throws Exception {
+        mayTouch(c);
+        String pack = field == null ? "" : string(field.getPackageName());
+        if (!mine(c, pack)) throw new Refused("the field belongs to: " + (pack.isEmpty() ? "nothing readable" : pack), "other app");
     }
 
     private void mayTouch(JSONObject c) throws Exception {

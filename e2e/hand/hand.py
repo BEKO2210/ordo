@@ -65,12 +65,15 @@ def start(serial, allow, also=""):
     end = time.time() + 15
     while True:
         try:
-            Hand(serial).top()
-            return
-        except (OSError, EOFError):
-            if time.time() > end:
-                raise
-            time.sleep(0.1)
+            if Hand(serial).must("top")["brake"]:
+                return
+            problem = RuntimeError("the glass cannot be watched, so a person's finger would not stop the hand")
+        except (OSError, EOFError) as e:
+            problem = e
+        if time.time() > end:
+            stop(serial)
+            raise problem
+        time.sleep(0.1)
 
 
 def stop(serial):
@@ -183,25 +186,6 @@ class Hand:
     def apps(self):
         """The apps there are, by the name under their icon (only those the hand may use)."""
         return {a["name"]: a["package"] for a in self.must("apps")["apps"]}
-
-    def install(self, package, timeout=300_000):
-        """Gets a free app from the Play Store, unless it is there; the hand needs to be started with '*'. True if it was got.
-
-        It takes the package and not a name, because the store shows advertisements and look-alikes under a name. What costs
-        money has a price instead of "Install" on the button and is never bought."""
-        if package in self.apps().values():
-            return False
-        if not re.fullmatch(r"[A-Za-z0-9_.]+", package):
-            raise ValueError(package)
-        adb(self.serial, "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", f"market://details?id={package}",
-            "-p", "com.android.vending")
-        self.tap("Install|Installieren", timeout=20_000)
-        end = time.time() + timeout / 1000
-        while package not in self.apps().values():
-            if time.time() > end:
-                raise Missing(f"{package} was not installed in time")
-            self.do("find", target="Open|Öffnen", timeout=5000)
-        return True
 
     def resume(self):
         """Goes on after a person touched the phone. Ask that person first."""
