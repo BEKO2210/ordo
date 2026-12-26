@@ -530,7 +530,9 @@ rot_save() {
     case $AUTO0 in [01]) ;; *) AUTO0=1 ;; esac
 }
 rotate_other() {
-    local other=1; case ${ROT0:-0} in 1 | 3) other=0 ;; esac
+    # The turn the screen has now, not the setting: with auto-rotate on, a tablet held upright still has 0 there.
+    local now other=1; now=$(a shell dumpsys window displays | grep -oE 'mCurrentRotation=ROTATION_[0-9]+' | head -1 | grep -oE '[0-9]+$')
+    case ${now:-0} in 90 | 270) other=0 ;; esac
     a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation "$other"
     rm -f "$DUMP"; sleep 2 # deliberate: the activity is recreated and the dialog is put back
 }

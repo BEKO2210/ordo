@@ -38,15 +38,18 @@
 
 <!-- AUTO:screenshots -->
 <p align="center">
-  <img src="docs/screenshots/en/home.png" width="30%" alt="Home with categories and recent files">
-  <img src="docs/screenshots/en/analysis.png" width="30%" alt="Storage analysis by file type">
-  <img src="docs/screenshots/en/player-dark.png" width="30%" alt="Music player in dark mode">
+  <img src="docs/screenshots/en/pairs/home.webp" width="49%" alt="Home in the new and the classic design">
+  <img src="docs/screenshots/en/pairs/home-dark.webp" width="49%" alt="Home in dark mode, new and classic">
 </p>
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
 Current version 1.3.8 · [release v1.3.8](https://github.com/BEKO2210/ordo/releases/tag/v1.3.8) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=eiEcN2aeTPs"><img src="docs/media/film-en.webp" width="98%" alt="Watch the Ordo film (67 seconds, YouTube)"></a>
+</p>
 
 ## What Ordo can do
 
@@ -56,9 +59,8 @@ Recent files, categories and storage stay close. Search by name or by text insid
 From a folder’s menu, **Open in terminal** can start Termux or a TermHere-compatible app; Ordo asks each time unless you choose a default terminal in Settings or in the chooser. If Termux blocks the command or lacks storage access, Ordo shows the matching setup command and can copy it before opening Termux.
 
 <p align="center">
-  <img src="docs/screenshots/en/home-dark.png" width="30%" alt="Home screen in dark mode">
-  <img src="docs/screenshots/en/files.png" width="30%" alt="Files and folders in a clean grid">
-  <img src="docs/screenshots/en/pick.png" width="30%" alt="Android file picker powered by Ordo">
+  <img src="docs/screenshots/en/pairs/files.webp" width="49%" alt="A folder of photos, new and classic">
+  <img src="docs/screenshots/en/pairs/storage.webp" width="49%" alt="Storage on the home screen, new and classic">
 </p>
 
 ### USB sticks and SD cards
@@ -74,14 +76,13 @@ Ordo shows internal, USB and SD-card storage on Home, including usage. Open each
 **Ordo Images** combines a searchable timeline and folder albums with a non-destructive editor. Select several pictures to share or delete; adjust light, colour, curves and HSL; crop, heal and mask; then copy the look or export a new file. HEIC/HEIF, AVIF and JPEG XL work alongside common formats.
 
 <p align="center">
-  <img src="docs/screenshots/en/gallery.png" width="30%" alt="Ordo Images timeline">
-  <img src="docs/screenshots/en/gallery-selection.png" width="30%" alt="Three pictures selected with Share, Delete and Cancel">
-  <img src="docs/screenshots/en/editor-light.png" width="30%" alt="Editor: exposure with histogram">
+  <img src="docs/screenshots/en/pairs/gallery.webp" width="49%" alt="The timeline of Ordo Images, new and classic">
+  <img src="docs/screenshots/en/pairs/gallery-selection.webp" width="49%" alt="Three pictures selected, new and classic">
 </p>
 <p align="center">
-  <img src="docs/screenshots/en/editor-curves.png" width="30%" alt="Editor: RGB curves">
-  <img src="docs/screenshots/en/editor-local.png" width="30%" alt="Editor: radial gradient mask">
-  <img src="docs/screenshots/en/editor-looks.png" width="30%" alt="Editor: Looks with strength">
+  <img src="docs/screenshots/en/new/editor-light.png" width="30%" alt="Editor: exposure with histogram">
+  <img src="docs/screenshots/en/new/editor-curves.png" width="30%" alt="Editor: RGB curves">
+  <img src="docs/screenshots/en/new/editor-looks.png" width="30%" alt="Editor: looks with strength">
 </p>
 
 [Gallery actions](docs/en/GALLERY.md) · [Picture editing](docs/en/BILDER-BEARBEITUNG.md)
@@ -91,9 +92,8 @@ Ordo shows internal, USB and SD-card storage on Home, including usage. Open each
 Storage analysis makes large folders and file types visible. Review large files, duplicates, old APKs and long-unused files before deciding what to remove.
 
 <p align="center">
-  <img src="docs/screenshots/en/storage.png" width="30%" alt="Storage locations and usage">
-  <img src="docs/screenshots/en/analysis.png" width="30%" alt="Storage usage by type">
-  <img src="docs/screenshots/en/cleanup.png" width="30%" alt="Cleanup suggestions to review">
+  <img src="docs/screenshots/en/pairs/analysis.webp" width="49%" alt="Storage usage by type, new and classic">
+  <img src="docs/screenshots/en/pairs/cleanup.webp" width="49%" alt="Cleanup suggestions, new and classic">
 </p>
 
 ### Every album. Every film.
@@ -101,9 +101,11 @@ Storage analysis makes large folders and file types visible. Review large files,
 **Ordo Music** organises songs, albums, artists, folders, playlists and favourites; audiobooks and podcasts remember your position. Its cover-aware player keeps lyrics and the queue close, while a 10-band equalizer, presets, ReplayGain and a fading sleep timer shape every session. **Ordo Video** plays local files and network shares, remembers your position, groups series episodes and supports subtitles, multiple audio tracks, picture-in-picture, Chromecast and Google TV.
 
 <p align="center">
-  <img src="docs/screenshots/en/library-albums.png" width="30%" alt="Music library with album covers">
-  <img src="docs/screenshots/en/player.png" width="30%" alt="Player with cover art and playback controls">
-  <img src="docs/screenshots/en/play-on.png" width="30%" alt="Playback destinations for speakers and TVs">
+  <img src="docs/screenshots/en/pairs/library-albums.webp" width="49%" alt="Music library with album covers, new and classic">
+  <img src="docs/screenshots/en/pairs/player-dark.webp" width="49%" alt="Player in the colours of the cover, new and classic">
+</p>
+<p align="center">
+  <img src="docs/screenshots/en/new/video-player.png" width="95%" alt="A film across the screen in Ordo Video">
 </p>
 
 [Music and audio](docs/en/AUDIO-PLAYER.md) · [Video player](docs/en/VIDEO-PLAYER.md) · [Network playback](docs/en/VIDEO-NETWORK.md)
@@ -113,19 +115,22 @@ Storage analysis makes large folders and file types visible. Review large files,
 The vault protects files with **AES-256-GCM** and your device screen lock. Back up folders and vault files as ZIP archives to USB or another destination from Android's storage picker. Vault backups require a password, hide original names and restore files to the vault; ordinary-folder backups can use a password too, and restore never replaces existing files.
 
 <p align="center">
-  <img src="docs/screenshots/en/vault.png" width="30%" alt="Unlocked vault with sample documents">
-  <img src="docs/screenshots/en/backup.png" width="30%" alt="Backup sources and destination">
-  <img src="docs/screenshots/en/pick.png" width="30%" alt="Storage picker for choosing a destination">
+  <img src="docs/screenshots/en/pairs/vault.webp" width="49%" alt="Unlocked vault, new and classic">
+  <img src="docs/screenshots/en/pairs/backup.webp" width="49%" alt="Backup sources and destination, new and classic">
 </p>
 
 ### Made to feel like yours.
 
-Choose light, dark or true black, accent and folder colours, motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video and Images can each have their own launcher icon.
+Ordo has two styles: **New**, colourful and clear, with a million colour worlds, and **Classic**, calm and plain. Both come in light, dark or true black. Choose accent and folder colours, motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video and Images can each have their own launcher icon.
 
 <p align="center">
-  <img src="docs/screenshots/en/settings.png" width="30%" alt="Ordo settings overview">
-  <img src="docs/screenshots/en/appearance.png" width="30%" alt="Appearance settings">
-  <img src="docs/screenshots/en/icon-colours.png" width="30%" alt="Launcher icon colours">
+  <img src="docs/screenshots/en/pairs/settings.webp" width="49%" alt="Settings, new and classic">
+  <img src="docs/screenshots/en/pairs/appearance.webp" width="49%" alt="Appearance settings, new and classic">
+</p>
+<p align="center">
+  <img src="docs/screenshots/en/new/colour-world.png" width="30%" alt="One of a million colour worlds">
+  <img src="docs/screenshots/en/new/icon-colours.png" width="30%" alt="Launcher icon colours">
+  <img src="docs/screenshots/en/new/sound.png" width="30%" alt="Equalizer on the curve">
 </p>
 
 ### More screen. More context.
@@ -133,9 +138,8 @@ Choose light, dark or true black, accent and folder colours, motion **Full**, **
 On wider screens, Ordo uses roomier grids and a two-column storage analysis so more stays visible at once.
 
 <p align="center">
-  <img src="docs/screenshots/en/tablet-home.png" width="30%" alt="Ordo home on a tablet">
-  <img src="docs/screenshots/en/tablet-analysis.png" width="30%" alt="Storage analysis on a tablet">
-  <img src="docs/screenshots/en/tablet-albums.png" width="30%" alt="Music albums on a tablet">
+  <img src="docs/screenshots/en/pairs/tablet-home.webp" width="49%" alt="Home on a tablet, new and classic">
+  <img src="docs/screenshots/en/pairs/tablet-analysis.webp" width="49%" alt="Storage analysis on a tablet, new and classic">
 </p>
 
 <details>
@@ -230,7 +234,8 @@ Type a request in English or German, such as **“Move all MP3s from Download to
 The language model runs locally through [llama.cpp](https://github.com/ggml-org/llama.cpp). Commands and file names are processed on the device. Existing files are not overwritten; protected folders are checked, and unclear folder names lead to a question. Nested folder paths named in a command, including `/Download/…`, `sdcard/…` and `Internal storage/…`, are resolved below internal storage. Review the preview: model output can be wrong.
 
 <p align="center">
-  <img src="docs/screenshots/en/ai.png" width="30%" alt="On-device AI command ready for review">
+  <img src="docs/screenshots/en/pairs/ai.webp" width="49%" alt="On-device AI command ready for review, new and classic">
+  <img src="docs/media/clips/en-new-ai-command.webp" width="24%" alt="Command, preview, move and undo as a short film">
 </p>
 
 | AI command setup | Requirement |
@@ -290,6 +295,8 @@ Device tests: 109 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 
 </details>
 
 ### Credits and licence
+
+Photographs and films in the pictures of this page: [credits](docs/screenshots/CREDITS.md).
 
 Thanks to Hai Zhang and the [Material Files](https://github.com/zhanghai/MaterialFiles) contributors for the file-system, archive and server foundation. Ordo also uses [llama.cpp](https://github.com/ggml-org/llama.cpp), [Qwen3.5](https://huggingface.co/Qwen), [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet), [Tink](https://github.com/tink-crypto/tink-java), [BlurView](https://github.com/Dimezis/BlurView) and Google's [Material Symbols](https://github.com/google/material-design-icons).
 

@@ -30,6 +30,11 @@ COVERS = [('aurora', 120, 'Aurora Drift', 'Nordlicht Ensemble', 'bottom'), ('blu
           ('neon', 158, 'Neon Avenue', 'Kito & The Lights', 'bottom'), ('paper', 287, 'Paper Planes', 'Juno Park', 'top')]
 
 
+# The documents, German and English: a title page with a photograph and a few pages of lines.
+DOCUMENTS = [('Reiseplan Italien', 'Italy itinerary'), ('Rechnung Dezember', 'December invoice'), ('Kochbuch', 'Cookbook'),
+             ('Mietvertrag', 'Rental agreement'), ('Notenblatt Klavier', 'Piano sheet')]
+
+
 def photo(number, width=2400):
     CACHE.mkdir(parents=True, exist_ok=True)
     file = CACHE / f'{number}-{width}.jpg'
@@ -88,6 +93,22 @@ def main(out):
     page.save(scans / 'Scan 0314.jpg', quality=80)
     page.save(scans / 'Scan 0502.pdf')
     (scans / 'Backup-Codes.txt').write_text('A1B2-C3D4\nE5F6-G7H8\n')
+
+    for language in (0, 1):
+        folder = out / 'documents' / ('de', 'en')[language]
+        folder.mkdir(parents=True, exist_ok=True)
+        for index, names in enumerate(DOCUMENTS):
+            pages = []
+            for number in range(4 + 5 * index):
+                page = Image.new('RGB', (1240, 1754), 'white')
+                draw = ImageDraw.Draw(page)
+                if number == 0:
+                    page.paste(photo(HOLIDAY[index][0]).resize((1240, 930)), (0, 0))
+                    draw.text((110, 1010), names[language], (20, 26, 40), ImageFont.truetype(str(FONT), 84))
+                for y in range(1180 if number == 0 else 150, 1620, 46):
+                    draw.rectangle([110, y, 1130 - (y * 13 + number * 71) % 380, y + 12], fill=(196, 202, 214))
+                pages.append(page)
+            pages[0].save(folder / f'{names[language]}.pdf', save_all=True, append_images=pages[1:])
 
 
 if __name__ == '__main__':

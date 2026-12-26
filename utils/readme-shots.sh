@@ -1,12 +1,13 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # The README pictures, reproducible: screenshots and short clips in German and English, light and dark, phone and
-# tablet, on the Android 16 emulator (AVD ahnora-36, emulator-5580) with sample data only, never a real phone.
+# tablet, on the Android 16 emulator (an AVD of its own, emulator-5580) with sample data only, never a real phone.
 #
 #   utils/readme-shots.sh <debug apk> [repo to write into]
 #   STEPS="music pick" utils/readme-shots.sh ...   only these steps (basics ai settings music video pick editor gallery
 #                                                  worlds tablet)
-#   DESIGNS=new utils/readme-shots.sh ...          only one design (new classic)
+#   DESIGNS=new LANGS=en utils/readme-shots.sh ... only one design (new classic) or language (de en)
+#   LANGS="es ja" STEPS=filmset utils/readme-shots.sh ...  the pictures of the promo film in any language of the app
 #   OWN_EMULATOR=1 utils/readme-shots.sh ...       use the emulator-5580 you booted yourself and leave it running
 #
 # Waits until emulator-5580 is free (another run's emulator is never touched), boots it, installs the APK fresh,
@@ -18,7 +19,7 @@ set -uo pipefail
 APK=$(realpath "${1:?usage: $0 <debug apk> [repo]}")
 REPO=$(cd "${2:-$(dirname "$0")/..}" && pwd)
 SDK=${ANDROID_HOME:-$HOME/Android/Sdk}; export PATH=$SDK/platform-tools:$PATH
-E=emulator-5580; AVD=ahnora-36
+E=emulator-5580; AVD=${AVD:-ordo-readme}
 RAW=$(mktemp -d); DATA=$(mktemp -d)
 log() { echo "[$(date +%T)] $*"; }
 
@@ -122,8 +123,10 @@ for row in "${ALBUMS[@]}"; do
     done
 done
 for dir in "${ALBUMS[@]%%|*}"; do MADE+=("/sdcard/Music/$dir"); done
-MADE+=("/sdcard/Urlaub 2026" "/sdcard/Holiday 2026" "/sdcard/Scans")
+MADE+=("/sdcard/Urlaub 2026" "/sdcard/Holiday 2026" "/sdcard/Scans"
+    "/sdcard/Download/Ordo 1.2.0.apk" "/sdcard/Download/Tears of Steel (2012) (1).mp4")
 while IFS='|' read -r name _; do MADE+=("/sdcard/DCIM/Camera/$name"); done < "$DATA/camera.txt"
+for lang in ${LANGS:-de en}; do MADE+=("/sdcard/Documents/Ordo $lang"); done
 FILMS=${FILMS:-$HOME/ordo-readme-media/films}
 for f in "$FILMS"/*.mp4; do [ -e "$f" ] && MADE+=("/sdcard/Movies/$(basename "$f")"); done
 # Only ever remove what this run made: a folder of the same name that is already there stops the run.
@@ -133,9 +136,14 @@ a push "$DATA/scans" /sdcard/Scans >/dev/null
 a shell mkdir -p /sdcard/DCIM/Camera /sdcard/Movies
 while IFS='|' read -r name days i; do
     a push "$DATA/camera/$name" /sdcard/DCIM/Camera/ >/dev/null
-    a shell "touch -d @$(($(date +%s) - days * 86400 - i * 60)) /sdcard/DCIM/Camera/$name"
+    a shell "touch -d @$(($(date +%s) - days * 86400 - i * 60 + 3600)) /sdcard/DCIM/Camera/$name"
 done < "$DATA/camera.txt"
 for f in "$FILMS"/*.mp4; do [ -e "$f" ] && a push "$f" /sdcard/Movies/ >/dev/null; done
+# Something to clean up: an old package and a film that was downloaded twice. And a few documents.
+a push "$APK" "/sdcard/Download/Ordo 1.2.0.apk" >/dev/null
+f="/sdcard/Movies/Tears of Steel (2012).mp4"; a shell "[ -e '$f' ] && cp '$f' '/sdcard/Download/Tears of Steel (2012) (1).mp4'"
+for lang in ${LANGS:-de en}; do [ -d "$DATA/documents/$lang" ] || cp -r "$DATA/documents/en" "$DATA/documents/$lang"; done
+for lang in ${LANGS:-de en}; do a push "$DATA/documents/$lang" "/sdcard/Documents/Ordo $lang" >/dev/null; done
 while IFS='|' read -r de en; do
     # The AI clip moves the photos to Pictures and back; if that undo ever fails, cleanup finds them there too.
     for name in "$de" "$en"; do
@@ -143,24 +151,30 @@ while IFS='|' read -r de en; do
         MADE+=("/sdcard/Pictures/$name.jpg")
     done
 done < "$DATA/names.txt"
-# adb push leaves new files pending in MediaStore (no tags, not counted as music) until a scan: one per file.
-for f in "$DATA"/music/*/*.mp3; do
-    f=/storage/emulated/0/Music/${f#"$DATA"/music/}
-    a shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "'file://${f// /%20}'" >/dev/null 2>&1
-done
+# adb push leaves new files pending in MediaStore (no tags, not counted, no preview) until a scan: one per file.
+scan() { a shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "'file:///storage/emulated/0/${1// /%20}'" >/dev/null 2>&1; }
+for f in "$DATA"/music/*/*.mp3; do scan "Music/${f#"$DATA"/music/}"; done
+for f in "$FILMS"/*.mp4; do [ -e "$f" ] && scan "Movies/$(basename "$f")"; done
+while IFS='|' read -r name _; do scan "DCIM/Camera/$name"; done < "$DATA/camera.txt"
+scan "Download/Ordo 1.2.0.apk"; scan "Download/Tears of Steel (2012) (1).mp4"
+for lang in ${LANGS:-de en}; do for f in "$DATA/documents/$lang"/*.pdf; do scan "Documents/Ordo $lang/$(basename "$f")"; done; done
 for i in $(seq 30); do
     [ "$(a shell content query --uri content://media/external/audio/media --projection title \
         --where "\"album IN ('Aurora Drift','Neon Avenue','Paper Planes')\"" 2>/dev/null | grep -c '^Row')" -ge 9 ] && break
     sleep 1
 done
 
+# Android's own hint "Viewing full screen" would lie on the film.
+a shell settings put secure immersive_mode_confirmations confirmed
 # ---- status bar: 12:00, full battery, no notifications
 a shell settings put global sysui_demo_allowed 1
 demo() { a shell "am broadcast -a com.android.systemui.demo -e command $*" >/dev/null; }
 # Set again for every language: after a screen size change System UI can come back with a second SIM in the bar.
 statusbar() {
     demo exit; demo enter; demo clock -e hhmm 1200; demo battery -e level 100 -e plugged false
-    demo network -e wifi show -e level 4 -e mobile show -e sims 1 -e datatype none -e level 4; demo notifications -e visible false
+    demo network -e wifi show -e level 4 -e fully true -e mobile hide; demo notifications -e visible false
+    # The bar of a freshly started emulator is cut off until it was laid out once more.
+    a shell cmd statusbar expand-notifications; sleep 1.5; a shell cmd statusbar collapse; sleep 1
 }
 
 # ---- helpers
@@ -182,13 +196,20 @@ record_end() {
     mkdir -p "$RAW/$L/$SUB"; a pull "/sdcard/ordo-readme-$1.mp4" "$RAW/$L/$SUB$1.mp4" >/dev/null; a shell rm -f "/sdcard/ordo-readme-$1.mp4"
 }
 built_in_apps() { settings; ui tap "Eingebaute Apps|Built-in apps" >/dev/null; ui wait "Ordo Musik|Ordo Music" 8 >/dev/null; }
-view_mode() { ui tap viewChip >/dev/null || ui tap "Anzeigen und Sortieren|View and sort" >/dev/null; ui tap "$1" >/dev/null; sleep 1.5; }
-# design new|classic: chosen in the settings like a user does; the new one goes to its own folder of pictures.
+view_mode() { ui tap viewChip >/dev/null || ui tap "Anzeigen und Sortieren|View and sort" >/dev/null; ui tap "$1" >/dev/null; sleep 1
+    ui has design_bottom_sheet && a shell input keyevent BACK; sleep 1; }
+# pref TYPE KEY VALUE: a setting written into the preferences while the app is stopped (needs a debuggable build). Tapping
+# through the settings failed where two entries have the same name in a language.
+pref() {
+    local entry="<string name=\"$2\">$3</string>"; [ "$1" = int ] && entry="<int name=\"$2\" value=\"$3\" />"
+    a shell am force-stop $P; sleep 0.5
+    a shell "run-as $P sed -i -E -e 's#<string name=\"$2\">[^<]*</string>##' -e 's#<int name=\"$2\"[^>]*/>##' -e 's#</map>#$entry</map>#' shared_prefs/${P}_preferences.xml"
+}
+# design new|classic: the new one goes to its own folder of pictures.
 design() {
-    night no; settings; ui tap "Aussehen|Appearance" >/dev/null; sleep 1; ui tap "Design" >/dev/null; sleep 1
-    if [ "$1" = new ]; then SUB=new/; ui tap "Neu: farbig und klar|New: colourful and clear" >/dev/null
-    else SUB=; ui tap "Klassisch: ruhig und schlicht|Classic: calm and plain" >/dev/null; fi
-    sleep 2; log "design $1"
+    night no
+    if [ "$1" = new ]; then SUB=new/; pref string key_design golden; else SUB=; pref string key_design classic; fi
+    log "design $1"
 }
 # The vault needs a screen lock: a PIN is set only while the vault is shown (cleared on exit too); the three scans
 # are moved in on the first pass.
@@ -211,7 +232,7 @@ vault() {
 # The app drawer shows every installed app: only Ordo's and Ordo Music's cells are cut out and set side by side on
 # the drawer's background, so no other app ever shows. Without both cells the picture is left out (the old one stays).
 crop_launcher() {
-    local f="$RAW/$L/launcher.png" o m
+    local f="$RAW/$L/${SUB}launcher.png" o m
     o=$(ui bounds Ordo | tail -1); m=$(ui bounds "Ordo Music|Ordo Musik" | tail -1)
     [ -n "$o" ] && [ -n "$m" ] || { log "WARN: launcher icons not found, picture left out"; rm -f "$f"; return; }
     # shellcheck disable=SC2086 # the two boxes are four numbers each
@@ -233,6 +254,47 @@ tap_colour() { # ROW SWATCH: the swatch below the row's title
     title_y=$(ui bounds "$1" | tail -1 | awk '{print $4}')
     read -r x1 y1 x2 y2 < <(ui bounds "$2" | awk -v t="$title_y" '$2 > t' | head -1)
     a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 1.5
+}
+
+# ---- other languages than German and English (the promo film): the steps name labels as "German|English"; `ui` adds what the
+# app calls the English one in language L, looked up in the resources.
+declare -A LABEL=()
+labels() { # LANG FOLDER...
+    LABEL=(); shift
+    [ $# = 0 ] && return
+    local english other
+    while IFS=$'\t' read -r english other; do LABEL[$english]=$other; done < <(python3 - "$REPO/app/src/main/res" "$@" <<'PY'
+import glob, sys, xml.etree.ElementTree as ET
+res, folders = sys.argv[1], sys.argv[2:]
+def load(folder):
+    out = {}
+    for file in sorted(glob.glob(f"{res}/{folder}/*.xml")):
+        for e in ET.parse(file).getroot():
+            if e.tag == "string": out[e.get("name")] = "".join(e.itertext())
+            elif e.tag == "string-array":
+                for i, item in enumerate(e.findall("item")): out[f"{e.get('name')}:{i}"] = "".join(item.itertext())
+    return out
+clean = lambda text: text.replace("\\'", "'").replace('\\"', '"').strip()
+english, other = load("values"), {}
+for folder in folders: other.update(load(folder))
+found = {}
+for name, text in english.items():
+    if name in other and clean(other[name]) != clean(text): found.setdefault(clean(text), []).append(clean(other[name]))
+for text, names in found.items():
+    if text and not any(c in text + "".join(names) for c in "\t\n|"): print(text, "|".join(dict.fromkeys(names)), sep="\t")
+PY
+)
+}
+eval "$(declare -f ui | sed '1s/^ui /plain_ui /')"
+ui() {
+    local args=() a part
+    for a in "$@"; do
+        if [ ${#LABEL[@]} -gt 0 ]; then
+            while IFS= read -r part; do [ -n "$part" ] && [ -n "${LABEL[$part]:-}" ] && a="$a|${LABEL[$part]}"; done <<<"${a//|/$'\n'}"
+        fi
+        args+=("$a")
+    done
+    plain_ui "${args[@]}"
 }
 
 # ---- the steps, each in German and English
@@ -363,7 +425,9 @@ editor() { # the picture editor: light, colour, curves, a local area and the loo
     tool "Licht|Light"; ui tap "Belichtung|Exposure" >/dev/null; for i in 1 2 3; do ui tap plus >/dev/null; done
     shot editor-light 1.5
     tool "Farbe|Color"; shot editor-color 1
-    tool "Kurven|Curves"; shot editor-curves 1
+    tool "Kurven|Curves"
+    a shell input swipe 386 1915 386 1965 300; sleep 0.6; a shell input swipe 680 1620 680 1555 300  # a gentle S
+    shot editor-curves 1
     tool "Bereich|Local"; ui tap "Radialer Verlauf|Radial gradient" >/dev/null; shot editor-local 2
     tool "Looks"; ui tap "Warm" >/dev/null; shot editor-looks 2
     a shell input keyevent BACK; ui tap "Verwerfen|Discard" >/dev/null; sleep 1  # the sample photo stays as it was
@@ -383,14 +447,61 @@ video() { # Ordo Video: the library (light), a film with its controls and the sa
     night no
     start -n $P/me.zhanghai.android.files.viewer.video.VideoLauncherActivity; shot video-library 6
     ui tap "Sintel (2010)|Sintel" >/dev/null; sleep 5
+    # across, near the end of the film: the golden cliff
+    a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation 1; sleep 3
     read -r W H < <(screen_size)
-    a shell input tap $((W / 2)) $((H / 2)); shot video-player 1
-    a shell input keyevent BACK; sleep 1
+    a shell input tap $((W / 2)) $((H / 3)); sleep 1
+    read -r x1 y1 x2 y2 < <(ui bounds seekBar | tail -1)
+    [ -n "$y2" ] && { a shell input tap $((x1 + (x2 - x1) * 787 / 1000)) $(((y1 + y2) / 2)); sleep 4; a shell input keyevent KEYCODE_MEDIA_PAUSE; }
+    shot video-player 1.5
+    a shell settings put system user_rotation 0; a shell input keyevent BACK; sleep 1
 }
-worlds() { # the colour worlds of the new design
+# world NUMBER: the colour world as if it had been chosen in the sheet (0: Ordo's own colours).
+world() { pref int key_colour_world "$1"; }
+worlds() { # the colour worlds of the new design: the sheet, then home in three of them, light and dark
     [ "$SUB" = new/ ] || return
     settings; ui tap "Aussehen|Appearance" >/dev/null; sleep 1; ui tap "Farbwelt|Colour world" >/dev/null; shot colour-world 2
     a shell input keyevent BACK; sleep 1
+    local i=0 number
+    for number in 888888 555 60000; do
+        i=$((i + 1)); world $number
+        night no; home; shot world-$i 2
+        night yes; home; shot world-$i-dark 2
+    done
+    world 0; night no
+}
+
+filmset() { # what the promo film shows, in one go; the classic design only needs home
+    if [ -z "$SUB" ]; then night no; home; shot home 2; night yes; home; shot home-dark 2; night no; return; fi
+    night no
+    home; shot home 2; swipe_up; shot storage 1
+    folder "/storage/emulated/0/$PHOTOS"; view_mode "Raster|Grid"; shot files 2; view_mode "Liste|List"
+    home; swipe_up; ui tap analyzeButton >/dev/null; ui wait "Deine Dateien|Your files" 120 >/dev/null; shot analysis 3
+    swipe_up; swipe_up; shot cleanup 1
+    home; open_backup >/dev/null; shot backup 2
+    vault
+    settings; shot settings 1
+    library; ui tap "Alben|Albums" >/dev/null; shot library-albums 2
+    ui tap "Aurora Drift" >/dev/null; shot album 2
+    start -n $P/me.zhanghai.android.files.viewer.video.VideoLauncherActivity; shot video-library 6
+    home; ui tap "Bilder|Images" >/dev/null; sleep 3; shot gallery 1
+    night yes
+    home; shot home-dark 2
+    a shell am force-stop $P
+    a shell am start -W --activity-clear-task -n "$P/me.zhanghai.android.files.ai.DebugAiActivity" --es text "'$AI_TEXT'" \
+        --es answer "'{\"action\":\"move\",\"source\":\"$PHOTOS\",\"destination\":\"Pictures\",\"kinds\":[\"image\"]}'" >/dev/null
+    ui wait confirmButton 10 >/dev/null; shot ai 1
+    library; ui tap "Alben|Albums" >/dev/null; sleep 1; swipe_up; swipe_down; ui tap "Desert Bloom" >/dev/null; sleep 2
+    ui tap "Golden Hour" >/dev/null; wait_on viewer.audio.AudioPlayerActivity 8; sleep 4
+    a shell input keyevent KEYCODE_MEDIA_PAUSE; shot player-dark 2
+    ui tap actionSound >/dev/null; ui wait "Equalizer" 5 >/dev/null; sleep 1
+    ui checked Equalizer || ui tap equalizerEnabled >/dev/null; sleep 0.5
+    ui tap "Bass" >/dev/null; shot sound 1.5
+    editor
+    worlds
+    a shell wm size 1600x2560; a shell wm density 320; sleep 3; statusbar
+    night no; home; shot tablet-home 3
+    a shell wm size reset; a shell wm density reset; sleep 3; statusbar
 }
 
 launch 8 >/dev/null 2>&1
@@ -398,16 +509,20 @@ launch 8 >/dev/null 2>&1
 photos() {
     local col=$([ "$1" = de ] && echo 1 || echo 2) other=$([ "$1" = de ] && echo "Holiday 2026" || echo "Urlaub 2026")
     a shell "rm -rf '/sdcard/$other'; mkdir -p '/sdcard/$PHOTOS'"
-    cut -d'|' -f$col "$DATA/names.txt" | while IFS= read -r name; do a push "$DATA/photos/$name.jpg" "/sdcard/$PHOTOS/" >/dev/null; done
+    cut -d'|' -f$col "$DATA/names.txt" | while IFS= read -r name; do a push "$DATA/photos/$name.jpg" "/sdcard/$PHOTOS/" >/dev/null; scan "$PHOTOS/$name.jpg"; done
 }
-for L in de en; do
-    if [ $L = de ]; then
-        a shell cmd locale set-app-locales $P --locales de-DE
-        PHOTOS="Urlaub 2026"; AI_TEXT="Verschiebe alle Fotos aus Urlaub 2026 nach Pictures"
-    else
-        a shell cmd locale set-app-locales $P --locales en-US
-        PHOTOS="Holiday 2026"; AI_TEXT="Move all photos from Holiday 2026 to Pictures"
-    fi
+for L in ${LANGS:-de en}; do
+    PHOTOS="Holiday 2026"; AI_TEXT="Move all photos from Holiday 2026 to Pictures"
+    case $L in
+        de) TAG=de-DE; labels de; PHOTOS="Urlaub 2026"; AI_TEXT="Verschiebe alle Fotos aus Urlaub 2026 nach Pictures" ;;
+        en) TAG=en-US; labels en ;;
+        zh-CN) TAG=zh-CN; labels $L values-zh-rCN ;;
+        zh-TW) TAG=zh-TW; labels $L values-zh-rTW ;;
+        id) TAG=id-ID; labels $L values-in ;;
+        pt) TAG=pt-BR; labels $L values-pt values-pt-rBR ;;
+        *) TAG=$L; labels $L "values-$L" ;;
+    esac
+    a shell cmd locale set-app-locales $P --locales $TAG
     photos $L; statusbar
     for look in ${DESIGNS:-new classic}; do
         design "$look"
