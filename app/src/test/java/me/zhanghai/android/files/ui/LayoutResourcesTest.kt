@@ -47,13 +47,16 @@ class LayoutResourcesTest {
             "name_dialog_name_include.xml" to "@+id/nameEdit",
             "batch_rename_dialog.xml" to "@+id/patternEdit",
             "file_list_fragment_bottom_bar_include.xml" to "@+id/bottomCreateFileNameEdit",
-            "file_job_conflict_dialog_view.xml" to "@+id/nameEdit"
+            "file_job_conflict_dialog_view.xml" to "@+id/nameEdit",
+            "image_details_sheet.xml" to "@+id/nameEdit"
         )
         for ((fileName, id) in fields) {
             val field = elements(File("src/main/res/layout/$fileName"))
                 .single { it.getAttribute("android:id") == id }
             val inputTypes = field.getAttribute("android:inputType").split('|').toSet()
-            assertTrue(fileName, "text" in inputTypes)
+            // In a plain text field Gboard put a space after the dot: "datei.txt" became "Datei. txt" (Galaxy Tab S9
+            // Ultra, 26.12.2026).
+            assertTrue(fileName, "textFilter" in inputTypes)
             assertTrue(fileName, "textNoSuggestions" in inputTypes)
         }
     }
