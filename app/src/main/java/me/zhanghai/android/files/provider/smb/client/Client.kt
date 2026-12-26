@@ -665,7 +665,7 @@ object Client {
     }
 
     /**
-     * smbj 0.11 does not sign in again when the server expires a session, so every later request would
+     * smbj 0.11 does not sign in again when the server expires a session or closes a share, so every later request would
      * fail until the app restarts: the session is dropped, and the next request opens a new one.
      */
     internal fun onSessionExpired() {
