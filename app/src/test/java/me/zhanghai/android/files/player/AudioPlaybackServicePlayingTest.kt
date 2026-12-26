@@ -44,8 +44,10 @@ import org.robolectric.shadows.AudioDeviceInfoBuilder
 class AudioPlaybackServicePlayingTest {
     class WavProvider : ContentProvider() {
         override fun onCreate() = true
-        override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor =
-            ParcelFileDescriptor.open(wav, ParcelFileDescriptor.MODE_READ_ONLY)
+        override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+            if ("gone" in uri.path!!) throw java.io.FileNotFoundException(uri.path)
+            return ParcelFileDescriptor.open(wav, ParcelFileDescriptor.MODE_READ_ONLY)
+        }
         override fun getType(uri: Uri) = "audio/wav"
         override fun query(uri: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?) = null
         override fun insert(uri: Uri, values: ContentValues?) = null
@@ -93,6 +95,37 @@ class AudioPlaybackServicePlayingTest {
         player.play()
         until { player.isPlaying }
         return player
+    }
+
+    /** Deleted in the file list while the queue plays. */
+    @Test
+    fun aSongThatIsGoneIsSkipped() {
+        val player = playing()
+        fun gone(name: String) = AudioPlaybackService.mediaItem("content://$AUTHORITY/gone/$name.wav", name)
+        player.setMediaItems(
+            listOf(gone("a"), gone("b"), AudioPlaybackService.mediaItem("content://$AUTHORITY/tone.wav", "Tone"))
+        )
+        // Repeating one song means the songs that can be heard.
+        player.repeatMode = Player.REPEAT_MODE_ONE
+        player.prepare()
+        player.play()
+        until { player.isPlaying && player.currentMediaItemIndex == 2 }
+
+        // Nothing left to play: it stops, also when the queue is repeated.
+        player.repeatMode = Player.REPEAT_MODE_ALL
+        player.setMediaItems(listOf(gone("a"), gone("b")))
+        player.prepare()
+        until { player.playerError != null && player.playbackState == Player.STATE_IDLE }
+        repeat(20) {
+            Thread.sleep(10)
+            idle()
+        }
+        assertEquals(Player.STATE_IDLE, player.playbackState)
+
+        // A new queue starts its own count.
+        player.setMediaItems(listOf(gone("c"), AudioPlaybackService.mediaItem("content://$AUTHORITY/tone.wav", "Tone")))
+        player.prepare()
+        until { player.isPlaying && player.currentMediaItemIndex == 1 }
     }
 
     @Test

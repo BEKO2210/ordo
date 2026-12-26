@@ -26,6 +26,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences
 import androidx.media3.exoplayer.ExoPlayer
@@ -40,6 +41,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.media3.common.PlaybackException
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
@@ -65,6 +67,7 @@ import me.zhanghai.android.files.viewer.audio.MusicSelection
 import me.zhanghai.android.files.viewer.audio.isMarkedLongFormBlocking
 import me.zhanghai.android.files.viewer.audio.queryMusicBlocking
 import me.zhanghai.android.files.viewer.video.sound.VideoSpatial
+import java8.nio.file.NoSuchFileException
 
 @UnstableApi
 class AudioPlaybackService : MediaSessionService() {
@@ -199,7 +202,23 @@ class AudioPlaybackService : MediaSessionService() {
         }
     }
 
+    private var missingInARow = 0
+
     private val playerListener = object : Player.Listener {
+        override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+            if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) missingInARow = 0
+        }
+
+        /** A song that was deleted, moved or renamed since it was queued does not end the music: on with the next. */
+        override fun onPlayerError(error: PlaybackException) {
+            val isMissing = generateSequence<Throwable>(error) { it.cause }
+                .any { it is NoSuchFileException || it is java.io.FileNotFoundException }
+            // Counted, or a repeated queue of missing songs would never stop.
+            if (!isMissing || !player.hasNextMediaItem() || ++missingInARow >= player.mediaItemCount) return
+            player.seekToNextMediaItem()
+            player.prepare()
+        }
+
         override fun onAudioSessionIdChanged(audioSessionId: Int) {
             // Media3 explicitly reports replacement AudioTrack sessions here; effects must follow the new ID.
             // https://developer.android.com/reference/androidx/media3/common/Player.Listener#onAudioSessionIdChanged(int)
@@ -210,7 +229,10 @@ class AudioPlaybackService : MediaSessionService() {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             // Playing again by any means ends the pause for unplugged headphones: a later Bluetooth connection must
             // not start music the user paused by hand meanwhile.
-            if (isPlaying) pausedForDisconnectedHeadphones = false
+            if (isPlaying) {
+                pausedForDisconnectedHeadphones = false
+                missingInARow = 0
+            }
             soundEffects.setAudible(isPlaying)
             // Ordo's video player may have set the mixer for a film meanwhile; take it back for this song.
             // Paused, Ordo Video gets a normal mixer.

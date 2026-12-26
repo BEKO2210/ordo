@@ -23,6 +23,8 @@ import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.util.getQuantityString
+import org.json.JSONArray
+import org.json.JSONException
 
 private const val SKIPPED_NAMES_MAX = 5
 
@@ -121,6 +123,7 @@ fun deleteDocumentIfEmpty(uri: Uri) {
 }
 
 private const val KEY_UNFINISHED_BACKUP = "backup_unfinished_target"
+private const val MAX_UNFINISHED_BACKUPS = 8
 
 private const val URI_PERMISSIONS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 
@@ -136,15 +139,31 @@ fun markBackupUnfinished(uri: Uri) {
         e.printStackTrace()
     }
     // commit: the record must be on disk before the ZIP grows.
-    defaultSharedPreferences.edit(commit = true) { putString(KEY_UNFINISHED_BACKUP, uri.toString()) }
+    writeUnfinishedBackups(unfinishedBackups() - uri + uri)
 }
 
-/** Forgets [uri] once its backup is complete or deleted. */
-fun markBackupFinished(uri: Uri) {
-    // commit: a record that outlived a complete backup would delete it at the next start.
-    if (defaultSharedPreferences.getString(KEY_UNFINISHED_BACKUP, null) == uri.toString()) {
-        defaultSharedPreferences.edit(commit = true) { remove(KEY_UNFINISHED_BACKUP) }
+// Several: one whose stick is away stays while the next backup runs. As JSON, since the URI comes from another app and
+// may hold any separator: a part of it must never be taken for a document to delete.
+private fun unfinishedBackups(): List<Uri> {
+    val value = defaultSharedPreferences.getString(KEY_UNFINISHED_BACKUP, null) ?: return emptyList()
+    val uris = try {
+        JSONArray(value).let { array -> List(array.length()) { array.getString(it) } }
+    } catch (e: JSONException) {
+        // Until 1.3.8 the one URI itself.
+        listOf(value)
     }
+    return uris.map { Uri.parse(it) }
+}
+
+private fun writeUnfinishedBackups(uris: List<Uri>) {
+    // A stick that never comes back: the oldest go, or their records and permissions would pile up.
+    uris.dropLast(MAX_UNFINISHED_BACKUPS).forEach { releasePermission(it) }
+    defaultSharedPreferences.edit(commit = true) {
+        putString(KEY_UNFINISHED_BACKUP, JSONArray(uris.takeLast(MAX_UNFINISHED_BACKUPS).map { it.toString() }).toString())
+    }
+}
+
+private fun releasePermission(uri: Uri) {
     try {
         contentResolver.releasePersistableUriPermission(uri, URI_PERMISSIONS)
     } catch (e: SecurityException) {
@@ -152,12 +171,23 @@ fun markBackupFinished(uri: Uri) {
     }
 }
 
+/** Forgets [uri] once its backup is complete or deleted. */
+fun markBackupFinished(uri: Uri) {
+    // commit: a record that outlived a complete backup would delete it at the next start.
+    val unfinished = unfinishedBackups()
+    if (uri in unfinished) writeUnfinishedBackups(unfinished - uri)
+    releasePermission(uri)
+}
+
 /**
  * At app start, before any backup runs: deletes the half ZIP of a backup whose process was killed. A document that
  * ends like a complete ZIP, or that cannot be read, stays.
  */
 fun deleteUnfinishedBackup() {
-    val uri = defaultSharedPreferences.getString(KEY_UNFINISHED_BACKUP, null)?.let { Uri.parse(it) } ?: return
+    unfinishedBackups().forEach { deleteUnfinishedBackup(it) }
+}
+
+private fun deleteUnfinishedBackup(uri: Uri) {
     try {
         val pfd = contentResolver.openFileDescriptor(uri, "r") ?: throw IOException("Cannot open $uri")
         val isComplete = ParcelFileDescriptor.AutoCloseInputStream(pfd).channel.use { channel ->
@@ -166,11 +196,13 @@ fun deleteUnfinishedBackup() {
             while (tail.hasRemaining() && channel.read(tail) >= 0) Unit
             hasZipEnd(tail.array())
         }
-        if (!isComplete) {
-            DocumentsContract.deleteDocument(contentResolver, uri)
+        if (!isComplete && !DocumentsContract.deleteDocument(contentResolver, uri)) {
+            throw IOException("Cannot delete $uri")
         }
     } catch (e: Exception) {
+        // The stick it lies on is not plugged in, for one: the record stays for a later start.
         e.printStackTrace()
+        return
     }
     markBackupFinished(uri)
 }

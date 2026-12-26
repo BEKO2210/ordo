@@ -19,6 +19,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
+import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.backup.deleteUnfinishedBackup
 import me.zhanghai.android.files.backup.markBackupFinished
 import me.zhanghai.android.files.backup.markBackupUnfinished
@@ -85,6 +86,41 @@ class BackupRestoreJobTest : FileJobTestBase() {
             markBackupUnfinished(Uri.fromFile(half))
             deleteUnfinishedBackup()
             assertFalse(half.exists())
+
+            // An address made up to look like two: the second is not deleted.
+            val victim = file("victim.zip", "PK\u0003\u0004 cut off")
+            markBackupUnfinished(Uri.parse("content://evil/a\n${Uri.fromFile(victim)}\",\"${Uri.fromFile(victim)}"))
+            deleteUnfinishedBackup()
+            assertTrue(victim.exists())
+
+            // As 1.3.8 wrote it.
+            val older = file("older.zip", "PK\u0003\u0004 cut off")
+            defaultSharedPreferences.edit().putString("backup_unfinished_target", Uri.fromFile(older).toString()).commit()
+            deleteUnfinishedBackup()
+            assertFalse(older.exists())
+
+            // A provider may also refuse without an exception: tried again at the next start.
+            val refused = file("refused.zip", "PK\u0003\u0004 cut off")
+            markBackupUnfinished(Uri.fromFile(refused))
+            every { DocumentsContract.deleteDocument(any(), any()) } returns false
+            deleteUnfinishedBackup()
+            every { DocumentsContract.deleteDocument(any(), any()) } answers { File(secondArg<Uri>().path!!).delete() }
+            deleteUnfinishedBackup()
+            assertFalse(refused.exists())
+
+            // The stick it lies on is not plugged in at the next start: the one after that deletes it.
+            val away = file("away.zip", "PK\u0003\u0004 cut off")
+            val pulledOut = File(folder.root, "pulled-out")
+            markBackupUnfinished(Uri.fromFile(away))
+            assertTrue(away.renameTo(pulledOut))
+            deleteUnfinishedBackup()
+            // A backup elsewhere in the meantime does not make Ordo forget it.
+            val elsewhere = file("elsewhere.zip", "whole")
+            markBackupUnfinished(Uri.fromFile(elsewhere))
+            markBackupFinished(Uri.fromFile(elsewhere))
+            assertTrue(pulledOut.renameTo(away))
+            deleteUnfinishedBackup()
+            assertFalse(away.exists())
 
             // A kill right after the backup was closed: the record is still there, the ZIP is whole.
             markBackupUnfinished(Uri.fromFile(complete))

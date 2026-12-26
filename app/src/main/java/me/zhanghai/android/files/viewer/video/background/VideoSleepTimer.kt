@@ -19,7 +19,9 @@ class VideoSleepTimer(
     private val player: Player,
     private val handler: Handler,
     // The sleep factor of the volume mix (VolumeMix.sleep); 1f = no fade.
-    private val setVolume: (Float) -> Unit = { player.volume = it }
+    private val setVolume: (Float) -> Unit = { player.volume = it },
+    // While casting [player] is paused already, and the TV has to stop.
+    private val pauseTv: () -> Unit = {}
 ) {
     private var deadlineElapsedMs: Long? = null
     var endOfVideo = false
@@ -99,6 +101,7 @@ class VideoSleepTimer(
     }
 
     private fun stopNow() {
+        pauseTv()
         player.pause()
         cancel()
     }

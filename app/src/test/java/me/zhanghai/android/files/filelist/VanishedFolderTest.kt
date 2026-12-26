@@ -24,5 +24,10 @@ class VanishedFolderTest {
         assertFalse(isVanishedFolder(NoSuchFileException("$dir/child.jpg"), dir))
         assertFalse(isVanishedFolder(IOException(dir), dir))
         assertFalse(isVanishedFolder(null, dir))
+        val card = "/storage/1A2B-3C4D"
+        assertFalse("nothing to see above a card", isVanishedFolder(NoSuchFileException(card), card))
+        val onServer = "/storage/backups"
+        assertTrue(isVanishedFolder(NoSuchFileException(onServer), onServer, isLocal = false))
+        assertTrue(isVanishedFolder(NoSuchFileException("$card/DCIM"), "$card/DCIM"))
     }
 }

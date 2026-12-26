@@ -4453,9 +4453,13 @@ class BackupJob(
             return
         }
         try {
-            DocumentsContract.deleteDocument(service.contentResolver, target)
+            if (!DocumentsContract.deleteDocument(service.contentResolver, target)) {
+                throw IOException("Cannot delete $target")
+            }
         } catch (e: Exception) {
+            // The stick was pulled out, for one: the record stays, and a later start deletes the half ZIP.
             e.printStackTrace()
+            return
         }
         markBackupFinished(target)
     }
