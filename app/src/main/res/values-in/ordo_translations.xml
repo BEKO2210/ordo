@@ -1008,6 +1008,7 @@
     <string name="pdf_viewer_title">Penampil PDF</string>
     <string name="pdf_viewer_page_format">Halaman %1$d dari %2$d</string>
     <string name="pdf_viewer_error">PDF ini tidak dapat dibuka. Mungkin rusak atau dilindungi sandi.</string>
+    <string name="pdf_viewer_page_error_format">Halaman %1$d tidak dapat ditampilkan. Mungkin rusak atau terlalu besar.</string>
     <string name="home_customize_recent">Berkas terbaru</string>
     <string name="home_recent_view_grid">Kisi</string>
     <string name="home_recent_view_row">Horizontal</string>

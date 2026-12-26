@@ -37,6 +37,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import androidx.transition.TransitionManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -1152,16 +1153,19 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             showMessage(R.string.ai_no_files_title, getString(R.string.ai_no_files_text, where))
             return
         }
-        val activity = requireActivity()
-        startActivity(
-            understood(plan, sources).let { (title, detail) ->
-                FileListActivity.createShowIntent(ShowFileListLiveData.Request(plan, sources, title, detail))
+        // The search ends whenever it is done, also behind another app: the list opens when Ordo is back in front.
+        viewLifecycleOwner.lifecycle.withStarted {
+            val activity = requireActivity()
+            startActivity(
+                understood(plan, sources).let { (title, detail) ->
+                    FileListActivity.createShowIntent(ShowFileListLiveData.Request(plan, sources, title, detail))
+                }
+            )
+            if (plan.contentContains.isNotBlank()) {
+                Toast.makeText(activity, R.string.ai_show_text_note, Toast.LENGTH_LONG).show()
             }
-        )
-        if (plan.contentContains.isNotBlank()) {
-            Toast.makeText(activity, R.string.ai_show_text_note, Toast.LENGTH_LONG).show()
+            dismiss()
         }
-        dismiss()
     }
 
     /**

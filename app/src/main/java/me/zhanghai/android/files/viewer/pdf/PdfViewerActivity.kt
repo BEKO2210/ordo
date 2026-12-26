@@ -7,8 +7,6 @@ package me.zhanghai.android.files.viewer.pdf
 
 import android.content.ContentResolver
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Bundle
@@ -17,6 +15,7 @@ import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -26,7 +25,9 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.github.chrisbanes.photoview.PhotoView
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.filelist.OpenWith
@@ -36,6 +37,7 @@ import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.util.extraPathUriStrings
+import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
 import me.zhanghai.android.files.viewer.image.isVaultContentUri
@@ -48,8 +50,7 @@ import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
 class PdfViewerActivity : AppActivity() {
     private lateinit var binding: PdfViewerActivityBinding
 
-    private var fileDescriptor: ParcelFileDescriptor? = null
-    private var renderer: PdfRenderer? = null
+    private var pages: PdfPages? = null
 
     /** Elapsed realtime when a vault PDF left the screen, or 0 while it is visible. */
     private var vaultStoppedAt = 0L
@@ -112,13 +113,12 @@ class PdfViewerActivity : AppActivity() {
                     ?: throw IllegalArgumentException("Missing or refused PDF URI")
                 val result = withContext(Dispatchers.IO) { openPdf(uri).also { opened = it } }
                 binding.toolbar.title = result.title
-                fileDescriptor = result.fileDescriptor
-                renderer = result.renderer
-                binding.viewPager.adapter = PageAdapter(result.renderer)
+                pages = result.pages
+                binding.viewPager.adapter = PageAdapter(result.pages)
                 binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                     override fun onPageSelected(position: Int) {
                         binding.toolbar.subtitle = getString(
-                            R.string.pdf_viewer_page_format, position + 1, result.renderer.pageCount
+                            R.string.pdf_viewer_page_format, position + 1, result.pages.count
                         )
                     }
                 })
@@ -131,7 +131,7 @@ class PdfViewerActivity : AppActivity() {
                 binding.viewPager.isVisible = false
                 binding.errorText.isVisible = true
             } finally {
-                opened?.close()
+                opened?.pages?.close()
             }
         }
     }
@@ -146,7 +146,7 @@ class PdfViewerActivity : AppActivity() {
             fileDescriptor.close()
             throw e
         }
-        return OpenedPdf(title, fileDescriptor, renderer)
+        return OpenedPdf(title, PdfPages(renderer, fileDescriptor))
     }
 
     private fun displayName(uri: Uri): String {
@@ -230,11 +230,12 @@ class PdfViewerActivity : AppActivity() {
         vaultStoppedAt = 0L
     }
 
+    // Outlives the screen: closing waits for the page that is still being drawn.
+    @OptIn(DelicateCoroutinesApi::class)
     override fun onDestroy() {
         super.onDestroy()
 
-        renderer?.close()
-        fileDescriptor?.close()
+        pages?.let { GlobalScope.launch(Dispatchers.IO) { it.close() } }
     }
 
     // Strings only: building the path of a content: URI queries its app on the main thread (onCreate, onStart, onStop).
@@ -242,18 +243,11 @@ class PdfViewerActivity : AppActivity() {
 
     private fun isVaultDocument(): Boolean = intent.extraPathUriStrings.any { isVaultContentUri(it, packageName) }
 
-    private data class OpenedPdf(
-        val title: String, val fileDescriptor: ParcelFileDescriptor, val renderer: PdfRenderer
-    ) {
-        fun close() {
-            renderer.close()
-            fileDescriptor.close()
-        }
-    }
+    private class OpenedPdf(val title: String, val pages: PdfPages)
 
-    private inner class PageAdapter(private val renderer: PdfRenderer) :
+    private inner class PageAdapter(private val pages: PdfPages) :
         RecyclerView.Adapter<PageAdapter.ViewHolder>() {
-        override fun getItemCount(): Int = renderer.pageCount
+        override fun getItemCount(): Int = pages.count
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
@@ -271,26 +265,17 @@ class PdfViewerActivity : AppActivity() {
             view.tag = position
             val metrics = resources.displayMetrics
             lifecycleScope.launch {
-                val bitmap = withContext(Dispatchers.IO) { render(position, metrics.widthPixels, metrics.heightPixels) }
+                val bitmap = withContext(Dispatchers.IO) {
+                    pages.render(position, metrics.widthPixels, metrics.heightPixels)
+                }
                 if (view.tag == position) {
                     view.setImageBitmap(bitmap)
-                }
-            }
-        }
-
-        // PdfRenderer allows one open page at a time, so rendering is serialized.
-        private fun render(index: Int, screenWidth: Int, screenHeight: Int): Bitmap =
-            synchronized(renderer) {
-                renderer.openPage(index).use { page ->
-                    // Twice the width the fitted page is shown at, so zoomed text stays sharp.
-                    val width = 2 * pdfFitWidth(page.width, page.height, screenWidth, screenHeight)
-                    val (bitmapWidth, bitmapHeight) = pdfRenderSize(page.width, page.height, width)
-                    Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888).also {
-                        it.eraseColor(Color.WHITE)
-                        page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    if (bitmap == null) {
+                        showToast(getString(R.string.pdf_viewer_page_error_format, position + 1), Toast.LENGTH_LONG)
                     }
                 }
             }
+        }
 
         inner class ViewHolder(val view: PhotoView) : RecyclerView.ViewHolder(view)
     }

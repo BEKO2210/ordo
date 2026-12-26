@@ -947,6 +947,7 @@
     <string name="pdf_viewer_title">PDF 檢視器</string>
     <string name="pdf_viewer_page_format">第 %1$d 頁，共 %2$d 頁</string>
     <string name="pdf_viewer_error">無法開啟此 PDF。它可能已損壞或受密碼保護。</string>
+    <string name="pdf_viewer_page_error_format">無法顯示第 %1$d 頁。它可能已損壞或過大。</string>
     <string name="home_customize_recent">最近的檔案</string>
     <string name="home_recent_view_grid">網格</string>
     <string name="home_recent_view_row">橫向</string>

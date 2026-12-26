@@ -386,6 +386,22 @@ class CommandSheetFragmentTest {
     }
 
     @Test
+    fun aSearchThatEndsBehindAnotherAppOpensTheListLater() {
+        file("Download/a.pdf")
+        open(CommandSheetFragment.withPlan("Zeig mir die PDFs in Download", CommandPlan("show", "Download", extensions = listOf("pdf"))))
+        controller.pause().stop().saveInstanceState(android.os.Bundle())
+        repeat(20) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            Thread.sleep(10)
+        }
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+
+        controller.restart().start().resume()
+        waitFor("the list") { !sheet.isAdded }
+        assertEquals(FileListActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
+    }
+
+    @Test
     fun theListTitleSaysWhatOrdoUnderstood() {
         file("Download/Rechnung-Telekom.pdf")
         open(CommandSheetFragment.withPlan("Zeig mir die drei größten Rechnungs-PDFs in Download", CommandPlan(

@@ -1562,6 +1562,7 @@
     <string name="pdf_viewer_title">PDF व्यूअर</string>
     <string name="pdf_viewer_page_format">%2$d में से पेज %1$d</string>
     <string name="pdf_viewer_error">यह PDF नहीं खोली जा सकती। हो सकता है यह खराब हो या पासवर्ड से सुरक्षित हो।</string>
+    <string name="pdf_viewer_page_error_format">पेज %1$d नहीं दिखाया जा सकता। हो सकता है कि यह खराब हो या बहुत बड़ा हो।</string>
     <string name="home_customize_recent">हाल की फ़ाइलें</string>
     <string name="home_recent_view_grid">ग्रिड</string>
     <string name="home_recent_view_row">हॉरिज़ॉन्टल</string>
