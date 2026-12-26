@@ -170,9 +170,11 @@ open_properties prop-gone.txt || { fail "properties for file about to be deleted
 a shell "rm -f '$DIR/prop-gone.txt'"
 sleep 1
 props_tab "$TAB_BASIC" >/dev/null
-# The last values stay and a short message says that the file is gone; the new design has no alertTitle.
-check "properties after delete show an error or stale state safely" eval \
-    'ui has errorText || ui has "$TAB_BASIC" || ui texts | grep -qiE "NoSuchFile|not found|existiert nicht"'
+check "properties after delete keep the last values (5 bytes)" shown_in_dialog shows_number 5
+# This tab reads the file only now, so it has nothing to keep.
+props_tab "$TAB_SUM" >/dev/null
+check "the checksums of a deleted file say in plain words that it is gone" \
+    eventually 10 eval 'ui texts | grep -qE "Das ist nicht mehr da|no longer (here|there)|is gone"'
 props_ok
 
 finish
