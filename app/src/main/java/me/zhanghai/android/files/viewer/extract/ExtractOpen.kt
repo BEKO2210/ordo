@@ -10,6 +10,7 @@ import java.io.File
 import java.io.IOException
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.asFileName
+import me.zhanghai.android.files.util.utf8Prefix
 
 /** What an "Extract" intent from another app is allowed to open. */
 internal enum class ExtractKind { FILE, CONTENT, REJECT }
@@ -78,21 +79,8 @@ internal object ExtractOpen {
         val extension = name.asFileName().extensions.let { if (it.isEmpty()) "" else ".$it" }
         val extensionBytes = extension.toByteArray(Charsets.UTF_8).size
         require(extensionBytes < 255)
-        val base = utf8Prefix(name.removeSuffix(extension), 255 - extensionBytes)
+        val base = name.removeSuffix(extension).utf8Prefix(255 - extensionBytes)
         require(base.isNotEmpty())
         return base + extension
-    }
-
-    private fun utf8Prefix(value: String, limit: Int): String {
-        var end = 0
-        var bytes = 0
-        while (end < value.length) {
-            val next = end + Character.charCount(Character.codePointAt(value, end))
-            val size = value.substring(end, next).toByteArray(Charsets.UTF_8).size
-            if (bytes + size > limit) break
-            bytes += size
-            end = next
-        }
-        return value.substring(0, end)
     }
 }

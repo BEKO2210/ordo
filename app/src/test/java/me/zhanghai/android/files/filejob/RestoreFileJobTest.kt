@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.filejob
 
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
@@ -132,6 +133,38 @@ class RestoreFileJobTest : FileJobTestBase() {
 
         assertArrayEquals(bytes, File(folder.root, "docs/secret.bin").readBytes())
         assertEquals(setOf("secret.bin"), docs().keys)
+        assertEquals(emptyList<Any>(), Vault.store.entries())
+    }
+
+    /** Else a power loss right after could take the new name, with the vault copy gone already. */
+    @Test
+    fun theRestoredNameIsOnDiskBeforeTheVaultCopyGoes() {
+        val file = File(folder.root, "docs/secret.bin")
+        val entry = Vault.store.add(file.path, "a".byteInputStream())
+        var entriesAtSync = -1
+        mockkObject(LinuxCopyMove)
+        try {
+            every { LinuxCopyMove.syncDirectoryOf(file.path) } answers {
+                assertTrue(file.exists())
+                entriesAtSync = Vault.store.entries().size
+            }
+            RestoreVaultJob(listOf(entry)).runJobOk()
+        } finally {
+            unmockkObject(LinuxCopyMove)
+        }
+        assertEquals(1, entriesAtSync)
+        assertEquals(emptyList<Any>(), Vault.store.entries())
+    }
+
+    /** The name of the file it is written to first is longer, and a file name has at most 255 bytes. */
+    @Test
+    fun aFileWithAVeryLongNameComesBackFromTheVault() {
+        val file = File(folder.root, "docs/${"a".repeat(251)}.txt")
+        val entry = Vault.store.add(file.path, "a".byteInputStream())
+
+        RestoreVaultJob(listOf(entry)).runJobOk()
+
+        assertEquals("a", file.readText())
         assertEquals(emptyList<Any>(), Vault.store.entries())
     }
 

@@ -109,10 +109,11 @@ internal object SftpCopyMove {
                     var successful = false
                     try {
                         try {
-                            sourceInputStream.copyTo(
+                            val copiedSize = sourceInputStream.copyTo(
                                 targetOutputStream, copyOptions.progressIntervalMillis,
                                 copyOptions.progressListener
                             )
+                            ForeignCopyMove.requireWholeFile(source, sourceSize, copiedSize)
                         } finally {
                             try {
                                 targetOutputStream.close()

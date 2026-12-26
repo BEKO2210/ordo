@@ -161,6 +161,8 @@ class TrashTest {
         assertEquals("/a/b (2).txt", Trash.restoreTarget("/a/b.txt") { it in taken })
         assertEquals("/a/dir (1)", Trash.restoreTarget("/a/dir") { it == "/a/dir" })
         assertEquals("/a/.hidden (1)", Trash.restoreTarget("/a/.hidden") { it == "/a/.hidden" })
+        val long = "/a/${"ü".repeat(125)}.jpg"
+        assertEquals("/a/${"ü".repeat(123)} (1).jpg", Trash.restoreTarget(long) { it == long })
     }
 
     @Test

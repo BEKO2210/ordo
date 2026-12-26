@@ -98,7 +98,8 @@ internal class WebDavPath : ByteStringListPath<WebDavPath>, Client.Path {
                     port(port)
                 }
             }
-            .addPathSegments(toString().removePrefix("/"))
+            // One by one: addPathSegments() splits at "\" as well, and "a\b" would become the file "b" in the folder "a".
+            .apply { nameByteStrings.forEach { addPathSegment(it.toString()) } }
             .build()
 
     private constructor(source: Parcel) : super(source) {

@@ -3409,7 +3409,7 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                 val target = Paths.get(Trash.restoreTarget(entry.originalPath) { File(it).exists() })
                 target.parent?.createDirectories()
                 // A kill during the copy must not leave a half file under the real name.
-                val part = target.resolveSibling(".${target.fileName}.ordo-part")
+                val part = ForeignCopyMove.partFile(target)
                 // A file or symlink already under that name is not ours: never cut, write through or delete it,
                 // and never record it, or the cleanup after a kill would delete it.
                 if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
@@ -3436,6 +3436,7 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                         partFileJournal?.forget(journalPath)
                     }
                 }
+                LinuxCopyMove.syncDirectoryOf(target.toString())
                 Vault.store.delete(entry)
                 return
             } catch (e: InterruptedIOException) {
