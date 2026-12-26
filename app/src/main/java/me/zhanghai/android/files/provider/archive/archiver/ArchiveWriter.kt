@@ -116,6 +116,18 @@ class ArchiveWriter @Throws(IOException::class) constructor(
         ).use { archive.writeEntry(it) }
     }
 
+    /** As [use], but when [block] fails the archive gets no end: half of it must not look like the whole. */
+    inline fun useWhole(block: (ArchiveWriter) -> Unit) = use {
+        try {
+            block(it)
+        } catch (e: Throwable) {
+            it.fail()
+            throw e
+        }
+    }
+
+    fun fail() = archive.fail()
+
     @Throws(IOException::class)
     override fun close() {
         archive.close()

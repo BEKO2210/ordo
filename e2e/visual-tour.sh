@@ -183,7 +183,7 @@ s_properties() {
 }
 s_sort() {
     folder "$TOUR" tour-note.txt || return 1
-    ui tap action_view_sort >/dev/null 2>&1 ||
+    ui tap "sortChip|action_view_sort" >/dev/null 2>&1 ||
         { ui tap "Weitere Optionen|More options" >/dev/null && ui tap "Anzeigen und Sortieren|View and sort" >/dev/null; }
     ui see "Ordner zuerst|Folders first"
 }

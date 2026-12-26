@@ -19,9 +19,12 @@ open_folder() {
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     wait_on filelist.FileListActivity 6 && ui wait row.txt 8
 }
+# The classic menu closes after a tap, the sheet of the new design stays open.
+sheet_close() { sleep 1; ui has sheetView && back; return 0; }
 choose_view() {
-    ui tap action_view_sort >/dev/null
+    ui tap "sortChip|action_view_sort" >/dev/null
     ui tap "$1" >/dev/null
+    sheet_close
     ui wait row.txt 5
 }
 
@@ -38,8 +41,9 @@ check "opening and closing the list-row menu leaves the file byte-for-byte" unch
 
 check_or_abort "grid view is selected" choose_view "Raster|Grid"
 # Large grid tiles keep the explicit overflow button visible even on narrow phones.
-ui tap action_view_sort >/dev/null
+ui tap "sortChip|action_view_sort" >/dev/null
 ui tap "Groß|Large" >/dev/null
+sheet_close
 check_or_abort "the large grid tile is visible" ui see row.txt nameText
 check "the grid-tile overflow button has the TalkBack label" ui has "Weitere Optionen|More options" menuButton
 ui tap menuButton >/dev/null

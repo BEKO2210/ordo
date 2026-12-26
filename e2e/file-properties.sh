@@ -43,13 +43,16 @@ row_menu() {
     # The list may stand at its end (the subfolder sorts first, above the fold of a landscape phone): back up first.
     local i; for i in 1 2 3 4; do ui has "$name" nameText && break; scroll_in down nameText || break; done
     scroll_to "$name" 10 nameText || return 1
-    read -r _ fy1 _ fy2 < <(ui bounds "$name" nameText | head -1)
+    read -r fx1 fy1 _ fy2 < <(ui bounds "$name" nameText | head -1)
+    # The button of the same row, right of the name: a wide window has two columns, and the nearest one there counts.
     local mid=$(((fy1 + fy2) / 2)) best=999999 x y
     while read -r x1 y1 x2 y2; do
         local d=$(( (y1 + y2) / 2 - mid )); d=${d#-}
+        [ "$x1" -gt "$fx1" ] && [ "$d" -lt 200 ] || continue
+        d=$((d * 10 + x1 - fx1))
         if [ "$d" -lt "$best" ]; then best=$d; x=$(((x1 + x2) / 2)); y=$(((y1 + y2) / 2)); fi
     done < <(ui bounds menuButton)
-    [ "$best" -lt 200 ] || return 1
+    [ "$best" -lt 999999 ] || return 1
     a shell input tap "$x" "$y"; sleep 0.8
 }
 

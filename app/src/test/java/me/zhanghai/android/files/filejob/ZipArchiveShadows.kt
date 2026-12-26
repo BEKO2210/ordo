@@ -168,6 +168,7 @@ class ShadowZipArchiveWriter {
     private lateinit var channel: SeekableByteChannel
     private val bytes = ByteArrayOutputStream()
     private val zip = ZipOutputStream(bytes)
+    private var failed = false
 
     @Implementation
     fun __constructor__(channel: SeekableByteChannel, format: Int, filter: Int, password: String?) {
@@ -206,9 +207,15 @@ class ShadowZipArchiveWriter {
         zip.closeEntry()
     }
 
+    /** As the real one (ArchiveWriterTest): no central directory after a failure. */
+    @Implementation
+    fun fail() {
+        failed = true
+    }
+
     @Implementation
     fun close() {
-        zip.close()
+        if (!failed) zip.close()
         channel.write(ByteBuffer.wrap(bytes.toByteArray()))
     }
 }

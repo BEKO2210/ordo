@@ -135,7 +135,7 @@ public class ShadowArchive {
     }
 
     @Implementation
-    protected static void writeFree(long archive) {
+    protected static void writeFree(long archive) throws ArchiveException {
         FakeLibArchive.writeFree(archive);
     }
 }

@@ -50,6 +50,28 @@ class ArchiveWriterTest {
         FakeLibArchive.reset()
     }
 
+    /** Else half an archive looks like the whole one: the library writes the end whenever it is closed. */
+    @Test
+    fun anArchiveThatFailedGetsNoEnd() {
+        val file = temporary.newFile("a.txt").apply { writeText("a") }
+        val whole = BytesChannel()
+        ArchiveWriter(whole, Archive.FORMAT_ZIP, Archive.FILTER_NONE, null).useWhole { writer ->
+            writer.write(path(file), JvmTestFileSystems.path("a.txt"), 0, null)
+        }
+        assertEquals(FakeLibArchive.RECORD_END, whole.bytes.last())
+
+        val half = BytesChannel()
+        val error = java.io.IOException("gone")
+        val thrown = org.junit.Assert.assertThrows(java.io.IOException::class.java) {
+            ArchiveWriter(half, Archive.FORMAT_ZIP, Archive.FILTER_NONE, null).useWhole { writer ->
+                writer.write(path(file), JvmTestFileSystems.path("a.txt"), 0, null)
+                throw error
+            }
+        }
+        org.junit.Assert.assertSame(error, thrown)
+        assertEquals(whole.bytes.toList().dropLast(1), half.bytes.toList())
+    }
+
     @Test
     fun filesFoldersAndLinksFromDiskAreStoredWithTheirContent() {
         val content = ByteArray(10_000) { (it % 251).toByte() }
