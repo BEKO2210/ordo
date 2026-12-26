@@ -77,6 +77,9 @@ Vor Android 12 kann Material ein Theme nicht zur Laufzeit umfärben; dort gibt e
 - **TalkBack:** dasselbe Skript scheitert, wenn ein klickbares Element weder Text noch `contentDescription` hat. Lesereihenfolge und Ansagen prüft weiterhin nichts automatisch.
 - **Schriftgröße:** Verhalten bei großer Systemschrift und Anzeigegröße. Die Stufenwahl der Tastenzeilen (Schrift
   verkleinern, Symbole ausblenden, untereinander stellen) ist per Unit-Test geprüft, das Aussehen nicht.
+  Zweizeilige Titelleisten (Dateiliste, Bildbetrachter, Analyse, PDF) wachsen mit der Schrift, und die Zahl der Dateien
+  unter dem Ordnernamen folgt der Schriftgröße; Unit-Tests prüfen das bei der größten Schrift. Angesehen: Dateiliste am
+  26.12.2026 auf dem Galaxy Tab S9 Ultra bei 1,0, 1,08 und 2,0.
 - Kontrast von Text auf Fotos, Diagrammfarben der Dateitypen und der KI-Identität (feste Markenfarben).
 - Zustände wie deaktiviert, gedrückt oder fokussiert.
 
