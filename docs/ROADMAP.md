@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#564 Playback: music from a server waits for a lost connection](https://github.com/BEKO2210/ordo/pull/564)
 - [\#562 README: show which code is new in Ordo](https://github.com/BEKO2210/ordo/pull/562)
 - [\#566 fix\(i18n\): correct ten translations after a second reading](https://github.com/BEKO2210/ordo/pull/566)
 - [\#565 Portuguese: Ordo's own texts and plurals](https://github.com/BEKO2210/ordo/pull/565)
