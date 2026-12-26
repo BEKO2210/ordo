@@ -1,25 +1,29 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # The README pictures, reproducible: screenshots and short clips in German and English, light and dark, phone and
-# tablet, on the Android 16 emulator (AVD ahnora-36, emulator-5580) with sample data only, never a real phone.
+# tablet, on the Android 16 emulator (an AVD of its own, emulator-5580) with sample data only, never a real phone.
 #
 #   utils/readme-shots.sh <debug apk> [repo to write into]
-#   STEPS="music pick" utils/readme-shots.sh ...   only these steps (basics ai settings music pick editor gallery tablet)
+#   STEPS="music pick" utils/readme-shots.sh ...   only these steps (basics ai settings music video pick editor gallery
+#                                                  worlds tablet)
+#   DESIGNS=new LANGS=en utils/readme-shots.sh ... only one design (new classic) or language (de en)
+#   LANGS="es ja" STEPS=filmset utils/readme-shots.sh ...  the pictures of the promo film in any language of the app
 #   OWN_EMULATOR=1 utils/readme-shots.sh ...       use the emulator-5580 you booted yourself and leave it running
 #
 # Waits until emulator-5580 is free (another run's emulator is never touched), boots it, installs the APK fresh,
-# creates its own sample music (six albums with covers), holiday photos and nothing else, captures, deletes exactly
-# what it created and shuts its emulator down. Writes docs/screenshots/{de,en}/*.png (phone 540 px, tablet 720 px
+# creates its own sample music (six albums with covers), photos and films and nothing else, captures, deletes exactly
+# what it created and shuts its emulator down. FILMS names a folder with the films (*.mp4). Writes
+# docs/screenshots/{de,en}/*.png and, for the new design, docs/screenshots/{de,en}/new/*.png (phone 540 px, tablet 720 px
 # wide) and docs/media/clips/{de,en}-*.webp. Needs adb, ffmpeg (libwebp) and python3 with Pillow.
 set -uo pipefail
 APK=$(realpath "${1:?usage: $0 <debug apk> [repo]}")
 REPO=$(cd "${2:-$(dirname "$0")/..}" && pwd)
 SDK=${ANDROID_HOME:-$HOME/Android/Sdk}; export PATH=$SDK/platform-tools:$PATH
-E=emulator-5580; AVD=ahnora-36
+E=emulator-5580; AVD=${AVD:-ordo-readme}
 RAW=$(mktemp -d); DATA=$(mktemp -d)
 log() { echo "[$(date +%T)] $*"; }
 
-STEPS=${STEPS:-basics ai settings music pick editor gallery tablet}
+STEPS=${STEPS:-basics ai settings music video pick editor gallery worlds tablet}
 # ---- the emulator: wait for it to be free, then boot our own
 [ "${OWN_EMULATOR:-}" = 1 ] || for i in $(seq 720); do
     adb devices | grep -q "^$E" || pgrep -f "avd $AVD" >/dev/null || break
@@ -75,6 +79,7 @@ cleanup() {
     [ -n "${PIN:-}" ] && a shell locksettings clear --old "$PIN" >/dev/null
     a shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null
     [ "${OWN_EMULATOR:-}" = 1 ] || adb -s $E emu kill >/dev/null 2>&1
+    if [ -n "${KEEP_RAW:-}" ]; then mkdir -p "$KEEP_RAW"; cp -r "$RAW/." "$KEEP_RAW/"; fi
     rm -rf "$RAW" "$DATA"
 }
 trap cleanup EXIT
@@ -88,97 +93,10 @@ grant
 unpark
 park
 
-# ---- sample data: six albums with covers, and the same nine holiday photos under a German and an English name
+# ---- sample data: six albums with covers, a camera roll, the free Blender films, and the same nine holiday photos
+# under a German and an English name
 log "making sample data"
-python3 - "$DATA" <<'PY'
-import math, random, sys, pathlib
-from PIL import Image, ImageDraw, ImageFilter
-out = pathlib.Path(sys.argv[1])
-
-def gradient(size, top, bottom):
-    img = Image.new("RGB", (size, size))
-    d = ImageDraw.Draw(img)
-    for y in range(size):
-        t = y / (size - 1)
-        d.line([(0, y), (size, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(top, bottom)))
-    return img
-
-def cover(name, top, bottom, accent, kind, seed):
-    rnd = random.Random(seed); s = 600
-    img = gradient(s, top, bottom)
-    layer = Image.new("RGBA", (s, s)); d = ImageDraw.Draw(layer)
-    if kind == "rings":
-        for r in range(260, 40, -36):
-            d.ellipse([s / 2 - r, s / 2 - r, s / 2 + r, s / 2 + r], outline=accent + (150,), width=6)
-    elif kind == "sun":
-        d.ellipse([170, 120, 430, 380], fill=accent + (235,))
-        for i in range(9):
-            d.rectangle([0, 300 + i * 22, s, 300 + i * 22 + 8], fill=top + (255,))
-    elif kind == "waves":
-        for k in range(7):
-            pts = [(x, 330 + k * 34 + 26 * math.sin(x / 55 + k)) for x in range(0, s + 10, 10)]
-            d.line(pts, fill=accent + (90 + k * 20,), width=9)
-        d.ellipse([400, 70, 500, 170], fill=(245, 245, 235, 230))
-    elif kind == "aurora":
-        for k in range(5):
-            pts = [(x, 120 + k * 40 + 60 * math.sin(x / 90 + k * 0.7)) for x in range(0, s + 10, 10)]
-            d.line(pts, fill=accent + (70,), width=40)
-    elif kind == "dunes":
-        d.ellipse([360, 90, 470, 200], fill=(255, 236, 200, 240))
-        for k, c in enumerate([(214, 140, 80), (190, 110, 60), (160, 84, 50)]):
-            pts = [(x, 380 + k * 60 + 40 * math.sin(x / 120 + k * 2)) for x in range(0, s + 10, 10)]
-            d.polygon(pts + [(s, s), (0, s)], fill=c + (255,))
-    elif kind == "planes":
-        for _ in range(7):
-            x, y, w = rnd.randint(40, 520), rnd.randint(40, 520), rnd.randint(40, 90)
-            d.polygon([(x, y), (x + w, y + w * 0.35), (x + w * 0.35, y + w * 0.5)], fill=(255, 255, 255, 220))
-            d.polygon([(x, y), (x + w * 0.35, y + w * 0.5), (x + w * 0.25, y + w * 0.75)], fill=accent + (220,))
-    blur = 14 if kind == "aurora" else 1.2  # the aurora's bands glow, everything else stays crisp
-    img = Image.alpha_composite(img.convert("RGBA"), layer.filter(ImageFilter.GaussianBlur(blur))).convert("RGB")
-    if kind == "aurora":  # sharp mountains in front of the glow
-        ImageDraw.Draw(img).polygon([(0, s), (0, 470), (140, 380), (260, 450), (380, 360), (600, 470), (600, s)], fill=(10, 14, 30))
-    img.save(out / f"{name}.jpg", quality=88)
-
-cover("aurora", (8, 18, 48), (30, 12, 60), (60, 230, 190), "aurora", 1)
-cover("neon", (40, 10, 70), (250, 70, 140), (40, 240, 255), "sun", 2)
-cover("blue", (10, 30, 70), (40, 90, 160), (150, 200, 255), "rings", 3)
-cover("desert", (255, 170, 90), (255, 120, 80), (0, 0, 0), "dunes", 4)
-cover("paper", (255, 214, 190), (190, 200, 255), (255, 120, 120), "planes", 5)
-cover("tide", (6, 14, 40), (16, 50, 90), (120, 180, 230), "waves", 6)
-
-# Holiday photos: simple landscapes, a sky, a sun and three hills, each in its own light.
-names = [("Abendessen am See", "Dinner by the lake"), ("Café am Morgen", "Morning coffee"), ("Ferienhaus", "Holiday house"),
-         ("Herbstwald", "Autumn forest"), ("Gartenhaus", "Garden house"), ("Leuchtturm", "Lighthouse"),
-         ("Strand bei Nacht", "Beach at night"), ("Wanderweg", "Hiking trail"), ("Bergsee", "Mountain lake")]
-photos = out / "photos"; photos.mkdir()
-for i, (de, en) in enumerate(names):
-    rnd = random.Random(i * 7 + 3); w, h = 1200, 900
-    hue = [(255, 160, 90), (120, 180, 255), (255, 210, 140), (230, 120, 60), (170, 200, 230), (90, 150, 230),
-           (30, 40, 90), (140, 210, 160), (100, 190, 220)][i]
-    img = Image.new("RGB", (w, h)); d = ImageDraw.Draw(img)
-    for y in range(h):
-        t = y / h
-        d.line([(0, y), (w, y)], fill=tuple(int(c * (1 - t * 0.5) + 255 * t * 0.3) for c in hue))
-    sx = rnd.randint(200, 1000)
-    d.ellipse([sx - 70, 160, sx + 70, 300], fill=(255, 245, 210))
-    for k in range(3):
-        base, phase = 480 + k * 120, rnd.random() * 6
-        pts = [(x, base + 70 * math.sin(x / (160 + 40 * k) + phase)) for x in range(0, w + 20, 20)]
-        shade = tuple(max(0, int(c * (0.55 - k * 0.15))) for c in hue)
-        d.polygon(pts + [(w, h), (0, h)], fill=shade)
-    img = img.filter(ImageFilter.GaussianBlur(1.5))
-    img.save(photos / f"{de}.jpg", quality=80)
-    img.save(photos / f"{en}.jpg", quality=80)
-(out / "names.txt").write_text("".join(f"{de}|{en}\n" for de, en in names))
-
-# Three documents for the vault: a scan as JPEG and PDF (grey lines on white) and a text file.
-scans = out / "scans"; scans.mkdir()
-page = Image.new("RGB", (800, 1100), "white"); d = ImageDraw.Draw(page)
-for y in range(120, 1000, 60):
-    d.rectangle([80, y, 720 - (y * 7) % 200, y + 18], fill=(200, 205, 215))
-page.save(scans / "Scan 0314.jpg", quality=80); page.save(scans / "Scan 0502.pdf")
-(scans / "Backup-Codes.txt").write_text("A1B2-C3D4\nE5F6-G7H8\n")
-PY
+python3 "$REPO/utils/readme-sample.py" "$DATA" || { log "ABORT: no sample data"; exit 5; }
 
 # album|artist|cover|year|title;title;title
 ALBUMS=(
@@ -205,11 +123,27 @@ for row in "${ALBUMS[@]}"; do
     done
 done
 for dir in "${ALBUMS[@]%%|*}"; do MADE+=("/sdcard/Music/$dir"); done
-MADE+=("/sdcard/Urlaub 2026" "/sdcard/Holiday 2026" "/sdcard/Scans")
+MADE+=("/sdcard/Urlaub 2026" "/sdcard/Holiday 2026" "/sdcard/Scans"
+    "/sdcard/Download/Ordo 1.2.0.apk" "/sdcard/Download/Tears of Steel (2012) (1).mp4")
+while IFS='|' read -r name _; do MADE+=("/sdcard/DCIM/Camera/$name"); done < "$DATA/camera.txt"
+for lang in ${LANGS:-de en}; do MADE+=("/sdcard/Documents/Ordo $lang"); done
+FILMS=${FILMS:-$HOME/ordo-readme-media/films}
+for f in "$FILMS"/*.mp4; do [ -e "$f" ] && MADE+=("/sdcard/Movies/$(basename "$f")"); done
 # Only ever remove what this run made: a folder of the same name that is already there stops the run.
 for f in "${MADE[@]}"; do a shell "[ -e '$f' ]" && { MADE=(); log "ABORT: $f exists already"; exit 4; }; done
 for album_dir in "$DATA"/music/*; do a push "$album_dir" /sdcard/Music/ >/dev/null; done
 a push "$DATA/scans" /sdcard/Scans >/dev/null
+a shell mkdir -p /sdcard/DCIM/Camera /sdcard/Movies
+while IFS='|' read -r name days i; do
+    a push "$DATA/camera/$name" /sdcard/DCIM/Camera/ >/dev/null
+    a shell "touch -d @$(($(date +%s) - days * 86400 - i * 60 + 3600)) /sdcard/DCIM/Camera/$name"
+done < "$DATA/camera.txt"
+for f in "$FILMS"/*.mp4; do [ -e "$f" ] && a push "$f" /sdcard/Movies/ >/dev/null; done
+# Something to clean up: an old package and a film that was downloaded twice. And a few documents.
+a push "$APK" "/sdcard/Download/Ordo 1.2.0.apk" >/dev/null
+f="/sdcard/Movies/Tears of Steel (2012).mp4"; a shell "[ -e '$f' ] && cp '$f' '/sdcard/Download/Tears of Steel (2012) (1).mp4'"
+for lang in ${LANGS:-de en}; do [ -d "$DATA/documents/$lang" ] || cp -r "$DATA/documents/en" "$DATA/documents/$lang"; done
+for lang in ${LANGS:-de en}; do a push "$DATA/documents/$lang" "/sdcard/Documents/Ordo $lang" >/dev/null; done
 while IFS='|' read -r de en; do
     # The AI clip moves the photos to Pictures and back; if that undo ever fails, cleanup finds them there too.
     for name in "$de" "$en"; do
@@ -217,29 +151,36 @@ while IFS='|' read -r de en; do
         MADE+=("/sdcard/Pictures/$name.jpg")
     done
 done < "$DATA/names.txt"
-# adb push leaves new files pending in MediaStore (no tags, not counted as music) until a scan: one per file.
-for f in "$DATA"/music/*/*.mp3; do
-    f=/storage/emulated/0/Music/${f#"$DATA"/music/}
-    a shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "'file://${f// /%20}'" >/dev/null 2>&1
-done
+# adb push leaves new files pending in MediaStore (no tags, not counted, no preview) until a scan: one per file.
+scan() { a shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "'file:///storage/emulated/0/${1// /%20}'" >/dev/null 2>&1; }
+for f in "$DATA"/music/*/*.mp3; do scan "Music/${f#"$DATA"/music/}"; done
+for f in "$FILMS"/*.mp4; do [ -e "$f" ] && scan "Movies/$(basename "$f")"; done
+while IFS='|' read -r name _; do scan "DCIM/Camera/$name"; done < "$DATA/camera.txt"
+scan "Download/Ordo 1.2.0.apk"; scan "Download/Tears of Steel (2012) (1).mp4"
+for lang in ${LANGS:-de en}; do for f in "$DATA/documents/$lang"/*.pdf; do scan "Documents/Ordo $lang/$(basename "$f")"; done; done
 for i in $(seq 30); do
     [ "$(a shell content query --uri content://media/external/audio/media --projection title \
         --where "\"album IN ('Aurora Drift','Neon Avenue','Paper Planes')\"" 2>/dev/null | grep -c '^Row')" -ge 9 ] && break
     sleep 1
 done
 
+# Android's own hint "Viewing full screen" would lie on the film.
+a shell settings put secure immersive_mode_confirmations confirmed
 # ---- status bar: 12:00, full battery, no notifications
 a shell settings put global sysui_demo_allowed 1
 demo() { a shell "am broadcast -a com.android.systemui.demo -e command $*" >/dev/null; }
 # Set again for every language: after a screen size change System UI can come back with a second SIM in the bar.
 statusbar() {
     demo exit; demo enter; demo clock -e hhmm 1200; demo battery -e level 100 -e plugged false
-    demo network -e wifi show -e level 4 -e mobile show -e sims 1 -e datatype none -e level 4; demo notifications -e visible false
+    demo network -e wifi show -e level 4 -e fully true -e mobile hide; demo notifications -e visible false
+    # The bar of a freshly started emulator is cut off until it was laid out once more.
+    a shell cmd statusbar expand-notifications; sleep 1.5; a shell cmd statusbar collapse; sleep 1
 }
 
 # ---- helpers
 L=en
-shot() { sleep "${2:-1}"; mkdir -p "$RAW/$L"; a exec-out screencap -p > "$RAW/$L/$1.png"; log "shot $L/$1"; }
+SUB=  # "new/" while the new design is on
+shot() { sleep "${2:-1}"; mkdir -p "$RAW/$L/$SUB"; a exec-out screencap -p > "$RAW/$L/$SUB$1.png"; log "shot $L/$SUB$1"; }
 night() { a shell cmd uimode night "$1"; sleep 2; }
 start() { a shell am force-stop $P; sleep 0.5; a shell am start -W "$@" >/dev/null; sleep 3; }
 home() { start -n $P/me.zhanghai.android.files.home.HomeActivity; skip_onboarding >/dev/null; sleep 3; }
@@ -252,10 +193,24 @@ scroll_to() { local i; for i in 1 2 3 4 5 6; do ui has "$1" && return 0; swipe_u
 record() { a shell "screenrecord --bit-rate 6000000 --time-limit 60 /sdcard/ordo-readme-$1.mp4" & REC=$!; sleep 1; }
 record_end() {
     sleep 1; a shell pkill -INT screenrecord; wait "$REC"; sleep 1
-    mkdir -p "$RAW/$L"; a pull "/sdcard/ordo-readme-$1.mp4" "$RAW/$L/$1.mp4" >/dev/null; a shell rm -f "/sdcard/ordo-readme-$1.mp4"
+    mkdir -p "$RAW/$L/$SUB"; a pull "/sdcard/ordo-readme-$1.mp4" "$RAW/$L/$SUB$1.mp4" >/dev/null; a shell rm -f "/sdcard/ordo-readme-$1.mp4"
 }
 built_in_apps() { settings; ui tap "Eingebaute Apps|Built-in apps" >/dev/null; ui wait "Ordo Musik|Ordo Music" 8 >/dev/null; }
-view_mode() { ui tap "Anzeigen und Sortieren|View and sort" >/dev/null && ui tap "$1" >/dev/null; sleep 1.5; }
+view_mode() { ui tap viewChip >/dev/null || ui tap "Anzeigen und Sortieren|View and sort" >/dev/null; ui tap "$1" >/dev/null; sleep 1
+    ui has design_bottom_sheet && a shell input keyevent BACK; sleep 1; }
+# pref TYPE KEY VALUE: a setting written into the preferences while the app is stopped (needs a debuggable build). Tapping
+# through the settings failed where two entries have the same name in a language.
+pref() {
+    local entry="<string name=\"$2\">$3</string>"; [ "$1" = int ] && entry="<int name=\"$2\" value=\"$3\" />"
+    a shell am force-stop $P; sleep 0.5
+    a shell "run-as $P sed -i -E -e 's#<string name=\"$2\">[^<]*</string>##' -e 's#<int name=\"$2\"[^>]*/>##' -e 's#</map>#$entry</map>#' shared_prefs/${P}_preferences.xml"
+}
+# design new|classic: the new one goes to its own folder of pictures.
+design() {
+    night no
+    if [ "$1" = new ]; then SUB=new/; pref string key_design golden; else SUB=; pref string key_design classic; fi
+    log "design $1"
+}
 # The vault needs a screen lock: a PIN is set only while the vault is shown (cleared on exit too); the three scans
 # are moved in on the first pass.
 PIN=
@@ -277,7 +232,7 @@ vault() {
 # The app drawer shows every installed app: only Ordo's and Ordo Music's cells are cut out and set side by side on
 # the drawer's background, so no other app ever shows. Without both cells the picture is left out (the old one stays).
 crop_launcher() {
-    local f="$RAW/$L/launcher.png" o m
+    local f="$RAW/$L/${SUB}launcher.png" o m
     o=$(ui bounds Ordo | tail -1); m=$(ui bounds "Ordo Music|Ordo Musik" | tail -1)
     [ -n "$o" ] && [ -n "$m" ] || { log "WARN: launcher icons not found, picture left out"; rm -f "$f"; return; }
     # shellcheck disable=SC2086 # the two boxes are four numbers each
@@ -299,6 +254,47 @@ tap_colour() { # ROW SWATCH: the swatch below the row's title
     title_y=$(ui bounds "$1" | tail -1 | awk '{print $4}')
     read -r x1 y1 x2 y2 < <(ui bounds "$2" | awk -v t="$title_y" '$2 > t' | head -1)
     a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 1.5
+}
+
+# ---- other languages than German and English (the promo film): the steps name labels as "German|English"; `ui` adds what the
+# app calls the English one in language L, looked up in the resources.
+declare -A LABEL=()
+labels() { # LANG FOLDER...
+    LABEL=(); shift
+    [ $# = 0 ] && return
+    local english other
+    while IFS=$'\t' read -r english other; do LABEL[$english]=$other; done < <(python3 - "$REPO/app/src/main/res" "$@" <<'PY'
+import glob, sys, xml.etree.ElementTree as ET
+res, folders = sys.argv[1], sys.argv[2:]
+def load(folder):
+    out = {}
+    for file in sorted(glob.glob(f"{res}/{folder}/*.xml")):
+        for e in ET.parse(file).getroot():
+            if e.tag == "string": out[e.get("name")] = "".join(e.itertext())
+            elif e.tag == "string-array":
+                for i, item in enumerate(e.findall("item")): out[f"{e.get('name')}:{i}"] = "".join(item.itertext())
+    return out
+clean = lambda text: text.replace("\\'", "'").replace('\\"', '"').strip()
+english, other = load("values"), {}
+for folder in folders: other.update(load(folder))
+found = {}
+for name, text in english.items():
+    if name in other and clean(other[name]) != clean(text): found.setdefault(clean(text), []).append(clean(other[name]))
+for text, names in found.items():
+    if text and not any(c in text + "".join(names) for c in "\t\n|"): print(text, "|".join(dict.fromkeys(names)), sep="\t")
+PY
+)
+}
+eval "$(declare -f ui | sed '1s/^ui /plain_ui /')"
+ui() {
+    local args=() a part
+    for a in "$@"; do
+        if [ ${#LABEL[@]} -gt 0 ]; then
+            while IFS= read -r part; do [ -n "$part" ] && [ -n "${LABEL[$part]:-}" ] && a="$a|${LABEL[$part]}"; done <<<"${a//|/$'\n'}"
+        fi
+        args+=("$a")
+    done
+    plain_ui "${args[@]}"
 }
 
 # ---- the steps, each in German and English
@@ -429,7 +425,9 @@ editor() { # the picture editor: light, colour, curves, a local area and the loo
     tool "Licht|Light"; ui tap "Belichtung|Exposure" >/dev/null; for i in 1 2 3; do ui tap plus >/dev/null; done
     shot editor-light 1.5
     tool "Farbe|Color"; shot editor-color 1
-    tool "Kurven|Curves"; shot editor-curves 1
+    tool "Kurven|Curves"
+    a shell input swipe 386 1915 386 1965 300; sleep 0.6; a shell input swipe 680 1620 680 1555 300  # a gentle S
+    shot editor-curves 1
     tool "Bereich|Local"; ui tap "Radialer Verlauf|Radial gradient" >/dev/null; shot editor-local 2
     tool "Looks"; ui tap "Warm" >/dev/null; shot editor-looks 2
     a shell input keyevent BACK; ui tap "Verwerfen|Discard" >/dev/null; sleep 1  # the sample photo stays as it was
@@ -445,23 +443,91 @@ gallery() { # Ordo Bilder: the timeline, then three photos selected with share a
     a shell input keyevent BACK; sleep 1
 }
 
+video() { # Ordo Video: the library (light), a film with its controls and the same film on the whole screen
+    night no
+    start -n $P/me.zhanghai.android.files.viewer.video.VideoLauncherActivity; shot video-library 6
+    ui tap "Sintel (2010)|Sintel" >/dev/null; sleep 5
+    # across, near the end of the film: the golden cliff
+    a shell settings put system accelerometer_rotation 0; a shell settings put system user_rotation 1; sleep 3
+    read -r W H < <(screen_size)
+    a shell input tap $((W / 2)) $((H / 3)); sleep 1
+    read -r x1 y1 x2 y2 < <(ui bounds seekBar | tail -1)
+    [ -n "$y2" ] && { a shell input tap $((x1 + (x2 - x1) * 787 / 1000)) $(((y1 + y2) / 2)); sleep 4; a shell input keyevent KEYCODE_MEDIA_PAUSE; }
+    shot video-player 1.5
+    a shell settings put system user_rotation 0; a shell input keyevent BACK; sleep 1
+}
+# world NUMBER: the colour world as if it had been chosen in the sheet (0: Ordo's own colours).
+world() { pref int key_colour_world "$1"; }
+worlds() { # the colour worlds of the new design: the sheet, then home in three of them, light and dark
+    [ "$SUB" = new/ ] || return
+    settings; ui tap "Aussehen|Appearance" >/dev/null; sleep 1; ui tap "Farbwelt|Colour world" >/dev/null; shot colour-world 2
+    a shell input keyevent BACK; sleep 1
+    local i=0 number
+    for number in 888888 555 60000; do
+        i=$((i + 1)); world $number
+        night no; home; shot world-$i 2
+        night yes; home; shot world-$i-dark 2
+    done
+    world 0; night no
+}
+
+filmset() { # what the promo film shows, in one go; the classic design only needs home
+    if [ -z "$SUB" ]; then night no; home; shot home 2; night yes; home; shot home-dark 2; night no; return; fi
+    night no
+    home; shot home 2; swipe_up; shot storage 1
+    folder "/storage/emulated/0/$PHOTOS"; view_mode "Raster|Grid"; shot files 2; view_mode "Liste|List"
+    home; swipe_up; ui tap analyzeButton >/dev/null; ui wait "Deine Dateien|Your files" 120 >/dev/null; shot analysis 3
+    swipe_up; swipe_up; shot cleanup 1
+    home; open_backup >/dev/null; shot backup 2
+    vault
+    settings; shot settings 1
+    library; ui tap "Alben|Albums" >/dev/null; shot library-albums 2
+    ui tap "Aurora Drift" >/dev/null; shot album 2
+    start -n $P/me.zhanghai.android.files.viewer.video.VideoLauncherActivity; shot video-library 6
+    home; ui tap "Bilder|Images" >/dev/null; sleep 3; shot gallery 1
+    night yes
+    home; shot home-dark 2
+    a shell am force-stop $P
+    a shell am start -W --activity-clear-task -n "$P/me.zhanghai.android.files.ai.DebugAiActivity" --es text "'$AI_TEXT'" \
+        --es answer "'{\"action\":\"move\",\"source\":\"$PHOTOS\",\"destination\":\"Pictures\",\"kinds\":[\"image\"]}'" >/dev/null
+    ui wait confirmButton 10 >/dev/null; shot ai 1
+    library; ui tap "Alben|Albums" >/dev/null; sleep 1; swipe_up; swipe_down; ui tap "Desert Bloom" >/dev/null; sleep 2
+    ui tap "Golden Hour" >/dev/null; wait_on viewer.audio.AudioPlayerActivity 8; sleep 4
+    a shell input keyevent KEYCODE_MEDIA_PAUSE; shot player-dark 2
+    ui tap actionSound >/dev/null; ui wait "Equalizer" 5 >/dev/null; sleep 1
+    ui checked Equalizer || ui tap equalizerEnabled >/dev/null; sleep 0.5
+    ui tap "Bass" >/dev/null; shot sound 1.5
+    editor
+    worlds
+    a shell wm size 1600x2560; a shell wm density 320; sleep 3; statusbar
+    night no; home; shot tablet-home 3
+    a shell wm size reset; a shell wm density reset; sleep 3; statusbar
+}
+
 launch 8 >/dev/null 2>&1
 # photos LANG: only that language's holiday folder is on the device, so no screen shows the other one.
 photos() {
     local col=$([ "$1" = de ] && echo 1 || echo 2) other=$([ "$1" = de ] && echo "Holiday 2026" || echo "Urlaub 2026")
     a shell "rm -rf '/sdcard/$other'; mkdir -p '/sdcard/$PHOTOS'"
-    cut -d'|' -f$col "$DATA/names.txt" | while IFS= read -r name; do a push "$DATA/photos/$name.jpg" "/sdcard/$PHOTOS/" >/dev/null; done
+    cut -d'|' -f$col "$DATA/names.txt" | while IFS= read -r name; do a push "$DATA/photos/$name.jpg" "/sdcard/$PHOTOS/" >/dev/null; scan "$PHOTOS/$name.jpg"; done
 }
-for L in de en; do
-    if [ $L = de ]; then
-        a shell cmd locale set-app-locales $P --locales de-DE
-        PHOTOS="Urlaub 2026"; AI_TEXT="Verschiebe alle Fotos aus Urlaub 2026 nach Pictures"
-    else
-        a shell cmd locale set-app-locales $P --locales en-US
-        PHOTOS="Holiday 2026"; AI_TEXT="Move all photos from Holiday 2026 to Pictures"
-    fi
+for L in ${LANGS:-de en}; do
+    PHOTOS="Holiday 2026"; AI_TEXT="Move all photos from Holiday 2026 to Pictures"
+    case $L in
+        de) TAG=de-DE; labels de; PHOTOS="Urlaub 2026"; AI_TEXT="Verschiebe alle Fotos aus Urlaub 2026 nach Pictures" ;;
+        en) TAG=en-US; labels en ;;
+        zh-CN) TAG=zh-CN; labels $L values-zh-rCN ;;
+        zh-TW) TAG=zh-TW; labels $L values-zh-rTW ;;
+        id) TAG=id-ID; labels $L values-in ;;
+        pt) TAG=pt-BR; labels $L values-pt values-pt-rBR ;;
+        *) TAG=$L; labels $L "values-$L" ;;
+    esac
+    a shell cmd locale set-app-locales $P --locales $TAG
     photos $L; statusbar
-    for step in $STEPS; do log "step $L/$step"; [ $step = settings ] && step=settings_shots; $step; done
+    for look in ${DESIGNS:-new classic}; do
+        design "$look"
+        for step in $STEPS; do log "step $L/$SUB$step"; [ $step = settings ] && step=settings_shots; $step; done
+    done
 done
 a shell am force-stop $P
 log "crashes: $(crashes)"
@@ -472,20 +538,19 @@ python3 - "$RAW" "$REPO" <<'PY'
 import pathlib, sys
 from PIL import Image
 raw, repo = map(pathlib.Path, sys.argv[1:])
-for f in sorted(raw.glob("*/*.png")):
+for f in sorted(raw.rglob("*.png")):
     img = Image.open(f).convert("RGB")
     width = 960 if img.width > img.height >= 1500 else 720 if img.width >= 1500 else 540
     img = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
-    dest = repo / "docs/screenshots" / f.parent.name / f.name
+    dest = repo / "docs/screenshots" / f.relative_to(raw)
     dest.parent.mkdir(parents=True, exist_ok=True)
     img.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(dest, optimize=True)
     print(dest.relative_to(repo), dest.stat().st_size // 1024, "kB")
 PY
 mkdir -p "$REPO/docs/media/clips"
-for f in "$RAW"/*/*.mp4; do
-    [ -e "$f" ] || continue  # a run without clip steps
-    L=$(basename "$(dirname "$f")"); name=$(basename "$f" .mp4)
-    ffmpeg -loglevel error -y -i "$f" -vf "fps=12,scale=360:-2:flags=lanczos" -an -c:v libwebp_anim -q:v 55 \
+find "$RAW" -name '*.mp4' | sort | while IFS= read -r f; do
+    name=${f#"$RAW"/}; L=${name%%/*}; name=${name#*/}; name=${name%.mp4}; name=${name//\//-}
+    ffmpeg -nostdin -loglevel error -y -i "$f" -vf "fps=12,scale=360:-2:flags=lanczos" -an -c:v libwebp_anim -q:v 55 \
         -compression_level 6 -loop 0 "$REPO/docs/media/clips/$L-$name.webp"
     log "clip $L-$name $(($(stat -c %s "$REPO/docs/media/clips/$L-$name.webp") / 1024)) kB"
 done

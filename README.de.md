@@ -38,15 +38,18 @@
 
 <!-- AUTO:screenshots -->
 <p align="center">
-  <img src="docs/screenshots/de/home.png" width="30%" alt="Startseite mit Kategorien und zuletzt verwendeten Dateien">
-  <img src="docs/screenshots/de/analysis.png" width="30%" alt="Speicheranalyse nach Dateityp">
-  <img src="docs/screenshots/de/player-dark.png" width="30%" alt="Musik-Player im dunklen Design">
+  <img src="docs/screenshots/de/pairs/home.webp" width="49%" alt="Startseite im neuen und im klassischen Stil">
+  <img src="docs/screenshots/de/pairs/home-dark.webp" width="49%" alt="Startseite im Dunkelmodus, neu und klassisch">
 </p>
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
 Aktuelle Version 1.3.8 · [Release v1.3.8](https://github.com/BEKO2210/ordo/releases/tag/v1.3.8) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=cghq3-D64fo"><img src="docs/media/film-de.webp" width="98%" alt="Den Ordo-Film ansehen (67 Sekunden, YouTube)"></a>
+</p>
 
 ## Was Ordo kann
 
@@ -56,9 +59,8 @@ Letzte Dateien, Kategorien und Speicher bleiben griffbereit. Suche nach Namen od
 Über **Im Terminal öffnen** im Ordnermenü startet Ordo Termux oder eine TermHere-kompatible App. Ordo fragt jedes Mal, solange du nicht in den Einstellungen oder im Auswahldialog ein Standardterminal festlegst. Wenn Termux den Befehl blockiert oder keinen Speicherzugriff hat, zeigt Ordo den passenden Einrichtungsbefehl an und kann ihn vor dem Öffnen von Termux kopieren.
 
 <p align="center">
-  <img src="docs/screenshots/de/home-dark.png" width="30%" alt="Startseite im dunklen Design">
-  <img src="docs/screenshots/de/files.png" width="30%" alt="Dateien und Ordner in einem übersichtlichen Raster">
-  <img src="docs/screenshots/de/pick.png" width="30%" alt="Android-Dateiauswahl mit Ordo">
+  <img src="docs/screenshots/de/pairs/files.webp" width="49%" alt="Ein Ordner mit Fotos, neu und klassisch">
+  <img src="docs/screenshots/de/pairs/storage.webp" width="49%" alt="Speicher auf der Startseite, neu und klassisch">
 </p>
 
 ### USB-Sticks und SD-Karten
@@ -74,14 +76,13 @@ Ordo zeigt internen Speicher, USB-Speicher und SD-Karten samt Belegung auf der S
 **Ordo Bilder** verbindet eine durchsuchbare Zeitleiste und Ordneralben mit einem nichtdestruktiven Editor. Wähle mehrere Bilder zum Teilen oder Löschen aus; passe Licht, Farben, Kurven und HSL an; schneide zu, retuschiere und maskiere; übertrage dann den Look oder exportiere eine neue Datei. HEIC/HEIF, AVIF und JPEG XL funktionieren neben gängigen Formaten.
 
 <p align="center">
-  <img src="docs/screenshots/de/gallery.png" width="30%" alt="Zeitleiste in Ordo Bilder">
-  <img src="docs/screenshots/de/gallery-selection.png" width="30%" alt="Drei Bilder ausgewählt mit Teilen, Löschen und Abbrechen">
-  <img src="docs/screenshots/de/editor-light.png" width="30%" alt="Editor: Belichtung mit Histogramm">
+  <img src="docs/screenshots/de/pairs/gallery.webp" width="49%" alt="Zeitleiste in Ordo Bilder, neu und klassisch">
+  <img src="docs/screenshots/de/pairs/gallery-selection.webp" width="49%" alt="Drei Bilder ausgewählt, neu und klassisch">
 </p>
 <p align="center">
-  <img src="docs/screenshots/de/editor-curves.png" width="30%" alt="Editor: RGB-Kurven">
-  <img src="docs/screenshots/de/editor-local.png" width="30%" alt="Editor: radialer Verlauf als Maske">
-  <img src="docs/screenshots/de/editor-looks.png" width="30%" alt="Editor: Looks mit Stärke">
+  <img src="docs/screenshots/de/new/editor-light.png" width="30%" alt="Editor: Belichtung mit Histogramm">
+  <img src="docs/screenshots/de/new/editor-curves.png" width="30%" alt="Editor: RGB-Kurven">
+  <img src="docs/screenshots/de/new/editor-looks.png" width="30%" alt="Editor: Looks mit Stärke">
 </p>
 
 [Galerieaktionen](docs/GALLERY.md) · [Bildbearbeitung](docs/BILDER-BEARBEITUNG.md)
@@ -91,9 +92,8 @@ Ordo zeigt internen Speicher, USB-Speicher und SD-Karten samt Belegung auf der S
 Die Speicheranalyse macht große Ordner und Dateitypen sichtbar. Prüfe große Dateien, Duplikate, alte APKs und lange ungenutzte Dateien, bevor du entscheidest, was weg kann.
 
 <p align="center">
-  <img src="docs/screenshots/de/storage.png" width="30%" alt="Speicherorte und Belegung">
-  <img src="docs/screenshots/de/analysis.png" width="30%" alt="Speicherbelegung nach Typ">
-  <img src="docs/screenshots/de/cleanup.png" width="30%" alt="Vorschläge zum Aufräumen">
+  <img src="docs/screenshots/de/pairs/analysis.webp" width="49%" alt="Speicherbelegung nach Typ, neu und klassisch">
+  <img src="docs/screenshots/de/pairs/cleanup.webp" width="49%" alt="Vorschläge zum Aufräumen, neu und klassisch">
 </p>
 
 ### Jedes Album. Jeder Film.
@@ -101,9 +101,11 @@ Die Speicheranalyse macht große Ordner und Dateitypen sichtbar. Prüfe große D
 **Ordo Musik** ordnet Titel, Alben, Interpreten, Ordner, Playlists und Favoriten; Hörbücher und Podcasts merken sich deine Position. Der Player übernimmt die Farben des Covers und hält Liedtexte und Warteschlange griffbereit, während 10-Band-Equalizer, Voreinstellungen, ReplayGain und Einschlaftimer den Klang prägen. **Ordo Video** spielt lokale Dateien und Netzwerkfreigaben, merkt sich deine Position, gruppiert Serienfolgen und unterstützt Untertitel, mehrere Tonspuren, Bild-in-Bild, Chromecast und Google TV.
 
 <p align="center">
-  <img src="docs/screenshots/de/library-albums.png" width="30%" alt="Musikbibliothek mit Albumcovern">
-  <img src="docs/screenshots/de/player.png" width="30%" alt="Player mit Cover und Wiedergabesteuerung">
-  <img src="docs/screenshots/de/play-on.png" width="30%" alt="Wiedergabeziele für Lautsprecher und Fernseher">
+  <img src="docs/screenshots/de/pairs/library-albums.webp" width="49%" alt="Musikbibliothek mit Albumcovern, neu und klassisch">
+  <img src="docs/screenshots/de/pairs/player-dark.webp" width="49%" alt="Player in den Farben des Covers, neu und klassisch">
+</p>
+<p align="center">
+  <img src="docs/screenshots/de/new/video-player.png" width="95%" alt="Ein Film im Querformat in Ordo Video">
 </p>
 
 [Musik und Audio](docs/AUDIO-PLAYER.md) · [Video-Player](docs/VIDEO-PLAYER.md) · [Wiedergabe über das Netzwerk](docs/VIDEO-NETWORK.md)
@@ -113,19 +115,22 @@ Die Speicheranalyse macht große Ordner und Dateitypen sichtbar. Prüfe große D
 Der Tresor schützt Dateien mit **AES-256-GCM** und deiner Gerätesperre. Sichere Ordner und Tresordateien als ZIP auf USB oder an einem Ziel aus Androids Speicherauswahl. Tresorsicherungen brauchen ein Passwort, verbergen ursprüngliche Namen und stellen Dateien im Tresor wieder her; Sicherungen gewöhnlicher Ordner können ebenfalls ein Passwort nutzen, und vorhandene Dateien werden nie ersetzt.
 
 <p align="center">
-  <img src="docs/screenshots/de/vault.png" width="30%" alt="Entsperrter Tresor mit Beispieldokumenten">
-  <img src="docs/screenshots/de/backup.png" width="30%" alt="Quellen und Ziel einer Sicherung">
-  <img src="docs/screenshots/de/pick.png" width="30%" alt="Speicherauswahl für ein Sicherungsziel">
+  <img src="docs/screenshots/de/pairs/vault.webp" width="49%" alt="Entsperrter Tresor, neu und klassisch">
+  <img src="docs/screenshots/de/pairs/backup.webp" width="49%" alt="Quellen und Ziel einer Sicherung, neu und klassisch">
 </p>
 
 ### So, wie es zu dir passt.
 
-Wähle helles, dunkles oder tiefschwarzes Design, Akzent- und Ordnerfarben, Animationen **Voll**, **Dezent** oder **Aus** und die Suchleiste **Oben** oder **Unten**. Musik, Video und Bilder können eigene App-Symbole erhalten.
+Ordo hat zwei Stile: **Neu**, farbig und klar, mit einer Million Farbwelten, und **Klassisch**, ruhig und schlicht. Beide gibt es hell, dunkel oder tiefschwarz. Dazu wählst du Akzent- und Ordnerfarben, Animationen **Voll**, **Dezent** oder **Aus** und die Suchleiste **Oben** oder **Unten**. Musik, Video und Bilder können eigene App-Symbole erhalten.
 
 <p align="center">
-  <img src="docs/screenshots/de/settings.png" width="30%" alt="Übersicht der Ordo-Einstellungen">
-  <img src="docs/screenshots/de/appearance.png" width="30%" alt="Einstellungen für das Erscheinungsbild">
-  <img src="docs/screenshots/de/icon-colours.png" width="30%" alt="Farben der App-Symbole">
+  <img src="docs/screenshots/de/pairs/settings.webp" width="49%" alt="Einstellungen, neu und klassisch">
+  <img src="docs/screenshots/de/pairs/appearance.webp" width="49%" alt="Einstellungen für das Aussehen, neu und klassisch">
+</p>
+<p align="center">
+  <img src="docs/screenshots/de/new/colour-world.png" width="30%" alt="Eine von einer Million Farbwelten">
+  <img src="docs/screenshots/de/new/icon-colours.png" width="30%" alt="Farben der App-Symbole">
+  <img src="docs/screenshots/de/new/sound.png" width="30%" alt="Equalizer auf der Kurve">
 </p>
 
 ### Mehr Bildschirm. Mehr Überblick.
@@ -133,9 +138,8 @@ Wähle helles, dunkles oder tiefschwarzes Design, Akzent- und Ordnerfarben, Anim
 Auf breiten Bildschirmen nutzt Ordo großzügigere Raster und eine zweispaltige Speicheranalyse, damit mehr auf einmal sichtbar bleibt.
 
 <p align="center">
-  <img src="docs/screenshots/de/tablet-home.png" width="30%" alt="Ordo-Startseite auf einem Tablet">
-  <img src="docs/screenshots/de/tablet-analysis.png" width="30%" alt="Speicheranalyse auf einem Tablet">
-  <img src="docs/screenshots/de/tablet-albums.png" width="30%" alt="Musikalben auf einem Tablet">
+  <img src="docs/screenshots/de/pairs/tablet-home.webp" width="49%" alt="Startseite auf einem Tablet, neu und klassisch">
+  <img src="docs/screenshots/de/pairs/tablet-analysis.webp" width="49%" alt="Speicheranalyse auf einem Tablet, neu und klassisch">
 </p>
 
 <details>
@@ -208,7 +212,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 ## Datenschutz
 
-**Keine Werbung, kein Tracking, keine Nutzungsanalyse.** Ordo schickt deine Dateien nicht an die Entwicklerin. Für lokale Dateiverwaltung und Medienwiedergabe brauchst du kein Cloud-Konto.
+**Keine Werbung, kein Tracking, keine Nutzungsanalyse.** Ordo schickt deine Dateien nicht an den Entwickler. Für lokale Dateiverwaltung und Medienwiedergabe brauchst du kein Cloud-Konto.
 
 Netzwerkzugriffe gehören zu den Funktionen, die du auswählst: eigene Server, FTP-Server, Suche im lokalen Netz, TV-Wiedergabe und optionale KI-Modell-Downloads. Ein Sicherungsziel oder eine App, mit der du Dateien teilst, kann diese über ihren eigenen Dienst übertragen. „Adresse anzeigen“ fragt den Adressdienst deines Geräts nach den Koordinaten eines Fotos oder Videos. Beim Modell-Download sieht der Anbieter deine IP-Adresse; die Verarbeitung findet anschließend auf dem Gerät statt.
 
@@ -225,7 +229,8 @@ Schreibe einen Auftrag auf Deutsch oder Englisch, etwa **„Verschiebe alle MP3s
 Das Sprachmodell läuft lokal mit [llama.cpp](https://github.com/ggml-org/llama.cpp). Befehle und Dateinamen werden auf dem Gerät verarbeitet. Vorhandene Dateien werden nicht überschrieben; geschützte Ordner werden geprüft, und bei unklaren Ordnernamen fragt Ordo nach. Im Befehl genannte Unterordnerpfade, auch `/Download/…`, `sdcard/…` und `Interner Speicher/…`, werden unterhalb des internen Speichers aufgelöst. Prüfe die Vorschau: Das Modell kann sich irren.
 
 <p align="center">
-  <img src="docs/screenshots/de/ai.png" width="30%" alt="Lokaler KI-Befehl zur Prüfung bereit">
+  <img src="docs/screenshots/de/pairs/ai.webp" width="49%" alt="Lokaler KI-Befehl zur Prüfung bereit, neu und klassisch">
+  <img src="docs/media/clips/de-new-ai-command.webp" width="24%" alt="Befehl, Vorschau, Verschieben und Rückgängig als kurzer Film">
 </p>
 
 | KI-Befehle einrichten | Voraussetzung |
@@ -247,6 +252,17 @@ Ordo gibt es bei **[Google Play](https://play.google.com/store/apps/details?id=c
 
 Die App unterstützt **Android 7.0 und neuer**. Die höheren Hardwareanforderungen oben gelten für KI-Befehle. Erlaube bei der Einrichtung den Dateizugriff, damit Ordo den gemeinsamen Speicher verwalten kann; weitere Speicherorte wählst du bei Bedarf aus.
 
+## Was in Ordo neu ist
+
+Ordo begann am 14. November 2026 als Fork von [Material Files](https://github.com/zhanghai/MaterialFiles) von Hai Zhang. Dessen Server-, Archiv- und Speicherzugriff trägt die App bis heute. Musik, Video, Bild-Editor, KI-Assistent, Speicheranalyse, Tresor und Sicherung entstanden für Ordo.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/origin-de-dark.svg">
+  <img src="docs/media/origin-de-light.svg" width="680" alt="Anteil neuer Code je Bereich: KI-Assistent, Musik und Video 98 %, Bilder 95 %, Start, Analyse und Apps 94 %, Tresor, Sicherung und Papierkorb 91 %, Einstellungen 47 %, Dateien 33 %, Grundlagen 29 %, Server, Archive und Speicher 9 %">
+</picture>
+
+<sub>App-Code in Kotlin und Java, Zeile für Zeile mit `git blame` gemessen; verschobene und kopierte Zeilen zählen als Original, geänderte als neu ([Skript](utils/readme/origin.py)).</sub>
+
 ## Für Entwickler
 
 Ordo baut auf [Material Files](https://github.com/zhanghai/MaterialFiles) auf. Einstiegspunkte sind die [Architektur](docs/ARCHITECTURE.md), [Beitragsregeln](AGENTS.md) und die [generierte Roadmap](docs/ROADMAP.md). Die Roadmap beschreibt zukünftige Arbeit getrennt von den hier verfügbaren Funktionen.
@@ -260,7 +276,7 @@ cd ordo
 ./gradlew testDebugUnitTest
 ```
 
-Die APKs liegen unter `app/build/outputs/apk/`. Dieser Quellstand legt `versionName 1.2.1` und als Standard `versionCode 53` fest; die Play-CI kann `versionCodeOverride` übergeben ([Release-Ablauf](docs/PLAY-AUTO-UPLOAD.md)).
+Die APKs liegen unter `app/build/outputs/apk/`. `versionName` und der Standard-`versionCode` stehen in [`app/build.gradle`](app/build.gradle); die Play-CI kann `versionCodeOverride` übergeben ([Release-Ablauf](docs/PLAY-AUTO-UPLOAD.md)).
 
 Änderungen am App-Verhalten aktualisieren auch README und passende Dokumentation. Neue Logik bekommt Unit-Tests; `DocsConsistencyTest` gleicht dokumentiertes Modell, Voraussetzungen, Aktionen, Einstellungen, Bilder und Version mit dem Code ab. Gerätetests sind in [e2e/README.md](e2e/README.md) dokumentiert.
 
@@ -274,6 +290,8 @@ Gerätetests: 109 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`
 </details>
 
 ### Danksagung und Lizenz
+
+Fotos und Filme in den Bildern dieser Seite: [Nachweise](docs/screenshots/CREDITS.md).
 
 Danke an Hai Zhang und die Mitwirkenden von [Material Files](https://github.com/zhanghai/MaterialFiles) für die Grundlage bei Dateisystemen, Archiven und Servern. Ordo verwendet außerdem [llama.cpp](https://github.com/ggml-org/llama.cpp), [Qwen3.5](https://huggingface.co/Qwen), [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet), [Tink](https://github.com/tink-crypto/tink-java), [BlurView](https://github.com/Dimezis/BlurView) und Googles [Material Symbols](https://github.com/google/material-design-icons).
 

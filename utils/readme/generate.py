@@ -27,8 +27,8 @@ LANGS = {
         all_new='[All versions and what changed in each](https://beko2210.github.io/ordo/en/whats-new.html)',
         status='Current version {v} · [release v{v}]({url}) · Android {min} and later '
                '(minSdk {mins}, targetSdk {tgts} = Android {tgt}) · [{lic}](LICENSE)',
-        shots_lang='en', shots_alt=('Home with categories and recent files',
-                                   'Storage analysis by file type', 'Music player in dark mode'),
+        shots_lang='en', shots_alt=('Home in the new and the classic design',
+                                   'Home in dark mode, new and classic'),
         features_note='From the Play listing, `fastlane/metadata/android/{loc}/full_description.txt`.',
         tests='Device tests: {n} scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: {ro} read-only '
               '({ro_list}) and {w} more with `--write` ({w_list}). Unit tests: {c} tests in {u} test '
@@ -39,8 +39,8 @@ LANGS = {
         all_new='[Alle Versionen und was sich jeweils geändert hat](https://beko2210.github.io/ordo/neu.html)',
         status='Aktuelle Version {v} · [Release v{v}]({url}) · ab Android {min} '
                '(minSdk {mins}, targetSdk {tgts} = Android {tgt}) · [{lic}](LICENSE)',
-        shots_lang='de', shots_alt=('Startseite mit Kategorien und zuletzt verwendeten Dateien',
-                                   'Speicheranalyse nach Dateityp', 'Musik-Player im dunklen Design'),
+        shots_lang='de', shots_alt=('Startseite im neuen und im klassischen Stil',
+                                   'Startseite im Dunkelmodus, neu und klassisch'),
         features_note='Aus dem Play-Eintrag, `fastlane/metadata/android/{loc}/full_description.txt`.',
         tests='Gerätetests: {n} Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: {ro} nur '
               'lesend ({ro_list}) und {w} weitere mit `--write` ({w_list}). Unit-Tests: {c} Tests in {u} '
@@ -118,11 +118,11 @@ def features(root, loc):
 
 def gallery(root, t):
     rows = ['<p align="center">']
-    for name, alt in zip(('home', 'analysis', 'player-dark'), t['shots_alt']):
-        rel = f'docs/screenshots/{t["shots_lang"]}/{name}.png'
+    for name, alt in zip(('home', 'home-dark'), t['shots_alt']):
+        rel = f'docs/screenshots/{t["shots_lang"]}/pairs/{name}.webp'
         if not (root / rel).is_file():
             raise SourceError(f'missing screenshot: {rel}')
-        rows.append(f'  <img src="{rel}" width="30%" alt="{alt}">')
+        rows.append(f'  <img src="{rel}" width="49%" alt="{alt}">')
     rows.append('</p>')
     return '\n'.join(rows)
 

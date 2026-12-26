@@ -37,8 +37,8 @@ class RepoFixture(unittest.TestCase):
         for name in ('README.md', 'README.de.md'):
             self.put(name, readme())
         for lang in ('en', 'de'):
-            for name in ('home', 'analysis', 'player-dark'):
-                self.put(f'docs/screenshots/{lang}/{name}.png', '')
+            for name in ('home', 'home-dark'):
+                self.put(f'docs/screenshots/{lang}/pairs/{name}.webp', '')
 
     def put(self, rel, text):
         path = self.root / rel
@@ -63,7 +63,7 @@ class GenerateTest(RepoFixture):
         self.assertIn('**Find**\n\n- one\n- two', out)
         self.assertIn('**Ask**\n\nSay it.\n\n- three', out)
         self.assertNotIn('Privacy', out)
-        self.assertIn('docs/screenshots/en/home.png', out)
+        self.assertIn('docs/screenshots/en/pairs/home.webp', out)
         self.assertNotIn('phoneScreenshots', out)
         self.assertIn('GPL--3.0--or--later', out)
         self.assertIn('2 scripts', out)
@@ -71,8 +71,8 @@ class GenerateTest(RepoFixture):
     def test_german_readme_uses_german_sources(self):
         out = generate.generate(self.root)[self.root / 'README.de.md']
         self.assertIn('> **Neu in 1.2.3**\n> - change de-DE\n>\n> [Alle Versionen', out)
-        self.assertIn('docs/screenshots/de/home.png', out)
-        self.assertIn('Musik-Player im dunklen Design', out)
+        self.assertIn('docs/screenshots/de/pairs/home.webp', out)
+        self.assertIn('Startseite im Dunkelmodus, neu und klassisch', out)
         self.assertNotIn('docs/screenshots/en/', out)
         self.assertNotIn('en-US', out)
 
@@ -119,9 +119,9 @@ class GenerateTest(RepoFixture):
             generate.generate(self.root)
 
     def test_missing_hero_screenshot_fails_even_with_play_images(self):
-        (self.root / 'docs/screenshots/en/player-dark.png').unlink()
+        (self.root / 'docs/screenshots/en/pairs/home-dark.webp').unlink()
         before = {name: self.text(name) for name in ('README.md', 'README.de.md')}
-        with self.assertRaisesRegex(generate.SourceError, 'missing screenshot: docs/screenshots/en/player-dark.png'):
+        with self.assertRaisesRegex(generate.SourceError, 'missing screenshot: docs/screenshots/en/pairs/home-dark.webp'):
             generate.generate(self.root)
         self.assertEqual({name: self.text(name) for name in before}, before)
 
