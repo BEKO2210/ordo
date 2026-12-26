@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.webdav
 
 import at.bitfire.dav4jvm.exception.DavException
+import at.bitfire.dav4jvm.exception.HttpException
 import java8.nio.channels.FileChannel
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.AccessMode
@@ -50,6 +51,7 @@ import me.zhanghai.android.files.provider.webdav.client.isSymbolicLink
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.HttpURLConnection
 import java.net.URI
 
 object WebDavFileSystemProvider : FileSystemProvider(), PathObservableProvider, Searchable {
@@ -277,6 +279,10 @@ object WebDavFileSystemProvider : FileSystemProvider(), PathObservableProvider, 
         try {
             Client.makeCollection(directory)
         } catch (e: DavException) {
+            if (e is HttpException && e.code == HttpURLConnection.HTTP_BAD_METHOD) {
+                // RFC 4918, 9.3.1: only where nothing is yet.
+                throw FileAlreadyExistsException(directory.toString()).apply { initCause(e) }
+            }
             throw e.toFileSystemException(directory.toString())
         }
     }

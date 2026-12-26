@@ -6,12 +6,14 @@
 package me.zhanghai.android.files.provider.webdav.client
 
 import at.bitfire.dav4jvm.DavResource
+import at.bitfire.dav4jvm.exception.DavException
 import at.bitfire.dav4jvm.exception.HttpException
 import at.bitfire.dav4jvm.property.webdav.GetContentLength
 import me.zhanghai.android.files.provider.common.AbstractFileByteChannel
 import me.zhanghai.android.files.provider.common.EMPTY
 import me.zhanghai.android.files.provider.common.consumeToArray
 import me.zhanghai.android.files.provider.common.readFully
+import me.zhanghai.android.files.provider.webdav.toFileSystemException
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.io.OutputStream
@@ -27,13 +29,13 @@ class FileByteChannel(
     private var sequentialWriteOutputStream: OutputStream? = null
 
     @Throws(IOException::class)
-    override fun onRead(position: Long, size: Int): ByteBuffer {
+    override fun onRead(position: Long, size: Int): ByteBuffer = withIOException {
         val inputStream = try {
             resource.getRangeCompat("*/*", position, size, null)
         } catch (e: HttpException) {
             if (e.code == HTTP_RANGE_NOT_SATISFIABLE) {
                 // We were reading at/past end of file
-                return ByteBuffer::class.EMPTY
+                return@withIOException ByteBuffer::class.EMPTY
             }
             throw e
         }
@@ -42,11 +44,11 @@ class FileByteChannel(
             it.readFully(destination.array(), destination.arrayOffset(), size)
         }
         destination.limit(limit)
-        return destination
+        destination
     }
 
     @Throws(IOException::class)
-    override fun onWrite(position: Long, source: ByteBuffer) {
+    override fun onWrite(position: Long, source: ByteBuffer): Unit = withIOException {
         when (patchSupport) {
             PatchSupport.APACHE ->
                 resource.putRangeCompat(source, position) {}
@@ -67,7 +69,7 @@ class FileByteChannel(
     }
 
     @Throws(IOException::class)
-    override fun onTruncate(size: Long) {
+    override fun onTruncate(size: Long): Unit = withIOException {
         if (size == 0L) {
             resource.put(byteArrayOf().toRequestBody()) {}
         } else {
@@ -76,17 +78,26 @@ class FileByteChannel(
     }
 
     @Throws(IOException::class)
-    override fun onSize(): Long {
+    override fun onSize(): Long = withIOException {
         val getContentLength =
             Client.findProperties(resource, GetContentLength.NAME)[GetContentLength::class.java]
                 ?: throw IOException("Missing GetContentLength")
-        return getContentLength.contentLength ?: throw IOException("Invalid GetContentLength")
+        getContentLength.contentLength ?: throw IOException("Invalid GetContentLength")
     }
 
     @Throws(IOException::class)
-    override fun onClose() {
+    override fun onClose(): Unit = withIOException {
         sequentialWriteOutputStream?.close()
     }
+
+    /** Whoever uses a channel expects an IOException, also when the server refuses. */
+    @Throws(IOException::class)
+    private inline fun <T> withIOException(block: () -> T): T =
+        try {
+            block()
+        } catch (e: DavException) {
+            throw e.toFileSystemException(resource.location.toString())
+        }
 
     companion object {
         private const val HTTP_RANGE_NOT_SATISFIABLE = 416

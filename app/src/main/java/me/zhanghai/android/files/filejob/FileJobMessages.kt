@@ -9,6 +9,9 @@ import android.content.Context
 import android.system.ErrnoException
 import android.system.OsConstants
 import androidx.annotation.StringRes
+import at.bitfire.dav4jvm.exception.HttpException
+import com.hierynomus.mserref.NtStatus
+import com.hierynomus.mssmb2.SMBApiException
 import com.hierynomus.protocol.transport.TransportException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
@@ -38,7 +41,10 @@ internal fun Throwable.userMessageRes(): Int? {
         causes.any { it is InvalidFileNameException } -> R.string.file_job_reason_name
         // Java streams only carry the system's text.
         errno == OsConstants.ENOSPC || errno == OsConstants.EDQUOT
-            || causes.any { "ENOSPC" in it.message.orEmpty() } -> R.string.file_job_reason_full
+            || causes.any {
+                "ENOSPC" in it.message.orEmpty() || it is HttpException && it.code == HTTP_INSUFFICIENT_STORAGE
+                    || it is SMBApiException && it.status == NtStatus.STATUS_DISK_FULL
+            } -> R.string.file_job_reason_full
         errno == OsConstants.EFBIG || causes.any { "EFBIG" in it.message.orEmpty() } -> R.string.file_job_reason_too_big
         errno == OsConstants.EIO || errno == OsConstants.ENODEV || errno == OsConstants.ENXIO
             || errno == OsConstants.ENOTCONN -> R.string.file_job_reason_drive
@@ -53,6 +59,8 @@ internal fun Throwable.userMessageRes(): Int? {
         else -> null
     }
 }
+
+private const val HTTP_INSUFFICIENT_STORAGE = 507
 
 /** How sshj, smbj and OkHttp say it, in this order; none of them has an exception for it alone. */
 private val LOST_CONNECTION_TEXTS = listOf("Broken transport", "Share has already been closed", "unexpected end of stream")
