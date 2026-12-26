@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.ftpserver
 
+import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.FileTime
@@ -151,6 +152,11 @@ class ProviderFtpFile(
             false
         } else {
             try {
+                // Cloud folders and WebDAV would delete a folder with its content.
+                if (path.isDirectory(LinkOption.NOFOLLOW_LINKS)
+                    && path.newDirectoryStream().use { it.iterator().hasNext() }) {
+                    return false
+                }
                 path.delete()
                 true
             } catch (e: IOException) {

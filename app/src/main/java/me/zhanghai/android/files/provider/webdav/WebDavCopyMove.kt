@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.webdav
 
 import at.bitfire.dav4jvm.exception.DavException
+import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
@@ -50,6 +51,7 @@ internal object WebDavCopyMove {
                 }
                 return
             }
+            if (targetFile.isDirectory) requireEmpty(target)
             try {
                 Client.delete(target)
             } catch (e: DavException) {
@@ -161,6 +163,7 @@ internal object WebDavCopyMove {
                 ForeignCopyMove.moveReplacing(source, target, sourceSize, copyOptions)
                 return
             }
+            requireEmpty(target)
             try {
                 Client.delete(target)
             } catch (e: DavException) {
@@ -184,6 +187,8 @@ internal object WebDavCopyMove {
         if (copyOptions.atomicMove) {
             throw AssertionError()
         }
+        // Only the folder itself would arrive.
+        if (sourceResponse.isDirectory) requireEmpty(source)
         var copyOptions = copyOptions
         if (!copyOptions.copyAttributes || !copyOptions.noFollowLinks) {
             copyOptions = CopyOptions(
@@ -199,5 +204,16 @@ internal object WebDavCopyMove {
             ForeignCopyMove.removeCopyIfSafe(source, target, true, exception)
             throw exception
         }
+    }
+
+    /** WebDAV deletes a folder with everything in it. */
+    @Throws(IOException::class)
+    private fun requireEmpty(directory: WebDavPath) {
+        val members = try {
+            Client.findCollectionMembers(directory)
+        } catch (e: DavException) {
+            throw e.toFileSystemException(directory.toString())
+        }
+        if (members.isNotEmpty()) throw DirectoryNotEmptyException(directory.toString())
     }
 }
