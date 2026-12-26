@@ -253,7 +253,7 @@ Ordo begann am 14. November 2026 als Fork von [Material Files](https://github.co
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/origin-de-dark.svg">
-  <img src="docs/media/origin-de-light.svg" width="680" alt="Anteil neuer Code je Bereich: KI-Assistent, Musik und Video 99 %, Start, Analyse und Apps 98 %, Bilder, Tresor und Sicherung 96 %, Einstellungen 49 %, Dateien 34 %, Grundlagen 30 %, Server und Archive 10 %">
+  <img src="docs/media/origin-de-light.svg" width="680" alt="Anteil neuer Code je Bereich: KI-Assistent, Musik und Video 98 %, Bilder 95 %, Start, Analyse und Apps 94 %, Tresor, Sicherung und Papierkorb 91 %, Einstellungen 47 %, Dateien 33 %, Grundlagen 29 %, Server, Archive und Speicher 9 %">
 </picture>
 
 <sub>App-Code in Kotlin und Java, Zeile für Zeile mit `git blame` gemessen; verschobene und kopierte Zeilen zählen als Original, geänderte als neu ([Skript](utils/readme/origin.py)).</sub>

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Measures how much of Ordo's app code still comes from Material Files and draws docs/media/origin-*.svg.
 
-Run it by hand before a release; it needs the full history: python3 utils/readme/origin.py
+Run it by hand before a release; it needs the full history and about a quarter of an hour: python3 utils/readme/origin.py
 Counted: non-blank lines (comments too) of the Kotlin and Java files below app/src/main/java/me/zhanghai/android/files.
 A line counts as original when git blame leads to the commit Ordo was forked from. Moved, copied and re-indented lines
-stay original (-w -M -C); a line that was edited counts as new.
+stay original (-w -M -C -C -C, also from files that did not change); a line that was edited counts as new.
 """
 import concurrent.futures
 import pathlib
@@ -69,7 +69,7 @@ def measure():
     files = [f for f in git('ls-files', APP).splitlines() if re.search(r'\.(kt|java)$', f)]
     totals = [[0, 0] for _ in AREAS]
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
-        blames = pool.map(lambda f: count(git('blame', '-w', '-M', '-C', '--line-porcelain', f'{FORK}..HEAD', '--', f)), files)
+        blames = pool.map(lambda f: count(git('blame', '-w', '-M', '-C', '-C', '-C', '--line-porcelain', f'{FORK}..HEAD', '--', f)), files)
         for file, (original, new) in zip(files, blames):
             total = totals[area(file[len(APP):])]
             total[0] += original

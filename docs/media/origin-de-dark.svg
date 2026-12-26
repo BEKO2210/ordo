@@ -1,44 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 466" font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
-<text x="0" y="28" font-size="25" font-weight="700" fill="#F0F6FC">61 % des App-Codes sind neu in Ordo</text>
-<text x="0" y="56" font-size="17" fill="#9198A1">83.000 von 136.000 Zeilen. Der Rest ist das Fundament von Hai Zhang.</text>
+<text x="0" y="28" font-size="25" font-weight="700" fill="#F0F6FC">60 % des App-Codes sind neu in Ordo</text>
+<text x="0" y="56" font-size="17" fill="#9198A1">81.000 von 136.000 Zeilen. Der Rest ist das Fundament von Hai Zhang.</text>
 <rect x="0" y="84" width="16" height="16" rx="4" fill="#3B82F6"/>
 <text x="24" y="98" font-size="17" fill="#F0F6FC">Neu in Ordo</text>
 <rect x="190" y="84" width="16" height="16" rx="4" fill="#D97706"/>
 <text x="214" y="98" font-size="17" fill="#F0F6FC">Aus Material Files</text>
 <text x="0" y="157" font-size="17" fill="#F0F6FC">KI-Assistent</text>
-<rect x="250" y="142" width="54.1" height="18" rx="3" fill="#3B82F6"/>
-<rect x="306.1" y="142" width="2.0" height="18" rx="1.0" fill="#D97706"/>
-<text x="318.1" y="157" font-size="16" fill="#9198A1">99 % neu</text>
+<rect x="250" y="142" width="53.6" height="18" rx="3" fill="#3B82F6"/>
+<rect x="305.6" y="142" width="2.0" height="18" rx="1.0" fill="#D97706"/>
+<text x="317.6" y="157" font-size="16" fill="#9198A1">98 % neu</text>
 <text x="0" y="193" font-size="17" fill="#F0F6FC">Musik und Video</text>
-<rect x="250" y="178" width="319.0" height="18" rx="3" fill="#3B82F6"/>
-<rect x="571.0" y="178" width="2.0" height="18" rx="1.0" fill="#D97706"/>
-<text x="583.0" y="193" font-size="16" fill="#9198A1">99 % neu</text>
-<text x="0" y="229" font-size="17" fill="#F0F6FC">Start, Analyse, Apps</text>
-<rect x="250" y="214" width="69.7" height="18" rx="3" fill="#3B82F6"/>
-<rect x="321.7" y="214" width="2.0" height="18" rx="1.0" fill="#D97706"/>
-<text x="333.7" y="229" font-size="16" fill="#9198A1">98 % neu</text>
-<text x="0" y="265" font-size="17" fill="#F0F6FC">Bilder und Editor</text>
-<rect x="250" y="250" width="119.8" height="18" rx="3" fill="#3B82F6"/>
-<rect x="371.8" y="250" width="4.0" height="18" rx="2.0" fill="#D97706"/>
-<text x="385.8" y="265" font-size="16" fill="#9198A1">96 % neu</text>
+<rect x="250" y="178" width="314.8" height="18" rx="3" fill="#3B82F6"/>
+<rect x="566.8" y="178" width="5.2" height="18" rx="2.6" fill="#D97706"/>
+<text x="582.0" y="193" font-size="16" fill="#9198A1">98 % neu</text>
+<text x="0" y="229" font-size="17" fill="#F0F6FC">Bilder und Editor</text>
+<rect x="250" y="214" width="117.6" height="18" rx="3" fill="#3B82F6"/>
+<rect x="369.6" y="214" width="6.2" height="18" rx="3.0" fill="#D97706"/>
+<text x="385.8" y="229" font-size="16" fill="#9198A1">95 % neu</text>
+<text x="0" y="265" font-size="17" fill="#F0F6FC">Start, Analyse, Apps</text>
+<rect x="250" y="250" width="67.2" height="18" rx="3" fill="#3B82F6"/>
+<rect x="319.2" y="250" width="3.7" height="18" rx="1.8" fill="#D97706"/>
+<text x="332.9" y="265" font-size="16" fill="#9198A1">94 % neu</text>
 <text x="0" y="301" font-size="17" fill="#F0F6FC">Tresor, Sicherung, Papierkorb</text>
-<rect x="250" y="286" width="30.4" height="18" rx="3" fill="#3B82F6"/>
-<rect x="282.4" y="286" width="2.0" height="18" rx="1.0" fill="#D97706"/>
-<text x="294.4" y="301" font-size="16" fill="#9198A1">96 % neu</text>
+<rect x="250" y="286" width="28.7" height="18" rx="3" fill="#3B82F6"/>
+<rect x="280.7" y="286" width="2.8" height="18" rx="1.4" fill="#D97706"/>
+<text x="293.5" y="301" font-size="16" fill="#9198A1">91 % neu</text>
 <text x="0" y="337" font-size="17" fill="#F0F6FC">Einstellungen, Aussehen</text>
-<rect x="250" y="322" width="65.3" height="18" rx="3" fill="#3B82F6"/>
-<rect x="317.3" y="322" width="65.6" height="18" rx="3.0" fill="#D97706"/>
-<text x="393.0" y="337" font-size="16" fill="#9198A1">49 % neu</text>
+<rect x="250" y="322" width="62.3" height="18" rx="3" fill="#3B82F6"/>
+<rect x="314.3" y="322" width="68.7" height="18" rx="3.0" fill="#D97706"/>
+<text x="393.0" y="337" font-size="16" fill="#9198A1">47 % neu</text>
 <text x="0" y="373" font-size="17" fill="#F0F6FC">Dateien: Liste, Kopieren</text>
-<rect x="250" y="358" width="57.1" height="18" rx="3" fill="#3B82F6"/>
-<rect x="309.1" y="358" width="109.4" height="18" rx="3.0" fill="#D97706"/>
-<text x="428.5" y="373" font-size="16" fill="#9198A1">34 % neu</text>
+<rect x="250" y="358" width="55.4" height="18" rx="3" fill="#3B82F6"/>
+<rect x="307.4" y="358" width="111.0" height="18" rx="3.0" fill="#D97706"/>
+<text x="428.5" y="373" font-size="16" fill="#9198A1">33 % neu</text>
 <text x="0" y="409" font-size="17" fill="#F0F6FC">Gemeinsame Grundlagen</text>
-<rect x="250" y="394" width="33.7" height="18" rx="3" fill="#3B82F6"/>
-<rect x="285.7" y="394" width="76.8" height="18" rx="3.0" fill="#D97706"/>
-<text x="372.5" y="409" font-size="16" fill="#9198A1">30 % neu</text>
+<rect x="250" y="394" width="32.2" height="18" rx="3" fill="#3B82F6"/>
+<rect x="284.2" y="394" width="78.3" height="18" rx="3.0" fill="#D97706"/>
+<text x="372.5" y="409" font-size="16" fill="#9198A1">29 % neu</text>
 <text x="0" y="445" font-size="17" fill="#F0F6FC">Server, Archive, Speicher</text>
-<rect x="250" y="430" width="25.7" height="18" rx="3" fill="#3B82F6"/>
-<rect x="277.7" y="430" width="227.7" height="18" rx="3.0" fill="#D97706"/>
-<text x="515.4" y="445" font-size="16" fill="#9198A1">10 % neu</text>
+<rect x="250" y="430" width="25.3" height="18" rx="3" fill="#3B82F6"/>
+<rect x="277.3" y="430" width="228.1" height="18" rx="3.0" fill="#D97706"/>
+<text x="515.4" y="445" font-size="16" fill="#9198A1">9 % neu</text>
 </svg>

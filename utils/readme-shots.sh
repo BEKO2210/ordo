@@ -4,12 +4,15 @@
 # tablet, on the Android 16 emulator (AVD ahnora-36, emulator-5580) with sample data only, never a real phone.
 #
 #   utils/readme-shots.sh <debug apk> [repo to write into]
-#   STEPS="music pick" utils/readme-shots.sh ...   only these steps (basics ai settings music pick editor gallery tablet)
+#   STEPS="music pick" utils/readme-shots.sh ...   only these steps (basics ai settings music video pick editor gallery
+#                                                  worlds tablet)
+#   DESIGNS=new utils/readme-shots.sh ...          only one design (new classic)
 #   OWN_EMULATOR=1 utils/readme-shots.sh ...       use the emulator-5580 you booted yourself and leave it running
 #
 # Waits until emulator-5580 is free (another run's emulator is never touched), boots it, installs the APK fresh,
-# creates its own sample music (six albums with covers), holiday photos and nothing else, captures, deletes exactly
-# what it created and shuts its emulator down. Writes docs/screenshots/{de,en}/*.png (phone 540 px, tablet 720 px
+# creates its own sample music (six albums with covers), photos and films and nothing else, captures, deletes exactly
+# what it created and shuts its emulator down. FILMS names a folder with the films (*.mp4). Writes
+# docs/screenshots/{de,en}/*.png and, for the new design, docs/screenshots/{de,en}/new/*.png (phone 540 px, tablet 720 px
 # wide) and docs/media/clips/{de,en}-*.webp. Needs adb, ffmpeg (libwebp) and python3 with Pillow.
 set -uo pipefail
 APK=$(realpath "${1:?usage: $0 <debug apk> [repo]}")
@@ -19,7 +22,7 @@ E=emulator-5580; AVD=ahnora-36
 RAW=$(mktemp -d); DATA=$(mktemp -d)
 log() { echo "[$(date +%T)] $*"; }
 
-STEPS=${STEPS:-basics ai settings music pick editor gallery tablet}
+STEPS=${STEPS:-basics ai settings music video pick editor gallery worlds tablet}
 # ---- the emulator: wait for it to be free, then boot our own
 [ "${OWN_EMULATOR:-}" = 1 ] || for i in $(seq 720); do
     adb devices | grep -q "^$E" || pgrep -f "avd $AVD" >/dev/null || break
@@ -75,6 +78,7 @@ cleanup() {
     [ -n "${PIN:-}" ] && a shell locksettings clear --old "$PIN" >/dev/null
     a shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null
     [ "${OWN_EMULATOR:-}" = 1 ] || adb -s $E emu kill >/dev/null 2>&1
+    if [ -n "${KEEP_RAW:-}" ]; then mkdir -p "$KEEP_RAW"; cp -r "$RAW/." "$KEEP_RAW/"; fi
     rm -rf "$RAW" "$DATA"
 }
 trap cleanup EXIT
@@ -88,97 +92,10 @@ grant
 unpark
 park
 
-# ---- sample data: six albums with covers, and the same nine holiday photos under a German and an English name
+# ---- sample data: six albums with covers, a camera roll, the free Blender films, and the same nine holiday photos
+# under a German and an English name
 log "making sample data"
-python3 - "$DATA" <<'PY'
-import math, random, sys, pathlib
-from PIL import Image, ImageDraw, ImageFilter
-out = pathlib.Path(sys.argv[1])
-
-def gradient(size, top, bottom):
-    img = Image.new("RGB", (size, size))
-    d = ImageDraw.Draw(img)
-    for y in range(size):
-        t = y / (size - 1)
-        d.line([(0, y), (size, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(top, bottom)))
-    return img
-
-def cover(name, top, bottom, accent, kind, seed):
-    rnd = random.Random(seed); s = 600
-    img = gradient(s, top, bottom)
-    layer = Image.new("RGBA", (s, s)); d = ImageDraw.Draw(layer)
-    if kind == "rings":
-        for r in range(260, 40, -36):
-            d.ellipse([s / 2 - r, s / 2 - r, s / 2 + r, s / 2 + r], outline=accent + (150,), width=6)
-    elif kind == "sun":
-        d.ellipse([170, 120, 430, 380], fill=accent + (235,))
-        for i in range(9):
-            d.rectangle([0, 300 + i * 22, s, 300 + i * 22 + 8], fill=top + (255,))
-    elif kind == "waves":
-        for k in range(7):
-            pts = [(x, 330 + k * 34 + 26 * math.sin(x / 55 + k)) for x in range(0, s + 10, 10)]
-            d.line(pts, fill=accent + (90 + k * 20,), width=9)
-        d.ellipse([400, 70, 500, 170], fill=(245, 245, 235, 230))
-    elif kind == "aurora":
-        for k in range(5):
-            pts = [(x, 120 + k * 40 + 60 * math.sin(x / 90 + k * 0.7)) for x in range(0, s + 10, 10)]
-            d.line(pts, fill=accent + (70,), width=40)
-    elif kind == "dunes":
-        d.ellipse([360, 90, 470, 200], fill=(255, 236, 200, 240))
-        for k, c in enumerate([(214, 140, 80), (190, 110, 60), (160, 84, 50)]):
-            pts = [(x, 380 + k * 60 + 40 * math.sin(x / 120 + k * 2)) for x in range(0, s + 10, 10)]
-            d.polygon(pts + [(s, s), (0, s)], fill=c + (255,))
-    elif kind == "planes":
-        for _ in range(7):
-            x, y, w = rnd.randint(40, 520), rnd.randint(40, 520), rnd.randint(40, 90)
-            d.polygon([(x, y), (x + w, y + w * 0.35), (x + w * 0.35, y + w * 0.5)], fill=(255, 255, 255, 220))
-            d.polygon([(x, y), (x + w * 0.35, y + w * 0.5), (x + w * 0.25, y + w * 0.75)], fill=accent + (220,))
-    blur = 14 if kind == "aurora" else 1.2  # the aurora's bands glow, everything else stays crisp
-    img = Image.alpha_composite(img.convert("RGBA"), layer.filter(ImageFilter.GaussianBlur(blur))).convert("RGB")
-    if kind == "aurora":  # sharp mountains in front of the glow
-        ImageDraw.Draw(img).polygon([(0, s), (0, 470), (140, 380), (260, 450), (380, 360), (600, 470), (600, s)], fill=(10, 14, 30))
-    img.save(out / f"{name}.jpg", quality=88)
-
-cover("aurora", (8, 18, 48), (30, 12, 60), (60, 230, 190), "aurora", 1)
-cover("neon", (40, 10, 70), (250, 70, 140), (40, 240, 255), "sun", 2)
-cover("blue", (10, 30, 70), (40, 90, 160), (150, 200, 255), "rings", 3)
-cover("desert", (255, 170, 90), (255, 120, 80), (0, 0, 0), "dunes", 4)
-cover("paper", (255, 214, 190), (190, 200, 255), (255, 120, 120), "planes", 5)
-cover("tide", (6, 14, 40), (16, 50, 90), (120, 180, 230), "waves", 6)
-
-# Holiday photos: simple landscapes, a sky, a sun and three hills, each in its own light.
-names = [("Abendessen am See", "Dinner by the lake"), ("Café am Morgen", "Morning coffee"), ("Ferienhaus", "Holiday house"),
-         ("Herbstwald", "Autumn forest"), ("Gartenhaus", "Garden house"), ("Leuchtturm", "Lighthouse"),
-         ("Strand bei Nacht", "Beach at night"), ("Wanderweg", "Hiking trail"), ("Bergsee", "Mountain lake")]
-photos = out / "photos"; photos.mkdir()
-for i, (de, en) in enumerate(names):
-    rnd = random.Random(i * 7 + 3); w, h = 1200, 900
-    hue = [(255, 160, 90), (120, 180, 255), (255, 210, 140), (230, 120, 60), (170, 200, 230), (90, 150, 230),
-           (30, 40, 90), (140, 210, 160), (100, 190, 220)][i]
-    img = Image.new("RGB", (w, h)); d = ImageDraw.Draw(img)
-    for y in range(h):
-        t = y / h
-        d.line([(0, y), (w, y)], fill=tuple(int(c * (1 - t * 0.5) + 255 * t * 0.3) for c in hue))
-    sx = rnd.randint(200, 1000)
-    d.ellipse([sx - 70, 160, sx + 70, 300], fill=(255, 245, 210))
-    for k in range(3):
-        base, phase = 480 + k * 120, rnd.random() * 6
-        pts = [(x, base + 70 * math.sin(x / (160 + 40 * k) + phase)) for x in range(0, w + 20, 20)]
-        shade = tuple(max(0, int(c * (0.55 - k * 0.15))) for c in hue)
-        d.polygon(pts + [(w, h), (0, h)], fill=shade)
-    img = img.filter(ImageFilter.GaussianBlur(1.5))
-    img.save(photos / f"{de}.jpg", quality=80)
-    img.save(photos / f"{en}.jpg", quality=80)
-(out / "names.txt").write_text("".join(f"{de}|{en}\n" for de, en in names))
-
-# Three documents for the vault: a scan as JPEG and PDF (grey lines on white) and a text file.
-scans = out / "scans"; scans.mkdir()
-page = Image.new("RGB", (800, 1100), "white"); d = ImageDraw.Draw(page)
-for y in range(120, 1000, 60):
-    d.rectangle([80, y, 720 - (y * 7) % 200, y + 18], fill=(200, 205, 215))
-page.save(scans / "Scan 0314.jpg", quality=80); page.save(scans / "Scan 0502.pdf")
-(scans / "Backup-Codes.txt").write_text("A1B2-C3D4\nE5F6-G7H8\n")
-PY
+python3 "$REPO/utils/readme-sample.py" "$DATA" || { log "ABORT: no sample data"; exit 5; }
 
 # album|artist|cover|year|title;title;title
 ALBUMS=(
@@ -206,10 +123,19 @@ for row in "${ALBUMS[@]}"; do
 done
 for dir in "${ALBUMS[@]%%|*}"; do MADE+=("/sdcard/Music/$dir"); done
 MADE+=("/sdcard/Urlaub 2026" "/sdcard/Holiday 2026" "/sdcard/Scans")
+while IFS='|' read -r name _; do MADE+=("/sdcard/DCIM/Camera/$name"); done < "$DATA/camera.txt"
+FILMS=${FILMS:-$HOME/ordo-readme-media/films}
+for f in "$FILMS"/*.mp4; do [ -e "$f" ] && MADE+=("/sdcard/Movies/$(basename "$f")"); done
 # Only ever remove what this run made: a folder of the same name that is already there stops the run.
 for f in "${MADE[@]}"; do a shell "[ -e '$f' ]" && { MADE=(); log "ABORT: $f exists already"; exit 4; }; done
 for album_dir in "$DATA"/music/*; do a push "$album_dir" /sdcard/Music/ >/dev/null; done
 a push "$DATA/scans" /sdcard/Scans >/dev/null
+a shell mkdir -p /sdcard/DCIM/Camera /sdcard/Movies
+while IFS='|' read -r name days i; do
+    a push "$DATA/camera/$name" /sdcard/DCIM/Camera/ >/dev/null
+    a shell "touch -d @$(($(date +%s) - days * 86400 - i * 60)) /sdcard/DCIM/Camera/$name"
+done < "$DATA/camera.txt"
+for f in "$FILMS"/*.mp4; do [ -e "$f" ] && a push "$f" /sdcard/Movies/ >/dev/null; done
 while IFS='|' read -r de en; do
     # The AI clip moves the photos to Pictures and back; if that undo ever fails, cleanup finds them there too.
     for name in "$de" "$en"; do
@@ -239,7 +165,8 @@ statusbar() {
 
 # ---- helpers
 L=en
-shot() { sleep "${2:-1}"; mkdir -p "$RAW/$L"; a exec-out screencap -p > "$RAW/$L/$1.png"; log "shot $L/$1"; }
+SUB=  # "new/" while the new design is on
+shot() { sleep "${2:-1}"; mkdir -p "$RAW/$L/$SUB"; a exec-out screencap -p > "$RAW/$L/$SUB$1.png"; log "shot $L/$SUB$1"; }
 night() { a shell cmd uimode night "$1"; sleep 2; }
 start() { a shell am force-stop $P; sleep 0.5; a shell am start -W "$@" >/dev/null; sleep 3; }
 home() { start -n $P/me.zhanghai.android.files.home.HomeActivity; skip_onboarding >/dev/null; sleep 3; }
@@ -252,10 +179,17 @@ scroll_to() { local i; for i in 1 2 3 4 5 6; do ui has "$1" && return 0; swipe_u
 record() { a shell "screenrecord --bit-rate 6000000 --time-limit 60 /sdcard/ordo-readme-$1.mp4" & REC=$!; sleep 1; }
 record_end() {
     sleep 1; a shell pkill -INT screenrecord; wait "$REC"; sleep 1
-    mkdir -p "$RAW/$L"; a pull "/sdcard/ordo-readme-$1.mp4" "$RAW/$L/$1.mp4" >/dev/null; a shell rm -f "/sdcard/ordo-readme-$1.mp4"
+    mkdir -p "$RAW/$L/$SUB"; a pull "/sdcard/ordo-readme-$1.mp4" "$RAW/$L/$SUB$1.mp4" >/dev/null; a shell rm -f "/sdcard/ordo-readme-$1.mp4"
 }
 built_in_apps() { settings; ui tap "Eingebaute Apps|Built-in apps" >/dev/null; ui wait "Ordo Musik|Ordo Music" 8 >/dev/null; }
-view_mode() { ui tap "Anzeigen und Sortieren|View and sort" >/dev/null && ui tap "$1" >/dev/null; sleep 1.5; }
+view_mode() { ui tap viewChip >/dev/null || ui tap "Anzeigen und Sortieren|View and sort" >/dev/null; ui tap "$1" >/dev/null; sleep 1.5; }
+# design new|classic: chosen in the settings like a user does; the new one goes to its own folder of pictures.
+design() {
+    night no; settings; ui tap "Aussehen|Appearance" >/dev/null; sleep 1; ui tap "Design" >/dev/null; sleep 1
+    if [ "$1" = new ]; then SUB=new/; ui tap "Neu: farbig und klar|New: colourful and clear" >/dev/null
+    else SUB=; ui tap "Klassisch: ruhig und schlicht|Classic: calm and plain" >/dev/null; fi
+    sleep 2; log "design $1"
+}
 # The vault needs a screen lock: a PIN is set only while the vault is shown (cleared on exit too); the three scans
 # are moved in on the first pass.
 PIN=
@@ -445,6 +379,20 @@ gallery() { # Ordo Bilder: the timeline, then three photos selected with share a
     a shell input keyevent BACK; sleep 1
 }
 
+video() { # Ordo Video: the library (light), a film with its controls and the same film on the whole screen
+    night no
+    start -n $P/me.zhanghai.android.files.viewer.video.VideoLauncherActivity; shot video-library 6
+    ui tap "Sintel (2010)|Sintel" >/dev/null; sleep 5
+    read -r W H < <(screen_size)
+    a shell input tap $((W / 2)) $((H / 2)); shot video-player 1
+    a shell input keyevent BACK; sleep 1
+}
+worlds() { # the colour worlds of the new design
+    [ "$SUB" = new/ ] || return
+    settings; ui tap "Aussehen|Appearance" >/dev/null; sleep 1; ui tap "Farbwelt|Colour world" >/dev/null; shot colour-world 2
+    a shell input keyevent BACK; sleep 1
+}
+
 launch 8 >/dev/null 2>&1
 # photos LANG: only that language's holiday folder is on the device, so no screen shows the other one.
 photos() {
@@ -461,7 +409,10 @@ for L in de en; do
         PHOTOS="Holiday 2026"; AI_TEXT="Move all photos from Holiday 2026 to Pictures"
     fi
     photos $L; statusbar
-    for step in $STEPS; do log "step $L/$step"; [ $step = settings ] && step=settings_shots; $step; done
+    for look in ${DESIGNS:-new classic}; do
+        design "$look"
+        for step in $STEPS; do log "step $L/$SUB$step"; [ $step = settings ] && step=settings_shots; $step; done
+    done
 done
 a shell am force-stop $P
 log "crashes: $(crashes)"
@@ -472,20 +423,19 @@ python3 - "$RAW" "$REPO" <<'PY'
 import pathlib, sys
 from PIL import Image
 raw, repo = map(pathlib.Path, sys.argv[1:])
-for f in sorted(raw.glob("*/*.png")):
+for f in sorted(raw.rglob("*.png")):
     img = Image.open(f).convert("RGB")
     width = 960 if img.width > img.height >= 1500 else 720 if img.width >= 1500 else 540
     img = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
-    dest = repo / "docs/screenshots" / f.parent.name / f.name
+    dest = repo / "docs/screenshots" / f.relative_to(raw)
     dest.parent.mkdir(parents=True, exist_ok=True)
     img.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(dest, optimize=True)
     print(dest.relative_to(repo), dest.stat().st_size // 1024, "kB")
 PY
 mkdir -p "$REPO/docs/media/clips"
-for f in "$RAW"/*/*.mp4; do
-    [ -e "$f" ] || continue  # a run without clip steps
-    L=$(basename "$(dirname "$f")"); name=$(basename "$f" .mp4)
-    ffmpeg -loglevel error -y -i "$f" -vf "fps=12,scale=360:-2:flags=lanczos" -an -c:v libwebp_anim -q:v 55 \
+find "$RAW" -name '*.mp4' | sort | while IFS= read -r f; do
+    name=${f#"$RAW"/}; L=${name%%/*}; name=${name#*/}; name=${name%.mp4}; name=${name//\//-}
+    ffmpeg -nostdin -loglevel error -y -i "$f" -vf "fps=12,scale=360:-2:flags=lanczos" -an -c:v libwebp_anim -q:v 55 \
         -compression_level 6 -loop 0 "$REPO/docs/media/clips/$L-$name.webp"
     log "clip $L-$name $(($(stat -c %s "$REPO/docs/media/clips/$L-$name.webp") / 1024)) kB"
 done
