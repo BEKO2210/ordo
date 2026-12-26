@@ -295,3 +295,16 @@ Needs: `adb`, `python3` (with Pillow), and `ffmpeg` for the suites that make the
 environment.
 
 Open: the file-job property test follows as a device test (instrumentation/e2e), because `LinuxCopyMove` uses native syscalls that are not available on the JVM.
+
+## Real servers
+
+`RealServerCopyTest` and `RealServerFileJobTest` are unit tests against OpenSSH, Samba and Apache WebDAV, with a plug in
+between that pulls the network out in the middle of a transfer. They need Docker and are skipped without it:
+
+```
+bash e2e/servers/run.sh ~/ordo-servers
+ORDO_TEST_SERVERS=~/ordo-servers ./gradlew :app:testDebugUnitTest --tests '*RealServer*'
+docker rm -f ordo-test-servers
+```
+
+The servers listen on 127.0.0.1 only and get a new password each time.
