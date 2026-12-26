@@ -17,7 +17,7 @@ wiederverwendet wird).
 - **Vorauslesen** (`ReadAheadDataSource`, getestet in `ReadAheadDataSourceTest`): Media3s Extraktoren lesen in kleinen
   Stücken; ohne Puffer wäre jedes ein Rundgang zum Server. Für Netzquellen liest Ordo bis 512 KiB am Stück (gibt nach
   128 KiB schon weiter) und zählt die Bytes für die Anzeige der Geschwindigkeit.
-- **Wiederholen** (`VideoNetworkPlayback.RetryPolicy`): 12 Versuche mit wachsender Pause (1, 2, 3, 4, dann je 5 s),
+- **Wiederholen** (`ServerRetryPolicy`): 12 Versuche mit wachsender Pause (1, 2, 3, 4, dann je 5 s),
   also rund eine Minute, bevor ein Fehler erscheint. Ein kurzer WLAN-Aussetzer wird so zum Puffern.
 - **Pille beim Puffern:** erst nach 700 ms (kein Flackern), unter den mittleren Tasten, „Lädt … 42 % · 3,1 MB/s“
   (Prozent = Vorrat bis zum Weiterspielen); nach einem Ladefehler „Verbindung unterbrochen. Verbinde neu …“, das

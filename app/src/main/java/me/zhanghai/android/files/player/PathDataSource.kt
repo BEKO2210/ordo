@@ -22,6 +22,8 @@ import java.io.IOException
 import java.net.URI
 import java.nio.ByteBuffer
 import java8.nio.channels.SeekableByteChannel
+import java8.nio.file.AccessDeniedException
+import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardOpenOption
@@ -50,7 +52,14 @@ class PathDataSource(isNetwork: Boolean = false) : BaseDataSource(isNetwork) {
         } catch (e: Exception) {
             throw IOException("Unsupported path URI: ${dataSpec.uri}", e)
         }
-        val length = open(path, dataSpec.position, dataSpec.length)
+        val length = try {
+            open(path, dataSpec.position, dataSpec.length)
+        } catch (e: NoSuchFileException) {
+            // Media3 only knows java.io's exception; without the code a deleted film is "Server not reachable".
+            throw DataSourceException(e, PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND)
+        } catch (e: AccessDeniedException) {
+            throw DataSourceException(e, PlaybackException.ERROR_CODE_IO_NO_PERMISSION)
+        }
         currentUri = dataSpec.uri
         opened = true
         transferStarted(dataSpec)

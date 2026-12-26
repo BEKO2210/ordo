@@ -204,6 +204,11 @@ class AudioPlaybackService : MediaSessionService() {
 
     private var missingInARow = 0
 
+    // This queue was heard already: a server that is away now had its connection cut, and the music waits for it. One
+    // that never answered is reported soon. Read by the player's own threads too.
+    @Volatile
+    private var hasPlayed = false
+
     private val playerListener = object : Player.Listener {
         override fun onTimelineChanged(timeline: Timeline, reason: Int) {
             if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) missingInARow = 0
@@ -232,6 +237,7 @@ class AudioPlaybackService : MediaSessionService() {
             if (isPlaying) {
                 pausedForDisconnectedHeadphones = false
                 missingInARow = 0
+                hasPlayed = true
             }
             soundEffects.setAudible(isPlaying)
             // Ordo's video player may have set the mixer for a film meanwhile; take it back for this song.
@@ -310,6 +316,7 @@ class AudioPlaybackService : MediaSessionService() {
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) hasPlayed = false
             // The user jumped in the queue (next, previous, a tap): a book continues where it stopped. A new queue is
             // handled in onSetMediaItems and a restored one has its own position; when the queue moves on by itself
             // (AUTO) the next file starts at 0 and nothing is seeked.
@@ -397,7 +404,11 @@ class AudioPlaybackService : MediaSessionService() {
         val modes = stateStore.readModes()
         player = ExoPlayer.Builder(this)
             .setRenderersFactory(AudioRenderersFactory(this, klang.chain, hiRes))
-            .setMediaSourceFactory(DefaultMediaSourceFactory(PathDataSource.Factory(this)))
+            .setMediaSourceFactory(
+                DefaultMediaSourceFactory(PathDataSource.Factory(this)).setLoadErrorHandlingPolicy(
+                    ServerRetryPolicy { if (hasPlayed) SERVER_RETRIES else 0 }
+                )
+            )
             .setAudioAttributes(audioAttributes, false)
             // Ordo handles this broadcast itself so it can remember that headphones caused the pause.
             // https://developer.android.com/media/optimize/audio-focus#becoming-noisy
@@ -1107,6 +1118,9 @@ class AudioPlaybackService : MediaSessionService() {
 
         private const val POSITION_SAVE_INTERVAL_MS = 5_000L
         private const val SLEEP_UPDATE_INTERVAL_MS = 250L
+
+        // With the pauses of VideoBuffering.retryDelayMs about five minutes.
+        private const val SERVER_RETRIES = 60
 
         private val PLAYBACK_COMMANDS = Player.Commands.Builder()
             .addAll(

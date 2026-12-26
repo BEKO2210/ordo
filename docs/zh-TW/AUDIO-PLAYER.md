@@ -10,6 +10,8 @@ Ordo 從一般檔案清單用自己的播放器開啟音訊，只要 ExoPlayer �
 
 `PathDataSource` 透過 `SeekableByteChannel` 讀取 Ordo 的 `java8.nio.file.Path`。因此本機儲存空間、SD 卡、壓縮檔、SMB、SFTP 與 WebDAV 用的是同一種來源；範圍讀取與中止會關掉通道；檔案比宣告的更早結束時，丟出 `EOFException`，而不是安靜地截斷。網路路徑向 Media3 表明自己是網路來源。`content://` 仍用 Media3 的 `ContentDataSource`。這個組件裡既沒有 FFmpeg，也沒有其他原生解碼器擴充。
 
+收聽時若與伺服器的連線中斷，音樂會等待：Ordo 在約五分鐘內反覆嘗試連線伺服器，播放器顯示正在重新連線的提示，隨後從同一位置繼續播放。一開始就沒有回應的伺服器會在幾秒後回報；缺少的檔案會立即略過（`ServerRetryPolicy`）。
+
 播放器畫面以 `MediaController` 連上服務。它並不擁有播放器，所以關掉之後音樂繼續播。手機與大視窗用分開的 XML 版面：直向且至少 600 × 600 dp 時為單欄（`layout-w600dp-h600dp-port`），橫向且寬度至少 600 或 840 dp 時，封面與控制並排（`layout-w600dp-land`、`layout-w840dp-land`）；手機版面在橫向可以捲動；顏色與字級來自應用程式主題。封面取自內嵌圖片，經由 Ordo 既有的 Coil fetcher；否則出現安靜的音訊預留圖示。畫面有標題、演出者、專輯、已過時間與剩餘時間、拖曳進度、上一首、播放／暫停、下一首、隨機播放與重複播放。播放佇列結束或出錯後，按鈕顯示「播放」，並重新開始。
 
 ### 外觀（第 1 階段）
