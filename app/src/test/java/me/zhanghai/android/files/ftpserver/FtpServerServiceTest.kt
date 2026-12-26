@@ -84,10 +84,9 @@ class FtpServerServiceTest {
     fun aFreshServerIsReadOnlyForDownloadAndMakesUpAPassword() {
         assertFalse(Settings.FTP_SERVER_ANONYMOUS_LOGIN.valueCompat)
         assertFalse(Settings.FTP_SERVER_WRITABLE.valueCompat)
-        @Suppress("DEPRECATION")
+        // Only the name: the storage in front of it is that of the test that touched Settings first.
         assertEquals(
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).absolutePath,
-            Settings.FTP_SERVER_HOME_DIRECTORY.valueCompat.toString()
+            Environment.DIRECTORY_DOWNLOADS, Settings.FTP_SERVER_HOME_DIRECTORY.valueCompat.fileName.toString()
         )
         assertEquals("", Settings.FTP_SERVER_PASSWORD.valueCompat)
 
