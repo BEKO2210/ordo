@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#555 Large unsaved texts, app backups, shortcuts to server files, checksums](https://github.com/BEKO2210/ordo/pull/555)
 - [\#551 A copy cut off on a server no longer looks like the whole file](https://github.com/BEKO2210/ordo/pull/551)
 - [\#553 Texts that were wrong, missing or misspelt](https://github.com/BEKO2210/ordo/pull/553)
 - [\#552 Numbers that were wrong: hidden files, folders on Home, free space, remaining time, order of videos](https://github.com/BEKO2210/ordo/pull/552)
