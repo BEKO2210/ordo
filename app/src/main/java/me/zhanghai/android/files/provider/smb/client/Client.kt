@@ -356,6 +356,8 @@ object Client {
         val sourceShare = getDiskShare(sourceSession, sourceSharePath.name)
         val targetSession = getSession(target.authority)
         val targetShare = getDiskShare(targetSession, targetSharePath.name)
+        // The session a failed request drops, see onSessionExpired(), is the one it was sent to.
+        currentAuthority.set(source.authority)
         val sourceFile = try {
             sourceShare.openFile(
                 sourceSharePath.path, enumSetOf(
@@ -383,6 +385,7 @@ object Client {
                 } else {
                     enumSetOf(FileAttributes.FILE_ATTRIBUTE_NORMAL)
                 }
+                currentAuthority.set(target.authority)
                 val targetFile = try {
                     targetShare.openFile(
                         targetSharePath.path, enumSetOf(
@@ -398,6 +401,7 @@ object Client {
                 targetFile.use {
                     var successful = false
                     try {
+                        currentAuthority.set(source.authority)
                         val length = try {
                             sourceFile.getFileInformation(FileStandardInformation::class.java)
                         } catch (e: SMBRuntimeException) {
