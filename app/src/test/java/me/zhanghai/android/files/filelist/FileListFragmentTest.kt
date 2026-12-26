@@ -303,6 +303,7 @@ class FileListFragmentTest {
         // Too little room squeezes the view, it does not stick out: what matters is whether its line fits into it.
         assertTrue("font $fontScale: ${count.height} px for a line of ${count.layout.height}", count.height >= count.layout.height)
         assertTrue("font $fontScale", count.bottom <= toolbar.height)
+        assertEquals("the count grows too", 12 * fontScale * activity.resources.displayMetrics.density, count.textSize, 0.6f)
 
         assertTrue(row("a.txt").performLongClick())
         settle()
