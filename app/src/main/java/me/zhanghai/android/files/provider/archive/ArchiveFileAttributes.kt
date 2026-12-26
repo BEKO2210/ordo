@@ -46,7 +46,7 @@ internal class ArchiveFileAttributes(
             val creationTime = entry.creationTime ?: lastModifiedTime
             val type = entry.type
             val size = entry.size
-            val fileKey = ArchiveFileKey(archiveFile, entry.name)
+            val fileKey = ArchiveFileKey(archiveFile, entry.name, entry.index)
             val owner = entry.owner
             val group = entry.group
             val mode = entry.mode

@@ -45,6 +45,7 @@ import me.zhanghai.android.libarchive.ArchiveException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -387,6 +388,9 @@ class ArchiveFileSystemContentTest {
         assertEquals("a", read(root.resolve("dir/a.txt")))
         assertEquals(setOf("/dir", "/dir (1)"), list(root))
         assertEquals("a file", read(root.resolve("dir (1)")))
+        val keys = listOf("dir", "dir (1)")
+            .map { provider.readAttributes(root.resolve(it), BasicFileAttributes::class.java).fileKey() }
+        assertNotEquals(keys[0], keys[1])
     }
 
     /** Neither the file nor what is in the folder may go missing without a word when the archive is unpacked. */
@@ -414,6 +418,14 @@ class ArchiveFileSystemContentTest {
             fakeEntry("Über.tar.gz", data = "t".toByteArray()),
             fakeEntry("Über.tar.gz/", PosixFileType.DIRECTORY)
         )
+        // As long as a name can be, in letters of two bytes.
+        val long = open(
+            fakeEntry("a" + "ü".repeat(125) + ".txt", data = "l".toByteArray()),
+            fakeEntry("a" + "ü".repeat(125) + ".txt/b", data = "b".toByteArray())
+        )
+        val movedAside = list(long).single { it.endsWith(" (1).txt") }.removePrefix("/")
+        assertTrue(movedAside, movedAside.toByteArray().size in 250..255)
+        assertEquals("l", read(long.resolve(movedAside)))
 
         assertEquals(setOf("/.profile", "/.profile (1)", "/Über.tar.gz", "/Über (1).tar.gz"), list(root))
         assertEquals("p", read(root.resolve(".profile (1)")))

@@ -22,6 +22,7 @@ import me.zhanghai.android.files.provider.root.isRunningAsRoot
 import me.zhanghai.android.files.provider.root.rootContext
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.FileName
+import me.zhanghai.android.files.util.utf8Prefix
 import me.zhanghai.android.files.util.valueCompat
 import java.io.Closeable
 import java.io.IOException
@@ -78,7 +79,9 @@ object ArchiveReader {
                 val name = path.fileName.toString()
                 // ".profile" has no extension, only a name.
                 val baseName = FileName(name).baseName.ifEmpty { name }
-                freePath = path.resolveSibling("$baseName (${number++})${name.substring(baseName.length)}")
+                val ending = " (${number++})${name.substring(baseName.length)}"
+                // No file system takes more than 255 bytes.
+                freePath = path.resolveSibling(baseName.utf8Prefix(255 - ending.toByteArray().size) + ending)
             }
             entries[freePath] = entry
         }

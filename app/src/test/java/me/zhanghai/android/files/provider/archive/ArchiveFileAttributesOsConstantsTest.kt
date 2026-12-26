@@ -62,7 +62,7 @@ class ArchiveFileAttributesOsConstantsTest {
         assertNull(attributes.seLinuxContext())
         assertTrue(attributes.isEncrypted())
         assertEquals("folder/file.txt", attributes.entryName())
-        assertEquals(ArchiveFileKey(archiveFile, entry.name), attributes.fileKey())
+        assertEquals(ArchiveFileKey(archiveFile, entry.name, entry.index), attributes.fileKey())
     }
 
     @Test
@@ -107,11 +107,11 @@ class ArchiveFileAttributesOsConstantsTest {
     @Test
     fun fileKeysUseBothArchiveAndEntryNameForEquality() {
         val archiveFile = Paths.get(temporary.newFile("keys.zip").toURI())
-        val same = ArchiveFileKey(archiveFile, "entry")
-        val equal = ArchiveFileKey(archiveFile, "entry")
-        val otherEntry = ArchiveFileKey(archiveFile, "other")
+        val same = ArchiveFileKey(archiveFile, "entry", 0)
+        val equal = ArchiveFileKey(archiveFile, "entry", 0)
+        val otherEntry = ArchiveFileKey(archiveFile, "other", 0)
         val otherArchive = ArchiveFileKey(
-            Paths.get(temporary.newFile("other.zip").toURI()), "entry"
+            Paths.get(temporary.newFile("other.zip").toURI()), "entry", 0
         )
 
         assertEquals(same, equal)
