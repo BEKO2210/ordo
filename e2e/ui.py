@@ -23,9 +23,9 @@ TARGET may list alternatives with "|" (e.g. "Aussehen|Appearance"), so one test 
 With ID only nodes with that resource id count: for a text that stands on the screen twice, as an entry of the
 side menu and on the page behind it.
 
-With E2E_HAND=<folder of github.com/BEKO2210/phone-hand, v0.1.0 or newer> the screen is read and touched through its helper
-app instead of uiautomator (milliseconds instead of 2-3 s a look). Start it before the test and stop it afterwards:
-    hand.py SERIAL start $PKG; E2E_HAND=~/phone-hand e2e/<test>.sh SERIAL; hand.py SERIAL stop
+With E2E_HAND=1 the screen is read and touched through the helper app in hand/ instead of uiautomator (milliseconds instead
+of 2-3 s a look). Build it once, start it before the test and stop it afterwards:
+    hand/app/build.sh; hand/hand.py SERIAL start $PKG; E2E_HAND=1 ./<test>.sh SERIAL; hand/hand.py SERIAL stop
 It sees the apps named at the start only. A person's finger on the glass stops every further touch.
 """
 import html
@@ -71,8 +71,8 @@ def sh(*args):
 def hand():
     """The helper app of Phone Hand, or None: this run uses uiautomator. One connection per call of this script."""
     global HAND
-    if HAND is None and os.environ.get("E2E_HAND"):
-        sys.path.insert(0, os.path.expanduser(os.environ["E2E_HAND"]))
+    if HAND is None and os.environ.get("E2E_HAND") == "1":
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "hand"))
         import hand as phone_hand
         HAND = phone_hand.Hand(sys.argv[1])
     return HAND
