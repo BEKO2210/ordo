@@ -8,7 +8,7 @@ W = os.environ.get('ORDO_TRANSLATIONS_WORK', os.path.join(HERE, '..', '..', 'bui
 # A new round starts empty: an answer to an earlier source text must not be taken for the current one.
 for sub in ('in', 'out'):
     shutil.rmtree(os.path.join(W, sub), ignore_errors=True); os.makedirs(os.path.join(W, sub))
-LANGS = {'es': 'values-es', 'fr': 'values-fr', 'id': 'values-in', 'ja': 'values-ja', 'ru': 'values-ru', 'bn': 'values-bn', 'hi': 'values-hi'}
+LANGS = {'es': 'values-es', 'fr': 'values-fr', 'id': 'values-in', 'ja': 'values-ja', 'pt': 'values-pt', 'ru': 'values-ru', 'bn': 'values-bn', 'hi': 'values-hi'}
 CHUNK = 110
 
 def raw(e):  # inner XML of an element, as written (keeps \n, \', <b>…)
