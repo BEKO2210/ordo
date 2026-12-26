@@ -85,6 +85,25 @@ class SessionExpiryTest {
         verify(exactly = 0) { session.close() }
     }
 
+    /** Dropped by another thread, e.g. because the server was edited: the connection may carry another session. */
+    @Test(timeout = 10_000)
+    fun aSessionDroppedElsewhereDoesNotTakeTheConnectionAlong() {
+        val session = mockk<Session>(relaxed = true)
+        every { session.connection.isConnected } returns true
+        every { session.connectShare("data") } answers {
+            sessions -= authority
+            mockk<DiskShare> { every { isConnected } returns false }
+        }
+        sessions[authority] = session
+        Client.authenticator = object : Authenticator {
+            override fun getPassword(authority: Authority): String? = null
+        }
+
+        assertThrows(ClientException::class.java) { Client.findDirectoryMembers(TestPath(authority)) }
+
+        verify(exactly = 0) { session.connection.close(true) }
+    }
+
     private class TestPath(override val authority: Authority) : Client.Path {
         override val sharePath = Client.Path.SharePath("data", "")
         override fun resolve(other: String): Client.Path = this

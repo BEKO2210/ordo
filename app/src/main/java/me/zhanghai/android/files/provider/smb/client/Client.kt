@@ -687,21 +687,23 @@ object Client {
     @Throws(ClientException::class)
     private fun getShare(session: Session, shareName: String): Share {
         val share = connectShare(session, shareName)
-        if (share.isConnected) {
+        // Only pipes and printers are ever closed on purpose.
+        if (share.isConnected || share !is DiskShare) {
             return share
         }
         // The connection was lost. smbj says goodbye to each share first and waits a minute for every answer; until
         // then the connection counts as connected and each request fails.
         val authority = currentAuthority.get()!!
         synchronized(sessions) {
+            // Otherwise it was dropped already, and its connection may carry another session by now.
             if (sessions[authority] === session) {
                 sessions -= authority
+                try {
+                    session.connection.close(true)
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                }
             }
-        }
-        try {
-            session.connection.close(true)
-        } catch (e: IOException) {
-            e.printStackTrace()
         }
         return connectShare(getSession(authority), shareName)
     }
