@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#554 Files that are gone, sticks that are pulled out, films on the TV](https://github.com/BEKO2210/ordo/pull/554)
 - [\#555 Large unsaved texts, app backups, shortcuts to server files, checksums](https://github.com/BEKO2210/ordo/pull/555)
 - [\#551 A copy cut off on a server no longer looks like the whole file](https://github.com/BEKO2210/ordo/pull/551)
 - [\#553 Texts that were wrong, missing or misspelt](https://github.com/BEKO2210/ordo/pull/553)
