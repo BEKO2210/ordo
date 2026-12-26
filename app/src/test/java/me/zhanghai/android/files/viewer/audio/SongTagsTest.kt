@@ -16,11 +16,29 @@ import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkAll
+import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.common.replaceJournal
+import org.junit.After
+import org.junit.Before
 
 /** Every editable format: write, read back, cover round trip, unicode, clearing, and a failed write. */
 class SongTagsTest {
     @get:Rule
     val folder = TemporaryFolder()
+
+    // The journal lives in app storage, which a plain JVM test does not have.
+    @Before
+    fun noJournal() {
+        mockkStatic("me.zhanghai.android.files.provider.common.PartFileJournalKt")
+        every { replaceJournal } returns null
+    }
+
+    @After
+    fun tearDown() = unmockkAll()
 
     private val formats = listOf("mp3", "flac", "ogg", "m4a")
 
@@ -108,6 +126,33 @@ class SongTagsTest {
             assertArrayEquals("$extension untouched", before, file.readBytes())
             assertTrue("no temp file left", folder.root.list()!!.none { it.startsWith(".ordo-edit") })
         }
+    }
+
+    /** Between its two renames the song has no name: a process that ends there must not cost it. */
+    @Test
+    fun theNextStartCanGiveTheSongItsNameBack() {
+        val file = fixture("mp3")
+        val journalFile = File(folder.root, "replaced-files")
+        val journal = PartFileJournal(journalFile)
+        var recorded = ""
+        every { replaceJournal } returns mockk {
+            every { record(any()) } answers {
+                assertTrue("recorded before it moves", file.exists())
+                recorded = firstArg()
+                journal.record(recorded)
+            }
+            every { forget(any()) } answers { journal.forget(firstArg()) }
+        }
+        SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Changed")), backups)
+        assertEquals("nothing left to do", "", journalFile.readText())
+
+        // The process ended after the first rename.
+        val (target, backup) = recorded.split('\u0000')
+        assertEquals(file.path, target)
+        assertTrue(file.renameTo(File(backup)))
+        journalFile.writeText("$recorded\n")
+        PartFileJournal(journalFile).putBack({ File(it).exists() }) { from, to -> File(from).renameTo(File(to)) }
+        assertEquals("Changed", SongTagIo.read(file)[TagField.TITLE])
     }
 
     @Test

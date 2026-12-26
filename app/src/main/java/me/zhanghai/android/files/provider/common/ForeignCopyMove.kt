@@ -329,12 +329,19 @@ internal object ForeignCopyMove {
     private fun sidecarFile(target: Path, kind: String, id: String?): Path {
         val name = target.fileName?.toString()
             ?: throw IOException("Cannot copy to $target without a file name")
+        return target.resolveSibling(sidecarName(name, kind, id))
+    }
+
+    /** The name of [uniqueBackupFile] for a file called [name]. */
+    internal fun uniqueBackupName(name: String): String = sidecarName(name, "bak", uniqueSidecarId())
+
+    private fun sidecarName(name: String, kind: String, id: String?): String {
         val suffix = if (id != null) ".ordo-$kind-$id" else ".ordo-$kind"
         val longName = ".$name$suffix"
         if (longName.toByteArray(Charsets.UTF_8).size <= NAME_MAX) {
-            return target.resolveSibling(longName)
+            return longName
         }
-        return target.resolveSibling(".ordo-$kind-${id ?: Integer.toHexString(name.hashCode())}")
+        return ".ordo-$kind-${id ?: Integer.toHexString(name.hashCode())}"
     }
 
     /**

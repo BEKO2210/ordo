@@ -17,6 +17,9 @@ import org.jaudiotagger.tag.id3.valuepair.ImageFormats
 import org.jaudiotagger.tag.images.ArtworkFactory
 import org.jaudiotagger.tag.reference.ID3V2Version
 import org.jaudiotagger.tag.reference.PictureTypes
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.common.replaceJournal
 
 /** The fields Ordo Music edits, in the order the editor shows them. */
 enum class TagField(internal val key: FieldKey, val numeric: Boolean = false) {
@@ -144,11 +147,21 @@ object SongTagIo {
      * read the new tags (Galaxy A15, Android 16, rc1d). Moved aside, the new file gets its own row and the scan fills it.
      */
     private fun replace(file: File, temp: File) {
-        val old = File(file.parentFile, ".ordo-old-${UUID.randomUUID()}.${file.extension}")
+        // Recorded before it moves: when the process ends in between, the next start gives the song its name back.
+        val old = File(file.parentFile, ForeignCopyMove.uniqueBackupName(file.name))
+        val record = PartFileJournal.replaceRecord(file.path, old.path)
+        replaceJournal?.record(record)
+        try {
+            replace(file, temp, old)
+        } finally {
+            if (file.exists()) replaceJournal?.forget(record) else replaceJournal?.release(record)
+        }
+    }
+
+    private fun replace(file: File, temp: File, old: File) {
         if (!file.renameTo(old)) throw ReplaceException("Could not replace $file", originalInPlace = true)
         if (!temp.renameTo(file)) {
-            // Back to its path: by rename, else by copy; only if both fail it stays next to it (.ordo-old-*), and the
-            // message names it.
+            // Back to its path: by rename, else by copy; only if both fail it stays next to it, and the message names it.
             val back = old.renameTo(file) ||
                 runCatching { old.copyTo(file, overwrite = true) }.onSuccess { old.delete() }.isSuccess
             if (!back) {

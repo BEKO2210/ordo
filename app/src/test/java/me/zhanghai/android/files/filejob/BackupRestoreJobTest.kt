@@ -86,6 +86,16 @@ class BackupRestoreJobTest : FileJobTestBase() {
             deleteUnfinishedBackup()
             assertFalse(half.exists())
 
+            // The stick it lies on is not plugged in at the next start: the one after that deletes it.
+            val away = file("away.zip", "PK\u0003\u0004 cut off")
+            val pulledOut = File(folder.root, "pulled-out")
+            markBackupUnfinished(Uri.fromFile(away))
+            assertTrue(away.renameTo(pulledOut))
+            deleteUnfinishedBackup()
+            assertTrue(pulledOut.renameTo(away))
+            deleteUnfinishedBackup()
+            assertFalse(away.exists())
+
             // A kill right after the backup was closed: the record is still there, the ZIP is whole.
             markBackupUnfinished(Uri.fromFile(complete))
             deleteUnfinishedBackup()

@@ -246,6 +246,14 @@ class VideoCastSession(
 
     val isCasting: Boolean get() = phase == CastManager.Phase.CASTING
 
+    /** Where the TV is in the film; null while nothing is cast. */
+    val castPositionMs: Long? get() = if (isCasting) positionMs() else null
+
+    /** For the sleep timer. */
+    fun pause() {
+        if (isCasting) client?.pause()
+    }
+
     /** Volume keys while casting set the TV's volume, in the music's 20 steps. */
     fun onVolumeKey(up: Boolean): Boolean {
         if (!isCasting) return false

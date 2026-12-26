@@ -101,7 +101,12 @@ internal class LinuxPath : ByteStringListPath<LinuxPath>, RootablePath {
         if (file.startsWith(application.dataDir) || file.startsWith(canonicalDataDir)) {
             return false
         }
-        return StorageVolumeListLiveData.valueCompat.none {
+        val volumes = StorageVolumeListLiveData.valueCompat
+        // Root finds nothing there either; asking it hides that the card or stick is gone.
+        if (isOnRemovedVolume(file.path, volumes.map { it.pathFileCompat.path })) {
+            return false
+        }
+        return volumes.none {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R && !it.isPrimaryCompat) {
                 return@none false
             }
@@ -339,3 +344,11 @@ private fun lstatReadlink(file: File): String? =
     } catch (e: ErrnoException) {
         if (e.errno == OsConstants.ENOENT) null else throw IOException(e)
     }
+
+/** Below the mount point of an SD card or USB stick ("/storage/1A2B-3C4D") that is none of the [mounted] ones. */
+internal fun isOnRemovedVolume(path: String, mounted: List<String>): Boolean {
+    val mountPoint = REMOVABLE_MOUNT_POINT.find(path)?.groupValues?.get(1) ?: return false
+    return mounted.none { it.equals(mountPoint, ignoreCase = true) }
+}
+
+private val REMOVABLE_MOUNT_POINT = Regex("^(/storage/(?:[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}|[0-9A-Fa-f]{16}))(?:/|$)")

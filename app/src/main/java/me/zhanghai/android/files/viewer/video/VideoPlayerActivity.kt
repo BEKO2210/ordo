@@ -387,7 +387,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             this, binding, moreMenu, player, "$SESSION_ID.${UUID.randomUUID()}", { repeatMode },
             { mode -> Settings.VIDEO_END.putValue(mode.name); applyRepeatMode(mode) }, vault = isVault,
             onSubtitleTracksChosen = { subtitles?.dropFile() },
-            sleepVolume = { videoSound?.volumeMix?.sleep = it }
+            sleepVolume = { videoSound?.volumeMix?.sleep = it },
+            pauseTv = { castSession?.pause() }
         )
         session = background?.session
         binding.playerView.player = player
@@ -491,7 +492,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         if (::controls.isInitialized) controls.cancelGestures()
         // The film pauses with the screen, its place is kept; "Sound only" keeps it playing without the picture.
         player?.let {
-            trackedPosition = it.currentPosition
+            trackedPosition = castSession?.castPositionMs ?: it.currentPosition
             saveResume()
             // Not for recreate() (VideoPicture leaving its pipeline for an FFmpeg-decoded film): onSaveInstanceState
             // runs after onStop and would keep the pause, the new screen stood still at 0:00 (Tab, 20.11.2026).
@@ -505,6 +506,11 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         network?.release()
+        // The film may have gone on on the TV since onStop.
+        castSession?.castPositionMs?.let {
+            trackedPosition = it
+            saveResume()
+        }
         castSession?.release()
         subtitles?.release()
         background?.release()

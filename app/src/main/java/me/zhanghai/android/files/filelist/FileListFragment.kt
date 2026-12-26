@@ -2814,4 +2814,6 @@ internal fun shouldFinishLostShow(
 
 /** The open folder itself is gone (not a file inside it). */
 internal fun isVanishedFolder(throwable: Throwable?, currentPath: String): Boolean =
-    throwable is NoSuchFileException && throwable.file == currentPath
+    throwable is NoSuchFileException && throwable.file == currentPath &&
+        // A card or stick that was pulled out: the folder above holds nothing an app may see.
+        currentPath.substringBeforeLast('/') != "/storage"

@@ -143,6 +143,15 @@ class VideoCastSessionTest {
         )
     }
 
+    /** What is saved as the place to go on from when the player is closed. */
+    @Test
+    fun thePlaceOfTheTvIsKnownWhileItPlays() {
+        assertNull(session.castPositionMs)
+        session.phase = CastManager.Phase.CASTING
+        session.status = CastProtocol.MediaStatus(1, "PAUSED", null, 1200.0, 5400.0, 0)
+        assertEquals(1_200_000L, session.castPositionMs)
+    }
+
     @Test
     fun aSpeakerHasNoScreen() {
         session.connect(tv(name = "Küche", hasVideo = false), confirmed = false)

@@ -120,7 +120,13 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                         keepUnreadableBackup = true
                         null
                     }
-                    val builtIns = lutStore.ensureBuiltInLooks()
+                    // No room for the built-in looks: the picture can still be edited without them.
+                    val builtIns = try {
+                        lutStore.ensureBuiltInLooks()
+                    } catch (e: Exception) {
+                        Log.w("ImageEditorViewModel", "No built-in looks", e)
+                        emptyList()
+                    }
                     savedLooks = savedLookStore.list().map { SavedLookPreview(it, null) }
                     val recipe = loadedRecipe?.recipe ?: EditRecipe(emptyList())
                     looks = builtIns.map { LookPreview(it.lutId, it.key, it.key, null) }
