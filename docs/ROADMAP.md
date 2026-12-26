@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#553 Texts that were wrong, missing or misspelt](https://github.com/BEKO2210/ordo/pull/553)
 - [\#552 Numbers that were wrong: hidden files, folders on Home, free space, remaining time, order of videos](https://github.com/BEKO2210/ordo/pull/552)
 - [\#549 Fix crashes when leaving the PDF viewer, on a damaged page, and in the assistant behind another app](https://github.com/BEKO2210/ordo/pull/549)
 - [\#550 Unusual names: umlauts from a Mac, playlists, long names, upper and lower case on servers](https://github.com/BEKO2210/ordo/pull/550)
