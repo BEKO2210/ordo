@@ -53,7 +53,8 @@ abstract class PathDialogFragment : NameDialogFragment() {
             }
         if (uri != null) {
             try {
-                return Paths.get(uri)
+                // "ü" stays as it is in a URI, but a path is read from it as ASCII.
+                return Paths.get(URI(uri.toString().replace(Regex("[^\\x00-\\x7F]+")) { Uri.encode(it.value) }))
             } catch (e: Exception) {
                 e.printStackTrace()
             }

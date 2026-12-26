@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.util
 
+import java.text.Normalizer
+
 @JvmInline
 value class PathName(val value: String) {
     val fileName: String?
@@ -94,3 +96,6 @@ fun String.utf8Prefix(limit: Int): String {
     }
     return substring(0, end)
 }
+
+/** With "ü" as one character, as keyboards type it: names from a Mac have a "u" and a combining mark instead. */
+fun String.composed(): String = Normalizer.normalize(this, Normalizer.Form.NFC)

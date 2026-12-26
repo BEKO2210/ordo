@@ -52,6 +52,8 @@ class PathDialogFragmentTest {
         Host.reset()
     }
 
+    private fun controllerOrNull() = if (::controller.isInitialized) controller else null
+
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
     private fun host(): Host =
@@ -138,6 +140,17 @@ class PathDialogFragmentTest {
         dialog.clickOk()
         assertNull(Host.navigated)
         assertFalse(dialog.isShowing)
+    }
+
+    @Test
+    fun umlautsAndEmojisInAUriAreAccepted() {
+        for (path in listOf("/storage/emulated/0/B\u00fccher", "/storage/emulated/0/B\u00fcro \uD83C\uDF89", "/a/Bu\u0308cher")) {
+            controllerOrNull()?.pause()?.stop()?.destroy()
+            val dialog = show()
+            dialog.nameEdit().setText("file://$path")
+            dialog.clickOk()
+            assertEquals(Paths.get(path), Host.navigated)
+        }
     }
 
     @Test

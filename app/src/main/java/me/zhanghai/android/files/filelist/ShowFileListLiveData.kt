@@ -29,6 +29,7 @@ import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
+import me.zhanghai.android.files.util.composed
 import me.zhanghai.android.files.util.valueCompat
 import java.io.File
 import java.util.UUID
@@ -124,7 +125,7 @@ class ShowFileListLiveData(
                     handler.post { Toast.makeText(application, R.string.ai_show_capped, Toast.LENGTH_LONG).show() }
                 }
                 val files = found.files
-                    .filter { query.isEmpty() || it.name.contains(query, true) }
+                    .filter { query.isEmpty() || it.name.composed().contains(query.composed(), true) }
                     .mapNotNull {
                         if (Thread.currentThread().isInterrupted) return@submit
                         try { Paths.get(it.path).loadFileItem() } catch (_: Exception) { null }

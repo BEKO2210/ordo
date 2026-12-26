@@ -50,6 +50,26 @@ class ForeignCopyMoveReplaceTest {
     private fun leftovers() = folder.root.list()!!.filter { it.contains(".ordo-") }
 
     @Test(timeout = 10_000)
+    fun aNameThatOnlyChangesInCaseIsChangedThroughANameInBetween() {
+        val source = folder.newFile("Foto.jpg").apply { writeText("picture") }
+        assertTrue(ForeignCopyMove.renameInOtherCase(path(source), path(File(folder.root, "foto.jpg"))))
+        assertEquals(listOf("foto.jpg"), folder.root.list()!!.toList())
+        assertEquals("picture", File(folder.root, "foto.jpg").readText())
+    }
+
+    /** Two files on a server that tells upper from lower case: neither may replace the other. */
+    @Test(timeout = 10_000)
+    fun aSecondFileWithTheNameInOtherCaseIsNotTouched() {
+        val source = folder.newFile("Foto.jpg").apply { writeText("one") }
+        val other = folder.newFile("foto.jpg").apply { writeText("two") }
+        assertFalse(ForeignCopyMove.renameInOtherCase(path(source), path(other)))
+        assertFalse(ForeignCopyMove.renameInOtherCase(path(source), path(File(folder.newFolder("sub"), "foto.jpg"))))
+        assertEquals("one", source.readText())
+        assertEquals("two", other.readText())
+        assertEquals(emptyList<String>(), leftovers())
+    }
+
+    @Test(timeout = 10_000)
     fun aFailedCopyKeepsTheTarget() {
         val target = folder.newFile("target.txt").apply { writeText("old") }
         assertThrows(IOException::class.java) {

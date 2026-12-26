@@ -97,6 +97,15 @@ class SftpCopyMoveTest {
         verify { Client.remove(target) }
     }
 
+    /** The server finds the same file under both names. */
+    @Test(timeout = 10_000)
+    fun aNameThatOnlyChangesInCaseIsNotTakenForASecondFile() {
+        every { Client.lstat(any()) } returns attributes(FileMode.Type.REGULAR)
+        every { ForeignCopyMove.renameInOtherCase(source, target) } returns true
+        SftpCopyMove.move(source, target, CopyOptions(false, false, true, true, 0, null))
+        verify { ForeignCopyMove.renameInOtherCase(source, target) }
+    }
+
     /** The server may have deleted the source although its answer never came. */
     @Test(timeout = 10_000)
     fun moveKeepsTheCopyWhenTheSourceMayBeGone() {

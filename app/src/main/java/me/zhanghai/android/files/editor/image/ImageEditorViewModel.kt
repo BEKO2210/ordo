@@ -25,6 +25,7 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.ai.ImageAi
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.upscaleInputSize
+import me.zhanghai.android.files.util.utf8Prefix
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -827,7 +828,9 @@ private fun clippingOverlayOf(width: Int, height: Int, pixels: IntArray): Clippi
  */
 internal fun freeExportFile(directory: File, name: String, extension: String, suffix: String = "bearbeitet"): File =
     generateSequence(1) { it + 1 }
-        .map { File(directory, if (it == 1) "$name-$suffix.$extension" else "$name-$suffix-$it.$extension") }
+        .map { if (it == 1) "-$suffix.$extension" else "-$suffix-$it.$extension" }
+        // A file name has at most 255 bytes.
+        .map { ending -> File(directory, name.utf8Prefix(255 - ending.toByteArray().size) + ending) }
         .first { it.createNewFile() }
 
 /**

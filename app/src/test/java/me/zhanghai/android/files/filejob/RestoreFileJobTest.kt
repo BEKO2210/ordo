@@ -178,8 +178,8 @@ class RestoreFileJobTest : FileJobTestBase() {
     fun aRetryRestoresAgainWhenTheRestoredFileIsReplacedOrGone() {
         val file = File(folder.root, "docs/secret.bin")
         val whatHappens = listOf<Pair<() -> Unit, Map<String, String>>>(
-            // The same length, so only the time or the file itself tells them apart.
-            { file.delete(); file.writeText("public") } to mapOf("secret.bin" to "public", "secret (1).bin" to "secret"),
+            // The same length, a few seconds later.
+            { file.writeText("public"); file.setLastModified(file.lastModified() + 5_000); Unit } to mapOf("secret.bin" to "public", "secret (1).bin" to "secret"),
             { file.delete(); Unit } to mapOf("secret.bin" to "secret")
         )
         for ((change, expected) in whatHappens) {

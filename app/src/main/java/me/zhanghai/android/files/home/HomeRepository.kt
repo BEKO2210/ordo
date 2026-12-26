@@ -27,6 +27,7 @@ import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
 import me.zhanghai.android.files.player.isPlayableAudioMimeType
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.composed
 import me.zhanghai.android.files.util.valueCompat
 
 class HomeRepository(private val context: Context) {
@@ -108,7 +109,7 @@ class HomeRepository(private val context: Context) {
 
     fun loadCategoryPaths(category: HomeCategory, query: String = ""): List<Path> =
         // No existence check here: the caller reads every file's attributes anyway and leaves out what is gone.
-        queryRows { category in it.categories && it.name.contains(query, ignoreCase = true) }
+        queryRows { category in it.categories && it.name.composed().contains(query.composed(), ignoreCase = true) }
             .map { Paths.get(it.data) }
 
     /** The files home lists under "Recent files", newest first: also what Ordo offers in the system file picker. */

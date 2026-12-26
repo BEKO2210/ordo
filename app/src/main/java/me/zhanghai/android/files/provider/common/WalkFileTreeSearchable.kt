@@ -15,6 +15,7 @@ import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
 import java.io.IOException
 import java.io.InterruptedIOException
+import me.zhanghai.android.files.util.composed
 
 object WalkFileTreeSearchable {
     @Throws(IOException::class)
@@ -24,6 +25,7 @@ object WalkFileTreeSearchable {
         intervalMillis: Long,
         listener: (List<Path>) -> Unit
     ) {
+        val composedQuery = query.composed()
         val paths = mutableListOf<Path>()
         // We cannot use Files.find() or Files.walk() because it cannot ignore exceptions.
         walkFileTreeForSearch(directory, object : FileVisitor<Path> {
@@ -76,7 +78,7 @@ object WalkFileTreeSearchable {
                     return
                 }
                 val fileName = path.fileName
-                if (fileName != null && fileName.toString().contains(query, true)) {
+                if (fileName != null && fileName.toString().composed().contains(composedQuery, true)) {
                     paths.add(path)
                 }
                 if (paths.isNotEmpty()) {

@@ -8,6 +8,7 @@ package me.zhanghai.android.files.viewer.audio
 import java.util.Comparator
 import kotlin.random.Random
 import me.zhanghai.android.files.player.isPlayableAudioMimeType
+import me.zhanghai.android.files.util.composed
 import me.zhanghai.android.files.viewer.video.VideoLibrary
 
 /**
@@ -84,11 +85,12 @@ class MusicLibrary(
 
     companion object {
         fun matches(song: MusicSong, query: String): Boolean =
-            query.isBlank() || listOfNotNull(song.title, song.artist, song.album).any { it.contains(query.trim(), true) }
+            query.isBlank() || listOfNotNull(song.title, song.artist, song.album)
+                .any { it.composed().contains(query.trim().composed(), true) }
 
         fun matches(group: MusicGroup, query: String): Boolean =
             query.isBlank() || listOfNotNull(group.name, group.artist, group.key.takeIf { it.startsWith('/') })
-                .any { it.contains(query.trim(), true) }
+                .any { it.composed().contains(query.trim().composed(), true) }
 
         /** Up to two letters for a placeholder cover: the first letter of the first two words ("Blue Hour" → "BH"). */
         fun initials(name: String?): String =

@@ -9,6 +9,7 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 import me.zhanghai.android.files.util.TextCharset
+import me.zhanghai.android.files.util.utf8Prefix
 
 /**
  * Ordo Music's playlists and favourites: plain M3U8 files in Music/Playlists, so other music apps read them too.
@@ -80,7 +81,7 @@ class PlaylistStore(val dir: File) {
         /** A file name for a new playlist: what the user typed, without characters a file name can't have. */
         fun fileName(title: String): String? =
             title.trim().replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]"), "").trim().trimStart('.')
-                .takeIf { it.isNotEmpty() }?.take(100)?.let { "$it.m3u8" }
+                .takeIf { it.isNotEmpty() }?.utf8Prefix(200)?.let { "$it.m3u8" }
 
         fun title(fileName: String): String = fileName.substringBeforeLast('.')
     }
@@ -93,17 +94,23 @@ class PlaylistStore(val dir: File) {
 object M3u {
     fun parse(text: String, baseDir: File): List<String> =
         text.removePrefix("\uFEFF").lineSequence()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() && !it.startsWith("#") }
+            // Not trimmed: a file name may begin or end with a space.
+            .filter { it.isNotBlank() && !it.trimStart().startsWith("#") }
             .map { line ->
-                val path = line.removePrefix("file://").replace('\\', '/')
+                // Only a Windows path has no "/"; elsewhere "\" is part of a name.
+                val path = line.removePrefix("file://").let { if ('/' in it) it else it.replace('\\', '/') }
                 normalize(if (path.startsWith("/")) path else "${baseDir.path}/$path")
             }
             .toList()
 
     fun write(paths: List<String>, baseDir: File): String = buildString {
         append("#EXTM3U\n")
-        for (path in paths) append(relative(normalize(path), normalize(baseDir.path))).append('\n')
+        for (path in paths) {
+            val line = relative(normalize(path), normalize(baseDir.path))
+            // "./" for a name that would read as a comment or a Windows path.
+            if (!line.startsWith("/") && !line.startsWith("../")) append("./")
+            append(line).append('\n')
+        }
     }
 
     /** "/a/b/../c/./d" → "/a/c/d". */

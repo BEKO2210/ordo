@@ -142,7 +142,7 @@ internal object FtpCopyMove {
         }
         val sourceSize = sourceFile.size
         if (targetFile != null) {
-            if (source == target) {
+            if (source == target || ForeignCopyMove.renameInOtherCase(source, target)) {
                 copyOptions.progressListener?.invoke(sourceSize)
                 return
             }

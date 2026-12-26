@@ -110,6 +110,7 @@ class MusicLibraryTest {
         val s = song("/s/Music/Jazz/a.mp3", "Night Train", artist = "Oscar", album = "Blues")
         assertTrue(MusicLibrary.matches(s, "train"))
         assertTrue(MusicLibrary.matches(s, "OSCAR"))
+        assertTrue(MusicLibrary.matches(s.copy(title = "Gru\u0308n"), "gr\u00fcn"))
         assertTrue(MusicLibrary.matches(s, " blues "))
         assertTrue(MusicLibrary.matches(s, ""))
         assertTrue(!MusicLibrary.matches(s, "rock"))

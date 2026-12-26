@@ -453,7 +453,7 @@ internal object ForeignCopyMove {
      * deleted after a move, null for a copy.
      */
     @Throws(IOException::class)
-    internal fun <T> replaceAside(movedSource: Path?, target: Path, replace: () -> T): T {
+    internal fun <T> replaceAside(movedSource: Path?, target: Path, replace: (backup: Path) -> T): T {
         var backup = backupFile(target)
         var journalRecord = ""
         var lastExists: FileAlreadyExistsException? = null
@@ -481,7 +481,7 @@ internal object ForeignCopyMove {
             if (movedSource?.notExists(LinkOption.NOFOLLOW_LINKS) == true) {
                 throw NoSuchFileException(movedSource.toString(), target.toString(), "The source is gone")
             }
-            replace()
+            replace(backup)
         } catch (e: Exception) {
             try {
                 moveWithoutReplace(backup, target)
@@ -500,6 +500,23 @@ internal object ForeignCopyMove {
         replaceJournal?.forget(journalRecord)
         deleteQuietly(backup)
         return result
+    }
+
+    /**
+     * For a [target] that exists: true when that was only [source] itself, found by a server that ignores upper and
+     * lower case, and it has its new name now. It takes a name in between, since servers refuse a name that exists or
+     * delete the file that has it.
+     */
+    @Throws(IOException::class)
+    internal fun renameInOtherCase(source: Path, target: Path): Boolean {
+        val oldName = source.fileName?.toString() ?: return false
+        val newName = target.fileName?.toString() ?: return false
+        if (oldName == newName || !oldName.equals(newName, true) || source.parent != target.parent) return false
+        // Only the list of names tells it from a second file on a server that does not ignore case.
+        val names = source.parent.newDirectoryStream().use { files -> files.map { it.fileName.toString() } }
+        if (oldName !in names || newName in names) return false
+        replaceAside(null, source) { moveWithoutReplace(it, target) }
+        return true
     }
 
     private fun moveWithoutReplace(source: Path, target: Path) {
