@@ -29,7 +29,8 @@ class FileListOriginTest {
 
     @Test fun serverFolderShortcutsNeedTheLaunchActivityOfApi26() {
         assertTrue(folderShortcutAvailable(isLocal = true, isDirectory = true, sdkInt = 24))
-        assertTrue(folderShortcutAvailable(isLocal = false, isDirectory = false, sdkInt = 24))
+        assertTrue(folderShortcutAvailable(isLocal = true, isDirectory = false, sdkInt = 24))
+        assertFalse(folderShortcutAvailable(isLocal = false, isDirectory = false, sdkInt = 35))
         assertFalse(folderShortcutAvailable(isLocal = false, isDirectory = true, sdkInt = 25))
         assertTrue(folderShortcutAvailable(isLocal = false, isDirectory = true, sdkInt = 26))
     }

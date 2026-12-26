@@ -238,6 +238,43 @@ class TextEditorScreenTest {
         assertFalse(activity.menu().findItem(R.id.action_save).isEnabled)
     }
 
+    /** Android ends the process in the background: only the saved state is left, and that holds no large text. */
+    @Test
+    fun typedTextSurvivesTheEndOfTheProcessWhateverItsSize() {
+        val drafts = File(RuntimeEnvironment.getApplication().cacheDir, "text-editor-drafts")
+        for ((name, typed) in listOf("small.txt" to "getippt", "large.txt" to "Zeile\n".repeat(50_000))) {
+            val file = textFile(name, "eins".toByteArray())
+            val activity = open(file)
+            activity.textEdit()!!.setText(typed)
+            idle()
+            val state = android.os.Bundle()
+            controllers.last().pause().stop().saveInstanceState(state).destroy()
+            val parcel = android.os.Parcel.obtain()
+            state.writeToParcel(parcel, 0)
+            assertTrue("${parcel.dataSize()}", parcel.dataSize() < 300_000)
+            parcel.recycle()
+
+            val next = Robolectric.buildActivity(TextEditorActivity::class.java, activity.intent)
+                .also { controllers += it }.setup(state).get()
+            waitFor("the text of $name") { next.textEdit()?.text?.toString() == typed }
+            assertEquals("*$name", next.title.toString())
+            assertEquals("eins", file.readText())
+
+            next.finish()
+            controllers.last().pause().stop().destroy()
+            assertEquals(emptyList<String>(), drafts.list().orEmpty().toList())
+        }
+    }
+
+    @Test
+    fun textFromTheVaultIsNeverKeptOutsideIt() {
+        fun path(value: String) = io.mockk.mockk<Path> { io.mockk.every { this@mockk.toString() } returns value }
+        val packageName = RuntimeEnvironment.getApplication().packageName
+        assertFalse(mayKeepUnsavedText(path("content://$packageName.vault/1")) )
+        assertTrue(mayKeepUnsavedText(path("content://com.example.documents/1")))
+        assertTrue(mayKeepUnsavedText(path("/storage/emulated/0/a.txt")))
+    }
+
     @Test
     fun aRecreateKeepsTheTypedText() {
         val file = textFile("a.txt", "eins".toByteArray())

@@ -13,7 +13,8 @@ import java.util.UUID
  * systems would start the exported list, which refuses a start folder that is not local.
  */
 internal fun folderShortcutAvailable(isLocal: Boolean, isDirectory: Boolean, sdkInt: Int): Boolean =
-    isLocal || !isDirectory || sdkInt >= 26
+    // A file on a server: the shortcut is opened by an exported activity, which takes local files only.
+    isLocal || isDirectory && sdkInt >= 26
 
 /**
  * Tells the intents Ordo starts its own file list with from those of other apps (FileListActivity is exported).

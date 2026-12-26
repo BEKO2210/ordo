@@ -14,8 +14,10 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import java.io.File
+import java.io.IOException
 import java.text.Collator
 import java.text.Normalizer
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -136,21 +138,25 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
             return text.isEmpty() || fold(text) in fold(label) || packageName.contains(text, true)
         }
 
-        /** Copies the APK(s) to [directory]; a failed copy removes the file or folder it created. */
+        /** Copies the APK(s) to [directory]. An earlier backup of that name stays whole until all of the new one is there. */
         fun writeBackup(apkFiles: List<File>, directory: File, baseName: String): File {
-            val target = File(directory, if (apkFiles.size == 1) "$baseName.apk" else baseName)
-            val existed = target.exists()
+            val temporary = File(directory, ".ordo-${UUID.randomUUID()}")
             try {
-                if (apkFiles.size == 1) {
-                    apkFiles[0].copyTo(target, true)
-                } else {
-                    apkFiles.forEach { it.copyTo(File(target, it.name), true) }
-                }
-            } catch (e: Exception) {
-                // shortcut: an earlier backup of the same app and version is left as it is.
-                if (!existed) target.deleteRecursively()
-                throw e
+                val copies = apkFiles.map { it.copyTo(File(temporary, it.name)) }
+                if (copies.size == 1) return copies[0].moveTo(File(directory, "$baseName.apk"))
+                val target = File(directory, baseName).apply { mkdirs() }
+                copies.forEach { it.moveTo(File(target, it.name)) }
+                // Of an earlier backup: Android refuses a set with parts that do not belong together.
+                val names = copies.map { it.name }
+                target.listFiles()?.filter { it.extension == "apk" && it.name !in names }?.forEach { it.delete() }
+                return target
+            } finally {
+                temporary.deleteRecursively()
             }
+        }
+
+        private fun File.moveTo(target: File): File {
+            if (!renameTo(target)) throw IOException("Cannot rename $this to $target")
             return target
         }
 
