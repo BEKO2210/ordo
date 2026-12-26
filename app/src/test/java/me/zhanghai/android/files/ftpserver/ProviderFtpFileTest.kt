@@ -47,6 +47,7 @@ class ProviderFtpFileTest {
     companion object {
         private lateinit var fileSystem: JvmFileSystem
         private var openListings = 0
+        private var deletesWithContent = false
 
         @JvmStatic
         @BeforeClass
@@ -96,6 +97,26 @@ class ProviderFtpFileTest {
         assertTrue(target.doesExist())
         assertTrue(target.delete())
         assertTrue(directory.delete())
+    }
+
+    /** RMD is for empty folders; cloud folders and WebDAV would take the content along. */
+    @Test
+    fun aFolderWithContentIsNotDeleted() {
+        val root = fileSystem.getPath(folder.root.path)
+        val directoryPath = root.resolve("full")
+        val directory = file(directoryPath, root)
+        assertTrue(directory.mkdir())
+        file(directoryPath.resolve("a.bin"), root).createOutputStream(0).use { it.write(byteArrayOf(1)) }
+
+        deletesWithContent = true
+        try {
+            assertFalse(directory.delete())
+        } finally {
+            deletesWithContent = false
+        }
+
+        assertTrue(folder.root.resolve("full/a.bin").exists())
+        assertEquals(0, openListings)
     }
 
     // Ordo (or the user) deletes another file of the folder while an upload into it is half written.
@@ -185,7 +206,8 @@ class ProviderFtpFileTest {
         }
 
         override fun delete(path: Path) {
-            if (!path.asFile().delete()) throw IOException(path.toString())
+            val file = path.asFile()
+            if (!(if (deletesWithContent) file.deleteRecursively() else file.delete())) throw IOException(path.toString())
         }
 
         override fun copy(source: Path, target: Path, vararg options: CopyOption) {

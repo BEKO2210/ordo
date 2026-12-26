@@ -305,7 +305,10 @@ object Client {
             throw ClientException(e)
         }
         try {
-            diskEntry.close()
+            diskEntry.use {
+                // Closing a folder that is not empty deletes nothing and says nothing; asking for it does.
+                if (it is Directory) it.deleteOnClose()
+            }
         } catch (e: SMBRuntimeException) {
             throw ClientException(e)
         }
