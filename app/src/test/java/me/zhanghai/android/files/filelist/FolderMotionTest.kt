@@ -28,8 +28,8 @@ import org.robolectric.Shadows.shadowOf
 class FolderMotionTest {
     private lateinit var list: RecyclerView
     private lateinit var motion: FolderMotion
-    private val outer = Paths.get("/storage/emulated/0")
-    private val inner = Paths.get("/storage/emulated/0/Download")
+    private val outer by lazy { Paths.get("/storage/emulated/0") }
+    private val inner by lazy { Paths.get("/storage/emulated/0/Download") }
 
     @Before
     fun setUp() {

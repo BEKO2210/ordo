@@ -426,6 +426,8 @@ back 1.5
 check "back closes the album" ui has "Alben|Albums"
 back 2
 not_in_ordo() { ! top | grep -q "^$PKG/"; }
+# In the new design the albums lead back to the start page first.
+not_in_ordo || { ui has "Interpreten|Artists" && ui has "Zuletzt gespielt|Recently played" && back 2; }
 check "back from the library leaves the music app, not into the file manager" not_in_ordo
 a shell am force-stop "$PKG"
 finish
