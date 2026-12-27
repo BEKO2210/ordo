@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.audio
 
 import androidx.core.content.res.ResourcesCompat
+import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
 import android.Manifest
@@ -1039,6 +1040,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         menu.setGroupVisible(R.id.groupSelection, selecting)
         searchItem.isVisible = !selecting
         menu.findItem(R.id.actionEditAll).isVisible = !selecting && shownGroup != null
+        menu.findItem(R.id.actionShowAsList).isVisible = Settings.isNewDesign && !selecting && shownGroup == null
         menu.findItem(R.id.actionDeletePlaylist).isVisible =
             !selecting && playlistName != null && playlistName != PlaylistStore.FAVORITES_FILE
         if (selecting) {
@@ -1051,6 +1053,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private fun onToolbarItem(itemId: Int): Boolean {
         val paths = selection.toList()
         when (itemId) {
+            R.id.actionShowAsList -> startActivitySafe(FileListActivity.createCategoryIntent(HomeCategory.AUDIO))
             R.id.actionEditAll -> shownGroup?.let {
                 editTagsLauncher.launch(MusicTagEditorActivity.createIntent(this, it.songs.map(MusicSong::path)))
             }
