@@ -758,7 +758,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             onShownChanged = { shown ->
                 val insetsController = WindowCompat.getInsetsController(window, window.decorView)
                 subtitles?.onControlsShown(shown)
-                look?.onControlsShown(shown)
                 if (shown) {
                     insetsController.show(WindowInsetsCompat.Type.systemBars())
                 } else {
@@ -1454,7 +1453,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             }
         )
         // Off reads as off: the plain repeat symbol, dimmed like the music player's inactive toggles.
-        binding.repeat.alpha = if (mode == VideoRepeatMode.STOP) INACTIVE_CONTROL_ALPHA else 1f
+        // The new design tells the modes apart by their symbols alone: a grey one among white ones looked broken.
+        binding.repeat.alpha = if (mode == VideoRepeatMode.STOP && look == null) INACTIVE_CONTROL_ALPHA else 1f
         ViewCompat.setStateDescription(binding.repeat, getString(repeatModeName(mode)))
     }
 

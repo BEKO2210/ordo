@@ -169,15 +169,19 @@ zusammen mit Ordos Token wirksam). Logik ohne Android in `VideoLibrary`, geteste
 ## Das neue Design
 
 Nur wenn Einstellungen › Aussehen › Design auf „Neu“ steht (`Settings.isNewDesign`); das klassische bleibt, wie es war. Die
-Dateien `…Look.kt` kleiden nur die vorhandenen Ansichten ein: Ids, Texte, Gesten und Einstellungen sind in beiden dieselben.
+Dateien `…Look.kt` kleiden nur die vorhandenen Ansichten ein: Ids, Gesten und Einstellungen sind in beiden dieselben.
 
-- **Bibliothek** (`library/VideoLibraryLook`): Der zuletzt gesehene Film steht als breite Karte mit Bild, Restzeit, Fortschritt
-  und Abspielknopf oben, weitere angefangene folgen als Reihe. Ohne angefangenen Film fehlt die Karte.
-- **Player** (`VideoPlayerLook`): Spulleiste, Zeiten und Tasten liegen in einer Glaskapsel, auf dem Handy im Querformat in einer
-  Zeile. Neben dem Film leuchten dessen Farben, solange die Bedienung zu sehen ist (ein winziges Standbild, `PixelCopy`; es
-  bleibt im Arbeitsspeicher). Helligkeit und Lautstärke zeigen beim Wischen zusätzlich eine Linie.
-- **Blätter** (`VideoSheetLook`): „Weitere Optionen“ sind Kacheln, zwei bis vier nebeneinander, so viele, dass kein Wort
-  bricht. Weiße Schrift hält auf dem Glas auch über weißem Film 4,5 : 1 (`VideoLookTest`).
+- **Bibliothek** (`library/VideoLibraryLook`): Oben steht der zuletzt angefangene Film von Rand zu Rand, mit Name, Fortschritt,
+  „Weiterschauen“ und „Videoinfos“. Gibt das Gerät von ihm kein Bild her, steht dort der nächste angefangene mit Bild, und
+  ohne jedes Bild ein Cover aus dem Namen. Darunter die Ordner als Teil der Liste, „Auch angefangen“ und die Regale; eine
+  Überschrift mit Pfeil öffnet das ganze Regal. Jede Karte zeigt eine Zeit: die Länge oder, nach dem Anfangen, was übrig ist.
+- **Player** (`VideoPlayerLook`): Zurück, −10, Pause, +10 und Weiter stehen auf dem Bild, darunter die Spulleiste mit den Zeiten
+  (rechts, was übrig ist; ein Tipp zeigt die ganze Länge) und fünf Werkzeuge mit Namen. Im Hochformat rückt alles direkt unter
+  den Film. Kapitel sind Lücken in der Spulleiste. Dunkel wird nur der Rand, nicht der Film.
+- **Blätter** (`VideoSheetLook`): „Mehr“ ist ein Raster aus Kacheln. Das Klang-Blatt erklärt sich ohne Fachwörter, und sein
+  Schalter steht beim Equalizer, den er einschaltet.
+- **Farbe:** eine Akzentfarbe je Bildschirm (die gewählte, sonst Orange) für Fortschritt, Schalter und Haken; alles andere ist
+  neutral. Weiße Schrift hält auch über weißem Film 4,5 : 1 (`VideoLookTest`).
 
 ## Tresor-Videos
 

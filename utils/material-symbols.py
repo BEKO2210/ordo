@@ -275,6 +275,13 @@ LINES = {
     "video_info_line_icon_24dp": "info",
     "video_frames_line_icon_24dp": "filter_frames",
     "video_voice_line_icon_24dp": "record_voice_over",
+    "video_track_line_icon_24dp": "surround_sound",
+    "video_timer_line_icon_24dp": "timer",
+    "video_pip_line_icon_24dp": "picture_in_picture_alt",
+    "video_folder_line_icon_24dp": "folder",
+    "video_camera_line_icon_24dp": "photo_camera",
+    "video_delete_line_icon_24dp": "delete",
+    "video_chapters_line_icon_24dp": "format_list_bulleted",
 }
 
 

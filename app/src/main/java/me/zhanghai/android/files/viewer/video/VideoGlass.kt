@@ -8,7 +8,6 @@ package me.zhanghai.android.files.viewer.video
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
-import android.content.res.Configuration
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -24,7 +23,6 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorInt
-import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.res.ResourcesCompat
@@ -41,9 +39,9 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.ColourWorld
-import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.design.StudioTone
+import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -97,10 +95,6 @@ internal val Context.videoBar: Int
 internal val Context.videoRaised: Int
     get() = if (isDarkScreen) 0xFF26282C.toInt() else 0xFFFFFFFF.toInt()
 
-@get:ColorInt
-internal val Context.videoHairline: Int
-    get() = if (isDarkScreen) 0x14FFFFFF else LIGHT_OUTLINE
-
 /** Buttons and chips on the screen itself: in the light a tone darker than it, or white would lie on white. */
 @get:ColorInt
 internal val Context.videoChip: Int
@@ -114,7 +108,6 @@ internal val Context.videoInk: Int
 /** A pane raised from the screen. */
 internal fun raisedPane(context: Context, radiusDp: Float): Drawable = GradientDrawable().apply {
     setColor(context.videoRaised)
-    setStroke(context.dpToDimensionPixelSize(1f), context.videoHairline)
     cornerRadius = context.dpToDimension(radiusDp)
 }
 
@@ -122,18 +115,11 @@ internal fun raisedPane(context: Context, radiusDp: Float): Drawable = GradientD
 internal val Context.isDarkScreen: Boolean
     get() = ColorUtils.calculateLuminance(getColorByAttr(com.google.android.material.R.attr.colorSurface)) < 0.5
 
-/** This context as at night, for the kit's glass, which asks the configuration. */
-internal fun Context.asNight(): Context = ContextThemeWrapper(this, theme).apply {
-    applyOverrideConfiguration(Configuration().apply { uiMode = Configuration.UI_MODE_NIGHT_YES })
+/** A dark pane over a moving picture, so that white text keeps 4.5:1 even over a white frame. */
+internal fun filmGlass(context: Context, radiusDp: Float): Drawable = GradientDrawable().apply {
+    setColor(FILM_PANE)
+    cornerRadius = context.dpToDimension(radiusDp)
 }
-
-/** Glass over a moving picture: a dark pane under it, so that white text keeps 4.5:1 even over a white frame. */
-internal fun filmGlass(night: Context, radiusDp: Float, @ColorInt pane: Int = FILM_PANE): Drawable = LayerDrawable(
-    arrayOf(
-        GradientDrawable().apply { setColor(pane); cornerRadius = night.dpToDimension(radiusDp) },
-        GlassDrawable(night, night.dpToDimension(radiusDp))
-    )
-)
 
 /** The face of a round button: [face] as a circle of [sizeDp] in the middle of a bigger touch target. */
 internal class RoundButtonDrawable(context: Context, face: Drawable, sizeDp: Float) : RippleDrawable(
@@ -155,7 +141,7 @@ internal class RoundButtonDrawable(context: Context, face: Drawable, sizeDp: Flo
 
 /** A round button of [sizeDp]: glass [overFilm], else a raised pane. */
 internal fun View.asGlassButton(sizeDp: Float, overFilm: Boolean) {
-    val face = if (overFilm) filmGlass(context.asNight(), sizeDp / 2)
+    val face = if (overFilm) filmGlass(context, sizeDp / 2)
     else GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(context.videoChip) }
     background = RoundButtonDrawable(context, face, sizeDp)
 }
@@ -229,7 +215,7 @@ internal class GlassBar(private val toolbar: Toolbar, titleSp: Float, private va
     }
 }
 
-/** A choice in a row of pills: glass, and the chosen one filled in the colour of the text. */
+/** A choice in a row of pills, the chosen one filled with the accent. */
 internal fun Chip.asGlassPill() {
     // A drawable of its own: the usual one paints a second surface under its colour.
     val word = text
@@ -240,14 +226,15 @@ internal fun Chip.asGlassPill() {
     isCheckable = checkable
     isChecked = checked
     val ink = context.videoInk
+    val accent = context.videoAccent
     isCheckedIconVisible = false
     chipMinHeight = context.dpToDimension(38f)
     chipCornerRadius = context.dpToDimension(19f)
     chipStartPadding = context.dpToDimension(8f)
     chipEndPadding = context.dpToDimension(8f)
-    chipBackgroundColor = checkedColors(ink, context.videoChip)
+    chipBackgroundColor = checkedColors(accent, context.videoChip)
     chipStrokeWidth = 0f
-    setTextColor(checkedColors(context.videoPaper, ink))
+    setTextColor(checkedColors(onTile(accent), ink))
 }
 
 /** A button on glass in the player: dark, with a bright rim. */
@@ -285,7 +272,7 @@ internal fun MaterialButton.asPrimaryPill() {
 /** A short word over the film (a value, the preview, the frame counter): glass instead of the plain dark pill. */
 internal fun View.asGlassBubble(radiusDp: Float = 21f) {
     backgroundTintList = null
-    background = filmGlass(context.asNight(), radiusDp, FILM_PANE)
+    background = filmGlass(context, radiusDp)
 }
 
 /** A row to push fades at both ends instead of being cut. */
@@ -304,7 +291,6 @@ internal fun View.tree(): Sequence<View> = sequence {
     if (this@tree is ViewGroup) for (child in children) yieldAll(child.tree())
 }
 
-internal const val LIGHT_OUTLINE = 0x26334155
 /** In a touch target of 48 dp: 8 dp between neighbours. */
 internal const val BUTTON_DP = 40f
 /** Dark enough for white text on a white frame. */

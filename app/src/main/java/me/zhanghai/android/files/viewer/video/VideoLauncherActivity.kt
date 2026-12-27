@@ -132,8 +132,9 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                 WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
             )
             val bottom = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            // The new design's margins keep clear of the cutout for the whole screen (VideoLibraryLook.margin).
             binding.toolbar.updatePadding(
-                left = top.left, top = toolbarPaddingTop + top.top, right = top.right
+                left = if (look == null) top.left else 0, top = toolbarPaddingTop + top.top, right = if (look == null) top.right else 0
             )
             binding.toolbar.updateLayoutParams { height = toolbarHeight + top.top }
             // In the new design the folders are a row of the list, which keeps clear of the cutout itself.
@@ -163,6 +164,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             listInsets.onApplyWindowInsets(view, insets).also {
                 // It starts from the padding of the first moment: later insets (the keyboard, the bars) took the side margins away.
                 if (side > 0) recycler.setPaddingRelative(side, recycler.paddingTop, side, recycler.paddingBottom)
+                look?.let { if (it.margin() != side) recycler.post { updateWidths() } }
             }
         }
         recycler.layoutManager = GridLayoutManager(this, columns).apply {
@@ -364,7 +366,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                         if (path == NETWORK) R.string.video_library_network else R.string.video_library_all
                     )
                     isCheckable = true
-                    look?.folderChip(this)
+                    look?.let { text = it.folderName(text.toString()); it.folderChip(this) }
                     setOnClickListener {
                         if (folder != path) {
                             folder = path
@@ -476,7 +478,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         item.duration.isVisible = duration != null
         val left = positionMs?.let { getString(R.string.video_library_left_format, formatTime(video.durationMs - it)) }
         item.info.text = label ?: left ?: if (folder == null) {
-            library?.folderName(video.folder) ?: video.folder.substringAfterLast('/')
+            (library?.folderName(video.folder) ?: video.folder.substringAfterLast('/')).let { look?.folderName(it) ?: it }
         } else {
             DateUtils.formatDateTime(this, video.dateAddedMs, DateUtils.FORMAT_SHOW_DATE)
         }
@@ -1078,6 +1080,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { marginEnd = resources.getDimensionPixelSize(R.dimen.phi_13) }
             look?.card(item.root, row = false)
+            look?.shelfPicture(item.root, alone = items.size == 1)
             return Holder(item.root)
         }
 

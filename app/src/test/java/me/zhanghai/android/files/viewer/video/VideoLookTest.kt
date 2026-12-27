@@ -131,7 +131,7 @@ class VideoLookTest {
         activity.positions = mapOf(films[1].path to 300_000L, films[3].path to 1_500_000L)
         activity.watched = mapOf(VideoShelves.watchedKey(films[4]) to 1L)
         activity.continueCards = listOf(ContinueCard(films[3], 1_500_000, null, 9)) +
-            films.filterIndexed { index, _ -> index in started }.map { ContinueCard(it, 300_000, null, 1) }
+            films.filterIndexed { index, _ -> index in started && index != 4 }.map { ContinueCard(it, 300_000, null, 1) }
         // No film here has a picture, so each would make room for the next one: known from the start, the first one stays.
         if (known) films.mapTo(activity.withoutPicture) { VideoShelves.watchedKey(it) }
         activity.render()
@@ -369,6 +369,10 @@ class VideoLookTest {
         val root = activity.findViewById<View>(R.id.root)
         val filmBottom = (root.height + root.width * 9 / 16) / 2
         assertEquals((5 * density).toInt(), activity.findViewById<View>(R.id.bottomBar).top - filmBottom, 3)
+        // There is room for the buttons too: they leave the film free.
+        val pause = activity.findViewById<View>(R.id.playPause)
+        val place = IntArray(2).also(pause::getLocationInWindow)
+        assertTrue(place[1] > filmBottom && place[1] + pause.height < root.height)
         // Previous and next stay when an error or the end takes the middle.
         activity.findViewById<View>(R.id.centerControls).visibility = View.INVISIBLE
         assertTrue(activity.findViewById<View>(R.id.previous).isShown && activity.findViewById<View>(R.id.next).isShown)
@@ -549,7 +553,7 @@ class VideoLookTest {
     fun whiteReadsOnTheGlassOverAWhiteFilm() {
         val white = Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
         val context = RuntimeEnvironment.getApplication().let { androidx.appcompat.view.ContextThemeWrapper(it, R.style.Theme_MaterialFiles_Immersive) }
-        val glass = filmGlass(context.asNight(), 20f).apply { setBounds(0, 0, 200, 200) }
+        val glass = filmGlass(context, 20f).apply { setBounds(0, 0, 200, 200) }
         glass.draw(Canvas(white))
         for (y in listOf(20, 100, 180)) {
             val ratio = androidx.core.graphics.ColorUtils.calculateContrast(-1, white.getPixel(100, y) or 0xFF000000.toInt())
@@ -574,12 +578,18 @@ class VideoLookTest {
     /** The test's MediaStore has no films, so the cards get photographs. */
     private fun Activity.pictures() {
         if (shots == null) return
-        val names = listOf("beach.jpg", "bridge.jpg", "tram.jpg", "cliffs.jpg", "alley.jpg", "rooftops.jpg")
-        findViewById<View>(R.id.recyclerView).tree().filter { it.id == R.id.thumbnail }.forEachIndexed { index, view ->
+        val names = mapOf(
+            "Sommer" to "beach.jpg", "Sintel" to "bridge.jpg", "Tears" to "tram.jpg", "Big" to "cliffs.jpg", "Cosmos" to "alley.jpg",
+            "Spring" to "rooftops.jpg"
+        )
+        for (view in findViewById<View>(R.id.recyclerView).tree().filter { it.id == R.id.thumbnail }.toList()) {
+            var card = view
+            while (card.findViewById<View?>(R.id.title) == null) card = card.parent as View
+            val title = card.findViewById<TextView>(R.id.title).text.toString()
             (view as ImageView).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 imageTintList = null
-                setImageBitmap(photo(names[index % names.size]))
+                setImageBitmap(photo(names.entries.firstOrNull { title.startsWith(it.key) }?.value ?: continue))
             }
         }
         settleLayout(this)

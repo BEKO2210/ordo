@@ -45,8 +45,6 @@ internal object VideoMoreSheet {
         val items = (0 until menu.size()).map { menu.getItem(it) }.filter { it.isVisible }
         val grid = sheet.grid()
         val perRow = if (Settings.isNewDesign) VideoMoreTiles.columns(sheet, items) else 0
-        // The three dots that opened it say nothing beside its title.
-        if (Settings.isNewDesign) sheet.body.rootView.findViewById<View>(R.id.icon).visibility = View.GONE
         for ((index, entries) in grouped(items, GROUPS.map { it.id }) { it.groupId }) {
             val group = GROUPS[index]
             val card = sheet.card(group.icon, null, parent = grid)

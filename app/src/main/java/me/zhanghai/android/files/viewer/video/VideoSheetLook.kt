@@ -25,6 +25,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorInt
+import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.content.res.ResourcesCompat
@@ -33,6 +34,7 @@ import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.children
 import androidx.core.view.doOnLayout
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePaddingRelative
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.google.android.material.button.MaterialButton
@@ -73,8 +75,18 @@ internal class VideoSheetLook(private val context: Context) {
     @ColorInt
     private val mark = context.videoAccent
 
-    /** Everything from [view] down. */
-    fun dress(view: View) = view.tree().toList().forEach(::dressOne)
+    /** Everything from [view] down. The sheet's own symbol only repeats its name, so the name starts where the cards do. */
+    fun dress(view: View) {
+        val views = view.tree().toList()
+        views.forEach(::dressOne)
+        val symbol = views.first { it.javaClass == ImageView::class.java || it.javaClass == AppCompatImageView::class.java }
+        symbol.visibility = View.GONE
+        val head = symbol.parent as ViewGroup
+        head.children.first { it is TextView }.updatePaddingRelative(start = 0)
+        // The line under it, if there is one.
+        ((head.parent as ViewGroup).getChildAt((head.parent as ViewGroup).indexOfChild(head) + 1) as? TextView)
+            ?.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginStart = 0 }
+    }
 
     private fun dressOne(view: View) {
         when (view) {
@@ -128,10 +140,10 @@ internal class VideoSheetLook(private val context: Context) {
         when {
             // A choice among several, or a step that looks like one.
             button.strokeWidth > 0 -> button.apply {
-                backgroundTintList = colors(ink, ColorUtils.setAlphaComponent(ink, 0x0F), 0)
-                strokeColor = colors(ink, ColorUtils.setAlphaComponent(ink, 0x33), ColorUtils.setAlphaComponent(ink, 0x1F))
-                setTextColor(colors(context.videoPaper, ink, disabled))
-                if (iconTint != null) iconTint = colors(context.videoPaper, ink, disabled)
+                backgroundTintList = colors(mark, ColorUtils.setAlphaComponent(ink, 0x14), 0)
+                strokeColor = ColorStateList.valueOf(0)
+                setTextColor(colors(onTile(mark), ink, disabled))
+                if (iconTint != null) iconTint = colors(onTile(mark), ink, disabled)
             }
             // − and +
             button.text.isNullOrEmpty() -> button.apply {
@@ -182,6 +194,12 @@ internal class VideoSheetLook(private val context: Context) {
             choice.text = choice.text.toString().substringBefore(" · ")
         }
         binding.understand.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+        // The presets set the equalizer's curve: they belong to its card, which already says what they are for.
+        val presets = binding.presets.parent as View
+        val column = presets.parent as ViewGroup
+        column.removeViewAt(column.indexOfChild(presets) - 1)
+        column.removeView(presets)
+        stage.addView(presets, 1)
     }
 
     /** The sheet's own surface: round shoulders, one calm colour. */
@@ -223,8 +241,11 @@ internal object VideoMoreTiles {
         val context = sheet.context
         val side = context.dpToDimensionPixelSize(EDGE)
         card.setPadding(side, side, side, side)
-        // The heading over the first letters of a sheet's title.
-        card.getChildAt(0).updatePaddingRelative(start = side)
+        (card.getChildAt(0) as TextView).apply {
+            // The name of the group is enough.
+            setCompoundDrawablesRelative(null, null, null, null)
+            updatePaddingRelative(start = side)
+        }
         val (deleting, others) = items.partition { it.itemId == R.id.actionDelete }
         val tiles = others.map { tile(context, it, onClick) }
         if (perRow == 1) tiles.forEach(::asRow)
@@ -298,8 +319,8 @@ internal object VideoMoreTiles {
     /** What is switched on is filled with the accent, everything else is its symbol on a raised pane. */
     private fun face(context: Context, item: MenuItem, on: Boolean): Drawable {
         // An arrow says nothing about single pictures (VideoSeekPro's entry has no fixed id, only its place).
-        val icon = if (item.order == FRAME_ORDER) AppCompatResources.getDrawable(context, R.drawable.video_frames_line_icon_24dp)?.mutate()
-        else (item.icon?.constantState?.newDrawable(context.resources) ?: item.icon)?.mutate()
+        val icon = lines(item)?.let { AppCompatResources.getDrawable(context, it) }?.mutate()
+            ?: (item.icon?.constantState?.newDrawable(context.resources) ?: item.icon)?.mutate()
         val accent = context.videoAccent
         icon?.setTint(
             when {
@@ -327,7 +348,26 @@ internal object VideoMoreTiles {
     private fun inset(context: Context, face: Drawable, dp: Float) =
         android.graphics.drawable.InsetDrawable(face, context.dpToDimensionPixelSize(dp))
 
+    /** The entry's symbol as lines, like those of the player's tools; null where its own one is made of lines already. */
+    @DrawableRes
+    private fun lines(item: MenuItem): Int? = when (item.itemId) {
+        R.id.actionAudioTrack -> R.drawable.video_track_line_icon_24dp
+        R.id.actionSubtitles -> R.drawable.video_subtitles_line_icon_24dp
+        R.id.actionSpeed -> R.drawable.video_speed_line_icon_24dp
+        R.id.actionSleepTimer -> R.drawable.video_timer_line_icon_24dp
+        R.id.actionPip -> R.drawable.video_pip_line_icon_24dp
+        R.id.actionFileInfo -> R.drawable.video_info_line_icon_24dp
+        R.id.actionShowInFolder -> R.drawable.video_folder_line_icon_24dp
+        R.id.actionDelete -> R.drawable.video_delete_line_icon_24dp
+        // VideoSeekPro's entries have no fixed id, only their place. An arrow said nothing about single pictures.
+        else -> when {
+            item.order == 41 -> R.drawable.video_chapters_line_icon_24dp
+            item.order == 42 -> R.drawable.video_frames_line_icon_24dp
+            item.order == 61 && item.groupId == R.id.groupVideoFile -> R.drawable.video_camera_line_icon_24dp
+            else -> null
+        }
+    }
+
     private const val EDGE = 8f
     private const val SIDE = 3f
-    private const val FRAME_ORDER = 42
 }

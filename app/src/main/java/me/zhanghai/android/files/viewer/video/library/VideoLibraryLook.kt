@@ -8,6 +8,7 @@ package me.zhanghai.android.files.viewer.video.library
 import android.app.Activity
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
@@ -19,6 +20,7 @@ import android.view.Gravity
 import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -26,7 +28,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updateMarginsRelative
 import androidx.recyclerview.widget.RecyclerView
@@ -36,13 +40,13 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VideoLauncherActivityBinding
 import me.zhanghai.android.files.design.springOnTouch
+import me.zhanghai.android.files.ui.AspectRatioFrameLayout
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.viewer.video.GlassBar
 import me.zhanghai.android.files.viewer.video.asGlassButton
 import me.zhanghai.android.files.viewer.video.asGlassPill
-import me.zhanghai.android.files.viewer.video.asNight
 import me.zhanghai.android.files.viewer.video.asPrimaryPill
 import me.zhanghai.android.files.viewer.video.fadeEnds
 import me.zhanghai.android.files.viewer.video.filmGlass
@@ -59,7 +63,6 @@ import me.zhanghai.android.files.viewer.video.videoTone
  * and do; the classic design never creates it.
  */
 internal class VideoLibraryLook(private val activity: Activity, private val binding: VideoLauncherActivityBinding) {
-    private val night = activity.asNight()
     private val ink = activity.videoInk
     private val paper = activity.videoPaper
     private val wide = activity.resources.configuration.screenWidthDp >= 600
@@ -87,7 +90,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         // The buttons stand in the middle of this height.
         toolbar.minimumHeight = height
         toolbar.setBackgroundColor(paper)
-        bar = GlassBar(toolbar, 28f) { side - px(4f) }
+        bar = GlassBar(toolbar, if (wide) 32f else 28f) { side - px(4f) }
         bar.overFilm = false
         toolbar.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) list.post { list.invalidateItemDecorations() }
@@ -129,8 +132,13 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars = !over && !activity.isDarkScreen
     }
 
-    /** The screen's width belongs to the pictures: its margins do not grow with it. */
-    fun margin(): Int = px(if (wide) 34f else 21f)
+    /** The screen's width belongs to the pictures: its margins do not grow with it, only a cutout or a bar beside it widens them. */
+    fun margin(): Int {
+        val beside = ViewCompat.getRootWindowInsets(binding.root)
+            ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            ?.let { maxOf(it.left, it.right) } ?: 0
+        return maxOf(px(if (wide) 34f else 21f), if (beside == 0) 0 else beside + px(8f))
+    }
 
     /** The title and the buttons stand over the edges of the cards, [side] px from the screen's. */
     fun align(side: Int) {
@@ -169,8 +177,8 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
     /** With [open] the heading leads to everything of its shelf, and an arrow says so. */
     fun bindSection(heading: TextView, open: (() -> Unit)?) {
         val arrow = if (open == null) null else AppCompatResources.getDrawable(activity, R.drawable.video_seek_frame_ahead_icon_24dp)?.mutate()?.apply {
-            setTint(ColorUtils.setAlphaComponent(ink, 0x99))
-            val size = px(20f)
+            setTint(ColorUtils.setAlphaComponent(ink, 0xCC))
+            val size = px(24f)
             setBounds(0, 0, size, size)
         }
         heading.setCompoundDrawablesRelative(null, null, arrow, null)
@@ -189,32 +197,58 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
     /** How wide the [count] cards of a shelf are: they fill the row when all fit, else the next one looks in by [PEEK]. */
     fun shelfCardWidth(screen: Int, side: Int, count: Int, small: Boolean): Int {
         val gap = activity.resources.getDimensionPixelSize(R.dimen.phi_13)
+        // One alone would leave half the row empty.
+        if (count == 1 && !wide) return screen - 2 * side
         val fit = fitting(screen, side, small)
         return if (count <= fit) (screen - 2 * side - gap * (fit - 1)) / fit
         else (screen - side - gap * fit - px(PEEK)) / fit
     }
+
+    /** The picture of a shelf's card; [alone] it is as wide as the screen and lower. */
+    fun shelfPicture(root: View, alone: Boolean) {
+        ((root.findViewById<View>(R.id.thumbnail).parent) as AspectRatioFrameLayout).ratio = if (alone && !wide) ALONE else 16f / 9
+    }
+
+    /** "DCIM" is the camera's folder; every other name is the one the folder has. */
+    fun folderName(name: String): String = if (name == "DCIM") activity.getString(R.string.file_properties_image_equipment) else name
 
     /** The big picture's height, before a large font makes it higher. */
     fun heroHeight(): Int = (activity.resources.displayMetrics.heightPixels * HERO_SHARE).toInt()
 
     fun hero(root: View) {
         root.findViewById<View>(R.id.heroText).minimumHeight = heroHeight()
-        root.findViewById<TextView>(R.id.title).textSize = if (wide) 40f else 30f
+        root.findViewById<TextView>(R.id.title).textSize = if (wide) 44f else 30f
+        if (wide) root.findViewById<TextView>(R.id.info).textSize = 18f
+        // In the light the picture ends in round corners instead of a hard edge between dark and light.
+        if (!activity.isDarkScreen) root.apply {
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    val radius = activity.dpToDimension(28f)
+                    outline.setRoundRect(0, -radius.toInt(), view.width, view.height, radius)
+                }
+            }
+            clipToOutline = true
+        }
         root.findViewById<TextView>(R.id.heroPlay).apply {
+            if (wide) {
+                textSize = 18f
+                minHeight = px(56f)
+            }
             background = GradientDrawable().apply { cornerRadius = activity.dpToDimension(100f); setColor(Color.WHITE) }
             setTextColor(DARK)
             // The pill and the button beside it have to fit at every font size.
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(textSize, activity.dpToDimension(20f)))
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(textSize, activity.dpToDimension(22f)))
             setCompoundDrawablesRelativeWithIntrinsicBounds(
                 AppCompatResources.getDrawable(activity, R.drawable.play_icon_24dp)?.mutate()?.apply { setTint(DARK) }, null, null, null
             )
         }
         root.findViewById<LinearProgressIndicator>(R.id.progress).apply {
             setIndicatorColor(activity.videoTone.light)
-            trackColor = 0x66FFFFFF
+            trackColor = TRACK
         }
         root.findViewById<ImageButton>(R.id.heroInfo).apply {
-            asGlassButton(48f, overFilm = true)
+            if (wide) layoutParams = layoutParams.apply { width = px(56f); height = px(56f) }
+            asGlassButton(if (wide) 56f else 48f, overFilm = true)
             imageTintList = ColorStateList.valueOf(Color.WHITE)
         }
     }
@@ -257,7 +291,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         )
         length.apply {
             backgroundTintList = null
-            background = filmGlass(night, 8f)
+            background = filmGlass(activity, 8f)
             setPaddingRelative(px(6f), px(2f), px(6f), px(2f))
             updateLayoutParams<FrameLayout.LayoutParams> {
                 gravity = Gravity.BOTTOM or Gravity.END
@@ -277,7 +311,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         root.findViewById<LinearProgressIndicator>(R.id.progress).apply {
             trackCornerRadius = px(2f)
             setIndicatorColor(activity.videoTone.light)
-            trackColor = 0x66FFFFFF
+            trackColor = TRACK
             trackStopIndicatorSize = 0
             indicatorTrackGapSize = 0
             // Inside the round corners; the length keeps above it.
@@ -292,7 +326,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         root.findViewById<TextView>(R.id.info).apply {
             updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = px(2f) }
             if (wide) textSize = 14f
-            setTextColor(ColorUtils.setAlphaComponent(ink, 0xB8))
+            setTextColor(ColorUtils.setAlphaComponent(ink, 0xCC))
             fontFeatureSettings = "tnum"
             letterSpacing = 0f
         }
@@ -304,5 +338,9 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         const val CARD = 220f
         const val HERO_SHARE = 0.45f
         val DARK = 0xFF0E0F11.toInt()
+        // Solid: a sheer one shows its overlapping round end as a dot.
+        val TRACK = 0xFF85878C.toInt()
+        /** A film alone in its row takes the whole width, but not twice the height of the others. */
+        const val ALONE = 2.2f
     }
 }

@@ -236,12 +236,10 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         binding.equalizerCurve.gainsDb = klang.bandGainsDb
         binding.equalizerReset.isInvisible = KlangMath.isFlat(klang.bandGainsDb)
         val eqAvailable = status?.equalizerAvailable != false
-        val equalizerAlpha = if (klang.equalizerEnabled && eqAvailable) 1f else OFF_ALPHA
-        if (look == null) binding.equalizerStage.alpha = equalizerAlpha
-        // The switch lies on the stage there: what it turns off is dimmed together, and still readable.
-        else listOf(binding.equalizerCurve, binding.equalizerReset.parent as View, binding.presets).forEach {
-            it.alpha = if (equalizerAlpha < 1f) LOOK_OFF_ALPHA else 1f
-        }
+        val equalizerOn = klang.equalizerEnabled && eqAvailable
+        if (look == null) binding.equalizerStage.alpha = if (equalizerOn) 1f else OFF_ALPHA
+        // The new design shows the curve once there is one to shape; a preset switches it on as ever.
+        else listOf(binding.equalizerCurve, binding.equalizerReset.parent as View).forEach { it.isVisible = equalizerOn }
         binding.equalizerEnabled.isEnabled = eqAvailable
         for (index in 0 until binding.presets.childCount) {
             val chip = binding.presets.getChildAt(index) as Chip
@@ -378,7 +376,9 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
             if (view is ViewGroup) for (index in 0 until view.childCount) walk(view.getChildAt(index))
         }
         walk(view)
-        view.alpha = if (active) 1f else if (look != null) LOOK_OFF_ALPHA else OFF_ALPHA
+        // How strong an effect is comes up in the new design with the effect itself.
+        if (look != null && view is com.google.android.material.button.MaterialButtonToggleGroup) view.isVisible = active
+        view.alpha = if (active) 1f else OFF_ALPHA
     }
 
     /** Two card columns only when each card gets at least the music sheet's minimum width (tablets). */
@@ -432,7 +432,6 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         // A quiet second between ticks for accessibility clients, as the signal path (VideoPicture.SIGNAL_REFRESH_MS).
         private const val TICK_MS = 2_000L
         private const val OFF_ALPHA = 0.38f
-        private const val LOOK_OFF_ALPHA = 0.55f
 
         fun show(activity: FragmentActivity) {
             if (activity.supportFragmentManager.findFragmentByTag(TAG) == null) {

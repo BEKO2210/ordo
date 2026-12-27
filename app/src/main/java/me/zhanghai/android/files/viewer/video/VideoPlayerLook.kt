@@ -27,7 +27,6 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
-import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.core.view.marginBottom
 import androidx.core.view.updateLayoutParams
@@ -42,7 +41,6 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VideoCastPanelBinding
 import me.zhanghai.android.files.databinding.VideoPlayerActivityBinding
 import me.zhanghai.android.files.design.springOnTouch
-import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
@@ -63,7 +61,9 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
     /** Previous and next, outside of [VideoPlayerActivityBinding.centerControls]: they stay when an error or the end takes that place. */
     private val sides = LinearLayout(context)
     private var between = 0
-    private var controlsShown = true
+
+    /** Under the times: room for the buttons that move the film, when the screen has it. Then the film stays free. */
+    private val slot = Space(context)
 
     /** Width by height of the film as it is shown; 0 while unknown. */
     private var aspect = 0f
@@ -129,7 +129,7 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
 
     /** While an error or the end of the film takes the middle, previous and next make room for its words. */
     fun makeRoom(room: Boolean) {
-        val free = context.resources.displayMetrics.run { minOf(widthPixels, heightPixels) } - 2 * px(SIDE_BUTTON)
+        val free = if (slot.isVisible) 0 else context.resources.displayMetrics.run { minOf(widthPixels, heightPixels) } - 2 * px(SIDE_BUTTON)
         sides.getChildAt(1).updateLayoutParams { width = if (room) maxOf(between, free) else between }
     }
 
@@ -137,7 +137,7 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
     fun showSkips() {
         for (button in listOf(binding.previous, binding.next)) {
             button.alpha = 1f
-            button.imageAlpha = if (button.isEnabled) 255 else 90
+            button.imageAlpha = if (button.isEnabled) 255 else 120
         }
     }
 
@@ -165,6 +165,8 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
             // They never outgrow the line they belong to.
             time.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(context.dpToDimension(13f) * minOf(1.3f, context.resources.configuration.fontScale), context.dpToDimension(17f)))
         }
+        binding.bottomBar.addView(slot, place + 1, LinearLayout.LayoutParams(1, px(SLOT)))
+        slot.isVisible = false
         row.addView(binding.seekBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(48f), Gravity.TOP))
         // The right one changes between what is left and the whole length, like the left one.
         binding.duration.setOnClickListener { binding.elapsed.performClick() }
@@ -292,24 +294,27 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         return (root.height + minOf(root.height, (root.width / aspect).roundToInt())) / 2
     }
 
-    /** Upright, with free room under the film, the seek line stands right under it instead of far away at the screen's edge. */
+    /**
+     * Upright, with free room under the film, everything stands right under it: the seek line, then the buttons that move the film
+     * when they fit too, then the tools. Else the buttons are on the film and the line at the screen's edge.
+     */
     fun dock() {
         val bar = binding.bottomBar
         val root = binding.root
         if (bar.height == 0 || root.height == 0) return
-        val lowest = root.height - binding.controls.paddingBottom - bar.height
-        val margin = if (root.height > root.width) (lowest - filmBottom() - px(5f)).coerceAtLeast(0) else 0
-        if (bar.marginBottom == margin) return
-        val before = bar.top
-        bar.updateLayoutParams<FrameLayout.LayoutParams> { bottomMargin = margin }
-        if (Motion.any && controlsShown && bar.isLaidOut) bar.doOnNextLayout {
-            bar.translationY = (before - bar.top).toFloat()
-            bar.animate().translationY(0f).setDuration(MOVE_MS).start()
+        val height = bar.height - (if (slot.isVisible) px(SLOT) else 0)
+        val free = if (root.height > root.width) root.height - binding.controls.paddingBottom - filmBottom() - px(5f) - height else 0
+        slot.isVisible = free >= px(SLOT)
+        val margin = (if (slot.isVisible) free - px(SLOT) else free).coerceAtLeast(0)
+        if (bar.marginBottom != margin) bar.updateLayoutParams<FrameLayout.LayoutParams> { bottomMargin = margin }
+        val down = if (!slot.isVisible) 0f else {
+            // From the middle of the screen to the middle of the slot.
+            val slotMiddle = filmBottom() + px(5f) + px(TIME_HEIGHT) + px(SLOT) / 2
+            slotMiddle - (binding.controls.paddingTop + root.height - binding.controls.paddingBottom) / 2f
         }
-    }
-
-    fun onControlsShown(shown: Boolean) {
-        controlsShown = shown
+        binding.centerControls.translationY = down
+        sides.translationY = down
+        makeRoom(binding.centerControls.visibility != View.VISIBLE)
     }
 
     /**
@@ -367,13 +372,13 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         private const val SIDE_BUTTON = 56f
         private const val BUBBLE_HEIGHT = 48f
         private const val LEVEL_WIDTH = 216f
-        private const val MOVE_MS = 340L
+        private const val SLOT = 84f
     }
 }
 
 /** Glass for a word over the film, and under the word a line filled up to [level]. */
 internal class LevelBubbleDrawable(context: Context) : Drawable() {
-    private val glass = filmGlass(context.asNight(), 24f)
+    private val glass = filmGlass(context, 24f)
     private val side = context.dpToDimension(21f)
     private val above = context.dpToDimension(15f)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
