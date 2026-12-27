@@ -91,6 +91,22 @@ class FileListAdapterTest {
     }
 
     @Test
+    fun aFolderShownAsOneEntryLoadsTheSignOfItsApp() {
+        val folder = file("/items/Maps 1.2 (com.maps)", MimeType.DIRECTORY, isDirectory = true)
+        val app = folder.copy(contentSize = 5_000_000)
+        assertTrue(app.supportsThumbnail)
+        assertFalse(folder.supportsThumbnail)
+        // In the grid it stands on the folder, like the sign of an APK on its page.
+        val adapter = adapter(FileViewType.GRID_SMALL)
+        for (file in listOf(app, folder)) {
+            adapter.replaceListAndIsSearching(listOf(file), isSearching = false)
+            val holder = bind(adapter, position = 0)
+            assertEquals(file === app, holder.thumbnailIconImage!!.isVisible)
+            assertTrue(holder.directoryThumbnailImage!!.isVisible)
+        }
+    }
+
+    @Test
     fun searchOrderPickModeAndGridBindingRespectSelectableFiles() {
         val adapter = adapter(FileViewType.GRID_SMALL)
         val image = file("/items/photo.jpg", MimeType.IMAGE_GIF)

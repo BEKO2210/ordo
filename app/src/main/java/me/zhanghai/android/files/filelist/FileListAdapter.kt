@@ -447,11 +447,11 @@ class FileListAdapter(
         holder.thumbnailOutlineView?.isVisible = !isDirectory
         val supportsThumbnail = file.supportsThumbnail
         val shouldLoadThumbnailIcon = supportsThumbnail && holder.thumbnailIconImage != null &&
-            file.mimeType.isApk
+            (file.mimeType.isApk || file.contentSize != null)
         val attributes = file.attributes
         holder.thumbnailIconImage?.apply {
             dispose()
-            isVisible = !isDirectory
+            isVisible = !isDirectory || shouldLoadThumbnailIcon
             setImageResource(iconRes)
             if (shouldLoadThumbnailIcon) {
                 load(path to attributes)
