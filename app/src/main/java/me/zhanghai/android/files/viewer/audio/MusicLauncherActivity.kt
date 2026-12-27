@@ -645,7 +645,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         header.art.root.alpha = 1f
         look?.styleHeader(header)
         // An album's cover about two thirds of a phone's width, 233 dp at most on a tablet.
-        val size = minOf(
+        val size = look?.headerSize?.takeIf { !twoPane } ?: minOf(
             resources.displayMetrics.widthPixels * 2 / 3,
             resources.getDimensionPixelSize(R.dimen.phi_233)
         )
@@ -935,7 +935,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
 
         override fun onBindViewHolder(holder: Holder<MusicNavigationHeaderBinding>, position: Int) {
             val header = holder.binding
-            val now = nowPlaying
+            // Beside the open menu the mini player shows the same song already.
+            val now = nowPlaying.takeIf { look == null || persistentDrawer == null }
             header.nowPlaying.isVisible = now != null
             if (now == null) return
             header.navTitle.text = now[0] as CharSequence

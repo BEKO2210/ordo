@@ -1006,7 +1006,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         studio?.let {
             // Neutral on the cover's tone: the theme's grey is a blue one.
             val ink = themeColor(com.google.android.material.R.attr.colorOnSurface)
-            secondaryText = AudioPlayerColorWash.readableText(ColorUtils.blendARGB(ink, veil, 0.32f), veil, ink)
+            secondaryText = AudioPlayerColorWash.readableText(ColorUtils.blendARGB(ink, veil, 0.24f), veil, ink)
             it.setQuietColor(secondaryText)
         }
         for (view in listOf(binding.artist, binding.album, binding.elapsed, binding.remaining)) {

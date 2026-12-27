@@ -10,6 +10,7 @@ import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
+import com.google.android.material.color.MaterialColors
 import java.util.Random
 import kotlin.math.PI
 import kotlin.math.sin
@@ -30,6 +31,7 @@ class WaveformSeekSlider @JvmOverloads constructor(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var heights = FloatArray(0)
     private var played = 0
+    private val handleColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface)
 
     /** What the heights belong to: the same song always looks the same. */
     var song: String = ""
@@ -87,19 +89,20 @@ class WaveformSeekSlider @JvmOverloads constructor(
                 left + x, middle - half, left + x + barWidth, middle + half, barWidth / 2, barWidth / 2, paint
             )
         }
-        // A finger or the keyboard holds the bar: then the exact place shows as well.
-        if (isEnabled && (isGrabbed || isFocused && !isInTouchMode)) {
-            paint.color = played
-            val x = left + head.coerceIn(barWidth / 2, room - barWidth / 2)
-            canvas.drawRoundRect(
-                x - barWidth * 0.75f, 0f, x + barWidth * 0.75f, height.toFloat(), barWidth, barWidth, paint
-            )
-        }
+        // The handle: a thin line at the exact place, wider while a finger or the keyboard holds it.
+        val held = isGrabbed || isFocused && !isInTouchMode
+        val half = if (held) barWidth else barWidth / 2
+        val x = left + head.coerceIn(half, room - half)
+        val reach = middle * if (held) 1f else HANDLE_HEIGHT
+        paint.color = handleColor
+        paint.alpha = (255 * alpha).toInt()
+        canvas.drawRoundRect(x - half, middle - reach, x + half, middle + reach, half, half, paint)
     }
 
     private companion object {
         const val REST_HEIGHT = 0.78f
         const val GRABBED_HEIGHT = 0.92f
+        const val HANDLE_HEIGHT = 0.88f
         const val DISABLED_ALPHA = 0.5f
     }
 }

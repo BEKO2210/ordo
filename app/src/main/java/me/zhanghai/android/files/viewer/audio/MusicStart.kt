@@ -10,6 +10,7 @@ import android.graphics.Rect
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.view.children
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -18,6 +19,7 @@ import me.zhanghai.android.files.coil.SongCover
 import me.zhanghai.android.files.databinding.MusicStartBinding
 import me.zhanghai.android.files.databinding.MusicStartCoverBinding
 import me.zhanghai.android.files.design.springOnTouch
+import me.zhanghai.android.files.ui.WordBreaks
 
 /**
  * What stands above the songs in the new design: the newest covers and, where the tabs do not fit side by side, a plain list of
@@ -51,6 +53,7 @@ internal class MusicStart(private val context: Context, private val listener: Li
             binding.areas?.children?.forEachIndexed { index, view ->
                 view.setOnClickListener { listener.onOpenArea(Area.entries[index]) }
                 view.asButton()
+                WordBreaks.keepWordsWhole(view as TextView)
             }
         }
 

@@ -39,6 +39,8 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
     private val coverPane = binding.artworkContainer.parent as ViewGroup
     /** The cover stands beside the controls and not above them. */
     private val isSplit = coverPane.parent !== scroll
+    /** A phone on its side has no line to spare for the album: it stays beside the artist. */
+    private val namesAlbumAbove = !isSplit || context.resources.configuration.screenHeightDp >= 480
     val queuePill: MaterialButton = binding.root.findViewById(R.id.queueChip)
     val lyricsPill: MaterialButton = binding.root.findViewById(R.id.lyricsChip)
 
@@ -70,8 +72,8 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
     /** The song: its bars, and its album above the cover, which then need not stand beside the artist as well. */
     fun showSong(mediaId: String?, artist: CharSequence, album: CharSequence?) {
         (binding.seekBar as WaveformSeekSlider).song = mediaId.orEmpty()
-        playingFrom.isVisible = !album.isNullOrBlank()
-        if (album.isNullOrBlank()) return
+        playingFrom.isVisible = namesAlbumAbove && !album.isNullOrBlank()
+        if (!playingFrom.isVisible) return
         playingFrom.text = context.getString(R.string.music_playing_from, album)
         binding.artist.text = artist
     }
@@ -119,7 +121,7 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
             binding.playPause, ContextCompat.getColorStateList(context, R.color.music_on_play)
         )
         val ink = MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurface)
-        binding.seekBar.trackInactiveTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(ink, 0x4D))
+        binding.seekBar.trackInactiveTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(ink, 0x66))
     }
 
     /** The cover takes what the controls leave of the height, so that nothing needs scrolling at the usual letter size. */
@@ -129,8 +131,7 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
         val controls = if (isSplit) 0 else {
             coverPane.children.filter { it !== binding.artworkContainer && it.visibility != View.GONE }.sumOf {
                 val params = it.layoutParams as LinearLayout.LayoutParams
-                // The spacers only share what is left over.
-                if (params.weight > 0) 0 else it.height + params.topMargin + params.bottomMargin
+                it.height + params.topMargin + params.bottomMargin
             }
         }
         val height = scroll.height - coverPane.paddingTop - coverPane.paddingBottom - controls

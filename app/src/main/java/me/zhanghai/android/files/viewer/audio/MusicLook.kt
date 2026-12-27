@@ -23,7 +23,6 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
-import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicLauncherActivityBinding
@@ -46,7 +45,12 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
     private val highlight = ColorStateList.valueOf(
         MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorControlHighlight)
     )
-    val rowArtSize = activity.dpToDimensionPixelSize(55)
+    private val isTablet = activity.resources.configuration.smallestScreenWidthDp >= 600
+    val rowArtSize = activity.dpToDimensionPixelSize(if (isTablet) 64 else 55)
+    /** An album's cover on its own page. */
+    val headerSize = minOf(
+        activity.resources.displayMetrics.widthPixels * 2 / 3, activity.dpToDimensionPixelSize(if (isTablet) 377 else 260)
+    )
     val rowArtRadius = activity.resources.getDimension(R.dimen.music_cover_radius)
     val coverRadius = activity.resources.getDimension(R.dimen.music_cover_radius)
     val headerRadius = activity.dpToDimension(12f)
@@ -80,12 +84,6 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
         val content = binding.content
         for (view in listOf(content.root, content.appBar, content.tabs)) view.background = null
         content.collapsingToolbar.contentScrim = null
-        // A phone on its side has little height: the bar goes with the list and comes back with a pull.
-        if (activity.resources.configuration.screenHeightDp < 480) {
-            (content.collapsingToolbar.layoutParams as AppBarLayout.LayoutParams).scrollFlags =
-                AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL or AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS or
-                AppBarLayout.LayoutParams.SCROLL_FLAG_SNAP
-        }
         content.toolbar.apply {
             // The name stands beside the round buttons instead of in a tall header of its own.
             setTitleTextAppearance(activity, R.style.TextAppearance_Ordo_Display_Music)
@@ -101,7 +99,7 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
             // Words only, which fade where they scroll out.
             for (index in 0 until tabCount) getTabAt(index)?.icon = null
             isHorizontalFadingEdgeEnabled = true
-            setFadingEdgeLength(activity.dpToDimensionPixelSize(34))
+            setFadingEdgeLength(activity.dpToDimensionPixelSize(55))
             val onSurface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface)
             setTabTextColors(MaterialColors.getColor(this, android.R.attr.textColorSecondary), onSurface)
             setSelectedTabIndicatorColor(ContextCompat.getColor(activity, R.color.music_glass))
@@ -121,6 +119,10 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
     fun styleRow(row: MusicLibraryRowBinding) {
         row.art.root.layoutParams = row.art.root.layoutParams.apply { width = rowArtSize; height = rowArtSize }
         row.numberSlot.layoutParams = row.numberSlot.layoutParams.apply { width = rowArtSize }
+        if (isTablet) {
+            row.title.textSize = 18f
+            for (text in listOf(row.info, row.duration)) text.textSize = 14f
+        }
     }
 
     fun styleAlbum(album: MusicLibraryAlbumBinding) {
@@ -203,7 +205,7 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
     }
 
     private companion object {
-        const val PAGE_TONE_DP = 460
+        const val PAGE_TONE_DP = 610
         const val DIMMED_COVER = 0xFF3C3C3C.toInt()
     }
 }

@@ -95,6 +95,8 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         val current = _binding ?: return@Runnable
         val tile = initialPreset ?: return@Runnable
         val scroller = current.presets.parent as? HorizontalScrollView ?: return@Runnable
+        // The new design's row rests on whole cards: it only moves when the chosen one is out of sight.
+        if (look != null && tile.right <= scroller.width) return@Runnable
         scroller.scrollTo(maxOf(0, tile.left - resources.getDimensionPixelSize(R.dimen.klang_space_lg)), 0)
     }
     private val sleepScroll = Runnable {
@@ -134,7 +136,8 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = AudioSoundSettingsSheetBinding.inflate(inflater, container, false)
+        val themed = if (Settings.isNewDesign) KlangLook.neutral(inflater) else inflater
+        _binding = AudioSoundSettingsSheetBinding.inflate(themed, container, false)
         if (isSplit()) return splitPanes()
         // In landscape the sheet is as tall as the window and the column scrolls inside it.
         if (isLandscape()) {
@@ -410,7 +413,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
 
     private fun createPresets() {
         EqualizerPreset.entries.forEach { preset ->
-            val tileBinding = KlangPresetTileBinding.inflate(layoutInflater, binding.presets, false)
+            val tileBinding = KlangPresetTileBinding.inflate(LayoutInflater.from(binding.presets.context), binding.presets, false)
             val curve = PresetCurveDrawable(resources.displayMetrics.density)
             curve.setGains(preset.gainsDb)
             tileBinding.curve.setImageDrawable(curve)
@@ -491,7 +494,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         AudioSettings.BAND_FREQUENCIES_HZ.forEachIndexed { index, frequency ->
             val label = if (frequency >= 1_000) getString(R.string.audio_frequency_khz, frequency / 1_000)
             else getString(R.string.audio_frequency_hz, frequency)
-            val row = KlangStepperRowBinding.inflate(layoutInflater, binding.bandSteppers, true)
+            val row = KlangStepperRowBinding.inflate(LayoutInflater.from(binding.bandSteppers.context), binding.bandSteppers, true)
             bindStepper(
                 row, label,
                 { settings.bandGainsDb[index] },
@@ -727,7 +730,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
     }
 
     private fun bindReverbRooms() {
-        val rooms = KlangReverbRoomsBinding.inflate(layoutInflater, binding.reverbCard.extra, true)
+        val rooms = KlangReverbRoomsBinding.inflate(LayoutInflater.from(binding.presets.context), binding.reverbCard.extra, true)
         binding.reverbCard.extra.isVisible = true
         listOf(rooms.room0, rooms.room1, rooms.room2, rooms.room3).forEachIndexed { index, button ->
             val preset = ReverbPreset.entries[index]

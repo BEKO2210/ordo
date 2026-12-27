@@ -103,7 +103,8 @@ class MusicStudioScreenTest {
         Song("Golden Hour", "Sandglass", "Desert Bloom", "desert", 40), Song("Midnight Tide", "Okeanos", "Open Water", "sea", 90),
         Song("Aurora Drift", "Nordlicht", "Aurora", "aurora", 80), Song("Neon Harbour", "Mara Lind", "Blue Hours", "blue", 70),
         Song("First Light", "Nordlicht", "Aurora", "aurora", 30), Song("Dune Walk", "Sandglass", "Desert Bloom", "desert", 20),
-        Song("Paper Planes at the End of a Very Long Summer", "Juno Park and the Quiet Orchestra", "Paper", "blue", 10)
+        Song("Salt and Sand", "Sandglass", "Desert Bloom", "desert", 19), Song("Night Caravan", "Sandglass", "Desert Bloom", "desert", 18),
+        Song("Mirage", "Sandglass", "Desert Bloom", "desert", 17), Song("Paper Planes at the End of a Very Long Summer", "Juno Park and the Quiet Orchestra", "Paper", "blue", 10)
     )
 
     @Before
@@ -125,7 +126,7 @@ class MusicStudioScreenTest {
                 MediaStore.Audio.Media.DATA to files[index].path, MediaStore.Audio.Media.TITLE to song.title,
                 MediaStore.Audio.Media.ARTIST to song.artist, MediaStore.Audio.Media.ALBUM to song.album,
                 MediaStore.Audio.Media.ALBUM_ID to song.album.hashCode().toLong(), MediaStore.Audio.Media.DURATION to 187_000L,
-                MediaStore.Audio.Media.TRACK to index + 1, MediaStore.Audio.Media.MIME_TYPE to "audio/mpeg",
+                MediaStore.Audio.Media.TRACK to songs.take(index + 1).count { it.album == song.album }, MediaStore.Audio.Media.MIME_TYPE to "audio/mpeg",
                 MediaStore.Audio.Media.DATE_ADDED to 1_700_000_000L + song.added, MediaStore.Audio.Media.SIZE to 4_000_000L
             )
         }
@@ -372,10 +373,15 @@ class MusicStudioScreenTest {
             R.id.actionCast, R.id.actionOutput, R.id.actionSound, R.id.queueChip, R.id.shuffle, R.id.previous, R.id.playPause,
             R.id.next, R.id.repeat, R.id.seekBar, R.id.artworkCard, R.id.actionFavorite
         )
-        assertEquals(
-            activity.getString(R.string.music_playing_from, "Desert Bloom"),
-            activity.findViewById<TextView>(R.id.playingFrom).text.toString()
-        )
+        // The album is named once: above the title, or on a phone on its side beside the artist.
+        val above = activity.findViewById<TextView>(R.id.playingFrom)
+        if (name == "side") {
+            assertFalse(above.isShown)
+            assertEquals("Sandglass · Desert Bloom", activity.findViewById<TextView>(R.id.artist).text.toString())
+        } else {
+            assertEquals(activity.getString(R.string.music_playing_from, "Desert Bloom"), above.text.toString())
+            assertEquals("Sandglass", activity.findViewById<TextView>(R.id.artist).text.toString())
+        }
         shot("player-$name", activity)
     }
 

@@ -25,22 +25,6 @@
             app:navigationContentDescription="@string/close"
             app:navigationIcon="@drawable/close_icon_control_normal_24dp"
             app:popupTheme="?actionBarPopupTheme" />
-
-        <!-- The album the song comes from, between the round buttons. -->
-        <TextView
-            android:id="@+id/playingFrom"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginStart="110dp"
-            android:layout_marginEnd="110dp"
-            android:ellipsize="end"
-            android:gravity="center"
-            android:hyphenationFrequency="none"
-            android:maxLines="2"
-            android:textAppearance="?textAppearanceCaption"
-            android:textColor="?android:textColorSecondary"
-            android:textStyle="bold" />
     </FrameLayout>
 
     <LinearLayout
@@ -76,6 +60,19 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="vertical">
+
+                <!-- The album the song comes from. -->
+                <TextView
+                    android:id="@+id/playingFrom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:hyphenationFrequency="none"
+                    android:maxLines="1"
+                    android:textAppearance="?textAppearanceCaption"
+                    android:textColor="?android:textColorSecondary"
+                    android:textSize="@dimen/music_time_text"
+                    android:textStyle="bold" />
 
                 <include layout="@layout/audio_player_studio_controls" />
             </LinearLayout>

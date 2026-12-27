@@ -65,7 +65,7 @@
 
             <Space
                 android:layout_width="1dp"
-                android:layout_height="@dimen/phi_21" />
+                android:layout_height="@dimen/music_cover_gap" />
 
             <include layout="@layout/audio_player_studio_controls" />
         </LinearLayout>

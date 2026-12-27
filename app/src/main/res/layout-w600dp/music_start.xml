@@ -9,15 +9,15 @@
     <TextView
         android:id="@+id/recentTitle"
         style="@style/Widget.Ordo.MusicStudio.Heading"
-        android:layout_marginTop="@dimen/phi_13"
-        android:layout_marginBottom="@dimen/phi_13"
+        android:layout_marginTop="@dimen/music_heading_gap"
+        android:layout_marginBottom="@dimen/music_heading_gap"
         android:text="@string/music_recently_added" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recentCovers"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fadingEdgeLength="@dimen/phi_34"
+        android:fadingEdgeLength="@dimen/phi_55"
         android:orientation="horizontal"
         android:requiresFadingEdge="horizontal" />
 </LinearLayout>

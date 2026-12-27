@@ -50,7 +50,8 @@ class HeadphonesSheet : BottomSheetDialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog = BottomSheetDialog(requireContext(), theme)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = HeadphonesSheetBinding.inflate(inflater, container, false)
+        val themed = if (Settings.isNewDesign) KlangLook.neutral(inflater) else inflater
+        _binding = HeadphonesSheetBinding.inflate(themed, container, false)
         return binding.root
     }
 

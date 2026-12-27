@@ -3,8 +3,11 @@
 <!-- A phone on its side has about 250 dp for the controls. -->
 <resources>
     <dimen name="music_player_seek_height">48dp</dimen>
+    <dimen name="music_heading_gap">@dimen/phi_5</dimen>
     <dimen name="music_player_gap">2dp</dimen>
     <dimen name="music_dock_gap">0dp</dimen>
+    <dimen name="music_transport_gap">0dp</dimen>
+    <dimen name="music_dock_height">52dp</dimen>
     <dimen name="music_song_text">20sp</dimen>
     <dimen name="music_recent_size">@dimen/phi_89</dimen>
 </resources>

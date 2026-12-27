@@ -9,6 +9,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Typeface
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -16,6 +17,7 @@ import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -34,7 +36,7 @@ import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
- * The Sound sheet and its headphone sheet in the new design: flat cards on a neutral ground, one accent, preset cards with a
+ * The Sound sheet and its headphone sheet in the new design: flat cards on a neutral ground, controls without a colour of their own, preset cards with a
  * big curve. It dresses the views the sheets have built; every control stays the sheet's.
  */
 internal class KlangLook(private val context: Context) {
@@ -207,8 +209,12 @@ internal class KlangLook(private val context: Context) {
         }
     }
 
-    private companion object {
-        const val SIGN_COLUMN_DP = 48
-        const val GRID_HALF_GAP_DP = 7
+    companion object {
+        /** Whatever the cover's colour behind a sheet is, its controls are neutral. */
+        fun neutral(inflater: LayoutInflater): LayoutInflater =
+            inflater.cloneInContext(ContextThemeWrapper(inflater.context, R.style.ThemeOverlay_Ordo_MusicStudio_Sheet))
+
+        private const val SIGN_COLUMN_DP = 48
+        private const val GRID_HALF_GAP_DP = 7
     }
 }
