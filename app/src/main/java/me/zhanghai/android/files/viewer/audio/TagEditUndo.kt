@@ -16,23 +16,26 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.util.ProcessMemory
 
 /**
  * Undo after the tag editor: the screen that opened it shows "Info saved · Undo" for 10 s. Undo puts each original
  * back from its backup; otherwise the backups are deleted when the bar goes away (and any left over after a day).
  */
 object TagEditUndo {
-    private const val EXTRA_FILES = "me.zhanghai.android.files.viewer.audio.extra.TAG_FILES"
-    private const val EXTRA_BACKUPS = "me.zhanghai.android.files.viewer.audio.extra.TAG_BACKUPS"
+    private const val EXTRA_EDITS = "me.zhanghai.android.files.viewer.audio.extra.TAG_EDITS"
     private const val UNDO_MS = 10_000
     private const val STALE_MS = 24L * 60 * 60 * 1000
 
     fun backupDir(context: Context): File = File(context.cacheDir, "tag-backups")
 
-    fun resultIntent(done: List<Pair<File, File>>): Intent =
-        Intent()
-            .putStringArrayListExtra(EXTRA_FILES, ArrayList(done.map { it.first.path }))
-            .putStringArrayListExtra(EXTRA_BACKUPS, ArrayList(done.map { it.second.path }))
+    /** Only a token: the files and backups of thousands of songs are more than an intent holds. */
+    fun resultIntent(done: List<SongEdit>): Intent = Intent().putExtra(EXTRA_EDITS, ProcessMemory.put(done))
+
+    /** Null without a result, or when the process ended in between. */
+    @Suppress("UNCHECKED_CAST")
+    fun edits(result: Intent?): List<SongEdit>? =
+        result?.getStringExtra(EXTRA_EDITS)?.let { ProcessMemory.get(it) as List<SongEdit>? }
 
     fun cleanUp(context: Context) {
         val now = System.currentTimeMillis()
@@ -47,8 +50,7 @@ object TagEditUndo {
         data: Intent?,
         onChanged: () -> Unit
     ) {
-        val files = data?.getStringArrayListExtra(EXTRA_FILES)?.map(::File) ?: return
-        val backups = data.getStringArrayListExtra(EXTRA_BACKUPS)?.map(::File) ?: return
+        val edits = edits(data) ?: return
         onChanged()
         var undone = false
         Snackbar.make(anchor, R.string.music_tag_saved, UNDO_MS)
@@ -56,29 +58,30 @@ object TagEditUndo {
                 undone = true
                 scope.launch {
                     val failed = withContext(Dispatchers.IO) {
-                        files.zip(backups).forEach { (file, backup) ->
-                            runCatching { SongTagIo.restore(file, backup) }
-                                .onSuccess { backup.delete() }
+                        edits.count { edit ->
+                            runCatching { SongTagIo.restore(edit) }
+                                .onSuccess { edit.backup.delete() }
                                 .onFailure { it.printStackTrace() }
+                                .isFailure
                         }
-                        backups.any { it.exists() }
                     }
-                    if (failed) {
+                    // Also after a failure: the other songs have their old info back.
+                    MusicTagEditorActivity.scan(context, edits.map { it.file })
+                    if (failed > 0) {
                         Snackbar.make(
                             anchor, context.getString(
                                 R.string.music_tag_failed, context.getString(R.string.music_tag_restore_error)
                             ), Snackbar.LENGTH_LONG
                         ).show()
-                        return@launch
+                    } else {
+                        Snackbar.make(anchor, R.string.music_tag_undone, Snackbar.LENGTH_SHORT).show()
                     }
-                    MusicTagEditorActivity.scan(context, files)
-                    Snackbar.make(anchor, R.string.music_tag_undone, Snackbar.LENGTH_SHORT).show()
                     onChanged()
                 }
             }
             .addCallback(object : BaseTransientBottomBar.BaseCallback<Snackbar>() {
                 override fun onDismissed(transientBottomBar: Snackbar, event: Int) {
-                    if (!undone) backups.forEach { it.delete() }
+                    if (!undone) edits.forEach { it.backup.delete() }
                 }
             })
             .show()

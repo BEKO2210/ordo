@@ -32,7 +32,7 @@ German and English month names are recognized; numeric forms work regardless of 
 
 ## Multiple selection
 
-A long press on an image starts selection. In the gallery, the file list's shared action bar shows **Share**, **Delete**, **Paste settings** (only with a copied recipe), and **Cancel**, in that order. The labeled buttons use the existing style with a minimum height of 64 dp and complete TalkBack labels. Paste settings may use two lines.
+A long press on an image starts selection. In the gallery, the file list's shared action bar shows **Share**, **Delete**, **Paste settings** (only with a copied recipe), and **Cancel**, in that order. The labeled buttons use the existing style with a minimum height of 64 dp and complete TalkBack labels. Paste settings may use two lines. Only what the grid shows is selected: a search keeps only its matches selected, and switching to the albums ends the selection. Rotating keeps it.
 
 Sharing uses the file list's sharing helper: one image with `ACTION_SEND`, multiple images with `ACTION_SEND_MULTIPLE`, each with all selected originals, `ClipData`, explicit read permission, and the Android chooser. Local files receive Ordo provider URIs; images without a file path are shared through their MediaStore URI.
 

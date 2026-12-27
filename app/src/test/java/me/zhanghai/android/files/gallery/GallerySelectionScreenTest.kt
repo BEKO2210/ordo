@@ -1,0 +1,122 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.gallery
+
+import android.os.Looper
+import android.view.View
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.SearchView
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.children
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.tabs.TabLayout
+import io.mockk.every
+import io.mockk.mockkConstructor
+import io.mockk.unmockkConstructor
+import java.time.Duration
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.theme.night.NightModeHelper
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowEnvironment
+
+/** What is selected in the gallery is what the grid shows: Delete never covers a picture that left it. */
+@RunWith(RobolectricTestRunner::class)
+class GallerySelectionScreenTest {
+    private val images = listOf("alpha", "beta", "gamma").mapIndexed { i, name ->
+        GalleryImage("content://media/external/images/media/$i", "$name.jpg", "image/jpeg", 3000L - i, 0,
+            bucketId = "1", bucketDisplayName = "Camera", filePath = "/storage/emulated/0/DCIM/$name.jpg")
+    }
+    private val controller by lazy { Robolectric.buildActivity(GalleryActivity::class.java) }
+    private val activity get() = controller.get()
+
+    @Before
+    fun setUp() {
+        useRobolectricApplication()
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        // Environment.isExternalStorageManager() asks about the first external folder, Robolectric has none.
+        ShadowEnvironment.addExternalDir("emulated")
+        mockkConstructor(GalleryRepository::class)
+        every { anyConstructed<GalleryRepository>().load() } returns images
+        controller.get().setTheme(R.style.Theme_MaterialFiles)
+        controller.setup()
+        idleMainUntil { tile("alpha") != null }
+        tile("alpha")!!.performLongClick()
+        idle()
+        tile("beta")!!.performClick()
+        idle()
+        assertEquals(selectedTitle(2), activity.title)
+    }
+
+    @After
+    fun tearDown() {
+        controller.pause().stop().destroy()
+        idle()
+        unmockkConstructor(GalleryRepository::class)
+    }
+
+    @Test
+    fun aSearchKeepsOnlyThePicturesItShowsSelected() {
+        val item = activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_search)
+        item.expandActionView()
+        (item.actionView as SearchView).setQuery("beta", false)
+        idleMainUntil { tile("alpha") == null }
+        assertEquals(selectedTitle(1), activity.title)
+        assertDeleteAsksFor(1)
+        // Back in the full list, the picture that was out of sight is not selected either.
+        item.collapseActionView()
+        idleMainUntil { tile("alpha") != null }
+        assertFalse(tile("alpha")!!.isSelected)
+        assertEquals(selectedTitle(1), activity.title)
+    }
+
+    @Test
+    fun theAlbumsShowNoPicturesSoNothingStaysSelected() {
+        activity.findViewById<TabLayout>(R.id.tabs).getTabAt(1)!!.select()
+        idle()
+        assertFalse(activity.findViewById<View>(R.id.selectionBar).isVisible)
+        assertEquals(activity.getString(R.string.home_category_images), activity.title)
+    }
+
+    @Test
+    fun aRotationKeepsTheSelection() {
+        controller.recreate()
+        idleMainUntil { tile("alpha") != null }
+        assertEquals(selectedTitle(2), activity.title)
+        assertEquals(listOf(true, true, false), listOf("alpha", "beta", "gamma").map { tile(it)!!.isSelected })
+        assertDeleteAsksFor(2)
+    }
+
+    private fun assertDeleteAsksFor(count: Int) {
+        activity.findViewById<View>(R.id.selectionDeleteButton).performClick()
+        idle()
+        val message = (ShadowDialog.getLatestDialog() as AlertDialog)
+            .findViewById<TextView>(android.R.id.message)!!.text.toString()
+        assertEquals(count.toString(), Regex("\\d+").find(message)?.value ?: "1")
+        ShadowDialog.getLatestDialog().dismiss()
+        idle()
+    }
+
+    private fun selectedTitle(count: Int) = activity.getString(R.string.file_list_select_title_format, count)
+
+    private fun tile(name: String): View? = activity.findViewById<RecyclerView>(R.id.recyclerView).children
+        .find { it.contentDescription?.startsWith("$name.jpg") == true }
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
+}

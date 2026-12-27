@@ -66,6 +66,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private var restoredText: String? = null
     // Where unsaved text is kept that is too large for the saved state.
     private var draftFileName: String? = null
+    private var draftBeforeSave: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -304,6 +305,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             ConfirmLossySaveDialogFragment.show(this)
             return
         }
+        draftBeforeSave = draftFileName
         viewModel.writeFile(argsFile, text, requireContext())
     }
 
@@ -317,6 +319,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             is ActionState.Success -> {
                 showToast(R.string.text_editor_save_success)
                 viewModel.finishWritingFile()
+                // Older than the file now: it must not come back if the next draft cannot be written. One written while
+                // the file was being saved holds newer text and stays.
+                if (draftFileName == draftBeforeSave) {
+                    TextEditorDrafts.delete(draftFileName)
+                    draftFileName = null
+                }
                 // Keystrokes after the snapshot must stay dirty, or the saved bytes replace them.
                 if (savedTextIsCurrent(binding.textEdit.text.toString(), state.argument.second)) {
                     viewModel.isTextChanged.value = false

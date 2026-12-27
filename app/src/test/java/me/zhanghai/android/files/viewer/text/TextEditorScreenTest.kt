@@ -292,6 +292,59 @@ class TextEditorScreenTest {
         }
     }
 
+    /** No room for a new draft: the one before is better than none, but not once the text was saved after it. */
+    @Test
+    fun aDraftOlderThanTheSavedTextNeverComesBack() {
+        val drafts = File(RuntimeEnvironment.getApplication().cacheDir, "text-editor-drafts")
+        val file = textFile("a.txt", "eins".toByteArray())
+        val activity = open(file)
+        activity.textEdit()!!.setText("alt\n".repeat(50_000))
+        idle()
+        controllers.last().pause().stop().saveInstanceState(android.os.Bundle())
+        assertEquals(1, drafts.list().orEmpty().size)
+
+        controllers.last().start().resume()
+        activity.textEdit()!!.setText("gespeichert")
+        idle()
+        activity.action(R.id.action_save)
+        runStartedJobs { file.readText() == "gespeichert" && activity.title == "a.txt" }
+        activity.textEdit()!!.setText("neu\n".repeat(50_000))
+        idle()
+        val aside = File(drafts.parentFile, "aside")
+        assertTrue(drafts.renameTo(aside))
+        drafts.writeText("no folder, so nothing can be written into it")
+        val state = android.os.Bundle()
+        controllers.last().pause().stop().saveInstanceState(state).destroy()
+        drafts.delete()
+        aside.renameTo(drafts)
+
+        val next = Robolectric.buildActivity(TextEditorActivity::class.java, activity.intent)
+            .also { controllers += it }.setup(state).get()
+        waitFor("the text") { next.textEdit()?.isShown == true }
+        assertEquals("gespeichert", next.textEdit()!!.text.toString())
+    }
+
+    @Test
+    fun aDraftWrittenWhileTheFileIsSavedStays() {
+        val drafts = File(RuntimeEnvironment.getApplication().cacheDir, "text-editor-drafts")
+        val file = textFile("a.txt", "eins".toByteArray())
+        val activity = open(file)
+        activity.textEdit()!!.setText("gespeichert")
+        idle()
+        activity.action(R.id.action_save)
+        // The write has not run yet: the user types on and leaves the app for a moment.
+        activity.textEdit()!!.setText("neu\n".repeat(50_000))
+        idle()
+        controllers.last().pause().stop().saveInstanceState(android.os.Bundle())
+        controllers.last().start().resume()
+
+        // The message comes in the same step as the clean-up of the drafts.
+        runStartedJobs { ShadowToast.getTextOfLatestToast() == activity.getString(R.string.text_editor_save_success) }
+        idle()
+
+        assertEquals("neu\n".repeat(50_000), drafts.listFiles().orEmpty().single().readText())
+    }
+
     @Test
     fun textFromTheVaultIsNeverKeptOutsideIt() {
         fun path(value: String) = io.mockk.mockk<Path> { io.mockk.every { this@mockk.toString() } returns value }
