@@ -87,10 +87,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private val viewModel by activityViewModels<GalleryViewModel>()
     private var _binding: GalleryFragmentBinding? = null
     private val binding get() = _binding!!
-    private val selectedImages = linkedMapOf<String, GalleryImage>()
-
-    /** The new design only: "Select" was tapped and a tap on a picture chooses it, also before the first one is chosen. */
-    private var isSelecting = false
+    private val selectedImages get() = viewModel.selectedImages
     private val selectionBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = clearSelection()
     }
@@ -173,6 +170,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         }
         // The timeline fills a moment after the view (grouped off the main thread): keep the scroll position until then.
         adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
+        adapter.isSelecting = viewModel.isSelecting
         binding.recyclerView.adapter = adapter
         setupSelectionBar()
         viewModel.trashUndo.bind(
@@ -274,7 +272,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     @Deprecated("Deprecated in Java")
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         android.R.id.home -> {
-            if (selectedImages.isNotEmpty() || isSelecting) {
+            if (selectedImages.isNotEmpty() || viewModel.isSelecting) {
                 clearSelection()
             } else if (albumKey != null) {
                 parentFragmentManager.popBackStack()
@@ -288,7 +286,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             true
         }
         R.id.action_select_pictures -> {
-            isSelecting = true
+            viewModel.isSelecting = true
             adapter.isSelecting = true
             updateSelectionBar()
             true
@@ -395,7 +393,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     }
 
     private fun onImageClick(image: GalleryImage) {
-        if (selectedImages.isEmpty() && !isSelecting) openImage(image) else toggleImageSelected(image)
+        if (selectedImages.isEmpty() && !viewModel.isSelecting) openImage(image) else toggleImageSelected(image)
     }
 
     private fun onImageLongClick(image: GalleryImage): Boolean {
@@ -473,17 +471,17 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private fun updateSelectionBar() {
         val bar = binding.root.findViewById<View>(R.id.selectionBar)
         val selected = selectedImages.isNotEmpty()
-        selectionBackCallback.isEnabled = selected || isSelecting
+        selectionBackCallback.isEnabled = selected || viewModel.isSelecting
         if (design == null) bar.isVisible = selected
         updateGalleryBottomPadding()
         val pasteButton = bar.findViewById<MaterialButton>(R.id.selectionCopyButton)
         pasteButton.isVisible = selected && EditRecipeClipboard.load() != null
         optionsMenu?.findItem(R.id.action_show_in_folder)?.isVisible = selectedFilePath() != null
         design?.showSelection(
-            selected || isSelecting, selectedImages.size, selectedFilePath() != null,
+            selected || viewModel.isSelecting, selectedImages.size, selectedFilePath() != null,
             canSelect = binding.recyclerView.adapter === adapter && displayedItemCount > 0, optionsMenu
         )
-        requireActivity().title = if (selected || isSelecting) {
+        requireActivity().title = if (selected || viewModel.isSelecting) {
             getString(R.string.file_list_select_title_format, selectedImages.size)
         } else {
             arguments?.getString(ARG_ALBUM_NAME) ?: getString(R.string.home_category_images)
@@ -508,7 +506,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
 
     private fun clearSelection() {
         selectedImages.clear()
-        isSelecting = false
+        viewModel.isSelecting = false
         adapter.isSelecting = false
         adapter.selectedUris = emptySet()
         updateSelectionBar()
@@ -530,6 +528,8 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         val showTimeline = albumKey != null || query.isNotBlank() || viewModel.tabPosition == TAB_TIMELINE
         renderJob?.cancel()
         if (!showTimeline) {
+            // The albums show no single pictures: Delete and Share must not reach any out of sight.
+            if (selectedImages.isNotEmpty() || viewModel.isSelecting) clearSelection()
             albumAdapter.albums = if (design != null) state.albums.withFeaturedFirst() else state.albums
             if (binding.recyclerView.adapter !== albumAdapter) {
                 binding.recyclerView.adapter = albumAdapter
@@ -555,6 +555,11 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             if (_binding == null) return@launch
             adapter.memories = memories
             adapter.sections = sections
+            // The same for pictures a search or a reload took out of the grid.
+            if (selectedImages.isNotEmpty()) {
+                val shown = adapter.timeline.mapTo(HashSet()) { it.uri }
+                if (selectedImages.keys.retainAll(shown)) updateSelectionBar()
+            }
             adapter.selectedUris = selectedImages.keys
             if (binding.recyclerView.adapter !== adapter) {
                 binding.recyclerView.adapter = adapter
@@ -578,8 +583,10 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     }
 
     override fun onDestroyView() {
-        selectedImages.clear()
-        isSelecting = false
+        if (!requireActivity().isChangingConfigurations) {
+            selectedImages.clear()
+            viewModel.isSelecting = false
+        }
         design = null
         _binding = null
         super.onDestroyView()

@@ -4,10 +4,14 @@ package me.zhanghai.android.files.viewer.text
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import java.io.File
 import java.net.URI
 import java.time.Duration
@@ -22,6 +26,7 @@ import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.viewer.image.shouldSecureViewer
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -124,6 +129,27 @@ class TextEditorScreenTest {
         assertEquals("Einkauf\nMilch", activity.textEdit()!!.text.toString())
         assertEquals("notes.txt", activity.title.toString())
         assertTrue(activity.menu().findItem(R.id.action_save).isEnabled)
+    }
+
+    /** Like the picture and PDF viewers: no screenshots and an empty recent-apps preview for text from the vault. */
+    @Test
+    fun aVaultTextIsHiddenFromScreenshotsAndOthersAreNot() {
+        mockkStatic("me.zhanghai.android.files.viewer.image.ImageViewerActivityKt")
+        try {
+            // As in a release build: debug builds never set the flag.
+            every { shouldSecureViewer(true, any(), any()) } answers { shouldSecureViewer(false, secondArg(), thirdArg()) }
+            fun isSecure(activity: TextEditorActivity) =
+                activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+            assertFalse(isSecure(open(textFile("notes.txt", "x".toByteArray()))))
+
+            val context = RuntimeEnvironment.getApplication()
+            val intent = Intent(context, TextEditorActivity::class.java)
+                .setData(Uri.parse("content://${context.packageName}.vault/1/notes.txt"))
+            TextEditorActivity.markInternal(intent)
+            assertTrue(isSecure(launch(intent).get()))
+        } finally {
+            unmockkStatic("me.zhanghai.android.files.viewer.image.ImageViewerActivityKt")
+        }
     }
 
     @Test
@@ -264,6 +290,38 @@ class TextEditorScreenTest {
             controllers.last().pause().stop().destroy()
             assertEquals(emptyList<String>(), drafts.list().orEmpty().toList())
         }
+    }
+
+    /** No room for a new draft: the one before is better than none, but not once the text was saved after it. */
+    @Test
+    fun aDraftOlderThanTheSavedTextNeverComesBack() {
+        val drafts = File(RuntimeEnvironment.getApplication().cacheDir, "text-editor-drafts")
+        val file = textFile("a.txt", "eins".toByteArray())
+        val activity = open(file)
+        activity.textEdit()!!.setText("alt\n".repeat(50_000))
+        idle()
+        controllers.last().pause().stop().saveInstanceState(android.os.Bundle())
+        assertEquals(1, drafts.list().orEmpty().size)
+
+        controllers.last().start().resume()
+        activity.textEdit()!!.setText("gespeichert")
+        idle()
+        activity.action(R.id.action_save)
+        runStartedJobs { file.readText() == "gespeichert" && activity.title == "a.txt" }
+        activity.textEdit()!!.setText("neu\n".repeat(50_000))
+        idle()
+        val aside = File(drafts.parentFile, "aside")
+        assertTrue(drafts.renameTo(aside))
+        drafts.writeText("no folder, so nothing can be written into it")
+        val state = android.os.Bundle()
+        controllers.last().pause().stop().saveInstanceState(state).destroy()
+        drafts.delete()
+        aside.renameTo(drafts)
+
+        val next = Robolectric.buildActivity(TextEditorActivity::class.java, activity.intent)
+            .also { controllers += it }.setup(state).get()
+        waitFor("the text") { next.textEdit()?.isShown == true }
+        assertEquals("gespeichert", next.textEdit()!!.text.toString())
     }
 
     @Test

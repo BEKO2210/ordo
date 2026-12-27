@@ -10,6 +10,7 @@ import java.io.IOException
 import java.util.UUID
 import java.util.logging.Level
 import java.util.logging.Logger
+import kotlin.math.abs
 import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
 import org.jaudiotagger.tag.TagOptionSingleton
@@ -52,6 +53,16 @@ sealed class CoverChange {
 class TagChanges(val fields: Map<TagField, String>, val cover: CoverChange = CoverChange.Keep) {
     val isEmpty: Boolean
         get() = fields.isEmpty() && cover is CoverChange.Keep
+}
+
+/** A song [SongTagIo.write] just changed, and its [backup] for undo. */
+class SongEdit(val file: File, val backup: File) {
+    private val length = file.length()
+    private val modified = file.lastModified()
+
+    /** Whether the file is still the one Ordo wrote. SD cards may round the time to 2 s. */
+    val isCurrent: Boolean
+        get() = file.length() == length && abs(file.lastModified() - modified) <= 2_000
 }
 
 enum class TagProblem { YEAR, NUMBER, TRACK_ABOVE_TOTAL }
@@ -130,11 +141,16 @@ object SongTagIo {
         }
     }
 
-    /** Puts the original back (undo), the same way: a copy next to it, then a rename. */
-    fun restore(file: File, backup: File) {
+    /**
+     * Puts the original back (undo), the same way: a copy next to it, then a rename. A file another app has changed or
+     * replaced since then stays: it is the newer one.
+     */
+    fun restore(edit: SongEdit) {
+        val file = edit.file
         val temp = File(file.parentFile, ".ordo-edit-${UUID.randomUUID()}.${file.extension}")
         try {
-            backup.copyTo(temp)
+            edit.backup.copyTo(temp)
+            if (!edit.isCurrent) throw IOException("$file was changed after the edit")
             replace(file, temp)
         } finally {
             temp.delete()

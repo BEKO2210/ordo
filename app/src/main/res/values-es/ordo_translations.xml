@@ -411,7 +411,7 @@
     <string name="image_viewer_details_exposure">Exposición</string>
     <string name="image_viewer_details_show_on_map">Mostrar en el mapa</string>
     <string name="image_export_too_large">La imagen es demasiado grande para exportarla en su tamaño original. Elige un tamaño menor.</string>
-    <string name="legal_title">Aviso legal &amp; privacidad</string>
+    <string name="legal_title">Aviso legal y privacidad</string>
     <string name="legal_imprint_title">Aviso legal</string>
     <string name="legal_privacy_title">Política de privacidad</string>
     <string-array name="legal_imprint_titles">
@@ -486,9 +486,9 @@
     <string name="settings_section_appearance_summary">Color de acento, modo oscuro, barra de búsqueda, animaciones, idioma</string>
     <string name="settings_section_ai">Asistente de IA</string>
     <string name="settings_section_ai_summary">Velocidad y modelo de lenguaje en el dispositivo</string>
-    <string name="settings_section_files">Archivos &amp; vista</string>
+    <string name="settings_section_files">Archivos y vista</string>
     <string name="settings_section_files_summary">Pantalla inicial, nombres de archivo, archivos comprimidos, APK</string>
-    <string name="settings_section_storage">Almacenamiento &amp; carpetas</string>
+    <string name="settings_section_storage">Almacenamiento y carpetas</string>
     <string name="settings_section_storage_summary">Lista de almacenamiento, carpetas estándar, marcadores</string>
     <string name="settings_section_trash_summary">Conservar archivos eliminados un tiempo</string>
     <string name="settings_link_ftp_server_summary">Compartir archivos en tu Wi-Fi</string>
@@ -1066,7 +1066,7 @@
     <string name="audio_sound_title">Sonido</string>
     <string name="audio_sound_checking">Comprobando efectos de sonido…</string>
     <string name="audio_sound_equalizer">Ecualizador</string>
-    <string name="audio_sound_curve_hint">Mantén pulsado un control 150 ms y luego arrastra.</string>
+    <string name="audio_sound_curve_hint">Mantén pulsado un control 150\u00A0ms y luego arrastra.</string>
     <string name="audio_sound_fine_tune">Ajuste fino</string>
     <string name="audio_sound_collapsed">Contraído</string>
     <string name="audio_sound_expanded">Expandido</string>

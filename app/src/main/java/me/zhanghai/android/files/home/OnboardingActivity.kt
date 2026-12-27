@@ -83,7 +83,8 @@ class OnboardingActivity : AppActivity() {
         binding.nextButton.setOnClickListener { onNext() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (page > 0) go(page - 1) else finishOnboarding()
+                // Leaves Ordo with the home screen below; only "Skip" ends the introduction for good.
+                if (page > 0) go(page - 1) else finishAffinity()
             }
         })
         val swipe = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {

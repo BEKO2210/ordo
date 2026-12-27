@@ -96,7 +96,7 @@ class TagEditUndoTest {
     @Test
     fun undoPutsTheOriginalBack() {
         val (song, backup) = edited()
-        TagEditUndo.offer(activity, anchor, activity.lifecycleScope, TagEditUndo.resultIntent(listOf(song to backup))) {
+        TagEditUndo.offer(activity, anchor, activity.lifecycleScope, TagEditUndo.resultIntent(listOf(SongEdit(song, backup)))) {
             changes++
         }
         idleFor(100)
@@ -109,10 +109,65 @@ class TagEditUndoTest {
         waitFor("the message") { activity.getString(R.string.music_tag_undone) in shownTexts() }
     }
 
+    /** Another app (or a sync) wrote the song after Ordo: that newer file must not make way for the old backup. */
+    @Test
+    fun undoLeavesASongChangedSinceAlone() {
+        val (song, backup) = edited()
+        TagEditUndo.offer(activity, anchor, activity.lifecycleScope, TagEditUndo.resultIntent(listOf(SongEdit(song, backup)))) {
+            changes++
+        }
+        idleFor(100)
+        song.writeText("newer, by another app")
+        button(activity.getString(R.string.music_tag_undo)).performClick()
+        waitFor("the message") { failure() in shownTexts() || activity.getString(R.string.music_tag_undone) in shownTexts() }
+        assertEquals("newer, by another app", song.readText())
+        assertTrue(failure() in shownTexts())
+    }
+
+    /** Android may clear the cache at any time: then nothing was undone, and the message must say so. */
+    @Test
+    fun undoWithoutTheBackupSaysItFailed() {
+        val (song, backup) = edited()
+        val other = File(temp.root, "Anderes.mp3").apply { writeText("edited") }
+        val otherBackup = File(backup.parentFile, "Anderes.mp3").apply { writeText("original") }
+        TagEditUndo.offer(activity, anchor, activity.lifecycleScope,
+            TagEditUndo.resultIntent(listOf(SongEdit(song, backup), SongEdit(other, otherBackup)))) { changes++ }
+        idleFor(100)
+        assertTrue(backup.delete())
+        button(activity.getString(R.string.music_tag_undo)).performClick()
+        waitFor("the message") { failure() in shownTexts() || activity.getString(R.string.music_tag_undone) in shownTexts() }
+        assertTrue(failure() in shownTexts())
+        assertEquals("edited", song.readText())
+        // The other song is back, so the library reads it again.
+        assertEquals("original", other.readText())
+        waitFor("the library reloads") { changes == 2 }
+    }
+
+    /** Android passes about 1 MB between activities; thousands of paths are more and ended the app. */
+    @Test
+    fun thousandsOfSongsFitIntoTheIntents() {
+        val paths = List(5_000) { "/storage/emulated/0/Music/An Artist With A Name/An Album With A Name/Song $it.mp3" }
+        val request = MusicTagEditorActivity.createIntent(activity, paths)
+        val result = TagEditUndo.resultIntent(paths.map { SongEdit(File(it), File("/cache/tag-backups", it)) })
+        for (intent in listOf(request, result)) {
+            val parcel = android.os.Parcel.obtain()
+            intent.writeToParcel(parcel, 0)
+            assertTrue("${parcel.dataSize()}", parcel.dataSize() < 100_000)
+            parcel.recycle()
+        }
+        val editor = Robolectric.buildActivity(MusicTagEditorActivity::class.java, request).setup()
+        assertEquals(activity.resources.getQuantityString(R.plurals.music_song_count, 5_000, 5_000),
+            editor.get().findViewById<TextView>(R.id.fileInfo).text.toString())
+        editor.pause().stop().destroy()
+    }
+
+    private fun failure() =
+        activity.getString(R.string.music_tag_failed, activity.getString(R.string.music_tag_restore_error))
+
     @Test
     fun withoutUndoTheBackupGoesWithTheBar() {
         val (song, backup) = edited()
-        TagEditUndo.offer(activity, anchor, activity.lifecycleScope, TagEditUndo.resultIntent(listOf(song to backup))) {
+        TagEditUndo.offer(activity, anchor, activity.lifecycleScope, TagEditUndo.resultIntent(listOf(SongEdit(song, backup)))) {
             changes++
         }
         idleFor(11_000)

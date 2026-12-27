@@ -404,6 +404,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 keepUnreadableBackup = false
                 // File lists and the gallery show the new edit badge and thumbnail.
                 ImageRecipeChanges.notifyChanged()
+                // The caller closes the editor: a change made while the file was written is saved too, not lost.
+                if (editor.recipe != recipe) return@launch save(onComplete)
             }
             onComplete(failure)
         }

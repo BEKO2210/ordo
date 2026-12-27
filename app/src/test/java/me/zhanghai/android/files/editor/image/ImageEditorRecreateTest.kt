@@ -127,6 +127,27 @@ class ImageEditorRecreateTest {
         ImageEditorDrafts.delete(name)
     }
 
+    /** The save closes the editor when it is done: what was changed while it was writing belongs to it. */
+    @Test
+    fun aChangeMadeWhileSavingIsSavedToo() {
+        useRobolectricApplication()
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        val file = picture("save.png")
+        val intent = ImageEditorActivity.createIntent(RuntimeEnvironment.getApplication(), Paths.get(file.path))
+        val controller = Robolectric.buildActivity(ImageEditorActivity::class.java, intent).setup()
+        val fragment = controller.get().supportFragmentManager.fragments.single() as ImageEditorFragment
+        val model = ViewModelProvider(fragment)[ImageEditorViewModel::class.java]
+        waitFor { !model.uiState.value.loading }
+        model.set(ExposureOperation(.5f))
+        controller.get().findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.action_save, 0)
+        model.set(ExposureOperation(1f))
+        waitFor { controller.get().isFinishing }
+        val store = EditRecipeStore(File(RuntimeEnvironment.getApplication().applicationInfo.dataDir,
+            "no_backup/image-edit-recipes").toPath())
+        assertEquals(listOf(ExposureOperation(1f)), store.load(file.toPath())!!.recipe.operations)
+        controller.pause().stop().destroy()
+    }
+
     @Test
     fun exportChoicesAndDialogSurviveRotation() {
         useRobolectricApplication()
