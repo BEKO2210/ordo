@@ -60,6 +60,27 @@ class RestoreFileJobTest : FileJobTestBase() {
             it.infoFile.writeText("info")
         }
 
+    /** The notification is on the lock screen and stays in the notification history: it counts, but names nothing. */
+    @Test
+    fun theNamesOfVaultFilesStayOutOfTheProgressNotification() {
+        val files = listOf("secret-a.txt", "secret-b.txt").map { file("docs/$it") }
+        val texts = recordNotificationTexts()
+
+        MoveToVaultJob(files.map { it.path() }).runJobOk()
+
+        assertTrue("$texts", texts.containsAll(listOf("1 / 2", "2 / 2")))
+        assertEquals(emptyList<String>(), texts.filter { "secret" in it })
+
+        val restoreTexts = texts.size
+        val entries = Vault.store.entries()
+        assertEquals(2, entries.size)
+        RestoreVaultJob(entries).runJobOk()
+
+        assertTrue("$texts", texts.drop(restoreTexts).containsAll(listOf("1 / 2", "2 / 2")))
+        assertEquals(emptyList<String>(), texts.filter { "secret" in it })
+        assertEquals(setOf("secret-a.txt", "secret-b.txt"), docs().keys)
+    }
+
     private fun docs(): Map<String, String> = tree(dir("docs"))
 
     @Test

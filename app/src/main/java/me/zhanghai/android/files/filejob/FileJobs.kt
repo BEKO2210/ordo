@@ -89,6 +89,7 @@ import me.zhanghai.android.files.backup.restoreEntryPath
 import me.zhanghai.android.files.backup.skippedFilesText
 import me.zhanghai.android.files.backup.vaultFileRestorePath
 import me.zhanghai.android.files.backup.uniqueEntryName
+import me.zhanghai.android.files.backup.vaultIndexLine
 import me.zhanghai.android.files.backup.vaultIndexText
 import me.zhanghai.android.files.backup.backupTargetPaths
 import me.zhanghai.android.files.backup.withoutNestedFolders
@@ -115,6 +116,7 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringBuilder
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
@@ -684,10 +686,12 @@ private fun FileJob.showErrorDialog(
     showAll: Boolean,
     positiveButtonText: CharSequence?,
     negativeButtonText: CharSequence?,
-    neutralButtonText: CharSequence?
+    neutralButtonText: CharSequence?,
+    // What the notification says while Ordo is not on screen.
+    notificationMessage: CharSequence? = message
 ): ErrorResult =
     prompts?.error(title, message, positiveButtonText, negativeButtonText, neutralButtonText)
-        ?: ask(title, message) { answer ->
+        ?: ask(title, notificationMessage) { answer ->
             FileJobErrorDialogActivity::class.createIntent().putArgs(
                 FileJobErrorDialogFragment.Args(
                     title, message, readOnlyFileStore, showAll, positiveButtonText,
@@ -3335,12 +3339,23 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
     }
 }
 
+/**
+ * How far a job with vault files is. A notification is on the lock screen and stays in the notification history, so it
+ * counts these files and never names them.
+ */
+private fun FileJob.vaultCountText(position: Int, count: Int): String =
+    getString(R.string.file_job_transfer_count_notification_text_multiple_format, position, count)
+
+/** The reason of an error in words; an error without such words may name the file, so nothing is said then. */
+private fun FileJob.vaultErrorNotificationText(exception: IOException): String? =
+    exception.userMessageRes()?.let { getString(it) }
+
 class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
         for ((index, path) in paths.withIndex()) {
             postNotification(
-                getString(R.string.file_job_vault_move_notification_title), getFileName(path), null,
+                getString(R.string.file_job_vault_move_notification_title), vaultCountText(index + 1, paths.size), null,
                 null, paths.size, index, false, true
             )
             moveToVault(path)
@@ -3353,15 +3368,19 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
         while (true) {
             try {
                 val size = path.readAttributes(BasicFileAttributes::class.java).size()
+                val state = ForeignCopyMove.movedFileState(path)
                 var entry: VaultEntry? = null
                 try {
                     path.newInputStream().use { entry = Vault.store.add(path.toString(), it) }
                     ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
+                    ForeignCopyMove.requireUnchanged(path, state)
                     path.delete()
                 } catch (e: IOException) {
                     // The original stays, so the copy must go or the file would exist twice. But a server may have
-                    // deleted the original although its answer was lost: then this copy is the only one.
-                    if (e !is NoSuchFileException && path.exists(LinkOption.NOFOLLOW_LINKS)) {
+                    // deleted the original although its answer was lost: then this copy is the only one. A file that
+                    // changed meanwhile is not the one that was copied, and the old version is only here.
+                    if (e !is NoSuchFileException && e !is FileInUseException
+                        && path.exists(LinkOption.NOFOLLOW_LINKS)) {
                         entry?.let { Vault.store.delete(it) }
                     }
                     throw e
@@ -3384,7 +3403,8 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
                     false,
                     getString(R.string.retry),
                     getString(R.string.skip),
-                    getString(android.R.string.cancel)
+                    getString(android.R.string.cancel),
+                    vaultErrorNotificationText(e)
                 )
                 when (result.action) {
                     FileJobErrorAction.POSITIVE -> continue
@@ -3402,8 +3422,8 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
     override fun run() {
         for ((index, entry) in entries.withIndex()) {
             postNotification(
-                getString(R.string.file_job_vault_restore_notification_title), entry.name, null,
-                null, entries.size, index, false, true
+                getString(R.string.file_job_vault_restore_notification_title),
+                vaultCountText(index + 1, entries.size), null, null, entries.size, index, false, true
             )
             restore(entry)
             throwIfInterrupted()
@@ -3438,7 +3458,8 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                     false,
                     getString(R.string.retry),
                     getString(R.string.skip),
-                    getString(android.R.string.cancel)
+                    getString(android.R.string.cancel),
+                    vaultErrorNotificationText(e)
                 )
                 when (result.action) {
                     FileJobErrorAction.POSITIVE -> continue
@@ -3757,7 +3778,9 @@ class RestoreBackupJob(
      */
     @Throws(IOException::class)
     private fun restoreVaultEntry(archive: ReadArchive, entry: ReadArchive.Entry, relativePath: String) {
-        postProgressIfNeeded(relativePath.substringAfterLast('/'))
+        postProgressIfNeeded(
+            relativePath.substringAfterLast('/'), vaultCountText(seenVaultFileCount, vaultFileCount)
+        )
         try {
             val entries = vaultEntries ?: Vault.store.entries().toMutableList().also { vaultEntries = it }
             val originalPath = File(Environment.getExternalStorageDirectory(), relativePath).path
@@ -3893,7 +3916,7 @@ class RestoreBackupJob(
         }
     }
 
-    private fun postProgressIfNeeded(fileName: String) {
+    private fun postProgressIfNeeded(fileName: String, notificationText: String = fileName) {
         val currentTimeMillis = SystemClock.elapsedRealtime()
         if (currentTimeMillis >= lastProgressMillis + NOTIFICATION_INTERVAL_MILLIS) {
             lastProgressMillis = currentTimeMillis
@@ -3902,14 +3925,14 @@ class RestoreBackupJob(
             } else {
                 (processedSize.toDouble() * 100 / expectedSize).toInt().coerceIn(0, 100)
             }
-            postProgress(progress, fileName)
+            postProgress(progress, fileName, notificationText)
         }
     }
 
-    private fun postProgress(progress: Int, fileName: String?) {
+    private fun postProgress(progress: Int, fileName: String?, notificationText: String? = fileName) {
         BackupStatusLiveData.postValue(BackupStatus.RestoreRunning(id, progress, fileName))
         postNotification(
-            getString(R.string.restore_notification_title), fileName, null, null, 100, progress,
+            getString(R.string.restore_notification_title), notificationText, null, null, 100, progress,
             false, true
         )
     }
@@ -4385,16 +4408,21 @@ class BackupJob(
             // Entry names are not encrypted: the files get numbers, their paths go into the encrypted index.
             val vaultPaths = mutableListOf<String>()
             val vaultSources = mutableListOf<BackupSource>()
+            var indexSize = 0L
             val unreadableIds = mutableListOf<String>()
             val entries = Vault.store.entries(unreadableIds)
             // A damaged entry has no readable name; the user must still learn that it is not in the backup.
             unreadableIds.mapTo(skipped) { "$BACKUP_VAULT_FOLDER/$it" }
             for (entry in entries) {
                 val path = backupEntryName(entry.originalPath, storageRoot)
-                if (!isRestorableBackupEntry("$BACKUP_VAULT_FOLDER/$path", isVault = true)) {
+                val lineSize = vaultIndexLine(vaultPaths.size + 1, path).toByteArray().size
+                // The restore does not read a larger index, and every vault file would lose its name.
+                if (!isRestorableBackupEntry("$BACKUP_VAULT_FOLDER/$path", isVault = true) ||
+                    indexSize + lineSize > BACKUP_VAULT_INDEX_MAX_SIZE) {
                     skipped += "$BACKUP_VAULT_FOLDER/$path"
                     continue
                 }
+                indexSize += lineSize
                 vaultPaths += path
                 vaultSources += BackupSource(
                     "$BACKUP_VAULT_FOLDER/${vaultPaths.size}", entry.size, FileTime.fromMillis(entry.addedAt)

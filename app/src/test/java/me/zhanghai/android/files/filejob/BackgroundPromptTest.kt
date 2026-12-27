@@ -12,11 +12,15 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.os.Looper
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import java.io.IOException
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.vault.clearVault
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
@@ -47,12 +51,18 @@ class BackgroundPromptTest : FileJobTestBase() {
         return found!!
     }
 
-    private fun <T : Activity> answer(activity: Class<T>, button: Int) {
+    /** Presses [button] and returns what the dialog said. */
+    private fun <T : Activity> answer(activity: Class<T>, button: Int): String {
         val (_, intent) = question(activity)
+        // As a tap on it does, so the next question is not mistaken for this one.
+        notificationManager.cancelAll()
         Robolectric.buildActivity(activity, intent).setup()
         shadowOf(Looper.getMainLooper()).idle()
-        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(button).performClick()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val message = dialog.findViewById<TextView>(android.R.id.message)?.text.toString()
+        dialog.getButton(button).performClick()
         shadowOf(Looper.getMainLooper()).idle()
+        return message
     }
 
     private fun awaitIdle() = idleMainUntil { FileJobService.runningJobCount == 0 }
@@ -90,6 +100,31 @@ class BackgroundPromptTest : FileJobTestBase() {
         awaitIdle()
 
         assertEquals(mapOf("here.txt" to "here"), tree(target))
+    }
+
+    /** The question waits on the lock screen: it says what went wrong, and only the dialog names the file. */
+    @Test
+    fun aVaultErrorNamesTheFileInTheDialogButNotInTheNotification() {
+        clearVault()
+        val locked = file("src/secret.txt").apply {
+            setReadable(false)
+            assumeLocked(canRead())
+        }
+        // An error Ordo has no words for: its own text, which the dialog shows, names the file.
+        val odd = file("src/secret-odd.txt")
+        fs.beforeRead = { if (it.toString() == odd.path) throw IOException("Odd error with $it") }
+
+        FileJobService.moveToVault(listOf(locked.path(), odd.path()), context)
+        for (name in listOf("secret.txt", "secret-odd.txt")) {
+            val (notification, _) = question(FileJobErrorDialogActivity::class.java)
+            val texts = notification.texts()
+            assertTrue("$texts", string(R.string.file_job_vault_error_title) in texts)
+            assertEquals(emptyList<String>(), texts.filter { "secret" in it })
+            // Skip is the negative button.
+            val message = answer(FileJobErrorDialogActivity::class.java, DialogInterface.BUTTON_NEGATIVE)
+            assertTrue(message, "“$name”" in message)
+        }
+        awaitIdle()
     }
 
     /** Opening a file, sharing or installing is no question: started once, never kept to be started again. */
