@@ -67,20 +67,26 @@ class CommandRunner internal constructor(
                 changed++
                 continue
             }
-            val ok = when (plan.action) {
-                "delete" -> trash(file)?.also { trashed += it } != null
-                "move", "copy", "organize" -> {
-                    val target = when (plan.action) {
-                        "organize" -> File(source, CommandFiles.organizeFolder(file, plan.groupBy, kindNames))
-                        else -> destination
+            val ok = try {
+                when (plan.action) {
+                    "delete" -> trash(file)?.also { trashed += it } != null
+                    "move", "copy", "organize" -> {
+                        val target = when (plan.action) {
+                            "organize" -> File(source, CommandFiles.organizeFolder(file, plan.groupBy, kindNames))
+                            else -> destination
+                        }
+                        // every level that is new, the outer one first: "Backup/Neu/2026" may make two folders
+                        val fresh = generateSequence(target) { it.parentFile }.takeWhile { !it.exists() }.toList().asReversed()
+                        val ok = target != null && place(file, target, plan.action == "copy")?.also { placed += it } != null
+                        created += fresh.filter { it.isDirectory }
+                        ok
                     }
-                    // every level that is new, the outer one first: "Backup/Neu/2026" may make two folders
-                    val fresh = generateSequence(target) { it.parentFile }.takeWhile { !it.exists() }.toList().asReversed()
-                    val ok = target != null && place(file, target, plan.action == "copy")?.also { placed += it } != null
-                    created += fresh.filter { it.isDirectory }
-                    ok
+                    else -> false
                 }
-                else -> false
+            } catch (e: Exception) {
+                // Whatever is wrong with this file, the journal of those before it must reach Undo.
+                e.printStackTrace()
+                false
             }
             if (!ok) skipped++
         }
@@ -122,7 +128,8 @@ class CommandRunner internal constructor(
             partFiles?.record(part.path)
             try {
                 file.copyTo(part)
-                part.setLastModified(file.lastModified())
+                // A time before 1970 is negative, which setLastModified() refuses with an exception.
+                part.setLastModified(file.lastModified().coerceAtLeast(0))
                 // It may have appeared since the check above; it belongs to somebody else and must stay untouched.
                 if (part.length() != length || target.exists() || !part.renameTo(target)) return null
             } catch (e: IOException) {
@@ -138,10 +145,17 @@ class CommandRunner internal constructor(
         return Placed(file, target, CommandFiles.Seen(length, target.lastModified(), fileKey(target)))
     }
 
-    private fun isSafeDir(dir: File): Boolean =
+    // Where the real path cannot be told (storage gone or failing), nothing is safe to touch.
+    private fun isSafeDir(dir: File): Boolean = try {
         dir.isDirectory && !dir.isLink() && !CommandCheck.isProtected(dir, root, cameraNamed)
+    } catch (e: IOException) {
+        false
+    }
 
     /** A plain file, no link, still directly inside [source]. */
-    private fun isSafeFile(file: File, source: File): Boolean =
+    private fun isSafeFile(file: File, source: File): Boolean = try {
         file.isFile && !file.isLink() && file.canonicalFile.parentFile == source.canonicalFile
+    } catch (e: IOException) {
+        false
+    }
 }
