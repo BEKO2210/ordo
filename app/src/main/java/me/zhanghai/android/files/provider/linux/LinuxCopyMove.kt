@@ -386,8 +386,8 @@ internal object LinuxCopyMove {
         try {
             Os.fsync(fd)
         } catch (e: ErrnoException) {
-            // EINVAL: this file system cannot sync a folder.
-            if (e.errno != OsConstants.EINVAL) {
+            // This file system cannot sync a folder; drivers for cards say so in different ways.
+            if (e.errno != OsConstants.EINVAL && e.errno != OsConstants.ENOTSUP && e.errno != OsConstants.ENOSYS) {
                 throw FileSystemException(path, null, e.message).apply { initCause(e) }
             }
         } finally {

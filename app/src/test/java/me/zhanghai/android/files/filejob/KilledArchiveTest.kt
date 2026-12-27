@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import android.net.Uri
+import android.system.OsConstants
 import java.io.File
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.app.application
@@ -13,6 +14,7 @@ import me.zhanghai.android.files.backup.BACKUP_VAULT_FOLDER
 import me.zhanghai.android.files.provider.archive.ArchiveFileSystemProvider
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.linux.SyscallLog
+import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import me.zhanghai.android.files.testing.DiskSteps
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.libarchive.Archive
@@ -141,6 +143,17 @@ class KilledArchiveTest : KillTestBase() {
     fun aCancelStopsTheSyncOfRestoredFolders() {
         SyscallLog.before = { if (it.startsWith("fsync ${storage.path}")) Thread.currentThread().interrupt() }
         assertEquals(1, foldersSyncedByRestoring("one/a.txt", "two/b.txt", "three/c.txt").size)
+    }
+
+    /** Not every driver for cards says EINVAL when it cannot sync a folder: what was restored is no failure then. */
+    @Test
+    fun aCardThatCannotSyncAFolderFailsNothing() {
+        for (errno in listOf(OsConstants.EINVAL, OsConstants.ENOTSUP, OsConstants.ENOSYS)) {
+            tree(storage).keys.forEach { File(storage, it).deleteRecursively() }
+            SyscallLog.before = { if (it.startsWith("fsync ${storage.path}")) throw SyscallException("fsync", errno) }
+            assertEquals("errno $errno", 3, foldersSyncedByRestoring("one/a.txt", "two/b.txt").size)
+        }
+        assertEquals(3, setOf(OsConstants.EINVAL, OsConstants.ENOTSUP, OsConstants.ENOSYS).size)
     }
 
     private fun foldersSyncedByRestoring(vararg names: String): List<String> {
