@@ -116,7 +116,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         activity.lifecycleScope.launchWhenCreated {
             activity.setSupportActionBar(binding.toolbar)
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-            activity.dressPage(binding.toolbar, titleSp = 20f)
+            activity.dressPage(binding.toolbar, titleSp = 17f)
         }
         if (Settings.isNewDesign) {
             val margin = pageMargin(activity)

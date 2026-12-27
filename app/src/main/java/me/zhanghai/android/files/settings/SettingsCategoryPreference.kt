@@ -106,10 +106,10 @@ class SettingsCategoryPreference @JvmOverloads constructor(
             "section_files" to Kind.DOCUMENT,
             "section_storage" to Kind.DOWNLOAD,
             "section_trash" to Kind.OTHER,
-            "link_backup" to Kind.APP,
+            "link_backup" to Kind.TOOLS,
             "link_ftp_server" to Kind.AUDIO,
             "link_rate" to Kind.ARCHIVE,
-            "link_share" to Kind.TOOLS,
+            "link_share" to Kind.IMAGE,
             "link_feedback" to Kind.VIDEO,
             "link_legal" to Kind.OTHER,
             "link_about" to Kind.DOCUMENT

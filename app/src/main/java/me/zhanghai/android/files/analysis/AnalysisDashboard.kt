@@ -106,7 +106,10 @@ class AnalysisDashboard(
                 setColor(context.getColorByAttr(R.attr.ordoCardColor))
             }
             card.setPadding(dp(16), dp(16), dp(16), dp(13))
-            TextViewCompat.setTextAppearance(card.getChildAt(0) as TextView, R.style.TextAppearance_Ordo_Display_Section)
+            val title = card.getChildAt(0) as TextView
+            TextViewCompat.setTextAppearance(title, R.style.TextAppearance_Ordo_Display_Section)
+            // The rows carry the signs.
+            title.setCompoundDrawablesRelative(null, null, null, null)
         }
         // "Tap the ring": its middle says it as soon as a part of it is chosen.
         binding.filesCard.getChildAt(1).isVisible(false)

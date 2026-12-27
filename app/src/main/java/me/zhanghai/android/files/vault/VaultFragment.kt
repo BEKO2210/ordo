@@ -301,6 +301,8 @@ class VaultFragment : Fragment() {
     @Deprecated("Deprecated in Java")
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.vault, menu)
+        // A closed lock beside open files says "locked"; the word says what a tap does.
+        if (Settings.isNewDesign) menu.findItem(R.id.action_lock).icon = null
     }
 
     @Deprecated("Deprecated in Java")

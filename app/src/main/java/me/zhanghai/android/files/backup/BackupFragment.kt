@@ -34,6 +34,7 @@ import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.CompoundButton
 import android.widget.ImageView
+import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -319,7 +320,9 @@ class BackupFragment : Fragment() {
         binding.restoreRow.addView(ImageView(context).apply {
             setImageResource(R.drawable.arrow_end_icon_white_24dp)
             imageTintList = ColorStateList.valueOf(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
-        }, context.dpToDimensionPixelSize(21), context.dpToDimensionPixelSize(21))
+        }, LinearLayout.LayoutParams(context.dpToDimensionPixelSize(21), context.dpToDimensionPixelSize(21)).apply {
+            marginStart = context.dpToDimensionPixelSize(13)
+        })
         binding.restoreIcon.setImageResource(R.drawable.archive_icon_white_24dp)
         binding.formContent.dressForm()
         val margin = pageMargin(context)

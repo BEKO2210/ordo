@@ -43,7 +43,11 @@ abstract class PreferenceFragmentCompat : TakisoftPreferenceFragmentCompat() {
             // The rows with a layout of their own (colours, pictures) on the same sizes of text.
             listView.addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
                 override fun onChildViewAttachedToWindow(view: View) {
-                    if (listView.getChildAdapterPosition(view).let { it >= 0 && placeOf(it) != CardPlace.NONE }) {
+                    val position = listView.getChildAdapterPosition(view)
+                    // The first heading stands close to the title, the others keep their distance from the card above.
+                    if (position >= 0 && placeOf(position) == CardPlace.NONE) {
+                        view.updatePadding(top = view.context.dpToDimensionPixelSize(if (position == 0) 5 else 21))
+                    } else if (position >= 0) {
                         (view as? ViewGroup)?.dressTexts()
                         // A line that only tells something opens nothing.
                         view.findViewById<View>(R.id.pageChevron)?.isVisible = view.isClickable
