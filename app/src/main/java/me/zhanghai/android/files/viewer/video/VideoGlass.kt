@@ -49,7 +49,7 @@ import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.valueCompat
 
 /*
- * The glass of Ordo Video in the new design: panes, round buttons, pills and orbs that its library, player and sheets share.
+ * What the library, the player and the sheets of Ordo Video share in the new design: colours, panes, round buttons and pills.
  */
 
 /**
@@ -216,7 +216,7 @@ internal class GlassBar(private val toolbar: Toolbar, titleSp: Float, private va
 }
 
 /** A choice in a row of pills, the chosen one filled with the accent. */
-internal fun Chip.asGlassPill() {
+internal fun Chip.asGlassPill(@ColorInt other: Int = context.videoChip) {
     // A drawable of its own: the usual one paints a second surface under its colour.
     val word = text
     val checkable = isCheckable
@@ -232,7 +232,7 @@ internal fun Chip.asGlassPill() {
     chipCornerRadius = context.dpToDimension(19f)
     chipStartPadding = context.dpToDimension(8f)
     chipEndPadding = context.dpToDimension(8f)
-    chipBackgroundColor = checkedColors(accent, context.videoChip)
+    chipBackgroundColor = checkedColors(accent, other)
     chipStrokeWidth = 0f
     setTextColor(checkedColors(onTile(accent), ink))
 }
@@ -293,5 +293,5 @@ internal fun View.tree(): Sequence<View> = sequence {
 
 /** In a touch target of 48 dp: 8 dp between neighbours. */
 internal const val BUTTON_DP = 40f
-/** Dark enough for white text on a white frame. */
-internal const val FILM_PANE = 0xC70E1014.toInt()
+/** Dark enough for white text on a white frame, light enough to be seen on the black beside the film. */
+internal const val FILM_PANE = 0xCC26282C.toInt()

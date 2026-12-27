@@ -56,7 +56,7 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 
-/** Shows this sheet of Ordo Video; in the new design its cards are glass. */
+/** Shows this sheet of Ordo Video; in the new design its cards are calm panes. */
 internal fun KlangSheet.showVideoSheet() {
     if (!Settings.isNewDesign) return show()
     val look = VideoSheetLook(context)
@@ -66,7 +66,7 @@ internal fun KlangSheet.showVideoSheet() {
 }
 
 /**
- * The glass language of Ordo Video's sheets in the new design. It dresses the finished views of a sheet (cards, choices,
+ * How Ordo Video's sheets look in the new design. It dresses the finished views of a sheet (cards, choices,
  * switches, symbols) by what they are, so every sheet keeps its content, ids and behaviour from the classic one.
  */
 internal class VideoSheetLook(private val context: Context) {
@@ -105,7 +105,7 @@ internal class VideoSheetLook(private val context: Context) {
                 }
                 view.children.forEach { (it.layoutParams as ViewGroup.MarginLayoutParams).setMargins(half, half, half, half) }
             }
-            is Chip -> view.asGlassPill()
+            is Chip -> view.asGlassPill(ColorUtils.setAlphaComponent(ink, 0x14))
             is HorizontalScrollView -> view.fadeEnds()
             is MaterialSwitch -> view.apply {
                 trackTintList = checkedColors(context.videoTone.deep, ColorUtils.setAlphaComponent(ink, 0x2E))
