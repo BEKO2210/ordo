@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.filelist
 
+import android.content.Context
+
 enum class FileItemSize(
     val listItemHeightDp: Int,
     val listThumbnailSizeDp: Int,
@@ -30,6 +32,9 @@ enum class FileItemSize(
         get() = this != LARGE
 
     companion object {
+        /** How much larger the pictures of the new design are on a tablet. */
+        fun designScale(context: Context): Float = if (context.resources.configuration.smallestScreenWidthDp >= 600) 1.25f else 1f
+
         // Start and end offset of a tile inside its grid cell, so that all tiles are equally wide
         // with [spacing] at both screen edges and between them.
         fun gridItemOffsets(column: Int, spanCount: Int, spacing: Int): Pair<Int, Int> =

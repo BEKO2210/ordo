@@ -182,7 +182,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         val metrics = resources.displayMetrics
         val isWide = metrics.widthPixels > metrics.heightPixels
         // On a tablet a page of its own size in the middle, larger than on a phone and with larger letters.
-        val widest = dpToDimensionPixelSize(if (isWide) 1080 else 680)
+        val widest = dpToDimensionPixelSize(if (isWide) 1200 else 720)
         val highest = dpToDimensionPixelSize(if (isWide) 760 else 1100)
         binding.contentLayout.updateLayoutParams<FrameLayout.LayoutParams> {
             if (metrics.widthPixels > widest) width = widest
@@ -196,7 +196,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
             binding.footer.updateLayoutParams<LinearLayout.LayoutParams> {
                 // Under the words, but on a tablet not as wide as their half of the screen.
                 val column = (minOf(metrics.widthPixels, widest) - 2 * side - dpToDimensionPixelSize(34)) / 2
-                width = minOf(column, dpToDimensionPixelSize(377))
+                width = minOf(column, dpToDimensionPixelSize(440))
                 gravity = Gravity.END
                 topMargin = -footer
                 marginEnd = side + (column - width) / 2

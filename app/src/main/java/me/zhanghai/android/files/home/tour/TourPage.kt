@@ -50,8 +50,8 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     fun makeColumn() {
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            // Down at the button, one group with it.
-            gravity = Gravity.BOTTOM
+            // Down at the button, one group with it; a tablet has the height for the words in the middle, beside the picture's.
+            gravity = if (resources.configuration.screenHeightDp >= 480) Gravity.CENTER_VERTICAL else Gravity.BOTTOM
         }
         for (view in listOfNotNull(words, foot)) {
             removeView(view)
@@ -114,7 +114,8 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
  * layout around it centres it.
  */
 class TourTextView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : AppCompatTextView(context, attrs) {
-    private val fullSize = textSize
+    /** The size of the letters where they have the room (px). */
+    var fullSize = textSize
     private val probe = TextPaint()
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

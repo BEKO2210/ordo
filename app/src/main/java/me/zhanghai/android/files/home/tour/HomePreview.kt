@@ -114,7 +114,11 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
     init {
         setWillNotDraw(false)
         screenContext = ContextThemeWrapper(context, androidx.appcompat.R.style.ThemeOverlay_AppCompat).apply {
-            applyOverrideConfiguration(Configuration().apply { fontScale = 1f })
+            applyOverrideConfiguration(Configuration().apply {
+                fontScale = 1f
+                // It is a picture of a phone, also on a tablet.
+                smallestScreenWidthDp = 360
+            })
         }
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         // Two of them stand on one page with the same ids inside: neither saves or restores anything.

@@ -39,7 +39,7 @@
             android:letterSpacing="0"
             android:textAllCaps="false"
             android:textColor="@color/tour_text"
-            android:textSize="15sp" />
+            android:textSize="@dimen/tour_reason" />
 
         <FrameLayout
             android:id="@+id/pageContainer"
@@ -284,7 +284,7 @@
                 android:minHeight="56dp"
                 android:stateListAnimator="@null"
                 android:textAllCaps="false"
-                android:textSize="17sp"
+                android:textSize="@dimen/tour_button"
                 tools:text="@string/onboarding_next" />
         </LinearLayout>
     </LinearLayout>

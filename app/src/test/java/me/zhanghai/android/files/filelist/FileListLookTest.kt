@@ -375,6 +375,14 @@ class FileListLookTest {
     }
 
     @Test
+    @Config(qualifiers = "de-sw800dp-w800dp-h1280dp-port-hdpi")
+    fun tabletUpright() {
+        fillPhone()
+        launch()
+        shoot("tablet-list-up")
+    }
+
+    @Test
     fun largestFont() {
         fillPhone()
         RuntimeEnvironment.setFontScale(2f)

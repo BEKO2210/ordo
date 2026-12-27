@@ -44,6 +44,7 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.VideoLauncherActivityBinding
+import me.zhanghai.android.files.design.hideCutNames
 import me.zhanghai.android.files.databinding.VideoLibraryItemBinding
 import me.zhanghai.android.files.databinding.VideoLibraryRowBinding
 import me.zhanghai.android.files.settings.Settings
@@ -1032,6 +1033,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                     layoutParams = ViewGroup.MarginLayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                     )
+                    if (look != null) hideCutNames()
                 })
                 TYPE_HERO -> Holder(
                     LayoutInflater.from(parent.context).inflate(R.layout.video_library_hero, parent, false).also { look?.hero(it) }
@@ -1134,7 +1136,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         private const val TYPE_FOLDERS = 5
         private const val CELL_DP = 180
         // The new design's pictures on a wide screen are bigger.
-        private const val WIDE_CELL_DP = 240
+        private const val WIDE_CELL_DP = 280
         private const val THUMBNAIL_WIDTH = 512
     }
 }

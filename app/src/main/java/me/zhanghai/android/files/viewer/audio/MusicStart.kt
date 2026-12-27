@@ -18,6 +18,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.SongCover
 import me.zhanghai.android.files.databinding.MusicStartBinding
 import me.zhanghai.android.files.databinding.MusicStartCoverBinding
+import me.zhanghai.android.files.design.hideCutNames
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
@@ -50,10 +51,7 @@ internal class MusicStart(private val context: Context, private val listener: Li
             binding.recentCovers.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
             binding.recentCovers.adapter = covers
             binding.recentCovers.addItemDecoration(SideAir)
-            binding.recentCovers.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = hideCutNames(recyclerView)
-            })
-            binding.recentCovers.addOnLayoutChangeListener { list, _, _, _, _, _, _, _, _ -> hideCutNames(list as RecyclerView) }
+            binding.recentCovers.hideCutNames()
             // The wide layout has none.
             val pairs = binding.areas?.children.orEmpty().map { it as LinearLayout }
             pairs.flatMap { it.children }.forEachIndexed { index, view ->
@@ -91,16 +89,6 @@ internal class MusicStart(private val context: Context, private val listener: Li
         val gap = context.resources.getDimensionPixelSize(R.dimen.phi_13)
         val count = (room / (context.resources.getDimensionPixelSize(R.dimen.music_recent_size) + gap)).coerceAtLeast(2)
         return room / count - gap
-    }
-
-    /** A cover that peeks in shows only its picture: half a word says nothing. */
-    private fun hideCutNames(list: RecyclerView) {
-        for (child in list.children) {
-            val seen = (minOf(child.right, list.width) - maxOf(child.left, 0)) / child.width.coerceAtLeast(1).toFloat()
-            val alpha = ((seen - 0.8f) / 0.2f).coerceIn(0f, 1f)
-            child.findViewById<View>(R.id.title).alpha = alpha
-            child.findViewById<View>(R.id.info).alpha = alpha
-        }
     }
 
     private inner class CoverAdapter : RecyclerView.Adapter<CoverHolder>() {

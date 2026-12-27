@@ -66,6 +66,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
     private val ink = activity.videoInk
     private val paper = activity.videoPaper
     private val wide = activity.resources.configuration.screenWidthDp >= 600
+    private val isTablet = activity.resources.configuration.smallestScreenWidthDp >= 600
     private val list = binding.recyclerView
     private val toolbar = binding.toolbar
     private var side = activity.resources.getDimensionPixelSize(R.dimen.space_gutter)
@@ -146,7 +147,10 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         toolbar.setContentInsetsRelative(side, 0)
     }
 
-    fun folderChip(chip: Chip) = chip.asGlassPill()
+    fun folderChip(chip: Chip) {
+        chip.asGlassPill()
+        if (isTablet) chip.textSize = 16f
+    }
 
     /** The row of the list that holds the folders. */
     fun folderRow(): View = FrameLayout(activity).apply {
@@ -166,7 +170,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
 
     fun section(heading: TextView) {
         heading.setTextAppearance(R.style.TextAppearance_Ordo_Display_Section)
-        if (wide) heading.textSize = 21f
+        if (wide) heading.textSize = if (isTablet) 24f else 21f
         heading.setPadding(0, px(13f), 0, px(8f))
         heading.gravity = Gravity.BOTTOM
         heading.minHeight = px(48f)
@@ -192,7 +196,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
     }
 
     /** How many cards of a shelf fit beside each other: one on a phone, two [small] ones; more on a wide screen. */
-    fun fitting(screen: Int, side: Int, small: Boolean): Int = maxOf(if (small) 2 else 1, (screen - 2 * side) / px(CARD))
+    fun fitting(screen: Int, side: Int, small: Boolean): Int = maxOf(if (small) 2 else 1, (screen - 2 * side) / px(if (isTablet) TABLET_CARD else CARD))
 
     /** How wide the [count] cards of a shelf are: they fill the row when all fit, else the next one looks in by [PEEK]. */
     fun shelfCardWidth(screen: Int, side: Int, count: Int, small: Boolean): Int {
@@ -217,7 +221,12 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
 
     fun hero(root: View) {
         root.findViewById<View>(R.id.heroText).minimumHeight = heroHeight()
-        root.findViewById<TextView>(R.id.title).textSize = if (wide) 44f else 30f
+        root.findViewById<TextView>(R.id.title).textSize = if (isTablet) 48f else if (wide) 44f else 30f
+        // The words stand on their own shade; the rest of the picture stays as bright as it is.
+        if (wide) root.findViewById<View>(R.id.thumbnail).foreground = GradientDrawable(
+            if (root.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) GradientDrawable.Orientation.RIGHT_LEFT
+            else GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xB30E0F11.toInt(), 0x590E0F11, 0x000E0F11, 0x000E0F11)
+        )
         if (wide) root.findViewById<TextView>(R.id.info).textSize = 18f
         // In the light the picture ends in round corners instead of a hard edge between dark and light.
         if (!activity.isDarkScreen) root.apply {
@@ -256,8 +265,8 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
     fun bindHero(root: View, onInfo: () -> Unit) {
         (root.layoutParams as ViewGroup.MarginLayoutParams).apply { marginStart = -side; marginEnd = -side }
         root.findViewById<View>(R.id.heroText).apply {
-            // On a wide screen the words keep to the left, where the picture is dark enough for them.
-            setPaddingRelative(side, toolbar.height, if (wide) list.width - (list.width * 0.45f).toInt() else side, paddingBottom)
+            // On its side the words keep to the left, where the picture is dark enough for them.
+            setPaddingRelative(side, toolbar.height, if (list.width > resources.displayMetrics.heightPixels) list.width - (list.width * 0.45f).toInt() else side, paddingBottom)
         }
         root.findViewById<View>(R.id.selectedCheck).updateLayoutParams<ViewGroup.MarginLayoutParams> { marginStart = side }
         root.findViewById<View>(R.id.heroInfo).setOnClickListener { onInfo() }
@@ -318,14 +327,14 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
             updateLayoutParams<FrameLayout.LayoutParams> { updateMarginsRelative(px(10f), 0, px(10f), px(7f)) }
         }
         root.findViewById<TextView>(R.id.title).apply {
-            textSize = if (wide) 16f else 14f
+            textSize = if (isTablet) 18f else if (wide) 16f else 14f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             letterSpacing = 0f
             if (row) maxLines = 2
         }
         root.findViewById<TextView>(R.id.info).apply {
             updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = px(2f) }
-            if (wide) textSize = 14f
+            if (wide) textSize = if (isTablet) 16f else 14f
             setTextColor(ColorUtils.setAlphaComponent(ink, 0xCC))
             fontFeatureSettings = "tnum"
             letterSpacing = 0f
@@ -336,6 +345,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         /** What shows of the next card, and how wide a card of a shelf is at least on a wide screen (dp). */
         const val PEEK = 56f
         const val CARD = 220f
+        const val TABLET_CARD = 280f
         const val HERO_SHARE = 0.45f
         val DARK = 0xFF0E0F11.toInt()
         // Solid: a sheer one shows its overlapping round end as a dot.

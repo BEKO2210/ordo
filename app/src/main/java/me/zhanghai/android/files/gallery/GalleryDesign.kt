@@ -156,7 +156,7 @@ internal class GalleryDesign(
         switchBar.floatAsGlass(target, activity, context.dpToDimension(29))
         switchBar.updateLayoutParams<CoordinatorLayout.LayoutParams> {
             // Large text needs more room, up to the margins of the screen.
-            width = dp(minOf(configuration.screenWidthDp - 26f, 250f * configuration.fontScale.coerceIn(1f, 1.5f)).toInt())
+            width = dp(minOf(configuration.screenWidthDp - 26f, (if (configuration.smallestScreenWidthDp >= 600) 320f else 250f) * configuration.fontScale.coerceIn(1f, 1.5f)).toInt())
             if (isWide) {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
                 topMargin = dp(8)
@@ -320,7 +320,7 @@ internal class GalleryDesign(
             (paint.measureText(context.getString(resource)) / density).toInt() + 36
         } ?: 0
         val icons = if (word == R.string.select_all) 0 else 2 * 48
-        binding.toolbar.asHeadline(if (isWide) 30f else 26f, 32f, buttonsDp = 2 * (margin / density).toInt() + 52 + icons + wordWidth)
+        binding.toolbar.asHeadline(if (isWide) 32f else 26f, 36f, buttonsDp = 2 * (margin / density).toInt() + 52 + icons + wordWidth)
     }
 
     fun dressSearch(searchView: SearchView) {

@@ -366,7 +366,8 @@ class FileListAdapter(
             // A minimum, so that two lines of text at a large font size grow the row instead of being cut.
             itemLayout.minimumHeight = context.dpToDimensionPixelSize(size.listItemHeightDp)
             val isNewDesign = Settings.isNewDesign
-            val thumbnailSizeDp = if (isNewDesign) size.designThumbnailSizeDp else size.listThumbnailSizeDp
+            val thumbnailSizeDp =
+                if (isNewDesign) (size.designThumbnailSizeDp * FileItemSize.designScale(context)).toInt() else size.listThumbnailSizeDp
             // The icon layout is the tap box: the thumbnail with 21 dp around it.
             val iconLayoutSize = context.dpToDimensionPixelSize(thumbnailSizeDp + 21)
             iconLayout.updateLayoutParams {
@@ -736,7 +737,8 @@ class FileListAdapter(
         }
         val peek = contents.peek ?: return
         val width = context.dpToDimensionPixelSize(
-            if (viewType.isGrid) viewType.size.gridColumnWidthDp else viewType.size.designThumbnailSizeDp
+            (if (viewType.isGrid) viewType.size.gridColumnWidthDp else viewType.size.designThumbnailSizeDp) *
+                FileItemSize.designScale(context)
         )
         holder.peekRequest = holder.iconImage.showPeek(peek, width, late)
     }
