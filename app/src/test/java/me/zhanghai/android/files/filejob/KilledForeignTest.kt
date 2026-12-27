@@ -35,10 +35,10 @@ class KilledForeignTest : KillTestBase() {
         })
     }
 
-    private fun stopAtEveryStep(source: File, target: File, action: () -> Unit) {
+    private fun stopAtEveryStep(source: File, target: File, isSourceKept: Boolean = false, action: () -> Unit) {
         val files = listOf("Trip/a.jpg", "Trip/deep/b.jpg").map { put(source, it, 60_000).readBytes() }
         val old = put(target, "Trip/deep/b.jpg").apply { writeBytes(bytes("old b")) }
-        val rules = Rules(files, listOf(old.readBytes()), check = {
+        val rules = Rules(files, listOf(old.readBytes()), isSourceKept = isSourceKept, check = {
             "neither the old nor the new b.jpg".takeIf { _ -> old.path !in it }
         })
         val disk = DiskSteps(listOf(storage, card, application.noBackupFilesDir)).take()
@@ -54,7 +54,7 @@ class KilledForeignTest : KillTestBase() {
 
     @Test
     fun copyToANetworkDrive() =
-        stopAtEveryStep(storage, card) { CopyFileJob(listOf(File(storage, "Trip").linux), card.foreign).go() }
+        stopAtEveryStep(storage, card, isSourceKept = true) { CopyFileJob(listOf(File(storage, "Trip").linux), card.foreign).go() }
 
     @Test
     fun moveToANetworkDrive() =

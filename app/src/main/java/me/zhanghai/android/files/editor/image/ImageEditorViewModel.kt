@@ -431,7 +431,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 val output = exportEditedPicture(
                     getApplication(), sourceFile, editor.recipe, lutStore, options,
                     // A read-only source folder (SD card, another app's folder) cannot take the copy: use Pictures instead of failing.
-                    output = { extension -> freeExportFile(
+                    output = { extension -> exportFiles(
                         exportDirectory(sourceFile.parentFile,
                             android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
                         sourceFile.nameWithoutExtension, extension
@@ -623,17 +623,12 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 if (result !== edited) edited.recycle()
                 val stepped = SystemClock.elapsedRealtime()
                 val format = if (png) ImageExportFormat.PNG else imageExportFormat(header, result.hasTransparentPixel())
-                var output: File? = null
-                try {
-                    output = freeExportFile(
+                val output = try {
+                    BitmapRecipeRenderer.write(result, sourceFile, exportFiles(
                         exportDirectory(sourceFile.parentFile,
                             android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
                         sourceFile.nameWithoutExtension, format.extension, suffix
-                    )
-                    BitmapRecipeRenderer.write(result, sourceFile, output, format)
-                } catch (e: Throwable) {
-                    output?.delete() // no half-written copy after a full disk
-                    throw e
+                    ), format)
                 } finally {
                     result.recycle()
                 }
@@ -786,20 +781,18 @@ private fun clippingOverlayOf(width: Int, height: Int, pixels: IntArray): Clippi
 }
 
 /**
- * `<name>-bearbeitet.<ext>`, or `-bearbeitet-2`, `-3` … when that exists: an export never replaces an earlier one. The AI
- * tools name their copies by their own [suffix]. The file is created empty right here, so an export running at the same
- * time or another app cannot get the same name, and the caller may delete it when its export fails.
+ * The names an export may take, in this order: `<name>-bearbeitet.<ext>`, `-bearbeitet-2`, `-3` … It takes the first that is
+ * free once the picture is whole. The AI tools name their copies by their own [suffix].
  */
-internal fun freeExportFile(directory: File, name: String, extension: String, suffix: String = "bearbeitet"): File =
+internal fun exportFiles(directory: File, name: String, extension: String, suffix: String = "bearbeitet"): Sequence<File> =
     generateSequence(1) { it + 1 }
         .map { if (it == 1) "-$suffix.$extension" else "-$suffix-$it.$extension" }
         // A file name has at most 255 bytes.
         .map { ending -> File(directory, name.utf8Prefix(255 - ending.toByteArray().size) + ending) }
-        .first { it.createNewFile() }
 
 /**
- * The edited copy of [sourceFile] in the format, size and metadata of [options], written to the file [output] names
- * for the extension. Shared by "Export a copy" and the viewer's Share of the edited version.
+ * The edited copy of [sourceFile] in the format, size and metadata of [options], written to the first free name
+ * [output] has for the extension. Shared by "Export a copy" and the viewer's Share of the edited version.
  */
 internal suspend fun exportEditedPicture(
     application: android.content.Context,
@@ -807,7 +800,7 @@ internal suspend fun exportEditedPicture(
     recipe: EditRecipe,
     lutStore: LutStore,
     options: ImageExportOptions,
-    output: (extension: String) -> File,
+    output: (extension: String) -> Sequence<File>,
     onProgress: (Float) -> Unit,
     onMissingLut: (String) -> Unit = {}
 ): File {
@@ -824,22 +817,16 @@ internal suspend fun exportEditedPicture(
     val bitmap = decodePictureOriented(application, sourceFile, exportEdge)
     val format = options.format.forPicture(bitmap.hasTransparentPixel(), header.isPngHeader())
     val exportContext = kotlin.coroutines.coroutineContext
-    var outputFile: File? = null
     try {
-        outputFile = output(format.extension)
-        BitmapRecipeRenderer.export(
-            bitmap, recipe, sourceFile, outputFile, format, sourceIsOriented = true,
+        return BitmapRecipeRenderer.export(
+            bitmap, recipe, sourceFile, output(format.extension), format, sourceIsOriented = true,
             maxEdge = options.size.maxEdge, stripMetadata = options.stripMetadata,
             shouldCancel = { !exportContext.isActive }, onProgress = onProgress, lutResolver = lutStore,
             onMissingLut = onMissingLut
         )
-    } catch (e: Throwable) {
-        outputFile?.delete() // no half-written copy after a cancel or a full disk
-        throw e
     } finally {
         bitmap.recycle()
     }
-    return outputFile
 }
 
 private suspend fun ImageEditorViewModel.decodeOriented(file: File, maxEdge: Int?): Bitmap =

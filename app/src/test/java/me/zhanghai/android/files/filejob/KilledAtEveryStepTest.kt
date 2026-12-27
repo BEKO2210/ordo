@@ -81,7 +81,9 @@ class KilledAtEveryStepTest : KillTestBase() {
 
     @Test
     fun copyToAnotherVolume() {
-        stopAtEveryStep({ Rules(folder(storage)) }) { CopyFileJob(listOf(File(storage, "Trip").linux), card.linux).go() }
+        stopAtEveryStep({ Rules(folder(storage), isSourceKept = true) }) {
+            CopyFileJob(listOf(File(storage, "Trip").linux), card.linux).go()
+        }
         assertEquals(6, listOf(storage, card).sumOf { it.walk().count { file -> file.isFile } })
     }
 
@@ -131,11 +133,11 @@ class KilledAtEveryStepTest : KillTestBase() {
     }
 
     /** One file of the name is there and gets replaced, another one there stays. */
-    private fun mergeRules(target: File): Rules {
+    private fun mergeRules(target: File, isSourceKept: Boolean = false): Rules {
         val files = folder(storage)
         val old = put(target, "Trip/deep/b.jpg").apply { writeBytes(bytes("old b")) }
         val kept = put(target, "Trip/deep/kept.jpg")
-        return Rules(files + kept.readBytes(), listOf(old.readBytes()), check = {
+        return Rules(files + kept.readBytes(), listOf(old.readBytes()), isSourceKept = isSourceKept, check = {
             "neither the old nor the new b.jpg".takeIf { _ -> old.path !in it }
         })
     }
@@ -155,7 +157,9 @@ class KilledAtEveryStepTest : KillTestBase() {
 
     @Test
     fun copyIntoAFolderThatHasSomeOfTheFiles() {
-        stopAtEveryStep({ mergeRules(card) }) { CopyFileJob(listOf(File(storage, "Trip").linux), card.linux).go() }
+        stopAtEveryStep({ mergeRules(card, isSourceKept = true) }) {
+            CopyFileJob(listOf(File(storage, "Trip").linux), card.linux).go()
+        }
     }
 
     /** Some drivers for cards and sticks refuse to rename over a file: then the old one steps aside first. */
@@ -165,7 +169,9 @@ class KilledAtEveryStepTest : KillTestBase() {
             val (_, target) = (it.removePrefix("rename ").split(" -> ") + "").take(2)
             if (it.startsWith("rename ") && File(target).exists()) throw SyscallException("rename", OsConstants.EPERM)
         }
-        stopAtEveryStep({ mergeRules(card) }) { CopyFileJob(listOf(File(storage, "Trip").linux), card.linux).go() }
+        stopAtEveryStep({ mergeRules(card, isSourceKept = true) }) {
+            CopyFileJob(listOf(File(storage, "Trip").linux), card.linux).go()
+        }
         assertArrayEquals(File(storage, "Trip/deep/b.jpg").readBytes(), File(card, "Trip/deep/b.jpg").readBytes())
     }
 

@@ -27,9 +27,9 @@ import me.zhanghai.android.files.editor.image.applyRecipeBatch
 import me.zhanghai.android.files.editor.image.ImageSize
 import me.zhanghai.android.files.editor.image.exportDirectory
 import me.zhanghai.android.files.editor.image.exportSampleSize
+import me.zhanghai.android.files.editor.image.exportFiles
 import me.zhanghai.android.files.editor.image.extension
 import me.zhanghai.android.files.editor.image.forPicture
-import me.zhanghai.android.files.editor.image.freeExportFile
 import me.zhanghai.android.files.editor.image.hasTransparentPixel
 import me.zhanghai.android.files.editor.image.pasteOnto
 import me.zhanghai.android.files.util.showToast
@@ -145,15 +145,14 @@ class EditRecipeBatchJob(
         val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path, decodeOptions)) {
             getString(R.string.image_recipe_decode_error)
         }
-        var output: File? = null
         try {
             val format = exportOptions.format.forPicture(bitmap.hasTransparentPixel(), png)
             // A read-only folder (SD card, another app's) cannot take the copy: Pictures does, as in the editor.
-            output = freeExportFile(
+            val output = exportFiles(
                 exportDirectory(file.parentFile, Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)),
                 file.nameWithoutExtension, format.extension
             )
-            BitmapRecipeRenderer.export(
+            return BitmapRecipeRenderer.export(
                 bitmap, recipe, file, output, format,
                 maxEdge = exportOptions.size.maxEdge, stripMetadata = exportOptions.stripMetadata,
                 shouldCancel = { Thread.currentThread().isInterrupted },
@@ -161,10 +160,6 @@ class EditRecipeBatchJob(
                 // A pasted look must reach the exported copy too.
                 lutResolver = LutStore(File(service.noBackupFilesDir, "image-edit-luts"))
             )
-            return output
-        } catch (e: Throwable) {
-            output?.delete() // no half-written copy
-            throw e
         } finally {
             bitmap.recycle()
         }

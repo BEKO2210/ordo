@@ -17,8 +17,10 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.NoJournal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -34,6 +36,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = Application::class)
 class ExportEditedPictureTest {
+    @get:Rule val noJournal = NoJournal()
     @get:Rule val folder = TemporaryFolder()
 
     private val application get() = RuntimeEnvironment.getApplication()
@@ -56,13 +59,13 @@ class ExportEditedPictureTest {
         }
     }
 
-    private fun export(source: File, options: ImageExportOptions): File {
+    private fun export(source: File, options: ImageExportOptions, onProgress: (Float) -> Unit = {}): File {
         // Coil hands back on the main thread: run off it and turn the looper until the export is done.
         val result = GlobalScope.async(Dispatchers.Default) {
             exportEditedPicture(
                 application, source, EditRecipe(listOf(ExposureOperation(.2f))), LutStore(File(folder.root, "luts")),
-                options, output = { extension -> File(folder.root, "${source.nameWithoutExtension}-bearbeitet.$extension") },
-                onProgress = {}
+                options, output = { extension -> exportFiles(folder.root, source.nameWithoutExtension, extension) },
+                onProgress = onProgress
             )
         }
         idleMainUntil { result.isCompleted }
@@ -115,5 +118,20 @@ class ExportEditedPictureTest {
 
         assertEquals(ExportTooLargeException::class.java, refused.exceptionOrNull()?.javaClass)
         assertEquals(listOf("huge.png"), folder.root.list()!!.filter { it.startsWith("huge") })
+    }
+
+    /** Whatever somebody has put under the name meanwhile, an empty file too, is not the export's to delete. */
+    @Test
+    fun aFailedExportDeletesNobodyElsesFile() {
+        val target = File(folder.root, "photo-bearbeitet.jpg")
+        for (content in listOf("somebody else's", "")) {
+            assertThrows(IllegalStateException::class.java) {
+                export(photo("photo.jpg"), ImageExportOptions()) {
+                    target.writeText(content)
+                    throw IllegalStateException("stopped")
+                }
+            }
+            assertEquals(content, target.readText())
+        }
     }
 }

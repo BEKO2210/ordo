@@ -56,8 +56,10 @@ class DiskSteps(private val folders: List<File>, private val powerCut: Boolean =
     // By the file itself, whatever it is called: its content at the last sync.
     private var synced: Map<Any, ByteArray>? = null
 
+    private val nothing = ByteArray(0)
+
     // One array per content, so the many copies cost little and compare fast.
-    private val contents = HashMap<List<Any>, ByteArray>()
+    private val contents = hashMapOf(listOf<Any>(0, nothing.contentHashCode()) to nothing)
 
     fun take(before: String = ""): State {
         val times = HashMap<File, Long>()
@@ -76,7 +78,7 @@ class DiskSteps(private val folders: List<File>, private val powerCut: Boolean =
                             contents.getOrPut(listOf(bytes.size, bytes.contentHashCode())) { bytes }
                         }.also { written[attributes.fileKey()] = it }.let { bytes ->
                             if (!powerCut || synced?.get(attributes.fileKey()).let { it == null && synced == null || it === bytes }) bytes
-                            else ByteArray(0)
+                            else nothing
                         }
                     }
                 }
@@ -110,6 +112,10 @@ class DiskSteps(private val folders: List<File>, private val powerCut: Boolean =
         val method: String
             get() = (call[0] as String).substringAfterLast("java.").substringAfterLast("nio.")
 
+        /** The new name of a rename, null for any other call. */
+        val renameTarget: File?
+            get() = if (method == "io.File.renameTo") (call[1] as Array<*>)[0] as File else null
+
         val isRead: Boolean
             get() = method.endsWith(".read")
 
@@ -126,6 +132,9 @@ class DiskSteps(private val folders: List<File>, private val powerCut: Boolean =
     companion object {
         private const val TWO_DAYS = 2 * 24 * 60 * 60 * 1000L
 
+        /** As some drivers for cards: java.io.File cannot rename over a file in this folder. */
+        var refusesToRenameOverIn: File? = null
+
         /**
          * Runs [action] with [onCall] told of every change this thread makes on the disk, except for what [onCall] does
          * itself and what Android writes for settings: it does that on this thread or on its own, as it likes.
@@ -139,7 +148,11 @@ class DiskSteps(private val folders: List<File>, private val powerCut: Boolean =
                     Throwable().stackTrace.none { frame -> frame.className == "android.app.SharedPreferencesImpl" }) {
                     isBusy = true
                     try {
-                        onCall(Call(it))
+                        val call = Call(it)
+                        onCall(call)
+                        val target = call.renameTarget
+                        if (target != null && refusesToRenameOverIn?.let { folder -> target.startsWith(folder) } == true &&
+                            target.exists()) call.fail(IOException("Exists"))
                     } finally {
                         isBusy = false
                     }
