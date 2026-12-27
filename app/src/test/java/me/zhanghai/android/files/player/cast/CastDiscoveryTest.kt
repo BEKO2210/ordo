@@ -5,11 +5,13 @@
 
 package me.zhanghai.android.files.player.cast
 
+import android.content.ContextWrapper
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Looper
 import java.net.InetAddress
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,6 +48,21 @@ class CastDiscoveryTest {
             setAttribute("id", "id-$name")
             setAttribute("ca", capabilities)
         }
+
+    /** The system keeps the context its NsdManager came from: with the screen's own, every closed player stayed in memory. */
+    @Test
+    fun theSearchBelongsToTheAppNotToTheScreenThatOpenedIt() {
+        var asked = false
+        val screen = object : ContextWrapper(RuntimeEnvironment.getApplication()) {
+            override fun getSystemService(name: String): Any? {
+                asked = true
+                return super.getSystemService(name)
+            }
+        }
+        CastDiscovery(screen) {}.start()
+        assertEquals("the search runs", 1, listeners().size)
+        assertFalse("but not in the name of the screen", asked)
+    }
 
     @Test
     fun devicesAreResolvedOneAfterAnotherAndLeaveAgain() {
