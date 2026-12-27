@@ -106,7 +106,9 @@ end_mode() {
 end_mode "Automatisch weiter|Play next automatically"
 scroll_back "Als Nächstes · S1 F2|Up next · S1 E2" 8
 ui tap "Als Nächstes · S1 F2|Up next · S1 E2" >/dev/null; wait_on viewer.video.VideoPlayerActivity 8
-check "auto-advance stays in the season (S01E03 plays)" ui wait "Dark.S01E03" 22 # the rest of the episode, then the next
+# The title stands in the controls, and they are hidden while a film runs: the session knows it at any time.
+episode() { a shell dumpsys media_session | grep -A25 "package=$PKG" | grep -q "description=.*$1" || ui has "$1"; }
+check "auto-advance stays in the season (S01E03 plays)" eventually 25 episode "Dark.S01E03" # the rest of the episode, then the next
 media_key PAUSE 1.5
 back 2
 library
