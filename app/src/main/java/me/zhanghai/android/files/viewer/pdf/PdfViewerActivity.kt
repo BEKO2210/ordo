@@ -36,6 +36,8 @@ import androidx.viewpager2.widget.ViewPager2
 import com.github.chrisbanes.photoview.PhotoView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
+import java.io.File
+import java.net.URI
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -95,6 +97,12 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     /** The document's own path, by which its page is remembered; null for one that leaves nothing behind. */
     private var rememberedPath: String? = null
 
+    /**
+     * True once the pages were shown (or a prior recreation already said so). Survives a second recreation while
+     * [openPdf] is still running, so the store is not asked again and the resume snackbar does not return.
+     */
+    private var pagesShown = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
@@ -104,9 +112,10 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         isOwnStart = savedInstanceState?.getBoolean(STATE_OWN_START)
             ?: FileListOrigin.consume(intent.getStringExtra(FileListOrigin.EXTRA))
         intent.removeExtra(FileListOrigin.EXTRA)
-        rememberedPath = intent.extraPathUri?.takeIf {
+        pagesShown = savedInstanceState?.getBoolean(STATE_PAGES_SHOWN) == true
+        rememberedPath = intent.extraPathUri?.takeIf { pathUri ->
             // The copy of an archive's entry has a new name each time: it would only leave that name behind.
-            isOwnStart && !isVaultDocument() && "/${AppPrivateStorage.OPEN_CACHE_DIRECTORY}/" !in it
+            isOwnStart && !isVaultDocument() && !isOwnOpenCachePath(pathUri)
         }
 
         // Same as VaultActivity: screenshots stay empty outside debug builds. Set before the open,
@@ -153,10 +162,11 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                     ?: throw IllegalArgumentException("Missing or refused PDF URI")
                 val result = withContext(Dispatchers.IO) { openPdf(uri).also { opened = it } }
                 // Once: after a rotation the pager itself knows its page.
-                val leftAt = rememberedPath?.takeIf { savedInstanceState?.getBoolean(STATE_PAGES_SHOWN) != true }
+                val leftAt = rememberedPath?.takeIf { !pagesShown }
                     ?.let { withContext(Dispatchers.IO) { PdfPageStore(this@PdfViewerActivity).read(it) } }
                 binding.toolbar.title = result.title
                 pages = result.pages
+                pagesShown = true
                 binding.viewPager.adapter = PageAdapter(result.pages)
                 binding.darkButton.isVisible = true
                 binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
@@ -251,6 +261,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             setTintList(line.textColors)
         }
         line.setCompoundDrawablesRelative(null, null, arrow, null)
+        // FOCUSABLE_AUTO for clickable views is API 26+; on 24–25 the bar must be focusable for D-pad/keyboard.
+        binding.toolbar.isFocusable = true
         binding.toolbar.setOnClickListener {
             GoToPageDialogFragment.show(binding.viewPager.currentItem + 1, count, this)
         }
@@ -270,11 +282,10 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         ).setAction(R.string.music_resume_from_start) { goToPage(1) }.also { it.show() }
     }
 
-    // Outlives the screen, as closing the pages does (onDestroy).
-    @OptIn(DelicateCoroutinesApi::class)
+    // Queued on the store thread so several stops keep order and a later read waits; the main thread stays free.
     private fun savePage(position: Int) {
         val path = rememberedPath ?: return
-        GlobalScope.launch(Dispatchers.IO) { PdfPageStore(applicationContext).save(path, position) }
+        PdfPageStore(applicationContext).scheduleSave(path, position)
     }
 
     override fun goToPage(page: Int) = binding.viewPager.setCurrentItem(page - 1, false)
@@ -351,7 +362,20 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
         outState.putLong(STATE_VAULT_STOPPED_AT, vaultStoppedAt)
         outState.putBoolean(STATE_OWN_START, isOwnStart)
-        outState.putBoolean(STATE_PAGES_SHOWN, pages != null)
+        // Keep true across a recreation that begins before openPdf finishes (pages still null).
+        outState.putBoolean(STATE_PAGES_SHOWN, pagesShown || pages != null)
+    }
+
+    /** Ordo's own open-cache copy of an archive entry, not a user folder that happens to be named open_cache. */
+    private fun isOwnOpenCachePath(pathUri: String): Boolean {
+        val path = try {
+            val uri = URI.create(pathUri)
+            if (uri.scheme != "file") return false
+            File(uri).path
+        } catch (e: Exception) {
+            return false
+        }
+        return AppPrivateStorage.isInsideOpenCache(path, AppPrivateStorage.openCache(this))
     }
 
     // The same rule as AudioPlayerActivity: a caller never gets to point Ordo at a file through Ordo's own access.

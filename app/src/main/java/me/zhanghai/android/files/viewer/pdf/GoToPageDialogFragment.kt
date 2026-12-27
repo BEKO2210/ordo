@@ -57,6 +57,8 @@ class GoToPageDialogFragment : NameDialogFragment() {
     companion object {
         fun show(page: Int, count: Int, activity: FragmentActivity) {
             val manager = activity.supportFragmentManager
+            // After onSaveInstanceState showNow would crash; same guard as ImageViewerFragment.showDetails.
+            if (manager.isStateSaved) return
             // A double tap must not open two.
             if (manager.findFragmentByTag(TAG) == null) {
                 GoToPageDialogFragment().putArgs(Args(page, count)).showNow(manager, TAG)

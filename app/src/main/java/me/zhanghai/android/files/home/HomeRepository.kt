@@ -287,8 +287,10 @@ internal fun savedAppFolder(apk: String): String? {
     val name = apk.substringAfterLast('/')
     return folder.path.takeIf {
         // Android names the parts of an installed app like this; other files in there are the user's own.
+        // Without base.apk the set is incomplete: not a saved app (only split parts left, or never fully written).
         (name == "base.apk" || name.startsWith("split_")) &&
-            folder.parentFile?.name == AppsViewModel.BACKUP_DIRECTORY_NAME
+            folder.parentFile?.name == AppsViewModel.BACKUP_DIRECTORY_NAME &&
+            (name == "base.apk" || java.io.File(folder, "base.apk").isFile)
     }
 }
 
