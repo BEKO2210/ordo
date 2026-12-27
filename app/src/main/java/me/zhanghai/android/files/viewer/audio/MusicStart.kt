@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.audio
 
 import android.content.Context
+import android.graphics.Rect
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -45,6 +46,7 @@ internal class MusicStart(private val context: Context, private val listener: Li
         MusicStartBinding.inflate(LayoutInflater.from(context), parent, false).also { binding ->
             binding.recentCovers.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
             binding.recentCovers.adapter = covers
+            binding.recentCovers.addItemDecoration(SideAir)
             // The order of the layout's rows; the wide layout has none.
             binding.areas?.children?.forEachIndexed { index, view ->
                 view.setOnClickListener { listener.onOpenArea(Area.entries[index]) }
@@ -55,7 +57,8 @@ internal class MusicStart(private val context: Context, private val listener: Li
     /** [side]: the page's margin on phones, none where the whole column is already set in. */
     fun bindTop(binding: MusicStartBinding, side: Int) {
         binding.recentTitle.setPaddingRelative(side, 0, side, 0)
-        binding.recentCovers.setPaddingRelative(side, 0, side, 0)
+        SideAir.side = side
+        binding.recentCovers.invalidateItemDecorations()
         binding.areas?.children?.forEach { it.setPaddingRelative(side, 0, side, 0) }
     }
 
@@ -84,6 +87,19 @@ internal class MusicStart(private val context: Context, private val listener: Li
                     true
                 }
             }
+        }
+    }
+
+    // The page's margin as part of the first and last cover: with padding the strip would fade before the screen's edge.
+    private object SideAir : RecyclerView.ItemDecoration() {
+        var side = 0
+
+        override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
+            val position = parent.getChildAdapterPosition(view)
+            val start = if (position == 0) side else 0
+            val end = if (position == state.itemCount - 1) side else 0
+            val rtl = parent.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            outRect.set(if (rtl) end else start, 0, if (rtl) start else end, 0)
         }
     }
 

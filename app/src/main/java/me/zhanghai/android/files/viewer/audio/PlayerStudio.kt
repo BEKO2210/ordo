@@ -90,12 +90,29 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
             context.getString(if (favorite) R.string.music_favorite_remove else R.string.music_favorite_add)
     }
 
-    fun setCasting(@ColorInt color: Int) {
-        binding.root.findViewById<MaterialButton>(R.id.actionCast).iconTint = ColorStateList.valueOf(color)
+    /** The small row in the player's quiet text colour, which was measured on its backdrop; only casting shows the accent. */
+    fun setQuietColor(@ColorInt color: Int) {
+        playingFrom.setTextColor(color)
+        for (button in binding.root.findViewById<LinearLayout>(R.id.dock).children.filterIsInstance<MaterialButton>()) {
+            button.setTextColor(color)
+            button.iconTint = ColorStateList.valueOf(if (casting && button.id == R.id.actionCast) accent else color)
+        }
+        quiet = color
+    }
+
+    private var casting = false
+    private var quiet = 0
+    private var accent = 0
+
+    fun setCasting(casting: Boolean) {
+        this.casting = casting
+        setQuietColor(quiet)
     }
 
     /** The accent marks what is played and what is switched on; everything to press stays neutral. */
     fun applyColors(@ColorInt accent: Int) {
+        this.accent = accent
+        if (casting) setQuietColor(quiet)
         binding.outputBadge.setTextColor(accent)
         ViewCompat.setBackgroundTintList(binding.playPause, null)
         ImageViewCompat.setImageTintList(
@@ -111,8 +128,9 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
         val width = coverPane.width - coverPane.paddingLeft - coverPane.paddingRight
         val controls = if (isSplit) 0 else {
             coverPane.children.filter { it !== binding.artworkContainer && it.visibility != View.GONE }.sumOf {
-                val margins = it.layoutParams as ViewGroup.MarginLayoutParams
-                it.height + margins.topMargin + margins.bottomMargin
+                val params = it.layoutParams as LinearLayout.LayoutParams
+                // The spacers only share what is left over.
+                if (params.weight > 0) 0 else it.height + params.topMargin + params.bottomMargin
             }
         }
         val height = scroll.height - coverPane.paddingTop - coverPane.paddingBottom - controls
@@ -126,8 +144,8 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
         @ColorInt
         fun tone(@ColorInt cover: Int, isLight: Boolean): Int {
             val hsl = FloatArray(3).also { ColorUtils.colorToHSL(cover, it) }
-            hsl[1] = hsl[1].coerceAtMost(if (isLight) 0.45f else 0.42f)
-            hsl[2] = if (isLight) 0.88f else 0.17f
+            hsl[1] = hsl[1].coerceAtMost(if (isLight) 0.38f else 0.34f)
+            hsl[2] = if (isLight) 0.90f else 0.15f
             return ColorUtils.HSLToColor(hsl)
         }
     }

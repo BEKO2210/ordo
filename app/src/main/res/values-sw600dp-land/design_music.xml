@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Again for the side position, or values-land would win over the tablet sizes. -->
+<resources>
+    <dimen name="music_recent_size">178dp</dimen>
+    <dimen name="music_player_seek_height">72dp</dimen>
+    <dimen name="music_player_gap">@dimen/phi_13</dimen>
+    <dimen name="music_dock_gap">@dimen/phi_34</dimen>
+    <dimen name="music_song_text">34sp</dimen>
+</resources>

@@ -18,8 +18,9 @@
         android:id="@+id/recentCovers"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:clipToPadding="false"
-        android:orientation="horizontal" />
+        android:fadingEdgeLength="@dimen/phi_34"
+        android:orientation="horizontal"
+        android:requiresFadingEdge="horizontal" />
 
     <LinearLayout
         android:id="@+id/areas"
@@ -40,7 +41,7 @@
             android:id="@+id/areaAlbums"
             style="@style/Widget.Ordo.MusicStudio.Area"
             android:text="@string/music_tab_albums"
-            app:drawableStartCompat="@drawable/album_icon_white_24dp" />
+            app:drawableStartCompat="@drawable/album_outline_icon_24dp" />
 
         <TextView
             android:id="@+id/areaArtists"

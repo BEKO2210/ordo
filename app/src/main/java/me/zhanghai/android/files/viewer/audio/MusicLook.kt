@@ -23,6 +23,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
+import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicLauncherActivityBinding
@@ -71,16 +72,20 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
 
     init {
         activity.window.setBackgroundDrawable(ColorDrawable(backdrop))
-        (binding.navigation.root.parent as View).apply {
-            setBackgroundColor(ContextCompat.getColor(context, R.color.music_panel))
-            // Beside the library the menu stays slim.
-            if (binding.root is PersistentDrawerLayout) layoutParams.width = activity.dpToDimensionPixelSize(280)
+        // Beside the library the side menu stays slim.
+        if (binding.root is PersistentDrawerLayout) {
+            (binding.navigation.root.parent as View).layoutParams.width = activity.dpToDimensionPixelSize(280)
         }
-        binding.navigation.root.background = null
         (binding.root as? androidx.drawerlayout.widget.DrawerLayout)?.setStatusBarBackground(null)
         val content = binding.content
         for (view in listOf(content.root, content.appBar, content.tabs)) view.background = null
         content.collapsingToolbar.contentScrim = null
+        // A phone on its side has little height: the bar goes with the list and comes back with a pull.
+        if (activity.resources.configuration.screenHeightDp < 480) {
+            (content.collapsingToolbar.layoutParams as AppBarLayout.LayoutParams).scrollFlags =
+                AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL or AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS or
+                AppBarLayout.LayoutParams.SCROLL_FLAG_SNAP
+        }
         content.toolbar.apply {
             // The name stands beside the round buttons instead of in a tall header of its own.
             setTitleTextAppearance(activity, R.style.TextAppearance_Ordo_Display_Music)
@@ -101,6 +106,13 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
             setTabTextColors(MaterialColors.getColor(this, android.R.attr.textColorSecondary), onSurface)
             setSelectedTabIndicatorColor(ContextCompat.getColor(activity, R.color.music_glass))
         }
+    }
+
+    /** The air beside the first and the last tab lies inside the strip, so that it fades at the screen's edge. */
+    fun insetTabs(side: Int) {
+        val tabs = binding.content.tabs
+        tabs.setPaddingRelative(0, tabs.paddingTop, 0, tabs.paddingBottom)
+        tabs.getChildAt(0).setPaddingRelative(side, 0, side, 0)
     }
 
     /** The bar's buttons start and end where the page's [side] margins do. */

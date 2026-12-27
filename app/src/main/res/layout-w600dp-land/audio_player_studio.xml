@@ -50,7 +50,7 @@
         android:orientation="horizontal"
         android:paddingStart="@dimen/phi_21"
         android:paddingEnd="@dimen/phi_21"
-        android:paddingBottom="@dimen/phi_13">
+        android:paddingBottom="@dimen/phi_5">
 
         <FrameLayout
             android:layout_width="0dp"

@@ -36,6 +36,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
@@ -709,7 +710,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         }
         actions.play.setOnClickListener { playShownSongs() }
         actions.shuffle.setOnClickListener { play(MusicLibrary.shuffled(shownSongs), 0) }
-        if (!fit) return
+        // The new design's pills are lower than the row's own measure assumes; their labels shrink on their own.
+        if (!fit || look != null) return
         val icons = listOf(
             androidx.appcompat.content.res.AppCompatResources.getDrawable(this, R.drawable.play_icon_24dp),
             androidx.appcompat.content.res.AppCompatResources.getDrawable(this, R.drawable.shuffle_icon_24dp)
@@ -800,7 +802,9 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private fun setUpNavigation() {
         val list = binding.navigation.recyclerView
         list.layoutManager = LinearLayoutManager(this)
-        navigationAdapter = NavigationListAdapter(this, this)
+        navigationAdapter = NavigationListAdapter(
+            this, if (look == null) this else ContextThemeWrapper(this, R.style.ThemeOverlay_Ordo_MusicStudio_Menu)
+        )
         list.adapter = ConcatAdapter(
             ConcatAdapter.Config.Builder()
                 .setStableIdMode(ConcatAdapter.Config.StableIdMode.ISOLATED_STABLE_IDS)
@@ -1265,6 +1269,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             tabs.tabMode = mode
             tabs.tabGravity = if (equal) TabLayout.GRAVITY_FILL else TabLayout.GRAVITY_START
         }
+        if (!tabletLayout) look?.insetTabs(tabSide)
         // Once per row width (first layout, rotation): the tab selected in onCreate after a restore was scrolled to
         // before the row had widths, so a restored "Folders" sat off screen. Not on every render: a tap animates there.
         if (!equal && rowWidth > 0 && rowWidth != tabRowWidth) {

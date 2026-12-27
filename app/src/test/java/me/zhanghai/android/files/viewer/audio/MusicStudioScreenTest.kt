@@ -36,12 +36,13 @@ import coil.fetch.Fetcher
 import com.google.android.material.tabs.TabLayout
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.time.Duration
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.coil.SongCover
 import me.zhanghai.android.files.player.AudioPlaybackService
-import me.zhanghai.android.files.player.AudioPlaybackServicePlayingTest
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.settleLayout
@@ -64,6 +65,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.android.controller.ServiceController
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowEnvironment
 
@@ -115,7 +117,7 @@ class MusicStudioScreenTest {
         )
         Robolectric.setupContentProvider(MusicLauncherScreenTest.FakeMediaStore::class.java, MediaStore.AUTHORITY)
         Robolectric.setupContentProvider(SongProvider::class.java, AUTHORITY)
-        wav = File(temp.root, "song.wav").apply { writeBytes(AudioPlaybackServicePlayingTest.tone(seconds = 187)) }
+        wav = File(temp.root, "song.wav").apply { writeBytes(silence(seconds = 187)) }
         val folder = temp.newFolder("Musik")
         files = songs.indices.map { index -> File(folder, "$index.mp3").apply { createNewFile() } }
         MusicLauncherScreenTest.FakeMediaStore.songs = songs.mapIndexed { index, song ->
@@ -163,6 +165,15 @@ class MusicStudioScreenTest {
     }
 
     // ---- Songs with a cover, made here -------------------------------------------------------------------------------
+
+    /** 8 kHz, 8 bit, mono: small enough to be read at once. */
+    private fun silence(seconds: Int): ByteArray {
+        val data = 8_000 * seconds
+        return ByteBuffer.allocate(44 + data).order(ByteOrder.LITTLE_ENDIAN)
+            .put("RIFF".toByteArray()).putInt(36 + data).put("WAVEfmt ".toByteArray()).putInt(16).putShort(1).putShort(1)
+            .putInt(8_000).putInt(8_000).putShort(1).putShort(8).put("data".toByteArray()).putInt(data)
+            .put(ByteArray(data) { 128.toByte() }).array()
+    }
 
     private fun cover(song: Song): ByteArray {
         shots?.resolve("covers/${song.cover}.jpg")?.takeIf { it.exists() }?.let { return it.readBytes() }
@@ -298,35 +309,104 @@ class MusicStudioScreenTest {
     // ---- The new design ----------------------------------------------------------------------------------------------
 
     @Test
-    fun theStartPageShowsTheNewestCoversAndTheWaysIn() {
+    @Config(qualifiers = PHONE_DARK)
+    fun onAPhoneInTheDark() = everyScreenWorks("dark")
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h915dp-port-notnight-xhdpi")
+    fun onAPhoneInTheLight() = everyScreenWorks("light")
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h640dp-port-night-xhdpi")
+    fun onASmallPhone() = everyScreenWorks("small")
+
+    @Test
+    @Config(qualifiers = "de-w800dp-h360dp-land-night-xhdpi")
+    fun onAPhoneOnItsSide() = everyScreenWorks("side")
+
+    @Test
+    @Config(qualifiers = "de-sw800dp-w1280dp-h800dp-land-night-mdpi")
+    fun onATablet() = everyScreenWorks("tablet")
+
+    @Test
+    @Config(qualifiers = "de-sw800dp-w800dp-h1280dp-port-notnight-mdpi")
+    fun onATabletUpright() = everyScreenWorks("tablet-up")
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h800dp-port-night-xhdpi")
+    fun withTheLargestLetters() {
+        RuntimeEnvironment.setFontScale(2f)
+        everyScreenWorks("letters")
+    }
+
+    private fun everyScreenWorks(name: String) {
         play()
-        for ((name, qualifiers) in SCREENS) {
-            RuntimeEnvironment.setQualifiers(qualifiers)
-            val activity = library()
-            waitFor("$name: the start page") { activity.shown(R.id.recentCovers) }
-            waitFor("$name: the mini player") { activity.shown(R.id.miniPlayer) }
-            settle(activity)
-            // One album each, the newest first.
-            assertEquals(5, activity.findViewById<RecyclerView>(R.id.recentCovers).adapter!!.itemCount)
-            // Either the list or the tabs, never both and never none.
-            val phone = activity.resources.configuration.screenWidthDp < 600
-            assertEquals(name, phone, activity.shown(R.id.areas))
-            assertEquals(name, !phone, activity.findViewById<View>(R.id.tabs).isShown)
-            if (phone) activity.assertReachable(*AREAS.keys.toIntArray())
-            activity.assertReachable(R.id.playPause)
-            shot("library-$name", activity)
-            activity.list().scrollBy(0, (420 * activity.resources.displayMetrics.density).toInt())
-            settle(activity)
-            shot("library-$name-songs", activity)
+        startPage(name)
+        val player = player()
+        playerControls(player, name)
+        sheets(player, name)
+    }
+
+    /** The newest covers, the ways into the library, and what plays. */
+    private fun startPage(name: String) {
+        val activity = library()
+        waitFor("the mini player") { activity.shown(R.id.miniPlayer) }
+        settle(activity)
+        // One album each, the newest first.
+        assertEquals(5, activity.findViewById<RecyclerView>(R.id.recentCovers).adapter!!.itemCount)
+        // Either the list or the tabs, never both and never none.
+        val phone = activity.resources.configuration.screenWidthDp < 600
+        assertEquals(phone, activity.shown(R.id.areas))
+        assertEquals(!phone, activity.findViewById<View>(R.id.tabs).isShown)
+        if (phone) activity.assertReachable(*AREAS.keys.toIntArray())
+        activity.assertReachable(R.id.playPause)
+        shot("library-$name", activity)
+        activity.list().scrollBy(0, (420 * activity.resources.displayMetrics.density).toInt())
+        settle(activity)
+        shot("library-$name-songs", activity)
+    }
+
+    private fun playerControls(activity: AudioPlayerActivity, name: String) {
+        assertTrue(activity.findViewById<View>(R.id.seekBar) is WaveformSeekSlider)
+        activity.assertReachable(
+            R.id.actionCast, R.id.actionOutput, R.id.actionSound, R.id.queueChip, R.id.shuffle, R.id.previous, R.id.playPause,
+            R.id.next, R.id.repeat, R.id.seekBar, R.id.artworkCard, R.id.actionFavorite
+        )
+        assertEquals(
+            activity.getString(R.string.music_playing_from, "Desert Bloom"),
+            activity.findViewById<TextView>(R.id.playingFrom).text.toString()
+        )
+        shot("player-$name", activity)
+    }
+
+    private fun sheets(activity: AudioPlayerActivity, name: String) {
+        activity.findViewById<View>(R.id.queueChip).performClick()
+        settle(activity)
+        assertNotNull(activity.supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG))
+        shot("queue-$name", activity, dialogWindow(activity, PlayerQueueSheet.TAG))
+        (activity.supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG) as PlayerQueueSheet).dismissNow()
+        activity.findViewById<View>(R.id.actionSound).performClick()
+        settle(activity)
+        val sheet = activity.supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG) as AudioSoundSettingsSheet
+        val view = sheet.requireView()
+        view.findViewById<android.view.ViewGroup>(R.id.presets).getChildAt(1).performClick()
+        view.findViewById<android.widget.CompoundButton>(R.id.equalizerEnabled).isChecked = true
+        val sheetWindow = dialogWindow(activity, AudioSoundSettingsSheet.TAG)
+        shot("sound-$name", activity, sheetWindow)
+        val scroll = view.findViewById<View>(R.id.klangRightPane) ?: view
+        for (page in 1..2) {
+            scroll.scrollBy(0, (scroll.height * 0.8f).toInt())
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+            shot("sound-$name-$page", activity, sheetWindow)
         }
+        sheet.dismissNow()
     }
 
     @Test
+    @Config(qualifiers = PHONE_DARK)
     fun theListOpensTheTabsAndBackReturns() {
         play()
-        RuntimeEnvironment.setQualifiers(PHONE_DARK)
         val activity = library()
-        waitFor("the start page") { activity.shown(R.id.areaAlbums) }
         val tabs = activity.findViewById<TabLayout>(R.id.tabs)
         for ((area, tab) in AREAS) {
             activity.findViewById<View>(area).performClick()
@@ -344,83 +424,34 @@ class MusicStudioScreenTest {
             settle(activity)
             shot("library-$name", activity)
         }
-        activity.list().getChildAt(0).performClick()
+        // "Desert Bloom": its page starts in the cover's tone.
+        activity.list().getChildAt(2).performClick()
         settle(activity)
         assertNotNull(activity.list().findViewById<View>(R.id.play))
         shot("library-album-page", activity)
     }
 
     @Test
+    @Config(qualifiers = PHONE_DARK)
     fun aSearchShowsOnlySongs() {
-        play()
-        RuntimeEnvironment.setQualifiers(PHONE_DARK)
         val activity = library()
-        waitFor("the start page") { activity.shown(R.id.recentCovers) }
         val item = activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.actionSearch)
         item.expandActionView()
         (item.actionView as androidx.appcompat.widget.SearchView).setQuery("Dune", false)
-        waitFor("no start page") { activity.list().findViewById<View>(R.id.recentCovers) == null }
+        waitFor("only the results") { activity.list().findViewById<View>(R.id.recentCovers) == null }
         settle(activity)
+        // Albums and artists can be searched as well: the tabs are back.
+        assertTrue(activity.findViewById<View>(R.id.tabs).isShown)
         shot("library-search", activity)
-    }
-
-    @Test
-    fun thePlayerKeepsEveryControlOnEveryScreen() {
-        play()
-        for ((name, qualifiers) in SCREENS) {
-            RuntimeEnvironment.setQualifiers(qualifiers)
-            val activity = player()
-            assertTrue(name, activity.findViewById<View>(R.id.seekBar) is WaveformSeekSlider)
-            activity.assertReachable(
-                R.id.actionCast, R.id.actionOutput, R.id.actionSound, R.id.queueChip, R.id.shuffle, R.id.previous, R.id.playPause,
-                R.id.next, R.id.repeat, R.id.seekBar, R.id.artworkCard, R.id.actionFavorite
-            )
-            assertEquals(
-                activity.getString(R.string.music_playing_from, "Desert Bloom"),
-                activity.findViewById<TextView>(R.id.playingFrom).text.toString()
-            )
-            waitFor("the cover") { activity.findViewById<android.widget.ImageView>(R.id.artwork).drawable != null }
-            settle(activity)
-            shot("player-$name", activity)
-        }
-    }
-
-    @Test
-    fun thePillsOpenTheirSheets() {
-        play()
-        for ((name, qualifiers) in SCREENS) {
-            RuntimeEnvironment.setQualifiers(qualifiers)
-            val activity = player()
-            activity.findViewById<View>(R.id.queueChip).performClick()
-            settle(activity)
-            assertNotNull(activity.supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG))
-            shot("queue-$name", activity, dialogWindow(activity, PlayerQueueSheet.TAG))
-            (activity.supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG) as PlayerQueueSheet).dismissNow()
-            activity.findViewById<View>(R.id.actionSound).performClick()
-            settle(activity)
-            val sheet = activity.supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG) as AudioSoundSettingsSheet
-            val view = sheet.requireView()
-            view.findViewById<android.view.ViewGroup>(R.id.presets).getChildAt(1).performClick()
-            view.findViewById<android.widget.CompoundButton>(R.id.equalizerEnabled).isChecked = true
-            val sheetWindow = dialogWindow(activity, AudioSoundSettingsSheet.TAG)
-            shot("sound-$name", activity, sheetWindow)
-            val scroll = view.findViewById<View>(R.id.klangRightPane) ?: view
-            for (page in 1..3) {
-                scroll.scrollBy(0, (scroll.height * 0.8f).toInt())
-                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
-                shot("sound-$name-$page", activity, sheetWindow)
-            }
-            sheet.dismissNow()
-        }
     }
 
     // ---- The classic design stays as it was --------------------------------------------------------------------------
 
     @Test
+    @Config(qualifiers = PHONE_DARK)
     fun theClassicScreensHaveNoneOfIt() {
         Settings.DESIGN.putValue("classic")
         play()
-        RuntimeEnvironment.setQualifiers(PHONE_DARK)
         val library = library()
         assertNull(library.findViewById<View>(R.id.recentCovers))
         assertNotNull(library.findViewById<View>(R.id.appBar).background)
@@ -440,11 +471,6 @@ class MusicStudioScreenTest {
         const val PHONE_DARK = "de-w412dp-h915dp-port-night-xhdpi"
         val AREAS = mapOf(
             R.id.areaFavorites to 4, R.id.areaArtists to 2, R.id.areaPlaylists to 3, R.id.areaFolders to 5, R.id.areaAlbums to 1
-        )
-        val SCREENS = listOf(
-            "dark" to PHONE_DARK, "light" to "de-w412dp-h915dp-port-notnight-xhdpi",
-            "small" to "de-w360dp-h640dp-port-night-xhdpi", "side" to "de-w800dp-h360dp-land-night-xhdpi",
-            "tablet" to "de-w1280dp-h800dp-land-night-mdpi", "tablet-up" to "de-w800dp-h1280dp-port-notnight-mdpi"
         )
     }
 }

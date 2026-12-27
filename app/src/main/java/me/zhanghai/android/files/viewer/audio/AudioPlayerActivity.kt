@@ -513,12 +513,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 )
             )
         }
-        studio?.setCasting(
-            themeColor(
-                if (device != null) androidx.appcompat.R.attr.colorPrimary
-                else com.google.android.material.R.attr.colorOnSurface
-            )
-        )
+        studio?.setCasting(device != null)
     }
 
     private val resumeNotice = ResumeNotice(this, { binding.root })
@@ -1008,6 +1003,12 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             themeColor(android.R.attr.textColorSecondary), veil,
             themeColor(com.google.android.material.R.attr.colorOnSurface)
         )
+        studio?.let {
+            // Neutral on the cover's tone: the theme's grey is a blue one.
+            val ink = themeColor(com.google.android.material.R.attr.colorOnSurface)
+            secondaryText = AudioPlayerColorWash.readableText(ColorUtils.blendARGB(ink, veil, 0.32f), veil, ink)
+            it.setQuietColor(secondaryText)
+        }
         for (view in listOf(binding.artist, binding.album, binding.elapsed, binding.remaining)) {
             view.setTextColor(secondaryText)
         }

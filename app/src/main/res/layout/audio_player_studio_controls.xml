@@ -65,7 +65,7 @@
         android:id="@+id/seekBar"
         style="@style/Widget.Ordo.AudioPlayer.Seek"
         android:layout_height="@dimen/music_player_seek_height"
-        android:layout_marginTop="@dimen/phi_8"
+        android:layout_marginTop="@dimen/music_player_gap"
         android:contentDescription="@string/audio_player_position" />
 
     <LinearLayout
@@ -85,11 +85,17 @@
             android:text="−0:00" />
     </LinearLayout>
 
+    <!-- Takes a share of what a tall screen has left over. -->
+    <Space
+        android:layout_width="1dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
     <LinearLayout
         android:id="@+id/transport"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/phi_8"
+        android:layout_marginTop="@dimen/music_player_gap"
         android:gravity="center"
         android:layout_marginStart="-12dp"
         android:layout_marginEnd="-12dp"
@@ -141,7 +147,7 @@
             android:layout_height="@dimen/music_player_play"
             android:background="@drawable/music_play_circle"
             android:contentDescription="@string/audio_player_play"
-            android:padding="16dp"
+            android:padding="18dp"
             android:scaleType="fitCenter"
             android:src="@drawable/play_icon_24dp" />
 
@@ -186,12 +192,17 @@
         </FrameLayout>
     </LinearLayout>
 
+    <Space
+        android:layout_width="1dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
     <LinearLayout
         android:id="@+id/dock"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="-8dp"
-        android:layout_marginTop="@dimen/phi_13"
+        android:layout_marginTop="@dimen/music_dock_gap"
         android:layout_marginEnd="-8dp"
         android:orientation="horizontal">
 
