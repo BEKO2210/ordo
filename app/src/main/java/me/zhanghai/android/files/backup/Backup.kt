@@ -125,6 +125,10 @@ fun deleteDocumentIfEmpty(uri: Uri) {
 private const val KEY_UNFINISHED_BACKUP = "backup_unfinished_target"
 private const val MAX_UNFINISHED_BACKUPS = 8
 
+// The cleanup at app start and a backup change the list at the same time; neither may write back what the other removed
+// or drop what it added.
+private val unfinishedBackupsLock = Any()
+
 private const val URI_PERMISSIONS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 
 /**
@@ -139,7 +143,7 @@ fun markBackupUnfinished(uri: Uri) {
         e.printStackTrace()
     }
     // commit: the record must be on disk before the ZIP grows.
-    writeUnfinishedBackups(unfinishedBackups() - uri + uri)
+    synchronized(unfinishedBackupsLock) { writeUnfinishedBackups(unfinishedBackups() - uri + uri) }
 }
 
 // Several: one whose stick is away stays while the next backup runs. As JSON, since the URI comes from another app and
@@ -174,8 +178,10 @@ private fun releasePermission(uri: Uri) {
 /** Forgets [uri] once its backup is complete or deleted. */
 fun markBackupFinished(uri: Uri) {
     // commit: a record that outlived a complete backup would delete it at the next start.
-    val unfinished = unfinishedBackups()
-    if (uri in unfinished) writeUnfinishedBackups(unfinished - uri)
+    synchronized(unfinishedBackupsLock) {
+        val unfinished = unfinishedBackups()
+        if (uri in unfinished) writeUnfinishedBackups(unfinished - uri)
+    }
     releasePermission(uri)
 }
 
