@@ -34,7 +34,7 @@ def count_tests(directory):
         ran += int(suite.get("tests", 0))
         failed += int(suite.get("failures", 0)) + int(suite.get("errors", 0))
         skipped += int(suite.get("skipped", 0))
-    return f"Unit tests: {ran} ran, {failed} failed, {skipped} skipped"
+    return f"Unit tests: {ran - skipped} ran, {failed} failed, {skipped} skipped"
 
 
 def gh(*args):

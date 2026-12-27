@@ -153,13 +153,6 @@ kover {
         }
         instrumentation {
             includedClasses.add('me.zhanghai.android.files.*')
-            // Instrumentation changes class-init order; ProviderFtpFileTest then reaches the root/Linux
-            // providers, which need Android/native code the JVM lacks. FTP is covered by its device tests.
-            excludedClasses.add('org.apache.ftpserver.*')
-            excludedClasses.add('org.apache.mina.*')
-            excludedClasses.add('me.zhanghai.android.files.ftpserver.*')
-            excludedClasses.add('me.zhanghai.android.files.provider.root.*')
-            excludedClasses.add('me.zhanghai.android.files.provider.linux.*')
         }
     }
     reports {

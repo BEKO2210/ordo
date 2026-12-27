@@ -1,33 +1,47 @@
 # Testabdeckung
 
-Kover misst die JVM-Zeilendeckung der lokalen Debug-Unit-Tests (`./gradlew :app:koverXmlReportDebug`). Der
-Android-CI-Workflow prüft danach im `test`-Job mit `python3 utils/coverage-check.py` die Untergrenzen je Paket
-(Unterpakete zählen mit); unterschreitet ein Paket seine Untergrenze, schlägt der Job fehl. Geräte- und
-End-to-End-Tests fließen nicht in diese Messung ein.
+Kover misst die JVM-Zeilen- und Zweigabdeckung der lokalen Debug-Unit-Tests (`./gradlew :app:koverXmlReportDebug`).
+Der Android-CI-Workflow prüft danach im `test`-Job mit `python3 utils/coverage-check.py` die Untergrenzen für Zeilen
+und Zweige, für die ganze App und je Paket (Unterpakete zählen mit); fällt ein Wert darunter, schlägt der Job fehl.
+Darunter listet das Skript die 20 Dateien mit den meisten Zeilen, die kein Test erreicht: die nächste Arbeit. Geräte-
+und End-to-End-Tests fließen nicht in diese Messung ein, auch nicht die Tests gegen echte Server (eigener CI-Job
+`servers`, siehe `e2e/README.md`): Deshalb steht dort etwa `provider/smb/client/Client.kt` mit 340 von 377 Zeilen.
+
+**Ganze App am 27.12.2026 (CI-Lauf 52116386605, 3729 Tests, davon 102 übersprungen): 67,60 % der Zeilen (52.646 von
+77.882) und 55,16 % der Zweige.** Untergrenzen: 66 % und 54 %.
 
 Die Untergrenzen stehen im Skript und nicht als Kover-Regeln: Kover 0.9.11 kennt je Berichtsvariante nur einen
 Filter, Paketfilter in mehreren Regeln überschreiben einander (der Bericht enthielt dann nur das letzte Paket).
 
-Von der Instrumentierung ausgenommen sind `org.apache.ftpserver.*`, `org.apache.mina.*`,
-`me.zhanghai.android.files.ftpserver.*`, `provider.root.*` und `provider.linux.*` (Begründung in `app/build.gradle`).
+## Was nicht gemessen wird, und ob das noch stimmt
 
-Messung vom 17.12.2026 (Branch integrate/1.1.3, ganze Suite, 2765 Tests, OpenJDK 21). Untergrenze =
-`floor(Messwert) - 2` zum Zeitpunkt der Anhebung. `ai`, `player`, `trash`, `provider.common` und `filejob`: CI-Messung vom
-22.12.2026 (PR #482).
+| Ausgenommen | Warum | Hinterfragt am 27.12.2026 |
+|---|---|---|
+| `ftpserver`, `provider.root`, `provider.linux` (dazu Apache FtpServer und MINA) | Seit dem 23.11.2026: Mit Instrumentierung erreichte `ProviderFtpFileTest` die nativen Provider. Die Klassen standen mit 0 % im Bericht, auch wo Tests sie prüfen. | **Aufgehoben.** Der Grund besteht nicht mehr: Alle Tests unter `ftpserver`, `provider`, `filejob` und `trash` laufen auch mit Instrumentierung. 598 geprüfte Zeilen zählen jetzt mit (`provider.linux` 334 von 1.278, `ftpserver` 223 von 433, `provider.root` 41 von 322). Das hebt den Gesamtwert um etwa 0,8 Punkte, ohne einen neuen Test. |
+| Die Module `:llm` (eine Datei) und `:ffmpeg` (acht Dateien von Media3) | Kover misst nur `:app`. | Bleibt offen: Beide sind Hüllen um nativen Code. `:llm` hat einen Test, der nur auf einem Gerät läuft. |
+| Neun angepasste Klassen fremder Bibliotheken in `app/src/main/java` (`androidx`, `com.google`, `com.hierynomus`, `net.schmizz`, `at.bitfire`) | Der Berichtsfilter nimmt nur `me.zhanghai.android.files`. | Bleibt offen und gehört gemessen: Es ist Code, den Ordo ausliefert, und die Klassen für SMB, SFTP und WebDAV fassen Dateien an. |
+| Nativer Code (`syscall.c`, `hiddenapi.c`, `ordo_llm.cpp`, zusammen 1.975 Zeilen) | Kover sieht nur JVM-Klassen. | Bleibt: Nur Gerätetests erreichen ihn. `ShadowSyscall` ersetzt ihn in JVM-Tests durch java.nio; der Code darüber läuft echt. |
 
-| Paket | Zeilenabdeckung | Untergrenze |
-| --- | ---: | ---: |
-| `launcher` | 99,31 % | 97 % |
-| `documents` | 93,63 % | 91 % |
-| `provider.archive` | 92,86 % | 91 % |
-| `backup` | 91,23 % | 89 % |
-| `vault` | 90,14 % | 88 % |
-| `ai` | 89,03 % | 87 % |
-| `provider.common` | 86,00 % | 84 % |
-| `trash` | 94,87 % | 92 % |
-| `player` | 85,41 % | 83 % |
-| `filejob` | 84,65 % | 82 % |
-| `viewer` | 80,11 % | 78 % |
+Mitgezählt, obwohl niemand ihn von Hand schreibt: erzeugter Code (`databinding` und die Java-Dateien aus AIDL) und die
+Debug-Quellen. Das senkt den Wert eher; ausgenommen wird es nicht, damit die Zahl nicht durch einen Filter steigt.
+
+## Je Paket
+
+CI-Messung vom 27.12.2026 (Lauf 52116386605, OpenJDK 21). Untergrenze = `floor(Messwert) - 2`; sie steigt nur.
+
+| Paket | Zeilen | Untergrenze | Zweige | Untergrenze |
+| --- | ---: | ---: | ---: | ---: |
+| `launcher` | 99,31 % | 97 % | 98,84 % | 96 % |
+| `trash` | 94,90 % | 92 % | 85,34 % | 83 % |
+| `documents` | 93,75 % | 91 % | 82,19 % | 80 % |
+| `provider.archive` | 93,07 % | 91 % | 90,37 % | 88 % |
+| `vault` | 93,07 % | 91 % | 81,76 % | 79 % |
+| `backup` | 91,45 % | 89 % | 75,95 % | 73 % |
+| `ai` | 91,02 % | 89 % | 80,98 % | 78 % |
+| `provider.common` | 86,16 % | 84 % | 78,07 % | 76 % |
+| `player` | 85,87 % | 83 % | 65,74 % | 63 % |
+| `filejob` | 84,27 % | 82 % | 68,87 % | 66 % |
+| `viewer` | 80,60 % | 78 % | 58,56 % | 56 % |
 
 `filejob` gemessen am 09.12.2026 (Branch test/r107-filejob-jobs, ganze Suite). Robolectric-Tests lassen die Jobs
 synchron auf echten temporären Ordnern laufen: Ein java.nio-Testdateisystem (`NioTestFileSystem`) ersetzt den

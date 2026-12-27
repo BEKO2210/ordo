@@ -7,7 +7,7 @@
 
 A line counts as covered when either report covered it. Which lines hold code is taken from Kover: JaCoCo also reports
 the line numbers that Kotlin gives inlined function bodies (beyond the end of the file, ~13 % extra), so its lines outside
-Kover's set are dropped. The unit column therefore equals Kover's own number. Writes a JaCoCo-shaped XML (utils/coverage-check.py reads it too) and
+Kover's set are dropped. The unit column therefore equals Kover's own number. Writes a JaCoCo-shaped XML (utils/coverage-check.py checks its lines too, but reports the branches as missing) and
 prints line coverage per top-level package: unit tests, device, merged.
 """
 import os
