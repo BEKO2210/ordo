@@ -118,6 +118,9 @@ class ImageViewerNewDesignTest : ImageViewerScreenTest() {
         activity.findViewById<View>(R.id.editButton).isVisible = true
         showSystemBars(activity)
         settle(activity)
+        // Shown late, only by this test: what changed inside the last layout pass is measured by the next one.
+        activity.findViewById<View>(R.id.editButton).requestLayout()
+        settle(activity)
         assertEquals("", layoutProblems(activity.findViewById<ViewGroup>(R.id.bottomBar)).joinToString("\n"))
         assertFalse(activity.findViewById<View>(R.id.filmStrip).isShown)
         saveScreenshot(activity, "viewer-landscape")
