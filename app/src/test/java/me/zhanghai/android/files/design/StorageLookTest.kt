@@ -77,7 +77,7 @@ class StorageLookTest : NewDesignScreens() {
                 list.getChildAt(0).performLongClick()
                 settle(activity)
                 list.getChildAt(1).performClick()
-                shoot(activity, "analysis-selected", look)
+                shoot(activity, "analysis-selected", look, floating = "Button")
             }
             if (page == null) {
                 activity.findViewById<View>(R.id.overview).scrollBy(0, 2_000)
@@ -107,7 +107,7 @@ class StorageLookTest : NewDesignScreens() {
             list.getChildAt(0).performClick()
             settle(activity)
             list.getChildAt(1).performClick()
-            shoot(activity, "trash-selected", look)
+            shoot(activity, "trash-selected", look, floating = "Button")
         }
     }
 

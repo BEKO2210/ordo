@@ -49,6 +49,9 @@ enum class Look(val qualifiers: String, val fontScale: Float = 1f) {
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class NewDesignScreens {
+    /** A single line that stands at its end is scrolled there inside its view, half a million pixels far. */
+    private val SCROLLED_LINE = Regex("""Rect\(-\d{6,}""")
+
     protected val controllers = mutableListOf<ActivityController<out Activity>>()
 
     @Before
@@ -132,7 +135,8 @@ abstract class NewDesignScreens {
         val problems = layoutProblems(root).filterNot {
             it.endsWith("shortened with an ellipsis") || "wider than its room" in it ||
                 // The path of the test folder is one long word; the button at the end of a field lies in the field.
-                "/tmp/" in it || "text_input_end_icon" in it || floating != null && floating in it
+                "/tmp/" in it || "text_input_end_icon" in it || SCROLLED_LINE in it ||
+                floating != null && floating in it
         }
         assertEquals("$name, $look", "", problems.joinToString("\n"))
     }

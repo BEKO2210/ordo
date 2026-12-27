@@ -20,6 +20,7 @@ import me.zhanghai.android.files.databinding.LegalItemBinding
 import me.zhanghai.android.files.design.dressForm
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.design.dressTexts
+import me.zhanghai.android.files.design.keepWordsWhole
 import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.settings.Settings
 
@@ -63,6 +64,7 @@ class LegalFragment : Fragment() {
             itemBinding.bodyText.text = text
             if (Settings.isNewDesign) {
                 itemBinding.root.dressTexts()
+                itemBinding.bodyText.keepWordsWhole()
                 TextViewCompat.setTextAppearance(
                     itemBinding.titleText, com.google.android.material.R.style.TextAppearance_Material3_TitleMedium
                 )
