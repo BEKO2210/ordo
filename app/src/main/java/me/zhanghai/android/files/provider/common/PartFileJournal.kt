@@ -47,7 +47,7 @@ internal class PartFileJournal(
         }
         live += path
         try {
-            write(read() + path, isSynced)
+            write(read() + path)
         } catch (e: IOException) {
             e.printStackTrace()
         }
@@ -170,7 +170,9 @@ internal class PartFileJournal(
     // killed process loses nothing the system already holds, and after a power cut the worst case is one part file that
     // stays, which is cheaper than a disk flush for every file of a large copy.
     @Throws(IOException::class)
-    private fun write(paths: Set<String>, sync: Boolean = false) {
+    private fun write(paths: Set<String>) {
+        // Without a record left nothing can be lost.
+        val sync = isSynced && paths.isNotEmpty()
         val temp = File(file.path + ".new")
         FileOutputStream(temp).use {
             it.write(paths.joinToString("") { path -> "$path\n" }.toByteArray())
