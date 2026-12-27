@@ -49,6 +49,7 @@ import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.content.isContentPath
 import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.createViewLocation
 import me.zhanghai.android.files.util.getResourceIdByAttr
@@ -119,6 +120,7 @@ class ImageDetailsSheet : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        dialog?.glideSheetHeight()
 
         val dialog = dialog as? BottomSheetDialog ?: return
         if (!Motion.any) dialog.window?.setWindowAnimations(0)

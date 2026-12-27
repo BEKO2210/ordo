@@ -51,6 +51,7 @@ import me.zhanghai.android.files.player.AudioSettingsStore
 import me.zhanghai.android.files.player.LoudnessTarget
 import me.zhanghai.android.files.player.EqualizerPreset
 import me.zhanghai.android.files.player.ReverbPreset
+import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.viewer.audio.KlangPictureView.Kind
 import me.zhanghai.android.files.ui.Motion
 import kotlin.math.roundToInt
@@ -291,6 +292,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
 
     override fun onStart() {
         super.onStart()
+        dialog?.glideSheetHeight()
         val dialog = dialog as? BottomSheetDialog ?: return
         if (!Motion.any) dialog.window?.setWindowAnimations(0)
         val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return

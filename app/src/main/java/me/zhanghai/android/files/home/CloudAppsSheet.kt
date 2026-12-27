@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CloudAppRowBinding
 import me.zhanghai.android.files.databinding.CloudAppsSheetBinding
+import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.util.showToast
 
 /** Lists the cloud storage apps installed on the device; a tap opens that app. Nothing else: no network, no account. */
@@ -37,6 +38,7 @@ class CloudAppsSheet : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        dialog?.glideSheetHeight()
         // Open in full, as the other sheets: on a landscape phone the collapsed peek would show the title alone.
         (dialog as? BottomSheetDialog)?.behavior?.apply {
             skipCollapsed = true
