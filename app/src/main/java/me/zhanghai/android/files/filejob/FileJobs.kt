@@ -685,10 +685,12 @@ private fun FileJob.showErrorDialog(
     showAll: Boolean,
     positiveButtonText: CharSequence?,
     negativeButtonText: CharSequence?,
-    neutralButtonText: CharSequence?
+    neutralButtonText: CharSequence?,
+    // What the notification says while Ordo is not on screen.
+    notificationMessage: CharSequence? = message
 ): ErrorResult =
     prompts?.error(title, message, positiveButtonText, negativeButtonText, neutralButtonText)
-        ?: ask(title, message) { answer ->
+        ?: ask(title, notificationMessage) { answer ->
             FileJobErrorDialogActivity::class.createIntent().putArgs(
                 FileJobErrorDialogFragment.Args(
                     title, message, readOnlyFileStore, showAll, positiveButtonText,
@@ -3336,12 +3338,23 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
     }
 }
 
+/**
+ * How far a job with vault files is. A notification is on the lock screen and stays in the notification history, so it
+ * counts these files and never names them.
+ */
+private fun FileJob.vaultCountText(position: Int, count: Int): String =
+    getString(R.string.file_job_transfer_count_notification_text_multiple_format, position, count)
+
+/** The reason of an error in words; an error without such words may name the file, so nothing is said then. */
+private fun FileJob.vaultErrorNotificationText(exception: IOException): String? =
+    exception.userMessageRes()?.let { getString(it) }
+
 class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
         for ((index, path) in paths.withIndex()) {
             postNotification(
-                getString(R.string.file_job_vault_move_notification_title), getFileName(path), null,
+                getString(R.string.file_job_vault_move_notification_title), vaultCountText(index + 1, paths.size), null,
                 null, paths.size, index, false, true
             )
             moveToVault(path)
@@ -3389,7 +3402,8 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
                     false,
                     getString(R.string.retry),
                     getString(R.string.skip),
-                    getString(android.R.string.cancel)
+                    getString(android.R.string.cancel),
+                    vaultErrorNotificationText(e)
                 )
                 when (result.action) {
                     FileJobErrorAction.POSITIVE -> continue
@@ -3407,8 +3421,8 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
     override fun run() {
         for ((index, entry) in entries.withIndex()) {
             postNotification(
-                getString(R.string.file_job_vault_restore_notification_title), entry.name, null,
-                null, entries.size, index, false, true
+                getString(R.string.file_job_vault_restore_notification_title),
+                vaultCountText(index + 1, entries.size), null, null, entries.size, index, false, true
             )
             restore(entry)
             throwIfInterrupted()
@@ -3443,7 +3457,8 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                     false,
                     getString(R.string.retry),
                     getString(R.string.skip),
-                    getString(android.R.string.cancel)
+                    getString(android.R.string.cancel),
+                    vaultErrorNotificationText(e)
                 )
                 when (result.action) {
                     FileJobErrorAction.POSITIVE -> continue
@@ -3762,7 +3777,9 @@ class RestoreBackupJob(
      */
     @Throws(IOException::class)
     private fun restoreVaultEntry(archive: ReadArchive, entry: ReadArchive.Entry, relativePath: String) {
-        postProgressIfNeeded(relativePath.substringAfterLast('/'))
+        postProgressIfNeeded(
+            relativePath.substringAfterLast('/'), vaultCountText(seenVaultFileCount, vaultFileCount)
+        )
         try {
             val entries = vaultEntries ?: Vault.store.entries().toMutableList().also { vaultEntries = it }
             val originalPath = File(Environment.getExternalStorageDirectory(), relativePath).path
@@ -3898,7 +3915,7 @@ class RestoreBackupJob(
         }
     }
 
-    private fun postProgressIfNeeded(fileName: String) {
+    private fun postProgressIfNeeded(fileName: String, notificationText: String = fileName) {
         val currentTimeMillis = SystemClock.elapsedRealtime()
         if (currentTimeMillis >= lastProgressMillis + NOTIFICATION_INTERVAL_MILLIS) {
             lastProgressMillis = currentTimeMillis
@@ -3907,14 +3924,14 @@ class RestoreBackupJob(
             } else {
                 (processedSize.toDouble() * 100 / expectedSize).toInt().coerceIn(0, 100)
             }
-            postProgress(progress, fileName)
+            postProgress(progress, fileName, notificationText)
         }
     }
 
-    private fun postProgress(progress: Int, fileName: String?) {
+    private fun postProgress(progress: Int, fileName: String?, notificationText: String? = fileName) {
         BackupStatusLiveData.postValue(BackupStatus.RestoreRunning(id, progress, fileName))
         postNotification(
-            getString(R.string.restore_notification_title), fileName, null, null, 100, progress,
+            getString(R.string.restore_notification_title), notificationText, null, null, 100, progress,
             false, true
         )
     }

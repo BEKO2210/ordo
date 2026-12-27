@@ -685,6 +685,21 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
         }
     }
 
+    /** The app's own screen may name them, the notification (lock screen, notification history) may not. */
+    @Test
+    fun vaultFilesThatAreRestoredAreCountedButNotNamedInTheNotification() {
+        val source = ordoBackup(
+            BACKUP_VAULT_INDEX to vaultIndexText(listOf("DCIM/secret.jpg", "Docs/other.pdf")),
+            "$BACKUP_VAULT_FOLDER/1" to "s", "$BACKUP_VAULT_FOLDER/2" to "t"
+        )
+        val texts = recordNotificationTexts()
+
+        restore(source, 0, 0, 2, restoreVault = true) as BackupStatus.RestoreDone
+
+        assertTrue("$texts", "1 / 2" in texts)
+        assertEquals(emptyList<String>(), texts.filter { "secret" in it || "other" in it })
+    }
+
     @Test
     fun wrongPasswordPutsNothingIntoTheVault() {
         val source = ordoBackup(
