@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.filelist
 
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.os.Looper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -37,6 +38,8 @@ class FolderMotionTest {
         // Whatever the test class before this one left behind.
         Settings.MOTION.putValue("full")
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        // A window takes over Robolectric's animation scale, 0, which also is the end of all motion in Ordo.
+        ValueAnimator::class.java.getMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, 1f)
         list = RecyclerView(activity).apply { layoutManager = LinearLayoutManager(activity) }
         activity.setContentView(list)
         motion = FolderMotion(list)
