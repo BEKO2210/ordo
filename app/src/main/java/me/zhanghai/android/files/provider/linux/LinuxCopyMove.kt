@@ -18,6 +18,7 @@ import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.common.toByteString
+import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.linux.syscall.Constants
 import me.zhanghai.android.files.provider.linux.syscall.StructStat
 import me.zhanghai.android.files.provider.linux.syscall.StructTimespec
@@ -129,7 +130,7 @@ internal object LinuxCopyMove {
                         if (!successful) {
                             try {
                                 Syscall.remove(dest)
-                                partFileJournal?.forget(dest.toString())
+                                partFileJournal?.forget(journalString(dest))
                             } catch (e: SyscallException) {
                                 e.printStackTrace()
                             }
@@ -139,7 +140,7 @@ internal object LinuxCopyMove {
                 try {
                     renamePartOverTarget(dest, target, copyOptions.replaceExisting)
                 } finally {
-                    partFileJournal?.forget(dest.toString())
+                    partFileJournal?.forget(journalString(dest))
                 }
             } finally {
                 try {
@@ -173,7 +174,7 @@ internal object LinuxCopyMove {
             }
             // Beside an old file first: only then does it show whether this file system can hold a link at all.
             val dest = if (targetStat != null) uniquePartFile(target) else target
-            if (targetStat != null) partFileJournal?.record(dest.toString())
+            if (targetStat != null) partFileJournal?.record(journalString(dest))
             try {
                 try {
                     Syscall.symlink(sourceTarget, dest)
@@ -183,7 +184,7 @@ internal object LinuxCopyMove {
                 }
                 if (targetStat != null) renamePartOverTarget(dest, target, copyOptions.replaceExisting)
             } finally {
-                if (targetStat != null) partFileJournal?.forget(dest.toString())
+                if (targetStat != null) partFileJournal?.forget(journalString(dest))
             }
             copyOptions.progressListener?.invoke(sourceStat.st_size)
         } else {
@@ -385,6 +386,9 @@ internal object LinuxCopyMove {
     internal fun mayRemoveCopy(targetWasFree: Boolean, sourceIsThere: Boolean): Boolean =
         targetWasFree && sourceIsThere
 
+    private fun journalString(path: ByteString): String =
+        LinuxFileSystemProvider.fileSystem.getPath(path).toJournalString()
+
     internal fun partFile(target: ByteString): ByteString = partFile(target, null)
 
     internal fun uniquePartFile(target: ByteString): ByteString =
@@ -438,14 +442,14 @@ internal object LinuxCopyMove {
             } catch (e: SyscallException) {
                 // Free; any other error fails the open below the same way.
             }
-            partFileJournal?.record(dest.toString())
+            partFileJournal?.record(journalString(dest))
             try {
                 val fd = Syscall.open(
                     dest, OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL, mode
                 )
                 return dest to fd
             } catch (e: SyscallException) {
-                partFileJournal?.forget(dest.toString())
+                partFileJournal?.forget(journalString(dest))
                 if (e.errno == OsConstants.EEXIST) {
                     last = e
                     continue
@@ -494,7 +498,7 @@ internal object LinuxCopyMove {
         }
         // This file system does not rename over a file: the old one steps aside, and comes back if the new one fails.
         val aside = asideFile(target)
-        val journalRecord = PartFileJournal.replaceRecord(target.toString(), aside.toString())
+        val journalRecord = PartFileJournal.replaceRecord(journalString(target), journalString(aside))
         replaceJournal?.record(journalRecord)
         try {
             Syscall.rename(target, aside)

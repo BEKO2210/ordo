@@ -61,7 +61,7 @@ internal class PartFileJournal(
         if (!live.remove(path) || path in live) {
             return
         }
-        if (path.startsWith("/") && File(path.substringAfter(SEPARATOR)).parentFile?.exists() == false) {
+        if (isFolderGone(path.substringAfter(SEPARATOR))) {
             return
         }
         try {
@@ -69,6 +69,15 @@ internal class PartFileJournal(
         } catch (e: IOException) {
             e.printStackTrace()
         }
+    }
+
+    private fun isFolderGone(path: String): Boolean {
+        val localPath = when {
+            path.startsWith("/") -> path
+            path.startsWith("file:") -> path.toJournalPath().toString()
+            else -> return false
+        }
+        return File(localPath).parentFile?.exists() == false
     }
 
     /** Call when this process gives up on [path] but its file may be there: the record stays for [putBack]. */
@@ -217,9 +226,11 @@ internal fun File.sync() = FileOutputStream(this, true).use { it.fd.sync() }
 
 /**
  * How a part file is recorded: a local file always by its plain path, so the copies that reach it through
- * different code record the same text.
+ * different code record the same text. Only a name that is no line of text goes in as a URI.
  */
-internal fun Path.toJournalString(): String = if (isLinuxPath) toString() else toUri().toString()
+internal fun Path.toJournalString(): String =
+    toString().takeIf { isLinuxPath && it.none { char -> char == '\n' || char == '\r' || char == '\uFFFD' } }
+        ?: toUri().toString()
 
 // When this process started, as a wall-clock time: what a file's modification time is compared with.
 internal val processStartedAt: Long
