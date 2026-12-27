@@ -305,6 +305,8 @@ internal class EditorStudio(
                 setOnClickListener { onTool(tool) }
             }, LinearLayout.LayoutParams(if (named) WRAP_CONTENT else MATCH_PARENT, WRAP_CONTENT))
         }
+        // Names reach almost to the edge of their cell: a wider fade would dim their last letter.
+        dock.setFadingEdgeLength(dp(4))
         dock.leastCell = binding.toolRow.children.maxOf { (it as StudioToolView).leastWidth }
     }
 
