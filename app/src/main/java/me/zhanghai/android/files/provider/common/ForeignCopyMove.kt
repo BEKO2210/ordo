@@ -101,6 +101,11 @@ internal object ForeignCopyMove {
             sourceAttributes.isSymbolicLink -> {
                 val sourceTarget = source.readSymbolicLink()
                 if (copyOptions.replaceExisting && target.exists(LinkOption.NOFOLLOW_LINKS)) {
+                    if (target.isDirectory(LinkOption.NOFOLLOW_LINKS)) {
+                        throw FileSystemException(
+                            source.toString(), target.toString(), "Cannot replace a directory with a file"
+                        )
+                    }
                     // Many targets know no links: the old file only goes once the new link is there.
                     throughPart(target, true) { it.createSymbolicLink(sourceTarget) }
                 } else {
