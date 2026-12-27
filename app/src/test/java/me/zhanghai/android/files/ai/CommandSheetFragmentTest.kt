@@ -171,6 +171,28 @@ class CommandSheetFragmentTest {
         assertTrue(pdfs.none { File(root, "Documents/${it.name}").exists() })
     }
 
+    /** The trash is off in these tests, and a copy needs none: its Undo must work all the same. */
+    @Test
+    fun aCopyIsUndoneWithTheTrashOff() {
+        val pdf = file("Download/a.pdf")
+        folder("Documents")
+        open(CommandSheetFragment.withPlan(
+            "Kopiere die PDFs aus Download nach Documents",
+            CommandPlan("copy", "Download", "Documents", extensions = listOf("pdf"))
+        ))
+        waitFor("the preview") { shown(R.id.previewCard) }
+        click(R.id.confirmButton)
+        waitFor("the result") { snackbarText() != null }
+        assertTrue(File(root, "Documents/a.pdf").exists())
+
+        activity.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick()
+        val done = context.resources.getQuantityString(R.plurals.ai_done_copy, 1, 1)
+        waitFor("the undo") { snackbarText().let { it != null && it != done } }
+        assertEquals(context.resources.getQuantityString(R.plurals.ai_undone, 1, 1), snackbarText())
+        assertFalse(File(root, "Documents/a.pdf").exists())
+        assertTrue(pdf.exists())
+    }
+
     private fun undoFromTheSnackbar(pdf: File) {
         activity.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick()
         waitFor("the undo") { pdf.exists() }

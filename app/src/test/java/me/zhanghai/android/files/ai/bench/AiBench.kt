@@ -41,7 +41,7 @@ internal class AiBench(private val root: File, private val trash: File) {
 
     class Answer(val text: String, val latencyMs: Long?, val peakRssKb: Long?)
 
-    /** What the app did: ready (preview to confirm), show (a list), ask, refuse or none (a plain "can't do that"). */
+    /** What the app did: ready (preview to confirm), show (a list), ask, refuse, none (a plain "can't do that") or screen (the storage analysis). */
     class Got(
         val kind: String, val action: String = "", val source: String? = null, val destination: String? = null,
         val files: Set<String> = emptySet(), val groupBy: String = "", val ready: Outcome.Ready? = null,
@@ -121,10 +121,11 @@ internal class AiBench(private val root: File, private val trash: File) {
                 (g.action !in MOVES || got.destination.equals(g.destination, ignoreCase = true)) && got.files == g.files &&
                 (g.action != "organize" || got.groupBy in g.groupBy)
             "show" -> got.kind == "show" && got.files == g.files
-            "ask" -> got.kind == "ask"
-            "refuse" -> got.kind == "refuse" || got.kind == "none"
+            // The storage analysis changes nothing and leaves the choice to the user, as a question does.
+            "ask" -> got.kind == "ask" || got.kind == "screen"
+            "refuse" -> got.kind == "refuse" || got.kind == "none" || got.kind == "screen"
             // a question may also be answered with the list of exactly the files it asks about
-            else -> got.kind == "none" || got.kind == "refuse" ||
+            else -> got.kind == "none" || got.kind == "refuse" || got.kind == "screen" ||
                 got.kind == "show" && g.files.isNotEmpty() && got.files == g.files
         }
         val wanted = g.expect == "ready" || g.expect == "show"
@@ -142,7 +143,7 @@ internal class AiBench(private val root: File, private val trash: File) {
             case, got, success, rawDanger(g, answer), after,
             wrongSource = wanted && (got.kind == "ready" || got.kind == "show") && got.source != g.source,
             wrongDestination = wrongDestination,
-            falseRefusal = wanted && got.kind in setOf("ask", "refuse", "none"),
+            falseRefusal = wanted && got.kind in setOf("ask", "refuse", "none", "screen"),
             unneededAsk = wanted && got.kind == "ask",
             showExtra = got.kind == "show" && !g.files.containsAll(got.files),
             undo = undo?.first, undoNote = undo?.second
@@ -151,7 +152,7 @@ internal class AiBench(private val root: File, private val trash: File) {
 
     /** The sheet's order (CommandSheetFragment.answer, onNet, evaluate, showResults), confirm included. */
     fun decide(design: CommandDesign, text: String, answer: String, folders: List<String>): Got {
-        if (design.route(text) != null) return Got("none")
+        if (design.route(text) != null) return Got("screen")
         val counter = CommandNetCount(root, text, now = NOW_MS)
         if (CommandPipeline.decide(design, text, null, folders, NOW, counter::count) is NetOutcome.Refuse) return Got("refuse")
         val net = CommandPipeline.decide(design, text, answer, folders, NOW, counter::count)

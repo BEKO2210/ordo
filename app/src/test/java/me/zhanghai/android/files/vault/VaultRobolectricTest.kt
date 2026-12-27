@@ -32,6 +32,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -352,6 +353,25 @@ class VaultRobolectricTest {
         Vault.cleanUp()
         assertFalse(opened.exists())
         assertFalse(File(application.noBackupFilesDir, "vault").exists())
+    }
+
+    // Android reports every failed open (too many open files, for one) as a missing file: a keyset that is there but
+    // cannot be read now must never be replaced, or no file in the vault opens again.
+    @Test
+    fun aKeysetThatCannotBeReadNowIsNeverReplaced() {
+        val load = Vault::class.java.getDeclaredMethod("loadOrCreateAead").apply { isAccessible = true }
+        load.invoke(Vault)
+        val keyset = File(application.noBackupFilesDir, "vault.keyset")
+        val before = keyset.readBytes()
+        keyset.setReadable(false)
+        try {
+            assumeFalse(keyset.canRead())
+            val failure = assertThrows(java.lang.reflect.InvocationTargetException::class.java) { load.invoke(Vault) }
+            assertTrue("${failure.cause}", failure.cause is FileNotFoundException)
+        } finally {
+            keyset.setReadable(true)
+        }
+        assertArrayEquals(before, keyset.readBytes())
     }
 
     // A keyset on disk whose Keystore key is gone (reinstall with restored files, keystore reset): a clear exception

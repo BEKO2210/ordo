@@ -974,6 +974,34 @@ class FileListFragmentTest {
 
     // Search
 
+    private fun launchSearch() =
+        launch(FileListActivity.createSearchIntent().apply { extraPath = nio(rootDir) })
+
+    @Test
+    fun backFromTheSearchOfTheHomeScreenGoesHome() {
+        launchSearch()
+        assertTrue(toolbar.menu.findItem(R.id.action_search).isActionViewExpanded)
+
+        back()
+
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun aFolderOpenedFromThatSearchStaysWhenALaterSearchIsClosed() {
+        val found = folder("found")
+        launchSearch()
+        fragment.navigateTo(nio(found))
+        awaitList(nio(found))
+        assertFalse(activity.isFinishing)
+        assertTrue(toolbar.menu.findItem(R.id.action_search).expandActionView())
+
+        back()
+
+        assertFalse(activity.isFinishing)
+        assertEquals(nio(found), viewModel.currentPath)
+    }
+
     @Test
     fun searchFindsFilesInSubfoldersAndClosingItShowsTheFolderAgain() {
         Settings.FILE_LIST_SEARCH_REGEX.putValue(true)

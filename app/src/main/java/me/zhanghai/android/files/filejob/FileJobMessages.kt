@@ -62,8 +62,11 @@ internal fun Throwable.userMessageRes(): Int? {
 
 private const val HTTP_INSUFFICIENT_STORAGE = 507
 
-/** How sshj, smbj and OkHttp say it, in this order; none of them has an exception for it alone. */
-private val LOST_CONNECTION_TEXTS = listOf("Broken transport", "Share has already been closed", "unexpected end of stream")
+/** How sshj, smbj, OkHttp and an SMB server say it, in this order; none of them has an exception for it alone. */
+private val LOST_CONNECTION_TEXTS = listOf(
+    "Broken transport", "Share has already been closed", "unexpected end of stream",
+    "STATUS_NETWORK_NAME_DELETED", "STATUS_NETWORK_SESSION_EXPIRED", "STATUS_USER_SESSION_DELETED"
+)
 
 private const val INVALID_NAME_CHARACTERS = "\"*/:<>?\\|"
 
