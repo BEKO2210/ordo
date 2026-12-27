@@ -10,6 +10,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.AnimatedVectorDrawable
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.widget.ImageView
@@ -18,6 +19,9 @@ import androidx.core.graphics.ColorUtils
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.ColourWorld
+import me.zhanghai.android.files.design.KindTone
+import me.zhanghai.android.files.design.OrbDrawable
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.onFirstSight
 
@@ -26,20 +30,23 @@ class SettingsCategoryPreference @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : Preference(context, attrs) {
-    private val circle: GradientDrawable
+    private val circle: Drawable
     private var iconView: ImageView? = null
     private var entrancePlayed = false
 
     init {
-        layoutResource = R.layout.settings_category_preference
+        layoutResource = if (Settings.isNewDesign) R.layout.page_category_preference else R.layout.settings_category_preference
         val (start, end) = context.obtainStyledAttributes(attrs, R.styleable.SettingsCategoryPreference).use {
             val start = it.getColor(R.styleable.SettingsCategoryPreference_ordoCircleColor, Color.GRAY)
             // Without an end colour, a slightly deeper shade gives the circle some depth.
             start to it.getColor(R.styleable.SettingsCategoryPreference_ordoCircleColorEnd,
                 ColorUtils.blendARGB(start, Color.BLACK, 0.18f))
         }
-        circle = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(start, end)).apply {
-            shape = GradientDrawable.OVAL
+        circle = if (Settings.isNewDesign) {
+            val step = ROW_INDEX[key.orEmpty()] ?: 0
+            OrbDrawable(context, ColourWorld.current?.tone(step % ColourWorld.STEPS) ?: KindTone.of(start))
+        } else {
+            GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(start, end)).apply { shape = GradientDrawable.OVAL }
         }
     }
 

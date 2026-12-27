@@ -43,7 +43,12 @@ fun showSystemBars(activity: Activity) {
 fun saveScreenshot(activity: Activity, name: String, sheet: Window? = null) {
     val folder = screenshotFolder ?: return
     val bitmap = picture(activity.window)
-    if (sheet != null) Canvas(bitmap).drawBitmap(picture(sheet), 0f, 0f, null)
+    if (sheet != null) Canvas(bitmap).run {
+        // Robolectric dims nothing behind a window; a dialog stands in the middle.
+        drawColor(0x99000000.toInt())
+        val top = picture(sheet)
+        drawBitmap(top, (width - top.width) / 2f, (height - top.height) / 2f, null)
+    }
     File(folder, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     bitmap.recycle()
 }

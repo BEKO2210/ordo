@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.EditFtpServerFragmentBinding
+import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.provider.ftp.client.Authority
 import me.zhanghai.android.files.provider.ftp.client.Mode
 import me.zhanghai.android.files.provider.ftp.client.Protocol
@@ -70,6 +71,7 @@ class EditFtpServerFragment : Fragment() {
         activity.lifecycleScope.launchWhenCreated {
             activity.setSupportActionBar(binding.toolbar)
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+            activity.dressPage(binding.toolbar)
             activity.setTitle(
                 if (args.server != null) {
                     R.string.storage_edit_ftp_server_title_edit

@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.EditWebdavServerFragmentBinding
+import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.provider.webdav.client.AccessTokenAuthentication
 import me.zhanghai.android.files.provider.webdav.client.Authority
 import me.zhanghai.android.files.provider.webdav.client.NoneAuthentication
@@ -72,6 +73,7 @@ class EditWebDavServerFragment : Fragment() {
         activity.lifecycleScope.launchWhenCreated {
             activity.setSupportActionBar(binding.toolbar)
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+            activity.dressPage(binding.toolbar)
             activity.setTitle(
                 if (args.server != null) {
                     R.string.storage_edit_webdav_server_title_edit

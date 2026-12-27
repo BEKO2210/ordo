@@ -48,6 +48,7 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
         val category = PreferenceCategory(context).apply {
             key = KEY_COLORS
             setTitle(R.string.launcher_colors_title)
+            if (Settings.isNewDesign) layoutResource = R.layout.page_preference_category
         }
         preferenceScreen.addPreference(category)
         colorRows.clear()

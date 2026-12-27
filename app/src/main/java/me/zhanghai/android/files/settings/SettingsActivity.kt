@@ -21,6 +21,7 @@ import androidx.fragment.app.commit
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper.OnThemeChangedListener
@@ -31,7 +32,7 @@ import me.zhanghai.android.files.util.getArgsOrNull
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.startActivitySafe
 
-class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChangedListener, AppAccentActivity {
+class SettingsActivity : AppActivity(), PageActivity, OnThemeChangedListener, OnNightModeChangedListener, AppAccentActivity {
     // Ordo Musik's and Ordo Video's pages are drawn in that app's colour, so its choice shows at once.
     override val appAccent: SettingLiveData<String>?
         get() = when (section) {

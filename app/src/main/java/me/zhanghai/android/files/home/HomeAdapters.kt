@@ -34,6 +34,8 @@ import coil.load
 import me.zhanghai.android.files.databinding.HomeGoldenTileBinding
 import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.KindTileDrawable
+import me.zhanghai.android.files.design.OrbDrawable
+import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.design.SignOnGlassDrawable
 import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.design.clipToRoundRect
@@ -53,6 +55,7 @@ import me.zhanghai.android.files.databinding.HomeQuickAccessItemBinding
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.WordBreaks
+import me.zhanghai.android.files.util.activity
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
@@ -411,8 +414,18 @@ fun ImageView.setTileSign(@DrawableRes iconRes: Int, @ColorRes colorRes: Int) {
 }
 
 // Icon in its category color on a 15 % tinted circle, the tonal look of Material 3.
-fun ImageView.setTintedCircleIcon(@DrawableRes iconRes: Int, @ColorRes colorRes: Int) =
+fun ImageView.setTintedCircleIcon(@DrawableRes iconRes: Int, @ColorRes colorRes: Int) {
+    if (Settings.isNewDesign && context.activity is PageActivity) return setOrbSign(iconRes, colorRes)
     setTintedCircleIconColor(iconRes, ContextCompat.getColor(context, colorRes))
+}
+
+/** On the pages and sheets of the new design the same white sign on its tone as on the home screen. */
+fun ImageView.setOrbSign(@DrawableRes iconRes: Int, @ColorRes colorRes: Int) {
+    background = OrbDrawable(context, kindOf(colorRes).tone(context))
+    backgroundTintList = null
+    setImageResource(iconRes)
+    imageTintList = ColorStateList.valueOf(Color.WHITE)
+}
 
 fun ImageView.setTintedCircleIconColor(@DrawableRes iconRes: Int, @ColorInt color: Int) {
     setImageResource(iconRes)

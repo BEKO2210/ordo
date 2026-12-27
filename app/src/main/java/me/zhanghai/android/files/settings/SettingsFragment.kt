@@ -24,7 +24,9 @@ import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.SettingsFragmentBinding
 import me.zhanghai.android.files.databinding.SettingsSearchItemBinding
+import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
+import me.zhanghai.android.files.ui.MaxWidthFrameLayout
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.startActivitySafe
 
@@ -100,6 +102,9 @@ class SettingsFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
+        // The columns of a wide screen take its whole width.
+        if (Settings.isNewDesign) (binding.preferenceContainer.parent as MaxWidthFrameLayout).maximumWidth = 0
         // The overview keeps the activity's own title.
         section?.let { activity.title = getString(SettingsActivity.titleRes(it)) }
     }

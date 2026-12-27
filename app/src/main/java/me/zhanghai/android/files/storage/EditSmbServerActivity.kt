@@ -13,11 +13,12 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.fragment.app.commit
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.putArgs
 
-class EditSmbServerActivity : AppActivity() {
+class EditSmbServerActivity : AppActivity(), PageActivity {
     private val args by args<EditSmbServerFragment.Args>()
 
     override fun onCreate(savedInstanceState: Bundle?) {

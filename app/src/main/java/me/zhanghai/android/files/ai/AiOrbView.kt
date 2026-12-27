@@ -67,6 +67,9 @@ class AiOrbView @JvmOverloads constructor(
     private var shownProgress = 0f
     private var pulse = 0f
 
+    /** The new design has the sphere alone: no glow and no lights around it. */
+    private val isPlain = me.zhanghai.android.files.settings.Settings.isNewDesign
+
     /** 0..1 draws a progress ring around the sphere instead of the turning rim; below 0 hides it. */
     var progress: Float = -1f
         set(value) {
@@ -173,7 +176,7 @@ class AiOrbView @JvmOverloads constructor(
         if (r <= 0f || blobShaders.isEmpty()) return
         val swell = 0.14f * sin(pulse * Math.PI.toFloat())
         val breath = swell + if (thinking) 1f + 0.05f * sin(time * 2.4f) else 1f + 0.02f * sin(time * 1.2f)
-        canvas.drawCircle(cx, cy, r * breath, haloPaint)
+        if (!isPlain) canvas.drawCircle(cx, cy, r * breath, haloPaint)
         val inner = r * 0.82f * breath
         canvas.save()
         clip.rewind()
@@ -215,7 +218,7 @@ class AiOrbView @JvmOverloads constructor(
         rimMatrix.setRotate(time * 90f, cx, cy)
         rimPaint.shader.setLocalMatrix(rimMatrix)
         canvas.drawCircle(cx, cy, inner, rimPaint)
-        if (decorated) {
+        if (decorated && !isPlain) {
             drawRipples(canvas, cx, cy, r)
             drawParticles(canvas, cx, cy, r)
         }

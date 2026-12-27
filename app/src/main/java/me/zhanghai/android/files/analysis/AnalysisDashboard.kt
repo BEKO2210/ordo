@@ -25,6 +25,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.doOnLayout
+import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
@@ -46,10 +47,16 @@ import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ui.onFirstSight
 import me.zhanghai.android.files.databinding.AnalysisOverviewBinding
+import me.zhanghai.android.files.design.Kind
+import me.zhanghai.android.files.design.KindTone
+import me.zhanghai.android.files.design.OrbDrawable
+import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.file.bindFolderIcon
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.getColorByAttr
 import java.text.DateFormatSymbols
 import java.util.Locale
 
@@ -81,6 +88,41 @@ class AnalysisDashboard(
         accent, MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorSurface), 0.35f
     )
     private val animate = me.zhanghai.android.files.ui.Motion.any
+    private val isNewDesign = Settings.isNewDesign
+
+    init {
+        if (isNewDesign) dressCards()
+    }
+
+    /** The new design: plain cards on the page's ground, their rows parted by fine lines instead of fields of their own. */
+    private fun dressCards() {
+        val margin = pageMargin(context)
+        binding.overviewColumns.setPadding(margin, dp(13), margin, 0)
+        for (card in listOf(binding.usageCard, binding.filesCard, binding.cleanupCard, binding.suggestionCard,
+            binding.folderCard, binding.growthCard)) {
+            card.background = GradientDrawable().apply {
+                cornerRadius = 21 * density
+                setColor(context.getColorByAttr(R.attr.ordoCardColor))
+            }
+            card.setPadding(dp(16), dp(16), dp(16), dp(13))
+            TextViewCompat.setTextAppearance(card.getChildAt(0) as TextView, R.style.TextAppearance_Ordo_Display_Section)
+        }
+        TextViewCompat.setTextAppearance(binding.usageHero, R.style.TextAppearance_Ordo_Display)
+        binding.usageHero.textSize = 44f
+        TextViewCompat.setTextAppearance(binding.cleanupHeadline, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+        binding.cleanupHeadline.setTextColor(accent)
+    }
+
+    /** A fine line above every row that follows another one, from where its text begins. */
+    private fun LinearLayout.partRows() {
+        if (!isNewDesign) return
+        for (index in 1 until childCount) {
+            val row = getChildAt(index) as? MaterialCardView ?: continue
+            if (getChildAt(index - 1) !is MaterialCardView) continue
+            row.addView(View(context).apply { setBackgroundColor(context.getColorByAttr(R.attr.ordoHairlineColor)) },
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, dp(1), Gravity.TOP).apply { marginStart = dp(47) })
+        }
+    }
 
     private fun color(res: Int) = ContextCompat.getColor(context, res)
     private fun size(bytes: Long) = bytes.asFileSize().formatHumanReadable(context)
@@ -212,6 +254,7 @@ class AnalysisDashboard(
             binding.usageLegend.addView(row)
             row.rise(250L + 45L * i)
         }
+        binding.usageLegend.partRows()
     }
 
     private fun hero(value: String, label: String): SpannableString =
@@ -229,7 +272,25 @@ class AnalysisDashboard(
         }
     }
 
+    /** The sign of a kind of file as on the home screen: white on its round tone. */
+    private fun orb(@DrawableRes drawable: Int, tone: KindTone) = ImageView(context).apply {
+        setPadding(dp(8), dp(8), dp(8), dp(8))
+        background = OrbDrawable(context, tone)
+        setImageResource(drawable)
+        imageTintList = ColorStateList.valueOf(android.graphics.Color.WHITE)
+    }
+
     private fun icon(@DrawableRes drawable: Int, @ColorRes tint: Int, folderPath: String? = null) = ImageView(context).apply {
+        if (isNewDesign) {
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            setImageResource(drawable)
+            val color = if (tint == R.color.chart_system) muted else accent
+            imageTintList = ColorStateList.valueOf(color)
+            if (drawable == R.drawable.directory_icon_white_24dp) {
+                bindFolderIcon(folderPath?.let { java8.nio.file.Paths.get(it) }, themeTint = imageTintList)
+            }
+            return@apply
+        }
         setBackgroundResource(R.drawable.home_icon_circle)
         setPadding(dp(3), dp(3), dp(3), dp(3))
         setTintedCircleIcon(drawable, tint)
@@ -251,7 +312,7 @@ class AnalysisDashboard(
     ): MaterialCardView = MaterialCardView(context).apply {
         radius = dp(13).toFloat()
         cardElevation = 0f
-        setCardBackgroundColor(rowSurface)
+        setCardBackgroundColor(if (isNewDesign) android.graphics.Color.TRANSPARENT else rowSurface)
         // Tone, not outline: a frame around every entry inside a framed card read as clutter.
         strokeWidth = 0
         minimumHeight = dp(56)
@@ -261,13 +322,12 @@ class AnalysisDashboard(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(56)
-            setPaddingRelative(dp(13), dp(8), dp(8), dp(8))
+            if (isNewDesign) setPaddingRelative(0, dp(8), 0, dp(8)) else setPaddingRelative(dp(13), dp(8), dp(8), dp(8))
             addView(FrameLayout(context).apply {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 addView(leading.apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO },
-                    FrameLayout.LayoutParams(dp(if (leading is ImageView) 24 else 13),
-                        dp(if (leading is ImageView) 24 else 13), Gravity.CENTER))
-            }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(8) })
+                    dp(if (leading !is ImageView) 13 else if (isNewDesign) 34 else 24).let { FrameLayout.LayoutParams(it, it, Gravity.CENTER) })
+            }, dp(if (isNewDesign) 34 else 24).let { LinearLayout.LayoutParams(it, it) }.apply { marginEnd = dp(if (isNewDesign) 13 else 8) })
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(rowName(name, hint != null))
@@ -305,7 +365,7 @@ class AnalysisDashboard(
             setOnClickListener { onClick() }
         }
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { bottomMargin = dp(8) }
+            .apply { bottomMargin = if (isNewDesign) 0 else dp(8) }
     }
 
     private fun rowName(value: String, hasHint: Boolean) = label(value, primary = true).apply {
@@ -321,7 +381,7 @@ class AnalysisDashboard(
         TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
         // Three: most languages need a third for what English says in two.
-        maxLines = 3
+        maxLines = if (isNewDesign) Int.MAX_VALUE else 3
         ellipsize = TextUtils.TruncateAt.END
     }
 
@@ -370,16 +430,14 @@ class AnalysisDashboard(
     }
 
     private fun meterRow(
-        @DrawableRes icon: Int,
-        @ColorRes tint: Int,
+        leading: ImageView,
         name: String,
         bytes: Long,
         whole: Long,
-        folderPath: String? = null,
         onClick: () -> Unit
     ): MaterialCardView {
         val share = StorageInsights.share(bytes, whole)
-        return analysisRow(icon(icon, tint, folderPath), name, size(bytes), share,
+        return analysisRow(leading, name, size(bytes), share,
             action = context.getString(R.string.analysis_view), reserveAction = true, onClick = onClick)
     }
 
@@ -393,13 +451,15 @@ class AnalysisDashboard(
         kindRows.clear()
         // The rows are the ring's legend: same colour, the name and the real numbers, largest first.
         kinds.sortedByDescending { it.second }.forEachIndexed { i, (kind, bytes) ->
-            val row = meterRow(kindIcon(kind), kindColor(kind), kindLabel(kind), bytes, own) {
+            val sign = if (isNewDesign) orb(kindIcon(kind), kindOf(kind).tone(context)) else icon(kindIcon(kind), kindColor(kind))
+            val row = meterRow(sign, kindLabel(kind), bytes, own) {
                 onOpen(AnalysisPage.Kind(kind))
             }
             binding.filesList.addView(row)
             row.rise(200L + 40L * i)
             kindRows[kind] = row
         }
+        binding.filesList.partRows()
         binding.filesChart.onSelect = { slice ->
             chart.kind = slice?.key
             showPick()
@@ -431,7 +491,7 @@ class AnalysisDashboard(
         if (parts.none { it.key == chart.kind }) chart.kind = null
         binding.filesChart.setSlices(parts.map { part ->
             DonutView.Slice(part.key, part.value,
-                (part.members.ifEmpty { listOf(part.key) }).map { color(kindColor(it)) }.toIntArray(),
+                (part.members.ifEmpty { listOf(part.key) }).map { kindColorOf(context, it) }.toIntArray(),
                 "${partLabel(part)}, ${size(part.value)}, ${StorageInsights.share(part.value, insights.own)}")
         }, entrance)
         binding.filesChart.select(chart.kind)
@@ -476,7 +536,7 @@ class AnalysisDashboard(
     fun ringSlots(): Pair<FloatArray, Array<IntArray>> {
         val keys = StorageInsights.KINDS + AnalysisChart.OTHERS
         val sweeps = FloatArray(keys.size)
-        val colors = Array(keys.size) { intArrayOf(color(kindColor(keys[it]))) }
+        val colors = Array(keys.size) { intArrayOf(kindColorOf(context, keys[it])) }
         parts.forEachIndexed { i, part ->
             val slot = keys.indexOf(part.key)
             sweeps[slot] = binding.filesChart.drawnSweeps[i]
@@ -507,6 +567,32 @@ class AnalysisDashboard(
 
     // ---- Cleanup -----------------------------------------------------------------------------
 
+    /** What may go without a look has the colour of its part of the bar; the rest is only worth a look and stays quiet. */
+    private fun cleanupTone(type: String): KindTone? = when (type) {
+        "duplicates" -> Kind.TOOLS
+        "apks" -> Kind.APP
+        "thumbnails" -> Kind.IMAGE
+        "trash", StorageInsights.SYSTEM_TRASH -> Kind.OTHER
+        else -> null
+    }?.tone(context)
+
+    private fun cleanupSign(type: String): ImageView {
+        val drawable = when (type) {
+            "duplicates" -> R.drawable.copy_icon_control_normal_24dp
+            "apks" -> R.drawable.android_icon_white_24dp
+            "thumbnails" -> R.drawable.image_icon_white_24dp
+            "trash", StorageInsights.SYSTEM_TRASH -> R.drawable.delete_icon_white_24dp
+            "old" -> R.drawable.history_icon_white_24dp
+            StorageInsights.EMPTY_FOLDERS -> R.drawable.directory_line_icon_24dp
+            else -> R.drawable.design_by_size_icon_24dp
+        }
+        return cleanupTone(type)?.let { orb(drawable, it) } ?: ImageView(context).apply {
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            setImageResource(drawable)
+            imageTintList = ColorStateList.valueOf(muted)
+        }
+    }
+
     private fun bindCleanup(insights: StorageInsights) {
         val colors = mapOf("duplicates" to R.color.chart_cleanup_duplicates, "apks" to R.color.chart_cleanup_apks,
             "thumbnails" to R.color.chart_cleanup_thumbnails, "trash" to R.color.chart_cleanup_trash,
@@ -524,7 +610,10 @@ class AnalysisDashboard(
         )
         // Only the safe parts make up the bar; a duplicate APK counts in two rows, so it is a guide, not a sum.
         binding.cleanupBar.isVisible(safe.isNotEmpty())
-        binding.cleanupBar.setParts(safe.map { color(colors.getValue(it.first)) to it.second }, insights.cleanupTotal)
+        binding.cleanupBar.setParts(
+            safe.map { (if (isNewDesign) cleanupTone(it.first)!!.at(0.2f) else color(colors.getValue(it.first))) to it.second },
+            insights.cleanupTotal
+        )
         binding.cleanupList.removeAllViews()
         var delay = 300L
         fun addRow(type: String, bytes: Long) {
@@ -537,7 +626,7 @@ class AnalysisDashboard(
                 else -> null
             }
             val row = analysisRow(
-                swatch(colors[type]?.let(::color)), name, value, hint = hint,
+                if (isNewDesign) cleanupSign(type) else swatch(colors[type]?.let(::color)), name, value, hint = hint,
                 action = context.getString(R.string.analysis_view), reserveAction = true
             ) { if (type == "trash") onShow(type) else onOpen(AnalysisPage.Cleanup(type)) }
             binding.cleanupList.addView(row.apply { rise(delay) })
@@ -555,6 +644,7 @@ class AnalysisDashboard(
             })
             review.forEach { (type, bytes) -> addRow(type, bytes) }
         }
+        binding.cleanupList.partRows()
     }
 
     private fun View.isVisible(visible: Boolean) {
@@ -574,10 +664,13 @@ class AnalysisDashboard(
             val detail = context.resources.getQuantityString(R.plurals.analysis_suggestion_detail, suggestion.count,
                 suggestion.count, size(suggestion.bytes))
             binding.suggestionList.addView(analysisRow(
-                icon(R.drawable.assistant_icon_white_24dp, R.color.home_analysis), title, size(suggestion.bytes),
+                icon(R.drawable.assistant_icon_white_24dp, R.color.home_analysis), title,
+                // The detail below names the size already.
+                if (isNewDesign) "" else size(suggestion.bytes),
                 hint = detail, action = context.getString(R.string.analysis_preview), reserveAction = true
             ) { onPreview(suggestion) })
         }
+        binding.suggestionList.partRows()
     }
 
     // ---- Biggest folders ---------------------------------------------------------------------
@@ -592,23 +685,26 @@ class AnalysisDashboard(
             val name = folder.path.removePrefix("$root/")
             val kind = StorageInsights.folderKind(name)
             val row = meterRow(
-                if (kind == "apps") R.drawable.android_icon_white_24dp else R.drawable.directory_icon_white_24dp,
-                if (kind == "hidden" || kind == StorageInsights.SYSTEM_TRASH) R.color.chart_system
-                else R.color.home_analysis,
-                folderLabel(context, name), folder.size, own, folder.path
+                icon(
+                    if (kind == "apps") R.drawable.android_icon_white_24dp else R.drawable.directory_icon_white_24dp,
+                    if (kind == "hidden" || kind == StorageInsights.SYSTEM_TRASH) R.color.chart_system
+                    else R.color.home_analysis, folder.path
+                ),
+                folderLabel(context, name), folder.size, own
             ) { onOpen(AnalysisPage.Folder(folder.path)) }
             binding.folderList.addView(row)
             row.rise(200L + 40L * i)
         }
         if (rest.isNotEmpty()) {
             val row = meterRow(
-                R.drawable.directory_icon_white_24dp, R.color.chart_system,
+                icon(R.drawable.directory_icon_white_24dp, R.color.chart_system),
                 context.resources.getQuantityString(R.plurals.analysis_treemap_more, rest.size, rest.size),
                 rest.sumOf { it.size }, own
             ) { onOpen(AnalysisPage.Cleanup("folders")) }
             binding.folderList.addView(row)
             row.rise(200L + 40L * top.size)
         }
+        binding.folderList.partRows()
         bindMap(own)
     }
 
@@ -802,7 +898,7 @@ class AnalysisDashboard(
         /** A type's icon in its colour on a tinted circle, for the top bar of its page. */
         fun kindBadge(context: Context, kind: String): android.graphics.drawable.Drawable {
             val density = context.resources.displayMetrics.density
-            val color = ContextCompat.getColor(context, kindColor(kind))
+            val color = kindColorOf(context, kind)
             val circle = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(color, 0x26))
@@ -814,6 +910,24 @@ class AnalysisDashboard(
                 setLayerSize(0, (34 * density).toInt(), (34 * density).toInt())
                 setLayerSize(1, (24 * density).toInt(), (24 * density).toInt())
             }
+        }
+
+        private fun kindOf(kind: String): Kind = when (kind) {
+            "image" -> Kind.IMAGE
+            "audio" -> Kind.AUDIO
+            "document" -> Kind.DOCUMENT
+            "video" -> Kind.VIDEO
+            "apps" -> Kind.APP
+            else -> Kind.OTHER
+        }
+
+        /** [kindColor] in the design in use: the new one has the colours of the home screen, 3:1 on its cards. */
+        @ColorInt
+        fun kindColorOf(context: Context, kind: String): Int = if (Settings.isNewDesign) {
+            val isNight = ColorUtils.calculateLuminance(context.getColorByAttr(android.R.attr.colorBackground)) < 0.5
+            kindOf(kind).tone(context).at(if (isNight) 0.1f else 0.3f)
+        } else {
+            ContextCompat.getColor(context, kindColor(kind))
         }
 
         /** The colour of a file type in the ring, its legend rows and the scan view. */

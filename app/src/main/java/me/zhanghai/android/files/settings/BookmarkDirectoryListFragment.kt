@@ -19,6 +19,8 @@ import com.h6ah4i.android.widget.advrecyclerview.draggable.RecyclerViewDragDropM
 import com.h6ah4i.android.widget.advrecyclerview.utils.WrapperAdapterUtils
 import java8.nio.file.Path
 import me.zhanghai.android.files.databinding.BookmarkDirectoryListFragmentBinding
+import me.zhanghai.android.files.design.asOneCard
+import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
@@ -57,6 +59,7 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
         binding.recyclerView.layoutManager = LinearLayoutManager(
             activity, RecyclerView.VERTICAL, false
         )
@@ -70,6 +73,7 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
         }
         wrappedAdapter = dragDropManager.createWrappedAdapter(adapter)
         binding.recyclerView.adapter = wrappedAdapter
+        if (Settings.isNewDesign) binding.recyclerView.asOneCard(isColumn = true)
         binding.recyclerView.itemAnimator = DraggableItemAnimator()
         dragDropManager.attachRecyclerView(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(

@@ -1,0 +1,150 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.design
+
+import android.content.Context
+import android.graphics.Rect
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.doOnLayout
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
+import androidx.core.widget.TextViewCompat
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.databinding.CheckableFileItemBinding
+import me.zhanghai.android.files.util.dpToDimension
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
+import me.zhanghai.android.files.util.getColorByAttr
+
+/** The row of a file with a box (trash, vault) on the measures of a page: a coloured tile, two quiet lines, the box. */
+fun CheckableFileItemBinding.dressRow() {
+    val context = root.context
+    root.setBackgroundResource(R.drawable.ordo_row_ripple)
+    root.updatePadding(left = context.dpToDimensionPixelSize(16), right = context.dpToDimensionPixelSize(4))
+    iconImage.setPadding(0, 0, 0, 0)
+    iconImage.clipToRoundRect(tileRadius(context.dpToDimension(40)))
+    (iconImage.parent as ViewGroup).getChildAt(1).updateLayoutParams<LinearLayout.LayoutParams> {
+        marginStart = context.dpToDimensionPixelSize(16)
+    }
+    TextViewCompat.setTextAppearance(nameText, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+    nameText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
+    TextViewCompat.setTextAppearance(descriptionText, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+    descriptionText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+}
+
+/**
+ * A row that can be dragged (storages, bookmarks): its sign, its two texts, the handle. It carries the colour of the card with
+ * it, so that it stays a piece of card while it moves.
+ */
+fun ViewGroup.dressDragRow() {
+    background = GradientDrawable().apply {
+        cornerRadius = context.dpToDimension(21)
+        setColor(context.getColorByAttr(R.attr.ordoCardColor))
+    }
+    getChildAt(0).updateLayoutParams<LinearLayout.LayoutParams> { marginStart = context.dpToDimensionPixelSize(21); marginEnd = context.dpToDimensionPixelSize(27) }
+    val texts = getChildAt(1) as ViewGroup
+    val name = texts.getChildAt(0) as TextView
+    val colors = name.textColors
+    TextViewCompat.setTextAppearance(name, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+    name.setTextColor(colors)
+    val description = texts.getChildAt(1) as TextView
+    TextViewCompat.setTextAppearance(description, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+    description.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+    // Large text makes the row taller instead of being cut.
+    minimumHeight = context.dpToDimensionPixelSize(72)
+    updateLayoutParams { height = ViewGroup.LayoutParams.WRAP_CONTENT }
+}
+
+/** A list in which every row lies on one and the same card; on a wide screen, unless [isColumn], in columns of cards. */
+fun RecyclerView.asOneCard(isColumn: Boolean = false) {
+    val columns = if (isColumn) 1 else pageColumns(context)
+    if (columns > 1) layoutManager = GridLayoutManager(context, columns)
+    addItemDecoration(CardGroups(context, columns) { if (it == 0) CardPlace.FIRST else CardPlace.NEXT })
+}
+
+/** What stands for the kind of an empty screen: its sign on a raised round, neutral, as there is nothing to do with it. */
+fun FrameLayout.dressEmptySign() {
+    background = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(context.getColorByAttr(R.attr.ordoCardColor))
+    }
+}
+
+/** The surface of a bar that floats over a page. It is opaque: what passes behind it must not show through. */
+fun floatingBar(context: Context): Drawable {
+    val radius = context.dpToDimension(29)
+    return LayerDrawable(
+        arrayOf(
+            GradientDrawable().apply {
+                cornerRadius = radius
+                setColor(context.getColorByAttr(com.google.android.material.R.attr.colorSurfaceContainerHighest))
+            },
+            GlassDrawable(context, radius)
+        )
+    )
+}
+
+/**
+ * The actions of a selection as a bar that floats over the end of a list. [row] is the part of the bar with the buttons; what else is in it goes.
+ */
+fun ViewGroup.floatOverPage(row: View) {
+    for (index in 0 until childCount) if (getChildAt(index) !== row) getChildAt(index).isVisible = false
+    background = null
+    elevation = 0f
+    row.background = floatingBar(context)
+    row.setPadding(context.dpToDimensionPixelSize(8), 0, context.dpToDimensionPixelSize(8), 0)
+    val margin = context.dpToDimensionPixelSize(13)
+    val room = resources.displayMetrics.widthPixels - 2 * margin
+    row.updateLayoutParams<LinearLayout.LayoutParams> {
+        width = minOf(room, context.dpToDimensionPixelSize(440))
+        gravity = Gravity.CENTER_HORIZONTAL
+        setMargins(margin, 0, margin, margin)
+    }
+}
+
+/** Keeps [room] pixels free below the last row, so that nothing stays hidden behind what floats there. */
+class TailRoom(room: Int = 0) : RecyclerView.ItemDecoration() {
+    var room = room
+        private set
+
+    override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
+        outRect.setEmpty()
+        if (parent.getChildAdapterPosition(view) == state.itemCount - 1) outRect.bottom = room
+    }
+
+    companion object {
+        /** The room below the last row of [list] follows the height of [bar], which stands above the system's buttons. */
+        fun follow(list: RecyclerView, bar: View, isShown: Boolean) {
+            val tail = (0 until list.itemDecorationCount).map { list.getItemDecorationAt(it) }.filterIsInstance<TailRoom>()
+                .firstOrNull() ?: TailRoom().also { list.addItemDecoration(it) }
+            val fade = bar.rootView.findViewById<View>(R.id.pageBottomFade)
+            fun set(room: Int) {
+                if (tail.room == room) return
+                tail.room = room
+                list.invalidateItemDecorations()
+            }
+            if (isShown) {
+                bar.doOnLayout {
+                    set(bar.height - bar.paddingBottom + bar.context.dpToDimensionPixelSize(8))
+                    fade?.updateLayoutParams { height = bar.height + bar.context.dpToDimensionPixelSize(21) }
+                }
+            } else {
+                set(0)
+                fade?.updateLayoutParams { height = bar.paddingBottom + bar.context.dpToDimensionPixelSize(13) }
+            }
+        }
+    }
+}

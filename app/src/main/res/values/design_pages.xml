@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Screens of rows and cards in the new design (design/Page.kt): three neutral steps instead of shadows and tints, one
+     accent. The classic design never uses these. -->
+<resources>
+    <color name="page_ground">#F2F3F6</color>
+    <color name="page_card">#FFFFFF</color>
+    <color name="page_raised">#ECEEF2</color>
+    <color name="page_hairline">#170F172A</color>
+    <!-- What opens above a page: a dialog or a menu, a sheet and the cards on it. -->
+    <color name="page_window">#FFFFFF</color>
+    <color name="page_window_raised">#ECEEF2</color>
+    <color name="page_sheet">#F4F5F7</color>
+    <color name="page_sheet_card">#FFFFFF</color>
+    <color name="page_switch_off">#8A93A1</color>
+
+    <!-- The ground of a page; the black night mode keeps its black (CustomThemeHelper). -->
+    <style name="ThemeOverlay.Ordo.Page.Ground" parent="">
+        <item name="colorSurface">@color/page_ground</item>
+        <item name="colorAppBarSurface">@color/page_ground</item>
+        <item name="android:colorBackground">@color/page_ground</item>
+    </style>
+
+    <style name="ThemeOverlay.Ordo.Page" parent="">
+        <item name="ordoCardColor">@color/page_card</item>
+        <item name="ordoHairlineColor">@color/page_hairline</item>
+        <item name="colorSurfaceContainerLowest">@color/page_card</item>
+        <item name="colorSurfaceContainerLow">@color/page_card</item>
+        <item name="colorSurfaceContainer">@color/page_card</item>
+        <item name="colorSurfaceContainerHigh">@color/page_card</item>
+        <item name="colorSurfaceContainerHighest">@color/page_raised</item>
+        <item name="colorSurfaceVariant">@color/page_raised</item>
+        <item name="materialSwitchStyle">@style/Widget.Ordo.PageSwitch</item>
+        <item name="checkboxStyle">@style/Widget.Ordo.PageCheck</item>
+        <item name="textInputStyle">@style/Widget.Ordo.PageField</item>
+        <item name="preferenceStyle">@style/Preference.Ordo.Page</item>
+        <item name="preferenceCategoryStyle">@style/Preference.Ordo.Page.Category</item>
+        <item name="dialogPreferenceStyle">@style/Preference.Ordo.Page.Dialog</item>
+        <item name="editTextPreferenceStyle">@style/Preference.Ordo.Page.EditText</item>
+        <item name="switchPreferenceCompatStyle">@style/Preference.Ordo.Page.Switch</item>
+    </style>
+
+    <style name="Preference.Ordo.Page" parent="Preference.Material">
+        <item name="android:layout">@layout/page_preference</item>
+    </style>
+
+    <style name="Preference.Ordo.Page.Category" parent="Preference.Category.Material">
+        <item name="android:layout">@layout/page_preference_category</item>
+        <item name="pref_categoryColor">?colorOnSurface</item>
+    </style>
+
+    <style name="Preference.Ordo.Page.Dialog" parent="Preference.MaterialFiles.DialogPreference">
+        <item name="android:layout">@layout/page_preference</item>
+    </style>
+
+    <style name="Preference.Ordo.Page.EditText" parent="Preference.DialogPreference.EditTextPreference.Material">
+        <item name="android:layout">@layout/page_preference</item>
+    </style>
+
+    <style name="Preference.Ordo.Page.Switch" parent="Preference.MaterialFiles.Material3.SwitchPreferenceCompat">
+        <item name="android:layout">@layout/page_preference</item>
+    </style>
+
+    <!-- A pill with a round knob, no outline: on is the accent, off is grey. -->
+    <style name="Widget.Ordo.PageSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:thumb">@drawable/page_switch_thumb</item>
+        <item name="thumbTint">@color/page_switch_thumb</item>
+        <item name="track">@drawable/page_switch_track</item>
+        <item name="trackTint">@color/page_switch_track</item>
+        <item name="trackDecoration">@null</item>
+        <item name="android:minWidth">50dp</item>
+    </style>
+
+    <style name="Widget.Ordo.PageCheck" parent="Widget.Material3.CompoundButton.CheckBox">
+        <item name="android:button">@drawable/page_check</item>
+        <item name="buttonCompat">@drawable/page_check</item>
+        <item name="buttonIcon">@null</item>
+        <item name="buttonTint">@null</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="Widget.Ordo.PageField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">@dimen/phi_13</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/phi_13</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/phi_13</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/phi_13</item>
+    </style>
+
+    <!-- A heading above a card: it begins on the line of the title and of the cards. -->
+    <style name="Widget.Ordo.PageHeading" parent="">
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:hyphenationFrequency">none</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">@style/TextAppearance.Ordo.Display.Section</item>
+    </style>
+</resources>

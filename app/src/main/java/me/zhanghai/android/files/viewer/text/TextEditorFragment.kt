@@ -16,6 +16,7 @@ import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
+import androidx.core.widget.TextViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -25,7 +26,10 @@ import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
+import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.filejob.toUserMessage
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
@@ -34,6 +38,7 @@ import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.args
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.isReady
@@ -110,6 +115,15 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         activity.lifecycleScope.launchWhenCreated {
             activity.setSupportActionBar(binding.toolbar)
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+            activity.dressPage(binding.toolbar, titleSp = 20f)
+        }
+        if (Settings.isNewDesign) {
+            val margin = pageMargin(activity)
+            binding.textEdit.setPadding(margin, activity.dpToDimensionPixelSize(13), margin, margin)
+            TextViewCompat.setTextAppearance(
+                binding.textEdit, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge
+            )
+            binding.textEdit.setLineSpacing(0f, 1.2f)
         }
 
         // TODO: Move reload-prevent here so that we can also handle save-as, etc. Or maybe just get

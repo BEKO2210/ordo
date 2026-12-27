@@ -10,8 +10,9 @@ import android.view.View
 import androidx.fragment.app.add
 import androidx.fragment.app.commit
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.design.PageActivity
 
-class FtpServerActivity : AppActivity() {
+class FtpServerActivity : AppActivity(), PageActivity {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 

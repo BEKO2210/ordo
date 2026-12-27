@@ -46,6 +46,7 @@
         <item name="minTouchTargetSize">0dp</item>
 
         <item name="colorAppBarSurface">?colorSurface</item>
+        <item name="ordoCardColor">@color/home_card</item>
         <!-- The Material 3 role, so the Sound sheet's info text reads the same in both theme families. -->
         <item name="colorOnSurfaceVariant">?android:textColorSecondary</item>
         <!-- Calm editor controls use Material 3 roles even when the Material-Components family is selected. -->
@@ -110,6 +111,7 @@
         <item name="minTouchTargetSize">0dp</item>
 
         <item name="colorAppBarSurface">@color/dark_50_percent</item>
+        <item name="ordoCardColor">@color/home_card</item>
         <item name="colorOnSurfaceVariant">?android:textColorSecondary</item>
         <item name="colorSecondaryContainer">@color/image_editor_secondary_container</item>
         <item name="colorOnSecondaryContainer">?colorPrimary</item>

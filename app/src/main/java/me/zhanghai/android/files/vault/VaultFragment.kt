@@ -29,7 +29,9 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.widget.ImageViewCompat
+import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
@@ -45,9 +47,18 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.VaultFragmentBinding
 import me.zhanghai.android.files.databinding.VaultNoticeItemBinding
+import me.zhanghai.android.files.design.CardGroups
+import me.zhanghai.android.files.design.CardPlace
+import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.design.dressRow
+import me.zhanghai.android.files.design.dressTexts
+import me.zhanghai.android.files.design.markDeletion
+import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isPdf
@@ -55,6 +66,7 @@ import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.home.setTintedCircleIcon
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
 import me.zhanghai.android.files.util.createViewIntent
@@ -106,8 +118,18 @@ class VaultFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
         binding.recyclerView.adapter = ConcatAdapter(noticeAdapter, adapter)
+        if (Settings.isNewDesign) {
+            binding.recyclerView.addItemDecoration(CardGroups(activity) { position ->
+                when (position - noticeAdapter.itemCount) {
+                    in Int.MIN_VALUE..-1 -> CardPlace.NONE
+                    0 -> CardPlace.FIRST
+                    else -> CardPlace.NEXT
+                }
+            })
+        }
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
             onRestore = {
@@ -128,6 +150,7 @@ class VaultFragment : Fragment() {
         view.findViewById<MaterialButton>(R.id.restoreButton)
             .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
+        if (Settings.isNewDesign) dressLockedView()
         binding.unlockButton.setOnClickListener {
             if (isDeviceSecure) {
                 authenticate()
@@ -208,6 +231,18 @@ class VaultFragment : Fragment() {
         if (!requireActivity().isChangingConfigurations) {
             viewModel.onStop()
         }
+    }
+
+    private fun dressLockedView() {
+        val context = requireContext()
+        TextViewCompat.setTextAppearance(binding.lockedTitle, R.style.TextAppearance_Ordo_Display)
+        TextViewCompat.setTextAppearance(
+            binding.lockedMessage, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge
+        )
+        binding.lockedMessage.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+        TextViewCompat.setTextAppearance(
+            binding.emptyView, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge
+        )
     }
 
     private fun authenticate() {
@@ -311,6 +346,7 @@ class VaultFragment : Fragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+            .apply { markDeletion() }
     }
 
     companion object {
@@ -382,7 +418,12 @@ class VaultFragment : Fragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
-                VaultNoticeItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+                VaultNoticeItemBinding.inflate(LayoutInflater.from(parent.context), parent, false).apply {
+                    if (!Settings.isNewDesign) return@apply
+                    val margin = pageMargin(root.context)
+                    root.updateLayoutParams<ViewGroup.MarginLayoutParams> { setMargins(margin, 0, margin, margin) }
+                    root.dressTexts()
+                }
             )
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {}
@@ -403,6 +444,7 @@ class VaultFragment : Fragment() {
             ViewHolder(
                 CheckableFileItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             ).apply {
+                if (Settings.isNewDesign) binding.dressRow()
                 // Unlike in the trash, a tap on the row opens the file; the box selects it.
                 binding.checkBox.isClickable = true
                 binding.checkBox.isFocusable = true
@@ -427,6 +469,10 @@ class VaultFragment : Fragment() {
                     )
                 )
             )
+            if (Settings.isNewDesign) {
+                val tile = MimeType.guessFromPath(entry.name).icon.takeIf { entry.isReadable }
+                if (tile != null) holder.binding.iconImage.bindFolderIcon(null, false, tile = tile)
+            }
             val isUnreadable = !entry.isReadable
             holder.binding.nameText.text = if (isUnreadable) getString(R.string.vault_damaged_file_name) else entry.name
             val addedAt = DateUtils.formatDateTime(

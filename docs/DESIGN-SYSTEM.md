@@ -55,6 +55,18 @@ Pixel. Neuer Code fragt `Settings.isNewDesign` und lässt den klassischen Weg un
   (`floatAsGlass`, 13 dp Rand), die Knöpfe einer Kopfzeile auf runden Scheiben (`glassButtons`).
 - **Ordo Bilder als Mosaik** (`gallery/GalleryLayout.kt`): das erste Bild eines Tages groß, auf dem Telefon jede Reihe voll;
   der Tag bleibt als Glas-Überschrift oben stehen.
+- **Seiten aus Zeilen und Karten** (`design/Page.kt`, `values/design_pages.xml`): Einstellungen, Speicheranalyse, Papierkorb,
+  Tresor, Sicherung, Apps, Server und die kleinen Seiten sind eine `PageActivity`. Sie stehen auf einem neutralen Grund
+  (hell #F2F3F6, dunkel #0E0F11, Nachtmodus „schwarz“ bleibt schwarz), Karten liegen eine Stufe darüber, ohne Rahmen und
+  Schatten. `dressPage` setzt die Überschrift, die runden Knöpfe und die weichen Kanten oben und unten.
+  - Titel, Überschriften und Karten beginnen auf einer Linie: `page_margin`, 16 dp, ab 600 dp Breite 24 dp.
+  - `CardGroups` legt zusammengehörige Zeilen einer Liste auf eine Karte, feine Linien beginnen dort, wo der Text beginnt.
+    `dressForm` tut dasselbe für Seiten, die im XML aus Karten bestehen, `dressRow` für Datei-Zeilen.
+  - Eine Zeile: Titel 16 sp, Wert oder Erklärung 14 sp gedämpft. Bunte runde Zeichen (`setOrbSign`) nur, wo die Farbe die Sache
+    benennt (Einstellungsbereiche, Dateiarten); sonst einfarbige Symbole.
+  - Leisten über einer Liste (`floatingBar`) sind deckend, nichts scheint durch.
+- **Fenster** (`ThemeOverlay.Ordo.NewDesign.Windows`): Dialoge, Blätter und Menüs liegen überall auf derselben neutralen Fläche.
+  Die Hauptaktion ist eine Pille, der Ausweg steht als Text daneben; Löschen für immer ist rot.
 
 ## Grenzen
 

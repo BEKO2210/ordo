@@ -71,6 +71,12 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private val section: String?
         get() = (requireActivity() as SettingsActivity).section
 
+    // Colours, light and dark, the home screen, movement, language: what belongs together lies on one card.
+    override val cardStarts: Set<String>
+        get() = listOf(
+            R.string.pref_key_night_mode, R.string.pref_key_home_header_position, R.string.pref_key_motion, R.string.pref_key_locale
+        ).mapTo(mutableSetOf(), ::getString)
+
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(SettingsActivity.xmlRes(section))
 

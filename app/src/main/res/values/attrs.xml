@@ -8,6 +8,9 @@
 <resources>
 
     <attr name="colorAppBarSurface" format="color" />
+    <!-- What a card lies in, and the fine line between two of its rows (design/CardGroups.kt). -->
+    <attr name="ordoCardColor" format="color" />
+    <attr name="ordoHairlineColor" format="color" />
 
     <declare-styleable name="AspectRatioFrameLayout">
         <attr name="aspectRatio" format="float" />

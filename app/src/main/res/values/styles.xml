@@ -83,7 +83,7 @@
 
     <!-- Filled, borderless card of the home screen. -->
     <style name="Widget.Ordo.HomeCard" parent="Widget.MaterialFiles.CardView">
-        <item name="cardBackgroundColor">@color/home_card</item>
+        <item name="cardBackgroundColor">?ordoCardColor</item>
         <item name="cardCornerRadius">@dimen/phi_radius_l</item>
         <item name="strokeWidth">0dp</item>
     </style>

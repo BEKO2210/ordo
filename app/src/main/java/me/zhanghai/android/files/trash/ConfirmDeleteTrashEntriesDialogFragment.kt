@@ -8,11 +8,13 @@ package me.zhanghai.android.files.trash
 import android.app.Dialog
 import android.os.Bundle
 import androidx.annotation.PluralsRes
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialogFragment
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.markDeletion
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.getQuantityString
@@ -38,6 +40,12 @@ class ConfirmDeleteTrashEntriesDialogFragment : AppCompatDialogFragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .create()
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        (requireDialog() as AlertDialog).markDeletion()
     }
 
     companion object {

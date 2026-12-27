@@ -12,6 +12,7 @@ import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.hardware.usb.UsbConstants
 import android.hardware.usb.UsbManager
 import android.net.Uri
@@ -35,11 +36,14 @@ import androidx.appcompat.widget.SwitchCompat
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.core.widget.TextViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -71,6 +75,10 @@ import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.databinding.ArchivePasswordDialogBinding
 import me.zhanghai.android.files.databinding.BackupFragmentBinding
 import me.zhanghai.android.files.databinding.BackupItemBinding
+import me.zhanghai.android.files.design.dressForm
+import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.design.dressTexts
+import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListActivity
@@ -82,6 +90,7 @@ import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.fitBottomBarInsets
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getParcelableSafe
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.isMaterial3Theme
@@ -192,6 +201,7 @@ class BackupFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
 
         binding.usbIcon.setTintedCircleIcon(R.drawable.usb_icon_white_24dp, R.color.home_backup)
         binding.restoreIcon.setTintedCircleIcon(
@@ -235,6 +245,7 @@ class BackupFragment : Fragment() {
         }
 
         binding.startBar.fitBottomBarInsets()
+        if (Settings.isNewDesign) dressPageParts()
         binding.startBar.addOnLayoutChangeListener { bar, _, top, _, bottom, _, _, _, _ ->
             // CoordinatorScrollingFrameLayout already pads the form for what is in bar's padding.
             binding.formContent.updatePadding(bottom = bottom - top - bar.paddingBottom)
@@ -280,6 +291,27 @@ class BackupFragment : Fragment() {
             }
         }
         BackupStatusLiveData.observe(viewLifecycleOwner) { updateStatus(it) }
+    }
+
+    private fun dressPageParts() {
+        val context = requireContext()
+        binding.formContent.dressForm()
+        // The button floats: a soft fade behind it instead of a bar with an edge.
+        val ground = context.getColorByAttr(android.R.attr.colorBackground)
+        binding.startBar.getChildAt(0).isVisible = false
+        binding.startBar.elevation = 0f
+        binding.startBar.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.setAlphaComponent(ground, 0), ground, ground)
+        )
+        val margin = pageMargin(context)
+        binding.startButton.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            setMargins(margin, context.dpToDimensionPixelSize(21), margin, context.dpToDimensionPixelSize(8))
+        }
+        TextViewCompat.setTextAppearance(binding.statusTitle, R.style.TextAppearance_Ordo_Display)
+        for (text in listOf(binding.statusMessage, binding.statusDetail)) {
+            TextViewCompat.setTextAppearance(text, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+            text.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+        }
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -497,6 +529,7 @@ class BackupFragment : Fragment() {
         addBinding.root.setOnClickListener {
             addFolderLauncher.launch(Paths.get(Environment.getExternalStorageDirectory().path))
         }
+        if (Settings.isNewDesign) (binding.itemList.parent as ViewGroup).dressTexts()
         updateProtection()
     }
 

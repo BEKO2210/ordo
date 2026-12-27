@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.EditSftpServerFragmentBinding
+import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.sftp.client.Authority
@@ -80,6 +81,7 @@ class EditSftpServerFragment : Fragment() {
         activity.lifecycleScope.launchWhenCreated {
             activity.setSupportActionBar(binding.toolbar)
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+            activity.dressPage(binding.toolbar)
             activity.setTitle(
                 if (args.server != null) {
                     R.string.storage_edit_sftp_server_title_edit
