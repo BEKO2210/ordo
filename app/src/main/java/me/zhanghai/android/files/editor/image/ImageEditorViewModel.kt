@@ -158,6 +158,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                     mutableUiState.update { it.snapshot(originalPreview = sourcePreview, unknown = loaded.unknown) }
                     requestPreview(immediate = true)
                 }
+                // Looks was opened before the picture was there.
+                if (lookPreviewsActive) prepareLookPreviews()
                 if (keepUnreadableBackup) mutableUiState.update { it.copy(savedRecipeUnreadable = true) }
             } catch (_: Exception) {
                 mutableUiState.update { it.copy(loading = false, error = true) }
@@ -734,7 +736,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     ) = copy(
         preview = preview, originalPreview = originalPreview, recipe = editor.recipe,
         dirty = editor.isDirty, canUndo = editor.canUndo, canRedo = editor.canRedo,
-        loading = preview == null, error = false, unknownOperations = unknown, looks = looks, savedLooks = savedLooks,
+        loading = preview == null, error = false, unknownOperations = unknown,
+        // Plain "looks" would be the state's own list, empty until every preview is made.
+        looks = this@ImageEditorViewModel.looks, savedLooks = this@ImageEditorViewModel.savedLooks,
         lookBasePreview = lookBasePreview,
         histogram = analysis?.histogram ?: histogram,
         clippingOverlay = analysis?.clippingOverlay ?: clippingOverlay
