@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import java.io.File
+import java.nio.file.Files
 import kotlin.random.Random
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -120,5 +121,25 @@ class TargetFailsMidWriteTest : FileJobTestBase() {
         assertWhole("2.bin", source)
         assertWhole("3.bin", source)
         assertWhole("1.bin", target)
+    }
+
+    /** FAT, exFAT and most cloud folders know no links, which only shows once the name is free. */
+    @Test(timeout = 60_000)
+    fun aLinkTheTargetCannotHoldLeavesTheFileItWasToReplace() {
+        val link = File(dir("src"), "notes.txt")
+        Files.createSymbolicLink(link.toPath(), File("elsewhere").toPath())
+        val target = dir("target")
+        File(target, "notes.txt").writeText("the old file")
+        otherVolume.knowsLinks = false
+        val prompts = skipErrors().apply { answerConflicts(FileJobConflictAction.MERGE_OR_REPLACE) }
+
+        CopyFileJob(listOf(link.path()), otherVolume.path(target)).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals(mapOf("notes.txt" to "the old file"), tree(target))
+        otherVolume.knowsLinks = true
+        CopyFileJob(listOf(link.path()), otherVolume.path(target)).runJobOk(prompts)
+        assertEquals("elsewhere", Files.readSymbolicLink(File(target, "notes.txt").toPath()).toString())
+        assertEquals(listOf("notes.txt"), names(target))
     }
 }

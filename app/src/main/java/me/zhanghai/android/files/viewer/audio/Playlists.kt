@@ -8,7 +8,8 @@ package me.zhanghai.android.files.viewer.audio
 import java.io.File
 import java.io.IOException
 import java.nio.CharBuffer
-import java.util.UUID
+import me.zhanghai.android.files.provider.common.sync
+import me.zhanghai.android.files.provider.common.withPartFile
 import me.zhanghai.android.files.util.TextCharset
 import me.zhanghai.android.files.util.utf8Prefix
 
@@ -37,12 +38,10 @@ class PlaylistStore(val dir: File) {
         dir.mkdirs()
         val file = File(dir, name)
         // A copy first, then a rename: a failed write never leaves half a playlist.
-        val temp = File(dir, ".ordo-${UUID.randomUUID()}.tmp")
-        try {
+        withPartFile(dir) { temp ->
             temp.writeBytes(bytes)
+            temp.sync()
             if (!temp.renameTo(file)) throw IOException("Could not save $file")
-        } finally {
-            temp.delete()
         }
     }
 

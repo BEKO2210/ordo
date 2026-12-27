@@ -7,6 +7,7 @@ package me.zhanghai.android.files.viewer.audio
 
 import java.io.File
 import java.io.IOException
+import me.zhanghai.android.files.testing.NoJournal
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,6 +20,7 @@ import org.junit.rules.TemporaryFolder
 import java.util.concurrent.CountDownLatch
 
 class PlaylistsTest {
+    @get:Rule val noJournal = NoJournal()
     @get:Rule
     val folder = TemporaryFolder()
 

@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.common
 
 import android.system.ErrnoException
+import android.system.Os
 import android.system.OsConstants
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.AtomicMoveNotSupportedException
@@ -31,6 +32,7 @@ import me.zhanghai.android.files.provider.content.isContentPath
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.ftp.client.NegativeReplyCodeException
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.provider.linux.LinuxPath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 
 internal object ForeignCopyMove {
@@ -98,14 +100,15 @@ internal object ForeignCopyMove {
             }
             sourceAttributes.isSymbolicLink -> {
                 val sourceTarget = source.readSymbolicLink()
-                try {
-                    // Might throw UnsupportedOperationException, so we cannot delete beforehand.
-                    target.createSymbolicLink(sourceTarget)
-                } catch (e: FileAlreadyExistsException) {
-                    if (!copyOptions.replaceExisting) {
-                        throw e
+                if (copyOptions.replaceExisting && target.exists(LinkOption.NOFOLLOW_LINKS)) {
+                    if (target.isDirectory(LinkOption.NOFOLLOW_LINKS)) {
+                        throw FileSystemException(
+                            source.toString(), target.toString(), "Cannot replace a directory with a file"
+                        )
                     }
-                    target.deleteIfExists()
+                    // Many targets know no links: the old file only goes once the new link is there.
+                    throughPart(target, true) { it.createSymbolicLink(sourceTarget) }
+                } else {
                     target.createSymbolicLink(sourceTarget)
                 }
                 copyOptions.progressListener?.invoke(sourceAttributes.size())
@@ -157,14 +160,15 @@ internal object ForeignCopyMove {
         val targetWasFree = target.notExists(LinkOption.NOFOLLOW_LINKS)
         val sourceState = movedFileState(source)
         copy(source, target, *optionsForCopy, sync = true)
+        if (target.isLinuxPath) {
+            LinuxCopyMove.syncDirectoryOf(target.toString())
+        }
+        // Last, right before the delete: the sync can take a while on a card.
         try {
             requireUnchanged(source, sourceState)
         } catch (e: FileInUseException) {
             removeCopyIfSafe(source, target, targetWasFree, e)
             throw e
-        }
-        if (target.isLinuxPath) {
-            LinuxCopyMove.syncDirectoryOf(target.toString())
         }
         try {
             source.delete()
@@ -236,6 +240,8 @@ internal object ForeignCopyMove {
         copyOptions: CopyOptions,
         sync: Boolean
     ) {
+        // For a move, or when the old file goes away next, or the stick may be pulled out once this looks done.
+        val mustSync = sync || copyOptions.replaceExisting || LinuxCopyMove.isRemovable(target.toString())
         fun copyTo(dest: Path, listener: ((Long) -> Unit)?, onCreated: () -> Unit) {
             source.newInputStream(*openOptions).use { inputStream ->
                 val outputStream = dest.newOutputStream(
@@ -249,16 +255,13 @@ internal object ForeignCopyMove {
                     if (sync || !(source.isDocumentPath || source.isContentPath || source.isLinuxPath)) {
                         requireWholeFile(source, sourceSize, copiedSize)
                     }
-                    if (sync) {
-                        syncIfLocal(outputStream)
-                    } else if (copyOptions.replaceExisting || LinuxCopyMove.isRemovable(target.toString())) {
-                        // The old file goes away next, or the stick may be pulled out once this looks done.
-                        syncIfLocal(outputStream)
-                    }
+                    if (mustSync) syncIfLocal(outputStream)
                 } finally {
                     outputStream.close()
                 }
             }
+            // The stream of a local file does not tell its descriptor; any other one writes out the whole file as well.
+            if (mustSync && dest is LinuxPath) LinuxCopyMove.syncFile(dest.toByteString())
         }
         fun copyToTarget(listener: ((Long) -> Unit)?) {
             var isCreated = false
@@ -288,6 +291,7 @@ internal object ForeignCopyMove {
             partFileJournal?.record(journalPath)
             var created = false
             var copied = false
+            var isGone = false
             try {
                 copyTo(dest, copyOptions.progressListener) { created = true }
                 // Only after both are closed: network streams report a failed transfer there.
@@ -298,9 +302,12 @@ internal object ForeignCopyMove {
                     // Its bytes were counted already.
                     copyToTarget(null)
                 }
+                isGone = true
                 return
             } catch (e: FileAlreadyExistsException) {
                 if (!created) {
+                    // Somebody else's.
+                    isGone = true
                     lastExists = e
                     return@repeat
                 }
@@ -309,7 +316,7 @@ internal object ForeignCopyMove {
                 if (created && !copied) {
                     deleteQuietly(dest)
                 }
-                partFileJournal?.forget(journalPath)
+                if (isGone) partFileJournal?.forget(journalPath) else partFileJournal?.forgetIfGone(journalPath)
             }
         }
         throw lastExists ?: IOException("Cannot create a temporary copy next to $target")
@@ -321,14 +328,19 @@ internal object ForeignCopyMove {
         while (stream is DelegateOutputStream) {
             stream = stream.outputStream
         }
+        val fd = (stream as? FileOutputStream)?.fd ?: return
         try {
-            (stream as? FileOutputStream)?.fd?.sync()
+            fd.sync()
         } catch (e: SyncFailedException) {
-            // A pipe (a cloud document) cannot be synced; its provider takes over on close.
-            val errno = (e.cause as? ErrnoException)?.errno
-            if (errno == null || errno != OsConstants.EINVAL) {
+            // It does not say why, so the system is asked once more. The system tells a write error only once: only "this
+            // cannot be synced" is no error, for a pipe (a cloud document), whose provider takes over on close.
+            val errno = try {
+                Os.fsync(fd)
                 throw e
+            } catch (e2: ErrnoException) {
+                e2.errno
             }
+            if (errno != OsConstants.EINVAL && errno != OsConstants.ENOTSUP && errno != OsConstants.ENOSYS) throw e
         }
     }
 
@@ -341,11 +353,13 @@ internal object ForeignCopyMove {
 
     internal fun isPartFileName(name: String): Boolean =
         PART_FILE_NAME.matches(name)
-            || (name.startsWith(".ordo-part-") && name.length > ".ordo-part-".length)
+            || (name.startsWith(PART_PREFIX) && name.length > PART_PREFIX.length)
             || (name.startsWith(RESTORE_PART_PREFIX) && name.endsWith(RESTORE_PART_SUFFIX))
 
     // ".photo.jpg.ordo-part", and with the id of [uniquePartFile] ".photo.jpg.ordo-part-1b2c3d4e".
     private val PART_FILE_NAME = Regex("""\..+\.ordo-part(-[0-9a-f]+)?""", RegexOption.DOT_MATCHES_ALL)
+
+    internal const val PART_PREFIX = ".ordo-part-"
 
     /** The part files of a backup's restore (RestoreEntrySink). */
     internal const val RESTORE_PART_PREFIX = ".ordo-restore-"
@@ -476,11 +490,7 @@ internal object ForeignCopyMove {
             mayBeLeft = false
         } finally {
             // Without a connection it could not be deleted: its record stays for the cleanup.
-            if (mayBeLeft && !part.notExists(LinkOption.NOFOLLOW_LINKS)) {
-                partFileJournal?.release(journalPath)
-            } else {
-                partFileJournal?.forget(journalPath)
-            }
+            if (mayBeLeft) partFileJournal?.forgetIfGone(journalPath) else partFileJournal?.forget(journalPath)
         }
     }
 

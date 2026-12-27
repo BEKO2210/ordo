@@ -15,9 +15,11 @@ import com.google.crypto.tink.streamingaead.PredefinedStreamingAeadParameters
 import com.google.crypto.tink.streamingaead.StreamingAeadConfig
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.FileOutputStream
 import java.io.IOException
 import java.security.GeneralSecurityException
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 
 /** The vault's files are still there, but the Android Keystore key that opens them is gone for good. */
 class VaultKeyLostException : IOException("Vault key is gone")
@@ -69,14 +71,15 @@ object Vault {
                         val bytes = TinkProtoKeysetFormat.serializeEncryptedKeyset(
                             it, AndroidKeystore.getAead(KEYSTORE_ALIAS), KEYSET_ASSOCIATED_DATA
                         )
-                        val stream = keysetFile.startWrite()
-                        try {
+                        // Not with AtomicFile.finishWrite(), which only logs a failed sync or rename: without its key
+                        // on the disk every file of the vault would be lost with the end of this process.
+                        val newFile = File(keysetFile.baseFile.path + ".new")
+                        FileOutputStream(newFile).use { stream ->
                             stream.write(bytes)
-                            keysetFile.finishWrite(stream)
-                        } catch (e: IOException) {
-                            keysetFile.failWrite(stream)
-                            throw e
+                            stream.fd.sync()
                         }
+                        if (!newFile.renameTo(keysetFile.baseFile)) throw IOException("Cannot save the vault's key")
+                        LinuxCopyMove.syncDirectoryOf(keysetFile.baseFile.path)
                     }
             }
             return handle.getPrimitive(RegistryConfiguration.get(), StreamingAead::class.java)
