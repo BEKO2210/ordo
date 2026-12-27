@@ -31,6 +31,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicQueueRowBinding
+import me.zhanghai.android.files.ui.glideSheetHeight
 
 /**
  * The play queue as a sheet over the player: the playing song is tinted and marked with the bars, a tap plays a
@@ -125,6 +126,7 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
     @SuppressLint("NotifyDataSetChanged")
     override fun onStart() {
         super.onStart()
+        dialog?.glideSheetHeight()
         // Open in full as the cast sheet (#119): a long queue opened at half height and needed a swipe up.
         (dialog as? com.google.android.material.bottomsheet.BottomSheetDialog)?.behavior?.apply {
             skipCollapsed = true

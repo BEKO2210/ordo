@@ -24,6 +24,7 @@ import me.zhanghai.android.files.databinding.HeadphonesSheetBinding
 import me.zhanghai.android.files.databinding.KlangSwitchRowBinding
 import me.zhanghai.android.files.player.AudioSettings
 import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.ui.glideSheetHeight
 
 /** The sound sheet that opens [HeadphonesSheet] (Ordo Musik's or Ordo Video's): it owns and stores the settings. */
 interface HeadphonesHost {
@@ -73,6 +74,7 @@ class HeadphonesSheet : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        dialog?.glideSheetHeight()
         val dialog = dialog as? BottomSheetDialog ?: return
         if (!Motion.any) dialog.window?.setWindowAnimations(0)
         val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
