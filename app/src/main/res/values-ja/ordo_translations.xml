@@ -800,6 +800,7 @@
     <string name="gallery_yesterday">昨日</string>
     <string name="gallery_timeline">タイムライン</string>
     <string name="gallery_albums">アルバム</string>
+    <string name="gallery_memories">思い出</string>
     <string name="gallery_search_hint">名前または日付</string>
     <string name="gallery_no_results">一致する画像がありません</string>
     <string name="gallery_show_as_list">リストで表示</string>

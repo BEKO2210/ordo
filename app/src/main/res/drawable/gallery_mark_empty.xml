@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- On a picture that could be selected too; the dark ground keeps the ring visible on a bright one. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="#4D060814" />
+    <stroke
+        android:width="1.5dp"
+        android:color="@android:color/white" />
+</shape>

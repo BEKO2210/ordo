@@ -23,6 +23,46 @@
         <item name="android:textSize">17sp</item>
     </style>
 
+    <!-- "Timeline | Albums" under the pictures. -->
+    <style name="TextAppearance.Ordo.GallerySwitch" parent="TextAppearance.Material3.LabelLarge" />
+
+    <style name="ShapeAppearanceOverlay.Ordo.GalleryTile" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <!-- Small above the picture: the day it was taken, and which one of how many it is. -->
+    <style name="TextAppearance.Ordo.ViewerTitle" parent="TextAppearance.Ordo.Display">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.ViewerCount" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">#CCFFFFFF</item>
+    </style>
+
+    <!-- An action below the picture: a line icon, the word small under it. -->
+    <style name="Widget.Ordo.ViewerAction" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minWidth">72dp</item>
+        <item name="android:minHeight">@dimen/phi_55</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">@dimen/phi_5</item>
+        <item name="android:paddingEnd">@dimen/phi_5</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">@dimen/phi_5</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="iconGravity">top</item>
+        <item name="iconPadding">@dimen/phi_5</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconTint">@android:color/white</item>
+    </style>
+
     <style name="Widget.Ordo.HeaderChip" parent="Widget.Material3.Chip.Assist">
         <item name="chipBackgroundColor">?colorSurfaceContainerHigh</item>
         <item name="chipStrokeWidth">0dp</item>

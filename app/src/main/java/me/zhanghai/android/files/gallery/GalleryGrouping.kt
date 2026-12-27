@@ -107,9 +107,12 @@ fun groupGalleryAlbums(images: List<GalleryImage>): List<GalleryAlbum> =
             .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
     )
 
+internal val GalleryAlbum.isCamera: Boolean
+    get() = name.equals("camera", ignoreCase = true) || name.equals("dcim", ignoreCase = true)
+
 private fun albumPriority(album: GalleryAlbum): Int {
     return when {
-        album.name.equals("camera", ignoreCase = true) || album.name.equals("dcim", ignoreCase = true) -> 0
+        album.isCamera -> 0
         album.name.equals("screenshots", ignoreCase = true) -> 1
         else -> 2
     }

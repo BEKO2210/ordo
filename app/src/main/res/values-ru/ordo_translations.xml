@@ -800,6 +800,7 @@
     <string name="gallery_yesterday">Вчера</string>
     <string name="gallery_timeline">Хронология</string>
     <string name="gallery_albums">Альбомы</string>
+    <string name="gallery_memories">Воспоминания</string>
     <string name="gallery_search_hint">Название или дата</string>
     <string name="gallery_no_results">Подходящих изображений нет</string>
     <string name="gallery_show_as_list">Показать списком</string>

@@ -71,7 +71,7 @@ import org.robolectric.shadows.ShadowDialog
  * delete down to the last picture, a recreate after a delete, and launches from other apps.
  */
 @RunWith(RobolectricTestRunner::class)
-class ImageViewerScreenTest {
+open class ImageViewerScreenTest {
     @get:Rule
     val temp = TemporaryFolder()
 
@@ -100,7 +100,7 @@ class ImageViewerScreenTest {
         }
     }
 
-    private fun waitFor(what: String, condition: () -> Boolean) {
+    protected fun waitFor(what: String, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 20_000
         while (!condition()) {
             check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
@@ -119,15 +119,15 @@ class ImageViewerScreenTest {
     private fun launch(intent: Intent): ActivityController<ImageViewerActivity> =
         Robolectric.buildActivity(ImageViewerActivity::class.java, intent).setup().also { controllers += it }
 
-    private fun launchPictures(vararg files: File, position: Int = 0): ImageViewerActivity {
+    protected fun launchPictures(vararg files: File, position: Int = 0): ImageViewerActivity {
         val intent = intent().also { ImageViewerActivity.putExtras(it, files.map(::nio), position) }
         val activity = launch(intent).get()
         waitFor("the pages") { activity.pager()?.adapter?.itemCount == files.size }
         return activity
     }
 
-    private fun ImageViewerActivity.pager(): ViewPager2? = findViewById(R.id.viewPager)
-    private fun ImageViewerActivity.toolbar(): Toolbar = findViewById(R.id.toolbar)
+    protected fun ImageViewerActivity.pager(): ViewPager2? = findViewById(R.id.viewPager)
+    protected fun ImageViewerActivity.toolbar(): Toolbar = findViewById(R.id.toolbar)
 
     private fun ImageViewerActivity.page(position: Int): View? =
         ((pager()!!.getChildAt(0) as androidx.recyclerview.widget.RecyclerView)
@@ -433,7 +433,7 @@ class ImageViewerScreenTest {
         (supportFragmentManager.fragments.single { it is ImageViewerFragment } as ImageViewerFragment)
             .childFragmentManager.findFragmentByTag(ImageDetailsSheet.TAG) as ImageDetailsSheet?
 
-    private fun ImageViewerActivity.openDetails(): android.app.Dialog {
+    protected fun ImageViewerActivity.openDetails(): android.app.Dialog {
         toolbar().menu.performIdentifierAction(R.id.action_details, 0)
         waitFor("the details") { detailsSheet()?.dialog?.isShowing == true }
         return detailsSheet()!!.dialog!!

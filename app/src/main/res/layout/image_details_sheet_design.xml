@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The picture's details in the new design; the ids and view types of image_details_sheet.xml. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/phi_21"
+        android:paddingTop="@dimen/phi_8"
+        android:paddingEnd="@dimen/phi_21"
+        android:paddingBottom="@dimen/phi_21">
+
+        <View
+            android:layout_width="@dimen/phi_34"
+            android:layout_height="@dimen/phi_5"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/gallery_sheet_grip" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/phi_13"
+            android:accessibilityHeading="true"
+            android:text="@string/image_viewer_details"
+            android:textAppearance="@style/TextAppearance.Ordo.Display.Toolbar" />
+
+        <!-- The extension stays as the suffix: only the name before it is typed. -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/nameLayout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/phi_13"
+            android:hint="@string/file_properties_basic_name"
+            app:boxCornerRadiusBottomEnd="@dimen/phi_13"
+            app:boxCornerRadiusBottomStart="@dimen/phi_13"
+            app:boxCornerRadiusTopEnd="@dimen/phi_13"
+            app:boxCornerRadiusTopStart="@dimen/phi_13"
+            app:endIconContentDescription="@string/rename"
+            app:endIconDrawable="@drawable/check_icon_control_normal_24dp"
+            app:endIconMode="custom">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/nameEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionDone"
+                android:inputType="textFilter|textNoSuggestions"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <LinearLayout
+            android:id="@+id/rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/phi_8"
+            android:orientation="vertical" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

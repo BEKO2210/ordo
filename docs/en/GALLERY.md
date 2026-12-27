@@ -19,6 +19,14 @@ Every image folder reported by MediaStore is an album. Its identity consists of 
 
 The home screen additionally shows a **Screenshots** tile if `DCIM/Screenshots` or `Pictures/Screenshots` exists. It opens the first folder found; `DCIM/Screenshots` takes precedence.
 
+## In the new design
+
+With **Settings > Appearance > Design > New** the timeline shows a mosaic: the first image of a section is large (2 × 2 fields), the others fill the columns beside and below it; a single image gets the row for itself. The heading with the number of images stays at the top until the next section pushes it away. **Timeline | Albums** floats as a switch over the images and gives way to the action bar while something is selected. Albums are cards with the name and the number of images on the picture, the first one across the full width.
+
+**Memories** stands above “Today” when there are images from this day in earlier years: one card per year, a tap opens them in the image viewer. Only `DATE_TAKEN` counts; screenshots are left out.
+
+In the image viewer, Share, Edit, Details and Delete lie on a glass bar, with a film strip of the neighbouring images above it (only for files on the device, not in a phone's landscape orientation). The background takes on the colours of the image; a tap hides everything. The classic design keeps its even grid.
+
 ## Search
 
 Search in the toolbar filters by part of the file name, ignoring case and accents. Recognized dates are instead evaluated as a local range in the device's current time zone:

@@ -802,6 +802,7 @@
     <string name="gallery_yesterday">Kemarin</string>
     <string name="gallery_timeline">Linimasa</string>
     <string name="gallery_albums">Album</string>
+    <string name="gallery_memories">Kenangan</string>
     <string name="gallery_search_hint">Nama atau tanggal</string>
     <string name="gallery_no_results">Tidak ada gambar yang cocok</string>
     <string name="gallery_show_as_list">Tampilkan sebagai daftar</string>

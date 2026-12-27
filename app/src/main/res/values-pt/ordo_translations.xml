@@ -800,6 +800,7 @@
     <string name="gallery_yesterday">Ontem</string>
     <string name="gallery_timeline">Linha do tempo</string>
     <string name="gallery_albums">Álbuns</string>
+    <string name="gallery_memories">Lembranças</string>
     <string name="gallery_search_hint">Nome ou data</string>
     <string name="gallery_no_results">Nenhuma imagem encontrada</string>
     <string name="gallery_show_as_list">Mostrar como lista</string>

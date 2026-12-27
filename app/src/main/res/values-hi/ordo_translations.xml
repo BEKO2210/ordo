@@ -1347,6 +1347,7 @@
     <string name="gallery_yesterday">कल</string>
     <string name="gallery_timeline">टाइमलाइन</string>
     <string name="gallery_albums">एल्बम</string>
+    <string name="gallery_memories">यादें</string>
     <string name="gallery_search_hint">नाम या तारीख़</string>
     <string name="gallery_no_results">कोई मिलती-जुलती तस्वीर नहीं</string>
     <string name="gallery_show_as_list">सूची के रूप में दिखाएं</string>
