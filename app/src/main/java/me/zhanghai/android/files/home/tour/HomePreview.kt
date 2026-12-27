@@ -330,7 +330,7 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
         private const val SCREEN_WIDTH = 236f
         private const val FREE = 106_600_000_000L
         /** Height of the phone for its width of 1. */
-        const val ASPECT = 2.12f
+        const val ASPECT = 2.22f
         private const val RADIUS = 0.135f
     }
 }
