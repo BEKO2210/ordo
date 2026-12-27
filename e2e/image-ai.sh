@@ -295,7 +295,10 @@ a logcat -c; pss_start subject; t=$(now)
 check_or_abort "the subject is found (Save cut-out turns on)" eventually 300 cutout_ready
 run=$(since "$t"); shot subject; t=$(now)
 if [ "$SUBJECT_MODEL" = u2netp.onnx ]; then
+    # The new design says it in the menu of the step.
+    [ -z "$NEW" ] || { ui tap "Hintergrund entfernen: Weitere Optionen|Remove background: More options" >/dev/null; sleep 0.7; }
     check "the hint names the quick model" ui has "Dieses Gerät nutzt das schnelle Modell. Feinere Kanten brauchen ein Gerät mit 6 GB Arbeitsspeicher.|This device uses the quick model. Finer edges need a device with 6 GB of memory."
+    [ -z "$NEW" ] || back 0.7
 fi
 ui tap "$SAVE" >/dev/null
 check_or_abort "the subject cut-out is saved" exported 180
@@ -331,6 +334,7 @@ if ui has "$QUALITY"; then
     erase_with lama-512.onnx a-entfernt-2.jpg
 else
     check "without Best quality its hint says why" ui has "Beste Qualität braucht ein Gerät mit 8 GB Arbeitsspeicher.|Best quality needs a device with 8 GB of memory."
+    [ -z "$NEW" ] || back 0.7
     echo "SKIP eraser Best quality (LaMa): not offered below 8 GB"
 fi
 
