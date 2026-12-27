@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The top of Ordo Music's songs in the new design: the newest covers and, on phones, the ways into the library. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/recentTitle"
+        style="@style/Widget.Ordo.MusicStudio.Heading"
+        android:layout_marginTop="@dimen/music_heading_gap"
+        android:layout_marginBottom="@dimen/music_heading_gap"
+        android:text="@string/music_recently_added" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recentCovers"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fadingEdgeLength="@dimen/phi_21"
+        android:orientation="horizontal"
+        android:requiresFadingEdge="horizontal" />
+
+    <!-- Pairs, so that the songs begin on the first screen; with large letters one below the other (MusicStart). -->
+    <LinearLayout
+        android:id="@+id/areas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/phi_21"
+        android:divider="@drawable/music_tile_gap"
+        android:orientation="vertical"
+        android:showDividers="middle">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:divider="@drawable/music_tile_gap"
+            android:orientation="horizontal"
+            android:showDividers="middle">
+
+            <TextView
+                android:id="@+id/areaFavorites"
+                style="@style/Widget.Ordo.MusicStudio.Area"
+                android:text="@string/music_nav_favorites"
+                app:drawableStartCompat="@drawable/favorite_border_icon_white_24dp" />
+
+            <TextView
+                android:id="@+id/areaPlaylists"
+                style="@style/Widget.Ordo.MusicStudio.Area"
+                android:text="@string/music_nav_playlists"
+                app:drawableStartCompat="@drawable/queue_music_icon_white_24dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:divider="@drawable/music_tile_gap"
+            android:orientation="horizontal"
+            android:showDividers="middle">
+
+            <TextView
+                android:id="@+id/areaAlbums"
+                style="@style/Widget.Ordo.MusicStudio.Area"
+                android:text="@string/music_tab_albums"
+                app:drawableStartCompat="@drawable/album_outline_icon_24dp" />
+
+            <TextView
+                android:id="@+id/areaArtists"
+                style="@style/Widget.Ordo.MusicStudio.Area"
+                android:text="@string/music_tab_artists"
+                app:drawableStartCompat="@drawable/person_outline_icon_24dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:divider="@drawable/music_tile_gap"
+            android:orientation="horizontal"
+            android:showDividers="middle">
+
+            <TextView
+                android:id="@+id/areaRecent"
+                style="@style/Widget.Ordo.MusicStudio.Area"
+                android:text="@string/music_nav_recent"
+                app:drawableStartCompat="@drawable/history_icon_white_24dp" />
+
+            <TextView
+                android:id="@+id/areaFolders"
+                style="@style/Widget.Ordo.MusicStudio.Area"
+                android:text="@string/music_tab_folders"
+                app:drawableStartCompat="@drawable/directory_outline_icon_24dp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

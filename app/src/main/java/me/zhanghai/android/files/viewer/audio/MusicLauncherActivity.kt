@@ -37,6 +37,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
@@ -82,6 +83,8 @@ import me.zhanghai.android.files.databinding.MusicLibraryAlbumBinding
 import me.zhanghai.android.files.databinding.MusicLibraryHeaderBinding
 import me.zhanghai.android.files.databinding.MusicLibraryRowBinding
 import me.zhanghai.android.files.databinding.MusicNavigationHeaderBinding
+import me.zhanghai.android.files.databinding.MusicStartBinding
+import me.zhanghai.android.files.databinding.MusicStartSongsBinding
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.navigation.NavigationListAdapter
 import me.zhanghai.android.files.navigation.setUpOpenStagger
@@ -121,6 +124,9 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         get() = Settings.MUSIC_ACCENT
 
     private lateinit var binding: MusicLauncherActivityBinding
+    // The new design's look and its start page; both null in the classic design.
+    private var look: MusicLook? = null
+    private var start: MusicStart? = null
     private val adapter = Adapter()
     // The accent for text and bars: in the light theme darkened until it reads at 4.5:1 on the surface.
     private val accentColor by lazy {
@@ -160,6 +166,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private var nowPlaying: List<Any?>? = null
     // The album, artist or folder (by MusicGroup.key) open inside the current tab.
     private var detailKey: String? = null
+    // The player asked for this artist's page; it opens once the library is read.
+    private var artistToOpen: String? = null
     private var query = ""
     private var shownSongs = emptyList<MusicSong>()
     private var shownGroup: MusicGroup? = null
@@ -185,7 +193,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private var saved: PlaybackStateStore.State? = null
     private val miniPlayer by lazy {
         MiniPlayer(this, lifecycleScope, binding.content.miniPlayer, lookup = ::songAt, savedState = { saved },
-            onChanged = ::onMiniPlayerChanged)
+            onChanged = ::onMiniPlayerChanged, onAccent = ::takeAccent)
     }
     private val controller: MediaController?
         get() = miniPlayer.controller
@@ -209,6 +217,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 searchItem.isActionViewExpanded -> searchItem.collapseActionView()
                 detailKey != null -> openDetail(null)
                 playlistName != null -> openPlaylist(null)
+                backToStart() -> binding.content.tabs.getTabAt(TAB_SONGS)?.select()
                 else -> openSection(SECTION_LIBRARY)
             }
         }
@@ -234,12 +243,18 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Settings.isNewDesign) theme.applyStyle(R.style.ThemeOverlay_Ordo_MusicStudio, true)
         binding = MusicLauncherActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        if (Settings.isNewDesign) {
+            look = MusicLook(this, binding)
+            start = MusicStart(this, StartListener())
+        }
         toolbarInsetStart = binding.content.toolbar.contentInsetStart
         toolbarInsetEnd = binding.content.toolbar.contentInsetEnd
         toolbarInsetWithNavigation = binding.content.toolbar.contentInsetStartWithNavigation
         toolbarTitleMarginStart = binding.content.toolbar.titleMarginStart
+        if (savedInstanceState == null) artistToOpen = intent.getStringExtra(EXTRA_ARTIST)
         savedInstanceState?.let {
             tab = it.getInt(STATE_TAB)
             detailKey = it.getString(STATE_DETAIL)
@@ -250,8 +265,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         }
         onBackPressedDispatcher.addCallback(this, backInLibrary)
         binding.content.recyclerView.adapter = adapter
-        ThemedFastScroller.create(binding.content.recyclerView)
+        ThemedFastScroller.create(binding.content.recyclerView, look?.scrollHandle())
         setUpTabs()
+        look?.styleBars()
+        look?.let { binding.content.recyclerView.addItemDecoration(it.BottomFade()) }
         binding.content.recyclerView.addItemDecoration(GridSpacing())
         // The container still resizes when its centred content has reached the width cap.
         binding.content.root.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
@@ -295,6 +312,23 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             val name = savedInstanceState.getString(STATE_PLAYLIST_DIALOG_NAME)
             if (name != null) newPlaylist(paths, name) else playlistPickToRestore = paths
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        artistToOpen = intent.getStringExtra(EXTRA_ARTIST) ?: return
+        openRequestedArtist()
+    }
+
+    /** The page of the artist the player named; the list of all artists when the library does not know the name. */
+    private fun openRequestedArtist() {
+        val library = library ?: return
+        val name = artistToOpen ?: return
+        artistToOpen = null
+        openSection(SECTION_LIBRARY)
+        binding.content.tabs.getTabAt(TAB_ARTISTS)?.select()
+        library.artists.find { it.name.equals(name, ignoreCase = true) }?.let { openDetail(it.key) }
     }
 
     private fun setUpTabs() {
@@ -362,7 +396,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 keepQueryOnCollapse = false
                 render()
                 // The item still counts as expanded while this runs.
-                backInLibrary.isEnabled = detailKey != null || section != SECTION_LIBRARY
+                backInLibrary.isEnabled = detailKey != null || section != SECTION_LIBRARY || backToStart()
                 binding.root.post { updateTitle() }
                 return true
             }
@@ -429,12 +463,14 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             }
             library = loaded
             songsByPath = loaded.songs.associateBy { it.path }
+            start?.songs = loaded.songs
             // A song deleted meanwhile (the library follows MediaStore) leaves the selection.
             val hadSelection = selection.isNotEmpty()
             selection.retainAll(songsByPath.keys)
             hasLyrics.clear()
             saved = savedState
             render()
+            openRequestedArtist()
             if (hadSelection && selection.isEmpty()) binding.root.post { restoreSearch() }
             miniPlayer.update()
         }
@@ -495,7 +531,15 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             }
             tab == TAB_SONGS -> {
                 shownSongs = library.songs.filter { MusicLibrary.matches(it, query) }
-                if (shownSongs.isNotEmpty()) rows += Row.Actions(shuffleOnly = true)
+                // A search shows only what it found.
+                val withStart = start != null && query.isBlank() && shownSongs.isNotEmpty()
+                if (withStart) {
+                    // A phone on its side has room for the songs or for the covers: the songs win.
+                    if (resources.configuration.screenHeightDp >= MIN_START_HEIGHT_DP) rows += Row.Start
+                    rows += Row.SongsHead
+                } else if (shownSongs.isNotEmpty()) {
+                    rows += Row.Actions(shuffleOnly = true)
+                }
                 shownSongs.forEachIndexed { index, song -> rows += Row.Song(song, index, artistAndAlbum(song)) }
             }
             else -> groupsOf(library, tab).filter { MusicLibrary.matches(it, query) }
@@ -511,7 +555,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             binding.content.paneActions.root.isVisible = shownSongs.isNotEmpty()
         }
         // A page has no large title area: its own cover and name are the header.
-        val headerHeight = if (group != null) {
+        val headerHeight = if (group != null || look != null) {
             binding.content.toolbar.layoutParams.height
         } else {
             resources.getDimensionPixelSize(R.dimen.music_header_height)
@@ -525,9 +569,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         if (scrollToTop) binding.content.recyclerView.scrollToPosition(0)
 
         updateTitle()
-        binding.content.tabs.isVisible = group == null && playlistName == null && inTabs()
+        binding.content.tabs.isVisible = group == null && playlistName == null && inTabs() && !(listsAreas() && onStartPage())
+        if (group == null || twoPane) look?.showPageTone(null)
         backInLibrary.isEnabled = group != null || section != SECTION_LIBRARY || searchItem.isActionViewExpanded ||
-            selection.isNotEmpty()
+            selection.isNotEmpty() || backToStart()
         updateToolbarMenu()
         // A page goes back; otherwise the button opens the side menu, as in Ordo's file list.
         if (selection.isNotEmpty()) {
@@ -582,6 +627,12 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             count.text = resources.getQuantityString(R.plurals.music_selected, selection.size, selection.size)
             return
         }
+        if (group == null && look != null) {
+            collapsing.isTitleEnabled = false
+            binding.content.toolbar.title =
+                if (searching) null else playlistName?.let(::playlistTitle) ?: getString(sectionTitle())
+            return
+        }
         if (group == null) {
             collapsing.isTitleEnabled = !searching
             collapsing.title = playlistName?.let(::playlistTitle) ?: getString(sectionTitle())
@@ -608,6 +659,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             return
         }
         val scrolled = (-header.top).coerceAtLeast(0).toFloat()
+        look?.scrollPageTone(scrolled / header.height)
         art.translationY = scrolled * HERO_PARALLAX
         art.alpha = 1f - (scrolled / header.height).coerceIn(0f, 1f) * HERO_FADE
     }
@@ -615,8 +667,9 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private fun bindHeader(header: MusicLibraryHeaderBinding, group: MusicGroup) {
         header.art.root.translationY = 0f
         header.art.root.alpha = 1f
+        look?.styleHeader(header)
         // An album's cover about two thirds of a phone's width, 233 dp at most on a tablet.
-        val size = minOf(
+        val size = look?.headerSize?.takeIf { !twoPane } ?: minOf(
             resources.displayMetrics.widthPixels * 2 / 3,
             resources.getDimensionPixelSize(R.dimen.phi_233)
         )
@@ -637,7 +690,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         when (tab) {
             TAB_ALBUMS -> bindArt(
                 header.art, placeholder(group.name, R.drawable.album_icon_white_24dp),
-                listOf(group.songs.firstOrNull()?.artUri), resources.getDimension(R.dimen.phi_21)
+                listOf(group.songs.firstOrNull()?.artUri), look?.headerRadius ?: resources.getDimension(R.dimen.phi_21),
+                onCover = look?.takeIf { !twoPane }?.let { it::showPageTone }
             )
             // Artists are round, like a portrait.
             TAB_ARTISTS -> bindArt(
@@ -646,7 +700,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             )
             else -> bindArt(
                 header.art, placeholder(group.name, R.drawable.directory_icon_white_24dp),
-                albumCovers(group.songs), resources.getDimension(R.dimen.phi_21), size / 12
+                albumCovers(group.songs), look?.headerRadius ?: resources.getDimension(R.dimen.phi_21), size / 12
             )
         }
     }
@@ -671,6 +725,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     }
 
     private fun bindActions(actions: MusicLibraryActionsBinding, shuffleOnly: Boolean, fit: Boolean = true) {
+        look?.styleActions(actions)
         actions.play.isVisible = !shuffleOnly
         actions.shuffle.text = if (shuffleOnly) {
             getString(R.string.music_shuffle_all, shownSongs.size)
@@ -679,7 +734,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         }
         actions.play.setOnClickListener { playShownSongs() }
         actions.shuffle.setOnClickListener { play(MusicLibrary.shuffled(shownSongs), 0) }
-        if (!fit) return
+        // The new design's pills are lower than the row's own measure assumes; their labels shrink on their own.
+        if (!fit || look != null) return
         val icons = listOf(
             androidx.appcompat.content.res.AppCompatResources.getDrawable(this, R.drawable.play_icon_24dp),
             androidx.appcompat.content.res.AppCompatResources.getDrawable(this, R.drawable.shuffle_icon_24dp)
@@ -770,7 +826,9 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private fun setUpNavigation() {
         val list = binding.navigation.recyclerView
         list.layoutManager = LinearLayoutManager(this)
-        navigationAdapter = NavigationListAdapter(this, this)
+        navigationAdapter = NavigationListAdapter(
+            this, if (look == null) this else ContextThemeWrapper(this, R.style.ThemeOverlay_Ordo_MusicStudio_Menu)
+        )
         list.adapter = ConcatAdapter(
             ConcatAdapter.Config.Builder()
                 .setStableIdMode(ConcatAdapter.Config.StableIdMode.ISOLATED_STABLE_IDS)
@@ -901,7 +959,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
 
         override fun onBindViewHolder(holder: Holder<MusicNavigationHeaderBinding>, position: Int) {
             val header = holder.binding
-            val now = nowPlaying
+            // Beside the open menu the mini player shows the same song already.
+            val now = nowPlaying.takeIf { look == null || persistentDrawer == null }
             header.nowPlaying.isVisible = now != null
             if (now == null) return
             header.navTitle.text = now[0] as CharSequence
@@ -1174,6 +1233,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         if (body.paddingStart != bodySide) {
             body.setPaddingRelative(bodySide, body.paddingTop, bodySide, body.paddingBottom)
         }
+        start?.fitCovers(width - 2 * bodySide, startSide())
         val recycler = binding.content.recyclerView
         val columns = if (albumGrid) albumColumns() else if (!twoPane && contentWidthDp >= 840) 2 else 1
         val grid = albumGrid || columns > 1
@@ -1184,7 +1244,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 GridLayoutManager(this, columns).apply {
                     spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                         override fun getSpanSize(position: Int): Int = when (adapter.getItemViewType(position)) {
-                            TYPE_HEADER, TYPE_ACTIONS -> spanCount
+                            TYPE_HEADER, TYPE_ACTIONS, TYPE_START, TYPE_SONGS_HEAD -> spanCount
                             else -> 1
                         }
                     }
@@ -1205,7 +1265,9 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         val tabs = binding.content.tabs
         // The tablet column is a margin, not padding: a scrollable TabLayout stretches its strip to its full width
         // including padding, so in a padded row that fits, the first pill could scroll away behind the padding.
-        val tabSide = if (tabletLayout) 0 else resources.getDimensionPixelSize(R.dimen.phi_13)
+        val tabSide = if (tabletLayout) 0 else resources.getDimensionPixelSize(
+            if (look == null) R.dimen.phi_13 else R.dimen.space_gutter
+        )
         tabs.setPaddingRelative(tabSide, tabs.paddingTop, tabSide, tabs.paddingBottom)
         val tabMargin = if (tabletLayout) side else 0
         (tabs.layoutParams as ViewGroup.MarginLayoutParams).let {
@@ -1229,11 +1291,19 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 it.measuredWidth
             } ?: 0
         } ?: 0
-        val equal = rowWidth > 0 && widest * tabs.tabCount <= rowWidth
+        // The new design keeps the words together at the start instead of spreading them over a tablet.
+        val equal = look == null && rowWidth > 0 && widest * tabs.tabCount <= rowWidth
         val mode = if (equal) TabLayout.MODE_FIXED else TabLayout.MODE_SCROLLABLE
         if (tabs.tabMode != mode) {
             tabs.tabMode = mode
             tabs.tabGravity = if (equal) TabLayout.GRAVITY_FILL else TabLayout.GRAVITY_START
+        }
+        if (!tabletLayout) look?.insetTabs(tabSide)
+        // The open side menu names these two already.
+        if (look != null) persistentDrawer?.let { menu ->
+            for (index in listOf(TAB_PLAYLISTS, TAB_FAVORITES)) {
+                tabs.getTabAt(index)?.view?.isVisible = !menu.isDrawerOpen(GravityCompat.START)
+            }
         }
         // Once per row width (first layout, rotation): the tab selected in onCreate after a restore was scrolled to
         // before the row had widths, so a restored "Folders" sat off screen. Not on every render: a tap animates there.
@@ -1250,9 +1320,12 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         )
         binding.content.toolbar.contentInsetStartWithNavigation = if (tabletLayout) side else toolbarInsetWithNavigation
         binding.content.toolbar.titleMarginStart = if (tabletLayout) 0 else toolbarTitleMarginStart
+        look?.alignToolbar(titleSide)
         val mini = binding.content.miniPlayer.root
         val params = mini.layoutParams as ViewGroup.MarginLayoutParams
-        val margin = if (tabletLayout) side else maxOf(side, resources.getDimensionPixelSize(R.dimen.phi_8))
+        val margin = if (tabletLayout) side else maxOf(
+            side, resources.getDimensionPixelSize(if (look == null) R.dimen.phi_8 else R.dimen.space_gutter)
+        )
         if (params.marginStart != margin) {
             params.marginStart = margin
             params.marginEnd = margin
@@ -1272,13 +1345,14 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         background: Drawable,
         covers: List<String?>,
         radius: Float,
-        inset: Int = 0
+        inset: Int = 0,
+        onCover: ((Drawable?) -> Unit)? = null
     ) {
         art.root.radius = radius
         val distinct = covers.filterNotNull().distinct().take(4)
         if (distinct.size <= 1) {
             art.collage.isVisible = false
-            art.cover.loadCover(distinct.firstOrNull(), background)
+            art.cover.loadCover(distinct.firstOrNull(), background, onCover)
             return
         }
         art.cover.dispose()
@@ -1357,12 +1431,52 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         if (path != playingPath || isPlaying != currentPlaying) {
             playingPath = path
             currentPlaying = isPlaying
-            adapter.notifyItemRangeChanged(0, adapter.itemCount)
+            // Nothing above the songs shows what plays.
+            val first = if (adapter.itemCount > 0 && adapter.getItemViewType(0) == TYPE_START) START_ROWS else 0
+            adapter.notifyItemRangeChanged(first, adapter.itemCount - first)
         }
         updateNavigationHeader(now?.let { listOf(it.title, it.artist, it.art, it.album) })
     }
 
+    // ---- The new design's start page (MusicStart) ------------------------------------------------------------------
+
+    /** The whole screen has one accent: the one the mini player took from the cover (or the theme's). */
+    private fun takeAccent(color: Int) {
+        if (look?.takeAccent(color) == true) adapter.notifyItemRangeChanged(0, adapter.itemCount)
+    }
+
+    private fun startSide(): Int = if (tabletLayout) 0 else resources.getDimensionPixelSize(R.dimen.space_gutter)
+
+    // A narrow screen lists the ways into the library on the start page and shows the tabs on every other one; where all tabs
+    // fit side by side they stay and the list would only repeat them.
+    private fun listsAreas(): Boolean = start != null && resources.configuration.screenWidthDp < TWO_PANE_MIN_WIDTH_DP
+
+    private fun onStartPage(): Boolean = section == SECTION_LIBRARY && tab == TAB_SONGS && query.isBlank()
+
+    // Reached from the start page's list, so back leads there again.
+    private fun backToStart(): Boolean = listsAreas() && section == SECTION_LIBRARY && tab != TAB_SONGS
+
+    private inner class StartListener : MusicStart.Listener {
+        override fun onOpenArea(area: MusicStart.Area) {
+            val target = when (area) {
+                MusicStart.Area.RECENT -> return openSection(SECTION_RECENT)
+                MusicStart.Area.FAVORITES -> TAB_FAVORITES
+                MusicStart.Area.ALBUMS -> TAB_ALBUMS
+                MusicStart.Area.ARTISTS -> TAB_ARTISTS
+                MusicStart.Area.PLAYLISTS -> TAB_PLAYLISTS
+                MusicStart.Area.FOLDERS -> TAB_FOLDERS
+            }
+            binding.content.tabs.getTabAt(target)?.select()
+        }
+
+        override fun onPlayRecent(songs: List<MusicSong>, index: Int) = play(songs, index)
+
+        override fun onRecentMenu(anchor: View, song: MusicSong) = showSongMenu(anchor, song)
+    }
+
     private sealed class Row {
+        object Start : Row()
+        object SongsHead : Row()
         class Header(val group: MusicGroup) : Row()
         class Actions(val shuffleOnly: Boolean) : Row()
         class Song(val song: MusicSong, val index: Int, val info: String?, val number: Int? = null) : Row()
@@ -1386,6 +1500,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 is Row.Header -> TYPE_HEADER
                 is Row.Actions -> TYPE_ACTIONS
                 is Row.Album -> TYPE_ALBUM
+                is Row.Start -> TYPE_START
+                is Row.SongsHead -> TYPE_SONGS_HEAD
                 else -> TYPE_ROW
             }
 
@@ -1394,8 +1510,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             return when (viewType) {
                 TYPE_HEADER -> Holder(MusicLibraryHeaderBinding.inflate(inflater, parent, false))
                 TYPE_ACTIONS -> Holder(MusicLibraryActionsBinding.inflate(inflater, parent, false))
-                TYPE_ALBUM -> Holder(MusicLibraryAlbumBinding.inflate(inflater, parent, false))
-                else -> Holder(MusicLibraryRowBinding.inflate(inflater, parent, false))
+                TYPE_ALBUM -> Holder(MusicLibraryAlbumBinding.inflate(inflater, parent, false).also { look?.styleAlbum(it) })
+                TYPE_START -> Holder(checkNotNull(start).createTop(parent))
+                TYPE_SONGS_HEAD -> Holder(MusicStartSongsBinding.inflate(inflater, parent, false))
+                else -> Holder(MusicLibraryRowBinding.inflate(inflater, parent, false).also { look?.styleRow(it) })
             }
         }
 
@@ -1412,13 +1530,19 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 binding.root.setPaddingRelative(side, binding.root.paddingTop, side, binding.root.paddingBottom)
             }
             when (val row = rows[position]) {
+                is Row.Start -> start?.bindTop(binding as MusicStartBinding, startSide())
+                is Row.SongsHead -> (binding as MusicStartSongsBinding).apply {
+                    root.setPaddingRelative(startSide(), root.paddingTop, startSide(), root.paddingBottom)
+                    shuffle.text = getString(R.string.music_shuffle_all, shownSongs.size)
+                    shuffle.setOnClickListener { play(MusicLibrary.shuffled(shownSongs), 0) }
+                }
                 is Row.Actions -> bindActions(binding as MusicLibraryActionsBinding, row.shuffleOnly)
                 is Row.Header -> bindHeader(binding as MusicLibraryHeaderBinding, row.group)
                 is Row.Song -> (binding as MusicLibraryRowBinding).apply {
                     val song = row.song
                     val current = song.path == playingPath
                     title.text = song.title
-                    title.setTextColor(if (current) accentColor else rowTitleColor)
+                    title.setTextColor(if (current) look?.accent ?: accentColor else rowTitleColor)
                     val rowInfo = progressInfo(song, row.info)
                     info.text = rowInfo
                     info.isVisible = rowInfo != null
@@ -1431,12 +1555,12 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                         number.text = row.number.toString()
                         number.isVisible = !current
                         slotBars.isVisible = current
-                        slotBars.color = accentColor
-                        slotBars.setPlaying(current && currentPlaying)
+                        slotBars.color = look?.accent ?: accentColor
+                        slotBars.setPlaying(current && currentPlaying && barsMove())
                     } else {
                         // Each song its own cover (embedded picture first): an untagged folder is one MediaStore
                         // album, whose cover would otherwise repeat on every row.
-                        art.root.radius = resources.getDimension(R.dimen.phi_radius_s)
+                        art.root.radius = rowArtRadius()
                         art.collage.isVisible = false
                         art.cover.loadCover(
                             me.zhanghai.android.files.coil.SongCover(song.path, song.artUri, song.dateModifiedMs, song.sizeBytes),
@@ -1445,8 +1569,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                             )
                         )
                         art.bars.isVisible = current
-                        art.bars.color = Color.WHITE
-                        art.bars.setPlaying(current && currentPlaying)
+                        art.bars.color = look?.barsColor ?: Color.WHITE
+                        art.bars.setPlaying(current && currentPlaying && barsMove())
                     }
                     // A long press selects; while songs are selected a tap adds or removes one.
                     val selected = song.path in selection
@@ -1500,11 +1624,11 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                         root.paddingStart, root.paddingTop, resources.getDimensionPixelSize(R.dimen.space_gutter),
                         root.paddingBottom
                     )
-                    val size = resources.getDimensionPixelSize(R.dimen.music_row_art_size)
+                    val size = look?.rowArtSize ?: resources.getDimensionPixelSize(R.dimen.music_row_art_size)
                     if (row.isFolder) {
                         bindArt(
                             art, placeholder(group.name, R.drawable.directory_icon_white_24dp),
-                            albumCovers(group.songs), resources.getDimension(R.dimen.phi_radius_s), size / 12
+                            albumCovers(group.songs), rowArtRadius(), size / 12
                         )
                     } else {
                         bindArt(
@@ -1530,11 +1654,11 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                     art.selected.isVisible = false
                     root.background = rowBackground()
                     root.setOnLongClickListener(null)
-                    val size = resources.getDimensionPixelSize(R.dimen.music_row_art_size)
+                    val size = look?.rowArtSize ?: resources.getDimensionPixelSize(R.dimen.music_row_art_size)
                     bindArt(
                         art, placeholder(playlistTitle(row.name),
                             if (favorites) R.drawable.favorite_icon_white_24dp else R.drawable.queue_music_icon_white_24dp),
-                        albumCovers(row.songs), resources.getDimension(R.dimen.phi_radius_s), size / 12
+                        albumCovers(row.songs), rowArtRadius(), size / 12
                     )
                     root.setPaddingRelative(
                         root.paddingStart, root.paddingTop, resources.getDimensionPixelSize(R.dimen.space_gutter),
@@ -1548,7 +1672,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                     info.text = group.artist ?: getString(R.string.audio_player_unknown_artist)
                     bindArt(
                         art, placeholder(group.name, R.drawable.album_icon_white_24dp),
-                        listOf(group.songs.firstOrNull()?.artUri), resources.getDimension(R.dimen.phi_radius_m)
+                        listOf(group.songs.firstOrNull()?.artUri),
+                        look?.coverRadius ?: resources.getDimension(R.dimen.phi_radius_m)
                     )
                     root.setOnClickListener { openDetail(group.key) }
                 }
@@ -1590,14 +1715,22 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         return result
     }
 
+    private fun rowArtRadius(): Float = look?.rowArtRadius ?: resources.getDimension(R.dimen.phi_radius_s)
+
+    // The new design moves the bars only with full motion.
+    private fun barsMove(): Boolean = look == null || Motion.full
+
     private fun rowBackground(): Drawable? {
+        look?.let { return it.rowBackground() }
         val value = android.util.TypedValue()
         theme.resolveAttribute(androidx.appcompat.R.attr.selectableItemBackground, value, true)
         return ContextCompat.getDrawable(this, value.resourceId)
     }
 
-    private fun selectedBackground(): Drawable =
-        android.graphics.drawable.ColorDrawable(MaterialColors.compositeARGBWithAlpha(accentColor, 41))
+    private fun selectedBackground(): Drawable {
+        val tint = MaterialColors.compositeARGBWithAlpha(look?.accent ?: accentColor, 41)
+        return look?.rowBackground(selected = tint) ?: android.graphics.drawable.ColorDrawable(tint)
+    }
 
     private class Holder<T : androidx.viewbinding.ViewBinding>(val binding: T) : RecyclerView.ViewHolder(binding.root)
 
@@ -1612,15 +1745,16 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         return folder.removePrefix("$root/").takeIf { it != root } ?: "/"
     }
 
-    private fun formatDuration(milliseconds: Long): String {
-        val totalSeconds = milliseconds.coerceAtLeast(0L) / 1_000L
-        val hours = totalSeconds / 3_600L
-        return if (hours > 0) "%d:%02d:%02d".format(hours, totalSeconds % 3_600L / 60L, totalSeconds % 60L)
-        else "%d:%02d".format(totalSeconds / 60L, totalSeconds % 60L)
-    }
+    private fun formatDuration(milliseconds: Long): String = formatSongTime(milliseconds)
 
     companion object {
         private const val RELOAD_DELAY_MS = 500L
+        private const val EXTRA_ARTIST = "me.zhanghai.android.files.viewer.audio.extra.ARTIST"
+
+        /** The library at the page of [artist]. */
+        fun createArtistIntent(context: android.content.Context, artist: String): Intent =
+            Intent(context, MusicLauncherActivity::class.java).putExtra(EXTRA_ARTIST, artist)
+
         private const val STATE_TAB = "tab"
         private const val STATE_DETAIL = "detail"
         private const val STATE_QUERY = "query"
@@ -1646,9 +1780,22 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         private const val TYPE_ACTIONS = 0
         private const val TYPE_ROW = 1
         private const val TYPE_ALBUM = 2
+        private const val TYPE_START = 4
+        private const val TYPE_SONGS_HEAD = 5
+        // MusicStart's top and the songs' heading.
+        private const val START_ROWS = 2
+        private const val MIN_START_HEIGHT_DP = 480
         private const val HERO_PARALLAX = 0.4f
         private const val HERO_FADE = 0.6f
         private const val TWO_PANE_MIN_WIDTH_DP = 600
         private const val TABS_INLINE_MIN_WIDTH_DP = 760
     }
+}
+
+/** "3:05", with hours only where there are some. */
+internal fun formatSongTime(milliseconds: Long): String {
+    val totalSeconds = milliseconds.coerceAtLeast(0L) / 1_000L
+    val hours = totalSeconds / 3_600L
+    return if (hours > 0) "%d:%02d:%02d".format(hours, totalSeconds % 3_600L / 60L, totalSeconds % 60L)
+    else "%d:%02d".format(totalSeconds / 60L, totalSeconds % 60L)
 }

@@ -31,6 +31,8 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicQueueRowBinding
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.glideSheetHeight
 
 /**
@@ -117,6 +119,7 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
         return android.widget.LinearLayout(context).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             addView(com.google.android.material.bottomsheet.BottomSheetDragHandleView(context))
+            if (Settings.isNewDesign) QueueLook.dress(this)
             addView(list, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
     }
@@ -127,6 +130,10 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
     override fun onStart() {
         super.onStart()
         dialog?.glideSheetHeight()
+        if (Settings.isNewDesign) {
+            dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                ?.let { KlangLook(requireContext()).roundTop(it) }
+        }
         // Open in full as the cast sheet (#119): a long queue opened at half height and needed a swipe up.
         (dialog as? com.google.android.material.bottomsheet.BottomSheetDialog)?.behavior?.apply {
             skipCollapsed = true
@@ -179,6 +186,7 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
         @SuppressLint("ClickableViewAccessibility")
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
             val holder = Holder(MusicQueueRowBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+            if (Settings.isNewDesign) QueueLook.dressRow(holder.binding)
             holder.binding.handle.setOnTouchListener { _, event ->
                 if (event.actionMasked == MotionEvent.ACTION_DOWN) touchHelper.startDrag(holder)
                 false
@@ -237,12 +245,19 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
             val song = runCatching { java.net.URI.create(item.mediaId).path }.getOrNull()?.let { songs[it] }
             holder.binding.title.text = song?.title ?: title(item)
             val artist = song?.artist ?: item.mediaMetadata.artist
-            holder.binding.subtitle.text = artist ?: ""
+            holder.binding.subtitle.text = if (Settings.isNewDesign && song != null && !artist.isNullOrBlank()) {
+                getString(R.string.audio_player_artist_album_format, artist, formatSongTime(song.durationMs))
+            } else artist ?: ""
             holder.binding.subtitle.isVisible = !artist.isNullOrBlank()
+            if (Settings.isNewDesign) QueueLook.showCover(holder.binding, song, holder.binding.title.text)
             holder.binding.bars.isVisible = playing
-            holder.binding.bars.color = MaterialColors.getColor(holder.itemView, androidx.appcompat.R.attr.colorPrimary)
-            holder.binding.bars.setPlaying(playing && player.isPlaying)
-            holder.binding.root.background = if (playing) {
+            holder.binding.bars.color = (activity as? AudioPlayerActivity)?.accent?.takeIf { Settings.isNewDesign }
+                ?.let { readable(it, androidx.core.content.ContextCompat.getColor(holder.itemView.context, R.color.music_backdrop)) }
+                ?: MaterialColors.getColor(holder.itemView, androidx.appcompat.R.attr.colorPrimary)
+            holder.binding.bars.setPlaying(playing && player.isPlaying && (!Settings.isNewDesign || Motion.full))
+            if (Settings.isNewDesign) {
+                QueueLook.markPlaying(holder.binding, holder.binding.bars.color.takeIf { playing })
+            } else holder.binding.root.background = if (playing) {
                 androidx.core.content.ContextCompat.getDrawable(holder.itemView.context, R.drawable.music_queue_current)
             } else {
                 android.util.TypedValue().let { value ->

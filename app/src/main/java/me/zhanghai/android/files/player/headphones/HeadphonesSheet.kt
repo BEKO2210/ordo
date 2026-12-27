@@ -23,8 +23,11 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.HeadphonesSheetBinding
 import me.zhanghai.android.files.databinding.KlangSwitchRowBinding
 import me.zhanghai.android.files.player.AudioSettings
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.glideSheetHeight
+import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
+import me.zhanghai.android.files.viewer.audio.KlangLook
 
 /** The sound sheet that opens [HeadphonesSheet] (Ordo Musik's or Ordo Video's): it owns and stores the settings. */
 interface HeadphonesHost {
@@ -48,7 +51,8 @@ class HeadphonesSheet : BottomSheetDialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog = BottomSheetDialog(requireContext(), theme)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = HeadphonesSheetBinding.inflate(inflater, container, false)
+        val themed = if (Settings.isNewDesign) KlangLook.neutral(inflater) else inflater
+        _binding = HeadphonesSheetBinding.inflate(themed, container, false)
         return binding.root
     }
 
@@ -69,6 +73,7 @@ class HeadphonesSheet : BottomSheetDialogFragment() {
         }
         binding.correctionOff.setOnClickListener { update { copy(headphoneEq = "") } }
         binding.correctionSearch.doAfterTextChanged { showResults() }
+        if (Settings.isNewDesign) KlangLook(requireContext(), (activity as? AudioPlayerActivity)?.accent).dress(binding)
         render()
     }
 
@@ -78,6 +83,7 @@ class HeadphonesSheet : BottomSheetDialogFragment() {
         val dialog = dialog as? BottomSheetDialog ?: return
         if (!Motion.any) dialog.window?.setWindowAnimations(0)
         val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+        if (Settings.isNewDesign) KlangLook(requireContext()).roundTop(sheet)
         BottomSheetBehavior.from(sheet).apply {
             maxWidth = resources.getDimensionPixelSize(R.dimen.klang_sheet_max_width)
             skipCollapsed = true

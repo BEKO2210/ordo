@@ -27,7 +27,8 @@ import me.zhanghai.android.files.settings.Settings
  */
 class MusicPlaceholderDrawable(context: Context, name: String?, @DrawableRes glyphRes: Int) : Drawable() {
     private val colors = PALETTE[MusicLibrary.paletteIndex(name, PALETTE.size)]
-    private val initials = MusicLibrary.initials(name)
+    // The new design's own cover for a name needs no letters: the name stands beside it anyway.
+    private val initials = if (Settings.isNewDesign) "" else MusicLibrary.initials(name)
     private val glyph = ContextCompat.getDrawable(context, glyphRes)!!.mutate().apply { setTint(GLYPH_COLOR) }
     // The new design draws the name's own cover below the initials.
     private val cover = if (Settings.isNewDesign) TitleCoverDrawable(name) else null

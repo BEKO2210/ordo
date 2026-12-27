@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="music_recently_added">Zuletzt hinzugefügt</string>
+    <string name="music_playing_from">Aus „%1$s“</string>
+    <string name="music_play_on">Abspielen auf</string>
+    <string name="music_output_system">Kopfhörer, Bluetooth, Lautsprecher</string>
+    <string name="music_curve_hint">Punkt kurz halten, dann ziehen</string>
+    <string name="music_tone_voices">Stimmen</string>
+</resources>

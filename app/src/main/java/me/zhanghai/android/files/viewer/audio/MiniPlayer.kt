@@ -62,6 +62,7 @@ import me.zhanghai.android.files.util.valueCompat
  * @param lookup the library's song for a media id, for tags and cover the session does not carry
  * @param savedState the queue the service saved, shown (paused) while nothing is in the session
  * @param onChanged called after every refresh with what is shown, or null while the bar is hidden
+ * @param onAccent called with the colour the bar takes on, from the cover or the theme
  */
 @androidx.annotation.OptIn(UnstableApi::class)
 class MiniPlayer(
@@ -71,12 +72,15 @@ class MiniPlayer(
     private val closable: Boolean = false,
     private val lookup: (String?) -> MusicSong? = { null },
     private val savedState: () -> PlaybackStateStore.State? = { null },
+    private val onAccent: (Int) -> Unit = {},
     private val onChanged: (Now?) -> Unit = {}
 ) {
     class Now(val title: CharSequence, val artist: CharSequence, val art: Any?, val album: String?)
 
     var controller: MediaController? = null
         private set
+
+    private val look = if (Settings.isNewDesign) MiniPlayerLook(views, floatsOverRows = closable) else null
 
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -307,6 +311,7 @@ class MiniPlayer(
             (position.coerceIn(0L, duration) * PROGRESS_MAX / duration).toInt()
         } else 0
         views.progress.setProgressCompat(progress, false)
+        look?.progress = progress.toFloat() / PROGRESS_MAX
     }
 
     /**
@@ -352,11 +357,14 @@ class MiniPlayer(
         val from = views.root.cardBackgroundColor.defaultColor
         val fromAccent = this.accent ?: accent
         this.accent = accent
+        onAccent(accent)
         colorAnimator?.cancel()
         val evaluator = ArgbEvaluator()
+        val to = look?.cardColor(card) ?: card
         fun apply(f: Float) {
-            views.root.setCardBackgroundColor(evaluator.evaluate(f, from, card) as Int)
+            views.root.setCardBackgroundColor(evaluator.evaluate(f, from, to) as Int)
             val a = evaluator.evaluate(f, fromAccent, accent) as Int
+            look?.applyColors(a)
             views.progress.setIndicatorColor(a)
             views.progress.trackColor = ColorUtils.setAlphaComponent(a, TRACK_ALPHA)
         }

@@ -12,12 +12,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.OptIn
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.media3.common.util.UnstableApi
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.databinding.CastChooserSheetBinding
 import me.zhanghai.android.files.databinding.CastDeviceRowBinding
 import me.zhanghai.android.files.player.cast.CastDevice
@@ -64,6 +66,8 @@ class CastChooserSheet : BottomSheetDialogFragment() {
         get() = (activity as? Host)?.castController ?: MusicController
 
     private var _binding: CastChooserSheetBinding? = null
+    // The new design's player has one button for all places: the system's outputs stand in this list too.
+    private var offersOutputs = false
     private val binding get() = checkNotNull(_binding)
     private var discovery: CastDiscovery? = null
     private var devices = emptyList<CastDevice>()
@@ -86,7 +90,13 @@ class CastChooserSheet : BottomSheetDialogFragment() {
     private var confirmDialog: androidx.appcompat.app.AlertDialog? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = CastChooserSheetBinding.inflate(inflater, container, false)
+        offersOutputs = Settings.isNewDesign && activity is AudioPlayerActivity
+        val themed = if (offersOutputs) KlangLook.neutral(inflater) else inflater
+        _binding = CastChooserSheetBinding.inflate(themed, container, false)
+        if (offersOutputs) {
+            binding.title.setText(R.string.audio_output_title)
+            binding.root.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.music_backdrop))
+        }
         return binding.root
     }
 
@@ -104,6 +114,10 @@ class CastChooserSheet : BottomSheetDialogFragment() {
     override fun onStart() {
         super.onStart()
         dialog?.glideSheetHeight()
+        if (offersOutputs) {
+            dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                ?.let { KlangLook(requireContext()).roundTop(it) }
+        }
         // Open in full: on a landscape tablet the collapsed peek showed only the title (Tab, 20.11.2026), and the
         // rest would need a swipe up from the bottom.
         (dialog as? com.google.android.material.bottomsheet.BottomSheetDialog)?.behavior?.apply {
@@ -146,6 +160,12 @@ class CastChooserSheet : BottomSheetDialogFragment() {
             R.drawable.cast_phone_icon_24dp, getString(R.string.cast_this_phone),
             getString(R.string.cast_this_phone_summary), phase == CastManager.Phase.IDLE, false
         ) { cast.disconnect() }
+        if (offersOutputs) {
+            addRow(R.drawable.audio_headphones_icon_24dp, getString(R.string.music_output_system), "", false, false) {
+                (activity as? AudioPlayerActivity)?.showOutputPicker()
+                dismiss()
+            }.id = R.id.systemOutput
+        }
         for (device in shown) {
             val isActive = device.id == active?.id
             val unfamiliar = !isActive && cast.isUnfamiliar(device)
@@ -173,8 +193,8 @@ class CastChooserSheet : BottomSheetDialogFragment() {
         connecting: Boolean,
         warning: Boolean = false,
         onClick: () -> Unit
-    ) {
-        val row = CastDeviceRowBinding.inflate(layoutInflater, binding.devices, true)
+    ): View {
+        val row = CastDeviceRowBinding.inflate(LayoutInflater.from(binding.devices.context), binding.devices, true)
         row.icon.setImageResource(icon)
         row.icon.background.mutate().alpha = ICON_DISC_ALPHA
         row.name.text = name
@@ -185,6 +205,7 @@ class CastChooserSheet : BottomSheetDialogFragment() {
         row.progress.isVisible = connecting
         row.root.isSelected = selected
         row.root.setOnClickListener { onClick() }
+        return row.root
     }
 
     /** A familiar name with another device behind it: connect only when the user says so. */

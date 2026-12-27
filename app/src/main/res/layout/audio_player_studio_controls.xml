@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Everything under the player's cover in the new design: title and heart, the waveform, the transport and
+     a small grey row. The ids are those of audio_player_activity, so AudioPlayerActivity drives both. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:orientation="vertical"
+    tools:viewBindingIgnore="true"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <LinearLayout
+        android:id="@+id/titleRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/phi_8"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/title"
+                style="@style/Widget.Ordo.AudioPlayer.Title"
+                android:gravity="start"
+                android:hyphenationFrequency="none"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Ordo.Display.Song" />
+
+            <TextView
+                android:id="@+id/artist"
+                style="@style/Widget.Ordo.AudioPlayer.Subtitle"
+                android:layout_width="wrap_content"
+                android:gravity="center_vertical" />
+
+            <TextView
+                android:id="@+id/album"
+                style="@style/Widget.Ordo.AudioPlayer.Subtitle"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/outputBadge"
+                style="@style/Widget.Ordo.AudioPlayer.OutputBadge"
+                android:layout_gravity="start" />
+        </LinearLayout>
+
+        <!-- The glyph, not its 48 dp target, ends where the cover ends. -->
+        <ImageButton
+            android:id="@+id/actionFavorite"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="-12dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/music_favorite_add"
+            android:src="@drawable/favorite_border_icon_white_24dp"
+            android:visibility="gone"
+            app:tint="?colorOnSurface" />
+    </LinearLayout>
+
+    <me.zhanghai.android.files.viewer.audio.WaveformSeekSlider
+        android:id="@+id/seekBar"
+        style="@style/Widget.Ordo.AudioPlayer.Seek"
+        android:layout_height="@dimen/music_player_seek_height"
+        android:layout_marginTop="@dimen/music_player_gap"
+        android:contentDescription="@string/audio_player_position" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/elapsed"
+            style="@style/Widget.Ordo.AudioPlayer.Time"
+            android:text="0:00"
+            android:textSize="@dimen/music_time_text" />
+
+        <TextView
+            android:id="@+id/remaining"
+            style="@style/Widget.Ordo.AudioPlayer.Time"
+            android:gravity="end"
+            android:text="−0:00"
+            android:textSize="@dimen/music_time_text" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/transport"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/music_transport_gap"
+        android:gravity="center"
+        android:layout_marginStart="@dimen/music_transport_inset"
+        android:layout_marginEnd="@dimen/music_transport_inset"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="@dimen/audio_player_secondary_control_size"
+            android:layout_height="@dimen/audio_player_secondary_frame_height">
+
+            <ImageButton
+                android:id="@+id/shuffle"
+                style="@style/Widget.Ordo.AudioPlayer.SecondaryControl"
+                android:layout_gravity="center"
+                android:accessibilityLiveRegion="polite"
+                android:contentDescription="@string/audio_player_shuffle"
+                android:src="@drawable/shuffle_icon_24dp" />
+
+            <View
+                android:id="@+id/shuffleIndicator"
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/audio_player_active_indicator"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/previous"
+            style="@style/Widget.Ordo.AudioPlayer.SkipControl"
+            android:contentDescription="@string/audio_player_previous"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/skip_previous_icon_24dp" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/playPause"
+            android:layout_width="@dimen/music_player_play"
+            android:layout_height="@dimen/music_player_play"
+            android:background="@drawable/music_play_circle"
+            android:contentDescription="@string/audio_player_play"
+            android:padding="18dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/play_icon_24dp" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/next"
+            style="@style/Widget.Ordo.AudioPlayer.SkipControl"
+            android:contentDescription="@string/audio_player_next"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/skip_next_icon_24dp" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <FrameLayout
+            android:layout_width="@dimen/audio_player_secondary_control_size"
+            android:layout_height="@dimen/audio_player_secondary_frame_height">
+
+            <ImageButton
+                android:id="@+id/repeat"
+                style="@style/Widget.Ordo.AudioPlayer.SecondaryControl"
+                android:layout_gravity="center"
+                android:accessibilityLiveRegion="polite"
+                android:contentDescription="@string/audio_player_repeat"
+                android:src="@drawable/repeat_icon_24dp" />
+
+            <View
+                android:id="@+id/repeatIndicator"
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/audio_player_active_indicator"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/dock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/music_transport_inset"
+        android:layout_marginTop="@dimen/music_dock_gap"
+        android:layout_marginEnd="@dimen/music_transport_inset"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/actionSound"
+            style="@style/Widget.Ordo.MusicStudio.Small"
+            android:text="@string/audio_sound_title"
+            app:icon="@drawable/equalizer_icon_24dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/lyricsChip"
+            style="@style/Widget.Ordo.MusicStudio.Small"
+            android:text="@string/music_lyrics"
+            android:visibility="gone"
+            app:icon="@drawable/tag_lyrics_icon_white_24dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/queueChip"
+            style="@style/Widget.Ordo.MusicStudio.Small"
+            android:text="@string/music_queue"
+            app:icon="@drawable/queue_music_icon_white_24dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/actionCast"
+            style="@style/Widget.Ordo.MusicStudio.Small"
+            android:text="@string/music_play_on"
+            app:icon="@drawable/audio_speaker_icon_24dp" />
+    </LinearLayout>
+</merge>

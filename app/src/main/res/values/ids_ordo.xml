@@ -19,4 +19,8 @@
     <item name="tourLookNew" type="id" />
     <item name="tourLookClassic" type="id" />
     <item name="worldRow" type="id" />
+    <!-- "Headphones, Bluetooth, speaker" in the music player's list of places to play on. -->
+    <item name="systemOutput" type="id" />
+    <!-- Bass, voices and treble at the top of the new design's Sound sheet. -->
+    <item name="toneCard" type="id" />
 </resources>

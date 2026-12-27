@@ -24,9 +24,10 @@ sleep 3; guard
 pause; ui tap seek.wav >/dev/null; sleep 3; guard; pause
 check "audio opens Ordo's player" on viewer.audio.AudioPlayerActivity
 # MDC's slider hides its own node from uiautomator (only its virtual thumb is exposed): it lies between the artist
-# line (or the lyrics and up-next pills under it) and the times, as wide as the times row.
-top=$(ui bounds "artist|lyricsChip|queueChip" | awk '$4 > m { m = $4 } END { print m }')
+# line (or the lyrics and up-next pills under it) and the times, as wide as the times row. In the new design those pills
+# stand below the times and do not count.
 read -r x1 bottom _ _ < <(ui bounds elapsed | head -1)
+top=$(ui bounds "artist|lyricsChip|queueChip" | awk -v end="$bottom" '$4 <= end && $4 > m { m = $4 } END { print m }')
 read -r _ _ x2 _ < <(ui bounds remaining | head -1)
 y=$(((top + bottom) / 2)); w=$((x2 - x1)); xa=$((x1 + w / 4)); xb=$((x1 + w * 3 / 4))
 moved_less() { [ $(($2 - $1)) -lt 3000 ] && [ $(($1 - $2)) -lt 3000 ]; }

@@ -56,6 +56,14 @@ class EqualizerCurveView @JvmOverloads constructor(
         }
     var onGainChanged: ((index: Int, gainDb: Float) -> Unit)? = null
 
+    /** The colour of the curve; null takes the theme's accent. */
+    var tint: Int? = null
+        set(value) {
+            field = value
+            resolveColors()
+            invalidate()
+        }
+
     /** The colour of the card behind the view: it forms the ring around every handle. */
     var ringColor: Int = 0
         set(value) {
@@ -243,7 +251,7 @@ class EqualizerCurveView @JvmOverloads constructor(
     }
 
     private fun resolveColors() {
-        primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF6750A4.toInt())
+        primary = tint ?: MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF6750A4.toInt())
         onSurfaceColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, 0xFF1C1B1F.toInt())
         labelColor = MaterialColors.getColor(
             this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF49454F.toInt()
@@ -304,8 +312,9 @@ class EqualizerCurveView @JvmOverloads constructor(
         ringPaint.color = ringColor
         for (i in 0 until BANDS) {
             val scale = if (i == activeBand && dragArmed) handleScale else 1f
-            canvas.drawCircle(xs[i], ys[i], dp(HANDLE_RING_DP) * scale, ringPaint)
-            canvas.drawCircle(xs[i], ys[i], dp(HANDLE_DP) * scale, handlePaint)
+            val size = scale * if (tint == null) 1f else SLIM
+            canvas.drawCircle(xs[i], ys[i], dp(HANDLE_RING_DP) * size, ringPaint)
+            canvas.drawCircle(xs[i], ys[i], dp(HANDLE_DP) * size, handlePaint)
         }
         if (dragArmed && activeBand >= 0) drawBubble(canvas, xs[activeBand], ys[activeBand])
     }
@@ -450,6 +459,8 @@ class EqualizerCurveView @JvmOverloads constructor(
         private const val MORPH_MS = 320L
         private const val ACCESSIBILITY_STEP_DB = 0.5f
         private const val HANDLE_DP = 9f
+        /** The new design's smaller points let the curve be seen; they are caught as easily, by the nearest band. */
+        private const val SLIM = 0.7f
         private const val HANDLE_RING_DP = 11f
         private const val HANDLE_ACTIVE_SCALE = 1.3f
         private const val FILL_ALPHA = 0x47
