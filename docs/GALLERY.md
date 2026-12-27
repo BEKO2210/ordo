@@ -39,18 +39,23 @@ vorhanden ist. Sie öffnet den ersten vorhandenen Ordner; `DCIM/Screenshots` hat
 
 ## Im neuen Design
 
-Mit **Einstellungen > Aussehen > Design > Neu** zeigt die Zeitleiste ein Mosaik: Das erste Bild eines Abschnitts steht groß
-(2 × 2 Felder), die übrigen ordnen sich in den Spalten daneben und darunter an; ein einzelnes Bild bekommt die Zeile für sich.
-Die Überschrift mit der Zahl der Bilder bleibt oben stehen, bis der nächste Abschnitt sie wegschiebt. **Zeitleiste | Alben**
-schwebt als Schalter unter den Bildern und weicht der Aktionsleiste, solange etwas ausgewählt ist. Alben sind Karten mit Name
-und Bildzahl auf dem Bild, die erste über die ganze Breite.
+Mit **Einstellungen > Aussehen > Design > Neu** reichen die Bilder der Zeitleiste von Rand zu Rand: Das erste Bild eines Tages
+steht groß (2 × 2 Felder), die übrigen füllen die Spalten daneben und darunter, jede Reihe ist voll. Zwei Bilder stehen als
+gleiches Paar, eines allein bekommt die Zeile für sich. Die Überschrift nennt Tag, Datum und Bildzahl und bleibt oben stehen,
+bis der nächste Tag sie wegschiebt. **Zeitleiste | Alben** schwebt unter den Bildern, auf breiten Bildschirmen steht es in der
+Kopfzeile. Alben sind Karten mit Name und Bildzahl auf dem Bild; groß ist nur das erste, Kamera oder sonst das neueste.
+
+**Auswählen** in der Kopfzeile startet die Auswahl ohne langen Druck; danach steht dort **Alles auswählen**, und das **X** links
+beendet sie. Unten liegen **Teilen**, **Im Ordner zeigen** (bei einem Bild), **Einstellungen einfügen** (mit kopiertem Rezept)
+und am Ende **Löschen**.
 
 Über „Heute“ steht **Erinnerungen**, wenn es Bilder von diesem Tag aus früheren Jahren gibt: eine Karte je Jahr, ein Tipp
-öffnet sie im Bildbetrachter. Es zählt nur `DATE_TAKEN`; Bildschirmfotos bleiben außen vor.
+öffnet ihre Bilder im Bildbetrachter. Es zählt nur `DATE_TAKEN`; Bildschirmfotos bleiben außen vor.
 
-Im Bildbetrachter liegen Teilen, Bearbeiten, Details und Löschen auf einer Glasleiste, darüber ein Filmstreifen der
-Nachbarbilder (nur für Dateien auf dem Gerät, nicht im Querformat des Telefons). Der Hintergrund nimmt die Farben des Bildes
-an; ein Tipp blendet alles aus. Das klassische Design zeigt weiterhin das gleichmäßige Raster.
+Der Bildbetrachter zeigt das Bild auf Schwarz, darüber Aufnahmetag und Uhrzeit statt des Dateinamens (der steht unter
+**Details**), darunter **Bearbeiten**, **Teilen**, **Details** und **Löschen** und einen Filmstreifen der Nachbarbilder. Den
+Filmstreifen gibt es nur für Dateien auf dem Gerät und nicht im Querformat des Telefons; ein Tipp blendet alles aus. Das
+klassische Design zeigt weiterhin das gleichmäßige Raster und den Dateinamen.
 
 ## Suche
 
@@ -71,7 +76,8 @@ bilden zugleich die Wischliste des Betrachters.
 Langer Druck auf ein Bild startet die Auswahl. Die gemeinsame Aktionsleiste der Dateiliste zeigt in der Galerie
 **Teilen**, **Löschen**, **Einstellungen einfügen** (nur mit kopiertem Rezept) und **Abbrechen**, in dieser Reihenfolge.
 Die beschrifteten Schaltflächen verwenden den vorhandenen Stil mit mindestens 64 dp Höhe und vollständigen
-TalkBack-Beschriftungen. Einstellungen einfügen darf zweizeilig sein.
+TalkBack-Beschriftungen. Einstellungen einfügen darf zweizeilig sein. Ausgewählt ist nur, was das Raster zeigt: Eine
+Suche behält nur die Treffer ausgewählt, der Wechsel zu den Alben beendet die Auswahl. Drehen behält sie.
 
 Teilen verwendet den Teilen-Helfer der Dateiliste: ein Bild mit `ACTION_SEND`, mehrere mit `ACTION_SEND_MULTIPLE`,
 jeweils mit allen ausgewählten Originalen, `ClipData`, ausdrücklicher Lesefreigabe und Android-Auswahldialog.

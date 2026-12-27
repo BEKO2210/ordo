@@ -1195,7 +1195,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 false
             }
         },
-        partFiles = partFileJournal
+        partFiles = partFileJournal,
+        trashEnabled = { Trash.isEnabled }
     )
 
     /** Tells the media index about old and new places, so galleries and players stay right. */

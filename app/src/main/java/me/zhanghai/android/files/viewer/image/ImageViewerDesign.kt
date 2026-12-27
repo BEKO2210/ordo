@@ -12,6 +12,7 @@ import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
@@ -103,7 +104,7 @@ internal class ImageViewerDesign(
             if (bar.top > 0 && params.bottomMargin != margin) {
                 strip.post { strip.updateLayoutParams<FrameLayout.LayoutParams> { bottomMargin = margin } }
             }
-            val shadeHeight = binding.root.height - barsTop + context.dpToDimensionPixelSize(55)
+            val shadeHeight = binding.root.height - barsTop + context.dpToDimensionPixelSize(if (isLow) 21 else 55)
             if (bar.top > 0 && shade.layoutParams.height != shadeHeight) {
                 shade.post { shade.updateLayoutParams { height = shadeHeight } }
             }
@@ -111,21 +112,31 @@ internal class ImageViewerDesign(
 
         // Side by side, on a wide screen not further apart than on a phone. Edit, the most wanted one, comes first.
         binding.bottomBar.updateLayoutParams<FrameLayout.LayoutParams> {
-            width = context.dpToDimensionPixelSize(minOf(context.resources.configuration.screenWidthDp - 26, if (isLow) 560 else 440))
+            width = if (isLow) {
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            } else {
+                context.dpToDimensionPixelSize(minOf(context.resources.configuration.screenWidthDp - 26, 440))
+            }
         }
         // The only colour: what deletes, at the end of the row.
-        binding.deleteButton.iconTint = ColorStateList.valueOf(StudioTone.RED.signColor(night = true))
-        val all = listOf(binding.editButton, binding.shareButton, infoButton, binding.deleteButton).map { IconLabelButton(it) }
-        iconOnlySteps = listOf(all)
-        for (button in all.map { it.button }) {
+        val red = ColorStateList.valueOf(StudioTone.RED.signColor(night = true))
+        binding.deleteButton.iconTint = red
+        binding.deleteButton.setTextColor(red)
+        val buttons = listOf(binding.editButton, binding.shareButton, infoButton, binding.deleteButton)
+        for (button in buttons) {
             button.springOnTouch()
             // Four words share the width of a phone: they grow with the system's text only as far as they fit.
             button.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(button.textSize, context.dpToDimension(14)))
             if (isLow) {
-                button.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+                button.iconGravity = MaterialButton.ICON_GRAVITY_START
                 button.iconPadding = context.dpToDimensionPixelSize(8)
                 button.minHeight = context.dpToDimensionPixelSize(48)
-                button.updatePadding(bottom = 0)
+                // As wide as its word: equal shares would tear icon and word apart.
+                context.dpToDimensionPixelSize(16).let { button.updatePadding(left = it, right = it, bottom = 0) }
+                button.updateLayoutParams<LinearLayout.LayoutParams> {
+                    width = LinearLayout.LayoutParams.WRAP_CONTENT
+                    weight = 0f
+                }
                 continue
             }
             // An icon that lost its word stands in the middle, not above an empty line.
@@ -136,6 +147,8 @@ internal class ImageViewerDesign(
                 button.updatePadding(bottom = if (hasWord) context.dpToDimensionPixelSize(5) else 0)
             }
         }
+        // Only now: it remembers how a button looks with its word.
+        iconOnlySteps = listOf(buttons.map { IconLabelButton(it) })
     }
 
     /** The top of all that floats at the bottom: the "Edited" chip stands on it. */
@@ -177,7 +190,7 @@ internal class ImageViewerDesign(
     /** The activity puts the file's name there whenever it sets its title. */
     fun showTitle() {
         binding.toolbar.title = shownDay ?: return
-        binding.toolbar.asHeadline(15f, 22f, buttonsDp = 124)
+        binding.toolbar.asHeadline(16f, 22f, buttonsDp = 124)
     }
 
     /** A tap leaves the picture alone. */
@@ -208,7 +221,7 @@ internal class ImageViewerDesign(
 }
 
 private const val FILM_WIDTH_DP = 42
-private const val FILM_GAP_DP = 5
+private const val FILM_GAP_DP = 2
 
 /** Whether this is a file Ordo can read without a network, another app or a decryption. */
 private val Path.isOnPhone: Boolean
@@ -304,7 +317,7 @@ private class FilmStripAdapter(private val owner: LifecycleOwner, private val on
             itemView.isSelected = isSelected
             picture.strokeWidth = if (isSelected) picture.context.dpToDimension(2) else 0f
             val scale = if (isSelected) 1f else 0.84f
-            val alpha = if (isSelected) 1f else 0.7f
+            val alpha = if (isSelected) 1f else 0.55f
             picture.animate().cancel()
             if (animate && Motion.any) {
                 picture.animate().scaleX(scale).scaleY(scale).alpha(alpha).setDuration(260).start()

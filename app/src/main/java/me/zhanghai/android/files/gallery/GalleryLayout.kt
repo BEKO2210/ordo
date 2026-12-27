@@ -92,6 +92,9 @@ internal fun mosaicCells(sections: List<Int>, columns: Int, width: Int, metrics:
         cells.add(left, top, (index + 1) * (width + gap) / count - gap - left, height)
     }
 
+    /** Two beside each other look the same wherever they stand: 4 to 3. */
+    fun pairHeight(places: Int) = ((width + gap) / places - gap) * 3 / 4
+
     var y = 0
     if (metrics.lead > 0) {
         cells.add(0, 0, width, metrics.lead)
@@ -109,7 +112,7 @@ internal fun mosaicCells(sections: List<Int>, columns: Int, width: Int, metrics:
             }
             count <= 2 -> {
                 val places = if (isWide) columns / 2 else 2
-                val height = (width + gap) / places * 4 / 5
+                val height = pairHeight(places)
                 for (index in 0..<count) row(index, places, y, height)
                 y += height + gap
             }
@@ -126,7 +129,11 @@ internal fun mosaicCells(sections: List<Int>, columns: Int, width: Int, metrics:
                     val inRow = if (isWide) (row + 1) * below / rows - row * below / rows else minOf(3, below - row * 3)
                     // Of a few pictures below a wide section each would become a long strip.
                     val places = if (!isWide || inRow * 2 >= columns) inRow else columns
-                    val height = if (inRow == 1 && !isWide) width * 6 / 16 else size
+                    val height = when {
+                        isWide || inRow == 3 -> size
+                        inRow == 2 -> pairHeight(2)
+                        else -> width * 6 / 16
+                    }
                     for (index in 0..<inRow) row(index, places, y, height)
                     y += height + gap
                 }

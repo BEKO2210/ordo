@@ -160,7 +160,7 @@ class SongTagsTest {
         val file = fixture("mp3")
         val backup = SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Changed")), backups)
         assertEquals("Changed", SongTagIo.read(file)[TagField.TITLE])
-        SongTagIo.restore(file, backup)
+        SongTagIo.restore(SongEdit(file, backup))
         assertEquals("Fixture", SongTagIo.read(file)[TagField.TITLE])
         assertEquals(listOf("backups", "song.mp3"), folder.root.list()!!.sorted())
     }
@@ -171,7 +171,7 @@ class SongTagsTest {
         val before = file.readBytes()
         val backup = SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Changed")), backups)
         assertFalse(before.contentEquals(file.readBytes()))
-        SongTagIo.restore(file, backup)
+        SongTagIo.restore(SongEdit(file, backup))
         assertArrayEquals(before, file.readBytes())
     }
 

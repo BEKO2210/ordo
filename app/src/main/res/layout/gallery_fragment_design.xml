@@ -25,7 +25,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
-            android:minHeight="64dp"
+            android:minHeight="?actionBarSize"
             app:contentInsetStartWithNavigation="60dp"
             app:popupTheme="?actionBarPopupTheme" />
     </me.zhanghai.android.files.ui.CoordinatorAppBarLayout>
@@ -49,8 +49,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:clipToPadding="false"
-                    android:fadingEdgeLength="@dimen/phi_8"
-                    android:paddingTop="@dimen/phi_8"
+                    android:fadingEdgeLength="@dimen/phi_5"
+                    android:paddingTop="@dimen/phi_5"
                     android:requiresFadingEdge="vertical" />
             </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
         </eightbitlab.com.blurview.BlurTarget>
@@ -116,7 +116,7 @@
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tabs"
             android:layout_width="match_parent"
-            android:layout_height="58dp"
+            android:layout_height="52dp"
             app:tabGravity="fill"
             app:tabIndicatorAnimationMode="elastic"
             app:tabIndicatorFullWidth="true"

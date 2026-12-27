@@ -60,8 +60,10 @@ class GalleryLayoutTest {
         // Four: the last one is a banner of 16 to 6.
         assertEquals(listOf(0, 270, 320, 390), phone(4).box(4))
         // Five: two share the last row.
-        assertEquals(listOf(0, 270, 155, 370), phone(5).box(4))
-        assertEquals(listOf(165, 270, 320, 370), phone(5).box(5))
+        assertEquals(listOf(0, 270, 155, 386), phone(5).box(4))
+        assertEquals(listOf(165, 270, 320, 386), phone(5).box(5))
+        // The same pair as on a day with two pictures.
+        assertEquals(phone(2).height[1], phone(5).height[4])
         for (count in 1..30) assertEquals("$count pictures", 320, phone(count).right(count))
     }
 

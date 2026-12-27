@@ -257,9 +257,8 @@ class GalleryScreenTest {
                 assertTrue(tile("img1.jpg").findViewById<View>(R.id.selectionHint).isShown)
                 assertFalse(tile("img3.jpg").findViewById<View>(R.id.selectionHint).isShown)
                 val bar = selectionBar as ViewGroup
-                assertEquals(
-                    "0-${bar.height}", bar.getChildAt(0).run { "$top-$bottom" }
-                )
+                // The glass fills the bar, and the bar has come to rest.
+                assertEquals(listOf(0, bar.height, 0f), listOf(bar.getChildAt(0).top, bar.getChildAt(0).bottom, bar.translationY))
                 saveScreenshot(activity, "gallery-selection")
                 toolbar.menu.performIdentifierAction(R.id.action_select_all, 0)
                 assertEquals("14 ausgewählt", activity.title.toString())
@@ -316,6 +315,7 @@ class GalleryScreenTest {
         settle()
         assertSound()
         val cards = list.children.toList()
+        assertTrue(cards[0].contentDescription.startsWith("Kamera, "))
         assertEquals(4, cards.size)
         assertTrue(cards[0].width > cards[1].width * 1.9)
         saveScreenshot(activity, "albums-light")
