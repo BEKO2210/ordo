@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.provider.linux.media.MediaScanner
 
 class AppEntry(
     val info: ApplicationInfo,
@@ -111,10 +112,13 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
                             Environment.DIRECTORY_DOWNLOADS
                         ), BACKUP_DIRECTORY_NAME
                     )
-                    writeBackup(
-                        app.apkFiles, directory,
-                        backupFileName(app.label, app.packageName, app.versionName)
-                    )
+                    val name = backupFileName(app.label, app.packageName, app.versionName)
+                    // Parts of an earlier backup may go away now: MediaStore has to look at those too.
+                    val earlier = File(directory, name).listFiles().orEmpty()
+                    writeBackup(app.apkFiles, directory, name).also { target ->
+                        (target.walk().filter { it.isFile } + earlier).distinct()
+                            .forEach { MediaScanner.scan(it, isDeleted = !it.exists()) }
+                    }
                 } catch (e: Exception) {
                     e.printStackTrace()
                     null
