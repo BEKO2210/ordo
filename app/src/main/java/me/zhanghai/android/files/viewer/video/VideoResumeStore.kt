@@ -32,6 +32,8 @@ class VideoResumeStore(context: Context) {
         preferences.edit { clear() }
     }
 
+    fun forget(key: String) = preferences.edit { remove(key) }
+
     data class Entry(val pathUri: String, val size: Long, val positionMs: Long, val savedAtMs: Long)
 
     fun write(key: String, positionMs: Long, durationMs: Long, nowMs: Long = System.currentTimeMillis()) {
@@ -55,7 +57,7 @@ class VideoResumeStore(context: Context) {
     }
 
     companion object {
-        private const val PREFERENCES_NAME = "video_resume"
+        internal const val PREFERENCES_NAME = "video_resume"
         internal const val MAX_ENTRIES = 300
         internal const val MIN_POSITION_MS = 10_000L
         internal const val MIN_LEFT_MS = 10_000L

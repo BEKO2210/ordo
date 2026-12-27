@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.viewer.video
 
+import android.content.Context
 import android.content.Intent
 import android.os.Looper
 import android.view.KeyEvent
@@ -19,6 +20,7 @@ import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.vault.VaultTraces
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -114,6 +116,40 @@ class VideoPlayerScreenTest {
         activity.click(R.id.previous)
         activity.click(R.id.previous)
         assertEquals(0, player.currentMediaItemIndex)
+    }
+
+    /** Behind the file list the film plays on: in the vault it must neither show its name nor save its place again. */
+    @Test
+    fun aFilmThatWentIntoTheVaultLeavesTheRunningPlayer() {
+        val activity = launchFilms("a.mp4", "b.mp4", "c.mp4", start = 1)
+        val player = activity.player()!!
+        val places = RuntimeEnvironment.getApplication().getSharedPreferences("video_resume", Context.MODE_PRIVATE)
+        @Suppress("UNCHECKED_CAST")
+        val keys = VideoPlayerActivity::class.java.getDeclaredField("resumeKeys").apply { isAccessible = true }
+            .get(activity) as MutableMap<String, String>
+        fun goIntoTheVault(name: String) {
+            val path = Paths.get(java.io.File(temp.root, name).path)
+            val traces = VaultTraces(path)
+            // The player saves every few seconds, so also in the moment of the move. It reads size and time for the key
+            // through the native Linux calls, which a test does not have.
+            keys[path.toUri().toString()] = VideoResumeStore.key(path.toUri().toString(), 0, 1)
+            places.edit().putString(keys[path.toUri().toString()], "60000:1").commit()
+            traces.remove()
+            idle()
+            assertEquals(emptySet<String>(), places.all.keys.filter { name in it }.toSet())
+            assertFalse(path.toUri().toString() in keys)
+        }
+
+        goIntoTheVault("b.mp4")
+
+        assertEquals(2, player.mediaItemCount)
+        assertTrue(player.currentMediaItem!!.mediaId.endsWith("c.mp4"))
+        assertFalse(activity.isFinishing)
+
+        // Nothing comes after it: the player closes, as after deleting the last film.
+        goIntoTheVault("c.mp4")
+
+        assertTrue(activity.isFinishing)
     }
 
     @Test

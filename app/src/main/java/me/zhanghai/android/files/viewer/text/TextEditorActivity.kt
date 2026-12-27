@@ -43,6 +43,7 @@ import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.viewer.image.shouldSecureViewer
 
 class TextEditorActivity : AppActivity(), PageActivity {
@@ -107,7 +108,8 @@ class TextEditorActivity : AppActivity(), PageActivity {
             if (path == null) {
                 showRefusedDialog()
             } else {
-                validatedArgs = TextEditorFragment.Args(path, null)
+                // The vault takes no changes, so nothing is typed that could not be saved.
+                validatedArgs = TextEditorFragment.Args(path, null, VaultProvider.isVault(path))
                 validationAccepted = true
                 addEditorFragment()
             }

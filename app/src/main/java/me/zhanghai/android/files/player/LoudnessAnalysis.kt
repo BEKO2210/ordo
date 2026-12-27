@@ -152,7 +152,7 @@ class LoudnessAnalysis internal constructor(
     }
 
     internal companion object {
-        private const val CACHE_NAME = "audio_loudness"
+        internal const val CACHE_NAME = "audio_loudness"
         private const val FAILED = "x"
         private const val TIMEOUT_US = 10_000L
         internal const val MAX_MILLIS = 30_000L

@@ -32,6 +32,6 @@ class VideoWatchedStore(context: Context) {
     }
 
     companion object {
-        private const val PREFERENCES_NAME = "video_watched"
+        internal const val PREFERENCES_NAME = "video_watched"
     }
 }

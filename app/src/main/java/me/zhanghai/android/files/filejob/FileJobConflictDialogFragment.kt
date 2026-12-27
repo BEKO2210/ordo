@@ -60,6 +60,7 @@ import me.zhanghai.android.files.util.readParcelable
 import me.zhanghai.android.files.util.setTextWithSelection
 import me.zhanghai.android.files.util.shortAnimTime
 import me.zhanghai.android.files.util.showSoftInput
+import me.zhanghai.android.files.vault.VaultProvider
 
 class FileJobConflictDialogFragment : AppCompatDialogFragment() {
     private val args by args<Args>()
@@ -162,6 +163,7 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
             .apply {
                 setCanceledOnTouchOutside(false)
                 window!!.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                if (VaultProvider.isVault(sourceFile.path)) hideVaultNames(requireActivity())
                 if (!offersMergeOrReplace) {
                     setOnShowListener { dialog ->
                         (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).isEnabled =

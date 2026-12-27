@@ -26,11 +26,14 @@ import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.viewer.image.shouldSecureViewer
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -150,6 +153,25 @@ class TextEditorScreenTest {
         } finally {
             unmockkStatic("me.zhanghai.android.files.viewer.image.ImageViewerActivityKt")
         }
+    }
+
+    /** The vault takes no changes: what was typed could never be saved. */
+    @Test
+    fun aVaultTextIsOnlyRead() {
+        val file = textFile("notes.txt", "x".toByteArray())
+        io.mockk.mockkObject(VaultProvider)
+        try {
+            every { VaultProvider.isVault(any()) } returns true
+            val activity = open(file)
+            assertFalse(activity.menu().findItem(R.id.action_save).isVisible)
+            assertNull("no keyboard", activity.textEdit()!!.keyListener)
+            assertTrue("but it can be copied", activity.textEdit()!!.isTextSelectable)
+        } finally {
+            io.mockk.unmockkObject(VaultProvider)
+        }
+        val own = open(file)
+        assertTrue(own.menu().findItem(R.id.action_save).isVisible)
+        assertNotNull(own.textEdit()!!.keyListener)
     }
 
     @Test

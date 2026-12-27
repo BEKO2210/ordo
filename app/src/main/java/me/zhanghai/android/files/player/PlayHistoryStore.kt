@@ -20,9 +20,14 @@ class PlayHistoryStore(context: Context) {
 
     fun read(): List<Entry> = decode(preferences.getString(KEY_HISTORY, null))
 
-    @Synchronized
-    fun record(pathUri: String, nowMs: Long) {
+    fun record(pathUri: String, nowMs: Long): Unit = synchronized(LOCK) {
         preferences.edit { putString(KEY_HISTORY, encode(record(read(), pathUri, nowMs))) }
+    }
+
+    fun forget(pathUri: String): Unit = synchronized(LOCK) {
+        val entries = read()
+        val left = entries.filter { it.pathUri != pathUri }
+        if (left.size < entries.size) preferences.edit { putString(KEY_HISTORY, encode(left)) }
     }
 
     data class Entry(val pathUri: String, val count: Int, val lastPlayedMs: Long)
@@ -30,6 +35,8 @@ class PlayHistoryStore(context: Context) {
     companion object {
         private const val PREFERENCES_NAME = "music_play_history"
         private const val KEY_HISTORY = "history"
+        // For all instances: the player and a move into the vault have one each.
+        private val LOCK = Any()
         internal const val MAX_ENTRIES = 500
 
         /** One more play of [pathUri]: counted, moved to the front, the oldest entries beyond [maxEntries] dropped. */

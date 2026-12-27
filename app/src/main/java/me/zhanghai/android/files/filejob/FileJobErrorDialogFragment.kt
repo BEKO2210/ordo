@@ -5,10 +5,12 @@
 
 package me.zhanghai.android.files.filejob
 
+import android.app.Activity
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.os.Parcel
+import android.view.WindowManager
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialogFragment
@@ -20,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parceler
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
+import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.requireViewByIdCompat
 import me.zhanghai.android.files.databinding.FileJobErrorDialogViewBinding
@@ -85,7 +88,10 @@ class FileJobErrorDialogFragment : AppCompatDialogFragment() {
             .setNegativeButton(args.negativeButtonText, ::onDialogButtonClick)
             .setNeutralButton(args.neutralButtonText, ::onDialogButtonClick)
             .create()
-            .apply { setCanceledOnTouchOutside(false) }
+            .apply {
+                setCanceledOnTouchOutside(false)
+                if (args.namesVaultFiles) hideVaultNames(requireActivity())
+            }
 
     private fun remount() {
         if (!viewModel.remountState.value.isReady || !args.readOnlyFileStore!!.isReadOnly) {
@@ -166,6 +172,7 @@ class FileJobErrorDialogFragment : AppCompatDialogFragment() {
         val positiveButtonText: CharSequence?,
         val negativeButtonText: CharSequence?,
         val neutralButtonText: CharSequence?,
+        val namesVaultFiles: Boolean = false,
         val listener: @WriteWith<ListenerParceler>() (FileJobErrorAction, Boolean) -> Unit
     ) : ParcelableArgs {
         object ListenerParceler : Parceler<(FileJobErrorAction, Boolean) -> Unit> {
@@ -195,4 +202,13 @@ class FileJobErrorDialogFragment : AppCompatDialogFragment() {
     private class State(
         val isAllChecked: Boolean
     ) : ParcelableState
+}
+
+/**
+ * As the vault's viewers do: screenshots and the recent-apps preview stay empty, except in debug builds, whose screens
+ * are checked over adb. The dialog has a window of its own; the preview is taken from both.
+ */
+internal fun Dialog.hideVaultNames(activity: Activity, isDebug: Boolean = BuildConfig.DEBUG) {
+    if (isDebug) return
+    listOf(activity.window, window!!).forEach { it.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
 }

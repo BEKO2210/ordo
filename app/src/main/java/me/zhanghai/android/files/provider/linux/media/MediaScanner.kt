@@ -26,6 +26,7 @@ import me.zhanghai.android.files.hiddenapi.RestrictedHiddenApi
 import me.zhanghai.android.files.provider.common.DelegateFileChannel
 import me.zhanghai.android.files.provider.root.isRunningAsRoot
 import me.zhanghai.android.files.util.lazyReflectedMethod
+import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executors
@@ -65,7 +66,8 @@ object MediaScanner {
                 // The provider is privileged; MediaScannerConnection used to vet the path, now we have to.
                 val scanPath = scannablePath(path, volumeRoots)
                 if (scanPath == null) {
-                    Log.w(TAG, "Not scanning $path: outside mounted storage volumes")
+                    // Without the path, here and below: a file that just went into the vault is scanned too.
+                    Log.w(TAG, "Not scanning a file outside mounted storage volumes")
                     onScanned?.invoke(path, null)
                     continue
                 }
@@ -73,7 +75,7 @@ object MediaScanner {
                     contentResolver.call(MediaStore.AUTHORITY, SCAN_FILE_CALL, scanPath, null)
                         ?.let { BundleCompat.getParcelable(it, Intent.EXTRA_STREAM, Uri::class.java) }
                 } catch (e: Exception) {
-                    Log.w(TAG, "Scanning $path failed", e)
+                    Log.w(TAG, "Scanning a file failed: ${e.stackTraceWithoutMessages()}")
                     null
                 }
                 onScanned?.invoke(path, uri)

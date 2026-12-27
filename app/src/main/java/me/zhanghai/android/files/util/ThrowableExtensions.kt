@@ -15,3 +15,9 @@ inline fun <reified T : Throwable> Throwable.findCauseByClass(): T? {
     } while (current != null)
     return null
 }
+
+/** The stack trace without the exceptions' own texts, which name files: for logcat around the vault. */
+fun Throwable.stackTraceWithoutMessages(): String =
+    generateSequence(this) { it.cause }.take(10).joinToString("\nCaused by: ") { throwable ->
+        throwable.javaClass.name + throwable.stackTrace.joinToString("") { "\n\tat $it" }
+    }
