@@ -284,6 +284,7 @@ internal object ForeignCopyMove {
             partFileJournal?.record(journalPath)
             var created = false
             var copied = false
+            var isGone = false
             try {
                 copyTo(dest, copyOptions.progressListener) { created = true }
                 // Only after both are closed: network streams report a failed transfer there.
@@ -294,9 +295,12 @@ internal object ForeignCopyMove {
                     // Its bytes were counted already.
                     copyToTarget(null)
                 }
+                isGone = true
                 return
             } catch (e: FileAlreadyExistsException) {
                 if (!created) {
+                    // Somebody else's.
+                    isGone = true
                     lastExists = e
                     return@repeat
                 }
@@ -305,7 +309,7 @@ internal object ForeignCopyMove {
                 if (created && !copied) {
                     deleteQuietly(dest)
                 }
-                partFileJournal?.forget(journalPath)
+                if (isGone) partFileJournal?.forget(journalPath) else partFileJournal?.forgetIfGone(journalPath)
             }
         }
         throw lastExists ?: IOException("Cannot create a temporary copy next to $target")
@@ -474,11 +478,7 @@ internal object ForeignCopyMove {
             mayBeLeft = false
         } finally {
             // Without a connection it could not be deleted: its record stays for the cleanup.
-            if (mayBeLeft && !part.notExists(LinkOption.NOFOLLOW_LINKS)) {
-                partFileJournal?.release(journalPath)
-            } else {
-                partFileJournal?.forget(journalPath)
-            }
+            if (mayBeLeft) partFileJournal?.forgetIfGone(journalPath) else partFileJournal?.forget(journalPath)
         }
     }
 

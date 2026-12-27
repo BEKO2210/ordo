@@ -47,10 +47,16 @@ internal class PartFileJournal(private val file: File) {
         }
     }
 
-    /** Call when the part file is gone: renamed over its target, or deleted. */
+    /**
+     * Call when the part file is gone: renamed over its target, or deleted. On a card that was pulled out nothing is
+     * there, not even the folder: that record stays, for the part file is there again with the card.
+     */
     @Synchronized
     fun forget(path: String) {
         if (!live.remove(path) || path in live) {
+            return
+        }
+        if (path.startsWith("/") && File(path.substringAfter(SEPARATOR)).parentFile?.exists() == false) {
             return
         }
         try {
@@ -220,6 +226,10 @@ private fun Path.isThere(): Boolean =
     } catch (e: NoSuchFileException) {
         false
     }
+
+/** After a failure: [path] may still be there, on a drive or a server that cannot be reached now. */
+internal fun PartFileJournal.forgetIfGone(path: String) =
+    if (isThereOrNull(path) == false) forget(path) else release(path)
 
 // Null when it cannot tell: gone, but only if its folder is there: an unmounted card has neither.
 private fun isThereOrNull(path: String): Boolean? =
