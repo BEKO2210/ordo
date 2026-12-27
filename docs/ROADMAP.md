@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#581 e2e: the scripts know a landscape tablet with 4 GB](https://github.com/BEKO2210/ordo/pull/581)
 - [\#580 Vault: names stay out of notifications, and a file that changes meanwhile is never deleted](https://github.com/BEKO2210/ordo/pull/580)
 - [\#577 Undo, selections and drafts keep what the user has](https://github.com/BEKO2210/ordo/pull/577)
 - [\#578 Back from the search of the home screen goes home](https://github.com/BEKO2210/ordo/pull/578)
