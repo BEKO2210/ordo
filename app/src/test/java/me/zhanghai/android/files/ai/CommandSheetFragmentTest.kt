@@ -78,6 +78,7 @@ class CommandSheetFragmentTest {
     @After
     fun tearDown() {
         if (::controller.isInitialized) runCatching { controller.pause().stop().destroy() }
+        Settings.DESIGN.putValue("classic")
         Settings.TRASH_ENABLED.putValue(false)
         Settings.TRASH_RETENTION_DAYS.putValue("30")
     }
@@ -225,7 +226,15 @@ class CommandSheetFragmentTest {
     }
 
     @Test
-    fun undoStaysWhenTheScreenTurnsWhileItIsOffered() {
+    fun undoStaysWhenTheScreenTurnsWhileItIsOffered() = undoStaysAfterATurn()
+
+    @Test
+    fun inTheNewDesignTooUndoStaysWhenTheScreenTurns() {
+        Settings.DESIGN.putValue("golden")
+        undoStaysAfterATurn()
+    }
+
+    private fun undoStaysAfterATurn() {
         val pdf = file("Download/a.pdf")
         folder("Documents")
         open(moveSheet())
