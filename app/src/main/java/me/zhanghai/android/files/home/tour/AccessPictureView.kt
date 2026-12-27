@@ -38,7 +38,7 @@ class AccessPictureView @JvmOverloads constructor(context: Context, attrs: Attri
         color = context.getColorByAttr(com.google.android.material.R.attr.colorSurfaceContainerHigh)
     }
     private val row = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColorByAttr(com.google.android.material.R.attr.colorSurfaceContainerHighest)
+        color = context.getColorByAttr(com.google.android.material.R.attr.colorSurface)
     }
     private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp; color = ink.withAlpha(0.10f) }
     private val appIcon = AppCompatResources.getDrawable(context, R.mipmap.launcher_icon)!!.mutate()
@@ -139,7 +139,8 @@ class AccessPictureView @JvmOverloads constructor(context: Context, attrs: Attri
     }
 
     override fun onDraw(canvas: Canvas) {
-        val left = (width - wide) / 2
+        val middle = width / 2f
+        val left = middle - wide / 2
         val top = (height - tall) / 2
         val unit = track.width() / 56
         val radius = 28 * unit
@@ -147,11 +148,11 @@ class AccessPictureView @JvmOverloads constructor(context: Context, attrs: Attri
         canvas.drawRoundRect(left + dp / 2, top + dp / 2, left + wide - dp / 2, top + tall - dp / 2, radius, radius, rim)
         val head = tall - rowTall - 13 * unit
         canvas.withSave {
-            translate(width / 2f, top + head / 2 - 16 * unit)
+            translate(middle, top + head / 2 - 16 * unit)
             clipPath(iconClip)
             appIcon.draw(this)
         }
-        canvas.drawText(APP_NAME, width / 2f, top + head / 2 + iconSize / 2 + 14 * unit, name)
+        canvas.drawText(APP_NAME, middle, top + head / 2 + iconSize / 2 + 14 * unit, name)
         val rowTop = top + head
         val inset = 13 * unit
         canvas.drawRoundRect(left + inset, rowTop, left + wide - inset, rowTop + rowTall, 18 * unit, 18 * unit, row)

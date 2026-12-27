@@ -81,10 +81,7 @@ import me.zhanghai.android.files.util.supportsExternalStorageManager
  * home/tour's; this screen puts them together. The settings open it again ([createReplayIntent]).
  */
 class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListener {
-    private class Scene(
-        @StringRes val title: Int, @StringRes val text: Int,
-        @StringRes val note: Int? = null
-    )
+    private class Scene(@StringRes val title: Int, @StringRes val text: Int, val hasNote: Boolean = false)
 
     private lateinit var binding: OnboardingActivityBinding
     private lateinit var flow: TourFlow
@@ -104,7 +101,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
     private val scenes = listOf(
         Scene(R.string.tour_pictures_title, R.string.tour_pictures_text),
         Scene(R.string.tour_music_title, R.string.tour_music_text),
-        Scene(R.string.tour_command_title, R.string.tour_command_text, R.string.tour_command_note),
+        Scene(R.string.tour_command_title, R.string.tour_command_text, hasNote = true),
         Scene(R.string.tour_vault_title, R.string.tour_vault_text)
     )
 
@@ -209,7 +206,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
             view.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
             insets
         }
-        (binding.stage.parent as TourPage).pictureAspect = 1.35f
+        (binding.stage.parent as TourPage).pictureAspect = 1.55f
         (binding.lookChooser.parent as TourPage).pictureAspect = 1.75f
         (binding.accessPicture.parent as TourPage).pictureAspect = 0.85f
         pillColour = look.accent(this)
@@ -229,10 +226,6 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
             binding.sceneWords.getChildAt(index).apply {
                 findViewById<TextView>(R.id.sceneTitle).setText(scene.title)
                 findViewById<TextView>(R.id.sceneText).setText(scene.text)
-                findViewById<TextView>(R.id.sceneNote).apply {
-                    isVisible = scene.note != null
-                    scene.note?.let { setText(it) }
-                }
             }
         }
         binding.stage.restore(current)
@@ -253,6 +246,8 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
             }
             words.isInvisible = !isCurrent
         }
+        // What the assistant needs is said where it is shown; its line keeps its place.
+        binding.sceneNote.isInvisible = !scenes[current].hasNote
         binding.stage.contentDescription = getString(R.string.onboarding_page, current + 1, scenes.size)
         // Said once and only when asked for: the scenes that come by themselves stop while TalkBack is on.
         if (byHand) binding.stage.announceForAccessibility("${getString(scenes[current].title)}. ${getString(scenes[current].text)}")

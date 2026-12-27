@@ -133,6 +133,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:minHeight="220dp" />
+
+                    <me.zhanghai.android.files.home.tour.TourTextView
+                        android:id="@+id/sceneNote"
+                        style="@style/Widget.Ordo.TourNote"
+                        android:layout_marginTop="0dp"
+                        android:paddingTop="@dimen/phi_13"
+                        android:text="@string/tour_command_note" />
                 </me.zhanghai.android.files.home.tour.TourPage>
             </androidx.core.widget.NestedScrollView>
 
@@ -159,7 +166,7 @@
                             android:id="@+id/accessReasons"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/phi_13"
+                            android:layout_marginTop="@dimen/phi_21"
                             android:orientation="vertical">
 
                             <LinearLayout style="@style/Widget.Ordo.TourReason">

@@ -20,6 +20,7 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.children
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import java.io.File
@@ -27,6 +28,7 @@ import java.time.Duration
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.ColourWorld
 import me.zhanghai.android.files.home.tour.AccessPictureView
+import me.zhanghai.android.files.home.tour.HomePreview
 import me.zhanghai.android.files.home.tour.TourLook
 import me.zhanghai.android.files.home.tour.TourProgressView
 import me.zhanghai.android.files.home.tour.TourSignView
@@ -364,20 +366,22 @@ class OnboardingActivityTest {
         assertTrue(me.zhanghai.android.files.ui.Motion.full)
         repeat(2) { tap(R.id.nextButton); idle(600) }
         val stage = view<TourStageView>(R.id.stage)
-        val seen = mutableSetOf(stage.scene)
-        repeat(110) { idle(100); seen += stage.scene }
-        assertEquals("all four within eleven seconds", setOf(0, 1, 2, 3), seen)
+        // Robolectric ends every endless animator after one turn, so the clock of the stage is turned by hand.
+        fun pass(seconds: Int) = repeat(seconds * 10) { stage.tick(100) }
+        val seen = mutableListOf(stage.scene)
+        repeat(4) { pass(3); seen += stage.scene }
+        assertEquals("all four, then again", listOf(0, 1, 2, 3, 0), seen)
 
         shadowOf(activity.getSystemService(AccessibilityManager::class.java)).setTouchExplorationEnabled(true)
-        view<TourStageView>(R.id.stage).show(1, byHand = true)
-        idle(6_000)
+        stage.show(1, byHand = true)
+        pass(6)
         assertEquals(1, stage.scene)
         shadowOf(activity.getSystemService(AccessibilityManager::class.java)).setTouchExplorationEnabled(false)
 
         Settings.MOTION.putValue("off")
         launch()
         repeat(2) { tap(R.id.nextButton) }
-        idle(6_000)
+        view<TourStageView>(R.id.stage).tick(6_000)
         assertEquals(0, view<TourStageView>(R.id.stage).scene)
     }
 
@@ -389,7 +393,8 @@ class OnboardingActivityTest {
         repeat(4) { tap(R.id.nextButton); idle(500) }
         assertEquals(R.id.pageReady, page())
         assertFalse(activity.isFinishing)
-        idle(4_000)
+        for (i in 0..8) { idle(500); val f = OnboardingActivity::class.java.getDeclaredField("isLeaving").apply { isAccessible = true }; val j = OnboardingActivity::class.java.getDeclaredField("ending").apply { isAccessible = true }
+            println("DBG leaving=${f.get(activity)} job=${j.get(activity)} life=${activity.lifecycle.currentState} ty=${view<View>(R.id.readySign).translationY} m=${me.zhanghai.android.files.ui.Motion.any}") }
         assertTrue(activity.isFinishing)
         assertTrue(isDone)
     }
@@ -426,8 +431,11 @@ class OnboardingActivityTest {
             fun look(step: String) {
                 settleLayout(activity)
                 shot("$name-$step")
-                problems += layoutProblems(view(R.id.contentLayout)).filterNot { "previewContent" in it || it.isInPreview() }
-                    .map { "$name $step: $it" }
+                // The previews are pictures of a phone, cut off below like one.
+                val previews = view<ViewGroup>(R.id.lookChooser).children.filterIsInstance<HomePreview>().toList()
+                previews.forEach { it.isInvisible = true }
+                problems += layoutProblems(view(R.id.contentLayout)).map { "$name $step: $it" }
+                previews.forEach { it.isVisible = true }
             }
             look("1-welcome")
             tap(R.id.nextButton)
@@ -448,10 +456,6 @@ class OnboardingActivityTest {
         }
         assertEquals(problems.joinToString("\n"), 0, problems.size)
     }
-
-    // The preview is a phone's screen, cut off below like one.
-    private fun String.isInPreview() = listOf("nameText", "descriptionText", "storageFree", "analyzeButton", "openButton", "percentText", "preview")
-        .any { it in this }
 
     @Test
     fun theMovingPictures() {

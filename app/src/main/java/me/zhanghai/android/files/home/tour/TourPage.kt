@@ -95,7 +95,7 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         place(words, 0, 0)
         val below = foot?.measuredHeight ?: 0
         place(picture, 0, words.measuredHeight + (h - words.measuredHeight - below - picture.measuredHeight) / 2)
-        foot?.let { place(it, 0, h - below) }
+        foot?.let { place(it, (w - it.measuredWidth) / 2, h - below) }
     }
 
     // Its children fill it, whatever they ask for.
@@ -110,9 +110,12 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
 class TourTextView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : AppCompatTextView(context, attrs) {
     private val fullSize = textSize
     private val probe = TextPaint()
+    private val slack = context.dpToDimension(3f)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val given = MeasureSpec.getSize(widthMeasureSpec)
+        // A space at the end of a line counts as part of it.
+        val space = ceil(paint.measureText(" ") + slack).toInt()
+        val given = MeasureSpec.getSize(widthMeasureSpec) - space
         val sides = compoundPaddingLeft + compoundPaddingRight
         if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED || given <= sides) {
             return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
@@ -139,8 +142,7 @@ class TourTextView @JvmOverloads constructor(context: Context, attrs: AttributeS
             val middle = (enough + tooNarrow) / 2
             if (measure(middle) > lines) tooNarrow = middle else enough = middle
         }
-        // A space at the end of a line counts as part of it.
-        measure(minOf(given, enough + ceil(paint.measureText(" ")).toInt()))
+        measure(enough + space)
     }
 
     private fun breaksAnywhere(char: Char) = when (Character.UnicodeScript.of(char.code)) {

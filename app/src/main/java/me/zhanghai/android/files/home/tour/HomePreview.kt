@@ -146,7 +146,7 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
             val item = inflater.inflate(R.layout.home_recent_item, recent, false) as MaterialCardView
             val image = item.findViewById<ImageView>(R.id.thumbnailImage)
             image.scaleType = ImageView.ScaleType.CENTER_CROP
-            val photo = scenery.paint((84 * density).toInt(), (84 / 1.618f * density).toInt())
+            val photo = scenery.paint((95 * density).toInt(), (95 / 1.618f * density).toInt())
             image.setImageDrawable(RoundedBitmapDrawableFactory.create(resources, photo).apply {
                 if (look.isNew) cornerRadius = 13 * density
             })
@@ -323,7 +323,7 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     companion object {
         /** The width of the screen the preview shows, in dp. */
-        private const val SCREEN_WIDTH = 336f
+        private const val SCREEN_WIDTH = 360f
         /** Height of the phone for its width of 1. */
         const val ASPECT = 2.04f
     }

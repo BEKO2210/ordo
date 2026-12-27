@@ -52,7 +52,12 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
         duration = 1_000
         repeatCount = ValueAnimator.INFINITE
         interpolator = LinearInterpolator()
-        addUpdateListener { tick(it.currentPlayTime) }
+        addUpdateListener {
+            // A scene that has just come on starts at its beginning, a late frame does not jump.
+            val now = it.currentPlayTime
+            tick(if (lastFrame < 0) 0 else (now - lastFrame).coerceIn(0, 100))
+            lastFrame = now
+        }
     }
 
     private val swipe = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
@@ -156,15 +161,13 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
         if (Motion.any && isShown && !clock.isStarted) clock.start()
     }
 
-    private fun tick(now: Long) {
-        // A scene that has just come on starts at its beginning, a late frame does not jump.
-        val passed = if (lastFrame < 0) 0f else (now - lastFrame).coerceIn(0, 100) / 1000f
-        lastFrame = now
-        seconds += passed
+    /** [millis] have passed. */
+    internal fun tick(millis: Long) {
+        seconds += millis / 1000f
         if (seconds > CROSSING) before = -1
         if (seconds >= SCENE_LENGTH) {
             when {
-                !Motion.full -> { seconds = SCENE_LENGTH; clock.cancel() }
+                !Motion.full -> { seconds = if (Motion.any) SCENE_LENGTH else StageScene.STILL; clock.cancel() }
                 accessibility?.isTouchExplorationEnabled != true -> show(scene + 1, byHand = false)
             }
         }

@@ -11,8 +11,4 @@
     <me.zhanghai.android.files.home.tour.TourTextView
         android:id="@+id/sceneText"
         style="@style/Widget.Ordo.TourText" />
-
-    <me.zhanghai.android.files.home.tour.TourTextView
-        android:id="@+id/sceneNote"
-        style="@style/Widget.Ordo.TourNote" />
 </LinearLayout>

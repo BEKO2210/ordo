@@ -23,7 +23,6 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isInvisible
 import androidx.core.widget.TextViewCompat
@@ -108,7 +107,7 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
             }
             val hint = TextView(context).apply {
                 TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
-                setTextColor(AppCompatResources.getColorStateList(context, R.color.tour_text))
+                setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface).withAlpha(0.78f))
                 letterSpacing = 0f
                 gravity = Gravity.CENTER
                 text = words.getOrElse(1) { "" }
@@ -198,7 +197,8 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
             wordsWidth = maxOf(wordsWidth, option.hint.measuredWidth)
         }
         worlds.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.UNSPECIFIED)
-        val below = words + worlds.measuredHeight + (WORDS_TOP * dp).toInt()
+        // Above the phones the ring and the fan need a little air.
+        val below = words + worlds.measuredHeight + (2 * WORDS_TOP * dp).toInt()
         // The fan, the phone in front, and of the one behind it what the front one leaves free.
         big = minOf(w / (PEEK + 1 + BEHIND * (1 - COVERED)), (h - below) / HomePreview.ASPECT, MOST * dp).coerceAtLeast(1f)
         // Where low screens make the phones small, their names still need their room side by side.
@@ -216,7 +216,7 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
         val phoneHeight = options[0].phone.measuredHeight
         val worldsTop = (WORDS_TOP * dp).toInt()
-        val top = ((height - phoneHeight - words - worldsTop - worlds.measuredHeight) / 2).coerceAtLeast(0)
+        val top = ((height - phoneHeight - words - worldsTop - worlds.measuredHeight) / 2).coerceAtLeast(worldsTop)
         (top + phoneHeight + words + worldsTop).let { worlds.layout(0, it, width, it + worlds.measuredHeight) }
         val small = big * BEHIND
         val whole = big * (PEEK + 1 + BEHIND * (1 - COVERED)) + spread
@@ -260,8 +260,8 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
         const val MOST = 300f
         const val BEHIND = 0.94f
         // Of the width of a phone: what the fan sticks out, and what the front phone hides of the other.
-        const val PEEK = 0.13f
-        const val COVERED = 0.20f
+        const val PEEK = 0.11f
+        const val COVERED = 0.32f
     }
 }
 

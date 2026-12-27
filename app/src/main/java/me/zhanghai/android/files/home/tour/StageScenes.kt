@@ -375,7 +375,7 @@ private class VaultScene(context: Context, look: TourLook, album: SceneryAlbum) 
             translate(0f, (down - 1) * h)
             // Its spring swings a little beyond the edge.
             drawRect(0f, -h * 0.2f, w, h, pane)
-            drawLine(0f, h - dp, w, h - dp, paneRim)
+            if (down < 0.99f) drawLine(0f, h - dp, w, h - dp, paneRim)
             translate(w / 2, h / 2)
             val snap = seconds - 1.42f
             val ring = phase(snap, 0f, 0.7f)
