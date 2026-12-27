@@ -249,6 +249,8 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#574 Long words of other languages are shown whole](https://github.com/BEKO2210/ordo/pull/574)
+- [\#573 test: a wait that times out names the error that ended a worker](https://github.com/BEKO2210/ordo/pull/573)
 - [\#572 Assistant: questions about the whole phone open the storage analysis](https://github.com/BEKO2210/ordo/pull/572)
 - [\#571 Servers that allow uploading but not renaming get their files again](https://github.com/BEKO2210/ordo/pull/571)
 - [\#570 SMB: a share the server closed is opened again, its files do not count as gone](https://github.com/BEKO2210/ordo/pull/570)
