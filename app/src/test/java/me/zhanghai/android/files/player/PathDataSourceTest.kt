@@ -8,28 +8,28 @@ package me.zhanghai.android.files.player
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import java.nio.charset.StandardCharsets
-import java8.nio.file.Paths
+import java8.nio.file.Path
+import me.zhanghai.android.files.filejob.NioTestFileSystem
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import java.io.File
 
-// shortcut: reading needs the JNI syscalls of LinuxFileSystemProvider, which a JVM test cannot load; e2e/audio-player.sh
-// plays real files on devices. Upgrade: move to an instrumented test once the project has androidTest.
-@Ignore("needs the native file system of a device")
+/** What the player reads of a real file, over java.nio in place of the Linux provider's native calls. */
 @UnstableApi
 class PathDataSourceTest {
     private lateinit var file: File
+    private lateinit var path: Path
     private lateinit var source: PathDataSource
 
     @Before
     fun setUp() {
         file = File.createTempFile("ordo-audio", ".bin")
         file.writeBytes(CONTENT)
+        path = NioTestFileSystem().path(file)
         source = PathDataSource()
     }
 
@@ -41,38 +41,38 @@ class PathDataSourceTest {
 
     @Test
     fun readsWholeFileAndReportsLength() {
-        assertEquals(CONTENT.size.toLong(), source.open(Paths.get(file.path)))
+        assertEquals(CONTENT.size.toLong(), source.open(path))
         assertArrayEquals(CONTENT, readAll())
     }
 
     @Test
     fun readsFromOffset() {
-        assertEquals(5L, source.open(Paths.get(file.path), 6L, C.LENGTH_UNSET.toLong()))
+        assertEquals(5L, source.open(path, 6L, C.LENGTH_UNSET.toLong()))
         assertArrayEquals("world".toByteArray(StandardCharsets.UTF_8), readAll())
     }
 
     @Test
     fun requestedRangePastEndStopsAtEnd() {
-        assertEquals(3L, source.open(Paths.get(file.path), 8L, 20L))
+        assertEquals(3L, source.open(path, 8L, 20L))
         assertArrayEquals("rld".toByteArray(StandardCharsets.UTF_8), readAll())
     }
 
     @Test
     fun positionAtEndIsAnEmptySuccessfulRead() {
-        assertEquals(0L, source.open(Paths.get(file.path), CONTENT.size.toLong(), 4L))
+        assertEquals(0L, source.open(path, CONTENT.size.toLong(), 4L))
         assertEquals(C.RESULT_END_OF_INPUT, source.read(ByteArray(4), 0, 4))
     }
 
     @Test
     fun positionPastEndIsRejected() {
         assertThrows(androidx.media3.datasource.DataSourceException::class.java) {
-            source.open(Paths.get(file.path), CONTENT.size + 1L, 1L)
+            source.open(path, CONTENT.size + 1L, 1L)
         }
     }
 
     @Test
     fun fileShorterThanAnnouncedIsAnErrorNotATruncatedTrack() {
-        source.open(Paths.get(file.path))
+        source.open(path)
         java.io.RandomAccessFile(file, "rw").use { it.setLength(4L) }
         assertThrows(java.io.EOFException::class.java) {
             while (source.read(ByteArray(3), 0, 3) != C.RESULT_END_OF_INPUT) {
