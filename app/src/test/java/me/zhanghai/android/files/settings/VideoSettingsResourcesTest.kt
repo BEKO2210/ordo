@@ -7,6 +7,7 @@ package me.zhanghai.android.files.settings
 
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
+import me.zhanghai.android.files.viewer.video.VideoPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -44,6 +45,28 @@ class VideoSettingsResourcesTest {
                 Regex("""pathData="([^"]*)"""").findAll(file.readText()).joinToString(" ") { it.groupValues[1] }
             ).map { it.value.toDouble() }.toList()
             assertTrue(file.name, numbers.max() > 240)
+        }
+    }
+
+    // An entry too few or a swapped one would store another speed than the one it names.
+    @Test
+    fun everySpeedOfThePlayerIsInTheSettingsOfEveryLanguage() {
+        fun items(file: String, name: String): List<String>? {
+            val arrays = parse(file).getElementsByTagName("string-array")
+            val array = (0 until arrays.length).map { arrays.item(it) as Element }
+                .singleOrNull { it.getAttribute("name") == name } ?: return null
+            return array.getElementsByTagName("item").let { items -> List(items.length) { items.item(it).textContent } }
+        }
+        assertEquals(
+            VideoPrefs.SPEEDS,
+            items("values/donottranslate_ordo_prefs.xml", "pref_entry_values_video_speed")!!.map { it.toFloat() }
+        )
+        val named = File("src/main/res").listFiles { file -> file.name.startsWith("values") }!!
+            .flatMap { folder -> folder.listFiles { file -> file.extension == "xml" }!!.map { "${folder.name}/${it.name}" } }
+            .mapNotNull { file -> items(file, "video_settings_speed_entries")?.let { file to it } }
+        assertEquals(12, named.size)
+        for ((file, entries) in named) {
+            assertEquals(file, VideoPrefs.SPEEDS, entries.map { it.substringBefore('×').replace(',', '.').toFloat() })
         }
     }
 

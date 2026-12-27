@@ -60,7 +60,7 @@ Knopf nicht.
 - Tippen aufs Bild zeigt oder verbirgt die Leiste (nach 300 ms, dem Doppeltipp-Fenster). Doppeltipp im linken 28-%-
   Streifen springt 10 s zurück, im rechten 10 s vor, jeder weitere schnelle Tipp 10 s mehr (Anzeige „+20 s“); in der
   Mitte Abspielen/Pause (mpv-android-Zonen). Rechts-nach-links spiegelt die Seiten wie den Regler.
-- Tempo im Blatt mit Chips 0,5 · 0,75 · 1 · 1,25 · 1,5 · 2, Tonhöhe bleibt. Bildformat zyklisch Einpassen → Füllen →
+- Tempo im Blatt mit Chips 0,5 · 0,75 · 1 · 1,25 · 1,5 · 2 · 2,5 · 3, Tonhöhe bleibt. Bildformat zyklisch Einpassen → Füllen →
   Strecken, kurz eingeblendet und als Zustand des Knopfs angesagt.
 - Sperre: alles verschwindet bis auf „Zum Entsperren halten“; 600 ms halten entsperrt, TalkBack entsperrt per
   Doppeltipp (Aktion „Entsperren“). Gesperrt springt kein Tipp.
@@ -217,7 +217,7 @@ Zahnrad in seiner Sammlung, Ordo Musiks über sein Seitenmenü.
 
 - **Aussehen:** Farbe (siehe oben).
 - **Wiedergabe:** Am Ende (dieselbe Einstellung wie die Wiederholen-Taste), Fortsetzen (Fragen mit Pille / Immer
-  automatisch / Nie), Standard-Tempo (0,5–2×), Sprungweite Doppeltipp (5/10/15/30 s; gilt auch für die ±-Tasten,
+  automatisch / Nie), Standard-Tempo (0,5–3×), Sprungweite Doppeltipp (5/10/15/30 s; gilt auch für die ±-Tasten,
   deren Symbol und TalkBack-Text; 15 s nutzt das schlichte Pfeilsymbol, weil Material Symbols kein replay_15 hat),
   Bildformat beim Start (Einpassen / Füllen / Strecken, wie die Taste), Ausrichtung (Nach Video / Wie System / Immer
   quer, nur Handy), Bildschirm bleibt an.
