@@ -66,6 +66,9 @@ internal data class TourLook(val isNew: Boolean, val worldId: Int) {
 
     fun tone(tone: StudioTone): KindTone = tone.tone(world)
 
+    /** The accent as the two tones of an orb. */
+    fun accentTone(context: Context): KindTone = if (isNew) tone(StudioTone.BLUE) else KindTone.of(classicAccent(context))
+
     companion object {
         val current: TourLook
             get() = TourLook(Settings.isNewDesign, Settings.COLOUR_WORLD.valueCompat)

@@ -127,8 +127,8 @@ private class PictureScene(context: Context, look: TourLook, album: SceneryAlbum
     private val knob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val arrow = icon(R.drawable.image_editor_compare_icon_24dp).apply { setTint(0xFF1E293B.toInt()) }
     private val orbs = listOf(
-        orb(StudioTone.GOLD, R.drawable.image_editor_auto_icon_24dp), orb(StudioTone.PINK, R.drawable.palette_icon_white_24dp),
-        orb(StudioTone.CYAN, R.drawable.image_editor_looks_icon_24dp), orb(StudioTone.VIOLET, R.drawable.image_editor_ai_icon_24dp)
+        orb(StudioTone.GOLD, R.drawable.image_editor_auto_icon_24dp, glow = false), orb(StudioTone.PINK, R.drawable.palette_icon_white_24dp, glow = false),
+        orb(StudioTone.CYAN, R.drawable.image_editor_looks_icon_24dp, glow = false), orb(StudioTone.VIOLET, R.drawable.image_editor_ai_icon_24dp, glow = false)
     )
     private val radius = 26 * dp
     private var orbSize = 0f
@@ -182,7 +182,7 @@ private class MusicScene(context: Context, look: TourLook, album: SceneryAlbum) 
     private val halo = Paint(Paint.ANTI_ALIAS_FLAG)
     private val bars = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp }
-    private val play = orb(StudioTone.ORANGE, R.drawable.audio_icon_white_24dp)
+    private val play = orb(StudioTone.ORANGE, R.drawable.play_icon_24dp, glow = false)
     private val warm = look.tone(StudioTone.ORANGE)
     private val rose = look.tone(StudioTone.PINK)
     private var side = 0f
@@ -242,7 +242,7 @@ private class MusicScene(context: Context, look: TourLook, album: SceneryAlbum) 
 private class CommandScene(context: Context, look: TourLook) : StageScene(context, look) {
     private val field = GlassDrawable(context, 21 * dp)
     private val wand = orb(StudioTone.VIOLET, R.drawable.assistant_icon_white_24dp, glow = false)
-    private val tick = orb(StudioTone.GREEN, R.drawable.check_icon_white_24dp)
+    private val tick = orb(StudioTone.GREEN, R.drawable.check_icon_white_24dp, glow = false)
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
         // Grows with the font size as long as the sentence still fits the stage.

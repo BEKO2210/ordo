@@ -73,7 +73,7 @@ class AccessPictureView @JvmOverloads constructor(context: Context, attrs: Attri
     private fun emptyTones() = List(3) { StudioTone.BLUE.tone() }
 
     private fun tick(look: TourLook): Drawable = OrbDrawable(
-        context, look.tone(StudioTone.GREEN), AppCompatResources.getDrawable(context, R.drawable.check_icon_white_24dp), glow = true
+        context, look.tone(StudioTone.GREEN), AppCompatResources.getDrawable(context, R.drawable.check_icon_white_24dp)
     )
 
     internal fun setLook(look: TourLook) {
@@ -84,7 +84,7 @@ class AccessPictureView @JvmOverloads constructor(context: Context, attrs: Attri
         } else {
             ContextCompat.getDrawable(context, R.drawable.design_quiet_tile)!!.mutate()
         }
-        colours = intArrayOf(look.tone(StudioTone.GREEN).at(0.35f), look.tone(StudioTone.GREEN).at(0.8f))
+        colours = look.accentTone(context).let { intArrayOf(it.at(0.35f), it.at(0.8f)) }
         updateSizes()
         invalidate()
     }

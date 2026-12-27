@@ -61,8 +61,8 @@ import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.OnboardingActivityBinding
+import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.design.OrbDrawable
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.home.tour.PillDrawable
 import me.zhanghai.android.files.home.tour.TourFlow
@@ -77,6 +77,7 @@ import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.loadPreferences
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 
@@ -86,7 +87,7 @@ import me.zhanghai.android.files.util.supportsExternalStorageManager
  */
 class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListener {
     private class Scene(
-        @IdRes val id: Int, val tone: StudioTone, @DrawableRes val icon: Int, @StringRes val title: Int, @StringRes val text: Int,
+        @IdRes val id: Int, @DrawableRes val icon: Int, @StringRes val title: Int, @StringRes val text: Int,
         @StringRes val note: Int? = null
     )
 
@@ -106,13 +107,13 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
     private var isLeaving = false
 
     private val scenes = listOf(
-        Scene(R.id.tourScenePictures, StudioTone.GOLD, R.drawable.image_icon_white_24dp, R.string.tour_pictures_title, R.string.tour_pictures_text),
-        Scene(R.id.tourSceneMusic, StudioTone.ORANGE, R.drawable.audio_icon_white_24dp, R.string.tour_music_title, R.string.tour_music_text),
+        Scene(R.id.tourScenePictures, R.drawable.image_icon_white_24dp, R.string.tour_pictures_title, R.string.tour_pictures_text),
+        Scene(R.id.tourSceneMusic, R.drawable.audio_icon_white_24dp, R.string.tour_music_title, R.string.tour_music_text),
         Scene(
-            R.id.tourSceneCommand, StudioTone.VIOLET, R.drawable.assistant_icon_white_24dp, R.string.tour_command_title,
+            R.id.tourSceneCommand, R.drawable.assistant_icon_white_24dp, R.string.tour_command_title,
             R.string.tour_command_text, R.string.tour_command_note
         ),
-        Scene(R.id.tourSceneVault, StudioTone.CYAN, R.drawable.lock_icon_white_24dp, R.string.tour_vault_title, R.string.tour_vault_text)
+        Scene(R.id.tourSceneVault, R.drawable.lock_icon_white_24dp, R.string.tour_vault_title, R.string.tour_vault_text)
     )
 
     private val settingsPage = registerForActivityResult(
@@ -262,13 +263,12 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
             words.isInvisible = !isCurrent
             val sign = binding.sceneRow.getChildAt(index) as ImageView
             sign.isSelected = isCurrent
-            val tone = look.tone(scene.tone)
             val icon = AppCompatResources.getDrawable(this, scene.icon)!!.mutate()
             if (isCurrent) {
-                sign.setImageDrawable(OrbDrawable(this, tone, icon, glow = true))
+                sign.setImageDrawable(OrbDrawable(this, accentTone, icon, glow = true))
                 sign.scaleType = ImageView.ScaleType.FIT_XY
             } else {
-                icon.setTint(if (isNight) tone.light else tone.deep)
+                icon.setTint(getColorByAttr(android.R.attr.textColorSecondary))
                 sign.setImageDrawable(icon)
                 sign.scaleType = ImageView.ScaleType.CENTER
             }
@@ -277,9 +277,9 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         if (byHand) binding.stage.announceForAccessibility("${getString(scenes[current].title)}. ${getString(scenes[current].text)}")
     }
 
-    private val isNight: Boolean
-        get() = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
+    /** The one accent of the tour's own signs. */
+    private val accentTone: KindTone
+        get() = look.accentTone(this)
 
     /** Written at once, as a tap in the settings does; the screens behind take it over at the end ([finishOnboarding]). */
     private fun choose(chosen: TourLook) {
@@ -299,10 +299,10 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         binding.worldRow.choose(look)
         for (sign in listOf(binding.welcomeSign, binding.readySign)) sign.setLook(look)
         binding.accessPicture.setLook(look)
-        for ((view, tone, icon) in listOf(
-            Triple(binding.accessWhyOrb, StudioTone.BLUE, R.drawable.directory_icon_white_24dp),
-            Triple(binding.accessPrivateOrb, StudioTone.GREEN, R.drawable.ai_privacy_icon_white_24dp)
-        )) view.setImageDrawable(OrbDrawable(this, look.tone(tone), AppCompatResources.getDrawable(this, icon)))
+        for ((view, icon) in listOf(
+            binding.accessWhyOrb to R.drawable.directory_icon_white_24dp,
+            binding.accessPrivateOrb to R.drawable.ai_privacy_icon_white_24dp
+        )) view.setImageDrawable(OrbDrawable(this, accentTone, AppCompatResources.getDrawable(this, icon)))
         val font = if (look.isNew) ResourcesCompat.getFont(this, R.font.ordo_display) else Typeface.create("sans-serif-medium", Typeface.BOLD)
         for (title in titles) {
             title.typeface = font
