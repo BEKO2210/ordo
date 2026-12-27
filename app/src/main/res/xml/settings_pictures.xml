@@ -15,5 +15,14 @@
             android:entries="@array/settings_pictures_start_entries"
             android:entryValues="@array/pref_entry_values_gallery_start"
             app:useSimpleSummaryProvider="true" />
+
+        <me.zhanghai.android.files.settings.VisualListPreference
+            android:key="@string/pref_key_gallery_picture_size"
+            android:icon="@drawable/settings_video_view_icon_white_24dp"
+            android:title="@string/settings_pictures_size"
+            android:defaultValue="@string/pref_default_value_gallery_picture_size"
+            android:entries="@array/settings_pictures_size_entries"
+            android:entryValues="@array/pref_entry_values_gallery_picture_size"
+            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 </PreferenceScreen>

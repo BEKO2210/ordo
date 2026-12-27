@@ -4,4 +4,8 @@
 <resources>
     <string name="settings_pictures_start">最初に開く画面</string>
     <string name="settings_pictures_start_last">前回の続き</string>
+    <string name="settings_pictures_size">画像の大きさ</string>
+    <string name="settings_pictures_size_small">小</string>
+    <string name="settings_pictures_size_normal">標準</string>
+    <string name="settings_pictures_size_large">大</string>
 </resources>

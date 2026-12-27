@@ -4,4 +4,8 @@
 <resources>
     <string name="settings_pictures_start">Starten mit</string>
     <string name="settings_pictures_start_last">Wie zuletzt</string>
+    <string name="settings_pictures_size">Größe der Bilder</string>
+    <string name="settings_pictures_size_small">Klein</string>
+    <string name="settings_pictures_size_normal">Normal</string>
+    <string name="settings_pictures_size_large">Groß</string>
 </resources>

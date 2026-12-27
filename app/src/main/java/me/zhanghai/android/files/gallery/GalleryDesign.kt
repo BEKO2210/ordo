@@ -340,11 +340,11 @@ internal class GalleryDesign(
 
     fun timeline(sections: List<Int>, width: Int, hasMemories: Boolean): GalleryCells = mosaicCells(
         // About 200 dp on a wide screen, three beside each other on a phone.
-        sections, if (isWide) (width / density / 200).roundToInt().coerceAtLeast(4) else 3, width,
+        sections, galleryColumnsOfSize(if (isWide) (width / density / 200).roundToInt().coerceAtLeast(4) else 3), width,
         MosaicMetrics(
             dp(2), headerHeight(context), dp(if (isWide) 16 else 8), galleryMargin(context) - dp(HEADER_PADDING_DP),
             if (hasMemories) headerHeight(context) + memoryHeight(context) else 0
-        )
+        ), isWide
     )
 
     fun albums(count: Int, width: Int): GalleryCells =

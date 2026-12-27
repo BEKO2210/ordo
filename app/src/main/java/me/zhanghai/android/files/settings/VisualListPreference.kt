@@ -25,7 +25,7 @@ class VisualListPreference @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : ListPreference(context, attrs) {
     enum class Style { NIGHT_MODE, MOTION, HOME_HEADER, AI_SPEED, TRASH_RETENTION, FILE_NAME_ELLIPSIZE, APK_ACTION, DESIGN,
-        GALLERY_START }
+        GALLERY_START, GALLERY_SIZE }
 
     val style: Style = when (key) {
         context.getString(R.string.pref_key_night_mode) -> Style.NIGHT_MODE
@@ -36,6 +36,7 @@ class VisualListPreference @JvmOverloads constructor(
         context.getString(R.string.pref_key_open_apk_default_action) -> Style.APK_ACTION
         context.getString(R.string.pref_key_design) -> Style.DESIGN
         context.getString(R.string.pref_key_gallery_start) -> Style.GALLERY_START
+        context.getString(R.string.pref_key_gallery_picture_size) -> Style.GALLERY_SIZE
         else -> Style.HOME_HEADER
     }
 
@@ -110,6 +111,11 @@ class VisualListPreference @JvmOverloads constructor(
                 "albums" -> Kind.GALLERY_ALBUMS
                 "last" -> Kind.GALLERY_LAST
                 else -> Kind.GALLERY_TIMELINE
+            }
+            Style.GALLERY_SIZE -> when (value) {
+                "small" -> Kind.GALLERY_SMALL
+                "large" -> Kind.GALLERY_LARGE
+                else -> Kind.GALLERY_NORMAL
             }
             Style.HOME_HEADER -> if (value == "bottom") Kind.HEADER_BOTTOM else Kind.HEADER_TOP
         }

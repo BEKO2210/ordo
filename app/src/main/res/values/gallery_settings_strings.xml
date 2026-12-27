@@ -4,4 +4,8 @@
 <resources>
     <string name="settings_pictures_start">Start with</string>
     <string name="settings_pictures_start_last">As you left it</string>
+    <string name="settings_pictures_size">Size of the pictures</string>
+    <string name="settings_pictures_size_small">Small</string>
+    <string name="settings_pictures_size_normal">Normal</string>
+    <string name="settings_pictures_size_large">Large</string>
 </resources>

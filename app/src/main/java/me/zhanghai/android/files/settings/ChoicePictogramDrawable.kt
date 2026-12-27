@@ -47,7 +47,8 @@ class ChoicePictogramDrawable(
         ELLIPSIZE_START(320), ELLIPSIZE_MIDDLE(320), ELLIPSIZE_END(320), ELLIPSIZE_MARQUEE(600),
         APK_INSTALL(400), APK_VIEW(420), APK_ASK(460),
         DESIGN_GOLDEN(420), DESIGN_CLASSIC(250),
-        GALLERY_TIMELINE(420), GALLERY_ALBUMS(420), GALLERY_LAST(420)
+        GALLERY_TIMELINE(420), GALLERY_ALBUMS(420), GALLERY_LAST(420),
+        GALLERY_SMALL(420), GALLERY_NORMAL(420), GALLERY_LARGE(420)
     }
 
     private val density = context.resources.displayMetrics.density
@@ -198,6 +199,9 @@ class ChoicePictogramDrawable(
             Kind.GALLERY_TIMELINE -> drawTiles(canvas, TIMELINE_TILES, accent)
             Kind.GALLERY_ALBUMS -> drawTiles(canvas, ALBUM_TILES, accent)
             Kind.GALLERY_LAST -> drawClockBack(canvas)
+            Kind.GALLERY_SMALL -> drawTiles(canvas, tileGrid(4), accent)
+            Kind.GALLERY_NORMAL -> drawTiles(canvas, HOME_TILES, accent)
+            Kind.GALLERY_LARGE -> drawTiles(canvas, tileGrid(2), accent)
         }
         canvas.restore()
     }
@@ -513,8 +517,12 @@ class ChoicePictogramDrawable(
 }
 
 private const val TILE_RADIUS_DP = 13f
-private val HOME_TILES = Array(9) {
-    floatArrayOf(11f + it % 3 * 12f, 11f + it / 3 * 12f, 21f + it % 3 * 12f, 21f + it / 3 * 12f)
+private val HOME_TILES = tileGrid(3)
+private fun tileGrid(columns: Int) = Array(columns * columns) {
+    val step = 36f / columns
+    val left = 11f + it % columns * step
+    val top = 11f + it / columns * step
+    floatArrayOf(left, top, left + step - 2f, top + step - 2f)
 }
 // A day's heading, its first picture large and the others around it.
 private val TIMELINE_TILES = arrayOf(

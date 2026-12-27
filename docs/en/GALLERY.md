@@ -68,3 +68,4 @@ The gallery’s menu opens the page of Ordo Images under **Settings** (`settings
 search in Ordo’s settings finds every one of its rows.
 
 - **Start with** the timeline (default), the albums or **As you left it** applies to every way into the gallery: home-screen icon, side menu and the **Images** tile. In the new design Back leads to that section first and then out; with “As you left it” it leaves at once, otherwise the section shown last would never be the albums. Opening one particular picture shows that picture.
+- **Size of the pictures:** “Normal” is the number of columns the width asks for; “Small” has a third more, “Large” a third fewer (phone: 4, 3 or 2). Only the arrangement changes, the place in the timeline stays.

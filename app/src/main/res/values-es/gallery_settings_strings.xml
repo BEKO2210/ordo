@@ -4,4 +4,8 @@
 <resources>
     <string name="settings_pictures_start">Empezar con</string>
     <string name="settings_pictures_start_last">Como la dejaste</string>
+    <string name="settings_pictures_size">Tamaño de las imágenes</string>
+    <string name="settings_pictures_size_small">Pequeño</string>
+    <string name="settings_pictures_size_normal">Normal</string>
+    <string name="settings_pictures_size_large">Grande</string>
 </resources>

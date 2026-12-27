@@ -103,6 +103,7 @@ class GalleryScreenTest {
             unmockkConstructor(GalleryRepository::class)
             Settings.DESIGN.putValue("classic")
             Settings.GALLERY_START.putValue("timeline")
+            Settings.GALLERY_PICTURE_SIZE.putValue("normal")
             Settings.GALLERY_LEFT_AT_ALBUMS.putValue(false)
             resetSnackbarManager()
         }
@@ -373,6 +374,35 @@ class GalleryScreenTest {
             launch(design)
             assertEquals(0, tab())
             if (design == "classic") close()
+        }
+    }
+
+    /** Chosen in the settings while the gallery waits below: the grid changes, the place in it stays. */
+    @Test
+    fun theSizeOfThePicturesChangesTheGridOnly() {
+        // Without what an animation still takes away.
+        fun columns() = list.layoutManager!!.run { (0 until childCount).map { getChildAt(it)!! } }
+            .filter { it.contentDescription?.startsWith("img") == true }.groupBy { it.top }.values.maxOf { it.size }
+        for (design in listOf("classic", "golden")) {
+            fill(40, 40)
+            launch(design)
+            assertEquals(3, columns())
+            for ((size, expected) in listOf("small" to 4, "large" to 2, "normal" to 3)) {
+                list.scrollBy(0, -100_000)
+                list.scrollBy(0, 1500)
+                controller.pause().stop()
+                Settings.GALLERY_PICTURE_SIZE.putValue(size)
+                controller.restart().resume()
+                settle()
+                assertEquals("$design $size", expected, columns())
+                assertTrue("$design $size", list.canScrollVertically(-1))
+                if (design == "golden") assertSound()
+                saveScreenshot(activity, "gallery-size-$size-$design")
+                list.scrollBy(0, -100_000)
+                settle()
+                saveScreenshot(activity, "gallery-size-$size-$design-top")
+            }
+            if (design == "classic") controller.pause().stop().destroy()
         }
     }
 

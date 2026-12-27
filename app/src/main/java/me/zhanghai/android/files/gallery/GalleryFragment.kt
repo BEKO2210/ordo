@@ -169,7 +169,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         }
 
         if (design == null) {
-            layoutManager = GridLayoutManager(activity, galleryColumns(resources.configuration.screenWidthDp)).apply {
+            layoutManager = GridLayoutManager(activity, galleryColumnsOfSize(galleryColumns(resources.configuration.screenWidthDp))).apply {
                 spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                     override fun getSpanSize(position: Int): Int =
                         if (binding.recyclerView.adapter === adapter && adapter.isHeader(position)) spanCount else 1
@@ -193,7 +193,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             binding.recyclerView.doOnLayout { recyclerView ->
                 val widthDp = (recyclerView.width / recyclerView.resources.displayMetrics.density).toInt()
                 val columns = if (binding.recyclerView.adapter === adapter) {
-                    galleryColumns(widthDp)
+                    galleryColumnsOfSize(galleryColumns(widthDp))
                 } else {
                     albumColumns(widthDp)
                 }
@@ -595,7 +595,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         val widthDp = (binding.recyclerView.width / resources.displayMetrics.density).toInt()
             .takeIf { it > 0 } ?: resources.configuration.screenWidthDp
         if (design == null) {
-            layoutManager.spanCount = if (showTimeline) galleryColumns(widthDp) else albumColumns(widthDp)
+            layoutManager.spanCount = if (showTimeline) galleryColumnsOfSize(galleryColumns(widthDp)) else albumColumns(widthDp)
         }
         updateEmptyState(state)
         // "Select" is offered where there are pictures to choose.

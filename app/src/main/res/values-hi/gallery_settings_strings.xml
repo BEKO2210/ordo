@@ -4,4 +4,8 @@
 <resources>
     <string name="settings_pictures_start">शुरुआत करें</string>
     <string name="settings_pictures_start_last">जहां छोड़ा था</string>
+    <string name="settings_pictures_size">तस्वीरों का आकार</string>
+    <string name="settings_pictures_size_small">छोटा</string>
+    <string name="settings_pictures_size_normal">सामान्य</string>
+    <string name="settings_pictures_size_large">बड़ा</string>
 </resources>

@@ -354,6 +354,9 @@ object Settings {
     val GALLERY_LEFT_AT_ALBUMS: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_gallery_left_at_albums, R.bool.pref_default_value_false)
 
+    val GALLERY_PICTURE_SIZE: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_gallery_picture_size, R.string.pref_default_value_gallery_picture_size)
+
     /** Last choices in the picture export dialog, shared by editor and batch export. */
     val IMAGE_EXPORT_FORMAT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_image_export_format, R.string.pref_default_value_image_export_format)

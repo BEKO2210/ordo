@@ -125,3 +125,5 @@ Ordo Video. Die Suche in Ordos Einstellungen findet jede ihrer Zeilen.
 - **Starten mit** Zeitleiste (Vorgabe), Alben oder **Wie zuletzt** gilt für jeden Weg in die Galerie: Startbildschirm-Symbol,
   Seitenmenü und die Kachel **Bilder**. Im neuen Design führt „Zurück“ erst zu diesem Bereich und dann hinaus; bei „Wie zuletzt“
   verlässt es die Galerie sofort, sonst wäre der zuletzt gezeigte Bereich nie die Alben. Wer ein bestimmtes Bild öffnet, bekommt es.
+- **Größe der Bilder:** „Normal“ ist die Spaltenzahl, die die Breite vorgibt; „Klein“ hat ein Drittel Spalten mehr, „Groß“ ein
+  Drittel weniger (Telefon: 4, 3 oder 2). Geändert wird nur die Anordnung, die Stelle in der Zeitleiste bleibt.

@@ -4,4 +4,8 @@
 <resources>
     <string name="settings_pictures_start">Открывать сначала</string>
     <string name="settings_pictures_start_last">Как в прошлый раз</string>
+    <string name="settings_pictures_size">Размер изображений</string>
+    <string name="settings_pictures_size_small">Маленький</string>
+    <string name="settings_pictures_size_normal">Обычный</string>
+    <string name="settings_pictures_size_large">Большой</string>
 </resources>

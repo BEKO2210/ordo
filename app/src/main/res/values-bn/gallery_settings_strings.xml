@@ -4,4 +4,8 @@
 <resources>
     <string name="settings_pictures_start">শুরু হবে</string>
     <string name="settings_pictures_start_last">যেখানে ছিলেন</string>
+    <string name="settings_pictures_size">ছবির আকার</string>
+    <string name="settings_pictures_size_small">ছোট</string>
+    <string name="settings_pictures_size_normal">স্বাভাবিক</string>
+    <string name="settings_pictures_size_large">বড়</string>
 </resources>
