@@ -14,6 +14,7 @@ import java8.nio.file.attribute.BasicFileAttributes
 import android.os.Process
 import android.os.SystemClock
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.root.isRunningAsRoot
 import java.io.File
@@ -27,7 +28,11 @@ import java.util.UUID
  * deleted later. A copy records its part file before creating it and forgets it when it ends.
  * One record per line in [file]: an absolute Linux path, or the URI of a path elsewhere.
  */
-internal class PartFileJournal(private val file: File) {
+internal class PartFileJournal(
+    private val file: File,
+    /** Its records survive a power cut too: they lead to a file that is nowhere else, not to one to delete. */
+    private val isSynced: Boolean = false
+) {
     // What copies of this process are writing now; the cleanup never touches these.
     private val live = mutableListOf<String>()
 
@@ -41,7 +46,7 @@ internal class PartFileJournal(private val file: File) {
         }
         live += path
         try {
-            write(read() + path)
+            write(read() + path, isSynced)
         } catch (e: IOException) {
             e.printStackTrace()
         }
@@ -151,18 +156,20 @@ internal class PartFileJournal(private val file: File) {
             emptySet()
         }
 
-    // Written whole and renamed, so a kill in between cannot leave half a path as a record. No fsync: a killed
-    // process loses nothing the system already holds, and after a power cut the worst case is one part file that
-    // stays, which is cheaper than a disk flush for every replaced file of a large copy.
+    // Written whole and renamed, so a kill in between cannot leave half a path as a record. No fsync for part files: a
+    // killed process loses nothing the system already holds, and after a power cut the worst case is one part file that
+    // stays, which is cheaper than a disk flush for every file of a large copy.
     @Throws(IOException::class)
-    private fun write(paths: Set<String>) {
+    private fun write(paths: Set<String>, sync: Boolean = false) {
         val temp = File(file.path + ".new")
         FileOutputStream(temp).use {
             it.write(paths.joinToString("") { path -> "$path\n" }.toByteArray())
+            if (sync) it.fd.sync()
         }
         if (!temp.renameTo(file)) {
             throw IOException("Cannot rename $temp to $file")
         }
+        if (sync) LinuxCopyMove.syncDirectoryOf(file.path)
     }
 
     companion object {
@@ -187,7 +194,7 @@ internal val replaceJournal: PartFileJournal? by lazy {
     if (isRunningAsRoot) {
         null
     } else {
-        PartFileJournal(File(application.noBackupFilesDir, "replaced-files"))
+        PartFileJournal(File(application.noBackupFilesDir, "replaced-files"), true)
     }
 }
 
@@ -204,6 +211,9 @@ internal inline fun <T> withPartFile(directory: File, extension: String = "tmp",
         if (part.delete() || !part.exists()) partFileJournal?.forget(part.path) else partFileJournal?.release(part.path)
     }
 }
+
+/** Before a file takes the place of another one: after a power cut its name may be on the disk without its content. */
+internal fun File.sync() = FileOutputStream(this, true).use { it.fd.sync() }
 
 /**
  * How a part file is recorded: a local file always by its plain path, so the copies that reach it through

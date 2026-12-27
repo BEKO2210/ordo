@@ -3125,6 +3125,7 @@ private fun FileJob.write(
                         postWriteNotification(transferInfo)
                     }
                     postWriteNotification(transferInfo)
+                    ForeignCopyMove.syncIfLocal(outputStream)
                 }
             }
             if (externalFileStorageRoots != null) {

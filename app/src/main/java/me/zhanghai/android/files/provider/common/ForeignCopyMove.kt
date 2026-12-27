@@ -20,6 +20,7 @@ import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.BasicFileAttributeView
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -232,6 +233,8 @@ internal object ForeignCopyMove {
         copyOptions: CopyOptions,
         sync: Boolean
     ) {
+        // For a move, or when the old file goes away next, or the stick may be pulled out once this looks done.
+        val mustSync = sync || copyOptions.replaceExisting || LinuxCopyMove.isRemovable(target.toString())
         fun copyTo(dest: Path, listener: ((Long) -> Unit)?, onCreated: () -> Unit) {
             source.newInputStream(*openOptions).use { inputStream ->
                 val outputStream = dest.newOutputStream(
@@ -245,14 +248,17 @@ internal object ForeignCopyMove {
                     if (sync || !(source.isDocumentPath || source.isContentPath || source.isLinuxPath)) {
                         requireWholeFile(source, sourceSize, copiedSize)
                     }
-                    if (sync) {
-                        syncIfLocal(outputStream)
-                    } else if (copyOptions.replaceExisting || LinuxCopyMove.isRemovable(target.toString())) {
-                        // The old file goes away next, or the stick may be pulled out once this looks done.
-                        syncIfLocal(outputStream)
-                    }
+                    if (mustSync) syncIfLocal(outputStream)
                 } finally {
                     outputStream.close()
+                }
+            }
+            // The stream of a local file does not tell its descriptor; any other one writes out the whole file as well.
+            if (mustSync && dest.isLinuxPath) {
+                try {
+                    dest.toFile().sync()
+                } catch (e: FileNotFoundException) {
+                    // Only root can open it here; its root write stays unsynced.
                 }
             }
         }

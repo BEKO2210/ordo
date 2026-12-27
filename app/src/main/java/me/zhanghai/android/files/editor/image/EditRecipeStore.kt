@@ -13,6 +13,7 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
+import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.withPartFile
 
 /** Stores a sidecar beside writable local files, otherwise in an explicitly supplied app-private directory. */
@@ -49,6 +50,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
         withPartFile(sidecar.parent.toFile()) { part ->
             val temporary = part.toPath()
             Files.write(temporary, recipe.toJson().toByteArray(StandardCharsets.UTF_8), StandardOpenOption.CREATE_NEW)
+            part.sync()
             try {
                 Files.move(temporary, sidecar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
             } catch (_: java.nio.file.AtomicMoveNotSupportedException) {

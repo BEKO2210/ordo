@@ -21,6 +21,7 @@ import org.jaudiotagger.tag.reference.PictureTypes
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.replaceJournal
+import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.withPartFile
 
 /** The fields Ordo Music edits, in the order the editor shows them. */
@@ -157,6 +158,7 @@ object SongTagIo {
      * read the new tags (Galaxy A15, Android 16, rc1d). Moved aside, the new file gets its own row and the scan fills it.
      */
     private fun replace(file: File, temp: File) {
+        temp.sync()
         // Recorded before it moves: when the process ends in between, the next start gives the song its name back.
         val old = File(file.parentFile, ForeignCopyMove.uniqueBackupName(file.name))
         val record = PartFileJournal.replaceRecord(file.path, old.path)
