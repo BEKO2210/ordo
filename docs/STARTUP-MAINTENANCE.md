@@ -13,6 +13,8 @@ Die vier gemeldeten Zugriffe werden ohne Änderung an StrictMode behandelt:
   STARTED, ein zerstörter verwirft den Start. Während des Ladens bleibt der Wiederherstellungszustand erhalten.
 - `OnboardingActivity.isDone` wartet ebenfalls auf IO. Home fügt sein Fragment erst nach der Entscheidung bzw.
   nach Rückkehr aus der Einführung hinzu. Ob die Einführung schon geöffnet ist, gehört zum gespeicherten Zustand.
+  „Überspringen“ und die letzte Seite schließen sie für immer ab; „Zurück“ auf der ersten Seite verlässt Ordo, und
+  sie kommt beim nächsten Start wieder.
 
 `loadPreferences` wartet sowohl auf den Dateipfad-Lookup als auch auf das vollständige XML-Laden (`all`). Ein
 bloßer Hintergrund-Preload garantiert diese Reihenfolge nicht. Neue Einstellungen oder Bibliotheken gibt es nicht.
