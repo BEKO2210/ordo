@@ -463,6 +463,23 @@ class FileListLookTest {
         saveScreenshot(activity, "sheet-sort-dark", org.robolectric.shadows.ShadowDialog.getLatestDialog().window)
     }
 
+    /** The chips scroll away with the list, and a long folder is what one sorts. */
+    @Test
+    fun theThreeDotsSortInTheMiddleOfALongFolder() {
+        repeat(60) { folder("Ordner %02d".format(it)) }
+        launch()
+        list.scrollBy(0, 3000)
+        settle()
+        assertFalse(activity.findViewById<View>(R.id.sortChip).isShown)
+        val menu = activity.findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar).menu
+        assertTrue(menu.findItem(R.id.action_view_sort_sheet).isVisible)
+        menu.performIdentifierAction(R.id.action_view_sort_sheet, 0)
+        settle()
+        val sheet = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        assertTrue(sheet.isShowing)
+        assertTrue(sheet.findViewById<View>(R.id.action_view_list).isShown)
+    }
+
     /** The way back ends where it began. */
     @Test
     fun goingBackRestoresThePlaceInTheList() {

@@ -105,6 +105,7 @@ end_mode() {
 }
 end_mode "Automatisch weiter|Play next automatically"
 scroll_back "Als Nächstes · S1 F2|Up next · S1 E2" 8
+scroll_in down; scroll_in down # to the very top: the line may still lie under the bar, where a tap does not reach it
 ui tap "Als Nächstes · S1 F2|Up next · S1 E2" >/dev/null; wait_on viewer.video.VideoPlayerActivity 8
 # The title stands in the controls, and they are hidden while a film runs: the session knows it at any time.
 episode() { a shell dumpsys media_session | grep -A25 "package=$PKG" | grep -q "description=.*$1" || ui has "$1"; }

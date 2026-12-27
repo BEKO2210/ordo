@@ -872,6 +872,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 }
                 true
             }
+            R.id.action_view_sort_sheet -> {
+                showViewSort()
+                true
+            }
             R.id.action_view_list -> {
                 viewModel.viewType = viewModel.viewType.with(isGrid = false)
                 true
@@ -1093,9 +1097,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         binding.breadcrumbLayout.setUpDesign()
         folderMotion = FolderMotion(binding.recyclerView)
         val header = GoldenHeader(view.findViewById(R.id.goldenHeader), binding.recyclerView) {
-            if (this::menuBinding.isInitialized) {
-                ViewSortSheet.show(requireContext(), menuBinding.menu) { onOptionsItemSelected(it) }
-            }
+            if (this::menuBinding.isInitialized) showViewSort()
         }
         goldenHeader = header
         // The chips bring some air of their own below them.
@@ -1369,13 +1371,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateViewSortMenuItems()
     }
 
+    private fun showViewSort() {
+        ViewSortSheet.show(requireContext(), menuBinding.menu) { onOptionsItemSelected(it) }
+    }
+
     private fun updateViewSortMenuItems() {
         if (!this::menuBinding.isInitialized) {
             return
         }
         val searchViewExpanded = viewModel.isSearchViewExpanded
-        // In the new design the chips above the list open it as a sheet.
+        // In the new design the chips above the list open it as a sheet, and the three dots once those have scrolled away.
         menuBinding.viewSortItem.isVisible = !searchViewExpanded && !Settings.isNewDesign
+        menuBinding.menu.findItem(R.id.action_view_sort_sheet).isVisible = !searchViewExpanded && Settings.isNewDesign
         goldenHeader?.bind(viewModel.sortOptions, viewModel.viewType)
         menuBinding.menu.findItem(R.id.action_search_content).apply {
             isVisible = searchViewExpanded

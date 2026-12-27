@@ -52,7 +52,12 @@ TIME_DESC_DF=$(nl bdir ddir echo alpha.txt bravo.png delta.TXT charlie.dat)
 TIME_ASC=$(nl charlie.dat delta.TXT bravo.png alpha.txt echo ddir bdir)
 TIME_DESC=$(nl bdir ddir echo alpha.txt bravo.png delta.TXT charlie.dat)
 
-menu_open() { ui tap "sortChip|action_view_sort" >/dev/null; ui wait "$LIST" 5 >/dev/null; }
+# The chips of the new design scroll away with the list; the three dots offer the same sheet then.
+menu_open() {
+    ui tap "sortChip|action_view_sort" >/dev/null 2>&1 || {
+        ui tap "Weitere Optionen|More options" >/dev/null; ui tap "Anzeigen und Sortieren|View and sort" >/dev/null; }
+    ui wait "$LIST" 5 >/dev/null
+}
 # The classic menu closes after a tap, the sheet of the new design stays open and would cover the list.
 menu_close() { local _; for _ in 1 2 3; do ui has sheetView || break; back; done; ! ui has sheetView; }
 # pick LABEL: a radio entry of the menu.
