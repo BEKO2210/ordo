@@ -1157,6 +1157,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             if (showRemaining) R.string.video_player_show_elapsed else R.string.video_player_show_remaining
         )
         binding.duration.text = formatTime(duration)
+        look?.showLeft(formatTime(duration - position), showRemaining)
         val description = getString(R.string.video_player_progress_format, formatTime(position), formatTime(duration))
         if (description != progressDescription) {
             progressDescription = description

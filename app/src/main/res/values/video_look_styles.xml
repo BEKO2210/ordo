@@ -2,8 +2,6 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Ordo Video in the new design (viewer/video/library/VideoLibraryLook.kt); the classic one never uses these. -->
 <resources>
-    <dimen name="video_hero_height">208dp</dimen>
-
     <!-- The one accent of its screens while nobody chose another (VideoGlass.kt, applyVideoAccent). -->
     <color name="video_accent_dark">#FDBA74</color>
     <color name="video_accent_light">#B83800</color>

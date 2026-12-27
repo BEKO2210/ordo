@@ -93,6 +93,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     private var networkLoading = false
     // The series shown on its own page (its seriesKey), the search text and the "Unwatched only" filter.
     private var openSeries: String? = null
+    // The new design's page with everything of one shelf (its title), opened by the shelf's heading.
+    private var openShelf: Int? = null
     private var query = ""
     private var unwatchedOnly = false
     // Selected videos by path, in the order they were picked; non-empty means selection mode.
@@ -132,7 +134,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                 left = top.left, top = toolbarPaddingTop + top.top, right = top.right
             )
             binding.toolbar.updateLayoutParams { height = toolbarHeight + top.top }
-            binding.folderScroller.updatePadding(
+            // In the new design the folders are a row of the list, which keeps clear of the cutout itself.
+            if (look == null) binding.folderScroller.updatePadding(
                 left = folderPaddingLeft + top.left, right = folderPaddingRight + top.right
             )
             binding.emptyGroup.updatePadding(
@@ -143,6 +146,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         }
         folder = savedInstanceState?.getString(STATE_FOLDER)
         openSeries = savedInstanceState?.getString(STATE_SERIES)
+        openShelf = savedInstanceState?.getInt(STATE_SHELF)?.takeIf { it in SHELF_PAGES }
         query = savedInstanceState?.getString(STATE_QUERY).orEmpty()
         unwatchedOnly = savedInstanceState?.getBoolean(STATE_UNWATCHED) == true
         binding.accessButton.setOnClickListener { requestAccess() }
@@ -152,9 +156,13 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         updateToolbar()
         val recycler = binding.recyclerView
         recycler.adapter = adapter
-        recycler.setOnApplyWindowInsetsListener(
-            ScrollingViewOnApplyWindowInsetsListener(recycler, applyHorizontalInsets = true)
-        )
+        val listInsets = ScrollingViewOnApplyWindowInsetsListener(recycler, applyHorizontalInsets = true)
+        recycler.setOnApplyWindowInsetsListener { view, insets ->
+            listInsets.onApplyWindowInsets(view, insets).also {
+                // It starts from the padding of the first moment: later insets (the keyboard, the bars) took the side margins away.
+                if (side > 0) recycler.setPaddingRelative(side, recycler.paddingTop, side, recycler.paddingBottom)
+            }
+        }
         recycler.layoutManager = GridLayoutManager(this, columns).apply {
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                 override fun getSpanSize(position: Int): Int =
@@ -172,6 +180,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_FOLDER, folder)
         outState.putString(STATE_SERIES, openSeries)
+        openShelf?.let { outState.putInt(STATE_SHELF, it) }
         outState.putString(STATE_QUERY, query)
         outState.putBoolean(STATE_UNWATCHED, unwatchedOnly)
     }
@@ -277,6 +286,12 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                         Row.Video(it.video, getString(R.string.video_library_episode_format, it.tag.episode))
                     }
                 }
+                openShelf != null -> when (openShelf) {
+                    R.string.video_library_continue -> continueCards.filter { shown(it.video) }
+                        .mapTo(rows) { Row.Video(it.video, continueCard(it).label, it.positionMs) }
+                    R.string.video_library_films -> shelves.films.filter(shown).mapTo(rows) { Row.Video(it) }
+                    else -> shelves.recentlyAdded(System.currentTimeMillis(), Int.MAX_VALUE).filter(shown).mapTo(rows) { Row.Video(it) }
+                }
                 else -> {
                     val shownContinue = continueCards
                         .filter { (folder == null || it.video.folder == folder) && shown(it.video) }
@@ -301,7 +316,14 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                 }
             }
         }
-        adapter.submit(rows)
+        // In the new design the folders stand in the list, under the big picture.
+        adapter.submit(
+            if (look != null && binding.folderScroller.isVisible) {
+                rows.toMutableList().apply { add(if (firstOrNull() is Row.Hero) 1 else 0, Row.Folders) }
+            } else {
+                rows
+            }
+        )
         val hasAccess = library != null || hasStorageAccess()
         binding.emptyText.setText(
             when {
@@ -326,7 +348,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
      */
     private fun renderFolders(folders: List<VideoFolder>, hasNetwork: Boolean) {
         val group = binding.folders
-        binding.folderScroller.isVisible = (folders.size > 1 || hasNetwork) && openSeries == null && query.isBlank()
+        binding.folderScroller.isVisible = (folders.size > 1 || hasNetwork) && openSeries == null &&
+            openShelf == null && query.isBlank()
         val wanted = listOf<String?>(null) + folders.map { it.path } + listOfNotNull(NETWORK.takeIf { hasNetwork })
         val rebuilt = group.childCount != wanted.size || wanted.indices.any { group.getChildAt(it).tag != wanted[it] }
         if (rebuilt) {
@@ -378,7 +401,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         val recycler = binding.recyclerView
         recycler.setPaddingRelative(side, recycler.paddingTop, side, recycler.paddingBottom)
         (recycler.layoutManager as GridLayoutManager).spanCount = columns
-        binding.folderScroller.setPaddingRelative(side, 0, side, if (look == null) 0 else binding.folderScroller.paddingBottom)
+        binding.folderScroller.setPaddingRelative(side, 0, side, 0)
         look?.align(side)
         recycler.invalidateItemDecorations()
         @android.annotation.SuppressLint("NotifyDataSetChanged")
@@ -516,7 +539,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             if (selectable) getString(if (isSelected) R.string.video_library_deselect else R.string.video_library_select)
             else null, null
         )
-        loadThumbnail(item.thumbnail, video, if (item.root.id == R.id.videoHero) HERO_WIDTH else THUMBNAIL_WIDTH)
+        val height = look?.takeIf { item.root.id == R.id.videoHero }?.heroHeight()
+        if (height == null) loadThumbnail(item.thumbnail, video)
+        // From edge to edge and as high as half the screen: sharp only at that size.
+        else loadThumbnail(item.thumbnail, video, listWidth(), height)
     }
 
     /** "Video info" for one video: the same tracks the player shows, the file's own size, folder and date. */
@@ -588,27 +614,37 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
 
     private fun seriesKey(series: Series): String = series.episodes.first().tag.seriesKey
 
-    private fun addShelf(rows: MutableList<Row>, @androidx.annotation.StringRes title: Int, cards: List<Card>) {
+    private fun addShelf(
+        rows: MutableList<Row>, @androidx.annotation.StringRes title: Int, cards: List<Card>, small: Boolean = false
+    ) {
         if (cards.isEmpty()) return
-        rows += Row.Section(getString(title))
-        rows += Row.Shelf(cards)
+        // The new design's heading leads to the whole shelf when not all of it is on the screen.
+        val more = look?.let { title in SHELF_PAGES && cards.size > it.fitting(listWidth(), side, small) } == true
+        rows += Row.Section(getString(title), if (more) ({ showShelf(title) }) else null)
+        rows += Row.Shelf(cards, small)
     }
 
-    /** "Continue watching": a shelf; in the new design the last film is a wide card and the others follow it, smaller. */
+    private fun listWidth(): Int = binding.root.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+
+    private fun showShelf(title: Int?) {
+        openShelf = title
+        updateToolbar()
+        render()
+        binding.recyclerView.scrollToPosition(0)
+    }
+
+    /** "Continue watching": a shelf; in the new design the last film is the big picture at the top and the others follow it. */
     private fun addContinue(rows: MutableList<Row>, cards: List<Card.Video>) {
         if (look == null || cards.isEmpty()) return addShelf(rows, R.string.video_library_continue, cards)
-        rows += Row.Section(getString(R.string.video_library_continue))
-        // A wide screen shows the next two beside the last one.
-        if (cards.size > 1 && resources.configuration.screenWidthDp >= 600) {
-            rows += Row.Pane(cards.first(), cards.drop(1).take(PANE_OTHERS))
-            if (cards.size > 1 + PANE_OTHERS) rows += Row.Shelf(cards.drop(1 + PANE_OTHERS), small = true)
-            return
-        }
         rows += Row.Hero(cards.first())
         val others = cards.drop(1)
-        // One alone would leave half the row empty: it lies across it, the picture beside its words.
-        if (others.size == 1) rows += Row.Across(others.single())
-        else if (others.isNotEmpty()) rows += Row.Shelf(others, small = true)
+        // One alone would leave half the row empty: on a phone it lies across it, the picture beside its words.
+        if (others.size == 1 && resources.configuration.screenWidthDp < 600) {
+            rows += Row.Section(getString(R.string.video_library_continue))
+            rows += Row.Across(others.single())
+        } else {
+            addShelf(rows, R.string.video_library_continue, others, small = true)
+        }
     }
 
     /** A saved place, or the next episode of a series ("Up next · S1 E3"). */
@@ -636,6 +672,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                 render()
             }
             search?.isActionViewExpanded == true -> search.collapseActionView()
+            openShelf != null -> showShelf(null)
             openSeries != null -> {
                 openSeries = null
                 updateToolbar()
@@ -676,9 +713,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         toolbar.title = when {
             selecting -> getQuantityString(R.plurals.video_library_selected_format, selected.size, selected.size)
             seriesName != null -> seriesName
+            openShelf != null -> getString(checkNotNull(openShelf))
             else -> getString(R.string.launcher_video_label)
         }
-        if (selecting || openSeries != null) {
+        if (selecting || openSeries != null || openShelf != null) {
             toolbar.setNavigationIcon(
                 if (selecting) R.drawable.close_icon_control_normal_24dp
                 else androidx.appcompat.R.drawable.abc_ic_ab_back_material
@@ -708,7 +746,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         } else {
             toolbar.menu.findItem(R.id.actionUnwatchedOnly)?.isChecked = unwatchedOnly
         }
-        backCallback.isEnabled = selecting || openSeries != null || query.isNotEmpty() ||
+        backCallback.isEnabled = selecting || openSeries != null || openShelf != null || query.isNotEmpty() ||
             toolbar.menu.findItem(R.id.actionSearch)?.isActionViewExpanded == true
     }
 
@@ -861,7 +899,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         render()
     }
 
-    private fun loadThumbnail(view: android.widget.ImageView, video: VideoItem, width: Int = THUMBNAIL_WIDTH) {
+    private fun loadThumbnail(view: android.widget.ImageView, video: VideoItem, width: Int = THUMBNAIL_WIDTH, height: Int = width * 9 / 16) {
         fun showPlaceholder() {
             view.scaleType = android.widget.ImageView.ScaleType.CENTER
             view.imageTintList = android.content.res.ColorStateList.valueOf(
@@ -873,7 +911,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         showPlaceholder()
         val attributes = video.thumbnailAttributes
         view.load(attributes?.let { Paths.get(video.path) to it }) {
-            size(width, width * 9 / 16)
+            size(width, height)
             scale(Scale.FILL)
             allowHardware(false)
             placeholder(R.drawable.video_icon_white_24dp)
@@ -909,16 +947,17 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     }
 
     private sealed class Row {
-        class Section(val title: String) : Row()
+        /** [open] shows everything of the shelf under it. */
+        class Section(val title: String, val open: (() -> Unit)? = null) : Row()
         /** A sideways row of cards: "Continue watching", series, films, recently added. */
         class Shelf(val cards: List<Card>, val small: Boolean = false) : Row()
-        /** The new design's wide card of the last film, instead of the first one on the shelf. */
+        /** The new design's chips of the folders, a row of the list instead of a bar over it. */
+        object Folders : Row()
+        /** The new design's big picture of the last film, instead of the first one on the shelf. */
         class Hero(val card: Card.Video) : Row()
         /** The new design's only other film to go on with, across the whole width. */
         class Across(val card: Card.Video) : Row()
-        /** The new design on a wide screen: the last film and beside it the next ones to go on with. */
-        class Pane(val last: Card.Video, val others: List<Card.Video>) : Row()
-        class Video(val video: VideoItem, val label: String? = null) : Row()
+        class Video(val video: VideoItem, val label: String? = null, val positionMs: Long? = null) : Row()
     }
 
     private sealed class Card {
@@ -954,7 +993,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             is Row.Shelf -> TYPE_CONTINUE
             is Row.Hero -> TYPE_HERO
             is Row.Across -> TYPE_ACROSS
-            is Row.Pane -> TYPE_PANE
+            is Row.Folders -> TYPE_FOLDERS
             is Row.Video -> if (listMode) TYPE_ROW else TYPE_VIDEO
         }
 
@@ -978,28 +1017,28 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                     )
                 })
-                TYPE_HERO -> Holder(hero(parent))
-                TYPE_PANE -> Holder(LayoutInflater.from(parent.context).inflate(R.layout.video_library_pane, parent, false).also {
-                    val last = it.findViewById<ViewGroup>(R.id.last)
-                    last.addView(hero(last))
-                })
-                TYPE_ROW, TYPE_ACROSS -> Holder(rowCard(parent))
+                TYPE_HERO -> Holder(
+                    LayoutInflater.from(parent.context).inflate(R.layout.video_library_hero, parent, false).also { look?.hero(it) }
+                )
+                TYPE_FOLDERS -> Holder(checkNotNull(look).folderRow())
+                TYPE_ROW, TYPE_ACROSS -> Holder(
+                    VideoLibraryRowBinding.inflate(LayoutInflater.from(parent.context), parent, false).root
+                        .also { look?.card(it, row = true) }
+                )
                 else -> Holder(VideoLibraryItemBinding.inflate(LayoutInflater.from(parent.context), parent, false).root
                     .also { look?.card(it, row = false) })
             }
-
-        private fun hero(parent: ViewGroup): View =
-            LayoutInflater.from(parent.context).inflate(R.layout.video_library_hero, parent, false).also { look?.hero(it) }
-
-        private fun rowCard(parent: ViewGroup): View =
-            VideoLibraryRowBinding.inflate(LayoutInflater.from(parent.context), parent, false).root.also { look?.card(it, row = true) }
 
         private fun bindCard(view: View, card: Card.Video, row: Boolean) =
             bind(cardViews(view, row), card.video, card.positionMs, card.label, card.spoken)
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             when (val row = rows[position]) {
-                is Row.Section -> (holder.itemView as TextView).text = row.title
+                is Row.Section -> (holder.itemView as TextView).let {
+                    it.text = row.title
+                    look?.bindSection(it, row.open)
+                }
+                is Row.Folders -> look?.bindFolderRow(holder.itemView)
                 is Row.Shelf -> {
                     val list = holder.itemView as RecyclerView
                     (list.layoutParams as ViewGroup.MarginLayoutParams).apply {
@@ -1009,23 +1048,13 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                     list.setPaddingRelative(side, 0, side, 0)
                     list.adapter = ShelfAdapter(row.cards, row.small)
                 }
-                is Row.Hero -> bindCard(holder.itemView, row.card, row = false)
-                is Row.Across -> bindCard(holder.itemView, row.card, row = true)
-                is Row.Pane -> {
-                    bindCard(holder.itemView.findViewById(R.id.videoHero), row.last, row = false)
-                    val others = holder.itemView.findViewById<android.widget.LinearLayout>(R.id.others)
-                    others.removeAllViews()
-                    for (card in row.others) {
-                        val view = LayoutInflater.from(others.context).inflate(R.layout.video_library_hero, others, false)
-                        look?.beside(view)
-                        bindCard(view, card, row = false)
-                        // They share the height of the last film's card.
-                        (view.layoutParams as android.widget.LinearLayout.LayoutParams).apply { height = 0; weight = 1f }
-                        others.addView(view)
-                    }
+                is Row.Hero -> {
+                    look?.bindHero(holder.itemView) { showInfo(row.card.video) }
+                    bindCard(holder.itemView, row.card, row = false)
                 }
+                is Row.Across -> bindCard(holder.itemView, row.card, row = true)
                 is Row.Video ->
-                    bind(cardViews(holder.itemView, holder.itemViewType == TYPE_ROW), row.video, null, row.label)
+                    bind(cardViews(holder.itemView, holder.itemViewType == TYPE_ROW), row.video, row.positionMs, row.label)
             }
         }
     }
@@ -1038,9 +1067,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             val item = VideoLibraryItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             val density = resources.displayMetrics.density
             item.root.layoutParams = RecyclerView.LayoutParams(
-                look?.shelfCardWidth(
-                    binding.root.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels, side, items.size, small
-                )
+                look?.shelfCardWidth(listWidth(), side, items.size, small)
                     ?: ((if (resources.configuration.screenWidthDp >= 600) 280 else 240) * density).toInt(),
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { marginEnd = resources.getDimensionPixelSize(R.dimen.phi_13) }
@@ -1078,6 +1105,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         private const val STATE_FOLDER = "folder"
         private const val NETWORK = "ordo:network"
         private const val STATE_SERIES = "series"
+        private const val STATE_SHELF = "shelf"
+        private val SHELF_PAGES = listOf(R.string.video_library_continue, R.string.video_library_films, R.string.video_library_recent)
         private const val STATE_QUERY = "query"
         private const val STATE_UNWATCHED = "unwatchedOnly"
         // Darkens a selected card's picture under its check.
@@ -1089,12 +1118,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         private const val TYPE_ROW = 3
         private const val TYPE_HERO = 4
         private const val TYPE_ACROSS = 5
-        private const val TYPE_PANE = 6
-        private const val PANE_OTHERS = 2
+        private const val TYPE_FOLDERS = 6
         private const val CELL_DP = 180
         // The new design's pictures on a wide screen are bigger.
         private const val WIDE_CELL_DP = 240
         private const val THUMBNAIL_WIDTH = 512
-        private const val HERO_WIDTH = 1024
     }
 }

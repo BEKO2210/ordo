@@ -31,6 +31,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.children
+import androidx.core.view.doOnLayout
 import androidx.core.view.updatePaddingRelative
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.google.android.material.button.MaterialButton
@@ -42,8 +43,7 @@ import com.google.android.material.shape.CornerFamily
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.GlassDrawable
-import me.zhanghai.android.files.design.OrbDrawable
+import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.MasonryLayout
@@ -66,23 +66,19 @@ internal fun KlangSheet.showVideoSheet() {
  * switches, symbols) by what they are, so every sheet keeps its content, ids and behaviour from the classic one.
  */
 internal class VideoSheetLook(private val context: Context) {
-    private val dark = context.isDarkScreen
-    private val shown = context.asShown()
-    private val ink = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
+    private val ink = context.videoInk
     private val voice = ResourcesCompat.getFont(context, R.font.ordo_display)
-    private val tone = context.videoTone
     @ColorInt
     private val mark = context.videoAccent
-    private var headed = false
 
-    /** Everything from [view] down; the first symbol is the sheet's own. */
+    /** Everything from [view] down. */
     fun dress(view: View) = view.tree().toList().forEach(::dressOne)
 
     private fun dressOne(view: View) {
         when (view) {
             is MaterialCardView -> view.apply {
                 strokeWidth = 0
-                background = GlassDrawable(shown, context.dpToDimension(26f))
+                background = raisedPane(context, 21f)
             }
             // The cards stand closer than in the classic sheets: the glass tells them apart already.
             is MasonryLayout -> {
@@ -98,7 +94,7 @@ internal class VideoSheetLook(private val context: Context) {
             is Chip -> view.asGlassPill()
             is HorizontalScrollView -> view.fadeEnds()
             is MaterialSwitch -> view.apply {
-                trackTintList = checkedColors(tone.deep, ColorUtils.setAlphaComponent(ink, 0x2E))
+                trackTintList = checkedColors(context.videoTone.deep, ColorUtils.setAlphaComponent(ink, 0x2E))
                 thumbTintList = checkedColors(-1, ColorUtils.setAlphaComponent(ink, 0xB3))
                 trackDecorationTintList = checkedColors(mark, ColorUtils.setAlphaComponent(ink, 0x66))
             }
@@ -116,8 +112,8 @@ internal class VideoSheetLook(private val context: Context) {
                 letterSpacing = -0.02f
                 includeFontPadding = false
                 setTextColor(ink)
-                compoundDrawableTintList = ColorStateList.valueOf(mark)
-            } else if (view.compoundDrawableTintList != null) view.compoundDrawableTintList = ColorStateList.valueOf(mark)
+                compoundDrawableTintList = ColorStateList.valueOf(ink)
+            } else if (view.compoundDrawableTintList != null) view.compoundDrawableTintList = ColorStateList.valueOf(ink)
         }
     }
 
@@ -130,10 +126,10 @@ internal class VideoSheetLook(private val context: Context) {
         when {
             // A choice among several, or a step that looks like one.
             button.strokeWidth > 0 -> button.apply {
-                backgroundTintList = colors(tone.deep, ColorUtils.setAlphaComponent(ink, 0x14), 0)
-                strokeColor = colors(mark, ColorUtils.setAlphaComponent(ink, 0x33), ColorUtils.setAlphaComponent(ink, 0x1F))
-                setTextColor(colors(-1, ink, disabled))
-                if (iconTint != null) iconTint = colors(-1, mark, disabled)
+                backgroundTintList = colors(ink, ColorUtils.setAlphaComponent(ink, 0x0F), 0)
+                strokeColor = colors(ink, ColorUtils.setAlphaComponent(ink, 0x33), ColorUtils.setAlphaComponent(ink, 0x1F))
+                setTextColor(colors(context.videoPaper, ink, disabled))
+                if (iconTint != null) iconTint = colors(context.videoPaper, ink, disabled)
             }
             // − and +
             button.text.isNullOrEmpty() -> button.apply {
@@ -147,31 +143,24 @@ internal class VideoSheetLook(private val context: Context) {
         }
     }
 
-    /** The sheet's own symbol is an orb, the others only take the colour. */
+    /** Symbols are quiet; only a tick says something and takes the accent. */
     private fun dressSymbol(symbol: ImageView) {
-        val icon = symbol.drawable ?: return
         if (symbol.imageTintList == null) return
-        if (headed) {
-            symbol.imageTintList = ColorStateList.valueOf(mark)
-            return
-        }
-        headed = true
-        symbol.imageTintList = null
-        symbol.scaleType = ImageView.ScaleType.FIT_CENTER
-        symbol.setImageDrawable(OrbDrawable(context, tone, icon.mutate()))
-        symbol.layoutParams = symbol.layoutParams.apply { height = width }
+        val tick = symbol.layoutParams.width == context.resources.getDimensionPixelSize(R.dimen.klang_touch_target)
+        symbol.imageTintList = ColorStateList.valueOf(if (tick) mark else ink)
     }
 
     /** The sheet's own surface: round shoulders, one calm colour. */
     fun dressSheet(dialog: Dialog) {
-        val sheet = dialog.findViewById<ViewGroup>(com.google.android.material.R.id.design_bottom_sheet) ?: return
-        val radius = context.dpToDimension(28f)
-        sheet.background = MaterialShapeDrawable(
-            ShapeAppearanceModel.builder().setTopLeftCorner(CornerFamily.ROUNDED, radius).setTopRightCorner(CornerFamily.ROUNDED, radius).build()
-        ).apply {
-            // The sheet's tint would colour this one too.
+        val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+        // Its behaviour gives it a background of its own with the first layout; this one replaces it before anything is drawn.
+        sheet.doOnLayout {
+            val radius = context.dpToDimension(28f)
             sheet.backgroundTintList = null
-            fillColor = ColorStateList.valueOf(if (dark) 0xFF1A1D22.toInt() else context.videoPaper)
+            sheet.background = MaterialShapeDrawable(
+                ShapeAppearanceModel.builder().setTopLeftCorner(CornerFamily.ROUNDED, radius)
+                    .setTopRightCorner(CornerFamily.ROUNDED, radius).build()
+            ).apply { fillColor = ColorStateList.valueOf(context.videoBar) }
         }
     }
 }
@@ -211,7 +200,7 @@ internal object VideoMoreTiles {
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         for (item in deleting) {
             card.addView(View(context).apply {
-                setBackgroundColor(ColorUtils.setAlphaComponent(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), 0x1F))
+                setBackgroundColor(ColorUtils.setAlphaComponent(context.videoInk, 0x1F))
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dpToDimensionPixelSize(1f)).apply { setMargins(side, side, side, side) })
             card.addView(tile(context, item, onClick).also(::asRow).apply {
                 setPadding(side, 0, side, 0)
@@ -247,7 +236,7 @@ internal object VideoMoreTiles {
         }, context.dpToDimensionPixelSize(56f).let { LinearLayout.LayoutParams(it, it) })
         addView(TextView(context, null, 0, R.style.Widget_Ordo_Klang_Text).apply {
             text = item.title
-            setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
+            setTextColor(context.videoInk)
             textSize = 12f
             gravity = Gravity.CENTER
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
@@ -265,13 +254,22 @@ internal object VideoMoreTiles {
         )
     }
 
-    /** What is switched on is an orb in the accent, everything else its symbol on glass. */
+    /** What is switched on is filled with the accent, everything else is its symbol on a raised pane. */
     private fun face(context: Context, item: MenuItem, on: Boolean): Drawable {
         val icon = (item.icon?.constantState?.newDrawable(context.resources) ?: item.icon)?.mutate()
-        if (on) return inset(context, OrbDrawable(context, context.videoTone, icon), 4f)
-        icon?.setTint(if (item.itemId == R.id.actionDelete) deleting(context) else context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
-        val shown = context.asShown()
-        return inset(context, LayerDrawable(arrayOf(GlassDrawable(shown, shown.dpToDimension(24f)), icon ?: ColorDrawable(0))).apply {
+        val accent = context.videoAccent
+        icon?.setTint(
+            when {
+                on -> onTile(accent)
+                item.itemId == R.id.actionDelete -> deleting(context)
+                else -> context.videoInk
+            }
+        )
+        val face = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(if (on) accent else ColorUtils.setAlphaComponent(context.videoInk, 0x14))
+        }
+        return inset(context, LayerDrawable(arrayOf(face, icon ?: ColorDrawable(0))).apply {
             val pane = context.dpToDimensionPixelSize(48f)
             val size = context.dpToDimensionPixelSize(22f)
             setLayerSize(0, pane, pane)

@@ -85,7 +85,10 @@
                 android:contentDescription="@string/video_player_position"
                 android:valueFrom="0"
                 android:valueTo="1000"
-                app:labelBehavior="gone" />
+                app:labelBehavior="gone"
+                app:waveAmplitude="3dp"
+                app:waveSpeed="10dp"
+                app:wavelength="34dp" />
             <TextView
                 android:id="@+id/castDuration"
                 android:layout_width="wrap_content"

@@ -143,12 +143,14 @@ class VideoLookTest {
         activity.pictures()
         val hero = activity.heroes().first()
         assertEquals("Sommer am See", hero.findViewById<TextView>(R.id.title).text.toString())
-        val texts = activity.findViewById<View>(R.id.recyclerView).tree().filterIsInstance<TextView>().map { it.text.toString() }.toList()
-        assertEquals(activity.getString(R.string.video_library_continue), texts.first())
+        // It reaches from the upper edge of the screen, and from side to side.
+        assertEquals(0, hero.top)
+        assertEquals(activity.findViewById<View>(R.id.recyclerView).width, hero.width)
+        assertEquals(activity.getString(R.string.video_library_continue), hero.findViewById<TextView>(R.id.heroPlay).text.toString())
         assertTrue(hero.findViewById<View>(R.id.progress).isVisible)
         // What is left of the film stands under its name, so its length does not stand on the picture too.
         assertEquals(activity.getString(R.string.video_library_left_format, "23:14"), hero.findViewById<TextView>(R.id.info).text.toString())
-        assertFalse(hero.findViewById<View>(R.id.duration).isVisible)
+        assertEquals(View.GONE, hero.findViewById<View>(R.id.duration).visibility)
         // Names of films may be shortened, as in the classic library; nothing else.
         assertEquals(emptyList<String>(), layoutProblems(activity.findViewById(android.R.id.content))
             .filterNot { " title " in it || " info " in it || "Section" in it })
@@ -177,6 +179,7 @@ class VideoLookTest {
         settleLayout(activity)
         activity.pictures()
         assertTrue(activity.heroes().single().findViewById<View>(R.id.selectedCheck).isVisible)
+        assertTrue(activity.findViewById<View>(R.id.recyclerView).paddingLeft > 0)
         shoot("library-light-selected", activity.window)
     }
 
@@ -196,12 +199,7 @@ class VideoLookTest {
     @Test
     @Config(qualifiers = "de-sw800dp-w1280dp-h800dp-land-night-hdpi")
     fun theLibraryOnATablet() {
-        val activity = showLibrary("library-tablet")
-        // The next film to go on with stands beside the last one, not under it.
-        val hero = activity.heroes().first()
-        val others = activity.findViewById<ViewGroup>(R.id.others)
-        assertEquals(1, others.childCount)
-        assertTrue(others.left > hero.width)
+        showLibrary("library-tablet")
     }
 
     /** A few films to go on with: small cards under the wide one, and the edge of the next one shows. */
@@ -226,6 +224,26 @@ class VideoLookTest {
         assertEquals(screen - 2 * side, 2 * look.shelfCardWidth(screen, side, 2, small = true) + gap, 2)
         val card = look.shelfCardWidth(screen, side, 4, small = true)
         assertEquals((56 * density).toInt(), screen - side - 2 * (card + gap), 3)
+    }
+
+    /** The heading of a shelf that shows only a part of it opens all of it; back returns. */
+    @Test
+    fun aShelfOpensAsAPage() {
+        val activity = library()
+        val list = activity.findViewById<RecyclerView>(R.id.recyclerView)
+        list.layoutParams = list.layoutParams.apply { height = 9_000 }
+        activity.window.decorView.let { decor ->
+            list.measure(View.MeasureSpec.makeMeasureSpec(decor.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(9_000, View.MeasureSpec.EXACTLY))
+            list.layout(0, 0, decor.width, 9_000)
+        }
+        val name = activity.getString(R.string.video_library_recent)
+        list.tree().filterIsInstance<TextView>().first { it.text.toString() == name }.performClick()
+        val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+        assertEquals(name, toolbar.title)
+        assertEquals(activity.library!!.videos.size, list.adapter!!.itemCount)
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertEquals(activity.getString(R.string.launcher_video_label), toolbar.title)
+        assertFalse(activity.isFinishing)
     }
 
     private fun assertEquals(expected: Int, actual: Int, tolerance: Int) =
@@ -256,7 +274,8 @@ class VideoLookTest {
     // ---- The player ----
 
     private fun player(): VideoPlayerActivity {
-        val paths = listOf("Sommer am See.mp4", "Sintel.mp4").map { Paths.get(temp.newFile(it).path) }
+        val folder = temp.newFolder()
+        val paths = listOf("Sommer am See.mp4", "Sintel.mp4").map { Paths.get(File(folder, it).apply { createNewFile() }.path) }
         val intent = Intent(RuntimeEnvironment.getApplication(), VideoPlayerActivity::class.java)
         VideoPlayerActivity.putExtras(intent, paths, 0)
         val controller = Robolectric.buildActivity(VideoPlayerActivity::class.java, intent).setup()
@@ -285,7 +304,7 @@ class VideoLookTest {
         }, root.indexOfChild(findViewById(R.id.playerView)) + 1, FrameLayout.LayoutParams(-1, -1))
         findViewById<PlayerView>(R.id.playerView).visibility = View.INVISIBLE
         findViewById<TextView>(R.id.elapsed).text = "25:00"
-        findViewById<TextView>(R.id.duration).text = "48:14"
+        findViewById<TextView>(R.id.duration).text = "−23:14"
         findViewById<com.google.android.material.slider.Slider>(R.id.seekBar).value = 520f
         look?.showShape(16f / 9)
         look?.showFrame(Bitmap.createScaledBitmap(film, 64, 36, true))
@@ -305,7 +324,8 @@ class VideoLookTest {
         // The end-to-end scripts tap the bar between the two times, at their height.
         val elapsed = activity.findViewById<View>(R.id.elapsed)
         val seekBar = activity.findViewById<View>(R.id.seekBar)
-        assertTrue(elapsed.right <= seekBar.left && (elapsed.top + elapsed.bottom) / 2 in seekBar.top..seekBar.bottom)
+        assertTrue((elapsed.top + elapsed.bottom) / 2 in seekBar.top..seekBar.bottom)
+        assertTrue(activity.findViewById<View>(R.id.duration).left - elapsed.right > seekBar.width / 2)
         val density = activity.resources.displayMetrics.density
         for (id in CONTROLS) {
             val view = activity.findViewById<View>(id)
@@ -320,11 +340,11 @@ class VideoLookTest {
     fun thePlayerUpright() {
         val activity = showPlayer("player")
         val look = activity.look!!
-        // The capsule stands right under the film, not at the lower edge.
+        // The seek line stands right under the film, not at the lower edge.
         val density = activity.resources.displayMetrics.density
         val root = activity.findViewById<View>(R.id.root)
         val filmBottom = (root.height + root.width * 9 / 16) / 2
-        assertEquals((21 * density).toInt(), activity.findViewById<View>(R.id.bottomBar).top - filmBottom, 3)
+        assertEquals((5 * density).toInt(), activity.findViewById<View>(R.id.bottomBar).top - filmBottom, 3)
         // Previous and next are beside play, and among the tools while an error takes the middle.
         val centre = activity.findViewById<View>(R.id.centerControls)
         assertEquals(centre, activity.findViewById<View>(R.id.next).parent)
@@ -373,7 +393,7 @@ class VideoLookTest {
     @Config(qualifiers = "de-w891dp-h411dp-land-night-xxhdpi")
     fun thePlayerAcross() {
         val activity = showPlayer("player-land")
-        // The capsule lies at the lower edge, over the film.
+        // The seek line lies at the lower edge, over the film.
         val bar = activity.findViewById<View>(R.id.bottomBar)
         assertEquals(0, (bar.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin)
     }
@@ -384,14 +404,18 @@ class VideoLookTest {
         showPlayer("player-tablet")
     }
 
+    /** In the player's own theme the panel's seek bar found no wave and the screen crashed, in both designs. */
     @Test
-    @Config(sdk = [36])
-    @GraphicsMode(GraphicsMode.Mode.LEGACY)
     fun theFilmOnATv() {
         val activity = player()
         activity.castController.showPanel()
         settleLayout(activity)
         assertTrue(activity.findViewById<View>(R.id.castPlayPause).background is RoundButtonDrawable)
+        shoot("player-cast", activity.window)
+        Settings.DESIGN.putValue("classic")
+        val classic = player()
+        classic.castController.showPanel()
+        assertFalse(classic.findViewById<View>(R.id.castPlayPause).background is RoundButtonDrawable)
     }
 
     @Test
@@ -410,8 +434,14 @@ class VideoLookTest {
     // ---- The sheets ----
 
     private fun dialog(): Dialog {
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
-        return ShadowDialog.getLatestDialog()!!
+        // In steps, so that the sheet's spring sees its frames.
+        repeat(60) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(30)) }
+        return ShadowDialog.getLatestDialog()!!.also {
+            // The spring of a second sheet in one test run gets no frames here: where it lands is what counts.
+            val sheet = it.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return@also
+            sheet.translationY = 0f
+            (sheet.parent as ViewGroup).overlay.clear()
+        }
     }
 
     private fun showSheets(suffix: String) {
@@ -425,7 +455,9 @@ class VideoLookTest {
             val dialog = dialog()
             val sheet = dialog.findViewById<ViewGroup>(com.google.android.material.R.id.design_bottom_sheet)
             shoot("sheet-$name$suffix", activity.window, dialog)
-            assertTrue(name, sheet.tree().any { it is ImageView && it.drawable is me.zhanghai.android.files.design.OrbDrawable })
+            val cards = sheet.tree().filterIsInstance<com.google.android.material.card.MaterialCardView>().toList()
+            // The empty test film has no sound track, so that sheet has no card.
+            assertTrue(name, (cards.isNotEmpty() || name == "tracks") && cards.all { it.background is android.graphics.drawable.GradientDrawable })
             activity.supportFragmentManager.fragments.forEach { (it as? androidx.fragment.app.DialogFragment)?.dismissAllowingStateLoss() }
             dialog.dismiss()
             shadowOf(Looper.getMainLooper()).idle()
@@ -502,9 +534,9 @@ class VideoLookTest {
         val screen = Bitmap.createBitmap(200, (800 * density).toInt(), Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
         androidx.core.content.ContextCompat.getDrawable(context, R.drawable.video_look_scrim)!!
             .apply { setBounds(0, 0, 200, screen.height) }.draw(Canvas(screen))
-        for (dp in listOf(56, 72)) {
+        for (dp in listOf(56, 72, 800 - 75, 800 - 123)) {
             val ratio = androidx.core.graphics.ColorUtils.calculateContrast(-1, screen.getPixel(100, (dp * density).toInt()) or 0xFF000000.toInt())
-            assertTrue("title at $dp dp: $ratio", ratio >= 4.5)
+            assertTrue("title or time at $dp dp: $ratio", ratio >= 4.5)
         }
     }
 
