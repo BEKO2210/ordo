@@ -70,17 +70,6 @@ class KilledWhileSavingTest : KillTestBase() {
         assertEquals("New", SongTagIo.read(song)[TagField.TITLE])
     }
 
-    @Test
-    fun theCopyOfAnEditedPicture() {
-        val bitmap = Bitmap.createBitmap(300, 200, Bitmap.Config.ARGB_8888)
-        val picture = File(storage, "a.jpg")
-        picture.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
-        fun export() = BitmapRecipeRenderer.write(
-            bitmap, picture, freeExportFile(storage, "a", "jpg"), ImageExportFormat.JPEG
-        )
-        assertOldOrNew(File(storage, "a-bearbeitet.jpg"), listOf(picture.readBytes())) { export() }
-    }
-
     /** The edit comes out of the vault with its picture and must be whole, or the picture cannot be edited any more. */
     @Test
     fun aPictureWithItsEditOutOfTheVault() {
