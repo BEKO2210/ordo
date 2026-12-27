@@ -1569,6 +1569,7 @@
     <string name="pdf_viewer_page_label">পৃষ্ঠা</string>
     <string name="pdf_viewer_page_count_format">/ %1$d</string>
     <string name="pdf_viewer_page_range_error_format">1 থেকে %1$d-এর মধ্যে একটি পৃষ্ঠা নম্বর লিখুন।</string>
+    <string name="pdf_viewer_resume_notice_format">পৃষ্ঠা %1$d থেকে আবার শুরু</string>
     <string name="home_customize_recent">সাম্প্রতিক ফাইল</string>
     <string name="home_recent_view_grid">গ্রিড</string>
     <string name="home_recent_view_row">অনুভূমিক</string>

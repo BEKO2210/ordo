@@ -20,9 +20,11 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.player.LongFormPositionStore
 import me.zhanghai.android.files.player.PlayHistoryStore
+import me.zhanghai.android.files.player.pathUriExists
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.clearVault
+import me.zhanghai.android.files.viewer.pdf.PdfPageStore
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -188,6 +190,7 @@ class VaultTracesJobTest : FileJobTestBase() {
         preferences("video_watched").edit().putLong("${file.path}|${file.length()}", 5L).commit()
         preferences("video_subtitles").edit().putString("film|$uri", "choice").commit()
         preferences("video_picture_adjust").edit().putString("film|$uri", "bright").commit()
+        preferences("pdf_pages").edit().putString(uri, "56:1").commit()
         preferences("audio_loudness").edit().putString("${file.path}|${file.length()}|$time", "-3.0;1.0").commit()
         PlayHistoryStore(context).record(uri, 1L)
         LongFormPositionStore(context).save(uri, 600_000L, 3_600_000L, 1L)
@@ -195,7 +198,7 @@ class VaultTracesJobTest : FileJobTestBase() {
 
     private fun remembered(): Map<String, Map<String, *>> = listOf(
         "video_resume", "video_watched", "video_subtitles", "video_picture_adjust", "audio_loudness",
-        "music_play_history", "audio_long_form_positions"
+        "music_play_history", "audio_long_form_positions", "pdf_pages"
     ).associateWith { preferences(it).all.toMap() }
 
     @Test
@@ -210,7 +213,7 @@ class VaultTracesJobTest : FileJobTestBase() {
         val left = remembered()
         assertEquals("$left", emptyList<String>(), left.values.flatMap { it.toList() }.map { "$it" }
             .filter { "film.mp4" in it.replace("film.mp4-2", "") })
-        assertEquals("$left", 7, left.values.count { "film.mp4-2" in "$it" })
+        assertEquals("$left", 8, left.values.count { "film.mp4-2" in "$it" })
 
         restoreAll()
 
@@ -218,6 +221,33 @@ class VaultTracesJobTest : FileJobTestBase() {
         assertEquals(5L, remembered().getValue("video_watched")["${film.path}|${film.length()}"])
         assertEquals("choice", remembered().getValue("video_subtitles")["film|${film.path().toUri()}"])
         assertEquals("bright", remembered().getValue("video_picture_adjust")["film|${film.path().toUri()}"])
+        assertEquals("56:1", remembered().getValue("pdf_pages")["${film.path().toUri()}"])
+    }
+
+    /** Beside the file list a PDF can stay open while it goes into the vault: its page must not name it outside. */
+    @Test
+    fun aPdfThatIsReadDuringTheMoveLeavesNoPage() {
+        val pdf = file("secret.pdf")
+        val uri = pdf.path().toUri().toString()
+        val pages = PdfPageStore(context)
+        mockkStatic(::pathUriExists)
+        try {
+            every { pathUriExists(uri) } answers { pdf.exists() }
+            // Saved after the traces were collected, while the file is still there.
+            fs.beforeDelete = {
+                pages.save(uri, 56)
+                assertEquals(56, pages.read(uri))
+            }
+
+            moveToVault(pdf)
+            assertEquals(emptyMap<String, Any>(), preferences("pdf_pages").all)
+
+            // The screen is only left now.
+            pages.save(uri, 57)
+            assertEquals(emptyMap<String, Any>(), preferences("pdf_pages").all)
+        } finally {
+            unmockkStatic(::pathUriExists)
+        }
     }
 
     /** The player keeps a store of its own open: its next save must not bring the forgotten file back. */

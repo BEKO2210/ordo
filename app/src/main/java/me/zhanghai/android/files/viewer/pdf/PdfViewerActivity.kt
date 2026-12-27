@@ -28,6 +28,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.github.chrisbanes.photoview.PhotoView
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +40,9 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
+import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.filelist.FileListOrigin
+import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
@@ -65,6 +68,9 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
     /** Stamped by Ordo's own screens ([FileListOrigin]); kept in the saved state, which no other app writes. */
     private var isOwnStart = false
 
+    /** The document's own path, by which its page is remembered; null for one that leaves nothing behind. */
+    private var rememberedPath: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
@@ -74,6 +80,10 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
         isOwnStart = savedInstanceState?.getBoolean(STATE_OWN_START)
             ?: FileListOrigin.consume(intent.getStringExtra(FileListOrigin.EXTRA))
         intent.removeExtra(FileListOrigin.EXTRA)
+        rememberedPath = intent.extraPathUri?.takeIf {
+            // The copy of an archive's entry has a new name each time: it would only leave that name behind.
+            isOwnStart && !isVaultDocument() && "/${AppPrivateStorage.OPEN_CACHE_DIRECTORY}/" !in it
+        }
 
         // Same as VaultActivity: screenshots stay empty outside debug builds. Set before the open,
         // so a vault PDF that fails to render is still covered.
@@ -116,6 +126,9 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
                 val uri = intent.data?.takeIf { isOwnStart || isAllowedExternalUri(it) }
                     ?: throw IllegalArgumentException("Missing or refused PDF URI")
                 val result = withContext(Dispatchers.IO) { openPdf(uri).also { opened = it } }
+                // Once: after a rotation the pager itself knows its page.
+                val leftAt = rememberedPath?.takeIf { savedInstanceState?.getBoolean(STATE_PAGES_SHOWN) != true }
+                    ?.let { withContext(Dispatchers.IO) { PdfPageStore(this@PdfViewerActivity).read(it) } }
                 binding.toolbar.title = result.title
                 pages = result.pages
                 binding.viewPager.adapter = PageAdapter(result.pages)
@@ -123,6 +136,8 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
                     override fun onPageSelected(position: Int) = showPageLine(position, result.pages.count)
                 })
                 if (result.pages.count > 1) offerGoToPage(result.pages.count)
+                // A document that has become shorter starts at its first page.
+                if (leftAt != null && leftAt in 1 until result.pages.count) continueAt(leftAt)
                 opened = null
             } catch (e: CancellationException) {
                 throw e
@@ -131,6 +146,9 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
                 e.printStackTrace()
                 binding.viewPager.isVisible = false
                 binding.errorText.isVisible = true
+                rememberedPath?.let {
+                    withContext(Dispatchers.IO) { PdfPageStore(this@PdfViewerActivity).forgetIfGone(it) }
+                }
             } finally {
                 opened?.pages?.close()
             }
@@ -159,6 +177,20 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
             binding.toolbar, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
             getString(R.string.pdf_viewer_go_to_page), null
         )
+    }
+
+    private fun continueAt(position: Int) {
+        goToPage(position + 1)
+        Snackbar.make(
+            binding.root, getString(R.string.pdf_viewer_resume_notice_format, position + 1), RESUME_NOTICE_MS
+        ).setAction(R.string.music_resume_from_start) { goToPage(1) }.show()
+    }
+
+    // Outlives the screen, as closing the pages does (onDestroy).
+    @OptIn(DelicateCoroutinesApi::class)
+    private fun savePage(position: Int) {
+        val path = rememberedPath ?: return
+        GlobalScope.launch(Dispatchers.IO) { PdfPageStore(applicationContext).save(path, position) }
     }
 
     override fun goToPage(page: Int) = binding.viewPager.setCurrentItem(page - 1, false)
@@ -227,6 +259,7 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
             now = SystemClock.elapsedRealtime()
         )
         vaultInFront = false
+        if (pages != null) savePage(binding.viewPager.currentItem)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -234,6 +267,7 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
 
         outState.putLong(STATE_VAULT_STOPPED_AT, vaultStoppedAt)
         outState.putBoolean(STATE_OWN_START, isOwnStart)
+        outState.putBoolean(STATE_PAGES_SHOWN, pages != null)
     }
 
     // The same rule as AudioPlayerActivity: a caller never gets to point Ordo at a file through Ordo's own access.
@@ -334,3 +368,7 @@ internal fun pdfFitWidth(pageWidth: Int, pageHeight: Int, screenWidth: Int, scre
         .toInt().coerceAtLeast(1)
 
 private const val STATE_OWN_START = "own_start"
+private const val STATE_PAGES_SHOWN = "pages_shown"
+
+// Longer than LENGTH_LONG: the action is read before it is tapped.
+private const val RESUME_NOTICE_MS = 6_000

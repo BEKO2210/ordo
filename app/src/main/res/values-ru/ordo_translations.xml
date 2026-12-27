@@ -1013,6 +1013,7 @@
     <string name="pdf_viewer_page_label">Страница</string>
     <string name="pdf_viewer_page_count_format">из %1$d</string>
     <string name="pdf_viewer_page_range_error_format">Введите номер страницы от 1 до %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Продолжение со страницы %1$d</string>
     <string name="home_customize_recent">Недавние файлы</string>
     <string name="home_recent_view_grid">Сетка</string>
     <string name="home_recent_view_row">Горизонтально</string>

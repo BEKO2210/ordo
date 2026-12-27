@@ -1013,6 +1013,7 @@
     <string name="pdf_viewer_page_label">Página</string>
     <string name="pdf_viewer_page_count_format">de %1$d</string>
     <string name="pdf_viewer_page_range_error_format">Digite um número de página de 1 a %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Continua na página %1$d</string>
     <string name="home_customize_recent">Arquivos recentes</string>
     <string name="home_recent_view_grid">Grade</string>
     <string name="home_recent_view_row">Horizontal</string>
