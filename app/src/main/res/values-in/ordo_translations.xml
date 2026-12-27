@@ -1845,4 +1845,6 @@
     <string name="image_editor_reset_value">Atur ulang nilai</string>
     <string name="image_editor_ai_card_tap_text">Anda memilih yang dipertahankan</string>
     <string name="image_editor_show_clipping">Tampilkan nada yang terpotong</string>
+    <string name="image_editor_before">Sebelum</string>
+    <string name="image_editor_after">Sesudah</string>
 </resources>

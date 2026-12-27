@@ -1843,4 +1843,6 @@
     <string name="image_editor_reset_value">Сбросить значение</string>
     <string name="image_editor_ai_card_tap_text">Вы решаете, что останется</string>
     <string name="image_editor_show_clipping">Показать потерянные тона</string>
+    <string name="image_editor_before">До</string>
+    <string name="image_editor_after">После</string>
 </resources>

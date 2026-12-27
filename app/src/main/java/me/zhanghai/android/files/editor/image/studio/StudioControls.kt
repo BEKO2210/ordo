@@ -9,7 +9,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -21,17 +23,73 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.TextView
-import androidx.core.content.res.ResourcesCompat
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.widget.TooltipCompat
 import androidx.core.graphics.ColorUtils
-import androidx.core.graphics.withRotation
+import androidx.core.widget.ImageViewCompat
 import androidx.core.widget.TextViewCompat
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.KindTone
-import me.zhanghai.android.files.design.OrbDrawable
-import me.zhanghai.android.files.design.RingDialView
+import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
+import me.zhanghai.android.files.editor.image.Adjustment
+import me.zhanghai.android.files.editor.image.Tool
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
+
+/** The studio's own thin signs, one weight for all. */
+internal val Tool.outline: Int
+    get() = when (this) {
+        Tool.AI -> R.drawable.studio_ai_icon_24dp
+        Tool.LIGHT -> R.drawable.studio_light_icon_24dp
+        Tool.COLOR -> R.drawable.studio_color_icon_24dp
+        Tool.LOOKS -> R.drawable.studio_looks_icon_24dp
+        Tool.CROP -> R.drawable.studio_crop_icon_24dp
+        Tool.HEAL -> R.drawable.studio_heal_icon_24dp
+        Tool.LOCAL -> R.drawable.studio_local_icon_24dp
+        Tool.CURVES -> R.drawable.studio_curves_icon_24dp
+        Tool.HSL -> R.drawable.studio_hsl_icon_24dp
+        Tool.GRADING -> R.drawable.studio_grading_icon_24dp
+        Tool.EFFECTS -> R.drawable.studio_effects_icon_24dp
+        Tool.DETAIL -> R.drawable.studio_detail_icon_24dp
+    }
+
+internal val Adjustment.outline: Int
+    get() = when (this) {
+        Adjustment.EXPOSURE -> R.drawable.studio_exposure_icon_24dp
+        Adjustment.CONTRAST -> R.drawable.studio_contrast_icon_24dp
+        Adjustment.HIGHLIGHTS -> R.drawable.studio_highlights_icon_24dp
+        Adjustment.SHADOWS -> R.drawable.studio_shadows_icon_24dp
+        Adjustment.WHITES -> R.drawable.studio_whites_icon_24dp
+        Adjustment.BLACKS -> R.drawable.studio_blacks_icon_24dp
+        Adjustment.LEVELS -> R.drawable.studio_levels_icon_24dp
+        Adjustment.TEMPERATURE -> R.drawable.studio_temperature_icon_24dp
+        Adjustment.TINT -> R.drawable.studio_tint_icon_24dp
+        Adjustment.SATURATION -> R.drawable.studio_saturation_icon_24dp
+        Adjustment.VIBRANCE -> R.drawable.studio_vibrance_icon_24dp
+        Adjustment.CLARITY -> R.drawable.studio_clarity_icon_24dp
+        Adjustment.TEXTURE -> R.drawable.studio_texture_icon_24dp
+        Adjustment.DEHAZE -> R.drawable.studio_dehaze_icon_24dp
+        Adjustment.VIGNETTE -> R.drawable.studio_effects_icon_24dp
+        Adjustment.VIGNETTE_MIDPOINT -> R.drawable.studio_midpoint_icon_24dp
+        Adjustment.VIGNETTE_FEATHER, Adjustment.BRUSH_SOFTNESS, Adjustment.GRADIENT_FEATHER -> R.drawable.studio_feather_icon_24dp
+        Adjustment.GRAIN -> R.drawable.studio_grain_icon_24dp
+        Adjustment.GRAIN_SIZE -> R.drawable.studio_scatter_icon_24dp
+        Adjustment.SHARPEN -> R.drawable.studio_sharpen_icon_24dp
+        Adjustment.SHARPEN_RADIUS -> R.drawable.studio_radius_icon_24dp
+        Adjustment.SHARPEN_MASKING -> R.drawable.studio_masking_icon_24dp
+        Adjustment.NOISE_LUMINANCE -> R.drawable.studio_noise_icon_24dp
+        Adjustment.NOISE_COLOR -> R.drawable.studio_color_noise_icon_24dp
+        Adjustment.HUE, Adjustment.GRADING_HUE -> R.drawable.studio_color_icon_24dp
+        Adjustment.LIGHTNESS -> R.drawable.studio_lightness_icon_24dp
+        Adjustment.GRADING_AMOUNT, Adjustment.LUT_STRENGTH -> R.drawable.studio_strength_icon_24dp
+        Adjustment.GRADING_BALANCE -> R.drawable.studio_balance_icon_24dp
+        Adjustment.GRADING_BLEND -> R.drawable.studio_blend_icon_24dp
+        Adjustment.BRUSH_SIZE -> R.drawable.studio_size_icon_24dp
+        Adjustment.OPACITY -> R.drawable.studio_layer_icon_24dp
+        Adjustment.STRAIGHTEN -> R.drawable.studio_rotate_icon_24dp
+    }
+
+internal fun Context.sign(icon: Int): Drawable = AppCompatResources.getDrawable(this, icon)!!.mutate()
 
 internal fun studioLabel(context: Context, name: CharSequence) = TextView(context).apply {
     TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
@@ -65,15 +123,18 @@ private fun TextView.twoLineWidth(): Int {
     return width
 }
 
-private fun textColour(chosen: Float) = ColorUtils.blendARGB(0xBFFFFFFF.toInt(), 0xFFFFFFFF.toInt(), chosen)
+private fun quietToWhite(chosen: Float) = ColorUtils.blendARGB(QUIET, 0xFFFFFFFF.toInt(), chosen)
 
-/** One tool of the dock: its plain coloured icon, and once chosen a filled orb that springs in under it. */
+private fun ImageView.tint(colour: Int) = ImageViewCompat.setImageTintList(this, android.content.res.ColorStateList.valueOf(colour))
+
+/** One tool family of the dock: a thin sign and its name; the active one stands in a filled field. [named] is off in the slim rail. */
 @SuppressLint("ViewConstructor")
-internal class StudioToolView(context: Context, name: String, icon: Drawable, tone: KindTone) : LinearLayout(context) {
-    private val plain = ImageView(context).apply {
-        setImageDrawable(icon.constantState!!.newDrawable().mutate().apply { setTint(tone.light) })
+internal class StudioToolView(context: Context, name: String, icon: Drawable, private val accent: Int, private val named: Boolean = true) :
+    LinearLayout(context) {
+    private val sign = ImageView(context).apply { setImageDrawable(icon) }
+    private val field = View(context).apply {
+        background = GradientDrawable().apply { cornerRadius = context.dpToDimension(12); setColor(accent) }
     }
-    private val orb = ImageView(context).apply { setImageDrawable(OrbDrawable(context, tone, icon.constantState!!.newDrawable())) }
     private val label = studioLabel(context, name).apply { maxLines = 1 }
     private val chosen = SpringValue(this, 0f, .004f, ::showChosen)
 
@@ -81,22 +142,19 @@ internal class StudioToolView(context: Context, name: String, icon: Drawable, to
     val leastWidth: Int
         get() = maxOf(context.dpToDimensionPixelSize(62), label.widestWord() + context.dpToDimensionPixelSize(8))
 
-    /** And its height, for the upright rail. */
-    val leastHeight: Int
-        get() = context.dpToDimensionPixelSize(70) + label.lineHeight
-
     init {
         orientation = VERTICAL
         gravity = Gravity.CENTER
         setPadding(0, context.dpToDimensionPixelSize(8), 0, context.dpToDimensionPixelSize(8))
-        val face = context.dpToDimensionPixelSize(46)
         val small = context.dpToDimensionPixelSize(24)
         addView(FrameLayout(context).apply {
-            addView(orb, FrameLayout.LayoutParams(face, face, Gravity.CENTER))
-            addView(plain, FrameLayout.LayoutParams(small, small, Gravity.CENTER))
+            addView(field, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            addView(sign, FrameLayout.LayoutParams(small, small, Gravity.CENTER))
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        }, LayoutParams(face, face))
-        addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = context.dpToDimensionPixelSize(4) })
+        }, LayoutParams(context.dpToDimensionPixelSize(44), context.dpToDimensionPixelSize(if (named) 34 else 40)))
+        if (named) addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            topMargin = context.dpToDimensionPixelSize(4)
+        }) else TooltipCompat.setTooltipText(this, name)
         contentDescription = name
         isClickable = true
         isFocusable = true
@@ -106,11 +164,11 @@ internal class StudioToolView(context: Context, name: String, icon: Drawable, to
 
     private fun showChosen(now: Float) {
         val shown = now.coerceIn(0f, 1f)
-        orb.alpha = shown
-        orb.scaleX = .55f + .45f * now
-        orb.scaleY = orb.scaleX
-        plain.alpha = 1f - shown
-        label.setTextColor(textColour(shown))
+        field.alpha = shown
+        field.scaleX = .6f + .4f * now
+        field.scaleY = field.scaleX
+        sign.tint(ColorUtils.blendARGB(QUIET, onTile(accent), shown))
+        label.setTextColor(quietToWhite(shown))
     }
 
     override fun setSelected(selected: Boolean) {
@@ -125,35 +183,41 @@ internal class StudioToolView(context: Context, name: String, icon: Drawable, to
 }
 
 /**
- * One adjustment as a ring that shows its value, with the number inside and the name below. The chosen one is a larger, filled
- * knob whose pointer stands at the value; its number stands on the ruler, once and large. [inList] puts the name beside the
- * ring, for the slim column of a wide screen.
+ * One option of a tool: its sign in a circle, its name below, or beside it in the column of a wide screen ([inList]). With a
+ * [ring] it is an adjustment and the arc around the sign shows its value; [choice] makes it one of several shapes or ways.
  */
 @SuppressLint("ViewConstructor")
-internal class StudioDialView(
-    context: Context, name: String, private val tone: KindTone, inList: Boolean = false
-) : LinearLayout(context) {
-    private val ring = RingDialView(context).apply {
-        this.tone = this@StudioDialView.tone
-        typeface = ResourcesCompat.getFont(context, R.font.ordo_display)
-        maxLines = 1
-        includeFontPadding = false
-        val inside = context.dpToDimensionPixelSize(9)
-        setPadding(inside, 0, inside, 0)
-        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 9, 19, 1, TypedValue.COMPLEX_UNIT_DIP)
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+internal class StudioOptionView(
+    context: Context, name: String, icon: Drawable, private val accent: Int, private val ring: Boolean = false,
+    private val inList: Boolean = false, private val choice: Boolean = false
+) : LinearLayout(context), Checkable {
+    private val stroke = context.dpToDimension(2.5f)
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke; color = 0x2EFFFFFF }
+    private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND; color = accent
+    }
+    private val oval = RectF()
+    private var progress = 0f
+    private val shownShare = SpringValue(this, 0f, .002f) { sign.invalidate() }
+    private val sign = object : ImageView(context) {
+        override fun onDraw(canvas: Canvas) {
+            val inset = stroke / 2 + 1
+            oval.set(inset, inset, width - inset, height - inset)
+            fill.color = ColorUtils.blendARGB(CIRCLE, CHOSEN, progress)
+            canvas.drawOval(oval, fill)
+            if (ring) {
+                canvas.drawOval(oval, track)
+                if (shownShare.value != 0f) canvas.drawArc(oval, -90f, shownShare.value.coerceIn(-1f, 1f) * 360f, false, arc)
+            }
+            super.onDraw(canvas)
+        }
     }
     private val label = studioLabel(context, name).apply { maxLines = 2 }
-    private val pointer = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFFFFFFF.toInt()
-        strokeWidth = context.dpToDimension(3.5f)
-        strokeCap = Paint.Cap.ROUND
-    }
-    private var progress = 0f
-    private var value = ""
+    private val value = studioLabel(context, "").apply { gravity = Gravity.END }
     private val chosen = SpringValue(this, 0f, .004f, ::showChosen)
 
-    val leastWidth = maxOf(context.dpToDimensionPixelSize(77), label.twoLineWidth() + context.dpToDimensionPixelSize(6))
+    val leastWidth = maxOf(context.dpToDimensionPixelSize(68), label.twoLineWidth() + context.dpToDimensionPixelSize(6))
 
     /** Lines of the name; a row gives all its names the same, or the last one alone would decide the row's height. */
     var lines = 1
@@ -165,22 +229,31 @@ internal class StudioDialView(
     fun linesAt(width: Int) = label.linesAt(width)
 
     init {
+        val size = context.dpToDimensionPixelSize(if (inList) 40 else 48)
+        val inside = context.dpToDimensionPixelSize(if (inList) 9 else 12)
+        sign.setPadding(inside, inside, inside, inside)
+        sign.setImageDrawable(icon)
+        sign.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         if (inList) {
             gravity = Gravity.CENTER_VERTICAL
-            val edge = context.dpToDimensionPixelSize(4)
-            setPadding(edge, edge, edge, edge)
-            val size = context.dpToDimensionPixelSize(52)
-            addView(ring, LayoutParams(size, size))
+            minimumHeight = context.dpToDimensionPixelSize(52)
+            setPadding(context.dpToDimensionPixelSize(4), 0, context.dpToDimensionPixelSize(8), 0)
             label.gravity = Gravity.START
-            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            for (text in listOf(label, value)) text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            value.fontFeatureSettings = "tnum"
+            addView(sign, LayoutParams(size, size))
             addView(label, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = context.dpToDimensionPixelSize(10) })
+            addView(value, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+                marginStart = context.dpToDimensionPixelSize(4)
+            })
         } else {
             orientation = VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(0, context.dpToDimensionPixelSize(8), 0, context.dpToDimensionPixelSize(5))
-            val size = context.dpToDimensionPixelSize(74)
-            addView(ring, LayoutParams(size, size))
-            addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+            setPadding(0, context.dpToDimensionPixelSize(4), 0, context.dpToDimensionPixelSize(6))
+            addView(sign, LayoutParams(size, size))
+            addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                topMargin = context.dpToDimensionPixelSize(4)
+            })
         }
         contentDescription = name
         isClickable = true
@@ -191,94 +264,38 @@ internal class StudioDialView(
 
     private fun showChosen(now: Float) {
         progress = now.coerceIn(0f, 1f)
-        ring.scaleX = SMALL + (1f - SMALL) * now
-        ring.scaleY = ring.scaleX
-        label.setTextColor(textColour(progress))
-        invalidate()
+        sign.tint(quietToWhite(progress))
+        sign.invalidate()
+        label.setTextColor(quietToWhite(progress))
+        value.setTextColor(quietToWhite(progress))
     }
 
-    fun show(share: Float, value: String) {
-        ring.share = share
-        this.value = value
-        showNumber()
-        stateDescription = value
-        invalidate()
-    }
-
-    private fun showNumber() {
-        val shown = if (isSelected) "" else value
-        if (ring.text.toString() != shown) ring.text = shown
+    /** [share] of the ring from -1 to 1. The number itself stands on the ruler; in the column every line has its own. */
+    fun show(share: Float, text: String) {
+        shownShare.to(share, kotlin.math.abs(share - shownShare.target) > .06f)
+        sign.invalidate()
+        if (inList) value.text = text
+        stateDescription = text
     }
 
     override fun setSelected(selected: Boolean) {
         super.setSelected(selected)
-        ring.isSelected = selected
-        showNumber()
         chosen.to(if (selected) 1f else 0f)
     }
 
-    override fun dispatchDraw(canvas: Canvas) {
-        super.dispatchDraw(canvas)
-        if (progress <= 0f) return
-        val x = ring.left + ring.width / 2f
-        val y = ring.top + ring.height / 2f
-        val half = ring.width / 2f * ring.scaleX
-        pointer.alpha = (progress * 255).toInt()
-        canvas.withRotation(ring.share * 360f, x, y) { drawLine(x, y - half * .42f, x, y - half * .7f, pointer) }
-    }
-
-    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
-        super.onInitializeAccessibilityNodeInfo(info)
-        info.className = Button::class.java.name
-    }
-
-    private companion object {
-        const val SMALL = 58f / 74f
-    }
-}
-
-/** One of several shapes to choose from: a small picture of it over its name, filled once chosen. */
-@SuppressLint("ViewConstructor")
-internal class StudioTileView(context: Context, name: String, icon: Drawable, tone: KindTone) : LinearLayout(context), Checkable {
-    private val label = studioLabel(context, name).apply { maxLines = 1 }
-    private val fill = android.graphics.drawable.GradientDrawable().apply {
-        cornerRadius = context.dpToDimension(13)
-        setColor(tone.deep)
-    }
-    private var chosen = false
-
-    val leastWidth: Int
-        get() = maxOf(context.dpToDimensionPixelSize(56), label.widestWord() + context.dpToDimensionPixelSize(6))
-
-    init {
-        orientation = VERTICAL
-        gravity = Gravity.CENTER
-        val edge = context.dpToDimensionPixelSize(8)
-        setPadding(0, edge, 0, edge)
-        val size = context.dpToDimensionPixelSize(26)
-        addView(ImageView(context).apply { setImageDrawable(icon) }, LayoutParams(size, size))
-        addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = edge / 2 })
-        contentDescription = name
-        isClickable = true
-        isFocusable = true
-        springOnTouch()
-    }
-
-    override fun isChecked() = chosen
+    override fun isChecked() = choice && isSelected
 
     override fun setChecked(checked: Boolean) {
-        chosen = checked
-        background = if (checked) fill else null
-        label.setTextColor(textColour(if (checked) 1f else 0f))
+        isSelected = checked
     }
 
-    override fun toggle() = setChecked(!chosen)
+    override fun toggle() = setChecked(!isChecked)
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
-        info.className = RadioButton::class.java.name
-        info.isCheckable = true
-        info.isChecked = chosen
+        info.className = (if (choice) RadioButton::class.java else Button::class.java).name
+        info.isCheckable = choice
+        info.isChecked = isChecked
     }
 }
 

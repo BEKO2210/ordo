@@ -16,26 +16,21 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import kotlin.math.roundToInt
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.autoAdjust
 import me.zhanghai.android.files.editor.image.histogramOf
 
 /** What the AI studio offers. The two that need no model work on every device. */
-internal enum class AiCard(val title: Int, val text: Int, val icon: Int, val tone: StudioTone, val needsModel: Boolean = true) {
-    CUTOUT(R.string.image_editor_ai_card_cutout, R.string.image_editor_ai_card_cutout_text, R.drawable.person_icon_white_24dp,
-        StudioTone.VIOLET),
+internal enum class AiCard(val title: Int, val text: Int, val icon: Int, val needsModel: Boolean = true) {
+    CUTOUT(R.string.image_editor_ai_card_cutout, R.string.image_editor_ai_card_cutout_text, R.drawable.studio_person_icon_24dp),
     TAP(R.string.image_editor_ai_tap, R.string.image_editor_ai_card_tap_text,
-        R.drawable.settings_video_double_tap_icon_white_24dp, StudioTone.BLUE),
-    ERASE(R.string.image_editor_ai_erase, R.string.image_editor_ai_card_erase_text, R.drawable.image_editor_eraser_icon_24dp,
-        StudioTone.RED),
+        R.drawable.studio_tap_icon_24dp),
+    ERASE(R.string.image_editor_ai_erase, R.string.image_editor_ai_card_erase_text, R.drawable.studio_eraser_icon_24dp),
     UPSCALE(R.string.image_editor_ai_upscale, R.string.image_editor_ai_card_upscale_text,
-        R.drawable.settings_video_upscaler_icon_white_24dp, StudioTone.CYAN),
-    AUTO(R.string.image_editor_ai_card_auto, R.string.image_editor_ai_card_auto_text, R.drawable.image_editor_auto_icon_24dp,
-        StudioTone.GOLD, needsModel = false),
-    HEAL(R.string.image_editor_ai_card_heal, R.string.image_editor_ai_card_heal_text, R.drawable.image_editor_heal_icon_24dp,
-        StudioTone.GREEN, needsModel = false)
+        R.drawable.studio_upscale_icon_24dp),
+    AUTO(R.string.image_editor_ai_card_auto, R.string.image_editor_ai_card_auto_text, R.drawable.studio_auto_icon_24dp, needsModel = false),
+    HEAL(R.string.image_editor_ai_card_heal, R.string.image_editor_ai_card_heal_text, R.drawable.studio_heal_icon_24dp, needsModel = false)
 }
 
 internal class AiHint(val before: Bitmap, val after: Bitmap)

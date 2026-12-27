@@ -103,4 +103,6 @@
     <string name="image_editor_reset_value">重設數值</string>
     <string name="image_editor_ai_card_tap_text">由你決定保留什麼</string>
     <string name="image_editor_show_clipping">顯示溢出區域</string>
+    <string name="image_editor_before">之前</string>
+    <string name="image_editor_after">之後</string>
 </resources>

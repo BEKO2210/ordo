@@ -1843,4 +1843,6 @@
     <string name="image_editor_reset_value">値をリセット</string>
     <string name="image_editor_ai_card_tap_text">残すものを自分で選ぶ</string>
     <string name="image_editor_show_clipping">白とび・黒つぶれを表示</string>
+    <string name="image_editor_before">変更前</string>
+    <string name="image_editor_after">変更後</string>
 </resources>

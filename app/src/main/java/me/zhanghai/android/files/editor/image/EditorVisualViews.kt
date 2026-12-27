@@ -138,6 +138,8 @@ class HslColorSwatchView @JvmOverloads constructor(
 
     private val density = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** Of the dot, in dp; the ring stands 3 dp outside it. */
+    var dotRadius = 20f
     var selectedColor = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
 
     init {
@@ -156,12 +158,12 @@ class HslColorSwatchView @JvmOverloads constructor(
         val centerY = height / 2f
         paint.style = Paint.Style.FILL
         paint.color = swatchColor
-        canvas.drawCircle(centerX, centerY, 20 * density, paint)
+        canvas.drawCircle(centerX, centerY, dotRadius * density, paint)
         if (isSelected) {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 2 * density
             paint.color = selectedColor
-            canvas.drawCircle(centerX, centerY, 23 * density, paint)
+            canvas.drawCircle(centerX, centerY, (dotRadius + 3) * density, paint)
         }
     }
 

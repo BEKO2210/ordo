@@ -22,7 +22,6 @@ import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sign
-import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.util.getColorByAttr
 
 /**
@@ -52,15 +51,15 @@ class ValueRulerView @JvmOverloads constructor(
             requestLayout()
             invalidate()
         }
-    /** New design: the needle glows in the tool's tone and the scale fades out towards both ends. */
-    var tone: KindTone? = null
+    /** New design: name and value stand on the ruler, and this one colour marks the value. */
+    var accent: Int? = null
         set(newValue) {
             field = newValue
             invalidate()
         }
     private val display by lazy { androidx.core.content.res.ResourcesCompat.getFont(context, me.zhanghai.android.files.R.font.ordo_display) }
-    private val namePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = display; color = 0xCCFFFFFF.toInt() } }
-    private val valuePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = display; color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER } }
+    private val namePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = display; color = 0xFFFFFFFF.toInt() } }
+    private val valuePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = display; color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER; fontFeatureSettings = "tnum" } }
     private val rangePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND } }
     var valueLabel: (Float) -> String = { String.format("%+.1f", it) }
     var onValueChanged: ((Float, Boolean) -> Unit)? = null
@@ -107,7 +106,6 @@ class ValueRulerView @JvmOverloads constructor(
         // Beyond the range the scale continues faintly, so the ruler never looks cut off at an end.
         outsidePaint.color = tickColor and 0xffffff or (0x26 shl 24)
         majorPaint.color = tickColor
-        val tone = tone
         markPaint.color = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         // Upright, the canvas turns a quarter: the scale's length is the view's height and higher values lie above.
         if (vertical) {
@@ -119,7 +117,7 @@ class ValueRulerView @JvmOverloads constructor(
         val height = if (vertical) width else height
         val centre = length / 2f
         // The scale sits at its exact position, between steps while it moves, so it follows the finger smoothly.
-        if (tone != null) return drawStudio(canvas, tone)
+        accent?.let { return drawStudio(canvas, it) }
         val shown = if (raw.isNaN()) value else heldValue(raw, neutral, holdWidth()).coerceIn(minimum, maximum)
         val position = shown / step
         val centreStep = floor(position).toInt()
@@ -144,35 +142,34 @@ class ValueRulerView @JvmOverloads constructor(
     }
 
     /**
-     * The new design: the name at the start, the value large over the needle, the scale under it, and at the foot the whole
-     * range with the part that is set. The scale stays fine (one step per [STEP_DP]); the line below says where in the range
-     * it stands, so 80 % is seen at 80 %.
+     * The new design: the name at the start, the value at the end, under them the fine scale with a small triangle at the
+     * value, and at the foot the whole range with the part that is set. The scale stays fine (one step per [STEP_DP]); the line
+     * says where in the range it stands, so 80 % is seen at 80 %.
      */
-    private fun drawStudio(canvas: Canvas, tone: KindTone) {
+    private fun drawStudio(canvas: Canvas, accent: Int) {
         val density = resources.displayMetrics.density
         val scaled = density * resources.configuration.fontScale
         val centre = width / 2f
-        val header = height - 38 * density
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        val header = height - 34 * density
         val text = valueLabel(value)
-        valuePaint.textSize = 21 * scaled
-        val valueHalf = valuePaint.measureText(text) / 2
-        val baseline = header / 2 + valuePaint.textSize * .4f
+        valuePaint.textSize = 16 * scaled
+        val valueWidth = valuePaint.measureText(text)
+        val baseline = header / 2 + valuePaint.textSize * .38f
         val name = contentDescription?.toString().orEmpty()
         namePaint.textSize = 13 * scaled
-        val needed = namePaint.measureText(name) + 10 * density
-        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-        // A long name or a large font: the value leaves the middle for the end, before the name has to shrink.
-        val fits = needed <= centre - valueHalf
-        valueAt = if (fits) centre else if (rtl) valueHalf else width - valueHalf
-        if (!fits) namePaint.textSize *= minOf(1f, (width - 2 * valueHalf) / needed)
+        val room = width - valueWidth - 12 * density
+        val needed = namePaint.measureText(name)
+        if (needed > room) namePaint.textSize *= room / needed
+        valueAt = if (rtl) valueWidth / 2 + density else width - valueWidth / 2 - density
         canvas.drawText(text, valueAt, baseline, valuePaint)
         namePaint.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
-        canvas.drawText(name, if (rtl) width - 2 * density else 2 * density, baseline, namePaint)
+        canvas.drawText(name, if (rtl) width - density else density, baseline, namePaint)
 
         val shown = if (raw.isNaN()) value else heldValue(raw, neutral, holdWidth()).coerceIn(minimum, maximum)
         val position = shown / step
         val first = floor(position).toInt()
-        val top = header + 2 * density
+        val top = header + 7 * density
         val count = (centre / pixelsPerStep).toInt() + 2
         for (index in first - count..first + count) {
             val tick = index * step
@@ -181,19 +178,24 @@ class ValueRulerView @JvmOverloads constructor(
             val x = centre + (index - position) * pixelsPerStep
             val near = (1f - abs(x - centre) / centre).coerceIn(0f, 1f).let { it * (2f - it) }
             val major = index % 5 == 0
-            tickPaint.color = 0xffffff or ((if (major) 0xD9 else 0x73) * near).roundToInt().shl(24)
-            canvas.drawLine(x, top + (if (major) 0 else 4) * density, x, top + (if (major) 20 else 16) * density, tickPaint)
+            tickPaint.color = 0xffffff or ((if (major) 0xD9 else 0x66) * near).roundToInt().shl(24)
+            canvas.drawLine(x, top + (if (major) 0 else 3) * density, x, top + (if (major) 14 else 11) * density, tickPaint)
         }
-        markPaint.color = tone.light
-        canvas.drawLine(centre, top - 2 * density, centre, top + 21 * density, markPaint)
+        rangePaint.color = accent
+        pointer.rewind()
+        pointer.moveTo(centre - 4.5f * density, header - density)
+        pointer.lineTo(centre + 4.5f * density, header - density)
+        pointer.lineTo(centre, header + 5 * density)
+        pointer.close()
+        canvas.drawPath(pointer, rangePaint)
 
-        val y = height - 7 * density
+        val y = height - 4 * density
         val zero = if (neutral > minimum && neutral < maximum && (minimum < 0f || neutral == 1f)) neutral else minimum
         fun at(value: Float) = 2 * density + (value - minimum) / (maximum - minimum) * (width - 4 * density)
-        rangePaint.strokeWidth = 3 * density
+        rangePaint.strokeWidth = 2 * density
         rangePaint.color = 0x2EFFFFFF
         canvas.drawLine(at(minimum), y, at(maximum), y, rangePaint)
-        rangePaint.color = tone.light
+        rangePaint.color = accent
         if (shown != zero) canvas.drawLine(at(zero), y, at(shown), y, rangePaint)
         if (zero != minimum) {
             rangePaint.color = 0xFFFFFFFF.toInt()
@@ -201,10 +203,11 @@ class ValueRulerView @JvmOverloads constructor(
         }
     }
 
+    private val pointer = android.graphics.Path()
     private var valueAt = 0f
 
-    private fun isOnValue(event: MotionEvent) = tone != null &&
-        event.y < height - 34 * resources.displayMetrics.density && abs(event.x - valueAt) < 60 * resources.displayMetrics.density
+    private fun isOnValue(event: MotionEvent) = accent != null &&
+        event.y < height - 28 * resources.displayMetrics.density && abs(event.x - valueAt) < 60 * resources.displayMetrics.density
 
     /** Position along the scale in the turned frame: upright, moving the finger down reads like moving it left. */
     private fun along(event: MotionEvent) = if (vertical) height - event.y else event.x

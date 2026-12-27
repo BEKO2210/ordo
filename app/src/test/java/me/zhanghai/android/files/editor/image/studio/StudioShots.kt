@@ -75,6 +75,12 @@ internal class StudioShots(private val folder: File) {
                     activity.findViewById<View>(R.id.specialControl).cards().first { it.contentDescription == "Warm" }.performClick()
                     repeat(20) { activity.findViewById<View>(R.id.minus).performClick() }
                 }
+                Tool.COLOR -> if (name == "phone") {
+                    activity.findViewById<View>(R.id.studioCompare).performClick()
+                    settle()
+                    shot("phone-compare")
+                    activity.findViewById<View>(R.id.studioCompare).performClick()
+                }
                 Tool.LOCAL -> {
                     shot("$name-local-empty")
                     activity.findViewById<View>(R.id.specialControl).find("Linearer Verlauf").performClick()

@@ -20,39 +20,75 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
-import android.graphics.drawable.LayerDrawable
 import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withTranslation
-import me.zhanghai.android.files.design.GlassDrawable
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
-/** The ground of the studio: neutral, so that the picture alone brings colour. */
-internal fun studioGround() = GradientDrawable(
-    GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xFF15181D.toInt(), 0xFF0E1014.toInt())
-)
+// Three neutral steps instead of shadows: the canvas behind the picture, the bars, and what is raised on them.
+internal const val CANVAS = 0xFF0E0F11.toInt()
+internal const val BAR = 0xFF1A1B1E.toInt()
+internal const val RAISED = 0xFF26282C.toInt()
+/** The ground of a sign, and of the chosen one. */
+internal const val CIRCLE = 0xB326282C.toInt()
+internal const val CHOSEN = 0xFF4A4D54.toInt()
+internal const val HAIRLINE = 0x14FFFFFF
+/** Signs and names that are not chosen: 7 : 1 on a bar. */
+internal const val QUIET = 0xFFB4B7BE.toInt()
+/** "Save": light, with [ON_LIGHT] text. */
+internal const val LIGHT_PILL = 0xFFF1F2F4.toInt()
+internal const val ON_LIGHT = 0xFF111214.toInt()
 
-/** A main action as one calm pill in [colour]; resting it is only a hint of it. */
+/** A calm surface with a hairline, for what lies on the canvas or on a bar. */
+internal fun pane(context: Context, radius: Int, colour: Int = RAISED) = GradientDrawable().apply {
+    cornerRadius = context.dpToDimension(radius)
+    setColor(colour)
+    setStroke(context.dpToDimensionPixelSize(1), HAIRLINE)
+}
+
+/** The ground of a button that lies on the picture itself. */
+internal fun overPicture(context: Context, radius: Int) = pane(context, radius, 0xB31A1B1E.toInt())
+
+/** A main action as one pill in [colour]; resting it is only a hint of it. */
 internal fun solidPill(context: Context, colour: Int) = InsetDrawable(GradientDrawable().apply {
     cornerRadius = context.dpToDimension(24)
     color = ColorStateList(
         arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()), intArrayOf(ColorUtils.setAlphaComponent(colour, 0x33), colour)
     )
-}, 0, context.dpToDimensionPixelSize(3), 0, context.dpToDimensionPixelSize(3))
+}, 0, context.dpToDimensionPixelSize(4), 0, context.dpToDimensionPixelSize(4))
 
-/** "Save" and the main button of a card: light, with [ON_LIGHT] text. */
-internal const val LIGHT_PILL = 0xFFE8EBF2.toInt()
-internal const val ON_LIGHT = 0xFF11141A.toInt()
+/** Under the options that lie on the picture's lower edge: a fade into the canvas, solid from [solidFrom] on. */
+internal class PanelFadeDrawable : Drawable() {
+    private val paint = Paint()
+    var fadeEnd = 0
+    var solidFrom = 0
 
-/** Glass that stays readable on a bright photo or over other controls: the pane lies on a dark ground. */
-internal fun darkGlass(context: Context, radius: Int, ground: Int = 0xA612151B.toInt()) = LayerDrawable(arrayOf(
-    GradientDrawable().apply { cornerRadius = context.dpToDimension(radius); setColor(ground) },
-    GlassDrawable(context, context.dpToDimension(radius))
-))
+    fun place(fadeEnd: Int, solidFrom: Int) {
+        if (fadeEnd == this.fadeEnd && solidFrom == this.solidFrom) return
+        this.fadeEnd = fadeEnd
+        this.solidFrom = maxOf(solidFrom, fadeEnd + 1)
+        val end = this.solidFrom.toFloat()
+        paint.shader = LinearGradient(
+            0f, 0f, 0f, end, intArrayOf(ColorUtils.setAlphaComponent(CANVAS, 0), ColorUtils.setAlphaComponent(CANVAS, 0xB8), CANVAS),
+            floatArrayOf(0f, fadeEnd / end, 1f), Shader.TileMode.CLAMP
+        )
+        invalidateSelf()
+    }
+
+    override fun draw(canvas: Canvas) {
+        if (paint.shader != null) canvas.drawRect(bounds, paint)
+    }
+
+    override fun setAlpha(alpha: Int) {}
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {}
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
 
 /** A ratio drawn as its own small frame, for the crop pills. */
 internal class RatioDrawable(context: Context, private val ratio: Float?) : Drawable() {
@@ -86,12 +122,11 @@ internal class RatioDrawable(context: Context, private val ratio: Float?) : Draw
 }
 
 /** A light that runs over the picture while a model works on it. Runs only while it is shown. */
-internal class ScanLightView(context: Context) : View(context) {
-    private val tone = StudioTone.VIOLET.tone()
+internal class ScanLightView(context: Context, private val accent: Int) : View(context) {
     private val band = context.dpToDimension(89)
     private val beam = Paint()
     private val core = Paint().apply { color = Color.WHITE }
-    private val veil = Paint().apply { color = ColorUtils.setAlphaComponent(tone.deep, 0x2E) }
+    private val veil = Paint().apply { color = ColorUtils.setAlphaComponent(accent, 0x1F) }
     private var at = .5f
     private var down = true
     private var animator: ValueAnimator? = null
@@ -104,7 +139,7 @@ internal class ScanLightView(context: Context) : View(context) {
 
     init {
         beam.shader = LinearGradient(
-            0f, -band, 0f, 0f, ColorUtils.setAlphaComponent(tone.light, 0), ColorUtils.setAlphaComponent(tone.light, 0x99),
+            0f, -band, 0f, 0f, ColorUtils.setAlphaComponent(accent, 0), ColorUtils.setAlphaComponent(accent, 0x99),
             Shader.TileMode.CLAMP
         )
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO

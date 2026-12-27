@@ -1843,4 +1843,6 @@
     <string name="image_editor_reset_value">Redefinir valor</string>
     <string name="image_editor_ai_card_tap_text">Você escolhe o que fica</string>
     <string name="image_editor_show_clipping">Mostrar tons cortados</string>
+    <string name="image_editor_before">Antes</string>
+    <string name="image_editor_after">Depois</string>
 </resources>

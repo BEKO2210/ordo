@@ -2399,4 +2399,6 @@
     <string name="image_editor_reset_value">मान रीसेट करें</string>
     <string name="image_editor_ai_card_tap_text">आप चुनें कि क्या रहे</string>
     <string name="image_editor_show_clipping">कटे हुए टोन दिखाएं</string>
+    <string name="image_editor_before">पहले</string>
+    <string name="image_editor_after">बाद में</string>
 </resources>

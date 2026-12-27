@@ -2399,4 +2399,6 @@
     <string name="image_editor_reset_value">মান রিসেট করুন</string>
     <string name="image_editor_ai_card_tap_text">কী থাকবে, আপনিই ঠিক করুন</string>
     <string name="image_editor_show_clipping">কাটা পড়া টোন দেখান</string>
+    <string name="image_editor_before">আগে</string>
+    <string name="image_editor_after">পরে</string>
 </resources>

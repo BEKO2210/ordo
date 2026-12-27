@@ -170,4 +170,6 @@
     <string name="image_editor_reset_value">Reset value</string>
     <string name="image_editor_ai_card_tap_text">You choose what stays</string>
     <string name="image_editor_show_clipping">Show clipping</string>
+    <string name="image_editor_before">Before</string>
+    <string name="image_editor_after">After</string>
 </resources>

@@ -5,33 +5,30 @@
   ~ SPDX-License-Identifier: GPL-3.0-or-later
   -->
 
-<!-- The picture editor in the new design (editor/image/studio): picture, panel and dock float over the picture's own colours. -->
+<!-- The picture editor in the new design (editor/image/studio): the photo fills the screen, the options lie on its lower edge. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/studioFrame"
     android:layout_width="match_parent" android:layout_height="match_parent">
     <LinearLayout android:id="@+id/studioRoot" android:layout_width="match_parent"
         android:layout_height="match_parent" android:orientation="vertical">
-        <include layout="@layout/image_editor_studio_bar" />
         <FrameLayout android:id="@+id/studioContent" android:layout_width="match_parent" android:layout_height="0dp"
             android:layout_weight="1">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+            <FrameLayout android:id="@+id/previewContainer" android:layout_width="match_parent"
+                android:layout_height="match_parent">
+                <include layout="@layout/image_editor_studio_stage" />
+            </FrameLayout>
+            <me.zhanghai.android.files.editor.image.studio.GlidePanelLayout android:id="@+id/controls"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_gravity="bottom" android:gravity="bottom"
                 android:orientation="vertical">
-                <FrameLayout android:id="@+id/previewContainer" android:layout_width="match_parent" android:layout_height="0dp"
-                    android:layout_weight="1">
-                    <include layout="@layout/image_editor_studio_stage" />
-                </FrameLayout>
-                <me.zhanghai.android.files.editor.image.studio.GlidePanelLayout android:id="@+id/controls"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:paddingBottom="8dp">
-                    <include layout="@layout/image_editor_studio_panel" />
-                </me.zhanghai.android.files.editor.image.studio.GlidePanelLayout>
-            </LinearLayout>
+                <include layout="@layout/image_editor_studio_panel" />
+            </me.zhanghai.android.files.editor.image.studio.GlidePanelLayout>
+            <include layout="@layout/image_editor_studio_bar" />
         </FrameLayout>
-        <me.zhanghai.android.files.editor.image.studio.StripScrollView android:id="@+id/toolScroll" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
-            android:layout_marginStart="13dp" android:layout_marginEnd="13dp">
+        <me.zhanghai.android.files.editor.image.studio.StripScrollView android:id="@+id/toolScroll"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
             <LinearLayout android:id="@+id/toolRow" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:orientation="horizontal"
-                android:paddingStart="5dp" android:paddingEnd="5dp" />
+                android:paddingStart="8dp" android:paddingEnd="8dp" />
         </me.zhanghai.android.files.editor.image.studio.StripScrollView>
     </LinearLayout>
 </FrameLayout>

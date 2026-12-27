@@ -169,4 +169,6 @@
     <string name="image_editor_reset_value">Wert zurücksetzen</string>
     <string name="image_editor_ai_card_tap_text">Du bestimmst, was bleibt</string>
     <string name="image_editor_show_clipping">Abgeschnittene Töne zeigen</string>
+    <string name="image_editor_before">Vorher</string>
+    <string name="image_editor_after">Nachher</string>
 </resources>

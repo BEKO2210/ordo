@@ -115,8 +115,9 @@ class EditorStudioTest {
             // The value text is there for screen readers only and drawn in no colour.
             problems += layoutProblems(root).filterNot { "valueText" in it }.map { "$tool: $it" }
             problems += layoutProblems(view(R.id.studioTools)).map { "$tool buttons: $it" }
+            problems += layoutProblems(view(R.id.toolScroll)).map { "$tool dock: $it" }
             // A name on two lines beside names on one: the row must be high enough for it.
-            root.all().filterIsInstance<StudioDialView>().forEach { dial ->
+            root.all().filterIsInstance<StudioOptionView>().forEach { dial ->
                 val row = dial.parent as View
                 val label = dial.getChildAt(1) as TextView
                 if (label.layout.lineCount > label.maxLines || dial.bottom > row.height || label.bottom > dial.height) {
@@ -186,8 +187,8 @@ class EditorStudioTest {
         // The tools in their order of today, as text buttons, the light panel with chips.
         assertEquals(Tool.entries, view<ViewGroup>(R.id.toolRow).children.map { it.tag }.toList())
         assertTrue(view<ViewGroup>(R.id.choiceRow).children.all { it is com.google.android.material.chip.Chip })
-        assertNull(view<ViewGroup>(R.id.controls).all().firstOrNull { it is StudioDialView || it is LookCardView })
-        assertNull((view<View>(R.id.ruler) as me.zhanghai.android.files.editor.image.ValueRulerView).tone)
+        assertNull(view<ViewGroup>(R.id.controls).all().firstOrNull { it is StudioOptionView || it is LookCardView })
+        assertNull((view<View>(R.id.ruler) as me.zhanghai.android.files.editor.image.ValueRulerView).accent)
     }
 
     @Test
@@ -220,6 +221,37 @@ class EditorStudioTest {
         settle()
         assertTrue(model.uiState.value.recipe.operations.isEmpty())
         assertTrue(view<View>(R.id.studioRedo).isEnabled)
+    }
+
+    @Test
+    fun aTapOnCompareSplitsThePictureAndAnotherToolEndsIt() {
+        launch()
+        view<View>(R.id.plus).performClick()
+        settle()
+        val split = view<ViewGroup>(R.id.previewContainer).children.single { it is SplitCompareView }
+        view<View>(R.id.studioCompare).performClick()
+        settle()
+        assertTrue(split.isShown)
+        assertEquals("Original", view<View>(R.id.preview).contentDescription)
+        view<View>(R.id.studioCompare).performClick()
+        settle()
+        assertFalse(split.isShown)
+        assertEquals("Bearbeitet", view<View>(R.id.preview).contentDescription)
+        view<View>(R.id.studioCompare).performClick()
+        open(Tool.COLOR)
+        assertFalse(split.isShown)
+    }
+
+    @Test
+    fun thePhotoFillsTheScreenAndStaysFreeWhereItIsWorkedOn() {
+        launch()
+        val preview = view<android.widget.ImageView>(R.id.preview)
+        assertEquals(activity.window.decorView.width, preview.width)
+        assertEquals("light runs to the top edge", 0, preview.paddingTop)
+        open(Tool.CROP)
+        assertTrue("the crop frame stays below the buttons", preview.paddingTop >= view<View>(R.id.studioBar).height)
+        val controls = view<View>(R.id.controls)
+        assertTrue("and above the panel", preview.height - preview.paddingBottom <= controls.top + controls.paddingTop)
     }
 
     @Test
@@ -275,7 +307,7 @@ class EditorStudioTest {
             assertEquals("$tool is in the middle", room / 2f, item.left + item.width / 2f - dock.scrollX, item.width * .6f)
         }
         open(Tool.LIGHT)
-        assertEquals("the first dial is whole", 0, view<View>(R.id.choiceScroll).scrollX)
+        assertEquals("the first option is whole", 0, view<View>(R.id.choiceScroll).scrollX)
     }
 
     @Test
@@ -287,7 +319,7 @@ class EditorStudioTest {
         assertEquals("+0,03", ruler.stateDescription)
         ruler.draw(android.graphics.Canvas(Bitmap.createBitmap(ruler.width, ruler.height, Bitmap.Config.ARGB_8888)))
         for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
-            val event = android.view.MotionEvent.obtain(1000, 1010, action, ruler.width / 2f, 10f, 0)
+            val event = android.view.MotionEvent.obtain(1000, 1010, action, ruler.width - 20f, 10f, 0)
             ruler.dispatchTouchEvent(event)
             event.recycle()
         }
@@ -299,19 +331,21 @@ class EditorStudioTest {
     @Test
     fun nothingOfTheChosenItemReachesTheEdgeOfItsView() {
         launch()
-        val tone = me.zhanghai.android.files.design.StudioTone.GOLD.tone()
+        val accent = 0xFF67E8F9.toInt()
         val icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(activity, R.drawable.palette_icon_white_24dp)!!
         val picture = Bitmap.createBitmap(40, 60, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
         val ruler = me.zhanghai.android.files.editor.image.ValueRulerView(activity).also {
-            it.tone = tone
+            it.accent = accent
             it.value = .4f
             it.contentDescription = "Belichtung"
         }
         val items = mapOf(
-            "dial" to StudioDialView(activity, "Belichtung", tone).apply { show(.4f, "+40") },
-            "dial in the column" to StudioDialView(activity, "Belichtung", tone, inList = true).apply { show(-.4f, "-40") },
-            "tool" to StudioToolView(activity, "Licht", icon, tone),
-            "look" to LookCardView(activity, tone).apply { bind("Warm", picture); lookSelected = true },
+            "option" to StudioOptionView(activity, "Belichtung", icon, accent, ring = true).apply { show(.4f, "+40") },
+            "option in the column" to
+                StudioOptionView(activity, "Belichtung", icon, accent, ring = true, inList = true).apply { show(-.4f, "-40") },
+            "tool" to StudioToolView(activity, "Licht", icon, accent),
+            "tool in the rail" to StudioToolView(activity, "Licht", icon, accent, named = false),
+            "look" to LookCardView(activity, wide = false).apply { bind("Warm", picture); lookSelected = true },
             "ruler" to ruler
         )
         for ((name, view) in items) {

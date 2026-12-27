@@ -10,7 +10,7 @@
 <merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
     <LinearLayout android:id="@+id/studioRow" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:minHeight="48dp" android:orientation="horizontal" android:gravity="center_vertical"
-        android:paddingStart="13dp" android:paddingEnd="13dp" android:visibility="gone">
+        android:paddingStart="16dp" android:paddingEnd="16dp" android:visibility="gone">
         <FrameLayout android:id="@+id/studioSlot" android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" />
     </LinearLayout>
@@ -28,15 +28,15 @@
     <TextView android:id="@+id/valueText" android:layout_width="match_parent" android:layout_height="1dp"
         android:gravity="center" android:singleLine="true" android:textColor="@android:color/transparent" />
     <LinearLayout android:id="@+id/rulerRow" android:layout_width="match_parent" android:layout_height="80dp"
-        android:layout_marginStart="13dp" android:layout_marginEnd="13dp" android:layout_marginTop="8dp"
-        android:gravity="center_vertical" android:orientation="horizontal"
-        android:paddingStart="5dp" android:paddingEnd="5dp">
+        android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:layout_marginTop="4dp"
+        android:gravity="center_vertical" android:orientation="horizontal">
         <com.google.android.material.button.MaterialButton android:id="@+id/minus"
             style="?attr/materialIconButtonStyle" android:layout_width="48dp" android:layout_height="48dp"
             android:minWidth="48dp" android:minHeight="48dp" app:iconTint="@color/image_editor_studio_icon"
             app:icon="@drawable/audio_remove_icon_24dp" />
         <me.zhanghai.android.files.editor.image.ValueRulerView android:id="@+id/ruler"
-            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="8dp" android:layout_marginEnd="8dp" />
         <com.google.android.material.button.MaterialButton android:id="@+id/plus"
             style="?attr/materialIconButtonStyle" android:layout_width="48dp" android:layout_height="48dp"
             android:minWidth="48dp" android:minHeight="48dp" app:iconTint="@color/image_editor_studio_icon"

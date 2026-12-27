@@ -26,14 +26,11 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.withTranslation
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.widget.TextViewCompat
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.GlassDrawable
-import me.zhanghai.android.files.design.OrbDrawable
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.ui.Motion
@@ -59,7 +56,7 @@ internal class AiStudioPage(
         setTextColor(0xCCFFFFFF.toInt())
     }
     private val notice = notice().apply { isVisible = false }
-    private val remove = pill(R.drawable.delete_icon_control_normal_24dp).apply {
+    private val remove = pill(R.drawable.studio_delete_icon_24dp).apply {
         isVisible = false
         setOnClickListener { onRemoveModels() }
     }
@@ -79,7 +76,7 @@ internal class AiStudioPage(
         }
         val title = text(R.style.TextAppearance_Ordo_Display, R.string.image_editor_ai_studio).apply {
             setTextColor(0xFFFFFFFF.toInt())
-            textSize = 26f
+            textSize = 24f
         }
         androidx.core.view.ViewCompat.setAccessibilityHeading(title, true)
         for (line in listOf(title, subtitle)) column.addView(line, LinearLayout.LayoutParams(MATCH, WRAP))
@@ -160,8 +157,8 @@ internal class AiStudioPage(
         gravity = Gravity.CENTER_VERTICAL
         val edge = context.dpToDimensionPixelSize(13)
         setPadding(edge, edge, edge, edge)
-        background = GlassDrawable(context, context.dpToDimension(17))
-        val icon = AppCompatResources.getDrawable(context, R.drawable.information_icon_white_24dp)!!.mutate()
+        background = pane(context, 12)
+        val icon = context.sign(R.drawable.studio_info_icon_24dp).apply { setTint(0xFFFFFFFF.toInt()) }
         val size = context.dpToDimensionPixelSize(22)
         icon.setBounds(0, 0, size, size)
         setCompoundDrawablesRelative(icon, null, null, null)
@@ -173,8 +170,8 @@ internal class AiStudioPage(
         gravity = Gravity.CENTER_VERTICAL
         minHeight = context.dpToDimensionPixelSize(48)
         minWidth = minHeight
-        background = GlassDrawable(context, context.dpToDimension(24))
-        val drawable = AppCompatResources.getDrawable(context, icon)!!.mutate().apply {
+        background = pane(context, 24)
+        val drawable = context.sign(icon).apply {
             setTint(0xFFFFFFFF.toInt())
             val size = context.dpToDimensionPixelSize(18)
             setBounds(0, 0, size, size)
@@ -203,19 +200,19 @@ internal object ButtonRole : View.AccessibilityDelegate() {
 
 @SuppressLint("ViewConstructor")
 internal class AiCardView(context: Context, private val card: AiCard) : FrameLayout(context) {
-    private val radius = context.dpToDimension(17)
+    private val radius = context.dpToDimension(12)
     private val halves = BeforeAfterView(context)
     private val size = TextView(context).apply {
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
         gravity = Gravity.CENTER_VERTICAL
-        val icon = AppCompatResources.getDrawable(context, R.drawable.download_icon_white_24dp)!!.mutate()
+        val icon = context.sign(R.drawable.studio_download_icon_24dp).apply { setTint(0xFFFFFFFF.toInt()) }
         val edge = context.dpToDimensionPixelSize(14)
         icon.setBounds(0, 0, edge, edge)
         setCompoundDrawablesRelative(icon, null, null, null)
         compoundDrawablePadding = context.dpToDimensionPixelSize(3)
         val side = context.dpToDimensionPixelSize(8)
         setPadding(side, side / 2, side, side / 2)
-        background = darkGlass(context, 12)
+        background = overPicture(context, 12)
         isVisible = false
     }
 
@@ -235,14 +232,16 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
 
     init {
         minimumHeight = context.dpToDimensionPixelSize(190)
-        background = GlassDrawable(context, radius)
+        setBackgroundColor(RAISED)
         clipToRoundRect(radius)
         addView(halves, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        val orb = context.dpToDimensionPixelSize(42)
+        val orb = context.dpToDimensionPixelSize(36)
         val inside = context.dpToDimensionPixelSize(12)
         addView(ImageView(context).apply {
-            setImageDrawable(OrbDrawable(context, card.tone.tone(), AppCompatResources.getDrawable(context, card.icon)))
-            elevation = context.dpToDimension(3)
+            setImageDrawable(context.sign(card.icon).apply { setTint(0xFFFFFFFF.toInt()) })
+            background = overPicture(context, 18)
+            val edge = context.dpToDimensionPixelSize(8)
+            setPadding(edge, edge, edge, edge)
         }, LayoutParams(orb, orb, Gravity.TOP or Gravity.START).apply { setMargins(inside, inside, inside, 0) })
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -291,18 +290,6 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
         super.onLayout(changed, left, top, right, bottom)
         halves.textTop = (title.parent as View).top + title.top.toFloat()
     }
-
-    override fun dispatchDraw(canvas: Canvas) {
-        super.dispatchDraw(canvas)
-        val inset = rim.strokeWidth / 2
-        canvas.drawRoundRect(inset, inset, width - inset, height - inset, radius, radius, rim)
-    }
-
-    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = context.dpToDimension(1)
-        color = 0x33FFFFFF
-    }
 }
 
 /** Two pictures of the same size with a line of light between them. */
@@ -336,7 +323,7 @@ internal class BeforeAfterView(context: Context) : View(context) {
             field = value
             val above = context.dpToDimension(26)
             // Dark enough for white at 4.5 : 1 on any picture.
-            shade.shader = LinearGradient(0f, value - above, 0f, value, 0x0012151B, 0xFF171A20.toInt(), Shader.TileMode.CLAMP)
+            shade.shader = LinearGradient(0f, value - above, 0f, value, 0x0026282C, RAISED, Shader.TileMode.CLAMP)
             line.shader = LinearGradient(0f, value - above, 0f, value - above / 4, 0xF2FFFFFF.toInt(), 0x00FFFFFF, Shader.TileMode.CLAMP)
             place()
         }

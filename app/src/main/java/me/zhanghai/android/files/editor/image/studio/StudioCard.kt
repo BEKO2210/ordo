@@ -7,6 +7,8 @@ package me.zhanghai.android.files.editor.image.studio
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -14,28 +16,28 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.GlassDrawable
-import me.zhanghai.android.files.design.OrbDrawable
-import me.zhanghai.android.files.design.StudioTone
+import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
- * What the studio says while it loads a model or writes a copy, and when that is done: a card of glass at the foot of the
+ * What the studio says while it loads a model or writes a copy, and when that is done: a card at the foot of the
  * screen with the picture in sight above it. Nothing behind it can be touched or read meanwhile, as with a dialog.
  */
 @SuppressLint("ViewConstructor")
-internal class StudioCard(context: Context) : FrameLayout(context) {
+internal class StudioCard(context: Context, private val accent: Int) : FrameLayout(context) {
     private val inside = context.dpToDimensionPixelSize(17)
-    private val orb = ImageView(context)
+    private val sign = ImageView(context).apply {
+        val edge = context.dpToDimensionPixelSize(11)
+        setPadding(edge, edge, edge, edge)
+    }
     private val title = line(R.style.TextAppearance_Ordo_Studio, 16f)
     private val detail = line(R.style.TextAppearance_Ordo_Studio_Label, 12.5f).apply { setTextColor(0xD9FFFFFF.toInt()) }
     private val bar = LinearProgressIndicator(context).apply {
@@ -43,10 +45,10 @@ internal class StudioCard(context: Context) : FrameLayout(context) {
         trackCornerRadius = context.dpToDimensionPixelSize(3)
         trackThickness = context.dpToDimensionPixelSize(6)
         trackColor = 0x2EFFFFFF
-        setIndicatorColor(StudioTone.VIOLET.tone().light)
+        setIndicatorColor(accent)
     }
     private val second = button()
-    private val first = button().apply { background = solidPill(context, LIGHT_PILL); setTextColor(ON_LIGHT) }
+    private val first = button().apply { background = solidPill(context, accent); setTextColor(onTile(accent)) }
 
     /** Set once the card only tells something: Back closes it then. */
     var onDismiss: (() -> Unit)? = null
@@ -59,12 +61,12 @@ internal class StudioCard(context: Context) : FrameLayout(context) {
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(inside, inside, inside, side)
-            background = darkGlass(context, 26, 0xFF1A1D24.toInt())
+            background = pane(context, 21, BAR)
         }
         val size = context.dpToDimensionPixelSize(46)
         card.addView(LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(orb, LinearLayout.LayoutParams(size, size))
+            addView(sign, LinearLayout.LayoutParams(size, size))
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(title)
@@ -94,7 +96,7 @@ internal class StudioCard(context: Context) : FrameLayout(context) {
         minWidth = minHeight
         val edge = context.dpToDimensionPixelSize(8)
         setPadding(edge, edge, edge, edge)
-        background = GlassDrawable(context, context.dpToDimension(24))
+        background = InsetDrawable(pane(context, 24), 0, context.dpToDimensionPixelSize(4), 0, context.dpToDimensionPixelSize(4))
         isClickable = true
         isFocusable = true
         isVisible = false
@@ -108,8 +110,10 @@ internal class StudioCard(context: Context) : FrameLayout(context) {
         setOnClickListener { action() }
     }
 
-    fun head(tone: StudioTone, icon: Int, text: CharSequence) {
-        orb.setImageDrawable(OrbDrawable(context, tone.tone(), AppCompatResources.getDrawable(context, icon)))
+    /** [colour] marks the sign where it says something: red for a failure, green for done. */
+    fun head(icon: Int, text: CharSequence, colour: Int = 0xFFFFFFFF.toInt()) {
+        sign.setImageDrawable(context.sign(icon).apply { setTint(colour) })
+        sign.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(RAISED) }
         title.text = text
         ViewCompat.setAccessibilityPaneTitle(this, text)
     }
