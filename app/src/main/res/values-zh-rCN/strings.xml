@@ -1151,6 +1151,7 @@
     <string name="folder_color_blue">蓝色</string>
     <string name="folder_color_teal">青色</string>
     <string name="folder_color_green">绿色</string>
+    <string name="folder_color_lime">青柠色</string>
     <string name="folder_color_description">文件夹颜色：%1$s</string>
     <string name="folder_color_default">默认</string>
     <string name="image_editor_local">局部</string>

@@ -1364,6 +1364,7 @@
     <string name="folder_color_blue">Blue</string>
     <string name="folder_color_teal">Teal</string>
     <string name="folder_color_green">Green</string>
+    <string name="folder_color_lime">Lime</string>
     <string name="folder_color_description">Folder colour: %1$s</string>
     <string name="folder_color_default">Default</string>
     <string name="image_editor_local">Local</string>

@@ -1208,6 +1208,7 @@
     <string name="folder_color_blue">Синий</string>
     <string name="folder_color_teal">Бирюзовый</string>
     <string name="folder_color_green">Зелёный</string>
+    <string name="folder_color_lime">Лаймовый</string>
     <string name="folder_color_description">Цвет папок: %1$s</string>
     <string name="folder_color_default">По умолчанию</string>
     <string name="image_editor_local">Область</string>

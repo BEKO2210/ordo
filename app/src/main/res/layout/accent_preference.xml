@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Header like a standard preference row (icon centred on title and summary), the colours below it over the
-     whole width, the preview on the text edge. The icon column keeps AndroidX's 56 dp (icon_frame) so the text edge is the
+<!-- Header like a standard preference row (icon centred on title and summary) with the preview at its end, the colours
+     below it over the whole width. The icon column keeps AndroidX's 56 dp (icon_frame) so the text edge is the
      page's. Swatches: 40 dp circle in a 55 dp cell; the row reaches (55 - 40) / 2 = 7.5 dp past both edges so that the
      first and the last circle, not their cells, stand on them. Nothing clips: the 3 dp ring gap stays inside the cell. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -58,6 +58,14 @@
                 android:textAppearance="?textAppearanceCaption"
                 android:textColor="?android:textColorSecondary" />
         </LinearLayout>
+
+        <!-- Below the header at large font (placeColorPreview): the title needs the width there. -->
+        <me.zhanghai.android.files.colorpicker.ColorPreviewView
+            android:id="@+id/accent_preview"
+            android:layout_width="110dp"
+            android:layout_height="68dp"
+            android:layout_marginStart="@dimen/space_item"
+            android:importantForAccessibility="no" />
     </LinearLayout>
 
     <!-- Filled in code: one round touch target per colour, over the whole width; more lines where it does not hold
@@ -71,12 +79,4 @@
         android:layout_height="wrap_content"
         android:clipChildren="false"
         android:clipToPadding="false" />
-
-    <me.zhanghai.android.files.colorpicker.ColorPreviewView
-        android:id="@+id/accent_preview"
-        android:layout_width="@dimen/phi_144"
-        android:layout_height="@dimen/phi_89"
-        android:layout_marginStart="56dp"
-        android:layout_marginTop="@dimen/space_card_v"
-        android:importantForAccessibility="no" />
 </LinearLayout>

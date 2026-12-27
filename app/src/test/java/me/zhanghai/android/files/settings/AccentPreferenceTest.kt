@@ -13,6 +13,7 @@ class AccentPreferenceTest {
     fun swatchesUseOneBalancedLineWhenTheyFit() {
         assertEquals(6, SwatchRows.perLine(count = 6, width = 330, cell = 55))
         assertEquals(7, SwatchRows.perLine(count = 7, width = 385, cell = 55))
+        assertEquals(10, SwatchRows.perLine(count = 10, width = 505, cell = 55, pitch = 50))
     }
 
     @Test
@@ -20,6 +21,9 @@ class AccentPreferenceTest {
         assertEquals(3, SwatchRows.perLine(count = 6, width = 220, cell = 55))
         assertEquals(4, SwatchRows.perLine(count = 7, width = 220, cell = 55))
         assertEquals(2, SwatchRows.perLine(count = 5, width = 110, cell = 55))
+        for (width in listOf(305, 360, 412, 504)) {
+            assertEquals(5, SwatchRows.perLine(count = 10, width = width, cell = 55, pitch = 50))
+        }
     }
 
     @Test

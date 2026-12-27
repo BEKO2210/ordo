@@ -1208,6 +1208,7 @@
     <string name="folder_color_blue">Azul</string>
     <string name="folder_color_teal">Turquesa</string>
     <string name="folder_color_green">Verde</string>
+    <string name="folder_color_lime">Lima</string>
     <string name="folder_color_description">Color de carpeta: %1$s</string>
     <string name="folder_color_default">Predeterminado</string>
     <string name="image_editor_local">Local</string>

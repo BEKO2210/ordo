@@ -154,8 +154,10 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 - Gilt nur für Ordos eigene Zeilen: Kopf „Akzentfarbe“, Kategoriezeilen der Übersicht, Auswahl-Dialoge mit Bildern.
   Die Standardzeilen von AndroidX behalten ihre Maße.
 - Akzent- und Ordnerfarben: sichtbarer Kreis 40 dp in einem 55-dp-Feld, Auswahlring 3 dp stark im Abstand von 3 dp zum
-  Kreis. Die Reihen füllen die ganze Breite, jede von Rand zu Rand und gleichmäßig (zwölf als 6 + 6, neun als 5 + 4), mit
-  mindestens 50 dp von Farbe zu Farbe (`SwatchRowsLayout`, `AccentPageTest`); Farbvorschau 144 × 89 dp (φ : 1). Abstände 8 / 13 / 21 dp.
+  Kreis. Die Reihen füllen die ganze Breite, jede von Rand zu Rand und gleichmäßig (zwölf Akzente als 6 + 6, zehn
+  Ordnerfarben einschließlich Designfarbe als 5 + 5 mit genau gleichen Spalten, bei genug Platz alle in einer Reihe). Limette
+  schließt den Farbkreis von Grün zurück zu Gelb; gespeichert wird `lime`, alle bisherigen Werte bleiben gleich.
+  Mindestens 50 dp von Farbe zu Farbe (`SwatchRowsLayout`, `AccentPageTest`); Farbvorschau 110 × 68 dp (φ : 1) rechts im Kopf der Zeile, bei großer Schrift darunter, für Akzent und Ordnerfarbe. Abstände 8 / 13 / 21 dp.
 - Auswahl-Dialoge: Bildfläche 89 × 55 dp (φ : 1, Rundung 13 dp), Zeilenrand 21 dp waagrecht und 13 dp senkrecht,
   Auswahlrahmen 3 dp mit Rundung 21 dp.
 - Kategoriezeilen: Symbolfeld 34 dp, Zeilenrand 21/13 dp, Mindesthöhe 55 dp, Titel 16 sp, Info-Text 12 sp (Caption).

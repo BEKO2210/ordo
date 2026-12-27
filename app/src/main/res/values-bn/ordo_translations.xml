@@ -1764,6 +1764,7 @@
     <string name="folder_color_blue">নীল</string>
     <string name="folder_color_teal">টিল</string>
     <string name="folder_color_green">সবুজ</string>
+    <string name="folder_color_lime">লাইম</string>
     <string name="folder_color_description">ফোল্ডারের রং: %1$s</string>
     <string name="folder_color_default">ডিফল্ট</string>
     <string name="image_editor_local">নির্দিষ্ট অংশ</string>

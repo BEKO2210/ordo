@@ -33,7 +33,6 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import androidx.core.view.isVisible
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import com.google.android.material.color.MaterialColors
@@ -144,6 +143,7 @@ open class AccentPreference @JvmOverloads constructor(
         val visualValue = pendingValue ?: selected
         val preview = holder.findViewById(R.id.accent_preview) as ColorPreviewView
         boundPreview = preview
+        placeColorPreview(root as ViewGroup, preview)
         val previewColor = if (isEnabled && visualValue != CustomAccent.VALUE) {
             colorForValue(visualValue)
         } else {
@@ -158,8 +158,6 @@ open class AccentPreference @JvmOverloads constructor(
         preview.revealStorage(!storageRevealPlayed) { storageRevealPlayed = true }
 
         val row = holder.findViewById(R.id.swatches) as SwatchRowsLayout
-        // In the new design the page itself shows the accent.
-        if (Settings.isNewDesign) preview.isVisible = false
         row.removeAllViews()
         val cell = context.resources.getDimensionPixelSize(R.dimen.phi_55)
         val ringColor = MaterialColors.getColor(
@@ -538,4 +536,12 @@ class AppAccentPreference @JvmOverloads constructor(
 ) : AccentPreference(context, attrs) {
     override val followsOrdo: Boolean
         get() = true
+}
+
+/** At large font the preview leaves the end of the header to the title and stands below it, on the text edge. */
+internal fun placeColorPreview(row: ViewGroup, preview: View) {
+    if (row.resources.configuration.fontScale <= 1.3f || preview.parent === row) return
+    (preview.parent as ViewGroup).removeView(preview)
+    (preview.layoutParams as ViewGroup.MarginLayoutParams).marginStart = row.context.dpToDimensionPixelSize(56)
+    row.addView(preview, 1)
 }

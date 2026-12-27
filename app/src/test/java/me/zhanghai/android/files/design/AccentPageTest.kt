@@ -9,15 +9,20 @@ import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
+import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.math.abs
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.FolderColor
+import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
+import me.zhanghai.android.files.testing.layoutProblems
 import me.zhanghai.android.files.testing.saveScreenshot
 import me.zhanghai.android.files.util.getColorByAttr
 import org.junit.After
@@ -39,6 +44,7 @@ class AccentPageTest : NewDesignScreens() {
     @After
     fun tearDownAccent() {
         Settings.ACCENT.putValue("aurora")
+        Settings.FOLDER_COLOR.putValue("theme")
         Settings.BLACK_NIGHT_MODE.putValue(false)
     }
 
@@ -64,6 +70,33 @@ class AccentPageTest : NewDesignScreens() {
 
     private fun swatches(row: View): List<View> =
         row.findViewById<ViewGroup>(R.id.swatches).let { group -> (0 until group.childCount).map(group::getChildAt) }
+
+    private fun checkPreview(row: ViewGroup, name: String) {
+        val preview = row.findViewById<View>(R.id.accent_preview)
+        val density = row.resources.displayMetrics.density
+        assertEquals("$name: visible", View.VISIBLE, preview.visibility)
+        assertEquals("$name: width", 110 * density, preview.width.toFloat(), 1f)
+        assertEquals("$name: height", 68 * density, preview.height.toFloat(), 1f)
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, preview.importantForAccessibility)
+        val bounds = Rect(0, 0, preview.width, preview.height)
+        row.offsetDescendantRectToMyCoords(preview, bounds)
+        assertTrue("$name: preview inside row", Rect(0, 0, row.width, row.height).contains(bounds))
+        val dots = row.findViewById<View>(R.id.swatches)
+        val dotBounds = Rect(0, 0, dots.width, dots.height)
+        row.offsetDescendantRectToMyCoords(dots, dotBounds)
+        val title = row.findViewById<View>(android.R.id.title)
+        val titleBounds = Rect(0, 0, title.width, title.height)
+        row.offsetDescendantRectToMyCoords(title, titleBounds)
+        if (row.resources.configuration.fontScale <= 1.3f) {
+            assertTrue("$name: beside the title", bounds.left >= titleBounds.right)
+            assertEquals("$name: on the right edge", row.width - row.paddingRight, bounds.right)
+        } else {
+            assertEquals("$name: text edge", titleBounds.left.toFloat(), bounds.left.toFloat(), 1.5f)
+            assertTrue("$name: below the title", bounds.top >= titleBounds.bottom)
+        }
+        assertTrue("$name: above the dots", bounds.bottom <= dotBounds.top)
+        assertEquals("$name: labels fit", emptyList<String>(), layoutProblems(row))
+    }
 
     private fun fills(row: ViewGroup, end: Int, name: String): List<Int> {
         val density = row.resources.displayMetrics.density
@@ -99,18 +132,20 @@ class AccentPageTest : NewDesignScreens() {
             val activity = open()
             val accent = row(activity, R.string.settings_accent_title)
             saveScreenshot(activity, name)
-            // Beside the preview of the classic design on a wide screen the colours end one step before it.
-            val preview = accent.findViewById<View>(R.id.accent_preview)
-            val beside = preview.isShown && (preview.parent as View) !== accent
-            val end = if (beside) {
-                preview.left + (preview.parent as View).left - (preview.layoutParams as ViewGroup.MarginLayoutParams).marginStart
-            } else {
-                accent.width - accent.paddingRight
-            }
-            assertTrue(name, fills(accent, end, name) in listOf(listOf(6, 6), listOf(12)))
+            checkPreview(accent, name)
+            assertTrue(name, fills(accent, accent.width - accent.paddingRight, name) in listOf(listOf(6, 6), listOf(12)))
             val folder = row(activity, R.string.settings_folder_color_title)
             saveScreenshot(activity, "$name-folder")
-            assertTrue(name, fills(folder, folder.width - folder.paddingRight, name) in listOf(listOf(5, 4), listOf(9)))
+            checkPreview(folder, "$name-folder")
+            val group = folder.findViewById<ViewGroup>(R.id.swatches)
+            val cell = group.getChildAt(0)
+            val pitch = (50 * folder.resources.displayMetrics.density + 0.5f).toInt()
+            val expected = if (group.width >= cell.width + 9 * pitch) listOf(10) else listOf(5, 5)
+            assertEquals(name, expected, fills(folder, folder.width - folder.paddingRight, name))
+            val columns = swatches(folder).groupBy { it.top }.values.map { line ->
+                line.map { it.left + it.width / 2f }
+            }
+            columns.drop(1).forEach { assertEquals("$name: folder dots stand exactly below each other", columns.first(), it) }
             closeAll()
         }
     }

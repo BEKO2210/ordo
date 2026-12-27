@@ -8,6 +8,7 @@ package me.zhanghai.android.files.theme
 import com.google.android.material.color.utilities.Hct
 import com.google.android.material.color.utilities.MaterialDynamicColors
 import com.google.android.material.color.utilities.SchemeContent
+import me.zhanghai.android.files.file.FolderColor
 import me.zhanghai.android.files.theme.custom.CustomAccent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -134,6 +135,14 @@ class AccentContrastTest {
             }
         }
         assertEquals("", problems.joinToString("\n"))
+    }
+
+    @Test
+    fun limeFolderColourDiffersFromItsNeighbours() {
+        for (night in listOf(false, true)) for (neighbour in listOf(FolderColor.YELLOW, FolderColor.GREEN)) {
+            val difference = difference(FolderColor.LIME.tint(night)!!, neighbour.tint(night)!!, FULL)
+            assertTrue("lime beside ${neighbour.value} night=$night: $difference", difference >= 8.0)
+        }
     }
 
     /** The colour of errors while the accent is red (CustomThemeHelper): readable, and another colour to everybody. */
