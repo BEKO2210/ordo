@@ -89,6 +89,7 @@ import me.zhanghai.android.files.util.setOnEditorConfirmActionListener
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultKeyLostException
 import me.zhanghai.android.files.vault.vaultAuthenticators
 
 class BackupFragment : Fragment() {
@@ -468,6 +469,8 @@ class BackupFragment : Fragment() {
             itemBinding.titleText.text = item.title
             itemBinding.summaryText.text = item.summary
             itemBinding.summaryText.isVisible = item.summary != null
+            // A path is cut in the middle; the sentence that the vault cannot be read is not.
+            itemBinding.summaryText.setSingleLine(item.key != KEY_VAULT)
             itemBinding.checkBox.isChecked = item.key !in excluded
             itemBinding.root.reportCheckedState(itemBinding.checkBox)
             itemBinding.removeButton.isVisible = item.removable
@@ -1025,19 +1028,23 @@ class BackupFragment : Fragment() {
             extraFolders: Set<String>
         ): List<BackupItem> {
             val items = mutableListOf<BackupItem>()
-            val vaultCount = try {
-                Vault.entriesIfCreated().size
-            } catch (e: IOException) {
+            val vaultSummary = try {
+                Vault.entriesIfCreated().size.takeIf { it > 0 }?.let {
+                    context.getQuantityString(R.plurals.backup_vault_summary_format, it, it)
+                }
+            } catch (e: VaultKeyLostException) {
+                // Nothing in it can be saved any more; the vault screen says so.
                 e.printStackTrace()
-                0
+                null
+            } catch (e: IOException) {
+                // Listed all the same: else the backup would leave the vault out and nobody would notice.
+                e.printStackTrace()
+                context.getString(R.string.vault_error_message)
             }
-            if (vaultCount > 0) {
+            if (vaultSummary != null) {
                 items += BackupItem(
                     KEY_VAULT, R.drawable.lock_icon_white_24dp, R.color.home_vault,
-                    context.getString(R.string.navigation_vault),
-                    context.getQuantityString(
-                        R.plurals.backup_vault_summary_format, vaultCount, vaultCount
-                    )
+                    context.getString(R.string.navigation_vault), vaultSummary
                 )
             }
             val storage = Environment.getExternalStorageDirectory()

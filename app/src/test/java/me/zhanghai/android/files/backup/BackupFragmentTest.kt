@@ -24,9 +24,12 @@ import androidx.appcompat.widget.SwitchCompat
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.textfield.TextInputLayout
 import io.mockk.every
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import java.io.File
+import java.io.IOException
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 import me.zhanghai.android.files.R
@@ -38,6 +41,7 @@ import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultKeyLostException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -611,6 +615,30 @@ class BackupFragmentTest {
         )
         idleMainUntil { BackupStatusLiveData.value is BackupStatus.Running }
         assertNotNull(shadowOf(activity.application).nextStartedService)
+    }
+
+    /** Else a backup leaves the vault out and nobody notices until the phone was reset. */
+    @Test
+    fun aVaultThatCannotBeReadIsListedAndSaysSo() {
+        mockkObject(Vault)
+        try {
+            every { Vault.entriesIfCreated() } throws IOException("keystore")
+            launch()
+            val vaultRow = itemRows().first()
+            assertEquals(string(R.string.navigation_vault), vaultRow.findViewById<TextView>(R.id.titleText).text)
+            val summary = vaultRow.findViewById<TextView>(R.id.summaryText)
+            assertEquals(string(R.string.vault_error_message), summary.text)
+            assertTrue("cut to one line", summary.maxLines > 1)
+            assertTrue(vaultRow.findViewById<CheckBox>(R.id.checkBox).isChecked)
+
+            // Its files are lost for good, a backup cannot save them: nothing to choose.
+            every { Vault.entriesIfCreated() } throws VaultKeyLostException()
+            controller.recreate()
+            idleMainUntil { itemTitles().isNotEmpty() }
+            assertFalse(string(R.string.navigation_vault) in itemTitles())
+        } finally {
+            unmockkObject(Vault)
+        }
     }
 
     @Test
