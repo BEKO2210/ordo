@@ -178,7 +178,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         else ContextCompat.getColor(requireContext(), R.color.ai_accent)
 
     private fun bindDesign(state: Bundle?) {
-        if (Settings.isNewDesign) dressSheet()
+        if (Settings.isNewDesign) dressSheet() else for (button in textButtons) button.letterSpacing = 0f
         binding.loadingText.setFactory {
             TextView(requireContext()).apply {
                 gravity = Gravity.CENTER
