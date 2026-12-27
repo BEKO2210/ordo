@@ -374,6 +374,25 @@ class AudioPlaybackServiceTest {
         assertEquals(listOf("smb://nas/a.mp3", "smb://nas/b.mp3") to 0, store.read()!!.let { it.paths to it.currentIndex })
     }
 
+    /** Not in the queue, but the service knows its place from its start: back from the vault it begins at the beginning. */
+    @Test
+    fun anAudiobookInTheVaultIsForgottenByAPlayerThatPlaysSomethingElse() {
+        val book = tempFile()
+        LongFormPositionStore(context).save(book.mediaId(), 600_000L, 3_600_000L, System.currentTimeMillis())
+        val session = startService()
+        val callback = session.callback()
+        fun start() = callback.onSetMediaItems(session, own, listOf(item(book.mediaId())), C.INDEX_UNSET, C.TIME_UNSET)
+            .await().startPositionMs
+        assertEquals(600_000L, start())
+        session.player.setMediaItems(listOf(item("smb://nas/a.mp3")))
+        idle()
+
+        goIntoTheVault(book)
+
+        assertEquals(C.TIME_UNSET, start())
+        assertEquals(1, session.player.mediaItemCount)
+    }
+
     @Test
     fun theOnlySongInTheVaultEndsPlaybackAndIsSavedAgainOnceItIsBack() {
         val song = tempFile()

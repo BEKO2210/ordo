@@ -869,10 +869,10 @@ class AudioPlaybackService : MediaSessionService() {
                 isRemoved = true
             }
         }
-        if (!isRemoved) return false
-        // Leaving a long track saved its place.
+        // Also known from the start of the service without being in the queue; and leaving a long track saved its place.
         pendingLongForm.remove(mediaId)
         forgetLongForm(mediaId)
+        if (!isRemoved) return false
         lastQueue = null
         if (mediaSession.player.mediaItemCount == 0) {
             player.stop()

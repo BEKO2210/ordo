@@ -96,6 +96,7 @@ import me.zhanghai.android.files.backup.backupTargetPaths
 import me.zhanghai.android.files.backup.withoutNestedFolders
 import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import me.zhanghai.android.files.compat.mainExecutorCompat
+import me.zhanghai.android.files.editor.image.MAX_RECIPE_FILE_BYTES
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
@@ -184,6 +185,7 @@ import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.vault.VaultTraces
 import me.zhanghai.android.files.vault.copyInterruptiblyTo
 import me.zhanghai.android.files.vault.isEditPlaceTaken
+import me.zhanghai.android.files.vault.putBackTime
 import me.zhanghai.android.files.vault.putBackTraces
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
@@ -3535,6 +3537,8 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                     // The vault copy is deleted next, so the restored file must be on disk.
                     (it as? FileChannel)?.force(true)
                 }
+                // Before it gets its name, with which Android reads the date for the gallery.
+                putBackTime(kept, part)
                 part.moveTo(target)
             } catch (e: IOException) {
                 if (created) {
@@ -3691,6 +3695,7 @@ class RestoreBackupJob(
     private var failed = 0
     private var vaultRestored = 0
     private var vaultEntries: MutableList<VaultEntry>? = null
+    private val heldEdits = mutableListOf<HeldEdit>()
     private val vaultSkipped: Int
         get() = if (restoreVault) 0 else vaultFileCount
     private var processedSize = 0L
@@ -3733,7 +3738,7 @@ class RestoreBackupJob(
                             }
                             val path = vaultFileRestorePath(entryPath.relativePath, vaultIndex)
                             if (restoreVault) {
-                                restoreVaultEntry(archive, entry, path)
+                                restoreVaultFile(archive, entry, path)
                             } else {
                                 readAndVerifyEntry(archive, entry.size)
                             }
@@ -3745,6 +3750,7 @@ class RestoreBackupJob(
                         }
                         restoreEntry(archive, entry, entryPath.relativePath)
                     }
+                    restoreHeldEdits()
                 }
             }
             if (normalFileCount != expectedFileCount || processedSize != expectedSize ||
@@ -3803,12 +3809,58 @@ class RestoreBackupJob(
         }
     }
 
+    /** The edit of a picture in the backup, until the picture it lies before is read. */
+    private class HeldEdit(
+        val picture: String, val key: String, val path: String, val bytes: ByteArray, val addedAt: Long
+    ) {
+        val text = bytes.decodeToString()
+    }
+
+    /** The edits of a picture go into the vault with it again; one that finds no picture stays a file of its own. */
+    @Throws(IOException::class)
+    private fun restoreVaultFile(archive: ReadArchive, entry: ReadArchive.Entry, path: String) {
+        val addedAt = entry.lastModifiedTime?.toMillis() ?: System.currentTimeMillis()
+        val (key, ending) = VAULT_EDIT_ENDINGS.entries.firstOrNull { path.endsWith(it.value) }
+            ?.takeIf { entry.size <= MAX_RECIPE_FILE_BYTES }?.toPair() ?: (null to "")
+        val picture = path.removeSuffix(ending)
+        if (heldEdits.any { it.picture != picture || it.key == key }) restoreHeldEdits()
+        if (key == null) {
+            restoreVaultEntry(path, entry.size, addedAt, heldEdits.associate { it.key to it.text }) {
+                archive.newDataInputStream()
+            }
+            // Those the picture did not take.
+            restoreHeldEdits()
+        } else {
+            val bytes = ByteArrayOutputStream().also { readAndVerifyEntry(archive, entry.size, it) }.toByteArray()
+            val edit = HeldEdit(picture, key, path, bytes, addedAt)
+            heldEdits += edit
+            // No text of ours: as text it would not be the same file any more.
+            if (!edit.text.toByteArray().contentEquals(bytes)) restoreHeldEdits()
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun restoreHeldEdits() {
+        val edits = heldEdits.toList()
+        heldEdits.clear()
+        for (edit in edits) {
+            restoreVaultEntry(edit.path, edit.bytes.size.toLong(), edit.addedAt) { edit.bytes.inputStream() }
+        }
+    }
+
     /**
      * Encrypts one vault file from the backup with this device's vault key, the way "Move to vault" does. The
-     * plain bytes go from the archive straight into the vault and never touch shared storage.
+     * plain bytes go from the archive straight into the vault and never touch shared storage. The [heldEdits] in
+     * [edits] go with it.
      */
     @Throws(IOException::class)
-    private fun restoreVaultEntry(archive: ReadArchive, entry: ReadArchive.Entry, relativePath: String) {
+    private fun restoreVaultEntry(
+        relativePath: String,
+        size: Long,
+        addedAt: Long,
+        edits: Map<String, String> = emptyMap(),
+        open: () -> InputStream
+    ) {
         postProgressIfNeeded(
             relativePath.substringAfterLast('/'), vaultCountText(seenVaultFileCount, vaultFileCount)
         )
@@ -3819,7 +3871,7 @@ class RestoreBackupJob(
             val twins = mutableListOf<VaultEntry>()
             val destination = freeRestorePath(originalPath) { candidate ->
                 val taken = entries.filter { it.originalPath == candidate }
-                twins += taken.filter { it.size == entry.size }
+                twins += taken.filter { it.size == size }
                 taken.isNotEmpty()
             }
             val digest = MessageDigest.getInstance("SHA-256")
@@ -3827,18 +3879,25 @@ class RestoreBackupJob(
             // or a cancel in the middle leaves nothing behind.
             val added = Vault.store.add(
                 destination,
-                DigestInputStream(SizeCheckedInputStream(archive.newDataInputStream(), entry.size), digest),
-                entry.lastModifiedTime?.toMillis() ?: System.currentTimeMillis()
+                DigestInputStream(SizeCheckedInputStream(open(), size), digest),
+                addedAt,
+                edits
             )
             val hash = digest.digest()
             // Restoring the same backup twice adds no second copy: only a file with other content is kept as well.
-            if (twins.any { twin -> hasContent(hash) { Vault.store.open(twin) } }) {
+            val same = twins.filter { twin -> hasContent(hash) { Vault.store.open(twin) } }
+            if (same.isNotEmpty()) {
                 Vault.store.delete(added)
+                if (edits.isNotEmpty() && same.any { Vault.store.kept(it).entries.containsAll(edits.entries) }) {
+                    skipped += edits.size
+                    heldEdits.clear()
+                }
                 ++skipped
             } else {
                 entries += added
-                ++restored
-                ++vaultRestored
+                restored += 1 + edits.size
+                vaultRestored += 1 + edits.size
+                if (edits.isNotEmpty()) heldEdits.clear()
             }
         } catch (e: Exception) {
             // What is wrong with the backup stops the restore; a vault that cannot take the file counts as failed.
@@ -4444,16 +4503,17 @@ class BackupJob(
             val entries = Vault.store.entries(unreadableIds)
             // A damaged entry has no readable name; the user must still learn that it is not in the backup.
             unreadableIds.mapTo(skipped) { "$BACKUP_VAULT_FOLDER/$it" }
-            // The edit of a picture is in its info, not in its content: in the backup it is a file of its own.
+            // The edit of a picture is in its info, not in its content: in the backup it is a file of its own, right
+            // before the picture, so that the restore has it when the picture comes. An older Ordo restores both.
             val files = entries.flatMap { entry ->
                 val kept = Vault.store.kept(entry)
-                listOf(BackupSource(entry.originalPath, entry.size, FileTime.fromMillis(entry.addedAt)) {
-                    Vault.store.open(entry)
-                }) + VAULT_EDIT_ENDINGS.filterKeys { it in kept }.map { (key, ending) ->
+                VAULT_EDIT_ENDINGS.filterKeys { it in kept }.map { (key, ending) ->
                     BackupSource(
                         entry.originalPath + ending, kept.getValue(key).toByteArray().size.toLong(),
                         FileTime.fromMillis(entry.addedAt)
                     ) { Vault.store.kept(entry).getValue(key).byteInputStream() }
+                } + BackupSource(entry.originalPath, entry.size, FileTime.fromMillis(entry.addedAt)) {
+                    Vault.store.open(entry)
                 }
             }
             for (file in files) {

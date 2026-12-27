@@ -82,6 +82,10 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var afterMove: (Path) -> Unit = {}
 
+    /** Called before a file's times are set; throws where that must fail. */
+    @Volatile
+    var beforeSetTimes: (Path) -> Unit = {}
+
     /** Called before a delete; throws for one that must fail. */
     @Volatile
     var beforeDelete: (Path) -> Unit = {}
@@ -232,6 +236,7 @@ internal class NioTestFileSystem : FileSystem() {
             override fun readAttributes(): PosixFileAttributes = throw UnsupportedOperationException()
 
             override fun setTimes(lastModifiedTime: FileTime?, lastAccessTime: FileTime?, createTime: FileTime?) {
+                beforeSetTimes(path)
                 io {
                     NioFiles.getFileAttributeView(
                         path.nio, java.nio.file.attribute.BasicFileAttributeView::class.java, *options.nio()

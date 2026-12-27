@@ -15,6 +15,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java8.nio.file.Path
+import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
@@ -24,6 +25,8 @@ import me.zhanghai.android.files.player.LongFormPositionStore
 import me.zhanghai.android.files.player.LoudnessAnalysis
 import me.zhanghai.android.files.player.PlayHistoryStore
 import me.zhanghai.android.files.provider.common.delete
+import me.zhanghai.android.files.provider.common.getLastModifiedTime
+import me.zhanghai.android.files.provider.common.setLastModifiedTime
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import me.zhanghai.android.files.viewer.audio.M3u
@@ -49,6 +52,7 @@ internal class VaultTraces(private val path: Path) {
     private val removals = mutableListOf<() -> Unit>()
 
     init {
+        attempt { kept[KEPT_TIME] = path.getLastModifiedTime().toMillis().toString() }
         if (path.isLinuxPath) {
             attempt(::collectEdit)
             attempt(::collectPlaylists)
@@ -98,10 +102,11 @@ internal class VaultTraces(private val path: Path) {
     @OptIn(UnstableApi::class)
     private fun collectPreferences() {
         val uri = path.toUri().toString()
-        for (name in FILE_PREFERENCES) {
+        for ((name, fields) in FILE_PREFERENCES) {
             val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)
             for ((key, value) in preferences.all) {
-                if (!isKeyOf(key, uri) && !isKeyOf(key, path.toString())) continue
+                val file = fileOfKey(key, fields)
+                if (file != uri && file != path.toString()) continue
                 kept["$KEPT_PREFERENCE$name/$key"] = (if (value is Long) "L" else "S") + value
                 removals += { preferences.edit { remove(key) } }
             }
@@ -122,17 +127,20 @@ private fun attempt(action: () -> Unit) {
     }
 }
 
-/** Where Ordo remembers something under a file's own key, always as a text or a time. */
-private val FILE_PREFERENCES = listOf(
-    VideoResumeStore.PREFERENCES_NAME, VideoWatchedStore.PREFERENCES_NAME, SubtitleStore.PREFERENCES_NAME,
-    PictureAdjustStore.PREFERENCES_NAME, LoudnessAnalysis.CACHE_NAME
+/**
+ * Where Ordo remembers something under a file's own key, always as a text or a time, and how many fields follow the
+ * file in that key: "<file>|<size>|<time>", "<file>|<size>" or "film|<file>".
+ */
+private val FILE_PREFERENCES = mapOf(
+    VideoResumeStore.PREFERENCES_NAME to 2, VideoWatchedStore.PREFERENCES_NAME to 1,
+    SubtitleStore.PREFERENCES_NAME to 0, PictureAdjustStore.PREFERENCES_NAME to 0, LoudnessAnalysis.CACHE_NAME to 2
 )
 
-/** Those keys: "film|<file>" or "<file>|<size>", the latter with or without "|<time>" after it. */
-internal fun isKeyOf(key: String, file: String): Boolean =
-    key == "film|$file" ||
-        key.startsWith("$file|") && key.substring(file.length + 1).all { it.isDigit() || it == '|' || it == '-' }
+/** Counted from the end: the name of a file may have a "|" too. */
+private fun fileOfKey(key: String, fields: Int): String =
+    (1..fields).fold(key.removePrefix("film|")) { rest, _ -> rest.substringBeforeLast('|', "") }
 
+private const val KEPT_TIME = "modified"
 private const val KEPT_PLAYLIST = "playlist/"
 private const val KEPT_PREFERENCE = "preference/"
 
@@ -158,6 +166,12 @@ internal fun isEditPlaceTaken(kept: Map<String, String>, picturePath: String): B
     VAULT_EDIT_ENDINGS.any { (key, ending) ->
         kept[key]?.let { text -> File(picturePath + ending).let { it.exists() && !it.holds(text) } } == true
     }
+
+/** The file's own date, for [part] on its way out of the vault. A drive that takes no dates still gets the file. */
+internal fun putBackTime(kept: Map<String, String>, part: Path) {
+    val time = kept[KEPT_TIME]?.toLongOrNull() ?: return
+    attempt { part.setLastModifiedTime(FileTime.fromMillis(time)) }
+}
 
 /** After [file] came out of the vault; may run again after a failure. The vault's copy must stay until this is through. */
 @Throws(IOException::class)

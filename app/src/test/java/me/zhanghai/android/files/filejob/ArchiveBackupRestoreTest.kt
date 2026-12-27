@@ -367,22 +367,59 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
 
     /** The edit of a picture lies with it in the vault; a backup without it would lose the user's work. */
     @Test
-    fun theEditOfAVaultPictureIsInTheBackup() {
-        Vault.store.add(File(storage, "DCIM/secret.jpg").path, "s".byteInputStream(), kept = mapOf("edit" to "Grüße"))
-
+    fun theEditOfAVaultPictureComesBackFromTheBackupWithItsPicture() {
+        val path = File(storage, "DCIM/secret.jpg").path
+        val kept = mapOf("edit" to "Grüße", "edit.bak" to "newer")
+        // The same path twice, as after moving a second picture of that name; only one of them was edited.
+        Vault.store.add(path, "s".byteInputStream(), 2, kept)
+        Vault.store.add(path, "other".byteInputStream(), 1)
         runBackup(dir("Empty"), includeVault = true)
+        // An older Ordo knows nothing of edits: to it they are files like any other.
+        val entries = unzip(target)
+        assertEquals(
+            listOf("DCIM/secret.jpg", "DCIM/secret.jpg", "DCIM/secret.jpg.ordo-edit.json", "DCIM/secret.jpg.ordo-edit.json.bak"),
+            parseVaultIndex(entries.getValue(BACKUP_VAULT_INDEX)).values.sorted()
+        )
         clearVault()
         BackupStatusLiveData.value = BackupStatus.Idle
         val source = Uri.fromFile(target)
-        check(source)
-        restore(source, 0, 0, 2, restoreVault = true)
+        assertEquals(4, (check(source) as BackupStatus.RestorePreview).vaultFileCount)
 
+        val done = restore(source, 0, 0, 4, restoreVault = true) as BackupStatus.RestoreDone
+
+        assertEquals(listOf(4, 0, 0, 0, 4), counts(done))
+        val restored = Vault.store.entries().associate { entry ->
+            Vault.store.open(entry).use { it.readBytes().decodeToString() } to Vault.store.kept(entry)
+        }
+        assertEquals(mapOf("s" to kept, "other" to emptyMap()), restored)
+
+        // Once more adds nothing.
+        val again = restore(source, 0, 0, 4, restoreVault = true) as BackupStatus.RestoreDone
+        assertEquals(listOf(0, 4, 0, 0, 0), counts(again))
+        assertEquals(2, Vault.store.entries().size)
+    }
+
+    /** Neither an edit without its picture nor one of a picture that is there without it may get lost. */
+    @Test
+    fun anEditThatFindsNoPictureToGoWithStaysAFileOfItsOwn() {
+        Vault.store.add(File(storage, "DCIM/a.jpg").path, "a".byteInputStream())
+        val source = ordoBackup(
+            BACKUP_VAULT_INDEX to vaultIndexText(
+                listOf("DCIM/gone.jpg.ordo-edit.json", "DCIM/a.jpg.ordo-edit.json", "DCIM/a.jpg", "DCIM/b.jpg.ordo-edit.json")
+            ),
+            "$BACKUP_VAULT_FOLDER/1" to "g", "$BACKUP_VAULT_FOLDER/2" to "edit", "$BACKUP_VAULT_FOLDER/3" to "a",
+            "$BACKUP_VAULT_FOLDER/4" to "b"
+        )
+
+        val done = restore(source, 0, 0, 4, restoreVault = true) as BackupStatus.RestoreDone
+
+        assertEquals(listOf(3, 1, 0, 0, 3), counts(done))
         assertEquals(
             listOf(
-                "DCIM/secret.jpg" to "s".toByteArray().toList(),
-                "DCIM/secret.jpg.ordo-edit.json" to "Grüße".toByteArray().toList()
+                "DCIM/a.jpg" to "a", "DCIM/a.jpg.ordo-edit.json" to "edit", "DCIM/b.jpg.ordo-edit.json" to "b",
+                "DCIM/gone.jpg.ordo-edit.json" to "g"
             ),
-            vaultFiles()
+            vaultFileTexts()
         )
     }
 

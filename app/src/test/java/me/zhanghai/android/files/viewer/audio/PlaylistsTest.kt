@@ -6,9 +6,12 @@
 package me.zhanghai.android.files.viewer.audio
 
 import java.io.File
+import java.io.IOException
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -104,6 +107,21 @@ class PlaylistsTest {
         store.delete("Mix.m3u8")
         store.putBack("Mix.m3u8", song("b.mp3"), entries)
         assertFalse(list.exists())
+    }
+
+    /** Another app saved the list in its own character set meanwhile: no line with "?" in place of the name. */
+    @Test
+    fun aSongTheListCannotSpellStaysOutOfIt() {
+        store.dir.mkdirs()
+        val list = File(store.dir, "Mix.m3u")
+        list.writeText("#EXTM3U\n../夜.mp3\n../Grün.mp3\n")
+        val entries = store.entriesOf("Mix.m3u", song("夜.mp3"))
+        val german = "#EXTM3U\n../Grün.mp3\n".toByteArray(charset("windows-1252"))
+        list.writeBytes(german)
+
+        assertThrows(IOException::class.java) { store.putBack("Mix.m3u", song("夜.mp3"), entries) }
+
+        assertArrayEquals(german, list.readBytes())
     }
 
     @Test

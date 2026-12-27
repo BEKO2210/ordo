@@ -7,6 +7,7 @@ package me.zhanghai.android.files.viewer.audio
 
 import java.io.File
 import java.io.IOException
+import java.nio.CharBuffer
 import java.util.UUID
 import me.zhanghai.android.files.util.TextCharset
 import me.zhanghai.android.files.util.utf8Prefix
@@ -80,7 +81,10 @@ class PlaylistStore(val dir: File) {
             val mark = bytes.copyOf((bytes.size - content.size).coerceAtLeast(0))
             if (!(mark + content).contentEquals(bytes)) throw IOException("Unknown characters in a playlist")
             val changed = change(text)
-            if (changed != text) save(name, mark + changed.toByteArray(charset))
+            if (changed == text) return
+            // Fails for a character the list's own character set does not have, where toByteArray() writes "?".
+            val encoded = charset.newEncoder().encode(CharBuffer.wrap(changed))
+            save(name, mark + ByteArray(encoded.remaining()).also { encoded.get(it) })
         }
     }
 

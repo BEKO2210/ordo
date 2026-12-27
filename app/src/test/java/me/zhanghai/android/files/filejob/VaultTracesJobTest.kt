@@ -15,6 +15,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.PrintStream
+import java.util.concurrent.CountDownLatch
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.player.LongFormPositionStore
@@ -229,6 +230,67 @@ class VaultTracesJobTest : FileJobTestBase() {
         players.save("file:///other.mp3", 600_000L, 3_600_000L, 2L)
 
         assertEquals(listOf("file:///other.mp3"), LongFormPositionStore(context).read().map { it.pathUri })
+    }
+
+    /** The player and a move into the vault each open the stores for themselves, at the same time. */
+    @Test
+    fun twoStoresOfTheSameListLoseNothing() {
+        val start = CountDownLatch(1)
+        val threads = (0..1).map { thread ->
+            val history = PlayHistoryStore(context)
+            val positions = LongFormPositionStore(context)
+            Thread {
+                start.await()
+                repeat(140) {
+                    history.record("file:///$thread-$it.mp3", 1L)
+                    positions.save("file:///$thread-$it.mp3", 600_000L, 3_600_000L, 1L)
+                }
+            }.apply { start() }
+        }
+        start.countDown()
+        threads.forEach { it.join() }
+        assertEquals(280, PlayHistoryStore(context).read().size)
+        assertEquals(280, LongFormPositionStore(context).read().size)
+    }
+
+    /** "a.mp4|2" is a name of its own, and its keys look like those of "a.mp4". */
+    @Test
+    fun anotherFileWhoseNameGoesOnWithALineKeepsWhatIsRemembered() {
+        val other = file("a.mp4|2")
+        remember(other)
+        val before = remembered()
+
+        moveToVault(file("a.mp4"))
+
+        assertEquals(before, remembered())
+    }
+
+    /** Else a photo moves to today in the gallery, and the place in a film is not found again. */
+    @Test
+    fun aFileComesBackWithItsDate() {
+        val film = file("film.mp4").apply { setLastModified(1_600_000_000_000) }
+        remember(film)
+        val remembered = remembered().filterKeys { it.startsWith("video_") || it == "audio_loudness" }
+
+        moveToVault(film)
+        restoreAll()
+
+        assertEquals(1_600_000_000_000, film.lastModified())
+        assertEquals(remembered, remembered().filterKeys { it in remembered })
+    }
+
+    @Test
+    fun aFileWhoseDateCannotBeSetComesBackAnyway() {
+        val file = file("a.txt")
+        moveToVault(file)
+        fs.beforeSetTimes = { throw IOException("Not on this card: $it") }
+
+        val log = logOf { restoreAll() }
+
+        assertEquals("a.txt", file.readText())
+        assertEquals(emptyList<Any>(), Vault.store.entries())
+        assertTrue(log, "VaultTraces" in log)
+        assertFalse(log, "a.txt" in log)
     }
 
     private fun assertAFailedMoveChangesNothing(prompts: ScriptedPrompts?, prepare: (File) -> Unit) {
