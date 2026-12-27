@@ -339,6 +339,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         super.onResume()
 
         if (!::binding.isInitialized) return
+        if (paths.isNotEmpty()) design?.showTitle()
         val observer = binding.root.viewTreeObserver
         observer.removeOnWindowFocusChangeListener(vaultFocusListener)
         observer.addOnWindowFocusChangeListener(vaultFocusListener)

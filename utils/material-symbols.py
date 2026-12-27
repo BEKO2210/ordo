@@ -78,7 +78,6 @@ ICONS = {
     "arrow_end_icon_white_24dp": "chevron_right",
     "album_icon_white_24dp": "album",
     "check_icon_white_24dp": "check",
-    "select_all_icon_white_24dp": "select_all",
     "favorite_icon_white_24dp": "favorite",
     "playlist_add_icon_white_24dp": "playlist_add",
     "queue_music_icon_white_24dp": "queue_music",

@@ -39,6 +39,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.RecipeThumbnailRequestTag
 import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
 import me.zhanghai.android.files.design.StudioTone
+import me.zhanghai.android.files.design.asHeadline
 import me.zhanghai.android.files.design.drawToTheEdge
 import me.zhanghai.android.files.design.signColor
 import me.zhanghai.android.files.design.springOnTouch
@@ -74,13 +75,13 @@ internal class ImageViewerDesign(
     private var titleJob: Job? = null
     private var shownDay: String? = null
 
-    /** On a phone on its side the picture needs the height: no film strip, and a flat bar without words. */
+    /** On a phone on its side the picture needs the height: no film strip, and the words beside their icons. */
     private val isLow = context.resources.configuration.screenHeightDp < 480
 
     val infoButton: MaterialButton = binding.root.findViewById(R.id.infoButton)
 
-    /** When the words do not fit beside each other, all give way to their icons. Null where none is ever shown. */
-    val iconOnlySteps: List<List<IconLabelButton>>?
+    /** When the words do not fit beside each other, all give way to their icons. */
+    val iconOnlySteps: List<List<IconLabelButton>>
 
     init {
         context.activity!!.drawToTheEdge()
@@ -108,18 +109,25 @@ internal class ImageViewerDesign(
             }
         }
 
-        // Four plain icons side by side, on a wide screen not further apart than on a phone.
+        // Side by side, on a wide screen not further apart than on a phone. Edit, the most wanted one, comes first.
         binding.bottomBar.updateLayoutParams<FrameLayout.LayoutParams> {
-            width = context.dpToDimensionPixelSize(minOf(context.resources.configuration.screenWidthDp - 26, 440))
+            width = context.dpToDimensionPixelSize(minOf(context.resources.configuration.screenWidthDp - 26, if (isLow) 560 else 440))
         }
         // The only colour: what deletes, at the end of the row.
         binding.deleteButton.iconTint = ColorStateList.valueOf(StudioTone.RED.signColor(night = true))
-        val all = listOf(binding.shareButton, binding.editButton, infoButton, binding.deleteButton).map { IconLabelButton(it) }
-        iconOnlySteps = if (isLow) null else listOf(all)
+        val all = listOf(binding.editButton, binding.shareButton, infoButton, binding.deleteButton).map { IconLabelButton(it) }
+        iconOnlySteps = listOf(all)
         for (button in all.map { it.button }) {
             button.springOnTouch()
             // Four words share the width of a phone: they grow with the system's text only as far as they fit.
             button.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(button.textSize, context.dpToDimension(14)))
+            if (isLow) {
+                button.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+                button.iconPadding = context.dpToDimensionPixelSize(8)
+                button.minHeight = context.dpToDimensionPixelSize(48)
+                button.updatePadding(bottom = 0)
+                continue
+            }
             // An icon that lost its word stands in the middle, not above an empty line.
             button.doAfterTextChanged {
                 val hasWord = !it.isNullOrEmpty()
@@ -128,7 +136,6 @@ internal class ImageViewerDesign(
                 button.updatePadding(bottom = if (hasWord) context.dpToDimensionPixelSize(5) else 0)
             }
         }
-        if (isLow) all.forEach { it.showLabel(false) }
     }
 
     /** The top of all that floats at the bottom: the "Edited" chip stands on it. */
@@ -153,7 +160,7 @@ internal class ImageViewerDesign(
         // Its name says more than the day of a download: a file from elsewhere keeps it as the title.
         if (!path.isOnPhone) return
         // Until the new day is read the old one stays, instead of a name that flashes up.
-        shownDay?.let { binding.toolbar.title = it }
+        showTitle()
         titleJob = owner.lifecycleScope.launch { showDay(path) }
     }
 
@@ -164,7 +171,13 @@ internal class ImageViewerDesign(
                 ?: runCatching { path.getLastModifiedTime().toInstant() }.getOrNull()
         } ?: return
         shownDay = taken.atZone(ZoneId.systemDefault()).format(dateFormatter)
-        binding.toolbar.title = shownDay
+        showTitle()
+    }
+
+    /** The activity puts the file's name there whenever it sets its title. */
+    fun showTitle() {
+        binding.toolbar.title = shownDay ?: return
+        binding.toolbar.asHeadline(15f, 22f, buttonsDp = 124)
     }
 
     /** A tap leaves the picture alone. */

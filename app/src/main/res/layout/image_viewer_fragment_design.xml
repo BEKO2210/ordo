@@ -72,16 +72,16 @@
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/shareButton"
-                style="@style/Widget.Ordo.ViewerAction"
-                android:text="@string/share"
-                app:icon="@drawable/share_line_icon_24dp" />
-
-            <com.google.android.material.button.MaterialButton
                 android:id="@+id/editButton"
                 style="@style/Widget.Ordo.ViewerAction"
                 android:text="@string/edit"
                 app:icon="@drawable/edit_line_icon_24dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/shareButton"
+                style="@style/Widget.Ordo.ViewerAction"
+                android:text="@string/share"
+                app:icon="@drawable/share_line_icon_24dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/infoButton"

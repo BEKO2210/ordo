@@ -11,12 +11,14 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorInt
@@ -77,7 +79,7 @@ fun denseGlass(context: Context, radius: Float): Drawable = LayerDrawable(
 
 /**
  * This bar floats over what [target] shows: blurred, round, neutral and dense enough for text, with light on its rim.
- * Its content has to fill it. On light ground, where the rim hardly shows, a soft shadow lifts it off.
+ * On light ground, where the rim hardly shows, a soft shadow lifts it off.
  */
 fun BlurView.floatAsGlass(target: BlurTarget, activity: Activity, radius: Float) {
     val color = neutralBar(context)
@@ -91,24 +93,53 @@ fun BlurView.floatAsGlass(target: BlurTarget, activity: Activity, radius: Float)
         outlineSpotShadowColor = SOFT_SHADOW
         outlineAmbientShadowColor = SOFT_SHADOW
     }
-    getChildAt(0).background = GlassDrawable(context, radius)
+    // An empty picture asks for no room of its own and then fills the bar.
+    addView(
+        ImageView(context).apply {
+            background = GlassDrawable(context, radius)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, 0, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+    )
 }
 
-/** Every button of this toolbar on a round pane of glass, also those that come later (a search, a selection). */
+/** Every button of this toolbar, icon or word, on a round pane of glass, also those that come later (a search, a selection). */
 fun Toolbar.glassButtons() {
     fun dress(view: View) {
         if (view.getTag(R.id.glassButton) != null) return
         view.setTag(R.id.glassButton, true)
         view.background = glassDisc(context)
     }
+    fun dressWord(view: TextView) {
+        if (view.getTag(R.id.glassButton) != null) return
+        view.setTag(R.id.glassButton, true)
+        view.background = glassWord(context)
+        val padding = context.dpToDimensionPixelSize(16)
+        view.setPaddingRelative(padding - context.dpToDimensionPixelSize(4), 0, padding, 0)
+        view.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
+    }
     fun dressAll() = children.forEach { child ->
         // The logo is an ImageView too, but no ImageButton.
         if (child is android.widget.ImageButton) dress(child)
-        if (child is ActionMenuView) child.children.forEach { if (it is ActionMenuItemView || it is ImageView) dress(it) }
+        if (child is ActionMenuView) child.children.forEach {
+            // A menu item is a text view: a word or an icon.
+            if (it is ActionMenuItemView && it.text.isNotEmpty()) dressWord(it)
+            else if (it is ActionMenuItemView || it is ImageView) dress(it)
+        }
     }
     dressAll()
     // Not inside the layout pass: the new background asks for another one.
     addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> post { dressAll() } }
+}
+
+/** As high as the discs beside it, which are 40 dp in a target of 48. */
+private fun glassWord(context: Context): Drawable {
+    val inset = context.dpToDimensionPixelSize(4)
+    val radius = context.dpToDimension(20)
+    val mask = GradientDrawable().apply { cornerRadius = radius; setColor(Color.WHITE) }
+    return RippleDrawable(
+        ColorStateList.valueOf(context.getColorByAttr(android.R.attr.colorControlHighlight)),
+        InsetDrawable(GlassDrawable(context, radius), 0, inset, inset, inset), InsetDrawable(mask, 0, inset, inset, inset)
+    )
 }
 
 private fun glassDisc(context: Context): Drawable {
@@ -143,7 +174,7 @@ fun Toolbar.asHeadline(sp: Float, maxDp: Float, buttonsDp: Int) {
 fun TextView.shrinkInto(width: Int, size: Float) = shrink(listOf(text), width, size)
 
 /** The same for a text that may take several lines: its longest word fits, as a word never breaks. */
-fun TextView.shrinkWordsInto(width: Int, size: Float) = shrink(text.split(' '), width, size)
+fun TextView.shrinkWordsInto(width: Int, size: Float) = shrink(text.split(' ').map { "$it " }, width, size)
 
 private fun TextView.shrink(pieces: List<CharSequence>, width: Int, size: Float) {
     if (width <= 0) return

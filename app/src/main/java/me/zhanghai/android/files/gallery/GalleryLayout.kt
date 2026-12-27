@@ -376,7 +376,10 @@ internal class GalleryScrollHelper(private val list: RecyclerView, private val l
 
     override fun addOnScrollChangedListener(onScrollChanged: Runnable) =
         list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = onScrollChanged.run()
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                // A layout reports a scroll of 0: that is no reason to show the handle.
+                if (dy != 0) onScrollChanged.run()
+            }
         })
 
     override fun addOnTouchEventListener(onTouchEvent: Predicate<MotionEvent>) =

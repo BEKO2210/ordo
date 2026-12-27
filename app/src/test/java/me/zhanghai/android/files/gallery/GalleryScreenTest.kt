@@ -148,6 +148,14 @@ class GalleryScreenTest {
         settleLayout(activity)
     }
 
+    /** The list passes under what floats over it, so each is looked at for itself. */
+    private fun assertSound() {
+        for (id in listOf(R.id.appBar, R.id.swipeRefreshLayout, R.id.switchBar, R.id.selectionBar)) {
+            val view = activity.findViewById<ViewGroup>(id)
+            if (view.isShown) assertEquals("", layoutProblems(view).joinToString("\n"))
+        }
+    }
+
     private fun tile(name: String): View =
         list.children.first { it.contentDescription?.startsWith("$name,") == true }
 
@@ -172,7 +180,7 @@ class GalleryScreenTest {
     fun theNewDesignLaysOutAMosaic() {
         fill(6, 4, 11, 2, 1, 8, memories = listOf(1, 3))
         launch("golden")
-        assertEquals("", layoutProblems(activity.findViewById(android.R.id.content)).joinToString("\n"))
+        assertSound()
         val large = tile("img0.jpg")
         val small = tile("img1.jpg")
         assertTrue("${large.width} beside ${small.width}", large.width > small.width * 2)
@@ -192,14 +200,14 @@ class GalleryScreenTest {
     fun theNewDesignInTheDark() {
         fill(6, 4, 11, 2, 1, 8)
         launch("golden")
-        assertEquals("", layoutProblems(activity.findViewById(android.R.id.content)).joinToString("\n"))
+        assertSound()
         saveScreenshot(activity, "gallery-dark")
         list.scrollBy(0, 900)
         settle()
         saveScreenshot(activity, "gallery-dark-scrolled")
         activity.findViewById<TabLayout>(R.id.tabs).getTabAt(1)!!.select()
         settle()
-        assertEquals("", layoutProblems(activity.findViewById(android.R.id.content)).joinToString("\n"))
+        assertSound()
         saveScreenshot(activity, "albums-dark")
     }
 
@@ -245,9 +253,13 @@ class GalleryScreenTest {
             assertEquals(design == "golden", toolbar.navigationContentDescription == activity.getString(android.R.string.cancel))
             if (design == "golden") {
                 assertFalse(activity.findViewById<View>(R.id.switchBar).isShown)
-                assertEquals("", layoutProblems(activity.findViewById(android.R.id.content)).joinToString("\n"))
+                assertSound()
                 assertTrue(tile("img1.jpg").findViewById<View>(R.id.selectionHint).isShown)
                 assertFalse(tile("img3.jpg").findViewById<View>(R.id.selectionHint).isShown)
+                val bar = selectionBar as ViewGroup
+                assertEquals(
+                    "0-${bar.height}", bar.getChildAt(0).run { "$top-$bottom" }
+                )
                 saveScreenshot(activity, "gallery-selection")
                 toolbar.menu.performIdentifierAction(R.id.action_select_all, 0)
                 assertEquals("14 ausgewählt", activity.title.toString())
@@ -269,18 +281,47 @@ class GalleryScreenTest {
     }
 
     @Test
+    fun theWordSelectStartsASelectionWithoutALongPress() {
+        fill(9, 5)
+        launch("golden")
+        val select = toolbar.menu.findItem(R.id.action_select_pictures)
+        assertTrue(select.isVisible)
+        saveScreenshot(activity, "gallery-light-day")
+        toolbar.menu.performIdentifierAction(R.id.action_select_pictures, 0)
+        settle()
+        assertSound()
+        assertEquals("0 ausgewählt", activity.title.toString())
+        assertFalse(selectionBar.isShown)
+        assertTrue(tile("img4.jpg").findViewById<View>(R.id.selectionHint).isShown)
+        tile("img4.jpg").performClick()
+        assertEquals("1 ausgewählt", activity.title.toString())
+        assertTrue(selectionBar.isShown)
+        // Back ends it, also with nothing chosen.
+        tile("img4.jpg").performClick()
+        assertFalse(selectionBar.isShown)
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertEquals("Bilder", activity.title.toString())
+        assertTrue(select.isVisible)
+        // There is nothing to choose among the albums.
+        activity.findViewById<TabLayout>(R.id.tabs).getTabAt(1)!!.select()
+        settle()
+        assertFalse(select.isVisible)
+    }
+
+    @Test
     fun theAlbumsAreCardsAndOpen() {
         fill(9, 8, 20)
         launch("golden")
         activity.findViewById<TabLayout>(R.id.tabs).getTabAt(1)!!.select()
         settle()
-        assertEquals("", layoutProblems(activity.findViewById(android.R.id.content)).joinToString("\n"))
+        assertSound()
         val cards = list.children.toList()
         assertEquals(4, cards.size)
         assertTrue(cards[0].width > cards[1].width * 1.9)
         saveScreenshot(activity, "albums-light")
         cards.first { it.contentDescription.startsWith("Urlaub am See") }.performClick()
         idleMainUntil { activity.title == "Urlaub am See" && list.childCount > 1 }
+        showSystemBars(activity)
         settle()
         assertFalse(activity.findViewById<View>(R.id.switchBar).isShown)
         saveScreenshot(activity, "album-open")
@@ -318,16 +359,16 @@ class GalleryScreenTest {
         RuntimeEnvironment.setFontScale(2f)
         fill(7, 4, 5, 6, memories = listOf(1))
         launch("golden")
-        assertEquals("", layoutProblems(activity.findViewById(android.R.id.content)).joinToString("\n"))
+        assertSound()
         saveScreenshot(activity, "gallery-font200")
         tile("img0.jpg").performLongClick()
         settle()
-        assertEquals("", layoutProblems(activity.findViewById(android.R.id.content)).joinToString("\n"))
+        assertSound()
         saveScreenshot(activity, "gallery-font200-selection")
         selectionBar.findViewById<View>(R.id.selectionMoreButton).performClick()
         activity.findViewById<TabLayout>(R.id.tabs).getTabAt(1)!!.select()
         settle()
-        assertEquals("", layoutProblems(activity.findViewById(android.R.id.content)).joinToString("\n"))
+        assertSound()
         saveScreenshot(activity, "albums-font200")
     }
 
@@ -336,7 +377,7 @@ class GalleryScreenTest {
     fun aTabletShowsMoreColumns() {
         fill(20, 14, 1, 2, memories = listOf(1, 2, 5))
         launch("golden")
-        assertEquals("", layoutProblems(activity.findViewById(android.R.id.content)).joinToString("\n"))
+        assertSound()
         saveScreenshot(activity, "gallery-tablet")
         activity.findViewById<TabLayout>(R.id.tabs).getTabAt(1)!!.select()
         settle()

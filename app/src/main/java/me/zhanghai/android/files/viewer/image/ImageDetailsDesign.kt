@@ -21,8 +21,9 @@ private const val RAISED = 0xFF26282C.toInt()
 
 /** The details sheet in the new design: one neutral step above the black the picture lies on. */
 internal fun View.asDetailsSheet() {
-    // Tinted, not replaced: the sheet's own shape stays, and with it the colour below it while its height glides.
+    // The colour is changed, the sheet's own shape stays; what shows below it while its height glides reads the fill.
     (background as? MaterialShapeDrawable)?.fillColor = ColorStateList.valueOf(SHEET)
+    backgroundTintList = ColorStateList.valueOf(SHEET)
 }
 
 /** The sign of a detail on a small disc. */

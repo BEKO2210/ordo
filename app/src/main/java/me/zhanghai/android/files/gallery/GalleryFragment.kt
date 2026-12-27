@@ -88,6 +88,9 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private var _binding: GalleryFragmentBinding? = null
     private val binding get() = _binding!!
     private val selectedImages = linkedMapOf<String, GalleryImage>()
+
+    /** The new design only: "Select" was tapped and a tap on a picture chooses it, also before the first one is chosen. */
+    private var isSelecting = false
     private val selectionBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = clearSelection()
     }
@@ -227,12 +230,12 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
 
     @Deprecated("Deprecated in Java")
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.gallery, menu)
+        inflater.inflate(if (design != null) R.menu.gallery_design else R.menu.gallery, menu)
         optionsMenu = menu
         menu.findItem(R.id.action_show_in_folder).isVisible = selectedFilePath() != null
         val item = menu.findItem(R.id.action_search)
         val searchView = item.actionView as FixQueryChangeSearchView
-        design?.dressMenu(menu, searchView)
+        design?.dressSearch(searchView)
         searchView.queryHint = getString(R.string.gallery_search_hint)
         searchView.maxWidth = Int.MAX_VALUE
         item.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
@@ -265,12 +268,13 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
                 return true
             }
         })
+        if (design != null) updateSelectionBar()
     }
 
     @Deprecated("Deprecated in Java")
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         android.R.id.home -> {
-            if (selectedImages.isNotEmpty()) {
+            if (selectedImages.isNotEmpty() || isSelecting) {
                 clearSelection()
             } else if (albumKey != null) {
                 parentFragmentManager.popBackStack()
@@ -281,6 +285,12 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         }
         R.id.action_show_in_folder -> {
             showSelectedInFolder()
+            true
+        }
+        R.id.action_select_pictures -> {
+            isSelecting = true
+            adapter.isSelecting = true
+            updateSelectionBar()
             true
         }
         R.id.action_select_all -> {
@@ -385,7 +395,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     }
 
     private fun onImageClick(image: GalleryImage) {
-        if (selectedImages.isEmpty()) openImage(image) else toggleImageSelected(image)
+        if (selectedImages.isEmpty() && !isSelecting) openImage(image) else toggleImageSelected(image)
     }
 
     private fun onImageLongClick(image: GalleryImage): Boolean {
@@ -463,14 +473,17 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private fun updateSelectionBar() {
         val bar = binding.root.findViewById<View>(R.id.selectionBar)
         val selected = selectedImages.isNotEmpty()
-        selectionBackCallback.isEnabled = selected
+        selectionBackCallback.isEnabled = selected || isSelecting
         if (design == null) bar.isVisible = selected
         updateGalleryBottomPadding()
         val pasteButton = bar.findViewById<MaterialButton>(R.id.selectionCopyButton)
         pasteButton.isVisible = selected && EditRecipeClipboard.load() != null
         optionsMenu?.findItem(R.id.action_show_in_folder)?.isVisible = selectedFilePath() != null
-        design?.showSelection(selected, selectedFilePath() != null, optionsMenu)
-        requireActivity().title = if (selected) {
+        design?.showSelection(
+            selected || isSelecting, selectedImages.size, selectedFilePath() != null,
+            canSelect = binding.recyclerView.adapter === adapter && displayedItemCount > 0, optionsMenu
+        )
+        requireActivity().title = if (selected || isSelecting) {
             getString(R.string.file_list_select_title_format, selectedImages.size)
         } else {
             arguments?.getString(ARG_ALBUM_NAME) ?: getString(R.string.home_category_images)
@@ -495,6 +508,8 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
 
     private fun clearSelection() {
         selectedImages.clear()
+        isSelecting = false
+        adapter.isSelecting = false
         adapter.selectedUris = emptySet()
         updateSelectionBar()
     }
@@ -557,11 +572,14 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             layoutManager.spanCount = if (showTimeline) galleryColumns(widthDp) else albumColumns(widthDp)
         }
         updateEmptyState(state)
+        // "Select" is offered where there are pictures to choose.
+        if (design != null) updateSelectionBar()
         if (scrollToTop && displayedItemCount > 0) binding.recyclerView.scrollToPosition(0)
     }
 
     override fun onDestroyView() {
         selectedImages.clear()
+        isSelecting = false
         design = null
         _binding = null
         super.onDestroyView()
@@ -616,6 +634,14 @@ private class GalleryAdapter(
     private val onMemoryClick: (GalleryMemory) -> Unit
 ) :
     RecyclerView.Adapter<RecyclerView.ViewHolder>(), PopupTextProvider {
+    /** The new design only: every picture shows that it can be chosen. */
+    var isSelecting = false
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyItemRangeChanged(0, itemCount, SELECTION)
+        }
+
     var selectedUris: Set<String> = emptySet()
         set(value) {
             field = value.toSet()
@@ -755,7 +781,7 @@ private class GalleryAdapter(
             }
             binding.root.isSelected = selected
             binding.selectionOverlay.isVisible = selected
-            binding.showGallerySelection(selected, selectedUris.isNotEmpty(), animate = changed)
+            binding.showGallerySelection(selected, isSelecting || selectedUris.isNotEmpty(), animate = changed)
         }
 
         fun bind(row: GalleryRow.Image, selected: Boolean) {
@@ -767,7 +793,7 @@ private class GalleryAdapter(
             binding.root.setOnLongClickListener { onLongClick(row.image) }
             binding.root.isSelected = selected
             binding.selectionOverlay.isVisible = selected
-            if (Settings.isNewDesign) binding.showGallerySelection(selected, selectedUris.isNotEmpty(), animate = false)
+            if (Settings.isNewDesign) binding.showGallerySelection(selected, isSelecting || selectedUris.isNotEmpty(), animate = false)
             binding.editedBadge.isVisible = edited
             binding.editedBadge.contentDescription = if (edited) binding.root.context.getString(R.string.image_editor_edited) else null
             binding.imageView.loadGalleryThumbnail(row.image) {

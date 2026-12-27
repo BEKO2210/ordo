@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
@@ -16,6 +18,7 @@ import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.TextPaint
 import android.text.format.DateFormat
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
@@ -25,7 +28,6 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.Menu
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
@@ -93,6 +95,7 @@ internal class GalleryDesign(
     private val context: Context = binding.root.context
     private val density = context.resources.displayMetrics.density
     private val isWide = context.isWide
+    private val margin = galleryMargin(context)
     private val switchBar = binding.root.findViewById<BlurView>(R.id.switchBar)
     private val selectionBar = binding.root.findViewById<BlurView>(R.id.selectionBar)
     private val bottomFade = binding.root.findViewById<View>(R.id.bottomFade)
@@ -110,7 +113,6 @@ internal class GalleryDesign(
         activity.drawToTheEdge()
         binding.toolbar.glassButtons()
         // The panes of the buttons stand on the margin of the texts: they are 40 dp wide in a target of 56 and of 48 dp.
-        val margin = galleryMargin(context)
         binding.toolbar.updatePaddingRelative(start = margin - dp(8), end = margin - dp(4))
         binding.root.findViewById<ImageView>(R.id.emptyIcon).setImageDrawable(
             OrbDrawable(context, ACCENT.tone(), ContextCompat.getDrawable(context, R.drawable.image_icon_white_24dp))
@@ -153,9 +155,9 @@ internal class GalleryDesign(
                 topMargin = dp(1)
             }
         }
-        selectionBar.floatAsGlass(target, activity, context.dpToDimension(29))
         // The line that parts the classic bar from the list.
         selectionBar.getChildAt(1).isVisible = false
+        selectionBar.floatAsGlass(target, activity, context.dpToDimension(29))
         selectionBar.updateLayoutParams<CoordinatorLayout.LayoutParams> {
             width = dp(minOf(configuration.screenWidthDp - 26, 440))
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
@@ -163,7 +165,7 @@ internal class GalleryDesign(
         }
         bottomFade.background = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(ColorUtils.setAlphaComponent(backdrop, 0), ColorUtils.setAlphaComponent(backdrop, 0xD9), backdrop)
+            intArrayOf(ColorUtils.setAlphaComponent(backdrop, 0), ColorUtils.setAlphaComponent(backdrop, 0xF2), backdrop)
         )
     }
 
@@ -210,6 +212,7 @@ internal class GalleryDesign(
         // Not at the edge of the screen like the classic bar: CoordinatorLayout keeps it clear of the system's bars.
         selectionBar.fitsSystemWindows = false
         ViewCompat.setOnApplyWindowInsetsListener(selectionBar, null)
+        selectionBar.setPadding(0, 0, 0, 0)
         folderButton.apply {
             setText(R.string.file_action_show_in_folder)
             contentDescription = text
@@ -246,16 +249,16 @@ internal class GalleryDesign(
     private val folderButton = selectionBar.findViewById<MaterialButton>(R.id.selectionMoveButton)
     private val cancelButton = selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton)
 
+    /** The word in the title bar, if any: the title gets the room beside it. */
+    private var word: Int? = null
+
     /**
-     * The screen of a selection: its title bar offers the way out and "Select all" and nothing else. While a search is open that
-     * keeps the title bar, so the way out stays below.
+     * While pictures are chosen the title bar offers the way out and "Select all" and nothing else, otherwise "Select" where there
+     * is something to choose: nobody finds the long press. While a search is open that keeps the title bar, so the way out of a
+     * selection stays below. The actions come with the first picture.
      */
-    fun showSelection(selecting: Boolean, hasOneFile: Boolean, menu: Menu?) {
-        val comesIn = selecting && !selectionBar.isVisible
-        selectionBar.isVisible = selecting
-        switchBar.isVisible = hasSwitch && !selecting
-        folderButton.isVisible = hasOneFile
-        messageAnchor.isVisible = isSwitchBelow || selecting
+    fun showSelection(selecting: Boolean, count: Int, hasOneFile: Boolean, canSelect: Boolean, menu: Menu?) {
+        showActions(count > 0, hasOneFile)
         activity.supportActionBar?.run {
             setHomeAsUpIndicator(if (selecting) R.drawable.close_icon_control_normal_24dp else 0)
             setHomeActionContentDescription(if (selecting) android.R.string.cancel else 0)
@@ -265,9 +268,23 @@ internal class GalleryDesign(
         menu?.findItem(R.id.action_show_as_list)?.isVisible = !selecting
         menu?.findItem(R.id.action_show_in_folder)?.isVisible = false
         menu?.findItem(R.id.action_select_all)?.isVisible = selecting && !isSearching
+        menu?.findItem(R.id.action_select_pictures)?.isVisible = canSelect && !selecting && !isSearching
+        word = when {
+            selecting -> R.string.select_all
+            canSelect -> R.string.select
+            else -> null
+        }
         cancelButton.isVisible = isSearching
-        if (comesIn) springIn(selectionBar)
+        switchBar.isVisible = hasSwitch && !selecting
+        messageAnchor.isVisible = isSwitchBelow || selecting
         updateBottomPadding()
+    }
+
+    private fun showActions(selecting: Boolean, hasOneFile: Boolean) {
+        val comesIn = selecting && !selectionBar.isVisible
+        selectionBar.isVisible = selecting
+        folderButton.isVisible = hasOneFile
+        if (comesIn) springIn(selectionBar)
     }
 
     private fun springIn(bar: View) {
@@ -277,16 +294,20 @@ internal class GalleryDesign(
     }
 
     /** After the title was set: it is the headline of the screen. */
-    fun dressTitle() = binding.toolbar.asHeadline(if (isWide) 34f else 28f, 34f, buttonsDp = 176)
+    fun dressTitle() {
+        val wordWidth = word?.let { resource ->
+            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, context.resources.displayMetrics)
+                typeface = Typeface.DEFAULT_BOLD
+            }
+            (paint.measureText(context.getString(resource)) / density).toInt() + 36
+        } ?: 0
+        val icons = if (word == R.string.select_all) 0 else 2 * 48
+        binding.toolbar.asHeadline(if (isWide) 34f else 28f, 34f, buttonsDp = 2 * (margin / density).toInt() + 52 + icons + wordWidth)
+    }
 
-    fun dressMenu(menu: Menu, searchView: SearchView) {
+    fun dressSearch(searchView: SearchView) {
         searchView.background = InsetDrawable(GlassDrawable(context, context.dpToDimension(24)), 0, dp(3), dp(8), dp(3))
-        menu.add(Menu.NONE, R.id.action_select_all, Menu.NONE, R.string.select_all).apply {
-            setIcon(R.drawable.select_all_icon_white_24dp)
-            icon?.mutate()?.setTint(context.getColorByAttr(android.R.attr.colorControlNormal))
-            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-            isVisible = false
-        }
     }
 
     /** Another list came into the same place: it comes up softly instead of being there at once. */
@@ -503,8 +524,7 @@ internal class GalleryMemoriesHolder(view: View, private val load: (ImageView, G
             val count = context.resources.getQuantityString(R.plurals.gallery_album_count, memory.images.size, memory.images.size)
             val day = Instant.ofEpochMilli(memory.images.first().dateTakenMillis).atZone(ZoneId.systemDefault())
             card.nameText.text = years
-            card.countText.text = "${day.format(dateFormatter)} · $count"
-            card.countText.maxLines = 2
+            card.countText.text = day.format(dateFormatter)
             card.root.contentDescription = "$years, $count"
             card.dressCard(radiusDp = 12, nameSp = 17f)
             card.root.setOnClickListener { onClick(memory) }
