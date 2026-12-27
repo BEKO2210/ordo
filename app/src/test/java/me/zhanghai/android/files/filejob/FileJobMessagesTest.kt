@@ -22,6 +22,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
+import org.apache.commons.net.ftp.FTPConnectionClosedException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -43,15 +44,23 @@ class FileJobMessagesTest : FileJobTestBase() {
         assertEquals(R.string.file_job_reason_connection, IOException(ConnectException()).userMessageRes())
         val fullShare = SMBApiException(NtStatus.STATUS_DISK_FULL.value, SMB2MessageCommandCode.SMB2_WRITE, null)
         assertEquals(R.string.file_job_reason_full, IOException(fullShare).userMessageRes())
-        // sshj, smbj and OkHttp.
+        // sshj, smbj, OkHttp and commons-net.
         for (e in listOf(
             net.schmizz.sshj.transport.TransportException("Broken transport; encountered EOF"),
+            net.schmizz.sshj.transport.TransportException("Server closed connection during identification exchange"),
+            net.schmizz.sshj.connection.ConnectionException("Stream closed"),
             SMBRuntimeException(TransportException("EOF while reading packet")),
             SMBRuntimeException("DiskShare has already been closed"), ProtocolException("unexpected end of stream"),
-            SMBRuntimeException("STATUS_NETWORK_NAME_DELETED (0xc00000c9): Create failed")
+            SMBRuntimeException("STATUS_NETWORK_NAME_DELETED (0xc00000c9): Create failed"),
+            FTPConnectionClosedException("Connection closed without indication.")
         )) {
             assertEquals(R.string.file_job_reason_connection, IOException(e).userMessageRes())
         }
+        // The download ended early without an error, and closing it says why.
+        val early = IOException("Only 5 of 9 bytes were transferred")
+        assertNull(early.userMessageRes())
+        early.addSuppressed(FTPConnectionClosedException("Connection closed without indication."))
+        assertEquals(R.string.file_job_reason_connection, IOException(early).userMessageRes())
         assertNull(IOException("something else").userMessageRes())
     }
 

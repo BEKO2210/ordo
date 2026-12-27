@@ -20,6 +20,7 @@ import com.hierynomus.mssmb2.SMB2ShareAccess
 import com.hierynomus.mssmb2.SMBApiException
 import com.hierynomus.mssmb2.messages.SMB2ChangeNotifyResponse
 import com.hierynomus.protocol.commons.EnumWithValue
+import com.hierynomus.protocol.transport.TransportException
 import com.hierynomus.smbj.ProgressListener
 import com.hierynomus.smbj.SMBClient
 import com.hierynomus.smbj.SmbConfig
@@ -134,14 +135,21 @@ object Client {
                 }
             }
         } else {
-            val share = getDiskShare(session, sharePath.name)
-            val directory = try {
-                share.openDirectory(
+            fun open(session: Session): Directory =
+                getDiskShare(session, sharePath.name).openDirectory(
                     sharePath.path, enumSetOf(
                         AccessMask.FILE_LIST_DIRECTORY, AccessMask.FILE_READ_ATTRIBUTES,
                         AccessMask.FILE_READ_EA
                     ), null, SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN, null
                 )
+            val directory = try {
+                try {
+                    open(session)
+                } catch (e: SMBRuntimeException) {
+                    if (generateSequence<Throwable>(e) { it.cause }.none { it is TransportException }) throw e
+                    // The server hung up just now and smbj only noticed with this request.
+                    open(getSession(path.authority))
+                }
             } catch (e: SMBRuntimeException) {
                 throw ClientException(e)
             }

@@ -26,6 +26,8 @@ import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.ReadOnlyFileSystemException
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import me.zhanghai.android.files.provider.remote.RemoteFileSystemException
+import net.schmizz.sshj.connection.ConnectionException
+import org.apache.commons.net.ftp.FTPConnectionClosedException
 
 /** What went wrong and what helps, in words for everybody. An error without such words keeps its technical text. */
 internal fun Throwable.toUserMessage(context: Context): String =
@@ -51,9 +53,12 @@ internal fun Throwable.userMessageRes(): Int? {
         causes.any { it is ReadOnlyFileSystemException } -> R.string.file_job_reason_read_only
         causes.any { it is AccessDeniedException } -> R.string.file_job_reason_access
         causes.any { it is NoSuchFileException } -> R.string.file_job_reason_gone
-        causes.any {
+        // A file that ended early; that the connection is gone was only noticed when it was closed.
+        (causes + causes.flatMap { it.suppressed.asList() }).any {
             it is ConnectException || it is NoRouteToHostException || it is SocketException
                 || it is SocketTimeoutException || it is UnknownHostException || it is TransportException
+                || it is FTPConnectionClosedException
+                || it is ConnectionException
                 || LOST_CONNECTION_TEXTS.any { text -> text in it.message.orEmpty() }
         } -> R.string.file_job_reason_connection
         else -> null
@@ -64,7 +69,7 @@ private const val HTTP_INSUFFICIENT_STORAGE = 507
 
 /** How sshj, smbj, OkHttp and an SMB server say it, in this order; none of them has an exception for it alone. */
 private val LOST_CONNECTION_TEXTS = listOf(
-    "Broken transport", "Share has already been closed", "unexpected end of stream",
+    "Broken transport", "Server closed connection", "Share has already been closed", "unexpected end of stream",
     "STATUS_NETWORK_NAME_DELETED", "STATUS_NETWORK_SESSION_EXPIRED", "STATUS_USER_SESSION_DELETED"
 )
 

@@ -33,7 +33,8 @@ class FileByteChannel(
                 block().also { isInSync = true }
             } catch (e: NegativeReplyCodeException) {
                 isInSync = true
-                throw e
+                // The player tells a song that is gone from a server that is away by the type.
+                throw e.toFileSystemException(path)
             }
         }
 
