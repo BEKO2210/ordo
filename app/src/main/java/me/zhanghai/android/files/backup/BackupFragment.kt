@@ -336,7 +336,8 @@ class BackupFragment : Fragment() {
             restore.forEach(::removeView)
             restore.forEach(::addView)
         }
-        binding.formContent.dressForm()
+        // The long list has a column of its own.
+        binding.formContent.dressForm { section -> if (section == 1) 1 else 0 }
         val margin = pageMargin(context)
         binding.startButton.updateLayoutParams<LinearLayout.LayoutParams> {
             // On a tablet a button, not a bar across the whole page.

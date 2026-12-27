@@ -185,7 +185,12 @@ abstract class FilePropertiesTabFragment : Fragment() {
                             }
                         }
             val row = itemBinding.root.getTag(R.id.factRow) as ViewGroup?
-            if (row != null) (row.getChildAt(0) as TextView).text = hint else itemBinding.textInputLayout.hint = hint
+            if (row != null) {
+                (row.getChildAt(0) as TextView).text = hint
+                (row as LinearLayout).arrangeFact(text)
+            } else {
+                itemBinding.textInputLayout.hint = hint
+            }
             itemBinding.textInputLayout.setDropDown(onClickListener != null)
             itemBinding.text.setText(text)
             itemBinding.text.setTextIsSelectable(onClickListener == null)
@@ -193,7 +198,17 @@ abstract class FilePropertiesTabFragment : Fragment() {
             return itemBinding.text
         }
 
-        /** What it is on the left, the value beside it; with large text one above the other. */
+        /** What it is on the left, the value beside it; a path, and everything with large text, has the line below for itself. */
+        private fun LinearLayout.arrangeFact(value: String) {
+            val stacked = context.resources.configuration.fontScale > 1.3f || value.length > LONG_FACT
+            orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+            for ((view, share) in listOf(getChildAt(0) to 0.37f, getChildAt(1) to 0.63f)) {
+                view.layoutParams = LinearLayout.LayoutParams(
+                    if (stacked) LinearLayout.LayoutParams.MATCH_PARENT else 0, LinearLayout.LayoutParams.WRAP_CONTENT, if (stacked) 0f else share
+                )
+            }
+        }
+
         private fun FilePropertiesTabItemBinding.dressAsFact() {
             val context = root.context
             val inset = context.resources.getDimensionPixelSize(R.dimen.phi_13)
@@ -202,9 +217,7 @@ abstract class FilePropertiesTabFragment : Fragment() {
             text.background = null
             text.setPadding(0, 0, 0, 0)
             TextViewCompat.setTextAppearance(text, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
-            val stacked = context.resources.configuration.fontScale > 1.3f
             val row = LinearLayout(context).apply {
-                orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
                 isBaselineAligned = false
                 tag = this@dressAsFact
                 setPadding(0, inset, 0, inset)
@@ -213,16 +226,14 @@ abstract class FilePropertiesTabFragment : Fragment() {
                 TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
                 setTextColor(ContextCompat.getColor(context, R.color.page_text_secondary))
                 // On the line of the value, which is a little larger.
-                setPadding(0, context.dpToDimensionPixelSize(2), 0, 0)
+                setPaddingRelative(0, context.dpToDimensionPixelSize(2), inset, 0)
                 hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
                 labelFor = R.id.text
                 keepWordsWhole()
             }
-            fun share(weight: Float) = if (stacked) LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                else LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, weight)
             linearLayout.removeView(root)
-            row.addView(label, share(0.37f).apply { marginEnd = inset })
-            row.addView(root, share(0.63f))
+            row.addView(label)
+            row.addView(root)
             linearLayout.addView(row)
             root.setTag(R.id.factRow, row)
         }
@@ -235,6 +246,11 @@ abstract class FilePropertiesTabFragment : Fragment() {
 
         fun build() {
             scrapViews.clear()
+        }
+
+        private companion object {
+            /** More characters than this do not fit beside the name of the fact. */
+            const val LONG_FACT = 28
         }
     }
 }
