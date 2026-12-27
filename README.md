@@ -80,9 +80,13 @@ Ordo shows internal, USB and SD-card storage on Home, including usage. Open each
   <img src="docs/screenshots/en/pairs/gallery-selection.webp" width="49%" alt="Three pictures selected, new and classic">
 </p>
 <p align="center">
-  <img src="docs/screenshots/en/new/editor-light.png" width="30%" alt="Editor: exposure with histogram">
+  <img src="docs/screenshots/en/new/editor-light.png" width="30%" alt="Editor: exposure on the ruler">
   <img src="docs/screenshots/en/new/editor-curves.png" width="30%" alt="Editor: RGB curves">
-  <img src="docs/screenshots/en/new/editor-looks.png" width="30%" alt="Editor: looks with strength">
+  <img src="docs/screenshots/en/new/editor-looks.png" width="30%" alt="Editor: filters with strength">
+</p>
+<p align="center">
+  <img src="docs/screenshots/en/new/editor-local.png" width="30%" alt="Editor: only a part of the picture, here a circle">
+  <img src="docs/screenshots/en/new/editor-ai.png" width="30%" alt="Editor: AI tools on the device">
 </p>
 
 [Gallery actions](docs/en/GALLERY.md) · [Picture editing](docs/en/BILDER-BEARBEITUNG.md)
@@ -130,7 +134,7 @@ Ordo has two styles: **New**, colourful and clear, with a million colour worlds,
 <p align="center">
   <img src="docs/screenshots/en/new/colour-world.png" width="30%" alt="One of a million colour worlds">
   <img src="docs/screenshots/en/new/icon-colours.png" width="30%" alt="Launcher icon colours">
-  <img src="docs/screenshots/en/new/sound.png" width="30%" alt="Equalizer on the curve">
+  <img src="docs/screenshots/en/new/sound.png" width="30%" alt="Sound: bass, voices, treble and presets">
 </p>
 
 ### More screen. More context.
