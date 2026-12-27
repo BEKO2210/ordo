@@ -180,6 +180,13 @@ class ShadowSyscall {
         SyscallLog.xattrs.getOrPut(path.toString()) { mutableMapOf() }[name.toString()] = value
     }
 
+    // As on a card without SELinux.
+    @Implementation
+    fun getfilecon(path: ByteString): ByteString = throw SyscallException("getfilecon", OsConstants.ENODATA)
+
+    @Implementation
+    fun lgetfilecon(path: ByteString): ByteString = throw SyscallException("lgetfilecon", OsConstants.ENODATA)
+
     @Implementation
     fun strerror(errno: Int): String = "errno $errno"
 

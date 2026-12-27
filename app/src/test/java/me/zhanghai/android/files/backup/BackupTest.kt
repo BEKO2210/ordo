@@ -6,10 +6,13 @@
 package me.zhanghai.android.files.backup
 
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.EOFException
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,6 +45,36 @@ class BackupTest {
     @Test
     fun entryNameDoesNotStripSimilarPrefix() {
         assertEquals("storage/emulated/01/a", backupEntryName("/storage/emulated/01/a", root))
+    }
+
+    /** After a kill the start deletes a recorded backup without this end: a whole one must never look cut off. */
+    @Test
+    fun aWholeZipIsToldFromACutOffOne() {
+        fun zip(comment: String?) = ByteArrayOutputStream().also { output ->
+            ZipOutputStream(output).use {
+                it.setComment(comment)
+                it.putNextEntry(ZipEntry("a.txt"))
+                it.write(1)
+            }
+        }.toByteArray()
+        val whole = zip(null)
+        assertTrue(hasZipEnd(whole))
+        assertTrue(hasZipEnd(whole.copyOfRange(whole.size - 22, whole.size)))
+        assertTrue(hasZipEnd(zip("x")))
+        // Its length takes both bytes.
+        assertTrue(hasZipEnd(zip("x".repeat(700))))
+
+        assertFalse(hasZipEnd(ByteArray(0)))
+        assertFalse(hasZipEnd(ByteArray(21)))
+        for (missing in 1..22) assertFalse("$missing", hasZipEnd(whole.copyOf(whole.size - missing)))
+        // Cut off after a ZIP it holds.
+        assertFalse(hasZipEnd(whole + 0))
+        assertFalse(hasZipEnd(zip("x".repeat(700)) + ByteArray(256)))
+        // Any other byte in the mark is no end.
+        for (offset in 0..3) {
+            val broken = whole.copyOf().also { it[it.size - 22 + offset] = 1 }
+            assertFalse("$offset", hasZipEnd(broken))
+        }
     }
 
     @Test

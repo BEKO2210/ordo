@@ -115,6 +115,16 @@ class TrashStorageTest {
         }
     }
 
+    /** Without this file every gallery shows the pictures the user has just deleted. */
+    @Test
+    fun theTrashIsHiddenFromGalleries() {
+        val file = File(root, "photo.jpg").apply { writeText("picture") }
+
+        moveToTrashWith(file) { from, to -> assertTrue(from.renameTo(to)) }.getOrThrow()
+
+        assertTrue(File(root, "${Trash.DIRECTORY_NAME}/.nomedia").isFile)
+    }
+
     @Test
     fun aMoveThatFailsAfterThePayloadArrivedKeepsTheRecord() {
         val file = File(root, "report.pdf").apply { writeText("pages") }

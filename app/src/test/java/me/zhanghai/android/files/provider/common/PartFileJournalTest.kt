@@ -142,6 +142,22 @@ class PartFileJournalTest {
         assertEquals(emptyList<String>(), records())
     }
 
+    /** FAT keeps times in steps of two seconds: a file as old as this process may be one it is writing. */
+    @Test
+    fun aFileChangedUpToTwoSecondsBeforeTheStartStays() {
+        val part = part().apply { writeText("half") }
+        val journal = PartFileJournal(journalFile)
+        fun cleanUp(modified: Long) =
+            journal.cleanUp(10_000, { File(it).name }, { File(it).exists() }, { modified }, { File(it).delete() })
+        journalFile.writeText("${part.path}\n")
+        cleanUp(modified = 8_001)
+        assertTrue(part.exists())
+        assertEquals(listOf(part.path), records())
+        cleanUp(modified = 8_000)
+        assertFalse(part.exists())
+        assertEquals(emptyList<String>(), records())
+    }
+
     @Test
     fun aPathWithALineBreakIsNotRecorded() {
         PartFileJournal(journalFile).record("/a/b\n/c/.x.ordo-part")

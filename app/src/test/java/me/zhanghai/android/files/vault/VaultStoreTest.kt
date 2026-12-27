@@ -14,6 +14,10 @@ import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
 import kotlin.random.Random
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,6 +58,50 @@ class VaultStoreTest {
         assertEquals(10_000, listed.size)
         assertEquals(42, listed.addedAt)
         assertArrayEquals(content, store.open(listed).use { it.readBytes() })
+    }
+
+    @Test
+    fun entries_newestFirst() {
+        val store = newStore()
+        listOf(2L, 3L, 1L).forEach { store.add("/a/$it.bin", content.inputStream(), it) }
+        assertEquals(listOf(3L, 2L, 1L), store.entries().map { it.addedAt })
+    }
+
+    @Test
+    fun kept_comesBackWithTheEntryAndIsGoneWithItsInfo() {
+        val store = newStore()
+        val kept = mapOf("note" to "Oma, 80. Geburtstag", "color" to "3")
+        val entry = store.add("/a/b.bin", content.inputStream(), kept = kept)
+        assertEquals(kept, store.kept(store.entries().single()))
+        assertEquals("/a/b.bin", store.entries().single().originalPath)
+        folder.root.resolve(entry.id + VaultStore.INFO_SUFFIX).writeText("damaged")
+        assertEquals(emptyMap<String, String>(), store.kept(store.recover(entry.id, "/a", "Recovered")))
+    }
+
+    @Test
+    fun add_makesItsFolderAndFailsWithoutOne() {
+        val store = VaultStore(File(folder.root, "new/vault"), newAead())
+        store.add("/a/b.bin", content.inputStream())
+        assertEquals(1, store.entries().size)
+        val blocked = VaultStore(folder.newFile("file"), newAead())
+        assertThrows(IOException::class.java) { blocked.add("/a/b.bin", content.inputStream()) }
+    }
+
+    /** The original is deleted right after: by then the finished name must have been sent to the disk. */
+    @Test
+    fun add_syncsTheFolderOnceTheContentHasItsName() {
+        mockkObject(LinuxCopyMove)
+        try {
+            var synced: File? = null
+            every { LinuxCopyMove.syncDirectoryOf(any()) } answers {
+                synced = File(firstArg<String>())
+                assertTrue(synced!!.isFile)
+            }
+            val entry = newStore().add("/a/b.bin", content.inputStream())
+            assertEquals(File(folder.root, entry.id), synced)
+        } finally {
+            unmockkObject(LinuxCopyMove)
+        }
     }
 
     @Test
@@ -174,6 +222,10 @@ class VaultStoreTest {
         assertEquals("zip", sniffExtension(head("PK\u0003\u0004")))
         assertEquals("mp3", sniffExtension(head("ID3\u0004")))
         assertEquals(null, sniffExtension(head("Dear diary")))
+        assertEquals("wav", sniffExtension(head("RIFF") + head("WAVE", 4)))
+        assertEquals(null, sniffExtension(head("RIFF") + head("AVI ", 4)))
+        assertEquals("m4a", sniffExtension(head("ftypM4A ", 4)))
+        assertEquals("avif", sniffExtension(head("ftypavif", 4)))
         // Too short to tell: no ending, and no read past the end.
         assertEquals(null, sniffExtension(head("RIFF")))
         assertEquals(null, sniffExtension(ByteArray(0)))

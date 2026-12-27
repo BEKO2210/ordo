@@ -25,6 +25,34 @@ Filter, Paketfilter in mehreren Regeln überschreiben einander (der Bericht enth
 Mitgezählt, obwohl niemand ihn von Hand schreibt: erzeugter Code (`databinding` und die Java-Dateien aus AIDL) und die
 Debug-Quellen. Das senkt den Wert eher; ausgenommen wird es nicht, damit die Zahl nicht durch einen Filter steigt.
 
+## Mutationstest
+
+Abdeckung sagt nur, dass eine Zeile lief. `./gradlew :app:mutationTest` (PIT 1.30.2) ändert den Bytecode an je einer
+Stelle (Bedingung umgedreht, Grenze verschoben, Aufruf weggelassen, Rückgabewert ersetzt) und lässt die Tests laufen,
+die diese Stelle erreichen. Merkt es keiner, prüft niemand diese Regel. `python3 utils/mutation-report.py` zeigt je
+Datei den Anteil und jede unbemerkte Änderung. Die Klassen und ihre Tests stehen in `utils/mutation-targets.txt`;
+`-Pmutate=PartFileJournal` nimmt nur diese Zeile. Robolectric-Tests laufen mit; ein Test mit `mockkStatic` auf eine
+Android-Klasse nicht (`BackupRestoreJobTest`), seine Wirkung fehlt in der Zahl für `Backup.kt`.
+
+Gemessen am 27.12.2026 (pop-os, OpenJDK 21, dieselben 1.304 Änderungen vorher und nachher, etwa drei Minuten):
+
+| Datei | Vorher | Nachher |
+|---|---:|---:|
+| `backup/Backup.kt` (Sicherung, Namen, Ende einer ZIP) | 40 % | 63 % |
+| `provider/common/PartFileJournal.kt` | 49 % | 82 % |
+| `filejob/FileJobs.kt`, nur `CopyFileJob` (Namen für Kopien, Zip-Slip) | 70 % | 73 % |
+| `vault/VaultStore.kt` (Format der Info-Datei) | 78 % | 84 % |
+| `editor/image/EditRecipe.kt` | 79 % | 89 % |
+| `trash/Trash.kt` | 80 % | 85 % |
+| `viewer/audio/Playlists.kt` (M3U) | 89 % | 92 % |
+| `backup/Restore.kt` (Verzeichnis des Tresors, Namen beim Wiederherstellen) | 92 % | 92 % |
+| **Zusammen** | **75,8 %** | **85,4 %** |
+
+Nicht mitgezählt sind nur die Nullprüfungen, die der Kotlin-Compiler von sich aus an Aufrufe von Java-Code hängt.
+Mitgezählt sind Änderungen, die von außen nicht zu sehen sind (ein fehlendes `printStackTrace()`, ein nicht
+geschlossener Datenstrom, eine Grenze, deren beide Seiten dasselbe ergeben): 100 % sind nicht erreichbar. Unbemerkt
+bleibt weiterhin, wenn `fd.sync()` in Tresor und Papierkorb fehlt: Das zeigt nur ein Stromausfall.
+
 ## Je Paket
 
 CI-Messung vom 27.12.2026 (Lauf 52116386605, OpenJDK 21). Untergrenze = `floor(Messwert) - 2`; sie steigt nur.

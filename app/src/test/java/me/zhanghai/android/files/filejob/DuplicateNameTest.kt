@@ -47,6 +47,18 @@ class DuplicateNameTest {
     }
 
     @Test
+    fun everyDigitOfTheNumberCounts() {
+        assertEquals("photo (110).jpg", duplicateOf(folder.newFile("photo (109).jpg")))
+    }
+
+    /** No number after the largest one: the job asks what to do with the name instead of going back to a used one. */
+    @Test
+    fun theLargestNumberHasNoNext() {
+        assertEquals("a (2147483647).txt", duplicateOf(folder.newFile("a (2147483647).txt")))
+        assertEquals("a (2147483648) (1).txt", duplicateOf(folder.newFile("a (2147483648).txt")))
+    }
+
+    @Test
     fun doubleExtensionStaysTogether() {
         assertEquals("backup (1).tar.gz", duplicateOf(folder.newFile("backup.tar.gz")))
     }

@@ -1,0 +1,11 @@
+# What ./gradlew :app:mutationTest changes, and the tests that must notice: <classes> : <tests>, both under
+# me.zhanghai.android.files, separated by spaces. * is allowed.
+provider.common.PartFileJournal* : provider.common.PartFileJournalTest provider.common.ForeignCopyMoveReplaceTest provider.common.CutOffFilesAtStartTest
+viewer.audio.M3u* viewer.audio.PlaylistStore* : viewer.audio.PlaylistsTest
+backup.RestoreKt : backup.RestoreTest backup.BackupTest
+# BackupRestoreJobTest (what a start after a kill deletes) covers more of it, but its mockkStatic does not run under PIT.
+backup.BackupKt : backup.RestoreTest backup.BackupTest backup.BackupTargetPathsTest backup.BackupJobGuardTest backup.BackupFragmentTest
+vault.VaultStore* : vault.VaultStoreTest vault.VaultRobolectricTest
+trash.Trash trash.Trash$* trash.TrashKt : trash.TrashTest trash.TrashStorageTest
+filejob.CopyFileJob : filejob.DuplicateNameTest filejob.ExtractEscapeTest filejob.CopyFileJobTest filejob.ConflictFileJobTest
+editor.image.EditRecipe editor.image.EditRecipe$* editor.image.EditRecipeKt : editor.image.EditRecipeTest editor.image.EditRecipeLimitsTest editor.image.LayerRecipeTest editor.image.RecipeV1GoldenTest

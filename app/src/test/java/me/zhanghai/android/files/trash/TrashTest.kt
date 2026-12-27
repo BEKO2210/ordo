@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Test
 
 class TrashTest {
@@ -53,6 +54,15 @@ class TrashTest {
         assertFalse(Trash.isSystemTrash("/storage/emulated/0/DCIM/.trash-storage/a"))
         assertFalse(Trash.isSystemTrash("/storage/emulated/0/DCIM/a.jpg"))
         assertFalse(Trash.isSystemTrash("/data/local/tmp/.trash-storage/a"))
+    }
+
+    @Test
+    fun isSharedMedia_onlyInsideAndroidMediaOfAVolume() {
+        assertTrue(Trash.isSharedMedia("/storage/emulated/0/Android/media/com.whatsapp/a.jpg"))
+        assertTrue(Trash.isSharedMedia("/storage/1234-ABCD/android/MEDIA/a.jpg"))
+        assertFalse(Trash.isSharedMedia("/storage/emulated/0/Android/data/a.jpg"))
+        assertFalse(Trash.isSharedMedia("/storage/emulated/0/DCIM/Android/media/a.jpg"))
+        assertFalse(Trash.isSharedMedia("/data/local/Android/media/a.jpg"))
     }
 
     @Test
@@ -189,6 +199,23 @@ class TrashTest {
             assertFalse(trashed.exists())
             assertEquals("keep", outside.resolve("keep.txt").readText())
         } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    /** "Deleted" drops the record: said of a folder that is still there, its files could never be put back. */
+    @Test
+    fun deleteTree_saysWhenSomethingIsLeft() {
+        val root = kotlin.io.path.createTempDirectory().toFile()
+        val locked = root.resolve("trashed/locked").apply { mkdirs() }
+        locked.resolve("a.txt").writeText("a")
+        locked.setWritable(false)
+        try {
+            assumeFalse(locked.canWrite())
+            assertFalse(root.resolve("trashed").deleteTree())
+            assertEquals("a", locked.resolve("a.txt").readText())
+        } finally {
+            locked.setWritable(true)
             root.deleteRecursively()
         }
     }

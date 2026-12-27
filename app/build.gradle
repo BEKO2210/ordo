@@ -193,6 +193,38 @@ tasks.register('deviceCoverageReport', JavaExec) {
     }
 }
 
+// Mutation testing (utils/mutation-targets.txt lists the classes and their tests): PIT changes the byte code one place at
+// a time and runs the tests that reach it; a change no test notices is a rule nobody checks. By hand, never in CI:
+//     ./gradlew :app:mutationTest [-Pmutate=PartFileJournal] && python3 utils/mutation-report.py
+configurations { pitest }
+dependencies { pitest 'org.pitest:pitest-command-line:1.30.2' }
+afterEvaluate {
+    tasks.register('mutationTest', JavaExec) {
+        def unitTest = tasks.named('testDebugUnitTest', Test).get()
+        def only = providers.gradleProperty('mutate').getOrElse('')
+        def reports = layout.buildDirectory.dir('reports/mutation').get().asFile
+        def targets = rootProject.file('utils/mutation-targets.txt').readLines()
+                .findAll { it && !it.startsWith('#') && it.contains(only) }*.split(/\s*:\s*/)
+        dependsOn unitTest.taskDependencies.getDependencies(unitTest).findAll { !(it instanceof Test) }
+        classpath = configurations.pitest
+        mainClass = 'org.pitest.mutationtest.commandline.MutationCoverageReport'
+        workingDir = projectDir
+        environment 'PATH', '/nonexistent'
+        doFirst {
+            reports.deleteDir()
+            def list = { column -> targets.collectMany { it[column].split(/\s+/) as List }.collect { "me.zhanghai.android.files.$it" }.unique().join(',') }
+            def path = new File(temporaryDir, 'classpath.txt')
+            path.text = unitTest.classpath.files.findAll { it.exists() }.join('\n')
+            args '--reportDir', reports, '--targetClasses', list(0), '--targetTests', list(1),
+                    '--classPathFile', path, '--sourceDirs', file('src/main/java'),
+                    // PIT takes a jar for a library otherwise.
+                    '--mutableCodePaths', unitTest.classpath.files.find { it.path.contains('runtime_app_classes_jar') },
+                    '--outputFormats', 'XML,HTML', '--timestampedReports=false', '--threads', '4',
+                    '--timeoutConst', '15000', '--jvmArgs', '-Xmx2g'
+        }
+    }
+}
+
 dependencies {
     // We need
     // https://github.com/bitfireAT/dav4jvm/commit/c1bc14348831bcdb00f3a6eec4859b81c7dc3728 , but we

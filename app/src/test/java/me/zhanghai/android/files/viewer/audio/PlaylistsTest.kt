@@ -135,6 +135,30 @@ class PlaylistsTest {
     }
 
     @Test
+    fun listsPlaylistFilesOnlyInAlphabeticalOrder() {
+        listOf("b.m3u8", "A.M3U", "c.m3u").forEach { store.write(it, emptyList()) }
+        File(store.dir, "cover.jpg").writeText("no list")
+        File(store.dir, "folder.m3u").mkdir()
+        assertEquals(listOf("A.M3U", "b.m3u8", "c.m3u"), store.names())
+    }
+
+    @Test
+    fun aDeletedListIsGoneAndDeletingItAgainSaysSo() {
+        store.write("Mix.m3u8", listOf(song("a.mp3")))
+        assertTrue(store.delete("Mix.m3u8"))
+        assertEquals(emptyList<String>(), store.read("Mix.m3u8"))
+        assertFalse(store.delete("Mix.m3u8"))
+    }
+
+    /** The SD card's songs in a list on the internal storage. */
+    @Test
+    fun aSongOnAnotherVolumeKeepsItsWholePath() {
+        assertEquals("/b/a.mp3", M3u.relative("/b/a.mp3", "/m/Playlists"))
+        store.write("Mix.m3u8", listOf("/no-such-volume/a.mp3"))
+        assertEquals(listOf("/no-such-volume/a.mp3"), store.read("Mix.m3u8"))
+    }
+
+    @Test
     fun noTempFileIsLeftBehind() {
         store.write("Mix.m3u8", listOf(song("a.mp3")))
         assertEquals(listOf("Mix.m3u8"), store.dir.list()!!.toList())
