@@ -254,11 +254,13 @@ class HomeRepository(private val context: Context) {
         val standard = StandardDirectoriesLiveData.valueCompat.filter { it.isEnabled }.map {
             QuickAccessItem(
                 it.getTitle(context), Paths.get(external.resolve(it.relativePath).path), it.iconRes,
-                hideIfEmpty = true
+                QuickAccessKind.Standard(it.relativePath), hideIfEmpty = true
             )
         }
         val bookmarks = Settings.BOOKMARK_DIRECTORIES.valueCompat.map {
-            QuickAccessItem(it.name, it.path, R.drawable.directory_icon_white_24dp)
+            QuickAccessItem(
+                it.name, it.path, R.drawable.directory_icon_white_24dp, QuickAccessKind.Bookmark(it)
+            )
         }
         return (standard + bookmarks).distinctBy { it.path }
     }

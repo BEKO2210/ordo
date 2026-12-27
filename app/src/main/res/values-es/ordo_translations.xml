@@ -814,6 +814,9 @@
     <string name="home_categories">Categorías</string>
     <string name="home_storage">Almacenamiento</string>
     <string name="home_quick_access">Acceso rápido</string>
+    <string name="home_quick_access_actions">Acciones de acceso rápido para %1$s</string>
+    <string name="home_quick_access_remove">Quitar del acceso rápido</string>
+    <string name="home_quick_access_removed">%1$s quitado del acceso rápido. La carpeta y sus archivos siguen intactos.</string>
     <string name="home_permission_message">Permite el acceso al almacenamiento para mostrar tus archivos, categorías y uso del almacenamiento.</string>
     <string name="home_permission_action">Permitir acceso</string>
     <string name="home_category_images">Imágenes</string>

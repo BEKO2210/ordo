@@ -814,6 +814,9 @@
     <string name="home_categories">カテゴリ</string>
     <string name="home_storage">ストレージ</string>
     <string name="home_quick_access">クイックアクセス</string>
+    <string name="home_quick_access_actions">%1$sのクイックアクセス操作</string>
+    <string name="home_quick_access_remove">クイックアクセスから外す</string>
+    <string name="home_quick_access_removed">%1$sをクイックアクセスから外しました。フォルダと中のファイルはそのままです。</string>
     <string name="home_permission_message">ファイル、カテゴリ、ストレージの使用状況を表示するには、ストレージへのアクセスを許可してください。</string>
     <string name="home_permission_action">アクセスを許可</string>
     <string name="home_category_images">画像</string>

@@ -816,6 +816,9 @@
     <string name="home_categories">Kategori</string>
     <string name="home_storage">Penyimpanan</string>
     <string name="home_quick_access">Akses cepat</string>
+    <string name="home_quick_access_actions">Tindakan akses cepat untuk %1$s</string>
+    <string name="home_quick_access_remove">Hapus dari akses cepat</string>
+    <string name="home_quick_access_removed">%1$s dihapus dari akses cepat. Folder dan berkas di dalamnya tidak berubah.</string>
     <string name="home_permission_message">Izinkan akses penyimpanan untuk menampilkan berkas, kategori, dan penggunaan penyimpanan Anda.</string>
     <string name="home_permission_action">Izinkan akses</string>
     <string name="home_category_images">Gambar</string>

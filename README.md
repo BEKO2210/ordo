@@ -158,7 +158,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 
 **Files**
 
-- Home screen with recent files, categories and storage at a glance
+- Home screen with recent files, categories and storage at a glance; long press quick-access tiles to open, rename bookmarks or remove entries (undo restores the tile; see `docs/en/HOME-QUICK-ACCESS.md`)
 - Search by name or text inside files
 - Copy, move, rename and share with speed and time remaining; rename many at once
 - Create and extract ZIP, TAR and 7z archives; built-in viewers for PDF and text

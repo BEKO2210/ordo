@@ -705,6 +705,9 @@
     <string name="home_categories">分類</string>
     <string name="home_storage">儲存空間</string>
     <string name="home_quick_access">快速存取</string>
+    <string name="home_quick_access_actions">%1$s 的快速存取操作</string>
+    <string name="home_quick_access_remove">從快速存取中移除</string>
+    <string name="home_quick_access_removed">已從快速存取中移除 %1$s。資料夾及其中的檔案不受影響。</string>
     <string name="home_permission_message">允許存取儲存空間，以顯示你的檔案、分類和儲存空間用量。</string>
     <string name="home_permission_action">允許存取</string>
     <string name="home_category_images">圖片</string>

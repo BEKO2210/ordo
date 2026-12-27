@@ -158,7 +158,7 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 
 **Dateien**
 
-- Startseite mit letzten Dateien, Kategorien und Speicher auf einen Blick
+- Startseite mit letzten Dateien, Kategorien und Speicher auf einen Blick; Schnellzugriff-Kacheln gedrückt halten zum Öffnen, Umbenennen von Lesezeichen oder Entfernen (Rückgängig stellt die Kachel wieder her; siehe `docs/HOME-SCHNELLZUGRIFF.md`)
 - Suche nach Namen oder Text in Dateien
 - Ordner in eigenen Farben
 - Kopieren, verschieben, teilen und umbenennen, auch viele auf einmal

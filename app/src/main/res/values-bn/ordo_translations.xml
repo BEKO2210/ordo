@@ -1361,6 +1361,9 @@
     <string name="home_categories">ক্যাটাগরি</string>
     <string name="home_storage">স্টোরেজ</string>
     <string name="home_quick_access">দ্রুত অ্যাক্সেস</string>
+    <string name="home_quick_access_actions">%1$s-এর জন্য দ্রুত অ্যাক্সেস অ্যাকশন</string>
+    <string name="home_quick_access_remove">দ্রুত অ্যাক্সেস থেকে সরান</string>
+    <string name="home_quick_access_removed">%1$s দ্রুত অ্যাক্সেস থেকে সরানো হয়েছে। ফোল্ডার এবং এর ফাইলগুলো আগের মতোই থাকবে।</string>
     <string name="home_permission_message">আপনার ফাইল, ক্যাটাগরি এবং স্টোরেজ ব্যবহার দেখাতে স্টোরেজ অ্যাক্সেসের অনুমতি দিন।</string>
     <string name="home_permission_action">অ্যাক্সেসের অনুমতি দিন</string>
     <string name="home_category_images">ছবি</string>

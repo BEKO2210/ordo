@@ -726,6 +726,9 @@
     <string name="home_categories">Kategorien</string>
     <string name="home_storage">Speicher</string>
     <string name="home_quick_access">Schnellzugriff</string>
+    <string name="home_quick_access_actions">Schnellzugriff-Aktionen für %1$s</string>
+    <string name="home_quick_access_remove">Aus Schnellzugriff entfernen</string>
+    <string name="home_quick_access_removed">%1$s aus Schnellzugriff entfernt. Der Ordner und seine Dateien bleiben unverändert.</string>
     <string name="home_permission_message">Erlaube den Speicherzugriff, um Dateien, Kategorien und die Speicherbelegung anzuzeigen.</string>
     <string name="home_permission_action">Zugriff erlauben</string>
     <string name="home_category_images">Bilder</string>

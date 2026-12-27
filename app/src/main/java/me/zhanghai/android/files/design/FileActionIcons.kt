@@ -28,5 +28,6 @@ fun fileActionIcon(item: MenuItem): Int = when (item.itemId) {
     R.id.action_move_to_vault -> R.drawable.lock_line_icon_24dp
     R.id.action_paste_image_settings -> R.drawable.paste_line_icon_24dp
     R.id.action_select_all -> R.drawable.select_all_line_icon_24dp
+    R.id.action_remove_from_quick_access -> R.drawable.close_icon_white_24dp
     else -> R.drawable.information_line_icon_24dp
 }

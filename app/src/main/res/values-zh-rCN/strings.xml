@@ -705,6 +705,9 @@
     <string name="home_categories">分类</string>
     <string name="home_storage">存储空间</string>
     <string name="home_quick_access">快速访问</string>
+    <string name="home_quick_access_actions">%1$s 的快速访问操作</string>
+    <string name="home_quick_access_remove">从快速访问中移除</string>
+    <string name="home_quick_access_removed">已从快速访问中移除 %1$s。文件夹及其中的文件不受影响。</string>
     <string name="home_permission_message">允许访问存储空间，以显示你的文件、分类和存储空间用量。</string>
     <string name="home_permission_action">允许访问</string>
     <string name="home_category_images">图片</string>
