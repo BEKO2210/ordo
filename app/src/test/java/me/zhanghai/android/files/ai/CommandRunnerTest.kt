@@ -358,4 +358,30 @@ class CommandRunnerTest {
         assertEquals(setOf("edited.txt", "gone.txt", "original.txt"), music.list()!!.toSet())
         assertEquals("a.txt", files[0].readText())
     }
+
+    @Test
+    fun copyUndoWithTheTrashOff_keepsACopyWhoseBytesDifferAtTheSameLength() {
+        val files = listOf("copy.txt", "original.txt").map { file(download, it) }
+        val off = CommandRunner(root, false, { null }, { false }, trashEnabled = { false }, fileKey = ::jvmFileKey)
+        val journal = off.run(CommandPlan("copy", "Download", "Music"), download, music, files, emptyMap(), snapshot(files))
+        val copy = File(music, "copy.txt")
+        val time = copy.lastModified()
+        copy.writeText("X".repeat(copy.length().toInt()))
+        // Within the two seconds a storage may round to.
+        assertTrue(copy.setLastModified(time))
+        files[1].writeText("X".repeat(files[1].length().toInt()))
+        assertEquals(0, off.undo(journal))
+        assertEquals(setOf("copy.txt", "original.txt"), music.list()!!.toSet())
+    }
+
+    @Test
+    fun undoThatBringsNothingBackLeavesNoEmptyFolder() {
+        val project = File(download, "Project/Deep").apply { mkdirs() }
+        val a = file(project, "a.pdf")
+        val journal = runner().run(CommandPlan("delete", "Project"), project, null, listOf(a), emptyMap(), snapshot(listOf(a)))
+        assertTrue(project.delete() && project.parentFile!!.delete())
+        assertEquals(0, CommandRunner(root, false, { null }, { false }, fileKey = ::jvmFileKey).undo(journal))
+        assertFalse(File(download, "Project").exists())
+        assertTrue(download.exists())
+    }
 }

@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.ai
 
+import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -102,16 +103,15 @@ class CommandRunner internal constructor(
             val to = entry.to
             if (!to.isFile || !entry.seen.matches(to, fileKey)) continue
             val ok = if (journal.action == "copy") {
-                // For good only while the original is there: otherwise the copy may be the last one.
-                if (trashEnabled()) trash(to) != null
-                else entry.from.isFile && entry.from.length() == to.length() && to.delete()
+                // For good only while the original holds the same: otherwise the copy may be the last one.
+                if (trashEnabled()) trash(to) != null else hasSameContent(entry.from, to) && to.delete()
             } else {
-                isFree(entry.from) && to.renameTo(entry.from)
+                putBack(entry.from) { to.renameTo(entry.from) }
             }
             if (ok) undone++
         }
         for (entry in journal.trashed.asReversed()) {
-            if (isFree(entry.original) && untrash(entry)) undone++
+            if (putBack(entry.original) { untrash(entry) }) undone++
         }
         // Only empty: a file put there since, or one undo left alone, keeps its folder.
         for (dir in journal.created.asReversed()) {
@@ -120,9 +120,33 @@ class CommandRunner internal constructor(
         return undone
     }
 
-    /** Nothing is at [original] now; its folder is made again when it is gone, as the trash screen does. */
-    private fun isFree(original: File): Boolean =
-        !original.exists() && original.parentFile?.let { it.isDirectory || it.mkdirs() } == true
+    /**
+     * Runs [move] when nothing is at [original] now. Its folder is made again when it is gone, as the trash screen does,
+     * and goes again when the file does not come back.
+     */
+    private fun putBack(original: File, move: () -> Boolean): Boolean {
+        if (original.exists()) return false
+        val made = generateSequence(original.parentFile) { it.parentFile }.takeWhile { !it.exists() }.toList()
+        val isBack = (made.isEmpty() || made.first().mkdirs()) && move()
+        // The inner one first; delete() leaves a folder that is not empty.
+        if (!isBack) made.forEach { it.delete() }
+        return isBack
+    }
+
+    private fun hasSameContent(a: File, b: File): Boolean = try {
+        a.isFile && a.length() == b.length() && a.inputStream().use { first ->
+            DataInputStream(b.inputStream()).use { second ->
+                val one = ByteArray(1 shl 16)
+                val two = ByteArray(one.size)
+                generateSequence { first.read(one).takeIf { it > 0 } }.all { count ->
+                    second.readFully(two, 0, count)
+                    (0 until count).all { one[it] == two[it] }
+                }
+            }
+        }
+    } catch (e: IOException) {
+        false
+    }
 
     private fun place(file: File, dir: File, copy: Boolean): Placed? {
         if (!dir.isDirectory && !dir.mkdirs() || !isSafeDir(dir)) return null
