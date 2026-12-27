@@ -239,7 +239,10 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         val equalizerOn = klang.equalizerEnabled && eqAvailable
         if (look == null) binding.equalizerStage.alpha = if (equalizerOn) 1f else OFF_ALPHA
         // The new design shows the curve once there is one to shape; a preset switches it on as ever.
-        else listOf(binding.equalizerCurve, binding.equalizerReset.parent as View).forEach { it.isVisible = equalizerOn }
+        else {
+            listOf(binding.equalizerCurve, binding.equalizerReset.parent as View).forEach { it.isVisible = equalizerOn }
+            binding.presets.alpha = if (equalizerOn) 1f else LOOK_OFF_ALPHA
+        }
         binding.equalizerEnabled.isEnabled = eqAvailable
         for (index in 0 until binding.presets.childCount) {
             val chip = binding.presets.getChildAt(index) as Chip
@@ -432,6 +435,7 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         // A quiet second between ticks for accessibility clients, as the signal path (VideoPicture.SIGNAL_REFRESH_MS).
         private const val TICK_MS = 2_000L
         private const val OFF_ALPHA = 0.38f
+        private const val LOOK_OFF_ALPHA = 0.6f
 
         fun show(activity: FragmentActivity) {
             if (activity.supportFragmentManager.findFragmentByTag(TAG) == null) {

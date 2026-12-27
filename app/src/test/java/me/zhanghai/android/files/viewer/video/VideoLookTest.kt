@@ -123,7 +123,7 @@ class VideoLookTest {
         waitFor("the library") { activity.library != null }
         val films = listOf(
             film("Tears of Steel (2012)", 12), film("Sintel (2010)", 14), film("Big Buck Bunny (2008)", 9, "Download"),
-            film("Sommer am See", 48, "DCIM"), film("Cosmos Laundromat", 10), film("Spring", 7, "Download")
+            film("Sommer am See", 48, "DCIM"), film("Cosmos Laundromat", 52), film("Spring", 7, "Download")
         )
         val collator = Collator.getInstance(Locale.GERMAN)
         activity.library = VideoLibrary(films, true, collator)
@@ -224,6 +224,25 @@ class VideoLookTest {
         assertEquals(sintel.title, hero())
         // It has none either, as the look at the file shows: back to the first.
         waitFor("the first film again") { settleLayout(activity); activity.heroes().singleOrNull() != null && hero() == "Sommer am See" }
+    }
+
+    /** The Sound sheet: the curve comes with the equalizer, a preset switches it on with one tap, and there are no units. */
+    @Test
+    fun theSoundSheetInPlainWords() {
+        val activity = player()
+        activity.moreMenu.performIdentifierAction(R.id.actionSound, 0)
+        shadowOf(Looper.getMainLooper()).idle()
+        val sheet = activity.supportFragmentManager.fragments.last().requireView()
+        val curve = sheet.findViewById<View>(R.id.equalizerCurve)
+        assertFalse(curve.isShown)
+        val presets = sheet.findViewById<ViewGroup>(R.id.presets)
+        val bass = activity.getString(R.string.audio_preset_bass)
+        presets.tree().filterIsInstance<TextView>().first { it.text.toString() == bass }.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(activity.videoSound!!.settings.klang.equalizerEnabled)
+        assertEquals(View.VISIBLE, curve.visibility)
+        val words = sheet.tree().filterIsInstance<TextView>().map { it.text.toString() }.toList()
+        assertEquals(emptyList<String>(), words.filter { Regex("\\bLUF?S?\\b|\\bms\\b|\\bdB\\b").containsMatchIn(it) })
     }
 
     /** A few films to go on with: small cards under the wide one, and the edge of the next one shows. */

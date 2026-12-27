@@ -301,11 +301,13 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                         .filter { (folder == null || it.video.folder == folder) && shown(it.video) }
                         .takeIf { Settings.VIDEO_SHOW_CONTINUE.valueCompat }.orEmpty()
                     addContinue(rows, shownContinue.map(::continueCard))
+                    // The big picture of the new design does not come again right below itself; "All videos" has it too.
+                    val big = (rows.firstOrNull() as? Row.Hero)?.card?.video?.path
                     if (folder == null) {
                         addShelf(rows, R.string.video_library_series, shelves.series
                             .filter { s -> s.episodes.any { shown(it.video) } }.map { Card.Show(it) })
                         addShelf(rows, R.string.video_library_films,
-                            shelves.films.filter(shown).take(VideoShelves.SHELF_MAX).map { Card.Video(it, null) })
+                            shelves.films.filter { shown(it) && it.path != big }.take(VideoShelves.SHELF_MAX).map { Card.Video(it, null) })
                         addShelf(rows, R.string.video_library_recent,
                             shelves.recentlyAdded(System.currentTimeMillis()).filter(shown)
                                 .map { Card.Video(it, null) })
