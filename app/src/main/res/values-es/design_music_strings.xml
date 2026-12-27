@@ -6,4 +6,5 @@
     <string name="music_play_on">Reproducir en</string>
     <string name="music_output_system">Auriculares, Bluetooth, altavoz</string>
     <string name="music_curve_hint">Mantén pulsado un punto y arrástralo</string>
+    <string name="music_tone_voices">Voces</string>
 </resources>

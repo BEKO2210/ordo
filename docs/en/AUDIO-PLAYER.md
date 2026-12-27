@@ -57,9 +57,9 @@ Only with Settings › Appearance › Design “New” (`Settings.isNewDesign`);
 - **Start page of Ordo Music** (`MusicStart`, `MusicLook`): “Recently added” as a row of covers (at most twelve songs, one per album), below it six tiles for favorites, playlists, albums, artists, “Recently played” and folders, then all songs. From 600 dp width the tabs replace the tiles; below 480 dp height the row of covers is left out. The other pages show the tabs, and back leads to the start page.
 - **Album page:** it begins in the tone of the cover and fades into the neutral ground.
 - **Mini player** (`MiniPlayerLook`): a pill with a round cover; the progress is the ring around it.
-- **Player** (`PlayerStudio`, `audio_player_studio.xml`): one calm tone of the cover as the background, the play button is white (black in light mode). The cover gets the height the controls leave. “Play on” opens the list of TVs and speakers on the Wi-Fi, which also offers Android’s own choice of headphones and Bluetooth.
+- **Player** (`PlayerStudio`, `audio_player_studio.xml`): one calm tone of the cover as the background, the play button is white (black in light mode). The cover gets the height the controls leave. The artist’s name leads to their page in the library. “Play on” opens the list of TVs and speakers on the Wi-Fi, which also offers Android’s own choice of headphones and Bluetooth.
 - **Bars instead of a wave** (`WaveformSeekSlider`): the same control as `PlayerSeekSlider`, only drawn differently. The heights of the bars are an ornament made from the song’s id, not a measured loudness.
-- **Sound sheet and queue** (`KlangLook`, `QueueLook`): flat cards on a neutral ground, presets with a big curve, covers in the queue.
+- **Sound sheet and queue** (`KlangLook`, `QueueLook`): bass, voices and treble with − and + stand at the top (they move the bands 31–250 Hz, 500 Hz–2 kHz and 4–16 kHz and switch the equalizer on), the curve lies under “Fine-tune”. Flat cards on a neutral ground, presets with a big curve, covers in the queue.
 
 ## Sound and playback
 

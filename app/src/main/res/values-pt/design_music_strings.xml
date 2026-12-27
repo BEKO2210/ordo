@@ -6,4 +6,5 @@
     <string name="music_play_on">Tocar em</string>
     <string name="music_output_system">Fones, Bluetooth, alto-falante</string>
     <string name="music_curve_hint">Segure um ponto e arraste</string>
+    <string name="music_tone_voices">Vozes</string>
 </resources>

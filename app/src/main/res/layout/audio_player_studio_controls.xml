@@ -21,6 +21,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/phi_8"
             android:layout_weight="1"
+            android:clipChildren="false"
             android:orientation="vertical">
 
             <TextView
@@ -34,8 +35,8 @@
             <TextView
                 android:id="@+id/artist"
                 style="@style/Widget.Ordo.AudioPlayer.Subtitle"
-                android:layout_marginTop="@dimen/phi_3"
-                android:gravity="start" />
+                android:layout_width="wrap_content"
+                android:gravity="center_vertical" />
 
             <TextView
                 android:id="@+id/album"

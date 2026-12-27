@@ -770,7 +770,11 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         binding.artist.text = metadata.albumTitle?.takeIf { it.isNotBlank() }?.let {
             getString(R.string.audio_player_artist_album_format, artist, it)
         } ?: artist
-        studio?.showSong(item?.mediaId, artist, metadata.albumTitle)
+        val knownArtist = metadata.artist?.takeIf { it.isNotBlank() }?.toString()
+        studio?.showSong(
+            item?.mediaId, artist, metadata.albumTitle,
+            knownArtist?.let { { startActivitySafe(MusicLauncherActivity.createArtistIntent(this, it)) } }
+        )
         // Kept in every layout for stable view binding; artist and album read as one calm line.
         binding.album.isVisible = false
         val showPlay = Util.shouldShowPlayButton(player)

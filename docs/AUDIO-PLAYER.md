@@ -57,9 +57,9 @@ Nur mit Einstellungen › Aussehen › Design „Neu“ (`Settings.isNewDesign`)
 - **Startseite von Ordo Musik** (`MusicStart`, `MusicLook`): „Zuletzt hinzugefügt“ als Reihe von Covern (höchstens zwölf Titel, je Album einer), darunter sechs Kacheln zu Favoriten, Wiedergabelisten, Alben, Interpreten, „Zuletzt gespielt“ und Ordnern, dann alle Titel. Ab 600 dp Breite ersetzen die Reiter die Kacheln; bei weniger als 480 dp Höhe entfällt die Cover-Reihe. Auf den anderen Seiten stehen die Reiter, Zurück führt zur Startseite.
 - **Albumseite:** Sie beginnt im Farbton des Covers und läuft in den neutralen Grund aus.
 - **Mini-Player** (`MiniPlayerLook`): eine Pille mit rundem Cover, der Fortschritt ist der Ring darum.
-- **Player** (`PlayerStudio`, `audio_player_studio.xml`): ein ruhiger Ton des Covers als Hintergrund, die Abspieltaste ist weiß (im hellen Modus schwarz). Das Cover bekommt die Höhe, die die Bedienung übrig lässt. „Abspielen auf“ öffnet die Liste der Fernseher und Lautsprecher im WLAN; darin steht auch Androids eigene Auswahl für Kopfhörer und Bluetooth.
+- **Player** (`PlayerStudio`, `audio_player_studio.xml`): ein ruhiger Ton des Covers als Hintergrund, die Abspieltaste ist weiß (im hellen Modus schwarz). Das Cover bekommt die Höhe, die die Bedienung übrig lässt. Der Name des Interpreten führt zu seiner Seite in der Bibliothek. „Abspielen auf“ öffnet die Liste der Fernseher und Lautsprecher im WLAN; darin steht auch Androids eigene Auswahl für Kopfhörer und Bluetooth.
 - **Balken statt Welle** (`WaveformSeekSlider`): derselbe Regler wie `PlayerSeekSlider`, nur anders gezeichnet. Die Höhen der Balken sind ein Schmuck, der aus der Kennung des Titels entsteht, keine gemessene Lautstärke.
-- **Klang-Blatt und Warteschlange** (`KlangLook`, `QueueLook`): flache Karten auf neutralem Grund, Voreinstellungen mit großer Kurve, Cover in der Warteschlange.
+- **Klang-Blatt und Warteschlange** (`KlangLook`, `QueueLook`): Oben stehen Bass, Stimmen und Höhen mit − und + (sie bewegen die Bänder 31–250 Hz, 500 Hz–2 kHz und 4–16 kHz und schalten den Equalizer ein), die Kurve liegt unter „Genau einstellen“. Flache Karten auf neutralem Grund, Voreinstellungen mit großer Kurve, Cover in der Warteschlange.
 
 ## Klang und Wiedergabe
 

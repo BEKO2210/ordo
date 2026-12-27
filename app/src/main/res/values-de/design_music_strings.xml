@@ -6,4 +6,5 @@
     <string name="music_play_on">Abspielen auf</string>
     <string name="music_output_system">Kopfhörer, Bluetooth, Lautsprecher</string>
     <string name="music_curve_hint">Punkt kurz halten, dann ziehen</string>
+    <string name="music_tone_voices">Stimmen</string>
 </resources>

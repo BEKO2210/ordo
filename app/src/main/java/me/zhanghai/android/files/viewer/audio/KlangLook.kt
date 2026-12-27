@@ -32,6 +32,7 @@ import me.zhanghai.android.files.databinding.AudioSoundSettingsSheetBinding
 import me.zhanghai.android.files.databinding.HeadphonesSheetBinding
 import me.zhanghai.android.files.databinding.KlangEffectCardBinding
 import me.zhanghai.android.files.databinding.KlangPresetTileBinding
+import me.zhanghai.android.files.databinding.KlangStepperRowBinding
 import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.ui.Motion
@@ -63,7 +64,12 @@ internal class KlangLook(private val context: Context, accent: Int? = null) {
             pane.isVerticalFadingEdgeEnabled = true
             pane.setFadingEdgeLength(context.dpToDimensionPixelSize(34))
         }
-        panel(binding.equalizerStage, 16f)
+        // First what everybody understands (toneRows); the curve is the first thing under "Fine-tune".
+        (binding.equalizerStage.parent as ViewGroup).removeView(binding.equalizerStage)
+        binding.fineTuneContent.addView(binding.equalizerStage, 0)
+        binding.equalizerStage.setCardBackgroundColor(Color.TRANSPARENT)
+        binding.equalizerStage.strokeWidth = 0
+        (binding.equalizerStage.getChildAt(0)).setPadding(0, 0, 0, context.dpToDimensionPixelSize(8))
         for (card in listOf(
             binding.fineTuneCard, binding.normalizationCard, binding.balanceCard, binding.monoCard, binding.headphonePackCard,
             binding.speedCard, binding.sleepCard, binding.skipCard, binding.focusCard, binding.headphonesCard,
@@ -84,6 +90,22 @@ internal class KlangLook(private val context: Context, accent: Int? = null) {
             binding.balanceCard, binding.monoCard, binding.headphonePackCard, binding.skipCard, binding.focusCard,
             binding.headphonesCard, binding.bitPerfectCard
         )) (card.layoutParams as ViewGroup.MarginLayoutParams).topMargin = context.dpToDimensionPixelSize(2 * GRID_HALF_GAP_DP)
+    }
+
+    /** The card with the three plain controls, above the presets; one row for each [KlangMath.Tone]. */
+    fun toneRows(binding: AudioSoundSettingsSheetBinding): Map<KlangMath.Tone, KlangStepperRowBinding> {
+        val inflater = LayoutInflater.from(binding.presets.context)
+        val side = context.resources.getDimensionPixelSize(R.dimen.klang_space_lg)
+        val card = LinearLayout(inflater.context).apply {
+            id = R.id.toneCard
+            orientation = LinearLayout.VERTICAL
+            background = musicPanel(context, context.dpToDimension(16f))
+            val air = context.dpToDimensionPixelSize(8)
+            setPadding(side, air, side, air)
+        }
+        val column = binding.equalizerControls.parent as ViewGroup
+        column.addView(card, column.indexOfChild(binding.equalizerControls))
+        return KlangMath.Tone.entries.associateWith { KlangStepperRowBinding.inflate(inflater, card, true) }
     }
 
     fun dress(binding: HeadphonesSheetBinding) {

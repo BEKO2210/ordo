@@ -166,6 +166,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private var nowPlaying: List<Any?>? = null
     // The album, artist or folder (by MusicGroup.key) open inside the current tab.
     private var detailKey: String? = null
+    // The player asked for this artist's page; it opens once the library is read.
+    private var artistToOpen: String? = null
     private var query = ""
     private var shownSongs = emptyList<MusicSong>()
     private var shownGroup: MusicGroup? = null
@@ -252,6 +254,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         toolbarInsetEnd = binding.content.toolbar.contentInsetEnd
         toolbarInsetWithNavigation = binding.content.toolbar.contentInsetStartWithNavigation
         toolbarTitleMarginStart = binding.content.toolbar.titleMarginStart
+        if (savedInstanceState == null) artistToOpen = intent.getStringExtra(EXTRA_ARTIST)
         savedInstanceState?.let {
             tab = it.getInt(STATE_TAB)
             detailKey = it.getString(STATE_DETAIL)
@@ -309,6 +312,23 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             val name = savedInstanceState.getString(STATE_PLAYLIST_DIALOG_NAME)
             if (name != null) newPlaylist(paths, name) else playlistPickToRestore = paths
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        artistToOpen = intent.getStringExtra(EXTRA_ARTIST) ?: return
+        openRequestedArtist()
+    }
+
+    /** The page of the artist the player named; the list of all artists when the library does not know the name. */
+    private fun openRequestedArtist() {
+        val library = library ?: return
+        val name = artistToOpen ?: return
+        artistToOpen = null
+        openSection(SECTION_LIBRARY)
+        binding.content.tabs.getTabAt(TAB_ARTISTS)?.select()
+        library.artists.find { it.name.equals(name, ignoreCase = true) }?.let { openDetail(it.key) }
     }
 
     private fun setUpTabs() {
@@ -450,6 +470,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             hasLyrics.clear()
             saved = savedState
             render()
+            openRequestedArtist()
             if (hadSelection && selection.isEmpty()) binding.root.post { restoreSearch() }
             miniPlayer.update()
         }
@@ -1728,6 +1749,12 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
 
     companion object {
         private const val RELOAD_DELAY_MS = 500L
+        private const val EXTRA_ARTIST = "me.zhanghai.android.files.viewer.audio.extra.ARTIST"
+
+        /** The library at the page of [artist]. */
+        fun createArtistIntent(context: android.content.Context, artist: String): Intent =
+            Intent(context, MusicLauncherActivity::class.java).putExtra(EXTRA_ARTIST, artist)
+
         private const val STATE_TAB = "tab"
         private const val STATE_DETAIL = "detail"
         private const val STATE_QUERY = "query"

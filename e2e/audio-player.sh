@@ -81,7 +81,16 @@ scrolled_to() {
 # sheet opens again at its top to reach them.
 # A reopened sheet starts with Fine-tune collapsed again (fine_open remembers whether its band rows are shown).
 sound_at_top() { back 1; paused_ui tap actionSound >/dev/null; sleep 1.5; fine_open=0; }
-check "the curve explains its 150 ms hold" scrolled_to "Hold a handle for 150 ms, then drag.|Einen Griff 150 ms halten, dann ziehen.|Hold a point briefly, then drag|Punkt kurz halten, dann ziehen"
+HOLD="Hold a handle for 150 ms, then drag.|Einen Griff 150 ms halten, dann ziehen.|Hold a point briefly, then drag|Punkt kurz halten, dann ziehen"
+# The new design starts with bass, voices and treble (toneCard); the curve lies under Fine-tune there.
+curve_hint() {
+    local ok
+    paused_ui has toneCard || { scrolled_to "$HOLD"; return; }
+    scrolled_to fineTuneToggle && paused_ui tap fineTuneToggle || return 1
+    scrolled_to "$HOLD"; ok=$?
+    sound_at_top; return $ok
+}
+check "the curve explains its 150 ms hold" curve_hint
 check "the fine-tune controls start collapsed" scrolled_to "Fine-tune|Genau einstellen"
 paused_ui has equalizerEnabled || sound_at_top
 # The equalizer is off by default and its controls are disabled until it is switched on.
@@ -106,7 +115,7 @@ presets_to_start() {
 # The preset row lies right above the fine-tune card: with that card in sight the row is too.
 scrolled_to fineTuneToggle
 presets_to_start
-check "the Bass preset tile can be selected" paused_ui tap "Bass"
+check "the Bass preset tile can be selected" paused_ui tap "Bass" name
 # The status follows the player service's answer: give it a moment.
 settled() { local i; for i in 1 2 3 4 5 6; do paused_ui has "$@" && return 0; sleep 0.5; done; return 1; }
 paused_ui has effectStatus || sound_at_top
@@ -115,7 +124,7 @@ fine_tune_opened() { scrolled_to fineTuneToggle && paused_ui tap fineTuneToggle 
 check "Fine-tune opens its band rows" fine_tune_opened
 # Everything at the top first: on a phone the band rows push the rest below the screen.
 presets_to_start
-check "the Flat preset tile restores the curve" paused_ui tap "Flat|Neutral"
+check "the Flat preset tile restores the curve" paused_ui tap "Flat|Neutral" name
 paused_ui has equalizerEnabled || sound_at_top
 check "the equalizer switches off again" equalizer off
 # In the pane of the fine-tune card: a landscape tablet shows the sheet in two panes, and a swipe in the middle of the

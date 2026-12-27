@@ -43,6 +43,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.coil.SongCover
 import me.zhanghai.android.files.player.AudioPlaybackService
+import me.zhanghai.android.files.player.AudioSettingsStore
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.settleLayout
@@ -415,6 +416,7 @@ class MusicStudioScreenTest {
         view.findViewById<android.view.ViewGroup>(R.id.presets).getChildAt(1).performClick()
         view.findViewById<android.widget.CompoundButton>(R.id.equalizerEnabled).isChecked = true
         val sheetWindow = dialogWindow(activity, AudioSoundSettingsSheet.TAG)
+        plainControls(view)
         shot("sound-$name", activity, sheetWindow)
         val scroll = view.findViewById<View>(R.id.klangRightPane) ?: view
         for (page in 1..2) {
@@ -423,6 +425,44 @@ class MusicStudioScreenTest {
             shot("sound-$name-$page", activity, sheetWindow)
         }
         sheet.dismissNow()
+    }
+
+    /** "+" beside "Bass" lifts the four lowest bands and switches the equalizer on; the curve waits under "Fine-tune". */
+    private fun plainControls(sheet: View) {
+        val before = AudioSettingsStore.read()
+        val card = sheet.findViewById<android.view.ViewGroup>(R.id.toneCard)
+        assertEquals(3, card.childCount)
+        card.getChildAt(0).findViewById<View>(R.id.stepPlus).performClick()
+        val after = AudioSettingsStore.read()
+        assertTrue(after.equalizerEnabled)
+        assertEquals(KlangMath.shiftTone(before.bandGainsDb, KlangMath.Tone.BASS, 1), after.bandGainsDb)
+        assertTrue(sheet.findViewById<View>(R.id.fineTuneContent).let { it === sheet.findViewById<View>(R.id.equalizerStage).parent })
+        AudioSettingsStore.write(before)
+    }
+
+    @Test
+    @Config(qualifiers = PHONE_DARK)
+    fun theArtistsNameLeadsToTheArtist() {
+        play()
+        val player = player()
+        val name = player.findViewById<TextView>(R.id.artist)
+        assertTrue(name.isClickable && name.height >= (47.5 * player.resources.displayMetrics.density).toInt())
+        name.performClick()
+        val intent = shadowOf(player).nextStartedActivity
+        val controller = Robolectric.buildActivity(MusicLauncherActivity::class.java, intent).setup()
+        controllers += controller
+        val library = controller.get()
+        waitFor("the artist's page") {
+            library.list().findViewById<View>(R.id.play)?.isShown == true
+        }
+        assertEquals("Sandglass", library.list().findViewById<TextView>(R.id.title).text.toString())
+        assertEquals(2, library.findViewById<TabLayout>(R.id.tabs).selectedTabPosition)
+        shot("library-artist", library)
+        // A name the library does not know shows all artists.
+        controller.newIntent(MusicLauncherActivity.createArtistIntent(library, "Nobody"))
+        settle(library)
+        assertNull(library.list().findViewById<View>(R.id.play))
+        assertEquals(2, library.findViewById<TabLayout>(R.id.tabs).selectedTabPosition)
     }
 
     @Test

@@ -19,6 +19,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
+import androidx.core.widget.TextViewCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
@@ -63,6 +64,16 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
         }
         binding.playPause.springOnTouch()
         ViewCompat.setAccessibilityHeading(binding.title, true)
+        // The artist's name leads to the artist: a target of 48 dp that takes no more room than its line.
+        binding.artist.apply {
+            minHeight = context.dpToDimensionPixelSize(48)
+            (layoutParams as ViewGroup.MarginLayoutParams).run {
+                topMargin = -context.dpToDimensionPixelSize(9)
+                bottomMargin = -context.dpToDimensionPixelSize(12)
+            }
+            setBackgroundResource(R.drawable.music_row_press)
+            asButton()
+        }
         val side = context.resources.getDimensionPixelSize(if (isSplit) R.dimen.phi_21 else R.dimen.music_player_side)
         binding.toolbar.alignButtons(side, startAirDp = 16, endAirDp = 12)
         if (context.resources.configuration.fontScale > LARGE_FONT) stackDock()
@@ -81,8 +92,11 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
     }
 
     /** The song: its bars, and its album above the cover, which then need not stand beside the artist as well. */
-    fun showSong(mediaId: String?, artist: CharSequence, album: CharSequence?) {
+    fun showSong(mediaId: String?, artist: CharSequence, album: CharSequence?, onArtist: (() -> Unit)?) {
         (binding.seekBar as WaveformSeekSlider).song = mediaId.orEmpty()
+        binding.artist.setOnClickListener(onArtist?.let { open -> View.OnClickListener { open() } })
+        binding.artist.isClickable = onArtist != null
+        binding.artist.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, if (onArtist != null) R.drawable.arrow_end_icon_white_24dp else 0, 0)
         playingFrom.isVisible = namesAlbumAbove && !album.isNullOrBlank()
         if (!playingFrom.isVisible) return
         playingFrom.text = context.getString(R.string.music_playing_from, album)
@@ -100,6 +114,7 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
     /** The small row in the player's quiet text colour, which was measured on its backdrop; only casting shows the accent. */
     fun setQuietColor(@ColorInt color: Int) {
         playingFrom.setTextColor(color)
+        TextViewCompat.setCompoundDrawableTintList(binding.artist, ColorStateList.valueOf(color))
         for (button in binding.root.findViewById<LinearLayout>(R.id.dock).children.filterIsInstance<MaterialButton>()) {
             button.setTextColor(color)
             button.iconTint = ColorStateList.valueOf(if (casting && button.id == R.id.actionCast) accent else color)

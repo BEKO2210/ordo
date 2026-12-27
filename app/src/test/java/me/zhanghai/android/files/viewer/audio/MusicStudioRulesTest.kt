@@ -33,6 +33,21 @@ class MusicStudioRulesTest {
     }
 
     @Test
+    fun aToneMovesItsBandsTogetherAndStopsAtTheEnd() {
+        val flat = List(10) { 0f }
+        val bass = KlangMath.shiftTone(flat, KlangMath.Tone.BASS, 1)
+        assertEquals(listOf(1f, 1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f), bass)
+        assertEquals(1, KlangMath.toneLevel(bass, KlangMath.Tone.BASS))
+        assertEquals(0, KlangMath.toneLevel(bass, KlangMath.Tone.VOICES))
+        // The shape of a preset stays: 5, 6, 7 becomes 4, 5, 6.
+        val treble = KlangMath.shiftTone(flat.dropLast(3) + listOf(5f, 6f, 7f), KlangMath.Tone.TREBLE, -1)
+        assertEquals(listOf(4f, 5f, 6f), treble.takeLast(3))
+        assertEquals(12f, KlangMath.shiftTone(List(10) { 12f }, KlangMath.Tone.VOICES, 1)[5], 0f)
+        // Every band belongs to exactly one tone.
+        assertEquals((0..9).toList(), KlangMath.Tone.entries.flatMap { it.bands })
+    }
+
+    @Test
     fun timesShowHoursOnlyWhenThereAreSome() {
         assertEquals("2:00", formatSongTime(120_999))
         assertEquals("1:01:01", formatSongTime(3_661_000))

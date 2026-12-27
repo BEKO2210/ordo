@@ -270,7 +270,12 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         bindFocus()
         createSleepOptions()
 
-        look?.dress(binding, view)
+        look?.let {
+            it.dress(binding, view)
+            bindTones(it)
+            // Beside the cards there is room for the curve from the start.
+            if (isSplit()) setFineTuneExpanded(true, false)
+        }
         binding.equalizerCurve.ringColor = palette.stage
         // The curve area keeps the golden ratio, width : height = φ : 1, within its bounds.
         binding.equalizerCurve.addOnLayoutChangeListener { curve, left, _, right, _, _, _, _, _ ->
@@ -488,6 +493,30 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
             card.radius = target
         }
         tile.binding.curve.invalidate()
+    }
+
+    /** Bass, voices and treble as − and +: a press also switches the equalizer on, or nothing would be heard. */
+    private fun bindTones(look: KlangLook) {
+        for ((tone, row) in look.toneRows(binding)) {
+            val label = when (tone) {
+                KlangMath.Tone.BASS -> R.string.audio_preset_bass
+                KlangMath.Tone.VOICES -> R.string.music_tone_voices
+                KlangMath.Tone.TREBLE -> R.string.audio_preset_treble
+            }
+            bindStepper(
+                row, getString(label), { KlangMath.toneLevel(settings.bandGainsDb, tone).toFloat() },
+                { level ->
+                    val step = level.roundToInt() - KlangMath.toneLevel(settings.bandGainsDb, tone)
+                    update {
+                        copy(
+                            equalizerEnabled = true, preset = EqualizerPreset.CUSTOM,
+                            bandGainsDb = KlangMath.shiftTone(bandGainsDb, tone, step)
+                        )
+                    }
+                },
+                1f, AudioSettings.MIN_GAIN_DB, AudioSettings.MAX_GAIN_DB
+            ) { "%+d".format(it.roundToInt()).replace("+0", "0").replace('-', '\u2212') }
+        }
     }
 
     private fun createBandSteppers() {
@@ -1074,6 +1103,10 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         binding.equalizerCurve.isEnabled = controlsEnabled
         binding.equalizerReset.isEnabled = controlsEnabled
         binding.equalizerControls.alpha = if (controlsEnabled) 1f else DISABLED_ALPHA
+        val tones = (view ?: return).findViewById<View>(R.id.toneCard) ?: return
+        enableCard(tones, status?.equalizerAvailable == true && !bypassed)
+        // The curve may be looked at while the equalizer is off.
+        binding.fineTuneToggle.isEnabled = true
     }
 
     private fun presetLabel(preset: EqualizerPreset): Int = when (preset) {
