@@ -23,11 +23,17 @@
     <string name="settings_accent_title">Akzentfarbe</string>
     <string-array name="settings_accent_entries">
         <item>Aurora</item>
+        <item>Azur</item>
         <item>Blau</item>
-        <item>Minze</item>
         <item>Violett</item>
-        <item>Bernstein</item>
+        <item>Fuchsia</item>
+        <item>Pink</item>
+        <item>Rubinrot</item>
         <item>Orange</item>
+        <item>Bernstein</item>
+        <item>Limette</item>
+        <item>Minze</item>
+        <item>Türkis</item>
     </string-array>
     <string name="settings_accent_custom_title">Eigene Farbe</string>
     <string name="settings_accent_custom_summary">Beliebige Farbe als Akzent\u00A0wählen</string>

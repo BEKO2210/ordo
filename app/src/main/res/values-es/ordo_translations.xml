@@ -512,11 +512,17 @@
     <string name="settings_accent_title">Color de acento</string>
     <string-array name="settings_accent_entries">
         <item>Aurora</item>
+        <item>Celeste</item>
         <item>Azul</item>
-        <item>Menta</item>
         <item>Violeta</item>
-        <item>Ámbar</item>
+        <item>Fucsia</item>
+        <item>Rosa</item>
+        <item>Rojo rubí</item>
         <item>Naranja</item>
+        <item>Ámbar</item>
+        <item>Lima</item>
+        <item>Menta</item>
+        <item>Turquesa</item>
     </string-array>
     <string name="settings_accent_custom_title">Color personalizado</string>
     <string name="settings_accent_custom_summary">Elige cualquier color como acento</string>

@@ -512,11 +512,17 @@
     <string name="settings_accent_title">Акцентный цвет</string>
     <string-array name="settings_accent_entries">
         <item>Аврора</item>
+        <item>Лазурный</item>
         <item>Синий</item>
-        <item>Мятный</item>
         <item>Фиолетовый</item>
-        <item>Янтарный</item>
+        <item>Фуксия</item>
+        <item>Розовый</item>
+        <item>Рубиновый</item>
         <item>Оранжевый</item>
+        <item>Янтарный</item>
+        <item>Лаймовый</item>
+        <item>Мятный</item>
+        <item>Бирюзовый</item>
     </string-array>
     <string name="settings_accent_custom_title">Свой цвет</string>
     <string name="settings_accent_custom_summary">Выберите любой цвет для акцента</string>

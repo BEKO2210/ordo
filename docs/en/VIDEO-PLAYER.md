@@ -210,7 +210,7 @@ All screens of Ordo Music and Ordo Video (player, library, tag editor, Sound she
 take the accent colour from the theme (`colorPrimary`/`colorOnPrimary` of the accent overlays, whose contrasts
 `accent_colors.xml` sets for light and dark); no accent colour is fixed in there. Each of the two apps has in
 its settings its own Colour choice: Same as Ordo (default; follows Ordo’s accent and, when on, colours from the
-wallpaper) or one of Ordo’s six accents (`AccentPreference`, as `AppAccentPreference` with
+wallpaper) or one of Ordo’s twelve accents (`AccentPreference`, as `AppAccentPreference` with
 Same as Ordo first) or, from Android 12, a custom colour (`CustomAccentPreference`, Custom colour row below:
 colour pairs from Combo Studio or a hex code). A custom choice still applies when wallpaper colours are on,
 because it is explicit.

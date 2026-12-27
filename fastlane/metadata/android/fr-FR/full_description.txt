@@ -51,7 +51,7 @@ Pour les experts
 • Accès root et Shizuku, permissions Linux, liens symboliques, contexte SELinux
 
 À votre goût
-• Six couleurs d’accent, la vôtre ou celle du fond d’écran ; clair, sombre, noir pur
+• 12 couleurs d’accent, la vôtre ou celle du fond d’écran ; clair, sombre, noir pur
 • Couleurs de dossiers : par défaut ou par dossier
 • En option : icônes « Ordo Music », « Ordo Video » et « Ordo Images » sur l’écran d’accueil
 

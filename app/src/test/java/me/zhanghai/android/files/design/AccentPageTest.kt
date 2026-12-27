@@ -1,0 +1,194 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.design
+
+import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Rect
+import android.view.View
+import android.view.ViewGroup
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.RecyclerView
+import kotlin.math.abs
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.settings.SettingsActivity
+import me.zhanghai.android.files.testing.saveScreenshot
+import me.zhanghai.android.files.util.getColorByAttr
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/** The two rows of colours on Settings › Appearance, in both designs. */
+class AccentPageTest : NewDesignScreens() {
+    @Before
+    fun setUpAccent() {
+        Settings.WALLPAPER_COLORS.putValue(false)
+        Settings.ACCENT.putValue("aurora")
+    }
+
+    @After
+    fun tearDownAccent() {
+        Settings.ACCENT.putValue("aurora")
+        Settings.BLACK_NIGHT_MODE.putValue(false)
+    }
+
+    private fun open(section: String = SettingsActivity.SECTION_APPEARANCE): SettingsActivity =
+        launch<SettingsActivity>(SettingsActivity.createIntent(section)).also { settle(it) }
+
+    /** The row with [title], scrolled to the top. */
+    private fun row(activity: Activity, title: Int): ViewGroup {
+        val list = activity.findViewById<RecyclerView>(androidx.preference.R.id.recycler_view)
+        fun find() = (0 until list.childCount).map(list::getChildAt).firstOrNull { row ->
+            row.findViewById<android.widget.TextView>(android.R.id.title)?.text == activity.getString(title) &&
+                row.findViewById<View>(R.id.swatches) != null
+        }
+        repeat(20) {
+            if (find() != null) return@repeat
+            list.scrollBy(0, list.height / 3)
+            settle(activity)
+        }
+        list.scrollBy(0, find()!!.top - list.paddingTop)
+        settle(activity)
+        return find() as ViewGroup
+    }
+
+    private fun swatches(row: View): List<View> =
+        row.findViewById<ViewGroup>(R.id.swatches).let { group -> (0 until group.childCount).map(group::getChildAt) }
+
+    private fun fills(row: ViewGroup, end: Int, name: String): List<Int> {
+        val density = row.resources.displayMetrics.density
+        val circle = 40 * density
+        val lines = swatches(row).map { cell ->
+            Rect(0, 0, cell.width, cell.height).also { row.offsetDescendantRectToMyCoords(cell, it) }
+        }.groupBy { it.top }.values.toList()
+        for (cells in lines) {
+            val centres = cells.map { it.exactCenterX() }
+            assertEquals("$name: starts at the edge", row.paddingLeft + circle / 2, centres.first(), 1.5f)
+            assertEquals("$name: ends at the edge", end - circle / 2, centres.last(), 1.5f)
+            val steps = centres.zipWithNext { a, b -> b - a }
+            assertTrue("$name: even $steps", steps.all { abs(it - steps.first()) <= 1.5f })
+            assertTrue("$name: room for a finger $steps", steps.all { it >= 50 * density - 1 } && cells.all { it.height() >= 48 * density })
+        }
+        return lines.map { it.size }
+    }
+
+    @Test
+    fun theColoursFillTheWidthOnEveryScreen() {
+        val screens = mapOf(
+            "360" to "w360dp-h740dp-port-notnight-xhdpi", "360-dark" to "w360dp-h740dp-port-night-xhdpi",
+            "412" to "w412dp-h915dp-port-notnight-420dpi", "412-dark" to "w412dp-h915dp-port-night-420dpi",
+            "600" to "sw600dp-w600dp-h960dp-port-notnight-xhdpi", "600-dark" to "sw600dp-w600dp-h960dp-port-night-xhdpi",
+            "tablet" to "sw800dp-w1280dp-h800dp-land-night-hdpi", "tablet-up" to "sw800dp-w800dp-h1280dp-port-notnight-hdpi"
+        )
+        for (design in listOf("golden", "classic")) for ((screen, qualifiers) in screens) for (font in listOf(1f, 1.3f, 2f)) {
+            Settings.DESIGN.putValue(design)
+            RuntimeEnvironment.setQualifiers("de-$qualifiers")
+            RuntimeEnvironment.setFontScale(font)
+            System.gc()
+            val name = "accents-$design-$screen-$font"
+            val activity = open()
+            val accent = row(activity, R.string.settings_accent_title)
+            saveScreenshot(activity, name)
+            // Beside the preview of the classic design on a wide screen the colours end one step before it.
+            val preview = accent.findViewById<View>(R.id.accent_preview)
+            val beside = preview.isShown && (preview.parent as View) !== accent
+            val end = if (beside) {
+                preview.left + (preview.parent as View).left - (preview.layoutParams as ViewGroup.MarginLayoutParams).marginStart
+            } else {
+                accent.width - accent.paddingRight
+            }
+            assertTrue(name, fills(accent, end, name) in listOf(listOf(6, 6), listOf(12)))
+            val folder = row(activity, R.string.settings_folder_color_title)
+            saveScreenshot(activity, "$name-folder")
+            assertTrue(name, fills(folder, folder.width - folder.paddingRight, name) in listOf(listOf(5, 4), listOf(9)))
+            closeAll()
+        }
+    }
+
+    /** The narrowest phone needs more lines; Ordo Musik has one choice more. Never a line with a single colour. */
+    @Test
+    @Config(qualifiers = "de-w320dp-h640dp-port-notnight-xhdpi")
+    fun aNarrowPhoneGetsMoreLines() {
+        val accent = row(open(), R.string.settings_accent_title)
+        assertEquals(listOf(4, 4, 4), fills(accent, accent.width - accent.paddingRight, "320"))
+        val music = row(open(SettingsActivity.SECTION_MUSIC), R.string.settings_app_accent_title)
+        assertEquals(listOf(5, 4, 4), fills(music, music.width - music.paddingRight, "320 music"))
+    }
+
+    /** What a dot shows is what the app then wears: list, names and overlays are written down in different places. */
+    @Test
+    @Config(qualifiers = "de-w412dp-h915dp-port-notnight-420dpi")
+    fun everyDotHasTheColourItsAccentGivesTheApp() {
+        val values = RuntimeEnvironment.getApplication().resources.getStringArray(R.array.pref_entry_values_accent)
+        assertEquals(12, values.size)
+        for (design in listOf("golden", "classic")) for ((index, value) in values.withIndex()) {
+            Settings.DESIGN.putValue(design)
+            Settings.ACCENT.putValue(value)
+            val activity = open()
+            val row = row(activity, R.string.settings_accent_title)
+            val primary = activity.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+            val name = if (value == "aurora" && design == "golden") "folder" else value
+            val id = activity.resources.getIdentifier("accent_${name}_primary", "color", activity.packageName)
+            assertEquals("$design $value", ContextCompat.getColor(activity, id), primary)
+            val dot = swatches(row)[index]
+            val picture = Bitmap.createBitmap(dot.width, dot.height, Bitmap.Config.ARGB_8888)
+            dot.draw(Canvas(picture))
+            // Above the tick.
+            val pixel = picture.getPixel(dot.width / 2, dot.height / 2 - (12 * activity.resources.displayMetrics.density).toInt())
+            assertEquals("$design $value", Integer.toHexString(primary), Integer.toHexString(pixel))
+            closeAll()
+        }
+    }
+
+    /** Red as the accent leaves another red to errors and deleting, also on the dark screens of the viewers in the day. */
+    @Test
+    @Config(qualifiers = "de-w412dp-h915dp-port-notnight-420dpi")
+    fun errorsKeepApartFromTheRedAccent() {
+        fun error(night: Boolean, accent: String): Int {
+            RuntimeEnvironment.setQualifiers(if (night) "+night" else "+notnight")
+            Settings.ACCENT.putValue(accent)
+            return open().getColorByAttr(androidx.appcompat.R.attr.colorError).also { closeAll() }
+        }
+        assertEquals(0xFF7F1D1D.toInt(), error(night = false, "red"))
+        assertEquals(0xFFFFB4AB.toInt(), error(night = true, "red"))
+        assertEquals(0xFFDC2626.toInt(), error(night = false, "pink"))
+        assertEquals(0xFFF87171.toInt(), error(night = true, "pink"))
+        RuntimeEnvironment.setQualifiers("+notnight")
+        Settings.ACCENT.putValue("red")
+        val viewer = org.robolectric.Robolectric.buildActivity(
+            me.zhanghai.android.files.viewer.image.ImageViewerActivity::class.java
+        ).also { controllers += it }.get()
+        (viewer as AppCompatActivity).setTheme(R.style.Theme_MaterialFiles_Immersive)
+        me.zhanghai.android.files.theme.custom.CustomThemeHelper.apply(viewer)
+        assertEquals(0xFFFFB4AB.toInt(), viewer.getColorByAttr(androidx.appcompat.R.attr.colorError))
+    }
+
+    @Test
+    fun redInUse() {
+        for (design in listOf("golden", "classic")) for (look in listOf(Look.LIGHT, Look.DARK)) for (accent in listOf("red", "lime")) {
+            Settings.DESIGN.putValue(design)
+            Settings.ACCENT.putValue(accent)
+            onEach(look) {
+                val activity = launch<SettingsActivity>()
+                settle(activity)
+                saveScreenshot(activity, "accents-use-$design-$accent-${look.name.lowercase()}")
+                val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(activity)
+                    .setTitle(R.string.trash_empty_action)
+                    .setMessage(activity.resources.getQuantityString(R.plurals.trash_delete_message_format, 4, 4))
+                    .setPositiveButton(R.string.trash_delete_permanently_action, null)
+                    .setNegativeButton(android.R.string.cancel, null).show().apply { markDeletion() }
+                shoot(activity, "accents-delete-$design-$accent", look, dialog.window, sound = false)
+            }
+        }
+    }
+}

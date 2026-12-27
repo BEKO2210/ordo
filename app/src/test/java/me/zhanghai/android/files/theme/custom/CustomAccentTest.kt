@@ -79,8 +79,11 @@ class CustomAccentTest {
     fun thePresetsStayAsTheyWere() {
         val presets = Regex("""<string-array name="pref_entry_values_accent">(.*?)</string-array>""", RegexOption.DOT_MATCHES_ALL)
             .find(prefs)!!.groupValues[1].let { Regex("<item>(.*?)</item>").findAll(it).map { m -> m.groupValues[1] }.toList() }
-        // Orange came sixth, after the five that existing users may have stored.
-        assertEquals(listOf("aurora", "blue", "mint", "violet", "amber", "orange"), presets)
+        // The first six are those existing users may have stored; the page shows all as a circle of colours.
+        for (stored in listOf("aurora", "blue", "mint", "violet", "amber", "orange")) assertTrue(stored, stored in presets)
+        assertEquals(
+            listOf("aurora", "azure", "blue", "violet", "magenta", "pink", "red", "orange", "amber", "lime", "mint", "turquoise"), presets
+        )
         assertTrue(prefs.contains("""<string name="pref_default_value_accent">aurora</string>"""))
         // Ordo Musik's or Ordo Video's "custom" on a device that cannot show it (CustomThemeHelper leaves it out of
         // the list there) follows Ordo; where it can be shown it is the app's own accent.

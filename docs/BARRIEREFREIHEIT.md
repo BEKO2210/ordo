@@ -1,6 +1,7 @@
 # Barrierefreiheit: Kontrast der Akzentfarben
 
-Ordo bietet sechs Akzentfarben (Aurora, Blau, Mint, Violett, Bernstein, Orange). Jede muss im hellen und im dunklen Design
+Ordo bietet zwölf Akzentfarben (Aurora, Azur, Blau, Violett, Fuchsia, Pink, Rubinrot, Orange, Bernstein, Limette, Minze,
+Türkis). Jede muss im hellen und im dunklen Design
 lesbar sein. `AccentContrastTest` (`app/src/test/java/me/zhanghai/android/files/theme/AccentContrastTest.kt`)
 liest dazu die Farbwerte aus den Ressourcen-Dateien (`accent_overlays.xml`, `accent_colors.xml`, `ordo_m3_colors.xml`,
 `colors.xml`, `ai_colors.xml`; `values-night` für dunkel), folgt den `@color`-Verweisen, rechnet nach der Formel
@@ -19,42 +20,71 @@ unter dem Grenzwert liegt. Die Fehlermeldung nennt jedes geprüfte Paar mit sein
 
 Als Hintergründe gelten die echten Werte beider Theme-Familien: Material 3 (Seite, alle fünf Kartenstufen),
 Material Components (`color_surface`), die Glaskarte der Analyse (halbtransparent über der Seite) und im dunklen
-Design zusätzlich der reine Schwarz-Modus mit seinen Kartenstufen. Ein weiterer Test stellt sicher, dass außerhalb
+Design zusätzlich der reine Schwarz-Modus mit seinen Kartenstufen, dazu die Karte des klassischen Designs und die Flächen
+des neuen (Seite, Karte, angehobene Fläche, Fenster, Blatt; die angehobene Fläche im Fenster trägt nur Symbole und Kurven
+im Akzent und braucht 3 : 1). Ein weiterer Test stellt sicher, dass außerhalb
 der KI-Identität (Aurora-Kugel, Befehlsblatt, Einführung) keine feste Markenfarbe mehr für den Akzent steht: Balken,
 Ringe, Treemap, Prozentzahlen und Knöpfe folgen `?colorPrimary` des gewählten Themes.
 
 ## Gemessene Verhältnisse
 
-Der Akzent als Text oder Element gegen den ungünstigsten Hintergrund (in beiden Designs die hellste Kartenstufe
-„container highest“; auf der Seite selbst liegen die Werte höher). Stand: gerechnet aus den Werten im Repository
-(WCAG-2.2-Formel), nicht auf einem Gerät gemessen. „vorher“ ist der Stand von 0.12.0 vor dieser Änderung.
+Der Akzent als Text oder Element gegen den ungünstigsten Hintergrund: hell die Kartenstufe „container highest“
+(`#E2E8F0`), dunkel die Karte des klassischen Designs (`#262A31`); auf der Seite selbst liegen die Werte
+höher. Stand 27.12.2026: gerechnet aus den Werten im Repository (WCAG-2.2-Formel, abgerundet), nicht auf einem Gerät
+gemessen.
 
-| Design | Akzent | Primärfarbe (neu) | Akzent / ungünstigster Hintergrund | onPrimary / Primär | onContainer / Container | Snackbar-Aktion |
+| Design | Akzent | Primärfarbe | Akzent / ungünstigster Hintergrund | onPrimary / Primär | onContainer / Container | Snackbar-Aktion |
 | --- | --- | --- | --- | --- | --- | --- |
-| hell | Aurora | `#0B6680` | 5,28 (vorher 4,35) | 6,51 (5,36) | 11,97 | 10,09 |
-| hell | Blau | `#1D4ED8` | 5,44 | 6,70 | 12,04 | 8,11 |
-| hell | Mint | `#03684B` | 5,52 (vorher 4,45) | 6,81 (5,48) | 13,36 | 9,60 |
-| hell | Violett | `#6D28D9` | 5,76 | 7,10 | 12,83 | 7,92 |
-| hell | Bernstein | `#965400` | 4,78 (vorher 4,07) | 5,89 (5,02) | 13,45 | 10,15 |
-| hell | Orange | `#B83800` | 4,73 | 5,83 | 13,66 | 6,46 |
-| dunkel | Aurora | `#67E8F9` | 10,33 | 9,24 | 6,49 | 5,52 (vorher 4,54) |
-| dunkel | Blau | `#93C5FD` | 8,30 | 8,15 | 8,49 | 5,68 |
-| dunkel | Mint | `#6EE7B7` | 9,82 | 9,94 | 6,78 | 5,77 (vorher 4,65) |
-| dunkel | Violett | `#C4B5FD` | 8,11 | 8,25 | 7,57 | 6,02 |
-| dunkel | Bernstein | `#FCD34D` | 10,38 | 10,39 | 6,37 | 4,99 (vorher 4,26) |
-| dunkel | Orange | `#FB923C` | 6,62 | 6,92 | 6,38 | 4,94 |
+| hell | Aurora | `#0B6680` | 5,27 | 6,50 | 11,96 | 10,09 |
+| hell | Azur | `#0058A4` | 5,80 | 7,16 | 11,79 | 6,50 |
+| hell | Blau | `#1D4ED8` | 5,43 | 6,70 | 12,04 | 4,90 |
+| hell | Violett | `#7219F9` | 5,28 | 6,51 | 12,83 | 6,21 |
+| hell | Fuchsia | `#AA03B9` | 4,97 | 6,13 | 13,11 | 4,69 |
+| hell | Pink | `#CA075A` | 4,61 | 5,69 | 12,72 | 4,75 |
+| hell | Rubinrot | `#CD072F` | 4,64 | 5,72 | 13,01 | 4,63 |
+| hell | Orange | `#B83800` | 4,72 | 5,82 | 13,65 | 6,46 |
+| hell | Bernstein | `#835A01` | 4,96 | 6,12 | 13,45 | 10,14 |
+| hell | Limette | `#227108` | 4,96 | 6,11 | 12,91 | 9,57 |
+| hell | Minze | `#03684B` | 5,52 | 6,80 | 13,36 | 9,59 |
+| hell | Türkis | `#007073` | 4,77 | 5,89 | 12,69 | 11,27 |
+| hell | Blauviolett der Ordner (Aurora im neuen Design) | `#4C59C7` | 4,78 | 5,89 | 12,35 | 8,41 |
+| dunkel | Aurora | `#67E8F9` | 9,93 | 9,24 | 6,49 | 5,51 |
+| dunkel | Azur | `#24B8FC` | 6,40 | 7,19 | 5,88 | 6,06 |
+| dunkel | Blau | `#4896FC` | 4,83 | 6,01 | 8,48 | 5,67 |
+| dunkel | Violett | `#B49CED` | 6,11 | 6,47 | 7,56 | 5,52 |
+| dunkel | Fuchsia | `#E052F9` | 4,62 | 5,84 | 7,37 | 5,19 |
+| dunkel | Pink | `#FF47B6` | 4,68 | 5,76 | 6,85 | 4,82 |
+| dunkel | Rubinrot | `#FF5266` | 4,56 | 5,78 | 6,87 | 4,85 |
+| dunkel | Orange | `#FB923C` | 6,36 | 6,91 | 6,37 | 4,93 |
+| dunkel | Bernstein | `#FCD34D` | 9,98 | 10,38 | 6,36 | 5,19 |
+| dunkel | Limette | `#79EB30` | 9,42 | 9,73 | 7,00 | 5,18 |
+| dunkel | Minze | `#6EE7B7` | 9,44 | 9,94 | 6,77 | 5,76 |
+| dunkel | Türkis | `#0AFDE4` | 11,10 | 10,94 | 6,72 | 4,99 |
+| dunkel | Blauviolett der Ordner (Aurora im neuen Design) | `#B1BCFF` | 7,89 | 8,15 | 6,77 | 4,99 |
 
-Orange kam mit 1.0.1 als sechster Akzent dazu (gerechnet am 02.12.2026). Im hellen Design ist es ein tiefes Orange:
-die kräftigste Stufe des Farbtons, die auf der hellsten Kartenstufe noch 4,5 : 1 erreicht.
+Im hellen Design ist jeder Akzent eine tiefe Stufe seines Farbtons mit weißem `onPrimary`, denn mehr Helligkeit lässt
+4,5 : 1 auf der hellsten Kartenstufe nicht zu; im dunklen Design leuchtet er, mit dunklem `onPrimary`.
 
-Vorher unter dem Grenzwert: im hellen Design Aurora, Mint und Bernstein als Text auf der hellsten Kartenstufe
-(4,35 / 4,45 / 4,07 gegen 4,5), im dunklen Design die Snackbar-Aktion in Bernstein (4,26). Behoben nach dem
-Material-3-Prinzip: hell eine dunklere Stufe des Farbtons (um Tonwert 40) mit weißem `onPrimary`, dunkel eine
-hellere (um Tonwert 80) mit dunklem `onPrimary`, Container bei 90 und 30. Blau und Violett lagen schon darüber.
+## Unterscheidbar auch bei Rot-Grün-Schwäche
+
+`AccentContrastTest` vergleicht jedes Paar der zwölf Akzente (und das Blauviolett der Ordner) mit CIEDE2000, einmal für
+normales Sehen und einmal so, wie jemand ganz ohne Rot- oder ganz ohne Grünzapfen sieht (Machado, Oliveira, Fernandes 2009,
+der stärkste Fall). Grenzwerte: 8 für normales Sehen, 3 ohne Rot oder Grün; ab etwa 2,3 ist ein Unterschied im direkten
+Vergleich sichtbar. Einzige Ausnahme beim normalen Sehen: das Blauviolett der Ordner neben Blau im hellen Design (5,0).
+Dafür sind seit dem 27.12.2026 Violett (hell und dunkel), Bernstein (hell) und Blau (dunkel) etwas anders abgestimmt als vorher.
+Namen und gespeicherte Werte sind gleich geblieben. TalkBack nennt jede Farbe mit Namen, der Name der gewählten steht unter
+der Überschrift, und sie trägt Ring und Haken.
+
+## Rot als Akzent und Rot für Fehler
+
+Mit dem Akzent Rubinrot bekommen Fehler und Löschen einen anderen Ton (`ThemeOverlay.Ordo.ErrorBesideRed`): auf hellen
+Themes ein tiefes Dunkelrot (`#7F1D1D` statt `#DC2626`), auf dunklen ein blasses Lachsrot (`#FFB4AB` statt `#F87171`). Der
+Abstand zum Akzent ist mindestens 8 (CIEDE2000, auch ohne Rot oder Grün). Rot gefärbte Löschknöpfe tragen
+außerdem immer ihr Wort.
 
 ## Eigene Farbe (ab Android 12)
 
-Neben den sechs Akzenten kann der Nutzer eine eigene Farbe wählen („Eigene Farbe“: 48 Farbpaare aus Combo Studio oder
+Neben den zwölf Akzenten kann der Nutzer eine eigene Farbe wählen („Eigene Farbe“: 48 Farbpaare aus Combo Studio oder
 ein Hex-Code; auch für Ordo Musik und Ordo Video). Ordo übernimmt die Farbe nicht roh: Material Components berechnet
 daraus die Rollen (`SchemeContent`, derselbe Aufruf wie in `DynamicColors`), `CustomThemeHelper` nimmt davon nur die
 Akzentrollen, Flächen und Schwarz-Modus bleiben die von Ordo. `AccentContrastTest` rechnet diese Rollen für alle 48

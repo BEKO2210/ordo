@@ -34,7 +34,6 @@ import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import com.google.android.material.color.MaterialColors
@@ -46,10 +45,11 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.colorpicker.ColorPreviewView
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.ParcelableState
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 
 /**
- * Ordo's accent colours as six round swatches with a live miniature of the resulting theme. [AppAccentPreference]
+ * Ordo's accent colours as twelve round swatches with a live miniature of the resulting theme. [AppAccentPreference]
  * adds "Same as Ordo" in front, for Ordo Musik's and Ordo Video's own choice.
  */
 open class AccentPreference @JvmOverloads constructor(
@@ -61,8 +61,10 @@ open class AccentPreference @JvmOverloads constructor(
         get() = false
     private val ordoValues = context.resources.getStringArray(R.array.pref_entry_values_accent).toList()
     private val ordoColors = listOf(
-        R.color.accent_aurora_primary, R.color.accent_blue_primary, R.color.accent_mint_primary,
-        R.color.accent_violet_primary, R.color.accent_amber_primary, R.color.accent_orange_primary
+        R.color.accent_aurora_primary, R.color.accent_azure_primary, R.color.accent_blue_primary,
+        R.color.accent_violet_primary, R.color.accent_magenta_primary, R.color.accent_pink_primary,
+        R.color.accent_red_primary, R.color.accent_orange_primary, R.color.accent_amber_primary,
+        R.color.accent_lime_primary, R.color.accent_mint_primary, R.color.accent_turquoise_primary
     ).map { ContextCompat.getColor(context, it) }
 
     // What Ordo's own Aurora looks like: the new design has the blue-violet of its folders there (CustomThemeHelper).
@@ -156,11 +158,8 @@ open class AccentPreference @JvmOverloads constructor(
         preview.revealStorage(!storageRevealPlayed) { storageRevealPlayed = true }
 
         val row = holder.findViewById(R.id.swatches) as SwatchRowsLayout
-        if (Settings.isNewDesign) {
-            // The page itself shows the accent, and all swatches find room in one line.
-            preview.isVisible = false
-            row.alignWithCard()
-        }
+        // In the new design the page itself shows the accent.
+        if (Settings.isNewDesign) preview.isVisible = false
         row.removeAllViews()
         val cell = context.resources.getDimensionPixelSize(R.dimen.phi_55)
         val ringColor = MaterialColors.getColor(
@@ -356,7 +355,7 @@ internal class AccentSwatchView(
     context: Context,
     @ColorInt private val color: Int,
     @ColorInt private val ringColor: Int,
-    private val radiusDp: Float = 17f,
+    private val radiusDp: Float = 20f,
     // A thin edge for a swatch that would melt into the page (graphite on the dark theme).
     @ColorInt private val outlineColor: Int? = null
 ) : View(context) {
@@ -460,7 +459,7 @@ internal class AccentSwatchView(
     companion object {
         private val EMPHASIZED = PathInterpolator(0.2f, 0f, 0f, 1f)
 
-        // φ scale: a 34 dp circle in a 55 dp cell, a 3 dp ring 3 dp away from it (reaches 24.5 dp, cell edge is 27.5).
+        // A 40 dp circle in a 55 dp cell, a 3 dp ring 3 dp away from it (reaches 26 dp, cell edge is 27.5).
         private const val RING_DP = 3f
         private const val RING_GAP_DP = 3f
 
@@ -470,14 +469,15 @@ internal class AccentSwatchView(
 }
 
 /**
- * The swatches in as many equal lines as the width needs: all in one line where they fit, otherwise split evenly
- * (six as 3 + 3, seven as 4 + 3) instead of leaving one swatch alone on a second line. Fields keep their size.
+ * The swatches over the whole width, in as many lines as it needs: one where they fit, otherwise lines of nearly equal
+ * length (twelve as 6 + 6, nine as 5 + 4) that each reach from edge to edge. Fields keep their size; where they stand
+ * closer than that they overlap, and at least [PITCH_DP] of each stay free.
  */
 internal class SwatchRowsLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : ViewGroup(context, attrs) {
-    private var perLine = 1
+    private var lines = 1
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         if (childCount == 0) {
@@ -486,8 +486,10 @@ internal class SwatchRowsLayout @JvmOverloads constructor(
         }
         measureChildren(widthMeasureSpec, heightMeasureSpec)
         val cell = getChildAt(0)
-        perLine = SwatchRows.perLine(childCount, MeasureSpec.getSize(widthMeasureSpec), cell.measuredWidth)
-        val lines = (childCount + perLine - 1) / perLine
+        val perLine = SwatchRows.perLine(
+            childCount, MeasureSpec.getSize(widthMeasureSpec), cell.measuredWidth, context.dpToDimensionPixelSize(PITCH_DP)
+        )
+        lines = (childCount + perLine - 1) / perLine
         setMeasuredDimension(
             resolveSize(perLine * cell.measuredWidth, widthMeasureSpec),
             resolveSize(lines * cell.measuredHeight, heightMeasureSpec)
@@ -496,21 +498,34 @@ internal class SwatchRowsLayout @JvmOverloads constructor(
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-        for (index in 0 until childCount) {
-            val child = getChildAt(index)
-            val start = index % perLine * child.measuredWidth
-            val x = if (rtl) width - start - child.measuredWidth else start
-            val y = index / perLine * child.measuredHeight
-            child.layout(x, y, x + child.measuredWidth, y + child.measuredHeight)
+        var index = 0
+        for (line in 0 until lines) {
+            val count = childCount / lines + if (line < childCount % lines) 1 else 0
+            for (column in 0 until count) {
+                val child = getChildAt(index++)
+                val room = width - child.measuredWidth
+                val start = if (count > 1) room * column / (count - 1) else 0
+                val x = if (rtl) room - start else start
+                val y = line * child.measuredHeight
+                child.layout(x, y, x + child.measuredWidth, y + child.measuredHeight)
+            }
         }
+    }
+
+    companion object {
+        /** From one colour to the next: more than the 48 dp a finger needs, and the ring stays clear of its neighbour. */
+        private const val PITCH_DP = 50
     }
 }
 
-/** How many of [count] equal fields of [cell] px go on a line of [width] px (0 = not limited). Unit-tested. */
+/**
+ * How many of [count] equal fields of [cell] px go on a line of [width] px (0 = not limited), at least [pitch] px from the
+ * start of one to that of the next. Unit-tested.
+ */
 object SwatchRows {
-    fun perLine(count: Int, width: Int, cell: Int): Int {
+    fun perLine(count: Int, width: Int, cell: Int, pitch: Int = cell): Int {
         if (count <= 0 || cell <= 0) return 1
-        val fit = if (width <= 0) count else (width / cell).coerceIn(1, count)
+        val fit = if (width <= 0) count else (1 + (width - cell) / pitch).coerceIn(1, count)
         val lines = (count + fit - 1) / fit
         return (count + lines - 1) / lines
     }
@@ -523,13 +538,4 @@ class AppAccentPreference @JvmOverloads constructor(
 ) : AccentPreference(context, attrs) {
     override val followsOrdo: Boolean
         get() = true
-}
-
-/** The first circle begins where the symbols of the rows do; its cell is wider than it. */
-internal fun SwatchRowsLayout.alignWithCard() {
-    // On a wide screen they stand in a row of their own, which has the margin.
-    val line = if (layoutParams.width == ViewGroup.LayoutParams.WRAP_CONTENT) parent as View else this
-    line.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-        marginStart = -(resources.getDimensionPixelSize(R.dimen.phi_55) - resources.getDimensionPixelSize(R.dimen.phi_34)) / 2
-    }
 }

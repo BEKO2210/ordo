@@ -512,11 +512,17 @@
     <string name="settings_accent_title">Couleur d’accentuation</string>
     <string-array name="settings_accent_entries">
         <item>Aurore</item>
+        <item>Azur</item>
         <item>Bleu</item>
-        <item>Menthe</item>
         <item>Violet</item>
-        <item>Ambre</item>
+        <item>Fuchsia</item>
+        <item>Rose</item>
+        <item>Rouge rubis</item>
         <item>Orange</item>
+        <item>Ambre</item>
+        <item>Citron vert</item>
+        <item>Menthe</item>
+        <item>Turquoise</item>
     </string-array>
     <string name="settings_accent_custom_title">Couleur personnalisée</string>
     <string name="settings_accent_custom_summary">Choisir n’importe quelle couleur d’accentuation</string>

@@ -512,11 +512,17 @@
     <string name="settings_accent_title">Warna aksen</string>
     <string-array name="settings_accent_entries">
         <item>Aurora</item>
+        <item>Biru\u00A0langit</item>
         <item>Biru</item>
-        <item>Mint</item>
         <item>Ungu</item>
-        <item>Amber</item>
+        <item>Fuchsia</item>
+        <item>Merah\u00A0muda</item>
+        <item>Merah\u00A0rubi</item>
         <item>Oranye</item>
+        <item>Amber</item>
+        <item>Limau</item>
+        <item>Mint</item>
+        <item>Toska</item>
     </string-array>
     <string name="settings_accent_custom_title">Warna kustom</string>
     <string name="settings_accent_custom_summary">Pilih warna apa saja sebagai aksen</string>

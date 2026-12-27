@@ -206,7 +206,7 @@ Ordo Music 和 Ordo Video 的所有畫面（播放器、媒體庫、標籤編輯
 都從主題取強調色（強調色 overlay 的 `colorPrimary`／`colorOnPrimary`，對比由
 `accent_colors.xml` 的淺色和深色定死）；那裡沒有寫死的強調色。兩個應用程式各自在
 設定裡有自己的「顏色」：「與 Ordo 相同」（預設；跟隨 Ordo 的強調色，若已開啟，也跟隨
-桌布的顏色），或 Ordo 六個強調色之一（`AccentPreference`，作為 `AppAccentPreference`，
+桌布的顏色），或 Ordo 十二個強調色之一（`AccentPreference`，作為 `AppAccentPreference`，
 「與 Ordo 相同」排在最前），或從 Android 12 起的自訂顏色（`CustomAccentPreference`，下面一行「自訂顏色」：
 來自 Combo Studio 的色彩組合，或一個十六進位色碼）。即使開啟了桌布配色，自訂選擇仍然有效，
 因為那是明確指定的。

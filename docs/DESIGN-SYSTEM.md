@@ -153,14 +153,16 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
   Spaltenkante. Unter 840 dp füllt die Spalte wie bisher die Fensterbreite.
 - Gilt nur für Ordos eigene Zeilen: Kopf „Akzentfarbe“, Kategoriezeilen der Übersicht, Auswahl-Dialoge mit Bildern.
   Die Standardzeilen von AndroidX behalten ihre Maße.
-- Akzentfarben: sichtbarer Kreis 34 dp in einer 55-dp-Tippfläche (≥ 48 dp), Auswahlring 3 dp stark im Abstand von
-  3 dp zum Kreis; Farbvorschau 144 × 89 dp (φ : 1). Abstände 8 / 13 / 21 dp.
+- Akzent- und Ordnerfarben: sichtbarer Kreis 40 dp in einem 55-dp-Feld, Auswahlring 3 dp stark im Abstand von 3 dp zum
+  Kreis. Die Reihen füllen die ganze Breite, jede von Rand zu Rand und gleichmäßig (zwölf als 6 + 6, neun als 5 + 4), mit
+  mindestens 50 dp von Farbe zu Farbe (`SwatchRowsLayout`, `AccentPageTest`); Farbvorschau 144 × 89 dp (φ : 1). Abstände 8 / 13 / 21 dp.
 - Auswahl-Dialoge: Bildfläche 89 × 55 dp (φ : 1, Rundung 13 dp), Zeilenrand 21 dp waagrecht und 13 dp senkrecht,
   Auswahlrahmen 3 dp mit Rundung 21 dp.
 - Kategoriezeilen: Symbolfeld 34 dp, Zeilenrand 21/13 dp, Mindesthöhe 55 dp, Titel 16 sp, Info-Text 12 sp (Caption).
 - Ausrichtung: die Symbolspalte des Akzent-Kopfes bleibt 56 dp breit wie `icon_frame` der AndroidX-Zeilen, damit
-  Symbole und Textkante mit den Standardzeilen fluchten. Der erste Farbkreis beginnt deshalb 45,5 dp (56 − (55 − 34) / 2)
-  nach dem Zeilenrand und die Vorschau bei 56 dp: diese beiden Werte folgen der AndroidX-Kante, nicht der Reihe.
+  Symbole und Textkante mit den Standardzeilen fluchten. Der erste Farbkreis beginnt am Zeilenrand unter dem
+  Symbol, der letzte endet am anderen Rand (die Reihe ragt dafür (55 − 40) / 2 = 7,5 dp über beide hinaus), die Vorschau
+  des klassischen Designs steht bei 56 dp auf der Textkante.
 - Keine Silbentrennung, höchstens zwei Ebenen (Titel, Info-Text). Nicht gemessen: noch kein Lauf von
   `e2e/settings-visual.sh` und kein Versatz-Messwert nach der Umstellung.
 

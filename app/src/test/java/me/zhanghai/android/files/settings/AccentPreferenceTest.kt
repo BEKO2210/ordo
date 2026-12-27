@@ -29,4 +29,12 @@ class AccentPreferenceTest {
         assertEquals(1, SwatchRows.perLine(count = 6, width = 100, cell = 0))
         assertEquals(1, SwatchRows.perLine(count = 6, width = 20, cell = 55))
     }
+
+    @Test
+    fun swatchesMayStandCloserThanTheirFieldsAreWide() {
+        // The width of a card on a phone of 360 dp: twelve in two lines, 52 dp apart.
+        assertEquals(6, SwatchRows.perLine(count = 12, width = 317, cell = 55, pitch = 48))
+        assertEquals(4, SwatchRows.perLine(count = 12, width = 294, cell = 55, pitch = 48))
+        assertEquals(1, SwatchRows.perLine(count = 12, width = 20, cell = 55, pitch = 48))
+    }
 }
