@@ -251,7 +251,7 @@ internal class VideoSeekPro(
         }
         // Playback: after the speed (40), before the sleep timer (44); save frame after the video info (60).
         val menu = moreMenu
-        chaptersItem = menu.add(R.id.groupVideoPlayback, View.generateViewId(), 41, R.string.video_seek_chapters).apply {
+        chaptersItem = menu.add(R.id.groupVideoPlayback, R.id.actionVideoChapters, 41, R.string.video_seek_chapters).apply {
             setIcon(R.drawable.video_chapters_icon_24dp)
             isVisible = false
             setOnMenuItemClickListener { showChapters(); true }

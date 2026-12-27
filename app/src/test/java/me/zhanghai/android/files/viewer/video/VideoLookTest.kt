@@ -46,6 +46,7 @@ import me.zhanghai.android.files.viewer.video.library.VideoShelves
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -544,6 +545,40 @@ class VideoLookTest {
 
     @Test
     fun moreAsTiles() = showMore("sheet-more")
+
+    @Test
+    fun backInASheetFromMoreLeadsToMoreAndThenToTheFilm() {
+        val activity = player()
+        activity.film()
+        val menu = activity.moreMenu
+        fun title() = dialog().findViewById<TextView>(R.id.sheetTitle)?.text?.toString()
+        fun open(id: Int) {
+            activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionMore, 0)
+            var tile: View = dialog().window!!.decorView.tree().filterIsInstance<TextView>()
+                .first { it.text.toString() == menu.findItem(id).title.toString() }
+            while (!tile.isClickable) tile = tile.parent as View
+            tile.performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        fun back() {
+            (dialog() as androidx.activity.ComponentDialog).onBackPressedDispatcher.onBackPressed()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        val more = activity.getString(R.string.video_more_title)
+        for (id in listOf(R.id.actionSpeed, R.id.actionSound, R.id.actionSubtitles)) {
+            open(id)
+            assertNotEquals(more, title())
+            back()
+            assertEquals(more, title())
+            assertTrue(dialog().isShowing)
+            back()
+            assertFalse(dialog().isShowing)
+        }
+        // Opened by its own button, it has nothing behind it.
+        menu.performIdentifierAction(R.id.actionSpeed, 0)
+        back()
+        assertFalse(dialog().isShowing)
+    }
 
     @Test
     @Config(qualifiers = "de-w360dp-h640dp-night-xhdpi")

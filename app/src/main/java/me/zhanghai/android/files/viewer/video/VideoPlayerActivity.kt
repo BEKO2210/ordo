@@ -879,6 +879,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         ViewCompat.setStateDescription(binding.resize, getString(resizeModeName(resizeMode)))
     }
 
+    /** A sheet that opens now was chosen in "More"; see [VideoMoreSheet.returnOnBack]. */
+    internal var isMoreBehind = false
+
     /** The entries of ⋮ › More (res/menu/video_player_more.xml, plus VideoSeekPro's); VideoMoreSheet shows them. */
     internal val moreMenu: Menu by lazy {
         PopupMenu(this, binding.toolbar).apply {

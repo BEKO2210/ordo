@@ -24,6 +24,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.ComponentDialog
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
@@ -204,6 +205,7 @@ internal class VideoSheetLook(private val context: Context) {
 
     /** The sheet's own surface: round shoulders, one calm colour. */
     fun dressSheet(dialog: Dialog) {
+        (context as? VideoPlayerActivity)?.let { VideoMoreSheet.returnOnBack(it, dialog as ComponentDialog) }
         val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
         // Its behaviour gives it a background of its own with the first layout; this one replaces it before anything is drawn.
         sheet.doOnLayout {
