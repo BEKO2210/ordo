@@ -30,10 +30,11 @@ import me.zhanghai.android.files.util.getColorByAttr
 
 /**
  * A page that is laid out in XML as headings and cards (backup, legal) on the measures of the new design: everything begins on
- * [pageMargin], a row has a title of 16 sp and a line of 14 sp, fine lines part the rows of a card.
+ * [pageMargin], a row has a title of 16 sp and a line of 14 sp, fine lines part the rows of a card. On a wide screen the
+ * sections stand in two columns, each in the one [columnOf] says.
  */
-fun ViewGroup.dressForm() {
-    if (pageColumns(context) > 1 && children.count { it.isHeading } > 1) layInColumns() else dressSections()
+fun ViewGroup.dressForm(columnOf: (section: Int) -> Int = { it % 2 }) {
+    if (pageColumns(context) > 1 && children.count { it.isHeading } > 1) layInColumns(columnOf) else dressSections()
 }
 
 /** What stands between the cards is their heading. */
@@ -50,13 +51,13 @@ private fun ViewGroup.dressSections() {
         child is TextView && child.isHeading -> {
             TextViewCompat.setTextAppearance(child, R.style.TextAppearance_Ordo_Display_Section)
             child.accessibilityHeading()
-            child.setPaddingRelative(margin, context.dpToDimensionPixelSize(26), margin, context.dpToDimensionPixelSize(13))
+            // The first one stands close to the title.
+            child.setPaddingRelative(margin, context.dpToDimensionPixelSize(if (child === getChildAt(0)) 8 else 26), margin, context.dpToDimensionPixelSize(13))
         }
     }
 }
 
-/** On a wide screen the headings with their cards stand in two columns, left and right in turn. */
-private fun ViewGroup.layInColumns() {
+private fun ViewGroup.layInColumns(columnOf: (section: Int) -> Int) {
     val columns = List(2) { LinearLayout(context).apply { orientation = LinearLayout.VERTICAL } }
     val sections = mutableListOf<MutableList<View>>()
     for (child in children.toList()) {
@@ -65,7 +66,7 @@ private fun ViewGroup.layInColumns() {
         sections.last() += child
     }
     removeAllViews()
-    sections.forEachIndexed { index, section -> section.forEach { columns[index % 2].addView(it) } }
+    sections.forEachIndexed { index, section -> section.forEach { columns[columnOf(index)].addView(it) } }
     columns.forEach { it.dressSections() }
     val row = LinearLayout(context).apply { isBaselineAligned = false }
     columns.forEach { row.addView(it, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)) }
@@ -110,8 +111,8 @@ fun ViewGroup.dressTexts() {
             val isSecond = child.isSecondLine
             val color = child.textColors
             TextViewCompat.setTextAppearance(
-                child, if (isSecond) com.google.android.material.R.style.TextAppearance_Material3_BodyMedium
-                else com.google.android.material.R.style.TextAppearance_Material3_BodyLarge
+                child, if (isSecond) R.style.TextAppearance_Ordo_Page_Info
+                else R.style.TextAppearance_Ordo_Page_Row
             )
             // An error keeps its red.
             if (isSecond) child.setTextColor(color)

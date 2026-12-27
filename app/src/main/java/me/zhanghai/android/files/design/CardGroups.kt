@@ -23,7 +23,7 @@ enum class CardPlace { NONE, FIRST, NEXT }
 
 /**
  * Rows that belong together lie on one card, parted by fine lines that begin where their text does. [placeOf] says it for a
- * position of the adapter; the card is drawn behind the rows, which stay as they are. In a grid of several [columns] each row
+ * position of the adapter; the card is drawn behind the rows, which stay as they are. In a grid (several [columns]) each row
  * is a card of its own.
  */
 class CardGroups(
@@ -48,11 +48,13 @@ class CardGroups(
         val place = parent.place(position)
         if (columns > 1 && place != CardPlace.NONE) {
             val gutter = gap / 2
-            val share = (2 * margin + (columns - 1) * gutter) / columns
-            val index = (view.layoutParams as GridLayoutManager.LayoutParams).spanIndex
-            val start = margin + index * (gutter - share)
+            val units = (parent.layoutManager as GridLayoutManager).spanCount
+            val cell = view.layoutParams as GridLayoutManager.LayoutParams
+            // The cells are equally wide, the cards stand between the margins: what a card cedes grows from cell to cell.
+            val start = margin + cell.spanIndex * (gutter - 2 * margin) / units
+            val end = gutter - margin - (cell.spanIndex + cell.spanSize) * (gutter - 2 * margin) / units
             val isRtl = parent.layoutDirection == View.LAYOUT_DIRECTION_RTL
-            outRect.set(if (isRtl) share - start else start, 0, if (isRtl) start else share - start, gutter)
+            outRect.set(if (isRtl) end else start, 0, if (isRtl) start else end, gutter)
             return
         }
         when (place) {

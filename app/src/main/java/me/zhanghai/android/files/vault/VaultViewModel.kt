@@ -44,6 +44,9 @@ class VaultViewModel : ViewModel() {
 
     val selectedIds = mutableSetOf<String>()
 
+    /** "Select" was tapped: the boxes are there before anything is ticked (new design). */
+    var isSelecting = false
+
     var hasPrompted = false
 
     private var viewerStartedAt = 0L
@@ -62,6 +65,7 @@ class VaultViewModel : ViewModel() {
         _isUnlocked.value = false
         _items.value = emptyList()
         selectedIds.clear()
+        isSelecting = false
         // A viewer or player still open loses its file too.
         VaultProvider.revokeAll()
         VaultVideos.revokeAll()

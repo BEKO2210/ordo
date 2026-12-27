@@ -16,6 +16,7 @@ import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -69,7 +70,9 @@ fun neutralActive(context: Context): Int = if (isLight(context)) 0xFFD5D9DF.toIn
 
 /** The text of a button that shares a title bar with the title: it grows with the system's text only so far. */
 fun wordTextSize(context: Context): Float = minOf(
-    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, context.resources.displayMetrics), context.dpToDimension(17)
+    TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_SP, if (context.resources.configuration.smallestScreenWidthDp >= 600) 16f else 14f, context.resources.displayMetrics
+    ), context.dpToDimension(17)
 )
 
 private fun isLight(context: Context): Boolean = ColorUtils.calculateLuminance(neutralBackdrop(context)) > 0.5
@@ -194,11 +197,18 @@ private fun roundGround(context: Context, isWord: Boolean): Drawable {
 /**
  * The title of this toolbar as a headline, up to [maxDp] high however large the system's text is: it shares its line with
  * [buttonsDp] of buttons, and goes on in a second line instead of being cut. Call it whenever the title was set.
+ * On [oneLine] the middle of a long name is left out: its beginning and its ending say which file it is.
  */
-fun Toolbar.asHeadline(sp: Float, maxDp: Float, buttonsDp: Int) {
+fun Toolbar.asHeadline(sp: Float, maxDp: Float, buttonsDp: Int, oneLine: Boolean = false) {
     val view = children.filterIsInstance<TextView>().firstOrNull { it.text == title } ?: return
     val size = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics), context.dpToDimension(maxDp))
     val room = resources.displayMetrics.widthPixels - context.dpToDimensionPixelSize(buttonsDp)
+    if (oneLine) {
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+        view.isSingleLine = true
+        view.ellipsize = TextUtils.TruncateAt.MIDDLE
+        return
+    }
     // One line as long as that is still a title; the screen must not move because the title changed.
     view.shrinkInto(room, size)
     if (view.textSize < context.dpToDimension(16)) view.shrinkWordsInto(room, size)

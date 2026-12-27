@@ -62,6 +62,8 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
     private val sides = LinearLayout(context)
     private var between = 0
 
+    private val slotHeight = px(if (largeScreen) 96f else 84f)
+
     /** Under the times: room for the buttons that move the film, when the screen has it. Then the film stays free. */
     private val slot = Space(context)
 
@@ -97,7 +99,7 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         contentInsetStartWithNavigation = 0
         menu.findItem(R.id.actionSubtitles)?.setIcon(R.drawable.video_subtitles_line_icon_24dp)
         val edge = px(8f)
-        GlassBar(this, 18f, lines = if (largeFont) 2 else 1) { edge }
+        GlassBar(this, if (largeScreen) 24f else 18f, lines = if (largeFont) 2 else 1) { edge }
     }
 
     private fun dressCentre() {
@@ -163,9 +165,11 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
             val end = binding.seekBar.trackSidePadding
             time.setPaddingRelative(if (side == Gravity.START) end else px(13f), px(45f), if (side == Gravity.END) end else px(13f), 0)
             // They never outgrow the line they belong to.
-            time.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(context.dpToDimension(13f) * minOf(1.3f, context.resources.configuration.fontScale), context.dpToDimension(17f)))
+            time.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(
+                context.dpToDimension(if (largeScreen) 16f else 13f) * minOf(1.3f, context.resources.configuration.fontScale), context.dpToDimension(17f)
+            ))
         }
-        binding.bottomBar.addView(slot, place + 1, LinearLayout.LayoutParams(1, px(SLOT)))
+        binding.bottomBar.addView(slot, place + 1, LinearLayout.LayoutParams(1, slotHeight))
         slot.isVisible = false
         row.addView(binding.seekBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(48f), Gravity.TOP))
         // The right one changes between what is left and the whole length, like the left one.
@@ -204,8 +208,8 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
                     includeFontPadding = false
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     // A long word gets smaller instead of being cut.
-                    TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 8, if (largeFont) 14 else 11, 1, TypedValue.COMPLEX_UNIT_DIP)
-                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(if (largeFont) 20f else 16f)))
+                    TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 8, if (largeFont || largeScreen) 14 else 12, 1, TypedValue.COMPLEX_UNIT_DIP)
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(if (largeFont || largeScreen) 20f else 16f)))
             })
         }
     }
@@ -239,24 +243,40 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         binding.endReplay.asPrimaryPill()
     }
 
-    /** On a wide screen the tools stand between the times, close together; on a large one the line is at most [MAX_LINE] wide. */
+    private fun isWide(widthPx: Int) = widthPx / density >= 600
+
+    /** The tools stand between the times on a wide screen; below the buttons that move the film they have a line of their own. */
+    private fun placeTools(widthPx: Int) {
+        val margin = if (isWide(widthPx) && !slot.isVisible) px(-BESIDE_TIMES) else 0
+        if ((tools.layoutParams as LinearLayout.LayoutParams).topMargin != margin) {
+            tools.updateLayoutParams<LinearLayout.LayoutParams> { topMargin = margin }
+        }
+    }
+
+    /**
+     * On a wide screen the tools stand between the times, close together. The line is as wide as the film, on a large screen at
+     * most [MAX_LINE].
+     */
     private fun arrange(widthPx: Int) {
         if (widthPx <= 0) return
         val width = widthPx / density
-        val wide = width >= 600
+        val wide = isWide(widthPx)
         for (tool in tools.children) tool.updateLayoutParams<LinearLayout.LayoutParams> {
-            this.width = if (wide) px(if (largeFont) 96f else 80f) else 0
+            this.width = if (wide) px(if (largeScreen) 104f else if (largeFont) 96f else 80f) else 0
             weight = if (wide) 0f else 1f
         }
         tools.updateLayoutParams<LinearLayout.LayoutParams> {
             this.width = if (wide) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
             gravity = Gravity.CENTER_HORIZONTAL
-            topMargin = if (wide) px(-34f) else 0
         }
+        placeTools(widthPx)
+        // Their names keep clear of the edge, where a swipe belongs to the system.
+        tools.setPadding(0, 0, 0, if (wide) px(8f) else 0)
         // The line's own ends are 16 dp in already.
         val side = if (wide) 8f else 0f
         binding.bottomBar.updateLayoutParams<FrameLayout.LayoutParams> {
-            this.width = if (largeScreen && width > MAX_LINE + 2 * side) px(MAX_LINE) else ViewGroup.LayoutParams.MATCH_PARENT
+            val most = minOf(if (largeScreen) MAX_LINE else width, maxOf(MIN_LINE, filmWidth() / density))
+            this.width = if (wide && width > most + 2 * side) px(most) else ViewGroup.LayoutParams.MATCH_PARENT
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             marginStart = px(side)
             marginEnd = px(side)
@@ -284,7 +304,15 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
 
     internal fun showShape(aspect: Float) {
         this.aspect = aspect
+        arrange(binding.root.width)
         dock()
+    }
+
+    /** How wide the film is on the screen; the screen's width while its shape is unknown, or when it fills it. */
+    private fun filmWidth(): Int {
+        val root = binding.root
+        if (aspect <= 0f || binding.playerView.resizeMode != AspectRatioFrameLayout.RESIZE_MODE_FIT) return root.width
+        return minOf(root.width, (root.height * aspect).roundToInt())
     }
 
     /** The lower edge of the film on the screen; the screen's while its shape is unknown, or when it fills it. */
@@ -302,14 +330,17 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         val bar = binding.bottomBar
         val root = binding.root
         if (bar.height == 0 || root.height == 0) return
-        val height = bar.height - (if (slot.isVisible) px(SLOT) else 0)
+        // Under the film the tools leave their place between the times, which makes the bar higher.
+        val room = slotHeight + if (isWide(root.width)) px(BESIDE_TIMES) else 0
+        val height = bar.height - (if (slot.isVisible) room else 0)
         val free = if (root.height > root.width) root.height - binding.controls.paddingBottom - filmBottom() - px(5f) - height else 0
-        slot.isVisible = free >= px(SLOT)
-        val margin = (if (slot.isVisible) free - px(SLOT) else free).coerceAtLeast(0)
+        slot.isVisible = free >= room
+        placeTools(root.width)
+        val margin = (if (slot.isVisible) free - room else free).coerceAtLeast(0)
         if (bar.marginBottom != margin) bar.updateLayoutParams<FrameLayout.LayoutParams> { bottomMargin = margin }
         val down = if (!slot.isVisible) 0f else {
             // From the middle of the screen to the middle of the slot.
-            val slotMiddle = filmBottom() + px(5f) + px(TIME_HEIGHT) + px(SLOT) / 2
+            val slotMiddle = filmBottom() + px(5f) + px(TIME_HEIGHT) + slotHeight / 2
             slotMiddle - (binding.controls.paddingTop + root.height - binding.controls.paddingBottom) / 2f
         }
         binding.centerControls.translationY = down
@@ -366,13 +397,14 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
             trackHeight = context.dpToDimensionPixelSize(4f)
         }
 
-        private const val MAX_LINE = 840f
+        private const val MAX_LINE = 960f
+        private const val MIN_LINE = 600f
+        private const val BESIDE_TIMES = 34f
         private const val TIME_HEIGHT = 72f
         /** Previous or next with its distance from the screen's edge. */
         private const val SIDE_BUTTON = 56f
         private const val BUBBLE_HEIGHT = 48f
         private const val LEVEL_WIDTH = 216f
-        private const val SLOT = 84f
     }
 }
 

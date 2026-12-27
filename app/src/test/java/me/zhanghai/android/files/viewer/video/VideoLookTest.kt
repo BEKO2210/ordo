@@ -206,6 +206,12 @@ class VideoLookTest {
         showLibrary("library-tablet", listOf(0, 1, 2, 4, 5))
     }
 
+    @Test
+    @Config(qualifiers = TABLET_UP)
+    fun theLibraryOnATabletUpright() {
+        showLibrary("library-tablet-up", listOf(0, 1, 2, 4, 5))
+    }
+
     /** Without a picture the big one is a cover from the name; with one, the most recent film that has it. */
     @Test
     fun aFilmWithoutAPictureMakesRoomForOneThatHasOne() {
@@ -454,6 +460,15 @@ class VideoLookTest {
         showPlayer("player-tablet")
     }
 
+    @Test
+    @Config(qualifiers = TABLET_UP)
+    fun thePlayerOnATabletUpright() {
+        val activity = showPlayer("player-tablet-up")
+        // Under the film the tools stand below the buttons that move it, not on them.
+        fun View.place() = android.graphics.Rect().also { getGlobalVisibleRect(it) }
+        assertTrue(activity.findViewById<View>(R.id.speed).place().top >= activity.findViewById<View>(R.id.playPause).place().bottom)
+    }
+
     /** In the player's own theme the panel's seek bar found no wave and the screen crashed, in both designs. */
     @Test
     fun theFilmOnATv() {
@@ -658,7 +673,7 @@ class VideoLookTest {
             it.setBackgroundDrawable(ColorDrawable(0))
             canvas.drawBitmap(copy(it), 0f, 0f, null)
         }
-        File(folder, "$name.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(folder, "video-$name.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun copy(window: Window): Bitmap {
@@ -680,3 +695,4 @@ class VideoLookTest {
 
 private const val PHONE_DARK = "de-w411dp-h891dp-night-xxhdpi"
 private const val PHONE_LIGHT = "de-w411dp-h891dp-notnight-xxhdpi"
+const val TABLET_UP = "de-sw800dp-w800dp-h1280dp-port-night-hdpi"

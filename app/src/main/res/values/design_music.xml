@@ -45,6 +45,24 @@
         <item name="android:textColorSecondary">@color/music_quiet</item>
         <item name="colorOnSurfaceVariant">@color/music_quiet</item>
     </style>
+    <!-- A tablet is held further away: the library's texts one step larger. -->
+    <style name="ThemeOverlay.Ordo.MusicStudio.Tablet" parent="">
+        <item name="textAppearanceBody1">@style/TextAppearance.Ordo.MusicTablet.Title</item>
+        <item name="textAppearanceBody2">@style/TextAppearance.Ordo.MusicTablet.Body</item>
+        <item name="textAppearanceCaption">@style/TextAppearance.Ordo.MusicTablet.Info</item>
+    </style>
+    <style name="TextAppearance.Ordo.MusicTablet.Title" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">18sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Ordo.MusicTablet.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Ordo.MusicTablet.Info" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
     <!-- The side menu marks its place in neutral: the screen's one accent is the cover's. -->
     <style name="ThemeOverlay.Ordo.MusicStudio.Menu" parent="">
         <item name="colorPrimary">?colorOnSurface</item>

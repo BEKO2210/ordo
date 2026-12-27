@@ -13,8 +13,8 @@
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/headerPreview"
-        android:layout_width="@dimen/phi_89"
-        android:layout_height="@dimen/phi_89"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
         android:importantForAccessibility="no"
         android:scaleType="fitCenter"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.Ordo.Preview" />
@@ -29,13 +29,15 @@
         <TextView
             android:id="@+id/headerName"
             android:fallbackLineSpacing="false"
+            android:breakStrategy="balanced"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:accessibilityHeading="true"
             android:ellipsize="end"
             android:hyphenationFrequency="none"
             android:maxLines="3"
-            android:textAppearance="@style/TextAppearance.Ordo.Display.Section" />
+            android:textAppearance="@style/TextAppearance.Ordo.Display.Section"
+            app:lineHeight="@dimen/display_section_line" />
 
         <TextView
             android:id="@+id/headerDescription"

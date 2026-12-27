@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.viewer.text
 
+import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -13,9 +15,12 @@ import android.view.MenuItem
 import android.view.SubMenu
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -27,12 +32,13 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.design.dressPage
-import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
+import me.zhanghai.android.files.util.dpToDimension
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.LargeDrafts
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableParceler
@@ -66,6 +72,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private lateinit var onBackPressedCallback: OnBackPressedCallback
 
     private var isSettingText = false
+
+    /** New design: whether "Save" is a button of its own at the moment; null for a menu that was just made. */
+    private var savesFromBar: Boolean? = null
 
     /** Unsaved text kept over process death, shown instead of the file once it is read again. */
     private var restoredText: String? = null
@@ -116,15 +125,31 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         activity.lifecycleScope.launchWhenCreated {
             activity.setSupportActionBar(binding.toolbar)
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-            activity.dressPage(binding.toolbar, titleSp = 17f)
+            activity.dressPage(binding.toolbar, titleSp = if (resources.configuration.smallestScreenWidthDp >= 600) 22f else 17f, oneLine = true)
+            if (Settings.isNewDesign) {
+                activity.findViewById<View>(R.id.pageBottomFade).isVisible = false
+                binding.toolbar.setSubtitleTextAppearance(activity, R.style.TextAppearance_Ordo_Page_Info)
+                binding.toolbar.setSubtitleTextColor(activity.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+                binding.toolbar.addOnLayoutChangeListener { toolbar, _, _, _, _, _, _, _, _ -> toolbar.post { showSaveButton() } }
+            }
         }
         if (Settings.isNewDesign) {
-            val margin = pageMargin(activity)
-            binding.textEdit.setPadding(margin, activity.dpToDimensionPixelSize(13), margin, margin)
-            TextViewCompat.setTextAppearance(
-                binding.textEdit, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge
-            )
-            binding.textEdit.setLineSpacing(0f, 1.2f)
+            // A sheet of paper that goes on below the screen, on a wide one as wide as a line reads well.
+            binding.scrollView.apply {
+                val side = maxOf(0, activity.dpToDimensionPixelSize((resources.configuration.screenWidthDp - PAPER_DP) / 2))
+                updateLayoutParams<ViewGroup.MarginLayoutParams> { setMargins(side, activity.dpToDimensionPixelSize(13), side, 0) }
+                val radius = activity.dpToDimension(21)
+                background = GradientDrawable().apply {
+                    cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+                    setColor(activity.getColorByAttr(R.attr.ordoCardColor))
+                }
+            }
+            binding.textEdit.apply {
+                val padding = activity.dpToDimensionPixelSize(if (resources.configuration.screenWidthDp >= PAPER_DP) 34 else 21)
+                setPadding(padding, padding, padding, padding)
+                TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Page_Row)
+                setLineSpacing(0f, 1.25f)
+            }
         }
 
         // TODO: Move reload-prevent here so that we can also handle save-as, etc. Or maybe just get
@@ -187,6 +212,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         menuBinding = MenuBinding.inflate(menu, inflater)
         menuBinding.saveItem.isVisible = !args.readOnly
+        // A disk is a riddle to who never had one.
+        if (Settings.isNewDesign) {
+            menuBinding.saveItem.icon = null
+            savesFromBar = null
+            showSaveButton()
+        }
     }
 
     override fun onPrepareOptionsMenu(menu: Menu) {
@@ -290,12 +321,40 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private fun updateTitle() {
         val fileName = viewModel.file.value.fileName.toString()
         val changed = viewModel.isTextChanged.value
+        if (Settings.isNewDesign) {
+            requireActivity().title = fileName
+            // Nothing is said while the file is read, or when it cannot be.
+            binding.toolbar.subtitle = if (args.readOnly || viewModel.textState.value !is DataState.Success) null
+            else getString(if (changed) R.string.text_editor_unsaved else R.string.text_editor_save_success)
+            showSaveButton()
+            return
+        }
         requireActivity().title = getString(
             if (changed) {
                 R.string.text_editor_title_changed_format
             } else {
                 R.string.text_editor_title_format
             }, fileName
+        )
+    }
+
+    /** "Save" stands beside the name once there is something to save; until then it is among the other actions. */
+    private fun showSaveButton() {
+        if (view == null || !::menuBinding.isInitialized) return
+        val unsaved = viewModel.isTextChanged.value
+        if (unsaved != savesFromBar) {
+            savesFromBar = unsaved
+            menuBinding.saveItem.setShowAsAction(if (unsaved) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER)
+        }
+        val button = binding.toolbar.findViewById<TextView>(R.id.action_save) ?: return
+        val context = button.context
+        val changed = viewModel.isTextChanged.value && button.isEnabled
+        button.backgroundTintList =
+            if (changed) ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)) else null
+        button.setTextColor(
+            context.getColorByAttr(
+                if (changed) com.google.android.material.R.attr.colorOnPrimary else com.google.android.material.R.attr.colorOnSurface
+            )
         )
     }
 
@@ -387,6 +446,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
     }
 }
+
+private const val PAPER_DP = 720
 
 private const val STATE_ENCODING = "encoding"
 private const val STATE_UNSAVED_TEXT = "unsaved_text"

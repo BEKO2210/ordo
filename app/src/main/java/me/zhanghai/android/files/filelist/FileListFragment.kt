@@ -1083,6 +1083,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         binding.overlayToolbar.setSubtitleTextAppearance(
             requireContext(), R.style.TextAppearance_AppCompat_Widget_ActionBar_Subtitle_Small
         )
+        if (resources.configuration.smallestScreenWidthDp >= 600) for (toolbar in listOf(binding.toolbar, binding.overlayToolbar)) {
+            toolbar.setSubtitleTextAppearance(requireContext(), R.style.TextAppearance_Ordo_FolderFacts)
+        }
         // What the bar at the bottom is there for looks like a button.
         binding.bottomToolbar.addOnLayoutChangeListener { bar, _, _, _, _, _, _, _, _ ->
             bar.post { (bar as Toolbar).wordsAsButtons() }
@@ -1345,9 +1348,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             widthDp -= getDimensionDp(R.dimen.navigation_max_width).roundToInt()
         }
         layoutManager.spanCount = when {
-            // Large text gets wider tiles instead of names cut to three letters.
-            viewType.isGrid && Settings.isNewDesign ->
-                viewType.size.gridSpanCount((widthDp / resources.configuration.fontScale.coerceIn(1f, 1.5f)).toInt())
+            // Large text gets wider tiles instead of names cut to three letters, a tablet larger pictures.
+            viewType.isGrid && Settings.isNewDesign -> viewType.size.gridSpanCount(
+                (widthDp / resources.configuration.fontScale.coerceIn(1f, 1.5f) / FileItemSize.designScale(requireContext())).toInt()
+            )
             viewType.isGrid -> viewType.size.gridSpanCount(widthDp)
             // One row across a tablet leaves the name and its menu far apart: two columns side by side.
             Settings.isNewDesign && widthDp >= LIST_TWO_COLUMNS_MIN_WIDTH_DP -> 2
@@ -2897,7 +2901,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     companion object {
-        private const val LIST_TWO_COLUMNS_MIN_WIDTH_DP = 840
+        private const val LIST_TWO_COLUMNS_MIN_WIDTH_DP = 720
         private const val TERMUX_ERROR_WAIT_MILLIS = 1_500L
         private const val TERMUX_ALLOW_EXTERNAL_APPS_COMMAND =
             "mkdir -p ~/.termux && echo \"allow-external-apps = true\" >> " +

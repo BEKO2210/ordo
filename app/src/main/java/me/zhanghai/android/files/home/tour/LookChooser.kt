@@ -64,6 +64,7 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
     }
 
     private val dp = context.dpToDimension(1f)
+    private val smallText = if (resources.configuration.smallestScreenWidthDp >= 600) 17f else 13f
     private val options: List<Option>
     private var chosen: TourLook = TourLook.current
     private var words = 0
@@ -73,7 +74,7 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private val worldsTitle = TextView(context).apply {
         setText(R.string.colour_world_title)
         gravity = Gravity.CENTER
-        textSize = 13f
+        textSize = smallText
         setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface).withAlpha(0.78f))
     }
 
@@ -88,6 +89,7 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
             val phone = HomePreview(context).apply { show(TourLook(isNew, chosen.worldId)) }
             val name = TourTextView(context).apply {
                 TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Display_Section)
+                if (resources.configuration.smallestScreenWidthDp >= 600) fullSize = textSize
                 gravity = Gravity.CENTER
                 text = entry[0]
                 compoundDrawablePadding = context.dpToDimensionPixelSize(5)
@@ -95,7 +97,7 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
             val hint = TextView(context).apply {
                 TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
                 setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface).withAlpha(0.78f))
-                textSize = 13f
+                textSize = smallText
                 letterSpacing = 0f
                 gravity = Gravity.CENTER
                 text = entry.getOrElse(1) { "" }
@@ -223,7 +225,7 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
         const val WORDS_TOP = 13f
         const val ABOVE_WORLDS = 13f
         // The widest a phone gets, on a tablet.
-        const val MOST = 300f
+        const val MOST = 340f
         const val BEHIND = 0.95f
     }
 }
@@ -252,7 +254,8 @@ class WorldRow @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
                 springOnTouch()
                 speakAsRadioButton { chosen == id }
             }
-            addView(dot, LayoutParams(context.dpToDimensionPixelSize(50), context.dpToDimensionPixelSize(50)))
+            val size = context.dpToDimensionPixelSize(if (resources.configuration.smallestScreenWidthDp >= 600) 64 else 50)
+            addView(dot, LayoutParams(size, size))
         }
     }
 

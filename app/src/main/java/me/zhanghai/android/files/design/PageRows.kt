@@ -42,9 +42,9 @@ fun CheckableFileItemBinding.dressRow() {
     (iconImage.parent as ViewGroup).getChildAt(1).updateLayoutParams<LinearLayout.LayoutParams> {
         marginStart = context.dpToDimensionPixelSize(16)
     }
-    TextViewCompat.setTextAppearance(nameText, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+    TextViewCompat.setTextAppearance(nameText, R.style.TextAppearance_Ordo_Page_Row)
     nameText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
-    TextViewCompat.setTextAppearance(descriptionText, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+    TextViewCompat.setTextAppearance(descriptionText, R.style.TextAppearance_Ordo_Page_Info)
     // The place of a file needs a line of its own also where the date takes two.
     descriptionText.maxLines = rowLines(context)
     descriptionText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
@@ -63,10 +63,10 @@ fun ViewGroup.dressDragRow() {
     val texts = getChildAt(1) as ViewGroup
     val name = texts.getChildAt(0) as TextView
     val colors = name.textColors
-    TextViewCompat.setTextAppearance(name, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+    TextViewCompat.setTextAppearance(name, R.style.TextAppearance_Ordo_Page_Row)
     name.setTextColor(colors)
     val description = texts.getChildAt(1) as TextView
-    TextViewCompat.setTextAppearance(description, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+    TextViewCompat.setTextAppearance(description, R.style.TextAppearance_Ordo_Page_Info)
     description.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
     // Large text makes the row taller instead of being cut.
     minimumHeight = context.dpToDimensionPixelSize(72)
@@ -106,7 +106,13 @@ class PageListHeader(private val bind: (PageListHeaderBinding) -> Unit) : Recycl
     override fun getItemCount(): Int = if (isVisible) 1 else 0
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
-        ViewHolder(PageListHeaderBinding.inflate(parent.context.layoutInflater, parent, false))
+        ViewHolder(PageListHeaderBinding.inflate(parent.context.layoutInflater, parent, false).apply {
+            if (parent.resources.configuration.fontScale > 1.3f) headerRow.run {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.START
+                headerTitle.updateLayoutParams { width = ViewGroup.LayoutParams.MATCH_PARENT }
+            }
+        })
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = bind(holder.binding)
 }
@@ -126,7 +132,7 @@ fun TextView.keepWordsWhole() {
 /** One quiet line in the middle of a page that has little on it: what belongs here, with an example. */
 fun TextView.asPageHint(@StringRes text: Int) {
     setText(text)
-    TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+    TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Page_Row)
     setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
     gravity = Gravity.CENTER
     maxWidth = context.dpToDimensionPixelSize(377)

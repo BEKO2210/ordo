@@ -55,6 +55,7 @@ class NavigationRecyclerView : RecyclerView {
         fitsSystemWindows = true
         setWillNotDraw(false)
         if (Settings.isNewDesign) {
+            isVerticalScrollBarEnabled = false
             // One neutral surface with round corners at its free end, also under the status bar.
             val radius = context.dpToDimension(21)
             val color = ContextCompat.getColor(context, R.color.page_sheet)

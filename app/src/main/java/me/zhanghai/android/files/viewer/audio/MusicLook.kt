@@ -132,7 +132,7 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
         row.root.updatePadding(top = activity.dpToDimensionPixelSize(5), bottom = activity.dpToDimensionPixelSize(5))
         if (isTablet) {
             row.title.textSize = 18f
-            for (text in listOf(row.info, row.duration)) text.textSize = 14f
+            for (text in listOf(row.info, row.duration)) text.textSize = 15f
         }
     }
 

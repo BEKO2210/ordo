@@ -243,7 +243,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Settings.isNewDesign) theme.applyStyle(R.style.ThemeOverlay_Ordo_MusicStudio, true)
+        if (Settings.isNewDesign) {
+            theme.applyStyle(R.style.ThemeOverlay_Ordo_MusicStudio, true)
+            if (resources.configuration.smallestScreenWidthDp >= 600) theme.applyStyle(R.style.ThemeOverlay_Ordo_MusicStudio_Tablet, true)
+        }
         binding = MusicLauncherActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
         if (Settings.isNewDesign) {
@@ -1323,7 +1326,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         look?.alignToolbar(titleSide)
         val mini = binding.content.miniPlayer.root
         val params = mini.layoutParams as ViewGroup.MarginLayoutParams
-        val margin = if (tabletLayout) side else maxOf(
+        // A pill over the middle of the list, not a bar with nothing between the title and the buttons.
+        val margin = if (tabletLayout) maxOf(side, if (look == null) 0 else (width - (MINI_PLAYER_DP * density).toInt()) / 2) else maxOf(
             side, resources.getDimensionPixelSize(if (look == null) R.dimen.phi_8 else R.dimen.space_gutter)
         )
         if (params.marginStart != margin) {
@@ -1686,14 +1690,21 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         private val phoneOuter = resources.getDimension(R.dimen.phi_21)
         private val gutter = resources.getDimension(R.dimen.phi_13)
         private val top = resources.getDimensionPixelSize(R.dimen.phi_8)
+        private val columnGap = resources.getDimensionPixelSize(R.dimen.phi_13)
 
         override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
             outRect.setEmpty()
-            if (!albumGrid) return
             val layoutManager = parent.layoutManager as? GridLayoutManager ?: return
             val position = parent.getChildAdapterPosition(view)
             if (position < 0) return
             val columns = layoutManager.spanCount
+            if (look != null && !albumGrid && columns == 2 && adapter.getItemViewType(position) == TYPE_ROW) {
+                // Two columns of songs, clearly apart.
+                val index = (view.layoutParams as GridLayoutManager.LayoutParams).spanIndex
+                if (index == 0) outRect.right = columnGap else outRect.left = columnGap
+                return
+            }
+            if (!albumGrid) return
             val column = position % columns
             val outer = if (tabletLayout) 0f else phoneOuter
             val perCell = (2 * outer + (columns - 1) * gutter) / columns
@@ -1788,6 +1799,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         private const val HERO_PARALLAX = 0.4f
         private const val HERO_FADE = 0.6f
         private const val TWO_PANE_MIN_WIDTH_DP = 600
+        private const val MINI_PLAYER_DP = 640
         private const val TABS_INLINE_MIN_WIDTH_DP = 760
     }
 }

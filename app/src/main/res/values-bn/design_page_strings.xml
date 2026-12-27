@@ -15,4 +15,5 @@
     <string name="page_form_save_unchecked">যাচাই ছাড়া সংরক্ষণ করুন</string>
     <string name="page_storages_hint">Ordo যা খুলতে পারে তার সবই এখানে: আপনার ডিভাইস, SD কার্ড ও সার্ভার, যেমন বাড়ির NAS।</string>
     <string name="page_bookmarks_hint">যে ফোল্ডারগুলো প্রায়ই লাগে, যেমন বিল। সেগুলো সাইড মেনুতে দেখা যায়।</string>
+    <string name="text_editor_unsaved">সংরক্ষিত হয়নি</string>
 </resources>

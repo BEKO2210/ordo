@@ -15,4 +15,5 @@
     <string name="page_form_save_unchecked">Enregistrer sans vérifier</string>
     <string name="page_storages_hint">Voici tout ce qu’Ordo peut ouvrir : votre appareil, les cartes SD et les serveurs, par exemple votre NAS à la maison.</string>
     <string name="page_bookmarks_hint">Les dossiers dont vous avez souvent besoin, par exemple Factures. Ils apparaissent dans le menu latéral.</string>
+    <string name="text_editor_unsaved">Non enregistré</string>
 </resources>

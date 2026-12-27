@@ -22,9 +22,9 @@ import org.robolectric.Shadows.shadowOf
 /** Pictures of a screen for a person to look at, in the folder that ORDO_SHOTS names; without it nothing is written. */
 val screenshotFolder: File? = System.getenv("ORDO_SHOTS")?.let(::File)?.takeIf { it.isDirectory }
 
-/** Real photos to fill the screens with, from the folder that ORDO_SHOT_PHOTOS names; empty without it. */
+/** Real photos to fill the screens with, from the folder that ORDO_SHOT_PHOTOS names, else "photos" in ORDO_SHOTS; empty without. */
 val screenshotPhotos: List<File> =
-    System.getenv("ORDO_SHOT_PHOTOS")?.let(::File)?.listFiles { file -> file.extension == "jpg" }?.sorted().orEmpty()
+    (System.getenv("ORDO_SHOT_PHOTOS")?.let(::File) ?: screenshotFolder?.resolve("photos"))?.listFiles { file -> file.extension == "jpg" }?.sorted().orEmpty()
 
 /** What edge to edge has to keep clear of: 24 dp of status bar and of gesture bar. Robolectric's windows have none. */
 fun showSystemBars(activity: Activity) {

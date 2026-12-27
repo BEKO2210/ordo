@@ -7,6 +7,8 @@ package me.zhanghai.android.files.design
 
 import android.os.Environment
 import android.view.View
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import io.mockk.unmockkObject
@@ -19,6 +21,7 @@ import me.zhanghai.android.files.backup.BackupActivity
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.screenshotPhotos
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.trash.TrashEntry
@@ -26,6 +29,9 @@ import me.zhanghai.android.files.trash.TrashStorageTest
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultActivity
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
@@ -96,7 +102,8 @@ class StorageLookTest : NewDesignScreens() {
             val entry = TrashEntry("$at-$index", root.path, "${root.path}/$name", at)
             entry.file.parentFile!!.mkdirs()
             entry.infoFile.parentFile!!.mkdirs()
-            RandomAccessFile(entry.file, "rw").use { it.setLength(3_400_000L * (index + 1)) }
+            screenshotPhotos.firstOrNull()?.takeIf { name.endsWith("jpg") }?.copyTo(entry.file, overwrite = true)
+                ?: RandomAccessFile(entry.file, "rw").use { it.setLength(3_400_000L * (index + 1)) }
             entry.infoFile.outputStream().use { Trash.formatInfo(entry.originalPath, at).store(it, null) }
         }
         onEach { look ->
@@ -104,9 +111,21 @@ class StorageLookTest : NewDesignScreens() {
             idleMainUntil { activity.findViewById<RecyclerView>(R.id.recyclerView).adapter!!.itemCount > 3 }
             shoot(activity, "trash", look)
             val list = activity.findViewById<RecyclerView>(R.id.recyclerView)
-            list.getChildAt(0).performClick()
+            // A box is there only once something is to be selected: by "Select", or by a tap on a file.
+            fun boxes() = list.children.mapNotNull { it.findViewById<View>(R.id.checkBox) }.filter { it.isVisible }.count()
+            assertEquals(0, boxes())
+            activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.action_select, 0)
             settle(activity)
-            list.getChildAt(1).performClick()
+            assertTrue(boxes() > 0)
+            // Back leaves the selection, not the trash.
+            activity.onBackPressedDispatcher.onBackPressed()
+            settle(activity)
+            assertFalse(activity.isFinishing)
+            assertEquals(0, boxes())
+            val rows = list.children.filter { it.findViewById<View>(R.id.checkBox) != null }.toList()
+            rows[0].performClick()
+            settle(activity)
+            list.children.filter { it.findViewById<View>(R.id.checkBox) != null }.toList()[1].performClick()
             shoot(activity, "trash-selected", look, floating = "Button")
         }
     }
@@ -121,8 +140,17 @@ class StorageLookTest : NewDesignScreens() {
             val activity = launch<VaultActivity>()
             val fragment = activity.supportFragmentManager.fragments.single()
             androidx.lifecycle.ViewModelProvider(fragment)[me.zhanghai.android.files.vault.VaultViewModel::class.java].unlock()
-            idleMainUntil { activity.findViewById<RecyclerView>(R.id.recyclerView).adapter!!.itemCount > 3 }
+            idleMainUntil { activity.findViewById<RecyclerView>(R.id.recyclerView).adapter!!.itemCount > 4 }
             shoot(activity, "vault", look)
+            if (look != Look.DARK) return@onEach
+            activity.findViewById<View>(R.id.headerButton).performClick()
+            settle(activity)
+            assertTrue(activity.findViewById<View>(R.id.checkBox).isVisible)
+            shoot(activity, "vault-selecting", look, floating = "Button")
+            activity.onBackPressedDispatcher.onBackPressed()
+            settle(activity)
+            assertFalse(activity.isFinishing)
+            assertFalse(activity.findViewById<View>(R.id.checkBox).isVisible)
         }
     }
 

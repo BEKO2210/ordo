@@ -15,7 +15,7 @@
 
     <LinearLayout
         android:id="@+id/icon_frame"
-        android:layout_width="56dp"
+        android:layout_width="@dimen/page_sign_slot"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
@@ -32,8 +32,8 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:paddingTop="@dimen/phi_13"
-        android:paddingBottom="@dimen/phi_13">
+        android:paddingTop="@dimen/page_row_padding"
+        android:paddingBottom="@dimen/page_row_padding">
 
         <TextView
             android:id="@android:id/title"

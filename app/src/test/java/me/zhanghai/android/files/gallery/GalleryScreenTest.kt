@@ -396,4 +396,16 @@ class GalleryScreenTest {
         settle()
         saveScreenshot(activity, "albums-tablet")
     }
+
+    @Test
+    @Config(qualifiers = "de-sw800dp-w800dp-h1280dp-port-hdpi")
+    fun aTabletUprightHasItsOwnGrid() {
+        fill(20, 14, 1, 2, memories = listOf(1, 2, 5))
+        launch("golden")
+        assertSound()
+        saveScreenshot(activity, "gallery-tablet-up")
+        activity.findViewById<TabLayout>(R.id.tabs).getTabAt(1)!!.select()
+        settle()
+        saveScreenshot(activity, "albums-tablet-up")
+    }
 }

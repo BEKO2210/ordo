@@ -15,4 +15,5 @@
     <string name="page_form_save_unchecked">बिना जाँचे सेव करें</string>
     <string name="page_storages_hint">यहाँ वह सब है जिसे Ordo खोल सकता है: आपका डिवाइस, SD कार्ड और सर्वर, जैसे घर का NAS।</string>
     <string name="page_bookmarks_hint">वे फ़ोल्डर जिनकी अक्सर ज़रूरत होती है, जैसे बिल। वे साइड मेन्यू में दिखते हैं।</string>
+    <string name="text_editor_unsaved">सेव नहीं हुआ</string>
 </resources>

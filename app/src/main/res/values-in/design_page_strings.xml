@@ -15,4 +15,5 @@
     <string name="page_form_save_unchecked">Simpan tanpa memeriksa</string>
     <string name="page_storages_hint">Di sini ada semua yang bisa dibuka Ordo: perangkat, kartu SD, dan server, misalnya NAS di rumah.</string>
     <string name="page_bookmarks_hint">Folder yang sering diperlukan, misalnya Tagihan. Folder itu muncul di menu samping.</string>
+    <string name="text_editor_unsaved">Belum disimpan</string>
 </resources>

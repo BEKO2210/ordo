@@ -84,6 +84,7 @@ import me.zhanghai.android.files.databinding.BackupItemBinding
 import me.zhanghai.android.files.design.dressForm
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.design.dressTexts
+import me.zhanghai.android.files.design.pageColumns
 import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filejob.FileJobService
@@ -256,8 +257,12 @@ class BackupFragment : Fragment() {
         if (Settings.isNewDesign) dressPageParts()
         binding.startBar.addOnLayoutChangeListener { bar, _, top, _, bottom, _, _, _, _ ->
             // CoordinatorScrollingFrameLayout already pads the form for what is in bar's padding.
-            binding.formContent.updatePadding(bottom = bottom - top - bar.paddingBottom)
-            revealFocusedField()
+            val room = bottom - top - bar.paddingBottom
+            // Not inside the layout pass: the form would keep the height it was measured with before.
+            bar.post {
+                if (binding.formContent.paddingBottom != room) binding.formContent.updatePadding(bottom = room)
+                revealFocusedField()
+            }
         }
         binding.startButton.setOnClickListener { start() }
         biometricPrompt = BiometricPrompt(
@@ -324,14 +329,28 @@ class BackupFragment : Fragment() {
             marginStart = context.dpToDimensionPixelSize(13)
         })
         binding.restoreIcon.setImageResource(R.drawable.archive_icon_white_24dp)
-        binding.formContent.dressForm()
+        val inColumns = pageColumns(context) > 1
+        // Beside each other: first where, what and how, then the way back; the button below what it needs to know.
+        if (inColumns) binding.formContent.run {
+            val restore = listOf(getChildAt(0), getChildAt(1))
+            restore.forEach(::removeView)
+            restore.forEach(::addView)
+        }
+        // The long list has a column of its own.
+        binding.formContent.dressForm { section -> if (section == 1) 1 else 0 }
         val margin = pageMargin(context)
-        binding.startButton.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+        binding.startButton.updateLayoutParams<LinearLayout.LayoutParams> {
+            // On a tablet a button, not a bar across the whole page.
+            if (resources.configuration.screenWidthDp >= 600) {
+                width = if (inColumns) resources.displayMetrics.widthPixels / 2 - 2 * margin else context.dpToDimensionPixelSize(440)
+                gravity = if (inColumns) Gravity.START else Gravity.CENTER_HORIZONTAL
+                binding.startButton.textSize = 18f
+            }
             setMargins(margin, context.dpToDimensionPixelSize(21), margin, context.dpToDimensionPixelSize(8))
         }
         TextViewCompat.setTextAppearance(binding.statusTitle, R.style.TextAppearance_Ordo_Display)
         for (text in listOf(binding.statusMessage, binding.statusDetail)) {
-            TextViewCompat.setTextAppearance(text, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+            TextViewCompat.setTextAppearance(text, R.style.TextAppearance_Ordo_Page_Row)
             text.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
         }
     }

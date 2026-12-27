@@ -35,6 +35,7 @@ import me.zhanghai.android.files.ui.TabFragmentPagerAdapter
 import me.zhanghai.android.files.ui.WordBreaks
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.show
@@ -148,6 +149,10 @@ class FilePropertiesDialogFragment : AppCompatDialogFragment() {
         // AlertDialog (its AlertController) adds FLAG_ALT_FOCUSABLE_IM when the initial custom
         // view doesn't have any view that returns true for onCheckIsTextEditor().
         requireDialog().window!!.clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+        // A fact and its value stay close to each other on a tablet too.
+        if (Settings.isNewDesign && resources.configuration.screenWidthDp >= 720) {
+            requireDialog().window!!.setLayout(requireContext().dpToDimensionPixelSize(610), ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
     }
 
     companion object {

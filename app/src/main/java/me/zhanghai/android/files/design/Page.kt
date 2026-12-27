@@ -45,7 +45,30 @@ import me.zhanghai.android.files.util.getColorByAttr
 interface PageActivity
 
 /** Wide screens show rows side by side, so that a row's name and its value are not a screen apart. */
-fun pageColumns(context: Context): Int = if (context.resources.configuration.screenWidthDp >= 840) 2 else 1
+fun pageColumns(context: Context): Int = when {
+    context.resources.configuration.screenWidthDp >= 1200 -> 3
+    context.resources.configuration.screenWidthDp >= 840 -> 2
+    else -> 1
+}
+
+/** The units a grid of [pageColumns] has, so that a row can hold one, two or three cards that fill it. */
+const val PAGE_UNITS = 6
+
+/**
+ * How many of the [PAGE_UNITS] the card at [index] of [count] takes: every row is full, the last ones share what is left over
+ * as two and two rather than three and one.
+ */
+fun pageCardSpan(index: Int, count: Int, columns: Int): Int {
+    if (columns <= 1) return PAGE_UNITS
+    val rest = count % columns
+    val row = when {
+        rest == 0 -> columns
+        columns == 3 && rest == 1 && count > 1 && index >= count - 4 -> 2
+        index >= count - rest -> rest
+        else -> columns
+    }
+    return PAGE_UNITS / row
+}
 
 private val Context.isWide: Boolean
     get() = resources.configuration.screenWidthDp >= 600
@@ -55,9 +78,9 @@ fun pageMargin(context: Context): Int = context.resources.getDimensionPixelSize(
 
 /**
  * The new design's frame of a [PageActivity]; nothing in the classic one. Call it once [toolbar] is the action bar. A page
- * whose title is the name of a file has it in [titleSp] instead of as a headline.
+ * whose title is the name of a file has it in [titleSp] instead of as a headline, and on [oneLine].
  */
-fun AppCompatActivity.dressPage(toolbar: Toolbar, titleSp: Float = if (isWide) 28f else 24f) {
+fun AppCompatActivity.dressPage(toolbar: Toolbar, titleSp: Float = if (isWide) 32f else 24f, oneLine: Boolean = false) {
     if (!Settings.isNewDesign) return
     val ground = getColorByAttr(android.R.attr.colorBackground)
     window.setBackgroundDrawable(ColorDrawable(ground))
@@ -78,7 +101,7 @@ fun AppCompatActivity.dressPage(toolbar: Toolbar, titleSp: Float = if (isWide) 2
     // The panes of the buttons stand on the margin: they are 40 dp wide in a target of 56 and of 48 dp.
     toolbar.updatePaddingRelative(start = margin - dpToDimensionPixelSize(8), end = margin - dpToDimensionPixelSize(4))
     toolbar.roundButtons()
-    toolbar.keepHeadline(margin, titleSp)
+    toolbar.keepHeadline(margin, titleSp, oneLine)
 
     // Every page has its content right after its title bar.
     val content = page.getChildAt(page.indexOfChild(appBar) + 1)
@@ -87,7 +110,7 @@ fun AppCompatActivity.dressPage(toolbar: Toolbar, titleSp: Float = if (isWide) 2
 }
 
 /** The title is set again and again (a selection counts in it), and its buttons come and go: it fits each time. */
-fun Toolbar.keepHeadline(margin: Int, sp: Float) {
+fun Toolbar.keepHeadline(margin: Int, sp: Float, oneLine: Boolean = false) {
     val density = resources.displayMetrics.density
     var last: Pair<CharSequence?, Int>? = null
     fun fit() {
@@ -104,7 +127,7 @@ fun Toolbar.keepHeadline(margin: Int, sp: Float) {
         last = now
         // Joined letters come apart with a spacing of their own.
         if (layoutDirection == View.LAYOUT_DIRECTION_RTL) children.filterIsInstance<TextView>().forEach { it.letterSpacing = 0f }
-        asHeadline(sp, sp * 1.2f, buttonsDp = ((2 * margin + buttons) / density).toInt() + 60)
+        asHeadline(sp, sp * 1.2f, buttonsDp = ((2 * margin + buttons) / density).toInt() + 60, oneLine)
     }
     fit()
     addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> post(::fit) }
