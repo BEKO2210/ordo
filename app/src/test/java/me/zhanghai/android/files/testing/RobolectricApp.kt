@@ -38,6 +38,7 @@ import org.robolectric.shadows.StorageVolumeBuilder
  * Call it in @Before of every Robolectric test that reaches app code.
  */
 fun useRobolectricApplication() {
+    noteWorkerErrors()
     Class.forName("me.zhanghai.android.files.app.AppProviderKt").getDeclaredField("application").apply {
         isAccessible = true
         set(null, RuntimeEnvironment.getApplication())
@@ -97,9 +98,20 @@ fun idleMainUntil(condition: () -> Boolean) {
  * one JVM: the work never came to a thread, and only the threads tell why.
  */
 fun busyWorkers(): String =
-    Thread.getAllStackTraces().filterKeys { it.name.startsWith("DefaultDispatcher") || it.name.startsWith("pool-") }
-        .map { (thread, stack) -> "${thread.name} ${thread.state}: ${stack.take(12).joinToString(" < ")}" }
+    (Thread.getAllStackTraces().filterKeys { it.name.startsWith("DefaultDispatcher") || it.name.startsWith("pool-") }
+        .map { (thread, stack) -> "${thread.name} ${thread.state}: ${stack.take(12).joinToString(" < ")}" } + workerErrors)
         .joinToString("\n")
+
+/** What ended a worker since the test began. On a phone Ordo would crash; here the test only waits for a result in vain. */
+private val workerErrors = Collections.synchronizedList(mutableListOf<String>())
+
+private fun noteWorkerErrors() {
+    workerErrors.clear()
+    Thread.setDefaultUncaughtExceptionHandler { thread, e ->
+        workerErrors += "UNCAUGHT in ${thread.name}: ${e.stackTraceToString().take(2_000)}"
+        e.printStackTrace()
+    }
+}
 
 /**
  * An in-memory "AndroidKeyStore": AES keys generated through it are kept by alias, like the device keystore keeps

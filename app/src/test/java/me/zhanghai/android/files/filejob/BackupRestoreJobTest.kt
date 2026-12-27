@@ -87,6 +87,14 @@ class BackupRestoreJobTest : FileJobTestBase() {
             deleteUnfinishedBackup()
             assertFalse(half.exists())
 
+            // Cut off after a ZIP it holds: the end of that one is not the end of the backup.
+            val withZip = File(folder.root, "with-zip.zip").apply {
+                writeBytes("PK\u0003\u0004".toByteArray() + complete.readBytes() + " cut off".toByteArray())
+            }
+            markBackupUnfinished(Uri.fromFile(withZip))
+            deleteUnfinishedBackup()
+            assertFalse(withZip.exists())
+
             // An address made up to look like two: the second is not deleted.
             val victim = file("victim.zip", "PK\u0003\u0004 cut off")
             markBackupUnfinished(Uri.parse("content://evil/a\n${Uri.fromFile(victim)}\",\"${Uri.fromFile(victim)}"))

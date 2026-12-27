@@ -7,6 +7,7 @@ package me.zhanghai.android.files.provider.common
 
 import android.system.ErrnoException
 import android.system.OsConstants
+import java8.nio.file.AccessDeniedException
 import java8.nio.file.AtomicMoveNotSupportedException
 import java8.nio.file.CopyOption
 import java8.nio.file.FileAlreadyExistsException
@@ -24,9 +25,11 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java.io.OutputStream
 import java.io.SyncFailedException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ThreadLocalRandom
 import me.zhanghai.android.files.provider.content.isContentPath
 import me.zhanghai.android.files.provider.document.isDocumentPath
+import me.zhanghai.android.files.provider.ftp.client.NegativeReplyCodeException
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 
@@ -218,6 +221,44 @@ internal object ForeignCopyMove {
         copyOptions: CopyOptions,
         sync: Boolean
     ) {
+        fun copyTo(dest: Path, listener: ((Long) -> Unit)?, onCreated: () -> Unit) {
+            source.newInputStream(*openOptions).use { inputStream ->
+                val outputStream = dest.newOutputStream(
+                    StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
+                )
+                onCreated()
+                try {
+                    val copiedSize = inputStream.copyTo(outputStream, copyOptions.progressIntervalMillis, listener)
+                    // Not for a plain copy of a document or a local file: a cloud app may name a size it does not
+                    // deliver, and so does the system for its own files (/sys).
+                    if (sync || !(source.isDocumentPath || source.isContentPath || source.isLinuxPath)) {
+                        requireWholeFile(source, sourceSize, copiedSize)
+                    }
+                    if (sync) {
+                        syncIfLocal(outputStream)
+                    } else if (copyOptions.replaceExisting || LinuxCopyMove.isRemovable(target.toString())) {
+                        // The old file goes away next, or the stick may be pulled out once this looks done.
+                        syncIfLocal(outputStream)
+                    }
+                } finally {
+                    outputStream.close()
+                }
+            }
+        }
+        fun copyToTarget(listener: ((Long) -> Unit)?) {
+            var isCreated = false
+            var isCopied = false
+            try {
+                copyTo(target, listener) { isCreated = true }
+                isCopied = true
+            } finally {
+                if (isCreated && !isCopied) deleteQuietly(target)
+            }
+        }
+        if (isRenameRefused(target) && target.notExists(LinkOption.NOFOLLOW_LINKS)) {
+            copyToTarget(copyOptions.progressListener)
+            return
+        }
         var lastExists: FileAlreadyExistsException? = null
         repeat(8) { attempt ->
             // Also a new file: a killed copy must not leave a truncated file under the real name.
@@ -233,34 +274,15 @@ internal object ForeignCopyMove {
             var created = false
             var copied = false
             try {
-                source.newInputStream(*openOptions).use { inputStream ->
-                    val outputStream = dest.newOutputStream(
-                        StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
-                    )
-                    created = true
-                    try {
-                        val copiedSize = inputStream.copyTo(
-                            outputStream, copyOptions.progressIntervalMillis,
-                            copyOptions.progressListener
-                        )
-                        // Not for a plain copy of a document or a local file: a cloud app may name a size it does not
-                        // deliver, and so does the system for its own files (/sys).
-                        if (sync || !(source.isDocumentPath || source.isContentPath || source.isLinuxPath)) {
-                            requireWholeFile(source, sourceSize, copiedSize)
-                        }
-                        if (sync) {
-                            syncIfLocal(outputStream)
-                        } else if (copyOptions.replaceExisting || LinuxCopyMove.isRemovable(target.toString())) {
-                            // The old file goes away next, or the stick may be pulled out once this looks done.
-                            syncIfLocal(outputStream)
-                        }
-                    } finally {
-                        outputStream.close()
-                    }
-                }
+                copyTo(dest, copyOptions.progressListener) { created = true }
                 // Only after both are closed: network streams report a failed transfer there.
                 copied = true
-                replaceWithPart(source.takeIf { sync }, dest, target, copyOptions.replaceExisting)
+                try {
+                    namePart(source.takeIf { sync }, dest, target, copyOptions.replaceExisting)
+                } catch (e: RenameRefusedException) {
+                    // Its bytes were counted already.
+                    copyToTarget(null)
+                }
                 return
             } catch (e: FileAlreadyExistsException) {
                 if (!created) {
@@ -350,7 +372,12 @@ internal object ForeignCopyMove {
      */
     @Throws(IOException::class)
     fun copyReplacing(target: Path, copyOptions: CopyOptions, copy: (Path, CopyOptions) -> Unit) {
-        throughPart(target, true) { part -> copy(part, partOptions(copyOptions)) }
+        try {
+            throughPart(target, true) { part -> copy(part, partOptions(copyOptions)) }
+        } catch (e: RenameRefusedException) {
+            // The old file is gone by now.
+            copy(target, partOptions(copyOptions))
+        }
     }
 
     /** The options for writing a part file: always a new file. */
@@ -360,13 +387,54 @@ internal object ForeignCopyMove {
             copyOptions.progressIntervalMillis, copyOptions.progressListener
         )
 
-    /** Lets [write] create a new file under a part name; it gets the name of [target] only once it is complete. */
+    /**
+     * Lets [write] create a new file under a part name; it gets the name of [target] only once it is complete. Where the
+     * server does not let it, [write] makes the target itself. A half target is then its own to remove: only [write]
+     * knows whether the file there is the one it created.
+     */
     @Throws(IOException::class)
     fun createThroughPart(target: Path, write: (Path) -> Unit) {
         if (target.exists(LinkOption.NOFOLLOW_LINKS)) {
             throw FileAlreadyExistsException(target.toString())
         }
-        throughPart(target, false, write)
+        if (!isRenameRefused(target)) {
+            try {
+                throughPart(target, false, write)
+                return
+            } catch (e: RenameRefusedException) {
+                // The part file is gone again, see below.
+            }
+        }
+        write(target)
+    }
+
+    /**
+     * Folders of servers whose account may upload but not rename, as some drop boxes have it: there a file cannot get its
+     * name afterwards, so it is written under it at once. Only for as long as Ordo runs, the rights may change.
+     */
+    private val renameRefused = ConcurrentHashMap.newKeySet<Path>()
+
+    private fun isRenameRefused(target: Path): Boolean = target.parent.let { it != null && it in renameRefused }
+
+    /** A complete part file could not get the free name [target], and never will for this account. */
+    private class RenameRefusedException(target: Path, cause: FileSystemException) :
+        FileSystemException(target.toString(), null, cause.message) {
+        init {
+            initCause(cause)
+        }
+    }
+
+    /** Gives the complete file [part] the name [target], see [replaceWithPart]; a clear "no" to that name is told apart. */
+    private fun namePart(movedSource: Path?, part: Path, target: Path, replaceExisting: Boolean) {
+        try {
+            replaceWithPart(movedSource, part, target, replaceExisting)
+        } catch (e: FileSystemException) {
+            val isRefused = e is AccessDeniedException || (e.cause as? NegativeReplyCodeException)?.isRefusal == true
+            val parent = target.parent
+            if (!isRefused || target.isLinuxPath || parent == null || !target.notExists(LinkOption.NOFOLLOW_LINKS)) throw e
+            renameRefused.add(parent)
+            throw RenameRefusedException(target, e)
+        }
     }
 
     private fun throughPart(target: Path, replaceExisting: Boolean, write: (Path) -> Unit) {
@@ -389,7 +457,7 @@ internal object ForeignCopyMove {
                 deleteQuietly(part, e)
                 throw e
             }
-            replaceWithPart(null, part, target, replaceExisting)
+            namePart(null, part, target, replaceExisting)
             mayBeLeft = false
         } finally {
             // Without a connection it could not be deleted: its record stays for the cleanup.

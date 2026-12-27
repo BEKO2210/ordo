@@ -383,6 +383,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             // Launched from the home screen's search field: start with the search open.
             if (isOwnStart && args.intent.getBooleanExtra(FileListActivity.EXTRA_SEARCH, false)) {
                 viewModel.isSearchViewExpanded = true
+                viewModel.isOpenedForSearch = true
             }
         } else {
             navigationFragment = childFragmentManager.findFragmentById(R.id.navigationFragment)
@@ -757,7 +758,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     // keyboard's, so a back press meant to hide the keyboard closed the search too (A15, Android 16).
     private val searchBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
-            collapseSearchView()
+            menuBinding.searchItem.collapseActionView()
         }
     }
 
@@ -781,6 +782,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 searchBackCallback.isEnabled = false
                 viewModel.isSearchViewExpanded = false
                 viewModel.stopSearching()
+                // Back to the home screen, not into the storage below, which the user never opened.
+                if (viewModel.isOpenedForSearch) requireActivity().finish()
                 return true
             }
         })
@@ -805,7 +808,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 
+    /** Closes the search because the user goes on to another folder. */
     private fun collapseSearchView() {
+        viewModel.isOpenedForSearch = false
         if (this::menuBinding.isInitialized && menuBinding.searchItem.isActionViewExpanded) {
             menuBinding.searchItem.collapseActionView()
         }

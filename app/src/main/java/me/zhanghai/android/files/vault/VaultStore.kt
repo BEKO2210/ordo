@@ -147,8 +147,15 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         }
     }
 
-    fun delete(entry: VaultEntry): Boolean =
-        File(directory, entry.id).delete() && File(directory, entry.id + INFO_SUFFIX).delete()
+    /** False when the content is still there. An info file that stays alone goes with [purgeLeftovers]. */
+    fun delete(entry: VaultEntry): Boolean {
+        val content = File(directory, entry.id)
+        val isGone = content.delete() || !content.exists()
+        if (isGone) {
+            File(directory, entry.id + INFO_SUFFIX).delete()
+        }
+        return isGone
+    }
 
     // A crash while adding or deleting leaves a temp or info file that no entry points to.
     fun purgeLeftovers(now: Long = System.currentTimeMillis()) {

@@ -356,6 +356,8 @@ object Client {
         val sourceShare = getDiskShare(sourceSession, sourceSharePath.name)
         val targetSession = getSession(target.authority)
         val targetShare = getDiskShare(targetSession, targetSharePath.name)
+        // The session a failed request drops, see onSessionExpired(), is the one it was sent to.
+        currentAuthority.set(source.authority)
         val sourceFile = try {
             sourceShare.openFile(
                 sourceSharePath.path, enumSetOf(
@@ -383,6 +385,7 @@ object Client {
                 } else {
                     enumSetOf(FileAttributes.FILE_ATTRIBUTE_NORMAL)
                 }
+                currentAuthority.set(target.authority)
                 val targetFile = try {
                     targetShare.openFile(
                         targetSharePath.path, enumSetOf(
@@ -398,6 +401,7 @@ object Client {
                 targetFile.use {
                     var successful = false
                     try {
+                        currentAuthority.set(source.authority)
                         val length = try {
                             sourceFile.getFileInformation(FileStandardInformation::class.java)
                         } catch (e: SMBRuntimeException) {
@@ -665,7 +669,7 @@ object Client {
     }
 
     /**
-     * smbj 0.11 does not sign in again when the server expires a session, so every later request would
+     * smbj 0.11 does not sign in again when the server expires a session or closes a share, so every later request would
      * fail until the app restarts: the session is dropped, and the next request opens a new one.
      */
     internal fun onSessionExpired() {

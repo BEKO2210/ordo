@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 
 class VaultViewModel : ViewModel() {
@@ -135,12 +136,17 @@ class VaultViewModel : ViewModel() {
 
     fun delete(entries: List<VaultEntry>) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
+            val isDeleted = withContext(Dispatchers.IO) {
                 try {
-                    entries.forEach { Vault.store.delete(it) }
+                    // Every one is tried, also after one that stays.
+                    entries.map { Vault.store.delete(it) }.all { it }
                 } catch (e: IOException) {
                     e.printStackTrace()
+                    false
                 }
+            }
+            if (!isDeleted) {
+                application.showToast(R.string.file_job_delete_error_title)
             }
             reload()
         }

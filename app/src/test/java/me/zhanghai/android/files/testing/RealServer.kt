@@ -77,6 +77,15 @@ internal class RealServer(private val kind: String) : AutoCloseable {
     /** Drops every connection, as a server or a router does with one that was quiet for long. */
     fun drop() = plug.drop()
 
+    /** Samba takes the share away from everyone who has it open, as after a change of its settings; it stays on offer. */
+    fun closeShare() {
+        val closing = ProcessBuilder("/usr/bin/docker", "exec", "ordo-test-servers", "smbcontrol", "all", "close-share", "data")
+            .redirectErrorStream(true).start()
+        val output = closing.inputStream.bufferedReader().readText()
+        assertTrue(output, closing.waitFor() == 0)
+        Thread.sleep(500)
+    }
+
     override fun close() {
         plug.close()
         folder.deleteRecursively()

@@ -16,6 +16,7 @@ import android.os.Environment
 import android.os.SystemClock
 import android.os.storage.StorageManager
 import android.view.View
+import android.view.WindowManager
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -38,8 +39,10 @@ import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.viewer.image.shouldSecureViewer
 
 class TextEditorActivity : AppActivity() {
     private lateinit var fragment: TextEditorFragment
@@ -53,6 +56,10 @@ class TextEditorActivity : AppActivity() {
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
         if (savedInstanceState == null && OpenWith.takeBack(this)) return
 
+        // Same as VaultActivity: screenshots and the recent-apps preview stay empty outside debug builds.
+        if (shouldSecureViewer(BuildConfig.DEBUG, intent.extraPathUriStrings, packageName)) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
         if (savedInstanceState == null) {

@@ -81,7 +81,8 @@ for orient in portrait landscape; do
     check "Musik names the storage root ($orient)" ui has "Interner Speicher|Internal storage"
 
     # Adjust picture: stepper bounds.
-    open_dir; ui tap s.mp4 >/dev/null; sleep 3
+    # In landscape the fourth file of the list lies below the screen.
+    open_dir; scroll_to s.mp4 6 >/dev/null; ui tap s.mp4 >/dev/null; sleep 3
     video_menu "Bild anpassen|Adjust picture"; shot 07-bild-anpassen
     # −/+ of "Adjust picture" are 48 dp to touch (the panel thought ~40 dp from the 34 dp visible button).
     dpi=$(a shell wm density | grep -oE '[0-9]+' | tail -1)

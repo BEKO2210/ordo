@@ -169,7 +169,7 @@
     <string name="analysis_kind_video">ভিডিও</string>
     <string name="analysis_kind_apps">APK ফাইল</string>
     <string name="analysis_kind_other">অন্যান্য ফাইল</string>
-    <string name="analysis_kind_system">সিস্টেম &amp; অ্যাপ ডেটা</string>
+    <string name="analysis_kind_system">সিস্টেম ও অ্যাপ ডেটা</string>
     <string name="analysis_kind_free">খালি</string>
     <string name="analysis_cleanup_title">ক্লিনআপের সুযোগ</string>
     <string name="analysis_cleanup_headline">%s নিরাপদে খালি করা যাবে</string>
@@ -257,7 +257,7 @@
     <string name="home_storage_open">খুলুন</string>
     <string name="home_storage_analyze">বিশ্লেষণ করুন</string>
     <string name="image_editor_title">ছবি এডিট করুন</string>
-    <string name="image_editor_crop">ক্রপ &amp; রোটেট</string>
+    <string name="image_editor_crop">ক্রপ ও রোটেট</string>
     <string name="image_editor_crop_tool">ক্রপ</string>
     <string name="image_editor_light">আলো</string>
     <string name="image_editor_color">রঙ</string>
@@ -275,7 +275,7 @@
     <string name="image_editor_look_cool">শীতল</string>
     <string name="image_editor_look_faded">ফেডেড</string>
     <string name="image_editor_look_contrast">কনট্রাস্ট+</string>
-    <string name="image_editor_look_mono">ব্ল্যাক &amp; হোয়াইট</string>
+    <string name="image_editor_look_mono">ব্ল্যাক ও হোয়াইট</string>
     <string name="image_editor_look_film">ফিল্ম</string>
     <string name="image_editor_look_none">কোনোটিই নয়</string>
     <string name="image_editor_save_look">লুক সেভ করুন</string>
@@ -411,7 +411,7 @@
     <string name="image_viewer_details_exposure">এক্সপোজার</string>
     <string name="image_viewer_details_show_on_map">ম্যাপে দেখান</string>
     <string name="image_export_too_large">মূল আকারে এক্সপোর্ট করার জন্য ছবিটি অনেক বড়। একটি ছোট আকার বেছে নিন।</string>
-    <string name="legal_title">আইনি বিজ্ঞপ্তি &amp; গোপনীয়তা</string>
+    <string name="legal_title">আইনি বিজ্ঞপ্তি ও গোপনীয়তা</string>
     <string name="legal_imprint_title">আইনি বিজ্ঞপ্তি</string>
     <string name="legal_privacy_title">গোপনীয়তা নীতি</string>
     <string-array name="legal_imprint_titles">
@@ -516,9 +516,9 @@
     <string name="settings_section_appearance_summary">অ্যাকসেন্ট রঙ, ডার্ক মোড, সার্চ বার, অ্যানিমেশন, ভাষা</string>
     <string name="settings_section_ai">AI অ্যাসিস্ট্যান্ট</string>
     <string name="settings_section_ai_summary">গতি এবং অন-ডিভাইস ল্যাঙ্গুয়েজ মডেল</string>
-    <string name="settings_section_files">ফাইল &amp; ভিউ</string>
+    <string name="settings_section_files">ফাইল ও ভিউ</string>
     <string name="settings_section_files_summary">স্টার্ট স্ক্রীন, ফাইলের নাম, আর্কাইভ, APK</string>
-    <string name="settings_section_storage">স্টোরেজ &amp; ফোল্ডার</string>
+    <string name="settings_section_storage">স্টোরেজ ও ফোল্ডার</string>
     <string name="settings_section_storage_summary">স্টোরেজ তালিকা, স্ট্যান্ডার্ড ফোল্ডার, বুকমার্ক</string>
     <string name="settings_section_trash_summary">মুছে ফেলা ফাইল কিছুদিনের জন্য রেখে দিন</string>
     <string name="settings_link_ftp_server_summary">আপনার Wi-Fi-এ ফাইল শেয়ার করুন</string>
@@ -1621,7 +1621,7 @@
     <string name="audio_sound_title">সাউন্ড</string>
     <string name="audio_sound_checking">সাউন্ড ইফেক্ট পরীক্ষা করা হচ্ছে…</string>
     <string name="audio_sound_equalizer">ইকুয়ালাইজার</string>
-    <string name="audio_sound_curve_hint">একটি হ্যান্ডেল 150 ms চেপে ধরে রাখুন, তারপর টেনে নিন।</string>
+    <string name="audio_sound_curve_hint">একটি হ্যান্ডেল 150\u00A0ms চেপে ধরে রাখুন, তারপর টেনে নিন।</string>
     <string name="audio_sound_fine_tune">ফাইন-টিউন</string>
     <string name="audio_sound_collapsed">সংকুচিত</string>
     <string name="audio_sound_expanded">প্রসারিত</string>

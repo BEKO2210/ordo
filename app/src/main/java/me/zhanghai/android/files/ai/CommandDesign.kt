@@ -66,7 +66,7 @@ interface CommandDesign {
     object Guarded : CommandDesign {
         override val system = CommandNetLexicon.SYSTEM_C
         override val grammar = CommandNetLexicon.GRAMMAR_C
-        override fun route(text: String): CommandRules.Route? = null
+        override fun route(text: String): CommandRules.Route? = CommandRules.analysis(text)
         override fun fix(text: String, plan: CommandPlan, folders: List<String>) = plan
         override fun decide(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int) =
             CommandNetPlan.guarded(text, answer, folders, now, count)

@@ -31,8 +31,7 @@ class ClientException : Exception {
     private val statusCode: Long? = (cause as? SMBApiException)?.statusCode
 
     init {
-        if (status == NtStatus.STATUS_NETWORK_SESSION_EXPIRED
-            || status == NtStatus.STATUS_USER_SESSION_DELETED) {
+        if (status in SESSION_LOST) {
             Client.onSessionExpired()
         }
     }
@@ -59,8 +58,7 @@ class ClientException : Exception {
             NtStatus.STATUS_PRIVILEGE_NOT_HELD, NtStatus.STATUS_LOGON_FAILURE,
             NtStatus.STATUS_PASSWORD_EXPIRED, NtStatus.STATUS_ACCOUNT_DISABLED,
             NtStatus.STATUS_OPLOCK_NOT_GRANTED, NtStatus.STATUS_CANNOT_DELETE,
-            NtStatus.STATUS_LOGON_TYPE_NOT_GRANTED, NtStatus.STATUS_USER_SESSION_DELETED,
-            NtStatus.STATUS_FILE_ENCRYPTED, NtStatus.STATUS_NETWORK_SESSION_EXPIRED ->
+            NtStatus.STATUS_LOGON_TYPE_NOT_GRANTED, NtStatus.STATUS_FILE_ENCRYPTED ->
                 AccessDeniedException(file, other, message)
             NtStatus.STATUS_OBJECT_NAME_COLLISION ->
                 FileAlreadyExistsException(file, other, message)
@@ -69,8 +67,7 @@ class ClientException : Exception {
             NtStatus.STATUS_DIRECTORY_NOT_EMPTY -> DirectoryNotEmptyException(file)
             NtStatus.STATUS_NO_SUCH_FILE, NtStatus.STATUS_OBJECT_NAME_NOT_FOUND,
             NtStatus.STATUS_OBJECT_PATH_NOT_FOUND, NtStatus.STATUS_DELETE_PENDING,
-            NtStatus.STATUS_BAD_NETWORK_PATH, NtStatus.STATUS_NETWORK_NAME_DELETED,
-            NtStatus.STATUS_BAD_NETWORK_NAME, NtStatus.STATUS_NOT_FOUND ->
+            NtStatus.STATUS_BAD_NETWORK_PATH, NtStatus.STATUS_BAD_NETWORK_NAME, NtStatus.STATUS_NOT_FOUND ->
                 NoSuchFileException(file, other, message)
             else -> when (statusCode) {
                 NtStatuses.STATUS_NOT_A_REPARSE_POINT, NtStatuses.STATUS_IO_REPARSE_TAG_INVALID,
@@ -80,4 +77,14 @@ class ClientException : Exception {
                 else -> FileSystemException(file, other, message)
             }
         }.apply { initCause(this@ClientException) }
+
+    companion object {
+        /**
+         * The server signed Ordo off or took the share away (NETWORK_NAME_DELETED, e.g. after a change of its settings).
+         * That says nothing about the file: it is neither gone nor forbidden, and the next request signs in again.
+         */
+        private val SESSION_LOST = setOf(
+            NtStatus.STATUS_NETWORK_SESSION_EXPIRED, NtStatus.STATUS_USER_SESSION_DELETED, NtStatus.STATUS_NETWORK_NAME_DELETED
+        )
+    }
 }

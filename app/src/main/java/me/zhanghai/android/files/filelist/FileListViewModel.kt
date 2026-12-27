@@ -93,6 +93,9 @@ class FileListViewModel(
         _fileListLiveData.reload()
     }
 
+    /** The search was opened from the home screen, and the user has not gone on to a folder yet. */
+    var isOpenedForSearch = false
+
     val searchViewExpandedLiveData = MutableLiveData(false)
     var isSearchViewExpanded: Boolean
         get() = searchViewExpandedLiveData.valueCompat
