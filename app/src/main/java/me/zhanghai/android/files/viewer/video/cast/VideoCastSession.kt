@@ -49,7 +49,9 @@ import me.zhanghai.android.files.player.cast.CastProtocol
 import me.zhanghai.android.files.provider.common.newByteChannel
 import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.common.readAttributes
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.viewer.audio.CastChooserSheet
+import me.zhanghai.android.files.viewer.video.VideoPlayerLook
 
 /**
  * One film on a Chromecast or Google TV, driven from Ordo Video's player. Reuses the music's Cast stack (discovery,
@@ -326,6 +328,7 @@ class VideoCastSession(
         val binding = panel ?: VideoCastPanelBinding.inflate(LayoutInflater.from(context), root, false).also { binding ->
             panel = binding
             root.addView(binding.root)
+            if (Settings.isNewDesign) VideoPlayerLook.dressCast(binding)
             ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
                 val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
                 view.updatePadding(bars.left, bars.top, bars.right, bars.bottom)

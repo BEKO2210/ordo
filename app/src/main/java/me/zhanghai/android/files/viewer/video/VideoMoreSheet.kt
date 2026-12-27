@@ -14,6 +14,7 @@ import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import com.google.android.material.materialswitch.MaterialSwitch
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 
 /**
@@ -43,13 +44,21 @@ internal object VideoMoreSheet {
         val sheet = KlangSheet(context, R.drawable.more_vertical_icon_white_24dp, R.string.video_more_title)
         val items = (0 until menu.size()).map { menu.getItem(it) }.filter { it.isVisible }
         val grid = sheet.grid()
+        val perRow = if (Settings.isNewDesign) VideoMoreTiles.columns(sheet, items) else 0
         for ((index, entries) in grouped(items, GROUPS.map { it.id }) { it.groupId }) {
             val group = GROUPS[index]
             val card = sheet.card(group.icon, null, parent = grid)
             sheet.section(card, group.icon, context.getString(group.title))
+            if (Settings.isNewDesign) {
+                VideoMoreTiles.add(sheet, card, entries, perRow) { item ->
+                    sheet.dialog.dismiss()
+                    menu.performIdentifierAction(item.itemId, 0)
+                }
+                continue
+            }
             for (item in entries) entry(sheet, card, menu, item)
         }
-        sheet.show()
+        sheet.showVideoSheet()
     }
 
     private fun entry(sheet: KlangSheet, card: android.view.ViewGroup, menu: Menu, item: MenuItem) {

@@ -166,6 +166,23 @@ zusammen mit Ordos Token wirksam). Logik ohne Android in `VideoLibrary`, geteste
   einem) und „Im Ordner zeigen“ (bei einem; Dateiliste im Elternordner, zur Datei gescrollt und ausgewählt). Zurück
   beendet erst die Auswahl, dann die Suche, dann die Serienseite.
 
+## Das neue Design
+
+Nur wenn Einstellungen › Aussehen › Design auf „Neu“ steht (`Settings.isNewDesign`); das klassische bleibt, wie es war. Die
+Dateien `…Look.kt` kleiden nur die vorhandenen Ansichten ein: Ids, Gesten und Einstellungen sind in beiden dieselben.
+
+- **Bibliothek** (`library/VideoLibraryLook`): Oben steht der zuletzt angefangene Film von Rand zu Rand, mit Name, Fortschritt,
+  „Weiterschauen“ und „Videoinfos“. Gibt das Gerät von ihm kein Bild her, steht dort der nächste angefangene mit Bild, und
+  ohne jedes Bild ein Cover aus dem Namen. Darunter die Ordner als Teil der Liste, „Auch angefangen“ und die Regale; eine
+  Überschrift mit Pfeil öffnet das ganze Regal. Jede Karte zeigt eine Zeit: die Länge oder, nach dem Anfangen, was übrig ist.
+- **Player** (`VideoPlayerLook`): Zurück, −10, Pause, +10 und Weiter stehen auf dem Bild, darunter die Spulleiste mit den Zeiten
+  (rechts, was übrig ist; ein Tipp zeigt die ganze Länge) und fünf Werkzeuge mit Namen. Im Hochformat rückt alles direkt unter
+  den Film. Kapitel sind Lücken in der Spulleiste. Dunkel wird nur der Rand, nicht der Film.
+- **Blätter** (`VideoSheetLook`): „Mehr“ ist ein Raster aus Kacheln. Das Klang-Blatt erklärt sich ohne Fachwörter, und sein
+  Schalter steht beim Equalizer, den er einschaltet.
+- **Farbe:** eine Akzentfarbe je Bildschirm (die gewählte, sonst Orange) für Fortschritt, Schalter und Haken; alles andere ist
+  neutral. Weiße Schrift hält auch über weißem Film 4,5 : 1 (`VideoLookTest`).
+
 ## Tresor-Videos
 
 Ein Video im Tresor öffnet sich (Tresor entsperrt) in Ordos Player, die Videos des Tresors sind die Warteschlange.

@@ -16,6 +16,7 @@ import androidx.media3.common.Player
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.KlangValueStepperBinding
 import me.zhanghai.android.files.viewer.audio.KlangSheet
+import me.zhanghai.android.files.viewer.video.showVideoSheet
 import me.zhanghai.android.files.viewer.video.audioCodecName
 import java.util.Locale
 
@@ -90,7 +91,7 @@ object VideoAudioTrackSheet {
             }
         }
         if (engine != null && tracks.isNotEmpty()) addSync(context, sheet, grid, engine)
-        sheet.show()
+        sheet.showVideoSheet()
     }
 
     private fun addSync(context: Context, sheet: KlangSheet, grid: ViewGroup, engine: VideoSoundEngine) {
