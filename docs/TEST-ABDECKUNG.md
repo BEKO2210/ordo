@@ -143,7 +143,8 @@ Verschieben auf ein anderes Laufwerk und der Weg aus dem Tresor am Ende den Ordn
 
 **Bekannte Lücke:** Einfaches Kopieren und Entpacken auf das Telefon schreiben neue Dateien nicht sofort fest auf die
 Platte, weder Inhalt noch Namen (wie in 1.3.8). Wer von einer Karte kopiert, dort gleich danach die Originale löscht und
-binnen etwa einer Minute einen Stromausfall hat, kann beides verlieren.
+binnen etwa einer Minute einen Stromausfall hat, kann beides verlieren. Dasselbe gilt für Ordner, die nur mit Root-Rechten
+zu öffnen sind: Dort schreibt Ordo auch ein neues Archiv und aus dem Netz verschobene Dateien nicht sofort fest.
 
 `e2e/restore-full.sh` fand am 24.12.2026 einen Fehler: Nach einer Wiederherstellung, die sofort scheitert, fehlte
 auf dem Bildschirm der Knopf „Fertig“, weil die noch laufende Überblendung des Zustands davor ihn am Ende wieder

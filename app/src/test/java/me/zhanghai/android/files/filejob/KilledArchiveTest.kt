@@ -12,6 +12,7 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.backup.BACKUP_VAULT_FOLDER
 import me.zhanghai.android.files.provider.archive.ArchiveFileSystemProvider
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
+import me.zhanghai.android.files.provider.linux.SyscallLog
 import me.zhanghai.android.files.testing.DiskSteps
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.libarchive.Archive
@@ -127,6 +128,30 @@ class KilledArchiveTest : KillTestBase() {
             ).go()
         }
         assertTrue(File(storage, "deep/c.txt").isFile)
+    }
+
+    /** A folder made for the restore is a new name too, and lost with all in it without a sync of the folder above. */
+    @Test
+    fun restoredFoldersAreOnTheDiskAtTheEnd() {
+        assertEquals(listOf("one/two", "other", "one", ""), foldersSyncedByRestoring("one/two/a.txt", "one/b.txt", "other/c.txt"))
+    }
+
+    /** Thousands of folders on a slow card. */
+    @Test
+    fun aCancelStopsTheSyncOfRestoredFolders() {
+        SyscallLog.before = { if (it.startsWith("fsync ${storage.path}")) Thread.currentThread().interrupt() }
+        assertEquals(1, foldersSyncedByRestoring("one/a.txt", "two/b.txt", "three/c.txt").size)
+    }
+
+    private fun foldersSyncedByRestoring(vararg names: String): List<String> {
+        val texts = names.associateWith { text(it) }
+        val backup = File(folder.root, "backup.zip")
+        backup.writeBytes(zipBytes("$BACKUP_VAULT_FOLDER/" to null, *texts.map { it.key to it.value }.toTypedArray()))
+        SyscallLog.calls.clear()
+        RestoreBackupJob(Uri.fromFile(backup), null, texts.size, texts.values.sumOf { it.length }.toLong(), 0).go()
+        texts.forEach { (name, text) -> assertEquals(text, File(storage, name).readText()) }
+        return SyscallLog.calls.filter { it.startsWith("fsync ${storage.path}") }
+            .map { it.removePrefix("fsync ${storage.path}").removePrefix("/") }
     }
 
     /** Shorter than announced: a damaged archive must not become a file that looks whole, nor replace one. */
