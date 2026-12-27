@@ -19,6 +19,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import java.io.File
@@ -26,6 +27,7 @@ import java.time.Duration
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.ColourWorld
 import me.zhanghai.android.files.home.tour.AccessPictureView
+import me.zhanghai.android.files.home.tour.TourLook
 import me.zhanghai.android.files.home.tour.TourProgressView
 import me.zhanghai.android.files.home.tour.TourSignView
 import me.zhanghai.android.files.home.tour.TourStageView
@@ -105,6 +107,20 @@ class OnboardingActivityTest {
         // The first window takes over Robolectric's animation scale, 0, which also is the end of all motion in Ordo.
         ValueAnimator::class.java.getMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, 1f)
         idle()
+    }
+
+    /** The text of the button in classic stands on one flat colour. */
+    @Test
+    fun theButtonIsReadableInBothLooks() {
+        for (night in listOf(true, false)) {
+            RuntimeEnvironment.setQualifiers(if (night) PHONE.replace("notnight", "night") else PHONE)
+            launch()
+            for (look in listOf(TourLook(false, 0), TourLook(true, 0)) + ColourWorld.PICKS.map { TourLook(true, it) }) {
+                for (colour in look.accents(activity)) {
+                    assertTrue("$look", ColorUtils.calculateContrast(look.onAccent(activity), colour) >= 4.5)
+                }
+            }
+        }
     }
 
     private fun idle(millis: Long = 0) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis))
@@ -347,6 +363,7 @@ class OnboardingActivityTest {
     fun theStageGoesOnByItselfButNotForTalkBackAndNotWithoutMotion() {
         Settings.MOTION.putValue("full")
         launch()
+        assertTrue(me.zhanghai.android.files.ui.Motion.full)
         repeat(2) { tap(R.id.nextButton); idle(600) }
         val stage = view<TourStageView>(R.id.stage)
         val seen = mutableSetOf(stage.scene)

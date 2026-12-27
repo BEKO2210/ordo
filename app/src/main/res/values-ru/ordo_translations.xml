@@ -481,6 +481,7 @@
     <string name="tour_vault_text">Сейф шифрует файлы и открывается только через блокировку экрана.</string>
     <string name="tour_access_why">Ordo нужен доступ, чтобы показывать, сортировать и защищать ваши файлы.</string>
     <string name="tour_access_private">Всё остаётся на вашем телефоне: без аккаунта, рекламы и слежки.</string>
+    <string name="tour_access_row">Разрешить доступ для управления всеми файлами</string>
     <string name="tour_access_switch">Android откроет страницу: включите переключатель и вернитесь назад.</string>
     <string name="tour_access_dialog">Android спросит вас один раз.</string>
     <string name="tour_access_denied">Без доступа Ordo не может показать файлы. Разрешить его можно в любой момент.</string>

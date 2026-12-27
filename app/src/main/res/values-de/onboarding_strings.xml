@@ -28,6 +28,7 @@
     <string name="tour_vault_text">Der Tresor verschlüsselt deine Dateien und öffnet nur mit deiner Bildschirmsperre.</string>
     <string name="tour_access_why">Ordo braucht Zugriff, um deine Dateien zu zeigen, zu sortieren und zu schützen.</string>
     <string name="tour_access_private">Alles bleibt auf deinem Handy: kein Konto, keine Werbung, kein Tracking.</string>
+    <string name="tour_access_row">Zugriff zum Verwalten aller Dateien erlauben</string>
     <string name="tour_access_switch">Android öffnet eine Seite: Schalter an, dann zurück.</string>
     <string name="tour_access_dialog">Android fragt dich einmal.</string>
     <string name="tour_access_denied">Ohne Zugriff kann Ordo keine Dateien zeigen. Du kannst ihn jederzeit erlauben.</string>

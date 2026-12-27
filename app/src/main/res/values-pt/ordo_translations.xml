@@ -481,6 +481,7 @@
     <string name="tour_vault_text">O cofre criptografa seus arquivos e só abre com o bloqueio de tela.</string>
     <string name="tour_access_why">O Ordo precisa de acesso para mostrar, organizar e proteger seus arquivos.</string>
     <string name="tour_access_private">Tudo fica no seu celular: sem conta, sem anúncios, sem rastreamento.</string>
+    <string name="tour_access_row">Permitir acesso para gerenciar todos os arquivos</string>
     <string name="tour_access_switch">O Android abre uma página: ative o botão e volte.</string>
     <string name="tour_access_dialog">O Android pergunta uma vez.</string>
     <string name="tour_access_denied">Sem acesso, o Ordo não consegue mostrar arquivos. Você pode permitir quando quiser.</string>

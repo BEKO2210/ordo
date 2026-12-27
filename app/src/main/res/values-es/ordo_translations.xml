@@ -481,6 +481,7 @@
     <string name="tour_vault_text">La bóveda cifra tus archivos y solo se abre con tu bloqueo de pantalla.</string>
     <string name="tour_access_why">Ordo necesita acceso para mostrar, ordenar y proteger tus archivos.</string>
     <string name="tour_access_private">Todo se queda en tu teléfono: sin cuenta, sin anuncios, sin rastreo.</string>
+    <string name="tour_access_row">Permitir acceso para gestionar todos los archivos</string>
     <string name="tour_access_switch">Android abre una página: activa el interruptor y vuelve atrás.</string>
     <string name="tour_access_dialog">Android te lo pregunta una vez.</string>
     <string name="tour_access_denied">Sin acceso, Ordo no puede mostrar archivos. Puedes permitirlo cuando quieras.</string>

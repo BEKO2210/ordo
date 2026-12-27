@@ -481,6 +481,7 @@
     <string name="tour_vault_text">保管庫はファイルを暗号化し、画面ロックでだけ開きます。</string>
     <string name="tour_access_why">ファイルの表示、整理、保護のために、Ordoにはアクセスが必要です。</string>
     <string name="tour_access_private">すべてスマホの中だけ。アカウントも広告も追跡もありません。</string>
+    <string name="tour_access_row">全ファイルの管理を許可</string>
     <string name="tour_access_switch">Androidの画面が開きます。スイッチをオンにして戻ってください。</string>
     <string name="tour_access_dialog">Androidが1回だけ確認します。</string>
     <string name="tour_access_denied">アクセスがないと、Ordoはファイルを表示できません。いつでも許可できます。</string>

@@ -8,6 +8,7 @@ package me.zhanghai.android.files.home.tour
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -71,10 +72,7 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
     // The picture of a screen: its text does not grow with the font size, the captions below it do.
     private val screenContext: Context
     private val density = resources.displayMetrics.density
-    private val bezel = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val frame = RectF()
-    private val clip = Path()
+    private val frame = PhoneFrame(context)
     private lateinit var screen: View
     private var look = TourLook(isNew = false, worldId = 0)
     private var hidden = 0f
@@ -277,7 +275,7 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
         )
     }
 
-    private fun bezelWidth(width: Int) = width * 0.026f
+    private fun bezelWidth(width: Int) = width * PhoneFrame.BEZEL
 
     private fun screenScale(width: Int) = (width - 2 * bezelWidth(width)) / (SCREEN_WIDTH * density)
 
@@ -294,30 +292,21 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
             hidden = (screen.measuredHeight * scale - (height - 2 * inset)).coerceAtLeast(0f)
             if (!scroll.isStarted) screen.translationY = inset
         }
-        frame.set(0f, 0f, width.toFloat(), height.toFloat())
-        val radius = width * RADIUS
-        bezel.shader = LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), 0xFF39435A.toInt(), 0xFF0A0F1C.toInt(), Shader.TileMode.CLAMP)
-        edge.strokeWidth = density
-        edge.shader = LinearGradient(0f, 0f, 0f, height.toFloat(), 0x99FFFFFF.toInt(), 0x26FFFFFF, Shader.TileMode.CLAMP)
-        clip.rewind()
-        clip.addRoundRect(inset, inset, width - inset, height - inset, radius - inset, radius - inset, Path.Direction.CW)
-        clipToRoundRect(radius)
+        frame.setSize(width, height)
+        clipToRoundRect(width * PhoneFrame.RADIUS)
         clipToOutline = false
     }
 
-    override fun onDraw(canvas: Canvas) {
-        val radius = width * RADIUS
-        canvas.drawRoundRect(frame, radius, radius, bezel)
-        val half = density / 2
-        canvas.drawRoundRect(half, half, width - half, height - half, radius - half, radius - half, edge)
-    }
+    override fun onDraw(canvas: Canvas) = frame.draw(canvas)
 
-    override fun dispatchDraw(canvas: Canvas) {
-        canvas.save()
-        canvas.clipPath(clip)
-        super.dispatchDraw(canvas)
-        canvas.restore()
-    }
+    override fun dispatchDraw(canvas: Canvas) = frame.drawScreen(canvas, dim) { super.dispatchDraw(it) }
+
+    /** How far it steps back behind the chosen one, 0 to 1. */
+    var dim = 0f
+        set(value) {
+            field = value
+            invalidate()
+        }
 
     override fun onInterceptTouchEvent(ev: android.view.MotionEvent?): Boolean = true
 
@@ -330,6 +319,115 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
         private const val SCREEN_WIDTH = 400f
         /** Height of the phone for its width of 1. */
         const val ASPECT = 2.04f
-        private const val RADIUS = 0.125f
+    }
+}
+
+/** The body of a small phone: its frame, its rim and what its screen cuts off. */
+internal class PhoneFrame(context: Context) {
+    private val dp = context.dpToDimension(1f)
+    private val base = context.getColorByAttr(android.R.attr.colorBackground)
+    private val bezel = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp }
+    private val body = RectF()
+    private val clip = Path()
+    private var radius = 0f
+
+    fun setSize(width: Int, height: Int) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        body.set(0f, 0f, w, h)
+        radius = w * RADIUS
+        bezel.shader = LinearGradient(0f, 0f, w, h, 0xFF39435A.toInt(), 0xFF0A0F1C.toInt(), Shader.TileMode.CLAMP)
+        edge.shader = LinearGradient(0f, 0f, 0f, h, 0x99FFFFFF.toInt(), 0x33FFFFFF, Shader.TileMode.CLAMP)
+        val inset = w * BEZEL
+        clip.rewind()
+        clip.addRoundRect(inset, inset, w - inset, h - inset, radius - inset, radius - inset, Path.Direction.CW)
+    }
+
+    fun draw(canvas: Canvas) {
+        canvas.drawRoundRect(body, radius, radius, bezel)
+        val half = dp / 2
+        canvas.drawRoundRect(half, half, body.right - half, body.bottom - half, radius - half, radius - half, edge)
+    }
+
+    /** [content] inside the screen, under a veil in the page's colour when the phone steps back. */
+    inline fun drawScreen(canvas: Canvas, dim: Float, content: (Canvas) -> Unit) {
+        val save = canvas.save()
+        canvas.clipPath(clip)
+        content(canvas)
+        if (dim > 0f) canvas.drawColor(base.withAlpha(0.5f * dim))
+        canvas.restoreToCount(save)
+    }
+
+    companion object {
+        const val BEZEL = 0.026f
+        const val RADIUS = 0.125f
+    }
+}
+
+/**
+ * Two more screens of the new design that look out from behind its home screen, a gallery and a player: at a glance it is more
+ * than another colour. Painted, not live.
+ */
+internal class PeekView(context: Context, private val isPlayer: Boolean) : View(context) {
+    private val frame = PhoneFrame(context)
+    private val dp = context.dpToDimension(1f)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val place = RectF()
+    private val ground = Paint()
+    private var photos: List<Bitmap> = emptyList()
+
+    var dim = 0f
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    init {
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        frame.setSize(w, h)
+        clipToRoundRect(w * PhoneFrame.RADIUS)
+        clipToOutline = false
+        ground.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF1D6E78.toInt(), 0xFF0A1B24.toInt(), Shader.TileMode.CLAMP)
+        // Only slivers of them are seen: half the pixels.
+        photos = if (isPlayer) listOf(Scenery.LAKE.paint(w * 2 / 5, w * 2 / 5)) else Scenery.entries.map { it.paint(w / 4, w / 4) }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        frame.draw(canvas)
+        frame.drawScreen(canvas, dim) { if (isPlayer) player(it) else gallery(it) }
+    }
+
+    private fun gallery(canvas: Canvas) {
+        canvas.drawColor(0xFF0E0F11.toInt())
+        val side = (width - 2 * dp) / 2
+        var top = 0f
+        var index = 0
+        while (top < height) {
+            for (column in 0..1) {
+                val left = column * (side + 2 * dp)
+                place.set(left, top, left + side, top + side)
+                canvas.drawBitmap(photos[(index + index / 4) % photos.size], null, place, paint)
+                index++
+            }
+            top += side + 2 * dp
+        }
+    }
+
+    private fun player(canvas: Canvas) {
+        canvas.drawPaint(ground)
+        val w = width.toFloat()
+        place.set(w * 0.10f, w * 0.30f, w * 0.90f, w * 1.10f)
+        canvas.drawBitmap(photos[0], null, place, paint)
+        paint.color = Color.WHITE
+        canvas.drawRoundRect(w * 0.10f, w * 1.22f, w * 0.62f, w * 1.28f, w * 0.03f, w * 0.03f, paint)
+        paint.color = 0x80FFFFFF.toInt()
+        canvas.drawRoundRect(w * 0.10f, w * 1.33f, w * 0.44f, w * 1.37f, w * 0.02f, w * 0.02f, paint)
+        canvas.drawRoundRect(w * 0.10f, w * 1.50f, w * 0.90f, w * 1.515f, w * 0.01f, w * 0.01f, paint)
+        paint.color = Color.WHITE
+        canvas.drawCircle(w / 2, w * 1.74f, w * 0.12f, paint)
     }
 }

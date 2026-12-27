@@ -50,6 +50,7 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.core.widget.NestedScrollView
 import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.lifecycle.Lifecycle
@@ -212,8 +213,18 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
                 topMargin = -footer
             }
             for (page in pages.values) {
-                val words = ((page as ViewGroup).getChildAt(0) as ViewGroup).getChildAt(1)
-                words.updatePadding(bottom = footer)
+                val pair = (page as ViewGroup).getChildAt(0) as TourPage
+                pair.footer = footer
+                val words = pair.getChildAt(1) as LinearLayout
+                pair.removeView(words)
+                words.gravity = Gravity.CENTER
+                pair.addView(NestedScrollView(this).apply {
+                    isFillViewport = true
+                    isVerticalFadingEdgeEnabled = true
+                    setFadingEdgeLength(dpToDimensionPixelSize(21))
+                    isVerticalScrollBarEnabled = false
+                    addView(words)
+                })
             }
         }
         ViewCompat.setOnApplyWindowInsetsListener(binding.contentLayout) { view, insets ->

@@ -8,6 +8,8 @@ package me.zhanghai.android.files.home.tour
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Path
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -17,7 +19,6 @@ import android.view.animation.LinearInterpolator
 import kotlin.math.abs
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.GlassDrawable
-import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 
@@ -28,6 +29,7 @@ import me.zhanghai.android.files.util.dpToDimension
 class TourStageView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private val album = SceneryAlbum()
     private var scenes = StageScene.all(context, TourLook.current, album)
+    private val clip = Path()
     private var before = -1
     private var forward = true
     private var seconds = StageScene.STILL
@@ -75,11 +77,9 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
         scenes = StageScene.all(context, look, album)
         scenes.forEach { it.setSize(width, height) }
         if (look.isNew) {
-            background = GlassDrawable(context, context.dpToDimension(34f))
-            clipToRoundRect(context.dpToDimension(34f))
+            background = GlassDrawable(context, RADIUS * context.dpToDimension(1f))
         } else {
-            setBackgroundResource(R.color.home_card)
-            clipToRoundRect(context.dpToDimension(21f))
+            background = GradientDrawable().apply { cornerRadius = RADIUS * context.dpToDimension(1f); setColor(context.getColor(R.color.home_card)) }
         }
         invalidate()
     }
@@ -154,9 +154,16 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
         else MeasureSpec.getSize(heightMeasureSpec)
     )
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = scenes.forEach { it.setSize(w, h) }
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        scenes.forEach { it.setSize(w, h) }
+        val radius = RADIUS * context.dpToDimension(1f)
+        clip.rewind()
+        clip.addRoundRect(0f, 0f, w.toFloat(), h.toFloat(), radius, radius, Path.Direction.CW)
+    }
 
     override fun onDraw(canvas: Canvas) {
+        // Every scene ends at the same round corners, also one that fills the stage.
+        canvas.clipPath(clip)
         if (before < 0) {
             scenes[scene].draw(canvas, seconds)
             return
@@ -183,5 +190,6 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
     companion object {
         const val SCENE_LENGTH = 2.6f
         private const val CROSSING = 0.55f
+        private const val RADIUS = 28f
     }
 }

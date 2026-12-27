@@ -28,6 +28,8 @@
     <string name="tour_vault_text">The vault encrypts your files and only opens with your screen lock.</string>
     <string name="tour_access_why">Ordo needs access to show, sort and protect your files.</string>
     <string name="tour_access_private">Everything stays on your phone: no account, no ads, no tracking.</string>
+    <!-- Android's own words beside the switch of its page for all files. -->
+    <string name="tour_access_row">Allow access to manage all files</string>
     <string name="tour_access_switch">Android opens a page: turn the switch on, then go back.</string>
     <string name="tour_access_dialog">Android asks you once.</string>
     <string name="tour_access_denied">Without access Ordo can’t show any files. You can allow it at any time.</string>

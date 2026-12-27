@@ -511,6 +511,7 @@
     <string name="tour_vault_text">ভল্ট আপনার ফাইল এনক্রিপ্ট করে এবং শুধু আপনার স্ক্রিন লক দিয়ে খোলে।</string>
     <string name="tour_access_why">আপনার ফাইল দেখাতে, সাজাতে ও সুরক্ষিত রাখতে Ordo-র অ্যাক্সেস দরকার।</string>
     <string name="tour_access_private">সবকিছু আপনার ফোনেই থাকে: অ্যাকাউন্ট নেই, বিজ্ঞাপন নেই, ট্র্যাকিং নেই।</string>
+    <string name="tour_access_row">সব ফাইল ম্যানেজ করার অ্যাক্সেস দিন</string>
     <string name="tour_access_switch">Android একটি পেজ খুলবে: সুইচ চালু করে ফিরে আসুন।</string>
     <string name="tour_access_dialog">Android আপনাকে একবার জিজ্ঞেস করবে।</string>
     <string name="tour_access_denied">অ্যাক্সেস ছাড়া Ordo কোনো ফাইল দেখাতে পারে না। যেকোনো সময় অনুমতি দিতে পারবেন।</string>

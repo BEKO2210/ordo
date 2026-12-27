@@ -29,6 +29,9 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     /** The most height the picture gets for its width of 1. */
     var pictureAspect = 1.35f
 
+    /** What the button and the dots take below the words when these stand beside the picture. */
+    var footer = 0
+
     private val besides = resources.configuration.isTourBeside
     private val gap = context.dpToDimension(34f).toInt()
 
@@ -40,18 +43,22 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         val isFixed = MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY
         val given = if (isFixed) MeasureSpec.getSize(heightMeasureSpec) else 0
         val column = if (besides) (w - gap) / 2 else w
+        if (besides) {
+            // Exactly the screen: the words scroll on their own above the button (OnboardingActivity puts them into a scroll view).
+            val most = (column * pictureAspect).toInt()
+            words.measure(MeasureSpec.makeMeasureSpec(column, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(maxOf(0, given - footer), MeasureSpec.EXACTLY))
+            picture.measure(MeasureSpec.makeMeasureSpec(column, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(minOf(given, most), MeasureSpec.EXACTLY))
+            return setMeasuredDimension(w, given)
+        }
         words.measure(MeasureSpec.makeMeasureSpec(column, MeasureSpec.EXACTLY), MeasureSpec.UNSPECIFIED)
-        val left = if (besides) given else given - words.measuredHeight
-        // Beside the words nothing else needs the height, a low screen simply makes the picture smaller.
-        val least = if (besides) minOf(picture.minimumHeight, maxOf(given, 1)) else picture.minimumHeight
+        val left = given - words.measuredHeight
+        val least = picture.minimumHeight
         val most = maxOf((column * pictureAspect).toInt(), least)
         picture.measure(
             MeasureSpec.makeMeasureSpec(column, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(left.coerceIn(least, most), MeasureSpec.EXACTLY)
         )
-        val natural = if (besides) maxOf(picture.measuredHeight, words.measuredHeight)
-            else picture.measuredHeight + words.measuredHeight
-        setMeasuredDimension(w, maxOf(given, natural))
+        setMeasuredDimension(w, maxOf(given, picture.measuredHeight + words.measuredHeight))
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -61,7 +68,7 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         if (besides) {
             val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
             place(picture, if (rtl) w - picture.measuredWidth else 0, (h - picture.measuredHeight) / 2)
-            place(words, if (rtl) 0 else w - words.measuredWidth, (h - words.measuredHeight) / 2)
+            place(words, if (rtl) 0 else w - words.measuredWidth, 0)
         } else {
             place(picture, 0, (h - words.measuredHeight - picture.measuredHeight) / 2)
             place(words, 0, h - words.measuredHeight)
@@ -94,6 +101,8 @@ class TourTextView @JvmOverloads constructor(context: Context, attrs: AttributeS
         val size = if (longest > room) fullSize * room / longest else fullSize
         // Setting it asks for a layout, so only when it changes.
         if (abs(size - textSize) > 0.5f) setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+        // In a row of its own column it is only as wide as it needs to be.
+        if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.AT_MOST) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         fun measure(width: Int): Int {
             super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
             return lineCount

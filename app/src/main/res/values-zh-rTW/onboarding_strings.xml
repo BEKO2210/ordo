@@ -23,6 +23,7 @@
     <string name="tour_vault_text">保險庫會加密你的檔案，只能用螢幕鎖定開啟。</string>
     <string name="tour_access_why">Ordo 需要存取權限，才能顯示、整理和保護你的檔案。</string>
     <string name="tour_access_private">一切都留在你的手機上：無帳號、無廣告、無追蹤。</string>
+    <string name="tour_access_row">授予所有檔案的管理權限</string>
     <string name="tour_access_switch">Android 會開啟一個頁面：打開開關，然後返回。</string>
     <string name="tour_access_dialog">Android 會詢問你一次。</string>
     <string name="tour_access_denied">沒有存取權限，Ordo 無法顯示檔案。你可以隨時允許。</string>

@@ -481,6 +481,7 @@
     <string name="tour_vault_text">Brankas mengenkripsi berkas Anda dan hanya terbuka dengan kunci layar Anda.</string>
     <string name="tour_access_why">Ordo memerlukan akses untuk menampilkan, menata, dan melindungi berkas Anda.</string>
     <string name="tour_access_private">Semua tetap di ponsel Anda: tanpa akun, tanpa iklan, tanpa pelacakan.</string>
+    <string name="tour_access_row">Izinkan akses untuk mengelola semua file</string>
     <string name="tour_access_switch">Android membuka sebuah halaman: aktifkan tombolnya, lalu kembali.</string>
     <string name="tour_access_dialog">Android bertanya satu kali.</string>
     <string name="tour_access_denied">Tanpa akses, Ordo tidak bisa menampilkan berkas. Anda bisa mengizinkannya kapan saja.</string>

@@ -481,6 +481,7 @@
     <string name="tour_vault_text">Le coffre-fort chiffre vos fichiers et ne s’ouvre qu’avec le verrouillage de l’écran.</string>
     <string name="tour_access_why">Ordo a besoin d’un accès pour afficher, trier et protéger vos fichiers.</string>
     <string name="tour_access_private">Tout reste sur votre téléphone : sans compte, sans publicité, sans pistage.</string>
+    <string name="tour_access_row">Autoriser l’accès pour gérer tous les fichiers</string>
     <string name="tour_access_switch">Android ouvre une page : activez l’interrupteur, puis revenez.</string>
     <string name="tour_access_dialog">Android vous le demande une fois.</string>
     <string name="tour_access_denied">Sans accès, Ordo ne peut afficher aucun fichier. Vous pouvez l’autoriser à tout moment.</string>
