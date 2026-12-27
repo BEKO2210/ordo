@@ -69,6 +69,84 @@ class VaultTracesJobTest : FileJobTestBase() {
     private fun restoreAll(prompts: ScriptedPrompts = ScriptedPrompts()) =
         RestoreVaultJob(Vault.store.entries()).runJobOk(prompts)
 
+    /** A picture with its edit, and the edit of a newer Ordo that this one could not read. */
+    private fun editedPicture(name: String = "holiday.jpg"): File {
+        file("$name.ordo-edit.json", "{\"version\":1,\"operations\":[\"Grüße\"]}")
+        file("$name.ordo-edit.json.bak", "{\"version\":99}")
+        return file(name, "picture")
+    }
+
+    @Test
+    fun theEditOfAPictureGoesIntoTheVaultAndComesBackWithIt() {
+        val picture = editedPicture()
+        val other = file("other.jpg.ordo-edit.json", "{}")
+        val before = tree(folder.root)
+
+        moveToVault(picture)
+
+        assertEquals(mapOf(other.name to "{}"), tree(folder.root))
+        assertEquals("holiday.jpg", Vault.store.entries().single().name)
+
+        restoreAll()
+
+        assertEquals(before, tree(folder.root))
+        assertEquals(emptyList<Any>(), Vault.store.entries())
+    }
+
+    /** "Select all" takes the side files too: they are in the vault with the picture by then, no reason to complain. */
+    @Test
+    fun sideFilesChosenWithTheirPictureAreNoError() {
+        val picture = editedPicture()
+        val before = tree(folder.root)
+
+        moveToVault(*folder.root.listFiles()!!.sortedArray())
+
+        assertEquals(emptyMap<String, String>(), tree(folder.root))
+        assertEquals(picture.path, Vault.store.entries().single().originalPath)
+
+        restoreAll()
+
+        assertEquals(before, tree(folder.root))
+    }
+
+    @Test
+    fun aRestoredEditNeverReplacesTheOneOfAnotherPicture() {
+        moveToVault(editedPicture())
+        file("holiday.jpg.ordo-edit.json", "another edit")
+
+        restoreAll()
+
+        assertEquals(
+            mapOf(
+                "holiday.jpg.ordo-edit.json" to "another edit", "holiday (1).jpg" to "picture",
+                "holiday (1).jpg.ordo-edit.json" to "{\"version\":1,\"operations\":[\"Grüße\"]}",
+                "holiday (1).jpg.ordo-edit.json.bak" to "{\"version\":99}"
+            ),
+            tree(folder.root)
+        )
+    }
+
+    /** The edit is the user's work: while it cannot be written, the vault keeps the only copy. */
+    @Test
+    fun aPictureWhoseEditCannotBeWrittenBackStaysInTheVault() {
+        moveToVault(editedPicture())
+        val prompts = ScriptedPrompts()
+        // The picture is out; what is written after it fails until the second try.
+        prompts.onError = { _, _ ->
+            assertEquals(1, Vault.store.entries().size)
+            File(folder.root, "holiday.jpg.ordo-edit.json").delete()
+            ErrorResult(FileJobErrorAction.POSITIVE, false)
+        }
+        fs.afterMove = { if (it.fileName.toString() == "holiday.jpg") dir("holiday.jpg.ordo-edit.json") }
+
+        restoreAll(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals("picture", File(folder.root, "holiday.jpg").readText())
+        assertTrue(File(folder.root, "holiday.jpg.ordo-edit.json").readText().contains("Grüße"))
+        assertEquals(emptyList<Any>(), Vault.store.entries())
+    }
+
     /** Runs [block] and returns what it wrote to logcat, where Android sends System.err too. */
     private fun logOf(block: () -> Unit): String {
         ShadowLog.reset()

@@ -46,11 +46,13 @@ class VaultEntry(
  * both are encrypted in segments, so large files never have to fit into memory.
  */
 class VaultStore(private val directory: File, private val aead: StreamingAead) {
+    /** [kept] is stored with the name, for [kept] to read back: what the user had with the file ([VaultTraces]). */
     @Throws(IOException::class)
     fun add(
         originalPath: String,
         input: InputStream,
-        now: Long = System.currentTimeMillis()
+        now: Long = System.currentTimeMillis(),
+        kept: Map<String, String> = emptyMap()
     ): VaultEntry {
         if (!directory.isDirectory && !directory.mkdirs()) {
             throw IOException("Cannot create vault in $directory")
@@ -62,7 +64,7 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         try {
             val size = encrypt(tempFile, id).use { input.copyInterruptiblyTo(it) }
             val entry = VaultEntry(id, originalPath, size, now)
-            encrypt(infoFile, infoFile.name).use { formatInfo(entry).store(it, null) }
+            encrypt(infoFile, infoFile.name).use { formatInfo(entry, kept).store(it, null) }
             // The entry only counts once its content has the final name.
             if (!tempFile.renameTo(File(directory, id))) {
                 throw IOException("Cannot finish vault entry $id")
@@ -82,6 +84,15 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
 
     @Throws(IOException::class)
     fun open(entry: VaultEntry): InputStream = decrypt(File(directory, entry.id), entry.id)
+
+    /** What [add] stored with [entry]; empty for one from before it could, or whose info is lost. */
+    @Throws(IOException::class)
+    fun kept(entry: VaultEntry): Map<String, String> {
+        if (entry.damage != null) return emptyMap()
+        val info = readInfo(entry.id)
+        return info.stringPropertyNames().filter { it.startsWith(KEY_KEPT) }
+            .associate { it.removePrefix(KEY_KEPT) to info.getProperty(it) }
+    }
 
     /** Decrypts with random access (seeking in a video) and never writes the plaintext anywhere. */
     @Throws(IOException::class)
@@ -110,9 +121,7 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
                 return@mapNotNull null
             }
             val entry = try {
-                val properties = Properties()
-                decrypt(File(directory, id + INFO_SUFFIX), id + INFO_SUFFIX).use { properties.load(it) }
-                parseInfo(id, properties)
+                parseInfo(id, readInfo(id))
             } catch (e: IOException) {
                 e.printStackTrace()
                 null
@@ -192,8 +201,14 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         }
     }
 
-    private fun formatInfo(entry: VaultEntry): Properties =
+    @Throws(IOException::class)
+    private fun readInfo(id: String): Properties = Properties().apply {
+        decrypt(File(directory, id + INFO_SUFFIX), id + INFO_SUFFIX).use { load(it) }
+    }
+
+    private fun formatInfo(entry: VaultEntry, kept: Map<String, String>): Properties =
         Properties().apply {
+            kept.forEach { (key, value) -> setProperty(KEY_KEPT + key, value) }
             setProperty(KEY_PATH, entry.originalPath)
             setProperty(KEY_SIZE, entry.size.toString())
             setProperty(KEY_ADDED_AT, entry.addedAt.toString())
@@ -228,6 +243,7 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         private const val KEY_PATH = "path"
         private const val KEY_SIZE = "size"
         private const val KEY_ADDED_AT = "addedAt"
+        private const val KEY_KEPT = "kept."
     }
 }
 

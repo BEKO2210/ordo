@@ -49,6 +49,8 @@ The pure Kotlin parser supports 3D `.cube` files with a `LUT_3D_SIZE` from 2 to 
 
 For a writable local file `bild.jpg`, the recipe is stored as `bild.jpg.ordo-edit.json` in the same folder. The original is changed neither when saving a recipe nor when rendering. If the parent folder is not writable, the recipe is stored as `<SHA-256-des-Dateiinhalts>.ordo-edit.json` in an app-private folder supplied by the caller; the later integration is intended to use `noBackupFilesDir/image-edit-recipes` for this. The content hash makes the key independent of private paths and file names. Writing replaces the sidecar file atomically wherever the file system supports atomic moves.
 
+**Vault:** When a picture goes into the vault, its recipe goes along encrypted and the file beside it disappears; restored from the vault, it lies beside the picture again. In the vault, the viewer shows the original without the edit. A vault backup contains the recipe as a file of its own.
+
 ## Pixel and operation model
 
 The platform-independent core uses row-wise, non-premultiplied RGBA values in `FloatArray`. RGB is in linear light, with linear alpha in the range from 0 to 1. Values outside 0 to 1 are retained during calculation and clamped only when outputting the bitmap. Bitmap input and output convert using the sRGB transfer function.

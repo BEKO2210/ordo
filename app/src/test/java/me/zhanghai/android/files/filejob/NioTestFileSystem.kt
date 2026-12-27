@@ -78,6 +78,10 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var afterDelete: (Path) -> Unit = {}
 
+    /** Called with the target after a file was moved, e.g. to put something beside it. */
+    @Volatile
+    var afterMove: (Path) -> Unit = {}
+
     /** Called before a delete; throws for one that must fail. */
     @Volatile
     var beforeDelete: (Path) -> Unit = {}
@@ -194,6 +198,7 @@ internal class NioTestFileSystem : FileSystem() {
                 }
             }.toTypedArray()
             io { NioFiles.move(source.nio, target.nio, *nioOptions) }
+            afterMove(target)
         }
 
         override fun isSameFile(path: Path, path2: Path): Boolean = io { NioFiles.isSameFile(path.nio, path2.nio) }

@@ -365,6 +365,27 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
         assertEquals(3, (status() as BackupStatus.Done).fileCount)
     }
 
+    /** The edit of a picture lies with it in the vault; a backup without it would lose the user's work. */
+    @Test
+    fun theEditOfAVaultPictureIsInTheBackup() {
+        Vault.store.add(File(storage, "DCIM/secret.jpg").path, "s".byteInputStream(), kept = mapOf("edit" to "Grüße"))
+
+        runBackup(dir("Empty"), includeVault = true)
+        clearVault()
+        BackupStatusLiveData.value = BackupStatus.Idle
+        val source = Uri.fromFile(target)
+        check(source)
+        restore(source, 0, 0, 2, restoreVault = true)
+
+        assertEquals(
+            listOf(
+                "DCIM/secret.jpg" to "s".toByteArray().toList(),
+                "DCIM/secret.jpg.ordo-edit.json" to "Grüße".toByteArray().toList()
+            ),
+            vaultFiles()
+        )
+    }
+
     /** An index the restore does not take for one would turn every vault file's name into a number. */
     @Test(timeout = 60_000)
     fun aVaultTooLargeForItsIndexIsSavedAsFarAsItGoesAndTheRestIsNamedAsSkipped() {
@@ -375,6 +396,7 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
         val store = mockk<VaultStore>()
         every { store.entries(any()) } returns vault
         every { store.open(any()) } answers { "s".byteInputStream() }
+        every { store.kept(any()) } returns emptyMap()
         mockkObject(Vault)
         every { Vault.store } returns store
 

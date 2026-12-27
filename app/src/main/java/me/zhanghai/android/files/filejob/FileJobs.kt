@@ -177,9 +177,13 @@ import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import me.zhanghai.android.files.util.toEnumSet
 import me.zhanghai.android.files.util.withChooser
+import me.zhanghai.android.files.vault.VAULT_EDIT_ENDINGS
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultEntry
+import me.zhanghai.android.files.vault.VaultTraces
 import me.zhanghai.android.files.vault.copyInterruptiblyTo
+import me.zhanghai.android.files.vault.isEditPlaceTaken
+import me.zhanghai.android.files.vault.putBackTraces
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
@@ -3358,6 +3362,9 @@ private fun logVaultError(exception: IOException) {
 }
 
 class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
+    // Chosen as well, but already in the vault with their picture.
+    private val movedAlong = mutableSetOf<Path>()
+
     @Throws(IOException::class)
     override fun run() {
         for ((index, path) in paths.withIndex()) {
@@ -3365,7 +3372,9 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
                 getString(R.string.file_job_vault_move_notification_title), vaultCountText(index + 1, paths.size), null,
                 null, paths.size, index, false, true
             )
-            moveToVault(path)
+            if (path !in movedAlong) {
+                moveToVault(path)
+            }
             throwIfInterrupted()
         }
     }
@@ -3376,9 +3385,10 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
             try {
                 val size = path.readAttributes(BasicFileAttributes::class.java).size()
                 val state = ForeignCopyMove.movedFileState(path)
+                val traces = VaultTraces(path)
                 var entry: VaultEntry? = null
                 try {
-                    path.newInputStream().use { entry = Vault.store.add(path.toString(), it) }
+                    path.newInputStream().use { entry = Vault.store.add(path.toString(), it, kept = traces.kept) }
                     ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
                     ForeignCopyMove.requireUnchanged(path, state)
                     path.delete()
@@ -3392,6 +3402,8 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
                     }
                     throw e
                 }
+                traces.remove()
+                movedAlong += traces.removedFiles
                 // Else a picture of a film would stay readable outside the vault. Not only for video names: a recording
                 // named ".ts" is recognized by its content.
                 VideoThumbnailFetcher.clearCache()
@@ -3443,10 +3455,12 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
         var restored: Pair<Path, Any>? = null
         while (true) {
             try {
+                val kept = Vault.store.kept(entry)
                 val target = restored?.takeIf { fileState(it.first) == it.second }?.first
-                    ?: copyOut(entry).also {
+                    ?: copyOut(entry, kept).also {
                         restored = it to (fileState(it) ?: throw NoSuchFileException(it.toString()))
                     }
+                putBackTraces(kept, File(target.toString()))
                 LinuxCopyMove.syncDirectoryOf(target.toString())
                 if (!Vault.store.delete(entry)) {
                     throw IOException("Cannot remove ${entry.name} from the vault")
@@ -3488,8 +3502,10 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
 
     /** Copies the file out of the vault, to its old name when that is free. */
     @Throws(IOException::class)
-    private fun copyOut(entry: VaultEntry): Path {
-        val target = Paths.get(Trash.restoreTarget(entry.originalPath) { File(it).exists() })
+    private fun copyOut(entry: VaultEntry, kept: Map<String, String>): Path {
+        val target = Paths.get(
+            Trash.restoreTarget(entry.originalPath) { File(it).exists() || isEditPlaceTaken(kept, it) }
+        )
         target.parent?.createDirectories()
         // A kill during the copy must not leave a half file under the real name.
         val part = ForeignCopyMove.partFile(target)
@@ -4420,8 +4436,20 @@ class BackupJob(
             val entries = Vault.store.entries(unreadableIds)
             // A damaged entry has no readable name; the user must still learn that it is not in the backup.
             unreadableIds.mapTo(skipped) { "$BACKUP_VAULT_FOLDER/$it" }
-            for (entry in entries) {
-                val path = backupEntryName(entry.originalPath, storageRoot)
+            // The edit of a picture is in its info, not in its content: in the backup it is a file of its own.
+            val files = entries.flatMap { entry ->
+                val kept = Vault.store.kept(entry)
+                listOf(BackupSource(entry.originalPath, entry.size, FileTime.fromMillis(entry.addedAt)) {
+                    Vault.store.open(entry)
+                }) + VAULT_EDIT_ENDINGS.filterKeys { it in kept }.map { (key, ending) ->
+                    BackupSource(
+                        entry.originalPath + ending, kept.getValue(key).toByteArray().size.toLong(),
+                        FileTime.fromMillis(entry.addedAt)
+                    ) { Vault.store.kept(entry).getValue(key).byteInputStream() }
+                }
+            }
+            for (file in files) {
+                val path = backupEntryName(file.name, storageRoot)
                 val lineSize = vaultIndexLine(vaultPaths.size + 1, path).toByteArray().size
                 // The restore does not read a larger index, and every vault file would lose its name.
                 if (!isRestorableBackupEntry("$BACKUP_VAULT_FOLDER/$path", isVault = true) ||
@@ -4432,8 +4460,8 @@ class BackupJob(
                 indexSize += lineSize
                 vaultPaths += path
                 vaultSources += BackupSource(
-                    "$BACKUP_VAULT_FOLDER/${vaultPaths.size}", entry.size, FileTime.fromMillis(entry.addedAt)
-                ) { Vault.store.open(entry) }
+                    "$BACKUP_VAULT_FOLDER/${vaultPaths.size}", file.size, file.lastModifiedTime, file.open
+                )
             }
             if (vaultSources.isNotEmpty()) {
                 val index = vaultIndexText(vaultPaths).toByteArray()

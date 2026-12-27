@@ -49,6 +49,8 @@ Der reine Kotlin-Parser unterstützt 3D-`.cube`-Dateien mit `LUT_3D_SIZE` von 2 
 
 Für eine beschreibbare lokale Datei `bild.jpg` liegt das Rezept als `bild.jpg.ordo-edit.json` im selben Ordner. Das Original wird weder beim Speichern eines Rezepts noch beim Rendern verändert. Ist der Elternordner nicht beschreibbar, liegt das Rezept unter `<SHA-256-des-Dateiinhalts>.ordo-edit.json` in einem vom Aufrufer übergebenen app-privaten Ordner; die spätere Einbindung soll dafür `noBackupFilesDir/image-edit-recipes` verwenden. Der Inhalts-Hash macht den Schlüssel unabhängig von privaten Pfaden und Dateinamen. Schreiben ersetzt die Sidecar-Datei atomar, soweit das Dateisystem atomare Verschiebungen unterstützt.
 
+**Tresor:** Kommt ein Bild in den Tresor, geht sein Rezept verschlüsselt mit und die Datei daneben verschwindet; aus dem Tresor zurückgelegt, liegt es wieder beim Bild. Im Tresor zeigt der Betrachter das Original ohne Bearbeitung. Eine Tresorsicherung enthält das Rezept als eigene Datei.
+
 ## Pixel- und Operationsmodell
 
 Der plattformunabhängige Kern verwendet zeilenweise, nicht vormultiplizierte RGBA-Werte in `FloatArray`. RGB liegt in linearem Licht, Alpha linear im Bereich 0 bis 1. Werte außerhalb 0 bis 1 bleiben während der Rechnung erhalten und werden erst bei der Bitmap-Ausgabe begrenzt. Bitmap-Ein- und Ausgabe wandeln mit der sRGB-Transferfunktion.
