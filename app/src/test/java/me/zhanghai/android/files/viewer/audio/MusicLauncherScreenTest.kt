@@ -262,6 +262,20 @@ class MusicLauncherScreenTest {
         activity.waitForText("Drittes Lied")
     }
 
+    /** Taggers leave spaces, zero bytes or a byte order mark where a title should be. */
+    @Test
+    fun aSongWhoseTitleShowsNothingGoesByItsFileName() {
+        val blanks = listOf("", "   ", "\u0000\u0000", "\uFEFF", "\u200B \u00A0", "\n")
+        FakeMediaStore.songs = blanks.mapIndexed { index, title ->
+            val file = java.io.File(temp.root, "Musik/Album/Datei $index.mp3").apply { createNewFile() }
+            FakeMediaStore.songs[0] + mapOf(MediaStore.Audio.Media.DATA to file.path, MediaStore.Audio.Media.TITLE to title)
+        } + (FakeMediaStore.songs[1] + mapOf(MediaStore.Audio.Media.TITLE to "\n  Zweites Lied"))
+        val activity = launch()
+        for (title in blanks.indices.map { "Datei $it" } + "Zweites Lied") {
+            waitFor(title) { (0 until activity.list().adapter!!.itemCount).any { activity.list().scrollToPosition(it); idle(); title in activity.shown() } }
+        }
+    }
+
     @Test
     fun aLongPressSelectsAndTheCloseButtonClears() {
         val activity = launch()

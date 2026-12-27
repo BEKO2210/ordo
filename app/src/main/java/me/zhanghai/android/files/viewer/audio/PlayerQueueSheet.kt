@@ -31,6 +31,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicQueueRowBinding
+import me.zhanghai.android.files.player.shownTitle
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.glideSheetHeight
@@ -270,8 +271,7 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
     }
 
     private fun title(item: MediaItem): CharSequence =
-        item.mediaMetadata.title?.takeIf { it.isNotBlank() }
-            ?: item.mediaMetadata.displayTitle?.takeIf { it.isNotBlank() }
+        item.mediaMetadata.shownTitle
             ?: android.net.Uri.decode(item.mediaId.substringAfterLast('/')).substringBeforeLast('.')
 
     companion object {

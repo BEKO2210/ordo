@@ -151,6 +151,29 @@ class MiniPlayerSessionTest {
         assertTrue(bar.controller != null)
     }
 
+    /** The song's own title tag holds nothing to see: the bar and the notification name the file, as without a tag. */
+    @Test
+    fun aTitleThatShowsNothingGivesWayToTheFileName() {
+        val session = sessionPlayer()
+        val item = AudioPlaybackService.mediaItem("content://$AUTHORITY/Nachtfahrt.wav", "Nachtfahrt.wav")
+        session.setMediaItem(
+            item.buildUpon().setMediaMetadata(item.mediaMetadata.buildUpon().setTitle("\uFEFF ").build()).build()
+        )
+        session.prepare()
+        session.play()
+        waitFor("playing") { session.isPlaying }
+        miniPlayer()
+        waitFor("the bar") { views.root.isVisible && views.miniTitle.text.toString() == "Nachtfahrt.wav" }
+        // Lock screen and quick settings read these.
+        assertNull(session.mediaMetadata.title)
+        assertEquals("Nachtfahrt.wav", session.mediaMetadata.displayTitle.toString())
+        waitFor("the notification") { shadowOf(service.get()).lastForegroundNotification != null }
+        assertEquals(
+            "Nachtfahrt.wav",
+            shadowOf(service.get()).lastForegroundNotification.extras.getCharSequence(android.app.Notification.EXTRA_TITLE).toString()
+        )
+    }
+
     @Test
     fun aTapOnTheBarOpensThePlayer() {
         play("Nachtfahrt")

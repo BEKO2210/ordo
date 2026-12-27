@@ -85,6 +85,7 @@ import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.player.PlaybackStateStore
 import me.zhanghai.android.files.player.pathUriExists
 import me.zhanghai.android.files.player.restorableState
+import me.zhanghai.android.files.player.shownTitle
 import me.zhanghai.android.files.player.cast.CastManager
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.settings.Settings as OrdoSettings
@@ -761,8 +762,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         val metadata = player.mediaMetadata
         updateLyrics(player)
         val item = player.currentMediaItem
-        binding.title.text = metadata.title?.takeIf { it.isNotBlank() }
-            ?: metadata.displayTitle?.takeIf { it.isNotBlank() }
+        binding.title.text = metadata.shownTitle
             ?: item?.mediaMetadata?.displayTitle
             ?: getString(R.string.audio_player_unknown_title)
         val artist = metadata.artist?.takeIf { it.isNotBlank() }
