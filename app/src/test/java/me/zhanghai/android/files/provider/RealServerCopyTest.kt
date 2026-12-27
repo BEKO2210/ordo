@@ -221,6 +221,27 @@ class RealServerCopyTest(private val kind: String) {
         assertEquals(listOf("a.txt", "other"), names())
     }
 
+    /** Some accounts may upload but not rename: the file must arrive all the same, and nothing else with it. */
+    @Test(timeout = 60_000)
+    fun aFileArrivesWhereRenamingIsForbidden() {
+        assumeTrue(kind == "webdav")
+        val target = File(folder, "no-move").apply { mkdir() }
+        File(folder, "a.txt").writeText("hello")
+        path("a.txt").copyTo(path("no-move/a.txt"), *options())
+        File(local.root, "b.txt").writeText("from the phone")
+        ForeignCopyMove.copy(localPath("b.txt"), path("no-move/b.txt"), *options())
+        // Now it is known, the next one goes straight to its name.
+        ForeignCopyMove.copy(localPath("b.txt"), path("no-move/c.txt"), *options())
+        assertThrows(FileAlreadyExistsException::class.java) {
+            ForeignCopyMove.copy(localPath("b.txt"), path("no-move/c.txt"), *options())
+        }
+        assertThrows(FileAlreadyExistsException::class.java) { path("a.txt").copyTo(path("no-move/c.txt"), *options()) }
+        assertEquals("from the phone", File(target, "c.txt").readText())
+        assertEquals(listOf("a.txt", "b.txt", "c.txt"), target.list()!!.sorted())
+        assertEquals("hello", File(target, "a.txt").readText())
+        assertEquals("from the phone", File(target, "b.txt").readText())
+    }
+
     /** The file is still there: it must not count as gone, and the next look must find it without a restart of Ordo. */
     @Test(timeout = 60_000)
     fun aShareTheServerClosedIsOpenedAgain() {
