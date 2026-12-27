@@ -103,9 +103,57 @@ und Ziel danach prüft (nicht nur, dass ein Dialog zugeht):
 |---|---|---|---|
 | Ziel läuft mitten in der Datei voll | Jede Datei steht ganz an genau einem Ort. Eine Datei, die ersetzt werden sollte, hat ihren alten Inhalt. Am Ziel liegt keine halbe Datei und keine Teil-Datei. | `TargetFailsMidWriteTest` (Verschieben, Kopieren, Ersetzen, „Wiederholen“, Abbrechen); `WriteForeignReplacingTest`, `WriteLocalReplacingTest` (Speichern); auf dem Gerät `e2e/copy-full.sh`, `e2e/archive-extract-full.sh`, `e2e/text-editor-atomic-save.sh` | – |
 | Netzfreigabe reißt beim Ersetzen ab | Altes Ziel und Quelle bleiben, keine `.ordo-`-Datei bleibt liegen; ein Ersetzen, das zwischen seinen Umbenennungen endet, wird beim nächsten Start zurückgestellt. | `ForeignCopyMoveReplaceTest`, `AbortedTransferTest` (echter Socket, 426/451), `TargetFailsMidWriteTest` (derselbe providerneutrale Kopierweg), `DocumentMoveTest`; auf dem Gerät `e2e/ftp-aborted-move.sh` | Echte SMB-, SFTP- und WebDAV-Server, deren Verbindung mitten im Hochladen endet: nur von Hand. |
-| SD-Karte oder USB-Stick wird beim Verschieben gezogen | Die Quelle bleibt ganz, solange die Kopie nicht ganz angekommen ist. | `TargetFailsMidWriteTest` als Ersatz (das Ziel nimmt mitten in der Datei nichts mehr an); `PartFileJournalTest.cleanUpKeepsTheRecordOfAnUnreachablePath` | Das Ziehen selbst: nur von Hand am Gerät. |
-| Prozess endet zwischen Datei- und Metadaten-Änderung | Teil-Dateien und halbe Sicherungen sind nach dem nächsten Start weg, ein abgeschnittenes Ersetzen ist zurückgestellt, Tresor und Papierkorb listen keine halben Einträge. | `PartFileJournalTest`, `ForeignCopyMoveReplaceTest`, `BackupRestoreJobTest`, `VaultStoreTest`, `VaultRobolectricTest`, `TrashStorageTest`; auf dem Gerät `e2e/filejob-safety.sh` (Nachtlauf), `e2e/copy-replace.sh` | Die temporäre Datei beim Speichern eines Bildrezepts (`EditRecipeStore`) und einer Wiedergabeliste steht in keinem Journal; nach einem Abbruch räumt sie niemand weg. Das Ersetz-Journal des Linux-Anbieters hat keinen Test (nativer Code). |
-| Wiederherstellen auf ein Ziel, das voll läuft | Fertige Dateien bleiben, keine halbe oder temporäre Datei bleibt liegen, vorhandene Dateien sind unverändert, und der Bildschirm sagt, dass Dateien fehlen. | Auf dem Gerät `e2e/restore-full.sh`; Abbruch und beschädigte Sicherung mitten im Wiederherstellen: `ArchiveBackupRestoreTest`, `BackupRestoreSafetyTest` | Ein JVM-Test für den Schreibfehler selbst: `RestoreEntrySink` schreibt über einen `FileOutputStream` ohne Einhängepunkt. |
+| SD-Karte oder USB-Stick wird beim Verschieben gezogen | Die Quelle bleibt ganz, solange die Kopie nicht ganz angekommen ist. | `KilledAtEveryStepTest` und `KilledForeignTest` („pulled out“: der Ordner der Karte ist ab einem Schritt weg und später wieder da); `TargetFailsMidWriteTest`; `PartFileJournalTest.cleanUpKeepsTheRecordOfAnUnreachablePath` | Das Ziehen selbst: nur von Hand am Gerät. |
+| Prozess endet zwischen Datei- und Metadaten-Änderung | Teil-Dateien und halbe Sicherungen sind nach dem nächsten Start weg, ein abgeschnittenes Ersetzen ist zurückgestellt, Tresor und Papierkorb listen keine halben Einträge. | `PartFileJournalTest`, `ForeignCopyMoveReplaceTest`, `BackupRestoreJobTest`, `VaultStoreTest`, `VaultRobolectricTest`, `TrashStorageTest`; auf dem Gerät `e2e/filejob-safety.sh` (Nachtlauf), `e2e/copy-replace.sh` | Endet der Prozess, nachdem ein ersetztes Netz- oder App-Ordner-Ziel schon neu ist, bleibt die alte Fassung ganz als versteckte `.…ordo-bak` liegen. Wo keine Datei daneben angelegt werden darf (`writeInPlace`, `content://` aus anderen Apps), hinterlässt ein Abbruch mitten im Speichern eine halbe Datei. Eine abgebrochene APK-Sicherung lässt einen versteckten Ordner liegen. |
+| Wiederherstellen auf ein Ziel, das voll läuft | Fertige Dateien bleiben, keine halbe oder temporäre Datei bleibt liegen, vorhandene Dateien sind unverändert, und der Bildschirm sagt, dass Dateien fehlen. | Auf dem Gerät `e2e/restore-full.sh`; Abbruch und beschädigte Sicherung mitten im Wiederherstellen: `ArchiveBackupRestoreTest`, `BackupRestoreSafetyTest`; jeder Schreibfehler einzeln: `KilledArchiveTest` | – |
+
+### Jeder Schritt jedes Vorgangs
+
+`testing/DiskSteps` meldet jede Änderung, die ein Vorgang auf der Platte macht, unmittelbar bevor sie geschieht (Anlegen,
+Schreiben, Umbenennen, Löschen, Sync; `DiskHooks` hängt dafür in java.io und java.nio, der Linux-Anbieter läuft über
+`ShadowSyscall`). `KillTestBase` führt jeden Vorgang damit durch alle Fehler:
+
+- **Kill**: Jeder Zwischenstand der Platte wird zurückgelegt, Ordo startet darauf (`putBackReplacedFiles`,
+  `cleanUpLeftOverPartFiles`, `Trash.purgeExpired`, `Vault.cleanUp`).
+- **Stromausfall**: Dasselbe, aber jede Datei, deren Inhalt noch kein Sync geschrieben hat, ist leer. Leere neue Dateien
+  zählen als Fehler; erlaubt sind sie nur beim Kopieren und Entpacken, wo die Quelle bleibt und nicht jede Datei einzeln
+  gesichert wird.
+- **Voll / Laufwerk tot / Zugriff entzogen / Lesefehler / Karte gezogen / Abbruch**: Der Vorgang läuft einmal je Schritt;
+  genau dieser Schritt (oder alles ab ihm) scheitert.
+
+Danach muss jede Datei an einem Ort, den der Nutzer sieht, ganz sein (Ordner, Papierkorb, Tresor), kein echter Name darf
+eine halbe Datei tragen, und keine Teil-Datei bleibt liegen. `theHarnessNoticesHalfAFileAndALostOne` belegt, dass das
+Verfahren sorgloses Kopieren erkennt. Am 27.12.2026 waren das gut 7000 Läufe.
+
+| Vorgang | Test | Fehler |
+|---|---|---|
+| Kopieren, Verschieben im Laufwerk und auf ein anderes (beide Richtungen), Ersetzen, Zusammenführen, Löschen, Umbenennen, Papierkorb hin und zurück, Tresor hinein (auch der allererste) und heraus, Speichern im Texteditor | `KilledAtEveryStepTest` | alle |
+| Kopieren, Verschieben und Ersetzen über `ForeignCopyMove` (Netz, Ordner anderer Apps), Speichern dort | `KilledForeignTest` | alle |
+| Archiv erstellen, entpacken, Sicherung zurückspielen (mit Tresor) | `KilledArchiveTest` | alle; libarchive ist hier java.util.zip |
+| Wiedergabeliste, Bildbearbeitung, Tags, exportiertes Bild, Bearbeitung aus dem Tresor | `KilledWhileSavingTest` | Kill, Stromausfall |
+| Zwei Vorgänge an denselben Dateien, Dateien, die sich beim Verschieben ändern | `TwoAtOnceTest` | der zweite läuft bei jedem Schritt des ersten ganz durch |
+| Sehr viele kleine Dateien (10.000, mit `ORDO_MANY_FILES` mehr) | `ManyFilesTest` | – |
+
+**Bekannte Lücke:** In Ordnern, die über die Auswahl des Systems geöffnet sind (Storage Access Framework), schreibt eine Kopie
+innerhalb dieser Ordner sofort unter dem echten Namen. Ein Kill mittendrin lässt dort eine halbe Datei. Der Weg über eine
+Teil-Datei ist auf `quality/saf-parts` zweimal gescheitert; was ein dritter Versuch beantworten muss, steht dort.
+
+Ein exportiertes Bild belegt seinen Namen erst, wenn es ganz ist. Ein Kill genau zwischen Belegen und Umbenennen lässt eine leere
+Datei; das ist der einzige Schritt, den `KilledWhileSavingTest` durchgehen lässt, weil sonst das Bild einer anderen App ersetzt
+werden könnte.
+
+Nicht darin: das Sichern selbst (`BackupJob`) je Schritt, Dateien über 4 GiB, echtes libarchive und echte Server (dafür
+`RealServerFileJobTest`), und das Fenster zwischen dem letzten Blick auf eine Quelle und ihrem Löschen: Was eine andere App
+genau dann hineinschreibt, ist ohne Sperre nicht zu bemerken.
+
+Namen nach einem Stromausfall: Das Verfahren verliert nur Inhalte, keine Umbenennungen. Dass Archiv, Wiederherstellung,
+Verschieben auf ein anderes Laufwerk und der Weg aus dem Tresor am Ende den Ordner der neuen Dateien schreiben, prüft
+`KillTestBase.assertNamesAreSynced`.
+
+**Bekannte Lücke:** Einfaches Kopieren und Entpacken auf das Telefon schreiben neue Dateien nicht sofort fest auf die
+Platte, weder Inhalt noch Namen (wie in 1.3.8). Wer von einer Karte kopiert, dort gleich danach die Originale löscht und
+binnen etwa einer Minute einen Stromausfall hat, kann beides verlieren. Dasselbe gilt für Ordner, die nur mit Root-Rechten
+zu öffnen sind: Dort schreibt Ordo auch ein neues Archiv und aus dem Netz verschobene Dateien nicht sofort fest.
 
 `e2e/restore-full.sh` fand am 24.12.2026 einen Fehler: Nach einer Wiederherstellung, die sofort scheitert, fehlte
 auf dem Bildschirm der Knopf „Fertig“, weil die noch laufende Überblendung des Zustands davor ihn am Ende wieder

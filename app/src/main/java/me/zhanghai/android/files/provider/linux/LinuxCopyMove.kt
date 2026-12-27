@@ -18,6 +18,7 @@ import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.common.toByteString
+import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.linux.syscall.Constants
 import me.zhanghai.android.files.provider.linux.syscall.StructStat
 import me.zhanghai.android.files.provider.linux.syscall.StructTimespec
@@ -129,7 +130,7 @@ internal object LinuxCopyMove {
                         if (!successful) {
                             try {
                                 Syscall.remove(dest)
-                                partFileJournal?.forget(dest.toString())
+                                partFileJournal?.forget(journalString(dest))
                             } catch (e: SyscallException) {
                                 e.printStackTrace()
                             }
@@ -139,7 +140,7 @@ internal object LinuxCopyMove {
                 try {
                     renamePartOverTarget(dest, target, copyOptions.replaceExisting)
                 } finally {
-                    partFileJournal?.forget(dest.toString())
+                    partFileJournal?.forget(journalString(dest))
                 }
             } finally {
                 try {
@@ -171,28 +172,19 @@ internal object LinuxCopyMove {
             } catch (e: SyscallException) {
                 throw e.toFileSystemException(source.toString())
             }
+            // Beside an old file first: only then does it show whether this file system can hold a link at all.
+            val dest = if (targetStat != null) uniquePartFile(target) else target
+            if (targetStat != null) partFileJournal?.record(journalString(dest))
             try {
-                Syscall.symlink(sourceTarget, target)
-            } catch (e: SyscallException) {
-                if (e.errno == OsConstants.EEXIST && copyOptions.replaceExisting) {
-                    try {
-                        Syscall.remove(target)
-                    } catch (e2: SyscallException) {
-                        if (e2.errno != OsConstants.ENOENT) {
-                            e2.addSuppressed(e.toFileSystemException(target.toString()))
-                            throw e2.toFileSystemException(target.toString())
-                        }
-                    }
-                    try {
-                        Syscall.symlink(sourceTarget, target)
-                    } catch (e2: SyscallException) {
-                        e2.addSuppressed(e.toFileSystemException(target.toString()))
-                        throw e2.toFileSystemException(target.toString())
-                    }
-                } else {
+                try {
+                    Syscall.symlink(sourceTarget, dest)
+                } catch (e: SyscallException) {
                     e.maybeThrowInvalidFileNameException(target.toString())
                     throw e.toFileSystemException(target.toString())
                 }
+                if (targetStat != null) renamePartOverTarget(dest, target, copyOptions.replaceExisting)
+            } finally {
+                if (targetStat != null) partFileJournal?.forget(journalString(dest))
             }
             copyOptions.progressListener?.invoke(sourceStat.st_size)
         } else {
@@ -318,6 +310,8 @@ internal object LinuxCopyMove {
             )
         }
         copy(source, target, copyOptions, sync = true)
+        syncDirectoryOf(target.toString())
+        // Last, right before the delete: the sync can take a while on a card.
         if (OsConstants.S_ISREG(sourceStat.st_mode)) {
             val newSourceStat = runCatching { Syscall.lstat(source) }.getOrNull()
             if (newSourceStat != null && hasChanged(sourceStat, newSourceStat)) {
@@ -332,7 +326,6 @@ internal object LinuxCopyMove {
                 throw exception
             }
         }
-        syncDirectoryOf(target.toString())
         try {
             Syscall.remove(source)
         } catch (e: SyscallException) {
@@ -359,6 +352,23 @@ internal object LinuxCopyMove {
         path.startsWith("/mnt/media_rw/") || (path.startsWith("/storage/")
             && !path.startsWith("/storage/emulated/") && !path.startsWith("/storage/self/"))
 
+    /** Writes the content of [path] to disk, whoever wrote it. By its bytes: java.io.File only finds names that are text. */
+    @Throws(IOException::class)
+    internal fun syncFile(path: ByteString) {
+        val fd = try {
+            Syscall.open(path, OsConstants.O_RDONLY, 0)
+        } catch (e: SyscallException) {
+            // Only root can open it: what root wrote stays unsynced.
+            if (e.errno == OsConstants.EACCES || e.errno == OsConstants.EPERM) return
+            throw e.toFileSystemException(path.toString())
+        }
+        try {
+            fd.sync()
+        } finally {
+            runCatching { Syscall.close(fd) }
+        }
+    }
+
     /**
      * Writes the name of [path] to disk. A synced file that was renamed may have its old name again after a power
      * loss (up to a minute later on f2fs), and that is a part file, which the cleanup deletes: with the source of a
@@ -376,8 +386,8 @@ internal object LinuxCopyMove {
         try {
             Os.fsync(fd)
         } catch (e: ErrnoException) {
-            // EINVAL: this file system cannot sync a folder.
-            if (e.errno != OsConstants.EINVAL) {
+            // This file system cannot sync a folder; drivers for cards say so in different ways.
+            if (e.errno != OsConstants.EINVAL && e.errno != OsConstants.ENOTSUP && e.errno != OsConstants.ENOSYS) {
                 throw FileSystemException(path, null, e.message).apply { initCause(e) }
             }
         } finally {
@@ -392,6 +402,9 @@ internal object LinuxCopyMove {
      */
     internal fun mayRemoveCopy(targetWasFree: Boolean, sourceIsThere: Boolean): Boolean =
         targetWasFree && sourceIsThere
+
+    private fun journalString(path: ByteString): String =
+        LinuxFileSystemProvider.fileSystem.getPath(path).toJournalString()
 
     internal fun partFile(target: ByteString): ByteString = partFile(target, null)
 
@@ -446,14 +459,14 @@ internal object LinuxCopyMove {
             } catch (e: SyscallException) {
                 // Free; any other error fails the open below the same way.
             }
-            partFileJournal?.record(dest.toString())
+            partFileJournal?.record(journalString(dest))
             try {
                 val fd = Syscall.open(
                     dest, OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL, mode
                 )
                 return dest to fd
             } catch (e: SyscallException) {
-                partFileJournal?.forget(dest.toString())
+                partFileJournal?.forget(journalString(dest))
                 if (e.errno == OsConstants.EEXIST) {
                     last = e
                     continue
@@ -502,7 +515,7 @@ internal object LinuxCopyMove {
         }
         // This file system does not rename over a file: the old one steps aside, and comes back if the new one fails.
         val aside = asideFile(target)
-        val journalRecord = PartFileJournal.replaceRecord(target.toString(), aside.toString())
+        val journalRecord = PartFileJournal.replaceRecord(journalString(target), journalString(aside))
         replaceJournal?.record(journalRecord)
         try {
             Syscall.rename(target, aside)

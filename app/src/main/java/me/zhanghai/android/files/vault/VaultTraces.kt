@@ -27,6 +27,7 @@ import me.zhanghai.android.files.player.PlayHistoryStore
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.getLastModifiedTime
 import me.zhanghai.android.files.provider.common.setLastModifiedTime
+import me.zhanghai.android.files.provider.common.withPartFile
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import me.zhanghai.android.files.viewer.audio.M3u
@@ -181,15 +182,13 @@ internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file
             val text = kept[key] ?: continue
             if (edit.holds(text)) continue
             edit.parentFile!!.mkdirs()
-            if (!edit.createNewFile()) throw FileAlreadyExistsException(edit)
-            try {
-                FileOutputStream(edit).use {
+            withPartFile(edit.parentFile!!) { part ->
+                FileOutputStream(part).use {
                     it.write(text.toByteArray())
                     it.fd.sync()
                 }
-            } catch (e: IOException) {
-                edit.delete()
-                throw e
+                if (edit.exists()) throw FileAlreadyExistsException(edit)
+                if (!part.renameTo(edit)) throw IOException("Cannot write the edit")
             }
         }
         // File lists and the gallery may have shown the picture before its edit was there.

@@ -44,6 +44,7 @@ internal interface LookTile {
     val tileWidth: Int
     var lookSelected: Boolean
     fun bind(text: CharSequence, bitmap: Bitmap?, placeholder: Drawable? = null)
+    fun setPicture(bitmap: Bitmap)
 }
 
 /** A fixed-width Looks item whose picture, outline and label are independent of button icon tinting. */
@@ -116,6 +117,11 @@ internal class LookTileView @JvmOverloads constructor(
             ColorStateList.valueOf(selectedColor)
         } else null
         contentDescription = text
+    }
+
+    override fun setPicture(bitmap: Bitmap) {
+        image.setImageBitmap(bitmap)
+        image.imageTintList = null
     }
 
     override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {

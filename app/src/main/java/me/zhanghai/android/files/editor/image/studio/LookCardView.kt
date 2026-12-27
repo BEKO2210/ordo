@@ -61,10 +61,12 @@ internal class LookCardView(context: Context, private val wide: Boolean) : Linea
 
     override var lookSelected = false
         set(value) {
+            val chosenNow = value && !field
             field = value
             isSelected = value
             chosen.to(if (value) 1f else 0f)
-            if (value) strip?.centre(this)
+            // Only when it is chosen, not with every picture that arrives: the row would leave the place it was swiped to.
+            if (chosenNow) strip?.centre(this)
         }
 
     override val view: View get() = this
@@ -100,7 +102,7 @@ internal class LookCardView(context: Context, private val wide: Boolean) : Linea
     }
 
     /** Another picture of the same look comes in while the one before fades out over it. */
-    fun show(bitmap: Bitmap?) {
+    override fun setPicture(bitmap: Bitmap) {
         val old = (picture.drawable as? BitmapDrawable)?.bitmap
         if (old === bitmap) return
         picture.setImageBitmap(bitmap)

@@ -49,8 +49,8 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
                     app, source, recipe,
                     LutStore(File(app.applicationInfo.dataDir, "no_backup/image-edit-luts")), options,
                     output = { extension ->
-                        sharedEditFile(File(app.cacheDir, AppPrivateStorage.SHARED_EDITS_DIRECTORY),
-                            source.nameWithoutExtension, extension)
+                        sequenceOf(sharedEditFile(File(app.cacheDir, AppPrivateStorage.SHARED_EDITS_DIRECTORY),
+                            source.nameWithoutExtension, extension))
                     },
                     onProgress = { progress -> if (isActive) mutableState.value = State.Rendering(progress) }
                 ))

@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
+import me.zhanghai.android.files.testing.NoJournal
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,6 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BitmapRecipeRendererTest {
+    @get:Rule val noJournal = NoJournal()
     @get:Rule val folder = TemporaryFolder()
 
     private fun bitmap(width: Int, height: Int): Bitmap {
@@ -97,7 +99,7 @@ class BitmapRecipeRendererTest {
             }
             val outputFile = File(folder.root, "output-$orientation.png")
             val recipe = EditRecipe(listOf(ExposureOperation(.2f)))
-            BitmapRecipeRenderer.export(source, recipe, sourceFile, outputFile, ImageExportFormat.PNG)
+            BitmapRecipeRenderer.export(source, recipe, sourceFile, sequenceOf(outputFile), ImageExportFormat.PNG)
             val exported = BitmapFactory.decodeFile(outputFile.path)
             assertEquals(3, exported.width)
             assertEquals(5, exported.height)
@@ -136,7 +138,7 @@ class BitmapRecipeRendererTest {
             ImageExportFormat.WEBP to "image/webp"
         ).forEach { (format, mimeType) ->
             val outputFile = File(folder.root, "stripped.${format.extension}")
-            BitmapRecipeRenderer.export(source, EditRecipe(emptyList()), sourceFile, outputFile, format,
+            BitmapRecipeRenderer.export(source, EditRecipe(emptyList()), sourceFile, sequenceOf(outputFile), format,
                 stripMetadata = true)
             assertEquals(mimeType, bounds(outputFile).outMimeType)
             val exif = ExifInterface(outputFile)
@@ -156,7 +158,7 @@ class BitmapRecipeRendererTest {
         val sourceFile = jpegWithMetadata(source, "located.jpg")
         val outputFile = File(folder.root, "located.webp")
 
-        BitmapRecipeRenderer.export(source, EditRecipe(emptyList()), sourceFile, outputFile, ImageExportFormat.WEBP,
+        BitmapRecipeRenderer.export(source, EditRecipe(emptyList()), sourceFile, sequenceOf(outputFile), ImageExportFormat.WEBP,
             stripMetadata = false)
 
         val exif = ExifInterface(outputFile)
@@ -176,7 +178,7 @@ class BitmapRecipeRendererTest {
             ImageExportSize.EDGE_2048 to (2048 to 5), ImageExportSize.EDGE_1080 to (1080 to 3)
         ).forEach { (size, expected) ->
             val outputFile = File(folder.root, "${size.name}.png")
-            BitmapRecipeRenderer.export(source, EditRecipe(emptyList()), sourceFile, outputFile,
+            BitmapRecipeRenderer.export(source, EditRecipe(emptyList()), sourceFile, sequenceOf(outputFile),
                 ImageExportFormat.PNG, maxEdge = size.maxEdge)
             val written = bounds(outputFile)
             assertEquals(size.name, expected, written.outWidth to written.outHeight)
@@ -184,7 +186,7 @@ class BitmapRecipeRendererTest {
                 ExifInterface(outputFile).getAttribute(ExifInterface.TAG_IMAGE_WIDTH))
         }
         val small = File(folder.root, "small.png")
-        BitmapRecipeRenderer.export(bitmap(30, 20), EditRecipe(emptyList()), sourceFile, small,
+        BitmapRecipeRenderer.export(bitmap(30, 20), EditRecipe(emptyList()), sourceFile, sequenceOf(small),
             ImageExportFormat.PNG, maxEdge = 1080)
         assertEquals(30 to 20, bounds(small).let { it.outWidth to it.outHeight })
     }
@@ -196,7 +198,7 @@ class BitmapRecipeRendererTest {
         val outputFile = File(folder.root, "turned-copy.jpg")
 
         BitmapRecipeRenderer.export(source, EditRecipe(listOf(CropOperation(0f, 0f, 1f, .5f))), sourceFile,
-            outputFile, ImageExportFormat.JPEG, maxEdge = 10)
+            sequenceOf(outputFile), ImageExportFormat.JPEG, maxEdge = 10)
 
         val written = bounds(outputFile)
         assertEquals(10 to 10, written.outWidth to written.outHeight)
@@ -212,7 +214,7 @@ class BitmapRecipeRendererTest {
         }
         val outputFile = File(folder.root, "checker-small.png")
 
-        BitmapRecipeRenderer.export(source, EditRecipe(emptyList()), sourceFile, outputFile, ImageExportFormat.PNG,
+        BitmapRecipeRenderer.export(source, EditRecipe(emptyList()), sourceFile, sequenceOf(outputFile), ImageExportFormat.PNG,
             maxEdge = 2)
 
         val written = BitmapFactory.decodeFile(outputFile.path)

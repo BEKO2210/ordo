@@ -109,6 +109,7 @@ class ImageEditorFragment : Fragment() {
     private var showingOriginal = false
     private var selectedLutId: String? = null
     private var renderedLookSignature: List<String> = emptyList()
+    private var lookTiles: List<LookTile> = emptyList()
     private var selectedLocalIndex = -1
     private var localBrushSize = .15f
     private var localBrushSoftness = .5f
@@ -1677,39 +1678,19 @@ class ImageEditorFragment : Fragment() {
 
     private fun renderLookChoices(looks: List<LookPreview>) {
         val state = model.uiState.value
-        val signature = buildList {
-            // The new design's cards grow and shrink when another is chosen: only the classic row is built anew for that.
-            val chosen = selectedLutId.takeIf { studio == null }
-            add("none:${System.identityHashCode(state.lookBasePreview)}:${chosen == null}")
-            if (studio != null) add("photo:${System.identityHashCode(state.originalPreview)}")
-            looks.forEach {
-                add("${it.lutId}:${it.title}:${System.identityHashCode(it.bitmap)}:${it.lutId == chosen}")
-            }
-            if (studio == null) add("save:${model.canSaveLook()}")
-            state.savedLooks.forEach { add("${it.look.id}:${it.look.name}:${System.identityHashCode(it.bitmap)}") }
-        }
-        if (signature == renderedLookSignature && binding.specialControl.childCount > 0) {
-            if (studio != null) selectLook(binding.specialControl)
-            saveLookButton?.let(::restSaveLook)
-            return
-        }
+        // Only what the row consists of: a choice or a finished picture changes the tiles in place. A new row would jump
+        // back to its start and swallow the tap that is on a tile just then.
         // The new design has all tiles from the start, on the photo as it is, and fades the finished pictures in.
-        val photo = if (studio == null) state.lookBasePreview else state.lookBasePreview ?: state.originalPreview
         val waiting = studio != null && looks.isEmpty() && state.originalPreview == null
         val shown = if (waiting) BuiltInLookGenerator.keys.map { LookPreview(it, it, it, null) } else looks
-        fun nameOf(look: LookPreview) = look.key?.let(::lookLabel) ?: look.title
-        if (studio != null) {
-            val pictures = listOf(NO_LOOK_TAG to photo) + state.savedLooks.map { SAVED_LOOK_TAG + it.look.id to (it.bitmap ?: photo) } +
-                shown.map { it.lutId to (it.bitmap ?: photo) }
-            val names = listOf(getString(R.string.image_editor_look_none)) + state.savedLooks.map { it.look.name } + shown.map(::nameOf)
-            val tiles = lookTiles.dropLast(2)
-            if (binding.specialControl.childCount > 0 && tiles.map { it.tag to it.contentDescription } == pictures.map { it.first }.zip(names)) {
-                renderedLookSignature = signature
-                tiles.forEachIndexed { index, tile -> tile.show(pictures[index].second) }
-                selectLook(binding.specialControl)
-                saveLookButton?.let(::restSaveLook)
-                return
-            }
+        val signature = buildList {
+            if (waiting) add("waiting")
+            shown.forEach { add("${it.lutId}:${it.title}") }
+            state.savedLooks.forEach { add("${it.look.id}:${it.look.name}") }
+        }
+        if (signature == renderedLookSignature && binding.specialControl.childCount > 0) {
+            updateLookTiles(state)
+            return
         }
         val scrolled = binding.specialControl.findViewById<View>(R.id.looksScroll)?.scrollX ?: 0
         renderedLookSignature = signature
@@ -1741,16 +1722,15 @@ class ImageEditorFragment : Fragment() {
             }
             tile.view.tag = tagValue
             tile.bind(label, bitmap, placeholder)
-            tile.lookSelected = tagValue == (selectedLutId ?: NO_LOOK_TAG)
             tile.view.setOnClickListener { action() }
             row.addView(tile.view, LinearLayout.LayoutParams(tile.tileWidth, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 marginEnd = if (studio == null) dp(8) else 0
             })
         }
-        addTile(getString(R.string.image_editor_look_none), NO_LOOK_TAG, photo) {
+        addTile(getString(R.string.image_editor_look_none), NO_LOOK_TAG, state.lookBasePreview) {
             selectedLutId = null
             model.clearLook()
-            selectLook(row)
+            updateLookTiles(model.uiState.value)
             configureRuler()
         }
         val saveLook = {
@@ -1760,12 +1740,6 @@ class ImageEditorFragment : Fragment() {
                 }
             }
         }
-        val importLook = {
-            openLut.launch(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                addCategory(Intent.CATEGORY_OPENABLE)
-                type = "*/*"
-            })
-        }
         // Own Looks come first, behind the tile that saves one; a long press renames or deletes them. The new design starts with
         // the photo as it is and puts what is done with looks behind them.
         fun addSaveTile() {
@@ -1773,15 +1747,13 @@ class ImageEditorFragment : Fragment() {
                 getString(R.string.image_editor_save_look), SAVE_LOOK_TAG, null,
                 AppCompatResources.getDrawable(requireContext(), R.drawable.image_editor_save_look_icon_24dp), saveLook
             )
-            restSaveLook(row.children.last())
-            saveLookButton = row.children.last()
         }
         if (studio == null) addSaveTile()
         state.savedLooks.forEach { saved ->
-            addTile(saved.look.name, SAVED_LOOK_TAG + saved.look.id, saved.bitmap ?: photo.takeIf { studio != null }) {
+            addTile(saved.look.name, SAVED_LOOK_TAG + saved.look.id, saved.bitmap) {
                 model.applySavedLook(saved.look)
                 selectedLutId = current<LutOperation>()?.lutId
-                selectLook(row)
+                updateLookTiles(model.uiState.value)
                 configureRuler()
             }
             row.children.last().apply {
@@ -1793,21 +1765,27 @@ class ImageEditorFragment : Fragment() {
             }
         }
         shown.forEach { look ->
-            addTile(nameOf(look), look.lutId, look.bitmap ?: photo.takeIf { studio != null }) {
+            addTile(look.key?.let(::lookLabel) ?: look.title, look.lutId, look.bitmap) {
                 if (waiting) return@addTile
                 selectedLutId = look.lutId
                 val strength = current<LutOperation>()?.strength ?: 1f
                 model.set(LutOperation(look.lutId, strength))
-                selectLook(row)
+                updateLookTiles(model.uiState.value)
                 configureRuler()
             }
         }
         if (studio != null) addSaveTile()
         addTile(
             getString(R.string.image_editor_import_lut), IMPORT_LOOK_TAG, null,
-            AppCompatResources.getDrawable(requireContext(), R.drawable.audio_add_icon_24dp), importLook
-        )
-        lookTiles = row.children.filterIsInstance<LookCardView>().toList()
+            AppCompatResources.getDrawable(requireContext(), R.drawable.audio_add_icon_24dp)
+        ) {
+            openLut.launch(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+            })
+        }
+        lookTiles = row.children.filterIsInstance<LookTile>().toList()
+        updateLookTiles(state)
         if (isSidePanel) {
             binding.specialControl.addView(studio?.looksColumn(row) ?: row, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -1815,25 +1793,27 @@ class ImageEditorFragment : Fragment() {
             val strip = studio?.looksStrip(row as LinearLayout) ?: scroll.apply { addView(row) }
             binding.specialControl.addView(strip, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            // The pictures of the looks arrive after the names: the row stays where it was.
-            if (studio != null) strip.doOnLayout { it.scrollX = scrolled }
+            // A look saved, imported or just loaded: the row stays where it was, and a freshly opened one shows the chosen look.
+            if (studio != null) {
+                if (scrolled > 0) strip.doOnLayout { it.scrollX = scrolled }
+                else lookTiles.firstOrNull { it.lookSelected }?.view?.let { it.strip?.centre(it) }
+            }
         }
     }
 
-    private var saveLookButton: View? = null
-    /** The tiles of the new design; the last two save and import. */
-    private var lookTiles = emptyList<LookCardView>()
-
-    /** Nothing picture-independent to keep yet (only a crop, say): saving rests. */
-    private fun restSaveLook(view: View) {
-        view.isEnabled = model.canSaveLook()
-        view.alpha = if (view.isEnabled) 1f else .38f
-    }
-
-    private fun selectLook(root: ViewGroup) {
-        root.children.forEach { child ->
-            if (child is LookTile) child.lookSelected = child.view.tag == (selectedLutId ?: NO_LOOK_TAG)
-            else if (child is ViewGroup) selectLook(child)
+    private fun updateLookTiles(state: ImageEditorUiState) {
+        val photo = if (studio == null) null else state.lookBasePreview ?: state.originalPreview
+        val pictures = state.looks.associate { it.lutId to it.bitmap } + (NO_LOOK_TAG to state.lookBasePreview) +
+            state.savedLooks.associate { SAVED_LOOK_TAG + it.look.id to it.bitmap }
+        lookTiles.forEach { tile ->
+            tile.lookSelected = tile.view.tag == (selectedLutId ?: NO_LOOK_TAG)
+            if (tile.view.tag == SAVE_LOOK_TAG) {
+                // Nothing picture-independent to keep yet (only a crop, say): the tile rests.
+                tile.view.isEnabled = model.canSaveLook()
+                tile.view.alpha = if (tile.view.isEnabled) 1f else .38f
+            } else if (tile.view.tag != IMPORT_LOOK_TAG) {
+                (pictures[tile.view.tag] ?: photo)?.let(tile::setPicture)
+            }
         }
     }
 

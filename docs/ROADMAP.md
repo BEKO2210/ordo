@@ -249,6 +249,13 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#593 A new archive and restored files keep their names after a power cut](https://github.com/BEKO2210/ordo/pull/593)
+- [\#591 Exporting an edited picture never leaves a half picture or takes another file's place](https://github.com/BEKO2210/ordo/pull/591)
+- [\#592 Picture editor: the row of Looks stays where it is, and its Looks are there at once](https://github.com/BEKO2210/ordo/pull/592)
+- [\#590 No file is lost when Ordo, the card or the power goes away in the middle](https://github.com/BEKO2210/ordo/pull/590)
+- [\#588 Backup: a password manager no longer offers a saved password for a new backup](https://github.com/BEKO2210/ordo/pull/588)
+- [\#587 release: Ordo 1\.3\.9, safer files, steadier servers, a quieter vault](https://github.com/BEKO2210/ordo/pull/587)
+- [\#586 A failure after the screen was closed no longer crashes Ordo](https://github.com/BEKO2210/ordo/pull/586)
 - [\#583 Vault: a file that went in leaves no traces outside](https://github.com/BEKO2210/ordo/pull/583)
 - [\#582 Play on: closing the player gives its memory back](https://github.com/BEKO2210/ordo/pull/582)
 - [\#581 e2e: the scripts know a landscape tablet with 4 GB](https://github.com/BEKO2210/ordo/pull/581)

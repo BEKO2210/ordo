@@ -387,13 +387,14 @@
                                 android:hint="@string/backup_password_hint"
                                 app:endIconMode="password_toggle">
 
-                                <com.google.android.material.textfield.TextInputEditText
+                                <me.zhanghai.android.files.ui.SecretEditText
                                     android:id="@+id/passwordEdit"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:imeOptions="actionNext"
                                     android:nextFocusDown="@id/passwordRepeatEdit"
                                     android:nextFocusForward="@id/passwordRepeatEdit"
+                                    android:importantForAutofill="no"
                                     android:inputType="textPassword" />
                             </com.google.android.material.textfield.TextInputLayout>
 
@@ -405,11 +406,12 @@
                                 android:hint="@string/backup_password_repeat_hint"
                                 app:endIconMode="password_toggle">
 
-                                <com.google.android.material.textfield.TextInputEditText
+                                <me.zhanghai.android.files.ui.SecretEditText
                                     android:id="@+id/passwordRepeatEdit"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:imeOptions="actionDone"
+                                    android:importantForAutofill="no"
                                     android:inputType="textPassword" />
                             </com.google.android.material.textfield.TextInputLayout>
 

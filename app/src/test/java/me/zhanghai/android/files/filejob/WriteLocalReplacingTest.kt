@@ -10,6 +10,7 @@ import java.io.IOException
 import java.nio.file.Files
 import java8.nio.file.Path
 import me.zhanghai.android.files.provider.common.newOutputStream
+import me.zhanghai.android.files.testing.DiskSteps
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -96,11 +97,12 @@ class WriteLocalReplacingTest : FileJobTestBase() {
 
     @Test
     fun theTemporaryFileIsSyncedBeforeItReplacesTheFile() {
-        val save = File("src/main/java/me/zhanghai/android/files/filejob/FileJobs.kt").readText()
-            .substringAfter("internal fun writeLocalReplacing(")
-            .substringBefore("private fun FileJob.write(")
-        val sync = save.indexOf(".fd.sync()")
-        assertTrue(sync >= 0)
-        assertTrue(sync < save.indexOf("temp.moveTo(target"))
+        val dir = dir("saved")
+        val target = file("a.txt", "old", dir)
+        for (state in DiskSteps(listOf(dir), powerCut = true).record { save(target, "new") }) {
+            state.putBack()
+            assertTrue("power cut before ${state.before}", target.readText() in listOf("old", "new"))
+        }
+        assertEquals("new", target.readText())
     }
 }

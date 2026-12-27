@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.editor.image
 
+import me.zhanghai.android.files.testing.NoJournal
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,6 +16,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class EditRecipeStoreTest {
+    @get:Rule val noJournal = NoJournal()
     @get:Rule val temporaryFolder = TemporaryFolder()
 
     @Test

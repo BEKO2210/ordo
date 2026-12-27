@@ -31,7 +31,6 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
-import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.FilterInputStream
 import java.util.UUID
@@ -148,7 +147,9 @@ import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.open
+import me.zhanghai.android.files.provider.common.forgetIfGone
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.common.readSymbolicLinkByteString
@@ -199,6 +200,7 @@ import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
 import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.libarchive.ArchiveException
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.provider.linux.LinuxPath
 import java.util.concurrent.atomic.AtomicBoolean
 
 fun FileJob.getString(@StringRes stringRes: Int): String {
@@ -440,8 +442,7 @@ private class ScanInfo {
 
     fun shouldPostNotification(): Boolean {
         val currentTimeMillis = SystemClock.elapsedRealtime()
-        return if (fileCount % 100 == 0
-            || lastNotificationTimeMillis + NOTIFICATION_INTERVAL_MILLIS < currentTimeMillis) {
+        return if (lastNotificationTimeMillis + NOTIFICATION_INTERVAL_MILLIS < currentTimeMillis) {
             lastNotificationTimeMillis = currentTimeMillis
             true
         } else {
@@ -938,10 +939,10 @@ class ArchiveFileJob(
                 if (!isComplete) runCatching { part.deleteIfExists() }
             }
             // The originals are often deleted next.
-            if (part.isLinuxPath) {
-                FileOutputStream(part.toFile(), true).use { it.fd.sync() }
-            }
+            if (part is LinuxPath) LinuxCopyMove.syncFile(part.toByteString())
         }
+        // Its name as well: a power cut could give it back the part name, and the next start deletes such files.
+        if (archiveFile.isLinuxPath) LinuxCopyMove.syncDirectoryOf(archiveFile.toString())
     }
 
     /** Asks whether to go on without [file], which cannot be read; false to try it again. */
@@ -3007,7 +3008,19 @@ internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
         target = target.asByteStringListPath().resolveSibling(target.readSymbolicLinkByteString())
     }
     // A short fixed name: the file's own name plus a suffix can exceed the 255-byte limit.
-    val temp = target.resolveSibling(".ordo-${UUID.randomUUID()}.tmp")
+    val temp = target.resolveSibling("${ForeignCopyMove.PART_PREFIX}${UUID.randomUUID()}")
+    // A killed process leaves it behind with the text in it: the next start deletes what is recorded.
+    val journalPath = temp.toJournalString()
+    partFileJournal?.record(journalPath)
+    try {
+        writeThrough(temp, target, writeTo)
+    } finally {
+        if (temp.exists(LinkOption.NOFOLLOW_LINKS)) partFileJournal?.release(journalPath)
+        else partFileJournal?.forget(journalPath)
+    }
+}
+
+private fun writeThrough(temp: Path, target: Path, writeTo: (Path) -> Unit) {
     try {
         temp.createFile()
     } catch (e: AccessDeniedException) {
@@ -3018,11 +3031,7 @@ internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
         {
             writeTo(temp)
             // Without it f2fs may keep the rename but not the content after a power loss: a 0-byte file.
-            try {
-                FileOutputStream(temp.toFile(), true).use { it.fd.sync() }
-            } catch (e: FileNotFoundException) {
-                // Only root can open it here; its root write stays unsynced.
-            }
+            if (temp is LinuxPath) LinuxCopyMove.syncFile(temp.toByteString()) else temp.toFile().sync()
             try {
                 target.getMode()?.let { temp.setMode(it) }
             } catch (e: IOException) {
@@ -3113,6 +3122,7 @@ private fun FileJob.write(
                         postWriteNotification(transferInfo)
                     }
                     postWriteNotification(transferInfo)
+                    ForeignCopyMove.syncIfLocal(outputStream)
                 }
             }
             if (externalFileStorageRoots != null) {
@@ -3180,7 +3190,11 @@ private fun FileJob.writeExternalTextFile(
         }
         validateExternalTextDescriptor(directory, storageRoots, "directory", true)
         val directoryPath = "/proc/self/fd/${directory.fd}"
-        val tempPath = "$directoryPath/.ordo-${UUID.randomUUID()}.tmp"
+        val tempName = "${ForeignCopyMove.PART_PREFIX}${UUID.randomUUID()}"
+        val tempPath = "$directoryPath/$tempName"
+        // Under its path as the next process finds it, which knows nothing of this descriptor.
+        val journalPath = parent.resolve(tempName).toJournalString()
+        partFileJournal?.record(journalPath)
         val temp = openExternalTextDescriptor(
             tempPath,
             OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_WRONLY or
@@ -3229,6 +3243,7 @@ private fun FileJob.writeExternalTextFile(
                 } catch (_: ErrnoException) {
                 }
             }
+            partFileJournal?.forgetIfGone(journalPath)
         }
     }
 }
@@ -3696,6 +3711,7 @@ class RestoreBackupJob(
     private var vaultRestored = 0
     private var vaultEntries: MutableList<VaultEntry>? = null
     private val heldEdits = mutableListOf<HeldEdit>()
+    private val restoredFolders = mutableSetOf<File>()
     private val vaultSkipped: Int
         get() = if (restoreVault) 0 else vaultFileCount
     private var processedSize = 0L
@@ -3752,6 +3768,12 @@ class RestoreBackupJob(
                     }
                     restoreHeldEdits()
                 }
+            }
+            // The backup may be deleted next: a power cut could give the files back their part names, and the next start
+            // deletes such files. Once for each folder, not for each file, and a folder before the one it is in.
+            for (folder in restoredFolders.sortedByDescending { it.path.length }) {
+                throwIfInterrupted()
+                LinuxCopyMove.syncDirectoryOf("$folder/")
             }
             if (normalFileCount != expectedFileCount || processedSize != expectedSize ||
                 seenVaultFileCount != vaultFileCount) {
@@ -3995,6 +4017,7 @@ class RestoreBackupJob(
             } else {
                 try {
                     sink.finish(entry.lastModifiedTime?.toMillis())
+                    restoredFolders += sink.folders
                     ++restored
                 } catch (e: IOException) {
                     e.printStackTrace()
@@ -4149,6 +4172,14 @@ private class RestoreEntrySink private constructor(
     private val relativePath: String
 ) {
     private var finished = false
+
+    /** The folder of the file and all above it up to the storage root: the restore may have made them. */
+    val folders: Sequence<File>
+        get() {
+            // [target] is canonical, see resolveRestoreFile().
+            val root = storageRoot.canonicalFile
+            return generateSequence(target.parentFile) { it.parentFile }.takeWhile { it.startsWith(root) }
+        }
 
     @Throws(IOException::class)
     fun finish(lastModifiedMillis: Long?) {

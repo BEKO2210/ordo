@@ -21,6 +21,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.replaceJournal
 import org.junit.After
 import org.junit.Before
@@ -34,6 +35,7 @@ class SongTagsTest {
     @Before
     fun noJournal() {
         mockkStatic("me.zhanghai.android.files.provider.common.PartFileJournalKt")
+        every { partFileJournal } returns null
         every { replaceJournal } returns null
     }
 
@@ -124,7 +126,7 @@ class SongTagsTest {
             } catch (_: IOException) {
             }
             assertArrayEquals("$extension untouched", before, file.readBytes())
-            assertTrue("no temp file left", folder.root.list()!!.none { it.startsWith(".ordo-edit") })
+            assertTrue("no temp file left", folder.root.list()!!.none { ".ordo-" in it.replace(".ordo-bak", "") })
         }
     }
 

@@ -14,19 +14,26 @@ import java8.nio.file.attribute.BasicFileAttributes
 import android.os.Process
 import android.os.SystemClock
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.root.isRunningAsRoot
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.net.URI
+import java.util.UUID
 
 /**
  * Remembers the part files of copies in progress, so the ones a killed process left behind can be
  * deleted later. A copy records its part file before creating it and forgets it when it ends.
  * One record per line in [file]: an absolute Linux path, or the URI of a path elsewhere.
  */
-internal class PartFileJournal(private val file: File) {
+internal class PartFileJournal(
+    private val file: File,
+    /** Its records survive a power cut too: they lead to a file that is nowhere else, not to one to delete. */
+    private val isSynced: Boolean = false
+) {
     // What copies of this process are writing now; the cleanup never touches these.
     private val live = mutableListOf<String>()
 
@@ -46,18 +53,29 @@ internal class PartFileJournal(private val file: File) {
         }
     }
 
-    /** Call when the part file is gone: renamed over its target, or deleted. */
-    @Synchronized
+    /**
+     * Call when the part file is gone: renamed over its target, or deleted. On a card that was pulled out nothing is
+     * there, not even the folder: that record stays, for the part file is there again with the card.
+     */
     fun forget(path: String) {
-        if (!live.remove(path) || path in live) {
-            return
-        }
-        try {
-            write(read() - path)
-        } catch (e: IOException) {
-            e.printStackTrace()
+        // Outside the lock: this may ask the root process.
+        val isFolderGone = isFolderGone(path.substringAfter(SEPARATOR))
+        synchronized(this) {
+            if (!live.remove(path) || path in live || isFolderGone) {
+                return
+            }
+            try {
+                write(read() - path)
+            } catch (e: IOException) {
+                e.printStackTrace()
+            }
         }
     }
+
+    // The provider has the last word: java.io.File finds no folder only root can open, and none whose name is no text.
+    private fun isFolderGone(path: String): Boolean =
+        (path.startsWith("/") && File(path).parentFile?.exists() == false || path.startsWith("file:")) &&
+            isThereOrNull(path) == null
 
     /** Call when this process gives up on [path] but its file may be there: the record stays for [putBack]. */
     @Synchronized
@@ -144,18 +162,22 @@ internal class PartFileJournal(private val file: File) {
             emptySet()
         }
 
-    // Written whole and renamed, so a kill in between cannot leave half a path as a record. No fsync: a killed
-    // process loses nothing the system already holds, and after a power cut the worst case is one part file that
-    // stays, which is cheaper than a disk flush for every replaced file of a large copy.
+    // Written whole and renamed, so a kill in between cannot leave half a path as a record. No fsync for part files: a
+    // killed process loses nothing the system already holds, and after a power cut the worst case is one part file that
+    // stays, which is cheaper than a disk flush for every file of a large copy.
     @Throws(IOException::class)
     private fun write(paths: Set<String>) {
+        // Without a record left nothing can be lost.
+        val sync = isSynced && paths.isNotEmpty()
         val temp = File(file.path + ".new")
         FileOutputStream(temp).use {
             it.write(paths.joinToString("") { path -> "$path\n" }.toByteArray())
+            if (sync) it.fd.sync()
         }
         if (!temp.renameTo(file)) {
             throw IOException("Cannot rename $temp to $file")
         }
+        if (sync) LinuxCopyMove.syncDirectoryOf(file.path)
     }
 
     companion object {
@@ -180,15 +202,37 @@ internal val replaceJournal: PartFileJournal? by lazy {
     if (isRunningAsRoot) {
         null
     } else {
-        PartFileJournal(File(application.noBackupFilesDir, "replaced-files"))
+        PartFileJournal(File(application.noBackupFilesDir, "replaced-files"), true)
     }
 }
 
 /**
- * How a part file is recorded: a local file always by its plain path, so the copies that reach it through
- * different code record the same text.
+ * Lets [write] make a file under a name of its own in [directory] and give it its real name once it is whole. What is
+ * left of it goes: at the end, or with the next start when the process is killed.
  */
-internal fun Path.toJournalString(): String = if (isLinuxPath) toString() else toUri().toString()
+internal inline fun <T> withPartFile(directory: File, extension: String = "tmp", write: (File) -> T): T {
+    val part = File(directory, "${ForeignCopyMove.PART_PREFIX}${UUID.randomUUID()}.$extension")
+    partFileJournal?.record(part.path)
+    try {
+        return write(part)
+    } finally {
+        if (part.delete() || !part.exists()) partFileJournal?.forget(part.path) else partFileJournal?.release(part.path)
+    }
+}
+
+/**
+ * Before a file takes the place of another one: after a power cut its name may be on the disk without its content. Opened
+ * for reading, which syncs as well: opened for writing, one that is gone would be made anew, empty.
+ */
+internal fun File.sync() = FileInputStream(this).use { it.fd.sync() }
+
+/**
+ * How a part file is recorded: a local file always by its plain path, so the copies that reach it through
+ * different code record the same text. Only a name that is no line of text goes in as a URI.
+ */
+internal fun Path.toJournalString(): String =
+    toString().takeIf { isLinuxPath && it.none { char -> char == '\n' || char == '\r' || char == '\uFFFD' } }
+        ?: toUri().toString()
 
 // When this process started, as a wall-clock time: what a file's modification time is compared with.
 internal val processStartedAt: Long
@@ -205,6 +249,10 @@ private fun Path.isThere(): Boolean =
     } catch (e: NoSuchFileException) {
         false
     }
+
+/** After a failure: [path] may still be there, on a drive or a server that cannot be reached now. */
+internal fun PartFileJournal.forgetIfGone(path: String) =
+    if (isThereOrNull(path) == false) forget(path) else release(path)
 
 // Null when it cannot tell: gone, but only if its folder is there: an unmounted card has neither.
 private fun isThereOrNull(path: String): Boolean? =

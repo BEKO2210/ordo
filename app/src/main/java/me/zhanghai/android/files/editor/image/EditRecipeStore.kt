@@ -13,7 +13,8 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
-import java.util.UUID
+import me.zhanghai.android.files.provider.common.sync
+import me.zhanghai.android.files.provider.common.withPartFile
 
 /** Stores a sidecar beside writable local files, otherwise in an explicitly supplied app-private directory. */
 class EditRecipeStore(private val privateDirectory: Path) {
@@ -46,16 +47,15 @@ class EditRecipeStore(private val privateDirectory: Path) {
             while (true) Files.delete(find(original) ?: return sidecar)
         }
         // A name of its own, created new: a file that happens to have the temporary name is never written over.
-        val temporary = sidecar.resolveSibling(".ordo-${UUID.randomUUID()}.tmp")
-        try {
+        withPartFile(sidecar.parent.toFile()) { part ->
+            val temporary = part.toPath()
             Files.write(temporary, recipe.toJson().toByteArray(StandardCharsets.UTF_8), StandardOpenOption.CREATE_NEW)
+            part.sync()
             try {
                 Files.move(temporary, sidecar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
             } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
                 Files.move(temporary, sidecar, StandardCopyOption.REPLACE_EXISTING)
             }
-        } finally {
-            Files.deleteIfExists(temporary)
         }
         return sidecar
     }
