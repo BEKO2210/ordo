@@ -19,9 +19,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.FileTime
 
 /** Device and inode as the JVM tells them; on a device [CommandFiles.fileKey] asks the system. */
 internal fun jvmFileKey(file: File): Any? =
@@ -116,7 +118,7 @@ class CommandRunnerTest {
         val recorded = slot<String>()
         every { journal.record(capture(recorded)) } answers { assertEquals(0, music.list()!!.size) }
         val a = file(download, "a.txt", "whole")
-        val run = CommandRunner(root, false, { null }, { false }, journal, ::jvmFileKey)
+        val run = CommandRunner(root, false, { null }, { false }, journal, fileKey = ::jvmFileKey)
             .run(CommandPlan("copy", "Download", "Music"), download, music, listOf(a), emptyMap(), snapshot(listOf(a)))
         assertEquals(1, run.done)
         assertTrue(ForeignCopyMove.isPartFileName(File(recorded.captured).name))
@@ -251,5 +253,135 @@ class CommandRunnerTest {
         val journal = runner().run(CommandPlan("move", "Download", "Music"), download, music, listOf(a), emptyMap(), emptyMap())
         assertEquals(0, journal.done)
         assertTrue(a.exists())
+    }
+
+    private fun move(files: List<File>, source: File = download, target: File = music, runner: CommandRunner = runner()) =
+        runner.run(CommandPlan("move", "Download", "Music"), source, target, files, emptyMap(), snapshot(files))
+
+    /** What a file or folder is when the storage service fails under it: there, but its real path cannot be told. */
+    private class Unreadable(path: String, var broken: Boolean = true) : File(path) {
+        override fun getCanonicalPath(): String = if (broken) throw IOException("Transport endpoint is not connected") else super.getCanonicalPath()
+        override fun getCanonicalFile(): File = File(canonicalPath)
+    }
+
+    @Test
+    fun aFileThatCannotBeCheckedIsSkippedAndTheOthersStayUndoable() {
+        val a = file(download, "a.mp3")
+        val b = Unreadable(file(download, "b.mp3").path)
+        val c = file(download, "c.mp3")
+        val journal = move(listOf(a, b, c))
+        assertEquals(2, journal.done)
+        assertEquals(1, journal.skipped)
+        assertEquals(2, runner().undo(journal))
+        assertTrue(a.exists() && b.exists() && c.exists())
+    }
+
+    @Test
+    fun aSourceThatCannotBeCheckedIsLeftAlone() {
+        val a = file(download, "a.mp3")
+        assertEquals(1, move(listOf(a), Unreadable(download.path)).skipped)
+        assertTrue(a.exists())
+    }
+
+    @Test
+    fun aTrashThatFailsInTheMiddleKeepsTheUndoOfTheFilesBefore() {
+        val files = listOf("a.pdf", "b.pdf", "c.pdf").map { file(download, it) }
+        val runner = CommandRunner(root, false,
+            trash = { f ->
+                check(f.name != "b.pdf")
+                File(bin, f.name).let { t -> if (f.renameTo(t)) CommandRunner.Trashed(f, t) else null }
+            },
+            untrash = { e -> (e.handle as File).renameTo(e.original) }, fileKey = ::jvmFileKey)
+        val journal = runner.run(CommandPlan("delete", "Download"), download, null, files, emptyMap(), snapshot(files))
+        assertEquals(2, journal.done)
+        assertEquals(1, journal.skipped)
+        assertEquals(2, runner.undo(journal))
+        assertTrue(files.all { it.exists() })
+    }
+
+    /** File.setLastModified() refuses a time before 1970 with an exception; File.lastModified() returns one. */
+    @Test
+    fun aFileDatedBefore1970IsCopiedLikeTheOthers() {
+        val a = file(download, "a.jpg")
+        val old = file(download, "b.jpg")
+        Files.setLastModifiedTime(old.toPath(), FileTime.fromMillis(-86_400_000))
+        assertTrue(old.lastModified() < 0)
+        val files = listOf(a, old)
+        val journal = runner().run(CommandPlan("copy", "Download", "Music"), download, music, files, emptyMap(), snapshot(files))
+        assertEquals(2, journal.done)
+        assertEquals("b.jpg", File(music, "b.jpg").readText())
+        assertEquals(2, runner().undo(journal))
+        assertEquals(0, music.list()!!.size)
+    }
+
+    @Test
+    fun undoEndsWhenAFolderTheCommandMadeCannotBeChecked() {
+        val a = file(download, "a.mp3")
+        val target = Unreadable(File(root, "New").path, broken = false)
+        val journal = move(listOf(a), target = target)
+        target.broken = true
+        assertEquals(1, runner().undo(journal))
+        assertTrue(a.exists())
+    }
+
+    @Test
+    fun moveUndo_makesTheSourceFolderAgainWhenItIsGone() {
+        val project = File(download, "Project").apply { mkdirs() }
+        val files = listOf(file(project, "a.pdf"), file(project, "b.pdf"))
+        val journal = move(files, source = project)
+        assertTrue(project.delete())
+        assertEquals(2, runner().undo(journal))
+        assertEquals("a.pdf", files[0].readText())
+        assertTrue(files[1].exists())
+    }
+
+    @Test
+    fun deleteUndo_makesTheSourceFolderAgainWhenItIsGone() {
+        val project = File(download, "Project").apply { mkdirs() }
+        val a = file(project, "a.pdf")
+        val journal = runner().run(CommandPlan("delete", "Project"), project, null, listOf(a), emptyMap(), snapshot(listOf(a)))
+        assertTrue(project.delete())
+        assertEquals(1, runner().undo(journal))
+        assertTrue(a.exists())
+    }
+
+    @Test
+    fun copyUndoWithTheTrashOff_deletesOnlyWhatIsStillACopy() {
+        val files = listOf("a.txt", "edited.txt", "gone.txt", "original.txt").map { file(download, it) }
+        val off = CommandRunner(root, false, { null }, { false }, trashEnabled = { false }, fileKey = ::jvmFileKey)
+        val journal = off.run(CommandPlan("copy", "Download", "Music"), download, music, files, emptyMap(), snapshot(files))
+        assertEquals(4, journal.done)
+        File(music, "edited.txt").writeText("edited by the user afterwards")
+        assertTrue(files[2].delete())
+        files[3].writeText("the original, changed afterwards")
+        assertEquals(1, off.undo(journal))
+        assertEquals(setOf("edited.txt", "gone.txt", "original.txt"), music.list()!!.toSet())
+        assertEquals("a.txt", files[0].readText())
+    }
+
+    @Test
+    fun copyUndoWithTheTrashOff_keepsACopyWhoseBytesDifferAtTheSameLength() {
+        val files = listOf("copy.txt", "original.txt").map { file(download, it) }
+        val off = CommandRunner(root, false, { null }, { false }, trashEnabled = { false }, fileKey = ::jvmFileKey)
+        val journal = off.run(CommandPlan("copy", "Download", "Music"), download, music, files, emptyMap(), snapshot(files))
+        val copy = File(music, "copy.txt")
+        val time = copy.lastModified()
+        copy.writeText("X".repeat(copy.length().toInt()))
+        // Within the two seconds a storage may round to.
+        assertTrue(copy.setLastModified(time))
+        files[1].writeText("X".repeat(files[1].length().toInt()))
+        assertEquals(0, off.undo(journal))
+        assertEquals(setOf("copy.txt", "original.txt"), music.list()!!.toSet())
+    }
+
+    @Test
+    fun undoThatBringsNothingBackLeavesNoEmptyFolder() {
+        val project = File(download, "Project/Deep").apply { mkdirs() }
+        val a = file(project, "a.pdf")
+        val journal = runner().run(CommandPlan("delete", "Project"), project, null, listOf(a), emptyMap(), snapshot(listOf(a)))
+        assertTrue(project.delete() && project.parentFile!!.delete())
+        assertEquals(0, CommandRunner(root, false, { null }, { false }, fileKey = ::jvmFileKey).undo(journal))
+        assertFalse(File(download, "Project").exists())
+        assertTrue(download.exists())
     }
 }
