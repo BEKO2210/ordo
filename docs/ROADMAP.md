@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#588 Backup: a password manager no longer offers a saved password for a new backup](https://github.com/BEKO2210/ordo/pull/588)
 - [\#587 release: Ordo 1\.3\.9, safer files, steadier servers, a quieter vault](https://github.com/BEKO2210/ordo/pull/587)
 - [\#586 A failure after the screen was closed no longer crashes Ordo](https://github.com/BEKO2210/ordo/pull/586)
 - [\#583 Vault: a file that went in leaves no traces outside](https://github.com/BEKO2210/ordo/pull/583)
