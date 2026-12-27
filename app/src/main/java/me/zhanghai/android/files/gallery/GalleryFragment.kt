@@ -78,6 +78,7 @@ import me.zhanghai.android.files.editor.image.showRecipePasteDialog
 import me.zhanghai.android.files.filejob.RecipeBatchTarget
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.trash.bind
 import me.zhanghai.android.files.util.startActivitySafe
 
@@ -308,6 +309,10 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         }
         R.id.action_show_as_list -> {
             startActivity(FileListActivity.createCategoryIntent(HomeCategory.IMAGES))
+            true
+        }
+        R.id.action_settings -> {
+            startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_PICTURES))
             true
         }
         else -> super.onOptionsItemSelected(item)

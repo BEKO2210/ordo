@@ -61,3 +61,8 @@ The gallery and file list use the same Coil loader. For HEIC/HEIF, AVIF, and JPE
 While the gallery is visible, it observes MediaStore Images. Many notifications during copying or deletion are combined using the same throttled refresh as on the home screen. Without storage access, the familiar permission action appears instead of the gallery. The overflow-menu item **View as list** continues to open the existing image file list.
 
 The interface uses the shared theme attributes and inset helpers. It therefore follows light, dark, and black modes, as well as both the Material Components and Material 3 theme families.
+
+## Settings
+
+The gallery’s menu opens the page of Ordo Images under **Settings** (`settings_pictures.xml`), as in Ordo Music and Ordo Video. The
+search in Ordo’s settings finds every one of its rows.

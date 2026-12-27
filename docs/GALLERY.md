@@ -116,3 +116,8 @@ die bisherige Bilder-Dateiliste.
 
 Die Oberfläche verwendet die gemeinsamen Theme-Attribute und Insets-Helfer. Damit folgt sie hellem, dunklem und
 schwarzem Modus sowie sowohl der Material-Components- als auch der Material-3-Theme-Familie.
+
+## Einstellungen
+
+Das Menü der Galerie öffnet unter **Einstellungen** die Seite von Ordo Bilder (`settings_pictures.xml`), wie bei Ordo Musik und
+Ordo Video. Die Suche in Ordos Einstellungen findet jede ihrer Zeilen.

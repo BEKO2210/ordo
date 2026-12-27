@@ -30,4 +30,8 @@
         android:id="@+id/action_show_as_list"
         android:title="@string/gallery_show_as_list"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_settings"
+        android:title="@string/settings_title"
+        app:showAsAction="never" />
 </menu>

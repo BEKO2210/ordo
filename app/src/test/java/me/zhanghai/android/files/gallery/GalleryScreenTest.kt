@@ -28,6 +28,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.layoutProblems
 import me.zhanghai.android.files.testing.resetSnackbarManager
@@ -37,6 +38,7 @@ import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.showSystemBars
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.util.getArgsOrNull
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -344,6 +346,22 @@ class GalleryScreenTest {
         activity.onBackPressedDispatcher.onBackPressed()
         settle()
         assertEquals(4, list.adapter!!.itemCount)
+    }
+
+    @Test
+    fun theMenuOpensTheSettingsOfOrdoImages() {
+        for (design in listOf("classic", "golden")) {
+            fill(4)
+            launch(design)
+            val item = toolbar.menu.findItem(R.id.action_settings)
+            assertEquals("Einstellungen", item.title)
+            assertTrue(item.isVisible)
+            toolbar.menu.performIdentifierAction(R.id.action_settings, 0)
+            val started = shadowOf(activity).nextStartedActivity
+            assertEquals(SettingsActivity::class.java.name, started.component!!.className)
+            assertEquals(SettingsActivity.SECTION_PICTURES, started.extras!!.getArgsOrNull<SettingsActivity.Args>()!!.section)
+            if (design == "classic") controller.pause().stop().destroy()
+        }
     }
 
     @Test

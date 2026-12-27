@@ -283,6 +283,7 @@ internal class GalleryDesign(
         val isSearching = menu?.findItem(R.id.action_search)?.isActionViewExpanded == true
         menu?.findItem(R.id.action_search)?.isVisible = !selecting || isSearching
         menu?.findItem(R.id.action_show_as_list)?.isVisible = !selecting
+        menu?.findItem(R.id.action_settings)?.isVisible = !selecting
         menu?.findItem(R.id.action_show_in_folder)?.isVisible = false
         menu?.findItem(R.id.action_select_all)?.isVisible = selecting && !isSearching
         menu?.findItem(R.id.action_select_pictures)?.isVisible = canSelect && !selecting && !isSearching

@@ -61,3 +61,7 @@ MediaStore 回報的每個圖片資料夾都是一個相簿。身分由 `BUCKET_
 圖庫可見時，會觀察 MediaStore Images。複製或刪除時的大量通知，會以與首頁相同的節流重新整理合併。沒有儲存空間存取權限時，不會顯示圖庫，而會出現熟悉的存取授權動作。溢位選單 **以清單顯示** 仍會開啟既有的圖片檔案清單。
 
 介面使用共用的主題屬性與 Insets 輔助。因此會跟隨淺色、深色與黑色模式，也同時適用 Material Components 與 Material 3 兩套主題系列。
+
+## 設定
+
+圖庫選單中的**設定**會開啟 Ordo Images 的設定頁（`settings_pictures.xml`），與 Ordo Music 和 Ordo Video 相同。Ordo 設定中的搜尋能找到其中每一項。

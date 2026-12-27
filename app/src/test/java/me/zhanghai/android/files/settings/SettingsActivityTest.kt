@@ -35,6 +35,7 @@ class SettingsActivityTest {
         assertTrue(SettingsActivity.ALL_SECTIONS.containsAll(SettingsActivity.SECTIONS))
         assertTrue(SettingsActivity.ALL_SECTIONS.contains(SettingsActivity.SECTION_MUSIC))
         assertTrue(SettingsActivity.ALL_SECTIONS.contains(SettingsActivity.SECTION_VIDEO))
+        assertTrue(SettingsActivity.ALL_SECTIONS.contains(SettingsActivity.SECTION_PICTURES))
         assertFalse(SettingsActivity.SECTIONS.contains(SettingsActivity.SECTION_MUSIC))
         assertTrue(SettingsActivity.SEARCH_PAGES.contains(SettingsActivity.PAGE_FTP_SERVER))
         assertTrue(SettingsActivity.SEARCH_PAGES.contains(SettingsActivity.PAGE_STANDARD_DIRECTORIES))

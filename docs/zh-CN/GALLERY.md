@@ -61,3 +61,7 @@ MediaStore 报告的每个图片文件夹即一个相册。身份由 `BUCKET_ID`
 图库可见时会监听 MediaStore Images。复制或删除产生的大量通知会与主屏幕一样做节流合并刷新。没有存储访问权限时，不显示图库，而是显示熟悉的授权操作。溢出菜单 **以列表显示** 仍会打开原有的图片文件列表。
 
 界面使用共享的主题属性和 Inset 辅助，因此会跟随浅色、深色和纯黑模式，并兼容 Material Components 与 Material 3 两套主题族。
+
+## 设置
+
+图库菜单中的**设置**会打开 Ordo Images 的设置页（`settings_pictures.xml`），与 Ordo Music 和 Ordo Video 相同。Ordo 设置中的搜索能找到其中每一项。
