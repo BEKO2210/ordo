@@ -25,6 +25,8 @@ class CommandRunner internal constructor(
     private val untrash: (Trashed) -> Boolean,
     /** Remembers a copy in progress, so the half file of a killed one is deleted later. */
     private val partFiles: PartFileJournal? = null,
+    /** With the trash off, undoing a copy deletes it. */
+    private val trashEnabled: () -> Boolean = { true },
     private val fileKey: (File) -> Any? = CommandFiles::fileKey
 ) {
     /** A file this command placed somewhere, as it was right after, to recognise it on undo. */
@@ -100,7 +102,9 @@ class CommandRunner internal constructor(
             val to = entry.to
             if (!to.isFile || !entry.seen.matches(to, fileKey)) continue
             val ok = if (journal.action == "copy") {
-                trash(to) != null
+                // For good only while the original is there: otherwise the copy may be the last one.
+                if (trashEnabled()) trash(to) != null
+                else entry.from.isFile && entry.from.length() == to.length() && to.delete()
             } else {
                 isFree(entry.from) && to.renameTo(entry.from)
             }

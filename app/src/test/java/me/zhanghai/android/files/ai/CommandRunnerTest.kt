@@ -118,7 +118,7 @@ class CommandRunnerTest {
         val recorded = slot<String>()
         every { journal.record(capture(recorded)) } answers { assertEquals(0, music.list()!!.size) }
         val a = file(download, "a.txt", "whole")
-        val run = CommandRunner(root, false, { null }, { false }, journal, ::jvmFileKey)
+        val run = CommandRunner(root, false, { null }, { false }, journal, fileKey = ::jvmFileKey)
             .run(CommandPlan("copy", "Download", "Music"), download, music, listOf(a), emptyMap(), snapshot(listOf(a)))
         assertEquals(1, run.done)
         assertTrue(ForeignCopyMove.isPartFileName(File(recorded.captured).name))
@@ -343,5 +343,19 @@ class CommandRunnerTest {
         assertTrue(project.delete())
         assertEquals(1, runner().undo(journal))
         assertTrue(a.exists())
+    }
+
+    @Test
+    fun copyUndoWithTheTrashOff_deletesOnlyWhatIsStillACopy() {
+        val files = listOf("a.txt", "edited.txt", "gone.txt", "original.txt").map { file(download, it) }
+        val off = CommandRunner(root, false, { null }, { false }, trashEnabled = { false }, fileKey = ::jvmFileKey)
+        val journal = off.run(CommandPlan("copy", "Download", "Music"), download, music, files, emptyMap(), snapshot(files))
+        assertEquals(4, journal.done)
+        File(music, "edited.txt").writeText("edited by the user afterwards")
+        assertTrue(files[2].delete())
+        files[3].writeText("the original, changed afterwards")
+        assertEquals(1, off.undo(journal))
+        assertEquals(setOf("edited.txt", "gone.txt", "original.txt"), music.list()!!.toSet())
+        assertEquals("a.txt", files[0].readText())
     }
 }
