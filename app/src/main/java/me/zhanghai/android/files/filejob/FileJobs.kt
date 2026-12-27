@@ -3007,7 +3007,19 @@ internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
         target = target.asByteStringListPath().resolveSibling(target.readSymbolicLinkByteString())
     }
     // A short fixed name: the file's own name plus a suffix can exceed the 255-byte limit.
-    val temp = target.resolveSibling(".ordo-${UUID.randomUUID()}.tmp")
+    val temp = target.resolveSibling("${ForeignCopyMove.PART_PREFIX}${UUID.randomUUID()}")
+    // A killed process leaves it behind with the text in it: the next start deletes what is recorded.
+    val journalPath = temp.toJournalString()
+    partFileJournal?.record(journalPath)
+    try {
+        writeThrough(temp, target, writeTo)
+    } finally {
+        if (temp.exists(LinkOption.NOFOLLOW_LINKS)) partFileJournal?.release(journalPath)
+        else partFileJournal?.forget(journalPath)
+    }
+}
+
+private fun writeThrough(temp: Path, target: Path, writeTo: (Path) -> Unit) {
     try {
         temp.createFile()
     } catch (e: AccessDeniedException) {
@@ -3180,7 +3192,11 @@ private fun FileJob.writeExternalTextFile(
         }
         validateExternalTextDescriptor(directory, storageRoots, "directory", true)
         val directoryPath = "/proc/self/fd/${directory.fd}"
-        val tempPath = "$directoryPath/.ordo-${UUID.randomUUID()}.tmp"
+        val tempName = "${ForeignCopyMove.PART_PREFIX}${UUID.randomUUID()}"
+        val tempPath = "$directoryPath/$tempName"
+        // Under its path as the next process finds it, which knows nothing of this descriptor.
+        val journalPath = parent.resolve(tempName).toJournalString()
+        partFileJournal?.record(journalPath)
         val temp = openExternalTextDescriptor(
             tempPath,
             OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_WRONLY or
@@ -3229,6 +3245,7 @@ private fun FileJob.writeExternalTextFile(
                 } catch (_: ErrnoException) {
                 }
             }
+            partFileJournal?.forget(journalPath)
         }
     }
 }

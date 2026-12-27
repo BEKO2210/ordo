@@ -337,11 +337,13 @@ internal object ForeignCopyMove {
 
     internal fun isPartFileName(name: String): Boolean =
         PART_FILE_NAME.matches(name)
-            || (name.startsWith(".ordo-part-") && name.length > ".ordo-part-".length)
+            || (name.startsWith(PART_PREFIX) && name.length > PART_PREFIX.length)
             || (name.startsWith(RESTORE_PART_PREFIX) && name.endsWith(RESTORE_PART_SUFFIX))
 
     // ".photo.jpg.ordo-part", and with the id of [uniquePartFile] ".photo.jpg.ordo-part-1b2c3d4e".
     private val PART_FILE_NAME = Regex("""\..+\.ordo-part(-[0-9a-f]+)?""", RegexOption.DOT_MATCHES_ALL)
+
+    internal const val PART_PREFIX = ".ordo-part-"
 
     /** The part files of a backup's restore (RestoreEntrySink). */
     internal const val RESTORE_PART_PREFIX = ".ordo-restore-"

@@ -20,6 +20,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.net.URI
+import java.util.UUID
 
 /**
  * Remembers the part files of copies in progress, so the ones a killed process left behind can be
@@ -181,6 +182,20 @@ internal val replaceJournal: PartFileJournal? by lazy {
         null
     } else {
         PartFileJournal(File(application.noBackupFilesDir, "replaced-files"))
+    }
+}
+
+/**
+ * Lets [write] make a file under a name of its own in [directory] and give it its real name once it is whole. What is
+ * left of it goes: at the end, or with the next start when the process is killed.
+ */
+internal inline fun <T> withPartFile(directory: File, extension: String = "tmp", write: (File) -> T): T {
+    val part = File(directory, "${ForeignCopyMove.PART_PREFIX}${UUID.randomUUID()}.$extension")
+    partFileJournal?.record(part.path)
+    try {
+        return write(part)
+    } finally {
+        if (part.delete() || !part.exists()) partFileJournal?.forget(part.path) else partFileJournal?.release(part.path)
     }
 }
 

@@ -21,6 +21,7 @@ import org.jaudiotagger.tag.reference.PictureTypes
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.replaceJournal
+import me.zhanghai.android.files.provider.common.withPartFile
 
 /** The fields Ordo Music edits, in the order the editor shows them. */
 enum class TagField(internal val key: FieldKey, val numeric: Boolean = false) {
@@ -101,10 +102,9 @@ object SongTagIo {
      * Writes [changes] into [file]. Returns the backup of the original (in [backupDir]) for undo. On any failure the
      * original is untouched and the exception is thrown. [beforeReplace] is for tests that simulate a failure.
      */
-    fun write(file: File, changes: TagChanges, backupDir: File, beforeReplace: (File) -> Unit = {}): File {
-        val temp = File(file.parentFile, ".ordo-edit-${UUID.randomUUID()}.${file.extension}")
-        file.copyTo(temp)
-        try {
+    fun write(file: File, changes: TagChanges, backupDir: File, beforeReplace: (File) -> Unit = {}): File =
+        withPartFile(file.parentFile!!, file.extension) { temp ->
+            file.copyTo(temp)
             val audio = AudioFileIO.read(temp)
             val tag = audio.tagOrCreateAndSetDefault
             for ((field, value) in changes.fields) {
@@ -135,11 +135,8 @@ object SongTagIo {
                 if (e.originalInPlace) backup.delete()
                 throw e
             }
-            return backup
-        } finally {
-            temp.delete()
+            backup
         }
-    }
 
     /**
      * Puts the original back (undo), the same way: a copy next to it, then a rename. A file another app has changed or
@@ -147,13 +144,10 @@ object SongTagIo {
      */
     fun restore(edit: SongEdit) {
         val file = edit.file
-        val temp = File(file.parentFile, ".ordo-edit-${UUID.randomUUID()}.${file.extension}")
-        try {
+        withPartFile(file.parentFile!!, file.extension) { temp ->
             edit.backup.copyTo(temp)
             if (!edit.isCurrent) throw IOException("$file was changed after the edit")
             replace(file, temp)
-        } finally {
-            temp.delete()
         }
     }
 
