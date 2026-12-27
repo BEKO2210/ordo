@@ -56,23 +56,24 @@ object TagEditUndo {
                 undone = true
                 scope.launch {
                     val failed = withContext(Dispatchers.IO) {
-                        files.zip(backups).forEach { (file, backup) ->
+                        files.zip(backups).count { (file, backup) ->
                             runCatching { SongTagIo.restore(file, backup) }
                                 .onSuccess { backup.delete() }
                                 .onFailure { it.printStackTrace() }
+                                .isFailure
                         }
-                        backups.any { it.exists() }
                     }
-                    if (failed) {
+                    // Also after a failure: the other songs have their old info back.
+                    MusicTagEditorActivity.scan(context, files)
+                    if (failed > 0) {
                         Snackbar.make(
                             anchor, context.getString(
                                 R.string.music_tag_failed, context.getString(R.string.music_tag_restore_error)
                             ), Snackbar.LENGTH_LONG
                         ).show()
-                        return@launch
+                    } else {
+                        Snackbar.make(anchor, R.string.music_tag_undone, Snackbar.LENGTH_SHORT).show()
                     }
-                    MusicTagEditorActivity.scan(context, files)
-                    Snackbar.make(anchor, R.string.music_tag_undone, Snackbar.LENGTH_SHORT).show()
                     onChanged()
                 }
             }

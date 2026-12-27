@@ -109,6 +109,28 @@ class TagEditUndoTest {
         waitFor("the message") { activity.getString(R.string.music_tag_undone) in shownTexts() }
     }
 
+    /** Android may clear the cache at any time: then nothing was undone, and the message must say so. */
+    @Test
+    fun undoWithoutTheBackupSaysItFailed() {
+        val (song, backup) = edited()
+        val other = File(temp.root, "Anderes.mp3").apply { writeText("edited") }
+        val otherBackup = File(backup.parentFile, "Anderes.mp3").apply { writeText("original") }
+        TagEditUndo.offer(activity, anchor, activity.lifecycleScope,
+            TagEditUndo.resultIntent(listOf(song to backup, other to otherBackup))) { changes++ }
+        idleFor(100)
+        assertTrue(backup.delete())
+        button(activity.getString(R.string.music_tag_undo)).performClick()
+        waitFor("the message") { failure() in shownTexts() || activity.getString(R.string.music_tag_undone) in shownTexts() }
+        assertTrue(failure() in shownTexts())
+        assertEquals("edited", song.readText())
+        // The other song is back, so the library reads it again.
+        assertEquals("original", other.readText())
+        waitFor("the library reloads") { changes == 2 }
+    }
+
+    private fun failure() =
+        activity.getString(R.string.music_tag_failed, activity.getString(R.string.music_tag_restore_error))
+
     @Test
     fun withoutUndoTheBackupGoesWithTheBar() {
         val (song, backup) = edited()
