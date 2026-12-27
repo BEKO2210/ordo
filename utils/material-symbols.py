@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Ordo contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Writes the pictograms from Material Symbols Rounded (filled) into the drawables.
+"""Writes the pictograms from Material Symbols Rounded (filled, or as lines) into the drawables.
 
 Material Symbols are licensed under Apache-2.0: https://github.com/google/material-design-icons
 Only the viewport and the path data of each drawable are replaced, so tint and mirroring stay.
@@ -263,6 +263,17 @@ ICONS = {
     "expand_more_icon_24dp": "expand_more",
 }
 
+# The same as lines: where filled ones would stand beside symbols that only exist as lines.
+LINE_URL = URL.replace("_fill1_24px", "_24px")
+LINES = {
+    "settings_line_icon_24dp": "settings",
+    "video_speed_line_icon_24dp": "speed",
+    "video_aspect_ratio_line_icon_24dp": "aspect_ratio",
+    "video_lock_line_icon_24dp": "lock_open",
+    "video_rotation_line_icon_24dp": "screen_rotation",
+    "video_subtitles_line_icon_24dp": "subtitles",
+}
+
 
 def replace_once(pattern, replacement, text, name):
     text, count = re.subn(pattern, replacement, text)
@@ -273,9 +284,10 @@ def replace_once(pattern, replacement, text, name):
 
 def main():
     cache = {}
-    for drawable, symbol in ICONS.items():
+    for drawable, symbol in [*ICONS.items(), *((key, value + " line") for key, value in LINES.items())]:
         if symbol not in cache:
-            with urllib.request.urlopen(URL.format(symbol)) as response:
+            plain = symbol.removesuffix(" line")
+            with urllib.request.urlopen((URL if plain == symbol else LINE_URL).format(plain)) as response:
                 source = response.read().decode()
             paths = re.findall(r'android:pathData="([^"]+)"', source)
             if len(paths) != 1 or 'android:viewportWidth="960"' not in source:
@@ -290,7 +302,7 @@ def main():
         # Material Symbols are drawn for the default fill rule.
         text = re.sub(r'\s*android:fillType="evenOdd"', "", text)
         file.write_text(text)
-    print(f"{len(ICONS)} drawables written from {len(cache)} symbols")
+    print(f"{len(ICONS) + len(LINES)} drawables written from {len(cache)} symbols")
 
 
 if __name__ == "__main__":

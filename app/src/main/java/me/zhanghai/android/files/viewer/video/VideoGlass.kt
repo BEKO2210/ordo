@@ -87,22 +87,33 @@ internal class RoundButtonDrawable(context: Context, face: Drawable, sizeDp: Flo
     }
 }
 
+/** Glass on a screen of its own; in the light with an outline, or white would lie on white. */
+private fun paneOf(shown: Context, radiusDp: Float): Drawable {
+    val glass = GlassDrawable(shown, shown.dpToDimension(radiusDp))
+    if (shown.isDarkScreen) return glass
+    val outline = GradientDrawable().apply {
+        cornerRadius = shown.dpToDimension(radiusDp)
+        setStroke(shown.dpToDimensionPixelSize(1f), LIGHT_OUTLINE)
+    }
+    return LayerDrawable(arrayOf(glass, outline))
+}
+
 internal fun View.asGlassButton(sizeDp: Float, overFilm: Boolean) {
     val shown = context.asShown()
-    val face = if (overFilm) filmGlass(shown, sizeDp / 2) else GlassDrawable(shown, shown.dpToDimension(sizeDp / 2))
+    val face = if (overFilm) filmGlass(shown, sizeDp / 2) else paneOf(shown, sizeDp / 2)
     background = RoundButtonDrawable(context, face, sizeDp)
 }
 
-/** The big round button of the primary action; [sizeDp] counts its glow of 8 dp on each side. */
+/** The big round button of the primary action. */
 internal fun View.asOrbButton(tone: StudioTone, sizeDp: Float) {
-    background = RoundButtonDrawable(context, OrbDrawable(context, tone.tone(), glow = true), sizeDp)
+    background = RoundButtonDrawable(context, OrbDrawable(context, tone.tone()), sizeDp)
 }
 
 /**
  * The toolbar's buttons as round glass, now and whenever its menu changes, and its title in Ordo's own voice, as big as fits
  * up to [titleSp]: a file's name is never cut off for its size alone. The outer buttons keep [edge] px from the side.
  */
-internal fun Toolbar.asGlassBar(titleSp: Float, overFilm: Boolean, edge: () -> Int) {
+internal fun Toolbar.asGlassBar(titleSp: Float, overFilm: Boolean, lines: Int = 1, edge: () -> Int) {
     val display = ResourcesCompat.getFont(context, R.font.ordo_display)
     val metrics = resources.displayMetrics
     // A bigger system font may make it a little bigger, not twice as big: it stands in one line beside the buttons.
@@ -123,10 +134,14 @@ internal fun Toolbar.asGlassBar(titleSp: Float, overFilm: Boolean, edge: () -> I
                 child.letterSpacing = -0.02f
                 // Without it the letters stand lower than the buttons beside them.
                 child.includeFontPadding = false
+                if (child.maxLines != lines) {
+                    child.isSingleLine = false
+                    child.maxLines = lines
+                }
                 val others = children.filter { it !== child && it.isVisible }.sumOf { it.width + it.marginStart + it.marginEnd }
                 val start = if (navigationIcon == null) contentInsetStart else 0
                 val room = width - paddingLeft - paddingRight - others - start - titleMarginStart - titleMarginEnd
-                val wanted = child.paint.measureText(child.text.toString()) / child.textSize
+                val wanted = child.paint.measureText(child.text.toString()) / child.textSize / lines
                 // A little less than the room: a text's width does not grow quite evenly with its size.
                 val size = (room * 0.96f / maxOf(1f, wanted)).coerceIn(smallest, biggest)
                 if (kotlin.math.abs(size - child.textSize) > 1f) child.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size)
@@ -157,13 +172,13 @@ internal fun Chip.asGlassPill() {
     chipEndPadding = context.dpToDimension(8f)
     chipBackgroundColor = checkedColors(ink, if (dark) 0x1FFFFFFF else 0xCCFFFFFF.toInt())
     chipStrokeWidth = context.dpToDimension(1f)
-    chipStrokeColor = checkedColors(ink, if (dark) 0x3DFFFFFF else 0x1F5B6B8A)
+    chipStrokeColor = checkedColors(ink, if (dark) 0x3DFFFFFF else LIGHT_OUTLINE)
     setTextColor(checkedColors(paper, ink))
 }
 
 /** A button on glass in the player: dark, with a bright rim; [tone] colours its icon. */
 internal fun MaterialButton.asGlassPill(tone: StudioTone) {
-    backgroundTintList = ColorStateList.valueOf(FILM_PANE_STRONG)
+    backgroundTintList = ColorStateList.valueOf(FILM_PANE)
     strokeColor = ColorStateList.valueOf(0x59FFFFFF)
     strokeWidth = context.dpToDimensionPixelSize(1f)
     stateListAnimator = null
@@ -190,7 +205,7 @@ internal fun MaterialButton.asPrimaryPill() {
 /** A short word over the film (a value, the preview, the frame counter): glass instead of the plain dark pill. */
 internal fun View.asGlassBubble(radiusDp: Float = 21f) {
     backgroundTintList = null
-    background = filmGlass(context.asNight(), radiusDp, FILM_PANE_STRONG)
+    background = filmGlass(context.asNight(), radiusDp, FILM_PANE)
 }
 
 internal fun checkedColors(@ColorInt checked: Int, @ColorInt other: Int) = ColorStateList(
@@ -211,8 +226,8 @@ internal fun View.tree(): Sequence<View> = sequence {
     if (this@tree is ViewGroup) for (child in children) yieldAll(child.tree())
 }
 
-internal const val BUTTON_DP = 42f
-/** Under the controls, whose own veil darkens the film already. */
-internal const val FILM_PANE = 0x8F0A0F1C.toInt()
-/** On the bare film. */
-internal const val FILM_PANE_STRONG = 0xC70A0F1C.toInt()
+internal const val LIGHT_OUTLINE = 0x40475569
+/** In a touch target of 48 dp: 8 dp between neighbours. */
+internal const val BUTTON_DP = 40f
+/** Dark enough for white text on a white frame. */
+internal const val FILM_PANE = 0xC70A0F1C.toInt()

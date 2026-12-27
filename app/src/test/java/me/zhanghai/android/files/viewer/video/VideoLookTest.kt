@@ -23,7 +23,6 @@ import android.view.ViewGroup
 import android.view.Window
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
@@ -35,7 +34,6 @@ import java.time.Duration
 import java.util.Locale
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.AmbientDrawable
 import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
@@ -146,11 +144,12 @@ class VideoLookTest {
         activity.pictures()
         val hero = activity.heroes().single()
         assertEquals("Sommer am See", hero.findViewById<TextView>(R.id.title).text.toString())
-        val label = activity.getString(R.string.video_library_continue)
-        assertEquals(label, hero.findViewById<TextView>(R.id.heroLabel).text.toString())
-        assertTrue(hero.contentDescription.toString().startsWith("$label: Sommer am See"))
+        val texts = activity.findViewById<View>(R.id.recyclerView).tree().filterIsInstance<TextView>().map { it.text.toString() }.toList()
+        assertEquals(activity.getString(R.string.video_library_continue), texts.first())
         assertTrue(hero.findViewById<View>(R.id.progress).isVisible)
-        assertTrue(activity.window.decorView.background is AmbientDrawable)
+        // What is left of the film stands under its name, so its length does not stand on the picture too.
+        assertEquals(activity.getString(R.string.video_library_left_format, "23:14"), hero.findViewById<TextView>(R.id.info).text.toString())
+        assertFalse(hero.findViewById<View>(R.id.duration).isVisible)
         // Names of films may be shortened, as in the classic library; nothing else.
         assertEquals(emptyList<String>(), layoutProblems(activity.findViewById(android.R.id.content))
             .filterNot { " title " in it || " info " in it || "Section" in it })
@@ -201,6 +200,33 @@ class VideoLookTest {
         showLibrary("library-tablet")
     }
 
+    /** A few films to go on with: small cards under the wide one, and the edge of the next one shows. */
+    @Test
+    fun severalStartedFilms() {
+        val activity = library()
+        val films = activity.library!!.videos
+        activity.continueCards = films.take(5).mapIndexed { index, film -> ContinueCard(film, 120_000L + index * 60_000, null, 9L - index) }
+        activity.render()
+        settleLayout(activity)
+        activity.pictures()
+        shoot("library-several", activity.window)
+        val look = me.zhanghai.android.files.viewer.video.library.VideoLibraryLook(
+            activity, me.zhanghai.android.files.databinding.VideoLauncherActivityBinding.inflate(activity.layoutInflater)
+        )
+        val density = activity.resources.displayMetrics.density
+        val screen = (411 * density).toInt()
+        val side = (21 * density).toInt()
+        val gap = (13 * density).toInt()
+        // All fit: they fill the row. One more than fits: it looks in by 56 dp.
+        assertEquals(screen - 2 * side, look.shelfCardWidth(screen, side, 1, small = false))
+        assertEquals(screen - 2 * side, 2 * look.shelfCardWidth(screen, side, 2, small = true) + gap, 2)
+        val card = look.shelfCardWidth(screen, side, 4, small = true)
+        assertEquals((56 * density).toInt(), screen - side - 2 * (card + gap), 3)
+    }
+
+    private fun assertEquals(expected: Int, actual: Int, tolerance: Int) =
+        assertTrue("$actual instead of $expected", kotlin.math.abs(expected - actual) <= tolerance)
+
     @Test
     fun anEmptyLibrary() {
         val controller = Robolectric.buildActivity(VideoLauncherActivity::class.java).setup()
@@ -219,7 +245,6 @@ class VideoLookTest {
         val texts = activity.findViewById<RecyclerView>(R.id.recyclerView).tree().filterIsInstance<TextView>().map { it.text.toString() }
         assertTrue(activity.getString(R.string.video_library_continue) in texts)
         assertTrue(activity.findViewById<View>(R.id.toolbar).tree().none { it.background is RoundButtonDrawable })
-        assertFalse(activity.window.decorView.background is AmbientDrawable)
         activity.pictures()
         shoot("library-classic", activity.window)
     }
@@ -258,6 +283,7 @@ class VideoLookTest {
         findViewById<TextView>(R.id.elapsed).text = "25:00"
         findViewById<TextView>(R.id.duration).text = "48:14"
         findViewById<com.google.android.material.slider.Slider>(R.id.seekBar).value = 520f
+        look?.showShape(16f / 9)
         look?.showFrame(Bitmap.createScaledBitmap(film, 64, 36, true))
         settleLayout(this)
         findViewById<View>(R.id.centerControls).isVisible = true
@@ -290,6 +316,18 @@ class VideoLookTest {
     fun thePlayerUpright() {
         val activity = showPlayer("player")
         val look = activity.look!!
+        // The capsule stands right under the film, not at the lower edge.
+        val density = activity.resources.displayMetrics.density
+        val root = activity.findViewById<View>(R.id.root)
+        val filmBottom = (root.height + root.width * 9 / 16) / 2
+        assertEquals((21 * density).toInt(), activity.findViewById<View>(R.id.bottomBar).top - filmBottom, 3)
+        // Previous and next are beside play, and among the tools while an error takes the middle.
+        val centre = activity.findViewById<View>(R.id.centerControls)
+        assertEquals(centre, activity.findViewById<View>(R.id.next).parent)
+        look.placeSkips(inCentre = false)
+        assertEquals(activity.findViewById<View>(R.id.speed).parent, activity.findViewById<View>(R.id.next).parent)
+        look.placeSkips(inCentre = true)
+        assertEquals(centre, activity.findViewById<View>(R.id.previous).parent)
         val hint = activity.findViewById<TextView>(R.id.hint)
         activity.findViewById<View>(R.id.controls).isVisible = false
         hint.text = activity.getString(R.string.video_player_brightness_format, 64)
@@ -331,13 +369,9 @@ class VideoLookTest {
     @Config(qualifiers = "de-w891dp-h411dp-land-night-xxhdpi")
     fun thePlayerAcross() {
         val activity = showPlayer("player-land")
-        // One line here; turned upright without a new screen the buttons go under the seek bar.
-        val bar = activity.findViewById<LinearLayout>(R.id.bottomBar)
-        assertEquals(LinearLayout.HORIZONTAL, bar.orientation)
-        activity.look!!.arrange(1236, 2673)
-        assertEquals(LinearLayout.VERTICAL, bar.orientation)
-        activity.look!!.arrange(2673, 1236)
-        assertEquals(LinearLayout.HORIZONTAL, bar.orientation)
+        // The capsule lies at the lower edge, over the film.
+        val bar = activity.findViewById<View>(R.id.bottomBar)
+        assertEquals(0, (bar.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin)
     }
 
     @Test
@@ -453,11 +487,20 @@ class VideoLookTest {
     fun whiteReadsOnTheGlassOverAWhiteFilm() {
         val white = Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
         val context = RuntimeEnvironment.getApplication().let { androidx.appcompat.view.ContextThemeWrapper(it, R.style.Theme_MaterialFiles_Immersive) }
-        val glass = filmGlass(context.asNight(), 20f, FILM_PANE_STRONG).apply { setBounds(0, 0, 200, 200) }
+        val glass = filmGlass(context.asNight(), 20f).apply { setBounds(0, 0, 200, 200) }
         glass.draw(Canvas(white))
         for (y in listOf(20, 100, 180)) {
             val ratio = androidx.core.graphics.ColorUtils.calculateContrast(-1, white.getPixel(100, y) or 0xFF000000.toInt())
             assertTrue("at $y: $ratio", ratio >= 4.5)
+        }
+        // The title over the edge's veil, below a status bar of 24 to 40 dp.
+        val density = context.resources.displayMetrics.density
+        val screen = Bitmap.createBitmap(200, (800 * density).toInt(), Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
+        androidx.core.content.ContextCompat.getDrawable(context, R.drawable.video_look_scrim)!!
+            .apply { setBounds(0, 0, 200, screen.height) }.draw(Canvas(screen))
+        for (dp in listOf(56, 72)) {
+            val ratio = androidx.core.graphics.ColorUtils.calculateContrast(-1, screen.getPixel(100, (dp * density).toInt()) or 0xFF000000.toInt())
+            assertTrue("title at $dp dp: $ratio", ratio >= 4.5)
         }
         val sheet = Bitmap.createBitmap(200, 400, Bitmap.Config.ARGB_8888)
         val frame = Bitmap.createBitmap(64, 36, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }

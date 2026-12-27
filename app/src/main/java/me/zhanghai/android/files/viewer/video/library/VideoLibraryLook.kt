@@ -8,9 +8,12 @@ package me.zhanghai.android.files.viewer.video.library
 import android.app.Activity
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
+import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -18,6 +21,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updateMargins
 import androidx.core.view.updateMarginsRelative
@@ -38,6 +42,7 @@ import me.zhanghai.android.files.viewer.video.asGlassBar
 import me.zhanghai.android.files.viewer.video.asGlassPill
 import me.zhanghai.android.files.viewer.video.asNight
 import me.zhanghai.android.files.viewer.video.asPrimaryPill
+import me.zhanghai.android.files.viewer.video.asShown
 import me.zhanghai.android.files.viewer.video.filmGlass
 import me.zhanghai.android.files.viewer.video.isDarkScreen
 
@@ -49,28 +54,34 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
     private val night = activity.asNight()
     private val play = StudioTone.ORANGE.tone()
     private val dark = activity.isDarkScreen
+    private val shown = activity.asShown()
 
     private var side = activity.resources.getDimensionPixelSize(R.dimen.space_gutter)
 
     init {
         // On the window, so that it reaches under the system bars.
-        activity.window.setBackgroundDrawable(AmbientDrawable(activity))
+        activity.window.setBackgroundDrawable(
+            // In the light the pictures bring the colours: the glow behind them is only a hint.
+            if (dark) AmbientDrawable(activity) else LayerDrawable(arrayOf(AmbientDrawable(activity), ColorDrawable(0xB3F4F5F7.toInt())))
+        )
+        // Only as much as takes the hard edge away: a longer one greyed out headlines and names.
+        binding.recyclerView.setFadingEdgeLength(activity.dpToDimensionPixelSize(8f))
         binding.root.background = null
         binding.toolbar.apply {
             layoutParams.height = activity.dpToDimensionPixelSize(68f)
             // The buttons stand in the middle of this height.
             minimumHeight = layoutParams.height
-            asGlassBar(28f, overFilm = false) { side - activity.dpToDimensionPixelSize(5f) }
+            asGlassBar(28f, overFilm = false) { side - activity.dpToDimensionPixelSize(4f) }
         }
         align(side)
         binding.folderScroller.apply { setPadding(paddingLeft, 0, paddingRight, activity.dpToDimensionPixelSize(5f)) }
         binding.folders.chipSpacingHorizontal = activity.dpToDimensionPixelSize(8f)
         binding.accessButton.asPrimaryPill()
         binding.emptyGroup.addView(ImageView(activity).apply {
-            setImageDrawable(OrbDrawable(activity, play, ContextCompat.getDrawable(activity, R.drawable.video_icon_white_24dp), glow = true))
+            setImageDrawable(OrbDrawable(activity, play, ContextCompat.getDrawable(activity, R.drawable.video_icon_white_24dp)))
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, 0, activity.dpToDimensionPixelSize(105f).let { size ->
-            LinearLayout.LayoutParams(size, size).apply { bottomMargin = activity.dpToDimensionPixelSize(13f) }
+        }, 0, activity.dpToDimensionPixelSize(89f).let { size ->
+            LinearLayout.LayoutParams(size, size).apply { bottomMargin = activity.dpToDimensionPixelSize(21f) }
         })
     }
 
@@ -82,16 +93,35 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
 
     fun folderChip(chip: Chip) = chip.asGlassPill()
 
-    fun section(heading: TextView) = heading.setTextAppearance(R.style.TextAppearance_Ordo_Display_Section)
+    fun section(heading: TextView) {
+        heading.setTextAppearance(R.style.TextAppearance_Ordo_Display_Section)
+        heading.setPadding(0, activity.dpToDimensionPixelSize(16f), 0, activity.dpToDimensionPixelSize(10f))
+    }
+
+    /** The menu's symbols are lines, like the magnifier among them. */
+    fun menu(menu: Menu) {
+        menu.findItem(R.id.actionSettings)?.setIcon(R.drawable.settings_line_icon_24dp)
+    }
+
+    /**
+     * How wide the [count] cards of a shelf are: they fill the row when all fit, else the next one looks in by [PEEK], so that
+     * the row reads as one to push. One card at a time on a phone, two [small] ones; more on a wide screen.
+     */
+    fun shelfCardWidth(screen: Int, side: Int, count: Int, small: Boolean): Int {
+        val gap = activity.resources.getDimensionPixelSize(R.dimen.phi_13)
+        val content = screen - 2 * side
+        val fit = maxOf(if (small) 2 else 1, content / activity.dpToDimensionPixelSize(CARD))
+        return if (count <= fit) (content - gap * (fit - 1)) / fit
+        else (screen - side - gap * fit - activity.dpToDimensionPixelSize(PEEK)) / fit
+    }
 
     /** The wide card of the last film; [root] is a video_library_hero. */
     fun hero(root: View) {
-        root.findViewById<TextView>(R.id.heroLabel).setTextColor(play.light)
         root.findViewById<ImageView>(R.id.heroPlay)
-            .setImageDrawable(OrbDrawable(activity, play, ContextCompat.getDrawable(activity, R.drawable.play_icon_24dp), glow = true))
+            .setImageDrawable(OrbDrawable(activity, play, ContextCompat.getDrawable(activity, R.drawable.play_icon_24dp)))
         dress(root, 26f)
         (root.layoutParams as ViewGroup.MarginLayoutParams).updateMargins(
-            top = activity.dpToDimensionPixelSize(13f), bottom = activity.dpToDimensionPixelSize(13f)
+            bottom = activity.dpToDimensionPixelSize(13f)
         )
     }
 
@@ -104,6 +134,21 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         picture.setStrokeColor(if (dark) 0x29FFFFFF else 0x145B6B8A)
         picture.setCardBackgroundColor(if (dark) 0x1FFFFFFF else 0xB3FFFFFF.toInt())
         dress(root, radius)
+        if (row) {
+            // Across the width the picture and its words lie on one pane.
+            root.background = LayerDrawable(arrayOf(GlassDrawable(shown, activity.dpToDimension(24f)), root.background))
+            val edge = activity.dpToDimensionPixelSize(8f)
+            root.setPaddingRelative(edge, edge, activity.dpToDimensionPixelSize(13f), edge)
+            (root.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin = edge
+        } else {
+            root.setPadding(0, 0, 0, activity.dpToDimensionPixelSize(5f))
+        }
+        // Under the line and the time, which have to stand out from a bright picture too.
+        val holder = root.findViewById<View>(R.id.duration).parent as ViewGroup
+        holder.addView(
+            View(activity).apply { setBackgroundResource(R.drawable.video_card_shade) }, 1,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, activity.dpToDimensionPixelSize(55f), Gravity.BOTTOM)
+        )
         // The line stays inside the round corners; the length keeps above it.
         root.findViewById<View>(R.id.progress).updateLayoutParams<FrameLayout.LayoutParams> {
             val side = activity.dpToDimensionPixelSize(13f)
@@ -118,7 +163,11 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             letterSpacing = 0f
         }
-        root.findViewById<TextView>(R.id.info).updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 0 }
+        root.findViewById<TextView>(R.id.info).apply {
+            updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = activity.dpToDimensionPixelSize(2f) }
+            setTextColor(ColorUtils.setAlphaComponent(activity.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), 0xC7))
+            fontFeatureSettings = "tnum"
+        }
     }
 
     /** What every card shares: the round touch, the glass badge of its length and the progress line. */
@@ -136,6 +185,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
             val above = activity.dpToDimensionPixelSize(2f)
             setPaddingRelative(side, above, side, above)
         }
+        root.findViewById<View>(R.id.unwatchedDot).backgroundTintList = ColorStateList.valueOf(play.light)
         root.findViewById<LinearProgressIndicator>(R.id.progress).apply {
             trackCornerRadius = activity.dpToDimensionPixelSize(2f)
             setIndicatorColor(play.light)
@@ -146,6 +196,9 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
     }
 
     private companion object {
+        /** What shows of the next card, and how wide a card of a shelf is at least on a wide screen (dp). */
+        const val PEEK = 56f
+        const val CARD = 280f
         const val BADGE_PANE = 0xB80A0F1C.toInt()
     }
 }

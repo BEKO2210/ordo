@@ -51,23 +51,13 @@
                 android:orientation="vertical"
                 android:paddingStart="@dimen/phi_21"
                 android:paddingTop="@dimen/phi_55"
-                android:paddingEnd="96dp"
-                android:paddingBottom="26dp">
-
-                <TextView
-                    android:id="@+id/heroLabel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:hyphenationFrequency="none"
-                    android:text="@string/video_library_continue"
-                    android:textSize="13sp" />
+                android:paddingEnd="@dimen/phi_89"
+                android:paddingBottom="@dimen/phi_34">
 
                 <TextView
                     android:id="@+id/title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/phi_3"
                     android:ellipsize="end"
                     android:hyphenationFrequency="none"
                     android:maxLines="2"
@@ -90,12 +80,12 @@
 
             <ImageView
                 android:id="@+id/heroPlay"
-                android:layout_width="80dp"
-                android:layout_height="80dp"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
                 android:layout_alignEnd="@id/heroText"
                 android:layout_alignBottom="@+id/heroText"
-                android:layout_marginEnd="@dimen/phi_13"
-                android:layout_marginBottom="18dp"
+                android:layout_marginEnd="@dimen/phi_21"
+                android:layout_marginBottom="@dimen/phi_34"
                 android:contentDescription="@null" />
 
             <TextView
@@ -139,7 +129,7 @@
                 android:layout_alignBottom="@+id/heroText"
                 android:layout_marginStart="@dimen/phi_21"
                 android:layout_marginEnd="@dimen/phi_21"
-                android:layout_marginBottom="@dimen/phi_13"
+                android:layout_marginBottom="16dp"
                 android:max="1000"
                 android:visibility="gone"
                 app:trackCornerRadius="2dp"

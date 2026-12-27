@@ -464,6 +464,11 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         item.progress.isVisible = progress != null
         progress?.let { item.progress.progress = it }
         item.dot.isVisible = !isWatched && place == null
+        // One time on a card in the new design: what is left of a film once it was started.
+        if (look != null && place != null && !isWatched && video.durationMs > 0) {
+            item.duration.isVisible = left == null
+            item.duration.text = getString(R.string.video_library_left_format, formatTime(video.durationMs - place))
+        }
         val isSelected = video.path in selected
         item.check.isVisible = isSelected
         item.thumbnail.colorFilter = if (isSelected) SELECTED_SCRIM else null
@@ -587,11 +592,15 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         rows += Row.Shelf(cards)
     }
 
-    /** "Continue watching": a shelf; in the new design the last film is a wide card and the others follow it. */
+    /** "Continue watching": a shelf; in the new design the last film is a wide card and the others follow it, smaller. */
     private fun addContinue(rows: MutableList<Row>, cards: List<Card.Video>) {
         if (look == null || cards.isEmpty()) return addShelf(rows, R.string.video_library_continue, cards)
+        rows += Row.Section(getString(R.string.video_library_continue))
         rows += Row.Hero(cards.first())
-        if (cards.size > 1) rows += Row.Shelf(cards.drop(1))
+        val others = cards.drop(1)
+        // One alone would leave half the row empty: it lies across it, the picture beside its words.
+        if (others.size == 1 && columns == 2) rows += Row.Across(others.single())
+        else if (others.isNotEmpty()) rows += Row.Shelf(others, small = true)
     }
 
     /** A saved place, or the next episode of a series ("Up next · S1 E3"). */
@@ -651,6 +660,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             toolbar.setTag(R.id.toolbar, menu)
             toolbar.menu.clear()
             toolbar.inflateMenu(menu)
+            look?.menu(toolbar.menu)
             if (!selecting) setUpSearch()
         }
         toolbar.menu.findItem(R.id.actionShowInFolderSelection)?.isVisible = selected.size == 1
@@ -893,9 +903,11 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     private sealed class Row {
         class Section(val title: String) : Row()
         /** A sideways row of cards: "Continue watching", series, films, recently added. */
-        class Shelf(val cards: List<Card>) : Row()
+        class Shelf(val cards: List<Card>, val small: Boolean = false) : Row()
         /** The new design's wide card of the last film, instead of the first one on the shelf. */
         class Hero(val card: Card.Video) : Row()
+        /** The new design's only other film to go on with, across the whole width. */
+        class Across(val card: Card.Video) : Row()
         class Video(val video: VideoItem, val label: String? = null) : Row()
     }
 
@@ -931,6 +943,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             is Row.Section -> TYPE_SECTION
             is Row.Shelf -> TYPE_CONTINUE
             is Row.Hero -> TYPE_HERO
+            is Row.Across -> TYPE_ACROSS
             is Row.Video -> if (listMode) TYPE_ROW else TYPE_VIDEO
         }
 
@@ -958,7 +971,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                     LayoutInflater.from(parent.context).inflate(R.layout.video_library_hero, parent, false)
                         .also { look?.hero(it) }
                 )
-                TYPE_ROW ->
+                TYPE_ROW, TYPE_ACROSS ->
                     Holder(VideoLibraryRowBinding.inflate(LayoutInflater.from(parent.context), parent, false).root
                         .also { look?.card(it, row = true) })
                 else -> Holder(VideoLibraryItemBinding.inflate(LayoutInflater.from(parent.context), parent, false).root
@@ -975,13 +988,15 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                         marginEnd = -side
                     }
                     list.setPaddingRelative(side, 0, side, 0)
-                    list.adapter = ShelfAdapter(row.cards)
+                    list.adapter = ShelfAdapter(row.cards, row.small)
                 }
                 is Row.Hero -> {
                     val card = row.card
                     bind(cardViews(holder.itemView, row = false), card.video, card.positionMs, card.label, card.spoken)
-                    holder.itemView.contentDescription =
-                        "${getString(R.string.video_library_continue)}: ${holder.itemView.contentDescription}"
+                }
+                is Row.Across -> {
+                    val card = row.card
+                    bind(cardViews(holder.itemView, row = true), card.video, card.positionMs, card.label, card.spoken)
                 }
                 is Row.Video ->
                     bind(cardViews(holder.itemView, holder.itemViewType == TYPE_ROW), row.video, null, row.label)
@@ -989,7 +1004,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         }
     }
 
-    private inner class ShelfAdapter(private val items: List<Card>) :
+    private inner class ShelfAdapter(private val items: List<Card>, private val small: Boolean) :
         RecyclerView.Adapter<Holder>() {
         override fun getItemCount(): Int = items.size
 
@@ -997,7 +1012,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             val item = VideoLibraryItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             val density = resources.displayMetrics.density
             item.root.layoutParams = RecyclerView.LayoutParams(
-                ((if (resources.configuration.screenWidthDp >= 600 || look != null) 280 else 240) * density).toInt(),
+                look?.shelfCardWidth(
+                    binding.root.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels, side, items.size, small
+                )
+                    ?: ((if (resources.configuration.screenWidthDp >= 600) 280 else 240) * density).toInt(),
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { marginEnd = resources.getDimensionPixelSize(R.dimen.phi_13) }
             look?.card(item.root, row = false)
@@ -1044,6 +1062,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         private const val TYPE_VIDEO = 2
         private const val TYPE_ROW = 3
         private const val TYPE_HERO = 4
+        private const val TYPE_ACROSS = 5
         private const val CELL_DP = 180
         private const val THUMBNAIL_WIDTH = 512
         private const val HERO_WIDTH = 1024
