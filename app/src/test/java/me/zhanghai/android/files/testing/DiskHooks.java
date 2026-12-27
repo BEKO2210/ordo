@@ -48,7 +48,8 @@ final class DiskHooks {
             })
             .type(namedOneOf("java.io.File", "java.io.FileInputStream", "java.io.FileOutputStream", "java.io.RandomAccessFile",
                 "java.io.FileDescriptor", "sun.nio.ch.FileChannelImpl", "sun.nio.fs.UnixNativeDispatcher"))
-            .transform((builder, type, loader, module, domain) -> builder.visit(Advice.to(Step.class).on(
+            .transform((builder, type, loader, module, domain) -> builder.visit(Advice.to(
+                type.getSimpleName().equals("FileDescriptor") ? Sync.class : Step.class).on(
                 not(isNative()).and(not(isAbstract())).and(namedOneOf(methods(type.getSimpleName()))))))
             .installOnByteBuddyAgent();
     }
@@ -74,6 +75,19 @@ final class DiskHooks {
             Object listener = System.getProperties().get("ordo.disk.listener");
             if (!(listener instanceof Consumer)) return false;
             Object[] call = new Object[] {method, arguments, null};
+            ((Consumer<Object[]>) listener).accept(call);
+            return call[2] != null;
+        }
+    }
+
+    /** As {@link Step}, with the number of the descriptor: only so it can be told which file is synced. */
+    static final class Sync {
+        @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
+        @SuppressWarnings("unchecked")
+        static boolean enter(@Advice.Origin("#t.#m") String method, @Advice.FieldValue("fd") int descriptor) {
+            Object listener = System.getProperties().get("ordo.disk.listener");
+            if (!(listener instanceof Consumer)) return false;
+            Object[] call = new Object[] {method, new Object[] {descriptor}, null};
             ((Consumer<Object[]>) listener).accept(call);
             return call[2] != null;
         }

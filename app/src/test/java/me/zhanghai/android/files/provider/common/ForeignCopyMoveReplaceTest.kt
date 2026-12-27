@@ -5,7 +5,10 @@
 
 package me.zhanghai.android.files.provider.common
 
+import android.system.Os
+import io.mockk.Runs
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import java.io.File
@@ -149,6 +152,9 @@ class ForeignCopyMoveReplaceTest {
 
     @Test(timeout = 10_000)
     fun aMoveKeepsTheSourceWhenTheTargetCannotBeSynced() {
+        // The system tells a write error only once: asked again, it says nothing.
+        mockkStatic(Os::class)
+        every { Os.fsync(any()) } just Runs
         val sourceFile = folder.newFile("source.txt").apply { writeText("new") }
         val targetFile = File(folder.root, "target.txt")
         val targetFileSystem = JvmTestFileSystems.newFileSystem()

@@ -25,7 +25,7 @@ import me.zhanghai.android.files.provider.common.replaceJournal
  * With [powerCut] a file whose content was not synced is empty, as after a power loss on f2fs and ext4: they keep the
  * names, but not yet what is in the files.
  *
- * shortcut: any sync counts for all files, and names are never lost; enough to find who does not sync at all.
+ * shortcut: FileChannel.force() counts for all files, as it does not tell which one it is; and names are never lost.
  */
 class DiskSteps(private val folders: List<File>, private val powerCut: Boolean = false) {
     /** [before]: the change that did not happen any more. */
@@ -81,7 +81,16 @@ class DiskSteps(private val folders: List<File>, private val powerCut: Boolean =
                     }
                 }
         }
-        if (synced == null || before.startsWith("io.FileDescriptor.sync") || ".force(" in before) synced = written
+        val descriptor = before.takeIf { it.startsWith("io.FileDescriptor.sync(") }?.filter { it.isDigit() }
+        if (descriptor != null) {
+            val file = Files.readSymbolicLink(Paths.get("/proc/self/fd/$descriptor"))
+            if (Files.exists(file)) {
+                val key = Files.readAttributes(file, BasicFileAttributes::class.java).fileKey()
+                written[key]?.let { synced = synced!! + (key to it) }
+            }
+        } else if (synced == null || ".force(" in before) {
+            synced = written
+        }
         return State(before, trees, times)
     }
 

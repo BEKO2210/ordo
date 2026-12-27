@@ -12,6 +12,7 @@ import java.io.FileDescriptor
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.SyncFailedException
 import java.nio.file.AccessDeniedException
 import java.nio.file.DirectoryNotEmptyException
 import java.nio.file.FileAlreadyExistsException
@@ -52,11 +53,14 @@ object SyscallLog {
     val xattrs = mutableMapOf<String, MutableMap<String, ByteArray>>()
     /** Folders that are volumes of their own: a rename from one to another, or to the rest of the disk, is refused. */
     var volumes = listOf<String>()
+    /** Folders by a path only the provider can open, as root can: java.io.File finds nothing there. */
+    var onlyForTheProvider = mapOf<String, String>()
 
     fun volumeOf(path: String): Int = volumes.indexOfFirst { path == it || path.startsWith("$it/") }
 
     fun reset() {
         volumes = listOf()
+        onlyForTheProvider = mapOf()
         calls.clear()
         before = {}
         unsyncable = false
@@ -80,7 +84,11 @@ const val SYSCALL_PACKAGE = "me.zhanghai.android.files.provider.linux.syscall"
 class ShadowSyscall {
     private class OpenFile(val input: FileInputStream?, val output: FileOutputStream?)
 
-    private fun path(path: ByteString): Path = Paths.get(path.toString())
+    private fun path(path: ByteString): Path {
+        val name = nameOnDisk(path)
+        val (from, to) = SyscallLog.onlyForTheProvider.entries.firstOrNull { name.startsWith(it.key) } ?: return Paths.get(name)
+        return Paths.get(to + name.removePrefix(from))
+    }
 
     private fun <T> call(name: String, what: String, block: () -> T): T {
         SyscallLog.called("$name $what")
@@ -112,7 +120,7 @@ class ShadowSyscall {
 
     @Implementation
     fun readdir(dir: Long): StructDirent? =
-        folders.getValue(dir).takeIf { it.hasNext() }?.next()?.let { StructDirent(0, 0, 0, 0, it.toByteString()) }
+        folders.getValue(dir).takeIf { it.hasNext() }?.next()?.let { StructDirent(0, 0, 0, 0, nameOfDisk(it)) }
 
     @Implementation
     fun closedir(dir: Long) {
@@ -262,6 +270,30 @@ class ShadowSyscall {
     }
 }
 
+/**
+ * Names on a real disk are bytes, and java.nio here only takes text: a byte that is no text lies on the disk as a character
+ * of its own (U+F780 to U+F7FF). As on a phone, java.io.File does not find such a file by what toString() gives.
+ */
+fun nameOnDisk(name: ByteString): String = buildString {
+    val bytes = ByteArray(name.length) { name[it] }
+    var i = 0
+    while (i < bytes.size) {
+        val length = when (bytes[i].toInt() and 0xFF) { in 0..0x7F -> 1; in 0xC2..0xDF -> 2; in 0xE0..0xEF -> 3; else -> 4 }
+        val text = bytes.copyOfRange(i, minOf(i + length, bytes.size)).decodeToString()
+        if ('\uFFFD' in text) {
+            append('\uF700' + (bytes[i++].toInt() and 0xFF))
+        } else {
+            append(text)
+            i += length
+        }
+    }
+}
+
+fun nameOfDisk(name: String): ByteString =
+    name.split(Regex("(?<=[\uF780-\uF7FF])|(?=[\uF780-\uF7FF])")).fold(ByteArray(0)) { bytes, text ->
+        bytes + if (text.isNotEmpty() && text[0] in '\uF780'..'\uF7FF') byteArrayOf((text[0] - '\uF700').toByte()) else text.toByteArray()
+    }.toByteString()
+
 /** Opening a folder and writing its names to disk, which the JVM cannot do: "fsync /folder" in [SyscallLog]. */
 @Implements(Os::class)
 class ShadowFolderSync {
@@ -276,7 +308,17 @@ class ShadowFolderSync {
         @Implementation
         fun fsync(fd: FileDescriptor) {
             try {
-                SyscallLog.called("fsync ${folders.getValue(fd)}")
+                val folder = folders[fd]
+                // Not a folder: the JVM says for a pipe what a phone does, but not the errno.
+                if (folder == null) {
+                    try {
+                        fd.sync()
+                    } catch (e: SyncFailedException) {
+                        throw SyscallException("fsync", OsConstants.EINVAL, e)
+                    }
+                    return
+                }
+                SyscallLog.called("fsync $folder")
             } catch (e: SyscallException) {
                 throw ErrnoException("fsync", e.errno)
             }

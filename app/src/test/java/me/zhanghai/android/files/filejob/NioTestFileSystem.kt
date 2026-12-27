@@ -14,6 +14,9 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.net.URI
 import java.nio.ByteBuffer
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.concurrent.thread
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.AccessMode
@@ -94,6 +97,10 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var knowsLinks = true
 
+    /** Files are written through a pipe, as cloud apps hand them out: it takes everything, but nobody can sync it. */
+    @Volatile
+    var writesThroughPipes = false
+
     /** Wraps every stream opened for reading, e.g. to end it early. */
     @Volatile
     var wrapInput: (InputStream) -> InputStream = { it }
@@ -136,7 +143,8 @@ internal class NioTestFileSystem : FileSystem() {
         override fun newOutputStream(path: Path, vararg options: OpenOption): OutputStream {
             io { NioFiles.newOutputStream(path.nio, *options.nio()).close() }
             val stream = try {
-                FileOutputStream(path.toString(), StandardOpenOption.APPEND in options)
+                if (writesThroughPipes) PipeTo(File(path.toString()))
+                else FileOutputStream(path.toString(), StandardOpenOption.APPEND in options)
             } catch (e: IOException) {
                 // For a real file system this is one call with the one above.
                 if (StandardOpenOption.CREATE_NEW in options) NioFiles.delete(path.nio)
@@ -379,6 +387,35 @@ internal class NioTestPath : ByteStringListPath<NioTestPath> {
         events: Array<WatchEvent.Kind<*>>,
         vararg modifiers: WatchEvent.Modifier
     ) = throw UnsupportedOperationException()
+}
+
+/** A real pipe of the system whose other end writes to [file], as another app does. */
+private class PipeTo private constructor(private val pipe: File, file: File) : FileOutputStream(openBothEnds(pipe, file)) {
+    constructor(file: File) : this(newPipe(), file)
+
+    private val reader = readers.remove(pipe)!!
+
+    override fun close() {
+        super.close()
+        reader.join()
+        pipe.delete()
+    }
+
+    companion object {
+        private val readers = ConcurrentHashMap<File, Thread>()
+
+        private fun newPipe(): File {
+            val pipe = File(System.getProperty("java.io.tmpdir"), "pipe-${UUID.randomUUID()}")
+            check(ProcessBuilder(listOf("/usr/bin/mkfifo", pipe.path)).start().waitFor() == 0) { "No pipe" }
+            return pipe
+        }
+
+        // Opening one end waits for the other.
+        private fun openBothEnds(pipe: File, file: File): File {
+            readers[pipe] = thread { FileInputStream(pipe).use { input -> file.outputStream().use { input.copyTo(it) } } }
+            return pipe
+        }
+    }
 }
 
 /** Lets [limit] bytes through, then fails like a server that went away, a volume that filled up or a pulled card. */

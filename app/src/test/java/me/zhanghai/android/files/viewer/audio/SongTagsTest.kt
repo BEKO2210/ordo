@@ -126,7 +126,7 @@ class SongTagsTest {
             } catch (_: IOException) {
             }
             assertArrayEquals("$extension untouched", before, file.readBytes())
-            assertTrue("no temp file left", folder.root.list()!!.none { it.startsWith(".ordo-edit") })
+            assertTrue("no temp file left", folder.root.list()!!.none { ".ordo-" in it.replace(".ordo-bak", "") })
         }
     }
 
