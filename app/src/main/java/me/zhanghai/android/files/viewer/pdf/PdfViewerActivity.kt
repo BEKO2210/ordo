@@ -15,9 +15,13 @@ import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
@@ -47,7 +51,7 @@ import me.zhanghai.android.files.viewer.image.vaultViewerTimedOut
 import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
 
 // Built-in PDF viewer on the platform PdfRenderer: swipe between pages, pinch to zoom.
-class PdfViewerActivity : AppActivity() {
+class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
     private lateinit var binding: PdfViewerActivityBinding
 
     private var pages: PdfPages? = null
@@ -116,12 +120,9 @@ class PdfViewerActivity : AppActivity() {
                 pages = result.pages
                 binding.viewPager.adapter = PageAdapter(result.pages)
                 binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-                    override fun onPageSelected(position: Int) {
-                        binding.toolbar.subtitle = getString(
-                            R.string.pdf_viewer_page_format, position + 1, result.pages.count
-                        )
-                    }
+                    override fun onPageSelected(position: Int) = showPageLine(position, result.pages.count)
                 })
+                if (result.pages.count > 1) offerGoToPage(result.pages.count)
                 opened = null
             } catch (e: CancellationException) {
                 throw e
@@ -135,6 +136,32 @@ class PdfViewerActivity : AppActivity() {
             }
         }
     }
+
+    private fun showPageLine(position: Int, count: Int) {
+        binding.toolbar.subtitle = getString(R.string.pdf_viewer_page_format, position + 1, count)
+    }
+
+    /** The page line is a thin line of text, so the whole bar beside the close button takes the tap. */
+    private fun offerGoToPage(count: Int) {
+        // The bar makes its line of text only with the first text.
+        showPageLine(binding.viewPager.currentItem, count)
+        val line = binding.toolbar.children.last { it is TextView } as TextView
+        // The arrow tells that the line can be tapped.
+        val arrow = AppCompatResources.getDrawable(this, R.drawable.expand_more_icon_24dp)!!.mutate().apply {
+            setBounds(0, 0, line.lineHeight, line.lineHeight)
+            setTintList(line.textColors)
+        }
+        line.setCompoundDrawablesRelative(null, null, arrow, null)
+        binding.toolbar.setOnClickListener {
+            GoToPageDialogFragment.show(binding.viewPager.currentItem + 1, count, this)
+        }
+        ViewCompat.replaceAccessibilityAction(
+            binding.toolbar, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+            getString(R.string.pdf_viewer_go_to_page), null
+        )
+    }
+
+    override fun goToPage(page: Int) = binding.viewPager.setCurrentItem(page - 1, false)
 
     private fun openPdf(uri: Uri): OpenedPdf {
         val title = displayName(uri)

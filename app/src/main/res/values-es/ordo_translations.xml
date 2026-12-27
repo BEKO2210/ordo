@@ -1009,6 +1009,10 @@
     <string name="pdf_viewer_page_format">Página %1$d de %2$d</string>
     <string name="pdf_viewer_error">No se puede abrir este PDF. Puede estar dañado o protegido con contraseña.</string>
     <string name="pdf_viewer_page_error_format">No se puede mostrar la página %1$d. Puede estar dañada o ser demasiado grande.</string>
+    <string name="pdf_viewer_go_to_page">Ir a la página</string>
+    <string name="pdf_viewer_page_label">Página</string>
+    <string name="pdf_viewer_page_count_format">de %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Escribe un número de página del 1 al %1$d.</string>
     <string name="home_customize_recent">Archivos recientes</string>
     <string name="home_recent_view_grid">Cuadrícula</string>
     <string name="home_recent_view_row">Horizontal</string>

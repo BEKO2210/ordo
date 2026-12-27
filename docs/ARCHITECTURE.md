@@ -137,7 +137,7 @@ exported ACTION_VIEW
 
 `AudioPlayerActivity` and `VideoPlayerActivity` take Ordo's queue from `AudioQueueRequests` by token. Any other caller is external: `isAllowedExternalUri` requires `content://`, a non-empty authority with no `@`, an authority that is not this app's, and `FLAG_GRANT_READ_URI_PERMISSION`. Path extras are not used for that launch.
 
-`PdfViewerActivity` reads `intent.data` and `contentResolver.openFileDescriptor(uri, "r")`. It does not read path extras.
+`PdfViewerActivity` reads `intent.data` and `contentResolver.openFileDescriptor(uri, "r")`. It does not read path extras. The page line in the bar ("Page 3 of 120") opens `GoToPageDialogFragment`: a number field, no slider, for PDFs of more than one page.
 
 Vault content sets `FLAG_SECURE` outside debug builds (`shouldSecureViewer`). `VaultProvider` decrypts into a proxy file descriptor. It does not write a plaintext file.
 

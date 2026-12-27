@@ -18,6 +18,7 @@
         android:layout_height="wrap_content"
         android:minHeight="?actionBarSize"
         android:background="?colorAppBarSurface"
+        android:foreground="?selectableItemBackground"
         android:theme="?actionBarTheme"
         app:navigationContentDescription="@string/close"
         app:navigationIcon="@drawable/close_icon_control_normal_24dp"

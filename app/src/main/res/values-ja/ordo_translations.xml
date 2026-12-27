@@ -1009,6 +1009,10 @@
     <string name="pdf_viewer_page_format">%1$d / %2$dページ</string>
     <string name="pdf_viewer_error">このPDFを開けません。破損しているか、パスワードで保護されている可能性があります。</string>
     <string name="pdf_viewer_page_error_format">%1$d ページ目を表示できません。破損しているか、大きすぎる可能性があります。</string>
+    <string name="pdf_viewer_go_to_page">ページに移動</string>
+    <string name="pdf_viewer_page_label">ページ</string>
+    <string name="pdf_viewer_page_count_format">/ %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">1～%1$dのページ番号を入力してください。</string>
     <string name="home_customize_recent">最近のファイル</string>
     <string name="home_recent_view_grid">グリッド</string>
     <string name="home_recent_view_row">横並び</string>
