@@ -51,6 +51,9 @@ Pixel. Neuer Code fragt `Settings.isNewDesign` und lässt den klassischen Weg un
 - **Blätter von unten** statt Klappmenüs (`FileActionSheet`, `ViewSortSheet`), gebaut aus den vorhandenen Menüs, damit
   keine Aktion fehlt.
 - **Cover aus dem Titel** (`TitleCoverDrawable`) für Musik ohne Bild.
+- **Erster Start** (`home/tour`): fünf Schritte in beiden Stilen. `TourFlow` legt die Reihenfolge fest, die Szenen der Bühne
+  (`StageScene`) sind Funktionen der Zeit und zeigen ohne Animationen ihr Endbild, die Vorschau (`HomePreview`) besteht aus
+  den Layouts der Startseite. Die Fotos darin malt `Scenery`; die App liefert keine Bilder mit.
 
 ## Grenzen
 

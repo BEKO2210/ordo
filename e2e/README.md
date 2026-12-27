@@ -178,7 +178,7 @@ scroll position). A control that moves on a fixed screen (e.g. below a message o
 
 | Test | What it proves | Since |
 |---|---|---|
-| `first-run.sh` | a fresh start shows the welcome pages, Skip closes them, home then shows categories and the storage card, the next start goes straight home. Clears Ordo's data, so only on an emulator; a real device prints SKIP | after 0.9.0 |
+| `first-run.sh` | a fresh start shows the welcome pages, Skip closes them, home then shows categories and the storage card, the next start goes straight home. Then page by page: the new look chosen on the second page is stored, the stage goes on by itself, the last page opens the home screen, and "Watch the tour" in Settings › Appearance opens it again without its page about access. Clears Ordo's data twice, so only on an emulator; a real device prints SKIP | after 0.9.0; page by page since the new first start, not yet run on a device |
 | `folder-color.sh` | global default and local folder override, accessible checked swatches and row colour labels, rename and process-restart persistence, a listing of `/storage` held across the 30-second prune (with `E2E_EJECT_CARD=1` and a mounted public card, the card is ejected for that window and mounted again; otherwise that part prints `SKIP absent volume`), reset and cleanup; writes only its own test folders | after 1.0.2 |
 | `folder-color.sh` | global default and local folder override, accessible checked swatches and row colour labels, rename and process-restart persistence, a listing of `/storage` held across the 30-second prune (a mounted public card is ejected for that window and mounted again), reset and cleanup; writes only its own test folders | after 1.0.2 |
 | `provider-confinement.sh` (`--write`) | "Save as" refuses sources in Ordo's data folder (also via `..`) and still offers the picker for a shared-storage file; Save as also refuses `/proc/self/maps`, Ordo's own provider URIs (for a private file, a saved server, a file on shared storage or in the open cache), and Ordo's vault provider; a file picker, a folder view or an intent without action with a start folder in Ordo's data folder or `/proc/self` opens the default folder, one on shared storage is honoured; "open file" takes its type from the file (a picture named as an Android package opens as a picture, no install question); a folder view with a forged stamp does not open inside Ordo's data folder and the shortcut trampoline (not exported) refuses a start from the shell. The file provider itself is not exported and so not reachable from the shell: its checks are unit tests | after 1.0.3 |
@@ -274,7 +274,8 @@ Every test starts through `launch` in `lib.sh`, which also copes with a fresh in
 adb may grant (notifications on Android 13+, all-files access as an app op on Android 11+), so no system dialog comes
 to the front; a real device keeps its owner's choices, and if a permission question comes to the front the test stops
 and prints the `adb` command the owner can run himself. If Ordo's welcome pages are in front (on any device) it skips
-them with their own button and prints `first run: onboarding skipped`. A system dialog is never tapped, and app data is
+them with their own button (twice when access to the files is missing: the first tap leads to the page that asks for
+it) and prints `first run: onboarding skipped`. A system dialog is never tapped, and app data is
 only ever cleared on an emulator (`first-run.sh`). To put an older build over a newer one, install it with `adb install -r -d`.
 
 The wand checks in `home-header.sh` and `header-position.sh` print `SKIP (not enough RAM for the model on this

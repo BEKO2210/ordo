@@ -12,4 +12,10 @@
     <item name="queueChip" type="id" />
     <item name="lyricsPlayPause" type="id" />
     <item name="rate_hint_job" type="id" />
+    <item name="tourLookNew" type="id" />
+    <item name="tourLookClassic" type="id" />
+    <item name="tourScenePictures" type="id" />
+    <item name="tourSceneMusic" type="id" />
+    <item name="tourSceneCommand" type="id" />
+    <item name="tourSceneVault" type="id" />
 </resources>
