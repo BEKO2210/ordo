@@ -346,6 +346,14 @@ object Settings {
             R.string.pref_default_value_audio_player_sound_settings
         )
 
+    /** Ordo Images' settings page (settings_pictures.xml); what the values mean: gallery/GallerySettings.kt. */
+    val GALLERY_START: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_gallery_start, R.string.pref_default_value_gallery_start)
+
+    /** Whether the albums were shown last, for "As you left it". */
+    val GALLERY_LEFT_AT_ALBUMS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_gallery_left_at_albums, R.bool.pref_default_value_false)
+
     /** Last choices in the picture export dialog, shared by editor and batch export. */
     val IMAGE_EXPORT_FORMAT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_image_export_format, R.string.pref_default_value_image_export_format)

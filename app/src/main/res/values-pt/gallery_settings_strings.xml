@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo Images' settings (settings_pictures.xml); the names of the sections and of the export choices are in their own files. -->
+<resources>
+    <string name="settings_pictures_start">Começar com</string>
+    <string name="settings_pictures_start_last">Como você deixou</string>
+</resources>

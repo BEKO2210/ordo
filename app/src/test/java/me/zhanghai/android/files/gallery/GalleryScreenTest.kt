@@ -102,6 +102,8 @@ class GalleryScreenTest {
         } finally {
             unmockkConstructor(GalleryRepository::class)
             Settings.DESIGN.putValue("classic")
+            Settings.GALLERY_START.putValue("timeline")
+            Settings.GALLERY_LEFT_AT_ALBUMS.putValue(false)
             resetSnackbarManager()
         }
     }
@@ -323,6 +325,55 @@ class GalleryScreenTest {
         assertFalse(activity.isFinishing)
         activity.onBackPressedDispatcher.onBackPressed()
         assertTrue(activity.isFinishing)
+    }
+
+    /** Back leads to the tab the gallery starts with; "As you left it" has none, so Back leaves from where one is. */
+    @Test
+    fun theGalleryStartsWithTheChosenTab() {
+        fill(9, 8, 20)
+        val application = RuntimeEnvironment.getApplication()
+        fun tab() = activity.findViewById<TabLayout>(R.id.tabs).selectedTabPosition
+        fun show(tab: Int) = activity.findViewById<TabLayout>(R.id.tabs).getTabAt(tab)!!.select()
+        fun back() = activity.onBackPressedDispatcher.onBackPressed()
+        fun close() = controller.pause().stop().destroy()
+        fun albums() = list.children.any { it.contentDescription?.startsWith("Urlaub am See, ") == true }
+        for (design in listOf("classic", "golden")) {
+            assertEquals("timeline", application.getString(R.string.pref_default_value_gallery_start))
+            Settings.GALLERY_START.putValue("albums")
+            launch(design)
+            assertEquals("$design", 1, tab())
+            assertTrue(albums())
+            show(0)
+            settle()
+            assertFalse(albums())
+            back()
+            // The classic design leaves at once, as before.
+            assertEquals(design == "classic", activity.isFinishing)
+            if (design == "golden") {
+                assertEquals(1, tab())
+                back()
+                assertTrue(activity.isFinishing)
+            }
+            close()
+
+            Settings.GALLERY_START.putValue("last")
+            for (last in listOf(1, 0, 1)) {
+                launch(design)
+                show(last)
+                back()
+                assertTrue(activity.isFinishing)
+                assertEquals(last, tab())
+                close()
+                launch(design)
+                assertEquals("$design after $last", last, tab())
+                assertEquals(last == 1, albums())
+                close()
+            }
+            Settings.GALLERY_START.putValue("timeline")
+            launch(design)
+            assertEquals(0, tab())
+            if (design == "classic") close()
+        }
     }
 
     @Test

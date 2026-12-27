@@ -89,10 +89,10 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private var _binding: GalleryFragmentBinding? = null
     private val binding get() = _binding!!
     private val selectedImages get() = viewModel.selectedImages
-    /** New design: from the albums back to the timeline, where the gallery starts, as in Ordo Music. */
+    /** New design: back to the tab the gallery starts with, as in Ordo Music. */
     private val tabBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
-            binding.tabs.getTabAt(TAB_TIMELINE)!!.select()
+            galleryHomeTab()?.let { binding.tabs.getTabAt(it)!!.select() }
         }
     }
     private val selectionBackCallback = object : OnBackPressedCallback(false) {
@@ -156,11 +156,10 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             binding.tabs.addTab(binding.tabs.newTab().setText(R.string.gallery_albums))
             design?.dressSwitch() ?: binding.tabs.applyPillColors()
             binding.tabs.getTabAt(viewModel.tabPosition)?.select()
-            tabBackCallback.isEnabled = design != null && viewModel.tabPosition != TAB_TIMELINE
             binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
                 override fun onTabSelected(tab: TabLayout.Tab) {
                     viewModel.tabPosition = tab.position
-                    tabBackCallback.isEnabled = design != null && tab.position != TAB_TIMELINE
+                    onTabShown()
                     render(latestState, scrollToTop = true)
                 }
 
@@ -222,8 +221,16 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         }
     }
 
+    private fun onTabShown() {
+        if (albumKey != null) return
+        tabBackCallback.isEnabled = design != null && galleryHomeTab().let { it != null && it != viewModel.tabPosition }
+        Settings.GALLERY_LEFT_AT_ALBUMS.putValue(viewModel.tabPosition == TAB_ALBUMS)
+    }
+
     override fun onStart() {
         super.onStart()
+        // Back from the settings the gallery may start with another tab.
+        onTabShown()
         updatePermission()
         viewModel.watchChanges(hasAccess)
         if (hasAccess && viewModel.state.value?.isLoading == false) viewModel.reload()
@@ -608,7 +615,6 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
 
     companion object {
         private const val IMAGE_VIEWER_PATH_LIMIT = 200
-        private const val TAB_TIMELINE = 0
         private const val ARG_IS_ALBUM = "isAlbum"
         private const val ARG_BUCKET_ID = "bucketId"
         private const val ARG_RELATIVE_PATH = "relativePath"

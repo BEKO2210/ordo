@@ -46,7 +46,8 @@ class ChoicePictogramDrawable(
         TRASH_SHORT(480), TRASH_MEDIUM(480), TRASH_LONG(480), TRASH_NEVER(520),
         ELLIPSIZE_START(320), ELLIPSIZE_MIDDLE(320), ELLIPSIZE_END(320), ELLIPSIZE_MARQUEE(600),
         APK_INSTALL(400), APK_VIEW(420), APK_ASK(460),
-        DESIGN_GOLDEN(420), DESIGN_CLASSIC(250)
+        DESIGN_GOLDEN(420), DESIGN_CLASSIC(250),
+        GALLERY_TIMELINE(420), GALLERY_ALBUMS(420), GALLERY_LAST(420)
     }
 
     private val density = context.resources.displayMetrics.density
@@ -194,6 +195,9 @@ class ChoicePictogramDrawable(
             Kind.APK_ASK -> drawAsk(canvas)
             Kind.DESIGN_GOLDEN -> drawTiles(canvas, HOME_TILES, accent)
             Kind.DESIGN_CLASSIC -> drawTiles(canvas, HOME_TILES, muted)
+            Kind.GALLERY_TIMELINE -> drawTiles(canvas, TIMELINE_TILES, accent)
+            Kind.GALLERY_ALBUMS -> drawTiles(canvas, ALBUM_TILES, accent)
+            Kind.GALLERY_LAST -> drawClockBack(canvas)
         }
         canvas.restore()
     }
@@ -342,6 +346,19 @@ class ChoicePictogramDrawable(
             rect.set(left, bottom - (bottom - top) * growth, right, bottom)
             canvas.drawRoundRect(rect, 2f, 2f, fillIn(color, if (kind == Kind.DESIGN_GOLDEN) 1f - index * 0.15f else 0.6f))
         }
+    }
+
+    // A clock whose rim is an arrow running back.
+    private fun drawClockBack(canvas: Canvas) {
+        val e = emphasized(seg(0f, 1f))
+        canvas.save()
+        canvas.rotate(120f * (1f - e), 28f, 28f)
+        canvas.drawArc(ringRect, -150f, 300f, false, strokeIn(accent))
+        canvas.drawLine(12.4f, 19f, 12.4f, 10f, strokeIn(accent))
+        canvas.drawLine(12.4f, 19f, 21.4f, 19f, strokeIn(accent))
+        canvas.restore()
+        canvas.drawLine(28f, 28f, 28f, 18f, strokeIn(ink))
+        canvas.drawLine(28f, 28f, 35f, 32f, strokeIn(ink))
     }
 
     private fun drawHeader(canvas: Canvas) {
@@ -498,6 +515,18 @@ class ChoicePictogramDrawable(
 private const val TILE_RADIUS_DP = 13f
 private val HOME_TILES = Array(9) {
     floatArrayOf(11f + it % 3 * 12f, 11f + it / 3 * 12f, 21f + it % 3 * 12f, 21f + it / 3 * 12f)
+}
+// A day's heading, its first picture large and the others around it.
+private val TIMELINE_TILES = arrayOf(
+    floatArrayOf(9f, 9f, 25f, 13f), floatArrayOf(9f, 16f, 34f, 34f), floatArrayOf(36f, 16f, 47f, 24f),
+    floatArrayOf(36f, 26f, 47f, 34f), floatArrayOf(9f, 36f, 20f, 46f), floatArrayOf(22f, 36f, 34f, 46f),
+    floatArrayOf(36f, 36f, 47f, 46f)
+)
+// Four covers, each with its name below.
+private val ALBUM_TILES = Array(8) {
+    val left = 9f + it / 2 % 2 * 20f
+    val top = 8f + it / 4 * 21f
+    if (it % 2 == 0) floatArrayOf(left, top, left + 18f, top + 13f) else floatArrayOf(left, top + 15f, left + 11f, top + 17f)
 }
 private val HEIGHTS_OFF = floatArrayOf(12f, 12f, 12f)
 private val HEIGHTS_ON = floatArrayOf(12f, 20f, 28f)

@@ -207,4 +207,19 @@
     <bool name="pref_default_value_offer_crash_reports">true</bool>
     <!-- Kinds of files a tap hands to other apps instead of Ordo's own viewers (#497). -->
     <string name="pref_key_open_in_other_apps">key_open_in_other_apps</string>
+
+    <!-- Ordo Images' settings page (settings_pictures.xml); meanings in gallery/GallerySettings.kt. -->
+    <string name="pref_key_gallery_start">key_gallery_start</string>
+    <string name="pref_default_value_gallery_start">timeline</string>
+    <string-array name="pref_entry_values_gallery_start">
+        <item>timeline</item>
+        <item>albums</item>
+        <item>last</item>
+    </string-array>
+    <string-array name="settings_pictures_start_entries">
+        <item>@string/gallery_timeline</item>
+        <item>@string/gallery_albums</item>
+        <item>@string/settings_pictures_start_last</item>
+    </string-array>
+    <string name="pref_key_gallery_left_at_albums">key_gallery_left_at_albums</string>
 </resources>

@@ -4,4 +4,16 @@
 <PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="@string/settings_music_library_category">
+
+        <me.zhanghai.android.files.settings.VisualListPreference
+            android:key="@string/pref_key_gallery_start"
+            android:icon="@drawable/image_icon_white_24dp"
+            android:title="@string/settings_pictures_start"
+            android:defaultValue="@string/pref_default_value_gallery_start"
+            android:entries="@array/settings_pictures_start_entries"
+            android:entryValues="@array/pref_entry_values_gallery_start"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
 </PreferenceScreen>

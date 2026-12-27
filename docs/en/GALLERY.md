@@ -66,3 +66,5 @@ The interface uses the shared theme attributes and inset helpers. It therefore f
 
 The gallery’s menu opens the page of Ordo Images under **Settings** (`settings_pictures.xml`), as in Ordo Music and Ordo Video. The
 search in Ordo’s settings finds every one of its rows.
+
+- **Start with** the timeline (default), the albums or **As you left it** applies to every way into the gallery: home-screen icon, side menu and the **Images** tile. In the new design Back leads to that section first and then out; with “As you left it” it leaves at once, otherwise the section shown last would never be the albums. Opening one particular picture shows that picture.

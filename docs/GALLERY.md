@@ -121,3 +121,7 @@ schwarzem Modus sowie sowohl der Material-Components- als auch der Material-3-Th
 
 Das Menü der Galerie öffnet unter **Einstellungen** die Seite von Ordo Bilder (`settings_pictures.xml`), wie bei Ordo Musik und
 Ordo Video. Die Suche in Ordos Einstellungen findet jede ihrer Zeilen.
+
+- **Starten mit** Zeitleiste (Vorgabe), Alben oder **Wie zuletzt** gilt für jeden Weg in die Galerie: Startbildschirm-Symbol,
+  Seitenmenü und die Kachel **Bilder**. Im neuen Design führt „Zurück“ erst zu diesem Bereich und dann hinaus; bei „Wie zuletzt“
+  verlässt es die Galerie sofort, sonst wäre der zuletzt gezeigte Bereich nie die Alben. Wer ein bestimmtes Bild öffnet, bekommt es.

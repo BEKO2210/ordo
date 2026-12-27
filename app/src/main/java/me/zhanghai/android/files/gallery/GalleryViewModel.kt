@@ -38,7 +38,7 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     val state: LiveData<GalleryState> = _state
     val trashUndo = TrashUndo { reload() }
     var query: String = ""
-    var tabPosition: Int = 0
+    var tabPosition: Int = galleryStartTab()
     /** By URI, in the order chosen; here so that a rotation keeps it. Only what the grid shows is ever in it. */
     val selectedImages = linkedMapOf<String, GalleryImage>()
 
