@@ -231,6 +231,11 @@
         <item quantity="many">%1$d images</item>
         <item quantity="other">%1$d images</item>
     </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Il y a %1$d an</item>
+        <item quantity="many">Il y a %1$d ans</item>
+        <item quantity="other">Il y a %1$d ans</item>
+    </plurals>
     <plurals name="home_category_summary">
         <item quantity="one">%1$d · %2$s</item>
         <item quantity="many">%1$d · %2$s</item>

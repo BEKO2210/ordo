@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- An album (or a memory) as a card: its newest picture, and the name on it over a dark foot. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="@drawable/gallery_card_ripple"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <me.zhanghai.android.files.ui.DisabledAlphaImageView
+            android:id="@+id/imageView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            app:shapeAppearance="?shapeAppearanceSmallComponent"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Ordo.GalleryCard" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/gallery_card_foot" />
+
+        <ImageView
+            android:id="@+id/editedBadge"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="@dimen/phi_13"
+            android:background="@drawable/gallery_badge"
+            android:contentDescription="@string/image_editor_edited"
+            android:importantForAccessibility="yes"
+            android:padding="5dp"
+            android:src="@drawable/edit_icon"
+            android:visibility="gone"
+            app:tint="@android:color/white" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/phi_13"
+            android:paddingBottom="@dimen/phi_13">
+
+            <TextView
+                android:id="@+id/nameText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Ordo.Display.Section"
+                android:textColor="@android:color/white" />
+
+            <TextView
+                android:id="@+id/countText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="?textAppearanceCaption"
+                android:textColor="@android:color/white" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

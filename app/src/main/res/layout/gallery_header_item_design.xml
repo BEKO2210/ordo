@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The day and, smaller, how many pictures it has. While it stands at the top of the list it lies on glass. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/titleText"
+    android:layout_width="wrap_content"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:maxLines="1"
+    android:paddingHorizontal="@dimen/phi_13"
+    android:textAppearance="@style/TextAppearance.Ordo.Display.Section" />

@@ -37,6 +37,21 @@ wie die Zeitleiste. Der Betrachter wischt nur durch die Bilder dieses Albums.
 Die Startseite zeigt zusätzlich eine Kachel **Screenshots**, wenn `DCIM/Screenshots` oder `Pictures/Screenshots`
 vorhanden ist. Sie öffnet den ersten vorhandenen Ordner; `DCIM/Screenshots` hat Vorrang.
 
+## Im neuen Design
+
+Mit **Einstellungen > Aussehen > Design > Neu** zeigt die Zeitleiste ein Mosaik: Das erste Bild eines Abschnitts steht groß
+(2 × 2 Felder), die übrigen ordnen sich in den Spalten daneben und darunter an; ein einzelnes Bild bekommt die Zeile für sich.
+Die Überschrift mit der Zahl der Bilder bleibt oben stehen, bis der nächste Abschnitt sie wegschiebt. **Zeitleiste | Alben**
+schwebt als Schalter unter den Bildern und weicht der Aktionsleiste, solange etwas ausgewählt ist. Alben sind Karten mit Name
+und Bildzahl auf dem Bild, die erste über die ganze Breite.
+
+Über „Heute“ steht **Erinnerungen**, wenn es Bilder von diesem Tag aus früheren Jahren gibt: eine Karte je Jahr, ein Tipp
+öffnet sie im Bildbetrachter. Es zählt nur `DATE_TAKEN`; Bildschirmfotos bleiben außen vor.
+
+Im Bildbetrachter liegen Teilen, Bearbeiten, Details und Löschen auf einer Glasleiste, darüber ein Filmstreifen der
+Nachbarbilder (nur für Dateien auf dem Gerät, nicht im Querformat des Telefons). Der Hintergrund nimmt die Farben des Bildes
+an; ein Tipp blendet alles aus. Das klassische Design zeigt weiterhin das gleichmäßige Raster.
+
 ## Suche
 
 Die Suche im Werkzeugbalken filtert ohne Beachtung von Großschreibung und Akzenten nach einem Teil des Dateinamens.

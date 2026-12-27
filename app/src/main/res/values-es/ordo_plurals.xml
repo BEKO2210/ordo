@@ -231,6 +231,11 @@
         <item quantity="many">%1$d imágenes</item>
         <item quantity="other">%1$d imágenes</item>
     </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Hace %1$d año</item>
+        <item quantity="many">Hace %1$d de años</item>
+        <item quantity="other">Hace %1$d años</item>
+    </plurals>
     <plurals name="home_category_summary">
         <item quantity="one">%1$d · %2$s</item>
         <item quantity="many">%1$d · %2$s</item>

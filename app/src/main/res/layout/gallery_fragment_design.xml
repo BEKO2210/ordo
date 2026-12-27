@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo Images in the new design: the ids and view types of gallery_fragment.xml, so its binding fits this layout too.
+     The lights of the window show through; the switch and the selection's actions float over the pictures as glass. -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    app:statusBarBackground="@android:color/transparent">
+
+    <me.zhanghai.android.files.ui.CoordinatorAppBarLayout
+        android:id="@+id/appBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        android:stateListAnimator="@null"
+        android:theme="?actionBarTheme"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@android:color/transparent"
+            android:minHeight="64dp"
+            android:paddingStart="@dimen/phi_5"
+            android:paddingEnd="@dimen/phi_5"
+            app:contentInsetStartWithNavigation="60dp"
+            app:popupTheme="?actionBarPopupTheme" />
+    </me.zhanghai.android.files.ui.CoordinatorAppBarLayout>
+
+    <me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <eightbitlab.com.blurview.BlurTarget
+            android:id="@+id/blurTarget"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout
+                android:id="@+id/swipeRefreshLayout"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <me.zhanghai.android.files.gallery.GalleryRecyclerView
+                    android:id="@+id/recyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:fadingEdgeLength="@dimen/phi_8"
+                    android:paddingHorizontal="@dimen/phi_13"
+                    android:paddingTop="@dimen/phi_8"
+                    android:requiresFadingEdge="vertical" />
+            </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
+        </eightbitlab.com.blurview.BlurTarget>
+
+        <LinearLayout
+            android:id="@+id/emptyView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/phi_34"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/emptyIcon"
+                android:layout_width="@dimen/phi_89"
+                android:layout_height="@dimen/phi_89"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:id="@+id/emptyText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/phi_21"
+                android:gravity="center"
+                android:text="@string/gallery_empty"
+                android:textAppearance="@style/TextAppearance.Ordo.Display.Section" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/permissionButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/phi_21"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="55dp"
+                android:paddingHorizontal="@dimen/phi_21"
+                android:text="@string/home_permission_action"
+                android:textColor="@android:color/white"
+                android:visibility="gone"
+                app:backgroundTint="@null"
+                app:icon="@drawable/lock_open_icon_white_24dp"
+                app:iconTint="@android:color/white" />
+        </LinearLayout>
+    </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
+
+    <eightbitlab.com.blurview.BlurView
+        android:id="@+id/switchBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_margin="@dimen/phi_13">
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tabs"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            app:tabGravity="fill"
+            app:tabIndicatorAnimationMode="elastic"
+            app:tabIndicatorFullWidth="true"
+            app:tabIndicatorGravity="stretch"
+            app:tabMinWidth="0dp"
+            app:tabMode="fixed"
+            app:tabPaddingEnd="@dimen/phi_8"
+            app:tabPaddingStart="@dimen/phi_8"
+            app:tabRippleColor="@null"
+            app:tabTextAppearance="@style/TextAppearance.Ordo.GallerySwitch" />
+    </eightbitlab.com.blurview.BlurView>
+
+    <include layout="@layout/file_list_fragment_selection_bar_include" />
+
+    <!-- As tall as what floats at the bottom: the message about a deletion stands on it. -->
+    <View
+        android:id="@+id/messageAnchor"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:layout_gravity="bottom" />
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
