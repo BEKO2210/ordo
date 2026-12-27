@@ -387,14 +387,47 @@ class PdfPlaceTest {
     private val PdfViewerActivity.darkButton: MaterialButton get() = findViewById(R.id.darkButton)
 
     /** The colour a white page has on the screen, and the one around it. */
-    private fun PdfViewerActivity.white(page: Int): Pair<Int, Int> {
+    private fun PdfViewerActivity.white(page: Int): Pair<Int, Int> =
+        shown(page, Color.WHITE) to (findViewById<View>(R.id.viewPager).background as ColorDrawable).color
+
+    /** What [color] on a page is on the screen. */
+    private fun PdfViewerActivity.shown(page: Int, color: Int): Int {
         idle()
         val pager = findViewById<ViewPager2>(R.id.viewPager)
         val view = (pager.getChildAt(0) as RecyclerView).findViewHolderForAdapterPosition(page - 1)!!.itemView as PhotoView
-        view.setImageBitmap(Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) })
+        view.setImageBitmap(Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888).apply { eraseColor(color) })
         val screen = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(screen))
-        return screen.getPixel(view.width / 2, view.height / 2) to (pager.background as ColorDrawable).color
+        return screen.getPixel(view.width / 2, view.height / 2)
+    }
+
+    /** Light and dark change places, the hue stays, and what could be read on white can be read on black. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun darkPagesKeepTheirHueAndCanBeRead() {
+        Settings.PDF_DARK_PAGES.putValue(true)
+        val activity = open()
+        assertEquals(Color.BLACK, activity.shown(1, Color.WHITE))
+        assertEquals(Color.WHITE, activity.shown(1, Color.BLACK))
+        // Colour on the page to colour on the screen; the plain inversion made yellow of blue and cyan of red.
+        val colors = mapOf(
+            "0000FF" to "DADAFF", "1155CC" to "72B6FF", "FF0000" to "FF9292", "C00000" to "FFADAD", "00FF00" to "009100",
+            "006400" to "70D470", "808080" to "7F7F7F"
+        )
+        for ((page, screen) in colors) {
+            val before = Color.parseColor("#$page")
+            val after = activity.shown(1, before)
+            val expected = Color.parseColor("#$screen")
+            for (part in listOf<(Int) -> Int>(Color::red, Color::green, Color::blue)) {
+                assertEquals("#$page is #${"%06X".format(after and 0xFFFFFF)}", part(expected).toFloat(), part(after).toFloat(), 2f)
+            }
+            val (hue, newHue) = listOf(before, after).map { FloatArray(3).also { hsv -> Color.colorToHSV(it, hsv) }[0] }
+            assertEquals("hue of #$page", hue, newHue, 10f)
+            val contrast = ColorUtils.calculateContrast(after, Color.BLACK)
+            assertTrue("#$page has $contrast on black", contrast >= 4.5)
+        }
+        // Black text on a yellow marker.
+        assertTrue(ColorUtils.calculateContrast(Color.WHITE, activity.shown(1, Color.YELLOW)) >= 4.5)
     }
 
     /** One choice for all PDFs, off until it is made, also with a dark app. */

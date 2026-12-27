@@ -8,6 +8,7 @@ package me.zhanghai.android.files.viewer.pdf
 import android.content.ContentResolver
 import android.content.Intent
 import android.graphics.ColorFilter
+import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
@@ -189,7 +190,7 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
                 ContextCompat.getColor(this, if (dark) R.color.pdf_viewer_background_dark else R.color.pdf_viewer_background)
             )
             // The page itself stays as it was drawn; only the way to the screen turns light into dark, pictures too.
-            pageFilter = if (dark) ColorMatrixColorFilter(INVERTED) else null
+            pageFilter = if (dark) ColorMatrixColorFilter(DARK_PAGES) else null
             pageViews.forEach { it.colorFilter = pageFilter }
         }
     }
@@ -420,6 +421,17 @@ private val INVERTED = floatArrayOf(
     0f, 0f, -1f, 0f, 255f,
     0f, 0f, 0f, 1f, 0f
 )
+
+/** Half a turn of the hue at the same brightness, the hue-rotate(180deg) of https://www.w3.org/TR/filter-effects-1/ */
+private val HUE_TURNED = floatArrayOf(
+    -0.574f, 1.43f, 0.144f, 0f, 0f,
+    0.426f, 0.43f, 0.144f, 0f, 0f,
+    0.426f, 1.43f, -0.856f, 0f, 0f,
+    0f, 0f, 0f, 1f, 0f
+)
+
+/** Light and dark change places, and the turn takes the hues back to what they were: a blue link stays blue. */
+private val DARK_PAGES by lazy { ColorMatrix().apply { setConcat(ColorMatrix(HUE_TURNED), ColorMatrix(INVERTED)) } }
 
 // Longer than LENGTH_LONG: the action is read before it is tapped.
 private const val RESUME_NOTICE_MS = 6_000
