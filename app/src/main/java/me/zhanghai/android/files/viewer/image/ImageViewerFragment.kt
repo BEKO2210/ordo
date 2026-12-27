@@ -689,6 +689,8 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         if (paths.isEmpty()) return
         val path = currentPath
         requireActivity().title = path.fileName.toString()
+        // In the new design the title bar shows the day instead (ImageViewerDesign.select).
+        if (design != null) binding.viewPager.contentDescription = path.fileName.toString()
         val size = paths.size
         binding.toolbar.subtitle = if (size > 1) {
             getString(

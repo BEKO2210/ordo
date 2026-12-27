@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Ordo Images in the new design: the ids and view types of gallery_fragment.xml, so its binding fits this layout too.
-     The lights of the window show through; the switch and the selection's actions float over the pictures as glass. -->
+     The switch and the selection's actions float over the pictures as glass. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -25,9 +25,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
-            android:minHeight="64dp"
-            android:paddingStart="@dimen/phi_5"
-            android:paddingEnd="@dimen/phi_5"
+            android:minHeight="60dp"
             app:contentInsetStartWithNavigation="60dp"
             app:popupTheme="?actionBarPopupTheme" />
     </me.zhanghai.android.files.ui.CoordinatorAppBarLayout>
@@ -46,13 +44,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
 
-                <me.zhanghai.android.files.gallery.GalleryRecyclerView
+                <me.zhanghai.android.files.design.EdgeFadeRecyclerView
                     android:id="@+id/recyclerView"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:clipToPadding="false"
                     android:fadingEdgeLength="@dimen/phi_8"
-                    android:paddingHorizontal="@dimen/phi_13"
                     android:paddingTop="@dimen/phi_8"
                     android:requiresFadingEdge="vertical" />
             </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
@@ -95,11 +92,19 @@
                 android:text="@string/home_permission_action"
                 android:textColor="@android:color/white"
                 android:visibility="gone"
-                app:backgroundTint="@null"
                 app:icon="@drawable/lock_open_icon_white_24dp"
                 app:iconTint="@android:color/white" />
         </LinearLayout>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
+
+    <!-- The pictures go out softly behind what floats over them, down to the edge of the screen. -->
+    <View
+        android:id="@+id/bottomFade"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="bottom"
+        android:fitsSystemWindows="true"
+        android:visibility="gone" />
 
     <eightbitlab.com.blurview.BlurView
         android:id="@+id/switchBar"
@@ -130,6 +135,6 @@
     <View
         android:id="@+id/messageAnchor"
         android:layout_width="match_parent"
-        android:layout_height="72dp"
+        android:layout_height="@dimen/phi_89"
         android:layout_gravity="bottom" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -8,7 +8,6 @@ package me.zhanghai.android.files.design
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
-import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -16,7 +15,6 @@ import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.util.TypedValue
-import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
@@ -35,11 +33,31 @@ import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 
-private const val ON_PICTURES_ALPHA = 0xB8
+private const val ON_PICTURES_ALPHA = 0xD9
+private const val SOFT_SHADOW = 0xFF1E2A4A.toInt()
 
-/** For what stays dark in the light mode too, such as the glass over a picture: [GlassDrawable] asks the context. */
-fun Context.alwaysNight(): Context = ContextThemeWrapper(this, theme).apply {
-    applyOverrideConfiguration(Configuration().apply { uiMode = Configuration.UI_MODE_NIGHT_YES })
+/** What lies behind photos, films and covers: neutral, so that it does not colour them. Black stays black (night mode "black"). */
+@ColorInt
+fun neutralBackdrop(context: Context): Int {
+    val background = context.getColorByAttr(android.R.attr.colorBackground)
+    return when {
+        ColorUtils.calculateLuminance(background) > 0.5 -> 0xFFF7F8F9.toInt()
+        background == Color.BLACK -> Color.BLACK
+        else -> 0xFF0E0F11.toInt()
+    }
+}
+
+/** One neutral step above [neutralBackdrop], for what floats over it. */
+@ColorInt
+private fun neutralBar(context: Context): Int = if (isLight(context)) Color.WHITE else 0xFF1A1B1E.toInt()
+
+private fun isLight(context: Context): Boolean = ColorUtils.calculateLuminance(neutralBackdrop(context)) > 0.5
+
+/** The system lays no strip of its own behind its buttons: what is on the screen reaches its edge. */
+fun Activity.drawToTheEdge() {
+    @Suppress("DEPRECATION")
+    window.navigationBarColor = Color.TRANSPARENT
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
 }
 
 /** This tool's colour for a sign that lies on glass, 3:1 on it in the dark and in the light mode. */
@@ -51,44 +69,37 @@ fun denseGlass(context: Context, radius: Float): Drawable = LayerDrawable(
     arrayOf(
         GradientDrawable().apply {
             cornerRadius = radius
-            setColor(ColorUtils.setAlphaComponent(context.getColorByAttr(com.google.android.material.R.attr.colorSurface), 0xD9))
+            setColor(ColorUtils.setAlphaComponent(neutralBar(context), ON_PICTURES_ALPHA))
         },
         GlassDrawable(context, radius)
     )
 )
 
-/** The one primary action of a screen, violet to blue to cyan; white text has 4.5:1 all along it. */
-fun primaryPill(context: Context): Drawable = RippleDrawable(
-    ColorStateList.valueOf(0x40FFFFFF),
-    GradientDrawable(
-        GradientDrawable.Orientation.LEFT_RIGHT,
-        listOf(StudioTone.VIOLET, StudioTone.BLUE, StudioTone.CYAN).map { it.tone().deep }.toIntArray()
-    ).apply { cornerRadius = context.dpToDimension(100) },
-    null
-)
-
 /**
- * This bar floats over what [target] shows: blurred, tinted with [color], round, and with the light of [glass] on its content,
- * which has to fill it.
+ * This bar floats over what [target] shows: blurred, round, neutral and dense enough for text, with light on its rim.
+ * Its content has to fill it. On light ground, where the rim hardly shows, a soft shadow lifts it off.
  */
-fun BlurView.floatAsGlass(
-    target: BlurTarget, activity: Activity, @ColorInt color: Int, radius: Float, glass: Drawable = GlassDrawable(context, radius)
-) {
+fun BlurView.floatAsGlass(target: BlurTarget, activity: Activity, radius: Float) {
+    val color = neutralBar(context)
     setUpGlass(target, color, activity)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         setOverlayColor(ColorUtils.setAlphaComponent(color, ON_PICTURES_ALPHA))
     }
     clipToRoundRect(radius)
-    elevation = 0f
-    getChildAt(0).background = glass
+    elevation = if (isLight(context)) context.dpToDimension(13) else 0f
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        outlineSpotShadowColor = SOFT_SHADOW
+        outlineAmbientShadowColor = SOFT_SHADOW
+    }
+    getChildAt(0).background = GlassDrawable(context, radius)
 }
 
 /** Every button of this toolbar on a round pane of glass, also those that come later (a search, a selection). */
-fun Toolbar.glassButtons(glassContext: Context = context) {
+fun Toolbar.glassButtons() {
     fun dress(view: View) {
         if (view.getTag(R.id.glassButton) != null) return
         view.setTag(R.id.glassButton, true)
-        view.background = glassDisc(glassContext)
+        view.background = glassDisc(context)
     }
     fun dressAll() = children.forEach { child ->
         // The logo is an ImageView too, but no ImageButton.
@@ -101,7 +112,7 @@ fun Toolbar.glassButtons(glassContext: Context = context) {
 }
 
 private fun glassDisc(context: Context): Drawable {
-    val size = context.dpToDimensionPixelSize(42)
+    val size = context.dpToDimensionPixelSize(40)
     fun disc(drawable: Drawable) = LayerDrawable(arrayOf(drawable)).apply {
         setLayerSize(0, size, size)
         setLayerGravity(0, Gravity.CENTER)
@@ -120,19 +131,24 @@ private fun glassDisc(context: Context): Drawable {
 fun Toolbar.asHeadline(sp: Float, maxDp: Float, buttonsDp: Int) {
     val view = children.filterIsInstance<TextView>().firstOrNull { it.text == title } ?: return
     val size = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics), context.dpToDimension(maxDp))
-    view.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
-    // A word never breaks.
-    val room = resources.displayMetrics.widthPixels - context.dpToDimension(buttonsDp)
-    val longest = title.split(' ').maxOf { view.paint.measureText(it) }
-    if (longest > room) view.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * room / longest)
+    val room = resources.displayMetrics.widthPixels - context.dpToDimensionPixelSize(buttonsDp)
+    // One line as long as that is still a headline; the screen must not move because the title changed.
+    view.shrinkInto(room, size)
+    if (view.textSize < context.dpToDimension(21)) view.shrinkWordsInto(room, size)
     view.isSingleLine = false
     view.maxLines = 2
 }
 
 /** Makes the text of this one-line view smaller until it fits into [width] pixels; [size] is the size it should have. */
-fun TextView.shrinkInto(width: Int, size: Float) {
-    setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
-    val needed = android.text.Layout.getDesiredWidth(text, paint)
-    if (needed > width && width > 0) setTextSize(TypedValue.COMPLEX_UNIT_PX, size * width / needed)
+fun TextView.shrinkInto(width: Int, size: Float) = shrink(listOf(text), width, size)
+
+/** The same for a text that may take several lines: its longest word fits, as a word never breaks. */
+fun TextView.shrinkWordsInto(width: Int, size: Float) = shrink(text.split(' '), width, size)
+
+private fun TextView.shrink(pieces: List<CharSequence>, width: Int, size: Float) {
+    if (width <= 0) return
+    val paint = android.text.TextPaint(paint).apply { textSize = size }
+    val needed = pieces.maxOf { android.text.Layout.getDesiredWidth(it, paint) }
+    setTextSize(TypedValue.COMPLEX_UNIT_PX, if (needed > width) size * width / needed else size)
 }
 

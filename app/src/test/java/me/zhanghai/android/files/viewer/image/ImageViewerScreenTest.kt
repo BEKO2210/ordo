@@ -127,7 +127,7 @@ open class ImageViewerScreenTest {
     }
 
     protected fun ImageViewerActivity.pager(): ViewPager2? = findViewById(R.id.viewPager)
-    private fun ImageViewerActivity.toolbar(): Toolbar = findViewById(R.id.toolbar)
+    protected fun ImageViewerActivity.toolbar(): Toolbar = findViewById(R.id.toolbar)
 
     private fun ImageViewerActivity.page(position: Int): View? =
         ((pager()!!.getChildAt(0) as androidx.recyclerview.widget.RecyclerView)

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- One detail: a small orb in its colour, the label over the value; read by TalkBack as one item. -->
+<!-- One detail: its sign, the label over the value; read by TalkBack as one item. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -11,7 +11,7 @@
     android:paddingVertical="@dimen/phi_5">
 
     <ImageView
-        android:id="@+id/orb"
+        android:id="@+id/sign"
         android:layout_width="@dimen/phi_34"
         android:layout_height="@dimen/phi_34"
         android:layout_marginEnd="@dimen/phi_13"

@@ -11,6 +11,7 @@ import android.graphics.Bitmap
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.widget.Toolbar
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.GridLayoutManager
@@ -66,6 +67,7 @@ class GalleryScreenTest {
     private lateinit var controller: ActivityController<GalleryActivity>
     private val activity: GalleryActivity get() = controller.get()
     private val list: RecyclerView get() = activity.findViewById(R.id.recyclerView)
+    private val toolbar: Toolbar get() = activity.findViewById(R.id.toolbar)
     private val selectionBar: View get() = activity.findViewById(R.id.selectionBar)
 
     private val zone = ZoneId.systemDefault()
@@ -236,16 +238,30 @@ class GalleryScreenTest {
             assertEquals("img3.jpg, Heute, Ausgewählt", tile("img3.jpg").contentDescription.toString())
             assertTrue(tile("img3.jpg").findViewById<View>(R.id.selectionOverlay).isShown)
             assertTrue(selectionBar.isShown)
-            for (id in listOf(R.id.selectionShareButton, R.id.selectionDeleteButton, R.id.selectionMoreButton)) {
-                assertTrue(selectionBar.findViewById<View>(id).isShown)
-            }
+            assertTrue(selectionBar.findViewById<View>(R.id.selectionShareButton).isShown)
+            assertTrue(selectionBar.findViewById<View>(R.id.selectionDeleteButton).isShown)
+            // One way out: the classic design has it in the bar, the new one at the top.
+            assertEquals(design == "classic", selectionBar.findViewById<View>(R.id.selectionMoreButton).isShown)
+            assertEquals(design == "golden", toolbar.navigationContentDescription == activity.getString(android.R.string.cancel))
             if (design == "golden") {
                 assertFalse(activity.findViewById<View>(R.id.switchBar).isShown)
                 assertEquals("", layoutProblems(activity.findViewById(android.R.id.content)).joinToString("\n"))
+                assertTrue(tile("img1.jpg").findViewById<View>(R.id.selectionHint).isShown)
+                assertFalse(tile("img3.jpg").findViewById<View>(R.id.selectionHint).isShown)
                 saveScreenshot(activity, "gallery-selection")
+                toolbar.menu.performIdentifierAction(R.id.action_select_all, 0)
+                assertEquals("14 ausgewählt", activity.title.toString())
+                assertFalse(selectionBar.findViewById<View>(R.id.selectionMoveButton).isShown)
+                (0 until toolbar.childCount).map { toolbar.getChildAt(it) }
+                    .first { it.contentDescription == activity.getString(android.R.string.cancel) }.performClick()
+            } else {
+                selectionBar.findViewById<View>(R.id.selectionMoreButton).performClick()
             }
-            selectionBar.findViewById<View>(R.id.selectionMoreButton).performClick()
             settle()
+            if (design == "golden") {
+                assertTrue(toolbar.menu.findItem(R.id.action_search).isVisible)
+                assertFalse(tile("img1.jpg").findViewById<View>(R.id.selectionHint).isShown)
+            }
             assertFalse(selectionBar.isVisible)
             assertEquals("img3.jpg, Heute", tile("img3.jpg").contentDescription.toString())
             if (design == "classic") controller.pause().stop().destroy()
@@ -316,7 +332,7 @@ class GalleryScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "de-w1280dp-h800dp-night-hdpi")
+    @Config(qualifiers = "de-w1280dp-h800dp-land-night-hdpi")
     fun aTabletShowsMoreColumns() {
         fill(20, 14, 1, 2, memories = listOf(1, 2, 5))
         launch("golden")

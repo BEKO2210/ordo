@@ -5,55 +5,75 @@
 
 package me.zhanghai.android.files.gallery
 
-import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.format.DateFormat
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
+import android.text.style.ScaleXSpan
+import android.text.style.TypefaceSpan
 import android.util.TypedValue
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.core.view.updatePaddingRelative
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.android.material.tabs.TabLayout
+import eightbitlab.com.blurview.BlurTarget
 import eightbitlab.com.blurview.BlurView
 import java.text.NumberFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import kotlin.math.roundToInt
+import me.zhanghai.android.fastscroll.DefaultAnimationHelper
 import me.zhanghai.android.fastscroll.FastScroller
 import me.zhanghai.android.fastscroll.FastScrollerBuilder
+import me.zhanghai.android.fastscroll.PopupStyles
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.GalleryAlbumItemBinding
 import me.zhanghai.android.files.databinding.GalleryFragmentBinding
 import me.zhanghai.android.files.databinding.GalleryImageItemBinding
-import me.zhanghai.android.files.design.AmbientDrawable
 import me.zhanghai.android.files.design.GlassDrawable
-import me.zhanghai.android.files.design.KindTileDrawable
-import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.design.OrbDrawable
 import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.asHeadline
 import me.zhanghai.android.files.design.denseGlass
+import me.zhanghai.android.files.design.drawToTheEdge
 import me.zhanghai.android.files.design.floatAsGlass
 import me.zhanghai.android.files.design.glassButtons
-import me.zhanghai.android.files.design.primaryPill
+import me.zhanghai.android.files.design.neutralBackdrop
 import me.zhanghai.android.files.design.shrinkInto
+import me.zhanghai.android.files.design.shrinkWordsInto
 import me.zhanghai.android.files.design.signColor
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.ui.Motion
@@ -67,65 +87,109 @@ import me.zhanghai.android.files.util.getColorByAttr
  * selection. What a tap does stays with [GalleryFragment]; this only gives the views their looks.
  */
 internal class GalleryDesign(
-    private val binding: GalleryFragmentBinding, activity: Activity, private val hasSwitch: Boolean,
+    private val binding: GalleryFragmentBinding, private val activity: AppCompatActivity, private val hasSwitch: Boolean,
     arrange: (width: Int) -> GalleryCells
 ) {
     private val context: Context = binding.root.context
+    private val density = context.resources.displayMetrics.density
+    private val isWide = context.isWide
     private val switchBar = binding.root.findViewById<BlurView>(R.id.switchBar)
     private val selectionBar = binding.root.findViewById<BlurView>(R.id.selectionBar)
-    private val surface = context.getColorByAttr(com.google.android.material.R.attr.colorSurface)
+    private val bottomFade = binding.root.findViewById<View>(R.id.bottomFade)
+    private val backdrop = neutralBackdrop(context)
     private var bottomInset = 0
+
+    /** On a wide screen the switch has its place in the title bar and hides no picture. */
+    private val isSwitchBelow = hasSwitch && !isWide
 
     /** What a message about a deletion stands on. */
     val messageAnchor: View = binding.root.findViewById(R.id.messageAnchor)
 
     init {
-        // On the window, so that it reaches under the system bars; the glass blurs it with the pictures.
-        activity.window.setBackgroundDrawable(AmbientDrawable(activity))
+        activity.window.setBackgroundDrawable(ColorDrawable(backdrop))
+        activity.drawToTheEdge()
         binding.toolbar.glassButtons()
+        // The panes of the buttons stand on the margin of the texts: they are 40 dp wide in a target of 56 and of 48 dp.
+        val margin = galleryMargin(context)
+        binding.toolbar.updatePaddingRelative(start = margin - dp(8), end = margin - dp(4))
         binding.root.findViewById<ImageView>(R.id.emptyIcon).setImageDrawable(
-            OrbDrawable(context, StudioTone.VIOLET.tone(), ContextCompat.getDrawable(context, R.drawable.image_icon_white_24dp), true)
+            OrbDrawable(context, ACCENT.tone(), ContextCompat.getDrawable(context, R.drawable.image_icon_white_24dp))
         )
-        binding.permissionButton.background = primaryPill(context)
+        binding.permissionButton.backgroundTintList = ColorStateList.valueOf(ACCENT.tone().deep)
 
         val layout = GalleryLayoutManager(arrange)
-        binding.recyclerView.layoutManager = layout
-        FastScrollerBuilder(binding.recyclerView).setViewHelper(GalleryScrollHelper(binding.recyclerView, layout))
-            .useMd2Style().build().also(::followInsets)
+        val list = binding.recyclerView
+        list.layoutManager = layout
+        val handle = scrollHandle()
+        FastScrollerBuilder(list).setViewHelper(GalleryScrollHelper(list, layout)).useMd2Style()
+            .setTrackDrawable(GradientDrawable().apply { setSize(handle.intrinsicWidth, 0); setColor(Color.TRANSPARENT) })
+            .setThumbDrawable(handle)
+            .setPopupStyle { popup ->
+                PopupStyles.MD2.accept(popup)
+                popup.background = denseGlass(context, context.dpToDimension(22))
+                popup.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
+            }
+            .apply {
+                setAnimationHelper(object : DefaultAnimationHelper(list) {
+                    // There from the first movement on, not before.
+                    override fun showScrollbar(track: View, thumb: View) {
+                        handle.alpha = 0xFF
+                        super.showScrollbar(track, thumb)
+                    }
+                })
+            }
+            .build().also(::followInsets)
+        handle.alpha = 0
 
-        val target = binding.root.findViewById<eightbitlab.com.blurview.BlurTarget>(R.id.blurTarget)
-        switchBar.isVisible = hasSwitch
-        val radius = context.dpToDimension(29)
-        switchBar.floatAsGlass(target, activity, surface, radius)
+        val target = binding.root.findViewById<BlurTarget>(R.id.blurTarget)
         val configuration = context.resources.configuration
-        switchBar.updateLayoutParams {
+        switchBar.isVisible = hasSwitch
+        switchBar.floatAsGlass(target, activity, context.dpToDimension(29))
+        switchBar.updateLayoutParams<CoordinatorLayout.LayoutParams> {
             // Large text needs more room, up to the margins of the screen.
-            width = context.dpToDimensionPixelSize(
-                minOf(configuration.screenWidthDp - 26f, 250f * configuration.fontScale.coerceIn(1f, 1.5f))
-            )
+            width = dp(minOf(configuration.screenWidthDp - 26f, 250f * configuration.fontScale.coerceIn(1f, 1.5f)).toInt())
+            if (isWide) {
+                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                topMargin = dp(1)
+            }
         }
-        selectionBar.floatAsGlass(target, activity, surface, radius)
+        selectionBar.floatAsGlass(target, activity, context.dpToDimension(29))
         // The line that parts the classic bar from the list.
         selectionBar.getChildAt(1).isVisible = false
         selectionBar.updateLayoutParams<CoordinatorLayout.LayoutParams> {
-            width = context.dpToDimensionPixelSize(minOf(configuration.screenWidthDp - 26, 520))
-            gravity = android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
-            bottomMargin = context.dpToDimensionPixelSize(13)
+            width = dp(minOf(configuration.screenWidthDp - 26, 440))
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(13)
         }
+        bottomFade.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(ColorUtils.setAlphaComponent(backdrop, 0), ColorUtils.setAlphaComponent(backdrop, 0xD9), backdrop)
+        )
     }
 
-    /** The highlight of the switch is a pill in the colour of Ordo Images that glides from word to word. */
+    private fun dp(value: Int) = context.dpToDimensionPixelSize(value)
+
+    /** A thin neutral line with room around it for the finger. */
+    private fun scrollHandle(): InsetDrawable {
+        val color = ColorUtils.setAlphaComponent(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), 0x59)
+        val line = GradientDrawable().apply {
+            cornerRadius = context.dpToDimension(2)
+            setSize(dp(3), dp(55))
+            setColor(color)
+        }
+        return InsetDrawable(line, dp(5), 0, dp(4), 0)
+    }
+
+    /** The highlight of the switch is a pill in the accent that glides from word to word. */
     fun dressSwitch() {
-        val tone = StudioTone.VIOLET.tone()
-        val inset = context.dpToDimensionPixelSize(5)
-        val pill = KindTileDrawable(KindTone(tone.at(0.4f), tone.deep), radius = context.dpToDimension(24))
         // The words may take two lines then.
-        if (context.resources.configuration.fontScale > 1.3f) {
-            binding.tabs.updateLayoutParams { height = context.dpToDimensionPixelSize(76) }
-            messageAnchor.updateLayoutParams { height = context.dpToDimensionPixelSize(76 + 13) }
+        if (context.resources.configuration.fontScale > 1.3f && !isWide) {
+            binding.tabs.updateLayoutParams { height = dp(76) }
+            messageAnchor.updateLayoutParams { height = dp(76 + 21) }
         }
         binding.tabs.setSelectedTabIndicatorColor(Color.TRANSPARENT)
-        binding.tabs.setSelectedTabIndicator(InsetDrawable(pill, inset))
+        val pill = GradientDrawable().apply { cornerRadius = context.dpToDimension(24); setColor(ACCENT.tone().deep) }
+        binding.tabs.setSelectedTabIndicator(InsetDrawable(pill, dp(5)))
         binding.tabs.setTabTextColors(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), Color.WHITE)
         binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
@@ -138,28 +202,70 @@ internal class GalleryDesign(
         })
     }
 
-    /** After the fragment gave the shared bar its four actions: each in the colour of its tool. */
-    fun dressSelectionBar() {
+    /**
+     * After the fragment gave the shared bar its actions. Here the way out is the X at the top, "Show in folder" takes the place
+     * of the overflow it came from, and Delete stands apart at the end, the only one with a colour.
+     */
+    fun dressSelectionBar(onShowInFolder: () -> Unit) {
         // Not at the edge of the screen like the classic bar: CoordinatorLayout keeps it clear of the system's bars.
         selectionBar.fitsSystemWindows = false
         ViewCompat.setOnApplyWindowInsetsListener(selectionBar, null)
-        val night = context.isNight
-        for ((id, tone) in listOf(
-            R.id.selectionShareButton to StudioTone.CYAN, R.id.selectionDeleteButton to StudioTone.RED,
-            R.id.selectionCopyButton to StudioTone.GOLD, R.id.selectionMoreButton to null
-        )) {
-            val button = selectionBar.findViewById<MaterialButton>(id)
-            tone?.let { button.iconTint = ColorStateList.valueOf(it.signColor(night)) }
-            // Four words share the width of a phone: they grow with the system's text only as far as they fit.
-            button.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(button.textSize, context.dpToDimension(15)))
+        folderButton.apply {
+            setText(R.string.file_action_show_in_folder)
+            contentDescription = text
+            maxLines = 2
+            setIconResource(R.drawable.directory_line_icon_24dp)
+            setOnClickListener { onShowInFolder() }
+        }
+        val delete = selectionBar.findViewById<MaterialButton>(R.id.selectionDeleteButton)
+        delete.setIconResource(R.drawable.delete_line_icon_24dp)
+        selectionBar.findViewById<MaterialButton>(R.id.selectionShareButton).setIconResource(R.drawable.share_line_icon_24dp)
+        selectionBar.findViewById<MaterialButton>(R.id.selectionCopyButton).setIconResource(R.drawable.paste_line_icon_24dp)
+        delete.iconTint = ColorStateList.valueOf(StudioTone.RED.signColor(context.isNight))
+        val actions = delete.parent as LinearLayout
+        val line = View(context).apply {
+            setBackgroundColor(ColorUtils.setAlphaComponent(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), 0x33))
+        }
+        listOf(
+            selectionBar.findViewById(R.id.selectionShareButton), folderButton, selectionBar.findViewById(R.id.selectionCopyButton),
+            line, delete, cancelButton
+        ).forEach { view ->
+            actions.removeView(view)
+            actions.addView(view)
+            // Up to four words share the width of a phone: they grow with the system's text only as far as they fit.
+            if (view is MaterialButton) view.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(view.textSize, context.dpToDimension(15)))
+        }
+        actions.gravity = Gravity.CENTER_VERTICAL
+        line.updateLayoutParams<LinearLayout.LayoutParams> {
+            width = dp(1)
+            height = dp(34)
+            weight = 0f
         }
     }
 
-    fun showSelection(selecting: Boolean) {
+    private val folderButton = selectionBar.findViewById<MaterialButton>(R.id.selectionMoveButton)
+    private val cancelButton = selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton)
+
+    /**
+     * The screen of a selection: its title bar offers the way out and "Select all" and nothing else. While a search is open that
+     * keeps the title bar, so the way out stays below.
+     */
+    fun showSelection(selecting: Boolean, hasOneFile: Boolean, menu: Menu?) {
         val comesIn = selecting && !selectionBar.isVisible
         selectionBar.isVisible = selecting
         switchBar.isVisible = hasSwitch && !selecting
-        messageAnchor.isVisible = hasSwitch || selecting
+        folderButton.isVisible = hasOneFile
+        messageAnchor.isVisible = isSwitchBelow || selecting
+        activity.supportActionBar?.run {
+            setHomeAsUpIndicator(if (selecting) R.drawable.close_icon_control_normal_24dp else 0)
+            setHomeActionContentDescription(if (selecting) android.R.string.cancel else 0)
+        }
+        val isSearching = menu?.findItem(R.id.action_search)?.isActionViewExpanded == true
+        menu?.findItem(R.id.action_search)?.isVisible = !selecting || isSearching
+        menu?.findItem(R.id.action_show_as_list)?.isVisible = !selecting
+        menu?.findItem(R.id.action_show_in_folder)?.isVisible = false
+        menu?.findItem(R.id.action_select_all)?.isVisible = selecting && !isSearching
+        cancelButton.isVisible = isSearching
         if (comesIn) springIn(selectionBar)
         updateBottomPadding()
     }
@@ -171,13 +277,16 @@ internal class GalleryDesign(
     }
 
     /** After the title was set: it is the headline of the screen. */
-    fun dressTitle() = binding.toolbar.asHeadline(28f, 34f, buttonsDp = 176)
+    fun dressTitle() = binding.toolbar.asHeadline(if (isWide) 34f else 28f, 34f, buttonsDp = 176)
 
-    fun dressSearch(searchView: SearchView) {
-        searchView.background = InsetDrawable(
-            GlassDrawable(context, context.dpToDimension(24)), 0, context.dpToDimensionPixelSize(3), context.dpToDimensionPixelSize(8),
-            context.dpToDimensionPixelSize(3)
-        )
+    fun dressMenu(menu: Menu, searchView: SearchView) {
+        searchView.background = InsetDrawable(GlassDrawable(context, context.dpToDimension(24)), 0, dp(3), dp(8), dp(3))
+        menu.add(Menu.NONE, R.id.action_select_all, Menu.NONE, R.string.select_all).apply {
+            setIcon(R.drawable.select_all_icon_white_24dp)
+            icon?.mutate()?.setTint(context.getColorByAttr(android.R.attr.colorControlNormal))
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+            isVisible = false
+        }
     }
 
     /** Another list came into the same place: it comes up softly instead of being there at once. */
@@ -190,17 +299,17 @@ internal class GalleryDesign(
         SpringAnimation(list, SpringAnimation.TRANSLATION_Y).setSpring(ordoSpring()).start()
     }
 
-    fun columns(width: Int): Int = galleryColumns((width / context.resources.displayMetrics.density).toInt())
-
     fun timeline(sections: List<Int>, width: Int, hasMemories: Boolean): GalleryCells = mosaicCells(
-        sections, columns(width), width, context.dpToDimensionPixelSize(5), headerHeight(context),
-        context.dpToDimensionPixelSize(8),
-        if (hasMemories) headerHeight(context) + context.resources.getDimensionPixelSize(R.dimen.phi_144) else 0
+        // About 180 dp on a wide screen, three beside each other on a phone.
+        sections, if (isWide) (width / density / 180).roundToInt().coerceAtLeast(4) else 3, width,
+        MosaicMetrics(
+            dp(2), headerHeight(context), dp(8), galleryMargin(context) - dp(HEADER_PADDING_DP),
+            if (hasMemories) headerHeight(context) + memoryHeight(context) else 0
+        )
     )
 
-    fun albums(count: Int, width: Int): GalleryCells = albumCells(
-        count, albumColumns((width / context.resources.displayMetrics.density).toInt()), width, context.dpToDimensionPixelSize(8)
-    )
+    fun albums(count: Int, width: Int): GalleryCells =
+        albumCells(count, if (isWide) (width / density / 260).roundToInt().coerceAtLeast(3) else 2, width, dp(8), galleryMargin(context))
 
     private fun followInsets(fastScroller: FastScroller) {
         binding.recyclerView.setOnApplyWindowInsetsListener { view, insets ->
@@ -215,23 +324,47 @@ internal class GalleryDesign(
 
     /** The last row can be scrolled clear of what floats over it; the same room for both bars, so nothing jumps. */
     fun updateBottomPadding() {
-        val bar = if (hasSwitch || selectionBar.isVisible) maxOf(switchBar.height, selectionBar.height, context.dpToDimensionPixelSize(64)) else 0
-        binding.recyclerView.updatePadding(bottom = bottomInset + bar + context.dpToDimensionPixelSize(if (bar > 0) 26 else 13))
+        val hasBar = isSwitchBelow || selectionBar.isVisible
+        val bar = if (hasBar) maxOf(if (isSwitchBelow) switchBar.height else 0, selectionBar.height, dp(64)) + dp(13) else 0
+        binding.recyclerView.updatePadding(bottom = bottomInset + bar + dp(8))
+        bottomFade.isVisible = hasBar
+        val height = bottomInset + bar + dp(34)
+        if (bottomFade.layoutParams.height != height) bottomFade.updateLayoutParams { this.height = height }
     }
 }
+
+/** The one accent of Ordo Images: switch, selection and marks. */
+private val ACCENT = StudioTone.VIOLET
+
+/** A header's own padding, which its place makes up for: its text stands on the margin, its glass begins a little before. */
+private const val HEADER_PADDING_DP = 10
 
 private val Context.isNight: Boolean
     get() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
+/** A tablet, an open foldable, a phone on its side. */
+private val Context.isWide: Boolean
+    get() = resources.configuration.screenWidthDp >= 600
+
+/** The one line that titles, headers and cards begin on; only the pictures of the grid reach to the edge. */
+private fun galleryMargin(context: Context): Int = context.dpToDimensionPixelSize(if (context.isWide) 24 else 16)
+
+private fun memoryHeight(context: Context): Int = context.dpToDimensionPixelSize(if (context.isWide) 233 else 195)
+
 private fun headerTextSize(context: Context): Float =
-    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 17f, context.resources.displayMetrics)
+    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, if (context.isWide) 22f else 18f, context.resources.displayMetrics)
 
 /** Room for one line of the header's text at any size of the system's font. */
 private fun headerHeight(context: Context): Int =
     maxOf(context.dpToDimensionPixelSize(48), (headerTextSize(context) * 1.4f).toInt() + context.dpToDimensionPixelSize(18))
 
-/** "Today" and, smaller and quieter, the number of its pictures; TalkBack says what the number counts. */
-internal fun TextView.showGalleryDay(title: String, count: Int) {
+private fun roomForLine(context: Context): Int = context.resources.displayMetrics.widthPixels - 2 * galleryMargin(context)
+
+/**
+ * "Today" and, quieter, its date and the number of its pictures: every day the same way. TalkBack says what the number counts;
+ * [title] is what the classic design calls the section.
+ */
+internal fun TextView.showGalleryDay(title: String, word: String, date: String?, count: Int) {
     if (background == null) {
         val inset = context.dpToDimensionPixelSize(5)
         val height = headerHeight(context)
@@ -246,47 +379,63 @@ internal fun TextView.showGalleryDay(title: String, count: Int) {
             )
         }
         // The states of the background bring paddings of their own.
-        setPadding(context.dpToDimensionPixelSize(13), 0, context.dpToDimensionPixelSize(13), 0)
+        val padding = context.dpToDimensionPixelSize(HEADER_PADDING_DP)
+        setPadding(padding, 0, padding, 0)
         ViewCompat.setAccessibilityHeading(this, true)
     }
     val number = NumberFormat.getIntegerInstance(resources.configuration.locales[0]).format(count)
-    text = SpannableStringBuilder(title).append("  ").append(number).apply {
-        val start = length - number.length
-        setSpan(RelativeSizeSpan(0.76f), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        setSpan(
-            ForegroundColorSpan(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)), start, length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+    text = SpannableStringBuilder(word).append(" ").append(listOfNotNull(date, number).joinToString(" · ")).apply {
+        fun span(what: Any, start: Int, end: Int) = setSpan(what, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        // 6 dp between the word and what belongs to it.
+        span(ScaleXSpan(1.4f), word.length, word.length + 1)
+        span(TypefaceSpan("sans-serif-medium"), word.length + 1, length)
+        span(RelativeSizeSpan(0.78f), word.length + 1, length)
+        span(
+            ForegroundColorSpan(
+                ColorUtils.setAlphaComponent(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), 0xB8)
+            ), word.length + 1, length
         )
     }
     contentDescription = title + ", " + resources.getQuantityString(R.plurals.gallery_album_count, count, count)
     // A long day in large text stays on its line.
-    val room = resources.displayMetrics.widthPixels - context.dpToDimensionPixelSize(26 + 26)
-    shrinkInto(room, headerTextSize(context))
+    shrinkInto(roomForLine(context), headerTextSize(context))
 }
 
-/** A selected picture stands back in its tile, and its mark springs in; with [animate] false it is simply there. */
-internal fun GalleryImageItemBinding.showGallerySelection(selected: Boolean, animate: Boolean) {
+/**
+ * While something is [selecting], every picture says whether it belongs to it: a filled mark on it and the picture a little
+ * smaller, or an empty ring. With [animate] false it is simply there.
+ */
+internal fun GalleryImageItemBinding.showGallerySelection(selected: Boolean, selecting: Boolean, animate: Boolean) {
+    root.findViewById<View>(R.id.selectionHint).isVisible = selecting && !selected
     val mark = selectionOverlay as ImageView
-    if (mark.drawable == null) {
-        mark.setImageDrawable(
-            OrbDrawable(root.context, StudioTone.VIOLET.tone(), ContextCompat.getDrawable(root.context, R.drawable.check_icon_white_24dp))
-        )
-        root.backgroundTintList = ColorStateList.valueOf(StudioTone.VIOLET.tone().deep)
+    if (mark.backgroundTintList == null) {
+        mark.backgroundTintList = ColorStateList.valueOf(ACCENT.tone().deep)
+        root.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(ACCENT.tone().deep, 0x38))
+        // A tile that comes into the list selected gets its size only after this.
+        root.addOnLayoutChangeListener { view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (view.isSelected && (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop)) {
+                showGallerySelection(selected = true, selecting = true, animate = false)
+            }
+        }
     }
-    // The same rim around a large picture as around a small one.
-    val rim = root.context.dpToDimension(16)
-    val scale = if (selected && root.width > 0) 1f - rim / root.width else if (selected) 0.88f else 1f
+    // The same room around a large picture as around a small one.
+    val room = root.context.dpToDimension(20)
+    imageView.shapeAppearanceModel =
+        imageView.shapeAppearanceModel.withCornerSize(if (selected) root.context.dpToDimension(8) else 0f)
+    fun scale(size: Int) = if (selected && size > 0) 1f - room / size else 1f
+    val scaleX = scale(root.width)
+    val scaleY = scale(root.height)
     imageView.animate().cancel()
     mark.animate().cancel()
     if (!animate || !Motion.any) {
-        imageView.scaleX = scale
-        imageView.scaleY = scale
+        imageView.scaleX = scaleX
+        imageView.scaleY = scaleY
         mark.scaleX = 1f
         mark.scaleY = 1f
         return
     }
     val spring = OvershootInterpolator(2f)
-    imageView.animate().scaleX(scale).scaleY(scale).setDuration(300).setInterpolator(spring).start()
+    imageView.animate().scaleX(scaleX).scaleY(scaleY).setDuration(300).setInterpolator(spring).start()
     if (selected) {
         mark.scaleX = 0.2f
         mark.scaleY = 0.2f
@@ -294,37 +443,73 @@ internal fun GalleryImageItemBinding.showGallerySelection(selected: Boolean, ani
     }
 }
 
-/** The row "Memories" above today: a card for each year. */
+/**
+ * An album's or a memory's card: round by [radiusDp], its text on a shade of its own that is as high as the text needs, 4.5:1 on
+ * a white picture. It gives way under the finger, and a long name in large text keeps its words whole.
+ */
+internal fun GalleryAlbumItemBinding.dressCard(radiusDp: Int, nameSp: Float) {
+    val context = root.context
+    val radius = context.dpToDimension(radiusDp)
+    imageView.shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCornerSizes(radius).build()
+    root.findViewById<View>(R.id.cardFoot).background = GradientDrawable(
+        GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x00060814, 0xA6060814.toInt(), 0xD9060814.toInt())
+    ).apply { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, radius, radius, radius, radius) }
+    root.foreground = RippleDrawable(
+        ColorStateList.valueOf(0x33FFFFFF), null, GradientDrawable().apply { cornerRadius = radius; setColor(Color.WHITE) }
+    )
+    root.springOnTouch()
+    val size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, nameSp, context.resources.displayMetrics)
+    root.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+        // Not inside the layout pass: another size of the text asks for one more.
+        view.post { nameText.shrinkWordsInto(view.width - context.dpToDimensionPixelSize(26), size) }
+    }
+}
+
+/** The first album is the one shown large: Camera, or without one the album with the newest picture. */
+internal fun List<GalleryAlbum>.withFeaturedFirst(): List<GalleryAlbum> {
+    val featured = firstOrNull()?.takeIf { it.isCamera } ?: maxByOrNull { it.cover.timestampMillis } ?: return this
+    return listOf(featured) + filter { it !== featured }
+}
+
+/** The row "Memories" above today: a card for each year, on a phone with a glimpse of the next one. */
 internal class GalleryMemoriesHolder(view: View, private val load: (ImageView, GalleryImage) -> Unit) : RecyclerView.ViewHolder(view) {
+    private val context = view.context
     private val list = view.findViewById<ViewGroup>(R.id.memoriesList)
+    private val dateFormatter = context.resources.configuration.locales[0].let { locale ->
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMMyyyy"), locale)
+    }
 
     init {
-        val title = view.findViewById<TextView>(R.id.memoriesTitle)
-        val context = view.context
-        title.shrinkInto(
-            context.resources.displayMetrics.widthPixels - context.dpToDimensionPixelSize(26 + 26), headerTextSize(context)
-        )
+        val margin = galleryMargin(context)
+        view.findViewById<TextView>(R.id.memoriesTitle).apply {
+            setPadding(margin, 0, margin, 0)
+            shrinkInto(roomForLine(context), headerTextSize(context))
+        }
+        view.findViewById<View>(R.id.memoriesScroll).setPadding(margin, 0, margin, 0)
     }
 
     fun bind(memories: List<GalleryMemory>, onClick: (GalleryMemory) -> Unit) {
-        val context = itemView.context
         list.removeAllViews()
+        val gap = context.dpToDimensionPixelSize(8)
+        val height = memoryHeight(context)
+        val share = (roomForLine(context) - gap * (memories.size - 1)) / memories.size
+        // Upright cards of 3 to 4; a few of them share the row instead of leaving half of it empty.
+        val width = if (share > height * 3 / 4) minOf(share, height * 5 / 2) else height * 3 / 4
         memories.forEachIndexed { index, memory ->
             val card = GalleryAlbumItemBinding.bind(
-                android.view.LayoutInflater.from(context).inflate(R.layout.gallery_album_item_design, list, false)
+                LayoutInflater.from(context).inflate(R.layout.gallery_album_item_design, list, false)
             )
             val years = context.resources.getQuantityString(R.plurals.gallery_years_ago, memory.yearsAgo, memory.yearsAgo)
             val count = context.resources.getQuantityString(R.plurals.gallery_album_count, memory.images.size, memory.images.size)
+            val day = Instant.ofEpochMilli(memory.images.first().dateTakenMillis).atZone(ZoneId.systemDefault())
             card.nameText.text = years
-            card.countText.text = count
+            card.countText.text = "${day.format(dateFormatter)} · $count"
+            card.countText.maxLines = 2
             card.root.contentDescription = "$years, $count"
-            card.root.springOnTouch()
+            card.dressCard(radiusDp = 12, nameSp = 17f)
             card.root.setOnClickListener { onClick(memory) }
-            card.root.layoutParams = android.widget.LinearLayout.LayoutParams(
-                // One card takes the whole row, several show that there is more beside them.
-                if (memories.size == 1) 0 else context.resources.getDimensionPixelSize(R.dimen.phi_233),
-                ViewGroup.LayoutParams.MATCH_PARENT, if (memories.size == 1) 1f else 0f
-            ).apply { if (index > 0) marginStart = context.dpToDimensionPixelSize(8) }
+            card.root.layoutParams =
+                LinearLayout.LayoutParams(width, height).apply { if (index > 0) marginStart = gap }
             list.addView(card.root)
             load(card.imageView, memory.images.first())
         }

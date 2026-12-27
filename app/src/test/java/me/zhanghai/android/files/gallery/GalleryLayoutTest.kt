@@ -30,19 +30,23 @@ class GalleryLayoutTest {
         assertEquals((0..<count).maxOf { top[it] + height[it] }, total)
     }
 
+    private fun GalleryCells.right(index: Int) = left[index] + width[index]
+
     @Test
     fun noPictureTouchesAnotherAtAnyWidth() {
         for (width in listOf(877, 1005, 2000)) for (columns in listOf(3, 4, 7, 12)) {
-            mosaicCells((1..40).toList(), columns, width, 13, 120, 21).assertSound(width, 13)
-            mosaicCells(listOf(5), columns, width, 13, 120, 21, lead = 400).assertSound(width, 13)
+            mosaicCells((1..40).toList(), columns, width, MosaicMetrics(13, 120, 21)).assertSound(width, 13)
+            mosaicCells(listOf(5), columns, width, MosaicMetrics(13, 120, 21, lead = 400)).assertSound(width, 13)
         }
         for (columns in 2..8) for (count in 1..20) albumCells(count, columns, 1500, 21).assertSound(1500, 21)
     }
 
+    // Three columns of 100 with gaps of 10.
+    private fun phone(vararg sections: Int) = mosaicCells(sections.toList(), 3, 320, MosaicMetrics(10, 50, 20))
+
     @Test
     fun theFirstPictureOfADayIsLargeAndTwoSmallOnesStandBesideIt() {
-        // Three columns of 100 with gaps of 10.
-        val cells = mosaicCells(listOf(6), 3, 320, 10, 50, 20)
+        val cells = phone(6)
         assertEquals(listOf(0, 0, 320, 50), cells.box(0))
         assertEquals(listOf(0, 50, 210, 260), cells.box(1))
         assertEquals(listOf(220, 50, 320, 150), cells.box(2))
@@ -52,43 +56,68 @@ class GalleryLayoutTest {
     }
 
     @Test
-    fun noPictureIsLeftAloneInARowOfThree() {
-        // Four: the first one over the whole width, three below it.
-        val four = mosaicCells(listOf(4), 3, 320, 10, 50, 20)
-        assertEquals(listOf(0, 50, 320, 260), four.box(1))
-        assertEquals(listOf(0, 270, 100, 370), four.box(2))
-        assertEquals(listOf(220, 270, 320, 370), four.box(4))
+    fun everyRowOfAPhoneIsFull() {
+        // Four: the last one is a banner of 16 to 6.
+        assertEquals(listOf(0, 270, 320, 390), phone(4).box(4))
         // Five: two share the last row.
-        val five = mosaicCells(listOf(5), 3, 320, 10, 50, 20)
-        assertEquals(listOf(0, 270, 155, 370), five.box(4))
-        assertEquals(listOf(165, 270, 320, 370), five.box(5))
-        for (count in 1..30) {
-            val cells = mosaicCells(listOf(count), 3, 1000, 10, 50, 20)
-            assertEquals("$count pictures", 1000, cells.left[count] + cells.width[count])
-        }
+        assertEquals(listOf(0, 270, 155, 370), phone(5).box(4))
+        assertEquals(listOf(165, 270, 320, 370), phone(5).box(5))
+        for (count in 1..30) assertEquals("$count pictures", 320, phone(count).right(count))
     }
 
     @Test
-    fun aDayWithOneOrTwoPicturesHasNoHole() {
-        val cells = mosaicCells(listOf(1, 2), 3, 320, 10, 50, 20)
-        assertEquals(listOf(0, 50, 320, 260), cells.box(1))
-        assertEquals(listOf(0, 280 + 50, 210, 540), cells.box(3))
-        assertEquals(listOf(220, 330, 320, 540), cells.box(4))
+    fun theRowsOfATabletAreFullToo() {
+        // Twenty-one below the first section's two rows spread over three rows of seven.
+        val cells = mosaicCells(listOf(1 + 16 + 21), 10, 990, MosaicMetrics(10, 50, 20))
+        assertEquals(listOf(990, 990, 990), listOf(24, 31, 38).map { cells.right(it) })
     }
 
     @Test
-    fun theFirstAlbumIsAsWideAsTheScreenOfAPhone() {
-        val cells = albumCells(3, 2, 320, 20)
-        assertEquals(listOf(0, 0, 320, 180), cells.box(0))
-        assertEquals(listOf(0, 200, 150, 350), cells.box(1))
-        assertEquals(listOf(170, 200, 320, 350), cells.box(2))
-        // An album alone in the last row fills it.
-        assertEquals(listOf(0, 370, 320, 520), albumCells(4, 2, 320, 20).box(3))
+    fun aDayWithTwoPicturesIsAPairOfEquals() {
+        val cells = phone(1, 2)
+        assertEquals(listOf(0, 50, 320, 250), cells.box(1))
+        assertEquals(cells.width[3], cells.width[4])
+        assertEquals(cells.box(3)[1], cells.box(4)[1])
+        assertEquals(cells.height[3], cells.height[4])
+        assertEquals(320, cells.right(4))
+    }
+
+    @Test
+    fun aHeaderStandsOnTheMarginAndThePicturesReachTheEdge() {
+        val cells = mosaicCells(listOf(1), 3, 320, MosaicMetrics(10, 50, 20, headerMargin = 9, lead = 90))
+        assertEquals(listOf(0, 0, 320, 90), cells.box(0))
+        assertEquals(listOf(9, 110, 311, 160), cells.box(1))
+        assertEquals(listOf(0, 320), listOf(cells.left[2], cells.right(2)))
+    }
+
+    @Test
+    fun onlyTheFirstAlbumIsLarger() {
+        val phone = albumCells(4, 2, 320, 20)
+        assertEquals(listOf(0, 0, 320, 180), phone.box(0))
+        assertEquals(listOf(0, 200, 150, 350), phone.box(1))
+        assertEquals(listOf(170, 200, 320, 350), phone.box(2))
+        assertEquals(listOf(0, 370, 150, 520), phone.box(3))
+        val tablet = albumCells(9, 4, 1200, 20)
+        assertEquals(1, (1..8).map { tablet.width[it] to tablet.height[it] }.distinct().size)
+        assertEquals(tablet.height[0], 2 * tablet.height[1] + 20)
+    }
+
+    @Test
+    fun cameraIsTheFeaturedAlbumOrElseTheNewest() {
+        fun album(name: String, taken: Long) = GalleryImage(name, name, "image/jpeg", taken, 0)
+            .let { GalleryAlbum(GalleryAlbumKey(name, name, ""), name, it, listOf(it)) }
+        val shots = album("Screenshots", 5)
+        val old = album("Trip", 3)
+        val new = album("Party", 9)
+        assertEquals(listOf(new, shots, old), listOf(shots, new, old).withFeaturedFirst())
+        val camera = album("Camera", 1)
+        assertEquals(listOf(camera, shots, new), listOf(camera, shots, new).withFeaturedFirst())
+        assertEquals(emptyList<GalleryAlbum>(), emptyList<GalleryAlbum>().withFeaturedFirst())
     }
 
     @Test
     fun theSectionOnTopIsFound() {
-        val cells = mosaicCells(listOf(1, 1), 3, 320, 10, 50, 20, lead = 90)
+        val cells = mosaicCells(listOf(1, 1), 3, 320, MosaicMetrics(10, 50, 20, lead = 90))
         assertEquals(-1, cells.sectionAt(0))
         assertEquals(0, cells.sectionAt(cells.top[1]))
         assertEquals(0, cells.sectionAt(cells.top[3] - 1))

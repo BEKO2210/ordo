@@ -5,10 +5,8 @@
 
 package me.zhanghai.android.files.gallery
 
-import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
-import android.util.AttributeSet
 import android.view.FocusFinder
 import android.view.MotionEvent
 import android.view.View
@@ -41,10 +39,10 @@ internal class GalleryCells(val count: Int) {
         tallest = maxOf(tallest, height)
     }
 
-    fun addHeader(top: Int, width: Int, height: Int) {
+    fun addHeader(left: Int, top: Int, width: Int, height: Int) {
         isHeader[filled] = true
         headers += filled
-        add(0, top, width, height)
+        add(left, top, width, height)
     }
 
     /** The first cell whose top lies below [y]. */
@@ -71,71 +69,96 @@ internal class GalleryCells(val count: Int) {
 }
 
 /**
- * The timeline: per section a header, its first picture large and the others in [columns] around and below it. No picture is
- * left alone in a row: of two the second stands beside the first at its full height, in three columns the first one takes the
- * whole width where one would be left over, and a last row that is almost full spreads to the edge. [lead] is the height of a
- * row above the first section, or 0.
+ * What the mosaic is made of, in pixels. The pictures reach from edge to edge, a header stands [headerMargin] away from them;
+ * [lead] is the height of a row above the first section, or 0.
  */
-internal fun mosaicCells(
-    sections: List<Int>, columns: Int, width: Int, gap: Int, headerHeight: Int, sectionGap: Int, lead: Int = 0
-): GalleryCells {
-    val cells = GalleryCells(sections.sum() + sections.size + if (lead > 0) 1 else 0)
-    fun x(column: Int) = column * (width + gap) / columns
+internal class MosaicMetrics(
+    val gap: Int, val headerHeight: Int, val sectionGap: Int, val headerMargin: Int = 0, val lead: Int = 0
+)
+
+/**
+ * The timeline: per section a header, its first picture large and the others in [columns] beside and below it. Two pictures are
+ * a pair of equals, one alone gets the row for itself. The rows below are full: in three columns two last pictures share the
+ * width and a single one becomes a banner, on wider screens the pictures spread evenly over the rows.
+ */
+internal fun mosaicCells(sections: List<Int>, columns: Int, width: Int, metrics: MosaicMetrics): GalleryCells {
+    val gap = metrics.gap
+    val cells = GalleryCells(sections.sum() + sections.size + if (metrics.lead > 0) 1 else 0)
     val size = (width + gap) / columns - gap
-    fun picture(column: Int, top: Int, row: Int, columnSpan: Int, rowSpan: Int) = cells.add(
-        x(column), top + row * (size + gap), x(column + columnSpan) - gap - x(column), rowSpan * (size + gap) - gap
-    )
+
+    /** The place [index] of [count] equal ones that fill the width. */
+    fun row(index: Int, count: Int, top: Int, height: Int) {
+        val left = index * (width + gap) / count
+        cells.add(left, top, (index + 1) * (width + gap) / count - gap - left, height)
+    }
+
     var y = 0
-    if (lead > 0) {
-        cells.add(0, 0, width, lead)
-        y = lead + sectionGap
+    if (metrics.lead > 0) {
+        cells.add(0, 0, width, metrics.lead)
+        y = metrics.lead + metrics.sectionGap
     }
     for (count in sections) {
-        cells.addHeader(y, width, headerHeight)
-        y += headerHeight
-        val large = if (count == 1 || columns == 3 && count % 3 == 1) minOf(columns, 3) else 2
-        picture(0, y, 0, large, 2)
-        val beside = columns - large
-        if (count == 2) picture(large, y, 0, 1, 2)
-        var rows = 2
-        val below = count - 1 - beside * 2
-        if (count > 2) for (index in 0..<count - 1) {
-            if (index < beside * 2) {
-                picture(large + index % beside, y, index / beside, 1, 1)
-                continue
+        cells.addHeader(metrics.headerMargin, y, width - 2 * metrics.headerMargin, metrics.headerHeight)
+        y += metrics.headerHeight
+        // Above this width a pair or a single picture would be higher than the screen.
+        val isWide = columns > 3
+        when {
+            count == 1 && !isWide -> {
+                row(0, 1, y, width * 10 / 16)
+                y += width * 10 / 16 + gap
             }
-            val place = index - beside * 2
-            rows = 3 + place / columns
-            val inRow = minOf(columns, below - place / columns * columns)
-            if (inRow * 3 >= columns * 2) {
-                val column = place % columns
-                val left = column * (width + gap) / inRow
-                cells.add(left, y + (rows - 1) * (size + gap), (column + 1) * (width + gap) / inRow - gap - left, size)
-            } else {
-                picture(place % columns, y, rows - 1, 1, 1)
+            count <= 2 -> {
+                val places = if (isWide) columns / 2 else 2
+                val height = (width + gap) / places * 4 / 5
+                for (index in 0..<count) row(index, places, y, height)
+                y += height + gap
+            }
+            else -> {
+                val large = 2 * (size + gap) - gap
+                cells.add(0, y, 2 * (width + gap) / columns - gap, large)
+                val beside = columns - 2
+                val besideCount = minOf(count - 1, beside * 2)
+                for (index in 0..<besideCount) row(2 + index % beside, columns, y + index / beside * (size + gap), size)
+                y += large + gap
+                val below = count - 1 - besideCount
+                val rows = (below + columns - 1) / columns
+                for (row in 0..<rows) {
+                    val inRow = if (isWide) (row + 1) * below / rows - row * below / rows else minOf(3, below - row * 3)
+                    // Of a few pictures below a wide section each would become a long strip.
+                    val places = if (!isWide || inRow * 2 >= columns) inRow else columns
+                    val height = if (inRow == 1 && !isWide) width * 6 / 16 else size
+                    for (index in 0..<inRow) row(index, places, y, height)
+                    y += height + gap
+                }
             }
         }
-        y += rows * (size + gap) - gap + sectionGap
+        y += metrics.sectionGap - gap
     }
     return cells
 }
 
-/** The albums as cards: the first one twice as wide, on a phone over the whole width; there the last one fills its row too. */
-internal fun albumCells(count: Int, columns: Int, width: Int, gap: Int): GalleryCells {
+/**
+ * The albums as cards of one size [margin] away from the edges, only the first one is larger: on a phone it takes the whole
+ * width, on a wider screen the place of four.
+ */
+internal fun albumCells(count: Int, columns: Int, listWidth: Int, gap: Int, margin: Int = 0): GalleryCells {
     val cells = GalleryCells(count)
-    fun x(column: Int) = column * (width + gap) / columns
+    val width = listWidth - 2 * margin
+    fun x(column: Int) = margin + column * (width + gap) / columns
     val size = (width + gap) / columns - gap
-    val firstRow = if (columns == 2) size * 6 / 5 else size
+    val height = if (columns == 2) size else size * 3 / 4
+    val featured = if (columns == 2) width * 9 / 16 else 2 * height + gap
+    val beside = columns - 2
     for (index in 0..<count) {
-        // The first card takes two places.
-        val place = if (index == 0) 0 else index + 1
-        val row = place / columns
-        val column = place % columns
-        val span = if (index == 0 || columns == 2 && index == count - 1 && column == 0) 2 else 1
-        cells.add(
-            x(column), if (row == 0) 0 else firstRow + gap + (row - 1) * (size + gap), x(column + span) - gap - x(column),
-            if (row == 0) firstRow else size
-        )
+        if (index == 0) {
+            cells.add(margin, 0, x(2) - gap - margin, featured)
+            continue
+        }
+        val isBeside = index <= beside * 2
+        val place = if (isBeside) index - 1 else index - 1 - beside * 2
+        val column = if (isBeside) 2 + place % beside else place % columns
+        val top = if (isBeside) place / beside * (height + gap) else featured + gap + place / columns * (height + gap)
+        cells.add(x(column), top, x(column + 1) - gap - x(column), height)
     }
     return cells
 }
@@ -342,17 +365,6 @@ internal class GalleryLayoutManager(private val arrange: (width: Int) -> Gallery
         private const val KEY_POSITION = "position"
         private const val KEY_SHIFT = "shift"
     }
-}
-
-/** Pictures fade out where they pass under the title, and only there: the edge at the bottom is that of the screen. */
-class GalleryRecyclerView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
-    RecyclerView(context, attrs) {
-    override fun getBottomFadingEdgeStrength(): Float = 0f
-
-    // The fade starts at the edge of the view, not below its padding.
-    override fun isPaddingOffsetRequired(): Boolean = true
-
-    override fun getTopPaddingOffset(): Int = -paddingTop
 }
 
 /** Tells the fast scroller where [layout] is; its own helper only knows lists whose rows are all as high as the first. */

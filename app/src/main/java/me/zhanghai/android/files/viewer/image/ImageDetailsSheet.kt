@@ -133,7 +133,7 @@ class ImageDetailsSheet : BottomSheetDialogFragment() {
         // The picture moves up out of the way instead of being dimmed.
         dialog.window?.setDimAmount(0f)
         val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
-        if (Settings.isNewDesign) binding.root.asDetailsGlass(sheet)
+        if (Settings.isNewDesign) sheet.asDetailsSheet()
         sheet.removeOnLayoutChangeListener(sheetLayoutListener)
         sheet.addOnLayoutChangeListener(sheetLayoutListener)
         dialog.behavior.apply {
@@ -273,7 +273,7 @@ class ImageDetailsSheet : BottomSheetDialogFragment() {
             )
         )
         binding.rows.addView(row.root)
-        row.root.findViewById<ImageView>(R.id.orb)?.showDetailOrb(label)
+        row.root.findViewById<ImageView>(R.id.sign)?.showDetailSign(label)
         row.label.setText(label)
         row.value.text = value
         return row.root

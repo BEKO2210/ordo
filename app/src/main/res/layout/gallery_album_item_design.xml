@@ -7,7 +7,6 @@
     android:layout_height="match_parent"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="@drawable/gallery_card_ripple"
     android:orientation="vertical">
 
     <FrameLayout
@@ -20,12 +19,7 @@
             android:layout_height="match_parent"
             android:scaleType="centerCrop"
             app:shapeAppearance="?shapeAppearanceSmallComponent"
-            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Ordo.GalleryCard" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/gallery_card_foot" />
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Ordo.GalleryTile" />
 
         <ImageView
             android:id="@+id/editedBadge"
@@ -37,16 +31,19 @@
             android:contentDescription="@string/image_editor_edited"
             android:importantForAccessibility="yes"
             android:padding="5dp"
-            android:src="@drawable/edit_icon"
+            android:src="@drawable/action_rename_icon_24dp"
             android:visibility="gone"
             app:tint="@android:color/white" />
 
+        <!-- As high as its text and what the shade needs to begin softly. -->
         <LinearLayout
+            android:id="@+id/cardFoot"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
             android:orientation="vertical"
             android:paddingHorizontal="@dimen/phi_13"
+            android:paddingTop="@dimen/phi_34"
             android:paddingBottom="@dimen/phi_13">
 
             <TextView

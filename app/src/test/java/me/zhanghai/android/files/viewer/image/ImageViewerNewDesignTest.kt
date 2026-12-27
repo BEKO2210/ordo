@@ -80,7 +80,10 @@ class ImageViewerNewDesignTest : ImageViewerScreenTest() {
         assertEquals("", layoutProblems(activity.findViewById<ViewGroup>(R.id.bottomBar)).joinToString("\n"))
         val bar = activity.findViewById<View>(R.id.bottomBar)
         assertTrue("${bar.left} to ${bar.right}", bar.left >= 0 && bar.right <= activity.window.decorView.width)
-        waitFor("the picture's colours") { activity.findViewById<View>(R.id.backdropNow).background != null }
+        // The day instead of the name, which TalkBack and the device tests find on the picture.
+        waitFor("the day") { activity.toolbar().title.toString() != activity.title.toString() }
+        assertEquals("4/9", activity.toolbar().subtitle.toString())
+        assertEquals("IMG_1203.jpg", activity.pager()!!.contentDescription.toString())
         settle(activity)
         saveScreenshot(activity, "viewer-$name")
         val dialog = activity.openDetails()
@@ -135,7 +138,7 @@ class ImageViewerNewDesignTest : ImageViewerScreenTest() {
     }
 
     @Test
-    fun theDetailsButtonOpensTheSheetWithAnOrbForEveryRow() {
+    fun theDetailsButtonOpensTheSheetWithASignForEveryRow() {
         val activity = launchPictures(*photos(1))
         assertFalse(activity.findViewById<View>(R.id.filmStrip).isShown)
         activity.findViewById<View>(R.id.infoButton).performClick()
@@ -145,7 +148,7 @@ class ImageViewerNewDesignTest : ImageViewerScreenTest() {
         for (index in 0 until rows.childCount) {
             val row = rows.getChildAt(index)
             assertTrue(row.findViewById<TextView>(R.id.value).text.isNotEmpty())
-            assertTrue(row.findViewById<android.widget.ImageView>(R.id.orb).drawable != null)
+            assertTrue(row.findViewById<android.widget.ImageView>(R.id.sign).drawable != null)
         }
     }
 }
