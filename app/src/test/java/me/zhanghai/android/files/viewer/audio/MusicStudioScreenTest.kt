@@ -133,19 +133,13 @@ class MusicStudioScreenTest {
         val factory = Fetcher.Factory<SongCover> { data, options, _ ->
             Fetcher {
                 val song = songs[files.indexOfFirst { it.path == data.path }]
-                val bytes = cover(song)
-                val bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                DrawableResult(BitmapDrawable(options.context.resources, bitmap), false, DataSource.MEMORY)
+                DrawableResult(BitmapDrawable(options.context.resources, picture(song)), false, DataSource.MEMORY)
             }
         }
         // The albums' pictures: MediaStore's album URIs, as the library asks for them.
         val albums = Fetcher.Factory<Uri> { data, options, _ ->
             songs.find { it.album.hashCode().toLong().toString() == data.lastPathSegment }?.let { song ->
-                Fetcher {
-                    val bytes = cover(song)
-                    val bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                    DrawableResult(BitmapDrawable(options.context.resources, bitmap), false, DataSource.MEMORY)
-                }
+                Fetcher { DrawableResult(BitmapDrawable(options.context.resources, picture(song)), false, DataSource.MEMORY) }
             }
         }
         Coil.setImageLoader(ImageLoader.Builder(context).components { add(factory); add(albums) }.build())
@@ -163,6 +157,10 @@ class MusicStudioScreenTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         MusicLauncherScreenTest.FakeMediaStore.songs = emptyList()
         Coil.reset()
+        controllers.clear()
+        // Pictures lie outside the Java heap: without this a run of many screens filled 9 GB before Java saw a reason to clean up.
+        System.gc()
+        System.runFinalization()
     }
 
     // ---- Songs with a cover, made here -------------------------------------------------------------------------------
@@ -181,6 +179,12 @@ class MusicStudioScreenTest {
         val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
         bitmap.eraseColor(song.cover.hashCode() or 0xFF000000.toInt())
         return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
+
+    private val pictures = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
+
+    private fun picture(song: Song): Bitmap = pictures.getOrPut(song.cover) {
+        cover(song).let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }
     }
 
     // ---- Helpers -----------------------------------------------------------------------------------------------------
@@ -213,6 +217,8 @@ class MusicStudioScreenTest {
         player.prepare()
         player.play()
         waitFor("playing") { player.isPlaying }
+        // On a slow machine the song would end before the screens are done; the pictures for a person show it playing.
+        if (shots == null) player.pause()
     }
 
     private fun library(): MusicLauncherActivity {
@@ -286,9 +292,12 @@ class MusicStudioScreenTest {
         val bitmap = picture(activity.window)
         if (sheet != null) Canvas(bitmap).apply {
             drawColor(0x66000000)
-            drawBitmap(picture(sheet), 0f, 0f, null)
+            val upper = picture(sheet)
+            drawBitmap(upper, 0f, 0f, null)
+            upper.recycle()
         }
         folder.resolve("$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
     }
 
     private fun dialogWindow(activity: AppActivity, tag: String): Window {
@@ -353,8 +362,9 @@ class MusicStudioScreenTest {
         val activity = library()
         waitFor("the mini player") { activity.shown(R.id.miniPlayer) }
         settle(activity)
-        // One album each, the newest first.
-        assertEquals(5, activity.findViewById<RecyclerView>(R.id.recentCovers).adapter!!.itemCount)
+        // One album each; a phone on its side shows the songs at once.
+        val covers = activity.findViewById<RecyclerView>(R.id.recentCovers)
+        assertEquals(if (name == "side") null else 5, covers?.adapter?.itemCount)
         // Either the list or the tabs, never both and never none.
         val phone = activity.resources.configuration.screenWidthDp < 600
         assertEquals(phone, activity.shown(R.id.areas))

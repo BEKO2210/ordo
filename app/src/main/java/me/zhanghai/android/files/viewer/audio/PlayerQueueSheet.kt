@@ -252,11 +252,12 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
             if (Settings.isNewDesign) QueueLook.showCover(holder.binding, song, holder.binding.title.text)
             holder.binding.bars.isVisible = playing
             holder.binding.bars.color = (activity as? AudioPlayerActivity)?.accent?.takeIf { Settings.isNewDesign }
+                ?.let { readable(it, androidx.core.content.ContextCompat.getColor(holder.itemView.context, R.color.music_backdrop)) }
                 ?: MaterialColors.getColor(holder.itemView, androidx.appcompat.R.attr.colorPrimary)
             holder.binding.bars.setPlaying(playing && player.isPlaying && (!Settings.isNewDesign || Motion.full))
-            holder.binding.root.background = if (Settings.isNewDesign) {
-                QueueLook.rowBackground(holder.itemView.context, playing)
-            } else if (playing) {
+            if (Settings.isNewDesign) {
+                QueueLook.markPlaying(holder.binding, holder.binding.bars.color.takeIf { playing })
+            } else holder.binding.root.background = if (playing) {
                 androidx.core.content.ContextCompat.getDrawable(holder.itemView.context, R.drawable.music_queue_current)
             } else {
                 android.util.TypedValue().let { value ->

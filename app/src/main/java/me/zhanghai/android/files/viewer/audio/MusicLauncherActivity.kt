@@ -512,7 +512,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 // A search shows only what it found.
                 val withStart = start != null && query.isBlank() && shownSongs.isNotEmpty()
                 if (withStart) {
-                    rows += Row.Start
+                    // A phone on its side has room for the songs or for the covers: the songs win.
+                    if (resources.configuration.screenHeightDp >= MIN_START_HEIGHT_DP) rows += Row.Start
                     rows += Row.SongsHead
                 } else if (shownSongs.isNotEmpty()) {
                     rows += Row.Actions(shuffleOnly = true)
@@ -1208,6 +1209,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         if (body.paddingStart != bodySide) {
             body.setPaddingRelative(bodySide, body.paddingTop, bodySide, body.paddingBottom)
         }
+        start?.fitCovers(width - 2 * bodySide, startSide())
         val recycler = binding.content.recyclerView
         val columns = if (albumGrid) albumColumns() else if (!twoPane && contentWidthDp >= 840) 2 else 1
         val grid = albumGrid || columns > 1
@@ -1752,6 +1754,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         private const val TYPE_SONGS_HEAD = 5
         // MusicStart's top and the songs' heading.
         private const val START_ROWS = 2
+        private const val MIN_START_HEIGHT_DP = 480
         private const val HERO_PARALLAX = 0.4f
         private const val HERO_FADE = 0.6f
         private const val TWO_PANE_MIN_WIDTH_DP = 600

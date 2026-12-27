@@ -201,7 +201,7 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
      * there. The list's own fade is linear and leaves them faintly visible.
      */
     inner class BottomFade : RecyclerView.ItemDecoration() {
-        private val height = activity.dpToDimension(40f)
+        private val height = activity.dpToDimension(26f)
         private val paint = Paint().apply {
             shader = LinearGradient(
                 0f, 0f, 0f, height, intArrayOf(ColorUtils.setAlphaComponent(backdrop, 0), backdrop, backdrop),

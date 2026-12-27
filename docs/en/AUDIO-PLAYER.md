@@ -52,13 +52,14 @@ Intermediate wave-work measurements: all window frames at 60 and 30 frames per s
 
 ### Appearance in the new design
 
-Only with Settings › Appearance › Design “New” (`Settings.isNewDesign`); the classic look stays as described above. Behaviour, ids and menus are the same in both.
+Only with Settings › Appearance › Design “New” (`Settings.isNewDesign`); the classic look stays as described above. Behaviour and menus are the same in both. The ground is neutral, the covers bring the colour; each screen has one accent, that of the playing cover.
 
-- **Start page of Ordo Music** (`MusicStart`, `MusicLook`): above the songs stand the “Keep listening” card with the playing or last played song, the time left and a play button, four glass tiles (favorites, albums, artists, lists) that open the existing tabs, and “Recently added”: at most twelve songs, one per album. Without a played song the card is missing, during a search the whole block.
-- **Mini player** (`MiniPlayerLook`): a glass capsule with a round cover; the progress is the ring around it.
-- **Player** (`PlayerStudio`, `audio_player_studio.xml`): the cover glows in its colour and gets the height the controls leave. TV and output stand beside the title, sound, queue and lyrics below as glass pills.
+- **Start page of Ordo Music** (`MusicStart`, `MusicLook`): “Recently added” as a row of covers (at most twelve songs, one per album), below it six tiles for favorites, playlists, albums, artists, “Recently played” and folders, then all songs. From 600 dp width the tabs replace the tiles; below 480 dp height the row of covers is left out. The other pages show the tabs, and back leads to the start page.
+- **Album page:** it begins in the tone of the cover and fades into the neutral ground.
+- **Mini player** (`MiniPlayerLook`): a pill with a round cover; the progress is the ring around it.
+- **Player** (`PlayerStudio`, `audio_player_studio.xml`): one calm tone of the cover as the background, the play button is white (black in light mode). The cover gets the height the controls leave. “Play on” opens the list of TVs and speakers on the Wi-Fi, which also offers Android’s own choice of headphones and Bluetooth.
 - **Bars instead of a wave** (`WaveformSeekSlider`): the same control as `PlayerSeekSlider`, only drawn differently. The heights of the bars are an ornament made from the song’s id, not a measured loudness.
-- **Sound sheet** (`KlangLook`): glass cards with a round sign in its own colour for each effect, presets as cards with a big curve.
+- **Sound sheet and queue** (`KlangLook`, `QueueLook`): flat cards on a neutral ground, presets with a big curve, covers in the queue.
 
 ## Sound and playback
 

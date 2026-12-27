@@ -77,10 +77,18 @@ internal class MusicStart(private val context: Context, private val listener: Li
         binding.areas?.setPaddingRelative(side, 0, side, 0)
     }
 
-    /** Whole covers beside each other with their names, and a glimpse of the next one. */
-    private fun coverSize(width: Int): Int {
+    private var size = 0
+
+    /** The row is [width] wide with a margin of [side]: whole covers beside each other with their names, and a glimpse of the next. */
+    fun fitCovers(width: Int, side: Int) {
+        val next = coverSize(width - side - context.dpToDimensionPixelSize(PEEK_DP))
+        if (next == size) return
+        size = next
+        covers.notifyDataSetChanged()
+    }
+
+    private fun coverSize(room: Int): Int {
         val gap = context.resources.getDimensionPixelSize(R.dimen.phi_13)
-        val room = width - SideAir.side - context.dpToDimensionPixelSize(PEEK_DP)
         val count = (room / (context.resources.getDimensionPixelSize(R.dimen.music_recent_size) + gap)).coerceAtLeast(2)
         return room / count - gap
     }
@@ -96,12 +104,6 @@ internal class MusicStart(private val context: Context, private val listener: Li
     }
 
     private inner class CoverAdapter : RecyclerView.Adapter<CoverHolder>() {
-        private var recycler: RecyclerView? = null
-
-        override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
-            recycler = recyclerView
-        }
-
         override fun getItemCount(): Int = songs.size
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CoverHolder =
@@ -113,7 +115,6 @@ internal class MusicStart(private val context: Context, private val listener: Li
 
         override fun onBindViewHolder(holder: CoverHolder, position: Int) {
             val song = songs[position]
-            val size = coverSize((recycler?.width ?: 0).takeIf { it > 0 } ?: context.resources.displayMetrics.widthPixels)
             holder.binding.apply {
                 root.layoutParams = root.layoutParams.apply { width = size }
                 art.root.layoutParams = art.root.layoutParams.apply { width = size; height = size }

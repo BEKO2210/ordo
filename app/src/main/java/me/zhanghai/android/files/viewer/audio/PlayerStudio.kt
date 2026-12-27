@@ -54,7 +54,13 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
         binding.toolbar.menu.findItem(R.id.actionOutput).isVisible = false
         // Down, not away: the music plays on in the mini player.
         binding.toolbar.setNavigationIcon(R.drawable.expand_more_icon_24dp)
-        if (context.resources.configuration.smallestScreenWidthDp >= 600) binding.artist.textSize = 20f
+        if (context.resources.configuration.smallestScreenWidthDp >= 600) {
+            binding.artist.textSize = 20f
+            for (view in listOf(binding.shuffle, binding.previous, binding.next, binding.repeat, heart)) {
+                view.scaleX = TABLET_SIGNS
+                view.scaleY = TABLET_SIGNS
+            }
+        }
         binding.playPause.springOnTouch()
         ViewCompat.setAccessibilityHeading(binding.title, true)
         val side = context.resources.getDimensionPixelSize(if (isSplit) R.dimen.phi_21 else R.dimen.music_player_side)
@@ -139,6 +145,7 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
 
     companion object {
         private const val LARGE_FONT = 1.3f
+        private const val TABLET_SIGNS = 1.3f
 
         /** The one calm tone behind the player and an album: the cover's hue, deep in the dark and pale in the light. */
         @ColorInt

@@ -17,7 +17,7 @@
 
     <dimen name="music_cover_radius">10dp</dimen>
     <!-- The least a cover in the row measures; as many as fit share the width (MusicStart). -->
-    <dimen name="music_recent_size">92dp</dimen>
+    <dimen name="music_recent_size">90dp</dimen>
     <dimen name="music_section_text">17sp</dimen>
     <dimen name="music_player_side">@dimen/space_gutter</dimen>
     <dimen name="music_player_seek_height">55dp</dimen>

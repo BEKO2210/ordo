@@ -55,7 +55,8 @@ internal class KlangLook(private val context: Context, accent: Int? = null) {
         binding.equalizerCurve.tint = accent
         ((binding.equalizerReset.parent as ViewGroup).getChildAt(0) as TextView).setText(R.string.music_curve_hint)
         // What goes on below fades out instead of being cut.
-        (binding.presets.parent as View).setFadingEdgeLength(context.dpToDimensionPixelSize(13))
+        // Three whole cards stand in the row and the next one looks in at the edge: nothing to fade.
+        (binding.presets.parent as View).isHorizontalFadingEdgeEnabled = false
         for (pane in listOfNotNull<View>(
             binding.root, sheet.findViewById(R.id.klangLeftPane), sheet.findViewById(R.id.klangRightPane)
         )) {

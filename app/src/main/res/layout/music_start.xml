@@ -27,7 +27,7 @@
         android:id="@+id/areas"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/phi_13"
+        android:layout_marginTop="@dimen/phi_21"
         android:divider="@drawable/music_tile_gap"
         android:orientation="vertical"
         android:showDividers="middle">

@@ -5,17 +5,12 @@
 
 package me.zhanghai.android.files.viewer.audio
 
-import android.content.Context
-import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import me.zhanghai.android.files.R
@@ -23,10 +18,9 @@ import me.zhanghai.android.files.coil.SongCover
 import me.zhanghai.android.files.databinding.MusicArtBinding
 import me.zhanghai.android.files.databinding.MusicQueueRowBinding
 import me.zhanghai.android.files.design.TitleCoverDrawable
-import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.getColorByAttr
 
-/** The queue sheet in the new design: a neutral ground, its name in the display font, the playing song on a panel. */
+/** The queue sheet in the new design: a neutral ground, its name in the display font, the playing song in the accent. */
 internal object QueueLook {
     fun dress(sheet: LinearLayout) {
         val context = sheet.context
@@ -65,10 +59,11 @@ internal object QueueLook {
         )
     }
 
-    fun rowBackground(context: Context, playing: Boolean): Drawable {
-        val radius = context.dpToDimension(14f)
-        val mask = GradientDrawable().apply { cornerRadius = radius; setColor(Color.WHITE) }
-        val highlight = ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorControlHighlight))
-        return RippleDrawable(highlight, if (playing) musicPanel(context, radius) else null, mask)
+    /** The playing song wears the player's accent, as in the library, and nothing else. */
+    fun markPlaying(row: MusicQueueRowBinding, @ColorInt accent: Int?) {
+        val ink = row.root.context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
+        row.title.setTextColor(accent ?: ink)
+        row.handle.alpha = 0.6f
+        row.root.setBackgroundResource(R.drawable.music_row_press)
     }
 }

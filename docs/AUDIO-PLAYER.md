@@ -52,13 +52,14 @@ Zwischenstände der Wellen-Arbeit: alle Bilder im Fenster mit 60 bzw. 30 Bildern
 
 ### Optik im neuen Design
 
-Nur mit Einstellungen › Aussehen › Design „Neu“ (`Settings.isNewDesign`); das klassische Aussehen bleibt, wie es oben steht. Verhalten, IDs und Menüs sind in beiden gleich.
+Nur mit Einstellungen › Aussehen › Design „Neu“ (`Settings.isNewDesign`); das klassische Aussehen bleibt, wie es oben steht. Verhalten und Menüs sind in beiden gleich. Der Grund ist neutral, die Farbe kommt von den Covern; je Bildschirm gibt es einen Akzent, den des laufenden Covers.
 
-- **Startseite von Ordo Musik** (`MusicStart`, `MusicLook`): Über den Titeln stehen die Karte „Weiterhören“ mit dem laufenden oder zuletzt gespielten Titel, seiner Restzeit und einer Abspieltaste, vier Glaskacheln (Favoriten, Alben, Interpreten, Listen), die die vorhandenen Reiter öffnen, und „Zuletzt hinzugefügt“: höchstens zwölf Titel, je Album einer. Ohne einen gespielten Titel fehlt die Karte, bei einer Suche der ganze Block.
-- **Mini-Player** (`MiniPlayerLook`): eine Glaskapsel mit rundem Cover, der Fortschritt ist der Ring darum.
-- **Player** (`PlayerStudio`, `audio_player_studio.xml`): Das Cover leuchtet in seiner Farbe und bekommt die Höhe, die die Bedienung übrig lässt. Fernseher und Ausgabe stehen neben dem Titel, Klang, Warteschlange und Liedtext als Glaspillen darunter.
+- **Startseite von Ordo Musik** (`MusicStart`, `MusicLook`): „Zuletzt hinzugefügt“ als Reihe von Covern (höchstens zwölf Titel, je Album einer), darunter sechs Kacheln zu Favoriten, Wiedergabelisten, Alben, Interpreten, „Zuletzt gespielt“ und Ordnern, dann alle Titel. Ab 600 dp Breite ersetzen die Reiter die Kacheln; bei weniger als 480 dp Höhe entfällt die Cover-Reihe. Auf den anderen Seiten stehen die Reiter, Zurück führt zur Startseite.
+- **Albumseite:** Sie beginnt im Farbton des Covers und läuft in den neutralen Grund aus.
+- **Mini-Player** (`MiniPlayerLook`): eine Pille mit rundem Cover, der Fortschritt ist der Ring darum.
+- **Player** (`PlayerStudio`, `audio_player_studio.xml`): ein ruhiger Ton des Covers als Hintergrund, die Abspieltaste ist weiß (im hellen Modus schwarz). Das Cover bekommt die Höhe, die die Bedienung übrig lässt. „Abspielen auf“ öffnet die Liste der Fernseher und Lautsprecher im WLAN; darin steht auch Androids eigene Auswahl für Kopfhörer und Bluetooth.
 - **Balken statt Welle** (`WaveformSeekSlider`): derselbe Regler wie `PlayerSeekSlider`, nur anders gezeichnet. Die Höhen der Balken sind ein Schmuck, der aus der Kennung des Titels entsteht, keine gemessene Lautstärke.
-- **Klang-Blatt** (`KlangLook`): Glaskarten mit einem runden Zeichen in eigener Farbe je Effekt, Voreinstellungen als Karten mit großer Kurve.
+- **Klang-Blatt und Warteschlange** (`KlangLook`, `QueueLook`): flache Karten auf neutralem Grund, Voreinstellungen mit großer Kurve, Cover in der Warteschlange.
 
 ## Klang und Wiedergabe
 
