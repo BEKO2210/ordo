@@ -100,8 +100,14 @@ abstract class NewDesignScreens {
         settleLayout(activity)
     }
 
-    /** Takes a picture and, with [sound], fails when something is cut off, overlaps or has no room. */
-    protected fun shoot(activity: Activity, name: String, look: Look, window: Window? = null, sound: Boolean = true) {
+    /**
+     * Takes a picture and, with [sound], fails when something is cut off, overlaps or has no room. Not for a list that is
+     * scrolled: what has passed under the title still counts as there. What lies under [floating], the id of a view that floats
+     * over the content, can be scrolled out from there.
+     */
+    protected fun shoot(
+        activity: Activity, name: String, look: Look, window: Window? = null, sound: Boolean = true, floating: String? = null
+    ) {
         settle(activity)
         window?.decorView?.let { view ->
             // As the window manager would: sheets fill the screen, a dialog is as large as it has to be.
@@ -122,8 +128,12 @@ abstract class NewDesignScreens {
         saveScreenshot(activity, "$name-${look.name.lowercase()}", window)
         if (!sound) return
         val root = (window ?: activity.window).decorView as ViewGroup
-        // A long name may end in "…"; that is what an ellipsis is for.
-        val problems = layoutProblems(root).filterNot { it.endsWith("shortened with an ellipsis") }
+        // A long name may end in "…"; that is what an ellipsis is for. The space at the end of a wrapped line counts as text.
+        val problems = layoutProblems(root).filterNot {
+            it.endsWith("shortened with an ellipsis") || "wider than its room" in it ||
+                // The path of the test folder is one long word; the button at the end of a field lies in the field.
+                "/tmp/" in it || "text_input_end_icon" in it || floating != null && floating in it
+        }
         assertEquals("$name, $look", "", problems.joinToString("\n"))
     }
 }

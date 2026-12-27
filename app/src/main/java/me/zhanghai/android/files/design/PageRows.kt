@@ -45,6 +45,8 @@ fun CheckableFileItemBinding.dressRow() {
     TextViewCompat.setTextAppearance(nameText, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
     nameText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
     TextViewCompat.setTextAppearance(descriptionText, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+    // The place of a file needs a line of its own also where the date takes two.
+    descriptionText.maxLines = 3
     descriptionText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
 }
 
@@ -107,6 +109,15 @@ class PageListHeader(private val bind: (PageListHeaderBinding) -> Unit) : Recycl
         ViewHolder(PageListHeaderBinding.inflate(parent.context.layoutInflater, parent, false))
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = bind(holder.binding)
+}
+
+/** Large text on a narrow screen: the text becomes smaller before one of its words breaks. */
+fun TextView.keepWordsWhole() {
+    val size = textSize
+    addOnLayoutChangeListener { view, left, _, right, _, oldLeft, _, oldRight, _ ->
+        if (right - left == oldRight - oldLeft) return@addOnLayoutChangeListener
+        view.post { shrinkWordsInto(width - totalPaddingLeft - totalPaddingRight, size) }
+    }
 }
 
 /** One quiet line in the middle of a page that has little on it: what belongs here, with an example. */

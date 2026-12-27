@@ -21,6 +21,7 @@
 
     <style name="TextAppearance.Ordo.Display.Section">
         <item name="android:textSize">17sp</item>
+        <item name="lineHeight">22sp</item>
     </style>
 
     <!-- "Timeline | Albums" under the pictures. -->
@@ -75,6 +76,7 @@
     <!-- Titles of screens and dialogs speak in Ordo's own voice (CustomThemeHelper, new design only). -->
     <style name="TextAppearance.Ordo.Display.Title">
         <item name="android:textSize">20sp</item>
+        <item name="lineHeight">26sp</item>
     </style>
 
     <style name="ThemeOverlay.Ordo.NewDesign" parent="">

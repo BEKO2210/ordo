@@ -86,6 +86,8 @@ fun Button.asMainOfForm(second: Button) {
     setTextColor(AppCompatResources.getColorStateList(context, R.color.page_button_text))
     minHeight = context.dpToDimensionPixelSize(55)
     for (button in listOf(this, second)) {
+        // Large text takes a second line.
+        button.isSingleLine = false
         bar.addView(button, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
     }
 }

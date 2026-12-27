@@ -87,6 +87,7 @@ import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.home.setOrbSign
 import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
@@ -828,6 +829,8 @@ class BackupFragment : Fragment() {
                 binding.statusIcon.setTintedCircleIcon(
                     R.drawable.error_icon_white_24dp, R.color.home_trash
                 )
+                // Grey says nothing went wrong.
+                if (Settings.isNewDesign) binding.statusIcon.setOrbSign(R.drawable.error_icon_white_24dp, R.color.home_videos)
                 binding.statusTitle.setText(R.string.backup_failed_title)
                 binding.statusMessage.maxLines = Int.MAX_VALUE
                 binding.statusMessage.text = status.message ?: getString(

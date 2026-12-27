@@ -10,6 +10,8 @@ import android.content.Context
 import android.content.DialogInterface
 import android.os.Bundle
 import android.os.Parcel
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.ImageView
@@ -18,6 +20,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialogFragment
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.doAfterTextChanged
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
@@ -32,13 +35,16 @@ import me.zhanghai.android.files.coil.AppIconPackageName
 import me.zhanghai.android.files.compat.requireViewByIdCompat
 import me.zhanghai.android.files.databinding.FileJobConflictDialogViewBinding
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
+import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.lastModifiedInstant
 import me.zhanghai.android.files.filelist.appDirectoryPackageName
 import me.zhanghai.android.files.filelist.supportsThumbnail
 import me.zhanghai.android.files.provider.common.isEncrypted
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableState
 import me.zhanghai.android.files.util.RemoteCallback
@@ -89,6 +95,7 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
             .setMessage(message)
             .apply {
                 binding = FileJobConflictDialogViewBinding.inflate(context.layoutInflater)
+                if (Settings.isNewDesign) dressRows()
                 binding.targetNameText.setText(
                     if (isMerge) {
                         R.string.file_job_merge_target_name
@@ -164,6 +171,20 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
             }
     }
 
+    /** Each file with room for large text and a sign of the size of its picture. */
+    private fun dressRows() {
+        for (icon in listOf(binding.targetIconImage, binding.sourceIconImage)) {
+            val size = resources.getDimensionPixelSize(R.dimen.large_icon_size)
+            icon.updateLayoutParams { width = size; height = size }
+            val row = (icon.parent as View).parent as View
+            row.minimumHeight = resources.getDimensionPixelSize(R.dimen.two_line_list_item_height)
+            row.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+                topMargin = 0
+            }
+        }
+    }
+
     /** @see me.zhanghai.android.files.filelist.FileListAdapter.onBindViewHolder */
     private fun bindFileItem(
         file: FileItem,
@@ -177,6 +198,8 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
         iconImage.apply {
             isVisible = true
             setImageResource(file.mimeType.iconRes)
+            // The same coloured tile as in the folder.
+            if (Settings.isNewDesign) bindFolderIcon(file.path, file.attributes.isDirectory, tile = file.mimeType.icon)
         }
         val attributes = file.attributes
         thumbnailImage.apply {

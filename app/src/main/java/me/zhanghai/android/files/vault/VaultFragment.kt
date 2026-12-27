@@ -51,6 +51,7 @@ import me.zhanghai.android.files.design.asOneCard
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.design.dressRow
 import me.zhanghai.android.files.design.dressTexts
+import me.zhanghai.android.files.design.keepWordsWhole
 import me.zhanghai.android.files.design.markDeletion
 import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.file.MimeType
@@ -233,6 +234,7 @@ class VaultFragment : Fragment() {
 
     private fun dressLockedView() {
         val context = requireContext()
+        binding.unlockButton.keepWordsWhole()
         TextViewCompat.setTextAppearance(binding.lockedTitle, R.style.TextAppearance_Ordo_Display)
         TextViewCompat.setTextAppearance(
             binding.lockedMessage, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge
@@ -481,7 +483,7 @@ class VaultFragment : Fragment() {
             )
             val size = entry.size.asFileSize().formatHumanReadable(context)
             // Two lines are for a long path, cut at its start; what happened to a damaged file must be read whole.
-            holder.binding.descriptionText.maxLines = if (entry.damage != null) 4 else 2
+            holder.binding.descriptionText.maxLines = if (entry.damage != null) 4 else if (Settings.isNewDesign) 3 else 2
             holder.binding.descriptionText.text = when (entry.damage) {
                 VaultEntry.Damage.INFO -> getString(R.string.vault_item_recovered_description_format, addedAt, size)
                 VaultEntry.Damage.CONTENT -> getString(R.string.vault_item_damaged_description_format, addedAt, size)

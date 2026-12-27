@@ -16,6 +16,8 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.apps.AppsActivity
 import me.zhanghai.android.files.backup.BackupActivity
+import me.zhanghai.android.files.backup.BackupStatus
+import me.zhanghai.android.files.backup.BackupStatusLiveData
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashActivity
@@ -69,13 +71,13 @@ class StorageLookTest : NewDesignScreens() {
         for (page in listOf(null, "duplicates", "large")) {
             val activity = launch<AnalysisActivity>(AnalysisActivity.createIntent(RuntimeEnvironment.getApplication(), root.path, page))
             idleMainUntil { !activity.findViewById<View>(R.id.scanView).isVisible }
-            shoot(activity, "analysis-${page ?: "overview"}", look, sound = false)
+            shoot(activity, "analysis-${page ?: "overview"}", look)
             if (page == "large") {
                 val list = activity.findViewById<RecyclerView>(R.id.recyclerView)
                 list.getChildAt(0).performLongClick()
                 settle(activity)
                 list.getChildAt(1).performClick()
-                shoot(activity, "analysis-selected", look, sound = false)
+                shoot(activity, "analysis-selected", look)
             }
             if (page == null) {
                 activity.findViewById<View>(R.id.overview).scrollBy(0, 2_000)
@@ -88,7 +90,7 @@ class StorageLookTest : NewDesignScreens() {
 
     @Test
     fun trash() {
-        onEach(Look.DARK, Look.LIGHT) { look -> shoot(launch<TrashActivity>(), "trash-empty", look, sound = false) }
+        onEach(Look.DARK, Look.LIGHT) { look -> shoot(launch<TrashActivity>(), "trash-empty", look) }
         for ((index, name) in listOf("Download/Rechnung Stadtwerke.pdf", "DCIM/Camera/IMG_20261201_1.jpg", "Music/Alt.mp3", "Projekte").withIndex()) {
             val at = System.currentTimeMillis() - index * 200_000_000L
             val entry = TrashEntry("$at-$index", root.path, "${root.path}/$name", at)
@@ -100,18 +102,18 @@ class StorageLookTest : NewDesignScreens() {
         onEach { look ->
             val activity = launch<TrashActivity>()
             idleMainUntil { activity.findViewById<RecyclerView>(R.id.recyclerView).adapter!!.itemCount > 3 }
-            shoot(activity, "trash", look, sound = false)
+            shoot(activity, "trash", look)
             val list = activity.findViewById<RecyclerView>(R.id.recyclerView)
             list.getChildAt(0).performClick()
             settle(activity)
             list.getChildAt(1).performClick()
-            shoot(activity, "trash-selected", look, sound = false)
+            shoot(activity, "trash-selected", look)
         }
     }
 
     @Test
     fun vault() {
-        onEach { look -> shoot(launch<VaultActivity>(), "vault-locked", look, sound = false) }
+        onEach { look -> shoot(launch<VaultActivity>(), "vault-locked", look) }
         for (name in listOf("Personalausweis.jpg", "Bankvollmacht.pdf", "Passwörter.txt")) {
             Vault.store.add("${root.path}/Documents/$name", ByteArray(3000).inputStream(), System.currentTimeMillis())
         }
@@ -120,7 +122,7 @@ class StorageLookTest : NewDesignScreens() {
             val fragment = activity.supportFragmentManager.fragments.single()
             androidx.lifecycle.ViewModelProvider(fragment)[me.zhanghai.android.files.vault.VaultViewModel::class.java].unlock()
             idleMainUntil { activity.findViewById<RecyclerView>(R.id.recyclerView).adapter!!.itemCount > 3 }
-            shoot(activity, "vault", look, sound = false)
+            shoot(activity, "vault", look)
         }
     }
 
@@ -128,9 +130,21 @@ class StorageLookTest : NewDesignScreens() {
     fun backup() = onEach { look ->
         val activity = launch<BackupActivity>()
         idleMainUntil { activity.findViewById<android.view.ViewGroup>(R.id.itemList).childCount > 0 }
-        shoot(activity, "backup", look, sound = false)
+        shoot(activity, "backup", look, floating = "startButton")
     }
 
     @Test
-    fun apps() = onEach(Look.DARK, Look.LIGHT) { look -> shoot(launch<AppsActivity>(), "apps", look, sound = false) }
+    fun backupAtWork() = onEach(Look.DARK, Look.LIGHT, Look.LARGE, Look.LANDSCAPE) { look ->
+        for ((name, status) in listOf(
+            "running" to BackupStatus.Running(7001, 42, "DCIM/Camera/VID_20261224_181503.mp4"),
+            "done" to BackupStatus.Done(1_284, 5_310_000_000, emptyList()), "failed" to BackupStatus.Failed("Kein Platz mehr", true)
+        )) {
+            BackupStatusLiveData.value = status
+            shoot(launch<BackupActivity>(), "backup-$name", look)
+            BackupStatusLiveData.value = BackupStatus.Idle
+        }
+    }
+
+    @Test
+    fun apps() = onEach(Look.DARK, Look.LIGHT) { look -> shoot(launch<AppsActivity>(), "apps", look) }
 }

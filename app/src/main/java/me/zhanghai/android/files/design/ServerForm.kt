@@ -209,7 +209,7 @@ class ServerForm(form: LinearLayout, address: List<View>, login: List<View>, pri
     }
 
     private companion object {
-        /** The same in every language. */
-        const val ADDRESS_EXAMPLE = "192.168.178.20"
+        /** Two of them, so that nobody takes it for an address that is already there. The same in every language. */
+        const val ADDRESS_EXAMPLE = "192.168.178.20, nas.local"
     }
 }

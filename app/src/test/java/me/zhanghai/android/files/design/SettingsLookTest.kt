@@ -7,9 +7,16 @@ package me.zhanghai.android.files.design
 
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
+import me.zhanghai.android.files.util.getColorByAttr
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The settings in the new design, on every kind of screen. */
@@ -19,7 +26,7 @@ class SettingsLookTest : NewDesignScreens() {
     @Test
     fun overview() = onEach { look ->
         val activity = launch<SettingsActivity>()
-        shoot(activity, "settings", look, sound = false)
+        shoot(activity, "settings", look)
         activity.list().scrollBy(0, 5000)
         shoot(activity, "settings-end", look, sound = false)
     }
@@ -31,7 +38,7 @@ class SettingsLookTest : NewDesignScreens() {
             val item = activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_search)
             item.expandActionView()
             (item.actionView as SearchView).setQuery(words, false)
-            shoot(activity, "settings-$name", look, sound = false)
+            shoot(activity, "settings-$name", look)
         }
     }
 
@@ -39,7 +46,25 @@ class SettingsLookTest : NewDesignScreens() {
     fun pages() = onEach(Look.DARK, Look.LIGHT) { look ->
         for (section in SettingsActivity.ALL_SECTIONS) {
             val activity = launch<SettingsActivity>(SettingsActivity.createIntent(section))
-            shoot(activity, "settings-$section", look, sound = false)
+            shoot(activity, "settings-$section", look)
+        }
+    }
+
+    /** The classic design has none of it: no cards, its own rows, its own title bar. */
+    @Test
+    fun theClassicSettingsStayAsTheyWere() {
+        Settings.DESIGN.putValue("classic")
+        onEach(Look.LIGHT, Look.DARK, Look.TABLET) { look ->
+            val activity = launch<SettingsActivity>()
+            settle(activity)
+            val list = activity.list()
+            assertTrue((0 until list.itemDecorationCount).none { list.getItemDecorationAt(it) is CardGroups })
+            assertEquals(LinearLayoutManager::class, list.layoutManager!!::class)
+            assertNull(activity.findViewById(R.id.pageBottomFade))
+            assertEquals(ContextCompat.getColor(activity, R.color.ordo_surface), activity.getColorByAttr(android.R.attr.colorBackground))
+            assertEquals(ContextCompat.getColor(activity, R.color.home_card), activity.getColorByAttr(R.attr.ordoCardColor))
+            assertNull(activity.findViewById<Toolbar>(R.id.toolbar).background as? GlassDrawable)
+            shoot(activity, "settings-classic", look, sound = false)
         }
     }
 }

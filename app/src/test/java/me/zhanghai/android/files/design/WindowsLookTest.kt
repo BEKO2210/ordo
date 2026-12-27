@@ -22,6 +22,9 @@ import me.zhanghai.android.files.about.AboutActivity
 import me.zhanghai.android.files.ai.CommandPlan
 import me.zhanghai.android.files.ai.CommandSheetFragment
 import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.filejob.CopyMoveType
+import me.zhanghai.android.files.filejob.FileJobConflictDialogActivity
+import me.zhanghai.android.files.filejob.FileJobConflictDialogFragment
 import me.zhanghai.android.files.filejob.FileJobErrorDialogActivity
 import me.zhanghai.android.files.filejob.FileJobErrorDialogFragment
 import me.zhanghai.android.files.filejob.NioTestFileSystem
@@ -67,16 +70,16 @@ class WindowsLookTest : NewDesignScreens() {
         val appearance = launch<SettingsActivity>(SettingsActivity.createIntent(SettingsActivity.SECTION_APPEARANCE))
         preference(appearance, R.string.pref_key_night_mode)
         settle(appearance)
-        shoot(appearance, "dialog-choice", look, latest().window, sound = false)
+        shoot(appearance, "dialog-choice", look, latest().window)
         latest().dismiss()
         MaterialAlertDialogBuilder(appearance).setTitle(R.string.trash_empty_action)
             .setMessage(appearance.resources.getQuantityString(R.plurals.trash_delete_message_format, 4, 4))
             .setPositiveButton(R.string.trash_delete_permanently_action, null)
             .setNegativeButton(android.R.string.cancel, null).show().markDeletion()
-        shoot(appearance, "dialog-question", look, latest().window, sound = false)
+        shoot(appearance, "dialog-question", look, latest().window)
         latest().dismiss()
         ColourWorldSheet.show(appearance)
-        shoot(appearance, "sheet-colours", look, latest().window, sound = false)
+        shoot(appearance, "sheet-colours", look, latest().window)
         latest().dismiss()
     }
 
@@ -91,7 +94,7 @@ class WindowsLookTest : NewDesignScreens() {
             val activity = launch<AboutActivity>()
             CommandSheetFragment().show(activity.supportFragmentManager, "setup")
             settle(activity)
-            shoot(activity, "assistant-setup", look, latest().window, sound = false)
+            shoot(activity, "assistant-setup", look, latest().window)
             latest().dismiss()
             val sheet = CommandSheetFragment.withPlan(
                 "Verschiebe die PDFs aus Download nach Dokumente",
@@ -101,7 +104,7 @@ class WindowsLookTest : NewDesignScreens() {
             idleMainUntil { sheet.view?.findViewById<android.view.View>(R.id.previewCard)?.isShown == true }
             // Robolectric keeps the places from before the change.
             sheet.requireView().findViewById<android.view.View>(R.id.previewCard).requestLayout()
-            shoot(activity, "assistant-preview", look, latest().window, sound = false)
+            shoot(activity, "assistant-preview", look, latest().window)
         }
     }
 
@@ -116,14 +119,24 @@ class WindowsLookTest : NewDesignScreens() {
             )
         )
         settle(activity)
-        shoot(activity, "job-error", look, latest().window, sound = false)
+        shoot(activity, "job-error", look, latest().window)
+        closeAll()
+        val fs = NioTestFileSystem()
+        fun item(folder: String) = fs.path(File(temp.newFolder("$folder-$look"), "Urlaub 2026.mp4").apply { writeText(folder) }).loadFileItem()
+        val conflict = launch<FileJobConflictDialogActivity>(
+            FileJobConflictDialogActivity::class.createIntent().putArgs(
+                FileJobConflictDialogFragment.Args(item("Kamera"), item("USB-Stick"), CopyMoveType.COPY) { _, _, _ -> }
+            )
+        )
+        settle(conflict)
+        shoot(conflict, "job-conflict", look, latest().window)
     }
 
     @Test
     fun storages() = onEach { look ->
-        shoot(launch<StorageListActivity>(), "storages", look, sound = false)
-        shoot(launch<BookmarkDirectoryListActivity>(), "bookmarks", look, sound = false)
-        shoot(launch<EditSmbServerActivity>(EditSmbServerActivity::class.createIntent().putArgs(EditSmbServerFragment.Args())), "server", look, sound = false)
+        shoot(launch<StorageListActivity>(), "storages", look)
+        shoot(launch<BookmarkDirectoryListActivity>(), "bookmarks", look)
+        shoot(launch<EditSmbServerActivity>(EditSmbServerActivity::class.createIntent().putArgs(EditSmbServerFragment.Args())), "server", look)
     }
 
     /** "More" opens and closes, and an error in one of its fields opens it. */
@@ -139,7 +152,7 @@ class WindowsLookTest : NewDesignScreens() {
         for (id in listOf(R.id.pathEdit, R.id.domainEdit, R.id.nameEdit, R.id.usernameEdit, R.id.passwordEdit, R.id.hostEdit)) {
             assertTrue(activity.findViewById<EditText>(id).isShown)
         }
-        shoot(activity, "server-more", look, sound = false)
+        shoot(activity, "server-more", look, floating = "Button")
         activity.findViewById<android.view.View>(R.id.serverFormMore).performClick()
         assertFalse(port.isShown)
         activity.findViewById<EditText>(R.id.hostEdit).setText("nas.local")
@@ -160,16 +173,17 @@ class WindowsLookTest : NewDesignScreens() {
         settle(activity)
         activity.findViewById<android.view.View>(R.id.navigationFragment)
             .findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recyclerView).scrollToPosition(0)
+        // It lies over the folder.
         shoot(activity, "drawer", look, sound = false)
     }
 
     @Test
     fun smallPages() = onEach { look ->
-        shoot(launch<AboutActivity>(), "about", look, sound = false)
-        shoot(launch<LegalActivity>(), "legal", look, sound = false)
-        shoot(launch<FtpServerActivity>(), "ftp", look, sound = false)
-        shoot(launch<StandardDirectoryListActivity>(), "folders", look, sound = false)
-        shoot(launch<PdfViewerActivity>(), "pdf-error", look, sound = false)
+        shoot(launch<AboutActivity>(), "about", look)
+        shoot(launch<LegalActivity>(), "legal", look)
+        shoot(launch<FtpServerActivity>(), "ftp", look)
+        shoot(launch<StandardDirectoryListActivity>(), "folders", look)
+        shoot(launch<PdfViewerActivity>(), "pdf-error", look)
     }
 
     @Test
@@ -186,11 +200,11 @@ class WindowsLookTest : NewDesignScreens() {
             TextEditorActivity.markInternal(intent)
             val activity = launch<TextEditorActivity>(intent)
             idleMainUntil { activity.findViewById<EditText>(R.id.textEdit)?.isShown == true }
-            shoot(activity, "text", look, sound = false)
+            shoot(activity, "text", look)
             val fragment = activity.supportFragmentManager.fragments.first()
             FilePropertiesDialogFragment.show(path.loadFileItem(), fragment)
             settle(activity)
-            shoot(activity, "properties", look, latest().window, sound = false)
+            shoot(activity, "properties", look, latest().window)
         }
     }
 
