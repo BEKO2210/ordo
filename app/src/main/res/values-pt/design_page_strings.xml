@@ -7,6 +7,8 @@
     <string name="page_settings_storage">Locais e favoritos</string>
     <string name="page_settings_trash">Por quanto tempo fica o excluído</string>
     <string name="page_form_address">Endereço</string>
+    <string name="page_form_host">Endereço do servidor</string>
+    <string name="page_form_sign_in_with">Entrar com</string>
     <string name="page_form_login">Acesso</string>
     <string name="page_form_more">Mais</string>
     <string name="page_form_connect">Conectar</string>

@@ -7,6 +7,8 @@
     <string name="page_settings_storage">保存場所とブックマーク</string>
     <string name="page_settings_trash">削除したファイルの保存期間</string>
     <string name="page_form_address">アドレス</string>
+    <string name="page_form_host">サーバーのアドレス</string>
+    <string name="page_form_sign_in_with">ログイン方法</string>
     <string name="page_form_login">ログイン</string>
     <string name="page_form_more">その他</string>
     <string name="page_form_connect">接続</string>

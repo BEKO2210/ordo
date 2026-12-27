@@ -7,6 +7,8 @@
     <string name="page_settings_storage">Speicherorte und Lesezeichen</string>
     <string name="page_settings_trash">Wie lange Gelöschtes bleibt</string>
     <string name="page_form_address">Adresse</string>
+    <string name="page_form_host">Adresse des Servers</string>
+    <string name="page_form_sign_in_with">Anmelden mit</string>
     <string name="page_form_login">Anmeldung</string>
     <string name="page_form_more">Mehr</string>
     <string name="page_form_connect">Verbinden</string>

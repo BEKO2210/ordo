@@ -46,7 +46,7 @@ fun CheckableFileItemBinding.dressRow() {
     nameText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
     TextViewCompat.setTextAppearance(descriptionText, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
     // The place of a file needs a line of its own also where the date takes two.
-    descriptionText.maxLines = 3
+    descriptionText.maxLines = rowLines(context)
     descriptionText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
 }
 
@@ -110,6 +110,9 @@ class PageListHeader(private val bind: (PageListHeaderBinding) -> Unit) : Recycl
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = bind(holder.binding)
 }
+
+/** The lines below a file's name: more of them for large text, so that none is cut. */
+fun rowLines(context: Context): Int = if (context.resources.configuration.fontScale > 1.3f) 5 else 3
 
 /** Large text on a narrow screen: the text becomes smaller before one of its words breaks. */
 fun TextView.keepWordsWhole() {

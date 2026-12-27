@@ -7,6 +7,8 @@
     <string name="page_settings_storage">Хранилища и закладки</string>
     <string name="page_settings_trash">Сколько хранится удалённое</string>
     <string name="page_form_address">Адрес</string>
+    <string name="page_form_host">Адрес сервера</string>
+    <string name="page_form_sign_in_with">Способ входа</string>
     <string name="page_form_login">Вход</string>
     <string name="page_form_more">Ещё</string>
     <string name="page_form_connect">Подключиться</string>

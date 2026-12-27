@@ -7,6 +7,8 @@
     <string name="page_settings_storage">Ubicaciones y marcadores</string>
     <string name="page_settings_trash">Cuánto se guarda lo eliminado</string>
     <string name="page_form_address">Dirección</string>
+    <string name="page_form_host">Dirección del servidor</string>
+    <string name="page_form_sign_in_with">Iniciar sesión con</string>
     <string name="page_form_login">Inicio de sesión</string>
     <string name="page_form_more">Más</string>
     <string name="page_form_connect">Conectar</string>

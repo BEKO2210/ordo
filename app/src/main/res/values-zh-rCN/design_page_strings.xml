@@ -7,6 +7,8 @@
     <string name="page_settings_storage">位置和书签</string>
     <string name="page_settings_trash">已删除文件保留多久</string>
     <string name="page_form_address">地址</string>
+    <string name="page_form_host">服务器地址</string>
+    <string name="page_form_sign_in_with">登录方式</string>
     <string name="page_form_login">登录</string>
     <string name="page_form_more">更多</string>
     <string name="page_form_connect">连接</string>

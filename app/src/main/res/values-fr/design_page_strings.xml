@@ -7,6 +7,8 @@
     <string name="page_settings_storage">Emplacements et favoris</string>
     <string name="page_settings_trash">Durée de conservation</string>
     <string name="page_form_address">Adresse</string>
+    <string name="page_form_host">Adresse du serveur</string>
+    <string name="page_form_sign_in_with">Se connecter avec</string>
     <string name="page_form_login">Connexion au compte</string>
     <string name="page_form_more">Plus</string>
     <string name="page_form_connect">Se connecter</string>

@@ -7,6 +7,8 @@
     <string name="page_settings_storage">Locations and bookmarks</string>
     <string name="page_settings_trash">How long deleted files stay</string>
     <string name="page_form_address">Address</string>
+    <string name="page_form_host">Server address</string>
+    <string name="page_form_sign_in_with">Sign in with</string>
     <string name="page_form_login">Sign-in</string>
     <string name="page_form_more">More</string>
     <string name="page_form_connect">Connect</string>

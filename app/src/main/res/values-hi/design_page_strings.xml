@@ -7,6 +7,8 @@
     <string name="page_settings_storage">जगहें और बुकमार्क</string>
     <string name="page_settings_trash">मिटाई फ़ाइलें कब तक रहती हैं</string>
     <string name="page_form_address">पता</string>
+    <string name="page_form_host">सर्वर का पता</string>
+    <string name="page_form_sign_in_with">साइन-इन का तरीका</string>
     <string name="page_form_login">साइन-इन</string>
     <string name="page_form_more">और</string>
     <string name="page_form_connect">कनेक्ट करें</string>

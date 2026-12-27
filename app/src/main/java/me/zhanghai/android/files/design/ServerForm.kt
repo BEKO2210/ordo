@@ -52,7 +52,12 @@ class ServerForm(form: LinearLayout, address: List<View>, login: List<View>, pri
 
     init {
         form.removeAllViews()
-        (address.first() as TextInputLayout).placeholderText = ADDRESS_EXAMPLE
+        // Said without the words of a network: "host name", "authentication".
+        (address.first() as TextInputLayout).run {
+            setHint(R.string.page_form_host)
+            placeholderText = ADDRESS_EXAMPLE
+        }
+        (login.first() as TextInputLayout).setHint(R.string.page_form_sign_in_with)
         val margin = pageMargin(context)
         form.setPadding(margin, 0, margin, margin)
         form.addView(heading(R.string.page_form_address))

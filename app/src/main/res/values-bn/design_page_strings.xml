@@ -7,6 +7,8 @@
     <string name="page_settings_storage">অবস্থান ও বুকমার্ক</string>
     <string name="page_settings_trash">মোছা ফাইল কতদিন থাকে</string>
     <string name="page_form_address">ঠিকানা</string>
+    <string name="page_form_host">সার্ভারের ঠিকানা</string>
+    <string name="page_form_sign_in_with">সাইন-ইনের উপায়</string>
     <string name="page_form_login">সাইন-ইন</string>
     <string name="page_form_more">আরও</string>
     <string name="page_form_connect">সংযোগ করুন</string>
