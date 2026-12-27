@@ -58,6 +58,10 @@ class ValueRulerView @JvmOverloads constructor(
             field = newValue
             invalidate()
         }
+    private val display by lazy { androidx.core.content.res.ResourcesCompat.getFont(context, me.zhanghai.android.files.R.font.ordo_display) }
+    private val namePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = display; color = 0xCCFFFFFF.toInt() } }
+    private val valuePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = display; color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER } }
+    private val rangePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND } }
     var valueLabel: (Float) -> String = { String.format("%+.1f", it) }
     var onValueChanged: ((Float, Boolean) -> Unit)? = null
 
@@ -71,7 +75,6 @@ class ValueRulerView @JvmOverloads constructor(
         strokeWidth = 3 * resources.displayMetrics.density
         strokeCap = Paint.Cap.ROUND
     }
-    private val glowPaint = Paint(markPaint)
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private var downX = 0f
     private var downY = 0f
@@ -105,7 +108,7 @@ class ValueRulerView @JvmOverloads constructor(
         outsidePaint.color = tickColor and 0xffffff or (0x26 shl 24)
         majorPaint.color = tickColor
         val tone = tone
-        markPaint.color = tone?.light ?: context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+        markPaint.color = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         // Upright, the canvas turns a quarter: the scale's length is the view's height and higher values lie above.
         if (vertical) {
             canvas.save()
@@ -116,6 +119,7 @@ class ValueRulerView @JvmOverloads constructor(
         val height = if (vertical) width else height
         val centre = length / 2f
         // The scale sits at its exact position, between steps while it moves, so it follows the finger smoothly.
+        if (tone != null) return drawStudio(canvas, tone)
         val shown = if (raw.isNaN()) value else heldValue(raw, neutral, holdWidth()).coerceIn(minimum, maximum)
         val position = shown / step
         val centreStep = floor(position).toInt()
@@ -125,12 +129,6 @@ class ValueRulerView @JvmOverloads constructor(
                 val tickValue = (centreStep + offset) * step
                 val major = (centreStep + offset) % 5 == 0
                 val x = (centreStep + offset - position) * pixelsPerStep
-                if (tone != null) {
-                    val near = (1f - abs(x) / centre).coerceIn(0f, 1f).let { it * (2f - it) }
-                    tickPaint.alpha = (0x80 * near).roundToInt()
-                    outsidePaint.alpha = (0x33 * near).roundToInt()
-                    majorPaint.alpha = (0xFF * near).roundToInt()
-                }
                 if (tickValue < minimum - step / 2 || tickValue > maximum + step / 2) {
                     drawLine(x, height * .48f, x, height * .66f, outsidePaint)
                 } else if (abs(tickValue - neutral) < step / 2 && minimum < 0f && maximum > 0f) {
@@ -140,16 +138,73 @@ class ValueRulerView @JvmOverloads constructor(
                 } else if (major) drawLine(x, height * .34f, x, height * .74f, majorPaint)
                 else drawLine(x, height * .48f, x, height * .66f, tickPaint)
             }
-            if (tone != null) for (ring in 3 downTo 1) {
-                // Wider and fainter lines: a glow without a blur.
-                glowPaint.color = tone.light and 0xffffff or (0x22 shl 24)
-                glowPaint.strokeWidth = markPaint.strokeWidth * (1 + 1.6f * ring)
-                drawLine(0f, height * .2f, 0f, height * .8f, glowPaint)
-            }
             drawLine(0f, height * .16f, 0f, height * .84f, markPaint)
         }
         if (vertical) canvas.restore()
     }
+
+    /**
+     * The new design: the name at the start, the value large over the needle, the scale under it, and at the foot the whole
+     * range with the part that is set. The scale stays fine (one step per [STEP_DP]); the line below says where in the range
+     * it stands, so 80 % is seen at 80 %.
+     */
+    private fun drawStudio(canvas: Canvas, tone: KindTone) {
+        val density = resources.displayMetrics.density
+        val scaled = density * resources.configuration.fontScale
+        val centre = width / 2f
+        val header = height - 38 * density
+        val text = valueLabel(value)
+        valuePaint.textSize = 21 * scaled
+        val valueHalf = valuePaint.measureText(text) / 2
+        val baseline = header / 2 + valuePaint.textSize * .4f
+        val name = contentDescription?.toString().orEmpty()
+        namePaint.textSize = 13 * scaled
+        val needed = namePaint.measureText(name) + 10 * density
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        // A long name or a large font: the value leaves the middle for the end, before the name has to shrink.
+        val fits = needed <= centre - valueHalf
+        valueAt = if (fits) centre else if (rtl) valueHalf else width - valueHalf
+        if (!fits) namePaint.textSize *= minOf(1f, (width - 2 * valueHalf) / needed)
+        canvas.drawText(text, valueAt, baseline, valuePaint)
+        namePaint.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
+        canvas.drawText(name, if (rtl) width - 2 * density else 2 * density, baseline, namePaint)
+
+        val shown = if (raw.isNaN()) value else heldValue(raw, neutral, holdWidth()).coerceIn(minimum, maximum)
+        val position = shown / step
+        val first = floor(position).toInt()
+        val top = header + 2 * density
+        val count = (centre / pixelsPerStep).toInt() + 2
+        for (index in first - count..first + count) {
+            val tick = index * step
+            // The scale ends where the range ends.
+            if (tick < minimum - step / 2 || tick > maximum + step / 2) continue
+            val x = centre + (index - position) * pixelsPerStep
+            val near = (1f - abs(x - centre) / centre).coerceIn(0f, 1f).let { it * (2f - it) }
+            val major = index % 5 == 0
+            tickPaint.color = 0xffffff or ((if (major) 0xD9 else 0x73) * near).roundToInt().shl(24)
+            canvas.drawLine(x, top + (if (major) 0 else 4) * density, x, top + (if (major) 20 else 16) * density, tickPaint)
+        }
+        markPaint.color = tone.light
+        canvas.drawLine(centre, top - 2 * density, centre, top + 21 * density, markPaint)
+
+        val y = height - 7 * density
+        val zero = if (neutral > minimum && neutral < maximum && (minimum < 0f || neutral == 1f)) neutral else minimum
+        fun at(value: Float) = 2 * density + (value - minimum) / (maximum - minimum) * (width - 4 * density)
+        rangePaint.strokeWidth = 3 * density
+        rangePaint.color = 0x2EFFFFFF
+        canvas.drawLine(at(minimum), y, at(maximum), y, rangePaint)
+        rangePaint.color = tone.light
+        if (shown != zero) canvas.drawLine(at(zero), y, at(shown), y, rangePaint)
+        if (zero != minimum) {
+            rangePaint.color = 0xFFFFFFFF.toInt()
+            canvas.drawPoint(at(zero), y, rangePaint)
+        }
+    }
+
+    private var valueAt = 0f
+
+    private fun isOnValue(event: MotionEvent) = tone != null &&
+        event.y < height - 34 * resources.displayMetrics.density && abs(event.x - valueAt) < 60 * resources.displayMetrics.density
 
     /** Position along the scale in the turned frame: upright, moving the finger down reads like moving it left. */
     private fun along(event: MotionEvent) = if (vertical) height - event.y else event.x
@@ -213,7 +268,8 @@ class ValueRulerView @JvmOverloads constructor(
                     velocityTracker = null
                     if (abs(velocity) > minimumFling) fling(-velocity) else snap()
                 } else if (!releasedToParent) {
-                    if (event.eventTime - lastTap <= ViewConfiguration.getDoubleTapTimeout()) {
+                    // In the new design a tap on the large value is enough.
+                    if (isOnValue(event) || event.eventTime - lastTap <= ViewConfiguration.getDoubleTapTimeout()) {
                         value = neutral
                         onValueChanged?.invoke(value, true)
                         lastTap = 0L

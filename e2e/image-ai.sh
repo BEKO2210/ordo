@@ -330,6 +330,8 @@ verify "a-x4.jpg is four times the capped input and looks like the original" ups
 
 # ---- 6 Remove AI models (in Tap mode: its panel has no other "Remove" button)
 chip "Antippen|Tap to select" >/dev/null
+# The new design offers it at the foot of the AI studio, which the tool opens.
+tool "KI|AI" >/dev/null; ui wait "KI-Studio|AI studio" 2 >/dev/null && scroll_in up
 REMOVE=$(ui texts | sed -n 's/^\(\(KI-Modelle entfernen\|Remove AI models\) ([^|]*)\)|.*/\1/p' | head -1)
 echo "INFO remove button: ${REMOVE:-none}"
 check_or_abort "the AI panel offers to remove the models with their size" test -n "$REMOVE"

@@ -38,8 +38,8 @@ internal class StudioShots(private val folder: File) {
 
     fun run() {
         System.setProperty("robolectric.pixelCopyRenderMode", "hardware")
-        session("de-w411dp-h891dp-xxhdpi", 1f, "phone", "lake.jpg", STUDIO_TOOLS)
-        session("de-w411dp-h891dp-xxhdpi", 1f, "tall", "lake-tall.jpg", listOf(Tool.LIGHT, Tool.LOOKS))
+        session("de-w411dp-h891dp-xxhdpi", 1f, "phone", "lake-tall.jpg", STUDIO_TOOLS)
+        session("de-w411dp-h891dp-xxhdpi", 1f, "wide", "lake.jpg", listOf(Tool.LIGHT, Tool.COLOR, Tool.LOOKS))
         session("de-w360dp-h740dp-xxhdpi", 1f, "small", "dog.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOCAL))
         session("de-w320dp-h640dp-xhdpi", 2f, "font200", "dog.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOOKS, Tool.CROP, Tool.DETAIL))
         session("de-w891dp-h411dp-land-xxhdpi", 1f, "side", "lake.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOOKS))
@@ -93,7 +93,9 @@ internal class StudioShots(private val folder: File) {
             }
             shot("$name-${tool.name.lowercase()}")
             if (tool == Tool.AI) {
+                val page = activity.findViewById<View>(R.id.studioContent).each().first { it is AiStudioPage } as AiStudioPage
                 if (name == "phone") cards()
+                page.show(AiStudioState(true, emptyMap(), 0))
                 activity.findViewById<View>(R.id.studioContent).aiCards()[AiCard.ERASE.ordinal].performClick()
                 Thread.sleep(300)
                 settle()
@@ -103,6 +105,9 @@ internal class StudioShots(private val folder: File) {
                 ).apply { isAccessible = true }.invoke(fragment, true, 8_000_000_000L, 2_452_346L)
                 settle()
                 shot("$name-ai-erase")
+                activity.supportFragmentManager.fragments.single().let {
+                    it.javaClass.getDeclaredMethod("clearPanel").apply { isAccessible = true }.invoke(it)
+                }
             }
         }
         controller.pause().stop().destroy()
@@ -127,6 +132,9 @@ internal class StudioShots(private val folder: File) {
         scan.visibility = View.VISIBLE
         studio.showWork(R.string.image_editor_ai_erasing, .62f) {}
         settle()
+        // The test's clock runs a repeating animation only once: put the light where a glance would find it.
+        ScanLightView::class.java.getDeclaredField("at").apply { isAccessible = true }.setFloat(scan, .55f)
+        scan.invalidate()
         shot("phone-ai-working")
         studio.hideWork()
         scan.visibility = View.GONE

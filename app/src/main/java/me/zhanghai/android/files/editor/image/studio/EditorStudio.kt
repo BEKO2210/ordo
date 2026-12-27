@@ -12,6 +12,8 @@ import android.graphics.Outline
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -19,7 +21,6 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -31,7 +32,6 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
-import androidx.core.view.doOnAttach
 import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -53,7 +53,6 @@ import me.zhanghai.android.files.databinding.ImageEditorFragmentBinding
 import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.design.OrbDrawable
-import me.zhanghai.android.files.design.PictureBackdropDrawable
 import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.springOnTouch
@@ -106,13 +105,11 @@ internal class EditorStudio(
         fun resetAdjustment()
         fun showOriginal(original: Boolean)
         fun onAiCard(card: AiCard)
-        fun onAiTap()
         fun onRemoveModels(bytes: Long)
         fun leave()
     }
 
     private val context = frame.context
-    private val backdrop = StudioBackdropDrawable()
     private val content = frame.findViewById<FrameLayout>(R.id.studioContent)
     private val bar = frame.findViewById<LinearLayout>(R.id.studioBar)
     private val undo = frame.findViewById<ImageButton>(R.id.studioUndo)
@@ -120,10 +117,13 @@ internal class EditorStudio(
     private val history = frame.findViewById<View>(R.id.studioHistory)
     private val export = frame.findViewById<ImageButton>(R.id.studioExport)
     private val save = frame.findViewById<TextView>(R.id.studioSave)
+    private val tools = frame.findViewById<LinearLayout>(R.id.studioTools)
     private val row = frame.findViewById<LinearLayout>(R.id.studioRow)
-    private val value = frame.findViewById<FrameLayout>(R.id.studioValue)
+    private val slot = frame.findViewById<FrameLayout>(R.id.studioSlot)
     private val compare = frame.findViewById<ImageButton>(R.id.studioCompare)
     private val panel get() = binding.controls as GlidePanelLayout
+    private val dock get() = binding.toolScroll as StripScrollView
+    private val choices get() = binding.choiceScroll as StripScrollView
     private val scan = ScanLightView(context).apply { isVisible = false }
 
     private var tone = StudioTone.GOLD.tone()
@@ -145,7 +145,8 @@ internal class EditorStudio(
         close.setOnClickListener { host.leave() }
         glass(history, 24)
         glass(frame.findViewById(R.id.studioMoreGroup), 24)
-        save.background = GradientPillDrawable(context)
+        save.background = solidPill(context, LIGHT_PILL)
+        save.setTextColor(ON_LIGHT)
         save.accessibilityDelegate = ButtonRole
         save.springOnTouch()
         for ((view, item) in listOf(undo to R.id.action_undo, redo to R.id.action_redo, export to R.id.action_export, save to R.id.action_save)) {
@@ -165,14 +166,22 @@ internal class EditorStudio(
         val icons = room / icon
         undo.isVisible = icons >= 1
         redo.isVisible = icons >= 2
-        history.isVisible = icons >= 1
+        historyFits = icons >= 1
         export.isVisible = icons >= 3
+        showHistory()
+    }
+
+    private var historyFits = true
+
+    /** Nobody undoes what he cannot see: the pair goes while the AI studio covers the picture. */
+    private fun showHistory() {
+        history.isVisible = historyFits && binding.previewContainer.visibility == View.VISIBLE
     }
 
     private fun showOverflow(anchor: View) {
         val source = binding.toolbar.menu
         val inBar = listOf(undo to R.id.action_undo, redo to R.id.action_redo, export to R.id.action_export)
-            .filter { it.first.isVisible }.map { it.second } + R.id.action_save + R.id.action_compare
+            .filter { it.first.isShown || it.first === export && it.first.isVisible }.map { it.second } + R.id.action_save + R.id.action_compare
         PopupMenu(context, anchor).apply {
             inflate(R.menu.image_editor)
             menu.forEach { item ->
@@ -189,24 +198,18 @@ internal class EditorStudio(
 
     private fun setUpPanel() {
         binding.histogramControl.background = darkGlass(context, 13)
-        glass(binding.rulerRow, 30)
-        glass(binding.toolScroll, 30)
-        binding.toolScroll.clipToRoundRect(context.dpToDimension(30))
-        binding.toolScroll.isHorizontalFadingEdgeEnabled = true
+        glass(binding.rulerRow, 26)
+        binding.rulerRow.layoutParams.height = rulerHeight
+        ViewCompat.addAccessibilityAction(binding.ruler, context.getString(R.string.image_editor_reset_value)) { _, _ ->
+            host.resetAdjustment()
+            true
+        }
+        glass(dock, 26)
+        dock.clipToRoundRect(context.dpToDimension(26))
         binding.autoButton.background = darkGlass(context, 24)
         binding.autoButton.iconTint = ColorStateList.valueOf(StudioTone.GOLD.tone().light)
         compare.foreground = compare.background
         compare.background = darkGlass(context, 24)
-        // A row that fits stands in the middle; one that scrolls starts at its beginning.
-        val centre = {
-            val room = binding.choiceScroll.width - binding.choiceScroll.paddingLeft - binding.choiceScroll.paddingRight
-            binding.choiceRow.translationX =
-                if (binding.choiceRow.parent !== binding.choiceScroll) 0f
-                else maxOf(0f, (room - binding.choiceRow.width) / 2f) * (if (binding.choiceScroll.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1)
-        }
-        for (view in listOf(binding.choiceScroll, binding.choiceRow)) {
-            view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> centre() }
-        }
         // Held, it shows the original for as long as the finger stays; a short tap switches to it and back.
         @SuppressLint("ClickableViewAccessibility")
         run {
@@ -233,6 +236,10 @@ internal class EditorStudio(
         compare.setOnClickListener { host.showOriginal(!host.showingOriginal) }
     }
 
+    /** The name and the value stand over the scale: higher with a larger font. */
+    val rulerHeight: Int
+        get() = dp(46) + (34 * context.resources.configuration.fontScale * context.resources.displayMetrics.density).roundToInt()
+
     fun buildDock(onTool: (Tool) -> Unit) {
         STUDIO_TOOLS.forEach { tool ->
             val icon = AppCompatResources.getDrawable(context, tool.icon)!!
@@ -241,6 +248,7 @@ internal class EditorStudio(
                 setOnClickListener { onTool(tool) }
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
+        dock.leastCell = binding.toolRow.children.maxOf { (it as StudioToolView).leastWidth }
     }
 
     /** Runs [change], which fills the panel for [tool], and brings the new controls in. */
@@ -250,10 +258,12 @@ internal class EditorStudio(
         bandPills = emptyList()
         panel.crossFade {
             binding.ruler.tone = tone
-            showValueText(true)
-            placeRow(onPicture = tool !in TOUCHED)
+            slot(null)
+            placeCompare(onPicture = tool !in TOUCHED)
+            choices.leastCell = 0
+            binding.choiceRow.background = null
             // Rows of cards and dials run to the edge of the screen; everything else keeps the margin.
-            val side = if (tool == Tool.LOOKS || tool == Tool.LOCAL) 0 else dp(13)
+            val side = if (tool == Tool.LOOKS || tool == Tool.LOCAL || tool == Tool.CROP) 0 else dp(13)
             binding.specialControl.updatePadding(left = side, right = side)
             (binding.specialControl.layoutParams as LinearLayout.LayoutParams).weight = 0f
             change()
@@ -263,60 +273,66 @@ internal class EditorStudio(
         chosen.post { bringIntoView(chosen) }
     }
 
-    /**
-     * Histogram, Auto and compare float on the lower edge of the picture. A tool that works on the picture itself (crop frame,
-     * brush, masks) gets it free of buttons: there they stand in the panel, with the value between them.
-     */
-    private fun placeRow(onPicture: Boolean) {
-        val parent = if (onPicture) binding.previewContainer else binding.controls
-        if (row.parent === parent) return
-        (row.parent as ViewGroup).removeView(row)
-        (value.parent as ViewGroup).removeView(value)
-        row.translationY = 0f
-        if (onPicture) {
-            binding.previewContainer.addView(row, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM
-            ))
-            binding.controls.addView(value, binding.controls.indexOfChild(binding.rulerRow), LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ))
-        } else {
-            row.updatePadding(left = dp(13), right = dp(13))
-            // Below the tool's name where the panel has one.
-            binding.controls.addView(row, binding.controls.indexOfChild(binding.specialControl), LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ))
-            // As much room before it as the compare button takes behind it.
-            row.addView(value, 1, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1000f).apply { marginStart = dp(48) })
-        }
-        floatRow()
-        reveal(row)
+    /** What a tool shows beside the compare button in the panel's first row. */
+    fun slot(view: View?) {
+        slot.removeAllViews()
+        compare.isVisible = true
+        view?.let { slot.addView(it, FrameLayout.LayoutParams(
+            if (view.background == null) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL
+        )) }
     }
 
-    private fun floatRow() {
+    /** A sentence for the [slot]: what the finger does on the picture. */
+    fun hint(text: Int): View = TextView(context).apply {
+        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
+        // The picture must stay large enough to work on, whatever the font size.
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 13f * minOf(context.resources.configuration.fontScale, 1.4f))
+        setTextColor(0xD9FFFFFF.toInt())
+        setText(text)
+    }
+
+    /**
+     * Compare sits on the picture's corner. A tool that works on the picture itself (crop frame, brush, masks) gets it free of
+     * buttons: there compare stands in the panel.
+     */
+    private fun placeCompare(onPicture: Boolean) {
+        row.isVisible = !onPicture
+        compare.isVisible = true
+        val parent = if (onPicture) binding.previewContainer else row
+        if (compare.parent !== parent) {
+            (compare.parent as ViewGroup).removeView(compare)
+            compare.translationX = 0f
+            compare.translationY = 0f
+            if (onPicture) binding.previewContainer.addView(compare, FrameLayout.LayoutParams(dp(48), dp(48)))
+            else row.addView(compare, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(8) })
+        }
+        // Above the overlays, which are added after them.
+        if (onPicture) tools.bringToFront()
+        floatButtons()
+    }
+
+    /** Histogram and Auto stand under the picture where it leaves room, else on its lower edge like compare. */
+    private fun floatButtons() {
         val stage = binding.previewContainer
-        if (row.parent !== stage || picture.isEmpty || stage.width == 0) return
-        val gap = dp(10)
-        val height = dp(48)
-        // Zoomed, the picture reaches over the stage; a panorama is lower than the buttons, they stand below it.
-        val below = if (picture.height() > 2.2f * height) minOf(picture.bottom.roundToInt(), binding.preview.bottom) - gap
-            else (picture.bottom.roundToInt() + gap + height)
-        row.translationY = minOf(0, below - stage.height).toFloat()
-        val side = minOf(maxOf(picture.left.roundToInt(), binding.preview.left) + gap, (stage.width - dp(290)) / 2).coerceAtLeast(gap)
-        if (row.paddingLeft != side) row.updatePadding(left = side, right = side)
+        if (picture.isEmpty || stage.width == 0) return
+        val gap = dp(8)
+        val size = dp(48)
+        val seen = RectF(picture)
+        if (!seen.intersect(binding.preview.left.toFloat(), binding.preview.top.toFloat(), binding.preview.right.toFloat(), binding.preview.bottom.toFloat())) return
+        val below = stage.height - seen.bottom >= size + 2 * gap
+        tools.translationY = if (below) 0f else seen.bottom - gap - stage.height
+        tools.translationX = if (below) dp(13).toFloat() else seen.left + gap
+        if (compare.parent !== stage) return
+        compare.translationX = seen.right - gap - size
+        val covers = !below && tools.width > 0 && tools.isVisible && tools.translationX + tools.width + gap > compare.translationX
+        compare.translationY = maxOf(seen.top, seen.bottom - gap - size - if (covers) size + gap else 0)
     }
 
     private fun bringIntoView(item: View) {
-        when (val scroller = binding.toolRow.parent) {
-            is HorizontalScrollView -> {
-                val x = item.left - (scroller.width - item.width) / 2
-                if (Motion.any) scroller.smoothScrollTo(x, 0) else scroller.scrollTo(x, 0)
-            }
-            is ScrollView -> {
-                val y = item.top - (scroller.height - item.height) / 2
-                if (Motion.any) scroller.smoothScrollTo(0, y) else scroller.scrollTo(0, y)
-            }
-        }
+        val rail = binding.toolRow.parent as? ScrollView ?: return dock.centre(item)
+        val y = item.top - (rail.height - item.height) / 2
+        if (Motion.any) rail.smoothScrollTo(0, y) else rail.scrollTo(0, y)
     }
 
     /** The adjustments of a tool as dials in [group]. A second tap right after the first puts one back to its start. */
@@ -324,9 +340,7 @@ internal class EditorStudio(
         group.setPadding(0, 0, 0, 0)
         group.chipSpacingHorizontal = 0
         group.chipSpacingVertical = 0
-        // The glow of the chosen dial reaches over its neighbours.
-        group.clipChildren = false
-        group.doOnAttach { (it.parent as? HorizontalScrollView)?.clipChildren = false }
+        group.background = null
         dials = items.mapIndexed { index, adjustment ->
             var lastTap = 0L
             val dial = StudioDialView(context, context.getString(adjustment.label), tone)
@@ -349,33 +363,22 @@ internal class EditorStudio(
             group.addView(dial, ChipGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             adjustment to dial
         }
-        val lines = dials.maxOf { it.second.lines }
-        dials.forEach { it.second.lines = lines }
+        val views = dials.map { it.second }
+        val cell = views.maxOf { it.leastWidth }
+        val lines = views.maxOf { it.linesAt(cell) }
+        views.forEach {
+            it.lines = lines
+            it.layoutParams.width = cell
+        }
+        // An own strip takes the group a moment later.
+        if (group === binding.choiceRow) choices.leastCell = cell else group.post { group.strip?.leastCell = cell }
         select(0)
         refreshValues()
-        showValueText(false)
-    }
-
-    /** With dials the value stands in its ring; the text keeps its place for screen readers, in no colour and on one line. */
-    private fun showValueText(visibly: Boolean) {
-        val text = binding.valueText
-        text.setTextColor(if (visibly) 0xFFFFFFFF.toInt() else 0)
-        text.setSingleLine(!visibly)
-        text.gravity = Gravity.CENTER
-        text.background = if (visibly) darkGlass(context, 17) else null
-        text.minHeight = if (visibly) dp(34) else 0
-        val side = if (visibly) dp(15) else 0
-        text.setPadding(side, 0, side, 0)
-        text.layoutParams = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, if (visibly) ViewGroup.LayoutParams.WRAP_CONTENT else dp(1), Gravity.CENTER
-        ).apply { if (visibly) setMargins(0, dp(3), 0, dp(3)) }
     }
 
     private fun select(index: Int) = dials.forEachIndexed { position, (_, dial) ->
         dial.isSelected = position == index
-        if (position == index) dial.post {
-            dial.requestRectangleOnScreen(android.graphics.Rect(0, 0, dial.width, dial.height), !Motion.any)
-        }
+        if (position == index) dial.strip?.centre(dial)
     }
 
     fun refreshValues() {
@@ -392,9 +395,9 @@ internal class EditorStudio(
     fun pill(chip: Chip, icon: Drawable?) = chip.apply {
         val checked = intArrayOf(android.R.attr.state_checked)
         fun colours(on: Int, off: Int) = ColorStateList(arrayOf(checked, intArrayOf()), intArrayOf(on, off))
-        chipBackgroundColor = colours(ColorUtils.setAlphaComponent(tone.deep, 0xF2), 0x1FFFFFFF)
-        chipStrokeColor = colours(tone.light, 0x33FFFFFF)
-        chipStrokeWidth = context.dpToDimension(1)
+        chipBackgroundColor = colours(ColorUtils.setAlphaComponent(tone.deep, 0xFF), SEGMENT)
+        // In one glass with its neighbours, see [segment].
+        chipStrokeWidth = 0f
         chipMinHeight = context.dpToDimension(38)
         chipCornerRadius = context.dpToDimension(19)
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Value)
@@ -405,6 +408,71 @@ internal class EditorStudio(
         chipIconSize = context.dpToDimension(22)
         iconStartPadding = context.dpToDimension(6)
         isChipIconVisible = icon != null
+    }
+
+    /** A segment that is not chosen shows only its sign, so that all have room; it still says its name. */
+    fun shorten(group: ChipGroup) = group.children.forEach { chip ->
+        chip as Chip
+        chip.contentDescription = chip.text
+        if (!chip.isChecked) {
+            chip.text = null
+            chip.iconEndPadding = context.dpToDimension(2)
+        }
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(chip, chip.contentDescription)
+    }
+
+    /** Pills that belong together lie in one pane of glass. */
+    fun segment(group: ChipGroup) {
+        group.background = LayerDrawable(arrayOf(
+            GradientDrawable().apply { cornerRadius = context.dpToDimension(24); setColor(SEGMENT) }, GlassDrawable(context, context.dpToDimension(24))
+        ))
+        group.chipSpacingHorizontal = 0
+        group.setPadding(dp(4), 0, dp(4), 0)
+    }
+
+    /** The crop's shapes as a row of tiles, all in sight where the screen is wide enough. */
+    fun tiles(names: List<String>, icons: List<Drawable>, onSelect: (Int) -> Unit): View {
+        val row = LinearLayout(context)
+        glass(row, 21)
+        row.setPadding(dp(4), dp(4), dp(4), dp(4))
+        val tiles = names.mapIndexed { index, name -> StudioTileView(context, name, icons[index], tone) }
+        tiles.forEachIndexed { index, tile ->
+            tile.isChecked = index == 0
+            tile.setOnClickListener {
+                tiles.forEach { it.isChecked = it === tile }
+                tile.strip?.centre(tile)
+                onSelect(index)
+            }
+            row.addView(tile, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
+        return strip(row, 13).apply { leastCell = tiles.maxOf { it.leastWidth } }
+    }
+
+    fun strip(row: View, margin: Int = 0) = StripScrollView(context).apply {
+        setPadding(dp(margin), 0, dp(margin), 0)
+        addView(row, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+
+    /** Several buttons as one group of glass. */
+    fun cluster(vararg buttons: View) = LinearLayout(context).apply {
+        glass(this, 24)
+        gravity = Gravity.CENTER_VERTICAL
+        buttons.forEach { addView(it) }
+    }
+
+    /** An icon button that says its name, for a [cluster]. */
+    fun named(button: MaterialButton, name: Int): MaterialButton = button.apply {
+        setText(name)
+        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Value)
+        setTextColor(0xFFFFFFFF.toInt())
+        isAllCaps = false
+        maxLines = 1
+        iconSize = dp(20)
+        iconPadding = dp(6)
+        iconTint = ColorStateList.valueOf(0xFFFFFFFF.toInt())
+        minHeight = dp(48)
+        setPadding(dp(13), 0, dp(13), 0)
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48))
     }
 
     fun orb(tone: KindTone, icon: Int? = null): Drawable =
@@ -423,11 +491,22 @@ internal class EditorStudio(
         pill.chipIcon = orb(KindTone.of(ColorUtils.blendARGB(grey, colour, (amount * 2f).coerceIn(0f, 1f))))
     }
 
-    fun frame(view: View): View = FrameLayout(context).apply {
+    /** The curve in its pane of glass, with a button that puts the channel straight and one that shows what is clipped. */
+    fun curve(view: View, onReset: () -> Unit, clipping: View): View = FrameLayout(context).apply {
         glass(this, 21)
-        val inside = dp(8)
-        setPadding(inside, inside, inside, inside)
-        addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.layoutParams?.height ?: ViewGroup.LayoutParams.MATCH_PARENT))
+        val match = ViewGroup.LayoutParams.MATCH_PARENT
+        addView(view, FrameLayout.LayoutParams(match, match))
+        fun corner(icon: Int, text: Int, at: Int, action: () -> Unit) = addView(ImageButton(context).apply {
+            background = InsetDrawable(darkGlass(context, 18), dp(6))
+            setImageDrawable(AppCompatResources.getDrawable(context, icon))
+            imageTintList = ColorStateList.valueOf(0xFFFFFFFF.toInt())
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(15), dp(15), dp(15), dp(15))
+            contentDescription = context.getString(text)
+            setOnClickListener { action() }
+        }, FrameLayout.LayoutParams(dp(48), dp(48), at).apply { setMargins(dp(20), dp(8), dp(8), dp(20)) })
+        corner(R.drawable.reset_icon_white_24dp, R.string.image_editor_reset_value, Gravity.BOTTOM or Gravity.END, onReset)
+        corner(R.drawable.error_icon_white_24dp, R.string.image_editor_show_clipping, Gravity.TOP or Gravity.START) { clipping.performClick() }
     }
 
     /** The theme colours the fragment asks for, in the studio's own language. */
@@ -442,9 +521,17 @@ internal class EditorStudio(
     }
 
     fun mainButton(button: MaterialButton) {
-        button.background = GradientPillDrawable(context)
+        button.background = solidPill(context, tone.deep)
         text(button)
-        button.minWidth = dp(165)
+        button.minWidth = dp(144)
+    }
+
+    fun quiet(switch: TextView) {
+        TextViewCompat.setTextAppearance(switch, R.style.TextAppearance_Ordo_Studio_Value)
+        switch.minHeight = dp(48)
+        (switch as? com.google.android.material.materialswitch.MaterialSwitch)?.trackTintList = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(tone.deep, SEGMENT)
+        )
     }
 
     fun sideButton(button: MaterialButton) {
@@ -478,20 +565,86 @@ internal class EditorStudio(
 
     /** The rail of tools beside a landscape picture. */
     fun rail(view: ScrollView) {
-        glass(view, 30)
-        view.clipToRoundRect(context.dpToDimension(30))
+        glass(view, 26)
+        view.clipToRoundRect(context.dpToDimension(26))
+        view.isVerticalFadingEdgeEnabled = true
+        view.setFadingEdgeLength(dp(34))
+        view.clipToPadding = false
+        view.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) view.post { fitRail() }
+        }
         view.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
             .apply { marginEnd = dp(13) }
     }
 
+    /** A whole number of tools fills the rail, so none is cut at rest. */
+    fun fitRail() {
+        val row = binding.toolRow
+        val rail = row.parent as? ScrollView ?: return
+        val room = rail.height - row.paddingTop - row.paddingBottom
+        if (room <= 0) return
+        val item = room / (room / row.children.maxOf { (it as StudioToolView).leastHeight }).coerceIn(1, row.childCount)
+        row.children.forEach { it.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, item) }
+    }
+
     /** All looks beside the picture: they scroll in what the title and the ruler leave free. */
-    fun scrollingLooks(row: View): View {
+    fun scrollingLooks(row: View, buttons: View): View {
         (binding.specialControl.layoutParams as LinearLayout.LayoutParams).apply { height = 0; weight = 1f }
         row.setPadding(dp(8), 0, dp(8), 0)
-        return ScrollView(context).apply {
+        val room = context.resources.getDimensionPixelSize(R.dimen.image_editor_side_panel_width) - 2 * dp(8)
+        val cards = (row as ViewGroup).children.filterIsInstance<LookCardView>().toList()
+        val least = cards.maxOf { it.leastWidth }
+        cards.forEach {
+            it.grows = false
+            it.cell = room / (room / least).coerceIn(1, 3)
+        }
+        val scroll = ScrollView(context).apply {
             id = R.id.looksScroll
             isVerticalScrollBarEnabled = false
+            isVerticalFadingEdgeEnabled = true
+            setFadingEdgeLength(dp(28))
             addView(row)
+        }
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(buttons, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dp(13)
+                bottomMargin = dp(8)
+            })
+            addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        }
+    }
+
+    /** The look cards beside their two buttons; a whole number of cards fills the row. */
+    fun looksStrip(row: LinearLayout, buttons: View): View {
+        val cards = row.children.filterIsInstance<LookCardView>().toList()
+        row.gravity = Gravity.BOTTOM
+        val strip = strip(row).apply {
+            id = R.id.looksScroll
+            val growth = dp(LookCardView.GROWTH)
+            onViewport = { room ->
+                val least = cards.maxOf { it.leastWidth }
+                val shown = ((room - growth) / least).coerceIn(1, cards.size)
+                val cell = ((room - growth) / shown).coerceIn(minOf(least, room - growth), least * 3 / 2)
+                cards.forEach { it.cell = cell }
+            }
+        }
+        return LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(13), 0, dp(8), 0)
+            addView(buttons)
+            addView(strip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(8) })
+        }
+    }
+
+    /** Saving and importing a look: what is done with looks, apart from the looks themselves. */
+    fun lookButtons(save: View, import: View): View = LinearLayout(context).apply {
+        orientation = if (binding.toolRow.parent is ScrollView) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        for ((index, button) in listOf(save, import).withIndex()) {
+            glass(button, 24)
+            addView(button, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                if (index > 0) if (orientation == LinearLayout.VERTICAL) topMargin = dp(13) else marginStart = dp(8)
+            })
         }
     }
 
@@ -500,14 +653,6 @@ internal class EditorStudio(
     private val picture = RectF()
     private var zoomed = false
     private val rounded = mutableListOf<View>()
-    private val shadow = PictureShadowDrawable(context)
-    private val corner = SpringValue(frame, CORNER, .002f * CORNER) { shapePicture() }
-
-    private fun shapePicture() {
-        shadow.place(picture, context.dpToDimension(corner.value.coerceAtLeast(0f)))
-        rounded.forEach(View::invalidateOutline)
-        floatRow()
-    }
 
     private inner class PictureOutline : ViewOutlineProvider() {
         override fun getOutline(view: View, outline: Outline) {
@@ -516,7 +661,7 @@ internal class EditorStudio(
             val right = minOf(view.width, (picture.right - view.left).roundToInt())
             val bottom = minOf(view.height, (picture.bottom - view.top).roundToInt())
             if (right <= left || bottom <= top) return outline.setEmpty()
-            outline.setRoundRect(left, top, right, bottom, context.dpToDimension(corner.value.coerceAtLeast(0f)))
+            outline.setRoundRect(left, top, right, bottom, if (zoomed) 0f else context.dpToDimension(12))
         }
     }
 
@@ -524,7 +669,7 @@ internal class EditorStudio(
         binding.previewContainer.addView(scan, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         roundWithPicture(binding.preview)
         roundWithPicture(scan)
-        binding.previewContainer.background = shadow
+        tools.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ -> if (right - left != oldRight - oldLeft) floatButtons() }
     }
 
     fun roundWithPicture(view: View) {
@@ -533,16 +678,13 @@ internal class EditorStudio(
         view.clipToOutline = true
     }
 
-    /**
-     * Where the picture lies now. Its corners are round while it is shown whole; zoomed, or with a crop frame, a brush or
-     * mask handles on it ([touched]), it keeps every corner.
-     */
-    fun placePicture(bounds: RectF, zoom: Float, touched: Boolean) {
+    /** Where the picture lies now. Zoomed, it keeps every corner; its edge is then the stage's. */
+    fun placePicture(bounds: RectF, zoom: Float) {
         picture.set(bounds)
         scan.imageBounds = bounds
         zoomed = zoom > 1.01f
-        corner.to(if (zoomed || touched) 0f else CORNER)
-        shapePicture()
+        rounded.forEach(View::invalidateOutline)
+        floatButtons()
     }
 
     /** Something that lies over the picture comes in softly. */
@@ -554,8 +696,6 @@ internal class EditorStudio(
 
     // State
 
-    private var backdropFor: Bitmap? = null
-
     fun render(state: ImageEditorUiState) {
         val menu = binding.toolbar.menu
         undo.isEnabled = menu.findItem(R.id.action_undo).isEnabled
@@ -563,23 +703,15 @@ internal class EditorStudio(
         compare.isEnabled = menu.findItem(R.id.action_compare).isEnabled
         showCompared()
         scan.isVisible = state.aiBusy || state.exportProgress != null
-        val source = state.originalPreview
-        if (source != null && backdropFor == null) {
-            backdropFor = source
-            fragment.viewLifecycleOwner.lifecycleScope.launch {
-                val drawable = withContext(Dispatchers.Default) { PictureBackdropDrawable(source) }
-                backdrop.setPicture(drawable, Motion.any)
-            }
-        }
         if (isAiStudioOpen && state.preview != null) loadHints()
         refreshValues()
     }
 
     fun showCompared() {
         val on = host.showingOriginal
-        ImageViewCompat.setImageTintList(compare, if (on) ColorStateList.valueOf(StudioBackdropDrawable.BASE)
+        ImageViewCompat.setImageTintList(compare, if (on) ColorStateList.valueOf(ON_LIGHT)
             else AppCompatResources.getColorStateList(context, R.color.image_editor_studio_icon))
-        compare.background = if (on) GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFFFFFF.toInt()) }
+        compare.background = if (on) GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(LIGHT_PILL) }
             else darkGlass(context, 24)
         compare.stateDescription(if (on) R.string.image_editor_original else R.string.image_editor_edited)
     }
@@ -592,30 +724,32 @@ internal class EditorStudio(
     private var aiState: AiStudioState? = null
     private var hintsFor: Bitmap? = null
     private var hintsJob: Job? = null
-    private val aiLight = SpringValue(frame, 0f, .004f) { backdrop.studio = it }
 
     val isAiStudioOpen: Boolean
         get() = page?.isVisible == true
 
     fun showAiStudio(open: Boolean) {
         if (open == isAiStudioOpen) return
-        val page = page ?: AiStudioPage(
-            context, host::onAiCard, host::onAiTap, { host.onRemoveModels(aiState?.downloaded ?: 0) }
-        ).also {
+        val page = page ?: AiStudioPage(context, host::onAiCard) { host.onRemoveModels(aiState?.downloaded ?: 0) }.also {
             page = it
             it.isVisible = false
             content.addView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
-        // The rail with the tools stays beside the cards.
+        // Beside a landscape picture the cards take the panel's place; on a phone they need the whole screen.
         val rail = binding.toolRow.parent as? ScrollView
-        (page.layoutParams as FrameLayout.LayoutParams).marginEnd = rail?.let { it.width + dp(13) } ?: 0
-        aiLight.to(if (open) 1f else 0f)
+        val beside = rail != null
+        (page.layoutParams as FrameLayout.LayoutParams).apply {
+            width = if (beside) binding.controls.width else ViewGroup.LayoutParams.MATCH_PARENT
+            gravity = Gravity.END
+            marginEnd = rail?.let { it.width + dp(13) } ?: 0
+        }
         page.isVisible = open
-        // The picture keeps its place under the cards, so nothing has to be laid out or decoded again.
-        for (view in listOf(binding.previewContainer, binding.controls)) {
+        for (view in if (beside) listOf(binding.controls) else listOf(binding.previewContainer, binding.controls)) {
+            // It keeps its place under the cards, so nothing has to be laid out or decoded again.
             view.visibility = if (open) View.INVISIBLE else View.VISIBLE
             if (!open) reveal(view)
         }
+        showHistory()
         if (!open) return
         page.enter()
         loadHints()
@@ -671,9 +805,12 @@ internal class EditorStudio(
     }
 
     private fun hideRestFromReader() {
+        val hasCard = frame.children.any { it is StudioCard }
+        if (!isAiStudioOpen) binding.controls.visibility = if (hasCard) View.INVISIBLE else View.VISIBLE
         frame.findViewById<View>(R.id.studioRoot).importantForAccessibility =
-            if (frame.children.any { it is StudioCard }) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-            else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            if (hasCard) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        // The card stands where the dock is; nothing of it peeps out below.
+        dock.visibility = if (binding.toolRow.parent !== dock) View.GONE else if (hasCard) View.INVISIBLE else View.VISIBLE
     }
 
     /** Back with a card on screen: one that only tells something closes, a running step stays. True when there was one. */
@@ -746,38 +883,51 @@ internal class EditorStudio(
         }
     }
 
-    /** The head of an AI step's panel: its orb, its name and what to do. */
+    /** The head of an AI step: its orb, its name and what to do. */
     fun stepHead(icon: Int, title: Int, text: Int): View = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(0, dp(8), 0, dp(8))
         val size = dp(46)
         addView(android.widget.ImageView(context).apply { setImageDrawable(orb(tone, icon)) }, LinearLayout.LayoutParams(size, size))
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(TextView(context).apply {
                 TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio)
-                textSize = 16f
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 16f * minOf(context.resources.configuration.fontScale, 1.4f))
                 setText(title)
             })
-            addView(TextView(context).apply {
-                TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
-                textSize = 12.5f
-                setTextColor(0xD9FFFFFF.toInt())
-                setText(text)
-            })
+            addView(hint(text))
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
+    }
+
+    /** No runtime for the models on this device: why, and the way back; there is nothing to compare. */
+    fun showUnsupportedStep(back: MaterialButton) {
+        slot(stepHead(R.drawable.information_icon_white_24dp, R.string.image_editor_ai_studio, R.string.image_editor_ai_unsupported))
+        compare.isVisible = false
+        sideButton(back)
+    }
+
+    /** With a large font the controls of a step scroll in a small part of the screen, so the picture stays workable. */
+    fun capped(view: View): View = object : ScrollView(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val most = (context.resources.configuration.screenHeightDp * .18f * context.resources.displayMetrics.density).roundToInt()
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST))
+        }
+    }.apply {
+        isVerticalScrollBarEnabled = false
+        isVerticalFadingEdgeEnabled = true
+        setFadingEdgeLength(dp(16))
+        addView(view)
     }
 
     /** The buttons of a step: side by side while they fit, else one under the other. */
     fun buttonRow(): ChipGroup = ChipGroup(context).apply {
         chipSpacingHorizontal = dp(8)
         chipSpacingVertical = dp(5)
-        setPadding(0, dp(5), 0, dp(5))
     }
 
     // Last, when everything it touches exists.
     init {
-        frame.background = backdrop
+        frame.background = studioGround()
         setUpBar()
         setUpPanel()
         setUpStage()
@@ -794,7 +944,8 @@ internal class EditorStudio(
     }
 
     private companion object {
-        const val CORNER = 26f
+        /** The ground of joined pills; a chip cannot be see-through, it would show its theme's surface. */
+        const val SEGMENT = 0xFF262A32.toInt()
 
         /** Tools that are worked with on the picture itself. */
         val TOUCHED = setOf(Tool.CROP, Tool.HEAL, Tool.LOCAL, Tool.AI)

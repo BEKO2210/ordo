@@ -17,18 +17,22 @@ import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
+import android.widget.Checkable
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.RadioButton
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.withRotation
 import androidx.core.widget.TextViewCompat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.design.OrbDrawable
 import me.zhanghai.android.files.design.RingDialView
 import me.zhanghai.android.files.design.springOnTouch
+import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 internal fun studioLabel(context: Context, name: CharSequence) = TextView(context).apply {
@@ -56,46 +60,59 @@ internal fun TextView.linesAt(width: Int): Int {
     return lines
 }
 
-/** One tool of the dock: its plain coloured icon, and once chosen a glowing orb that springs in under it. */
+/** The least width at which the name stands on two lines. */
+private fun TextView.twoLineWidth(): Int {
+    var width = widestWord()
+    while (linesAt(width) > 2) width += context.dpToDimensionPixelSize(8)
+    return width
+}
+
+private fun textColour(chosen: Float) = ColorUtils.blendARGB(0xBFFFFFFF.toInt(), 0xFFFFFFFF.toInt(), chosen)
+
+/** One tool of the dock: its plain coloured icon, and once chosen a filled orb that springs in under it. */
 @SuppressLint("ViewConstructor")
 internal class StudioToolView(context: Context, name: String, icon: Drawable, tone: KindTone) : LinearLayout(context) {
     private val plain = ImageView(context).apply {
         setImageDrawable(icon.constantState!!.newDrawable().mutate().apply { setTint(tone.light) })
     }
-    private val orb = ImageView(context).apply {
-        setImageDrawable(OrbDrawable(context, tone, icon.constantState!!.newDrawable(), glow = true))
-        alpha = 0f
-    }
+    private val orb = ImageView(context).apply { setImageDrawable(OrbDrawable(context, tone, icon.constantState!!.newDrawable())) }
     private val label = studioLabel(context, name).apply { maxLines = 1 }
-    private val chosen = SpringValue(this, 0f, .004f) { now ->
+    private val chosen = SpringValue(this, 0f, .004f, ::showChosen)
+
+    /** What the item needs so that its name is whole. */
+    val leastWidth: Int
+        get() = maxOf(context.dpToDimensionPixelSize(62), label.widestWord() + context.dpToDimensionPixelSize(8))
+
+    /** And its height, for the upright rail. */
+    val leastHeight: Int
+        get() = context.dpToDimensionPixelSize(70) + label.lineHeight
+
+    init {
+        orientation = VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(0, context.dpToDimensionPixelSize(8), 0, context.dpToDimensionPixelSize(8))
+        val face = context.dpToDimensionPixelSize(46)
+        val small = context.dpToDimensionPixelSize(24)
+        addView(FrameLayout(context).apply {
+            addView(orb, FrameLayout.LayoutParams(face, face, Gravity.CENTER))
+            addView(plain, FrameLayout.LayoutParams(small, small, Gravity.CENTER))
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        }, LayoutParams(face, face))
+        addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = context.dpToDimensionPixelSize(4) })
+        contentDescription = name
+        isClickable = true
+        isFocusable = true
+        springOnTouch()
+        showChosen(0f)
+    }
+
+    private fun showChosen(now: Float) {
         val shown = now.coerceIn(0f, 1f)
         orb.alpha = shown
         orb.scaleX = .55f + .45f * now
         orb.scaleY = orb.scaleX
         plain.alpha = 1f - shown
-        label.setTextColor(ColorUtils.blendARGB(0xCCFFFFFF.toInt(), 0xFFFFFFFF.toInt(), shown))
-    }
-
-    init {
-        orientation = VERTICAL
-        gravity = Gravity.CENTER_HORIZONTAL
-        minimumWidth = context.dpToDimensionPixelSize(62)
-        setPadding(context.dpToDimensionPixelSize(5), context.dpToDimensionPixelSize(5), context.dpToDimensionPixelSize(5),
-            context.dpToDimensionPixelSize(10))
-        // The glow around the orb reaches over the edge of the item.
-        clipChildren = false
-        val face = context.dpToDimensionPixelSize(60)
-        addView(FrameLayout(context).apply {
-            addView(orb, FrameLayout.LayoutParams(face, face, Gravity.CENTER))
-            val small = context.dpToDimensionPixelSize(24)
-            addView(plain, FrameLayout.LayoutParams(small, small, Gravity.CENTER))
-            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        }, LayoutParams(face, context.dpToDimensionPixelSize(56)))
-        addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
-        contentDescription = name
-        isClickable = true
-        isFocusable = true
-        springOnTouch()
+        label.setTextColor(textColour(shown))
     }
 
     override fun setSelected(selected: Boolean) {
@@ -109,7 +126,10 @@ internal class StudioToolView(context: Context, name: String, icon: Drawable, to
     }
 }
 
-/** One adjustment: its value as a ring with the number inside and the name below. The chosen one is bigger and glows. */
+/**
+ * One adjustment as a ring that shows its value, with the number inside and the name below. The chosen one is a larger, filled
+ * knob whose pointer stands at the value; its number stands on the ruler, once and large.
+ */
 @SuppressLint("ViewConstructor")
 internal class StudioDialView(context: Context, name: String, private val tone: KindTone) : LinearLayout(context) {
     private val ring = RingDialView(context).apply {
@@ -119,41 +139,39 @@ internal class StudioDialView(context: Context, name: String, private val tone: 
         includeFontPadding = false
         val inside = context.dpToDimensionPixelSize(9)
         setPadding(inside, 0, inside, 0)
-        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 9, 17, 1, TypedValue.COMPLEX_UNIT_DIP)
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 9, 19, 1, TypedValue.COMPLEX_UNIT_DIP)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     private val label = studioLabel(context, name).apply { maxLines = 2 }
-    /** Lines the name takes; a row gives all its names the same, or the last one alone would decide the row's height. */
+    private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pointer = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFFFFFFFF.toInt()
+        strokeWidth = context.dpToDimension(3.5f)
+        strokeCap = Paint.Cap.ROUND
+    }
+    private var progress = 0f
+    private var value = ""
+    private val chosen = SpringValue(this, 0f, .004f, ::showChosen)
+
+    val leastWidth = maxOf(context.dpToDimensionPixelSize(77), label.twoLineWidth() + context.dpToDimensionPixelSize(6))
+
+    /** Lines of the name; a row gives all its names the same, or the last one alone would decide the row's height. */
     var lines = 1
         set(value) {
             field = value
             label.setLines(value)
         }
-    private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var glowing = 0f
-    private val chosen = SpringValue(this, 0f, .004f, ::showChosen)
 
-    private fun showChosen(now: Float) {
-        ring.scaleX = SMALL + (1f - SMALL) * now
-        ring.scaleY = ring.scaleX
-        glowing = now.coerceIn(0f, 1f)
-        label.setTextColor(ColorUtils.blendARGB(0xCCFFFFFF.toInt(), 0xFFFFFFFF.toInt(), glowing))
-        invalidate()
-    }
+    fun linesAt(width: Int) = label.linesAt(width)
 
     init {
         orientation = VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         setWillNotDraw(false)
         val size = context.dpToDimensionPixelSize(74)
-        // Room for the glow above and below; at the sides it shines over the neighbours (the row does not clip).
-        setPadding(0, context.dpToDimensionPixelSize(11), 0, context.dpToDimensionPixelSize(5))
+        setPadding(0, context.dpToDimensionPixelSize(8), 0, context.dpToDimensionPixelSize(5))
         addView(ring, LayoutParams(size, size))
-        // As wide as the name needs to stand on two lines at any font size.
-        var labelWidth = maxOf(context.dpToDimensionPixelSize(77), label.widestWord() + context.dpToDimensionPixelSize(5))
-        while (label.linesAt(labelWidth) > 2) labelWidth += context.dpToDimensionPixelSize(8)
-        lines = label.linesAt(labelWidth)
-        addView(label, LayoutParams(labelWidth, LayoutParams.WRAP_CONTENT))
+        addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         contentDescription = name
         isClickable = true
         isFocusable = true
@@ -161,33 +179,58 @@ internal class StudioDialView(context: Context, name: String, private val tone: 
         showChosen(0f)
     }
 
+    private fun showChosen(now: Float) {
+        progress = now.coerceIn(0f, 1f)
+        ring.scaleX = SMALL + (1f - SMALL) * now
+        ring.scaleY = ring.scaleX
+        label.setTextColor(textColour(progress))
+        invalidate()
+    }
+
     fun show(share: Float, value: String) {
         ring.share = share
-        if (ring.text.toString() != value) ring.text = value
+        this.value = value
+        showNumber()
         stateDescription = value
+        invalidate()
+    }
+
+    private fun showNumber() {
+        val shown = if (isSelected) "" else value
+        if (ring.text.toString() != shown) ring.text = shown
     }
 
     override fun setSelected(selected: Boolean) {
         super.setSelected(selected)
         ring.isSelected = selected
+        showNumber()
         chosen.to(if (selected) 1f else 0f)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         super.onLayout(changed, l, t, r, b)
-        val radius = maxOf(1f, ring.width * GLOW)
         glow.shader = RadialGradient(
-            ring.left + ring.width / 2f, ring.top + ring.height / 2f, radius,
-            intArrayOf(ColorUtils.setAlphaComponent(tone.light, 0x59), ColorUtils.setAlphaComponent(tone.light, 0)),
-            floatArrayOf(.72f, 1f), Shader.TileMode.CLAMP
+            ring.left + ring.width / 2f, ring.top + ring.height / 2f, maxOf(1f, ring.width * GLOW),
+            intArrayOf(ColorUtils.setAlphaComponent(tone.light, 0x40), ColorUtils.setAlphaComponent(tone.light, 0)),
+            floatArrayOf(.8f, 1f), Shader.TileMode.CLAMP
         )
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        if (glowing <= 0f) return
-        glow.alpha = (glowing * 255).toInt()
+        if (progress <= 0f) return
+        glow.alpha = (progress * 255).toInt()
         canvas.drawCircle(ring.left + ring.width / 2f, ring.top + ring.height / 2f, ring.width * GLOW, glow)
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        if (progress <= 0f) return
+        val x = ring.left + ring.width / 2f
+        val y = ring.top + ring.height / 2f
+        val half = ring.width / 2f * ring.scaleX
+        pointer.alpha = (progress * 255).toInt()
+        canvas.withRotation(ring.share * 360f, x, y) { drawLine(x, y - half * .42f, x, y - half * .7f, pointer) }
     }
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
@@ -197,7 +240,52 @@ internal class StudioDialView(context: Context, name: String, private val tone: 
 
     private companion object {
         const val SMALL = 58f / 74f
-        const val GLOW = .64f
+        const val GLOW = .56f
+    }
+}
+
+/** One of several shapes to choose from: a small picture of it over its name, filled once chosen. */
+@SuppressLint("ViewConstructor")
+internal class StudioTileView(context: Context, name: String, icon: Drawable, tone: KindTone) : LinearLayout(context), Checkable {
+    private val label = studioLabel(context, name).apply { maxLines = 1 }
+    private val fill = android.graphics.drawable.GradientDrawable().apply {
+        cornerRadius = context.dpToDimension(13)
+        setColor(tone.deep)
+    }
+    private var chosen = false
+
+    val leastWidth: Int
+        get() = maxOf(context.dpToDimensionPixelSize(56), label.widestWord() + context.dpToDimensionPixelSize(6))
+
+    init {
+        orientation = VERTICAL
+        gravity = Gravity.CENTER
+        val edge = context.dpToDimensionPixelSize(8)
+        setPadding(0, edge, 0, edge)
+        val size = context.dpToDimensionPixelSize(26)
+        addView(ImageView(context).apply { setImageDrawable(icon) }, LayoutParams(size, size))
+        addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = edge / 2 })
+        contentDescription = name
+        isClickable = true
+        isFocusable = true
+        springOnTouch()
+    }
+
+    override fun isChecked() = chosen
+
+    override fun setChecked(checked: Boolean) {
+        chosen = checked
+        background = if (checked) fill else null
+        label.setTextColor(textColour(if (checked) 1f else 0f))
+    }
+
+    override fun toggle() = setChecked(!chosen)
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.className = RadioButton::class.java.name
+        info.isCheckable = true
+        info.isChecked = chosen
     }
 }
 

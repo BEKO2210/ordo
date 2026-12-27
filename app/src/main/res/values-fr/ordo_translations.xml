@@ -1841,5 +1841,6 @@
     <string name="image_editor_ai_card_heal_text">Il suffit de toucher la tache</string>
     <string name="image_editor_ai_card_download">Télécharge %1$s une seule fois</string>
     <string name="image_editor_reset_value">Réinitialiser la valeur</string>
-    <string name="image_editor_ai_card_needs_64">64 bits requis</string>
+    <string name="image_editor_ai_card_tap_text">Vous choisissez ce qui reste</string>
+    <string name="image_editor_show_clipping">Afficher les tons écrêtés</string>
 </resources>

@@ -70,6 +70,7 @@ import me.zhanghai.android.files.editor.image.studio.AiCard
 import me.zhanghai.android.files.editor.image.studio.EditorStudio
 import me.zhanghai.android.files.editor.image.studio.LookCardView
 import me.zhanghai.android.files.editor.image.studio.RatioDrawable
+import me.zhanghai.android.files.editor.image.studio.strip
 import me.zhanghai.android.files.editor.image.studio.studioTone
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.design.KindTone
@@ -158,9 +159,9 @@ class ImageEditorFragment : Fragment() {
         override fun showOriginal(original: Boolean) = setShowingOriginal(original)
         override fun leave() = this@ImageEditorFragment.leave()
         override fun onRemoveModels(bytes: Long) = confirmRemoveAiModels(bytes)
-        override fun onAiTap() = openAiMode(AiMode.TAP)
         override fun onAiCard(card: AiCard) = when (card) {
             AiCard.CUTOUT -> openAiMode(AiMode.SUBJECT)
+            AiCard.TAP -> openAiMode(AiMode.TAP)
             AiCard.ERASE -> openAiMode(AiMode.ERASE)
             AiCard.UPSCALE -> openAiMode(AiMode.UPSCALE)
             AiCard.AUTO -> {
@@ -309,7 +310,7 @@ class ImageEditorFragment : Fragment() {
         studio?.roundWithPicture(cutoutOverlay)
         cropOverlay = CropOverlayView(requireContext()).apply {
             visibility = View.GONE
-            shadesPictureOnly = studio != null
+            studio = this@ImageEditorFragment.studio != null
         }
         binding.previewContainer.addView(cropOverlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         localOverlay = LocalMaskOverlayView(requireContext()).apply { visibility = View.GONE }
@@ -349,8 +350,6 @@ class ImageEditorFragment : Fragment() {
             // 840 dp holds every chip of the widest tool in one row on a tablet; phones stay full width.
             val width = if (controls.width > dp(840)) dp(840) else ViewGroup.LayoutParams.MATCH_PARENT
             binding.controls.children.forEach { child ->
-                // The upright ruler of the new design keeps its narrow capsule.
-                if (studio != null && child === binding.rulerRow && binding.ruler.vertical) return@forEach
                 (child.layoutParams as? LinearLayout.LayoutParams)?.let { layoutParams ->
                     layoutParams.width = width
                     layoutParams.gravity = Gravity.CENTER_HORIZONTAL
@@ -475,7 +474,8 @@ class ImageEditorFragment : Fragment() {
             ).apply { marginStart = dp(16); marginEnd = dp(16) })
             binding.choiceScroll.isVisible = false
             // The wheel stands upright and fills the panel's height: + above, − below, like a desktop jog wheel.
-            arrangeRuler(upright = true)
+            // The new design keeps it flat: name and value stand on it.
+            arrangeRuler(upright = studio == null)
         } else {
             panelTitle?.let { (it.parent as? ViewGroup)?.removeView(it) }
             choiceRow.isSingleLine = true
@@ -502,9 +502,8 @@ class ImageEditorFragment : Fragment() {
             row.addView(binding.minus, LinearLayout.LayoutParams(button, button))
             row.layoutParams = (row.layoutParams as LinearLayout.LayoutParams).apply {
                 height = 0; weight = 1f
-                if (studio != null) { width = dp(76); gravity = Gravity.CENTER_HORIZONTAL }
             }
-            row.setPadding(0, dp(8), 0, dp(if (studio == null) 16 else 8))
+            row.setPadding(0, dp(8), 0, dp(16))
         } else {
             row.addView(binding.minus, LinearLayout.LayoutParams(button, button))
             row.addView(binding.ruler, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
@@ -512,9 +511,8 @@ class ImageEditorFragment : Fragment() {
             })
             row.addView(binding.plus, LinearLayout.LayoutParams(button, button))
             row.layoutParams = (row.layoutParams as LinearLayout.LayoutParams).apply {
-                height = dp(if (studio == null) 72 else 60); weight = 0f
+                height = studio?.rulerHeight ?: dp(72); weight = 0f
             }
-            if (studio != null) row.layoutParams.width = LinearLayout.LayoutParams.MATCH_PARENT
             row.setPadding(dp(if (studio == null) 8 else 5), 0, dp(if (studio == null) 8 else 5), 0)
         }
     }
@@ -641,6 +639,7 @@ class ImageEditorFragment : Fragment() {
         if (!isAdded) return
         val row = binding.toolRow
         if (row.orientation == LinearLayout.VERTICAL) {
+            studio?.let { return it.fitRail() }
             // The rail: every tool as wide as the rail, one under the other.
             row.children.forEach { button ->
                 button.layoutParams = LinearLayout.LayoutParams(
@@ -687,8 +686,6 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun fillTool(selected: Tool) {
-        // The tall cards of the looks need the panel's height: their strength lies flat below them.
-        if (studio != null && isSidePanel) arrangeRuler(upright = selected != Tool.LOOKS)
         tool = selected
         // A cut-out belongs to its tool; leaving it frees the model.
         if (selected != Tool.AI) model.clearCutout()
@@ -700,7 +697,8 @@ class ImageEditorFragment : Fragment() {
         panelTitle?.text = getString(selected.label)
         binding.valueText.isVisible = selected != Tool.CURVES
         binding.autoButton.isVisible = selected == Tool.LIGHT
-        binding.histogramControl.isVisible = selected == Tool.LIGHT || selected == Tool.CURVES
+        // In the new design the curve has the histogram in its own plot.
+        binding.histogramControl.isVisible = selected == Tool.LIGHT || selected == Tool.CURVES && studio == null
         model.setCropping(selected == Tool.CROP)
         model.setLookPreviewsActive(selected == Tool.LOOKS)
         cropOverlay.isVisible = selected == Tool.CROP && model.uiState.value.preview != null
@@ -777,20 +775,26 @@ class ImageEditorFragment : Fragment() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(4), dp(16), dp(4))
         }
-        studio?.side(panel)
-        binding.specialControl.addView(panel, ViewGroup.LayoutParams(
+        binding.specialControl.addView(studio?.capped(panel) ?: panel, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
         val studio = studio
-        if (studio != null) panel.setPadding(dp(15), dp(5), dp(15), dp(8))
-        if (studio != null && supported) panel.addView(studio.stepHead(aiMode.icon, aiMode.label, aiMode.hint))
+        if (studio != null) panel.setPadding(0, 0, 0, 0)
+        if (studio != null && supported) studio.slot(studio.stepHead(aiMode.icon, aiMode.label, aiMode.hint))
         fun hint(text: Int) = if (studio != null && text == aiMode.hint) Unit else panel.addView(TextView(requireContext()).apply {
             setText(text)
             setTextColor(themedColor(com.google.android.material.R.attr.colorOnSurfaceVariant, android.R.attr.textColorSecondary))
             setPadding(0, dp(4), 0, dp(4))
         })
         if (!supported) {
-            hint(R.string.image_editor_ai_unsupported)
+            if (studio == null) hint(R.string.image_editor_ai_unsupported) else panel.addView(
+                MaterialButton(requireContext()).apply {
+                    setText(R.string.image_editor_ai_studio)
+                    isAllCaps = false
+                    setOnClickListener { showTool(Tool.AI) }
+                    studio.showUnsupportedStep(this)
+                }
+            )
             return
         }
         val modeIcons = AiMode.entries.map { studio?.orb(Tool.AI.studioTone.tone(), it.icon) }
@@ -800,6 +804,7 @@ class ImageEditorFragment : Fragment() {
             showAiControls()
             if (aiMode == AiMode.SUBJECT) findSubject(ramBytes)
         }
+        studio?.shorten(binding.choiceRow)
         val buttons: ViewGroup = studio?.buttonRow() ?: LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -847,6 +852,7 @@ class ImageEditorFragment : Fragment() {
                 if (ImageAiModel.LAMA.fits(ramBytes, true)) {
                     buttons.addView(com.google.android.material.materialswitch.MaterialSwitch(requireContext()).apply {
                         setText(R.string.image_editor_ai_quality)
+                        studio?.quiet(this)
                         isChecked = aiBestQuality
                         setOnCheckedChangeListener { _, checked -> aiBestQuality = checked }
                     })
@@ -866,7 +872,8 @@ class ImageEditorFragment : Fragment() {
             isHorizontalScrollBarEnabled = false
             addView(buttons)
         })
-        if (downloaded > 0) {
+        // The new design removes them in the AI studio.
+        if (downloaded > 0 && studio == null) {
             panel.addView(MaterialButton(requireContext(), null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
                 text = getString(R.string.image_editor_ai_remove_models,
                     android.text.format.Formatter.formatShortFileSize(requireContext(), downloaded))
@@ -964,6 +971,7 @@ class ImageEditorFragment : Fragment() {
         binding.plus.contentDescription = getString(
             R.string.image_editor_increase, getString(R.string.image_editor_brush_size)
         )
+        studio?.let { it.slot(it.hint(R.string.image_editor_heal_description)) }
         syncHealOverlay()
         updateValueText()
     }
@@ -1003,8 +1011,8 @@ class ImageEditorFragment : Fragment() {
         val contextRow = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(56)
-            if (studio != null) setPadding(dp(13), 0, dp(13), 0)
+            minimumHeight = dp(if (studio == null) 56 else 48)
+            if (studio != null && locals.isEmpty()) setPadding(dp(13), 0, dp(13), 0)
         }
         val pinList = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -1072,12 +1080,12 @@ class ImageEditorFragment : Fragment() {
                 isHorizontalScrollBarEnabled = false
                 fadeScrolledEdge()
                 addView(pinList)
-            }, LinearLayout.LayoutParams(0, dp(56), 1f))
+            }, LinearLayout.LayoutParams(0, dp(if (studio == null) 56 else 48), 1f))
         }
 
         val local = currentLocal()
         if (local != null) {
-            contextRow.addView(contextDivider())
+            if (studio == null) contextRow.addView(contextDivider())
             if (local.mask !is WholePictureMask) contextRow.addView(maskVisibilityButton())
             if (local.mask is BrushMask) contextRow.addView(brushModeButtons())
             contextRow.addView(iconButton(
@@ -1089,13 +1097,20 @@ class ImageEditorFragment : Fragment() {
                 }
             })
         }
-        panel.addView(contextRow, ViewGroup.LayoutParams(
+        // In the new design the areas and their buttons are one group beside compare.
+        if (studio != null && locals.isNotEmpty()) studio?.let { it.slot(it.cluster(contextRow)) }
+        else panel.addView(contextRow, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             if (locals.isEmpty()) ViewGroup.LayoutParams.WRAP_CONTENT else dp(56)
         ))
         binding.specialControl.addView(panel, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
+        if (local == null && studio != null) {
+            studio?.let { it.slot(it.hint(R.string.image_editor_add_local_hint)) }
+            localOverlay.mask = null
+            return
+        }
         if (local == null) {
             panel.addView(TextView(requireContext()).apply {
                 text = getString(R.string.image_editor_add_local_hint)
@@ -1131,10 +1146,9 @@ class ImageEditorFragment : Fragment() {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         } else {
-            panel.addView(HorizontalScrollView(requireContext()).apply {
+            panel.addView(studio?.strip(adjustmentRow, 4) ?: HorizontalScrollView(requireContext()).apply {
                 isHorizontalScrollBarEnabled = false
                 clipToPadding = false
-                if (studio != null) setPadding(dp(8), 0, dp(8), 0)
                 addView(adjustmentRow)
             }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 if (studio == null) dp(48) else ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -1489,11 +1503,12 @@ class ImageEditorFragment : Fragment() {
             looks.forEach {
                 add("${it.lutId}:${it.title}:${System.identityHashCode(it.bitmap)}:${it.lutId == chosen}")
             }
-            add("save:${model.canSaveLook()}")
+            if (studio == null) add("save:${model.canSaveLook()}")
             state.savedLooks.forEach { add("${it.look.id}:${it.look.name}:${System.identityHashCode(it.bitmap)}") }
         }
         if (signature == renderedLookSignature && binding.specialControl.childCount > 0) {
             if (studio != null) selectLook(binding.specialControl)
+            saveLookButton?.let(::restSaveLook)
             return
         }
         val scrolled = binding.specialControl.findViewById<View>(R.id.looksScroll)?.scrollX ?: 0
@@ -1538,21 +1553,32 @@ class ImageEditorFragment : Fragment() {
             selectLook(row)
             configureRuler()
         }
-        // Own Looks come first, behind the tile that saves one; a long press renames or deletes them.
-        addTile(
-            getString(R.string.image_editor_save_look), SAVE_LOOK_TAG, null,
-            AppCompatResources.getDrawable(requireContext(), R.drawable.image_editor_save_look_icon_24dp)
-        ) {
+        val saveLook = {
             showLookNameDialog(R.string.image_editor_save_look, "") { name ->
                 model.saveLook(name) { saved ->
                     if (isAdded) showToast(if (saved) R.string.image_editor_look_saved else R.string.image_editor_look_save_error)
                 }
             }
         }
-        row.children.last().apply {
-            // Nothing picture-independent to keep yet (only a crop, say): the tile rests.
-            isEnabled = model.canSaveLook()
-            alpha = if (isEnabled) 1f else .38f
+        val importLook = {
+            openLut.launch(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+            })
+        }
+        // The new design keeps the row to the looks and puts what is done with them beside it.
+        val lookButtons = studio?.lookButtons(
+            iconButton(R.drawable.image_editor_save_look_icon_24dp, R.string.image_editor_save_look)
+                .apply { setOnClickListener { saveLook() }; restSaveLook(this); saveLookButton = this },
+            iconButton(R.drawable.audio_add_icon_24dp, R.string.image_editor_import_lut).apply { setOnClickListener { importLook() } }
+        )
+        // Own Looks come first, behind the tile that saves one; a long press renames or deletes them.
+        if (studio == null) {
+            addTile(
+                getString(R.string.image_editor_save_look), SAVE_LOOK_TAG, null,
+                AppCompatResources.getDrawable(requireContext(), R.drawable.image_editor_save_look_icon_24dp), saveLook
+            )
+            restSaveLook(row.children.last())
         }
         state.savedLooks.forEach { saved ->
             addTile(saved.look.name, SAVED_LOOK_TAG + saved.look.id, saved.bitmap) {
@@ -1579,30 +1605,29 @@ class ImageEditorFragment : Fragment() {
                 configureRuler()
             }
         }
-        addTile(
+        if (studio == null) addTile(
             getString(R.string.image_editor_import_lut), IMPORT_LOOK_TAG, null,
-            AppCompatResources.getDrawable(requireContext(), R.drawable.audio_add_icon_24dp)
-        ) {
-                openLut.launch(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "*/*"
-                })
-        }
+            AppCompatResources.getDrawable(requireContext(), R.drawable.audio_add_icon_24dp), importLook
+        )
         if (isSidePanel) {
-            binding.specialControl.addView(studio?.scrollingLooks(row) ?: row, ViewGroup.LayoutParams(
+            binding.specialControl.addView(lookButtons?.let { studio!!.scrollingLooks(row, it) } ?: row, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         } else {
-            scroll.addView(row)
-            binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
+            val buttons = lookButtons
+            val strip = if (buttons == null) scroll.apply { addView(row) } else studio!!.looksStrip(row as LinearLayout, buttons)
+            binding.specialControl.addView(strip, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            if (studio != null) {
-                scroll.setPadding(dp(8), 0, dp(8), 0)
-                (row as LinearLayout).gravity = Gravity.CENTER_VERTICAL
-                // The pictures of the looks arrive after the names: the row stays where it was.
-                scroll.doOnLayout { it.scrollX = scrolled }
-                showLookStrength()
-            }
+            // The pictures of the looks arrive after the names: the row stays where it was.
+            if (buttons != null) strip.findViewById<View>(R.id.looksScroll).let { it.doOnLayout { _ -> it.scrollX = scrolled } }
         }
+    }
+
+    private var saveLookButton: View? = null
+
+    /** Nothing picture-independent to keep yet (only a crop, say): saving rests. */
+    private fun restSaveLook(view: View) {
+        view.isEnabled = model.canSaveLook()
+        view.alpha = if (view.isEnabled) 1f else .38f
     }
 
     private fun selectLook(root: ViewGroup) {
@@ -1610,16 +1635,6 @@ class ImageEditorFragment : Fragment() {
             if (child is LookTile) child.lookSelected = child.view.tag == (selectedLutId ?: NO_LOOK_TAG)
             else if (child is ViewGroup) selectLook(child)
         }
-    }
-
-    /** The chosen card of the new design carries its strength as a bar. */
-    private fun showLookStrength() {
-        fun show(root: ViewGroup): Unit = root.children.forEach { child ->
-            if (child is LookCardView) {
-                child.strength = if (selectedLutId != null && child.tag == selectedLutId) binding.ruler.value else null
-            } else if (child is ViewGroup) show(child)
-        }
-        show(binding.specialControl)
     }
 
     private fun showSavedLookMenu(anchor: View, look: SavedLook) {
@@ -1691,6 +1706,16 @@ class ImageEditorFragment : Fragment() {
         configureRuler()
     }
 
+    private fun chooseAspect(index: Int) {
+        val aspect = CropAspect.entries[index]
+        // The crop tool's preview is turned but uncropped: ratios follow what the frame sits on.
+        val state = model.uiState.value
+        val bitmap = state.preview ?: state.originalPreview ?: return
+        val crop = cropForAspect(bitmap.width, bitmap.height, aspect)
+        cropOverlay.crop = crop
+        model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom))
+    }
+
     private fun showCropControls() {
         binding.rulerRow.isVisible = true
         binding.valueText.isVisible = true
@@ -1699,6 +1724,42 @@ class ImageEditorFragment : Fragment() {
         current<CropOperation>()?.let { cropOverlay.crop = NormalizedCrop(it.left, it.top, it.right, it.bottom) }
         binding.choiceRow.removeAllViews()
         binding.specialControl.removeAllViews()
+        val aspectNames = listOf(
+            getString(R.string.image_editor_free), getString(R.string.image_editor_original), "1:1", "4:3", "16:9", "3:2"
+        )
+        val rotate = iconButton(R.drawable.image_editor_rotate_90_icon_24dp, R.string.image_editor_rotate).apply {
+            setOnClickListener {
+                val old = current<RotateOperation>() ?: RotateOperation()
+                model.set(old.copy(quarterTurns = old.quarterTurns + 1))
+            }
+        }
+        val flip = iconButton(R.drawable.image_editor_flip_icon_24dp, R.string.image_editor_flip).apply {
+            setOnClickListener {
+                val old = current<FlipOperation>() ?: FlipOperation()
+                model.set(old.copy(horizontal = !old.horizontal))
+            }
+        }
+        val studio = studio
+        val row = if (studio == null) cropRow(aspectNames, rotate, flip) else {
+            // Two groups: turning and flipping beside compare, the shapes in a row of their own.
+            studio.slot(studio.strip(studio.cluster(
+                studio.named(rotate, R.string.image_editor_rotate), studio.named(flip, R.string.image_editor_flip)
+            )).apply { centred = false })
+            studio.tiles(aspectNames, CROP_RATIOS.map { RatioDrawable(requireContext(), it) }, ::chooseAspect)
+        }
+        binding.specialControl.addView(row, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            // Beside the picture the ratio chips wrap, so the row grows with them.
+            if (isSidePanel || studio != null) ViewGroup.LayoutParams.WRAP_CONTENT else dp(56)
+        ))
+        cropOverlay.onCropChanged = { crop, final ->
+            if (!final) model.beginChange()
+            model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom), final)
+        }
+        configureRuler()
+    }
+
+    private fun cropRow(aspectNames: List<String>, rotate: View, flip: View): View {
         val row = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -1708,18 +1769,7 @@ class ImageEditorFragment : Fragment() {
             isSingleSelection = true
             isSelectionRequired = true
         }
-        addChoices(aspects, listOf(
-            getString(R.string.image_editor_free), getString(R.string.image_editor_original),
-            "1:1", "4:3", "16:9", "3:2"
-        ), icons = studio?.let { CROP_RATIOS.map { ratio -> RatioDrawable(requireContext(), ratio) } }.orEmpty()) { index ->
-            val aspect = CropAspect.entries[index]
-            // The crop tool's preview is turned but uncropped: ratios follow what the frame sits on.
-            val state = model.uiState.value
-            val bitmap = state.preview ?: state.originalPreview ?: return@addChoices
-            val crop = cropForAspect(bitmap.width, bitmap.height, aspect)
-            cropOverlay.crop = crop
-            model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom))
-        }
+        addChoices(aspects, aspectNames, selected = ::chooseAspect)
         if (isSidePanel) {
             row.addView(aspects, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         } else {
@@ -1730,37 +1780,16 @@ class ImageEditorFragment : Fragment() {
             }, LinearLayout.LayoutParams(0, dp(56), 1f))
         }
         row.addView(contextDivider())
-        row.addView(iconButton(
-            R.drawable.image_editor_rotate_90_icon_24dp, R.string.image_editor_rotate
-        ).apply {
-            setOnClickListener {
-                val old = current<RotateOperation>() ?: RotateOperation()
-                model.set(old.copy(quarterTurns = old.quarterTurns + 1))
-            }
-        })
-        row.addView(iconButton(
-            R.drawable.image_editor_flip_icon_24dp, R.string.image_editor_flip
-        ).apply {
-            setOnClickListener {
-                val old = current<FlipOperation>() ?: FlipOperation()
-                model.set(old.copy(horizontal = !old.horizontal))
-            }
-        })
-        binding.specialControl.addView(row, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            // Beside the picture the ratio chips wrap, so the row grows with them.
-            if (isSidePanel) ViewGroup.LayoutParams.WRAP_CONTENT else dp(56)
-        ))
-        cropOverlay.onCropChanged = { crop, final ->
-            if (!final) model.beginChange()
-            model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom), final)
-        }
-        configureRuler()
+        row.addView(rotate)
+        row.addView(flip)
+        return row
     }
+
+    private var curveView: CurveEditorView? = null
 
     private fun showCurves() {
         binding.rulerRow.isVisible = false
-        binding.specialControl.layoutParams.height = dp(256)
+        binding.specialControl.layoutParams.height = dp(if (studio == null) 256 else 190)
         binding.specialControl.removeAllViews()
         val channelOrbs = studio?.let { CHANNEL_COLORS.map { color -> it.orb(KindTone.of(color)) } }.orEmpty()
         choicesText(listOf("RGB", "R", "G", "B"), curveChannel, channelOrbs) { curveChannel = it; showCurves() }
@@ -1774,13 +1803,22 @@ class ImageEditorFragment : Fragment() {
             }
             lineColor = requireContext().getColorByAttr(android.R.attr.textColorSecondary)
             contentDescription = getString(R.string.image_editor_curves)
+            studio = this@ImageEditorFragment.studio != null
+            if (curveChannel > 0) curveTint = CHANNEL_COLORS[curveChannel]
+            histogram = model.uiState.value.histogram
             onPointsChanged = { points, final ->
                 if (!final) model.beginChange()
                 val old = current<CurvesOperation>() ?: CurvesOperation()
                 model.set(when (curveChannel) { 0 -> old.copy(master = points); 1 -> old.copy(red = points); 2 -> old.copy(green = points); else -> old.copy(blue = points) }, final)
             }
         }
-        binding.specialControl.addView(studio?.frame(view) ?: view,
+        curveView = view
+        val straighten = {
+            view.points = IDENTITY_CURVE
+            view.onPointsChanged?.invoke(IDENTITY_CURVE, true)
+            Unit
+        }
+        binding.specialControl.addView(studio?.curve(view, straighten, histogramView) ?: view,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
@@ -1811,6 +1849,7 @@ class ImageEditorFragment : Fragment() {
         HSL_COLORS.forEachIndexed { index, color ->
             val swatch = HslColorSwatchView(requireContext()).apply {
                 swatchColor = color
+                if (studio != null) selectedColor = Color.WHITE
                 isSelected = index == hslRange
                 contentDescription = getString(R.string.image_editor_hsl_range, index * 45)
                 setOnClickListener {
@@ -1832,6 +1871,7 @@ class ImageEditorFragment : Fragment() {
         } else {
             scroll.addView(row)
             studio?.side(scroll)
+            if (studio != null) scroll.setPadding(dp(4), 0, dp(4), 0)
             binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(if (studio == null) 48 else 52)
             ))
@@ -1859,7 +1899,9 @@ class ImageEditorFragment : Fragment() {
             getString(R.string.image_editor_highlights)
         ), gradingBand) { band -> gradingBand = band; configureRuler() }
         studio?.showBands(bands)
-        binding.specialControl.addView(bands, ViewGroup.LayoutParams(
+        binding.specialControl.addView(bands, if (studio != null) FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL
+        ) else ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
         configureRuler()
@@ -1889,11 +1931,7 @@ class ImageEditorFragment : Fragment() {
         icons: List<Drawable?> = emptyList(),
         selected: (Int) -> Unit
     ) {
-        if (studio != null) {
-            group.chipSpacingHorizontal = dp(8)
-            // Dials stand edge to edge, pills keep the panel's margin.
-            if (group === binding.choiceRow) group.setPadding(dp(5), 0, dp(5), 0)
-        }
+        studio?.segment(group)
         labels.forEachIndexed { index, label -> group.addView(Chip(requireContext()).apply {
             // Chip has no four-argument constructor; the filter style comes in through its drawable.
             setChipDrawable(ChipDrawable.createFromAttributes(
@@ -1912,7 +1950,9 @@ class ImageEditorFragment : Fragment() {
     }
 
     /** Scrolls the chip row so this chip is fully on screen. */
-    private fun View.reveal() = requestRectangleOnScreen(Rect(0, 0, width, height))
+    private fun View.reveal() {
+        strip?.centre(this) ?: requestRectangleOnScreen(Rect(0, 0, width, height))
+    }
 
     private fun configureRuler() {
         val spec = adjustment
@@ -2191,7 +2231,6 @@ class ImageEditorFragment : Fragment() {
         binding.minus.isEnabled = binding.ruler.isEnabled && binding.ruler.value > binding.ruler.minimum + halfStep
         binding.plus.isEnabled = binding.ruler.isEnabled && binding.ruler.value < binding.ruler.maximum - halfStep
         studio?.refreshValues()
-        if (studio != null && tool == Tool.LOOKS) showLookStrength()
         if (tool == Tool.GRADING) showBandTints()
     }
 
@@ -2402,6 +2441,7 @@ class ImageEditorFragment : Fragment() {
         updateCutoutVisibility()
         aiSaveButton?.isEnabled = state.cutoutOverlay != null
         histogramView.histogram = state.histogram
+        if (studio != null && tool == Tool.CURVES) curveView?.histogram = state.histogram
         updateHistogramDescription(state.histogram)
         updateClippingVisibility()
         // The new design lets a light run over the picture while a model works.
@@ -2555,7 +2595,7 @@ class ImageEditorFragment : Fragment() {
         localOverlay.imageBounds = RectF(cropOverlay.imageBounds)
         clippingOverlay.imageBounds = RectF(cropOverlay.imageBounds)
         cutoutOverlay.imageBounds = RectF(cropOverlay.imageBounds)
-        studio?.placePicture(cropOverlay.imageBounds, previewZoom(), brushOverlayActive || tool == Tool.CROP)
+        studio?.placePicture(cropOverlay.imageBounds, previewZoom())
     }
 
     private fun updateClippingVisibility() {

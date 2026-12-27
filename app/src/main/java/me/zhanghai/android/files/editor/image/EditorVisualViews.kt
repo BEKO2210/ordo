@@ -10,6 +10,7 @@ import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PointF
@@ -137,7 +138,7 @@ class HslColorSwatchView @JvmOverloads constructor(
 
     private val density = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val selectedColor = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+    var selectedColor = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
 
     init {
         isClickable = true
@@ -185,8 +186,8 @@ class CropOverlayView @JvmOverloads constructor(context: Context, attrs: Attribu
         color = Color.WHITE; style = Paint.Style.STROKE; strokeWidth = 4 * density; strokeCap = Paint.Cap.ROUND
     }
     private val shade = Paint().apply { color = 0x99000000.toInt() }
-    /** Only the picture darkens around the frame, not the ground it lies on (new design). */
-    var shadesPictureOnly = false
+    /** New design: only the picture darkens around the frame, and the thirds show while a corner is moved. */
+    var studio = false
     private var corner = -1
     val isDragging: Boolean get() = corner >= 0
     private val touchSlack = 32 * density
@@ -194,12 +195,12 @@ class CropOverlayView @JvmOverloads constructor(context: Context, attrs: Attribu
 
     override fun onDraw(canvas: Canvas) {
         val r = rect()
-        val all = if (shadesPictureOnly) bounds() else RectF(0f, 0f, width.toFloat(), height.toFloat())
+        val all = if (studio) bounds() else RectF(0f, 0f, width.toFloat(), height.toFloat())
         canvas.drawRect(all.left, all.top, all.right, r.top, shade); canvas.drawRect(all.left, r.bottom, all.right, all.bottom, shade)
         canvas.drawRect(all.left, r.top, r.left, r.bottom, shade); canvas.drawRect(r.right, r.top, all.right, r.bottom, shade)
         canvas.drawRect(r, line)
         val thirdX = r.width() / 3; val thirdY = r.height() / 3
-        for (i in 1..2) { canvas.drawLine(r.left + thirdX * i, r.top, r.left + thirdX * i, r.bottom, grid); canvas.drawLine(r.left, r.top + thirdY * i, r.right, r.top + thirdY * i, grid) }
+        if (!studio || isDragging) for (i in 1..2) { canvas.drawLine(r.left + thirdX * i, r.top, r.left + thirdX * i, r.bottom, grid); canvas.drawLine(r.left, r.top + thirdY * i, r.right, r.top + thirdY * i, grid) }
         // Brackets rather than dots: they show which corner is grabbed even over a bright picture.
         val arm = min(handleLength, min(r.width(), r.height()) / 3f)
         val inset = handlePaint.strokeWidth / 2
@@ -232,7 +233,7 @@ class CropOverlayView @JvmOverloads constructor(context: Context, attrs: Attribu
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 if (corner >= 0) onCropChanged?.invoke(crop, true)
-                corner = -1; return true
+                corner = -1; invalidate(); return true
             }
         }
         return false
@@ -577,6 +578,19 @@ class CurveEditorView @JvmOverloads constructor(context: Context, attrs: Attribu
     /** The colour the grid, the frame and the identity diagonal are drawn from, at low alpha. */
     var lineColor: Int = Color.WHITE; set(value) { field = value; invalidate() }
 
+    /** New design: the plot is as wide as its panel, the tones of the picture stand in it and shades of grey at its axes. */
+    var studio = false
+    var histogram: Histogram? = null
+        set(value) {
+            if (field === value) return
+            field = value
+            tones.reset()
+            invalidate()
+        }
+    private val tones = Path()
+    private val tonePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x2EFFFFFF }
+    private val axis = Paint(Paint.ANTI_ALIAS_FLAG)
+
     private val density = resources.displayMetrics.density
     private val grid = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = density }
     private val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = density }
@@ -594,7 +608,7 @@ class CurveEditorView @JvmOverloads constructor(context: Context, attrs: Attribu
         val limit = (MAXIMUM_SIDE_DP * density).toInt()
         val available = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) limit
             else min(limit, MeasureSpec.getSize(heightMeasureSpec))
-        setMeasuredDimension(width, min(width, available).coerceAtLeast(0))
+        setMeasuredDimension(width, if (studio) available else min(width, available).coerceAtLeast(0))
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -604,6 +618,7 @@ class CurveEditorView @JvmOverloads constructor(context: Context, attrs: Attribu
         identity.color = lineColor and 0xffffff or (0x33 shl 24)
         curve.color = curveColor
         point.color = curveColor
+        if (studio) drawTones(canvas)
         for (i in 1..3) {
             val x = plot.left + plot.width() * i / 4f; val y = plot.top + plot.height() * i / 4f
             canvas.drawLine(x, plot.top, x, plot.bottom, grid); canvas.drawLine(plot.left, y, plot.right, y, grid)
@@ -641,11 +656,50 @@ class CurveEditorView @JvmOverloads constructor(context: Context, attrs: Attribu
     }
 
     private fun updatePlot() {
+        if (studio) {
+            val axis = 8 * density
+            val left = 21 * density
+            if (plot.left == left && plot.right == width - 13 * density && plot.bottom == height - left) return
+            plot.set(left, 13 * density, width - 13 * density, height - left)
+            tones.reset()
+            acrossGradient = null
+            upGradient = null
+            across.set(plot.left, plot.bottom + axis / 2, plot.right, plot.bottom + axis)
+            up.set(plot.left - axis, plot.top, plot.left - axis / 2, plot.bottom)
+            return
+        }
         val side = (min(width, height) - 2 * INSET_DP * density).coerceAtLeast(0f)
         val left = (width - side) / 2f
         val top = (height - side) / 2f
         plot.set(left, top, left + side, top + side)
     }
+
+    private val across = RectF()
+    private val up = RectF()
+
+    private fun drawTones(canvas: Canvas) {
+        val values = histogram
+        if (values != null && tones.isEmpty) {
+            val highest = values.luminance.max().coerceAtLeast(1)
+            tones.moveTo(plot.left, plot.bottom)
+            values.luminance.forEachIndexed { index, count ->
+                // The root keeps one full bin from pressing all others to the ground.
+                tones.lineTo(plot.left + index / 255f * plot.width(), plot.bottom - kotlin.math.sqrt(count / highest.toFloat()) * plot.height() * .8f)
+            }
+            tones.lineTo(plot.right, plot.bottom)
+            tones.close()
+        }
+        canvas.drawPath(tones, tonePaint)
+        axis.shader = acrossGradient ?: LinearGradient(plot.left, 0f, plot.right, 0f, Color.BLACK, curveTint, Shader.TileMode.CLAMP).also { acrossGradient = it }
+        canvas.drawRoundRect(across, 2 * density, 2 * density, axis)
+        axis.shader = upGradient ?: LinearGradient(0f, plot.bottom, 0f, plot.top, Color.BLACK, curveTint, Shader.TileMode.CLAMP).also { upGradient = it }
+        canvas.drawRoundRect(up, 2 * density, 2 * density, axis)
+    }
+
+    private var acrossGradient: Shader? = null
+    private var upGradient: Shader? = null
+    /** The light end of the axes: white, or the channel's own colour. */
+    var curveTint = Color.WHITE
 
     private fun xOf(p: CurvePoint) = plot.left + p.x * plot.width()
     private fun yOf(p: CurvePoint) = plot.bottom - p.y * plot.height()

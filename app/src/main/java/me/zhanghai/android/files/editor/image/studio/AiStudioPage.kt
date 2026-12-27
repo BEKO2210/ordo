@@ -27,7 +27,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withTranslation
 import androidx.core.view.children
 import androidx.core.view.isVisible
@@ -53,16 +52,14 @@ internal class AiStudioState(
 /** The AI studio: every tool as a card with the user's own picture, before and after a line of light. */
 @SuppressLint("ViewConstructor")
 internal class AiStudioPage(
-    context: Context, private val onCard: (AiCard) -> Unit, private val onTap: () -> Unit, private val onRemoveModels: () -> Unit
+    context: Context, private val onCard: (AiCard) -> Unit, private val onRemoveModels: () -> Unit
 ) : ScrollView(context) {
     private val cards = AiCard.entries.associateWith { card -> AiCardView(context, card).apply { setOnClickListener { onCard(card) } } }
     private val subtitle = text(R.style.TextAppearance_Ordo_Studio_Value, R.string.image_editor_ai_studio_text).apply {
         setTextColor(0xCCFFFFFF.toInt())
     }
-    private val tap = pill(R.string.image_editor_ai_tap, R.drawable.settings_video_double_tap_icon_white_24dp).apply {
-        setOnClickListener { onTap() }
-    }
-    private val remove = pill(null, R.drawable.delete_icon_control_normal_24dp).apply {
+    private val notice = notice().apply { isVisible = false }
+    private val remove = pill(R.drawable.delete_icon_control_normal_24dp).apply {
         isVisible = false
         setOnClickListener { onRemoveModels() }
     }
@@ -85,16 +82,16 @@ internal class AiStudioPage(
             textSize = 26f
         }
         androidx.core.view.ViewCompat.setAccessibilityHeading(title, true)
-        for (line in listOf(title, subtitle)) column.addView(line, LinearLayout.LayoutParams(MATCH, WRAP).apply {
-            marginStart = context.dpToDimensionPixelSize(5)
-        })
+        for (line in listOf(title, subtitle)) column.addView(line, LinearLayout.LayoutParams(MATCH, WRAP))
+        column.addView(notice, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = side })
         fun row(vararg views: AiCardView) = LinearLayout(context).apply {
             views.forEach { addView(it) }
         }.also { rows += it }
-        column.addView(cards.getValue(AiCard.CUTOUT), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = side })
-        cards.getValue(AiCard.CUTOUT).corner.addView(tap)
-        column.addView(row(cards.getValue(AiCard.ERASE), cards.getValue(AiCard.UPSCALE)), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = gap })
-        column.addView(row(cards.getValue(AiCard.AUTO), cards.getValue(AiCard.HEAL)), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = gap })
+        AiCard.entries.chunked(2).forEachIndexed { index, (first, second) ->
+            column.addView(row(cards.getValue(first), cards.getValue(second)), LinearLayout.LayoutParams(MATCH, WRAP).apply {
+                topMargin = if (index == 0) side else gap
+            })
+        }
         column.addView(remove, LinearLayout.LayoutParams(WRAP, WRAP).apply {
             topMargin = side
             gravity = Gravity.CENTER_HORIZONTAL
@@ -113,7 +110,7 @@ internal class AiStudioPage(
 
     /** Two cards side by side, or one under the other where a word of a title would not fit into half the width. */
     private fun arrangeRows(half: Int, gap: Int) {
-        val stacked = cards.any { (card, view) -> card != AiCard.CUTOUT && view.leastWidth > half }
+        val stacked = cards.values.any { it.leastWidth > half }
         if (stacked == this.stacked) return
         this.stacked = stacked
         for (row in rows) {
@@ -126,7 +123,7 @@ internal class AiStudioPage(
     }
 
     fun show(state: AiStudioState) {
-        subtitle.setText(if (state.supported) R.string.image_editor_ai_studio_text else R.string.image_editor_ai_unsupported)
+        notice.isVisible = !state.supported
         cards.forEach { (card, view) ->
             view.show(!card.needsModel || state.supported, state.missing[card]?.takeIf { it > 0 && state.supported })
         }
@@ -156,13 +153,27 @@ internal class AiStudioPage(
         setText(textRes)
     }
 
-    private fun pill(textRes: Int?, icon: Int) = TextView(context).apply {
+    /** Why most cards rest, apart from the headline so that nobody takes it for one. */
+    private fun notice() = TextView(context).apply {
+        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Value)
+        setText(R.string.image_editor_ai_unsupported)
+        gravity = Gravity.CENTER_VERTICAL
+        val edge = context.dpToDimensionPixelSize(13)
+        setPadding(edge, edge, edge, edge)
+        background = GlassDrawable(context, context.dpToDimension(17))
+        val icon = AppCompatResources.getDrawable(context, R.drawable.information_icon_white_24dp)!!.mutate()
+        val size = context.dpToDimensionPixelSize(22)
+        icon.setBounds(0, 0, size, size)
+        setCompoundDrawablesRelative(icon, null, null, null)
+        compoundDrawablePadding = edge
+    }
+
+    private fun pill(icon: Int) = TextView(context).apply {
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Button)
-        textRes?.let(::setText)
         gravity = Gravity.CENTER_VERTICAL
         minHeight = context.dpToDimensionPixelSize(48)
         minWidth = minHeight
-        background = darkGlass(context, 24)
+        background = GlassDrawable(context, context.dpToDimension(24))
         val drawable = AppCompatResources.getDrawable(context, icon)!!.mutate().apply {
             setTint(0xFFFFFFFF.toInt())
             val size = context.dpToDimensionPixelSize(18)
@@ -192,8 +203,7 @@ internal object ButtonRole : View.AccessibilityDelegate() {
 
 @SuppressLint("ViewConstructor")
 internal class AiCardView(context: Context, private val card: AiCard) : FrameLayout(context) {
-    private val tone = card.tone.tone()
-    private val radius = context.dpToDimension(if (card == AiCard.CUTOUT) 26 else 21)
+    private val radius = context.dpToDimension(17)
     private val halves = BeforeAfterView(context)
     private val size = TextView(context).apply {
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
@@ -203,44 +213,35 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
         icon.setBounds(0, 0, edge, edge)
         setCompoundDrawablesRelative(icon, null, null, null)
         compoundDrawablePadding = context.dpToDimensionPixelSize(3)
+        val side = context.dpToDimensionPixelSize(8)
+        setPadding(side, side / 2, side, side / 2)
+        background = darkGlass(context, 12)
         isVisible = false
     }
 
     private val title = TextView(context).apply {
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio)
-        textSize = if (card == AiCard.CUTOUT) 18f else 15f
+        textSize = 15f
         setText(card.title)
-    }
-
-    /** Why a card rests, on the card itself. */
-    private val needs = TextView(context).apply {
-        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
-        setText(R.string.image_editor_ai_card_needs_64)
-        val edge = context.dpToDimensionPixelSize(10)
-        setPadding(edge, edge / 2, edge, edge / 2)
-        background = darkGlass(context, 13)
     }
 
     /** What the longest word of the title needs with its margins. */
     val leastWidth: Int
         get() = title.widestWord() + 2 * context.dpToDimensionPixelSize(12)
 
-    /** The upper end corner, for what a card offers beside its main tap. */
-    val corner = FrameLayout(context)
-
     var hint: AiHint?
         get() = halves.hint
         set(value) { halves.hint = value }
 
     init {
-        minimumHeight = context.dpToDimensionPixelSize(if (card == AiCard.CUTOUT) 165 else 146)
-        background = GlassDrawable(context, radius, tone.light)
+        minimumHeight = context.dpToDimensionPixelSize(190)
+        background = GlassDrawable(context, radius)
         clipToRoundRect(radius)
         addView(halves, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         val orb = context.dpToDimensionPixelSize(42)
         val inside = context.dpToDimensionPixelSize(12)
         addView(ImageView(context).apply {
-            setImageDrawable(OrbDrawable(context, tone, AppCompatResources.getDrawable(context, card.icon)))
+            setImageDrawable(OrbDrawable(context, card.tone.tone(), AppCompatResources.getDrawable(context, card.icon)))
             elevation = context.dpToDimension(3)
         }, LayoutParams(orb, orb, Gravity.TOP or Gravity.START).apply { setMargins(inside, inside, inside, 0) })
         addView(LinearLayout(context).apply {
@@ -253,18 +254,16 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
                 TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
                 textSize = 12f
                 setTextColor(0xE6FFFFFF.toInt())
+                // The titles of two cards side by side stand on one line, however long their sentences are.
+                minLines = 2
                 setText(card.text)
             })
-            addView(size)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
-        val edge = context.dpToDimensionPixelSize(10)
-        addView(needs, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
-            setMargins(edge, edge, edge, 0)
+        addView(size, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
+            topMargin = inside
             marginStart = orb + 2 * inside
-        })
-        addView(corner, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
-            setMargins(edge, edge, edge, 0)
+            marginEnd = inside
         })
         isClickable = true
         isFocusable = true
@@ -277,8 +276,6 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
         isEnabled = enabled
         halves.alpha = if (enabled) 1f else .4f
         size.isVisible = download != null
-        needs.isVisible = !enabled
-        corner.isVisible = enabled
         val bytes = download?.let { Formatter.formatShortFileSize(context, it) }
         size.text = bytes
         contentDescription = listOfNotNull(
@@ -290,6 +287,11 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
 
     fun sweep(delay: Long) = halves.sweep(delay)
 
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        halves.textTop = (title.parent as View).top + title.top.toFloat()
+    }
+
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
         val inset = rim.strokeWidth / 2
@@ -299,7 +301,7 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
     private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = context.dpToDimension(1)
-        color = ColorUtils.setAlphaComponent(tone.light, 0x66)
+        color = 0x33FFFFFF
     }
 }
 
@@ -313,33 +315,40 @@ internal class BeforeAfterView(context: Context) : View(context) {
     private val matrix = Matrix()
     private val picture = Paint(Paint.FILTER_BITMAP_FLAG)
     private val shade = Paint()
-    private val beam = Paint()
-    private val line = Paint().apply { color = 0xF2FFFFFF.toInt() }
-    private val beamHalf = context.dpToDimension(13)
+    private val line = Paint()
     private val lineHalf = context.dpToDimension(1)
     private var split = .5f
     private var animator: ValueAnimator? = null
     private var pending = -1L
 
     init {
-        beam.shader = LinearGradient(-beamHalf, 0f, beamHalf, 0f, intArrayOf(0x00FFFFFF, 0x73FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        // Dark enough under the text for white at 4.5 : 1 on any picture.
-        shade.shader = LinearGradient(0f, h * .2f, 0f, h.toFloat(), intArrayOf(0x00060814, 0xB3060814.toInt(), 0xE6060814.toInt()),
-            floatArrayOf(0f, .55f, 1f), Shader.TileMode.CLAMP)
         place()
     }
+
+    /** Where the card's text begins: the ground is dark from there on, and the line of light ends above it. */
+    var textTop = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            val above = context.dpToDimension(26)
+            // Dark enough for white at 4.5 : 1 on any picture.
+            shade.shader = LinearGradient(0f, value - above, 0f, value, 0x0012151B, 0xFF171A20.toInt(), Shader.TileMode.CLAMP)
+            line.shader = LinearGradient(0f, value - above, 0f, value - above / 4, 0xF2FFFFFF.toInt(), 0x00FFFFFF, Shader.TileMode.CLAMP)
+            place()
+        }
 
     private fun place() {
         val bitmap = hint?.before
         if (bitmap != null && width > 0) {
-            val scale = maxOf(width / bitmap.width.toFloat(), height / bitmap.height.toFloat())
+            // It fills what the text leaves free; under the text only its dark edge goes on.
+            val seen = if (textTop > 0f) textTop else height.toFloat()
+            val scale = maxOf(width / bitmap.width.toFloat(), seen / bitmap.height)
             matrix.setScale(scale, scale)
-            // A little above the middle: heads are there, and the text covers the lower part.
-            matrix.postTranslate((width - bitmap.width * scale) / 2, (height - bitmap.height * scale) * .42f)
+            matrix.postTranslate((width - bitmap.width * scale) / 2, (seen - bitmap.height * scale) * .45f)
         }
         invalidate()
     }
@@ -401,8 +410,7 @@ internal class BeforeAfterView(context: Context) : View(context) {
         draw(canvas, shown.after, x, width.toFloat())
         canvas.drawPaint(shade)
         canvas.withTranslation(x, 0f) {
-            drawRect(-beamHalf, 0f, beamHalf, height.toFloat(), beam)
-            drawRect(-lineHalf, 0f, lineHalf, height.toFloat(), line)
+            drawRect(-lineHalf, 0f, lineHalf, textTop, line)
         }
     }
 

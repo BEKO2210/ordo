@@ -7,8 +7,6 @@ package me.zhanghai.android.files.editor.image.studio
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -30,12 +28,6 @@ import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
-/** Glass that stays readable on a bright photo or over other controls: the pane lies on a dark ground. */
-internal fun darkGlass(context: Context, radius: Int, ground: Int = 0x8C0A0E1A.toInt(), glow: Int? = null) = LayerDrawable(arrayOf(
-    GradientDrawable().apply { cornerRadius = context.dpToDimension(radius); setColor(ground) },
-    GlassDrawable(context, context.dpToDimension(radius), glow)
-))
-
 /**
  * What the studio says while it loads a model or writes a copy, and when that is done: a card of glass at the foot of the
  * screen with the picture in sight above it. Nothing behind it can be touched or read meanwhile, as with a dialog.
@@ -51,33 +43,33 @@ internal class StudioCard(context: Context) : FrameLayout(context) {
         trackCornerRadius = context.dpToDimensionPixelSize(3)
         trackThickness = context.dpToDimensionPixelSize(6)
         trackColor = 0x2EFFFFFF
-        setIndicatorColor(StudioTone.VIOLET.tone().light, StudioTone.BLUE.tone().light, StudioTone.CYAN.tone().light)
+        setIndicatorColor(StudioTone.VIOLET.tone().light)
     }
     private val second = button()
-    private val first = button().apply { background = GradientPillDrawable(context) }
+    private val first = button().apply { background = solidPill(context, LIGHT_PILL); setTextColor(ON_LIGHT) }
 
     /** Set once the card only tells something: Back closes it then. */
     var onDismiss: (() -> Unit)? = null
 
     init {
         isClickable = true
-        setBackgroundColor(0x4D060814)
+        setBackgroundColor(0x66000000)
         val side = context.dpToDimensionPixelSize(13)
         setPadding(side, side, side, side)
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(inside, inside, inside, side)
-            background = darkGlass(context, 26, 0xF20C1020.toInt(), StudioTone.VIOLET.tone().light)
+            background = darkGlass(context, 26, 0xFF1A1D24.toInt())
         }
-        val size = context.dpToDimensionPixelSize(60)
+        val size = context.dpToDimensionPixelSize(46)
         card.addView(LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(orb, LinearLayout.LayoutParams(size, size).apply { marginStart = -context.dpToDimensionPixelSize(6) })
+            addView(orb, LinearLayout.LayoutParams(size, size))
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(title)
                 addView(detail)
-            }, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginStart = context.dpToDimensionPixelSize(8) })
+            }, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginStart = context.dpToDimensionPixelSize(12) })
         })
         card.addView(bar, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = side })
         card.addView(LinearLayout(context).apply {
@@ -117,7 +109,7 @@ internal class StudioCard(context: Context) : FrameLayout(context) {
     }
 
     fun head(tone: StudioTone, icon: Int, text: CharSequence) {
-        orb.setImageDrawable(OrbDrawable(context, tone.tone(), AppCompatResources.getDrawable(context, icon), glow = true))
+        orb.setImageDrawable(OrbDrawable(context, tone.tone(), AppCompatResources.getDrawable(context, icon)))
         title.text = text
         ViewCompat.setAccessibilityPaneTitle(this, text)
     }

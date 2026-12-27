@@ -26,6 +26,8 @@ import me.zhanghai.android.files.editor.image.histogramOf
 internal enum class AiCard(val title: Int, val text: Int, val icon: Int, val tone: StudioTone, val needsModel: Boolean = true) {
     CUTOUT(R.string.image_editor_ai_card_cutout, R.string.image_editor_ai_card_cutout_text, R.drawable.person_icon_white_24dp,
         StudioTone.VIOLET),
+    TAP(R.string.image_editor_ai_tap, R.string.image_editor_ai_card_tap_text,
+        R.drawable.settings_video_double_tap_icon_white_24dp, StudioTone.BLUE),
     ERASE(R.string.image_editor_ai_erase, R.string.image_editor_ai_card_erase_text, R.drawable.image_editor_eraser_icon_24dp,
         StudioTone.RED),
     UPSCALE(R.string.image_editor_ai_upscale, R.string.image_editor_ai_card_upscale_text,
@@ -54,7 +56,8 @@ internal object AiHints {
         Canvas(base).drawBitmap(picture, Matrix().apply { setScale(width / picture.width.toFloat(), height / picture.height.toFloat()) },
             Paint(Paint.FILTER_BITMAP_FLAG))
         return mapOf(
-            AiCard.CUTOUT to AiHint(base, onChequers(base)),
+            AiCard.CUTOUT to AiHint(base, onChequers(base, .3f, .46f)),
+            AiCard.TAP to AiHint(base, onChequers(base, .16f, .24f)),
             AiCard.ERASE to AiHint(withStroke(base), base),
             AiCard.UPSCALE to AiHint(coarse(base), base),
             AiCard.AUTO to AiHint(base, corrected(base)),
@@ -64,12 +67,13 @@ internal object AiHints {
 
     private fun copy(base: Bitmap) = base.copy(Bitmap.Config.ARGB_8888, true)
 
-    private fun onChequers(base: Bitmap): Bitmap {
+    /** The middle of the picture, [across] and [down] of its size around, cut out softly. */
+    private fun onChequers(base: Bitmap, across: Float, down: Float): Bitmap {
         val out = Bitmap.createBitmap(base.width, base.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
-        canvas.drawColor(0xFF4A4460.toInt())
+        canvas.drawColor(0xFF3A3E47.toInt())
         val square = maxOf(base.width, base.height) / 32f
-        val paint = Paint().apply { color = 0xFF6B6485.toInt() }
+        val paint = Paint().apply { color = 0xFF555A66.toInt() }
         for (row in 0..(base.height / square).toInt()) for (column in 0..(base.width / square).toInt()) {
             if ((row + column) % 2 == 0) {
                 canvas.drawRect(column * square, row * square, (column + 1) * square, (row + 1) * square, paint)
@@ -77,7 +81,7 @@ internal object AiHints {
         }
         val middle = RadialGradient(0f, 0f, 1f, intArrayOf(-1, -1, 0x00FFFFFF), floatArrayOf(0f, .86f, 1f), Shader.TileMode.CLAMP)
         middle.setLocalMatrix(Matrix().apply {
-            setScale(base.width * .3f, base.height * .46f)
+            setScale(base.width * across, base.height * down)
             postTranslate(base.width * .5f, base.height * .5f)
         })
         val layer = canvas.saveLayer(null, null)

@@ -1843,5 +1843,6 @@
     <string name="image_editor_ai_card_heal_text">Cukup ketuk nodanya</string>
     <string name="image_editor_ai_card_download">Mengunduh %1$s satu kali</string>
     <string name="image_editor_reset_value">Atur ulang nilai</string>
-    <string name="image_editor_ai_card_needs_64">Perlu 64-bit</string>
+    <string name="image_editor_ai_card_tap_text">Anda memilih yang dipertahankan</string>
+    <string name="image_editor_show_clipping">Tampilkan nada yang terpotong</string>
 </resources>

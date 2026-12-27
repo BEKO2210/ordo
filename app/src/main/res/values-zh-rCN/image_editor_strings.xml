@@ -101,5 +101,6 @@
     <string name="image_editor_ai_card_heal_text">轻点斑点即可</string>
     <string name="image_editor_ai_card_download">只需下载一次，%1$s</string>
     <string name="image_editor_reset_value">重置数值</string>
-    <string name="image_editor_ai_card_needs_64">需要 64 位</string>
+    <string name="image_editor_ai_card_tap_text">由你决定保留什么</string>
+    <string name="image_editor_show_clipping">显示溢出区域</string>
 </resources>

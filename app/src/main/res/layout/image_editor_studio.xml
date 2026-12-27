@@ -17,13 +17,7 @@
                 android:orientation="vertical">
                 <FrameLayout android:id="@+id/previewContainer" android:layout_width="match_parent" android:layout_height="0dp"
                     android:layout_weight="1">
-                    <ImageView android:id="@+id/preview" android:layout_width="match_parent"
-                        android:layout_height="match_parent" android:layout_marginStart="13dp" android:layout_marginEnd="13dp"
-                        android:layout_marginTop="5dp" android:layout_marginBottom="8dp"
-                        android:contentDescription="@string/image_editor_edited" android:scaleType="fitCenter" />
-                    <com.google.android.material.loadingindicator.LoadingIndicator android:id="@+id/loading"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_gravity="center" />
+                    <include layout="@layout/image_editor_studio_stage" />
                 </FrameLayout>
                 <me.zhanghai.android.files.editor.image.studio.GlidePanelLayout android:id="@+id/controls"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -32,13 +26,12 @@
                 </me.zhanghai.android.files.editor.image.studio.GlidePanelLayout>
             </LinearLayout>
         </FrameLayout>
-        <HorizontalScrollView android:id="@+id/toolScroll" android:layout_width="wrap_content"
+        <me.zhanghai.android.files.editor.image.studio.StripScrollView android:id="@+id/toolScroll" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
-            android:layout_marginStart="13dp" android:layout_marginEnd="13dp" android:scrollbars="none"
-            android:requiresFadingEdge="horizontal" android:fadingEdgeLength="21dp">
+            android:layout_marginStart="13dp" android:layout_marginEnd="13dp">
             <LinearLayout android:id="@+id/toolRow" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:orientation="horizontal"
                 android:paddingStart="5dp" android:paddingEnd="5dp" />
-        </HorizontalScrollView>
+        </me.zhanghai.android.files.editor.image.studio.StripScrollView>
     </LinearLayout>
 </FrameLayout>

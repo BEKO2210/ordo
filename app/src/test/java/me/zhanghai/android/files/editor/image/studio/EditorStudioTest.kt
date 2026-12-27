@@ -65,6 +65,7 @@ class EditorStudioTest {
     fun tearDown() {
         controller?.pause()?.stop()?.destroy()
         Settings.DESIGN.putValue("classic")
+        Settings.MOTION.putValue("full")
         resetSnackbarManager()
     }
 
@@ -111,16 +112,14 @@ class EditorStudioTest {
         for (tool in STUDIO_TOOLS) {
             open(tool)
             val root = if (tool == Tool.AI) view<FrameLayout>(R.id.studioContent) else view<ViewGroup>(R.id.controls)
-            // Behind dials the value text is there for screen readers only and drawn in no colour.
-            problems += layoutProblems(root).filterNot { "valueText" in it && root.all().any { view -> view is StudioDialView } }
-                .map { "$tool: $it" }
-            problems += layoutProblems(view(R.id.studioRow)).filterNot { "valueText" in it }.map { "$tool row: $it" }
+            // The value text is there for screen readers only and drawn in no colour.
+            problems += layoutProblems(root).filterNot { "valueText" in it }.map { "$tool: $it" }
+            problems += layoutProblems(view(R.id.studioTools)).map { "$tool buttons: $it" }
             // A name on two lines beside names on one: the row must be high enough for it.
             root.all().filterIsInstance<StudioDialView>().forEach { dial ->
                 val row = dial.parent as View
-                val scroller = row.parent as View
                 val label = dial.getChildAt(1) as TextView
-                if (label.layout.lineCount > label.maxLines || dial.bottom > row.height || row.bottom > scroller.height) {
+                if (label.layout.lineCount > label.maxLines || dial.bottom > row.height || label.bottom > dial.height) {
                     problems += "$tool: the name ${label.text} is cut"
                 }
             }
@@ -256,11 +255,44 @@ class EditorStudioTest {
         settle()
         assertEquals("the cards are not built anew", before, cards())
         assertEquals(listOf<LookTile>(warm), cards().filter { it.lookSelected })
-        assertEquals(1f, warm.strength!!, 0f)
         assertTrue(view<View>(R.id.rulerRow).isShown)
         view<View>(R.id.minus).performClick()
         settle()
-        assertEquals(.99f, warm.strength!!, .001f)
+        assertEquals("99", view<TextView>(R.id.valueText).text.filter { it.isDigit() }.toString())
+    }
+
+    @Test
+    fun rowsRestOnWholeItemsWithTheChosenOneInTheMiddle() {
+        // A glide only moves on while frames are drawn, which a test does not do.
+        Settings.MOTION.putValue("off")
+        launch()
+        val dock = view<StripScrollView>(R.id.toolScroll)
+        for (tool in listOf(Tool.LOOKS, Tool.CROP, Tool.HSL)) {
+            open(tool)
+            val item = view<ViewGroup>(R.id.toolRow).children.single { it.tag == tool }
+            val room = dock.width - dock.paddingLeft - dock.paddingRight
+            assertEquals("$tool starts on an item's edge", 0, dock.scrollX % item.width)
+            assertEquals("$tool is in the middle", room / 2f, item.left + item.width / 2f - dock.scrollX, item.width * .6f)
+        }
+        open(Tool.LIGHT)
+        assertEquals("the first dial is whole", 0, view<View>(R.id.choiceScroll).scrollX)
+    }
+
+    @Test
+    fun aTapOnTheLargeValuePutsItBack() {
+        launch()
+        val ruler = view<View>(R.id.ruler)
+        repeat(3) { view<View>(R.id.plus).performClick() }
+        settle()
+        assertEquals("+0,03", ruler.stateDescription)
+        ruler.draw(android.graphics.Canvas(Bitmap.createBitmap(ruler.width, ruler.height, Bitmap.Config.ARGB_8888)))
+        for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+            val event = android.view.MotionEvent.obtain(1000, 1010, action, ruler.width / 2f, 10f, 0)
+            ruler.dispatchTouchEvent(event)
+            event.recycle()
+        }
+        settle()
+        assertEquals("0,00", ruler.stateDescription)
     }
 
     @Test

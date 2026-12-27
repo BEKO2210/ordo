@@ -11,75 +11,57 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.core.graphics.ColorUtils
 import androidx.core.widget.TextViewCompat
 import kotlin.math.roundToInt
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.KindTone
-import me.zhanghai.android.files.design.OrbDrawable
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.editor.image.LookTile
-import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
-/**
- * A look as a tall card: the user's own picture in that look with its name on it. The chosen card is larger, has a shining rim
- * and shows its strength as a bar.
- */
+/** A look as a tall card: the user's own picture in that look with its name on it. The chosen card is larger and has a rim. */
 @SuppressLint("ViewConstructor")
-internal class LookCardView(context: Context, private val tone: KindTone) : FrameLayout(context), LookTile {
-    private val margin = context.dpToDimensionPixelSize(5)
-    private val radius = context.dpToDimension(21)
+internal class LookCardView(context: Context, tone: KindTone) : FrameLayout(context), LookTile {
+    private val margin = context.dpToDimensionPixelSize(4)
+    private val radius = context.dpToDimension(13)
     private val picture = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
     private val name = TextView(context).apply {
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Value)
-        maxLines = 3
+        maxLines = 2
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     private val card = object : FrameLayout(context) {
         private val shade = Paint()
-        private val barTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x59FFFFFF }
-        private val barFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = tone.light }
-        private val bar = RectF()
 
         override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-            shade.shader = LinearGradient(0f, h * .4f, 0f, h.toFloat(), 0x00060814, 0xD9060814.toInt(), Shader.TileMode.CLAMP)
+            shade.shader = LinearGradient(0f, h * .45f, 0f, h.toFloat(), intArrayOf(0x000B0D12, 0xB30B0D12.toInt(), 0xF20B0D12.toInt()),
+                floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
         }
 
-        override fun drawChild(canvas: Canvas, child: android.view.View, drawingTime: Long): Boolean {
+        override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
             // Between the picture and its name.
-            if (child === name) canvas.drawRect(0f, height * .4f, width.toFloat(), height.toFloat(), shade)
+            if (child === name) canvas.drawRect(0f, height * .45f, width.toFloat(), height.toFloat(), shade)
             return super.drawChild(canvas, child, drawingTime)
         }
-
-        override fun dispatchDraw(canvas: Canvas) {
-            super.dispatchDraw(canvas)
-            val shown = strength
-            if (shown == null || progress <= 0f) return
-            val side = context.dpToDimension(12)
-            val thick = context.dpToDimension(4)
-            bar.set(side, height - side - thick, width - side, height - side)
-            barTrack.alpha = (0x59 * progress).toInt()
-            canvas.drawRoundRect(bar, thick / 2, thick / 2, barTrack)
-            bar.right = bar.left + bar.width() * shown
-            barFill.alpha = (255 * progress).toInt()
-            canvas.drawRoundRect(bar, thick / 2, thick / 2, barFill)
-        }
     }
-    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = context.dpToDimension(2.5f)
+        color = tone.light
+    }
     private val rimArea = RectF()
     private var progress = 0f
     private val chosen = SpringValue(this, 0f, .004f) { now ->
@@ -89,35 +71,43 @@ internal class LookCardView(context: Context, private val tone: KindTone) : Fram
         invalidate()
     }
 
-    /** From 0 to 1; null for a card that has no strength ("None", saving, importing). */
-    var strength: Float? = null
-        set(value) {
-            if (field == value) return
-            field = value
-            card.invalidate()
-        }
-
     override var lookSelected = false
         set(value) {
             field = value
             isSelected = value
             chosen.to(if (value) 1f else 0f)
-            // Whole on screen at the size it grows to.
-            if (value && isLaidOut) post { requestRectangleOnScreen(Rect(0, 0, width + context.dpToDimensionPixelSize(20), height), !Motion.any) }
+            if (value) strip?.centre(this)
         }
 
     override val view get() = this
     override val tileWidth get() = LayoutParams.WRAP_CONTENT
 
+    /** What the card needs so that its name, a little smaller if it must be, does not break inside a word. */
+    val leastWidth: Int
+        get() = maxOf(context.dpToDimensionPixelSize(84), (nameWidth * SMALLEST).roundToInt() + 2 * inside) + 2 * margin
+    private val inside = context.dpToDimensionPixelSize(9)
+    private val nameSize = name.textSize
+    private var nameWidth = 0
+
+    /** In a grid the chosen card keeps its size, so the rows stay in line. */
+    var grows = true
+
+    /** The width it gets in its row, margins included; the chosen one is [GROWTH] wider. */
+    var cell = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            size(chosen.value)
+        }
+
     init {
         setWillNotDraw(false)
-        val inside = context.dpToDimensionPixelSize(12)
-        name.setPadding(inside, 0, inside, inside + context.dpToDimensionPixelSize(6))
-        card.background = GlassDrawable(context, radius)
+        name.setPadding(inside, 0, inside, inside)
+        card.setBackgroundColor(0xFF1C2027.toInt())
         card.clipToRoundRect(radius)
         card.addView(picture, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         card.addView(name, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
-        addView(card, LayoutParams(0, 0, Gravity.CENTER))
+        addView(card, LayoutParams(0, 0, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
         setPadding(margin, margin, margin, margin)
         isClickable = true
         isFocusable = true
@@ -125,54 +115,42 @@ internal class LookCardView(context: Context, private val tone: KindTone) : Fram
     }
 
     private fun size(now: Float) {
-        // A long name in a large font widens the card instead of breaking inside a word.
-        val base = maxOf(context.dpToDimension(92), name.widestWord() + context.dpToDimension(24))
-        card.layoutParams.width = (base + context.dpToDimension(20) * now).roundToInt()
-        card.layoutParams.height = (context.dpToDimension(150) + context.dpToDimension(26) * now).roundToInt()
+        val base = (if (cell > 0) cell else leastWidth) - 2 * margin
+        val more = if (grows) now else 0f
+        card.layoutParams.width = (base + context.dpToDimension(GROWTH) * more).roundToInt()
+        card.layoutParams.height = (context.dpToDimension(142) + context.dpToDimension(22) * more).roundToInt()
         card.layoutParams = card.layoutParams
+        val fit = if (nameWidth == 0) 1f else ((base - 2f * inside) / nameWidth).coerceIn(SMALLEST, 1f)
+        name.setTextSize(TypedValue.COMPLEX_UNIT_PX, nameSize * fit)
     }
 
     override fun bind(text: CharSequence, bitmap: Bitmap?, placeholder: Drawable?) {
         name.text = text
+        name.setTextSize(TypedValue.COMPLEX_UNIT_PX, nameSize)
+        nameWidth = name.widestWord()
         contentDescription = text
-        if (bitmap != null || placeholder == null) {
-            picture.setImageBitmap(bitmap)
-            picture.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-        } else {
-            picture.setImageDrawable(OrbDrawable(context, tone, placeholder))
-            val orb = context.dpToDimensionPixelSize(48)
-            picture.layoutParams = LayoutParams(orb, orb, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-                topMargin = context.dpToDimensionPixelSize(21)
-            }
-        }
+        picture.setImageBitmap(bitmap)
         size(chosen.value)
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        if (progress <= 0f) return
-        rimArea.set(card.left.toFloat(), card.top.toFloat(), card.right.toFloat(), card.bottom.toFloat())
-        // The glow lies in the card's margin; wider and fainter strokes instead of a blur.
-        for (ring in 4 downTo 1) {
-            rim.strokeWidth = margin * 2f * ring / 4
-            rim.color = ColorUtils.setAlphaComponent(tone.light, (0x2E * progress).toInt())
-            canvas.drawRoundRect(rimArea, radius, radius, rim)
-        }
     }
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
         if (progress <= 0f) return
-        val thick = context.dpToDimension(2.5f)
-        rim.strokeWidth = thick
-        rim.color = ColorUtils.setAlphaComponent(tone.light, (255 * progress).toInt())
-        rimArea.set(card.left + thick / 2, card.top + thick / 2, card.right - thick / 2, card.bottom - thick / 2)
-        canvas.drawRoundRect(rimArea, radius - thick / 2, radius - thick / 2, rim)
+        rim.alpha = (255 * progress).toInt()
+        // Around the card with a hair's breadth between, so the rim marks it without covering the picture.
+        val out = context.dpToDimension(1.25f)
+        rimArea.set(card.left - out, card.top - out, card.right + out, card.bottom + out)
+        canvas.drawRoundRect(rimArea, radius + out, radius + out, rim)
     }
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
         info.className = Button::class.java.name
         info.isSelected = lookSelected
+    }
+
+    companion object {
+        const val GROWTH = 16
+        private const val SMALLEST = .8f
     }
 }
