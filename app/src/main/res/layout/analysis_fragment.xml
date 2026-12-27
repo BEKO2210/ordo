@@ -81,9 +81,9 @@
             android:background="?colorAppBarSurface"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="@dimen/space_gutter"
+            android:paddingStart="?ordoGutter"
             android:paddingTop="@dimen/space_item"
-            android:paddingEnd="@dimen/space_gutter"
+            android:paddingEnd="?ordoGutter"
             android:paddingBottom="@dimen/space_item"
             android:visibility="gone">
 

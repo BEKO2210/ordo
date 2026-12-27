@@ -49,7 +49,7 @@ class HomeTileZoomTest {
         adapter.items = names.take(count).map {
             HomeTile(R.drawable.delete_icon_white_24dp, it, R.color.home_trash, "1120 · 999,99 MB") {}
         }
-        val padding = context.resources.getDimensionPixelSize(R.dimen.home_list_padding)
+        val padding = context.resources.getDimensionPixelSize(R.dimen.phi_8)
         val list = RecyclerView(context).apply {
             setPadding(padding, 0, padding, 0)
             layoutManager = adapter.createLayoutManager(context)

@@ -11,6 +11,7 @@
     android:paddingBottom="@dimen/phi_89">
 
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/previewSearch"
         style="@style/Widget.Ordo.HomeCard"
         android:layout_width="match_parent"
         android:layout_height="44dp"
@@ -61,5 +62,5 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:columnCount="2"
-        android:paddingHorizontal="@dimen/home_list_padding" />
+        android:paddingHorizontal="@dimen/phi_8" />
 </LinearLayout>

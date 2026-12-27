@@ -59,6 +59,7 @@ import me.zhanghai.android.files.util.activity
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import java.util.Locale
 import me.zhanghai.android.files.analysis.StorageInsights
@@ -115,7 +116,7 @@ class RecentFileAdapter(
                 // The list spans the screen; its width may still be 0 on the first layout pass.
                 val view = holder.itemView
                 val listWidth = view.resources.displayMetrics.widthPixels - sideInsets
-                val padding = view.resources.getDimensionPixelSize(R.dimen.home_list_padding)
+                val padding = view.context.getDimensionPixelSizeByAttr(R.attr.ordoCardListGutter)
                 (listWidth - 2 * padding) / columns - leftMargin - rightMargin
             } else {
                 ViewGroup.LayoutParams.MATCH_PARENT

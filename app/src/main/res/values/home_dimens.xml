@@ -7,8 +7,6 @@
 
 <resources>
     <!-- Tiles are phi : 1 (PhiTileCardView), so they have no fixed height. -->
-    <!-- With the phi_8 card margin this puts the cards phi_21 from the screen edge. -->
-    <dimen name="home_list_padding">@dimen/phi_13</dimen>
     <dimen name="home_card_margin">@dimen/phi_8</dimen>
     <!--
       ~ Inner padding of the vault and cloud cards and the gap between icon and text. On a 320 dp screen the text

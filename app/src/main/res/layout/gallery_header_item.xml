@@ -4,7 +4,7 @@
     android:id="@+id/titleText"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="@dimen/space_gutter"
+    android:paddingHorizontal="?ordoGutter"
     android:paddingTop="@dimen/space_gutter"
     android:paddingBottom="@dimen/space_related"
     android:textAppearance="?textAppearanceSubtitle1" />

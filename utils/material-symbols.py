@@ -162,7 +162,6 @@ ICONS = {
     "file_certificate_icon": "fingerprint",
     "file_code_icon": "code",
     "file_contact_icon": "person",
-    "file_directory_icon": "folder",
     "file_document_icon": "article",
     "file_ebook_icon": "book",
     "file_email_icon": "mail",

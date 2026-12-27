@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/home_card_margin"
-    app:cardCornerRadius="@dimen/phi_radius_l"
+    app:cardCornerRadius="@dimen/phi_radius_m"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?selectableItemBackground"

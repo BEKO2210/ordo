@@ -11,6 +11,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
@@ -206,7 +207,12 @@ class NavigationListAdapter(
                         TypedValue.COMPLEX_UNIT_PX, viewAttributes.itemSubtitleTextSize
                     )
                     binding.subtitleText.setTextColor(viewAttributes.itemSubtitleTextColor)
-                    if (Settings.isNewDesign) binding.subtitleText.setTextColor(ContextCompat.getColor(parent.context, R.color.page_text_secondary))
+                    if (Settings.isNewDesign) {
+                        binding.subtitleText.setTextColor(ContextCompat.getColor(parent.context, R.color.page_text_secondary))
+                    } else {
+                        // As light as the names in the file list and the settings.
+                        binding.titleText.typeface = Typeface.SANS_SERIF
+                    }
                     if (Settings.isNewDesign && parent.resources.configuration.smallestScreenWidthDp >= 600) {
                         binding.titleText.textSize = 16f
                         binding.subtitleText.textSize = 14f

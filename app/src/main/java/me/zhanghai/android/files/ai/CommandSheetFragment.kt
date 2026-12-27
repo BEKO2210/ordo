@@ -156,7 +156,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             button.backgroundTintList = tint
             button.setTextColor(onAccent)
         }
-        for (button in listOf(binding.mobileDataButton, binding.cancelButton, binding.retryButton, binding.showAllFilesButton, binding.editButton)) {
+        for (button in textButtons) {
             button.setTextColor(tint)
         }
         binding.phaseText.setTextColor(tint)
@@ -169,13 +169,16 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         binding.commandLayout.boxBackgroundColor = ContextCompat.getColor(context, R.color.page_sheet_card)
     }
 
+    private val textButtons
+        get() = listOf(binding.mobileDataButton, binding.cancelButton, binding.retryButton, binding.showAllFilesButton, binding.editButton)
+
     /** What stands out in the sheet: the assistant's own blue-green, in the new design the user's accent. */
     private val accent: Int
         get() = if (Settings.isNewDesign) requireContext().getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         else ContextCompat.getColor(requireContext(), R.color.ai_accent)
 
     private fun bindDesign(state: Bundle?) {
-        if (Settings.isNewDesign) dressSheet()
+        if (Settings.isNewDesign) dressSheet() else for (button in textButtons) button.letterSpacing = 0f
         binding.loadingText.setFactory {
             TextView(requireContext()).apply {
                 gravity = Gravity.CENTER
@@ -412,7 +415,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             binding.setupButton.isEnabled = false
             binding.setupButton.text = getString(R.string.ai_setup_not_enough)
             binding.setupButton.backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(context, if (Settings.isNewDesign) R.color.page_window_raised else R.color.ai_card)
+                if (Settings.isNewDesign) ContextCompat.getColor(context, R.color.page_window_raised)
+                // The button mixes a translucent colour with the accent below it.
+                else ColorUtils.compositeColors(
+                    ContextCompat.getColor(context, R.color.home_card),
+                    context.getColorByAttr(com.google.android.material.R.attr.colorSurface)
+                )
             )
             binding.setupButton.setTextColor(
                 MaterialColors.getColor(binding.setupButton, android.R.attr.textColorSecondary)
@@ -441,23 +449,22 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private fun bindCheck(row: TextView, ok: Boolean, label: String) {
         row.text = label
         row.contentDescription = label + ", " + getString(if (ok) R.string.ai_check_passed else R.string.ai_check_failed)
-        val color = ContextCompat.getColor(requireContext(), if (ok) R.color.ai_accent else R.color.ai_delete)
-        // Only the status mark is colored; the row's own icon keeps the neutral tint from the style.
+        val context = requireContext()
+        val color = when {
+            !Settings.isNewDesign -> ContextCompat.getColor(context, if (ok) R.color.ai_accent else R.color.ai_delete)
+            ok -> context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+            else -> context.getColorByAttr(androidx.appcompat.R.attr.colorError)
+        }
+        // Only the status mark is colored; the row's own icon stays neutral.
         val mark = ContextCompat.getDrawable(
-            requireContext(), if (ok) R.drawable.ai_check_icon_white_24dp else R.drawable.ai_cross_icon_white_24dp
+            context, if (ok) R.drawable.ai_check_icon_white_24dp else R.drawable.ai_cross_icon_white_24dp
         )!!.mutate().apply { setTint(color) }
-        val icon = row.compoundDrawablesRelative[0]?.mutate()?.apply {
-            setTint(ContextCompat.getColor(requireContext(), android.R.color.darker_gray))
-        }
         TextViewCompat.setCompoundDrawableTintList(row, null)
-        if (Settings.isNewDesign) {
-            icon?.setTint(requireContext().getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
-            mark.setTint(requireContext().getColorByAttr(if (ok) androidx.appcompat.R.attr.colorPrimary else androidx.appcompat.R.attr.colorError))
-            // The row gives its drawables its own tint, which is none: each keeps its colour.
-            row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon?.let(::OwnTint), null, OwnTint(mark), null)
-            return
+        val icon = row.compoundDrawablesRelative[0]?.mutate()?.apply {
+            setTint(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
         }
-        row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, mark, null)
+        // The row gives its drawables its own tint, now none, so each has to keep its colour.
+        row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon?.let(::OwnTint), null, OwnTint(mark), null)
     }
 
     /** Polls DownloadManager while the sheet is open; the download itself runs on without it. */

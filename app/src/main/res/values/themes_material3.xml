@@ -92,6 +92,8 @@
 
         <item name="colorAppBarSurface">?colorSurface</item>
         <item name="ordoCardColor">@color/home_card</item>
+        <item name="ordoGutter">@dimen/classic_gutter</item>
+        <item name="ordoCardListGutter">@dimen/phi_8</item>
     </style>
     <style name="Theme.MaterialFiles.Material3" parent="Base.Theme.MaterialFiles.Material3" />
 
@@ -187,6 +189,8 @@
 
         <item name="colorAppBarSurface">@color/dark_50_percent</item>
         <item name="ordoCardColor">@color/home_card</item>
+        <item name="ordoGutter">@dimen/classic_gutter</item>
+        <item name="ordoCardListGutter">@dimen/phi_8</item>
     </style>
     <style name="Theme.MaterialFiles.Material3.Immersive" parent="Base.Theme.MaterialFiles.Material3.Immersive" />
 

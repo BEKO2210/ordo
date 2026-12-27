@@ -14,7 +14,8 @@ Ressourcen in `app/src/main/res/values/dimens_phi.xml`; Layouts nutzen nur diese
 | `phi_5` / `space_related` | 5 | Zusammengehöriges: Symbol und Beschriftung, Titel und Info-Text |
 | `phi_8` / `space_item` | 8 | Zeilen und Bedienelemente einer Gruppe |
 | `phi_13` / `space_card_v` | 13 | Innenabstand von Karten senkrecht |
-| `phi_21` / `space_card_h`, `space_gutter` | 21 | Innenabstand waagrecht, Abstand zwischen Karten, Bildschirmrand |
+| `phi_21` / `space_card_h`, `space_gutter` | 21 | Innenabstand waagrecht, Abstand zwischen Karten, Bildschirmrand im neuen Design |
+| `classic_gutter` | 16 | Bildschirmrand im klassischen Design; Layouts nehmen `?ordoGutter`, das den des gewählten Designs liefert |
 | `phi_34` / `space_section` | 34 | Abstand zwischen Abschnitten; Symbolfeld einer Zeile |
 | `phi_55` | 55 | Mindesthöhe einer Zeile, Kachelhöhe |
 | `phi_89` | 89 | Kachelbreite, Mindesthöhe einer Karte |
@@ -37,8 +38,8 @@ direkt darunter, höchstens zwei Zeilen, nie unter einem Bedienelement. Silbentr
 
 ## Das neue Design (1.3.0)
 
-Umschaltbar unter Einstellungen > Aussehen > Design; „Klassisch“ ist das Aussehen bis 1.2.3 und bleibt es, Pixel für
-Pixel. Neuer Code fragt `Settings.isNewDesign` und lässt den klassischen Weg unberührt. Bausteine in `design/`:
+Umschaltbar unter Einstellungen > Aussehen > Design; „Klassisch“ bleibt schlicht und so angeordnet wie bis 1.2.3: Rand
+16 dp, Namen ab 72 dp unter dem Titel, Ordner flach in der Akzentfarbe (hintere Lasche voll, Front 75 %). Neuer Code fragt `Settings.isNewDesign` und lässt den klassischen Weg unberührt. Bausteine in `design/`:
 
 - **Gleich groß und symmetrisch.** Kacheln einer Gruppe haben eine Größe, jede Reihe ist voll (`homeGoldenColumns`),
   der Inhalt steht auf der Mittelachse, links und rechts bleibt gleich viel Rand.
@@ -129,14 +130,14 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 
 ### Startseite (umgestellt)
 
-- Abstände, Größen und Rundungen der Startseite nehmen nur noch die φ-Reihe: Bildschirmrand 21 dp (Listenrand
-  `phi_13` + Kartenrand `phi_8`), Abschnitte 34 dp, Karteninnenrand 13/21 dp, Kacheln 8 dp.
+- Abstände, Größen und Rundungen der Startseite nehmen nur noch die φ-Reihe: Bildschirmrand 21 dp, klassisch 16 dp (Listenrand
+  `?ordoCardListGutter` + Kartenrand `phi_8`), Abschnitte 34 dp, Karteninnenrand 13/21 dp, Kacheln 8 dp.
 - Kategorie-, Schnellzugriff- und „Zuletzt“-Kacheln sind φ : 1 breit zu hoch (`PhiTileCardView`, `PhiImageView`); braucht
   der Inhalt mehr Höhe (große Schrift, schmales Telefon), wächst die Kachel mit, statt etwas abzuschneiden.
 - Speicherkarte: Beschriftung zu Prozentwert 61,8 : 38,2; „Öffnen“ und „Analysieren“ bleiben gleich breit.
 - Zwei-Tasten-Zeilen (Speicherkarte, „Abspielen“/„Zufällig“ in Ordo Musik): eine Zeile, Schrift 14 → 12 sp; passt ein Wort
   dann noch nicht, entfallen die Symbole, danach stehen die Tasten untereinander. Nie ein Umbruch im Wort (`ActionRowFit`).
-- Rundungen: Karten 21 dp, Kacheln 13 dp, Suchleiste 21 dp (Höhe 48 dp bleibt). Keine Silbentrennung auf der Startseite.
+- Rundungen: Karten und Kacheln 13 dp, Suchleiste 21 dp (Höhe 48 dp bleibt). Keine Silbentrennung auf der Startseite.
 - Kategorien bleiben auf Handys dreispaltig. Ab 600 dp bestimmt eine Mindestbreite von 148 dp die Spaltenzahl, höchstens
   sechs Spalten: 924 dp ergeben fünf, 1480 dp sechs. Dadurch stehen die neun Kategorien auf Tablets in mehreren ruhigen
   Reihen und zeigen wie auf dem Handy immer Name sowie Anzahl und Größe.

@@ -103,6 +103,7 @@ import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.ui.WordBreaks
 import me.zhanghai.android.files.ui.applyPillColors
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
+import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
@@ -1050,7 +1051,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             hint = getString(R.string.music_playlist_name)
             setStartIconDrawable(R.drawable.queue_music_icon_white_24dp)
             addView(input)
-            val gutter = resources.getDimensionPixelSize(R.dimen.space_gutter)
+            val gutter = getDimensionPixelSizeByAttr(R.attr.ordoGutter)
             setPadding(gutter, resources.getDimensionPixelSize(R.dimen.phi_8), gutter, 0)
         }
         val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
@@ -1268,9 +1269,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         val tabs = binding.content.tabs
         // The tablet column is a margin, not padding: a scrollable TabLayout stretches its strip to its full width
         // including padding, so in a padded row that fits, the first pill could scroll away behind the padding.
-        val tabSide = if (tabletLayout) 0 else resources.getDimensionPixelSize(
-            if (look == null) R.dimen.phi_13 else R.dimen.space_gutter
-        )
+        val tabSide = if (tabletLayout) 0 else getDimensionPixelSizeByAttr(R.attr.ordoGutter)
         tabs.setPaddingRelative(tabSide, tabs.paddingTop, tabSide, tabs.paddingBottom)
         val tabMargin = if (tabletLayout) side else 0
         (tabs.layoutParams as ViewGroup.MarginLayoutParams).let {
@@ -1315,7 +1314,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             tabs.doOnLayout { tabs.setScrollPosition(tabs.selectedTabPosition, 0f, true) }
         }
         tabRowWidth = rowWidth
-        val titleSide = if (tabletLayout) side else resources.getDimensionPixelSize(R.dimen.space_gutter)
+        val titleSide = if (tabletLayout) side else getDimensionPixelSizeByAttr(R.attr.ordoGutter)
         binding.content.collapsingToolbar.expandedTitleMarginStart = titleSide
         binding.content.collapsingToolbar.expandedTitleMarginEnd = titleSide
         binding.content.toolbar.setContentInsetsRelative(
@@ -1328,7 +1327,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         val params = mini.layoutParams as ViewGroup.MarginLayoutParams
         // A pill over the middle of the list, not a bar with nothing between the title and the buttons.
         val margin = if (tabletLayout) maxOf(side, if (look == null) 0 else (width - (MINI_PLAYER_DP * density).toInt()) / 2) else maxOf(
-            side, resources.getDimensionPixelSize(if (look == null) R.dimen.phi_8 else R.dimen.space_gutter)
+            side, getDimensionPixelSizeByAttr(R.attr.ordoGutter)
         )
         if (params.marginStart != margin) {
             params.marginStart = margin
@@ -1449,7 +1448,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         if (look?.takeAccent(color) == true) adapter.notifyItemRangeChanged(0, adapter.itemCount)
     }
 
-    private fun startSide(): Int = if (tabletLayout) 0 else resources.getDimensionPixelSize(R.dimen.space_gutter)
+    private fun startSide(): Int = if (tabletLayout) 0 else getDimensionPixelSizeByAttr(R.attr.ordoGutter)
 
     // A narrow screen lists the ways into the library on the start page and shows the tabs on every other one; where all tabs
     // fit side by side they stay and the list would only repeat them.
@@ -1524,13 +1523,13 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             val binding = (holder as Holder<*>).binding
             if (binding is MusicLibraryRowBinding) {
-                val start = if (tabletLayout) 0 else resources.getDimensionPixelSize(R.dimen.space_gutter)
+                val start = if (tabletLayout) 0 else getDimensionPixelSizeByAttr(R.attr.ordoGutter)
                 binding.root.setPaddingRelative(
                     start, binding.root.paddingTop, binding.root.paddingEnd, binding.root.paddingBottom
                 )
             } else if (binding is MusicLibraryActionsBinding) {
                 // "Shuffle all" starts and ends where the title, the tabs and the rows do.
-                val side = if (tabletLayout) 0 else resources.getDimensionPixelSize(R.dimen.space_gutter)
+                val side = if (tabletLayout) 0 else getDimensionPixelSizeByAttr(R.attr.ordoGutter)
                 binding.root.setPaddingRelative(side, binding.root.paddingTop, side, binding.root.paddingBottom)
             }
             when (val row = rows[position]) {
@@ -1625,7 +1624,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                     root.setOnLongClickListener(null)
                     title.setTextColor(rowTitleColor)
                     root.setPaddingRelative(
-                        root.paddingStart, root.paddingTop, resources.getDimensionPixelSize(R.dimen.space_gutter),
+                        root.paddingStart, root.paddingTop, getDimensionPixelSizeByAttr(R.attr.ordoGutter),
                         root.paddingBottom
                     )
                     val size = look?.rowArtSize ?: resources.getDimensionPixelSize(R.dimen.music_row_art_size)
@@ -1665,7 +1664,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                         albumCovers(row.songs), rowArtRadius(), size / 12
                     )
                     root.setPaddingRelative(
-                        root.paddingStart, root.paddingTop, resources.getDimensionPixelSize(R.dimen.space_gutter),
+                        root.paddingStart, root.paddingTop, getDimensionPixelSizeByAttr(R.attr.ordoGutter),
                         root.paddingBottom
                     )
                     root.setOnClickListener { openPlaylist(row.name) }

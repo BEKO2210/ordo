@@ -174,6 +174,9 @@ class GalleryScreenTest {
         assertEquals(null, activity.findViewById<View>(R.id.switchBar))
         assertEquals("img0.jpg, Heute", descriptions().first())
         saveScreenshot(activity, "gallery-classic")
+        activity.findViewById<TabLayout>(R.id.tabs).getTabAt(1)!!.select()
+        settle()
+        saveScreenshot(activity, "gallery-classic-albums")
     }
 
     @Test
