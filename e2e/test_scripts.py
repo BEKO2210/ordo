@@ -55,6 +55,10 @@ class A11yScan(unittest.TestCase):
     def test_small_target_cut_off_at_the_screen_edge_is_not_found(self):
         self.assertEqual([], scan(dump(SCREEN, node("[1067,529][1080,728]", text="OK"), node("[0,2400][500,2424]", text="OK"))))
 
+    def test_a_card_whose_text_is_below_the_screen_is_not_unlabelled(self):
+        self.assertEqual([], scan(dump(SCREEN, node("[59,2385][1021,2424]"))))
+        self.assertEqual(1, len(scan(dump(SCREEN, node("[59,2300][1021,2424]")))))
+
     def test_density_scales_the_target(self):
         self.assertEqual([], scan(dump(SCREEN, node("[100,100][196,196]", text="OK")), density=320))
         self.assertTrue(scan(dump(SCREEN, node("[100,100][170,170]", text="OK")), density=320))
