@@ -5,19 +5,31 @@
 
 package me.zhanghai.android.files.filejob
 
+import android.app.Activity
+import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Looper
 import android.view.View
+import android.view.Window
+import android.view.WindowManager
 import android.widget.CheckBox
 import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.mockkStatic
+import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import java.io.File
+import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.putArgs
+import me.zhanghai.android.files.vault.VaultProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -48,10 +60,10 @@ class FileJobDialogTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun errorDialog(showAll: Boolean): AlertDialog {
+    private fun errorDialog(showAll: Boolean, namesVaultFiles: Boolean = false): AlertDialog {
         val intent = FileJobErrorDialogActivity::class.createIntent().putArgs(
             FileJobErrorDialogFragment.Args(
-                "Title", "Message", null, showAll, "Retry", "Skip", "Cancel"
+                "Title", "Message", null, showAll, "Retry", "Skip", "Cancel", namesVaultFiles
             ) { action, all -> answers += listOf(action, all) }
         )
         Robolectric.buildActivity(FileJobErrorDialogActivity::class.java, intent).setup()
@@ -102,6 +114,40 @@ class FileJobDialogTest {
             ),
             answers
         )
+    }
+
+    private fun Window.isSecure(): Boolean = attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+
+    @Test
+    fun dialogsWithVaultNamesAreSecureOutsideDebugBuildsInBothWindows() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val dialog = Dialog(activity)
+        dialog.hideVaultNames(activity, isDebug = true)
+        assertEquals(listOf(false, false), listOf(dialog.window!!.isSecure(), activity.window.isSecure()))
+        dialog.hideVaultNames(activity, isDebug = false)
+        assertEquals(listOf(true, true), listOf(dialog.window!!.isSecure(), activity.window.isSecure()))
+    }
+
+    /** Tests run as a debug build, where the flag stays off: so this looks at who asks for it. */
+    @Test
+    fun onlyQuestionsAboutVaultFilesAskForASecureWindow() {
+        mockkStatic("me.zhanghai.android.files.filejob.FileJobErrorDialogFragmentKt")
+        mockkObject(VaultProvider.Companion)
+        try {
+            errorDialog(showAll = true)
+            conflictDialog(item("src/a.txt", false), item("target/a.txt", false))
+            verify(exactly = 0) { any<Dialog>().hideVaultNames(any(), any()) }
+
+            errorDialog(showAll = true, namesVaultFiles = true)
+            verify(exactly = 1) { any<Dialog>().hideVaultNames(any(), any()) }
+
+            every { VaultProvider.isVault(any()) } answers { firstArg<Path>().toString().endsWith("src/a.txt") }
+            conflictDialog(item("src/a.txt", false), item("target/a.txt", false))
+            verify(exactly = 2) { any<Dialog>().hideVaultNames(any(), any()) }
+        } finally {
+            unmockkObject(VaultProvider.Companion)
+            unmockkStatic("me.zhanghai.android.files.filejob.FileJobErrorDialogFragmentKt")
+        }
     }
 
     @Test

@@ -18,6 +18,7 @@ import java.io.IOException
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.util.getArgs
 import me.zhanghai.android.files.vault.clearVault
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -116,7 +117,8 @@ class BackgroundPromptTest : FileJobTestBase() {
 
         FileJobService.moveToVault(listOf(locked.path(), odd.path()), context)
         for (name in listOf("secret.txt", "secret-odd.txt")) {
-            val (notification, _) = question(FileJobErrorDialogActivity::class.java)
+            val (notification, intent) = question(FileJobErrorDialogActivity::class.java)
+            assertTrue(intent.extras!!.getArgs<FileJobErrorDialogFragment.Args>().namesVaultFiles)
             val texts = notification.texts()
             assertTrue("$texts", string(R.string.file_job_vault_error_title) in texts)
             assertEquals(emptyList<String>(), texts.filter { "secret" in it })

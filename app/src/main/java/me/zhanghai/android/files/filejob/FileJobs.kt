@@ -180,6 +180,7 @@ import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VAULT_EDIT_ENDINGS
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultEntry
+import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.vault.VaultTraces
 import me.zhanghai.android.files.vault.copyInterruptiblyTo
 import me.zhanghai.android.files.vault.isEditPlaceTaken
@@ -701,7 +702,7 @@ private fun FileJob.showErrorDialog(
             FileJobErrorDialogActivity::class.createIntent().putArgs(
                 FileJobErrorDialogFragment.Args(
                     title, message, readOnlyFileStore, showAll, positiveButtonText,
-                    negativeButtonText, neutralButtonText
+                    negativeButtonText, neutralButtonText, namesVaultFiles
                 ) { action, isAll -> answer(ErrorResult(action, isAll)) }
             )
         }
@@ -2384,6 +2385,9 @@ private fun FileJob.postRestoreSeLinuxContextNotification(
 }
 
 class SaveFileJob(private val source: Path, private val target: Path) : FileJob() {
+    override val namesVaultFiles: Boolean
+        get() = VaultProvider.isVault(source)
+
     @Throws(IOException::class)
     override fun run() {
         // The source comes from another app's intent; look once more right before the copy.
@@ -3365,6 +3369,8 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
     // Chosen as well, but already in the vault with their picture.
     private val movedAlong = mutableSetOf<Path>()
 
+    override val namesVaultFiles: Boolean = true
+
     @Throws(IOException::class)
     override fun run() {
         for ((index, path) in paths.withIndex()) {
@@ -3437,6 +3443,8 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
 }
 
 class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
+    override val namesVaultFiles: Boolean = true
+
     @Throws(IOException::class)
     override fun run() {
         for ((index, entry) in entries.withIndex()) {
