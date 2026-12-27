@@ -994,7 +994,7 @@
     <string name="apps_info">Info aplikasi</string>
     <string name="apps_backup">Simpan APK</string>
     <string name="apps_uninstall">Hapus instalan</string>
-    <string name="apps_backup_done_format">Disimpan ke %1$s</string>
+    <string name="apps_backup_done">APK disimpan</string>
     <string name="apps_backup_failed">Tidak dapat menyimpan APK</string>
     <string name="file_list_paste_action_move_here">Pindahkan ke sini</string>
     <string name="file_list_paste_action_copy_here">Salin ke sini</string>

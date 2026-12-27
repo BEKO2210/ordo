@@ -992,7 +992,7 @@
     <string name="apps_info">アプリ情報</string>
     <string name="apps_backup">APKを保存</string>
     <string name="apps_uninstall">アンインストール</string>
-    <string name="apps_backup_done_format">%1$sに保存しました</string>
+    <string name="apps_backup_done">APKを保存しました</string>
     <string name="apps_backup_failed">APKを保存できませんでした</string>
     <string name="file_list_paste_action_move_here">ここに移動</string>
     <string name="file_list_paste_action_copy_here">ここにコピー</string>

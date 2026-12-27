@@ -1013,7 +1013,7 @@
     <string name="apps_info">App-Info</string>
     <string name="apps_backup">APK sichern</string>
     <string name="apps_uninstall">Deinstallieren</string>
-    <string name="apps_backup_done_format">Gespeichert unter %1$s</string>
+    <string name="apps_backup_done">APK gesichert</string>
     <string name="apps_backup_failed">Die APK ließ sich nicht sichern</string>
 
     <!-- Ordo: paste bar -->

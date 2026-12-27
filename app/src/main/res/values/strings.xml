@@ -1146,7 +1146,7 @@
     <string name="apps_info">App info</string>
     <string name="apps_backup">Save APK</string>
     <string name="apps_uninstall">Uninstall</string>
-    <string name="apps_backup_done_format">Saved to %1$s</string>
+    <string name="apps_backup_done">APK saved</string>
     <string name="apps_backup_failed">Couldn’t save the APK</string>
 
     <!-- Ordo: paste bar -->

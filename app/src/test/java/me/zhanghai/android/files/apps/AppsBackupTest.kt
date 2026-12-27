@@ -5,24 +5,33 @@ import android.app.Application
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ListView
 import android.widget.TextView
 import androidx.core.view.children
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import java.io.File
+import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
+import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.linux.media.MediaScanner
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.resetSnackbarManager
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -33,8 +42,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowToast
 
-/** "Save APK" from the row's menu: the saved app can be found afterwards in the APKs list. */
+/** "Save APK" from the row's menu: the saved app can be found afterwards, from the message and in the APKs list. */
 @RunWith(RobolectricTestRunner::class)
 class AppsBackupTest {
     @get:Rule
@@ -109,6 +119,9 @@ class AppsBackupTest {
     private fun View.descendants(): Sequence<View> =
         sequenceOf(this) + ((this as? ViewGroup)?.children?.flatMap { it.descendants() } ?: emptySequence())
 
+    private fun action(): TextView? =
+        controller.get().findViewById(com.google.android.material.R.id.snackbar_action)
+
     @Test
     fun everyPartIsReportedAlsoOneOfTheEarlierBackupThatWentAway() {
         val folder = File(saved, "Notes 1.0 (com.notes)").apply { mkdirs() }
@@ -131,5 +144,60 @@ class AppsBackupTest {
 
         idleMainUntil { scanned.isNotEmpty() }
         assertEquals(listOf(File(saved, "Notes 1.0 (com.notes).apk").path), scanned.toList())
+    }
+
+    @Test
+    fun theMessageStaysOnTheTurnedScreenAndShowsTheSavedAppInItsFolder() {
+        open(apk("base.apk"), apk("split_config.en.apk"))
+        save()
+        idleMainUntil { action() != null }
+
+        controller.recreate()
+        idleMainUntil { action() != null }
+        assertEquals(application.getString(R.string.show), action()!!.text.toString())
+        action()!!.performClick()
+
+        val intent = shadowOf(application).nextStartedActivity
+        val target = Paths.get(File(saved, "Notes 1.0 (com.notes)").path)
+        assertEquals(FileListActivity::class.java.name, intent.component!!.className)
+        assertEquals(target.toUri().toString(), intent.getStringExtra(FileListActivity.EXTRA_FOCUS_PATH))
+
+        // Answered: it does not come back with the next turn.
+        idleMainUntil { action() == null }
+        controller.recreate()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertNull(action())
+    }
+
+    @Test
+    fun theMessageOfTheNextSaveComesEvenWhenMemoryIsCleanedUpMeanwhile() {
+        open(apk("base.apk"))
+        save()
+        idleMainUntil { action() != null }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        val fragment = controller.get().supportFragmentManager.fragments.filterIsInstance<AppsFragment>().single()
+        val saved = ViewModelProvider(fragment)[AppsViewModel::class.java].savedBackup
+        val first = saved.value
+        // The new message waits while the first one moves out, and Material keeps a waiting one only weakly.
+        saved.observeForever {
+            if (it !== first) Handler(Looper.getMainLooper()).postDelayed({ System.gc() }, 50)
+        }
+        save()
+        idleMainUntil { saved.value !== first }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        assertNotNull(action())
+    }
+
+    @Test
+    fun aFailedSaveSaysSoAndOffersNothingToShow() {
+        val base = apk("base.apk")
+        open(base)
+        base.delete()
+        save()
+
+        idleMainUntil { ShadowToast.shownToastCount() > 0 }
+        assertEquals(application.getString(R.string.apps_backup_failed), ShadowToast.getTextOfLatestToast())
+        assertNull(action())
+        assertTrue(scanned.isEmpty())
     }
 }

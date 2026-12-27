@@ -101,8 +101,11 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** The file or folder of the last backup until its message was answered: kept here, it outlives a rotation. */
+    val savedBackup = MutableLiveData<File?>()
+
     // Writes the APK(s) to Download/Ordo APKs; split apps get a folder with every part.
-    fun backup(app: AppEntry, onDone: (File?) -> Unit) {
+    fun backup(app: AppEntry, onFailed: () -> Unit) {
         viewModelScope.launch {
             val target = withContext(Dispatchers.IO) {
                 try {
@@ -124,7 +127,7 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
                     null
                 }
             }
-            onDone(target)
+            if (target != null) savedBackup.value = target else onFailed()
         }
     }
 

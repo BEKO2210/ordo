@@ -26,10 +26,14 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
+import com.google.android.material.snackbar.Snackbar
+import java.io.File
+import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.TrashFragmentBinding
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.showToast
@@ -44,6 +48,9 @@ class AppsFragment : Fragment() {
     private val adapter = Adapter()
 
     private var searchItem: MenuItem? = null
+
+    // Material holds one that waits for another to go only weakly: a garbage collection meanwhile, and it never shows.
+    private var savedMessage: Snackbar? = null
 
     // Back closes the search first.
     private val closeSearchOnBack = object : OnBackPressedCallback(false) {
@@ -92,6 +99,23 @@ class AppsFragment : Fragment() {
             binding.swipeRefreshLayout.isRefreshing = false
             binding.emptyView.isVisible = it.isEmpty()
         }
+        viewModel.savedBackup.observe(viewLifecycleOwner) { if (it != null) showSaved(it) }
+    }
+
+    private fun showSaved(backup: File) {
+        savedMessage = Snackbar.make(binding.root, R.string.apps_backup_done, SAVED_MESSAGE_MILLIS)
+            .setAction(R.string.show) {
+                startActivitySafe(FileListActivity.createShowInFolderIntent(Paths.get(backup.path)))
+            }
+            .addCallback(object : Snackbar.Callback() {
+                override fun onDismissed(snackbar: Snackbar, event: Int) {
+                    // Manual is the end of its screen: turned, the new one shows the message again.
+                    if (event != DISMISS_EVENT_MANUAL && viewModel.savedBackup.value === backup) {
+                        viewModel.savedBackup.value = null
+                    }
+                }
+            })
+            .also { it.show() }
     }
 
     override fun onResume() {
@@ -183,13 +207,7 @@ class AppsFragment : Fragment() {
                     R.id.action_backup -> {
                         // The fragment may be gone (rotation) when the copy ends; use the application context.
                         val appContext = context.applicationContext
-                        viewModel.backup(app) { file ->
-                            if (file != null) {
-                                appContext.showToast(appContext.getString(R.string.apps_backup_done_format, file.path))
-                            } else {
-                                appContext.showToast(R.string.apps_backup_failed)
-                            }
-                        }
+                        viewModel.backup(app) { appContext.showToast(R.string.apps_backup_failed) }
                     }
                     R.id.action_uninstall -> startActivitySafe(
                         @Suppress("DEPRECATION")
@@ -237,5 +255,10 @@ class AppsFragment : Fragment() {
 
         inner class ViewHolder(val binding: CheckableFileItemBinding) :
             RecyclerView.ViewHolder(binding.root)
+    }
+
+    private companion object {
+        // Long enough to reach the action, like the undo of the trash.
+        const val SAVED_MESSAGE_MILLIS = 6000
     }
 }

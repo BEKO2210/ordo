@@ -992,7 +992,7 @@
     <string name="apps_info">Información de la app</string>
     <string name="apps_backup">Guardar APK</string>
     <string name="apps_uninstall">Desinstalar</string>
-    <string name="apps_backup_done_format">Guardado en %1$s</string>
+    <string name="apps_backup_done">APK guardado</string>
     <string name="apps_backup_failed">No se pudo guardar el APK</string>
     <string name="file_list_paste_action_move_here">Mover aquí</string>
     <string name="file_list_paste_action_copy_here">Copiar aquí</string>

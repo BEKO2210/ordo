@@ -1548,7 +1548,7 @@
     <string name="apps_info">ऐप जानकारी</string>
     <string name="apps_backup">APK सेव करें</string>
     <string name="apps_uninstall">अनइंस्टॉल करें</string>
-    <string name="apps_backup_done_format">%1$s में सेव किया गया</string>
+    <string name="apps_backup_done">APK सेव हो गया</string>
     <string name="apps_backup_failed">APK सेव नहीं हो सका</string>
     <string name="file_list_paste_action_move_here">यहाँ मूव करें</string>
     <string name="file_list_paste_action_copy_here">यहां कॉपी करें</string>
