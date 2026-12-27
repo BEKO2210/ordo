@@ -941,6 +941,8 @@ class ArchiveFileJob(
             // The originals are often deleted next.
             if (part is LinuxPath) LinuxCopyMove.syncFile(part.toByteString())
         }
+        // Its name as well: a power cut could give it back the part name, and the next start deletes such files.
+        if (archiveFile.isLinuxPath) LinuxCopyMove.syncDirectoryOf(archiveFile.toString())
     }
 
     /** Asks whether to go on without [file], which cannot be read; false to try it again. */
@@ -3709,6 +3711,7 @@ class RestoreBackupJob(
     private var vaultRestored = 0
     private var vaultEntries: MutableList<VaultEntry>? = null
     private val heldEdits = mutableListOf<HeldEdit>()
+    private val restoredFolders = mutableSetOf<File>()
     private val vaultSkipped: Int
         get() = if (restoreVault) 0 else vaultFileCount
     private var processedSize = 0L
@@ -3765,6 +3768,12 @@ class RestoreBackupJob(
                     }
                     restoreHeldEdits()
                 }
+            }
+            // The backup may be deleted next: a power cut could give the files back their part names, and the next start
+            // deletes such files. Once for each folder, not for each file, and a folder before the one it is in.
+            for (folder in restoredFolders.sortedByDescending { it.path.length }) {
+                throwIfInterrupted()
+                LinuxCopyMove.syncDirectoryOf("$folder/")
             }
             if (normalFileCount != expectedFileCount || processedSize != expectedSize ||
                 seenVaultFileCount != vaultFileCount) {
@@ -4008,6 +4017,7 @@ class RestoreBackupJob(
             } else {
                 try {
                     sink.finish(entry.lastModifiedTime?.toMillis())
+                    restoredFolders += sink.folders
                     ++restored
                 } catch (e: IOException) {
                     e.printStackTrace()
@@ -4162,6 +4172,14 @@ private class RestoreEntrySink private constructor(
     private val relativePath: String
 ) {
     private var finished = false
+
+    /** The folder of the file and all above it up to the storage root: the restore may have made them. */
+    val folders: Sequence<File>
+        get() {
+            // [target] is canonical, see resolveRestoreFile().
+            val root = storageRoot.canonicalFile
+            return generateSequence(target.parentFile) { it.parentFile }.takeWhile { it.startsWith(root) }
+        }
 
     @Throws(IOException::class)
     fun finish(lastModifiedMillis: Long?) {

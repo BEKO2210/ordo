@@ -283,5 +283,25 @@ abstract class KillTestBase : FileJobTestBase() {
         atEveryStep("cancel", rules, false, action) { _, isFirst -> if (isFirst) Thread.currentThread().interrupt() }
     }
 
+    /**
+     * [action] writes every new name to the disk before it is done. Else a power cut may undo the last rename, also after the
+     * user has deleted the originals: the file has its part name again, and the next start deletes such files.
+     */
+    protected fun assertNamesAreSynced(action: () -> Unit) {
+        SyscallLog.calls.clear()
+        action()
+        val calls = SyscallLog.calls.toList()
+        val names = calls.withIndex().filter { (_, call) ->
+            // One to another volume is only a try, and refused.
+            call.startsWith("rename ") && !isLeftover(call) &&
+                call.removePrefix("rename ").split(" -> ").map { SyscallLog.volumeOf(it) }.distinct().size == 1
+        }
+        assertTrue("$calls", names.isNotEmpty())
+        for ((i, call) in names) {
+            val folder = File(call.substringAfterLast(" -> ")).parent
+            assertTrue("No sync of the folder after: $call", "fsync $folder" in calls.drop(i))
+        }
+    }
+
     private fun isLeftover(path: String): Boolean = path.substringAfterLast('/').let { it.startsWith(".") && ".ordo-" in it }
 }
