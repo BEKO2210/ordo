@@ -325,6 +325,26 @@ class TextEditorScreenTest {
     }
 
     @Test
+    fun aDraftWrittenWhileTheFileIsSavedStays() {
+        val drafts = File(RuntimeEnvironment.getApplication().cacheDir, "text-editor-drafts")
+        val file = textFile("a.txt", "eins".toByteArray())
+        val activity = open(file)
+        activity.textEdit()!!.setText("gespeichert")
+        idle()
+        activity.action(R.id.action_save)
+        // The write has not run yet: the user types on and leaves the app for a moment.
+        activity.textEdit()!!.setText("neu\n".repeat(50_000))
+        idle()
+        controllers.last().pause().stop().saveInstanceState(android.os.Bundle())
+        controllers.last().start().resume()
+
+        runStartedJobs { file.readText() == "gespeichert" }
+        idle()
+
+        assertEquals("neu\n".repeat(50_000), drafts.listFiles().orEmpty().single().readText())
+    }
+
+    @Test
     fun textFromTheVaultIsNeverKeptOutsideIt() {
         fun path(value: String) = io.mockk.mockk<Path> { io.mockk.every { this@mockk.toString() } returns value }
         val packageName = RuntimeEnvironment.getApplication().packageName
