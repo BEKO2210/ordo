@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.ai
 
+import android.app.Activity
 import android.app.DownloadManager
 import android.content.Context
 import android.content.DialogInterface
@@ -22,11 +23,13 @@ import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.textfield.TextInputLayout
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -230,7 +233,13 @@ class CommandSheetFragmentTest {
         click(R.id.confirmButton)
         waitFor("the result") { snackbarText() != null }
 
+        // It waits until the message of the old screen is gone, and Material keeps a waiting one only weakly.
+        val collecting = object : SimpleActivityLifecycleCallbacks {
+            override fun onActivityResumed(activity: Activity) = System.gc()
+        }
+        application.registerActivityLifecycleCallbacks(collecting)
         controller.recreate()
+        application.unregisterActivityLifecycleCallbacks(collecting)
 
         waitFor("the result on the turned screen") { snackbarText() != null }
         undoFromTheSnackbar(pdf)

@@ -1042,6 +1042,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         private val inFront = mutableListOf(origin)
         private var result: ((Activity) -> Snackbar)? = null
         private var shownOn: Activity? = null
+        // Material holds one that waits for another to go only weakly: a garbage collection meanwhile, and it never shows.
+        private var snackbar: Snackbar? = null
 
         init {
             application.registerActivityLifecycleCallbacks(this)
@@ -1067,7 +1069,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             if (activity === shownOn) return
             if (shownOn == null) Handler(Looper.getMainLooper()).postDelayed(::end, UNDO_MILLIS.toLong())
             shownOn = activity
-            result(activity).addCallback(object : Snackbar.Callback() {
+            snackbar = result(activity).addCallback(object : Snackbar.Callback() {
                 override fun onDismissed(snackbar: Snackbar, event: Int) {
                     // Manual is also what the end of its screen counts as.
                     if (event != DISMISS_EVENT_MANUAL && activity === shownOn) end()
@@ -1078,6 +1080,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         private fun end() {
             result = null
             shownOn = null
+            snackbar = null
             inFront.clear()
             application.unregisterActivityLifecycleCallbacks(this)
         }
