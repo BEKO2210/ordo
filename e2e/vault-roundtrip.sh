@@ -4,7 +4,8 @@
 # The vault in a normal run, WRITES: creates /storage/emulated/0/ordo-e2e-vault-rt with one PNG (made on the host)
 # and removes it at the end. The PNG is moved into the Tresor (first the question is cancelled, then it is confirmed
 # with a double tap: exactly one entry arises), locked, unlocked, opened in Ordo's viewer, locked and unlocked again,
-# and moved out again: it is back at its old path with the same MD5. Careless paths: Back while the unlock prompt
+# and moved out again: it is back at its old path with the same MD5. An edit of the picture (its .ordo-edit.json) and a
+# playlist that names it (Music/Playlists/ordo-e2e-vrt.m3u8, removed at the end) go and come back with it. Careless paths: Back while the unlock prompt
 # is up (the Tresor stays locked and shows nothing, the button asks again), a wrong PIN (only with E2E_VAULT_PIN).
 # On a debug build (run-as) every check also reads the Tresor's own folder: two files per entry, no PNG signature
 # in the content file, nothing left in cache/vault-open, and the entries this run made are removed at the end even
@@ -15,6 +16,7 @@
 . "$(dirname "$0")/lib.sh" "$@"
 DIR=/storage/emulated/0/ordo-e2e-vault-rt
 IMG=ordo-e2e-vrt.png
+LIST=/storage/emulated/0/Music/Playlists/ordo-e2e-vrt.m3u8
 PIN=${E2E_VAULT_PIN:-}
 HAND=${E2E_VAULT_HAND:-}
 tmp=$(mktemp -d)
@@ -24,7 +26,7 @@ base=; [ $RUNAS = 1 ] && base=$(vault_ids)
 new_ids() { comm -13 <(echo "$base") <(vault_ids); }
 cleanup() {
     a shell am force-stop "$PKG" >/dev/null 2>&1
-    a shell "rm -rf $DIR"
+    a shell "rm -rf $DIR; rm -f $LIST"
     # Only what this run added to the Tresor: ids that were not there at the start.
     if [ $RUNAS = 1 ]; then
         local f; for f in $(new_ids); do a shell "run-as $PKG rm -f no_backup/vault/$f" >/dev/null 2>&1; done
@@ -120,6 +122,12 @@ guard
 # --- 3. Into the Tresor: cancel first, then confirm with a double tap.
 a shell "rm -rf $DIR; mkdir -p $DIR"
 a push "$tmp/$IMG" "$DIR/$IMG" >/dev/null
+echo '{"version":1,"operations":[{"type":"exposure","ev":0.5}]}' > "$tmp/edit"
+printf '#EXTM3U\n/storage/emulated/0/Music/ordo-e2e-a.mp3\n#EXTINF:1,x\n%s\n/storage/emulated/0/Music/ordo-e2e-b.mp3\n' "$DIR/$IMG" > "$tmp/list"
+a push "$tmp/edit" "$DIR/$IMG.ordo-edit.json" >/dev/null
+a shell "mkdir -p ${LIST%/*}"; a push "$tmp/list" "$LIST" >/dev/null
+same() { [ "$(a shell "md5sum '$2'" | cut -d" " -f1)" = "$(md5sum "$tmp/$1" | cut -d" " -f1)" ]; }
+check_or_abort "the edit and the playlist are there" eval 'same edit "$DIR/$IMG.ordo-edit.json" && same list "$LIST"'
 check_or_abort "the test file is on the device byte for byte" eval '[ "$(a shell "md5sum $DIR/$IMG" | cut -d" " -f1)" = "$want" ]'
 launch
 a shell am start -W -a android.intent.action.VIEW -d "file://$DIR" -t inode/directory \
@@ -135,6 +143,7 @@ move_to_vault() {
 check_or_abort "the vault question opens" move_to_vault
 ui tap button2 >/dev/null; sleep 1.5
 check "cancelling the question leaves the file where it was" eval '[ "$(a shell "md5sum $DIR/$IMG" | cut -d" " -f1)" = "$want" ]'
+check "and its edit and the playlist too" eval 'same edit "$DIR/$IMG.ordo-edit.json" && same list "$LIST"'
 if [ $RUNAS = 1 ]; then check "cancelling puts nothing into the Tresor" eval '[ -z "$(new_ids)" ]'; fi
 # The selection stays after a cancel: the second question comes from the same menu.
 ui has selectionMoreButton >/dev/null || ui longtap "$IMG" >/dev/null
@@ -148,6 +157,10 @@ moved=1
 # Two taps in one shell call: the second one comes before the dialog is gone.
 a shell "input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))"
 check "the file left its folder" eventually 20 eval '! a shell "test -e $DIR/$IMG"'
+check "its edit went with it: nothing in the folder tells its name" eventually 5 eval '[ -z "$(a shell "ls -A $DIR" | tr -d "\r")" ]'
+check "the playlist no longer names it and keeps the other songs" \
+    eventually 5 eval '[ "$(a shell "cat $LIST" | tr -d "\r" | tr "\n" " ")" = "#EXTM3U /storage/emulated/0/Music/ordo-e2e-a.mp3 /storage/emulated/0/Music/ordo-e2e-b.mp3 " ]'
+check "logcat does not name it" eval '! a logcat -d --pid="$(a shell pidof "$PKG" | tr -d "\r")" | grep -E " [WE] " | grep -q "$IMG"'
 guard
 if [ $RUNAS = 1 ]; then
     sleep 2 # deliberate: a second job, if the double tap had started one, would be done by now
@@ -188,6 +201,8 @@ ui tap restoreButton >/dev/null
 check "the file is back at its old path" eventually 30 a shell "test -f $DIR/$IMG"
 check "it has the same MD5" eval '[ "$(a shell "md5sum $DIR/$IMG" | cut -d" " -f1)" = "$want" ]'
 restored=1
+check "its edit is back as it was" eventually 5 same edit "$DIR/$IMG.ordo-edit.json"
+check "the playlist is as it was, line for line" eventually 5 same list "$LIST"
 check "the list no longer shows it" ui waitgone "$IMG" 15
 if [ $RUNAS = 1 ]; then check "the Tresor's folder is as it was" eventually 15 eval '[ -z "$(new_ids)" ]'; fi
 finish
