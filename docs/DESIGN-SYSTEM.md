@@ -167,8 +167,8 @@ Im neuen Design (27.12.2026):
 - Raster (`file_item_grid_design.xml`): die Fläche hat das Seitenverhältnis des Ordners (1,16), damit Ordner und Fotos sie
   gleich füllen; Name darunter, dann Anzahl oder Größe.
 - Beim Auswählen steht am Ende jeder Zeile statt der drei Punkte ein Kreis, im Raster oben links auf dem Bild; ausgewählt trägt
-  er einen Haken auf der Akzentfarbe, die Zeile ist getönt. Oben stehen Anzahl, Namen und „Alles auswählen“. Versteckte und ausgeschnittene Dateien: nur das Bild ist blasser,
-  der Name bleibt gut lesbar.
+  er einen Haken auf der Akzentfarbe, die Zeile ist getönt. Oben stehen Anzahl, Namen und „Alles auswählen“.
+- Versteckte und ausgeschnittene Dateien: nur das Bild ist blasser, der Name bleibt gut lesbar.
 - Unten läuft die Liste in die Grundfarbe aus, über den Systemtasten und der Auswahlleiste; dahinter scheint nichts durch.
 - Auswahlleiste deckend, Symbole als Linien (`fileActionIcon`), „Löschen“ abgesetzt am Ende und rot; ein Ausweg, das X oben.
 - Ein Ordner öffnet sich aus der angetippten Zeile heraus, zurück schließt er sich dorthin (`FolderMotion`, `ordoSpring`);
