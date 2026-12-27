@@ -948,6 +948,7 @@
     <string name="trash_delete_permanently_action">Endgültig löschen</string>
     <string name="trash_empty_action">Papierkorb leeren</string>
     <string name="trash_move_message_one_format">„%1$s“ in den Papierkorb verschieben?</string>
+    <string name="trash_move_message_directory_format">Ordner „%1$s“ mit allem darin in den Papierkorb verschieben?</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="one">%1$d Element in den Papierkorb verschieben?</item>
         <item quantity="other">%1$d Elemente in den Papierkorb verschieben?</item>
@@ -1025,7 +1026,7 @@
     <string name="apps_info">App-Info</string>
     <string name="apps_backup">APK sichern</string>
     <string name="apps_uninstall">Deinstallieren</string>
-    <string name="apps_backup_done_format">Gespeichert unter %1$s</string>
+    <string name="apps_backup_done">APK gesichert</string>
     <string name="apps_backup_failed">Die APK ließ sich nicht sichern</string>
 
     <!-- Ordo: paste bar -->

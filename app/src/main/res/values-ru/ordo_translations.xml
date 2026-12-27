@@ -968,6 +968,7 @@
     <string name="trash_delete_permanently_action">Удалить безвозвратно</string>
     <string name="trash_empty_action">Очистить корзину</string>
     <string name="trash_move_message_one_format">Переместить «%1$s» в корзину?</string>
+    <string name="trash_move_message_directory_format">Переместить папку «%1$s» и её содержимое в корзину?</string>
     <string name="trash_not_supported_message">Эти файлы нельзя переместить в корзину. Они будут удалены безвозвратно.</string>
     <string name="file_job_trash_error_title">Ошибка при перемещении в корзину</string>
     <string name="file_job_restore_trash_error_title">Ошибка при восстановлении</string>
@@ -1009,7 +1010,7 @@
     <string name="apps_info">О приложении</string>
     <string name="apps_backup">Сохранить APK</string>
     <string name="apps_uninstall">Удалить</string>
-    <string name="apps_backup_done_format">Сохранено в %1$s</string>
+    <string name="apps_backup_done">APK сохранён</string>
     <string name="apps_backup_failed">Не удалось сохранить APK</string>
     <string name="file_list_paste_action_move_here">Переместить сюда</string>
     <string name="file_list_paste_action_copy_here">Копировать сюда</string>

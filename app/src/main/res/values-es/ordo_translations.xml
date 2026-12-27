@@ -968,6 +968,7 @@
     <string name="trash_delete_permanently_action">Eliminar permanentemente</string>
     <string name="trash_empty_action">Vaciar papelera</string>
     <string name="trash_move_message_one_format">¿Mover “%1$s” a la papelera?</string>
+    <string name="trash_move_message_directory_format">¿Mover la carpeta “%1$s” y su contenido a la papelera?</string>
     <string name="trash_not_supported_message">Estos archivos no se pueden mover a la papelera y se eliminarán permanentemente.</string>
     <string name="file_job_trash_error_title">Error al mover a la papelera</string>
     <string name="file_job_restore_trash_error_title">Error al restaurar</string>
@@ -1009,7 +1010,7 @@
     <string name="apps_info">Información de la app</string>
     <string name="apps_backup">Guardar APK</string>
     <string name="apps_uninstall">Desinstalar</string>
-    <string name="apps_backup_done_format">Guardado en %1$s</string>
+    <string name="apps_backup_done">APK guardado</string>
     <string name="apps_backup_failed">No se pudo guardar el APK</string>
     <string name="file_list_paste_action_move_here">Mover aquí</string>
     <string name="file_list_paste_action_copy_here">Copiar aquí</string>

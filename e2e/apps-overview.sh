@@ -105,14 +105,22 @@ launch; open_apps_drawer; guard
 
 want=$(apk_bytes)
 check_or_abort "save APK starts from the row menu" tap_app_row && ui tap "$BACKUP" >/dev/null; guard
+check "the message offers to show the saved APK" eval 'E2E_SEE=30 ui see "APK gesichert|APK saved"'
+check "show opens its folder with the saved APK marked" eval '
+    ui tap "Anzeigen|Show" snackbar_action >/dev/null && wait_on filelist.FileListActivity 6 && ui see "1 ausgewählt|1 selected"'
 check "the backed-up APK appears on disk with the expected size" eventually 45 eval '
     f=$(a shell "ls -t \"'"$DOWN"'\"/*.apk 2>/dev/null | head -1" | tr -d "\r")
     [ -n "$f" ] && [ "$(a shell "wc -c < \"$f\"" | tr -d "\r ")" = "'"$want"'" ]'
+f_saved=$f
 while read -r f; do
     [ -z "$f" ] && continue
     grep -qxF "$f" <<<"$before_apks" || created_apks+=("$f")
 done < <(a shell "ls -1 \"$DOWN\"/*.apk 2>/dev/null" | tr -d '\r')
+# The APKs tile reads MediaStore: before 27.12.2026 a saved APK was missing there.
+check "MediaStore knows the saved APK" eventually 15 eval '[ -n "$f_saved" ] &&
+    a shell "content query --uri content://media/external/file --projection _data" | tr -d "\r" | grep -qF "$f_saved"'
 
+launch; open_apps_drawer; guard
 tap_app_row; ui tap "$BACKUP" >/dev/null; ui tap "$BACKUP" >/dev/null 2>&1; sleep 2
 check "a double tap on save APK still leaves the package installed" pkg_installed
 

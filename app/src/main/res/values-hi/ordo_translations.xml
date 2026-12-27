@@ -1524,6 +1524,7 @@
     <string name="trash_delete_permanently_action">हमेशा के लिए डिलीट करें</string>
     <string name="trash_empty_action">ट्रैश खाली करें</string>
     <string name="trash_move_message_one_format">क्या “%1$s” को ट्रैश में भेजें?</string>
+    <string name="trash_move_message_directory_format">क्या फ़ोल्डर “%1$s” और इसकी सामग्री को ट्रैश में भेजें?</string>
     <string name="trash_not_supported_message">इन फ़ाइलों को ट्रैश में नहीं भेजा जा सकता और ये हमेशा के लिए डिलीट हो जाएंगी।</string>
     <string name="file_job_trash_error_title">ट्रैश में भेजते समय त्रुटि</string>
     <string name="file_job_restore_trash_error_title">रीस्टोर करते समय त्रुटि</string>
@@ -1565,7 +1566,7 @@
     <string name="apps_info">ऐप जानकारी</string>
     <string name="apps_backup">APK सेव करें</string>
     <string name="apps_uninstall">अनइंस्टॉल करें</string>
-    <string name="apps_backup_done_format">%1$s में सेव किया गया</string>
+    <string name="apps_backup_done">APK सेव हो गया</string>
     <string name="apps_backup_failed">APK सेव नहीं हो सका</string>
     <string name="file_list_paste_action_move_here">यहाँ मूव करें</string>
     <string name="file_list_paste_action_copy_here">यहां कॉपी करें</string>

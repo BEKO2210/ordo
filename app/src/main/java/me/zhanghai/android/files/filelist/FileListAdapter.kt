@@ -58,7 +58,7 @@ import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.shortDescription
 import me.zhanghai.android.files.design.showPeek
 import me.zhanghai.android.files.file.FileItem
-import me.zhanghai.android.files.file.fileSize
+import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
@@ -587,11 +587,11 @@ class FileListAdapter(
         holder.thumbnailOutlineView?.isVisible = !isDirectory
         val supportsThumbnail = file.supportsThumbnail
         val shouldLoadThumbnailIcon = supportsThumbnail && holder.thumbnailIconImage != null &&
-            file.mimeType.isApk
+            (file.mimeType.isApk || file.contentSize != null)
         val attributes = file.attributes
         holder.thumbnailIconImage?.apply {
             dispose()
-            isVisible = !isDirectory
+            isVisible = !isDirectory || shouldLoadThumbnailIcon
             setImageResource(iconRes)
             if (shouldLoadThumbnailIcon) {
                 load(path to attributes)
@@ -615,12 +615,12 @@ class FileListAdapter(
         }
         bindBadges(holder, file)
         bindName(holder, file)
-        holder.descriptionText?.text = if (isDirectory) {
+        holder.descriptionText?.text = if (isDirectory && file.contentSize == null) {
             null
         } else {
             val context = holder.descriptionText!!.context
             val lastModificationTime = formatDate(attributes.lastModifiedTime().toInstant(), context)
-            val size = attributes.fileSize.formatHumanReadable(context)
+            val size = file.size.asFileSize().formatHumanReadable(context)
             val descriptionSeparator = context.getString(R.string.file_item_description_separator)
             listOf(lastModificationTime, size).joinToString(descriptionSeparator)
         }
@@ -708,7 +708,7 @@ class FileListAdapter(
                         holder.iconImage.isVisible = true
                     },
                     onSuccess = { _, _ ->
-                        foreground?.mutate()?.alpha = if (file.mimeType.isApk) 0 else 255
+                        foreground?.mutate()?.alpha = if (file.mimeType.isApk || file.contentSize != null) 0 else 255
                         holder.iconImage.isInvisible = true
                     }
                 )
@@ -717,8 +717,8 @@ class FileListAdapter(
         bindBadges(holder, file)
         bindName(holder, file)
         val facts = holder.descriptionText!!
-        if (!isDirectory) {
-            val size = attributes.fileSize.formatHumanReadable(context)
+        if (!isDirectory || file.contentSize != null) {
+            val size = file.size.asFileSize().formatHumanReadable(context)
             facts.text = if (viewType.isGrid) size else factLine(context, size, file)
             return
         }
@@ -816,7 +816,7 @@ class FileListAdapter(
         return when (sortOptions.by) {
             FileSortOptions.By.NAME -> file.name.takeFirstCodePoint().uppercase(Locale.getDefault())
             FileSortOptions.By.TYPE -> file.extension.uppercase(Locale.getDefault())
-            FileSortOptions.By.SIZE -> file.attributes.fileSize.formatHumanReadable(view.context)
+            FileSortOptions.By.SIZE -> file.size.asFileSize().formatHumanReadable(view.context)
             FileSortOptions.By.LAST_MODIFIED ->
                 file.attributes.lastModifiedTime().toInstant().formatShort(view.context)
         }

@@ -44,7 +44,13 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
         var handled = false
         if (offer != DeleteOffer.PERMANENT) {
             val message = if (files.size == 1) {
-                getString(R.string.trash_move_message_one_format, files.single().name)
+                val file = files.single()
+                // Among the APKs this folder looks like one app, but everything in it goes.
+                val isSavedApp = file.contentSize != null
+                getString(
+                    if (isSavedApp) R.string.trash_move_message_directory_format
+                    else R.string.trash_move_message_one_format, file.name
+                )
             } else {
                 getQuantityString(R.plurals.trash_move_message_multiple_format, files.size, files.size)
             }

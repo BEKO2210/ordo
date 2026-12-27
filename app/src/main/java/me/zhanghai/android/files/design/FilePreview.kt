@@ -18,8 +18,8 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.FolderPeek
 import me.zhanghai.android.files.coil.RecipeThumbnailRequestTag
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.bindFolderIcon
-import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.filelist.FolderContents
@@ -29,17 +29,18 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
 /** Size and date of a file; of a folder the date and, once its row has found out, how much is in it. */
 fun FileItem.shortDescription(context: Context): String {
     val date = attributes.lastModifiedTime().toInstant().formatShort(context)
-    if (attributes.isDirectory) {
+    if (attributes.isDirectory && contentSize == null) {
         val count = FolderContents.cached(this)?.count ?: return date
         return context.resources.getQuantityString(R.plurals.file_list_item_count, count, count) + " · " + date
     }
-    return attributes.fileSize.formatHumanReadable(context) + " · " + date
+    return size.asFileSize().formatHumanReadable(context) + " · " + date
 }
 
 /** The picture of [file], or its folder with what peeks out of it, or the page of its kind. */
 fun ImageView.bindFilePreview(file: FileItem) {
     bindFolderIcon(file.path, file.attributes.isDirectory, tile = file.mimeType.icon)
-    if (file.attributes.isDirectory) {
+    // A folder that stands for one app shows its sign.
+    if (file.attributes.isDirectory && file.contentSize == null) {
         // Round corners are for pictures; they would cut those of the folder.
         (this as? ShapeableImageView)?.shapeAppearanceModel = ShapeAppearanceModel()
         // The row this was opened from knows them already.

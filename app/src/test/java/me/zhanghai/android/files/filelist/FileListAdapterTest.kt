@@ -8,16 +8,25 @@ package me.zhanghai.android.files.filelist
 import android.view.ContextThemeWrapper
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.children
 import androidx.core.view.isVisible
+import coil.Coil
+import coil.ImageLoader
+import coil.request.ImageRequest
+import io.mockk.every
+import io.mockk.mockk
 import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
 import java.text.Collator
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.bindFilePreview
+import me.zhanghai.android.files.design.shortDescription
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.player.installTestFileSystem
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -71,6 +80,74 @@ class FileListAdapterTest {
         assertEquals(reloadedFirst, adapter.getItem(0))
         val reloadedHolder = bind(adapter, position = 0)
         assertTrue(reloadedHolder.itemLayout.isChecked)
+    }
+
+    @Test
+    fun aFolderShownAsOneEntrySaysItsSizeAndOtherFoldersDoNot() {
+        val adapter = adapter(FileViewType.LIST)
+        val folder = file("/items/Maps 1.2 (com.maps)", MimeType.DIRECTORY, isDirectory = true)
+        val app = folder.copy(contentSize = 5_000_000)
+        val size = 5_000_000L.asFileSize().formatHumanReadable(RuntimeEnvironment.getApplication())
+        fun description(file: FileItem): String {
+            adapter.replaceListAndIsSearching(listOf(file), isSearching = false)
+            return bind(adapter, position = 0).descriptionText!!.text.toString()
+        }
+        assertTrue(description(app), description(app).endsWith(size))
+        assertFalse(description(folder), description(folder).endsWith("B"))
+        // A reload that finds another size draws the row again.
+        assertFalse(app.showsSameAs(folder.copy(contentSize = 6_000_000)))
+    }
+
+    @Test
+    fun aFolderShownAsOneEntryLoadsTheSignOfItsApp() {
+        val folder = file("/items/Maps 1.2 (com.maps)", MimeType.DIRECTORY, isDirectory = true)
+        val app = folder.copy(contentSize = 5_000_000)
+        assertTrue(app.supportsThumbnail)
+        assertFalse(folder.supportsThumbnail)
+        // In the grid it stands on the folder, like the sign of an APK on its page.
+        val adapter = adapter(FileViewType.GRID_SMALL)
+        for (file in listOf(app, folder)) {
+            adapter.replaceListAndIsSearching(listOf(file), isSearching = false)
+            val holder = bind(adapter, position = 0)
+            assertEquals(file === app, holder.thumbnailIconImage!!.isVisible)
+            assertTrue(holder.directoryThumbnailImage!!.isVisible)
+        }
+    }
+
+    @Test
+    fun inTheNewDesignToAFolderShownAsOneEntryIsItsAppInTheListTheGridAndTheSheet() {
+        Settings.DESIGN.putValue("golden")
+        val requests = mutableListOf<Any>()
+        Coil.setImageLoader(mockk<ImageLoader> {
+            every { enqueue(any()) } answers { requests += firstArg<ImageRequest>().data; mockk(relaxed = true) }
+        })
+        try {
+            val folder = file("/items/Maps 1.2 (com.maps)", MimeType.DIRECTORY, isDirectory = true)
+            val app = folder.copy(contentSize = 5_000_000)
+            val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_MaterialFiles)
+            val size = 5_000_000L.asFileSize().formatHumanReadable(context)
+            for (viewType in listOf(FileViewType.LIST, FileViewType.GRID)) {
+                val adapter = adapter(viewType)
+                for (file in listOf(app, folder)) {
+                    requests.clear()
+                    adapter.replaceListAndIsSearching(listOf(file), isSearching = false)
+                    val holder = bind(adapter, position = 0)
+                    val description = holder.descriptionText!!.text.toString()
+                    assertEquals("$viewType: $description", file === app, description.startsWith(size))
+                    assertEquals("$viewType", file === app, holder.thumbnailImage.isVisible)
+                    assertEquals("$viewType", if (file === app) listOf<Any>(app.path to app.attributes) else emptyList(), requests)
+                }
+            }
+            for (file in listOf(app, folder)) {
+                requests.clear()
+                ImageView(context).bindFilePreview(file)
+                assertEquals(if (file === app) listOf<Any>(app.path to app.attributes) else emptyList(), requests)
+                assertEquals(file === app, file.shortDescription(context).startsWith(size))
+            }
+        } finally {
+            Settings.DESIGN.putValue("classic")
+            Coil.reset()
+        }
     }
 
     @Test

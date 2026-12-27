@@ -36,6 +36,7 @@ import me.zhanghai.android.files.file.lastModifiedInstant
 import me.zhanghai.android.files.filelist.isRemotePath
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.newInputStream
+import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.provider.document.documentSupportsThumbnail
 import me.zhanghai.android.files.provider.document.isDocumentPath
@@ -114,7 +115,12 @@ class PathAttributesFetcher(
     private val pdfPageFetcherFactory: PdfPageFetcher.Factory<Path>
 ) : Fetcher {
     override suspend fun fetch(): FetchResult? {
-        val (path, attributes) = data
+        // A folder is an app saved in several parts: its sign is in the main part.
+        val (path, attributes) = if (data.second.isDirectory && data.first.isLinuxPath) {
+            data.first.resolve("base.apk").let { it to it.readAttributes(BasicFileAttributes::class.java) }
+        } else {
+            data
+        }
         val mimeType = AndroidFileTypeDetector.getMimeType(path, attributes).asMimeType()
         if (mimeType.isVideo) {
             return VideoThumbnailFetcher(data, options).fetch()

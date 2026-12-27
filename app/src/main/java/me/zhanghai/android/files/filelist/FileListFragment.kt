@@ -1905,10 +1905,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     /** Which ones are selected, or for files alone how much they take; how many the title says. */
     private fun getSelectionFacts(files: FileItemSet): String =
-        if (files.any { it.attributes.isDirectory }) {
+        if (files.any { it.attributes.isDirectory && it.contentSize == null }) {
             files.asSequence().take(5).joinToString(", ") { it.name }
         } else {
-            files.sumOf { it.attributes.size() }.asFileSize().formatHumanReadable(requireContext())
+            files.sumOf { it.size }.asFileSize().formatHumanReadable(requireContext())
         }
 
     // The main selection actions move from the top toolbar to a labeled bar at the bottom; the

@@ -1524,6 +1524,7 @@
     <string name="trash_delete_permanently_action">স্থায়ীভাবে মুছুন</string>
     <string name="trash_empty_action">ট্র্যাশ খালি করুন</string>
     <string name="trash_move_message_one_format">“%1$s” ট্র্যাশে সরাবেন?</string>
+    <string name="trash_move_message_directory_format">“%1$s” ফোল্ডার এবং এর ভেতরের সবকিছু ট্র্যাশে সরাবেন?</string>
     <string name="trash_not_supported_message">এই ফাইলগুলো ট্র্যাশে সরানো যাবে না এবং স্থায়ীভাবে মুছে ফেলা হবে।</string>
     <string name="file_job_trash_error_title">ট্র্যাশে সরানোর সময় ত্রুটি</string>
     <string name="file_job_restore_trash_error_title">রিস্টোর করার সময় ত্রুটি</string>
@@ -1565,7 +1566,7 @@
     <string name="apps_info">অ্যাপের তথ্য</string>
     <string name="apps_backup">APK সেভ করুন</string>
     <string name="apps_uninstall">আনইনস্টল</string>
-    <string name="apps_backup_done_format">%1$s-এ সেভ করা হয়েছে</string>
+    <string name="apps_backup_done">APK সেভ হয়েছে</string>
     <string name="apps_backup_failed">APK সেভ করা যায়নি</string>
     <string name="file_list_paste_action_move_here">এখানে সরান</string>
     <string name="file_list_paste_action_copy_here">এখানে কপি করুন</string>

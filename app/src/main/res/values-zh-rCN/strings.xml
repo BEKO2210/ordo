@@ -897,6 +897,7 @@
     <string name="trash_delete_permanently_action">永久删除</string>
     <string name="trash_empty_action">清空回收站</string>
     <string name="trash_move_message_one_format">将“%1$s”移至回收站？</string>
+    <string name="trash_move_message_directory_format">将文件夹“%1$s”及其内容移至回收站？</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="other">将 %1$d 项移至回收站？</item>
     </plurals>
@@ -955,7 +956,7 @@
     <string name="apps_info">应用信息</string>
     <string name="apps_backup">保存 APK</string>
     <string name="apps_uninstall">卸载</string>
-    <string name="apps_backup_done_format">已保存到 %1$s</string>
+    <string name="apps_backup_done">APK 已保存</string>
     <string name="apps_backup_failed">无法保存 APK</string>
     <string name="file_list_paste_action_move_here">移动到此处</string>
     <string name="file_list_paste_action_copy_here">复制到此处</string>

@@ -968,6 +968,7 @@
     <string name="trash_delete_permanently_action">Excluir permanentemente</string>
     <string name="trash_empty_action">Esvaziar lixeira</string>
     <string name="trash_move_message_one_format">Mover “%1$s” para a lixeira?</string>
+    <string name="trash_move_message_directory_format">Mover a pasta “%1$s” e seu conteúdo para a lixeira?</string>
     <string name="trash_not_supported_message">Estes arquivos não podem ser movidos para a lixeira e serão excluídos permanentemente.</string>
     <string name="file_job_trash_error_title">Erro ao mover para a lixeira</string>
     <string name="file_job_restore_trash_error_title">Erro ao restaurar</string>
@@ -1009,7 +1010,7 @@
     <string name="apps_info">Informações do app</string>
     <string name="apps_backup">Salvar APK</string>
     <string name="apps_uninstall">Desinstalar</string>
-    <string name="apps_backup_done_format">Salvo em %1$s</string>
+    <string name="apps_backup_done">APK salvo</string>
     <string name="apps_backup_failed">Não foi possível salvar o APK</string>
     <string name="file_list_paste_action_move_here">Mover para cá</string>
     <string name="file_list_paste_action_copy_here">Copiar para cá</string>

@@ -26,7 +26,7 @@ data class FileSortOptions(
                 comparator = compareBy<FileItem, String>(String.CASE_INSENSITIVE_ORDER) {
                     it.extension
                 }.then(comparator)
-            By.SIZE -> comparator = compareBy<FileItem> { it.attributes.size() }.then(comparator)
+            By.SIZE -> comparator = compareBy<FileItem> { it.size }.then(comparator)
             By.LAST_MODIFIED ->
                 comparator = compareBy<FileItem> { it.attributes.lastModifiedTime() }
                     .then(comparator)

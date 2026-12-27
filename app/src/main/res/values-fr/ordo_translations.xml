@@ -968,6 +968,7 @@
     <string name="trash_delete_permanently_action">Supprimer définitivement</string>
     <string name="trash_empty_action">Vider la corbeille</string>
     <string name="trash_move_message_one_format">Mettre « %1$s » à la corbeille ?</string>
+    <string name="trash_move_message_directory_format">Mettre le dossier « %1$s » et son contenu à la corbeille ?</string>
     <string name="trash_not_supported_message">Ces fichiers ne peuvent pas être mis à la corbeille et seront supprimés définitivement.</string>
     <string name="file_job_trash_error_title">Erreur lors de la mise à la corbeille</string>
     <string name="file_job_restore_trash_error_title">Erreur lors de la restauration</string>
@@ -1009,7 +1010,7 @@
     <string name="apps_info">Infos sur l’application</string>
     <string name="apps_backup">Enregistrer l’APK</string>
     <string name="apps_uninstall">Désinstaller</string>
-    <string name="apps_backup_done_format">Enregistré dans %1$s</string>
+    <string name="apps_backup_done">APK enregistré</string>
     <string name="apps_backup_failed">Impossible d’enregistrer l’APK</string>
     <string name="file_list_paste_action_move_here">Déplacer ici</string>
     <string name="file_list_paste_action_copy_here">Copier ici</string>
