@@ -21,6 +21,7 @@ import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
+import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -96,7 +97,10 @@ class CategoryFileListLiveData(
         }
         future = executor.submit<Unit> {
             val result = try {
-                val files = HomeRepository(application).loadCategoryPaths(category, query).loadFileItems()
+                val files = HomeRepository(application).loadCategoryPaths(category, query).loadFileItems().map {
+                    if (category != HomeCategory.APKS || !it.attributes.isDirectory) return@map it
+                    it.copy(contentSize = File(it.path.toString()).listFiles().orEmpty().sumOf { part -> part.length() })
+                }
                 Success(files)
             } catch (_: InterruptedException) {
                 // A newer load replaced this one: nobody will see this result.

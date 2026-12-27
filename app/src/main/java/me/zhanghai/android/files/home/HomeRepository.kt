@@ -19,6 +19,7 @@ import android.provider.MediaStore
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.apps.AppsViewModel
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.getIconRes
@@ -54,6 +55,7 @@ class HomeRepository(private val context: Context) {
         var screenshotSize = 0L
         val categoryCounts = LongArray(HomeCategory.entries.size)
         val categorySizes = LongArray(HomeCategory.entries.size)
+        val savedApps = HashSet<String>()
         var newest = emptyList<MediaRow>()
         // Batch by batch, keeping only the numbers and the newest files: one list of every row on the device ran out
         // of memory where MediaStore is very large (Play Vitals, OutOfMemoryError in queryRows).
@@ -66,7 +68,9 @@ class HomeRepository(private val context: Context) {
             }
             for (row in present) {
                 for (category in row.categories) {
-                    categoryCounts[category.ordinal]++
+                    // Of an app saved in several parts only the first one counts.
+                    val savedApp = if (category == HomeCategory.APKS) savedAppFolder(row.data) else null
+                    if (savedApp == null || savedApps.add(savedApp)) categoryCounts[category.ordinal]++
                     categorySizes[category.ordinal] += row.size
                 }
             }
@@ -107,10 +111,15 @@ class HomeRepository(private val context: Context) {
         )
     }
 
-    fun loadCategoryPaths(category: HomeCategory, query: String = ""): List<Path> =
+    /** The files of [category]; an app saved in several parts is one of the APKs, as its folder. */
+    fun loadCategoryPaths(category: HomeCategory, query: String = ""): List<Path> {
+        fun savedApp(row: MediaRow) = if (category == HomeCategory.APKS) savedAppFolder(row.data) else null
         // No existence check here: the caller reads every file's attributes anyway and leaves out what is gone.
-        queryRows { category in it.categories && it.name.composed().contains(query.composed(), ignoreCase = true) }
-            .map { Paths.get(it.data) }
+        return queryRows {
+            category in it.categories && (savedApp(it)?.substringAfterLast('/') ?: it.name).composed()
+                .contains(query.composed(), ignoreCase = true)
+        }.map { savedApp(it) ?: it.data }.distinct().map { Paths.get(it) }
+    }
 
     /** The files home lists under "Recent files", newest first: also what Ordo offers in the system file picker. */
     fun loadRecentFiles(limit: Int): List<java.io.File> =
@@ -268,6 +277,17 @@ class HomeRepository(private val context: Context) {
  */
 internal fun <T> newestFiles(rows: List<T>, count: Int, modified: (T) -> Long, isFile: (T) -> Boolean): List<T> =
     rows.asSequence().sortedByDescending(modified).filter(isFile).take(count).toList()
+
+/** The folder "Save APK" made for an app that consists of several parts, if [apk] is one of them. */
+internal fun savedAppFolder(apk: String): String? {
+    val folder = java.io.File(apk).parentFile ?: return null
+    val name = apk.substringAfterLast('/')
+    return folder.path.takeIf {
+        // Android names the parts of an installed app like this; other files in there are the user's own.
+        (name == "base.apk" || name.startsWith("split_")) &&
+            folder.parentFile?.name == AppsViewModel.BACKUP_DIRECTORY_NAME
+    }
+}
 
 /** Count and total size of the [rows] that lie in [directory] or below it: the numbers of the Screenshots tile. */
 internal fun <T> filesUnder(directory: String, rows: List<T>, data: (T) -> String, size: (T) -> Long): Pair<Long, Long> {

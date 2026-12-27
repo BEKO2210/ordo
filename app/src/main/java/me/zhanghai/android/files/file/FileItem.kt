@@ -36,10 +36,15 @@ data class FileItem(
     val symbolicLinkTarget: String?,
     private val symbolicLinkTargetAttributes: @WriteWith<ParcelableParceler> BasicFileAttributes?,
     val isHidden: Boolean,
-    val mimeType: MimeType
+    val mimeType: MimeType,
+    /** Only for a folder that a list shows as one entry (an app saved in several parts): the size of what is in it. */
+    val contentSize: Long? = null
 ) : Parcelable {
     val attributes: BasicFileAttributes
         get() = symbolicLinkTargetAttributes ?: attributesNoFollowLinks
+
+    val size: Long
+        get() = contentSize ?: attributes.size()
 
     /** Names starting with "." or "#" sort after the others. Kept here because sorting asks for it on every comparison. */
     @IgnoredOnParcel
@@ -52,7 +57,7 @@ data class FileItem(
     fun showsSameAs(other: FileItem): Boolean =
         this === other || (
             path == other.path && mimeType == other.mimeType && isHidden == other.isHidden &&
-                symbolicLinkTarget == other.symbolicLinkTarget &&
+                symbolicLinkTarget == other.symbolicLinkTarget && contentSize == other.contentSize &&
                 attributesNoFollowLinks.showSameAs(other.attributesNoFollowLinks) &&
                 attributes.showSameAs(other.attributes)
             )

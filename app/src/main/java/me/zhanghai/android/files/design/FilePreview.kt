@@ -11,8 +11,8 @@ import coil.load
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.RecipeThumbnailRequestTag
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.bindFolderIcon
-import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.filelist.supportsThumbnail
@@ -20,8 +20,8 @@ import me.zhanghai.android.files.filelist.supportsThumbnail
 /** Size and date of a file, only the date of a folder. */
 fun FileItem.shortDescription(context: Context): String {
     val date = attributes.lastModifiedTime().toInstant().formatShort(context)
-    if (attributes.isDirectory) return date
-    return attributes.fileSize.formatHumanReadable(context) +
+    if (attributes.isDirectory && contentSize == null) return date
+    return size.asFileSize().formatHumanReadable(context) +
         context.getString(R.string.file_item_description_separator) + date
 }
 

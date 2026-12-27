@@ -40,7 +40,7 @@ import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.shortDescription
 import me.zhanghai.android.files.design.tileRadius
 import me.zhanghai.android.files.file.FileItem
-import me.zhanghai.android.files.file.fileSize
+import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
@@ -513,7 +513,7 @@ class FileListAdapter(
         } else {
             holder.nameText.text = file.name
         }
-        holder.descriptionText?.text = if (isDirectory) {
+        holder.descriptionText?.text = if (isDirectory && file.contentSize == null) {
             // Every row of the new design has its two lines, so the names keep one rhythm.
             if (Settings.isNewDesign) {
                 formatDate(attributes.lastModifiedTime().toInstant(), holder.itemView.context)
@@ -523,7 +523,7 @@ class FileListAdapter(
         } else {
             val context = holder.descriptionText!!.context
             val lastModificationTime = formatDate(attributes.lastModifiedTime().toInstant(), context)
-            val size = attributes.fileSize.formatHumanReadable(context)
+            val size = file.size.asFileSize().formatHumanReadable(context)
             val descriptionSeparator = context.getString(R.string.file_item_description_separator)
             listOf(lastModificationTime, size).joinToString(descriptionSeparator)
         }
@@ -570,7 +570,7 @@ class FileListAdapter(
         return when (sortOptions.by) {
             FileSortOptions.By.NAME -> file.name.takeFirstCodePoint().uppercase(Locale.getDefault())
             FileSortOptions.By.TYPE -> file.extension.uppercase(Locale.getDefault())
-            FileSortOptions.By.SIZE -> file.attributes.fileSize.formatHumanReadable(view.context)
+            FileSortOptions.By.SIZE -> file.size.asFileSize().formatHumanReadable(view.context)
             FileSortOptions.By.LAST_MODIFIED ->
                 file.attributes.lastModifiedTime().toInstant().formatShort(view.context)
         }

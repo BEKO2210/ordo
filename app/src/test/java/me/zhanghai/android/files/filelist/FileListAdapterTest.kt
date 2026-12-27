@@ -18,6 +18,7 @@ import java.text.Collator
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.player.installTestFileSystem
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -71,6 +72,22 @@ class FileListAdapterTest {
         assertEquals(reloadedFirst, adapter.getItem(0))
         val reloadedHolder = bind(adapter, position = 0)
         assertTrue(reloadedHolder.itemLayout.isChecked)
+    }
+
+    @Test
+    fun aFolderShownAsOneEntrySaysItsSizeAndOtherFoldersDoNot() {
+        val adapter = adapter(FileViewType.LIST)
+        val folder = file("/items/Maps 1.2 (com.maps)", MimeType.DIRECTORY, isDirectory = true)
+        val app = folder.copy(contentSize = 5_000_000)
+        val size = 5_000_000L.asFileSize().formatHumanReadable(RuntimeEnvironment.getApplication())
+        fun description(file: FileItem): String {
+            adapter.replaceListAndIsSearching(listOf(file), isSearching = false)
+            return bind(adapter, position = 0).descriptionText!!.text.toString()
+        }
+        assertTrue(description(app), description(app).endsWith(size))
+        assertFalse(description(folder), description(folder).endsWith("B"))
+        // A reload that finds another size draws the row again.
+        assertFalse(app.showsSameAs(folder.copy(contentSize = 6_000_000)))
     }
 
     @Test

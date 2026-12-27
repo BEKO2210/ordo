@@ -10,9 +10,20 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import java.io.File
+import java8.nio.file.Paths
+import me.zhanghai.android.files.design.shortDescription
+import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.filelist.FileSortOptions
+import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.util.Success
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -80,5 +91,73 @@ class HomeRepositoryLoadTest {
         assertEquals(1L to 7L, byCategory[HomeCategory.AUDIO])
         assertEquals(0L to 0L, byCategory[HomeCategory.VIDEOS])
         assertEquals((4002 downTo 3983).map { "p$it.jpg" }, state.recentFiles.map { it.name })
+    }
+
+    /** Download/ with one app saved in one file, one saved in three parts, and the user's own files. */
+    private fun savedApps(): File {
+        val download = temp.newFolder("Download")
+        val apps = File(download, "Ordo APKs")
+        val files = listOf(
+            "Ordo APKs/Maps 1.2 (com.maps)/base.apk", "Ordo APKs/Maps 1.2 (com.maps)/split_config.de.apk",
+            "Ordo APKs/Maps 1.2 (com.maps)/split_config.hdpi.apk", "Ordo APKs/Notes 1.0 (com.notes).apk",
+            // The user's own: a folder in there with other apps, and an app in parts that Ordo did not save.
+            "Ordo APKs/old/clock.apk", "Ordo APKs/old/radio.apk", "Other/base.apk", "Other/split_config.de.apk"
+        ).map { File(download, it).apply { parentFile!!.mkdirs(); writeText("12345") } }
+        FakeMedia.rows = files.mapIndexed { index, file ->
+            arrayOf(index + 1L, file.path, file.name, "application/vnd.android.package-archive", 5L, 1000L + index)
+        }
+        return apps
+    }
+
+    @Test
+    fun anAppSavedInSeveralPartsCountsAsOneWithAllItsBytes() {
+        savedApps()
+        val state = HomeRepository(RuntimeEnvironment.getApplication()).load(emptyList(), emptyList())
+        val apks = state.categories.single { it.category == HomeCategory.APKS }
+        assertEquals(6L to 40L, apks.count to apks.size)
+    }
+
+    @Test
+    fun anAppSavedInSeveralPartsIsListedAsItsFolderAndFoundByTheAppsName() {
+        val apps = savedApps()
+        val repository = HomeRepository(RuntimeEnvironment.getApplication())
+        fun list(query: String = "") = repository.loadCategoryPaths(HomeCategory.APKS, query).map { it.toString() }
+        val maps = File(apps, "Maps 1.2 (com.maps)").path
+        assertEquals(
+            listOf(
+                maps, "$apps/Notes 1.0 (com.notes).apk", "$apps/old/clock.apk", "$apps/old/radio.apk",
+                "${apps.parent}/Other/base.apk", "${apps.parent}/Other/split_config.de.apk"
+            ), list()
+        )
+        assertEquals(listOf(maps), list("maps"))
+        assertEquals(listOf("${apps.parent}/Other/split_config.de.apk"), list("split"))
+        // Only the APKs list: the parts are still files anywhere else.
+        assertEquals(emptyList<String>(), repository.loadCategoryPaths(HomeCategory.DOCUMENTS).map { it.toString() })
+    }
+
+    @Test
+    fun theFolderOfASavedAppShowsAndSortsByItsTotalSize() {
+        savedApps()
+        // The Linux provider needs native syscalls; this one maps the same calls to java.nio on the real folder.
+        val fs = NioTestFileSystem()
+        mockkStatic(Paths::class)
+        every { Paths.get(any<String>(), *anyVararg<String>()) } answers { fs.getPath(firstArg()) }
+        val list = CategoryFileListLiveData(HomeCategory.APKS, "")
+        try {
+            list.observeForever {}
+            idleMainUntil { list.value is Success }
+            val files = list.value!!.value!!
+                .sortedWith(FileSortOptions(FileSortOptions.By.SIZE, FileSortOptions.Order.DESCENDING, false).createComparator())
+            assertEquals("Maps 1.2 (com.maps)", files.first().path.fileName.toString())
+            assertEquals(15L, files.first().contentSize)
+            assertEquals(List(5) { null }, files.drop(1).map { it.contentSize })
+            val context = RuntimeEnvironment.getApplication()
+            val size = 15L.asFileSize().formatHumanReadable(context)
+            val description = files.first().shortDescription(context)
+            assertTrue(description, description.startsWith(size))
+        } finally {
+            list.close()
+            unmockkStatic(Paths::class)
+        }
     }
 }
