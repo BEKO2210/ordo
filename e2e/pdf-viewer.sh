@@ -5,7 +5,7 @@
 # Pillow on the host) and a file that only calls itself a PDF, and removes it again. A tap in the folder list opens the
 # viewer with the file name as the title and "Page 1 of 3"; the page really renders (most of the screen is white paper);
 # a sideways swipe goes to page 2, page 3 and, past the end, stays on 3; swiping back returns to page 1. A tap on the page
-# line asks for a page: 9 is refused with the range, 3 and Enter goes there, and 1 goes back. The toolbar's back arrow
+# line asks for a page: 9 is refused with the range, 3 typed over it goes there, and 1 goes back. The toolbar's back arrow
 # ends the viewer and the folder list is back. Left on page 3, the PDF opens there again and says so; "From the beginning"
 # goes to page 1, and left there it opens at page 1. The broken file shows the error text and no page count.
 . "$(dirname "$0")/lib.sh" "$@"
@@ -76,8 +76,8 @@ check "a tap on the page line asks for a page" ui wait "Gehe zu Seite|Go to page
 type_text 9; a shell input keyevent KEYCODE_ENTER
 check "a page that is not there is refused with the range" ui wait \
     "Gib eine Seitenzahl von 1 bis 3 ein.|Enter a page number from 1 to 3." 5
-a shell input keyevent KEYCODE_DEL; type_text 3; a shell input keyevent KEYCODE_ENTER
-check "3 and Enter go to page 3" ui wait "Seite 3 von 3|Page 3 of 3" 5
+type_text 3; a shell input keyevent KEYCODE_ENTER
+check "3, typed over it, and Enter go to page 3" ui wait "Seite 3 von 3|Page 3 of 3" 5
 ui tap "Seite 3 von 3|Page 3 of 3" >/dev/null
 ui wait "Gehe zu Seite|Go to page" 5 >/dev/null
 type_text 1; a shell input keyevent KEYCODE_ENTER

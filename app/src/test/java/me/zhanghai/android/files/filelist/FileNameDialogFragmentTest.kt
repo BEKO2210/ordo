@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.DialogInterface
 import android.os.Looper
+import android.view.KeyEvent
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -108,6 +109,27 @@ class FileNameDialogFragmentTest {
             dialog.context.getString(R.string.file_name_error_empty),
             dialog.nameLayout().error
         )
+    }
+
+    /** Seen on an A15: Enter as a key also moved on to "Cancel", so what was typed next was lost and Enter cancelled. */
+    @Test
+    fun enterAsAKeyRefusesANameAndStaysInTheField() {
+        val dialog = show(existing = setOf("taken.txt"))
+        dialog.nameEdit().setText("taken.txt")
+        dialog.pressEnter()
+        assertEquals(dialog.context.getString(R.string.file_name_error_already_exists), dialog.nameLayout().error)
+        assertEquals(dialog.nameEdit(), dialog.currentFocus)
+
+        dialog.nameEdit().append("2")
+        dialog.pressEnter()
+        assertEquals("taken.txt2", Host.created)
+        assertFalse(dialog.isShowing)
+    }
+
+    private fun AlertDialog.pressEnter() {
+        dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+        dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
+        idle()
     }
 
     @Test

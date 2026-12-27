@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.text.InputType
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -173,6 +174,37 @@ class PdfPlaceTest {
             assertNull(dialog.box.error)
         }
         assertEquals(1 to 120, activity.pageLine())
+    }
+
+    /** Enter as a key (a real keyboard, adb), the keyboard's own OK, and the button: the next digits replace the number. */
+    @Test
+    fun afterARefusedNumberTheFieldIsReadyForTheNextOne() {
+        val activity = open()
+        val ways = listOf<AlertDialog.() -> Unit>(
+            {
+                dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+                dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
+            },
+            { field.onEditorAction(EditorInfo.IME_ACTION_DONE) },
+            { getButton(AlertDialog.BUTTON_POSITIVE).apply { requestFocus() }.performClick() }
+        )
+        for ((index, confirm) in ways.withIndex()) {
+            val dialog = activity.askForPage()
+            dialog.field.setText("999")
+            dialog.confirm()
+            idle()
+            assertTrue("way $index", dialog.isShowing && dialog.box.error != null)
+            assertEquals("way $index", dialog.field, dialog.currentFocus)
+            assertEquals("way $index", 0 to 3, dialog.field.run { selectionStart to selectionEnd })
+            assertEquals("way $index", InputType.TYPE_CLASS_NUMBER, dialog.field.inputType)
+
+            val page = 10 + index
+            dialog.field.run { text.replace(selectionStart, selectionEnd, "$page") }
+            dialog.confirm()
+            idle()
+            assertFalse("way $index", dialog.isShowing)
+            assertEquals(page to 120, activity.pageLine())
+        }
     }
 
     @Test

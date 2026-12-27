@@ -42,6 +42,9 @@ class GoToPageDialogFragment : NameDialogFragment() {
         }
         if (name.toIntOrNull() !in 1..args.count) {
             binding.nameLayout.error = getString(R.string.pdf_viewer_page_range_error_format, args.count)
+            // The next digit replaces the number, also after the OK button had the focus.
+            binding.nameEdit.requestFocus()
+            binding.nameEdit.selectAll()
             return false
         }
         return true
