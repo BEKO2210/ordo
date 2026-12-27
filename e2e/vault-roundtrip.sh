@@ -122,6 +122,7 @@ guard
 # --- 3. Into the Tresor: cancel first, then confirm with a double tap.
 a shell "rm -rf $DIR; mkdir -p $DIR"
 a push "$tmp/$IMG" "$DIR/$IMG" >/dev/null
+a shell "touch -t 202001020304 $DIR/$IMG"; date0=$(a shell "stat -c %Y $DIR/$IMG" | tr -d '\r')
 echo '{"version":1,"operations":[{"type":"exposure","ev":0.5}]}' > "$tmp/edit"
 printf '#EXTM3U\n/storage/emulated/0/Music/ordo-e2e-a.mp3\n#EXTINF:1,x\n%s\n/storage/emulated/0/Music/ordo-e2e-b.mp3\n' "$DIR/$IMG" > "$tmp/list"
 a push "$tmp/edit" "$DIR/$IMG.ordo-edit.json" >/dev/null
@@ -201,6 +202,7 @@ ui tap restoreButton >/dev/null
 check "the file is back at its old path" eventually 30 a shell "test -f $DIR/$IMG"
 check "it has the same MD5" eval '[ "$(a shell "md5sum $DIR/$IMG" | cut -d" " -f1)" = "$want" ]'
 restored=1
+check "it has its old date" eval '[ -n "$date0" ] && [ "$(a shell "stat -c %Y $DIR/$IMG" | tr -d "\r")" = "$date0" ]'
 check "its edit is back as it was" eventually 5 same edit "$DIR/$IMG.ordo-edit.json"
 check "the playlist is as it was, line for line" eventually 5 same list "$LIST"
 check "the list no longer shows it" ui waitgone "$IMG" 15
