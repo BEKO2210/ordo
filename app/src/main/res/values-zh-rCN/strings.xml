@@ -970,6 +970,8 @@
     <string name="pdf_viewer_page_count_format">共 %1$d 页</string>
     <string name="pdf_viewer_page_range_error_format">请输入 1 到 %1$d 之间的页码。</string>
     <string name="pdf_viewer_resume_notice_format">从第 %1$d 页继续阅读</string>
+    <string name="pdf_viewer_dark">深色</string>
+    <string name="pdf_viewer_dark_pages">深色页面</string>
     <string name="home_customize_recent">最近的文件</string>
     <string name="home_recent_view_grid">网格</string>
     <string name="home_recent_view_row">横向</string>

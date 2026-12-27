@@ -141,6 +141,8 @@ exported ACTION_VIEW
 
 `PdfPageStore` (preferences `pdf_pages`, at most 300, the oldest go first) keeps the page a PDF was left at. The key is the URI of the path extra, taken only from an own start (`FileListOrigin`); so nothing is kept for `content://` items of other apps, whose URI may change, for the copy of an archive's entry, or for the vault. A PDF that goes into the vault takes its page along (`VaultTraces`), and a page saved during or after the move is dropped, because the file is looked for again after the write. The first page is no entry, a file that is gone loses its entry when it is opened or left, and a PDF that became shorter than the kept page opens at page 1. On opening, a snackbar says "Continues on page 57" for six seconds, with "From the beginning".
 
+The switch "Dark" in the bar shows the pages of every PDF inverted (`Settings.PDF_DARK_PAGES`, off by default whatever the app's theme is). It is a colour filter on the page view: the rendered bitmap stays as it is, no page is drawn again, and pictures in a PDF are inverted too. The setting holds nothing about a document.
+
 Vault content sets `FLAG_SECURE` outside debug builds (`shouldSecureViewer`). `VaultProvider` decrypts into a proxy file descriptor. It does not write a plaintext file.
 
 ## Vault and backup

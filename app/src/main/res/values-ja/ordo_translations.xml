@@ -1014,6 +1014,8 @@
     <string name="pdf_viewer_page_count_format">/ %1$d</string>
     <string name="pdf_viewer_page_range_error_format">1～%1$dのページ番号を入力してください。</string>
     <string name="pdf_viewer_resume_notice_format">%1$dページから再開します</string>
+    <string name="pdf_viewer_dark">ダーク</string>
+    <string name="pdf_viewer_dark_pages">ページをダーク表示</string>
     <string name="home_customize_recent">最近のファイル</string>
     <string name="home_recent_view_grid">グリッド</string>
     <string name="home_recent_view_row">横並び</string>

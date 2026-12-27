@@ -1570,6 +1570,8 @@
     <string name="pdf_viewer_page_count_format">/ %1$d</string>
     <string name="pdf_viewer_page_range_error_format">1 से %1$d के बीच का पेज नंबर दर्ज करें।</string>
     <string name="pdf_viewer_resume_notice_format">पेज %1$d से जारी</string>
+    <string name="pdf_viewer_dark">डार्क</string>
+    <string name="pdf_viewer_dark_pages">डार्क पेज</string>
     <string name="home_customize_recent">हाल की फ़ाइलें</string>
     <string name="home_recent_view_grid">ग्रिड</string>
     <string name="home_recent_view_row">हॉरिज़ॉन्टल</string>

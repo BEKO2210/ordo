@@ -434,6 +434,10 @@ object Settings {
             OpenApkDefaultAction::class.java
         )
 
+    /** The PDF viewer's switch: one choice for all PDFs, whatever the app's own theme is. */
+    val PDF_DARK_PAGES: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_pdf_dark_pages, R.bool.pref_default_value_false)
+
     val SHOW_PDF_THUMBNAIL_PRE_28: SettingLiveData<Boolean> = BooleanSettingLiveData(
         R.string.pref_key_show_pdf_thumbnail_pre_28,
         R.bool.pref_default_value_show_pdf_thumbnail_pre_28

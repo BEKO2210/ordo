@@ -3,6 +3,10 @@ package me.zhanghai.android.files.viewer.pdf
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Looper
@@ -18,8 +22,13 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
 import androidx.core.view.children
+import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
+import com.github.chrisbanes.photoview.PhotoView
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
 import io.mockk.every
@@ -30,12 +39,17 @@ import java.net.URI
 import java.time.Duration
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.player.pathUriExists
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
+import me.zhanghai.android.files.testing.layoutProblems
+import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.util.valueCompat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,11 +66,12 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowDialog
 
-/** Where one is in a PDF: the page line, the dialog behind it that goes to a page, and rotation (#584). Ordo's own
+/** Where one is in a PDF: the page line, the dialog behind it that goes to a page, and rotation, and dark pages (#584). Ordo's own
  * start also remembers the page; nothing else may leave one behind. */
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [PdfPlaceTest.EmptyPdf::class])
@@ -73,6 +88,7 @@ class PdfPlaceTest {
         Robolectric.setupContentProvider(PdfViewerScreenTest.DocumentProvider::class.java, AUTHORITY)
         PdfViewerScreenTest.document = temp.newFile("Roman.pdf")
         pageCount = 120
+        Settings.PDF_DARK_PAGES.putValue(false)
         // A path asks through native Linux calls, which a test does not have.
         mockkStatic(::pathUriExists)
         every { pathUriExists(any()) } answers { File(URI(firstArg<String>())).exists() }
@@ -365,6 +381,114 @@ class PdfPlaceTest {
             start().askForPage().enter("57")
             leave()
             assertEquals("start $index", emptyMap<String, Any>(), pages.all)
+        }
+    }
+
+    private val PdfViewerActivity.darkButton: MaterialButton get() = findViewById(R.id.darkButton)
+
+    /** The colour a white page has on the screen, and the one around it. */
+    private fun PdfViewerActivity.white(page: Int): Pair<Int, Int> {
+        idle()
+        val pager = findViewById<ViewPager2>(R.id.viewPager)
+        val view = (pager.getChildAt(0) as RecyclerView).findViewHolderForAdapterPosition(page - 1)!!.itemView as PhotoView
+        view.setImageBitmap(Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) })
+        val screen = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(screen))
+        return screen.getPixel(view.width / 2, view.height / 2) to (pager.background as ColorDrawable).color
+    }
+
+    /** One choice for all PDFs, off until it is made, also with a dark app. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h740dp-night-xhdpi")
+    fun theSwitchTurnsThePagesDarkForAllPdfs() {
+        val light = Color.WHITE to 0xFF5F6368.toInt()
+        val dark = Color.BLACK to 0xFF202124.toInt()
+        val activity = open()
+        val button = activity.darkButton
+        assertTrue(button.isShown)
+        assertEquals("Dark", button.text.toString())
+        assertEquals("Dark pages", button.contentDescription)
+        assertTrue(minOf(button.width, button.height) >= 48 * activity.resources.displayMetrics.density)
+        assertEquals(light, activity.white(1))
+        assertFalse(button.isChecked)
+        assertEquals("Off", ViewCompat.getStateDescription(button))
+
+        button.performClick()
+        assertEquals(dark, activity.white(1))
+        assertTrue(button.isChecked)
+        assertEquals("On", ViewCompat.getStateDescription(button))
+        activity.askForPage().enter("57")
+        assertEquals("a page made afterwards", dark, activity.white(57))
+        // Neither the button nor the setting opens the page dialog behind it.
+        assertFalse(dialog().isShowing)
+
+        leave()
+        val next = openOwn()
+        assertEquals(dark, next.white(1))
+        next.darkButton.performClick()
+        assertEquals(light, next.white(1))
+    }
+
+    /** The setting is all that is kept: no word about the document, above all not about one of the vault. */
+    @Test
+    fun theSwitchLeavesNothingAboutThePdf() {
+        Robolectric.setupContentProvider(PdfViewerScreenTest.DocumentProvider::class.java, VAULT)
+        val folder = File(RuntimeEnvironment.getApplication().applicationInfo.dataDir, "shared_prefs")
+        open { data = Uri.parse("content://$VAULT/Roman.pdf"); FileListOrigin.stamp(this) }.darkButton.performClick()
+        leave()
+        assertEquals(true, Settings.PDF_DARK_PAGES.valueCompat)
+        assertEquals(true, defaultSharedPreferences.all["key_pdf_dark_pages"])
+        val stored = defaultSharedPreferences.all.toString() + pages.all +
+            folder.listFiles().orEmpty().joinToString { it.name + it.readText() }
+        assertFalse(stored, "Roman" in stored)
+    }
+
+    /** With the largest font the label gives way, and the page line takes a second line before it loses a number. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun thePageLineStaysWholeBesideTheSwitch() {
+        for (language in listOf("de", "ru")) for (scale in listOf(1f, 1.3f, 2f)) {
+            RuntimeEnvironment.setQualifiers("$language-w360dp-h740dp-xhdpi")
+            RuntimeEnvironment.setFontScale(scale)
+            val activity = open()
+            activity.goToPage(120)
+            settleLayout(activity)
+            val where = "$language, font $scale"
+            val line = activity.toolbar.children.last { it is TextView } as TextView
+            assertEquals(where, listOf(120, 120), line.text.numbers())
+            assertEquals(where, 0, (0 until line.layout.lineCount).sumOf { line.layout.getEllipsisCount(it) })
+            assertTrue(where, line.layout.lineCount <= line.maxLines && line.bottom <= activity.toolbar.height)
+            val button = activity.darkButton
+            assertEquals(where, scale > 1.3f, button.text.isEmpty())
+            assertEquals(where, activity.getString(R.string.pdf_viewer_dark_pages), button.contentDescription)
+            assertEquals(where, "", layoutProblems(button.parent as ViewGroup).joinToString("\n"))
+            assertTrue(where, minOf(button.width, button.height) >= 48 * activity.resources.displayMetrics.density)
+        }
+    }
+
+    /** Sign and label were dark on a dark bar, as seen in a picture of it. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun theSwitchCanBeReadOnEveryBarOnAndOff() {
+        for (theme in listOf("notnight", "night")) for (dark in listOf(false, true)) {
+            RuntimeEnvironment.setQualifiers("w360dp-h740dp-$theme-xhdpi")
+            Settings.PDF_DARK_PAGES.putValue(dark)
+            val activity = open()
+            settleLayout(activity)
+            val button = activity.darkButton
+            button.jumpDrawablesToCurrentState()
+            val screen = activity.window.decorView
+                .let { Bitmap.createBitmap(it.width, it.height, Bitmap.Config.ARGB_8888).apply { it.draw(Canvas(this)) } }
+            val behind = ColorUtils.compositeColors(
+                button.backgroundTintList!!.getColorForState(button.drawableState, 0), screen.getPixel(2, 2)
+            )
+            for ((name, color) in listOf(
+                "label" to button.currentTextColor, "sign" to button.iconTint.getColorForState(button.drawableState, 0)
+            )) {
+                val contrast = ColorUtils.calculateContrast(ColorUtils.compositeColors(color, behind), behind)
+                assertTrue("$theme, dark pages $dark: $name has $contrast", contrast >= 4.5)
+            }
         }
     }
 

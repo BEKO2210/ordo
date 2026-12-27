@@ -7,6 +7,8 @@ package me.zhanghai.android.files.viewer.pdf
 
 import android.content.ContentResolver
 import android.content.Intent
+import android.graphics.ColorFilter
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Bundle
@@ -18,6 +20,7 @@ import android.view.WindowManager
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -28,6 +31,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.github.chrisbanes.photoview.PhotoView
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -42,9 +46,12 @@ import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.filelist.FileListOrigin
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.showToast
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
 import me.zhanghai.android.files.viewer.image.isVaultContentUri
@@ -58,6 +65,12 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
     private lateinit var binding: PdfViewerActivityBinding
 
     private var pages: PdfPages? = null
+
+    /** All that were made, also those the pager keeps for later: it has only a handful. */
+    private val pageViews = mutableListOf<PhotoView>()
+
+    /** Turns light into dark; null shows the pages as they are. */
+    private var pageFilter: ColorFilter? = null
 
     /** Elapsed realtime when a vault PDF left the screen, or 0 while it is visible. */
     private var vaultStoppedAt = 0L
@@ -120,6 +133,7 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
         }
         ViewCompat.requestApplyInsets(binding.root)
         binding.toolbar.setNavigationOnClickListener { finish() }
+        setUpDarkPages()
         lifecycleScope.launch {
             var opened: OpenedPdf? = null
             try {
@@ -132,6 +146,7 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
                 binding.toolbar.title = result.title
                 pages = result.pages
                 binding.viewPager.adapter = PageAdapter(result.pages)
+                binding.darkButton.isVisible = true
                 binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                     override fun onPageSelected(position: Int) = showPageLine(position, result.pages.count)
                 })
@@ -155,6 +170,30 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
         }
     }
 
+    /** Before the document is there, so that the screen does not start light. */
+    private fun setUpDarkPages() {
+        val button = binding.darkButton
+        // With a large font the page line needs the room of the label.
+        if (resources.configuration.fontScale > 1.3f) {
+            button.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+            IconLabelButton(button).showLabel(false)
+        }
+        button.contentDescription = getString(R.string.pdf_viewer_dark_pages)
+        button.setOnClickListener { Settings.PDF_DARK_PAGES.putValue(!Settings.PDF_DARK_PAGES.valueCompat) }
+        Settings.PDF_DARK_PAGES.observe(this) { dark ->
+            button.isChecked = dark
+            ViewCompat.setStateDescription(
+                button, getString(if (dark) R.string.audio_sound_on else R.string.audio_sound_off)
+            )
+            binding.viewPager.setBackgroundColor(
+                ContextCompat.getColor(this, if (dark) R.color.pdf_viewer_background_dark else R.color.pdf_viewer_background)
+            )
+            // The page itself stays as it was drawn; only the way to the screen turns light into dark, pictures too.
+            pageFilter = if (dark) ColorMatrixColorFilter(INVERTED) else null
+            pageViews.forEach { it.colorFilter = pageFilter }
+        }
+    }
+
     private fun showPageLine(position: Int, count: Int) {
         binding.toolbar.subtitle = getString(R.string.pdf_viewer_page_format, position + 1, count)
     }
@@ -164,6 +203,9 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
         // The bar makes its line of text only with the first text.
         showPageLine(binding.viewPager.currentItem, count)
         val line = binding.toolbar.children.last { it is TextView } as TextView
+        // A long one wraps with a large font: "120 of…" would hide how many pages there are.
+        line.isSingleLine = false
+        line.maxLines = 2
         // The arrow tells that the line can be tapped.
         val arrow = AppCompatResources.getDrawable(this, R.drawable.expand_more_icon_24dp)!!.mutate().apply {
             setBounds(0, 0, line.lineHeight, line.lineHeight)
@@ -317,6 +359,8 @@ class PdfViewerActivity : AppActivity(), GoToPageDialogFragment.Listener {
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
                     )
                     maximumScale = 6f
+                    colorFilter = pageFilter
+                    pageViews += this
                 }
             )
 
@@ -369,6 +413,13 @@ internal fun pdfFitWidth(pageWidth: Int, pageHeight: Int, screenWidth: Int, scre
 
 private const val STATE_OWN_START = "own_start"
 private const val STATE_PAGES_SHOWN = "pages_shown"
+
+private val INVERTED = floatArrayOf(
+    -1f, 0f, 0f, 0f, 255f,
+    0f, -1f, 0f, 0f, 255f,
+    0f, 0f, -1f, 0f, 255f,
+    0f, 0f, 0f, 1f, 0f
+)
 
 // Longer than LENGTH_LONG: the action is read before it is tapped.
 private const val RESUME_NOTICE_MS = 6_000
