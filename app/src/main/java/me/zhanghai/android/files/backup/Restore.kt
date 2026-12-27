@@ -32,7 +32,9 @@ fun isBackupFormatMarker(name: String, isDirectory: Boolean): Boolean =
 const val BACKUP_VAULT_INDEX = "$BACKUP_VAULT_FOLDER/index"
 
 fun vaultIndexText(paths: List<String>): String =
-    paths.withIndex().joinToString("") { (index, path) -> "${index + 1}\t$path\n" }
+    paths.withIndex().joinToString("") { (index, path) -> vaultIndexLine(index + 1, path) }
+
+fun vaultIndexLine(number: Int, path: String): String = "$number\t$path\n"
 
 /** The entry name of each vault file to the path it came from. */
 fun parseVaultIndex(text: String): Map<String, String> =

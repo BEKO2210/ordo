@@ -89,6 +89,7 @@ import me.zhanghai.android.files.backup.restoreEntryPath
 import me.zhanghai.android.files.backup.skippedFilesText
 import me.zhanghai.android.files.backup.vaultFileRestorePath
 import me.zhanghai.android.files.backup.uniqueEntryName
+import me.zhanghai.android.files.backup.vaultIndexLine
 import me.zhanghai.android.files.backup.vaultIndexText
 import me.zhanghai.android.files.backup.backupTargetPaths
 import me.zhanghai.android.files.backup.withoutNestedFolders
@@ -4407,16 +4408,21 @@ class BackupJob(
             // Entry names are not encrypted: the files get numbers, their paths go into the encrypted index.
             val vaultPaths = mutableListOf<String>()
             val vaultSources = mutableListOf<BackupSource>()
+            var indexSize = 0L
             val unreadableIds = mutableListOf<String>()
             val entries = Vault.store.entries(unreadableIds)
             // A damaged entry has no readable name; the user must still learn that it is not in the backup.
             unreadableIds.mapTo(skipped) { "$BACKUP_VAULT_FOLDER/$it" }
             for (entry in entries) {
                 val path = backupEntryName(entry.originalPath, storageRoot)
-                if (!isRestorableBackupEntry("$BACKUP_VAULT_FOLDER/$path", isVault = true)) {
+                val lineSize = vaultIndexLine(vaultPaths.size + 1, path).toByteArray().size
+                // The restore does not read a larger index, and every vault file would lose its name.
+                if (!isRestorableBackupEntry("$BACKUP_VAULT_FOLDER/$path", isVault = true) ||
+                    indexSize + lineSize > BACKUP_VAULT_INDEX_MAX_SIZE) {
                     skipped += "$BACKUP_VAULT_FOLDER/$path"
                     continue
                 }
+                indexSize += lineSize
                 vaultPaths += path
                 vaultSources += BackupSource(
                     "$BACKUP_VAULT_FOLDER/${vaultPaths.size}", entry.size, FileTime.fromMillis(entry.addedAt)
