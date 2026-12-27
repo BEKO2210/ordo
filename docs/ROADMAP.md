@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#586 A failure after the screen was closed no longer crashes Ordo](https://github.com/BEKO2210/ordo/pull/586)
 - [\#583 Vault: a file that went in leaves no traces outside](https://github.com/BEKO2210/ordo/pull/583)
 - [\#582 Play on: closing the player gives its memory back](https://github.com/BEKO2210/ordo/pull/582)
 - [\#581 e2e: the scripts know a landscape tablet with 4 GB](https://github.com/BEKO2210/ordo/pull/581)
