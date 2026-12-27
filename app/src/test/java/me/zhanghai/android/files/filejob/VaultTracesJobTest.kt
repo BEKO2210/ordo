@@ -147,6 +147,133 @@ class VaultTracesJobTest : FileJobTestBase() {
         assertEquals(emptyList<Any>(), Vault.store.entries())
     }
 
+    /** Favourites and lists of other apps: the lines of the song go, every other byte stays, and it all comes back. */
+    @Test
+    fun playlistsForgetASongInTheVaultAndGetItBackWhereItWas() {
+        val song = file("Grüße.mp3", "song")
+        val favourites = File(playlists, "Favorites.m3u8").apply {
+            writeText("#EXTM3U\n${song.path}\n/music/b.mp3\n${song.path}")
+        }
+        val foreign = File(playlists, "Road.m3u").apply {
+            writeBytes(
+                ("#EXTM3U\r\n# My list\r\n#EXTINF:12,Grüße\r\n${song.path}\r\n#EXTINF:5,Über b\r\n/music/b.mp3\r\n")
+                    .toByteArray(charset("windows-1252"))
+            )
+        }
+        val untouched = File(playlists, "Other.m3u8").apply { writeText("#EXTM3U\n/music/b.mp3\n") }
+        untouched.setLastModified(1_000_000)
+        val before = listOf(favourites, foreign, untouched).map { it.readBytes() }
+
+        moveToVault(song)
+
+        assertEquals("#EXTM3U\n/music/b.mp3\n", favourites.readText())
+        assertEquals(
+            "#EXTM3U\r\n# My list\r\n#EXTINF:5,Über b\r\n/music/b.mp3\r\n",
+            foreign.readText(charset("windows-1252"))
+        )
+        assertEquals(1_000_000, untouched.lastModified())
+
+        restoreAll()
+
+        listOf(favourites, foreign, untouched).forEachIndexed { index, file ->
+            assertArrayEquals(file.name, before[index], file.readBytes())
+        }
+    }
+
+    private fun remember(file: File) {
+        val uri = file.path().toUri().toString()
+        val time = file.lastModified()
+        preferences("video_resume").edit().putString("$uri|${file.length()}|$time", "60000:1").commit()
+        preferences("video_watched").edit().putLong("${file.path}|${file.length()}", 5L).commit()
+        preferences("video_subtitles").edit().putString("film|$uri", "choice").commit()
+        preferences("video_picture_adjust").edit().putString("film|$uri", "bright").commit()
+        preferences("audio_loudness").edit().putString("${file.path}|${file.length()}|$time", "-3.0;1.0").commit()
+        PlayHistoryStore(context).record(uri, 1L)
+        LongFormPositionStore(context).save(uri, 600_000L, 3_600_000L, 1L)
+    }
+
+    private fun remembered(): Map<String, Map<String, *>> = listOf(
+        "video_resume", "video_watched", "video_subtitles", "video_picture_adjust", "audio_loudness",
+        "music_play_history", "audio_long_form_positions"
+    ).associateWith { preferences(it).all.toMap() }
+
+    @Test
+    fun whatOrdoRemembersOfAFileIsForgottenOnceItIsInTheVault() {
+        val film = file("film.mp4")
+        remember(film)
+        val kept = file("film.mp4-2")
+        remember(kept)
+
+        moveToVault(film)
+
+        val left = remembered()
+        assertEquals("$left", emptyList<String>(), left.values.flatMap { it.toList() }.map { "$it" }
+            .filter { "film.mp4" in it.replace("film.mp4-2", "") })
+        assertEquals("$left", 7, left.values.count { "film.mp4-2" in "$it" })
+
+        restoreAll()
+
+        // What the user chose for the film is back; the history is not.
+        assertEquals(5L, remembered().getValue("video_watched")["${film.path}|${film.length()}"])
+        assertEquals("choice", remembered().getValue("video_subtitles")["film|${film.path().toUri()}"])
+        assertEquals("bright", remembered().getValue("video_picture_adjust")["film|${film.path().toUri()}"])
+    }
+
+    /** The player keeps a store of its own open: its next save must not bring the forgotten file back. */
+    @Test
+    fun aPositionForgottenElsewhereStaysForgotten() {
+        val players = LongFormPositionStore(context)
+        players.save("file:///book.mp3", 600_000L, 3_600_000L, 1L)
+        LongFormPositionStore(context).forget("file:///book.mp3")
+
+        players.save("file:///other.mp3", 600_000L, 3_600_000L, 2L)
+
+        assertEquals(listOf("file:///other.mp3"), LongFormPositionStore(context).read().map { it.pathUri })
+    }
+
+    private fun assertAFailedMoveChangesNothing(prompts: ScriptedPrompts?, prepare: (File) -> Unit) {
+        val picture = editedPicture()
+        remember(picture)
+        File(playlists, "Favorites.m3u8").writeText("#EXTM3U\n${picture.path}\n")
+        val files = tree(folder.root)
+        val lists = tree(playlists)
+        val remembered = remembered()
+        prepare(picture)
+
+        MoveToVaultJob(listOf(picture.path())).runJobOk(prompts ?: ScriptedPrompts())
+        Thread.interrupted()
+
+        assertEquals(files, tree(folder.root))
+        assertEquals(lists, tree(playlists))
+        assertEquals(remembered, remembered())
+        assertEquals(emptyList<Any>(), Vault.store.entries())
+    }
+
+    @Test
+    fun aMoveThatFailsLeavesEveryTraceAsItWas() = assertAFailedMoveChangesNothing(skipErrors()) {
+        fs.beforeDelete = { throw IOException("Read-only") }
+    }
+
+    @Test
+    fun aMoveCancelledHalfwayLeavesEveryTraceAsItWas() = assertAFailedMoveChangesNothing(null) {
+        fs.wrapInput = { input -> input.also { Thread.currentThread().interrupt() } }
+    }
+
+    /** Cancel in the moment after the file went: it is in the vault, so its traces must go too. */
+    @Test
+    fun aCancelRightAfterTheMoveStillCleansUp() {
+        val picture = editedPicture()
+        File(playlists, "Favorites.m3u8").writeText("#EXTM3U\n${picture.path}\n")
+        fs.afterDelete = { Thread.currentThread().interrupt() }
+
+        moveToVault(picture)
+        Thread.interrupted()
+
+        assertEquals(1, Vault.store.entries().size)
+        assertEquals(emptyMap<String, String>(), tree(folder.root))
+        assertEquals("#EXTM3U\n", File(playlists, "Favorites.m3u8").readText())
+    }
+
     /** Runs [block] and returns what it wrote to logcat, where Android sends System.err too. */
     private fun logOf(block: () -> Unit): String {
         ShadowLog.reset()
@@ -160,6 +287,22 @@ class VaultTracesJobTest : FileJobTestBase() {
         }
         return written.toString() +
             ShadowLog.getLogs().joinToString("\n") { "${it.tag}: ${it.msg}\n${it.throwable?.stackTraceToString().orEmpty()}" }
+    }
+
+    @Test
+    fun aTraceThatCannotBeRemovedNeitherUndoesTheMoveNorGoesUnnoticed() {
+        val song = file("secret.mp3", "song")
+        val list = File(playlists, "Favorites.m3u8").apply { writeText("#EXTM3U\n${song.path}\n") }
+        playlists.setWritable(false)
+        assumeLocked(playlists.canWrite())
+
+        val log = logOf { moveToVault(song) }
+
+        assertFalse(song.exists())
+        assertEquals(1, Vault.store.entries().size)
+        assertEquals("#EXTM3U\n${song.path}\n", list.readText())
+        assertTrue(log, "VaultTraces" in log)
+        assertFalse(log, "secret" in log)
     }
 
     @Test

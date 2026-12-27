@@ -177,6 +177,8 @@ Open with another app is missing. Leaving the player closes it (as the vault loc
 notification, or picture-in-picture never starts with a vault video. The file name does not leave the vault: the media item
 has ID `ordo-vault:///<id>` and title Vault video, no cover, format only as MIME type; MediaSession,
 lock screen, notification listener, and Bluetooth see only that (test `VaultVideosTest`).
+What Ordo remembered about a film before the move (position, watched mark, subtitle and picture choice) goes into the vault
+encrypted and comes back with the film to its old place.
 
 ## Device test
 

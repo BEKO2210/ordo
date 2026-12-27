@@ -55,7 +55,7 @@ class VideoResumeStore(context: Context) {
     }
 
     companion object {
-        private const val PREFERENCES_NAME = "video_resume"
+        internal const val PREFERENCES_NAME = "video_resume"
         internal const val MAX_ENTRIES = 300
         internal const val MIN_POSITION_MS = 10_000L
         internal const val MIN_LEFT_MS = 10_000L

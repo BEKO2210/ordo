@@ -25,6 +25,13 @@ class PlayHistoryStore(context: Context) {
         preferences.edit { putString(KEY_HISTORY, encode(record(read(), pathUri, nowMs))) }
     }
 
+    @Synchronized
+    fun forget(pathUri: String) {
+        val entries = read()
+        val left = entries.filter { it.pathUri != pathUri }
+        if (left.size < entries.size) preferences.edit { putString(KEY_HISTORY, encode(left)) }
+    }
+
     data class Entry(val pathUri: String, val count: Int, val lastPlayedMs: Long)
 
     companion object {

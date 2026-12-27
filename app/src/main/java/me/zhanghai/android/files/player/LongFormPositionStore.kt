@@ -19,11 +19,21 @@ import org.json.JSONObject
  */
 class LongFormPositionStore(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-    private var entriesCache: List<Entry>? = null
+    // With the text it was read from: the player's store must not write back what another one forgot (VaultTraces).
+    private var entriesCache: Pair<String?, List<Entry>>? = null
 
     @Synchronized
-    fun read(): List<Entry> = entriesCache
-        ?: decode(preferences.getString(KEY_POSITIONS, null)).also { entriesCache = it }
+    fun read(): List<Entry> {
+        val stored = preferences.getString(KEY_POSITIONS, null)
+        entriesCache?.takeIf { it.first == stored }?.let { return it.second }
+        return decode(stored).also { entriesCache = stored to it }
+    }
+
+    private fun write(entries: List<Entry>) {
+        val stored = encode(entries)
+        entriesCache = stored to entries
+        preferences.edit { putString(KEY_POSITIONS, stored) }
+    }
 
     /** The stored position of [pathUri]; one whose file is gone ([exists]) is dropped on the way. */
     @Synchronized
@@ -38,17 +48,14 @@ class LongFormPositionStore(context: Context) {
     fun save(pathUri: String, positionMs: Long, durationMs: Long, nowMs: Long) {
         val updated = update(read(), pathUri, positionMs, durationMs, nowMs)
         if (updated == read()) return
-        entriesCache = updated
-        preferences.edit { putString(KEY_POSITIONS, encode(updated)) }
+        write(updated)
     }
 
     @Synchronized
     fun forget(pathUri: String) {
         val entries = read()
         if (entries.none { it.pathUri == pathUri }) return
-        val updated = entries.filter { it.pathUri != pathUri }
-        entriesCache = updated
-        preferences.edit { putString(KEY_POSITIONS, encode(updated)) }
+        write(entries.filter { it.pathUri != pathUri })
     }
 
     data class Entry(val pathUri: String, val positionMs: Long, val durationMs: Long, val savedMs: Long)

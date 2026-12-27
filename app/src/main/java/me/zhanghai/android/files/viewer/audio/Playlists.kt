@@ -30,13 +30,15 @@ class PlaylistStore(val dir: File) {
         return M3u.parse(TextCharset.decode(file.readBytes()).text, dir)
     }
 
-    fun write(name: String, paths: List<String>) {
+    fun write(name: String, paths: List<String>) = save(name, M3u.write(paths, dir).toByteArray())
+
+    private fun save(name: String, bytes: ByteArray) {
         dir.mkdirs()
         val file = File(dir, name)
         // A copy first, then a rename: a failed write never leaves half a playlist.
         val temp = File(dir, ".ordo-${UUID.randomUUID()}.tmp")
         try {
-            temp.writeText(M3u.write(paths, dir))
+            temp.writeBytes(bytes)
             if (!temp.renameTo(file)) throw IOException("Could not save $file")
         } finally {
             temp.delete()
@@ -55,6 +57,31 @@ class PlaylistStore(val dir: File) {
 
     fun remove(name: String, paths: Collection<String>) {
         synchronized(READ_MODIFY_WRITE_LOCK) { write(name, read(name).filter { it !in paths }) }
+    }
+
+    /** The entries of [path] in the playlist [name], for [putBack]. */
+    fun entriesOf(name: String, path: String): List<M3u.Entry> =
+        M3u.take(TextCharset.decode(File(dir, name).readBytes()).text, dir, path).second
+
+    /** Unlike [remove] this leaves every other line as it is: nobody asked to change a list another app wrote. */
+    fun takeOut(name: String, path: String) = edit(name) { M3u.take(it, dir, path).first }
+
+    /** Undoes [takeOut]; a song that is in the list again stays once, and a list deleted meanwhile stays deleted. */
+    fun putBack(name: String, path: String, entries: List<M3u.Entry>) {
+        if (File(dir, name).isFile) edit(name) { M3u.putBack(it, dir, path, entries) }
+    }
+
+    private fun edit(name: String, change: (String) -> String) {
+        synchronized(READ_MODIFY_WRITE_LOCK) {
+            val bytes = File(dir, name).readBytes()
+            val (text, charsetName) = TextCharset.decode(bytes)
+            val charset = charset(charsetName)
+            val content = text.toByteArray(charset)
+            val mark = bytes.copyOf((bytes.size - content.size).coerceAtLeast(0))
+            if (!(mark + content).contentEquals(bytes)) throw IOException("Unknown characters in a playlist")
+            val changed = change(text)
+            if (changed != text) save(name, mark + changed.toByteArray(charset))
+        }
     }
 
     fun delete(name: String): Boolean = File(dir, name).delete()
@@ -105,13 +132,55 @@ object M3u {
 
     fun write(paths: List<String>, baseDir: File): String = buildString {
         append("#EXTM3U\n")
-        for (path in paths) {
-            val line = relative(normalize(path), normalize(baseDir.path))
-            // "./" for a name that would read as a comment or a Windows path.
-            if (!line.startsWith("/") && !line.startsWith("../")) append("./")
-            append(line).append('\n')
-        }
+        for (path in paths) append(line(path, baseDir)).append('\n')
     }
+
+    private fun line(path: String, baseDir: File): String {
+        val line = relative(normalize(path), normalize(baseDir.path))
+        // "./" for a name that would read as a comment or a Windows path.
+        return if (line.startsWith("/") || line.startsWith("../")) line else "./$line"
+    }
+
+    /** The lines of one song, its "#EXTINF" above it included, and before which line of the rest they stood. */
+    class Entry(val line: Int, val text: String)
+
+    /** [text] without the entries of [path], and those entries. */
+    fun take(text: String, baseDir: File, path: String): Pair<String, List<Entry>> {
+        val rest = mutableListOf<String>()
+        val entries = mutableListOf<Entry>()
+        for (line in lines(text)) {
+            if (parse(line, baseDir) != listOf(normalize(path))) {
+                rest += line
+                continue
+            }
+            val comments = rest.takeLastWhile { it.trimStart().startsWith("#") }
+            val info = comments.dropWhile { !it.trimStart().startsWith("#EXTINF") }
+            repeat(info.size) { rest.removeAt(rest.lastIndex) }
+            entries += Entry(rest.size, info.joinToString("") + line)
+        }
+        return rest.joinToString("") to entries
+    }
+
+    /** Undoes [take], also for a song that is at another [path] now. */
+    fun putBack(text: String, baseDir: File, path: String, entries: List<Entry>): String {
+        if (normalize(path) in parse(text, baseDir)) return text
+        val lines = lines(text).toMutableList()
+        for (entry in entries.asReversed()) {
+            val index = entry.line.coerceAtMost(lines.size)
+            val own = lines(entry.text).toMutableList()
+            if (parse(own.last(), baseDir) != listOf(normalize(path))) own[own.lastIndex] = line(path, baseDir) + "\n"
+            if (index > 0) lines[index - 1] = lines[index - 1].withLineEnd()
+            if (index < lines.size) own[own.lastIndex] = own.last().withLineEnd()
+            lines.addAll(index, own)
+        }
+        return lines.joinToString("")
+    }
+
+    /** With their line ends. */
+    private fun lines(text: String): List<String> =
+        text.split(Regex("(?<=\n)|(?<=\r)(?!\n)")).filter { it.isNotEmpty() }
+
+    private fun String.withLineEnd(): String = if (endsWith('\n') || endsWith('\r')) this else this + "\n"
 
     /** "/a/b/../c/./d" → "/a/c/d". */
     internal fun normalize(path: String): String {

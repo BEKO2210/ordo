@@ -81,6 +81,31 @@ class PlaylistsTest {
         assertEquals(400, store.read("Together.m3u8").size)
     }
 
+    /** The list changed and the song got another name meanwhile: it still comes back, once, on a line of its own. */
+    @Test
+    fun aSongTakenOutComesBackIntoAChangedList() {
+        store.dir.mkdirs()
+        val list = File(store.dir, "Mix.m3u8")
+        list.writeText("#EXTM3U\n../a.mp3\n#EXTINF:9,B\n../b.mp3")
+        val entries = store.entriesOf("Mix.m3u8", song("b.mp3"))
+        store.takeOut("Mix.m3u8", song("b.mp3"))
+        assertEquals("#EXTM3U\n../a.mp3\n", list.readText())
+
+        list.writeText("#EXTM3U\n../c.mp3")
+        store.putBack("Mix.m3u8", song("b (1).mp3"), entries)
+        assertEquals("#EXTM3U\n../c.mp3\n#EXTINF:9,B\n../b (1).mp3\n", list.readText())
+        store.putBack("Mix.m3u8", song("b (1).mp3"), entries)
+        assertEquals(listOf(song("c.mp3"), song("b (1).mp3")), store.read("Mix.m3u8"))
+
+        list.writeText("#EXTM3U\n../a.mp3\n../c.mp3\n../d.mp3\n")
+        store.putBack("Mix.m3u8", song("b.mp3"), entries)
+        assertEquals("#EXTM3U\n../a.mp3\n#EXTINF:9,B\n../b.mp3\n../c.mp3\n../d.mp3\n", list.readText())
+
+        store.delete("Mix.m3u8")
+        store.putBack("Mix.m3u8", song("b.mp3"), entries)
+        assertFalse(list.exists())
+    }
+
     @Test
     fun favoritesToggleAndComeFirst() {
         assertTrue(store.toggleFavorite(song("a.mp3")))

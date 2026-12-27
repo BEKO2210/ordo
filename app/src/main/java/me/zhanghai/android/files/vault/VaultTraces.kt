@@ -5,7 +5,10 @@
 
 package me.zhanghai.android.files.vault
 
+import android.content.Context
+import android.os.Environment
 import android.util.Log
+import androidx.core.content.edit
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -14,9 +17,19 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.readRecipeFile
+import me.zhanghai.android.files.player.LongFormPositionStore
+import me.zhanghai.android.files.player.LoudnessAnalysis
+import me.zhanghai.android.files.player.PlayHistoryStore
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.stackTraceWithoutMessages
+import me.zhanghai.android.files.viewer.audio.M3u
+import me.zhanghai.android.files.viewer.audio.PlaylistStore
+import me.zhanghai.android.files.viewer.video.VideoResumeStore
+import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
+import me.zhanghai.android.files.viewer.video.picture.PictureAdjustStore
+import me.zhanghai.android.files.viewer.video.subtitles.SubtitleStore
+import org.json.JSONArray
 
 /**
  * What still names the file at [path] once it is in the vault. Collected before the move, so that [kept] goes into the
@@ -34,7 +47,9 @@ internal class VaultTraces(private val path: Path) {
     init {
         if (path.isLinuxPath) {
             attempt(::collectEdit)
+            attempt(::collectPlaylists)
         }
+        attempt(::collectPreferences)
     }
 
     fun remove() = removals.forEach { attempt(it) }
@@ -60,6 +75,36 @@ internal class VaultTraces(private val path: Path) {
             }
         }
     }
+
+    private fun collectPlaylists() {
+        val store = playlistStore()
+        for (name in store.names()) {
+            // One list that cannot be read is no reason to leave the song in the others.
+            attempt {
+                val entries = store.entriesOf(name, path.toString())
+                if (entries.isNotEmpty()) {
+                    kept[KEPT_PLAYLIST + name] =
+                        JSONArray(entries.map { JSONArray(listOf(it.line, it.text)) }).toString()
+                    removals += { store.takeOut(name, path.toString()) }
+                }
+            }
+        }
+    }
+
+    private fun collectPreferences() {
+        val uri = path.toUri().toString()
+        for (name in FILE_PREFERENCES) {
+            val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)
+            for ((key, value) in preferences.all) {
+                if (!isKeyOf(key, uri) && !isKeyOf(key, path.toString())) continue
+                kept["$KEPT_PREFERENCE$name/$key"] = (if (value is Long) "L" else "S") + value
+                removals += { preferences.edit { remove(key) } }
+            }
+        }
+        // Not kept: only what was played when, and a place in an audiobook, which goes with a missing file anyway.
+        removals += { PlayHistoryStore(application).forget(uri) }
+        removals += { LongFormPositionStore(application).forget(uri) }
+    }
 }
 
 private fun attempt(action: () -> Unit) {
@@ -69,6 +114,24 @@ private fun attempt(action: () -> Unit) {
         Log.w("VaultTraces", "Not done for a file of the vault: ${e.stackTraceWithoutMessages()}")
     }
 }
+
+/** Where Ordo remembers something under a file's own key, always as a text or a time. */
+private val FILE_PREFERENCES = listOf(
+    VideoResumeStore.PREFERENCES_NAME, VideoWatchedStore.PREFERENCES_NAME, SubtitleStore.PREFERENCES_NAME,
+    PictureAdjustStore.PREFERENCES_NAME, LoudnessAnalysis.CACHE_NAME
+)
+
+/** Those keys: "film|<file>" or "<file>|<size>", the latter with or without "|<time>" after it. */
+internal fun isKeyOf(key: String, file: String): Boolean =
+    key == "film|$file" ||
+        key.startsWith("$file|") && key.substring(file.length + 1).all { it.isDigit() || it == '|' || it == '-' }
+
+private const val KEPT_PLAYLIST = "playlist/"
+private const val KEPT_PREFERENCE = "preference/"
+
+private fun playlistStore() = PlaylistStore(
+    File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "Playlists")
+)
 
 /** The edit of a picture and the one an older Ordo could not read (EditRecipeStore), by their key in [VaultTraces.kept]. */
 internal val VAULT_EDIT_ENDINGS =
@@ -91,7 +154,7 @@ internal fun isEditPlaceTaken(kept: Map<String, String>, picturePath: String): B
 
 /** After [file] came out of the vault; may run again after a failure. The vault's copy must stay until this is through. */
 @Throws(IOException::class)
-internal fun putBackTraces(kept: Map<String, String>, file: File) {
+internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file: File) {
     if (kept.keys.any { it in VAULT_EDIT_ENDINGS }) {
         for ((key, edit) in editFiles(file)) {
             val text = kept[key] ?: continue
@@ -110,5 +173,21 @@ internal fun putBackTraces(kept: Map<String, String>, file: File) {
         }
         // File lists and the gallery may have shown the picture before its edit was there.
         ImageRecipeChanges.notifyChanged()
+    }
+    for ((key, value) in kept) {
+        if (key.startsWith(KEPT_PLAYLIST)) {
+            val json = JSONArray(value)
+            val entries = List(json.length()) { json.getJSONArray(it).run { M3u.Entry(getInt(0), getString(1)) } }
+            // The song itself is back: a list that cannot be written must not hold it in the vault.
+            attempt { playlistStore().putBack(key.removePrefix(KEPT_PLAYLIST), file.path, entries) }
+        } else if (key.startsWith(KEPT_PREFERENCE) && file.path == originalPath) {
+            val (name, preferenceKey) = key.removePrefix(KEPT_PREFERENCE).split('/', limit = 2)
+            val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)
+            if (preferenceKey in preferences) continue
+            preferences.edit {
+                val text = value.drop(1)
+                if (value.startsWith("L")) putLong(preferenceKey, text.toLong()) else putString(preferenceKey, text)
+            }
+        }
     }
 }

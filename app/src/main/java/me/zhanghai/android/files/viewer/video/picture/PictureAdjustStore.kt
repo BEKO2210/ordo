@@ -54,7 +54,7 @@ class PictureAdjustStore private constructor(private val preferences: SharedPref
     fun clear() = preferences.edit { clear() }
 
     companion object {
-        private const val PREFERENCES_NAME = "video_picture_adjust"
+        internal const val PREFERENCES_NAME = "video_picture_adjust"
         private const val KEY_PREFIX = "film|"
         private const val FIELD = '\u001e'
         private const val MAX_ENTRIES = 300
