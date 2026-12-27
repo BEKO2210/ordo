@@ -34,6 +34,8 @@ class FolderMotionTest {
     fun setUp() {
         useRobolectricApplication()
         Settings.FILE_LIST_ANIMATION.putValue(true)
+        // Whatever the test class before this one left behind.
+        Settings.MOTION.putValue("full")
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         list = RecyclerView(activity).apply { layoutManager = LinearLayoutManager(activity) }
         activity.setContentView(list)

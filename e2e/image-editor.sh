@@ -126,7 +126,11 @@ reveal() {
     return 1
 }
 # The new design replaces the dock by a tool's own bar: its tick keeps the change and brings the dock back.
-to_dock() { ui has toolScroll || ui has "Werkzeuge|Tools" || { ui tap "Fertig|Done" >/dev/null; sleep 0.7; }; }
+# Where nothing is chosen yet ("Only a part") there is no tick, only the X.
+to_dock() {
+    ui has toolScroll || ui has "Werkzeuge|Tools" ||
+        { ui tap "Fertig|Done" >/dev/null || ui tap "Abbrechen|Cancel" >/dev/null; sleep 0.7; }
+}
 tool() { to_dock; reveal "$1" toolScroll && ui tap "$1" >/dev/null && sleep 0.7; }
 chip() { reveal "$1" "${2:-choiceScroll}" && ui tap "$1" >/dev/null && sleep 0.5; }
 # moves CHIP [ANCHOR] [UP DOWN]: the chip, then +, +, -: the value text differs after each of the three presses.

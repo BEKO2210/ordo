@@ -125,6 +125,8 @@ android {
             // the default 512 MB runs out once several are loaded in one test JVM.
             all {
                 maxHeapSize = "2g"
+                // A fresh JVM after 300 classes: the pictures of nearly 600 in one filled it (27.12.2026).
+                forkEvery = 300
                 // A failure in CI shows its message, not only the exception's class and line.
                 testLogging { exceptionFormat = "full" }
                 // Test files lie outside the storage volumes, so the app asks for root and runs the host's su. On the
