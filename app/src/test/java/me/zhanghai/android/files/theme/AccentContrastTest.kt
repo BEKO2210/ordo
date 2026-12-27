@@ -36,7 +36,7 @@ class AccentContrastTest {
         )
     }
 
-    private val accents = listOf("Aurora", "Folder", "Blue", "Mint", "Violet", "Amber", "Orange")
+    private val accents = listOf("Aurora", "Blue", "Mint", "Violet", "Folder", "Amber", "Orange")
 
     @Test
     fun accentsMeetWcagContrastInLightAndDark() {
